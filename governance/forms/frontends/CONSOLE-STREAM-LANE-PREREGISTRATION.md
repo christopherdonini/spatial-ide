@@ -1388,3 +1388,15 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 15 — 2026-11-29 — the custodian's: MEASURE' at edb4e096 filed, 24 runs settled; the first dispatch not run: references only
+
+*References only. Nothing above is edited.*
+
+1. **MEASURE'** ran whole at edb4e0962972c5b4ffbbf89d23c4c0b09ad08d5a, at port 5180, with `SPATIAL_E2E_DEADLINE_MS=5400000`. Its report is filed at `state/consults/gates/2026-11-29-console-stream-lane-measure-prime-at-edb4e096-tester-report.md`. Its first line: 24 runs settled, the suite's exit code 0. No stop of §6 occurred. Its numbers are the suite's; the reviewer recomputes them (§9.2).
+2. **The first dispatch** stopped at the shell's build before the suite began, because `fast-check` was not installed in the worktree. It is recorded in the same report as not run, with its command, exit code, last line and cause. It was no start of MEASURE' (ADV-2026-11-29-22 item 1, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-22-pr-359s-first-dispatch-no-start-pan-anchor-under-timeout-900-zone-counts-from-the-filed-report.md`).
+3. **Next** (ADV-2026-11-29-17 item 5): the reviewer's recompute of the JSON, with the entries P0 shows over B; commit 4 by rule W; its narrow read; the body; out of draft; the advisor's merge check.
+
+Read the last amendment first.
+
+Nothing above is edited.

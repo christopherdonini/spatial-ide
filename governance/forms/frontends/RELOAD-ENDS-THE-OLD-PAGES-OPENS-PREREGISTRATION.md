@@ -982,3 +982,13 @@ Read the last amendment first.
 6. **Next:** the second series at the port after PR 359's measurement, in its turn with PR A's rows (its item 4); and a docs-lane node for the e2e README's missing entries, whose words go to the advisor before they are committed (its item 6).
 
 Read the last amendment first.
+
+## Amendment 14 — 2026-11-29 — the custodian's: ADV-2026-11-29-22 filed; the second series dispatched: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-22, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-22-pr-359s-first-dispatch-no-start-pan-anchor-under-timeout-900-zone-counts-from-the-filed-report.md`. Its item 2: `pan-anchor.mjs` runs as `timeout 900 node e2e/pan-anchor.mjs` from frontends/shell, after the warm start; an end by the timeout is recorded as not run, with exit code 124, and goes to the advisor before a second start. Its item 3: the zone counts come from the filed report it names, once the shared fixture's sha256 is read again.
+2. **The second series** of Amendment 13 item 3 was dispatched at 2026-11-29T20:47:02Z, at 5ce0525a, with one line for each of its three suites (ADV-2026-11-29-21 item 7).
+3. **Next:** its report, filed with the first part's as one report (Amendment 13 item 4).
+
+Read the last amendment first.

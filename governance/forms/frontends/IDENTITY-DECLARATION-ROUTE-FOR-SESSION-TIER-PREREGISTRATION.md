@@ -1540,3 +1540,12 @@ Read the last amendment first.
 4. **Next** (the ruling's item 4): one worker commit, with D-1 (either gate's pair), the architect's D-2 in `types.ts`, the ruling's items 1 and 3, and nothing else; its push runs green; the reviewer's narrow read, with item 3 read clause by clause and the posture said again at the new head (its item 5); then the closing amendment, with the architect's D-4 and D-5 and Amendment 15 item 2's three tests.
 
 Read the last amendment first.
+
+## Amendment 17 — 2026-11-29 — the custodian's: the worker's commit 50a6b0f5 received: references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** 50a6b0f50830ad44d533fed6d8acec914b11f45e, on the branch cut/identity-declaration-route-for-session-tier, received at 2026-11-29T20:48:00Z. It holds what Amendment 16 item 4 names and nothing else: the architect's D-1 in `frontends/shell/src/admission/AdmissionPanel.tsx`, the architect's D-2 in `frontends/shell/src/skp/types.ts`, row AG4's pair in `frontends/shell/MANUAL-WALKTHROUGH.md`, and the five comment lines in the doc of `openLivenessText`. Three files, 8 lines added and 3 removed.
+2. **Next:** its push runs green; then the reviewer's narrow read (ADV-2026-11-29-20 items 4 and 5); then the closing amendment.
+
+Read the last amendment first.
