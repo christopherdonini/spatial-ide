@@ -573,3 +573,14 @@ Read the last amendment first.
 7. **Next:** the run parts at the port, in its order: E-1's series at the base and at the head, and the ruling's item 6 clause checks against the code at this head and the crate sources, tauri's doc comment on `with_webview` among them. If the human's word on ADV-2026-11-27-45 comes first, the texts go back to the advisor (Amendment 14 item 8); if the piece is ready to merge without it, the advisor is told (the ruling's item 10).
 
 Read the last amendment first.
+
+## Amendment 16 — 2026-11-29 — the custodian's: Part B under the human's approval; its five texts drafted for the advisor (ADV-2026-11-28-16 item 10)
+
+*References only. Nothing above is edited.*
+
+1. **Part B is built under the form.** The human's typed approval of ADV-2026-11-27-45 is filed at 25621ee34ab2d3920b0b3187b11b0af5683cd169, and again at a7f8a361d87f5b297660ee100883817e2f649947.
+2. **The five texts** that ADV-2026-11-28-16 item 10 names, ADR-037's Amendment 1 items 1, 2, 4 and 6 and the KNOWN-LIMITATIONS item, are drafted by the architect for Parts A and B together. The draft is filed at `state/consults/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-texts-architect-draft.md` (31401 bytes, sha256 e067f85ff02b65c066c2a97d60c2bd82d9850f473b32c7c6c2c64e6a3ee43292), with the other places on the branch that turn untrue once Part B is built, and eleven questions, Q1 to Q11.
+3. **Nothing of them is committed.** By item 10 they go to the advisor first, with the questions. Part B's code waits for the answer, because Q4 (what replaces U-7) and Q11 (the count) bear on its brief.
+4. **Next:** the advisor's answer; then Part B's brief, its red commit where the form gives one, and its build.
+
+Read the last amendment first.

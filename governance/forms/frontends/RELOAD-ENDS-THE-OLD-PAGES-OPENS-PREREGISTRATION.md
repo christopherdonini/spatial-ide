@@ -946,3 +946,16 @@ Read the last amendment first.
 4. The same two lines were made on the recovery offer's base as 97e2156d (ADV-2026-11-27-43 item 1). When B's new head comes into that branch and git does not take them as one change, that file gets the reviewer's narrow read.
 
 Read the last amendment first.
+
+## Amendment 11 — 2026-11-29 — the custodian's: B's base run at f73dfed3, red as predicted (§6; ADV-2026-11-26-24 item 2)
+
+*References only. Nothing above is edited.*
+
+1. **The base run** is the tester's, at the red commit f73dfed342bb504949c3d8172c3339bef1ae8b46, in B's worktree, with B's own target, at port 5180. Its hand-back is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-base-run-at-the-red-commit-tester-report.md` (7526 bytes, sha256 2e9f0e0ad62b652980ecd1b7b7413268c7860db68b403c0380e17b2c0a2fbaf4). Its verdict is RED AS PREDICTED.
+2. **The custodian's check of its log** (`br-08-project.log` in B's log folder on D:, 4313 bytes, sha256 a513e08fa8834235bf19da1f39b119c89f79c1c73589ad7b1741486dadf33f32): each of the twelve steps from OPEN to NOTICE-S18 has its PASS line once, no other step fails, and E-1's line is, verbatim: `[E-1] FAIL (7397ms): E-1: the reopen of the fourth folder after the reload answered "skp.project_open_elsewhere", expected "admitted"`. That is §3's prediction for the base and the E-1 row's red, with `skp.project_open_elsewhere`. The base run's session log ends with the kernel's `reopen-refused skp.project_open_elsewhere` line, by the tester's copy.
+3. **One base run.** The suite's first launch (`br-04-project.log`) ended at its 300 s attach wait before any step line, which the brief names a warm-up and not the base run. One warm start followed and ended `WARM PASS` (`br-06-warm.log`). The suite then ran once more, and that run is the base run. No run was repeated after it.
+4. **Departures, the tester's, none changing a result:** it set the warm start's launch line itself, within the brief's shape; it wrote an exit-code file after each suite's release, in the same call.
+5. **After:** the worktree is back on its branch at 5ce0525a with an empty porcelain, and nothing of the run was left running.
+6. **Next:** the head series (§10), at the port in its turn. The pull request leaves draft only once both runs are filed (§0).
+
+Read the last amendment first.
