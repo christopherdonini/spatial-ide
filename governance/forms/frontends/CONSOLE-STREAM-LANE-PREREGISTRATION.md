@@ -1329,3 +1329,28 @@ New (ADV-2026-11-29-12 item 2 (d), sha256 8abfc689b8f2fc0fe643d17eebdb9122dffb08
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 10 — 2026-11-29 — the custodian's: main taken in at d8f127a8 and the merge's narrow read (Amendment 9 item 9): references only
+
+*References only. Nothing above is edited.*
+
+1. **The merge** is d8f127a8143b32e89a539bce147015d891d24b7b on cut/console-stream-lane, its first parent the branch's 1b7c220b9f102088132ced998cfaaa32f1d04610 and its second main's 3aa8932786ed320f829c1bdd624b3957fcc87914. The worker's report is filed at `state/consults/2026-11-29-console-stream-lane-merge-of-main-at-d8f127a8-worker-report.md`: the merge was clean and the plan job's checks at it exited 0.
+2. **The narrow read** is filed at `state/consults/gates/2026-11-29-console-stream-lane-merge-of-main-at-d8f127a8-reviewer-narrow-read.md`. Of §7's fourteen files the merge changes only `KNOWN-LIMITATIONS.md`; the merge commit's tree equals the merged tree; the branch's own change is the same patch before and after. By ADV-2026-11-29-05 item 6 (ii), §9.3's e2e is not asked for again. Its note for the advisor names product files outside §7 that the merge changes.
+3. **The push runs** at d8f127a8, by gh run list as they stood at this filing (ADV-2026-11-28-10): Exposure scan 46288992092 success, Ported notices 46288991372 success, DCO sign-off 46288992115 success, Rust fmt 46288991344 success, Ported notices 46288992090 success, Product CI — Rust workspace 46288991302 in progress, Product CI — shell 46288991389 success, Product CI — shell 46288992098 success, Governance CI — plan, queue, site 46288991353 success. A run not ended here is read again before the reviewer's narrow read of the code commit.
+4. **Next,** by Amendment 9 item 9: the worker's one code commit, dispatched and logged at 2026-11-29T17:32:12Z; its push runs; the reviewer's narrow read of that commit against §6 as amended; MEASURE' whole, with `SPATIAL_E2E_DEADLINE_MS=5400000`; then commit 4.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 11 — 2026-11-29 — the custodian's: class 8 at §7's count, recorded before the code commit (Amendment 9 item 8): references only
+
+*References only. Nothing above is edited.*
+
+1. **The count.** The worker's change under Amendment 9, uncommitted in C:/dev/wt/console67 over d8f127a8143b32e89a539bce147015d891d24b7b, takes §7's count, by §7's command over 3aa8932786ed320f829c1bdd624b3957fcc87914 (the merge's second parent), to 861 lines over 13 of the fourteen files, against the ceiling of 850. Before the change the same command gives 831. `frontends/shell/e2e/console.mjs` reads 238 added and 16 deleted over 3aa89327, and 39 added and 9 deleted over d8f127a8. The worker's report is filed at `state/consults/2026-11-29-console-stream-lane-amendment-9-code-worker-stop-at-the-count.md`.
+2. **Class 8,** recorded here before the commit, as Amendment 9 item 8 says. Nothing is cut or packed to fit, and §7 is not edited.
+3. **Next:** the same worker runs the plan job's checks, commits the change as it stands, and pushes; then the order of Amendment 9 item 9 goes on.
+
+Read the last amendment first.
+
+Nothing above is edited.

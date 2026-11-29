@@ -614,3 +614,15 @@ Read the last amendment first.
 7. **Next:** the two read parts at 24c8d76b (ADV-2026-11-29-04 item 3). The reviewer's carries the feature comparison, the lockfile sentence and item 3's three mutations. The architect's carries its drafts of Amendment 2 and of item 84, the posture check made against ADV-2026-11-29-06's three things, and the ruling's item 10 question. Then the advisor rules the words once.
 
 Read the last amendment first.
+
+## Amendment 19 — 2026-11-29 — the custodian's: the reviewer's read part at 24c8d76b, ADV-2026-11-29-14 and its measurement carried; the architect's read part dispatched: references only
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's read part** at 24c8d76b0640dd366788da990e0ad5413de995c5 is filed at `state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-reviewer-read-part.md`. It gives no verdict. Its findings are EV-1 (the two dependency lines are untargeted), DOC-1 and DOC-2, and its posture lines for Part B's diff, by ADV-2026-11-29-06, say changes nothing for each of the three.
+2. **The ruling** is ADV-2026-11-29-14, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-14-the-reload-keys-ev-1-goes-to-the-human-the-architects-read-part-now-one-measurement-first.md`. EV-1 goes to the human. Until their word, no commit changes the two lines in either direction, E-1's series does not run, the words commit is not made and the piece does not leave draft (its items 1 and 2).
+3. **The measurement** of its item 4 is filed beside the read part, at `state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-windows-only-lines-measurement-worker-report.md`. By the worker's report: with the two lines under the Windows-only table in the working tree, cargo took the lockfile of 24c8d76b with --locked and left it as it stands; the host, all-targets, Linux and macOS graphs, packages and features, equal those of f5b29d89; in the Windows graph the shell's package names both crates. The file was restored and the worktree is clean at 24c8d76b. Nothing was committed, and nothing here chooses the form.
+4. **The architect's read part** at 24c8d76b was dispatched, logged at 2026-11-29T17:29:44Z, with its drafts of ADR-037's Amendment 2 and of item 84 with its comment, the posture check for the piece whole and ADV-2026-11-29-04 item 10's question; its sentences on the lockfile and on features stay open until the human's word (ADV-2026-11-29-14 item 3).
+5. **Next:** the advisor's draft for the human from the read part and the measurement (its item 5); the architect's read part; then the human's word on EV-1. DOC-1 and DOC-2 go with the words commit (its item 6).
+
+Read the last amendment first.
