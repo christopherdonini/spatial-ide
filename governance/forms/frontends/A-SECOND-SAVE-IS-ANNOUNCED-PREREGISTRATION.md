@@ -455,3 +455,124 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 4. **The ceiling** is restated to 280 changed lines over 7 files before this commit, under ADV-2026-11-26-25 item 10 (§7).
 5. **The finding for milestone 5's second part** (ADV-2026-11-26-25 item 6; §9c) is in the summary of the PLAN node `shell-migration-milestone-5`, from 97fe4f313c1157ffad147a7fcd48d1f8fd2bdd19.
 6. **No span hashes.** The form writes its code lines in words and cites its forms and documents by section (its Authority and Drafted by lines). It has no `path:line` cite to hash: verify-cites's recognizer, run by script over the whole text, found none, and neither did a scan for bare `:n`.
+
+## Amendment 2 — 2026-11-27 — the custodian's: the base under ADV-2026-11-27-08 item 4, before any code
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-27-08 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-08-readings-on-363-and-366-right-the-build-gates-of-the-identity-route-and-b-in-two-parts-a-starts-on-pr-as-head-the-order-for-the-places.md`), item 4, replaces the sentence of ADV-2026-11-26-08 item 3 that made A's code wait for PR A's reviewer's second attempt. A is built on PR A's present head with PR 365's present head in, under the five conditions of ADV-2026-11-26-24, commit T first (ADV-2026-11-26-25). A head of either that moves comes in by a merge commit, with the reviewer's narrow read (ADV-2026-11-27-08 item 2).
+2. **What changes, with no line edited.** The Base line at the form's head, §9a's Base and Runs, the stops on the code and the runs, and §8 item 12 no longer wait for PR A's reviewer's second attempt: "Once PR A's reviewer has passed its second attempt" and "no code before PR A's reviewer has passed its second attempt" no longer hold A's code.
+3. **The base.**
+   - By `git merge-base --is-ancestor`, PR A's head d6c2daf69eb500027197945f5a4302f0508e0f69 does not hold PR 365's head 639a96cc25873c99d606b4d75541bd8f3de37543.
+   - The custodian merged 639a96cc25873c99d606b4d75541bd8f3de37543 into d6c2daf69eb500027197945f5a4302f0508e0f69 on the branch `cut/a-second-save-is-announced`, at f64fac32f3c75da5b4ea57e5b38eee89b92ec22a, with no conflict. That commit is the base.
+   - By git, the patch-id of `git diff d6c2daf6 f64fac32` equals that of `git diff 2095a7ac 639a96cc`: PR 365's commits since the head PR A held, 8 files, 36 insertions and 22 deletions.
+   - By git, the patch-id of `git diff 7dbf2f3e f64fac32` equals that of `git diff 806ad308 d6c2daf6`: from the read checkout's merge, which the form gates read, the base differs by PR A's own move only. 7dbf2f3e is still never the base.
+4. **The custodian's reading, sent to the advisor.**
+   - §9a's "A makes no merge of PR 365 of its own" is read as the worker's rule. The custodian's merge before any code, recorded here, is how PR 365's present head is in.
+   - The worker's `--is-ancestor` check reads 639a96cc25873c99d606b4d75541bd8f3de37543 against f64fac32f3c75da5b4ea57e5b38eee89b92ec22a.
+   - The reviewer's narrow read of this merge (ADV-2026-11-23-15 item 4) comes before A's build gates, in a reviewer's place.
+5. **The order.** A's code comes in the places' order (ADV-2026-11-27-08 item 5): after B's read parts, or earlier in a place that the cap on the strongest model keeps free, if its worker's class allows it. Only record commits stand between the base and commit T (§9a).
+6. **What stands.** No app start before the port is free and the tester's start is filed; E-A1's run at T as soon as it is; and the stop if that run ends green, or red for another reason (§9a's Runs; ADV-2026-11-26-24 item 2).
+
+## Amendment 3 — 2026-11-27 — the custodian's: ADV-2026-11-27-09, before any code
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-27-09 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-09-as-base-is-the-custodians-merge-f64fac32-no-narrow-read-before-as-code-the-suites-at-the-base-first.md`), items 1 and 2: the merge f64fac32f3c75da5b4ea57e5b38eee89b92ec22a stands as A's base, and Amendment 2 item 4's reading of §9a is right.
+2. **Replaced, with no line edited** (its item 1). §9a's first bullet, and §8 item 12's clause on PR A's reviewer's second attempt, are replaced by ADV-2026-11-27-08 item 4 (Amendment 2 items 1 and 2). `<base>` in §7's counting command is f64fac32f3c75da5b4ea57e5b38eee89b92ec22a.
+3. **No narrow read of the merge is owed** (its item 2). Amendment 2 item 4's third bullet is replaced by these:
+   - Before A's first code commit, the suites that start no app run green at f64fac32f3c75da5b4ea57e5b38eee89b92ec22a, and an amendment records them.
+   - A's build gates read A's own diff from f64fac32f3c75da5b4ea57e5b38eee89b92ec22a. The reviewer's gate also says whether any of A's lines meets one of the eight files that PR 365's commits since 2095a7ac471d2441fd8e054a448d334c7bcde455 change: `KNOWN-LIMITATIONS.md`, `frontends/shell/MANUAL-WALKTHROUGH.md`, `frontends/shell/e2e/README.md`, `frontends/shell/e2e/colour-refill.mjs`, `frontends/shell/src/App.tsx`, `frontends/shell/src/canvas/WorkingCanvas.test.ts`, `frontends/shell/src/canvas/WorkingCanvas.tsx`, `frontends/shell/src/residency/candidateArmSession.ts`.
+4. **PR 365's head into PR A** is PR A's own merge, on PR A's branch, once PR 365's series has settled that head (ADV-2026-11-27-08 item 2). PR A's reviewer reads it. A then takes PR A's head in by a merge commit.
+5. **A's code is not held.** It starts in its turn, commit T first (ADV-2026-11-26-25; ADV-2026-11-26-24).
+
+## Amendment 4 — 2026-11-27 — the custodian's: the suites at the base, green, before any code
+
+*References and hashes only. Nothing above is edited.*
+
+1. **What Amendment 3 item 3 asks for.** Its first bullet: the suites that start no app run green at f64fac32f3c75da5b4ea57e5b38eee89b92ec22a, and an amendment records them before A's first code commit. This is that amendment.
+2. **The run.** The worker's report is filed at `state/consults/2026-11-27-a-second-save-is-announced-base-suites-worker-report.md`. Every run exited 0 at f64fac32f3c75da5b4ea57e5b38eee89b92ec22a:
+   - the shell's typecheck and tests (132 files, 1669 tests, none failed);
+   - `cargo test --locked` for spatial-engine (491 passed, 20 ignored), spatial-kernel (521 passed, 48 ignored) and spatial-skp (63 passed);
+   - `cargo fmt --check` in the workspace and in the shell's src-tauri;
+   - `cargo clippy --workspace --locked --all-targets`, which exited 0 with warnings and no `-D`.
+   No app, dev server or e2e suite was started.
+3. **Next.** A's code, commit T first, in its turn (Amendment 2 item 5, Amendment 3 item 5). Only record commits stand between the base and commit T (§9a).
+
+## Amendment 5 — 2026-11-27 — the custodian's: A's code, built with no app
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The build.** The worker's report is filed at `state/consults/2026-11-27-a-second-save-is-announced-build-worker-report.md`. The branch cut/a-second-save-is-announced is at dab4e9d3b45f487d9e0af2531030104a6dd5b761. Its four commits from f64fac32f3c75da5b4ea57e5b38eee89b92ec22a, in order:
+   - T, 6ccd00d011b9765504c9e088c1354f530827491f: the tests alone;
+   - P, 4184d0850b059d38cca5b0a40f2308004b624bdb: the code;
+   - 65981cb71d28694c04d260ab7ff912595185edac: the seven walkthrough spans and the e2e README sentence;
+   - dab4e9d3b45f487d9e0af2531030104a6dd5b761: the mutations recorded beside their tests.
+2. **T's reds** (the worker's account). CV-K1, SP-T1, SP-T2 and A-A1 each failed at an assertion before T was committed, not at an import, type or reference error. E-A1 was not run, because it starts the app; `node --check` passed on it. Its step 1b's text is the same at T and at the head.
+3. **The mutations** M-A1, M-A2, M-A3, M-A5, M-A6 and M-A7 were observed at 65981cb71d28694c04d260ab7ff912595185edac. Each failed where §4 predicts (the worker's account). M-A3 and M-A5 failed further tests too, recorded beside them as "Also failed".
+4. **§7.** `git diff --numstat f64fac32...dab4e9d3` gives 267 changed lines over the seven code and test paths, under the ceiling of 280, with no class 8. The other two paths are the records of §4, `frontends/shell/MANUAL-WALKTHROUGH.md` and `frontends/shell/e2e/README.md`. Nothing else is changed, so there is no class 9.
+5. **The suites at the head** that start no app all exited 0: the shell's typecheck and tests (132 files, 1673 tests), the `node --test` scripts suite, `verify-cites` and `verify-quotes`.
+6. **Departures** (the worker's account):
+   - One push ran inside a compound call, after T.
+   - Several hold lines began with a read before the `cd`.
+   - One mutation's apply ran once outside its run, while the records were being edited. It was reverted, and the product files were clean at every commit.
+7. **At the advisor:**
+   - whether `KNOWN-LIMITATIONS.md` line 511 at the base is a reader under I3. The worker judged it not one, and said a ruling that it is one is a stop;
+   - whether A's build gates take two parts, as ADV-2026-11-27-08 item 3 holds those of the identity route and B.
+8. **Next:** E-A1 at T and at P in A's port turn (ADV-2026-11-27-11 item 4), and the build gates as the advisor rules.
+
+## Amendment 6 — 2026-11-27 — the custodian's: ADV-2026-11-27-18, before either build gate
+
+*References and hashes only. Nothing above is edited.*
+
+1. **I3's search** (the worker's report, filed under Amendment 5). The four lines' words have readers only inside §0.2 and §4's list. One prose mention stands outside both: `KNOWN-LIMITATIONS.md` line 511 at f64fac32f3c75da5b4ea57e5b38eee89b92ec22a, in item 62's paragraph. The worker judged it not a reader and edited nothing.
+2. **The ruling** (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-18-as-two-questions-known-limitations-line-511-not-a-reader-under-i3-as-build-gates-in-two-parts.md`, item 1). Line 511 is not a reader under I3, and nothing stops. `KNOWN-LIMITATIONS.md` stays untouched by this piece. The reviewer's read part says, in one line, whether the sentence holds against the built line.
+3. **The build gates run in two parts** (item 2), as ADV-2026-11-27-08 item 3 has them for the identity route and B:
+   - **The read part, now:** the reads and runs that item 2 names, none of which starts the app.
+   - **The run part, after the port:** E-A1 at T, red at E-A1 alone, and E-A1 at P, green. A's runs are last in ADV-2026-11-27-11 item 4's order.
+   - **No verdict** and no gate-log row is given before the run part.
+   - **Corrections:** a finding of the read part is corrected before the run at P. The run at T is made at T as it stands.
+   - **The stop** of ADV-2026-11-26-24 item 2 stands for the run at T.
+   - **Differing words:** where the gates give different words for one place, both go to the advisor before the words commit.
+   - §9's suites line for `node e2e/conditions.mjs` changes in time only, as the run part's, as ADV-2026-11-27-08 item 3 has it for the other two forms. Every other suite stays green before the read part, as Amendment 5 item 5 records.
+4. **Next:** the two read parts, then E-A1 at T and at P in A's port turn, then the run parts.
+
+## Amendment 7 — 2026-11-27 — the custodian's: both read parts and ADV-2026-11-27-20, before the correction commit
+
+*References and hashes only, except the architect's sentence in item 3, which the ruling places here. Nothing above is edited.*
+
+1. **The read parts and the ruling.** Both read parts at dab4e9d3b45f487d9e0af2531030104a6dd5b761 are filed with no gate-log row:
+   - the architect's at `state/consults/gates/2026-11-27-a-second-save-is-announced-build-gate-architect-read-part.md`;
+   - the reviewer's at `state/consults/gates/2026-11-27-a-second-save-is-announced-build-gate-reviewer-read-part.md`.
+   The ruling is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-20-as-four-questions-f1-a-finding-the-architects-pair-sp-t1s-name-recorded-now-the-reviewers-words-for-the-wait-the-m-a3-pair.md`.
+2. **F1** (its item 1), **class 9: a scope addition on this ruling.** Step 3's check "each .save-notice is once in the DOM" in `frontends/shell/e2e/conditions.mjs` also requires the row to be a saved line, by item 1's pair.
+   - §4's sentence is not edited.
+   - E-A1's block is not touched.
+   - No new mutation is owed, since the predicate is step 1's.
+3. **SP-T1's name** (its item 2), **class 2: a deviation from the preregistered name.** The test is not renamed, and §4's line is not edited.
+   - The architect's sentence, byte-copied from its filed read part: SP-T1's `it` name at T and at the head reads `answered` where §4's preregistered name reads `answer`; the test is SP-T1, and no assertion differs.
+   - The whole name, as the test carries it at the head (`frontends/shell/src/project/saveProject.test.ts`, line 175): `SP-T1: two confirmed saves of one open answered saved lines that differ, each carrying its own save's fact`.
+   - The reviewer's note on `verify-test-claims`'s recognizer is a finding for after the tag.
+4. **The wait** (its item 3). Item 3's two pairs apply, in the reviewer's words: the C-E2 entry of `frontends/shell/e2e/README.md`, and header line 14 of `frontends/shell/e2e/conditions.mjs`.
+   - Lines 142 and 147 lie inside E-A1's block and are not edited. They keep the words "a whole second past", which mean the wait as the two New texts describe it.
+   - The same reading holds for §4's own sentence on the wait.
+5. **The two M-A3 OBSERVED lines** (its item 4). Item 4's pair applies once in `frontends/shell/src/project/saveProject.test.ts` and once in `frontends/shell/src/App.conditions.test.tsx`.
+6. **The correction commit** (its item 5) holds items 2, 4 and 5 above and nothing else.
+   - The count at the corrected head, by §7's command, goes into the next amendment. The ceiling is 280.
+   - The run part reads those items at the corrected head, and step 3's record line in the run at P.
+   - The run at T is made at T as it stands.
+7. **The reviewer's three departures** (its item 6) are accepted, and the closing amendment records them as the reviewer disclosed them.
+8. **Next:** the correction worker; then E-A1 at T and at P in A's port turn; then the run parts.
+
+## Amendment 8 — 2026-11-27 — the custodian's: the correction commit, at 38e9209d, and §7's count at it
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The correction commit** is 38e9209db45d9b00063b2801381554d57f330fa7, over dab4e9d3b45f487d9e0af2531030104a6dd5b761.
+   - It changes 4 files, 5 lines added and 5 deleted: `frontends/shell/e2e/README.md` 1/1, `frontends/shell/e2e/conditions.mjs` 2/2, `frontends/shell/src/App.conditions.test.tsx` 1/1, `frontends/shell/src/project/saveProject.test.ts` 1/1.
+   - It holds Amendment 7 items 2, 4 and 5 and nothing else.
+   - The worker's report is filed at `state/consults/2026-11-27-a-second-save-is-announced-correction-worker-report.md`.
+2. **§7's count at the corrected head,** by §7's command (`git diff --numstat f64fac32...38e9209d --` over the seven paths; no merge commit lies in the range): 237 lines added and 30 deleted, 267 over 7 files. The ceiling is 280, so there is no class 8.
+3. **E-A1's block** at 38e9209d, from the line starting `  // 1b.` up to the line starting `  // 2. The write`, excluded: sha256 bafadedc8a3576d73ba23f4c8a84a3c8ec753927f971a7e128390a3a19f821eb, the same as at T and at dab4e9d3. Lines 142 and 147 are unchanged.
+4. **The worker's checks at the head:** `node --check` of `conditions.mjs`, the shell's typecheck and tests (1673 passed), verify-cites, verify-quotes, verify-test-claims and verify-mutation, all exit 0.
+5. **Next,** in A's port turn: E-A1 at T as it stands, and at P at 38e9209d. Then both gates' run parts read Amendment 7 items 2, 4 and 5 at 38e9209d, and step 3's record line in the run at P.

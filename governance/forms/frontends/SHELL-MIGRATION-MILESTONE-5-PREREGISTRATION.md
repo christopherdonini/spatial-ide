@@ -2041,3 +2041,190 @@ Each exits 0 when all checks pass, 1 when one fails (step 4's wait for the old c
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 13 — 2026-11-27 — the custodian's: Amendment 12's unit-test parts built at d6c2daf6, no e2e run (ADV-2026-11-26-19 item 3; ADV-2026-11-27-02 item 3 (b))
+
+*References and hashes only. Nothing above is edited. Every run of C-E1 and C-E2 still waits for port 5180.*
+
+1. **The head** is d6c2daf69eb500027197945f5a4302f0508e0f69 on `cut/shell-migration-milestone-5-pr-a`, five commits on 806ad30843269f8012ec1d89f0224703a8078ad7 by a worker (Sonnet): items 2 to 4 in one commit (D-4's pairs copied by script, each Old found once), C-U6b, its mutations' record, N8-G, its mutations' record.
+2. **The mutations,** each observed red where Amendment 12 predicts and recorded beside its test: M12-1 and M12-4 (C-U6b, its new-id and dismissal assertions), M12-2 and M12-3 (N8-G, assertions T and C).
+3. **The suites at the head:** the shell's typecheck exit 0 and npm test exit 0, 1669 tests passed.
+4. **What is owed:** the runs of C-E1 and C-E2 after port 5180 is free, then the reviewer's second attempt (ADV-2026-11-24-14 item 7), then piece A's code (ADV-2026-11-26-08 item 3). The identity route took this head in (its Amendment 10).
+
+Read the last amendment first.
+
+## Amendment 14 — 2026-11-27 — the custodian's: one line under ADV-2026-11-27-32
+
+*References only. Nothing above is edited.*
+
+1. **Class 2** (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-32-the-two-hooks-caller-lines-b-alone-brings-both-current-after-it-takes-main-in.md`, item 5): `e2e/conditions.mjs` calls the save hook `e2eSaveProjectToFolder`, and the declaration at this piece's head does not name it. The piece B (`reload-ends-the-old-pages-opens`) names the file under that ruling, and this piece does not edit the line.
+
+## Amendment 15 — 2026-11-27 — the architect's, before PR B's code: the §0.3 re-sweep for PR B by reading at d6c2daf6; two existing tests join PR B's Scope (class 9); J-E1's start under N-2; the moved cites (class 3); App's predicted overrun (class 8)
+
+*Written by the architect before any code of PR B and before any run of a J test. Every "`path`, line N at d6c2daf6" below is read at d6c2daf69eb500027197945f5a4302f0508e0f69 on `cut/shell-migration-milestone-5-pr-a`, a branch commit; no span is pinned by hash. It is made by reading alone: no suite was run (item 12, OPEN-B3).*
+
+1. **Authority.** ADV-2026-11-27-37 item 6 (c) (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-37-the-recovery-offers-base-c1-with-b-merged-in-its-recover-open-counted-adr-037-amendment-1-the-posture-check-the-places.md`); ADV-2026-11-26-25 item 6, the finding for this part (`state/directives/2026-11-26-advisor-ruling-adv-2026-11-26-25-a-form-open-a1-to-a8-the-time-of-the-save-on-every-first-line-seven-walkthrough-spans.md`); Amendment 11 item 5 (PR B's re-sweep before PR B's code). These are the advisor's rulings under the human's delegation of 2026-11-13, not the human's words.
+
+2. **The base** is PR A's head d6c2daf69eb500027197945f5a4302f0508e0f69 (Amendment 4 item 11; ADV-2026-11-27-37 item 6 (c)). How a later head of PR A comes in is OPEN-B3.
+
+3. **The §0.2 interfaces PR B is written against, at d6c2daf6.** None differs in shape (no I4); the cites move (class 3):
+   - `ScanState` and `isScanInFlight`: `frontends/shell/src/App.tsx`, lines 454-461 and 534-536 at d6c2daf6; `scanLivenessText`, lines 558-567.
+   - FilterPanel's Cancel: `frontends/shell/src/filter/FilterPanel.tsx`, lines 28 and 120-121 at d6c2daf6.
+   - App's inline Cancel handler, moved whole into `handleCancelScan` (§2.4): `App.tsx`, lines 2327-2396 at d6c2daf6; its candidate branch lines 2372-2388, its baseline branch lines 2389-2395.
+   - `ExportRunReport`: `frontends/shell/src/publish/PublishPanel.tsx`, lines 33-41 at d6c2daf6; reported at lines 403-408 (prepare) and 518-521 (execute); the destination path registers no token (lines 449-453).
+   - App's runs: the ref at `App.tsx` line 1283 at d6c2daf6; §2.4's two mirror sites are the set at line 1300 and the delete at line 1309; the ask's call is line 1343, inside `answerOpenAsk` (lines 1330-1347).
+   - Labels: PublishPanel's Cancel and Cancelling, `PublishPanel.tsx` line 727 at d6c2daf6; the S-12 statement, `frontends/shell/src/console/surfaceRegistry.ts` line 329 at d6c2daf6; `ACTIVITY_TABS`, `frontends/shell/src/layout/contributions.ts` lines 41-46 at d6c2daf6, rendered by `StudioLayout.tsx` lines 457-463, so StudioLayout.tsx is not edited.
+   - The Table is shown only with its tab selected (`StudioLayout.tsx`, lines 175-176 at d6c2daf6) and its load ends when hidden (`frontends/shell/src/table/TableTab.tsx`, lines 63-67 at d6c2daf6).
+   - The relinquished statement J-A1 and J-E1 compare with: `frontends/shell/src/residency/residencyStatus.ts`, line 462 at d6c2daf6.
+   - Not named in the form, unchanged by PR B: the run record's `cancelChosen` and `end` (`App.tsx`, lines 138-143 at d6c2daf6) and the late-cancel statement (`frontends/shell/src/feature/OpenDuringExportAsk.tsx`, lines 26-34 at d6c2daf6).
+   - I8 is read for PR B as: PR A's change is the base, not an invalidator.
+
+4. **Declared selector list for PR B.** e2e: none (the suites read Activity's tabs by id; `e2e/layout.mjs`'s Tab walk, lines 193-224 at d6c2daf6, counts regions). Unit: `frontends/shell/src/layout/StudioLayout.test.tsx`, lines 24-42 (the `Slots` literal lacks `activity.jobs`, a `tsc` error) and line 371 (the tab list) at d6c2daf6; `frontends/shell/src/App.table.test.tsx`, line 206 at d6c2daf6 (the tab list).
+
+5. **Scope, class 9 on the seam rule, declared before their code.** PR B's Tests (§2.6) gain two existing files:
+   - `frontends/shell/src/layout/StudioLayout.test.tsx`: `NO_SLOTS` gains `"activity.jobs": null`; the tab-list case expects Jobs after Problems, with its comment. No other line changes.
+   - `frontends/shell/src/App.table.test.tsx`: the expected tab list gains Jobs. No other line changes.
+   - Declared unchanged for them (§5): every other case of both files.
+   - **Mutation M15-1:** in `contributions.ts`, put Jobs before Problems in `ACTIVITY_TABS`. Expected failure: both tab-list assertions. Observed and recorded as a dated line beside the StudioLayout case (§4, "How a mutation is observed").
+
+6. **§2.4 at this base, declared.**
+   - The Jobs export Cancel calls `run.cancel()` once and never sets `cancelChosen`. The late-cancel statement stays the ask's alone, as its own comment says (`OpenDuringExportAsk.tsx`, lines 14-17 at d6c2daf6). An execute cancelled from Jobs that ends in a bundle anyway shows no statement in Jobs. That needs the cancel to land within one request round trip (the same comment), a case named in the JobsTab comment and not tested.
+   - `handleExportRunning` and `answerOpenAsk` keep every existing line byte for byte; the mirror adds lines beside lines 1300 and 1309 at d6c2daf6. The recorded mutations of `App.selection.test.tsx` name lines there (line 1103 at d6c2daf6).
+   - S-2, S-7, S-8, S-9 and S-11 (ADV-2026-11-23-30 item 1) live in `jobs.ts`, copied by script from the ruling; `contributions.ts` imports S-2 from it. No constants file is added.
+   - On the shipped arm the scan row shows S-8 alone: the candidate session dispatches only `issued` and `reset` (`candidateArmSession.ts`, lines 624-633 at d6c2daf6), for which `scanLivenessText` is null. The liveness text reaches the row on baseline only; J-R1 covers the digit clause.
+
+7. **Tests.** The J rows are §4's as Amendment 2 leaves them, with each one mutation there. Three declarations, no row edited:
+   - **J-A1 and J-A2's harness.** The PublishPanel stand-in keeps the `onExportRunning` that App passes, as `App.table.test.tsx` does (lines 97-102 at d6c2daf6). The test calls it with a report of `ExportRunReport`'s real shape. The module is already mocked by the harness, so this is not I5. J-A2 observes "releases the consumer" through the Table's first scope, which issues again once `ended` resolves, as the table suite observes `exportHeld`; it does not use a spy.
+   - **J-E1's start, under N-2 (Amendment 4).** In place of the pan (H6), the step waits for the settle and applies the slow predicate through the Filter panel, as `e2e/filter-panel.mjs`'s FIND' does on the shipped arm (lines 304-334 at d6c2daf6). It then waits for `button.filter-cancel` and the Jobs scan row, and goes on as Amendment 2's J-E1 row. Why: FIND' shows that the predicate's scan of the 4,000,000-feature fixture runs long (its bound, lines 336-349 at d6c2daf6), while a fill after a pan has no recorded duration. H6 is then not tested; it is neither confirmed nor refuted. Operator step 4 already filters (Amendment 2, E-1 item 5). Any status other than the statement at `residencyStatus.ts` line 462 at d6c2daf6 FAILS the step.
+   - **J-E2.** If the export row is gone before the click, the run is VOID (exit 2), never a PASS, as `e2e/admission-remediation.mjs` reports a fast open (line 655 at d6c2daf6).
+
+8. **§7, not edited.** Predicted at the count:
+   - B-P: jobs ~110 (120), JobsTab ~150 (170), contributions ~3 (5), surfaceRegistry ~2 (6), styles.css ~30 (40) and package.json 1 (1) hold. **App ~185 against 150, class 8:** the 70-line move counts about 140 under numstat, as the form gate's attempt 1 named it under "Ceiling risk", plus the mirror, the slot and the imports.
+   - B-T: jobs.test, JobsTab.test and App.jobs.test within 260, 230 and 400. The two files of item 5 have no ceiling of their own, so their ~6 lines are class 8 against 0 (as Amendment 12 item 7 reads such files).
+   - B-E: jobs.mjs within 420 plus 60.
+   - PR B: about 1,850 against 1,862. Any overrun is class 8 in PR B's closing amendment.
+   - Records, outside the count: walkthrough ~14 of 120, e2e/README ~6 of 40, KNOWN-LIMITATIONS ~6 of 50 (OPEN-B2 (b) adds ~5).
+
+9. **KNOWN-LIMITATIONS.** KL-B and KL-C land with PR B (Amendment 9 item 6), in ADV-2026-11-23-30 item 2's words, at the numbers of item 10. Each has a source comment naming, by symbol, where the code does each clause. The build's gates check each clause, and the advisor compares the words byte for byte at the merge check.
+
+10. **Part and numbers.** Part AF, rows AF4 and AF5 before AF6, and their Result log lines before AF6's (`frontends/shell/MANUAL-WALKTHROUGH.md`, lines 2075 and 2091 at d6c2daf6), from §9's steps 4 and 5 as Amendment 2 leaves step 4. AF6 gains S-2, S-7, S-8, S-9 and S-11. The S-12 row text that AF6 shows changes to the widened tab list. KL-B's and KL-C's numbers are the next unused under rule (00a) over the base and every unmerged branch, named by the custodian by script at this amendment's filing and checked again before their commit.
+
+11. **The row-filter paragraph (§9a).** No note is added. Its correction speaks of v0.1.0. At d6c2daf6 a tile dropped on a refused mint ends its work (`frontends/shell/src/streaming/tileViewportStreamManager.ts`, lines 1004-1007 and 1032-1036; `candidateArmSession.ts`, lines 1083-1086 at d6c2daf6). The Jobs scan row uses FilterPanel's predicate exactly. Limit: other paths were not traced.
+
+12. **OPEN-B1 to OPEN-B4** go to the advisor with this amendment. No code of OPEN-B1 (b) or (c), or of OPEN-B2 (b), before its ruling (I7). Under OPEN-B1 (b), the scope additions there are declared by this item and bind only on that ruling.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 16 — 2026-11-28 — the custodian's: ADV-2026-11-27-42 carried (OPEN-B1 to OPEN-B4), the KNOWN-LIMITATIONS numbers named
+
+*References only. Nothing above is edited.*
+
+1. **Amendment 15** is the architect's, appended byte for byte from its draft `state/drafts/2026-11-27-shell-migration-milestone-5-second-part-pr-b-form-on-pr-a-head-architect-draft.md`: the text between the two four-backtick fences of its section 2 (9600 bytes with its final newline, sha256 2c7849ce3c95ae4d8c6a8c4d79d4cbf712c1dced92611dab7f1dc0190191b73a). Its cites are read at d6c2daf6, a branch commit, as its italic line says.
+2. **ADV-2026-11-27-42** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-42-milestone-5-second-part-open-b1-b-in-pr-b-open-b2-b-in-the-advisors-words-open-b3-b-open-b4-a-amendment-15-appended-as-drafted.md`. Its words are the advisor's under the delegation of 2026-11-13, not the human's.
+3. **OPEN-B1: (b), in PR B** (item 1). Within urgency 3 only, the notices of the route raised most recently come first, and each route keeps its own raise order. It is class 9 on that ruling, declared before code:
+   - Scope: `frontends/shell/src/conditions/conditions.ts`; the new case C-U2b in `frontends/shell/src/conditions/conditions.test.ts`; one App test from the real App in `frontends/shell/src/App.conditions.test.tsx` (an open of a project that raises a notice, then a save, and the top is the save's first line).
+   - Mutations: plain `seq` order fails C-U2b; newest first for every urgency fails C-U2 and C-U2b.
+   - Ceiling: 1,862 plus the about 80 lines this adds (about 10, 30 and 40), so 1,942, and at most 1,950. That is not class 8. The overrun predicted for App's own row (Amendment 15 item 8) stays class 8 at the count.
+   - The shared path `App.conditions.test.tsx` is met by the order: the a-second-save piece merges first, and PR B then takes main in by a merge commit with the reviewer's narrow read of that file.
+   - The reviewer's read part says whether S-10 and KNOWN-LIMITATIONS items 77 to 79 at the base are still true under the new order.
+4. **The KNOWN-LIMITATIONS numbers** (Amendment 15 item 10; rule (00a)). By script, the highest item number is 80, on cut/shell-scale-display, the only ref with it. It is 75 on main and 79 at PR A's head, and no other unmerged branch has an item above 79 (52 branches read). So KL-B is item 81, KL-C is item 82, and OPEN-B2's new item (item 2 of the ruling, NN) is item 83. The numbers are checked again before their commit.
+5. **OPEN-B2: (b).** Item 83 is the advisor's words in the ruling's item 2, by reference, with NN as 83. Its source comment is the worker's, in the form of items 77 to 79. The build's gates check each clause against the landed code, and a clause the code does not meet goes to the advisor before the words are committed.
+6. **OPEN-B3: (b)** (item 3). PR B's code and its vitest runs go ahead inside holds while the port is held. Its base runs come at the port before any J-E run. A later head of PR A comes in by a merge commit with the reviewer's narrow read, recorded by amendment.
+7. **OPEN-B4: (a)** (item 4). KL-C stands as ruled. The case of a row that still reads Cancel after the ask's choice is named in KL-C's source comment, in the worker's words.
+8. **Next** (items 5 and 6): the reviewer's form gate reads Amendments 15 and 16 alone, before code. Then PR B's code starts on d6c2daf6 when a place is free. Its build gates run in two parts. Its base runs and J-E runs go to the end of the port order, after E-SCALE. It merges after the a-second-save piece, and its pull request stays a draft until PR A is on main.
+
+Read the last amendment first.
+
+## Amendment 17 — 2026-11-28 — the custodian's: the reviewer's form gate (FAIL on E-1), its corrections, the shared paths met, item 83 to the advisor
+
+*The reviewer's corrections and references. Nothing above is edited.*
+
+1. **The reviewer's form gate** on Amendments 15 and 16 (ADV-2026-11-27-42 items 5 and 6), at main 9fca8614 and PR A's head d6c2daf6: FAIL, filed at `state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-form-gate-reviewer.md` (its hand-back's sha256 4304e34d43d4559d77d9faae3ec35802088f4aface0af32d449a43eef9de5556). It has no Correctness finding, one Evidence finding (E-1, on the architect's words in Amendment 15 item 7) and Documentation findings D-1 to D-7. Each correction changes the form only and applies with no re-gate (§31). Items 2 to 8 are the reviewer's words, not the human's or the advisor's, copied by script from that report, with its escaped backticks written as backticks.
+2. **E-1** (for Amendment 15 item 7's "Why"): Amendment 15 item 7's "Why" cites a bound as a duration: FIND' (`frontends/shell/e2e/filter-panel.mjs`, lines 304-349 at d6c2daf6) waits up to 30 s for Cancel to appear and up to 180 s for the scan to end, and records no duration. The one measurement is the fixture's own (`kernel/tests/manual_walkthrough_fixtures.rs`, lines 677-694 at d6c2daf6): 962.5 ms to the first batch in the engine alone, a lower bound on the app's scan. Whether the Jobs Cancel is clicked before that scan ends is not established before J-E1 runs, and a fill after a pan has no recorded duration either.
+3. **D-1:** §7's count for PR B reads `<base>` as d6c2daf6 until PR B's first merge commit, and from then as the commit its last merge commit took in (a later head of PR A, or main), so no line that came in by a merge is counted.
+4. **D-2** (for Amendment 16 item 3's ceiling bullet; the reviewer's reading of ADV-2026-11-27-42 item 1 is taken): The three files of item 3 have no §7 ceiling of their own: their lines are "the lines this adds" (ADV-2026-11-27-42 item 1) and are not class 8 against 0; the count is read against 1,862 plus those lines, never above 1,950, and 1,942 is the prediction.
+5. **D-3** (for Amendment 16 item 3's mutations bullet): C-U2b, before its code: after `opened(R)`, two reopen notices (ordinals 0 and 1) raised one by one, a stream-terminal refusal, then one save-notice batch of two lines; `ordered` gives the refusal, the save's two lines in their order, then the two reopen notices in theirs. The App test is C-A8: `h.reopen(openedWithNotice())`, then a save through `e2eSaveProjectToFolder`; the strip's first element is the save's first line, and Problems lists the `.reopen-notice` after the top row. Plain `seq` order fails {C-U2b, C-A8}; newest first for every urgency fails {C-U2, C-U2b}.
+6. **D-4** (added to Amendment 16 item 3's opening): The order is made in `ordered` alone (`conditions.ts`), which `attentionOf` and `ProblemsTab` both call (`App.tsx` line 937, `ProblemsTab.tsx` line 16 at d6c2daf6), so the strip and Problems follow one order and S-10 holds.
+7. **D-5:** Amendment 15 items 3 and 7 cite `residencyStatus.ts` line 462 at d6c2daf6: that line is `relinquishedText`'s signature, and the statement is line 463 at d6c2daf6.
+8. **D-6:** Also carried by reference: ADV-2026-11-27-42 item 1's last sentence, item 2's last bullet and item 6's fourth bullet.
+9. **D-7, the shared paths the amendments do not name** (that report's check 5), each met as ADV-2026-11-27-42 item 1 meets `App.conditions.test.tsx`:
+   - With cut/shell-scale-display (PR 368): `layout/contributions.ts`, `layout/StudioLayout.test.tsx`, `styles.css` and `App.tsx`. PR 368 merges before PR B, and PR B then takes main in by a merge commit with the reviewer's narrow read of those files.
+   - With cut/a-second-save-is-announced: walkthrough Part AF. That piece merges first (Amendment 16 item 8), and the same narrow read covers Part AF.
+   - `App.tsx`, with each other branch that report names for it: whichever of PR B and that branch merges second takes main in by a merge commit with the reviewer's narrow read of `App.tsx`.
+10. **KNOWN-LIMITATIONS item 83** (that report's section for the advisor): a clause of ruled text read as untrue notice by notice. It goes to the advisor unreworded, under Amendment 16 item 5. PR B's code starts; item 83's words are not committed before the ruling.
+11. **Next:** PR B's code on d6c2daf6, with C-U2b and C-A8 as item 5 declares them. Its build gates run in two parts, and its pull request stays a draft until PR A is on main.
+
+Read the last amendment first.
+
+## Amendment 18 — 2026-11-28 — the custodian's: ADV-2026-11-28-03 filed, item 83 in the advisor's words
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-11-28-03 is filed at `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-03-milestone-5-pr-b-known-limitations-item-83-in-the-advisors-words-notices-ordered-by-kind-item-1-stands.md`. It answers Amendment 17 item 10: the reviewer is right. Item 83's words are its item 2's fence, byte for byte, in place of the fenced text of ADV-2026-11-27-42 item 2 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-42-milestone-5-second-part-open-b1-b-in-pr-b-open-b2-b-in-the-advisors-words-open-b3-b-open-b4-a-amendment-15-appended-as-drafted.md`). ADV-2026-11-27-42 item 1 stands: notices are ordered by route.
+2. **The rest of ADV-2026-11-27-42 item 2 stands** (ADV-2026-11-28-03 item 3): the source comment is the worker's; the build's gates check each clause of item 83 against the landed code; a clause the code does not meet goes to the advisor before the words are committed. A later piece that adds a fourth kind of notice changes the item, and that goes to the advisor.
+3. **Amendment 17 item 9's first bullet** is read with ADV-2026-11-28-03 item 4: PR 368's place among the later pieces is the custodian's order, not a ruling. If PR 368 is not on main at PR B's turn, the second of the two to merge takes main in by a merge commit, with the reviewer's narrow read of each shared file.
+4. **Next:** PR B's code on d6c2daf6. Item 83 lands with ADV-2026-11-28-03's words, and the advisor compares it with that file at the merge check.
+
+Read the last amendment first.
+
+## Amendment 19 — 2026-11-28 — the custodian's: PR B's code at e958b913, the worker's report, the read part of the build gates
+
+*References only. Nothing above is edited.*
+
+1. **PR B's code** is pushed at e958b913240d296b7229cd976831b205fc8adbde on cut/shell-migration-milestone-5-pr-b, four commits over d6c2daf69eb500027197945f5a4302f0508e0f69: 0d38b74c (the tests, red), 12f326aa (the code), 9a10d12d (the mutations) and e958b913 (jobs.mjs, written and never run; KNOWN-LIMITATIONS items 81 to 83; Part AF's rows AF4 and AF5). The worker's report is filed at `state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-code-worker-report.md` (its hand-back's sha256 1591f8a1403f532b8ef82a1b874ec340a32245a35a1dfdd2f358957bbfee0c24).
+2. **By that report,** `npm run verify` exited 0 at e958b913 inside a shared hold, and no app, dev server or e2e suite ran. CI at e958b913 on push: Product CI — shell and Ported notices passed. The numstat names no file under `src-tauri/` or `capabilities/`.
+3. **§7 at the count** (the report's table): App.tsx is 155 against 150. That is the overrun Amendment 15 item 8 predicts, and it is recorded as class 8 in PR B's closing amendment, as that item says. The report names no other row over its ceiling. The build gates count §7 by its command.
+4. **Named for the gates, not ruled here:** `jobsFrom`'s third parameter where §2.4 shows two; 12f326aa's edit of J-A2's second test after 0d38b74c, and C-A8's change after its first red; J-A1's check by the status and the row, not a spy; AF4 and AF5's words, which the report calls its draft for the human's sight.
+5. **The read part of the build gates** (ADV-2026-11-27-42 item 6) starts with the architect's, dispatched at e958b913 against main 51f5e1daf1c05dc39e0d3ac94e49657f83bbe47f; its report goes to `state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-build-gate-architect.md`. The reviewer's read part follows when a place is free. The run part comes at the port, after E-SCALE.
+6. **No pull request yet:** PR A has none, and PR B's stays a draft until PR A is on main (Amendment 17 item 11).
+
+Read the last amendment first.
+
+## Amendment 20 — 2026-11-28 — the custodian's: the architect's build gate, the read part (FAIL), its words to the branch, D-1 to the closing amendment
+
+*References only. Nothing above is edited.*
+
+1. **The architect's build gate,** the read part, at e958b913 and main 51f5e1da: FAIL, filed at `state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-build-gate-architect.md` (its hand-back's sha256 4c5e25df000cef3506fd2e57c60c1fa049d57112fc31d104fa5369afe2b230c5). It has two Evidence findings (E-1, E-2), both in test code, and seven Documentation findings (D-1 to D-7). It has no Architecture or Correctness finding. Its words are the architect's, not the human's or the advisor's.
+2. **To the branch, by a worker (Sonnet), each pair copied by script from that report:** E-1 (one line of `App.jobs.test.tsx`), E-2 (three changes of `e2e/jobs.mjs` and the two pairs that follow from it), and D-2 to D-7. J-A1's recorded mutation is observed again at the correction. The gate asks for the reviewer's narrow read of the corrected test lines; the reviewer's read part, at the corrected head, makes it.
+3. **D-1 goes to PR B's closing amendment,** by reference to that report: App 155 against 150, class 8; Amendment 15 item 5's two files, 7 lines against 0, class 8; `jobsFrom`'s third parameter; 12f326aa's edit of J-A2's second test; C-U2b's second mutation failing C-U3 and C-U7 as well; how §4's first text check is read; §2.2's `ordered` sentence read with Amendment 16 item 3.
+4. **For the advisor's sight** (that report's item 83 section): the cap of 63 notices, which item 83 cites only for Problems. No clause is found unmet, so nothing waits on it (ADV-2026-11-28-03 item 3).
+5. **Named, not this piece's:** the passage the moved block in `handleCancelScan` marks verbatim from entry 32. It moved byte for byte; the gate found no source for it under governance/ or state/.
+6. **Next:** the worker's corrected head, then the reviewer's read part there. The run part comes at the port, after E-SCALE.
+
+Read the last amendment first.
+
+## Amendment 21 — 2026-11-28 — the custodian's: the architect's words at 5dbb45f7, J-A1's record at 42859420, the reviewer's read part
+
+*References only. Nothing above is edited.*
+
+1. **The architect's words** (Amendment 20 item 2) are committed at 5dbb45f731e0798a6179e85a9adf595230ce8911, by the worker's script, each old counted once before any write. J-A1's recorded mutation was observed again there, and its record line names that commit at 42859420101bd5d17db7c16eff444a080ec5dd9a. `npm run verify` exited 0 at 42859420 by the worker's report, filed at `state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-architect-words-worker-report.md` (its hand-back's sha256 9852f12c0fe5348890f3ccf0e117a7122c7f6dade4401c927c99ccd406d5f748). By that report, the worker once tried to read a file under a temp folder, which its brief forbade; the read was refused.
+2. **The reviewer's read part** is dispatched at 42859420 against main f0098033e0cf57db5fcf3f7ee9f446fa9f6b9517, read in D:/wt/read-1128b. It is also the narrow read of 5dbb45f7 that the architect's report asks for, and it gives no verdict.
+3. **Item 83** (Amendment 20 item 4): the advisor answers the sight item next (ADV-2026-11-28-05 item 6, filed at `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-05-the-reload-keys-unread-under-part-a-alone-doc-2-as-the-gate-gives-it-one-narrow-second-attempt-of-each-form-gate.md`). Until then item 83 stands as filed, and the reviewer's read part does not wait for it.
+
+Read the last amendment first.
+
+## Amendment 22 — 2026-11-28 — the custodian's: ADV-2026-11-28-06 carried (item 83 gains one sentence for a notice that is not kept)
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-11-28-06 is filed at `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-06-milestone-5-pr-b-known-limitations-item-83-one-sentence-added-for-a-notice-that-is-not-kept.md`. It answers Amendment 20 item 4 and Amendment 21 item 3. Its item 2's fence replaces the fence of ADV-2026-11-28-03 item 2, with NN as 83. The rest of ADV-2026-11-28-03 stands.
+2. **How it lands** (its item 4): one words-only commit on PR B's branch that changes item 83's text and its source comment, and nothing else. The comment's words are the worker's. It names this ruling beside ADV-2026-11-28-03 and adds the three symbols of the ruling's item 3. The item's text is copied by script from the ruling's fence.
+3. **When:** the commit is made after the reviewer's read part (Amendment 21 item 2) has ended, since that part makes and reverts mutations in D:/wt/m5b at 42859420. Neither read part waits for the commit or runs again for it. The reviewer's check of item 83 against ADV-2026-11-28-03's fence is read with this ruling beside it. The advisor compares item 83 with the ruling's file at the merge check.
+
+Read the last amendment first.
+
+## Amendment 23 — 2026-11-28 — the custodian's: the reviewer's build gate, the read part (no verdict), and where its findings go
+
+*References only. Nothing above is edited.*
+
+1. **The read part** is filed at `state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-build-gate-reviewer-read-part.md`. It gives no verdict. No Correctness finding. It is also the narrow read of 5dbb45f7 and 42859420 that Amendment 21 item 2 names.
+2. **E-1** (Evidence; e2e test code in `frontends/shell/e2e/jobs.mjs` and its words in `frontends/shell/e2e/README.md`) and **D-2** (item 82's source comment, words) go to the branch by a worker, copied by script from that report, in one commit. E-1 changes a code line, so the reviewer's run part makes the narrow read of that commit.
+3. **D-1** goes to PR B's closing amendment, beside Amendment 20 item 3: the count at the final head, read by §7's command (1,108 at 42859420, with Amendment 16 item 3's files at 61); verify-mutation's rc 1 at its tool commit and its 8 MISS rows as the tool's checklist reading; and the expectations check 3 records as unobserved.
+4. **Item 83's button count** past the cap (that report's check 6, no words proposed) is answered by the advisor's ADV-2026-11-28-07, filed at `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-07-milestone-5-pr-b-known-limitations-item-83-the-buttons-count-and-a-refusal-past-the-cap.md`. Its item 2's fence replaces the fence of ADV-2026-11-28-06 item 2, with NN as 83; Amendment 22 item 1 is read so. The fence of ADV-2026-11-28-06 item 2 is not committed, and the rest of that ruling stands.
+5. **Item 83's words commit** (Amendment 22 items 2 and 3) is one commit of item 83's text and its source comment, and nothing else. The text is copied by script from the fence of ADV-2026-11-28-07 item 2. The comment's words are the worker's; it names that ruling and, for the two changed clauses, the symbols of the ruling's item 3. It follows the commit of item 2 above. Neither read part runs again for it.
+6. **Item 2's commit** is 4195e92cd51f54be45d294f7c9b02f8df4701cdc: three files, 4 insertions and 4 deletions, each Old counted once before any write; `npm run verify` exited 0 there, by the worker's report filed at `state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-reviewer-words-worker-report.md` (its hand-back's sha256 49d0fd39903dc4aa2fb9d6f86081c1d0ed366709b33ce93a33fa01a14ac3fa46). By that report, it ran a read-only watcher loop while verify ran, which its brief forbade. Item 83's words commit is on top of it: 2aa41daf6a637d0045c6f7c3a0e276c881f13432, KNOWN-LIMITATIONS.md alone, 2 insertions and 2 deletions, by the worker's report filed at `state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-item-83-words-worker-report.md` (its hand-back's sha256 14ec73ccb85cd41c9b9f0dbb26b9acef35896e244c4a78679613f4a54e5228af). PR B's head is 2aa41daf.
+7. **Next:** the run part, after the port has served PR B's base runs and its J-E runs, reading the corrected head.
+
+Read the last amendment first.

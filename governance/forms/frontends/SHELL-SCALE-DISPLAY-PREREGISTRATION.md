@@ -1051,3 +1051,221 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 8 — 2026-11-27 — the custodian's: the base ruling, the base and the heads it holds, the number and the letter, and two readings replaced
+
+*References and git facts only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-27-21, filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-21-shell-scale-displays-base-f64fac32-the-heads-it-holds-numbers-over-every-unmerged-branch-the-architects-narrow-read-before-the-code.md`.
+2. **The base is 530d7b0eff587cce7c71da26295c5dfa2602b63c**, on `cut/shell-scale-display` (items 1 and 2). It is a merge commit with two parents, and no other merge commit was made:
+   - f64fac32f3c75da5b4ea57e5b38eee89b92ec22a, which holds PR 365's head 639a96cc and PR A's head d6c2daf6;
+   - the identity route's head 7fa66a68a811cc20e09bf3251d0cb34d422fc81e, taken in by the merge.
+3. **The comparison** (item 2; ADV-2026-11-23-15 item 4) covers this form's whole list: §7's ten counted files and the three declared outside the count. It was taken at main aca0b05fb358b3f591c66864fed628faed1e7f61. For each `origin/cut/` branch that is in neither main nor f64fac32, it takes `git merge-tree --write-tree` of f64fac32 and the branch's head, then `git diff --numstat` from f64fac32 to that tree over the list:
+   - **the identity route:** one line of `frontends/shell/src/App.tsx`, besides its own limitation lines, its Part AG and its README entry. `App.tsx` is a file on the list, so its head comes in;
+   - **text-id**, which holds the route: beyond the route, only its Part AH and its README entry;
+   - **A:** rows in three existing Parts (the B2-1C, re-link and milestone 5 Parts), and one line of the `conditions.mjs` entry;
+   - **B:** two lines of the `project.mjs` entry;
+   - **PR 366:** eight lines in and seven out of `KNOWN-LIMITATIONS.md`, with no new item number;
+   - **PR 358, PR 359 and the re-link (PR 363):** nothing on the list;
+   - **every other branch:** no file on the list.
+   Rule (00a) counts each walkthrough Part, limitation item and README suite entry as a path of its own. None of those lines touches the new item, the new Part or the `layout.mjs` entry, so only the route's `App.tsx` line asks for a merge.
+4. **The re-link** (item 2, its third bullet). f64fac32 holds the re-link at e4e6493d92ec941425dd6566c0a4ec154c7eb633, the merge-base of f64fac32 and the re-link's head. It does not hold that head, bf11959dc4f4a83bd3ce10de73d8b35062ed7b16. The commits between them change no file on the list, so the current head is not taken in.
+5. **The number and the letter** (item 3). Each is the next unused over the base and over every unmerged branch whose code exists: the `origin/cut/` branches that main does not hold, and f64fac32. The highest limitation number is 79, at f64fac32 and on each branch built on it. The last Part letter is AH, text-id's. So:
+   - the new KNOWN-LIMITATIONS item is **80**;
+   - the new Part is **Part AI**. No branch's walkthrough and no form on main or on a branch names a Part AI.
+6. **The piece's own diff is 530d7b0e to its head** (ADV-2026-11-23-15 item 4). §7's count, the file list, the mutations and both gates are read on that range, by §7's command with `530d7b0e...<head>`.
+7. **The suites that start no app run at 530d7b0e before the code** (item 2), because the base is not f64fac32 itself. The worker's report records them.
+8. **Two readings replaced** (item 5). No filed line is edited:
+   - §9's Overlap, its last bullet ("the build is on the re-link's head" … "The merge follows the re-link's merge."), is replaced by items 1, 2 and 6;
+   - the header's "after the v0.2 tag" no longer holds. No merge into main waits for the tag, and the piece does not go into `release/v0.2` (ADV-2026-11-27-02; the human's approved message of 2026-11-26, item 3).
+9. **The merge** comes after PR 365, PR A and the identity route, and its place among the later pieces is the advisor's at its merge check (item 6). Its PR opens as a draft, and the body names its bases.
+10. **Next:**
+    - the architect's narrow read of §2 at the base, with no verdict and no gate-log row (item 4). Its result goes in the next amendment, and the worker starts after it.
+    - E-SCALE takes the last place on the port, after A's runs (item 7).
+    - Words that no ruling holds go to the advisor before they are committed (item 8).
+
+## Amendment 9 — 2026-11-27 — the custodian's: the architect's narrow read of §2 at the base
+
+*References only. Nothing above is edited.*
+
+1. **The read** (ADV-2026-11-27-21 item 4) is filed at `state/consults/gates/2026-11-27-shell-scale-display-section-2-against-the-base-architect-read.md`, with no verdict and no gate-log row. It read the six files at 530d7b0eff587cce7c71da26295c5dfa2602b63c and the form at main 3bef44e9a439cbc089697826e6ab68edd565d09e.
+2. **What it found:** every §2 item can be built as written at the base, and nothing blocks. The symbols of item 4 still hold as §2 and §4 use them.
+3. **Class 3:** the moved lines are the read's table B.
+   - Each is cited `path:line @ 530d7b0eff587cce7c71da26295c5dfa2602b63c`, with no hash, until a commit on main holds it.
+   - They are adopted by reference, and no filed line is edited.
+4. **Checked by git** (0bcf5434 to 530d7b0e), for files the read did not open:
+   - `App.save.test.tsx`, `e2e/layout.mjs`, `e2e/lib.mjs` and `e2e/export-view.mjs` are unchanged;
+   - `canvas/WorkingCanvas.wiring.test.tsx` gained 159 lines.
+5. **Its item D** is the ids S-1 to S-4, which milestone 5 also uses at the base. It is with the advisor before the code (item 4). Its words are the architect's, and are not adopted here.
+6. **Next:**
+   - the advisor's answer on item D;
+   - then the worker, from 530d7b0e, with the suites that start no app run at the base first (Amendment 8 item 7).
+
+## Amendment 10 — 2026-11-27 — the custodian's: ADV-2026-11-27-23, the string ids named with the form in this piece's comments and test names (class 9)
+
+*Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-27-23, filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-23-shell-scale-displays-string-ids-named-with-the-form-in-its-comments-and-test-names-class-9-in-the-architects-sentence.md`. It answers item D of the narrow read, which is filed at `state/consults/gates/2026-11-27-shell-scale-display-section-2-against-the-base-architect-read.md` (Amendment 9 items 1 and 5).
+2. **Class 9,** a scope addition on that ruling (its item 1). §2 item 7's filed line is not edited.
+   - In this piece, every code comment, test comment and test name that names one of this form's string ids names the form with it: `SHELL-SCALE-DISPLAY S-1` to `SHELL-SCALE-DISPLAY S-4`. This holds in every file the piece writes (its item 2).
+   - Milestone 5's lines are not changed.
+   - This form's own text, Part AI, the KNOWN-LIMITATIONS item and the e2e README keep the bare ids.
+3. **The architect's sentence** (its item 3), byte for byte from the filed read's item D. Only its four cites are written in words at 530d7b0e, with no hash:
+
+````text
+A code or test comment that names one gives this form's name with the id (`SHELL-SCALE-DISPLAY` S-1 to S-4), because at the base milestone 5's S-1 is the Problems tab's label and its S-3 is the attention strip's button (line 368 of `frontends/shell/src/layout/StudioLayout.test.tsx`, lines 125 and 310 of `frontends/shell/src/layout/StudioLayout.tsx`, and line 2540 of `frontends/shell/src/App.tsx`, each at 530d7b0e).
+````
+
+   It requires no more than the ruling's item 2, which also covers test names.
+4. **The moved lines** are class 3, as the read has them (its item 4; Amendment 9 item 3).
+5. **The worker starts** now that this amendment and the read are on main (its item 4).
+6. **The merge** is never before the identity route either (its item 5; ADV-2026-11-27-21 item 6).
+
+## Amendment 11 — 2026-11-27 — the custodian's: the build at 9f8b67cd, the suites held at the disk floor, and four places for the advisor
+
+*References only. Nothing above is edited.*
+
+1. **The build** is four commits on `cut/shell-scale-display` from 530d7b0e, pushed. Each is listed with its subject in the worker's report, filed at `state/consults/gates/2026-11-27-shell-scale-display-build-worker-report.md`:
+   - f9604f29505105b36b563ae435456cf035b36e04
+   - 0fd5b1bb4ee0e10a7deb4e47619cc3f16b5de0e8
+   - 1d613b045aee86b089fc83004d582357b3b134cb
+   - 9f8b67cdab999426691b53fa452a9526833cf909
+2. **§7, by git** (530d7b0e...9f8b67cd):
+   - 487 insertions and 4 deletions, 491 changed lines over 10 files. The ceiling is 760 lines over 10 files.
+   - Outside the count: KNOWN-LIMITATIONS 4, the walkthrough 29, the e2e README 2.
+   - No path is outside the form's list.
+3. **Reds and mutations,** by the worker's report:
+   - Commit 1's reds are read at assertions.
+   - M1 to M5 were observed at 1d613b04.
+   - E-SCALE is written and checked by `node --check` only. Its red and M6 are the tester's, at the port.
+4. **The suites:**
+   - Those that start no app were green at the base before the code (Amendment 8 item 7).
+   - At the head, the worker held the shell's typecheck and tests and CI's `node --test`, because C: was under the 40960 MB floor.
+   - The custodian freed C: by removing four read worktrees, and runs those suites at the head in a shared hold. Their results come in the next amendment.
+5. **For the advisor** (ADV-2026-11-27-21 item 8; the worker's §8 item 8 and its notes):
+   - (i) S-1 to S-4 and KNOWN-LIMITATIONS item 80 carry the placeholder mark, where §3's table gives S-1 without it.
+   - (ii) Part AI's lead-in, its Before line and the wording of rows AI0 and AI2 go beyond the form's sketch, and the instruction of Amendment 4 item 3's row 5 is left out.
+   - (iii) Row AI5 cites line 146 of the same walkthrough file (its §8 item 13).
+   - (iv) Item 80's sentence on a device pixel ratio of 1 holds only if E-SCALE records it.
+6. **Next:**
+   - the suites' results;
+   - a draft PR naming its bases;
+   - the gates in two parts;
+   - E-SCALE, last at the port;
+   - the merge only after PR 365, PR A and the identity route.
+
+## Amendment 12 — 2026-11-27 — the custodian's: the head's suites at 9f8b67cd, one shell test red (U4), held for the advisor
+
+*References only. Nothing above is edited.*
+
+1. **The suites at the head** 9f8b67cdab999426691b53fa452a9526833cf909, which the custodian ran in D:/wt/scale in a shared hold (Amendment 11 item 4):
+   - the shell's typecheck printed no error;
+   - CI's `node --test`: 623 tests, 623 passed, 0 failed;
+   - the shell's tests: 1 failed and 1687 passed of 1688, in 1 of 134 files.
+2. **The red test** is U4 of milestone 1's form, in `frontends/shell/src/layout/layoutBoundary.test.ts`. It refuses a direct import from `skp/`, `streaming/`, `residency/` or `canvas/` in any source file under `src/layout/`. At the head it finds three imports, each of a type only:
+   - `regionParts.tsx` imports from `../canvas/viewportBbox` and from `../skp/types`;
+   - `scaleBar.ts` imports from `../skp/types`.
+3. **Where they come from:**
+   - §2 item 1 has `scaleReading` take a `CrsUnit`, the type in `frontends/shell/src/skp/types.ts`.
+   - §2 item 2 gives `ScaleItem` the props `unit` and `getBox`.
+   - The form names no import, and it does not name U4.
+   - The worker's light run at the disk floor read three test files only (its report's CHECKS), so U4 did not run before the head.
+4. **A fix changes this form's words, these imports, or a test of another form,** so it goes to the advisor before any commit. No draft PR is opened until it is ruled.
+5. **Amendment 11 item 5's four places** went to the advisor at commit 27ca47cd3ed00f485d815949942bba2ea3a44d46.
+
+## Amendment 13 — 2026-11-27 — the custodian's: U4 by way (a), under ADV-2026-11-27-25 (class 1)
+
+*Post-result amendment. It was written after the red of U4 was seen at the head 9f8b67cd (Amendment 12). References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-27-25, filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-25-shell-scale-displays-u4-by-way-a-structural-types-in-layout-a-post-result-amendment-one-correction-commit-the-four-places.md`.
+2. **What was seen** (its item 3):
+   - the red is U4 of milestone 1's form, at the head 9f8b67cdab999426691b53fa452a9526833cf909;
+   - the three imports are those of Amendment 12 item 2;
+   - this form names no import and does not name U4. Neither its form gates, nor the narrow read at the base, nor ADV-2026-11-27-21 item 4 read §2 against that test;
+   - the worker's light run did not hold U4, because the heavy runs were held at the disk floor. That hold was right.
+3. **Class 1.** §2 items 1 and 2 are read as the ruling's item 2 restates them. §2 item 3 and §9's seam line for `CrsUnit` stand. The filed lines are not edited.
+4. **The order** is the ruling's item 4:
+   - this amendment;
+   - one correction commit, holding only the three import lines, the two types and the two doc sentences;
+   - the shell's typecheck, the shell's tests and CI's `node --test`, green at the new head;
+   - the draft PR, naming its bases;
+   - the gates' read parts, which read the correction with the rest. No separate narrow read is owed.
+5. **The four places of Amendment 11 item 5** are settled by the ruling's item 5:
+   - (i) no deviation is recorded;
+   - (ii) and (iii) go with the advisor's wording, which comes as its own ruling. The words commit waits for it, and until then none of those words changes;
+   - (iv) stands, and the tester's record of the device pixel ratio decides at the run part.
+6. **For the gates** (its item 6): the worker's §8 item 9, `SCALE_BAR_MAX_PX` with no product caller.
+
+## Amendment 14 — 2026-11-27 — the custodian's: the words, under ADV-2026-11-27-28
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-27-28, filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-28-shell-scale-displays-words-s-1-to-s-4-without-the-mark-known-limitations-item-80-and-part-ai.md`. It settles places (ii) and (iii) of Amendment 11 item 5 (Amendment 13 item 5).
+2. **The words** are the ruling's, byte for byte from its fences:
+   - S-1 to S-4 without the mark, with the `MARK` constant and its four uses removed (its item 1);
+   - KNOWN-LIMITATIONS item 80, with the two spans of its comment (its item 2);
+   - Part AI below its heading (its item 3).
+3. **Class 5:** row AI3 narrows the form's sketch (its item 3).
+4. **The e2e README's entry** for E-SCALE stays as written. The reviewer's read part reads it against the step (its item 4).
+5. **The order** (its item 5): one words commit, holding the ruling's items 1 to 3 and nothing else, after the U4 correction commit of Amendment 13 and before the gates' read parts.
+6. **For the reviewer's read part:** that `filter-zoned.parquet` is a dataset in metres, from the fixture's generator (its item 3). If it is not, AI1 opens `100k-happy-path.parquet` in its place, and the advisor is told.
+7. **At the merge check** the advisor compares the words with the ruling byte for byte (its item 6).
+
+## Amendment 15 — 2026-11-27 — the custodian's: the architect's read part at cbea7d4e
+
+*References only. Nothing above is edited.*
+
+1. **The read part** is filed at `state/consults/gates/2026-11-27-shell-scale-display-build-gate-architect-read-part.md`: the form at main f39536be767cedc2f6637e3d0d48d286e2bc2688, the code at cbea7d4e06622e5b1debc058ba2a23ea696df761. It gives no verdict; the run part reads E-SCALE (ADV-2026-11-27-25 item 4).
+2. **F1** (Architecture; §8 item 9 holds until it is fixed): its pair in `frontends/shell/src/layout/scaleBar.ts` is read in place. It changes one doc line and no behaviour, and by the report it changes none of §7's constants and no claim (ADV-2026-11-27-25 item 6). The words are not the human's.
+   - A worker applies it with no re-gate, after the reviewer's read part has left the worktree, in one correction commit with whatever the advisor rules under item 3.
+   - The PR body lists it, and the reviewer gives the changed line a narrow read.
+3. **To the advisor**, in one message once the reviewer's read part is filed: F2 (a comment in a file outside §7's list, so class 9 and §8 item 1), F3, F4 and F5 (clauses in the advisor's words, unreworded) and F6 (a note on §2 item 2's design).
+4. **F7** is the reviewer's read part's to answer: the mutations observed again at this head, and the second cases of M1, M3 and M4. Its brief asks it.
+5. **F8** is a note. Nothing changes for it.
+6. **Next:** the reviewer's read part, which is running, then one correction commit.
+
+## Amendment 16 — 2026-11-27 — the custodian's: the reviewer's read part at cbea7d4e
+
+*References only. Nothing above is edited.*
+
+1. **The read part** is filed at `state/consults/gates/2026-11-27-shell-scale-display-build-gate-reviewer-read-part.md`: the form at main f39536be767cedc2f6637e3d0d48d286e2bc2688, the code run at cbea7d4e06622e5b1debc058ba2a23ea696df761. It gives no verdict.
+2. **`SCALE_BAR_MAX_PX`.** Both read parts find §8 item 9 true against it, and they differ on the way out: the architect's F1 keeps it with one doc line; the reviewer's C1 finds that the exemption the architect reads does not cover a constant, and names two other ways, one of which moves a §7 constant. So the way out goes to the advisor, and Amendment 15 item 2's worker step waits for that ruling.
+3. **To the advisor, in the same message as Amendment 15 item 3:** the reviewer's E1 (three named cases unobserved, reaching them changes test code) and D1 (two clauses of the e2e README's E-SCALE entry, unreworded).
+4. **D2** is a reference owed at the closing amendment. **D3**, the PR body, is the custodian's and is edited at the PR. **D4** is recorded here: §9's format check has no script in the shell, and none is counted green.
+5. **ADV-2026-11-27-28's AI1 check:** the reviewer confirms `filter-zoned.parquet` is a dataset in metres, from its generator. AI1 does not change.
+6. **Next:** the advisor's ruling, then one correction commit; the run part at the port.
+
+## Amendment 17 — 2026-11-27 — the custodian's: ADV-2026-11-27-29, before the correction
+
+*References only. Nothing above is edited. Written before the correction's code.*
+
+1. **The ruling** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-29-shell-scale-displays-five-questions-scale-bar-max-px-to-its-test-a-form-amendment-then-one-correction-commit.md`. It answers the questions of Amendments 15 and 16. It replaces three places of ADV-2026-11-27-28: the second span of its item 2's comment (KNOWN-LIMITATIONS item 80), one span of row AI1 in its item 3, and its item 4 for two clauses of the e2e README's E-SCALE entry. The rest of ADV-2026-11-27-28 stands.
+2. **Class 9, the ruling's item 1.** `SCALE_BAR_MAX_PX` leaves `scaleBar.ts` and is declared in `scaleBar.test.ts`, beside U-SB2. §2 item 1 and §7's table are read so that `scaleBar.ts` holds the constants its code reads, and the maximum is declared in U-SB2's file. §7's values and §1's claim do not change, and §7 is not edited. Amendment 15 item 2's doc line (F1) is not applied.
+3. **Class 9 and class 8, the ruling's item 2.** `frontends/shell/src/e2e-test-surface.ts` joins the piece for one comment, the doc of `e2eReadWorkspace`. The count then reads 11 files against §7's 10: class 8, recorded here. §7 is not edited.
+   - **A shared path with B** (`reload-ends-the-old-pages-opens`, head 5ce0525a). B's commit 2962d546 changes two other caller lines of the same file. It counts under rule (00), and it is met as ADV-2026-11-27-27 item 2 has it: nothing is held. Whichever piece merges second takes main in by a merge commit, with the reviewer's narrow read of that file and the suites that start no app green, before the advisor's merge check. B's form records the same row, in its Amendment 8.
+   - **Rule (00)'s list**, checked by the custodian at 2026-11-27T15:07:26Z: of the 49 branches on origin not merged into main 646b8b88, only B's changes this file, by `git diff --name-only origin/main...<branch>`.
+4. **Class 9, the ruling's item 3: an addition to §2 item 2, recorded before its code.**
+   - With a bar, `ScaleItem`'s div gains `role="img"`, and R-SC1 case (ii) expects `"img"`.
+   - Three places say `aria-label` where they said accessible name.
+   - S-3 and S-4 get no role and no label. E-SCALE asserts nothing new.
+5. **Class 2, the ruling's item 6 (the reviewer's E1).**
+   - M1, M3 and M4 are each observed at their first named case only. Their second named cases are not observed: M1's 12, M3's k = -1 and M4's `unestablished`. Nothing may call those cases observed, and no test changes for them.
+   - After the correction commit, the reviewer's run part observes M2 and M5 again at the corrected head. M1, M3 and M4 stand as observed at cbea7d4e, unless the run part finds that the correction touched their code or their test's body.
+6. **Unchanged, by the ruling.** F4 changes neither now nor at the run part. D2, D3, D4, F7 and F8 stand as Amendments 15 and 16 have them.
+7. **Next,** in the ruling's order:
+   1. one correction commit, which holds the ruling's items 1 to 5 and nothing else;
+   2. the shell's typecheck and tests, CI's `node --test` and the verify scripts, green at the new head;
+   3. the PR body, naming that commit.
+   Each gate reads the correction in its run part, and no separate narrow read is owed. E-SCALE stays last at the port.
+
+## Amendment 18 — 2026-11-27 — the custodian's: the correction, at 56897cb4
+
+*References only. Nothing above is edited.*
+
+1. **The commit.** 56897cb477be31fed65a898a38dde8a3b3936de1 holds the ruling's items 1 to 5 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-29-shell-scale-displays-five-questions-scale-bar-max-px-to-its-test-a-form-amendment-then-one-correction-commit.md`) and nothing else: 9 files, 16 insertions and 13 deletions against cbea7d4e. Its worker's report is filed at `state/consults/gates/2026-11-27-shell-scale-display-correction-29-worker-report.md`.
+2. **The custodian's check of the words.** A script read the ruling's six fences at this commit, with doc-comment wraps joined. Each of their 11 Olds occurs 0 times, and each of their 11 News and 3 added lines occurs once.
+3. **§7, by the worker's count:** 496 of 760 lines over 11 files, every file under its ceiling. `e2e-test-surface.ts` has 3 lines and no ceiling, which is the class 8 that Amendment 17 records. §7 is not edited.
+4. **The suites that start no app,** green at this commit by the worker's report: the shell's typecheck and tests (1688 of 1688), CI's `node --test` (623 of 623), verify-cites, verify-quotes, verify-test-claims, verify-mutation (a check only) and verify:plan.
+5. **Next:**
+   - the PR body names this commit;
+   - the run parts at the port, with E-SCALE last. Each gate reads the correction in its run part. The reviewer observes M2 and M5 again at this head (Amendment 17 item 5).

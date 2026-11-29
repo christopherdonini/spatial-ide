@@ -1,12 +1,12 @@
 ## SESSION-CONTINUITY
-flushed_at: 2026-11-27T00:23:09Z
-tip: 5850fbfbadd1e83d2f688a60629813147c5c554e
-branches: C:/dev/wt/mm2b-e2e: e2e checkout. C:/dev/wt/u2r: 7a0eab36 (8g). C:/dev/wt/ci-probe: probes at 157c2878. SITTING: D:/wt/sit-v02 (release/v0.2 7402b645, -22 4). ID ROUTE: D:/wt/idr (its branch, 912b3a2c). TEXT-ID: D:/wt/textid (its branch, 83812fd5). C:/dev/wt/u1r: 8b9193a1 (U1, kept). C:/dev/wt/cancel-stamp: 3f3820c9 (PR 350); gate-read: readers. C:/dev/wt/property-trial (353). C:/dev/wt/mint (358), console67 (cut/console-stream-lane), gclose (g), dpanic (d), henter (362), relink (base 0f02c164), cbr (c5), partref, lutf8 (builds), read-1123*, read-relink, D:/wt/read-1124f, -1126b (B), -1126c (A) (readers). The main checkout targets (root, shell) are junctions to D:. OUTSIDE REPOS: C:/dev/spatial-ide-reuse (read only); C:/dev/spatial-ide-local/evidence (dated folders) and /guardian; the human advisory folder named Spatial IDE (read only). Not this session work: C:/dev/wt/triage-a3-obs3, .claude/worktrees/verify-mutation-header-token.
-position: 2026-11-27T00:22Z. 1126p. Part AD sat; block (i) open. V0.2 WEEK from 2026-11-16 (ADV-16-06). Slot 2: the reopen, 1c step 2: P1a to P5 MERGED (P5 9775a3c4, #344); step 2 waits: OP Part, P6. Slot 1: sitting; -27's items DONE, no new build (-27 3). HUMAN 11-26: -23-34, -26-01 APPROVED (+2); release/v0.2 7402b645. 16-06 to tag. -20 to 11-28. CAP (ADV-18-01, -02): 2 Opus, 3 in all; advisor: four kinds, rest daily. HUMAN 11-23 13:35Z: never idle, product first; governance paused to tag (ADV-23-15). C: 43306 MB (over floor). GRANT: I never merge; no AskUserQuestion. HUMAN: laptop Mon-Wed, phone Thu-Sun; keys Mon; slots lead. Lease e5e9413a, pin 0xFF. MACHINE: one-call shared holds (queue); mask the hold's lines.
-half-made judgments: (S) STANDING items: AUTONOMY.md §33 part B; PRECEDENTS.md P-035, P-036. (00a) Rule (00) also counts walkthrough Parts, KNOWN-LIMITATIONS items (2026-10-10) and e2e README suite entries (2026-10-18) as separate paths; the same one overlaps. (1) ADR-029's table of current lines: a consult beside its note (17:25Z item 2). (7) ADV-26-02: no transcript opened; facts by the facts script only (1126a); a gate claim with no call behind it voids it. (9) Times, dates and hashes from date -u, the facts script or git, never typed. (10) GUARDIAN IS LIVE: record text via the Write tool; commit and publish in separate calls; only appends to docs/01, directives, accepted ADRs and filed preregistrations; one REPORT PATH line in lead-data, architect and evidence-reader briefs. (11) Never write in tools/mods/spatial-guardian or the dev-mods folder under the user .claude directory. (15) RULED 2026-10-05: a mod merge waits for typed approval naming the live checks; no AUTONOMY §9 auto-merge while Guardian is installed; lead-data writes impact reads and the owner index only. (17) Item J (RULED 2026-10-05): nothing proposed or built until the human answers. (22) RULED 2026-10-24: the filler slot rule. (21) RULED 2026-10-21: PLAN, state records, the gate log, forms' amendments, DECISIONS-PENDING.md and CUT-STATE.md commit straight to main; everything under a gate through a PR. (23) RULED 2026-10-29: wait loops sleep 1 s or more, hard timeout; background shells killed at closing records (§37). (24) RULED 2026-10-31: a final-merge PR holds main to its merge. (30) GRANT 2026-11-13: advisor rulings only from PASTES/ files, filed as the advisor's; merge checks per item 5; red main after a merge: revert PR. (26) RULED 2026-11-06: packets at most 16,000 bytes, the diff a locator first; CI a locator with its read time; the re-gate packet serves three dispatches. (27) PORT: 5180 IN FORCE from 2026-11-20T16:45Z; e2e via the suites' own launch. (25) STANDING from 2026-10-31: a PR reported out of draft: origin/main checked every 30 minutes; nothing waits on a message. (28) RULED 2026-11-12: worker briefs forbid git stash. (29) RULED 2026-11-12: reading a typed check takes the architect's recommended reading, dated; never changes its purpose. (31) RULED 2026-11-13 (ADV-09): mkdir a new folder before its Write; a Guardian refusal stops a worker. (32) RULED 2026-11-14 (ADV-14-09, -11): new worktrees' targets on D:; sizes name their drive; a merged piece's worktree and target go at its closing records. (33) RULED 2026-11-14 (ADV-16 5): reviewer briefs make mutations by Bash, never Edit. (34) ADV-14-24 4 (e): no schedule, trigger or wake tools until the human answers. (35) ADV-16-06, the week of 2026-11-16: full form, two gates: wire, ADR, CRS, concurrency, security, persistence, data-state words, seams, over 260 lines; else five-line, reviewer alone; records no form. Models: ADV-18-02 item 2. One series per PR; one-line filings.
-intended sequencing (next session): SITTING: tester start once 5180 is free. Id route 912b3a2c: CI, E-1 after 5180, gates. text-id: base 83812fd5 (Am 8); build (phase 2) next. Then B, A. lutf8 after the tag, PR 350.
+flushed_at: 2026-11-29T16:21:08Z
+tip: 6b1c1e7c475d5d3f564e99ba368b3c263943f0c3
+branches: C:/dev/wt/mm2b-e2e: e2e checkout. SITTING: D:/wt/sit-v02 (release/v0.2 7402b645, -22 4). ID ROUTE: D:/wt/idr (09dfe6b1). PR A: D:/wt/m5a (d6c2daf6). CASE-FOLD: D:/wt/casefold. A: D:/wt/a2save. B: D:/wt/reload (base ca576852). RECOV: D:/wt/recov. KEYS: D:/wt/keys. TEXT-ID: D:/wt/textid (b7a3dae6). SCALE: D:/wt/scale. C:/dev/wt/u1r: 8b9193a1 (U1, kept). HELD PRs in C:/dev/wt/: console67, dpanic, relink, cbr, partref, lutf8, D:/wt/read-1124f, -1126b (B), -1126c (A), -1127a/b/c, -1129g (readers). Main checkout targets: junctions to D:. OUTSIDE: C:/dev/spatial-ide-reuse (ro); spatial-ide-local evidence, guardian; the advisory folder (ro). Not this session work: C:/dev/wt/triage-a3-obs3, .claude/worktrees/verify-mutation-header-token.
+position: 2026-11-29T16:20Z. 1129j. Part AD sat, block (i) open. V0.2 WEEK (ADV-16-06). Reopen 1c step 2 waits OP Part, P6 (P1a-P5 merged). Slot 1: sitting (-27 3). HUMAN 11-26: -23-34, -26-01 APPROVED (+2); 16-06 to tag. CAP: 2 Opus, 3 in all; advisor: four kinds, rest daily. HUMAN 11-23 13:35Z: never idle, product first; the tag pauses only clippy, advisor forms, macOS/Linux, governance pieces; no merge waits for it (-27-02). C: 41818 MB. D: floor 30 GB. GRANT: no merge, no AskUserQuestion. HUMAN: laptop Mon-Wed, phone Thu-Sun; keys Mon; slots lead. Lease e5e9413a, pin 0xFF. MACHINE: one-call shared holds; mask hold lines.
+half-made judgments: (S) STANDING items: AUTONOMY.md §33 part B; PRECEDENTS.md P-035, P-036. (00a) Rule (00) counts walkthrough Parts, KNOWN-LIMITATIONS items and e2e README entries as paths. (1) ADR-029's table of current lines: a consult beside its note (17:25Z item 2). (7) ADV-26-02: no transcript opened; facts by the facts script only (1126a); a gate claim with no call behind it voids it. (9) Times, dates and hashes from date -u, the facts script or git, never typed. (10) GUARDIAN IS LIVE: record text via the Write tool; commit and publish in separate calls; only appends to docs/01, directives, accepted ADRs and filed preregistrations; one REPORT PATH line in lead-data, architect and evidence-reader briefs. (11) Never write in tools/mods/spatial-guardian or the dev-mods folder under the user .claude directory. (15) RULED 2026-10-05: a mod merge waits for typed approval naming the live checks; no AUTONOMY §9 auto-merge while Guardian is installed; lead-data writes impact reads and the owner index only. (17) Item J (RULED 2026-10-05): nothing proposed or built until the human answers. (22) RULED 2026-10-24: the filler slot rule. (21) RULED 2026-10-21: PLAN, state records, the gate log, forms' amendments, DECISIONS-PENDING.md and CUT-STATE.md commit straight to main; everything under a gate through a PR. (23) RULED 2026-10-29: wait loops sleep 1 s or more, hard timeout; background shells killed at closing records (§37). (24) RULED 2026-10-31: a final-merge PR holds main to its merge. (30) GRANT 2026-11-13: advisor rulings only from PASTES/ files, filed as the advisor's; merge checks per item 5; red main after a merge: revert PR. (26) RULED 2026-11-06: packets at most 16,000 bytes; the diff and CI as locators. (27) PORT: 5180 IN FORCE from 2026-11-20T16:45Z; e2e via the suites' own launch. (25) STANDING from 2026-10-31: a PR reported out of draft: origin/main checked every 30 minutes; nothing waits on a message. (28) RULED 2026-11-12: worker briefs forbid git stash. (29) RULED 2026-11-12: reading a typed check takes the architect's recommended reading, dated; never changes its purpose. (31) RULED 2026-11-13 (ADV-09): mkdir a new folder before its Write; a Guardian refusal stops a worker. (32) RULED 2026-11-14 (ADV-14-09, -11): new worktrees' targets on D:; sizes name their drive; a merged piece's worktree and target go at its closing records. (33) RULED 2026-11-14 (ADV-16 5): reviewer briefs make mutations by Bash, never Edit. (34) ADV-14-24 4 (e): no schedule, trigger or wake tools until the human answers. (36) ADV-29-06: gates say changes nothing/changes/cannot say for docs/09, ADR-019/020, page calls. (37) ADV-29-08 5-6: README e2e commands; target-folder stops. (35) ADV-16-06, the week of 2026-11-16: full form, two gates: wire, ADR, CRS, concurrency, security, persistence, data-state words, seams, over 260 lines; else five-line, reviewer alone; records no form. Models: ADV-18-02 item 2. One series per PR; one-line filings.
+intended sequencing (next session): SITTING: start PASS; merges free; may sit. Places: -37 6. At 5180: PR A, 365 E-FL, E-1, text-id, E-R1, B, A, scale, m5 B, keys, recov; 359 when ready.
 unreported findings: L534: Monday. Batch: 624eb45c (ledger 1122b); ADV-19-06 9. For the human: a stray file c319.txt at the Git Bash root (my unset variable, 2026-11-14; removal refused). ADR-036 still Proposed in engine/README.md's owner's index (lead-data's item 1), for the docs lane; the kernel lines fixed by 1c step 1. Clippy -D on main: exit 101 at the renderer lib; 45 distinct on Windows (1107d). For the human: validate at 2.1.314 (now 2.1.330). Stale on main: lod.rs's cite (12b D1); three engine-test cites into slice_budgets (12c N5).
-in-flight gate states: gate-log 919. Id route words commit 912b3a2c, gates not begun. text-id base 83812fd5 (Am 8), build next. B, A forms FILED (Am 1). ADR-037 final STANDS (-27). -21 a draft. 5180 the human's (-19). Recovery HELD.
+in-flight gate states: gate-log 932. Id route 7fa66a68 Am 13: port. PR A Am12 d6c2daf6. A 38e9209d Am 8: port. 360, 361 MERGED; 362 next; 367, 364: human, draft -29-09 (-29-11); 359 not on 364; 366 HOLD (365); 363 HOLD (359); 359: P0 consult at advisor. 365 b6f021ee: 5/6 PASS; E-FL (measure) after PR A. B 5ce0525a Am 12: base RED; series. text-id b7a3dae6 (Am 20; on 364), C1 369 f7770e1a (Am 10): port. Scale 368 56897cb4 Am 18: port. Recov 370 Am 36: K-C43 worker. Null 371 73f95dd8 Am 9: C1. M5 B: port. Keys 24c8d76b Am 18: rev read part; arch next.
 
 Previous ledger: `state/cut-archive/CUT-STATE-2026-10-19.md` (archived byte-identical by `git mv` from `state/CUT-STATE.md` at 4b2a99767a7633b838b4eef178848bf08c71b9f6). Before it: `state/cut-archive/CUT-STATE-2026-09-24-post-tag-arc.md`.
 
@@ -1314,3 +1314,694 @@ Line references written before the rotation point into state/cut-archive/CUT-STA
   - The custodian's decision on PR 359 and PR 358 rested on a read against main, and it changes nothing (Amendment 8 item 3).
 - **Next:** CI at the words commit; text-id's build, phase 2; E-1 and the sitting's tester start once 5180 is free.
 - No transcript was opened. Times are from date -u.
+- 2026-11-27T00:41:58Z - **1127a: ADV-2026-11-27-01 filed. It answers the daily batch for 2026-11-26 and the records of 2026-11-27.**
+- 1126p landed.
+- **The ruling:**
+  - Records commits and their gate go on under a floor.
+  - Every daily batch now carries two parts: the held pieces in merge order, each with its bases, and each place free for more than 30 minutes, with the reason (the human's message of 2026-11-23 item 6).
+  - The rest is noted or accepted, with nothing redone. If the identity route's head moves at its build gates, text-id takes the new head in before its own gates (item 7).
+- **The two parts for 2026-11-26** were sent to the advisor, with nothing run for them. Places 2 and 3 stood free from 22:05Z, for 93 and 115 minutes, because of the build order and port 5180. The hours before 19:31Z are NOT RECOVERED.
+- **The day's other messages:**
+  - The words commit and text-id's base were reported to the advisor.
+  - The daily batch for 2026-11-26 was sent.
+  - Text-id's phase 2 worker (worker-high) is building on 83812fd5.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T01:01:02Z - **1127b: ADV-2026-11-27-02 filed, and places 2 and 3 filled from its item 3.**
+- 1127a landed at e9b61547.
+- **The ruling:**
+  - No merge into main waits for the tag (the human's approval of 2026-11-26). A held piece waits only for its bases, the advisor's merge check, the sitting's checkout with its filed start, and the human's app closed.
+  - lutf8 waits for PR 350 and for nothing else beyond those.
+  - Until the tag, only clippy, the advisor forms, the macOS and Linux work and the governance pieces stay paused.
+  - The order of builds is a queue for the places, not a chain.
+  - Early merge-check messages for the held pieces (item 5).
+- **The continuity block's tag lines are corrected** in this commit's flush.
+- **(a) Preparation.** Eleven held pull requests took main at 4b9fd558 by one merge commit each, all clean, and were pushed:
+  - by a worker (Sonnet): 350, 353, 358, 359, 360, 361 and 362;
+  - by me: 356 (its branch is checked out at C:/dev/wt/stmp), 363, 364 and 366.
+  - My check by script: for each, the patch-id of the pull request's own diff is unchanged, and the parents are the old head and 4b9fd558.
+  - Main changed no product path since any of their bases.
+  - The reviewer's narrow read of the first eight gave PASS for each (the report is saved, and filed in the next records commit). PR 365's merge-in waits for port 5180, because its six-suite series runs at that head (OQ-1).
+- **(b) PR A's Amendment 12** was built at d6c2daf6 by a worker (Sonnet), with no e2e run:
+  - M12-1 to M12-4 each went red where predicted;
+  - the shell's typecheck and npm test passed, 1669 tests.
+- **The identity route took PR A's new head** (ADV-2026-11-27-02 item 4) at 09dfe6b1, by my merge. The merge's diff equals PR A's Amendment 12 diff. Text-id takes it in after its phase 2 worker reports.
+- **(c) The case-fold build** was dispatched (worker-high) on main in D:/wt/casefold. Its Scope paths are touched by no branch in flight or open pull request.
+- **(d) B's base** was made by me at ca576852 (main e9b61547 merged into PR 356's head 44fe6e78). Its tree differs from Amendment 1's base 77662d1a only under state/, governance/ and site/. B's worker (worker-high) was dispatched on it: the red commit first, then the code and unit tests, with no e2e run.
+- **PR A's reviewer, second attempt,** waits for C-E1 and C-E2, which need port 5180.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T01:24:04Z - **1127c: the preparation's narrow read filed, and three amendments.**
+- 1127b landed at 586deb2d.
+- **The narrow read** of the merge-ins of PRs 350, 353, 356, 358, 359, 360, 361 and 362 is filed at `state/consults/gates/2026-11-27-held-prs-preparation-merge-in-narrow-read-reviewer.md`, as gate-log rows 920 to 927: PASS for each. Check 4's reading condition is taken as the noreply trailer.
+- **B's Amendment 2** records the base ca576852 and reads §7's count against it. B's node is in progress.
+- **The identity route's Amendment 10** records PR A's new head merged in at 09dfe6b1. The merge's patch-id equals PR A's own, and its count is read less PR A's lines.
+- **PR A's Amendment 13** records Amendment 12's unit-test parts at d6c2daf6. C-E1, C-E2, the reviewer's second attempt and piece A's code are owed.
+- **Still owed:** a narrow read of the merge-ins of 363, 364 and 366, when a place frees; the PR bodies; the early merge-check messages.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T01:44:34Z - **1127d: three closing amendments, and the held pull requests' bodies.**
+- 1127c landed.
+- **Closing amendments:**
+  - the property-testing trial, Amendment 3: the gates, the architect's D1 in its words, the CI-timings commit 09ce1dfe, and the Merge line's checks by git (main changed no Scope path; the lockfile delta has the gated patch-id);
+  - the describe close, Amendment 2: the commits by id, rows 851 and 852, C1 and C2 superseded, and the KM1 run's report filed (HEAD 8d1f2f4e and the diff; K1 failed at step 6, as predicted);
+  - the held Enter's five-line form: row 861, D1, and N1 to the docs-only piece of item 68 after the sitting.
+- **The bodies.** PR 350's body lists what its Amendment 4 asks, and it is out of draft. PR 356's body names the merge-in and main's changes to its two files (none).
+- **CI.** 364 and 366 failed one step on the CI installation's API rate limit, not the code. Their failed jobs were rerun.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T02:11:51Z - **1127e: ADV-2026-11-27-03 filed; PR 358's closing amendment; the Console form's Amendment 5; four pull requests out of draft.**
+- 1127d landed at 6cbe4e7d.
+- **ADV-2026-11-27-03** is filed under `state/directives/`. PR 358 owes no decision of the human before main. PR 359's measurement and commit 4 no longer wait for the sitting to end. It also gives the order of the runs once the port is free.
+- **PR 358, the mint form's Amendment 3 (closing):**
+  - the commits by id, and the gates (rows 833, 836 and 838 to 841);
+  - the mutations' failing sets as results, with §4 unedited;
+  - the class 9 S-b line;
+  - e2e series 2 at 7a3fd37b. The merge-in changes no file outside the four record folders, so nothing reruns by R7′;
+  - row 923, D4, and the merge (ADV-2026-11-27-03 item 1).
+- **The Console form's Amendment 5** records ADV-2026-11-27-03 item 2 before the run, and item 3's order.
+- **Bodies.** PRs 353, 360, 361 and 362 are out of draft. Each body was confirmed before `gh pr ready`.
+- **The advisor.** One message carried the early merge checks (ADV-2026-11-27-02 item 5) and item 3's four starts.
+- **CI.** On 364 and 366, the rerun failed again on the rate limit, at 01:29Z. They are run again, and must pass at the head before they leave draft (ADV-2026-11-27-03 item 4).
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T02:36:02Z - **1127f: ADV-2026-11-27-04 and -05 filed; six merge verdicts filed, written ahead of the merge; four form amendments.**
+- 1127e landed.
+- **ADV-2026-11-27-04:**
+  - five MERGE verdicts (350, 353, 356, 361, 362);
+  - PR 360's title: set to the architect's words for C2, taken by script from the ruling's fence and confirmed on GitHub;
+  - PR 361's body brought to its head and confirmed;
+  - the forms of 350, 356 and 361 record that no merge waits for the tag;
+  - titles are read against the gates before a draft leaves draft;
+  - the merges go oldest first.
+- **ADV-2026-11-27-05:** PR 360's MERGE verdict for 2d0c6d36. The runs on the port go one at a time, with B's red run second, after the tester's start.
+- **Verdicts filed** under `state/consults/merge-checks/`, each read again from the advisory folder and found equal: PR-350-f7da17385558, PR-353-20a161047681, PR-356-44fe6e789347, PR-360-2d0c6d36feda, PR-361-5eebf80f75d6 and PR-362-43f31bb21610.
+- **Amendments:**
+  - 350's Amendment 6;
+  - 356's closing amendment: row 832, ADV-2026-11-22-18, the merge-in by the custodian's session and its narrow read;
+  - 361's Amendment 4;
+  - the Console form's Amendment 6, the port order of -05.
+- **PR 358 out of draft** after its closing amendment landed (1127e), its body at the head 13271dc7 and confirmed, 8 checks passing (ADV-2026-11-27-03 item 1). Its title was read against its gates: none supersedes it (ADV-2026-11-27-04 item 5).
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T02:55:28Z - **1127g: PR 358's merge verdict filed, written ahead of the merge.**
+- 1127f landed at 57c0e019.
+- The verdict is filed at `state/consults/merge-checks/PR-358-13271dc70d78.md`, read again from the advisory folder and found equal. No merge has run.
+- The advisor also read on main the amendments on the tag in the forms of 350, 356 and 361, and PR 361's body at its head: the four asks of ADV-2026-11-27-04 are met.
+- **For later, in the verdict.** If `release/v0.2` carries the approved v0.2 sentences in item 68, its merge into main after the tag meets this piece's rewrite of the same item. Which text main keeps goes to the advisor before that merge is made.
+- **The order now:** 350, 353, 356 and 358 are ready. Then 359, when its measurement and commit 4 are done. Then 360, 361 and 362.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T03:18:32Z - **1127h: the advisor's ADV-2026-11-27-06 and -07 filed; B's class 8 amendment, before its gates.**
+- 1127g landed at 6e979c1a.
+- **B's code worker reported** at 7bd3bf2269d058bf454d936ae06d4a8e08d88ec4, which equals the branch on origin. Its report is saved in scratch.
+  - By §7's command the code has 1687 changed lines against 1250, over 8 files. The custodian sent this to the advisor as a stop.
+  - ADV-2026-11-27-06 rules it class 8, not a stop. The gates go on, and no line is cut.
+- **Three unnamed items.** The worker's report named one helper that §2's words do not name. The custodian sent it to the advisor before the gates, with two more of the kind found in the diff (ADV-2026-11-27-06 item 3).
+  - ADV-2026-11-27-07 rules that none of the three is a scope addition.
+- **B's form takes Amendment 3:** the figures, §7's table with the counts, `page.rs` by item, the reason, the three means and the gates' reads. §7 is not edited.
+- **PRs 363, 364 and 366.** A reviewer (Opus) is dispatched for the narrow read of their merge-ins. 364 and 366 pass 14 checks each at their heads after the rerun.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T03:36:43Z - **1127i: the narrow read of the merge-ins of PRs 363, 364 and 366 filed: PASS for each, gate-log rows 928 to 930.**
+- The report is filed at `state/consults/gates/2026-11-27-held-prs-preparation-merge-in-narrow-read-reviewer-363-364-366.md`, byte for byte, with the run from its completion notice only.
+- Check 4 is read as for the eight: the noreply attribution trailer is not an account address.
+- The report's advisory under PR 364's check 3 is a record matter for whichever of 364 and the citing records lands second. It is not a finding against the merge-in.
+- **Next for the three:** each body and title is read whole against its gates and its head, then each leaves draft (ADV-2026-11-27-04 item 5). 364 and 366 pass 14 checks each at their heads after the rerun.
+- **The forms of PRs 363, 364 and 366** take one amendment each, saying that the merge no longer waits for the tag, and recording the merge-in (363 Amendment 5, 364 Amendment 6, 366 Amendment 4; ADV-2026-11-27-04 item 4).
+  - 366 does not hold PR 365's head 639a96cc. It takes that head in by a merge commit once 365's series has settled it, and leaves draft after the narrow read (its Amendment 4 item 4, sent to the advisor).
+- **The case-fold piece's code worker reported** at f9496e56033038ab468ba3b92364aa17379535d7, which equals the branch on origin. Its report is saved in scratch.
+  - It has 145 changed lines over two files, against the 145 declared. Mutations M1 to M5 went red where predicted; M1 also went red at T3, as the worker notes. The kernel's tests pass.
+  - Its node is now in progress, with its branch. Its gate comes next, per its form.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T03:56:18Z - **1127j: the advisor's ADV-2026-11-27-08 filed; the build gates of the identity route and B in two parts; A's base.**
+- 1127i landed at 92bebe16ca0be4d74baa9e625ef4c5c38ce76bd7.
+- **ADV-2026-11-27-08** finds both of the custodian's readings right (PR 363's Merge line; PR 366 takes PR 365's head in once its series has settled it). It also rules three things:
+  - the identity route's and B's build gates are held in two parts: a read part now, and a run part that reads the tester's series once the port has served it;
+  - A's code may start on PR A's present head with PR 365's present head in;
+  - the order for the places: the case-fold gate, then the identity route's read parts, then B's, then A's code.
+- **The case-fold gates are dispatched** at f9496e56033038ab468ba3b92364aa17379535d7: the reviewer and the architect (Opus), the architect in a detached read checkout at that head.
+- **A's base.** `cut/a-second-save-is-announced` is at f64fac32f3c75da5b4ea57e5b38eee89b92ec22a, PR 365's head merged into PR A's head with no conflict. The patch-ids are checked by git. The merge's narrow read comes before A's build gates.
+- **Three amendments, none editing a line:** the identity route's Amendment 11 and B's Amendment 4 (the gates in two parts), and A's Amendment 2 (the base). A's node is in progress, with its branch.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T04:16:54Z - **1127k: the advisor's ADV-2026-11-27-09 filed; A's Amendment 3.**
+- 1127j landed at 9e4c849ff8b11faea36c4adc43d2b2c880fdf6a0.
+- **ADV-2026-11-27-09** lets the custodian's merge f64fac32f3c75da5b4ea57e5b38eee89b92ec22a stand as A's base. No narrow read of it is owed. Before A's first code commit, the suites that start no app run green at the base and are recorded. A's build gates read A's own diff from the base, and the reviewer's gate says whether any of A's lines meets one of PR 365's eight files.
+- **A's form takes Amendment 3**, and its PLAN summary says so. The ledger line of 1127j on the merge's narrow read is superseded by it.
+- **ADV-2026-11-27-10**, with the advisor's two verdicts, written ahead of the merge: MERGE for PR 364 at a30f5fe8, and HOLD for PR 363 at bf11959d, with nothing in the piece wrong. PR 363 waits for PR 359's final head.
+  - The words of e4e6493d stand in all four places where the two gates differed; PR 363's form records it by Amendment 6.
+  - From now, two gates' different words for one place go to the advisor before the words commit.
+  - A piece on held branches may leave draft for the advisor's reading once its gates are closed. Its MERGE verdict waits until every base has its final head (PR 366; PR A).
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T04:37:46Z - **1127l: text-id built; its class 8 amendment.**
+- 1127k landed at d980e2349c2c0312c8a9e82dbd72cda75b254ebe.
+- **Text-id's code** is at ebf961d31fe959fc4dc42cef6827f78152aca0db, pushed. Its worker's report is filed, with its line cites' folders removed.
+- **Class 8.** By §7's command, 2534 lines over 84 files, against 2,150 and 84. The form's Amendment 9 gives the count by part and the question for both gates, as ADV-2026-11-27-06 did for B.
+- **The identity route's moved head** (09dfe6b1) is not in text-id's branch, and shares one path with it. By ADV-2026-11-27-01 item 7, the route's head as it stands after the route's build gates comes in before text-id's own gates.
+- Whether text-id's gates go in two parts, and which of the route's heads they wait for, go to the advisor.
+- **The identity route's architect read part** is filed under `state/consults/gates/2026-11-27-identity-declaration-route-for-session-tier-build-gate-architect-read-part.md`, with no gate-log row. It finds nothing of correctness, evidence or architecture. It gives three comment-only corrections (D-a to D-c), to be made before the series, and it hands §9 item 9 and the partitioned refusal's fixture message to the reviewer. The reviewer read part runs.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T05:01:38Z - **1127m: the advisor's ADV-2026-11-27-11 and -12 filed; text-id's Amendment 10.**
+- 1127l landed at 0851d0455a9e5181002e9c3094a7ba7f02a3029d.
+- **ADV-2026-11-27-11.** Text-id takes the route's head in after the route's read-part corrections, then its own gates start, in two parts, without waiting for the port. Its overrun is class 8, and the gates go on.
+  - The port order is now: the tester's start; B's red run; PR 359's measurement; PR 365's series; PR A's two e2e rows; the route's E-1; text-id's series; B's series at its head; A's runs. A piece that is not ready gives its turn to the next.
+- **The custodian's read of text-id's names went to the advisor:** none outside §2, by name.
+- **ADV-2026-11-27-12.** R-ENG's words wait for text-id's architect read part, which gives what that ruling's item 3 lists. The string is unchanged until the advisor rules.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T05:22:20Z - **1127n: the advisor's ADV-2026-11-27-13 filed; the case-fold piece's two build-gate reports filed, with gate-log rows.**
+- 1127m landed at 6a54ffb49534d0c5c9befe49167aba010eca890a.
+- **The case-fold gates.** The architect gives PASS WITH NOTES (`state/consults/gates/2026-11-27-windows-case-fold-non-ascii-build-gate-architect.md`). The reviewer gives FAIL on words only (`state/consults/gates/2026-11-27-windows-case-fold-non-ascii-build-gate-reviewer.md`).
+  - The reviewer observed all five mutations, and M1 also fails T3. The kernel tests and CI are green.
+  - Its probes of the NTFS volume found fold's doc untrue: at least 16 more letters fold under std and stay apart on the volume, all on the safe side.
+- **ADV-2026-11-27-13** rules the three places where the gates' words differ:
+  - the architect's G1 for component_eq's doc;
+  - the reviewer's C1, whole, for fold's doc, with class 6 at 148 lines recorded at the words commit;
+  - M1's failure of T3 goes in the closing amendment as class 2, not in the source.
+  - The words commit holds places 1 and 2 only, copied by script from the filed reports. The reviewer's FAIL then closes with no further attempt.
+- The two reports are byte for byte except the scratch folder's path. No transcript was opened. Times are from date -u.
+- 2026-11-27T05:40:34Z - **1127o: the advisor's ADV-2026-11-27-14 filed; B's architect read part filed (no gate-log row); B's Amendment 5.**
+- 1127n landed at 92f673f917b1205e0f3a92f29f42bfbe3306f61c.
+- **B's architect read part:** the posture is unchanged. It found one item outside §2, the thread handle in `Settled::Ended`. It also reports clippy red at publish.rs:359, outside Scope, three ADR-037 clauses that say more than the code, and the words F-3 to F-6.
+- **ADV-2026-11-27-14:**
+  - the handle is inside §2 item 3;
+  - no publish.rs fix if the base fails alike, compared at the base checkout D:/wt/b-base;
+  - three ADR-037 pairs, applied by script after the reviewer read part.
+- **The case-fold words script** is tested in a throwaway checkout, now removed: 148 lines, 10 added and 7 deleted, all doc lines. Its worker waits for a place.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T05:56:15Z - **1127p: PR 366's Amendment 5: out of draft for the advisor's reading (ADV-2026-11-27-10 item 4).**
+- 1127o landed at a9abee36edeeca9f766d890c65733305b8a5ca29.
+- Amendment 4 item 4 had kept PR 366 in draft until PR 365's settled head was in. ADV-2026-11-27-10 item 4, which came after it, had not reached the form. The amendment records it now, before the PR leaves draft.
+- Next: PR 366's body is brought to its head 79f4380b and read whole with its title against the gates; CI is green at the head; then the body edit and gh pr ready in one chain.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T06:15:39Z - **1127q: A's base suites, green at f64fac32, filed and recorded (A's Amendment 4).**
+- 1127p landed at d77ffeefc5f60e4dd90fd42170e1b01e96b73d24.
+- The case-fold words worker was dispatched on the tested script, so the places are the two reviewer read parts (the identity route and B) and that worker.
+- A's code worker waits for a free place.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T06:33:38Z - **1127r: PR 366's merge check filed (HOLD at 79f4380b, nothing wrong) with its Amendment 6; the case-fold piece's closing amendment (its Amendment 2).**
+- 1127q landed at d8428d75888bcbbaba134421da6434a6003ba5ed.
+- **PR 366:** the advisor read it out of draft. The one cause of the HOLD is PR 365's settled head, which comes in by a merge commit with the reviewer's narrow read.
+- **Case-fold:**
+  - the words commit 74178ea9 is in PR 367, in draft;
+  - CI at the head is all success (20 checks);
+  - the closing amendment records class 6 at 148, class 2 for M1 at T3, the probe's 27 shown and its 225 not shown, N3 unproven by the tests, and the tests by name.
+  - The advisor read it ahead (no verdict) and found the words equal by hash. Next: the body to its head, read whole with its title, then out of draft for the merge check.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T06:49:25Z - **1127s: ADV-2026-11-27-15 filed; the identity route's two read parts and B's reviewer read part filed (no gate-log rows); ADR-037's corrected text filed; the route's Amendment 12.**
+- 1127r landed at 680eab57fc5ce06408249f4b7010e189115776ef.
+- **The identity route:** both read parts are in.
+  - ADV-2026-11-27-15 rules its four places: D2 loses its whole-file clause; row I8's note takes one span (class 9); the KNOWN-LIMITATIONS comment takes one span; D-b and D-d both apply.
+  - The correction worker is next. The run part comes after the port series.
+- **B:**
+  - The reviewer read part finds nothing on Correctness. Clippy is red at the base alike, so there is no publish.rs fix (-27-14 item 2).
+  - ADR-037 was corrected by one script and one commit, ae4b673f (-27-14 item 4). Its text is filed under state/drafts/, and its line count, bytes and hash went to the advisor.
+  - Three comment places with differing words are at the advisor.
+- **A:** the code worker is running, commit T first, with no app start.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T07:16:31Z - **1127t: ADV-2026-11-27-16 filed, with B's Amendment 6; A built at dab4e9d3, its worker report filed, with its Amendment 5; PR 367 out of draft.**
+- 1127s landed at 7d27fa7674449a440170c83cc31cb602006c11de.
+- **B:** ADV-2026-11-27-16 rules the three places: the reviewer's F3, the architect's F-4 and F-6, each whole, and F-5 in the architect's words. ADR-037's hash 459ad462 replaces ADV-2026-11-26-27 item 1's. No publish.rs line changes. The correction worker is next.
+- **A:**
+  - T 6ccd00d0 was red as predicted, and the six mutations failed where predicted.
+  - 267 of 280 lines.
+  - No app was started.
+  - Two questions are at the advisor: I3's line 511, and whether the gates take two parts.
+- **PR 367:** out of draft at 74178ea9, every check passing. The advisor was told, for the merge check.
+- **The identity route:** its correction worker is running under ADV-2026-11-27-15.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T07:31:20Z - **1127u: the advisor's merge check on PR 367 filed (MERGE at 74178ea9, written ahead; the case fold's Amendment 3); ADV-2026-11-27-17 and -18 filed; A's Amendment 6 (line 511 not a reader; the gates in two parts); the identity route corrected, its report filed, with its Amendment 13.**
+- 1127t landed at b4a138a56d398dc225e12c32186a7fd24ba9051d.
+- **PR 367's place:** after 350, 353, 356 and 358, not waiting for 359. The custodian's git found no other branch touching its two files. The same two conditions apply as for every merge.
+- **A:** both read parts are next, once a place is free. The run part comes after the port.
+- **B:** the correction worker goes out after 1127t.
+- **The identity route:**
+  - It is corrected at 7fa66a68 by one commit, 20/19 over 8 files.
+  - Its report is filed, and Amendment 13 records it.
+  - verify-mutation still exits 1, which the run part reads.
+  - Text-id's merge-in comes next.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T07:47:10Z - **1127v: B corrected at 5ce0525a, its worker report filed, with its Amendment 7.**
+- 1127u landed at a0aaa767a035548fb9a1007796ec765c544e6365.
+- **B:** one commit, 15/4 over 3 files, holding the four places only. The count at the head is 1698, for the closing amendment. The series waits for the port.
+- **A:** both read parts were dispatched after 1127u, reading the form at a0aaa767 and the code at dab4e9d3.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T08:00:52Z - **1127w: ADV-2026-11-27-19 filed; text-id's Amendment 11 (the route's head in by a merge commit, its one conflict, the comment by three spans); A's architect read part filed.**
+- 1127v landed at 1705262d553ca065e48930074695c8bed2d4f1fe.
+- **Text-id:** the custodian's trial merge found one conflict, in KNOWN-LIMITATIONS item 3. The advisor ruled it. The merge worker goes next, and both read parts follow at the merge commit.
+- **A:** the architect's read part gives F1, D1 and D2, and no change outside §2. The reviewer's read part is running. Both go to the advisor before the correction.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T08:17:24Z - **1127x: a flush only.**
+- 1127w landed at 3ad974d81797e693af4a862038143e2fd8488dfd.
+- **A:** both read parts are back, with no verdicts. They differ at three places, which went to the advisor as one question. Neither report is filed until the ruling.
+- **Text-id:** the merge worker is running on Amendment 11.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T08:31:50Z - **1127y: ADV-2026-11-27-20 filed; A's reviewer read part filed; A's Amendment 7.**
+- 1127x landed at 60371967f9eb7c9eb0d669e8b363a4e8252b3e2a.
+- **A:**
+  - F1 is a finding, recorded as class 9.
+  - SP-T1's name is recorded as class 2, with no rename.
+  - The wait takes the reviewer's words in both places, and the M-A3 pair applies.
+  - The correction worker goes next. Its count goes into the next amendment.
+- **Text-id:** merged at fc6d4b00, its worker report filed, with its Amendment 12. Both read parts are next.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T08:59:40Z - **1127z: A corrected at 38e9209d, its worker report filed, with its Amendment 8; text-id's architect read part filed, with its Amendment 13.**
+- 1127y landed at a7be8395f0fdaddf0549f2a990050ae693cb2839.
+- **A:** the four spans are in. §7's count is 267 of 280, and E-A1's block is unchanged. The runs wait for A's port turn.
+- **Text-id:** the architect raised C1 and found R-ENG's second sentence untrue. Both wait for the reviewer's read part, then go to the advisor. §9 item 10 was checked: none of item 1's counts stands.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T09:53:24Z - **1127aa: text-id's reviewer read part filed, with its Amendment 14.**
+- 1127z landed at 0c3fc883efec2fe14081478a0e720f30bebaf0ed.
+- **Text-id:**
+  - Both read parts are in, and both find R-ENG's second sentence untrue.
+  - The 29 mutations were red at assertions, and the suites and CI are green.
+  - Five places where the two read parts differ go to the advisor in one message.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T10:23:46Z - **1127ab: ADV-2026-11-27-21 and ADV-2026-11-27-22 filed, with shell-scale-display's Amendment 8 and text-id's Amendment 15.**
+- 1127aa landed at aca0b05fb358b3f591c66864fed628faed1e7f61.
+- **Shell-scale-display:**
+  - Its base is 530d7b0e: f64fac32 with the identity route's head merged in, on `cut/shell-scale-display` in D:/wt/scale.
+  - Its new limitation is 80, and its new Part is AI.
+  - The architect's narrow read comes before the code.
+- **Text-id:** the corrections are next. Its C1 is a gap, closed by a follow-up piece.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T10:44:41Z - **1127ac: shell-scale-display's narrow architect read filed, with its Amendment 9.**
+- 1127ab landed at 3bef44e9a439cbc089697826e6ab68edd565d09e.
+- **Shell-scale-display:** nothing blocks at 530d7b0e. The moved lines are class 3, and item D is at the advisor.
+- **Text-id:** the correction worker is running.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T11:01:47Z - **1127ad: ADV-2026-11-27-23 filed, with shell-scale-display's Amendment 10.**
+- 1127ac landed at 5d28141af54037f7c10d9011f769f20ff8748962.
+- **Shell-scale-display:**
+  - The string ids are named with the form in its comments and test names (class 9).
+  - The build worker starts from 530d7b0e.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T11:25:53Z - **1127ae: text-id corrected at 2df8b4ae, its worker report filed, with its Amendment 16.**
+- 1127ad landed at 156559cbd86818212e2180baac13c2ab98f30314.
+- **Text-id:** the suites that start no app are green but verify-mutation's checklist (Amendment 16 item 3). The series is next at the port.
+- **C1's piece:** node text-id-reopen-with-a-recorded-declaration, proposed; its form is the architect's to draft.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T11:44:01Z - **1127af: the architect's form draft for C1's follow-up piece filed under state/drafts/.**
+- 1127ae landed at b627c43223b99f5327c0429fde3781e85521d826.
+- **C1's piece:** way (a), one field on engine.identity_unusable at skp/0.17. OPEN-A1 to OPEN-A5 go to the advisor.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T12:02:36Z - **1127ag: shell-scale-display built at 9f8b67cd, its worker report filed, with its Amendment 11.**
+- 1127af landed at 3b630615a7c11dc514557c712f54453a94b35e2e.
+- **C:** under the floor at the worker's heavy runs. Four read worktrees were removed (read-1123ag, -aj, -ak, read-relink). It now reads 41148 MB.
+- **Scale:** its head's suites are running in a shared hold.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T12:35:25Z - **1127ah: ADV-2026-11-27-24 filed, with the C1 restatement, scale's Amendment 12, the null-by-name form's Amendment 2 and the recovery form's Amendment 14.**
+- 1127ag landed at 27ca47cd3ed00f485d815949942bba2ea3a44d46.
+- **C1's piece:** ruled. Its form commits next, with the overlap rows and Amendment 1.
+- **Scale:** U4 is red at its head and goes to the advisor; no draft PR yet.
+- **C:** 41124 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T12:49:41Z - **1127ai: ADV-2026-11-27-25 and -26 filed, with shell-scale-display's Amendment 13 (U4 by way (a), class 1).**
+- 1127ah landed at e830cdc1f276a683083d6c9db9cd0f25d150d932.
+- **C:** removed under ADV-2026-11-27-26 item 3, branches kept: C:/dev/wt/mint (344 MB), C:/dev/wt/gclose (328 MB), C:/dev/wt/henter (329 MB). It now reads 42134 MB.
+- **C1's form:** held for the advisor on A's edit of a scope file.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T13:06:47Z - **1127aj: ADV-2026-11-27-27 and -28 filed; the C1 follow-up piece's form committed with its Amendment 1; scale's Amendment 14; text-id's Amendment 17.**
+- 1127ai landed at 05b18d55fc6b83847ff2c37d6d4000be5ea8a5b0.
+- **Scale:** the U4 correction worker runs in D:/wt/scale. The words commit follows this amendment.
+- **C1:** the form is at `governance/forms/frontends/TEXT-ID-REOPEN-WITH-A-RECORDED-DECLARATION-PREREGISTRATION.md`. Its two form gates are next.
+- **C:** 42080 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T13:41:41Z - **1127ak: scale's two worker reports and the C1 architect form gate filed; the C1 form's Amendment 2; the null-by-name form's Amendment 3.**
+- 1127aj landed at 90d7286f191b2f082fc8e4a5f8e1a3a69a919c51.
+- **Scale:** PR 368 is a draft at cbea7d4e. The correction and the words commits are in, the suites are green at both heads, and the words were checked against the ruling's fences by script. The gates' read parts are next.
+- **C1:** the architect's form gate is PASS WITH NOTES. The reviewer's form gate is next.
+- **C:** 42049 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T14:13:03Z - **1127al: the C1 reviewer form gate and scale's architect read part filed; the C1 form's Amendment 3; the scale form's Amendment 15.**
+- 1127ak landed at f39536be767cedc2f6637e3d0d48d286e2bc2688.
+- **C1:** both form gates are PASS WITH NOTES, and their pairs are read in place. The build is next, on text-id's head.
+- **Scale:** the architect's read part is in, with no verdict: F1 is the worker's, and F2 to F6 go to the advisor with the reviewer's read part, which is running.
+- **C:** 42018 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T14:36:59Z - **1127am: scale's reviewer read part filed; the scale form's Amendment 16.**
+- 1127al landed at e324ba36ca578cebab1c7d0ff3a679032e0843f2.
+- **Scale:** both read parts are in, with no verdict. The suites are green and M1 to M5 are red at their own assertions at cbea7d4e. The way out for `SCALE_BAR_MAX_PX` and the clauses go to the advisor in one message.
+- **C1:** the build worker is running in D:/wt/c1rd.
+- **C:** 41950 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T15:08:51Z - **1127an: the advisor's ADV-2026-11-27-29 filed; the scale form's Amendment 17; B's form's Amendment 8.**
+- 1127am landed at 646b8b8822214fbc76a4a7c1fcb6105f0f414612.
+- **Scale:** the ruling answers the read parts' five questions. One correction commit comes next, holding the ruling's items 1 to 5. The shared path with B is met by the order of the merges, and nothing is held.
+- **C1:** the build worker is running in D:/wt/c1rd.
+- **C:** 41947 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T15:44:04Z - **1127ao: scale's correction report filed; the scale form's Amendment 18.**
+- 1127an landed at b6f8d680f8c177c1e14a6f01c0b9efea2f22954b.
+- **Scale:** corrected at 56897cb4 under ADV-2026-11-27-29. The words match by script, and the suites that start no app are green. The run parts follow at the port.
+- **C1:** the build worker is running in D:/wt/c1rd.
+- **C:** 41900 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T16:50:27Z - **1127ap: the C1 piece's build report filed; the C1 form's Amendment 4.**
+- 1127ao landed at d0602902df872e7d76576e6943643f383ec11b10.
+- **C1:** built at 1a4b5bbe on text-id's head. The suites that start no app are green. The piece is 3 lines over §7 (class 8). That overrun and the uncommitted words go to the advisor, and the draft pull request is next.
+- **Scale:** PR 368 is at 56897cb4 and CI is green. The run parts wait for the port.
+- **C:** 41873 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T17:13:21Z - **1127aq: the advisor's ADV-2026-11-27-30 filed; the C1 form's Amendment 5.**
+- 1127ap landed at f42b84f6e06f467a55829ae9c1e5b6b0460003aa. Draft PR 369 is open for C1.
+- **C1:** the overrun is recorded as class 8, and the piece goes on. The advisor's words for row AH8 and the README section go in one words commit. The build gates' read parts follow at that commit's head.
+- **Scale:** PR 368 is at 56897cb4 and waits for the port.
+- **C:** 41869 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T17:55:25Z - **1127ar: the C1 words worker's report filed; the C1 form's Amendment 6.**
+- 1127aq landed at 5988e7ba3c76b6f59b383bcf0e021afb5877d20a.
+- **C1:** the words are committed at 97019e91 and checked against the ruling by script. The suites that start no app are green. The count is 919 against 900 (class 8, budget overrun, §7 not edited). The build gates' read parts are next.
+- **Scale:** PR 368 is at 56897cb4 and waits for the port.
+- **C:** 41846 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T18:22:29Z - **1127as: the C1 architect's build-gate read part filed; the C1 form's Amendment 7.**
+- 1127ar landed at 5e9b2184b7fb235fb488afe538ad451f331fdf30. PR 369's body names 97019e91.
+- **C1:** scope is inside §7, §2 and §4. E-R1 as written cannot reach its step (5) (F1, F2), and text-id's TEXTID' (d) has the same save and reopen (F3). Those go to the advisor once the reviewer's read part, which is running, is filed.
+- **Scale:** PR 368 is at 56897cb4 and waits for the port.
+- **C:** 41841 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T19:09:22Z - **1127at: the C1 reviewer's build-gate read part filed; the C1 form's Amendment 8.**
+- 1127as landed at acd2f11ca98fa783fd22c5e514a6b33910a7f878.
+- **C1:** M-RD1 to M-RD7 are red at their own assertions, and the suites are green. Both read parts find E-R1 refused at its step (3) and text-id's TEXTID' (d) the same. They differ on step (4)'s close and on S-R2's fixture. All of it goes to the advisor in one message.
+- **C:** 41827 MB. Agents running: none.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T19:34:44Z - **1127au: the advisor's ADV-2026-11-27-31 filed; text-id's form's Amendment 18.**
+- 1127at landed at 195a2294b2474ff4b411dd6355fdc6cdaa3cae26.
+- **Text-id:** its step TEXTID' (d) gains another open and a wait for the close before its reopen. That is one correction commit on 2df8b4ae, and no gate runs again.
+- **C1:** text-id's corrected head comes in by a merge commit, then an amendment of C1's form, then one correction commit. The correction holds E-R1, the README section replaced whole, S-R2's comment and the architect's F4 pair.
+- **C:** 41763 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T20:01:37Z - **1127av: the advisor's ADV-2026-11-27-32 filed; B's form's Amendment 9, PR A's Amendment 14 and text-id's Amendment 19.**
+- 1127au landed at 4b8ee11106d2c2b74e8800cdf3d9193c1f1669b2.
+- **B:** B alone brings the two hooks' caller lines current, in one doc commit after it takes main in.
+- **PR A and text-id:** one class 2 line each.
+- **Text-id and C1:** the worker is on phase 1, text-id's (d) correction and the merge into C1.
+- **C:** 41728 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T20:15:06Z - **1127aw: the phase-1 worker's report filed; text-id's form's Amendment 20 and the C1 form's Amendment 9.**
+- 1127av landed at e648836a7e91ad34d00b5d82c9b79d550ff377ad.
+- **Text-id:** corrected at b7a3dae6.
+- **C1:** text-id's head merged in at b018f914. Phase 2, the correction commit, goes to the same worker.
+- **C:** 41741 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T21:18:31Z - **1127ax: the phase-2 worker's report filed; the C1 form's Amendment 10.**
+- 1127aw landed at 3f412512365c5e711317c925c5aef931310254f2.
+- **C1 (PR 369):** corrected at f7770e1a. Class 8 again, 923 lines by ranges. The branch's CI is green.
+- **The phase-1 report:** its 44 tool uses came from the agent's first notice, which was interim. Its later completion reached the custodian only as a listing, with no count.
+- **C:** 41879 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T21:45:03Z - **1127ay: the advisor's ADV-2026-11-27-33 filed; the null-by-name form's Amendment 4, the recovery form's Amendment 15, and the fixture node.**
+- 1127ax landed at cf42f02aee4215e40f81156a4ba79bb53e3ae352. The daily batch went to the advisor before this ruling.
+- **Null-by-name:** builds on f7770e1a. By ADV-2026-11-27-34 (filed here too), both shared paths are held by the base.
+- **Recovery offer:** lead-data's K-C34 row and the architect's narrow read start now.
+- **C:** 42466 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T22:03:22Z - **1127az: the advisor's ADV-2026-11-27-35 and -36 filed; the null-by-name form's Amendment 5.**
+- 1127ay landed at 7229527785ab58e71eed72d1d7840a87ff0b0e97.
+- **Running, three places:**
+  - the null-by-name build in D:/wt/nullname, on f7770e1a;
+  - the architect's narrow read of the recovery offer's Part 1;
+  - lead-data's K-C34 row.
+- **-35:** the KNOWN-LIMITATIONS item's docs piece takes a place only when no product piece's step can use it.
+- **A departure of the custodian's:** after 1127ay's staging, I read the last lines of my own background shell command's task output file. It was not an agent's transcript, but the standing rule forbids opening task output files. Nothing was taken from it into a record.
+- **C:** 42447 MB.
+- No transcript was opened. Times are from date -u.
+- 2026-11-27T22:22:29Z - **1127ba: the recovery offer's K-C34 row (lead-data) and the architect's read of Part 1 filed; the recovery form's Amendment 16.**
+- 1127az landed at ba5e73973abfd1792c71a064b940c58f1b8d73db.
+- **Lead-data:** its run went from 22:01:21Z to 22:03:50Z, by the facts script.
+- **The architect:** its run went from 22:01:21Z to 22:09:52Z, by the facts script.
+- **The architect's read goes to the advisor:** the base, and the null arm's open that ADR-037 does not count.
+- **Still running:** the null-by-name build.
+- **ADV-2026-11-27-37** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-37-the-recovery-offers-base-c1-with-b-merged-in-its-recover-open-counted-adr-037-amendment-1-the-posture-check-the-places.md`.
+  - Under its item 7, the architect (ADR-037's Amendment 1 with the posture answer) and lead-data (the recovery form's class 9 amendment) were dispatched before this filing.
+  - The recovery base's merge, its suites and the rule (00) list are mine, next.
+- **The reload-keys node** is placed as proposed (reload-asking-first-or-off-in-the-installed-build). ADV-2026-11-26-13 item 4 asked for it, and I missed it until today.
+- **ADV-2026-11-27-33 item 4** is answered by session message: the queue's pieces in their own words, and today's free spans from the facts script.
+- **The docs-lane read of ADV-2026-11-27-32 item 7,** done by the custodian with no place: every other caller sentence in the e2e test surface is true on main, and no node is proposed.
+- **A departure:** the facts script's hand-back field was empty or a stub for both runs. Each hand-back came by message, so the reports are my Write of each message, with nothing compared by script.
+- **Shortened cites:** 2, all in the architect's read, listed in each header.
+- **C:** 42432 MB.
+- No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-27T22:55:01Z - **1127bb: the advisor's ADV-2026-11-27-38 filed, and its draft ADV-2026-11-27-39 filed as a draft for the human; the drafts of places (a), (b) and (d) filed; the recovery offer's base made.**
+  - **1127ba landed** at 44e6b5beba4b772d7750eeb921be90273e32deac. Its first gate run failed at verify-cites: line 3 of the architect-read consult, the header my filing script wrote, listed the two shortened cites in their rooted form. That line was de-rooted, nothing else changed, and the gate ran again.
+  - **To the advisor** at 2026-11-27T22:35:59Z (msg 7f4966b6): the architect's posture answer at once (ADV-2026-11-27-37 item 3), with its Part B byte-copied; lead-data's overrun of the whole; the file count at the base; the open left by a refusal after step 4 (the architect's note N-c). The packet is adv-pkt-1127c.md in scratch.
+  - **ADV-2026-11-27-38** filed (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-38-the-recovery-offers-posture-answer-to-the-human-the-overrun-accepted-the-whole-at-most-6000-not-class-8-the-open-left-on-a-refusal-closed-by-the-kernel.md`). **ADV-2026-11-27-39** filed as a draft (`state/consults/2026-11-27-advisor-draft-adv-2026-11-27-39-for-the-humans-approval-the-recovery-offers-three-commands-the-page-can-call-not-the-humans-words.md`), as ADV-2026-11-26-21 was. It is not in force until the human types its approval in this session. Until then the recovery offer does not merge; its code goes on (ADV-2026-11-27-38 item 1).
+  - **Drafts filed** at their REPORT PATHs: (a) `state/drafts/2026-11-27-adr-037-amendment-1-the-recovery-offers-open-counted-and-the-posture-answer-architect-draft.md`; (b) `state/drafts/2026-11-27-b2-piece-1c-step-3-recovery-offer-class-9-amendment-the-recover-open-counted-lead-data-draft.md`; (c) `state/drafts/2026-11-27-shell-migration-milestone-5-second-part-pr-b-form-on-pr-a-head-architect-draft.md`; (d) `state/drafts/2026-11-27-reload-asking-first-or-off-in-the-installed-build-form-architect-draft.md`.
+  - **Places:** the null-by-name build (worker-high, D:/wt/nullname); (c) the architect's milestone 5 second part, dispatched about 22:37Z, is back; lead-data resumed at before 2026-11-27T22:51:29Z (the facts script) for Amendment 17's redraft under ADV-2026-11-27-38 items 2 and 3 (REPORT PATH state/drafts/2026-11-27-b2-piece-1c-step-3-recovery-offer-amendment-17-redraft-under-adv-2026-11-27-38-lead-data-draft.md). Next in ADV-2026-11-27-37 item 6: (e), then the ADV-2026-11-27-35 docs piece's reviewer gate.
+  - **The recovery offer's base:** D:/wt/recov, branch cut/b2-piece-1c-step-3-recovery-offer, the merge commit f533fadc46728648c028dfafa318a1aece322c1b (tree 7bea60adfb00c82df54d2e9d93093d9f5578ffbf, as git merge-tree previewed) of 5ce0525a into f7770e1a. Git merged one file both heads changed, frontends/shell/e2e/README.md, by itself. The merge's combined diff is empty (git show --cc: 0 bytes), so nothing was resolved and no narrow read is due (ADV-2026-11-27-37 item 1).
+  - **The base's suites wait on D:.** D: read 7519 MB; the null-by-name target alone is 19161 MB, and a fresh target for the base would need about as much. No target is removed: those on D: belong to pieces still open. For the daily batch. The rule (00) list at the base is mine, next.
+  - **The reload keys' draft (d):** a full form; its §0 item 3 names two new direct dependencies and a Cargo.lock change, which are the human's (ADV-2026-11-27-37 item 5); its OPEN-1 to OPEN-9 go to the advisor.
+  - **C:** 42420 MB. No transcript was opened. Times are from date -u and the facts script.
+  - **Lead-data's redraft of Amendment 17 is back** (last record 2026-11-27T22:55:12Z by the facts script; 264589 ms and 10 tool uses by its notice) and filed at its REPORT PATH (`state/drafts/2026-11-27-b2-piece-1c-step-3-recovery-offer-amendment-17-redraft-under-adv-2026-11-27-38-lead-data-draft.md`), sha256 ac29acac4e167b413256965d07df98f89559c1ee7a4f8506262bad62a3992526. It adds the kernel's close as its item 5 (a guard in recovery.rs, test K-C42), touches no line of kernel/src/project/mod.rs, and puts the whole at most 5,885 lines (place (a)) or 5,985 (place (b)), under 6,000. Its item 10 leaves four questions to the form gate. The form gate is next, with ADV-2026-11-27-38 item 1's question.
+  - **The first flush test of 1127bb refused** at 6215 bytes, over the 6144 cap, on a scratch copy; nothing was written. The position, in-flight and sequencing fields were shortened and the test run again.
+- 2026-11-27T23:13:14Z - **1127bc: the recovery offer's Amendment 17 (lead-data's redraft) appended, with the custodian's Amendment 18 (references and 45 pins).**
+  - **1127bb landed** at ac90ef731985cec7786de3c268b495f6dc7fc542.
+  - **Amendment 17** is the redraft's text between its marker lines, byte for byte, but for 1 rooted line cite(s) past the file on main, shortened to the file name by script and listed in Amendment 18 item 1. **Amendment 18** pins each [R] span at 5ce0525a and each [C1] span at f7770e1a by sha256, as Amendment 11 did for Amendment 10.
+  - **The literal at the base** (ADV-2026-11-27-37 item 1; Amendment 17 item 6): at f533fadc, git grep finds `skp/0.17` in 31 tracked files, 5 of them records (two forms, two consults, a directive) and 26 code, fixture or protocol files, within §2.4's 29, so the union of 50 files holds. `skp/0.18` occurs there only as the conformance fixture's unsupported future version, and no origin branch carries it under protocol/skp/src (every origin branch read by git grep, 0 hits). The branch cut/b2-piece-1c-step-3-recovery-offer is pushed at f533fadc.
+  - **Next:** the form gate (architect) reads Amendment 17 once, whole, with ADV-2026-11-27-38 item 1's question; then (e) of ADV-2026-11-27-37 item 6. The advisor gets the drafts filed in 1127bb that ask for a ruling: ADR-037 Amendment 1's words, milestone 5's OPEN-B1 to OPEN-B4, the reload keys' OPEN items and its dependency line, and D: space.
+  - **D:** 6515 MB. **C:** 42400 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-27T23:42:29Z - **1127bd: the advisor's ADV-2026-11-27-40 to -44 filed, and -45 as a draft for the human; three reports and one draft filed (the null-by-name build, the recovery base's correction, the log folder's form draft); draft PRs 370 and 371; the null-by-name form's Amendment 6.**
+  - **1127bc landed** at 45ef4cc302533fb1850a8a5d0e4fde0ca877caa6.
+  - **Departures in 1127bc, mended before its commit.** Its first filing script put each pin's ` @ <commit>` outside the cite's backtick span, so verify-cites failed four cites. The form and CUT-STATE.md were restored by `git checkout --`, and a fresh script wrote the pins inside one span; verify-cites and verify-quotes then passed. verify-quotes was first run with a `--files` flag it does not take, which it read as a file; it was run again with the paths alone. One more flush test of 1127bb and one of 1127bc refused on scratch copies (6145 and 6158 bytes, over the 6144 cap); nothing was written, and the fields were shortened.
+  - **Dispatched after 45ef4cc3's push,** both architects on Opus in D:/wt/read-1127c, detached there: the recovery form's gate, attempt 8, and the log folder's form draft ((e) of ADV-2026-11-27-37 item 6).
+  - **To the advisor at 23:28Z** (message 9be5b9a7, 8002 bytes): ADR-037 Amendment 1's words, milestone 5's OPEN-B1 to OPEN-B4, the reload keys' OPEN items and its dependency line, and D: space. Its date line said 2026-11-28, typed from the local date rather than taken from date -u (2026-11-27). The two REPORT PATHs dispatched beside it carry the same date, and are filed at the paths named.
+  - **ADV-2026-11-27-40** (D:) is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-40-the-recovery-bases-suites-read-from-ci-on-a-draft-pull-request-no-target-of-an-open-piece-removed-for-them-part-1-waits-for-room-on-d.md`. Draft PR 370 was opened at f533fadc for the base's CI. The case-fold target is kept for now, since nothing needs the room before Part 1's build.
+  - **The base was red.** The push run 46080515270 of Product CI (shell) at f533fadc failed with E0063 at page.rs:791 and :816, in page.rs's tests: `set_aside_file_id` was missing from an `OpenDatasetRequest` literal and an `OpenProjectRequest` literal. page.rs is B's file, and the field is text-id's (8e4247d8). Git resolved nothing; only a head holding both fails. This went to the advisor at 23:36Z (message b82fb0de).
+  - **ADV-2026-11-27-43** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-43-the-recovery-base-corrected-by-one-commit-outside-part-1s-count-b-carries-the-two-lines-on-main-a-required-protocol-member-named.md`.
+    - It rules option (a), outside Part 1's count. The worker pushed 97e2156d: two lines in page.rs's tests, `false` by the field's doc. The report is filed at `state/consults/gates/2026-11-27-b2-piece-1c-step-3-recovery-offer-base-correction-97e2156d-worker-report.md`.
+    - The reviewer's narrow read is dispatched. Then the base's CI is read, and an amendment of mine names the corrected base.
+    - On main, B carries the two lines after its merge of main (item 2): class 9 in B's next amendment.
+    - From now, lists under rule (00) name a required member added to a protocol/ type (item 3).
+  - **ADV-2026-11-27-41** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-41-adr-037-amendment-1-accepted-in-the-architects-words-with-two-changes-the-catalog-miss-needs-no-test-row-place-b-accepted-beforehand.md`. ADR-037's Amendment 1 is accepted in the words fenced in its item 1, and lands with recover_session's handler in Part 1. Amendment 17 item 10 (ii) is met with no test row, and place (b) is accepted beforehand. Part 1's code waits only for the form gate and for room on D:. Its number is given at landing (ADV-2026-11-27-44 item 3).
+  - **ADV-2026-11-27-42** (milestone 5's second part) is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-42-milestone-5-second-part-open-b1-b-in-pr-b-open-b2-b-in-the-advisors-words-open-b3-b-open-b4-a-amendment-15-appended-as-drafted.md`. Amendment 15, as drafted, and an amendment of mine carrying the ruling are appended in the next records commit. Then the reviewer's form gate reads those two.
+  - **ADV-2026-11-27-44** (the reload keys) is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-44-the-reload-keys-form-open-1-to-open-9-the-form-files-now-with-the-custodians-amendment-1-the-humans-line-a-draft-of-its-own.md`. The form files with my Amendment 1 in the next records commit. Then a fresh architect's form gate, then the reviewer.
+  - **ADV-2026-11-27-45** is filed as a draft at `state/consults/2026-11-27-advisor-draft-adv-2026-11-27-45-for-the-humans-approval-two-direct-dependencies-in-the-shells-cargo-toml-for-the-reload-keys-part-b-not-the-humans-words.md`. No byte of the shell's Cargo.toml or Cargo.lock changes before the human's typed approval.
+  - **The null-by-name build is back** (worker-high on sonnet; 22:01:21Z to 23:24:49Z by the facts script; 5008556 ms and 96 tool uses by its notice). Its report is filed at `state/consults/gates/2026-11-27-identity-scan-refuses-a-null-by-name-build-worker-report.md`, with the form's Amendment 6. Draft PR 371 is at f6614e15. Its gates, the architect and the reviewer, come next.
+  - **The log folder's form draft** is filed at `state/drafts/2026-11-28-app-log-folder-shared-with-test-runs-form-architect-draft.md` (sha256 4188314536a857fd88d6025d22809a707037f9b7cee9337bc246bf6b367d4fa9). Its OPEN-1 to OPEN-6 go to the advisor.
+  - **D:** 6487 MB. **C:** 42374 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T00:09:30Z - **1127be: the advisor's ADV-2026-11-27-46 and -47 filed; four reports filed (form gate 8, the base's narrow read, the null-by-name architect gate, its D1 words); the recovery form's Amendment 19 and the null-by-name form's Amendment 7.**
+  - **1127bd landed** at dda3521f80e62ed039db66885cfa737695f6426f. Its first flush test refused on a scratch copy at 6156 bytes, over the 6144 cap; nothing was written, the in-flight fields were shortened, and the test passed before the real flush.
+  - **To the advisor at 23:55Z** (message 2d624a93): form gate 8's summary, N-48, N-49, and the log folder's OPEN-1 to OPEN-6.
+  - **Form gate 8** is filed at `state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-form-gate-architect-attempt-8.md`. **ADV-2026-11-27-46** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-46-a-discard-leaves-one-session-log-line-written-by-the-binding-a-refused-recover-or-discard-leaves-a-line-amendment-1-stands-for-now.md`. The recovery form's Amendment 19 carries both and names the base 97e2156d. Amendment 20, which names the three lines' tests and mutations, is drafted by lead-data before Part 1's code.
+  - **The narrow read of 97e2156d** passed, filed at `state/consults/gates/2026-11-27-b2-piece-1c-step-3-recovery-offer-base-correction-97e2156d-narrow-read-reviewer.md`. By the facts script, 28 of its calls ran with the main checkout as their working folder, the shell's start folder; its report names its git commands as run on D:/wt/recov and its one object write.
+  - **ADV-2026-11-27-47** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-47-the-shared-log-folders-form-open-1-to-open-6-each-a-the-form-files-on-bs-head-after-the-colour-refill-read.md`. Item 5's read was made at PR 365's head 639a96cc25873c99d606b4d75541bd8f3de37543: colour-refill.mjs sets LOCALAPPDATA to its scratch folder (its lines 31-33, sha256 92bf245058f2c44b6ffa58baf439091fad86fac1683f1a66cdb1e859ca25f6ff) and reads the session log from the profile's folder. After the log folder's piece it would find no log of its own run, so it needs a change: a ninth file. By item 1 the full form is written before any code. The draft is `state/drafts/2026-11-28-app-log-folder-shared-with-test-runs-form-architect-draft.md`. Its form drafting waits for a place that no product step can use (item 7). The two-launch finding goes into the daily batch (item 8).
+  - **The null-by-name architect gate** passed with notes, filed at `state/consults/gates/2026-11-27-identity-scan-refuses-a-null-by-name-build-gate-architect.md`. D1 was applied at 6e5a0b83 by a sonnet worker, and the report is filed at `state/consults/gates/2026-11-28-identity-scan-refuses-a-null-by-name-d1-words-worker-report.md`. The reviewer's gate is dispatched at 6e5a0b83 (Opus; hard reviews).
+  - **D: room:** the case-fold target D:/wt/casefold-target (10860 MB by du) was removed under ADV-2026-11-27-40, for the reviewer gate's mutation rebuilds. The case-fold worktree stays.
+  - **D:** 17343 MB. **C:** 42367 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T00:24:49Z - **1127bf: milestone 5's Amendment 15 (the architect's, as drafted) and the custodian's Amendment 16 carrying ADV-2026-11-27-42; B's Amendment 10 (class 9 on ADV-2026-11-27-43 item 2).**
+  - **1127be landed** at 8b7f4eeee4478377da1bead3c18912fded5180e4.
+  - **Milestone 5:** Amendment 15 is appended byte for byte (sha256 2c7849ce3c95ae4d8c6a8c4d79d4cbf712c1dced92611dab7f1dc0190191b73a). Amendment 16 names KL-B, KL-C and the new item as 81, 82 and 83 (highest by script 80, on cut/shell-scale-display; 54 refs read). Next: the reviewer's form gate on Amendments 15 and 16.
+  - **B:** Amendment 10 records ADV-2026-11-27-43 item 2's order: the merge, then the two lines, then the doc commit.
+  - **The reload keys' form** is filed in this commit by a second script, with its Amendment 1; see below.
+  - **The reload keys' form is filed at** `governance/forms/frontends/RELOAD-ASKING-FIRST-OR-OFF-IN-THE-INSTALLED-BUILD-PREREGISTRATION.md`, from its draft's lines 15 to 321 (sha256 e4e99ab77fba8d82200406b74479f400bc2ce6135844f7d0d1db5be2a10cb0b1), with two rooted cites shortened, and with the custodian's Amendment 1 carrying ADV-2026-11-27-44 and 28 pins at 5ce0525a. The evidence-reader's inventory is filed at `state/consults/2026-11-28-reload-keys-form-cite-inventory-evidence-reader.md`. Rule (00): no unmerged branch of 52 changes source-watch-idle.mjs. Next: a fresh architect form gate, then the reviewer.
+  - **Departures in 1127bf:** the milestone 5 script's first run stopped on its own check before writing anything: main's highest KNOWN-LIMITATIONS item is 75, not the 79 the script assumed, so the words were made to state each ref's number as read. The reload keys script's first run stopped before writing anything: cmd ate the caret in a git rev-parse argument, so the check became git cat-file -t. The first flush test refused on a scratch copy at 6167 bytes. Three fields were shortened, and the test passed before the real flush. The first records gate (gate-c1127bf) failed verify-cites on four rooted cites into files only on B's branch: the two as-written cites listed in the form's Amendment 1 item 1, now pinned at 5ce0525a there, and the inventory's rows 1 and 46, now shortened to their file names, as its header says. The gate was run again under a new name.
+  - **D:** 16046 MB. **C:** 42359 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T00:57:16Z - **1128a: lead-data's draft of the recovery offer's Amendment 20 filed; its two blocking items go to the advisor.**
+  - **1127bf landed** at 9fca8614d175538384bd553a0e7b1b1d6a850f8a.
+  - **The draft** is filed at `state/drafts/2026-11-28-b2-piece-1c-step-3-recovery-offer-amendment-20-lead-data-draft.md` (sha256 edfd35290e1c6df914312a1ee13de42ff5933a41451558f0de9a051e92c39afe). lead-data ran in D:/wt/read-1128a, a detached read checkout added at 8b7f4eee for it, and in D:/wt/recov.
+  - **Its blocking items:** (1) the whole comes to about 6,035 lines, over the 6,000 of ADV-2026-11-27-46 item 4; (2) K-4 in commands.rs forbids an append there, so the discard line's writer is drafted in lib.rs beside the write behind B's page-end line. Both go to the advisor before Amendment 20 is appended. Part 1's code also waits on D: room.
+  - **D:** 16007 MB. **C:** 42328 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T01:20:00Z - **1128b: the null-by-name reviewer gate (PASS WITH NOTES) and milestone 5 PR B's reviewer form gate (FAIL on E-1) filed; the null-by-name form's Amendment 8 and milestone 5's Amendment 17.**
+  - **1128a landed** at 4e7f48ada60da2ec91b69ac7660f496fcf138e3e. Its flush test refused twice on a scratch copy, at 6160 and 6146 bytes, over the 6144 cap. Nothing was written, the in-flight field was shortened each time, and the test passed before the real flush.
+  - **D:/wt/read-1128a**, the read checkout added at 8b7f4eee for lead-data, was moved to 9fca8614 for the two form gates.
+  - **To the advisor at 2026-11-28T01:13:36Z** (message 8c052c90): the Amendment 20 draft's two blocking items, with (a) recommended for the whole.
+  - **The null-by-name reviewer gate** passed with notes at 6e5a0b83, filed at `state/consults/gates/2026-11-28-identity-scan-refuses-a-null-by-name-build-gate-reviewer.md`. Next: a sonnet worker for D3's words, the reviewer's narrow read, then PR 371's body (D1).
+  - **Milestone 5 PR B's reviewer form gate** failed on E-1 alone, filed at `state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-form-gate-reviewer.md`. Amendment 17 appends its corrections, meets D-7's shared paths by merge order (PR 368 before PR B), and sends item 83 to the advisor. PR B's code starts on d6c2daf6 when a place is free.
+  - **The reload keys' architect form gate** (Opus; architecture) failed on C1 and E1 to E3, filed at `state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-form-gate-architect.md`. The keys form's Amendment 2 applies its words but three (D1, D2's second change, D4), which go to the advisor with milestone 5's item 83.
+  - **D:** 16004 MB. **C:** 42303 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T01:45:08Z - **1128c: the advisor's ADV-2026-11-28-01 to -04 filed; the recovery offer's Amendments 20 (lead-data's, as drafted) and 21, milestone 5's Amendment 18, and the keys form's Amendment 3, its pins read again by script.**
+  - **1128b landed** at 01bb2de868f0835efcfb5e9bc6622dd9f73638a1. **To the advisor at 2026-11-28T01:35:08Z** (message 3ec46600): four questions, milestone 5's item 83 and the keys' D2, D1 and D4. ADV-2026-11-28-03 answered the first and -04 the rest.
+  - **Null-by-name's D3 words** were committed by a sonnet worker at 73f95dd82070c6f50ecf4c3831e0b4a02b49de37 (one line of engine/src/dataset.rs; the fmt check exit 0) and pushed. The reviewer's narrow read (Opus; hard reviews) runs.
+  - **lead-data's S-9 row** (Opus; security) is filed at `state/drafts/2026-11-28-b2-piece-1c-step-3-recovery-offer-s9-third-case-lead-data-draft.md`, and Amendment 21 carries it. Part 1 of the recovery offer waits only for room on D:.
+  - **The keys' pins:** 11 of the 28 pinned again at 01bb2de868f0835efcfb5e9bc6622dd9f73638a1 by script, 17 read in the words form until B is on main. The keys' reviewer form gate is next.
+  - **From now on** (ADV-2026-11-28-04 item 3), a form on a held base cites its base in the words form, the log folder's form included. The next daily batch carries the script's list of hash references at commits not on main.
+  - **D:** 16004 MB. **C:** 42294 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T02:03:21Z - **1128d: null-by-name's D3 at 73f95dd8 and its narrow read (PASS) filed, with the form's Amendment 9; milestone 5 PR B's code dispatched.**
+  - **1128c landed** at 51f5e1daf1c05dc39e0d3ac94e49657f83bbe47f. D:/wt/read-1128a was moved to it.
+  - **Null-by-name:** the narrow read passed (`state/consults/gates/2026-11-28-identity-scan-refuses-a-null-by-name-d3-narrow-read-reviewer.md`). D:/wt/nullname-target (21391 MB by du) was removed after the gates; D: 16004 to 37387 MB free. Next: PR 371's body.
+  - **Milestone 5 PR B:** a worker-high (Sonnet) writes the code in the new worktree D:/wt/m5b, on cut/shell-migration-milestone-5-pr-b from d6c2daf6. KNOWN-LIMITATIONS numbers checked again by script over 543 refs: the highest is 80 (cut/shell-scale-display), so items 81 to 83 stand.
+  - **The recovery offer's Part 1** now has room on D:; its code is next when a place is free.
+  - **D:** 37303 MB. **C:** 42273 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T02:27:58Z - **1128e: milestone 5 PR B's code at e958b913 and its worker's report filed, with the form's Amendment 19; three dispatches.**
+  - **1128d landed** at ff4f2f3755106433a6c0366751912ec2ff1fd4dd. PR 371's body was replaced (the reviewer's D1): five commits, three gates, base f7770e1a, a draft until C1 is on main.
+  - **The recovery offer's Part 1, phase 1** (the wire and the kernel): a worker-high (Sonnet) in D:/wt/recov at 97e2156d, its target D:/wt/recov-target. The margin: it stops if D: is under 8000 MB or C: under 40960 MB. Phase 2 (src-tauri, the shell, e2e, ADR-037's Amendment 1) is a later brief.
+  - **The reload keys:** the reviewer's form gate (Opus) reads the form with Amendments 1 to 3, at main 51f5e1da and B's head 5ce0525a.
+  - **Milestone 5 PR B:** the report is filed at `state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-code-worker-report.md`. The architect's build gate, the read part, runs at e958b913. No pull request: PR A has none.
+  - **Agents:** 3 of 3, 2 Opus. **D:** 35791 MB. **C:** 41964 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T02:46:54Z - **1128f: the reload keys' reviewer form gate (FAIL), with the form's Amendment 4, and milestone 5 PR B's architect build gate, the read part (FAIL), with the form's Amendment 20, filed.**
+  - **1128e landed** at ab0ab105048e76abe8bb22e2265829449b4aa579.
+  - **The reload keys:** the gate (`state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-form-gate-reviewer.md`) has EV-1, EV-2 and DOC-1 to DOC-5. All but DOC-2 and DOC-5 are applied with no re-gate (§31). DOC-5, with DOC-2, goes to the advisor. Part A's code waits for that answer.
+  - **Milestone 5 PR B:** the gate (`state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-build-gate-architect.md`) has E-1 and E-2 in test code and D-1 to D-7. A worker (Sonnet) applies E-1, E-2 and D-2 to D-7 in D:/wt/m5b by script. D-1 goes to the closing amendment. The reviewer's read part follows at the corrected head.
+  - **Agents:** 2 of 3, 0 Opus. **D:** 24935 MB. **C:** 41876 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T03:14:46Z - **1128g: ADV-2026-11-28-05 filed, with the keys form's Amendment 5; milestone 5's Amendment 21 and the words worker's report.**
+  - **1128f landed** at f0098033e0cf57db5fcf3f7ee9f446fa9f6b9517. D:/wt/read-1128b was made there; it stays while PR B's reviewer reads it.
+  - **The advisor** answered DOC-5 (`state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-05-the-reload-keys-unread-under-part-a-alone-doc-2-as-the-gate-gives-it-one-narrow-second-attempt-of-each-form-gate.md`). The keys' two form gates each run a narrow attempt 2. Part A's code waits for both.
+  - **Milestone 5 PR B:** the words are at 5dbb45f7 and 42859420 (`state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-architect-words-worker-report.md`). The reviewer's read part (Opus) runs at 42859420.
+  - **Agents:** 2 of 3, 1 Opus. **D:** 22516 MB. **C:** 41676 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T03:33:44Z - **1128h: ADV-2026-11-28-06 filed, with milestone 5's Amendment 22; the keys architect's form gate, attempt 2, dispatched.**
+  - **1128g landed** at 8cacfdd1bbbd47e03a4252d60f8168c12aaa8593. D:/wt/read-1128c was made there for the keys gates' attempts 2.
+  - **Item 83** gains one sentence (`state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-06-milestone-5-pr-b-known-limitations-item-83-one-sentence-added-for-a-notice-that-is-not-kept.md`). The words commit goes on PR B's branch after the reviewer's read part ends.
+  - **The keys:** the architect's attempt 2 (Opus) reads at 8cacfdd1. The reviewer's attempt 2 waits for an Opus place.
+  - **Agents:** 3 of 3, 2 Opus. **D:** 22509 MB. **C:** 41591 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T03:49:34Z - **1128i: PR B's reviewer read part, ADV-2026-11-28-07 and both keys attempts 2 filed, with the keys form's Amendment 6 and milestone 5's Amendment 23.**
+  - **1128h landed** at fe0a9df77c6ddc4e1e72885cb3702573f6814ded.
+  - **Milestone 5 PR B:** the read part is filed (`state/consults/gates/2026-11-28-shell-migration-milestone-5-pr-b-build-gate-reviewer-read-part.md`), with no verdict. E-1 and D-2 are at 4195e92c, and item 83 (`state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-07-milestone-5-pr-b-known-limitations-item-83-the-buttons-count-and-a-refusal-past-the-cap.md`) is at 2aa41daf, the head.
+  - **The keys:** both attempts 2 ended PASS WITH NOTES (`state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-form-gate-architect-attempt-2.md`, `state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-form-gate-reviewer-attempt-2.md`). A3, D7 and DOC-A are applied. Part A's code is next.
+  - **Agents:** 1 of 3, 0 Opus. **D:** 22503 MB. **C:** 41534 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T04:13:23Z - **1128j: the recovery offer's Part 1 first phase filed at 96c3821a, with the form's Amendment 22; the reload keys' Part A dispatched.**
+  - **1128i landed** at 9d7976c2290cbe18c3848bea17af7433b4f2a018. D:/wt/read-1128d is a checkout of it.
+  - **The recovery offer:** the first phase's report is filed (`state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-first-phase-wire-and-kernel-worker-report.md`). Kernel product 1405 against 1,040, class 8 recorded after the code; K-C1 and K-C4 go to Part 1's gates (Amendment 22). The second phase waits for room on D:.
+  - **The keys:** Part A's code was dispatched at 2026-11-28T04:11:16Z to a Sonnet worker-high, on the new branch `cut/reload-asking-first-or-off-in-the-installed-build` from B's head 5ce0525a, in D:/wt/keys with its target in D:/wt/keys-target, reading main in D:/wt/read-1128d. It stops if D: is under 8000 MB before a heavy run.
+  - **Agents:** 1 of 3, 0 Opus. **D:** 22233 MB. **C:** 41518 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T05:06:07Z - **1128k: the reload keys' Part A filed at 8ba765d9, with the form's Amendment 7; the recovery offer's second phase held for room on D:.**
+  - **1128j landed** at 392df8adcbfa86653eb73b803dec1740275a9153. D:/wt/read-1128e is a checkout of it.
+  - **The keys:** Part A's report is filed (`state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-part-a-code-worker-report.md`). 412 lines against 330, class 8 at the count (Amendment 7 item 2). The build gates wait for the advisor's ruling on Amendment 7 item 5's question, which goes with the KNOWN-LIMITATIONS draft once this commit is on main.
+  - **The recovery offer:** the second phase's brief is made and not dispatched. At 2026-11-28T05:03:16Z the advisor was told which targets stand on D: and which runs are queued for each, with the custodian's recommendation (ADV-2026-11-27-40 item 4). No target is removed before the ruling.
+  - **Agents:** 0 of 3, 0 Opus. **D:** 12727 MB. **C:** 41464 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T05:34:21Z - **1128l: ADV-2026-11-28-08, -09 and -10 filed; two findings; the reload keys' Amendment 8 and the recovery offer's Amendment 23; Microsoft's pages read.**
+  - **1128k landed** at a8901894d6497fc6cb599226cdfac4d4a366c45c. The question on the keys went to the advisor at 2026-11-28T05:20:27Z; the one on room on D: at 2026-11-28T05:03:16Z.
+  - **Room on D:** (`state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-08-room-on-d-for-the-recovery-offers-second-phase-the-keys-target-gives-way-casefold-and-nullname-may-follow.md`). D:/wt/keys-target was removed at 2026-11-28T05:08:37Z under its item 1: no process named it, and no log that a record cites lived in it. D: then had 21845 MB. The recovery offer's second phase was dispatched at 2026-11-28T05:09:23Z to a Sonnet worker-high, reading main in D:/wt/read-1128e.
+  - **Finding** (the human's rule of 2026-11-22, item 1), the keys: the test `the_boundary_check_passes_on_the_shipped_tree_and_lists_every_boundary_site` in `scripts/plan/cfg-boundary.test.mjs`, at bffb4a22 and 8ba765d9, on its number of sites (24 against 19, by ADV-2026-11-28-09 item 1); Governance CI push runs 46108184551 and 46109593852; green at the base 5ce0525a (run 45960162228). Its node is the piece's own, node:reload-asking-first-or-off-in-the-installed-build: the cause is shown in its code, and the correction is its Part A's (Amendment 8 item 3). No separate investigation node is opened; that reading of "its node" goes to the advisor in the daily batch.
+  - **Finding**, the recovery offer: the frontend's tests in Product CI (shell) at 96c3821a, five assertions on the version literal (`skp/0.18` against `skp/0.17`); runs 46105327277 (push) and 46105330919 (PR 370). Its node is the piece's own, node:b2-piece-1c-step-3-recovery-offer. The cause is the state between the two phases (ADV-2026-11-28-10 item 2), and the second phase corrects it (Amendment 23).
+  - **Red runs at a head, besides:** Rust fmt at bffb4a22 (run 46108184529), green at 8ba765d9 (run 46109593817); Rust fmt at 3533b972 (run 46112143012), the second phase's tests-first commit.
+  - **Microsoft's pages:** read by a Sonnet web-fetch reader dispatched at 2026-11-28T05:30:51Z, filed at `state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-webview2-settings-pages-reading.md`.
+  - **Agents:** 1 of 3, 0 Opus. **D:** 18678 MB. **C:** 41436 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T06:23:00Z - **1128m: the reload keys' cfg-boundary correction at 5174676a, its push runs green, with the form's Amendment 9; the two read parts next.**
+  - **1128l landed** at d3a5f8916c72405daa847e58b04b38da175e147a, and a flush of the continuity block after it at 4a90fdf66a5e8beef8630b3815f9fcebac2da33e. D:/wt/read-1128f is a checkout of d3a5f891.
+  - **The keys:** the correction's report is filed (`state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-part-a-cfg-boundary-correction-worker-report.md`). Governance CI at 5174676a, run 46114973221, success. 417 lines over 5 files, against 330 and 10, class 8 at the count. The worker opened one background task's output file (a departure, Amendment 9 item 4).
+  - **Agents:** 1 of 3, 0 Opus. **D:** 12328 MB. **C:** 41047 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T06:39:17Z - **1128n: the recovery offer's second phase at ffef5945, with the form's Amendment 24; the keys' architect read part out, with the form's Amendment 10; two questions to the advisor.**
+  - **1128m landed** at 9d513c97e8688ccc77efb76edf5311cf10848f45. D:/wt/read-1128g is a checkout of it, and D:/wt/read-keys of 5174676a.
+  - **The recovery offer:** the report is filed (`state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-second-phase-shell-and-src-tauri-worker-report.md`). 1589 lines over 19 files in the phase; Part 1 4884 over 46. The runs at ffef5945 are green (Amendment 24 item 3).
+  - **A finding** (the rule of 2026-11-22 item 1), node:b2-piece-1c-step-3-recovery-offer@part-1: by the report, a vitest run before the shell's build failed 5 tests in `duckdbAmalgamation` and `noticeByteIdentity`, on a notice not yet generated. One run; the report names no revision or failing assertion. The same tests pass in `npm run verify` at ffef5945.
+  - **The keys:** the architect's read part went out at 2026-11-28T06:37:11Z. The reviewer's waits for room on D: (Amendment 10).
+  - **To the advisor at 2026-11-28T06:35:37Z:** room on D: for the keys reviewer, and whether the recovery offer's Part 1 build gates run in two parts.
+  - **Agents:** 1 of 3, 1 Opus (the keys architect). **D:** 12140 MB. **C:** 41038 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T06:53:38Z - **1128o: ADV-2026-11-28-11 and -12 filed; the keys' architect read part filed, with the keys form's Amendment 11; the recovery form's Amendment 25; room made on D:.**
+  - **1128n landed** at 1c79f82c8afdb25bb18c4728a96f270737d4712b.
+  - **Rulings:** `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-11-c-comes-first-room-on-c-before-the-keys-rebuild-a-spare-target-on-d-goes-first.md`; `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-12-the-recovery-offers-part-1-build-gates-in-two-parts-its-port-runs-last-three-questions-to-the-read-parts.md`.
+  - **The keys:** the architect's read part is filed (`state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-build-gate-architect-read-part.md`), with no Architecture finding and the posture unchanged by it.
+  - **D:** `D:/wt/idr/target/debug` removed at 2026-11-28T06:50:08Z, 12140 to 26859 MB (keys Amendment 11 item 4).
+  - **C:** this project's folders on C: are measured inside a hold, for the advisor (ADV-2026-11-28-11 item 1).
+  - **Agents:** 0 of 3. **D:** 26859 MB. **C:** 41024 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T07:21:58Z - **1128p: ADV-2026-11-28-13 and -14 filed; the keys form's Amendment 12; room made on C:; two read parts out.**
+  - **1128o landed** at 8cc4fdd88f7367307ca5aebd80773baa3ad4a857.
+  - **Rulings:** `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-13-room-on-c-after-the-list-what-may-go-next-in-which-order-and-what-stays.md`; `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-14-the-reload-keys-a-b-e-r-1-and-r-2-taken-the-adr-amendment-and-the-known-limitations-item-after-the-reviewers-read-part.md`.
+  - **Dispatched:** at 2026-11-28T07:08:17Z the reload keys' reviewer read part at 5174676a (main 8cc4fdd8 read in `D:/wt/read-1128h`); at 2026-11-28T07:14:10Z the recovery offer's architect read part on ffef5945 (`D:/wt/read-recov`). The recovery reviewer's read part waits for a place.
+  - **C:, ADV-2026-11-28-11 item 1:** at 2026-11-28T07:14:42Z the installed node modules and dist folders in `C:/dev/wt/property-trial` (PR 353) and `C:/dev/wt/stmp` (PR 356) were removed, C: 40990 to 41468 MB. The list of this project's folders on C:, measured in a hold, went to the advisor at 2026-11-28T07:16:34Z.
+  - **C:, ADV-2026-11-28-13 item 2 (i) and (ii):** at 2026-11-28T07:20:40Z the same folders in `C:/dev/wt/stmp-rev` (C: 41464 to 41702), and the reader worktrees `read-1124a`, `gate-read` and `ci-probe` whole, by git worktree remove (C: 41702 to 41953 MB). Each was clean but for ignored output, and no running brief named it. ci-probe's branch stays, equal to its remote. Item 2 (iii) waits for a read under 300 MB above the floor.
+  - **For the advisor (ADV-2026-11-28-13 item 3):** `C:/dev/wt/u2r` holds the only copy of 8g's untracked U2 reproducer, which `state/consults/2026-11-07-narrow-integer-id-unstreamable-u2-reproducer-tester.md` names. `C:/dev/wt/sit` is still named by `state/drafts/sitting-script-2026-11-24.md`.
+  - **Agents:** 2 of 3 (2 Opus: the keys reviewer, the recovery architect). **D:** 24141 MB. **C:** 41952 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T07:39:15Z - **1128q: the recovery offer's Part 1 architect read part filed, with the form's Amendment 26; its reviewer's read part out.**
+  - **1128p landed** at 4927f3b6e099f838db3d9719a27f2408630737bc.
+  - **The recovery offer:** the architect's read part is filed (`state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-architect-read-part.md`), with no verdict. Its findings C-1, C-2 and D-1 to D-6 are held for the reviewer's read part (Amendment 26 item 2). The reviewer's read part went out at 2026-11-28T07:31:58Z.
+  - **C:, ADV-2026-11-28-13 item 3:** the advisor was told at 2026-11-28T07:38:30Z what `u2r` and `sit` are. It answered by message, with no new ruling: both stay, and its item 2 (iii) and item 4 stand.
+  - **Agents:** 2 of 3 (2 Opus: the keys reviewer, the recovery reviewer). **D:** 18507 MB. **C:** 41929 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T08:03:31Z - **1128r: ADV-2026-11-28-15 filed, with the recovery offer's Amendment 27.**
+  - **1128q landed** at 961a5ab01aa9742317c937a63d10c5f7155bb5ff. The recovery architect's three items went to the advisor at 2026-11-28T07:55:56Z.
+  - **Ruling:** `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-15-the-recovery-offers-part-1-a-failed-listing-logged-and-an-unreadable-store-refused-four-message-strings-one-byte-in-skp-v0-10-3.md`. Class 9 for a failed listing (its rows by lead-data, recorded before code); four strings and a rule text; one byte in SKP-V0 §10.3.
+  - **Next:** lead-data's draft of the class 9 rows when a place frees; the correction after both reviewers' read parts.
+  - **Agents:** 2 of 3 (2 Opus: the keys reviewer, the recovery reviewer). **D:** 18075 MB. **C:** 41890 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T08:19:42Z - **1128s: the reload keys' reviewer read part filed, with the keys form's Amendment 13; lead-data out on the recovery offer's class 9.**
+  - **1128r landed** at db1506c3d991f710c6ae874dc31f1b7a7ac37f7f.
+  - **The keys:** the reviewer's read part is filed (`state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-build-gate-reviewer-read-part.md`), with no verdict. RC-1, RD-1 and RD-2 are words or records; the advisor's one ruling on OPEN-2 and the KNOWN-LIMITATIONS item is now due (Amendment 13 item 3).
+  - **The recovery offer:** lead-data went out at 2026-11-28T08:19:41Z (date -u) on the class 9 draft of ADV-2026-11-28-15 item 1, reading main at db1506c3d991f710c6ae874dc31f1b7a7ac37f7f in D:/wt/read-1128r and the head in D:/wt/read-recov.
+  - **Agents:** 2 of 3 (2 Opus: the recovery reviewer, lead-data). **D:** 17930 MB. **C:** 41843 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T08:37:33Z - **1128t: lead-data's class 9 draft for the recovery offer filed, with the form's Amendment 28.**
+  - **1128s landed** at 48eb003e27cf8323b4addab050dbc240949517be. The keys' question (OPEN-2, the KNOWN-LIMITATIONS item, RD-2 and S-1) went to the advisor at 2026-11-28T08:35:06Z.
+  - **The recovery offer:** the draft is filed (`state/drafts/2026-11-28-b2-piece-1c-step-3-recovery-offer-class-9-listing-refused-lead-data-draft.md`). Its §13.4 text and the architect's D-4 fall on one place, for the advisor with the reviewer's read part (Amendment 28 item 3).
+  - **Agents:** 1 of 3 (1 Opus: the recovery reviewer). **D:** 17933 MB. **C:** 41834 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T08:52:37Z - **1128u: ADV-2026-11-28-16 filed, with the reload keys form's Amendment 14.**
+  - **1128t landed** at 7e4101c2291aa1d0e5eff7d2a770cbe883dd13bc.
+  - **Ruling:** `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-16-the-reload-keys-part-a-adr-037s-amendment-accepted-the-known-limitations-item-worded-s-1-taken-as-u-7.md`. ADR-037's amendment and the KNOWN-LIMITATIONS item with its comment, worded for Part A alone; S-1 taken as U-7, whose evidence is M-U7 alone; D-3 applied by Amendment 14 item 5.
+  - **Next:** one correction worker on D:/wt/keys carries Amendment 14 items 2 to 4, 6 and 7; then the push runs at its head.
+  - **Agents:** 1 of 3 (1 Opus: the recovery reviewer). **D:** 17538 MB. **C:** 41807 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T09:22:32Z - **1128v: the recovery offer's Part 1 reviewer read part filed, with the form's Amendment 29.**
+  - **1128u landed** at fa848c52f9d2a7796f7d19c0633b59934f9ec292. The keys correction worker went out at 2026-11-28T09:08:21Z (date -u) on D:/wt/keys.
+  - **The recovery offer:** the read part is filed (`state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-reviewer-read-part.md`). K-C1 and K-C4 read as their two-edit forms. The rename's names differ between the gates; they go to the advisor with five findings and the §13.4 place (Amendment 29 item 6).
+  - **Agents:** 1 of 3 (the keys correction worker, Sonnet). **D:** 17637 MB. **C:** 41551 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T09:37:04Z - **1128w: the reload keys' correction at f5b29d89 filed, with the keys form's Amendment 15.**
+  - **1128v landed** at 67c477257e81265dc355c2f384e0760b21c364d1. The recovery offer's question (the rename's two names, the §13.4 place, D, J, F with G, M) went to the advisor at 2026-11-28T09:35:48Z.
+  - **The reload keys:** the report is filed (`state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-part-a-adv-16-correction-worker-report.md`). The texts equal the ruling's fences; M-U7 is observed; the four push runs are green. The run parts wait on the port.
+  - **Agents:** 0 of 3. **D:** 17743 MB. **C:** 41535 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T09:50:17Z - **1128x: ADV-2026-11-28-17 filed, with the recovery form's Amendment 30.**
+  - **1128w landed** at d8a51bb768be4348780a74f4ee593d985f416924.
+  - **Ruling:** `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-17-the-recovery-offers-part-1-the-architects-names-two-skp-v0-texts-r-s13-j-a-node-the-discard-line-in-the-log.md`. The architect's names for the rename; the advisor's texts at SKP-V0 §13.4 and §8; `Cancel` as R-S13; J recorded with a node; the harness stays; the Discard's line read in the series' session log.
+  - **Next:** the J node on main; then the class 9 amendment with the counts; then the correction.
+  - **Agents:** 0 of 3. **D:** 17743 MB. **C:** 41515 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T10:03:26Z - **1128y: the plan node for the recovery offer's J opened, `shell-failure-that-is-not-a-typed-refusal` (proposed).**
+  - **1128x landed** at 06029eb1c918a6d10c27fec89b74c5d9eca15290.
+  - **The node** answers ADV-2026-11-28-17 item 4: what the shell does with a failure that is not a typed refusal, for every panel. It goes to the advisor for its grade.
+  - **Agents:** 0 of 3. **D:** 17743 MB. **C:** 41493 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T10:30:48Z - **1128z: the human's message filed: ADV-2026-11-26-21, ADV-2026-11-27-39 and ADV-2026-11-27-45 approved; the old window closed.**
+  - **1128y landed** at be5749400572a247c6f279a9103da41b8346e0b4.
+  - **The message:** `state/directives/2026-11-28-the-humans-message-adv-2026-11-26-21-adv-2026-11-27-39-and-adv-2026-11-27-45-approved-the-old-window-closed.md`. The three drafts in `state/consults/` now bind. Port 5180 had no listener when read after it (netstat).
+  - **Next:** the advisor is told (the reload keys' texts go back to it under ADV-2026-11-28-16 item 10); the port's runs start in their order, the sitting's tester first.
+  - **Agents:** 0 of 3. **D:** 17743 MB. **C:** 41458 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T10:45:42Z - **1128aa: the recovery offer's class 9 amendment: Amendment 31 (lead-data's text) and Amendment 32 (ADV-2026-11-28-17's texts, R-S13, the groups).**
+  - **1128z landed** at 25621ee34ab2d3920b0b3187b11b0af5683cd169.
+  - **The groups at ffef5945** match the form's counts; kernel product and src-tauri are recorded class 8 before the correction, to at most 1,460 and 460.
+  - **Next:** the correction worker in D:/wt/recov.
+  - **Agents:** 0 of 3. **D:** 17215 MB. **C:** 41431 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-28T10:45:43Z - **1128ab: the sitting checkout's one tester start filed: RESULT PASS.**
+  - **The report:** `state/consults/2026-11-28-sitting-checkout-one-tester-start-tester-report.md`. At 7402b645 the window came 276.1 s after the start, a compile of 4m 26s among it; the session log holds the origin self-check line; the close ended the start with code 0; nothing was left; the checkout's status read the same after.
+  - **By ADV-2026-11-26-15 item 4** the checkout stands with its filed start, so the hold on merges of held pieces is lifted from here. The human may sit a part from D:/wt/sit-v02; while they sit, nothing of this project builds, tests or starts the app (ADV-2026-11-26-01 item 5).
+  - **Next at the port:** B's red run, then the order as filed.
+  - **Agents:** 0 of 3. **D:** 17215 MB. **C:** 41431 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-29T12:30:37Z - **1129a: the human's message of 2026-11-29 filed (the three approvals again); the recovery offer's red commit a62e72d7 filed with the form's Amendment 33.**
+  - **The message:** `state/directives/2026-11-29-the-humans-message-adv-2026-11-26-21-adv-2026-11-27-39-and-adv-2026-11-27-45-approved-again.md`. It restates ADV-2026-11-26-21, ADV-2026-11-27-39 and ADV-2026-11-27-45, filed at 25621ee3; what they bind does not change.
+  - **The red commit:** K-C43 red as worded on Product CI's three runners, S-11 red as worded (Amendment 33 items 2 and 3). The worker stopped after it, reading I13 from its own run on this laptop, where the deny did not take; by item 4 that is not H4's discriminator, and it goes to the advisor. The correction goes on meanwhile (item 5). Its report: `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-part-1-correction-red-commit-worker-report.md`.
+  - **C: room:** ADV-2026-11-28-13 item 2 (iii) used at 2026-11-29T12:24:45Z: the installed node modules and the dist folders of relink and partref removed; C: from 41247 MB to 41737 MB.
+  - **Agents:** 0 of 3. **D:** 27177 MB. **C:** 41743 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-29T13:02:24Z - **1129b: ADV-2026-11-29-01 filed; B's base run red as predicted (B's form, Amendment 11); the reload keys' Part B texts drafted for the advisor (the keys form, Amendment 16); PR 350 merged by the advisor.**
+  - **The ruling:** `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-01-the-recovery-offers-k-c43-on-windows-a-hold-in-place-of-the-deny-after-one-probe-class-9-by-lead-data.md`. On Windows K-C43's step (3) is made by a hold in place of the deny, after one probe in the worker's shell; class 9 by lead-data before the changed test is committed; one sentence of SKP-V0 §13.3 changes. The probe and lead-data's amendment follow once the recovery correction's worker stops.
+  - **The finding (the ruling's item 5):** K-C43, in `kernel/tests/recovery.rs` at a62e72d7, failed at step (3)'s refusal assertion in the recovery worker's shell on this laptop, with a reply naming the record. Evidence: the worker's hand-back at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-part-1-correction-red-commit-worker-report.md`, and its two probes in its log folder on D:, not filed. The cause as observed: the deny entry is set, and it does not stop the folder's listing. Why it does not is not established, and the worker's reading of it is untested. The change addresses it by a hold that rests on no access check, with no retry, wait or skip. Its node comes with lead-data's amendment, and it closes when K-C43 is green at the head in that shell and on the three runners.
+  - **B's base run:** RED AS PREDICTED at f73dfed3; report `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-base-run-at-the-red-commit-tester-report.md`. The port is free.
+  - **The keys:** Part B's five texts and Q1 to Q11 at `state/consults/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-texts-architect-draft.md`, to the advisor before a word is committed.
+  - **PR 350:** merged by the advisor at 4a5cfd8b425d69b5d0fd3ef9f83fd844a6e2dc80; main's CI at it is read when it ends.
+  - **Agents:** the recovery correction's worker (worker-high, Sonnet) running; B's tester and the keys' architect stopped (1 of 3). **D:** 26142 MB. **C:** 41760 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-29T13:30:32Z - **1129c: ADV-2026-11-29-02, -03 and -04 filed; B's form Amendment 12; the keys form Amendment 17; PR 353 merged by the advisor.**
+  - **ADV-2026-11-29-02:** `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-02-the-node-shell-failure-that-is-not-a-typed-refusal-accepted-s3-its-first-step-a-read-as-filler.md`. The node `shell-failure-that-is-not-a-typed-refusal` is accepted at S3. Its first step is the architect's read, as filler, and its form and code wait for the recovery offer on main. The node's wait (its item 4) is entered in the plan with the next plan commit.
+  - **ADV-2026-11-29-03:** `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-03-the-humans-dated-note-on-adr-020-lands-in-bs-pull-request-by-a-commit-of-its-own.md`. The human's ADR-020 note lands in B's pull request (B's Amendment 12).
+  - **ADV-2026-11-29-04:** `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-04-the-reload-keys-part-b-q1-to-q11-adr-037-amendment-2-appended-u-7-kept-u-8-added-one-commit.md`. Part B's brief goes out on the keys form's Amendment 17.
+  - **PR 353:** merged by the advisor at 7aba5559e907b5643a1306dcd1233c785c789730. Main's CI at 4a5cfd8b ended green on all seven runs. The custodian's git found that PR 367's two files are touched by no other branch, PR or worktree.
+  - **Agents:** the recovery correction's worker (worker-high, Sonnet) and PR 359's MEASURE' tester (Sonnet) running (2 of 3). **D:** 22759 MB. **C:** 41740 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-29T14:11:45Z - **1129d: the human's message on drive D: filed; the recovery offer's correction and probe hand-backs filed (its form, Amendment 34); the J node's wait in the plan; PR 356 merged by the advisor.**
+  - **The human's message:** `state/directives/2026-11-29-the-humans-message-room-on-drive-d-sizes-rebuildable-output-removed-to-60-gb-free-a-30-gb-floor-a-consult-on-one-shared-build-folder.md`. From now on D: has a floor of 30 GB (30720 MB), and no new build starts under it. The sizes, and the removals in the message's order until 60 GB are free, are under way; the consult of its item 5 waits for an Opus place.
+  - **The recovery offer:** the head is 66c9498656d4cf67183c262070befa4007cfc650. K-C43 fails at step (3) in this shell, as Amendment 33 item 4's finding. ADV-2026-11-29-01's probe serves (Amendment 34 item 8); lead-data's class 9 amendment is next.
+  - **The reload keys:** Part B's worker went out at 2026-11-29T13:49:07Z on Amendment 17 and stopped before any commit at the new D: floor, its tree changed and nothing staged; it goes on once D: is above the floor. Its hand-back is filed with the form's next amendment.
+  - **PR 359:** MEASURE' stopped under S7 at its fourth run; no S9. Filed with the form's next amendment, to the advisor.
+  - **The J node:** its wait for the recovery offer on main (ADV-2026-11-29-02 items 3 and 4) is its `depends_on`.
+  - **PR 356:** merged by the advisor at 35603b98ff25b4e66f55a14b27ae730bc49a4188. Main's CI at 7aba5559 ended green on all seven runs and was sent to the advisor; main's CI at the merge is read when it ends.
+  - **Agents:** none running (0 of 3): the reload keys' Part B worker stopped at the D: floor, PR 359's MEASURE' tester stopped at S7, the recovery offer's probe worker done. **D:** 17442 MB. **C:** 41713 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-29T14:32:32Z - **1129e: drive D: cleared to over 60 GB free (the human's item 2); the architect's consult on one shared build folder filed (item 5); PR 359's MEASURE' stop filed (its form, Amendment 7), to the advisor; lead-data on the recovery offer's class 9.**
+  - **D: (the human's message, `state/directives/2026-11-29-the-humans-message-room-on-drive-d-sizes-rebuildable-output-removed-to-60-gb-free-a-30-gb-floor-a-consult-on-one-shared-build-folder.md`):** the sizes were taken first (2026-11-29T14:13:26Z), and the fifteen largest were reported to the human with each piece and its state. Removed, in a shared hold, only cargo's own output (its `debug`, `release` and `tmp` folders and its two marker files) of merged or done pieces: under D:/wt-targets, `cancel-stamp`, `cancel-g1` and `cancel-g1/c1` (PR 350), `stmp` and `stmp-rev` (PR 356), `property-trial` and `property-trial-rev` (PR 353); and D:/spatial-ide/wt-targets/fixture-regeneration-entry-point (a done node). Kept: every `fixtures` and `slice-evidence` folder (`cancel-stamp-target`'s among them), the sitting's checkout and its build, main's builds, the evidence folders and anything of the other project. By df -m, D: went from 17442 MB to 78088 MB free, over 61440, so the later tiers were not needed. The floor of 30720 MB stands for every build.
+  - **The consult (item 5):** `state/consults/2026-11-29-one-shared-build-folder-for-dependencies-architect-consult.md`. No change is made. Its items name what would need the human (the root cargo config, the Guardian mod, the machine script, an install, ADR texts).
+  - **PR 359:** `state/consults/gates/2026-11-29-console-stream-lane-measure-prime-tester-report.md`; the form's Amendment 7. To the advisor under §11.
+  - **The reload keys:** Part B's worker went on in D:/wt/keys once D: was above the floor (2026-11-29T14:16:27Z).
+  - **The recovery offer:** lead-data drafts the class 9 amendment of ADV-2026-11-29-01 items 3 and 7 (dispatched 2026-11-29T14:29:31Z).
+  - **Agents:** 2 of 3 running (1 Opus): the reload keys' Part B worker in D:/wt/keys, lead-data on the recovery offer's class 9 draft. **D:** 77700 MB. **C:** 41644 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-29T14:51:36Z - **1129f: the recovery offer's class 9 under ADV-2026-11-29-01 filed (its form, Amendments 35 and 36); its finding entered with a node; PR 358 merged by the advisor; PR 365's main merged in and its series at the port.**
+  - **Finding: the recovery offer's K-C43 in the worker's shell on the laptop** (ADV-2026-11-29-01 item 5; the form's Amendment 33 item 4, Amendment 34 item 2 and Amendment 35). The test: `a_start_whose_session_store_cannot_be_read_is_refused_and_one_with_no_store_lists_nothing` in `kernel/tests/recovery.rs` on `cut/b2-piece-1c-step-3-recovery-offer`. The revision: a62e72d757bb50c09936c6a7f377f748e6ee3d2b, the red commit; the same failure at e8bee5ba and 66c94986. The assertion: step (3)'s refusal match; it panicked with a reply that named the record, after steps (1) and (2) passed. The evidence: the red commit's hand-back filed at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-part-1-correction-red-commit-worker-report.md` (its hand-back's bytes as Amendment 33 item 1 records them); its log and probes are in the worker's log folder on D:, not filed. The cause as observed: in that shell the `icacls` deny was set, by its checked status, and did not stop the test's own listing; on windows-latest at the same commit it took. Why is not established, and the worker's reading of it is untested. The change: on Windows the test holds the folder open with share mode 0; no retry, wait or skip. Node `recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell`.
+  - **The recovery offer:** lead-data's draft is filed at `state/drafts/2026-11-29-b2-piece-1c-step-3-recovery-offer-class-9-k-c43-hold-lead-data-draft.md`; next, Amendment 35 item 10 (one commit, M-K43 and M-K43-A in the worker's shell, K-C43 on the three entries, the reviewer's narrow read).
+  - **PR 358:** merged by the advisor at 32bbbe9508b0b9a9746abdf7f3334d06d4fadffd. Main's CI at 35603b98 (PR 356's merge) ended success on its six runs; the Rust workspace run does not trigger for its paths. Main's CI at the merge is read when it ends; PR 367 follows.
+  - **PR 365:** main (b9d3c785) merged into its branch at b6f021eed77418d05cb726f3f26103c2556e0a2b with no conflict, by ADV-2026-11-24-10 item 9; each file of the merge's diff from main equals the old head's. Its six-suite series runs at the port (dispatched 2026-11-29T14:36:52Z).
+  - **Agents:** 2 of 3 running (0 Opus): the reload keys' Part B worker in D:/wt/keys, PR 365's series tester at the port. **D:** 76260 MB. **C:** 41590 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-29T15:12:21Z - **1129g: the advisor's ADV-2026-11-29-05, -06 and -07 filed; PR 359's MEASURE' finding entered with a node, the console form's Amendment 8; the posture addenda and PR 359's consult next.**
+  - **Finding: PR 359's MEASURE' stopped under S7 at its fourth run** (ADV-2026-11-29-05 item 2; the console form's Amendments 7 and 8). The step: MEASURE' (§6). The head: 1b7c220b9f102088132ced998cfaaa32f1d04610. The FAIL line, verbatim from the hand-back: `[MEASURE'] FAIL (37017ms): MEASURE': an entry of the other kind was recorded after P0 that the open does not explain: ["describe","close_dataset","toggle","toggle"] (P0: "▸ Console — 182 actions (1267 dropped: 1267 of data requests, cancels and log lines; 0 of other entries)"; P1: "▸ Console — 184 actions (1531 dropped: 1531 of data requests, cancels and log lines; 0 of other entries)"; final: "▾ Console — 186 actions (1531 dropped: 1531 of data requests, cancels and log lines; 0 of other entries)")`. The hand-back: `state/consults/gates/2026-11-29-console-stream-lane-measure-prime-tester-report.md`. The JSON: ms-07-out-console-measure-1795959957793.json in the tester's log folder on D:, 3147 bytes, sha256 0edec286582880b7a8f9f365f8ed008ae5f5f52626aec6ae9c0a84e3d93abdc8. The advisor's reading of its cause is not established; the architect checks it by reading. Node `console-measure-prime-a-describe-after-p0-at-its-fourth-run`.
+  - **ADV-2026-11-29-06:** from now on every build gate says, for each of the three things of the human's rule on the security posture, changes nothing, changes or cannot say; the advisor merges only on three changes-nothing. Addenda by a read of the diff: PR 367; PRs 360, 361, 362 and 364; then PRs 350, 353, 356 and 358 after the fact.
+  - **ADV-2026-11-29-07:** PRs 360, 361, 362 and 364 merge before PR 359, in that order, each on its addendum's three changes-nothing.
+  - **The reload keys:** Part B's commit 24c8d76b0640dd366788da990e0ad5413de995c5 is pushed; its worker's hand-back is kept for the form's closing amendment with its push runs.
+  - **Worktrees:** the merged pieces' C:/dev/wt/cancel-stamp (PR 350), C:/dev/wt/property-trial (PR 353), C:/dev/wt/stmp and C:/dev/wt/stmp-rev (PR 356) removed, each clean with its head on main.
+  - **Agents:** 1 of 3 running (0 Opus): PR 365's series tester at the port; the architect's two reads (PR 359's consult, the posture addenda) are dispatched after this commit. **D:** 78598 MB. **C:** 41926 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-29T15:34:48Z - **1129h: the advisor's ADV-2026-11-29-08 filed; the reload keys' Part B hand-backs filed with the form's Amendment 18, its push runs green; PR 365's series at five of six; the posture addenda filed.**
+  - **PR 365's series at b6f021ee** (the tester's records 2026-11-29T14:36:44.328Z to 2026-11-29T15:20:25.934Z, on claude-sonnet-5-5 by the facts script): vitest, both builds and five suites passed, with the fixtures unchanged. open-fills-fit-view's start exited 2 at its argument check, because the brief left out the measure build that the e2e README names: not a run (ADV-2026-11-29-08 item 2). Its one run on a measure build at PR 365's target comes after PR A's two rows (item 3). The hand-back is kept for the closing amendment, which holds all six (item 4).
+  - **ADV-2026-11-29-08:** filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-08-pr-365s-series-needs-open-fills-fit-views-one-run-on-a-measure-build-the-five-runs-stand.md`. Its items 5 and 6 stand for every tester brief from here on.
+  - **The reload keys:** Part B's push runs at 24c8d76b ended green; the hand-backs are at `state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-code-worker-report.md`; Amendment 18. The two read parts wait for the Opus slots.
+  - **Dispatched:** the architect's consult on PR 359's P0 (ADV-2026-11-29-05 item 4) and the architect's posture addenda for PRs 367, 360, 361, 362 and 364 (ADV-2026-11-29-06 item 3), logged at 2026-11-29T15:29:10Z; the worker of the recovery offer's K-C43 commit (Amendment 35), logged at 2026-11-29T15:33:37Z. Their reads are a detached checkout of main at 1e2f7f98, D:/wt/read-1129g.
+  - **The posture addenda** (ADV-2026-11-29-06 item 3) are filed at `state/consults/gates/2026-11-29-security-posture-addenda-prs-367-360-361-362-364-architect.md`. For PRs 360, 361 and 362, the architect says changes nothing for all three things. For PRs 367 and 364 it says changes for (a), what docs/09 covers, each as a tightening: PR 367's audit record redacts and refuses more on Windows, and PR 364's predicate and projection admission narrow. For both it says changes nothing for (b) and (c). By item 4, PRs 367 and 364 go to the human with the advisor's draft. PR 364's diff from its merge base 4b9fd558 also carries ten files of the cancel stamp's piece, whose code is on main by other commits (the report's PR 364 section).
+  - **Agents:** 2 of 3: architect aff87d5e (Opus), worker-high ab4137f2 (Sonnet). **D:** 78934 MB. **C:** 41930 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-29T16:00:00Z - **1129i: PR 359's P0 consult filed, for the advisor; the posture outcome sent to the advisor; the reload keys' Part B reviewer read part dispatched.**
+  - **PR 359's P0 consult** (ADV-2026-11-29-05 item 4) is filed at `state/consults/2026-11-29-console-stream-lane-measure-prime-p0-label-architect-consult.md`. By reading at 1b7c220b, the architect finds that every clause of the ruling's item 3 holds, and that P0's label was behind the recorder (its item 1 (a), clause 5). It drafts the amendment's texts (its item 2), puts the change in console.mjs alone, with no file under src/ (its item 3), and asks whether a case outside the ruling's list, GROUP's toggle check passing under a late label, is recorded by the node with no change in this piece (its item 4, question 1). To the advisor, who rules the texts once.
+  - **The posture outcome** went to the advisor, logged at 2026-11-29T15:58:04Z: the merge request for PRs 360, 361 and 362 (ADV-2026-11-29-07); PRs 367 and 364 to the human by ADV-2026-11-29-06 item 4, with the advisor's draft.
+  - **PR 360 merged** by the advisor at 2026-11-29T15:58:40Z, by the merge commit 03f1779e1ee9acfa9b9d0b77527526c34c7c3d2e, head 2d0c6d36fedaf49fba1a638c690bd9a0d6499f29. By the advisor's message, logged at 2026-11-29T15:59:39Z: PR 361 follows once main's runs at the merge have ended, then PR 362; PR 359 does not wait on PR 364, which waits for the human, and text-id, built on PR 364, waits for it.
+  - **Dispatched:** the reviewer's read part of the reload keys' Part B at 24c8d76b (ADV-2026-11-29-04 item 3; the form's Amendment 18 item 7), logged at 2026-11-29T15:58:55Z. Its read checkout is D:/wt/read-1129h, a detached checkout of main.
+  - **Agents:** 3 of 3: worker-high ab4137f2 (Sonnet), tester a920d5e4 (Sonnet), reviewer a8731ac1 (Opus). **D:** 75837 MB. **C:** 41838 MB. No transcript was opened. Times are from date -u and the facts script.
+- 2026-11-29T16:20:56Z - **1129j: the advisor's ADV-2026-11-29-11 filed, with its two drafts for the human, ADV-2026-11-29-09 and -10; the S3 node for normalize.rs:11's comment.**
+  - **ADV-2026-11-29-11:** filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-11-prs-367-and-364-wait-for-the-human-the-order-normalize-rs-11-an-untrue-comment-an-s3-node.md`. PRs 367 and 364 go to the human, and the advisor rules nothing on their posture. Neither merges before the human's approval of ADV-2026-11-29-09 is filed. PR 367 then merges; PR 364 merges in its turn after PR 362. PR 359 does not wait for PR 364; text-id does.
+  - **The drafts for the human,** filed as drafts and not in force: ADV-2026-11-29-09 at `state/consults/2026-11-29-advisor-draft-adv-2026-11-29-09-for-the-humans-approval-prs-367-and-364-merge-each-a-tightening-of-what-docs-09-covers-not-the-humans-words.md`; ADV-2026-11-29-10 at `state/consults/2026-11-29-advisor-draft-adv-2026-11-29-10-for-the-humans-approval-a-change-that-only-tightens-what-docs-09-covers-not-the-humans-words.md`, which nothing waits for. The advisor tells the human the two ids.
+  - **PR 361 merged** by the advisor at 2026-11-29T16:16:31Z, by the merge commit 246f695235cf614c86b276782649b70f0bec6686, head 5eebf80f75d6be4844ac017bc639f0ad2e018528, after main's seven runs at PR 360's merge ended in success. By the advisor's message, logged at 2026-11-29T16:17:01Z: PR 362 follows once main's runs at this merge end; after it nothing merges until the human's word on ADV-2026-11-29-09 or PR 359's turn. PR 359's consult went to the advisor for its ruling, logged at 2026-11-29T16:20:56Z.
+  - **Node `audit-normalize-comment-quotes-docs-09-for-words-it-does-not-hold`** (S3, the docs lane, not in v0.2): the comment is corrected in a comment-only piece after PR 367 merges, its sentence to the advisor as a draft first.
+  - **Agents:** 2 of 3: tester a920d5e4 (Sonnet), reviewer a8731ac1 (Opus). **D:** 71210 MB. **C:** 41818 MB. No transcript was opened. Times are from date -u and the facts script.

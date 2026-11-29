@@ -1189,3 +1189,75 @@ So, as Amendment 3 asks the closing to say: no run shows GROUP' in the ordinary 
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 5 — 2026-11-27 — when MEASURE' and commit 4 run (ADV-2026-11-27-03 item 2): references only
+
+1. **The ruling.** ADV-2026-11-27-03 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-03-pr-358-owes-no-decision-of-the-human-before-main-pr-359s-measurement-and-commit-4-no-longer-wait-for-the-sitting.md`), item 2, replaces the words "after the sitting" in:
+   - ADV-2026-11-22-22 item 4, ADV-2026-11-22-28 item 6 and ADV-2026-11-22-45 item 9;
+   - this form's §6 and §10, and "The merge" of Amendment 3.
+
+   No filed line is edited.
+2. **From now** (item 2):
+   - MEASURE' runs once port 5180 is free and the tester's start in the sitting's checkout is filed (ADV-2026-11-26-19 item 5), and never while the human sits a part.
+   - Then commit 4: item 67's words by rule W, by the custodian's script (§10 item 4). The reviewer reads it narrowly against the rule.
+   - Then PR 359's body is brought to the head (Amendment 4), and the pull request leaves draft.
+3. **The fixtures** (item 2; §3). The walkthrough fixtures under `target/fixtures/manual-walkthrough/` are hashed before and after MEASURE'. The sitting uses them too. A hash that differs afterwards is a stop to the advisor before anything else runs.
+4. **The order when the port is free** (item 3):
+   - first, the tester's start in the sitting's checkout;
+   - then, in this order: PR 359's measurement, PR 365's series, PR A's two e2e rows and the identity route's E-1;
+   - B's red run goes with the first hold that is free beside them.
+5. **The merge** no longer waits for the tag (ADV-2026-11-27-02 item 1). It waits for the advisor's merge check, the sitting's checkout with its filed start, and the human's app to be closed. It does not go into `release/v0.2`.
+6. **The custodian's reading:** two more lines repeat the words of §6 and of Amendment 3's "The merge", and are read with items 2 and 5:
+   - §9's entry for `e2e/console.mjs` with `CONSOLE_MEASURE=1`;
+   - Amendment 4's item 6 (What is left).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 6 — 2026-11-27 — the order of the runs on the port (ADV-2026-11-27-05 item 2): references only
+
+1. ADV-2026-11-27-05 item 2 replaces ADV-2026-11-27-03 item 3's list, and with it Amendment 5 item 4 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-05-pr-360s-merge-verdict-bs-red-run-second-on-the-port-after-the-testers-start.md`).
+2. The runs on port 5180 go one at a time, in this order:
+   - the tester's start in the sitting's checkout;
+   - B's red run at f73dfed3;
+   - PR 359's measurement;
+   - PR 365's series;
+   - PR A's two e2e rows;
+   - the identity route's E-1.
+3. Builds and unit tests go on in holds beside them.
+4. Amendment 5's other items stand.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 7 — 2026-11-29 — the custodian's: MEASURE' at 1b7c220b stopped under S7 at its fourth run (§11; §6, rule W step 2): to the advisor
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The run.** The tester's hand-back is filed at `state/consults/gates/2026-11-29-console-stream-lane-measure-prime-tester-report.md` (14330 bytes with its frame, sha256 c3970b9201f7a7d0586b196d98b55423efe79c16daceeef3d19bbed5c7dc67b4). It ran §6's MEASURE' once, at the branch head 1b7c220b9f102088132ced998cfaaa32f1d04610, after a warm-up run that ended at the attach wait and a warm start.
+2. **The stop.** The fourth run (`filter-zoned.parquet`, 1024×640, the first of three) stopped under S7 by the reading after P1 (Amendment 1, The reading after P1, its step 4). The names found were `describe`, `close_dataset` and the reading's two toggles; Amendment 1's The open's own entries of the other kind places `describe` before P0. Why it was recorded after P0 in that run is not established. The stop's text is the hand-back's MEASURE' FAIL line.
+3. **The three settled runs** (`filter-zoned.parquet`, 1280×800) give stream-added 223 and other-added 0 each. By rule W step 2 the measurement ends at the stop and rule W is not applied; 21 of the 24 runs were not made. The JSON is in the tester's log folder on D: (3147 bytes, sha256 0edec286582880b7a8f9f365f8ed008ae5f5f52626aec6ae9c0a84e3d93abdc8).
+4. **No other stop:** every other step passed, REGRESS' included (not S6); no `setViewportSize` failure (not S8); the fixtures' hashes were equal before and after (not S9).
+5. **The brief's departures** (the hand-back's Departures 1 and 2): the suite's command did not set `SPATIAL_E2E_DEADLINE_MS=5400000` as §6 names, and the run ended before the default deadline; the suite does not move LOCALAPPDATA, so its session log went to the app's own logs folder.
+6. **Next:** the advisor's word on S7 (§11). PR 359 does not merge, and commit 4 waits, until then (Amendment 5).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 8 — 2026-11-29 — the custodian's: ADV-2026-11-29-05 carried (the stop stands; a finding; the architect's consult by reading; the order): references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-05, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-05-pr-359s-measure-prime-stop-stands-the-architect-checks-the-p0-reading-p0-waits-for-the-opens-two-entries.md`. It answers Amendment 7.
+2. **The stop stands** (its item 1). The three settled runs enter no figure, commit 4 waits, PR 359 stays in draft, and MEASURE' is not run again as it is.
+3. **The finding** (its item 2) is in the ledger at 1129g, with the step, the head 1b7c220b9f102088132ced998cfaaa32f1d04610, the FAIL line, the hand-back's path and the JSON's sha256. Its node is `console-measure-prime-a-describe-after-p0-at-its-fourth-run`.
+4. **The consult** (its item 4) is the architect's, by reading at 1b7c220b, with no run. Its report path is `state/consults/2026-11-29-console-stream-lane-measure-prime-p0-label-architect-consult.md`. The advisor rules its texts once.
+5. **The order** is the ruling's item 6, and the new run's deadline its item 8. PRs 360, 361, 362 and 364 merge before this piece (ADV-2026-11-29-07, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-07-prs-360-361-362-and-364-merge-before-pr-359-each-on-three-changes-nothing.md`).
+6. **Next:** the consult.
+
+Read the last amendment first.
+
+Nothing above is edited.
