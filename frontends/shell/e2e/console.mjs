@@ -882,7 +882,7 @@ const labelAfterFrames = (page) =>
     return document.querySelector(".console-disclosure")?.textContent ?? "";
   });
 
-/** B and P0 (the form's Amendment 9, section 6's "P0's wait"): in one `page.evaluate`, reads the label at each animation frame, from the `minFrames`-th frame on, until it parses and, when `atLeast` is not null, its N + O is at least `atLeast`; returns `{ text, readings, ms }`. After `MEASURE_READ_BOUND_MS` from the start of the wait a timer ends the wait with `{ miss: true, text, readings, ms }`, `text` being the last frame's reading; the timer reads nothing and never gives a reading. The bound is a harness bound, not a latency claim. */
+/** B and P0 (the form's Amendment 9, section 6's "P0's wait"): in one `page.evaluate`, reads the label at each animation frame, from the `minFrames`-th frame on, until it parses and, when `atLeast` is not null, its N + O is at least `atLeast`; returns `{ text, readings, ms }`. After `MEASURE_READ_BOUND_MS` from the start of the wait a timer ends the wait with `{ miss: true, text, readings, ms }`, `text` being the last reading, or empty when no frame was read; the timer reads nothing and never gives a reading. The bound is a harness bound, not a latency claim. */
 const labelAtFrames = (page, { minFrames, atLeast }) => page.evaluate(({ minFrames, atLeast, boundMs }) => new Promise((resolve) => {
   const t0 = performance.now(), re = /Console — (\d+) actions?(?: \((\d+) dropped: (\d+) of data requests, cancels and log lines; (\d+) of other entries\))?$/;
   let frames = 0, readings = 0, text = "", done = false;
