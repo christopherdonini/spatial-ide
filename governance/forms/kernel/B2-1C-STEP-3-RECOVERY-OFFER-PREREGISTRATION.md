@@ -3358,3 +3358,20 @@ Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 33 — 2026-11-29 — the custodian's: K-C43 and S-11 red at a62e72d7 (Amendment 31 item 4); one run outside the runners, where the deny did not take, to the advisor
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The red commit** is a62e72d757bb50c09936c6a7f377f748e6ee3d2b on `cut/b2-piece-1c-step-3-recovery-offer`, the first after ffef5945852de68bdaa9c8d90d725566823451b1. By `git show --numstat` it adds 111 lines to `kernel/tests/recovery.rs` and 40 lines to `frontends/shell/src/project/RecoveryOffer.test.tsx`, and holds nothing else. The worker's hand-back is filed at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-part-1-correction-red-commit-worker-report.md` (5053 bytes, sha256 c4c4a04e81a522beed5b692d0437df028a3c62759ffa9853aa6b7e8d413cfa4e).
+2. **K-C43, red as item 4 words it, on each of Product CI (Rust workspace)'s three entries** at that commit: push run 46138088870, jobs 140957775280 (macos-latest), 140957775605 (windows-latest) and 140957775631 (ubuntu-24.04), each ended `failure`. Each job's log, read by `gh run view --log-failed`, holds one panic, K-C43's, at line 953 of `kernel/tests/recovery.rs` on the branch, with steps (1) and (2) passed before it: `(3) a store that cannot be read is refused; the start answered Ok(ListRecoverableResponse { records: [], more: false })`; and `test result: FAILED. 26 passed; 1 failed`. The pull request's run 46138093478 ended `failure` on the same three jobs; its log was not read. By item 8, H4 holds on each runner by its discriminator, and I13 is not met by its words.
+3. **S-11, red as item 4 words it:** in the worker's run at the commit (vitest on its file), at case 1's logs equality, the file's other 7 tests passing; and in Product CI (shell)'s push run 46138088941, whose job 140957775577 ended `failure` with one failed test, S-11's: `case 1's line: expected [] to deeply equal [ { …(2) } ]`.
+4. **One run outside the runners** (the custodian's finding, for the advisor). The worker's own run of K-C43 on this laptop, in its shell, which runs at High Mandatory Level in the Administrators group, ended at step (3) with a reply that names the record: the deny was set, by its checked status, and `std::fs::read_dir` and node's `readdirSync` still listed the folder (two probes, in the worker's log folder on D:). Item 8 names Product CI's three runners, so this run is not H4's discriminator. It bears on what can be observed in that shell: there K-C43 cannot pass at the head, and M-K43, which fails K-C43 at the same assertion, cannot be told apart from it. The row's last sentence, no early return on any operating system, stands, and nothing in the row changes. It goes to the advisor as a question.
+5. **Until the advisor rules,** the correction goes on from a62e72d7 with Amendment 32 item 7's steps after the red commit. In that shell, K-C43's result at the head is recorded as item 4's finding, not taken as a stop; its green is read on Product CI's three runners at the head; M-K43 waits for the ruling. Every other test, mutation and check is observed as the correction's brief has it.
+6. **Two readings, the custodian's, of the worker's two questions.** D-4's Old and New, in the architect's read part, each end in a space before the closing double backtick: that space is the code span's padding, and neither text holds it (SKP-V0's line has a comma straight after the last backtick). The sign-off line that `git commit -s` writes carries git's configured identity, as every commit on main does; the brief's bar is on a typed line and a typed address.
+7. **A departure:** by the facts script, the worker's first two calls read `.claude/agents/worker.md` in the main checkout, against the brief's bar on reading there. It read nothing else there.
+8. **Next:** the correction from a62e72d7; its push runs; the reviewer's narrow read of its code lines; then the run parts, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
