@@ -1435,6 +1435,17 @@ A change of two phrases of item 67 after the result, because the result showed t
 6. **Commit 4** (its items 5 and 6) is made by the custodian's script from rule W with step 6. By the advisor's own reading of the JSON, it writes ⟨H⟩ "two hundred", ⟨FIGURE⟩ with 264 at 1024 by 640 and 224 at 1280 by 800, and ⟨FRACTION⟩ "less than half of", and "only" stays. If the script gives anything else, it stops and the matter goes to the advisor. Item 67's comment (K3) names ADV-2026-11-29-26 beside ADV-2026-11-22-30, for the two phrases.
 7. **Next** (its items 7 and 8): commit 4; its push runs green; the reviewer's narrow read of commit 4 against rule W with step 6 (⟨H⟩, ⟨FIGURE⟩ and ⟨FRACTION⟩ against the JSON by its sha256 44515e9953a89cd6ffcba7b6f5384f972c760ec5dd00a336a23606f82fbf94d6, the two replacements by byte, the cost sentence, the cancel clause whole, and K3's list); the body; out of draft; the advisor's merge check, at which the advisor reads item 67 whole at commit 4's head. Beside these, and not after them: the security posture's addendum for this piece (ADV-2026-11-29-06 item 3), the architect's, by a read of the diff at edb4e096, dispatched at 2026-11-29T22:21:21Z. It does not wait for commit 4.
 
+### Amendment 17 — 2026-11-29 — the custodian's: commit 4 at 85b60b05, item 67 written by rule W with step 6; K3's draft filed: references only
+
+*References only. Nothing above is edited.*
+
+1. **K3's draft:** the worker's draft of item 67's comment line is filed at `state/consults/2026-11-29-console-stream-lane-k3-comment-line-worker-draft.md`. It names ADV-2026-11-29-26 beside ADV-2026-11-22-30 (Amendment 16 item 6).
+2. **Commit 4** is 85b60b05e54e1f4f0923a26833b1c00cfabfb41c, on edb4e0962972c5b4ffbbf89d23c4c0b09ad08d5a, pushed. It changes KNOWN-LIMITATIONS.md only, 3 lines added and 3 removed: item 67 whole, written by the custodian's script.
+   - K1 and K2 are taken from §5's lines as filed. The script applies every replacement in force on them: Amendment 1's for K2's last sentence, and Amendment 16 item 4's two. ⟨FIGURE⟩ is rule W step 4 with Amendment 3's two phrases.
+   - From MEASURE's JSON (sha256 44515e9953a89cd6ffcba7b6f5384f972c760ec5dd00a336a23606f82fbf94d6; 24 runs, all settled, S > 0 at P0): Y is 264, at `filter-zoned.parquet` at 1024 by 640, and X is 224. ⟨H⟩ is "two hundred". r is 128/264, so ⟨FRACTION⟩ is "less than half of", and "only" stays. These are the values Amendment 16 item 6 expects.
+   - K3 is the draft's line, byte for byte.
+3. **Next** (Amendment 16 item 7): its push runs green; the reviewer's narrow read of commit 4; the body; out of draft; the advisor's merge check.
+
 Read the last amendment first.
 
 Nothing above is edited.

@@ -2419,4 +2419,13 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 7. **For this piece only, from the narrow read of this commit on** (the ruling's item 9): a finding that changes only comment or README words, and comes with its pair, does not hold the rows. Such findings are applied together in one words commit after the rows have run, and the reviewer then states that no code line of either suite differs from the head the rows ran at. A finding that changes a code line, or that is on a ruled text, still goes to the advisor before the rows. ADV-2026-11-29-19 item 1 stays for every code line.
 8. **Next** (the ruling's items 8 and 10): the worker's commit; its push runs green; the reviewer's narrow read (each pair by byte, `node --check` on both suites, and §7's count), after PR 359's recompute; then C-E1 and C-E2 once each at that head, at the port in their turn. ADV-2026-11-29-18 item 8 stands.
 
+## Amendment 31 — 2026-11-29 — the custodian's: the narrow read of 4caf319d held, and rows C-E1 and C-E2 at 4caf319d each PASS: references only
+
+*References only. Nothing above is edited.*
+
+1. **The worker's report** on 4caf319de88ca663ee791d64b8d107fcaa7696f7 is filed at `state/consults/2026-11-29-shell-migration-milestone-5-pr-a-amendment-30-test-commit-4caf319d-worker-report.md`.
+2. **The reviewer's narrow read** of that commit against Amendment 30 is filed at `state/consults/gates/2026-11-29-shell-migration-milestone-5-pr-a-test-commit-4caf319d-reviewer-narrow-read.md`: held; §7 within under both readings; one finding, D-1, words only. By ADV-2026-11-29-24 item 9 it does not hold the rows, and it goes into the one words commit after them (Amendment 30 item 7). It is no gate verdict and takes no gate-log row.
+3. **The rows** ran once each at 4caf319de88ca663ee791d64b8d107fcaa7696f7 at port 5180, filed at `state/consults/2026-11-29-shell-migration-milestone-5-pr-a-rows-c-e1-and-c-e2-at-4caf319d-tester-report.md`: C-E1 PASS and C-E2 PASS, each 12 of 12, with no warm-up. They take no gate-log row. The temp folders the two runs made were removed after both passed (ADV-2026-11-29-23 item 7).
+4. **Next:** the one words commit, with D-1's three pairs; then the closing amendment; then the advisor's merge check. A's merge of this branch's head waits for the advisor's ruling on A's amendment (ADV-2026-11-29-27 items 5 and 6).
+
 Read the last amendment first.
