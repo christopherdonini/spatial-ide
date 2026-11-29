@@ -1514,3 +1514,18 @@ Read the last amendment first.
 3. **Next,** by Amendment 12 item 8 and Amendment 13 item 5: the run part, with the checks not run at the head.
 
 Read the last amendment first.
+
+## Amendment 15 — 2026-11-29 — the custodian's: the build gate's two run parts at 7fa66a68: references only
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** is filed at `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-build-gate-architect-run-part.md`. Its verdict is PASS WITH NOTES, with five findings and no Architecture, Correctness or Evidence finding. D-1 to D-3 are Documentation, must-fix before the merge, with no code change. D-4 and D-5 are records for the closing amendment.
+2. **The reviewer's run part** is filed at `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-build-gate-reviewer-run-part.md`. Its verdict is PASS WITH NOTES, with one check red, three findings and no Correctness, Evidence or Architecture finding. D-1 and D-2 are Documentation, must-fix before the merge, with no code change. N-1 is handed to the advisor.
+   - Every check that starts no app exited 0 but one: verify-mutation at base e9bd2483 exits 1, with 3 of 13 new tests naming no recorded mutation.
+   - Both run parts read those three alike under ADV-2026-11-27-15 item 6. The renamed test in `candidateColumns.test.ts` is this piece's to record, with no mutation owed. The other two came in with PR A's merge and are PR A's to record. The closing amendment records all three.
+3. **The posture** (ADV-2026-11-29-06): both run parts say "changes nothing" for (a), (b) and (c).
+4. **One place, two sets of words** (ADV-2026-11-27-10 item 2). For row AG4 of the walkthrough, the architect's D-3 and the reviewer's D-2 give different New texts, so both go to the advisor before any commit. For the comment above the identity texts in `AdmissionPanel.tsx`, the architect's D-1 and the reviewer's D-1 give the same result.
+5. **The liveness line,** which ADV-2026-11-27-15 item 1 keeps, is handed to the advisor unreworded by both run parts.
+6. **Next:** the advisor's word on items 4 and 5. Then one worker commit with D-1, the architect's D-2 and row AG4 as ruled, its push runs and a narrow read. Then the closing amendment, with the architect's D-4 and D-5 and item 2's three tests.
+
+Read the last amendment first.
