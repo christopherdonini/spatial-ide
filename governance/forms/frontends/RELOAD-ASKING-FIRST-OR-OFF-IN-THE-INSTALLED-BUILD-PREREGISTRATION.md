@@ -600,3 +600,17 @@ Read the last amendment first.
 9. **Next:** Part B's brief to the worker, on this amendment.
 
 Read the last amendment first.
+
+## Amendment 18 — 2026-11-29 — the custodian's: Part B's commit at 24c8d76b with its push runs green; the third condition held; class 9's mutations seen before the commit; class 8 at the count; the two read parts next
+
+*References only. Nothing above is edited.*
+
+1. **Part B's commit** is 24c8d76b0640dd366788da990e0ad5413de995c5 on the branch, over f5b29d89: six files, 112 insertions and 40 deletions. The worker's two hand-backs, its stop on the D: floor and its report after the resume, are filed at `state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-code-worker-report.md`.
+2. **The human's third condition** (Amendment 17 item 6) held at the worker's check: the resolved graph's features are the same at the base and the head, the root `Cargo.lock` is unchanged, and the shell's `Cargo.lock` gains two lines in the shell package's own dependency list (Hand-back 2, steps 2 and 3). The reviewer's read part checks it again.
+3. **Class 9's mutations** (Amendment 17 item 3): M-U7 and M-U8 failed as ADV-2026-11-29-04 predicts, and M-U2 in its Part B form was observed. All three were observed on the working tree before the commit, in the brief's order, not at Part B's head as item 3 names; the committed `webview_chrome.rs` differs from that tree in one comment line of U-8's doc (Hand-back 2, step 8). The reviewer's read part observes the three again at 24c8d76b, so that item 3 is met as written.
+4. **Class 8 at the count** (Amendment 17 item 7): by the hand-back's count at 24c8d76b, 547 lines over 9 files, past §7's 330 lines. §7 is not edited.
+5. **The checks** in the worker's shell are in Hand-back 2's table. `npm run verify` stopped at one timeout under the shared machine's cargo lock; its file passed alone, and the four steps it skipped passed on their own. It is recorded as a run, not as a code failure.
+6. **The push runs** at 24c8d76b ended green (ADV-2026-11-28-10): Product CI — shell 46275315907, Rust fmt 46275315879, Ported notices 46275315961, Governance CI — plan, queue, site 46275315876.
+7. **Next:** the two read parts at 24c8d76b (ADV-2026-11-29-04 item 3). The reviewer's carries the feature comparison, the lockfile sentence and item 3's three mutations. The architect's carries its drafts of Amendment 2 and of item 84, the posture check made against ADV-2026-11-29-06's three things, and the ruling's item 10 question. Then the advisor rules the words once.
+
+Read the last amendment first.
