@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29T19:00:57.732Z",
-  "plan_hash": "c91b4f804683632c1ed0c2080d63b7572df88285a1135174271df1cae58cea85",
+  "generated_at": "2026-11-29T19:17:03.307Z",
+  "plan_hash": "9d4c1ff39eee3062086a8c64b4457adcc517c83cace6186b44dd06879bec6649",
   "priorities_approved": true,
   "next": {
     "id": "large-utf8-and-utf8-view-attribute-columns",
@@ -2635,7 +2635,7 @@
         "opened": "2026-11-29",
         "done": null
       },
-      "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-13 item 1, a finding worked inside PR A: closes when the amendment the architect drafts for both rows is ruled and C-E1 has run under it. The ledger's 1129l entry holds the head, the result and the hand-back's path."
+      "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-13 item 1, a finding worked inside PR A: closes when the amendment the architect drafts for both rows is ruled and C-E1 has run under it. The ledger's 1129l entry holds the head, the result and the hand-back's path. ADV-2026-11-29-18 item 7: whether the first run's pan produced a stream at all is not established; the amended row of Amendment 26 and the render trace that C-E-K keeps answer it."
     },
     {
       "id": "saved-here-line-shows-at-a-plain-open-and-save",

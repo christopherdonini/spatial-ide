@@ -8092,7 +8092,7 @@ nodes:
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "PROPOSED 2026-11-29 by ADV-2026-11-29-13 item 1, a finding worked inside PR A: closes when the amendment the architect drafts for both rows is ruled and C-E1 has run under it. The ledger's 1129l entry holds the head, the result and the hand-back's path."
+    summary: "PROPOSED 2026-11-29 by ADV-2026-11-29-13 item 1, a finding worked inside PR A: closes when the amendment the architect drafts for both rows is ruled and C-E1 has run under it. The ledger's 1129l entry holds the head, the result and the hand-back's path. ADV-2026-11-29-18 item 7: whether the first run's pan produced a stream at all is not established; the amended row of Amendment 26 and the render trace that C-E-K keeps answer it."
     dates: {opened: 2026-11-29, done: null}
   - id: saved-here-line-shows-at-a-plain-open-and-save
     title: "The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3)"

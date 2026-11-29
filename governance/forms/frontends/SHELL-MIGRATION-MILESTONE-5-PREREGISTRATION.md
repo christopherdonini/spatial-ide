@@ -2249,3 +2249,95 @@ Read the last amendment first.
 3. **Next,** by ADV-2026-11-29-13 item 5: the architect's one amendment for both rows, from this read, to the advisor before any code and before any start. PR A takes no turn at the port until the advisor has ruled on it.
 
 Read the last amendment first.
+
+*The custodian's line, filing ADV-2026-11-29-18 item 1 (`state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-18-milestone-5s-pr-a-the-architects-draft-taken-with-two-additions-the-workers-one-commit-next.md`): Amendment 26 below is the architect's draft filed at `state/consults/2026-11-29-shell-migration-milestone-5-pr-a-rows-c-e1-and-c-e2-amendment-architect-draft.md`, its lines 12 to 94 at 5b278170 (sha256 11ad47908da46dba79c3e80d2742485fc39c5c56468cd0453b9c9eeb581ad1d3 of those lines with LF), with the advisor's two additions, C-E1-6 and C-E-K, in the advisor's words (that ruling's items 2 and 3), placed after C-E1-5's paragraph and before the timing cases. Nothing else in it is changed. The de-rooting the filing disclosed stands here (that ruling's item 5, F9): `frontends/shell/src/conditions/conditions.ts` is cited as `conditions.ts` at its first cite, the store's rules for two notices, because the file is not on main. The filing's other de-rooted name, `colour-refill.mjs`, falls in the draft's F8, outside these lines.*
+
+## Amendment 26 — 2026-11-29 — the architect's, under ADV-2026-11-29-13 item 5: C-E2's N-4 and C-E1's H3 are class 2; C-E2's step 1 to 3 values, C-E1's step 2 action and its step 3 session-log read are class 9, recorded before their code
+
+Every code reference below is read at d6c2daf6, PR A's unmerged head. Each names that commit and carries no hash (round 25, item 2). Form passages are cited by section, amendment and item. Rulings are cited by id and item. No prediction below is taken from what a run printed.
+
+C-E2
+
+C-E2-1 (class 2). Amendment 4's N-4 predicted the save notices as exactly SAVED_NOTICE. That is a wrong prediction. By reading, a save made after an open with no step between it and the open always answers `history_mark` `withheld`:
+- no step is queued, because the only enqueue sites are frontends/shell/src/App.tsx:1096 and :2190 @ d6c2daf6, and an open records none (App.tsx:1085, :1204 @ d6c2daf6);
+- `mark_saved_here` returns NoStep when there is no record or no `last_step` (kernel/src/session_history.rs:417-422 @ d6c2daf6), and an adopt failure maps to HistoryUnwritable (kernel/src/project/mod.rs:463-464 @ d6c2daf6);
+- Written is reached only at kernel/src/project/mod.rs:470 @ d6c2daf6;
+- every withheld case is sent as `withheld` (kernel/src/project/mod.rs:445-448 @ d6c2daf6).
+The copy is outside the save folder: the copy is made under the run's scratch store, and the save goes to a new folder `spatial-conditions-save-<ts>` beside it (frontends/shell/e2e/conditions.mjs:127 @ d6c2daf6). The locator is therefore Outside (kernel/src/project/resolver.rs:71-75, kernel/src/project/mod.rs:1182 @ d6c2daf6), which adds no notice. No click is made, so no selection notice is added (frontends/shell/src/project/saveProject.ts:102 @ d6c2daf6). The notices are therefore exactly [SAVED_NOTICE, MARK_WITHHELD_NOTICE], in that order (saveProject.ts:113-121 @ d6c2daf6). This holds whenever the canvas holds a camera at the save. The open's settle comes before the save (conditions.mjs:124 @ d6c2daf6). With no camera, the answer is [NO_VIEW_NOTICE] (saveProject.ts:101 @ d6c2daf6), and step 1's wait then ends the run VOID, never as a false PASS. ADV-2026-11-29-13 item 2 holds as read.
+
+C-E2-2 (class 9). The sequence stays as it is, as ADV-2026-11-29-13 item 5 directs, and no action is added. A recorded step before the save would not serve the row better. It would add an Apply, its scan and the record-step round trip. It would also make the mark depend on the kernel's workspace comparison, because Written needs `differs` to be None (kernel/src/session_history.rs:410-435 @ d6c2daf6). And it would take the row away from the two-notice batch that Amendment 4's A4-1 corrected and Amendment 6's C-A6 proves in the App, which this row puts through the real app on WebView2.
+
+The store's rules for two notices, at the replaceBatch dispatch (App.tsx:2250-2257 @ d6c2daf6): each notice gets ordinal = its position and its own seq, SAVED first (conditions.ts:187-203, :167 @ d6c2daf6). Both have urgency 3 (conditions.ts:51 @ d6c2daf6), and the list is ordered by urgency, then seq (conditions.ts:216-218 @ d6c2daf6). `others` = n − 1 (conditions.ts:221-224 @ d6c2daf6). The strip comes before Activity in the DOM (frontends/shell/src/layout/StudioLayout.tsx:388, :449 @ d6c2daf6). The Problems panel is always rendered, and only hidden by attribute (StudioLayout.tsx:457-467 @ d6c2daf6). Its row 0 is the top's placeholder, and each further row renders its own condition (frontends/shell/src/conditions/ProblemsTab.tsx:15-33 @ d6c2daf6).
+
+New expected values:
+- Step 1, conditions.mjs:133 and :134 @ d6c2daf6: unchanged (the top is the SAVED notice, with the alert role).
+- Step 1, conditions.mjs:135 @ d6c2daf6: saveNotices is exactly [SAVED_NOTICE, MARK_WITHHELD_NOTICE] in DOM order. MARK_WITHHELD_NOTICE's text is read from saveProject.ts by its exported name, as SAVED_NOTICE's is (conditions.mjs:77-83 @ d6c2daf6).
+- Step 1, conditions.mjs:136 @ d6c2daf6: S-3 is present with {n} = 1 (StudioLayout.tsx:392-395, App.tsx:2264 @ d6c2daf6).
+- Step 2, conditions.mjs:145 @ d6c2daf6: S-3 with {n} = 2 (the three conditions are session ended, SAVED and WITHHELD). The wait at :143 and the checks at :144 and :146 are unchanged.
+- Step 3, conditions.mjs:152 @ d6c2daf6: rows.length is 3. Row 0 is the top placeholder: not an owner, with S-10's text. Rows 1 and 2 are not the top, and each holds one `.save-notice`: SAVED in row 1, then WITHHELD in row 2.
+- Step 3, conditions.mjs:154 @ d6c2daf6: saveNotices is exactly [SAVED_NOTICE, MARK_WITHHELD_NOTICE], each once in the DOM. The checks at :151 and :153 are unchanged.
+- Step 4: unchanged, because the reopen ends every condition of the old generation (conditions.ts:184-186 @ d6c2daf6).
+The suite's header (conditions.mjs:12-15 @ d6c2daf6) is changed to match.
+
+C-E1
+
+C-E1-1 (class 2). H3 (§0.4, as Amendment 2 sets it on the baseline arm), §3 row 1's pan re-raise, and §4's C-E1 row's S-5 after the pan are a wrong prediction. By reading, a pan's stream starts on an emptied canvas: it supersedes the current stream and its residency (frontends/shell/src/streaming/viewportStreamManager.ts:191, :389-403, :414-421; App.tsx:611-612; frontends/shell/src/canvas/WorkingCanvas.tsx:1616-1623 @ d6c2daf6). It asks only for the view's box (WorkingCanvas.tsx:1116-1119, :2135-2218; App.tsx:1993-2013 @ d6c2daf6). Whether that box crosses MAX_RESIDENT_VERTICES (frontends/shell/src/canvas/limits.ts:73 @ d6c2daf6) depends on the window, the fit and the map. Nothing in the code or the fixture bounds it from below. The answer to ADV-2026-11-29-13 item 3's question is that the pan's request is for the view's box, and its refusal is not derivable.
+
+C-E1-2 (class 9). Step 2's action changes from the pan to one click on the Filter panel's `button.filter-clear`, a pointer action on the product path.
+
+Derivation:
+- The click calls `submit("")` (frontends/shell/src/filter/FilterPanel.tsx:70-73, :56-59 @ d6c2daf6), then `handleApplyFilter`, `applyFilterWith` and `applyFilter` (App.tsx:1169-1171, :1131-1165, :362-367 @ d6c2daf6). The primary attempt is `requestViewport(null, null)`, issued as `issueViewportQuery(null, null, null)`. That is the same request as the open's first look (App.tsx:2087 @ d6c2daf6).
+- The step 1 settle comes before the click, so the 120 ms throttle does not apply (viewportStreamManager.ts:181-182 @ d6c2daf6). A throttled answer is retried once (App.tsx:367 @ d6c2daf6).
+- The new stream starts on a cleared canvas (the same lines as C-E1-1). Unrestricted, it carries the copy's whole vertex total, which the fixture generator asserts is above 2,000,000 (kernel/tests/manual_walkthrough_fixtures.rs:135-140 @ d6c2daf6). Step 1's refusal in the same run rests on the same total.
+- Some batch is therefore refused (WorkingCanvas.tsx:1541-1547 @ d6c2daf6). The kind is the vertex ceiling: a batch's pick parts are at most a quarter of its vertices, far below DECKGL_PICK_INDEX_CEILING (limits.ts:30 @ d6c2daf6).
+- The raise has the same key as step 1's: route canvas-ceiling, code CEILING_CODE[kind], ordinal null, `viewTargetNow()`, and `admitted.dataset` (App.tsx:2471-2487, :952-955 @ d6c2daf6). The view id and the dataset handle do not change. canvas-ceiling ends only by Dismiss or the next open (conditions.ts:47, :181-183 @ d6c2daf6), so the step 1 condition still stands.
+- `occurrences` goes to 2 (conditions.ts:151-152 @ d6c2daf6), and S-5 shows with {n} = 2 (frontends/shell/src/conditions/ConditionView.tsx:33-45 @ d6c2daf6).
+- It is exactly 2. The refusal cancels its stream in the same turn (App.tsx:2493; viewportStreamManager.ts:461-471 @ d6c2daf6), and later batches are dropped (viewportStreamManager.ts:273-289 @ d6c2daf6). A self-cancelled stream raises no terminal (viewportStreamManager.ts:360-365 @ d6c2daf6). No other query follows: the auto-fit does not notify (WorkingCanvas.tsx:1584-1599 @ d6c2daf6), the reset sets `lastQueriedRef` to null (WorkingCanvas.tsx:1667-1671 @ d6c2daf6), and a resize asks nothing (WorkingCanvas.tsx:2123-2126 @ d6c2daf6).
+- The choice rests on neither the map's size nor a box's vertex count.
+- Rejected alternatives: the `queryWithFilter` hook (App.tsx:2023-2050 @ d6c2daf6) is the same seam but not a pointer action; Zoom to layer's box depends on the canvas's aspect (WorkingCanvas.tsx:1625-1641 @ d6c2daf6); a wheel zoom-out depends on the map's size.
+
+Step 2's checks:
+- conditions-baseline.mjs:136 @ d6c2daf6 becomes exactly RAISED_TIMES(2).
+- :137 and :142 are unchanged.
+- One check is added: no `.record-notice` stands.
+- Before the step 3 write, the suite waits within WAIT_TIMEOUT_MS for the session store's folder under the run's scratch store, `spatial-ide/sessions` (kernel/src/session_history.rs:254-255, :484-487; engine/src/app_dirs.rs:80-82 @ d6c2daf6). It then settles, as after step 1. At the bound, the run is VOID.
+
+C-E1-3, the Clear's side effects and their reach:
+- (a) It queues one `filter.apply` step with a null filter (App.tsx:398-401, :1096 @ d6c2daf6). The kernel admits it (kernel/src/session_history.rs:696-697 @ d6c2daf6) while the copy is live (:298), and it is written under the scratch store. A record notice is raised only on a refusal (frontends/shell/src/workspace/stepRecorder.ts:54-57, :70-72; App.tsx:883-897 @ d6c2daf6), and none is predicted. One would add 1 to S-3, and step 2's new check or step 3's exact count FAILs on it.
+- (b) The fit is reset, and the camera re-fits to the Clear stream's first batch (WorkingCanvas.tsx:1667-1671, :1584-1599 @ d6c2daf6).
+- (c) The canvas is cleared and refilled up to the refused batch.
+- (d) The scan goes from issued to failed (App.tsx:662-674 @ d6c2daf6).
+- H2's write and pan in step 3 are unaffected, because a pan always reports its view (WorkingCanvas.tsx:2135-2218 @ d6c2daf6).
+- Step 3's checks do not read S-5, so a further raise by the pan's stream changes only `occurrences`.
+- Step 4 is unchanged.
+
+C-E1-4 (class 9). Step 3's session-log read. LOG_DIR (conditions-baseline.mjs:30 @ d6c2daf6) is under the overridden LOCALAPPDATA (:29). The app writes its session log under Tauri's `app_log_dir()` (frontends/shell/src-tauri/src/lib.rs:326-329 @ d6c2daf6), and the run's kept artefacts found it there, not in the scratch store. `sourceChangedTerminals()` (:78-84) therefore reads 0. Amendment 4's E-2 (i) two-way count is one-sided as built: S-3 at 2 can only FAIL.
+
+The new read:
+- capture the inherited LOCALAPPDATA before :29;
+- resolve `<inherited>/dev.spatialide.shell/logs`, as residency-harness.mjs:106-107 @ d6c2daf6 does;
+- take the launch instant before `attachOrLaunch` (:209), and pick the file with `newestSessionLogSinceLaunch` (frontends/shell/e2e/residencyTrace.mjs:207-224 @ d6c2daf6);
+- require a positive marker: that file holds a `canvas-refusal` line (WorkingCanvas.tsx:1546 @ d6c2daf6). With no such file, or no such line, the run is VOID and never counts 0;
+- take a line baseline at the write, and count only the lines after it, as E-2 (i)'s "from the write on" asks.
+The read is made after session ended shows and a settle. That Tauri's resolver ignores the variable is an inference: its dependency code was not read. The marker turns a wrong inference into a VOID.
+
+C-E1-5. C-E1 now proves the following in the real app: one ceiling refusal from a pointer action re-raised as one condition, with S-5 and {n} = 2, and Problems with one row; the session-ended block over the standing refusal, with E-2 (i)'s count taken from both sides; and step 4 as Amendment 12 item 2 leaves it. It no longer claims that a pan re-raises the refusal.
+
+C-E1-6. Amendment 12 item 2 says that a second raise needs a second stream, and that a second stream needs a pan. That is read as said of step 4's own sequence, in which no Clear, no Apply and no Zoom to layer is made. Outside that sequence each of the three issues a stream too, and step 2 now rests on it. Amendment 12 is not edited.
+
+C-E-K (class 9). Each of the two suites writes its console handle's render trace to `frontends/shell/e2e/out/` at the end of every run, whatever the run's end, as `frontends/shell/e2e/console.mjs` writes its render-trace ledger in the `finally` of its `main`. The first run of C-E1 could not show whether its pan issued a request, because that trace was held in memory and not kept. The suites assert nothing on the file.
+
+Timing cases, named and not predictions:
+- the step's record-step round trip and the session-log write (App.tsx:1931 @ d6c2daf6) each land within one request round trip after the DOM shows;
+- a stream in flight when the session ended can raise stream-terminal after the step 3 read (viewportStreamManager.ts:338-367 @ d6c2daf6). A late row FAILs step 4's count or its wait. It never passes silently.
+
+Not PR A's. The S3 node `saved-here-line-shows-at-a-plain-open-and-save` (ADV-2026-11-29-13 item 6). Nothing here changes it or rests on a change to it. C-E2-1 reads the code at d6c2daf6.
+
+§7. Predicted changes:
+- frontends/shell/e2e/conditions.mjs: about 15 to 20 lines, inside A-E;
+- frontends/shell/e2e/conditions-baseline.mjs: about 30 to 40 lines. Any overrun of its §7 line is class 8 at the count, and §7 is not edited;
+- no product file.
+
+After the ruling. A worker makes the code changes of C-E2-2, C-E1-2 and C-E1-4 in one commit, with the Documentation lines below. The reviewer reads the changed test lines (a narrow read). Then each row runs once, at the head that holds them, in the port's order (ADV-2026-11-29-13 item 1).
+
+Read the last amendment first.
