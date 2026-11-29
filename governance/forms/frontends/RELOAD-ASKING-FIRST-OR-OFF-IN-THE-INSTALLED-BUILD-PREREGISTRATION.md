@@ -626,3 +626,13 @@ Read the last amendment first.
 5. **Next:** the advisor's draft for the human from the read part and the measurement (its item 5); the architect's read part; then the human's word on EV-1. DOC-1 and DOC-2 go with the words commit (its item 6).
 
 Read the last amendment first.
+
+## Amendment 20 — 2026-11-29 — the custodian's: the architect's read part at 24c8d76b filed; both read parts and the measurement to the advisor for its draft for the human: references only
+
+*References only. Nothing above is edited.*
+
+1. **The architect's read part** at 24c8d76b0640dd366788da990e0ad5413de995c5 is filed at `state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-architect-read-part.md`, logged at 2026-11-29T17:50:31Z. It gives no verdict. It drafts ADR-037's Amendment 2 and item 84 with its comment, with the sentences on the lockfile and on features left open for the human's word on EV-1 (ADV-2026-11-29-14 item 3), and answers ADV-2026-11-29-04 item 10's question.
+2. **The posture check** for the piece whole, by ADV-2026-11-29-06: the architect's says cannot say for docs/09 and changes nothing for the data plane and for the page's calls. The reviewer's read part (`state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-reviewer-read-part.md`) says changes nothing for all three, for Part B's diff. Two gates' words for one place differ, so both go to the advisor (ADV-2026-11-27-10 item 2).
+3. **Next:** the advisor's draft for the human from the two read parts and the measurement (`state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-windows-only-lines-measurement-worker-report.md`), by ADV-2026-11-29-14 item 5. The two lines, E-1's series and the words commit wait for the human's word, as Amendment 19 item 2 says.
+
+Read the last amendment first.

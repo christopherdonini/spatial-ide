@@ -2239,3 +2239,13 @@ Read the last amendment first.
 4. **Next:** the reviewer's read, by reading at d6c2daf6 with the two runs' kept artefacts and no run (its item 4); then the architect's one amendment for both rows, to the advisor before any code and before any start (its item 5).
 
 Read the last amendment first.
+
+## Amendment 25 — 2026-11-29 — the custodian's: the reviewer's read of PR A's rows filed (ADV-2026-11-29-13 item 4); the architect's one amendment next: references only
+
+*References only. Nothing above is edited.*
+
+1. **The read** at d6c2daf69eb500027197945f5a4302f0508e0f69 is filed at `state/consults/2026-11-29-shell-migration-milestone-5-pr-a-rows-c-e1-and-c-e2-reviewer-read.md`, by reading and with no run, logged at 2026-11-29T17:38:44Z. Its first line names no product defect of PR A for either row.
+2. **Its findings on the way** are in test code and records, not product: the suite's session-log reader, and the suites' lines on what the scratch store keeps. They are for the amendment of item 3.
+3. **Next,** by ADV-2026-11-29-13 item 5: the architect's one amendment for both rows, from this read, to the advisor before any code and before any start. PR A takes no turn at the port until the advisor has ruled on it.
+
+Read the last amendment first.
