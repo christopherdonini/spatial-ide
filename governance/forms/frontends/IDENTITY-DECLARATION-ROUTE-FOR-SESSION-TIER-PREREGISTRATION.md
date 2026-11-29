@@ -1549,3 +1549,13 @@ Read the last amendment first.
 2. **Next:** its push runs green; then the reviewer's narrow read (ADV-2026-11-29-20 items 4 and 5); then the closing amendment.
 
 Read the last amendment first.
+
+## Amendment 18 — 2026-11-29 — the custodian's: the push runs at 50a6b0f5 green; the worker's report filed; the narrow read dispatched: references only
+
+*References only. Nothing above is edited.*
+
+1. **The push runs** at 50a6b0f50830ad44d533fed6d8acec914b11f45e, Product CI — shell and Ported notices, ended in success.
+2. **The worker's report** is filed at `state/consults/2026-11-29-identity-declaration-route-for-session-tier-amendment-16-commit-50a6b0f5-worker-report.md`.
+3. **The reviewer's narrow read** (ADV-2026-11-29-20 items 4 and 5) was dispatched at 2026-11-29T21:22:05Z. **Next:** the closing amendment (Amendment 16 item 4).
+
+Read the last amendment first.

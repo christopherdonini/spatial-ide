@@ -3557,3 +3557,14 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 39 — 2026-11-29 — the custodian's: the worker's commit of D-1 at 409f0c1a received: references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** 409f0c1ac20d53be8c52fca42661553aa5466145, received at 2026-11-29T21:26:17Z. It holds D-1's pair of the narrow read of d54f74f9, comment lines only, in `kernel/tests/recovery.rs`, and nothing else: one file, 4 lines added and 3 removed. Its report is filed at `state/consults/2026-11-29-b2-piece-1c-step-3-recovery-offer-amendment-38-d-1-commit-409f0c1a-worker-report.md`.
+2. **Next** (Amendment 35 item 10): its push runs green; then the run parts at that head, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.

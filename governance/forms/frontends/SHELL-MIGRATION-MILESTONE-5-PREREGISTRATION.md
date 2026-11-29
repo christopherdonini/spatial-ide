@@ -2362,3 +2362,13 @@ C-E-K, corrected. C-E-K says "at the end of every run, whatever the run's end". 
 9. **Next** (the ruling's item 7): the worker's commit; its push runs green; the reviewer's narrow read of the changed lines, with §7's count; then C-E1 and C-E2 once each at that head, at the port in their turn (ADV-2026-11-29-21 item 4). A row that ends VOID or FAIL goes to the advisor before a second start (ADV-2026-11-29-18 item 8).
 
 Read the last amendment first.
+
+## Amendment 28 — 2026-11-29 — the custodian's: the worker's commit 093a5c6d received, its push runs green; the narrow read dispatched: references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** 093a5c6da71633c0bc6b969f918a8746b5ccb1b2, received at 2026-11-29T20:50:34Z. The worker reports that it holds what Amendment 27 names and nothing else: E-1 (two pairs), E-2, D-1 to D-4 and ADV-2026-11-29-19 item 4's pair, in `frontends/shell/e2e/conditions.mjs`, `frontends/shell/e2e/conditions-baseline.mjs` and `frontends/shell/e2e/README.md`; three files, 11 lines added and 10 removed. Its report is filed at `state/consults/2026-11-29-shell-migration-milestone-5-pr-a-amendment-27-test-commit-093a5c6d-worker-report.md`. The report on the commit before it, f1a32558, is filed at `state/consults/2026-11-29-shell-migration-milestone-5-pr-a-amendment-26-test-commit-f1a32558-worker-report.md`.
+2. **Its push runs** at 093a5c6d, Product CI — shell and Ported notices, ended in success.
+3. **The reviewer's narrow read** of the changed lines, with §7's count (ADV-2026-11-29-19 item 7), was dispatched at 2026-11-29T21:22:05Z. **Next:** C-E1 and C-E2 once each at that head, at the port in their turn.
+
+Read the last amendment first.

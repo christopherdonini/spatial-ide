@@ -992,3 +992,14 @@ Read the last amendment first.
 3. **Next:** its report, filed with the first part's as one report (Amendment 13 item 4).
 
 Read the last amendment first.
+
+## Amendment 15 — 2026-11-29 — the custodian's: the head series at 5ce0525a filed as one report; its second part green: references only
+
+*References only. Nothing above is edited.*
+
+1. **The report** is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-head-series-at-5ce0525a-tester-report.md`, its two parts as one report (Amendment 13 item 4). Part two ran green at 5ce0525a: `table.mjs` whole, 4 PASS; `pan-anchor.mjs` under `timeout 900`, 16/16 PASS with exit code 0; `recentre-crossing.mjs` on a measure build of 5ce0525a, 6/6 PASS. With part one's four green suites, each of the series' seven suites has run green once at 5ce0525a.
+2. **Two notes, no finding.** The tester reports that the warm start's scratch `LOCALAPPDATA` was not taken by the app, whose session log went to the profile's log folder. It also reports that `recentre-crossing.mjs`'s start and end images were byte-identical at this head, unlike a note in the e2e README. That note goes to the docs-lane node of ADV-2026-11-29-21 item 6, whose words go to the advisor first.
+3. **The temp folders** (ADV-2026-11-29-23 item 7): the tester reports that none of the three suites made one, and it removed nothing.
+4. **Next:** B's build gates at 5ce0525a, the architect's and the reviewer's (§10), as the Opus slots free.
+
+Read the last amendment first.
