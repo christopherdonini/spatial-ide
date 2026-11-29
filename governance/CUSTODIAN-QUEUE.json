@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29T14:54:23.473Z",
-  "plan_hash": "a124ac353095881c167ff42e4e7b7eff753d2a29fe0c368520363526f9897bc6",
+  "generated_at": "2026-11-29T15:12:41.646Z",
+  "plan_hash": "76be6a02ea598482c23e62c62c9daebd379951957373c19006f4dc5e471c74f1",
   "priorities_approved": true,
   "next": {
     "id": "large-utf8-and-utf8-view-attribute-columns",
@@ -2560,6 +2560,25 @@
         "done": null
       },
       "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-01 item 5, a finding: closes when K-C43, as the recovery offer's form Amendment 35 changes it, is green at Part 1's head in the worker's shell on the laptop and on each of Product CI (Rust workspace)'s three entries. The ledger's 1129f entry holds the test, the revision, the assertion and the run's evidence."
+    },
+    {
+      "id": "console-measure-prime-a-describe-after-p0-at-its-fourth-run",
+      "title": "PR 359's MEASURE' stopped under S7 at its fourth run at 1b7c220b: a describe was recorded after P0 that the open does not explain; by the advisor's reading P0's label was behind the recorder, which is not established (ADV-2026-11-29-05 item 2)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 60,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-11-29",
+        "done": null
+      },
+      "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-05 item 2, a finding worked inside PR 359: closes when MEASURE', with P0 taken as the ruled amendment of the console form's section 6 takes it, has run again whole as a new measurement (that ruling's item 6 (iv)). The ledger's 1129g entry holds the step, the head, the FAIL line, the hand-back and the JSON's hash."
     }
   ],
   "unscheduled": [

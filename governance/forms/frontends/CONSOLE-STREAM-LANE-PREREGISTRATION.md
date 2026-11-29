@@ -1246,3 +1246,18 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 8 — 2026-11-29 — the custodian's: ADV-2026-11-29-05 carried (the stop stands; a finding; the architect's consult by reading; the order): references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-05, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-05-pr-359s-measure-prime-stop-stands-the-architect-checks-the-p0-reading-p0-waits-for-the-opens-two-entries.md`. It answers Amendment 7.
+2. **The stop stands** (its item 1). The three settled runs enter no figure, commit 4 waits, PR 359 stays in draft, and MEASURE' is not run again as it is.
+3. **The finding** (its item 2) is in the ledger at 1129g, with the step, the head 1b7c220b9f102088132ced998cfaaa32f1d04610, the FAIL line, the hand-back's path and the JSON's sha256. Its node is `console-measure-prime-a-describe-after-p0-at-its-fourth-run`.
+4. **The consult** (its item 4) is the architect's, by reading at 1b7c220b, with no run. Its report path is `state/consults/2026-11-29-console-stream-lane-measure-prime-p0-label-architect-consult.md`. The advisor rules its texts once.
+5. **The order** is the ruling's item 6, and the new run's deadline its item 8. PRs 360, 361, 362 and 364 merge before this piece (ADV-2026-11-29-07, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-07-prs-360-361-362-and-364-merge-before-pr-359-each-on-three-changes-nothing.md`).
+6. **Next:** the consult.
+
+Read the last amendment first.
+
+Nothing above is edited.
