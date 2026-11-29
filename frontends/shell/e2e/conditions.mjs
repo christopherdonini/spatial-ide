@@ -207,7 +207,7 @@ async function main() {
   } catch (e) {
     if (!(e instanceof Void)) { console.error("conditions.mjs fatal:", e?.stack ?? e); voided = `fatal: ${e?.message ?? e}`; } else voided = e.message;
   } finally {
-    // Amendment 26, C-E-K: the render trace is kept whatever the end of a run that reached its console handle, as `console.mjs` keeps its ledger; a failure to write it is logged, never thrown; nothing asserts on the file.
+    // Amendment 26, C-E-K: the render trace is written in this `finally`, at every end that `run` returns or throws to it and at no other (a run stopped from outside writes none), as `console.mjs` keeps its ledger; a failure to write it is logged, never thrown; nothing asserts on the file.
     try {
       mkdirSync(OUT_DIR, { recursive: true });
       const tracePath = join(OUT_DIR, `conditions-render-trace-${Date.now()}.json`);

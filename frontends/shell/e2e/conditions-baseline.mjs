@@ -14,7 +14,7 @@
 //      no `.record-notice` stands (Amendment 26, C-E1-3), and Problems shows 1 row (the top); then wait for the session store's folder and settle, VOID at the bound (Amendment 26, C-E1-2);
 //   3. write to the copy (mtime touch, sha256 unchanged) and pan (Amendment 26, C-E1-4): the top is session ended with S-3 at 1 and both conditions standing, or S-3 at 2 only when this launch's session log (the app's own
 //      log folder; Amendment 26, C-E1-4) holds, after the write, a `stream-terminal-failure` line whose detail opens with `engine.source_changed` (the extra row being that stream-terminal condition);
-//      any other count fails; the run is VOID with no such log file or no `canvas-refusal` line in it, never a count of 0 (Amendment 26, C-E1-4);
+//      any other count fails; the run is VOID with no such log file, with a different file after the settle than at the write, or no `canvas-refusal` line in it, never a count of 0 (Amendment 26, C-E1-4; Amendment 27, item 4);
 //   4. S-3 opens Problems; Dismiss the canvas refusal; reopen the copy. Once the reopen is admitted, wait within WAIT_TIMEOUT_MS for the old session's block to go; if it still
 //      stands at that bound the step FAILS. Then PASS on S-4, or on the new open's refusal as the strip's top with no S-5 line and Problems listing only the top's row; any other reading FAILS.
 // Exit 0 all PASS; 1 a check failed (step 4's wait for the old session's block included); 2 VOID (the arm pin, the fixture, any other wait that timed out).
@@ -150,7 +150,7 @@ async function run(page, consoleHandle, copy) {
   record("Problems shows 1 row, the top", shown.rows.length === 1 && shown.rows[0].top && !shown.rows[0].owner && shown.rows[0].text === SHOWN_ABOVE, JSON.stringify(shown.rows));
 
   // The Clear's step is recorded under the session store: wait for its folder (VOID at the bound), settle, then no record notice may stand (Amendment 26, C-E1-2, C-E1-3).
-  await waitFor("the session store's folder", async () => ({ found: existsSync(SESSION_STORE), recordNotices: (await read(page)).recordNotices }), (r) => r.found === true);
+  await waitFor("the session store's folder", async () => ({ found: existsSync(SESSION_STORE), ...(await read(page)) }), (r) => r.found === true);
   await settle(consoleHandle, "after the Clear");
   const recorded = await read(page);
   record("no .record-notice stands after the Clear", recorded.recordNotices === 0, `.record-notice ${recorded.recordNotices}`);
@@ -168,7 +168,7 @@ async function run(page, consoleHandle, copy) {
   await settle(consoleHandle, "after session ended");
   const ended = await read(page); // read with the log, after the settle, so a late condition is in both or in neither
   const logLines = sessionLogLines();
-  if (logLines === null || sessionLogPath !== logPathAtWrite || !logLines.some((line) => /canvas-refusal/.test(line))) throw new Void(`no session log of this launch with a canvas-refusal line: ${sessionLogPath ?? `none in ${APP_LOG_DIR}`} (Amendment 26, C-E1-4)`);
+  if (logLines === null || sessionLogPath !== logPathAtWrite || !logLines.some((line) => /canvas-refusal/.test(line))) throw new Void(`no session log of this launch with a canvas-refusal line, or not the file read at the write (${logPathAtWrite}): ${sessionLogPath ?? `none in ${APP_LOG_DIR}`} (Amendment 26, C-E1-4)`);
   const terminals = sourceChangedTerminals(logLines.slice(lineBaseline));
   const expectedOthers = terminals > 0 ? 2 : 1;
   record("the top is session ended", ended.topClasses?.split(" ").includes("canvas-session-ended") === true, `the strip's first element has the classes ${JSON.stringify(ended.topClasses)}`);
@@ -242,7 +242,7 @@ async function main() {
   } catch (e) {
     if (!(e instanceof Void)) { console.error("conditions-baseline.mjs fatal:", e?.stack ?? e); voided = `fatal: ${e?.message ?? e}`; } else voided = e.message;
   } finally {
-    // Amendment 26, C-E-K: the render trace is kept whatever the end of a run that reached its console handle, as `console.mjs` keeps its ledger; a failure to write it is logged, never thrown; nothing asserts on the file.
+    // Amendment 26, C-E-K: the render trace is written in this `finally`, at every end that `run` returns or throws to it and at no other (a run stopped from outside writes none), as `console.mjs` keeps its ledger; a failure to write it is logged, never thrown; nothing asserts on the file.
     try {
       mkdirSync(OUT_DIR, { recursive: true });
       const tracePath = join(OUT_DIR, `conditions-baseline-render-trace-${Date.now()}.json`);
