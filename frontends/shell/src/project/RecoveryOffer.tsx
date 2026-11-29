@@ -36,6 +36,8 @@ export const ENTRY_TEXT = "[P6 placeholder] {file}, last change {time}";
 /** R-S3, the two controls. */
 export const RECOVER_LABEL = "[P6 placeholder] Recover";
 export const DISCARD_LABEL = "[P6 placeholder] Discard";
+/** R-S13, the control that cancels an open in flight (ADV-2026-11-28-17 item 3). */
+export const CANCEL_LABEL = "[P6 placeholder] Cancel";
 /** R-S4, shown by `App.tsx` after a recover whose check names a difference. */
 export const CHANGED_TEXT = "[P6 placeholder] {file} has changed since then: {components}.";
 /** R-S5, an entry whose data is not found. */
@@ -65,7 +67,7 @@ export type RecoveredOutcome =
 /**
  * Recover's `admit`: `recover_session`, then `describe` of the open it made. With a `dataset` the call opens nothing and its outcome is `applied`. A typed refusal is
  * bounded, logged once and returned; any other failure is rethrown, as `admitProject` rethrows it. A refusal of the recover call writes `recover-refused`, and one
- * that arrives after the `opened` reply (the describe's, after `describeOpened` has closed the open) writes `recover-describe-refused` (ADV-2026-11-28-01 item 4).
+ * that arrives after the `opened` reply (the describe's, after `describeOpened` has sent `close_dataset` and the close has settled or `DESCRIBE_FAILED_CLOSE_WAIT_MS` has passed, whichever is first) writes `recover-describe-refused` (ADV-2026-11-28-01 item 4).
  */
 export async function admitRecovered(record: string, cancelKey: string, dataset: string | null): Promise<RecoveredOutcome> {
   let recovered = false;
@@ -171,6 +173,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
   async function recover(entry: Entry): Promise<void> {
     setShown(null);
     if (projectDataset !== null) {
+      // A failure that is not a typed refusal (the page cannot reach the host) is rethrown by `admitRecovered` and leaves `busy` set, so this offer stays busy. Nothing here corrects that: what the shell does with such a failure is one question for every panel, the plan node `shell-failure-that-is-not-a-typed-refusal` (ADV-2026-11-28-17 item 4).
       setBusy(true);
       const outcome = await admitRecovered(entry.record, newCancelKey(), projectDataset);
       setBusy(false);
@@ -200,6 +203,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
 
   async function discard(entry: Entry): Promise<void> {
     setShown(null);
+    // A failure that is not a typed refusal is rethrown by `discardEntry` and leaves `busy` set, so this offer stays busy. Nothing here corrects that: the plan node `shell-failure-that-is-not-a-typed-refusal` takes it for every panel (ADV-2026-11-28-17 item 4).
     setBusy(true);
     const refusal = await discardEntry(entry.record);
     setBusy(false);
@@ -232,7 +236,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
       {listed.more && <p className="recovery-more">{MORE_TEXT}</p>}
       {key !== null && (
         <button type="button" className="recovery-cancel" onClick={() => requestOpenCancel(state, (cancelKey) => cancel(cancelKey))}>
-          Cancel
+          {CANCEL_LABEL}
         </button>
       )}
       {liveness !== null && <div className="recovery-liveness" role="status">{liveness}</div>}

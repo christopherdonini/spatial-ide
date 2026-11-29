@@ -230,9 +230,10 @@ fn start_page_end(webview: &tauri::Webview) {
     let _ = pages.inner().page_started(parts);
 }
 
-/// Writes one line to the session log, as the page-end line is written (`start_page_end`). Both texts are `&'static str` on purpose: only a literal of this crate can reach the log
-/// through it, so no text a page holds (a record name, a path, a message) can. A caller with a text that is not a literal of the crate is a stop, not a change of these types
-/// (the recovery offer's form, I12 and section 8 item 18).
+/// Writes one line to the session log, as the page-end line is written (`start_page_end`). Both texts are `&'static str` on purpose: a text a page holds (a record name, a
+/// path, a message) is a `String` and cannot be passed without being leaked, and the one caller, the `discard_recoverable` handler's closure, passes `"info"` and a
+/// `discarded_line` literal from `discard_and_log`. The type does not stop a leaked `String` or another crate's literal; a caller with a text that is not a literal of this
+/// crate is a stop, not a change of these types (the recovery offer's form, I12 and section 8 item 18).
 pub(crate) fn write_host_line(app: &tauri::AppHandle, level: &'static str, message: &'static str) {
     if let Some(session_log) = app.try_state::<SessionLog>() {
         session_log.append(level, message);

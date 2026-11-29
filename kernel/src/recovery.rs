@@ -635,7 +635,13 @@ impl StepRecorder {
             match std::fs::remove_file(dir.join(name)) {
                 Ok(()) => {}
                 Err(e) if e.kind() == ErrorKind::NotFound => {}
-                Err(e) => return Err(refused(record, name, &e.to_string())),
+                Err(e) => {
+                    return Err(refused(
+                        record,
+                        name,
+                        &format!("the file could not be removed: {e}"),
+                    ))
+                }
             }
         }
         drop(file);
@@ -646,7 +652,7 @@ impl StepRecorder {
     /// `recover_session` (SKP-V0 §14), in the form's order: the name, the reservation, the lock and
     /// the read, the listing's conditions again, for an `unsaved-` record the dedupe for it alone,
     /// then the open (or the check of the open given), the cut to the kept steps and the push into
-    /// this run's records. A refusal leaves the record as it was, with its lock released.
+    /// this run's records. A refusal releases the record's lock and leaves the record as it was, except after a failure of the cut's seek or sync_all, which can leave the history already cut to its kept steps.
     pub fn recover_session(
         &self,
         req: RecoverSessionRequest,
@@ -677,7 +683,7 @@ impl StepRecorder {
         let (Some(header), Some(place)) = (&seen.recovered.header, judged.place) else {
             return Err(refusal_of(record, CannotBeOfferedReason::LocationsRefused));
         };
-        let replayed = replay(&seen.recovered.lines).ok_or_else(|| {
+        let kept_intents = read_kept_intents(&seen.recovered.lines).ok_or_else(|| {
             refused(
                 record,
                 HISTORY,
@@ -697,7 +703,7 @@ impl StepRecorder {
             reference: header.datasets[0].clone(),
             place,
             kept,
-            replayed,
+            kept_intents,
         };
         match (shape, &req.dataset) {
             (Shape::Unsaved, None) => self.adopt_new(&adopt, file),
@@ -726,7 +732,7 @@ impl StepRecorder {
 // ---------------------------------------------------------------------------------------------
 
 /// What the kept lines of a record hold that the accept needs.
-struct Replayed {
+struct KeptIntents {
     last_step: Option<String>,
     reached: Reached,
     /// The last `StepIntent` for each key, in the order filter, fillColor, outlineColor,
@@ -764,8 +770,8 @@ fn key_of(intent: &StepIntent) -> usize {
 
 /// The kept lines read back: a `StepIntent` is serialized as the `intent` member of a step line,
 /// so deserializing that member inverts it. `None` when a kept step's intent does not read back.
-fn replay(lines: &[String]) -> Option<Replayed> {
-    let mut out = Replayed {
+fn read_kept_intents(lines: &[String]) -> Option<KeptIntents> {
+    let mut out = KeptIntents {
         last_step: None,
         reached: Reached::default(),
         intents: Default::default(),
@@ -793,7 +799,7 @@ struct Adopt {
     place: PathBuf,
     /// The byte length of the kept lines, each with its LF.
     kept: u64,
-    replayed: Replayed,
+    kept_intents: KeptIntents,
 }
 
 /// Closes the open this call started, on every exit that is not the reply: a refusal or an unwind.
@@ -823,7 +829,7 @@ fn cut(mut file: &File, kept: u64) -> Result<(), SkpError> {
         SkpError::protocol_with_fields(
             "session_history_unwritable",
             format!(
-                "[P6 placeholder] the history could not be cut to its kept steps, so the record was not recovered: {detail}"
+                "[P6 placeholder] the cut of the history to its kept steps did not complete, so the record was not recovered: {detail}"
             ),
             [("detail", detail)],
         )
@@ -911,15 +917,16 @@ impl StepRecorder {
             &handle,
             None,
         );
-        guard.handle = None;
-        Ok(RecoverSessionResponse {
+        let reply = RecoverSessionResponse {
             dataset: handle,
             opened: Some(RecoveredOpen {
                 session: opened.session,
                 check,
             }),
-            steps: a.replayed.intents.iter().flatten().cloned().collect(),
-        })
+            steps: a.kept_intents.intents.iter().flatten().cloned().collect(),
+        };
+        guard.handle = None;
+        Ok(reply)
     }
 
     /// Steps 4 to 6 for a project's record, at the open `handle`: the open must be the reopen of
@@ -948,7 +955,7 @@ impl StepRecorder {
         Ok(RecoverSessionResponse {
             dataset: handle.clone(),
             opened: None,
-            steps: a.replayed.intents.iter().flatten().cloned().collect(),
+            steps: a.kept_intents.intents.iter().flatten().cloned().collect(),
         })
     }
 
@@ -1001,8 +1008,8 @@ impl StepRecorder {
             dir: a.dir.clone(),
             holder,
             history,
-            last_step: a.replayed.last_step.clone(),
-            reached: a.replayed.reached.clone(),
+            last_step: a.kept_intents.last_step.clone(),
+            reached: a.kept_intents.reached.clone(),
         });
         true
     }
@@ -1190,7 +1197,7 @@ mod tests {
             reference: header.datasets[0].clone(),
             place,
             kept: before.len() as u64,
-            replayed: replay(&recovered.lines).expect("replayed"),
+            kept_intents: read_kept_intents(&recovered.lines).expect("kept_intents"),
         };
         let read_only = File::open(dir.join(HISTORY)).expect("opened without write access");
         read_only.try_lock().expect("the test locks it itself");

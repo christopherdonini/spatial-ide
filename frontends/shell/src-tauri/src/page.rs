@@ -116,7 +116,7 @@ pub enum Settled {
     /// The open's page had ended. A returned name is closed by a late close on a thread of its own;
     /// its handle is `None` when there was no name, or when the thread did not start. Only the
     /// tests read the handle: `an_open_settled_after_its_page_ended_is_closed`,
-    /// `the_gate_waits_for_ends_earlier_opens_and_late_closes` and
+    /// `the_gate_waits_for_ends_earlier_opens_and_late_closes`, `a_recover_whose_reply_arrives_after_its_page_ended_is_closed` and
     /// `a_reopen_behind_an_earlier_pages_reopen_waits_then_opens` join it, so that they assert after
     /// the late close has run; the commands discard it.
     Ended(Option<JoinHandle<()>>),
@@ -213,7 +213,7 @@ impl Pages {
         out
     }
 
-    /// The gate (ADR-037 section 5), for the new page's `open_dataset` and `open_project`. It enters
+    /// The gate (ADR-037 section 5), for the new page's `open_dataset`, `open_project` and null-`dataset` `recover_session`. It enters
     /// a gate-waiting entry under the current page, then waits until one of these:
     ///
     /// - its page is the current page, no end is running, no earlier page's open is in flight and
@@ -1425,6 +1425,7 @@ mod tests {
         );
     }
 
+    // RECORDED MUTATION for T-2: `settle` given `None` in place of the returned name. Expected failure: T-2.
     #[test]
     fn a_recover_whose_reply_arrives_after_its_page_ended_is_closed() {
         let rig = rig("t2");
@@ -1459,6 +1460,7 @@ mod tests {
         );
     }
 
+    // RECORDED MUTATION for T-3: `admit` given the empty string in place of the request's `cancel_key`. Expected failure: T-3.
     #[test]
     fn a_page_end_cancels_a_recover_in_flight_and_leaves_its_record() {
         let rig = rig("t3");
@@ -1480,6 +1482,7 @@ mod tests {
         );
     }
 
+    // RECORDED MUTATION for T-4: the null arm takes the handle arm's path, with no `admit` and no `settle`. Expected failure: T-4, T-3.
     #[test]
     fn a_new_pages_open_waits_for_an_earlier_pages_recover() {
         let rig = rig("t4");
@@ -1495,6 +1498,7 @@ mod tests {
         rig.pages.settle(ticket, None, &rig.host, None);
     }
 
+    // RECORDED MUTATION for T-6: in `discard_and_log`, Old `if reply.is_ok() {`, New `if reply.is_err() {`. Expected failure: T-6, at its line-equality assertion.
     #[test]
     fn a_discard_that_removed_a_record_writes_one_session_log_line_naming_only_its_kind() {
         let rig = rig("t6");

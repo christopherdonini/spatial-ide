@@ -309,7 +309,7 @@ impl SkpError {
     pub fn recoverable_record_refused(record: &str, file: &str, rule: &str) -> Self {
         Self::protocol_with_fields(
             "recoverable_record_refused",
-            format!("[P6 placeholder] {record} cannot be recovered: {file}: {rule}"),
+            format!("[P6 placeholder] {record}: {file}: {rule}"),
             [
                 ("record", record.to_string()),
                 ("file", file.to_string()),

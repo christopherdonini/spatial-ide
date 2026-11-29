@@ -128,7 +128,7 @@ pub async fn viewport_query(
 }
 
 /// The kernel's answer, as `SkpHost::cancel` gives it, except for one case (`Pages::cancel`, ADR-037
-/// section 5): a key an `open_dataset` or `open_project` of this binding still holds waiting at the
+/// section 5): a key an `open_dataset`, an `open_project` or a null-`dataset` `recover_session` of this binding still holds waiting at the
 /// page gate, which the kernel answers `unknown`, is cancelled there and answered `requested`.
 #[tauri::command]
 pub fn cancel(
@@ -272,6 +272,17 @@ pub async fn open_project(
     result
 }
 
+/// The refusal of a command that needs the session store when no per-user data directory resolves:
+/// `skp.session_history_unwritable`'s code and `detail`, and a message of its own, as the cut's is
+/// (ADV-2026-11-28-15 item 2). No step is written there, so `record_step`'s message would be untrue.
+fn session_store_unusable(detail: &str) -> SkpError {
+    SkpError::protocol_with_fields(
+        "session_history_unwritable",
+        format!("[P6 placeholder] the session store cannot be used: {detail}"),
+        [("detail", detail.to_string())],
+    )
+}
+
 /// A blocking task's result, with a panic as the named refusal.
 fn joined<T>(
     run: Result<Result<T, SkpError>, tokio::task::JoinError>,
@@ -289,7 +300,7 @@ pub async fn list_recoverable(
     request: ListRecoverableRequest,
 ) -> Result<ListRecoverableResponse, SkpError> {
     let Some(recorder) = state.inner().clone() else {
-        return Err(SkpError::session_history_unwritable(
+        return Err(session_store_unusable(
             "no per-user data directory is available",
         ));
     };
@@ -316,7 +327,7 @@ pub async fn recover_session(
     request: RecoverSessionRequest,
 ) -> Result<RecoverSessionResponse, SkpError> {
     let Some(recorder) = recorder.inner().clone() else {
-        return Err(SkpError::session_history_unwritable(
+        return Err(session_store_unusable(
             "no per-user data directory is available",
         ));
     };
@@ -389,7 +400,7 @@ pub async fn discard_recoverable(
     request: DiscardRecoverableRequest,
 ) -> Result<DiscardRecoverableResponse, SkpError> {
     let Some(recorder) = state.inner().clone() else {
-        return Err(SkpError::session_history_unwritable(
+        return Err(session_store_unusable(
             "no per-user data directory is available",
         ));
     };
@@ -1071,8 +1082,9 @@ mod tests {
         );
     }
 
+    // RECORDED MUTATION for T-7: in `discarded_line`, Old `if record.starts_with("unsaved-") {`, New `if !record.starts_with("unsaved-") {`. Expected failure: T-7, at its first assertion; T-6.
     #[test]
-    fn the_discarded_line_is_unsaved_for_an_unsaved_name_and_project_for_any_other() {
+    fn the_discarded_kind_is_unsaved_for_an_unsaved_name_and_project_for_any_other() {
         let unsaved = format!("unsaved-{}", "0".repeat(32));
         assert_eq!(
             super::discarded_line(&unsaved),
@@ -1084,6 +1096,7 @@ mod tests {
         );
     }
 
+    /// RECORDED MUTATION for T-1: `discard_recoverable` removed from `generate_handler!`. Expected failure: T-1.
     /// T-1: a text scan, as K-4's. `lib.rs`'s handler list names the three commands, each is an async
     /// command, and the blocking work is in a `spawn_blocking` closure of the function that does it.
     #[test]
