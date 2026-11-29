@@ -66,6 +66,11 @@ tokio = { version = "1", features = ["sync", "rt-multi-thread", "time"] }
 # guessable or enumerable by a script running in the same webview.
 getrandom = "0.3"
 hex = "0.4"
+# The reload keys' Part B (`src/webview_chrome.rs`): the browser accelerator keys' setting is on
+# `ICoreWebView2Settings3`, which tauri and wry do not re-export, so naming it takes these two direct
+# dependencies, both already in the graph at the versions the lock holds. Default features.
+webview2-com = "0.38"
+windows-core = "0.61"
 
 spatial-kernel = { path = "../../../kernel" }
 spatial-engine = { path = "../../../engine" }

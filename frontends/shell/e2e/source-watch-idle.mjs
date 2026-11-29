@@ -154,10 +154,9 @@ function newestSessionLog() {
   }
 }
 
-// E-1 (the reload keys' form, Part A): the one `webview-chrome` line `setup()` writes, as a fixed string.
-// `unread` is the key setting's value in the commit that lands Part A alone; the commit that adds the
-// approved Part B dependency lines changes this one string to `on`. The step never accepts both.
-const WEBVIEW_CHROME_EXPECTED = "webview-chrome context_menus=on accelerator_keys=unread";
+// E-1 (the reload keys' form, Parts A and B): the one `webview-chrome` line `setup()` writes, as a fixed
+// string. The dev build keeps both settings on, and both read back on. The step never accepts another value.
+const WEBVIEW_CHROME_EXPECTED = "webview-chrome context_menus=on accelerator_keys=on";
 
 /** Every line holding `webview-chrome` in the newest `session-*.log` of the folder `newestSessionLog`
  * resolves. That helper has no launch filter and returns only its last 40 lines and its own pattern's

@@ -607,12 +607,11 @@ pub fn run() {
                 );
             }
 
-            // The reload keys, Part A (`webview_chrome.rs`): once, here, the main window's WebView2
-            // context-menu setting is set for this build and read back (Part A makes no call for the key
-            // setting), and one session-log line says what was
-            // read, or that the settings were not reached. The window exists already (tauri creates
-            // each window the config declares before `setup()` runs; the measure-build block above
-            // builds its own).
+            // The reload keys, Parts A and B (`webview_chrome.rs`): once, here, the main window's WebView2
+            // context-menu setting and browser accelerator keys setting are set for this build and read
+            // back, and one session-log line says what was read, or that the settings were not reached.
+            // The window exists already (tauri creates each window the config declares before `setup()`
+            // runs; the measure-build block above builds its own).
             {
                 let chrome = webview_chrome::chrome_for(cfg!(debug_assertions));
                 let handle = app.handle().clone();
