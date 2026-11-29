@@ -8043,3 +8043,20 @@ nodes:
     entries: []
     summary: "PROPOSED 2026-11-29 by ADV-2026-11-29-05 item 2, a finding worked inside PR 359: closes when MEASURE', with P0 taken as the ruled amendment of the console form's section 6 takes it, has run again whole as a new measurement (that ruling's item 6 (iv)). The ledger's 1129g entry holds the step, the head, the FAIL line, the hand-back and the JSON's hash."
     dates: {opened: 2026-11-29, done: null}
+  - id: audit-normalize-comment-quotes-docs-09-for-words-it-does-not-hold
+    title: "The comment at kernel/src/permission/audit/normalize.rs:11 says docs/09 names usernames and machine identifiers, words docs/09 does not hold (ADV-2026-11-29-11 item 3, S3)"
+    kind: task
+    lane: kernel-protocol
+    phase: prototype
+    status: proposed
+    order: null
+    depends_on: [windows-case-fold-non-ascii]
+    needs_human: {kind: none, minutes: 0}
+    gate: none
+    evidence: null
+    budget_minutes: 30
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "PROPOSED 2026-11-29 by ADV-2026-11-29-11 item 3, graded S3, a finding of the docs lane, not in v0.2; found by the architect's posture addenda (state/consults/gates/2026-11-29-security-posture-addenda-prs-367-360-361-362-364-architect.md, its section on PR 367). Corrected in a comment-only piece after PR 367 merges, since PR 367 changes that file: the five-line form, the reviewer alone. The corrected sentence goes to the advisor as a draft first; it follows section 13 of ADR-017, by a read of it, and quotes docs/09 for nothing docs/09 does not hold."
+    dates: {opened: 2026-11-29, done: null}

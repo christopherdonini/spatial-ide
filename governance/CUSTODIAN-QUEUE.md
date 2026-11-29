@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `76be6a02ea598482c23e62c62c9daebd379951957373c19006f4dc5e471c74f1`) at `2026-11-29T16:00:10.686Z`.
+Generated from `PLAN.yaml` (sha256 `59040e993b9d0ba81c6bdc019400d3ef336f71f6a55c09f1d2ed046a2734d295`) at `2026-11-29T16:21:41.738Z`.
 
 ## 1. Next
 
@@ -153,6 +153,7 @@ Generated from `PLAN.yaml` (sha256 `76be6a02ea598482c23e62c62c9daebd379951957373
 - **shell-failure-that-is-not-a-typed-refusal** — What the shell does with a failure that is not a typed refusal, for every panel: its first step says what each panel does today (the recovery offer's J at its reviewer read part) (phase `prototype`) — never queued until placed
 - **recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell** — The recovery offer's K-C43 in the worker's shell on the laptop: a folder's icacls deny was set and did not stop the test's own listing (a62e72d7); on Windows the test now holds the folder open with share mode 0 (ADV-2026-11-29-01 item 5) (phase `prototype`) — never queued until placed
 - **console-measure-prime-a-describe-after-p0-at-its-fourth-run** — PR 359's MEASURE' stopped under S7 at its fourth run at 1b7c220b: a describe was recorded after P0 that the open does not explain; by the advisor's reading P0's label was behind the recorder, which is not established (ADV-2026-11-29-05 item 2) (phase `prototype`) — never queued until placed
+- **audit-normalize-comment-quotes-docs-09-for-words-it-does-not-hold** — The comment at kernel/src/permission/audit/normalize.rs:11 says docs/09 names usernames and machine identifiers, words docs/09 does not hold (ADV-2026-11-29-11 item 3, S3) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
