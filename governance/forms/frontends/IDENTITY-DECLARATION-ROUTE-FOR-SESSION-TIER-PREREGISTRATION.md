@@ -1504,3 +1504,13 @@ Read the last amendment first.
 5. **Next:** text-id's merge-in of this head, with its narrow read (ADV-2026-11-27-15 item 7). Then the run part, after the port series.
 
 Read the last amendment first.
+
+## Amendment 14 — 2026-11-29 — the custodian's: E-1's series at 7fa66a68: references only
+
+*References only. Nothing above is edited.*
+
+1. **The series** at 7fa66a68a811cc20e09bf3251d0cb34d422fc81e is filed at `state/consults/2026-11-29-identity-declaration-route-for-session-tier-e-1-series-at-7fa66a68-tester-report.md`. Its first line reads SERIES GREEN. At the head all 13 steps passed. M-E1 failed at DECLARE-SESSION', the row it was made to fail, and was reverted; the fixtures' names and sha256 are the same before and after.
+2. **Its departure:** the head's run came after one warm-up that ended at the attach wait, before any step line, and a warm start, because the target was rebuilt.
+3. **Next,** by Amendment 12 item 8 and Amendment 13 item 5: the run part, with the checks not run at the head.
+
+Read the last amendment first.

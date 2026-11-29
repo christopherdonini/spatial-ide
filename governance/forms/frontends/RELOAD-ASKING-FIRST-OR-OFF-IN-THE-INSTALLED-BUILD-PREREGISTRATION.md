@@ -636,3 +636,13 @@ Read the last amendment first.
 3. **Next:** the advisor's draft for the human from the two read parts and the measurement (`state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-windows-only-lines-measurement-worker-report.md`), by ADV-2026-11-29-14 item 5. The two lines, E-1's series and the words commit wait for the human's word, as Amendment 19 item 2 says.
 
 Read the last amendment first.
+
+## Amendment 21 — 2026-11-29 — the custodian's: ADV-2026-11-29-16 carried and the draft ADV-2026-11-29-15 filed for the human: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-16, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-16-the-reload-keys-the-architects-cannot-say-sends-the-piece-to-the-human-what-waits-and-what-follows-their-word.md`. It does not choose between the two gates' words on docs/09. The architect's cannot-say sends the piece to the human (ADV-2026-11-29-06 item 4).
+2. **The draft for the human** is ADV-2026-11-29-15, filed at `state/consults/2026-11-29-advisor-draft-adv-2026-11-29-15-for-the-humans-approval-the-reload-keys-lines-in-the-windows-only-table-and-the-posture-not-the-humans-words.md`, not in force. Until the human approves it, ADV-2026-11-29-14 item 2 stands: no commit changes the two lines, E-1's series does not run, the words commit is not made, and the piece stays in draft.
+3. **After their word,** the order of ADV-2026-11-29-16 runs; read it there.
+
+Read the last amendment first.

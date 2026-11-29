@@ -1366,3 +1366,14 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 13 — 2026-11-29 — the custodian's: the reviewer's narrow read of f2788aa5 (Amendment 9 item 9): references only
+
+*References only. Nothing above is edited.*
+
+1. **The read** is filed at `state/consults/gates/2026-11-29-console-stream-lane-code-commit-f2788aa5-reviewer-narrow-read.md`. Its first line gives §6 as amended held, the ruled texts all the same, and one finding. It recomputes §7's count at 861, as Amendment 11 recorded.
+2. **Its finding F1** is comment-only: the doc of the wait's helper. **Its observation** concerns what a run that stops after P1 records. Both go to the advisor before MEASURE' runs.
+
+Read the last amendment first.
+
+Nothing above is edited.
