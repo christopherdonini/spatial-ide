@@ -1002,4 +1002,13 @@ Read the last amendment first.
 3. **The temp folders** (ADV-2026-11-29-23 item 7): the tester reports that none of the three suites made one, and it removed nothing.
 4. **Next:** B's build gates at 5ce0525a, the architect's and the reviewer's (§10), as the Opus slots free.
 
+## Amendment 16 — 2026-11-29 — the custodian's: both run parts at 5ce0525a filed, each PASS WITH NOTES with no finding, with their gate-log rows: references only
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-architect-run-part.md`: PASS WITH NOTES, no finding, and the posture changes nothing for (a), (b) and (c) (ADV-2026-11-29-06). Its N-1 asks that the branch's CI at 5ce0525a be confirmed before the row. The custodian read the push runs at 5ce0525a by gh (ADV-2026-11-28-10): Product CI — shell 45960162267, Ported notices 45960162157, Rust fmt 45960162161 and Governance CI — plan, queue, site 45960162228, each completed with success. Its N-2, N-3 and N-4 go to the closing amendment.
+2. **The reviewer's run part** is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-reviewer-run-part.md`: PASS WITH NOTES, no finding, and the posture changes nothing for (a), (b) and (c). Every check that starts no app ended 0, but clippy, which is red only where the base is red (ADV-2026-11-27-14 item 2). Its N1, N2 and N3 go to the closing amendment.
+3. **The rows:** one gate-log row for each run part, attempt 1, each PASS WITH NOTES.
+4. **Next:** the closing amendment, with the architect's N-2 to N-4 and the reviewer's N1 to N3; then the advisor's merge check.
+
 Read the last amendment first.
