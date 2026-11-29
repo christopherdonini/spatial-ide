@@ -332,19 +332,22 @@ struct Taken {
 struct Walked {
     taken: Vec<Taken>,
     more: bool,
+    /// `Some` when the store's folder is there and could not be read, in which case nothing was taken.
+    unreadable: Option<std::io::Error>,
 }
 
-/// The names of the folders under `root`, in name order. A root that is not there holds none.
-fn folder_names(root: &Path) -> Option<Vec<String>> {
+/// The names of the folders under `root`, in name order. A root that is not there holds none; a
+/// root that is there and cannot be read gives the error `read_dir` gave.
+fn folder_names(root: &Path) -> std::io::Result<Vec<String>> {
     let entries = match std::fs::read_dir(root) {
         Ok(entries) => entries,
-        Err(e) if e.kind() == ErrorKind::NotFound => return Some(Vec::new()),
-        Err(_) => return None,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(e),
     };
     let names = entries.filter_map(|e| e.ok()?.file_name().into_string().ok());
     let mut names: Vec<String> = names.collect();
     names.sort();
-    Some(names)
+    Ok(names)
 }
 
 /// The walk of a start: the `unsaved-` folders in name order that this run does not hold, each
@@ -354,8 +357,13 @@ fn walk(root: &Path, held: &[String]) -> Walked {
     let mut walked = Walked {
         taken: Vec::new(),
         more: false,
+        unreadable: None,
     };
-    for name in folder_names(root).unwrap_or_default() {
+    let names = folder_names(root).unwrap_or_else(|e| {
+        walked.unreadable = Some(e);
+        Vec::new()
+    });
+    for name in names {
         if shape_of(&name) != Some(Shape::Unsaved) || held.contains(&name) {
             continue;
         }
@@ -381,6 +389,18 @@ fn walk(root: &Path, held: &[String]) -> Walked {
     walked
 }
 
+/// A start's refusal when the store's folder is there and cannot be read: an empty list would say
+/// that no record was left out, and the kernel does not know that. It is built as `cut` builds its
+/// own, and the error's text names no path.
+fn unreadable_store(e: std::io::Error) -> SkpError {
+    let detail = format!("read_dir: {e}");
+    SkpError::protocol_with_fields(
+        "session_history_unwritable",
+        format!("[P6 placeholder] the session store could not be read, so no record is listed: {detail}"),
+        [("detail", detail)],
+    )
+}
+
 /// What the dedupe says of one taken record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Verdict {
@@ -398,7 +418,7 @@ enum Verdict {
 /// finding more than [`MAX_DEDUPE_RECORDS`].
 fn hex_folders(root: &Path) -> Option<Vec<(String, u64)>> {
     let mut found = Vec::new();
-    for name in folder_names(root)? {
+    for name in folder_names(root).ok()? {
         if shape_of(&name) != Some(Shape::Project) {
             continue;
         }
@@ -509,7 +529,8 @@ fn held_names(state: &State) -> Vec<String> {
 impl StepRecorder {
     /// `list_recoverable` (SKP-V0 §13). With no `dataset`, a start's list: the `unsaved-` records
     /// left by runs that ended without `end_session`. With one, that open's project's record, when
-    /// the open is a reopen. Nothing is removed, and no record another run holds is offered.
+    /// the open is a reopen. Nothing is removed, and no record another run holds is offered. At a
+    /// start, a session store that is there and cannot be read refuses the list.
     pub fn list_recoverable(
         &self,
         req: ListRecoverableRequest,
@@ -533,7 +554,14 @@ impl StepRecorder {
         let mut more = false;
         match (&req.dataset, project) {
             (None, _) => {
-                let Walked { taken, more: over } = walk(&self.root, &held);
+                let Walked {
+                    taken,
+                    more: over,
+                    unreadable,
+                } = walk(&self.root, &held);
+                if let Some(e) = unreadable {
+                    return Err(unreadable_store(e));
+                }
                 let verdicts = dedupe(&self.root, &taken);
                 more = over;
                 for (t, verdict) in taken.iter().zip(verdicts) {

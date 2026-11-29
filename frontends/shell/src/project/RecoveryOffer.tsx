@@ -15,7 +15,7 @@
  * - **Discard** is `discardEntry`. A `not-found` or `cannot-be-offered` entry offers Discard only.
  * - **Text from a file is bounded** (`project/shownText.ts`) before it reaches a place or the log, as `admitProject` does.
  * - **A refusal of the recover call writes `recover-refused`, and one after an `opened` reply writes `recover-describe-refused`** (ADV-2026-11-28-01 item 4);
- *   a refused discard writes `discard-refused`; a success writes none of them.
+ *   a refused discard writes `discard-refused`; a refused list (at mount or at a project's open) writes `recover-list-refused`; a success writes none of them.
  */
 
 import { useEffect, useState } from "react";
@@ -141,12 +141,16 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
 
   useEffect(() => {
     let current = true;
-    // A refused or failed list shows no offer: the records stay where they are.
+    // A refused or failed list shows no offer: the records stay where they are. A typed refusal writes one `recover-list-refused` line, and any other failure writes none.
     Promise.resolve()
       .then(() => listRecoverable(projectDataset))
       .then(
         (reply) => current && setListed({ entries: reply.records.map((item) => entryOf(item, projectDataset !== null, formatTime)), more: reply.more }),
-        () => undefined
+        (e: unknown) => {
+          if (!(e instanceof SkpCallError)) return;
+          const refusal = shownRefusal(formatRefusal(e.skpError));
+          logSessionEvent("recover-list-refused", `${refusal.code}: ${refusal.message}`);
+        }
       );
     return () => {
       current = false;
