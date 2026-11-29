@@ -959,3 +959,13 @@ Read the last amendment first.
 6. **Next:** the head series (§10), at the port in its turn. The pull request leaves draft only once both runs are filed (§0).
 
 Read the last amendment first.
+
+## Amendment 12 — 2026-11-29 — the custodian's: class 9 on §2 item 11 (ADV-2026-11-29-03): the human's dated note on ADR-020 lands in this pull request
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-03, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-03-the-humans-dated-note-on-adr-020-lands-in-bs-pull-request-by-a-commit-of-its-own.md`. It is class 9 on §2 item 11 and on ADV-2026-11-26-23 item 3, recorded here before the note's commit. §2 item 11's "Otherwise" arm no longer holds; its first arm holds whole.
+2. **The note** is the fenced block of the human's approved ADV-2026-11-26-21 item 5, written by script from the filed draft, byte for byte, its heading's date kept. It is appended after the last line of ADR-020, in one commit of its own on this branch, after this branch has taken main in, and not in the commit of the two hooks' caller lines (the ruling's item 2). `verify:adr-index --check` runs again, and any change it needs stays in `docs/README.md`'s row. §7's row for the note stands.
+3. **Its readers:** the architect, in its posture check before the advisor's merge check; the reviewer, by hash against the approved block; the advisor, at the merge check (the ruling's item 3). §9 items 3 and 14 are read with the ruling's item 4.
+
+Read the last amendment first.

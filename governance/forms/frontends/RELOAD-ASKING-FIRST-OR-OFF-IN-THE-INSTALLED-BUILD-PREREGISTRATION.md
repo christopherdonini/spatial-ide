@@ -584,3 +584,19 @@ Read the last amendment first.
 4. **Next:** the advisor's answer; then Part B's brief, its red commit where the form gives one, and its build.
 
 Read the last amendment first.
+
+## Amendment 17 — 2026-11-29 — the custodian's: Part B's build under ADV-2026-11-29-04; class 9 on U-7 and U-8 and class 8 at the count, declared before the code
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-04, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-04-the-reload-keys-part-b-q1-to-q11-adr-037-amendment-2-appended-u-7-kept-u-8-added-one-commit.md`. It answers Amendment 16's Q1 to Q11.
+2. **The ADR's words** for Part B go in an appended Amendment 2 of ADR-037; Amendment 1 is not changed. KNOWN-LIMITATIONS item 84 and its comment change in place (the ruling's items 1 and 2). The words are ruled once, after the code, in the order of the ruling's item 3.
+3. **Class 9, declared here before the code** (the ruling's item 5), on §4, §10 and Amendment 14 item 4: U-7 stays, as the failed cast's shape, with `Live` taking four closures and its two key closures failing; its assertions and M-U7 are unchanged. U-8 is added, with M-U8. The predictions are the ruling's. Neither test is red before its code: their evidence is their mutations, each applied, run, recorded by name with its commit, and reverted, at Part B's head. M-U2 in its Part B form is observed at that head.
+4. **A failed cast** is a failed set and read of the key setting: the read-back line with `accelerator_keys=unread`, the menu still set, never `not-applied`, and no early return from `reach` (the ruling's item 4).
+5. **One commit** holds what the ruling's item 6 lists, and nothing else of a manifest or a lockfile. A change to the repository's root `Cargo.lock` stops Part B and goes to the advisor.
+6. **The human's third condition** is checked on the resolved graph before the commit, by the worker in a hold, and again by the reviewer's read part (the ruling's item 7). If the features differ, Part B stops before the commit and both outputs go to the advisor.
+7. **Class 8 at the count,** declared here before the code (the ruling's item 8). The worker counts by §7's command at its head; the closing amendment records it. §7 is not edited.
+8. **For the read parts:** the architect's carries its draft of Amendment 2 and of item 84 with its comment, the posture check for the piece whole, and the ruling's item 10 question, back to the advisor before the words. E-1's series runs once, at the piece's final head.
+9. **Next:** Part B's brief to the worker, on this amendment.
+
+Read the last amendment first.
