@@ -3375,3 +3375,21 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 34 — 2026-11-29 — the custodian's: the correction's two commits after the red commit (e8bee5ba, 66c94986); K-C43 in this shell as Amendment 33 item 4's finding; ADV-2026-11-29-01's probe serves
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The commits** after a62e72d7 on `cut/b2-piece-1c-step-3-recovery-offer`: e8bee5ba9938be86987900c9814db4c3d8994a49 (`feat: the recovery offer's Part 1, the class 9 rows' code (a start's refusal of an unreadable session store; the shell's recover-list-refused line)`; by `git show --numstat`, 2 files, 44 lines added and 12 removed) and 66c9498656d4cf67183c262070befa4007cfc650 (`fix: the recovery offer's Part 1 correction (the gates' held findings, ADV-2026-11-28-15's strings and byte, ADV-2026-11-28-17's rename, texts, R-S13 and J's comments)`; 8 files, 67 lines added and 37 removed). a62e72d7 is as it was. The worker's hand-back is filed at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-part-1-correction-worker-report.md` (16209 bytes with its frame, sha256 b2702c9f8ca58de9d83d44cf1cff8e6ba1c34279086a19768f6161ac7c49f727).
+2. **K-C43 in this shell** fails at step (3), at both commits, as Amendment 33 item 4's finding; steps (1) and (2) pass (the report's S-11 AND K-C43). S-11 is green at the head. Until the changed test is at the head, Amendment 33 item 5 stands (ADV-2026-11-29-01 item 4).
+3. **Observed at 66c94986** by the report's MUTATIONS: M-S11 fails S-11 alone, and M-K43-A fails K-C43 at its step (1) alone. The kernel change of Amendment 31 item 2 is committed, so the changed step (3) is not red before its code: its evidence is M-K43 in the worker's shell and K-C43 green on the three entries at the head (ADV-2026-11-29-01 item 4).
+4. **verify-mutation** at the head names one test: `frontends/shell/src/console/surfaceCompleteness.test.ts:205`, which came in with 3533b972. It is the parse artifact of the reviewer's finding H (`state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-reviewer-read-part.md`, its finding H), and `verify-mutation` is not a CI step. The six src-tauri tests of that finding now carry their notes.
+5. **The checks and the count** at the head are the report's STEP-9 CHECKS and COUNT AT THE HEAD: every check rc 0 but the kernel's run, whose one failing binary is K-C43's; no group over its figure.
+6. **The push runs** at 66c94986 are read with the next amendment.
+7. **The main checkout:** by the facts script the worker read nothing there. The worker definition it read is the read checkout's copy (the report's departure 2).
+8. **ADV-2026-11-29-01's probe** (its item 2) serves. In this shell, in a hold, with a folder of one entry held open as `an_unlistable_directory_arms_checks_only_with_its_reason` opens its folder (share mode 0), `std::fs::read_dir` of it answered `Err` with the kind `Uncategorized` and OS error 32. The hand-back is filed at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-part-1-k-c43-hold-probe-worker-report.md` (4684 bytes with its frame, sha256 e55a744021009d421699cf734d2862ce4602007e2f2df6a670f18d743cdfc79d). In the worker's log folder on D:, by the custodian's sha256: the probe's source `cp-01-probe.rs` (1349 bytes, 03faf1e9b68c5c349c586eea0749ef21cacc7438528f389175fa846b6ce60aa3) and its output `cp-04-probe-output.txt` (209 bytes, 3effbb45f4e5883eb68a25ca6499a9323aa797d7655cac02fcd3e4db579a9b93); the two earlier probes' sources `cr-06-probe.mjs` (830 bytes, 5f4e538c7c8fc87955a4f2b9674f334dfc1028f4204c7cc5860a6d81d7e42ac6) and `cr-07-probe.rs` (1106 bytes, 0b372710ff4622945cefabbedaaf8d43a46d96d65ee10bf43bec269a981da044), whose outputs were not saved and stand only in the red commit's filed hand-back (Amendment 33 item 1).
+9. **Next:** lead-data's class 9 amendment (ADV-2026-11-29-01 items 3 and 7), with the finding's node; then the changed K-C43's commit, M-K43 in the worker's shell, and K-C43 on the three entries at the head.
+
+Read the last amendment first.
+
+Nothing above is edited.

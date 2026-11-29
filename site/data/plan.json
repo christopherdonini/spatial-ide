@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29T13:30:34.569Z",
-  "plan_hash": "04d2a36bf9eec7749dcefceca182f54c327a910a41b3cca75000c351f0566423",
+  "generated_at": "2026-11-29T14:12:08.728Z",
+  "plan_hash": "64a471c9b761f56e39b812c2801b92521c1a85a5c12977ca93b88b841e332a5e",
   "priorities_approved": true,
   "lanes": [
     {
@@ -12988,7 +12988,9 @@
       "phase": "prototype",
       "status": "proposed",
       "order": null,
-      "depends_on": [],
+      "depends_on": [
+        "b2-piece-1c-step-3-recovery-offer"
+      ],
       "needs_human": {
         "kind": "none",
         "minutes": 0

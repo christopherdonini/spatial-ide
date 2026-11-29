@@ -7999,7 +7999,7 @@ nodes:
     phase: prototype
     status: proposed
     order: null
-    depends_on: []
+    depends_on: [b2-piece-1c-step-3-recovery-offer]
     needs_human: {kind: none, minutes: 0}
     gate: none
     evidence: null
