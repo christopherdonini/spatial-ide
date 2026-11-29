@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `64a471c9b761f56e39b812c2801b92521c1a85a5c12977ca93b88b841e332a5e`) at `2026-11-29T14:32:33.951Z`.
+Generated from `PLAN.yaml` (sha256 `a124ac353095881c167ff42e4e7b7eff753d2a29fe0c368520363526f9897bc6`) at `2026-11-29T14:54:23.473Z`.
 
 ## 1. Next
 
@@ -151,6 +151,7 @@ Generated from `PLAN.yaml` (sha256 `64a471c9b761f56e39b812c2801b92521c1a85a5c129
 - **identity-unusable-fixture-detail-the-engine-writes** — The wire fixture v0-error-identity_unusable-with-candidates.json carries a message and a detail the engine does not write; bring them to a refusal the engine writes, or record the fixture as made by hand (phase `prototype`) — never queued until placed
 - **reload-asking-first-or-off-in-the-installed-build** — Asking first, or switching the reload off, in the installed build: the item ADR-037 does not decide, a piece of its own built on B's head (reload-ends-the-old-pages-opens) (phase `prototype`) — never queued until placed
 - **shell-failure-that-is-not-a-typed-refusal** — What the shell does with a failure that is not a typed refusal, for every panel: its first step says what each panel does today (the recovery offer's J at its reviewer read part) (phase `prototype`) — never queued until placed
+- **recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell** — The recovery offer's K-C43 in the worker's shell on the laptop: a folder's icacls deny was set and did not stop the test's own listing (a62e72d7); on Windows the test now holds the folder open with share mode 0 (ADV-2026-11-29-01 item 5) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

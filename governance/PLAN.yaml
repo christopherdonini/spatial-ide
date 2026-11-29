@@ -8009,3 +8009,20 @@ nodes:
     entries: []
     summary: "PROPOSED 2026-11-28 by ADV-2026-11-28-17 item 4 (state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-17-the-recovery-offers-part-1-the-architects-names-two-skp-v0-texts-r-s13-j-a-node-the-discard-line-in-the-log.md); the custodian opened and named it, and the advisor grades it. The recovery offer's reviewer read part at ffef5945 (its J) found that the offer's busy state is never cleared when its recover or discard call fails with something that is not a typed refusal, that is, when the page cannot reach the host. By the ruling, the offer's third path, through runAdmitPath in AdmissionPanel.tsx, awaits its admit with nothing around it, and the admission panel's own opens run through the same function, so the question is one for every panel. Its first step says what each panel does today with such a failure; its form says what changes. The recovery offer carries one source comment naming this node and is not corrected for it (J is closed for that piece). Not in v0.2 unless placed."
     dates: {opened: 2026-11-28, done: null}
+  - id: recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell
+    title: "The recovery offer's K-C43 in the worker's shell on the laptop: a folder's icacls deny was set and did not stop the test's own listing (a62e72d7); on Windows the test now holds the folder open with share mode 0 (ADV-2026-11-29-01 item 5)"
+    kind: task
+    lane: kernel-protocol
+    phase: prototype
+    status: proposed
+    order: null
+    depends_on: [b2-piece-1c-step-3-recovery-offer]
+    needs_human: {kind: none, minutes: 0}
+    gate: none
+    evidence: null
+    budget_minutes: 30
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "PROPOSED 2026-11-29 by ADV-2026-11-29-01 item 5, a finding: closes when K-C43, as the recovery offer's form Amendment 35 changes it, is green at Part 1's head in the worker's shell on the laptop and on each of Product CI (Rust workspace)'s three entries. The ledger's 1129f entry holds the test, the revision, the assertion and the run's evidence."
+    dates: {opened: 2026-11-29, done: null}
