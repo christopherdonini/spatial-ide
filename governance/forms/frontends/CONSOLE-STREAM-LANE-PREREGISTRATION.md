@@ -1354,3 +1354,15 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 12 — 2026-11-29 — the custodian's: the code commit at f2788aa5 and its push runs (Amendment 9 item 9): references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** is f2788aa54b82d7ebea37cabb44084492e85ea8fb over d8f127a8143b32e89a539bce147015d891d24b7b. It changes `frontends/shell/e2e/console.mjs` alone, whose blob has sha256 9931e003006b8449d44c66e3acb0fcbde13b23580519e1db6be7cadb2a918d8d, the file Amendment 11 item 1 recorded. The worker's report is filed at `state/consults/2026-11-29-console-stream-lane-amendment-9-code-commit-f2788aa5-worker-report.md`. By it, the plan job's checks at the head exited 0.
+2. **The push runs** at f2788aa5, by gh run list as they stood at this filing (ADV-2026-11-28-10): Ported notices (pull_request) 46293387474 success, DCO sign-off (pull_request) 46293387450 success, Exposure scan (pull_request) 46293387465 success, Product CI — shell (pull_request) 46293387546 success, Ported notices (push) 46293381693 success, Product CI — shell (push) 46293381645 success.
+3. **Next,** by Amendment 9 item 9: the reviewer's narrow read of the commit against §6 as amended, dispatched and logged at 2026-11-29T18:13:21Z; then MEASURE' whole, with `SPATIAL_E2E_DEADLINE_MS=5400000`; then commit 4.
+
+Read the last amendment first.
+
+Nothing above is edited.
