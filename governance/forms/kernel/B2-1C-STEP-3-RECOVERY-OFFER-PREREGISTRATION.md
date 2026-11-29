@@ -3568,3 +3568,14 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 40 — 2026-11-29 — the custodian's: the push runs at 409f0c1a green: references only
+
+*References only. Nothing above is edited.*
+
+1. **The push runs** at 409f0c1ac20d53be8c52fca42661553aa5466145 ended in success: Governance CI, Product CI — shell, Product CI — Rust workspace, Rust fmt and Ported notices, read at 2026-11-29T21:42:19Z.
+2. **Next** (Amendment 35 item 10): the run parts at 409f0c1a, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.

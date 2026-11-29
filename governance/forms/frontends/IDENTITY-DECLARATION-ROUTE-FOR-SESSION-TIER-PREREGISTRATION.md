@@ -1559,3 +1559,13 @@ Read the last amendment first.
 3. **The reviewer's narrow read** (ADV-2026-11-29-20 items 4 and 5) was dispatched at 2026-11-29T21:22:05Z. **Next:** the closing amendment (Amendment 16 item 4).
 
 Read the last amendment first.
+
+## Amendment 19 — 2026-11-29 — the custodian's: the narrow read of 50a6b0f5 filed: references only
+
+*References only. Nothing above is edited.*
+
+1. **The read** is filed at `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-commit-50a6b0f5-reviewer-narrow-read.md`. Its first line: held; ADV-2026-11-29-20 item 3 holds clause by clause; the posture changes nothing for docs/09, for ADR-019 and ADR-020, and for the page's calls; one finding. It is no gate verdict and takes no gate-log row.
+2. **Its one finding, F-1** (Documentation, a record, no code): D-2's New as filed carries two markdown escapes that the commit drops. The read proposes a record sentence for the closing amendment.
+3. **Next** (Amendment 16 item 4): the closing amendment, with the architect's D-4 and D-5, Amendment 15 item 2's three tests, and F-1.
+
+Read the last amendment first.

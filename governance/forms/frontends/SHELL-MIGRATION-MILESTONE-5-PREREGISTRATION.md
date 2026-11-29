@@ -2372,3 +2372,12 @@ Read the last amendment first.
 3. **The reviewer's narrow read** of the changed lines, with §7's count (ADV-2026-11-29-19 item 7), was dispatched at 2026-11-29T21:22:05Z. **Next:** C-E1 and C-E2 once each at that head, at the port in their turn.
 
 Read the last amendment first.
+
+## Amendment 29 — 2026-11-29 — the custodian's: the narrow read of 093a5c6d filed; its four findings to the advisor: references only
+
+*References only. Nothing above is edited.*
+
+1. **The read** is filed at `state/consults/gates/2026-11-29-shell-migration-milestone-5-pr-a-test-commit-093a5c6d-reviewer-narrow-read.md`. Its first line: held; §7 within under both readings; four findings, no Correctness finding. It is no gate verdict and takes no gate-log row.
+2. **Its findings:** E-1 (Evidence; its correction changes one string of code) and D-1 (Documentation; words only), each with a pair; D-2 and D-3, each on ruled text, with no words proposed. None changes what a row asserts, the read says. Where they go, and whether C-E1 and C-E2 run at 093a5c6d before them, goes to the advisor before anything is committed or run.
+
+Read the last amendment first.
