@@ -911,9 +911,10 @@ impl Drop for Unreadable {
 }
 
 /// A folder made unreadable to this process by holding it open: the guard opens it with list
-/// access and share mode `0`, so any other open of it, `std::fs::read_dir`'s among them, fails
-/// while the guard lives. The handle is closed by `restore` or when the guard is dropped, a
-/// panic included, so nothing stays locked. This is the means of
+/// access and share mode `0`, so another open of it that asks to read, write or delete it,
+/// `std::fs::read_dir`'s among them, fails while the handle is held. The handle is closed by
+/// `restore` or when the guard is dropped, a panic included, so nothing stays locked. This is
+/// the means of
 /// `an_unlistable_directory_arms_checks_only_with_its_reason` in
 /// `engine/tests/source_watch_adapter.rs`, and it is used here because an `icacls` deny did not
 /// stop this process's own listing of a folder in the worker's shell. The two flags are the
