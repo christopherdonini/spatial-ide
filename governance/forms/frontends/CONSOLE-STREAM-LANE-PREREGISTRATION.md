@@ -1231,3 +1231,18 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 7 — 2026-11-29 — the custodian's: MEASURE' at 1b7c220b stopped under S7 at its fourth run (§11; §6, rule W step 2): to the advisor
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The run.** The tester's hand-back is filed at `state/consults/gates/2026-11-29-console-stream-lane-measure-prime-tester-report.md` (14330 bytes with its frame, sha256 c3970b9201f7a7d0586b196d98b55423efe79c16daceeef3d19bbed5c7dc67b4). It ran §6's MEASURE' once, at the branch head 1b7c220b9f102088132ced998cfaaa32f1d04610, after a warm-up run that ended at the attach wait and a warm start.
+2. **The stop.** The fourth run (`filter-zoned.parquet`, 1024×640, the first of three) stopped under S7 by the reading after P1 (Amendment 1, The reading after P1, its step 4). The names found were `describe`, `close_dataset` and the reading's two toggles; Amendment 1's The open's own entries of the other kind places `describe` before P0. Why it was recorded after P0 in that run is not established. The stop's text is the hand-back's MEASURE' FAIL line.
+3. **The three settled runs** (`filter-zoned.parquet`, 1280×800) give stream-added 223 and other-added 0 each. By rule W step 2 the measurement ends at the stop and rule W is not applied; 21 of the 24 runs were not made. The JSON is in the tester's log folder on D: (3147 bytes, sha256 0edec286582880b7a8f9f365f8ed008ae5f5f52626aec6ae9c0a84e3d93abdc8).
+4. **No other stop:** every other step passed, REGRESS' included (not S6); no `setViewportSize` failure (not S8); the fixtures' hashes were equal before and after (not S9).
+5. **The brief's departures** (the hand-back's Departures 1 and 2): the suite's command did not set `SPATIAL_E2E_DEADLINE_MS=5400000` as §6 names, and the run ended before the default deadline; the suite does not move LOCALAPPDATA, so its session log went to the app's own logs folder.
+6. **Next:** the advisor's word on S7 (§11). PR 359 does not merge, and commit 4 waits, until then (Amendment 5).
+
+Read the last amendment first.
+
+Nothing above is edited.
