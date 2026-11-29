@@ -1261,3 +1261,71 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 9 — 2026-11-29 — post-result amendment (class 9, ADV-2026-11-22-28 item 4): MEASURE's P0, taken by a wait for the open's two entries (ADV-2026-11-29-05 items 4 (d) and 5; ADV-2026-11-29-12)
+
+*Appended, and recorded before the code it declares. Nothing above is edited.*
+
+1. **Authority.** ADV-2026-11-29-05 items 4 (d) and 5, ruled on the architect's consult `state/consults/2026-11-29-console-stream-lane-measure-prime-p0-label-architect-consult.md`, and ADV-2026-11-29-12, the one ruling on its texts, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-12-pr-359s-measure-prime-texts-ruled-p0-waits-for-the-opens-two-entries-groups-toggle-check-an-s3-item.md`. The texts are the architect's draft, items 1 to 4, with the New texts as ADV-2026-11-29-12 item 2 fences them, and a third Old/New by its item 2 (d). Each Old below is copied from this form at 3aa8932786ed320f829c1bdd624b3957fcc87914 and each New from the ruling's file, by the custodian's script; each sha256 is of the fenced text, its final newline included.
+
+2. **§6, One run, steps 3 and 4.** Old (verbatim, this form at 3aa89327, sha256 ded21394be02f28a8bc2215adab6ca9cc5c27eaa95555744f9fab17f00af67b1):
+
+````text
+  3. `openPath`, which must be `admitted`;
+  4. P0, the label after two frames;
+````
+
+New (ADV-2026-11-29-12 item 2 (a), sha256 d6dd91eda305eb57bc8f267c575d4e3bd607a484fab30d9e4b786777719d0469):
+
+````text
+  3. B, the label at the second animation frame after the settle (see P0's wait, below), then `openPath`, which must be `admitted`;
+  4. P0, taken by P0's wait;
+````
+
+3. **Added to §6, after One run** (ADV-2026-11-29-12 item 2 (b), sha256 4700145c313d2d84e85201d16129a7b82db97979a28bd1017e96212934e1627e):
+
+````text
+- **P0's wait.** With S > 0 at B the stream ring is full, so the label's N + O grows by one for each entry of the other kind recorded, and by nothing else (`push`, `count` and `droppedCount` in `frontends/shell/src/console/recorder.ts`). After `openPath` returns, the label is read at each animation frame, in one `page.evaluate`, until it parses and its N + O is at least B's N + O plus 2. That reading is P0. The open's first two entries of the other kind are its `open_dataset` and its `describe` (the open's own entries of the other kind). So when B was current and no other entry of the other kind came between, P0 shows both; it may show the open's `close_dataset` too. If B is behind the recorder, or an entry of the other kind that is not the open's is recorded after B and before the open's `describe`, P0 can come before that `describe`, and the reading after P1 then stops MEASURE'.
+- **Its bound:** 30000 ms from the start of the wait, the bound of the readings after P1; a harness bound and not a latency claim. A timer ends the wait and never gives a reading. A miss is S7: `MEASURE': cannot tell the open's own entries from any other: P0 not reached: within 30000ms the label did not show the open's open_dataset and describe (<k> readings; B: <text>; last: <text>)`.
+- **B** is read the same way, at the second animation frame, under the same bound, with no condition but that it parses. A miss is S7: `MEASURE': cannot tell the open's own entries from any other: B not read: no parsed label at an animation frame within 30000ms of the settle (<last text>)`. A B that shows S = 0 stops MEASURE' with the warm-up's text.
+- **The decision after P1 is unchanged.** A `describe` or an `open_dataset` among the entries recorded after P0 still stops MEASURE' (the reading after P1, its step 4). As before, an entry recorded before P0 is not read by it; the JSON's B and P0 show how many entries of the other kind came between them.
+- **The 500 ms.** B and P0 are never read on a timer. P1, the warm-up's readings and each reading after P1 still wait for two animation frames or 500 ms, whichever comes first. A reading taken at 500 ms is the label, or the open drawer, as the page shows it then: the recorder's state at an earlier instant, never ahead of it. At P1 it can only lower stream-added and other-added, or fail the check that Δtotal > 0. In the warm-up it can only add a warm-up open, or stop MEASURE' under the warm-up's S7. A reading after P1 taken at 500 ms is kept or discarded by that reading's own rules.
+````
+
+4. **Amendment 1, item 2 (a), §6, The reading after P1, its last paragraph.** Old (verbatim, this form at 3aa89327, sha256 d30151bf7a3fe028fbb702329da6c42d3e0bd36eeba0bf2f75579410357cdf86):
+
+````text
+  The JSON records, per run, a₁, a, L, the names found and the three labels. A stop ends MEASURE' at that run; it is not retried.
+````
+
+New (ADV-2026-11-29-12 item 2 (c), sha256 d74690e4fbae81bc3db7adcf0c6dbcd0b94d1606368f5ca2a678ef439c128ca2):
+
+````text
+  The JSON records, per run, how many readings P0's wait made and its milliseconds, a₁, a, L, the names found and the four labels: B, P0, P1 and the final reading's. A run that stops is recorded apart from the runs, with what it read before the stop and the stop's text, and enters no figure. A stop ends MEASURE' at that run; it is not retried.
+````
+
+5. **§11, S7, as Amendment 1 words it.** Old (verbatim, this form at 3aa89327, standing once, sha256 a85c32c88eac5a4cc58dde21d6b809a0ede6d08437e1c34665df5b25eb6e79b9):
+
+````text
+(§6, the warm-up and the reading after P1)
+````
+
+New (ADV-2026-11-29-12 item 2 (d), sha256 8abfc689b8f2fc0fe643d17eebdb9122dffb08c464fb271dcce2d166da1499d2):
+
+````text
+(§6, the warm-up, P0's wait and the reading after P1)
+````
+
+6. **Each Old** above occurs once in the form above this amendment, and no two overlap, by the custodian's script at 3aa89327.
+
+7. **The cause** (ADV-2026-11-29-12 item 1) is established by the consult's item 1 (a), clause 5: the label read as P0 was behind the recorder. Which way it was late, and why at the first run at 1024 by 640, is not established, and this amendment does not claim it.
+
+8. **Scope and class** (its item 6). In `frontends/shell/e2e/console.mjs`: `measureRun`, `stepMeasure` and one new helper in the MEASURE' section. `labelAfterFrames`, `readConsoleAfterP1`, `measureReadAfterP1`, `parseConsoleLabel` and every other step are unchanged. No file under `src/`, no hook. Class 9 on §6 and §11, recorded by this amendment before the code. If §7's count at the worker's commit passes 850, that is class 8, recorded before the commit; nothing is cut to fit.
+
+9. **The order** (its item 7) is ADV-2026-11-29-05 item 6, from its (ii): the branch takes main in at main's tip, with the narrow read; this amendment; the worker's one commit; its push runs green; the reviewer's narrow read of that commit against §6 as amended; MEASURE' whole, with `SPATIAL_E2E_DEADLINE_MS=5400000`; then commit 4. The reviewer's recompute of the JSON (§9.2) also says, for each run, how many entries of the other kind P0 shows over B.
+
+10. **GROUP's toggle check** (its item 4) is not changed in this piece. It is the second item of the node `console-measure-prime-a-describe-after-p0-at-its-fourth-run`.
+
+Read the last amendment first.
+
+Nothing above is edited.

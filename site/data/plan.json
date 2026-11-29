@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29T16:21:42.207Z",
-  "plan_hash": "59040e993b9d0ba81c6bdc019400d3ef336f71f6a55c09f1d2ed046a2734d295",
+  "generated_at": "2026-11-29T16:42:08.380Z",
+  "plan_hash": "56b2728bc8a205ef594a0d94ceb33f5f84684eba56f42b21ffa390b719494aa4",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13036,7 +13036,7 @@
     },
     {
       "id": "console-measure-prime-a-describe-after-p0-at-its-fourth-run",
-      "title": "PR 359's MEASURE' stopped under S7 at its fourth run at 1b7c220b: a describe was recorded after P0 that the open does not explain; by the advisor's reading P0's label was behind the recorder, which is not established (ADV-2026-11-29-05 item 2)",
+      "title": "PR 359's MEASURE' stopped under S7 at its fourth run at 1b7c220b: a describe was recorded after P0 that the open does not explain; P0's label was behind the recorder, established by the run's own counts (ADV-2026-11-29-12 item 1)",
       "kind": "task",
       "lane": "shell",
       "phase": "prototype",
@@ -13055,7 +13055,7 @@
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-05 item 2, a finding worked inside PR 359: closes when MEASURE', with P0 taken as the ruled amendment of the console form's section 6 takes it, has run again whole as a new measurement (that ruling's item 6 (iv)). The ledger's 1129g entry holds the step, the head, the FAIL line, the hand-back and the JSON's hash.",
+      "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-05 item 2, a finding worked inside PR 359: closes when MEASURE', with P0 taken as the ruled amendment of the console form's section 6 takes it, has run again whole as a new measurement (that ruling's item 6 (iv)). The ledger's 1129g entry holds the step, the head, the FAIL line, the hand-back and the JSON's hash. Item 1, the cause (ADV-2026-11-29-12 item 1): established by the architect's consult, its item 1 (a), clause 5: the label read as P0 was behind the recorder; which way it was late is not established; the amendment is the console form's Amendment 9. Item 2, S3, not changed in PR 359 (its item 4): GROUP's toggle check can pass under a late label when the page commits nothing for a while after two frames and a click on a group header records nothing; by the advisor's search no unit test asserts that such a click records console.toggleGroupExpanded, so GROUP' is that defect's only guard; the piece that next changes GROUP' takes the count before the click from a label known to be current. For LABEL', GROUP's capacity check, E-AND's R0 and R1 and W3 a late label can only fail a check that should pass; those suites are not changed in PR 359.",
       "dates": {
         "opened": "2026-11-29",
         "done": null

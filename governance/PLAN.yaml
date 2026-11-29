@@ -8027,7 +8027,7 @@ nodes:
     summary: "PROPOSED 2026-11-29 by ADV-2026-11-29-01 item 5, a finding: closes when K-C43, as the recovery offer's form Amendment 35 changes it, is green at Part 1's head in the worker's shell on the laptop and on each of Product CI (Rust workspace)'s three entries. The ledger's 1129f entry holds the test, the revision, the assertion and the run's evidence."
     dates: {opened: 2026-11-29, done: null}
   - id: console-measure-prime-a-describe-after-p0-at-its-fourth-run
-    title: "PR 359's MEASURE' stopped under S7 at its fourth run at 1b7c220b: a describe was recorded after P0 that the open does not explain; by the advisor's reading P0's label was behind the recorder, which is not established (ADV-2026-11-29-05 item 2)"
+    title: "PR 359's MEASURE' stopped under S7 at its fourth run at 1b7c220b: a describe was recorded after P0 that the open does not explain; P0's label was behind the recorder, established by the run's own counts (ADV-2026-11-29-12 item 1)"
     kind: task
     lane: shell
     phase: prototype
@@ -8041,7 +8041,7 @@ nodes:
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "PROPOSED 2026-11-29 by ADV-2026-11-29-05 item 2, a finding worked inside PR 359: closes when MEASURE', with P0 taken as the ruled amendment of the console form's section 6 takes it, has run again whole as a new measurement (that ruling's item 6 (iv)). The ledger's 1129g entry holds the step, the head, the FAIL line, the hand-back and the JSON's hash."
+    summary: "PROPOSED 2026-11-29 by ADV-2026-11-29-05 item 2, a finding worked inside PR 359: closes when MEASURE', with P0 taken as the ruled amendment of the console form's section 6 takes it, has run again whole as a new measurement (that ruling's item 6 (iv)). The ledger's 1129g entry holds the step, the head, the FAIL line, the hand-back and the JSON's hash. Item 1, the cause (ADV-2026-11-29-12 item 1): established by the architect's consult, its item 1 (a), clause 5: the label read as P0 was behind the recorder; which way it was late is not established; the amendment is the console form's Amendment 9. Item 2, S3, not changed in PR 359 (its item 4): GROUP's toggle check can pass under a late label when the page commits nothing for a while after two frames and a click on a group header records nothing; by the advisor's search no unit test asserts that such a click records console.toggleGroupExpanded, so GROUP' is that defect's only guard; the piece that next changes GROUP' takes the count before the click from a label known to be current. For LABEL', GROUP's capacity check, E-AND's R0 and R1 and W3 a late label can only fail a check that should pass; those suites are not changed in PR 359."
     dates: {opened: 2026-11-29, done: null}
   - id: audit-normalize-comment-quotes-docs-09-for-words-it-does-not-hold
     title: "The comment at kernel/src/permission/audit/normalize.rs:11 says docs/09 names usernames and machine identifiers, words docs/09 does not hold (ADV-2026-11-29-11 item 3, S3)"
