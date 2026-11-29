@@ -3544,3 +3544,16 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 38 — 2026-11-29 — the custodian's: the reviewer's narrow read of d54f74f9 filed; D-1's words next: references only
+
+*References only. Nothing above is edited.*
+
+1. **The read** of d54f74f9c85e117abe4759d0b2a880786247daeb against Amendment 35, the one its item 10 places after the commit and its push runs, is filed at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-k-c43-commit-d54f74f9-reviewer-narrow-read.md`. Its first line: held; one finding. It is no gate verdict and takes no gate-log row.
+2. **Its one finding, D-1** (Documentation, to be fixed before the merge, no code change): the doc of the Windows guard in `kernel/tests/recovery.rs` says more than the hold does. The read gives the exact Old and New pair. The words are the worker's, not the human's; Amendment 35 item 2 left the doc to the worker.
+3. **Its observation,** no finding: the OS error 267 in `folder_names`'s doc rests on the red commit's filed hand-back alone, as Amendment 35 item 6 says.
+4. **Next:** one worker commit of D-1's pair, comment lines only, and nothing else; its push runs green; then the run parts at that head, with E-RECOVER last at the port (Amendment 35 item 10).
+
+Read the last amendment first.
+
+Nothing above is edited.

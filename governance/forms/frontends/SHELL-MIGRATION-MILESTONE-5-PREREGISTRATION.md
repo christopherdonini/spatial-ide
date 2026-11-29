@@ -2341,3 +2341,24 @@ Not PR A's. The S3 node `saved-here-line-shows-at-a-plain-open-and-save` (ADV-20
 After the ruling. A worker makes the code changes of C-E2-2, C-E1-2 and C-E1-4 in one commit, with the Documentation lines below. The reviewer reads the changed test lines (a narrow read). Then each row runs once, at the head that holds them, in the port's order (ADV-2026-11-29-13 item 1).
 
 Read the last amendment first.
+
+## Amendment 27 — 2026-11-29 — the custodian's: ADV-2026-11-29-19 carried before the worker's commit: E-1 and E-2 recorded, C-E-K corrected in the advisor's words; the narrow read of f1a32558 filed
+
+*Nothing above is edited. The fenced text in item 5 is the advisor's, under the delegation of 2026-11-13, written by script from the ruling's item 3, byte for byte. Every other word here is the custodian's.*
+
+1. **The narrow read** of f1a32558196209a0e276726501a261fcd5c94cde against Amendment 26 is filed at `state/consults/gates/2026-11-29-shell-migration-milestone-5-pr-a-test-commit-f1a32558-reviewer-narrow-read.md`. Its first line: held; §7 class 8 at the count; eight findings, no Correctness finding. It is no gate verdict and takes no gate-log row.
+2. **The ruling** is ADV-2026-11-29-19, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-19-milestone-5s-pr-a-one-worker-commit-before-the-rows-c-e-k-corrected-d-6-a-record.md`. Before the rows run, one worker commit holds E-1, E-2, D-1 to D-4 and the ruling's item 4 pair, and nothing else (its item 1).
+3. **E-2, class 9** (the ruling's item 2): in `conditions-baseline.mjs`, the wait for the session store's folder carries the strip's reading with the count of record notices, so that its VOID shows them. The change is the narrow read's E-2 pair.
+4. **E-1, the way C-E1-4's read is made** (the ruling's item 2): the session log chosen at the write is the file read after the settle, and a different file at the second read is a VOID. The change is the narrow read's E-1 pair.
+5. **C-E-K, corrected** (the ruling's item 3), in the advisor's words:
+
+````text
+C-E-K, corrected. C-E-K says "at the end of every run, whatever the run's end". That is untrue of a run that ends before its console handle exists: with the fixture missing, with an app already listening on the port, when the launch or the attach rejects, or when `attachConsole` throws. Such a run has no render trace to write. C-E-K is read as said of every run that reached its console handle, whatever that run's end. Amendment 26 is not edited.
+````
+
+6. **The comment in each suite's `finally`** takes the ruling's item 4 pair, the same in both suites, once in each. If a pair of D-1 to D-4 changes the same sentence, it goes to the advisor before the commit.
+7. **D-1 to D-4** are applied in the narrow read's pairs, under section 31 (d) (the ruling's item 5).
+8. **D-6 is a record, and no class 8** (the ruling's item 6): §7's own lines hold, A-E at 494 of 620 and PR A at 2,575 of 3,094. The closing amendment gives the two suites' counts under both readings, with the ruling's reason.
+9. **Next** (the ruling's item 7): the worker's commit; its push runs green; the reviewer's narrow read of the changed lines, with §7's count; then C-E1 and C-E2 once each at that head, at the port in their turn (ADV-2026-11-29-21 item 4). A row that ends VOID or FAIL goes to the advisor before a second start (ADV-2026-11-29-18 item 8).
+
+Read the last amendment first.

@@ -1529,3 +1529,14 @@ Read the last amendment first.
 6. **Next:** the advisor's word on items 4 and 5. Then one worker commit with D-1, the architect's D-2 and row AG4 as ruled, its push runs and a narrow read. Then the closing amendment, with the architect's D-4 and D-5 and item 2's three tests.
 
 Read the last amendment first.
+
+## Amendment 16 — 2026-11-29 — the custodian's: ADV-2026-11-29-20 filed: row AG4's words and the liveness line's comment, before the worker's commit: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-20, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-20-the-identity-route-ag4-takes-the-architects-words-the-liveness-line-stands-its-case-named-in-the-comment.md`. It answers Amendment 15 items 4 and 5.
+2. **Row AG4** takes the architect's D-3, the ruling's item 1 pair, which holds the reviewer's D-2.
+3. **The liveness line** stands unchanged (the ruling's item 2). Its case is named in the doc of `openLivenessText`, in the ruling's item 3 lines, at the place that item gives. The worker may break the lines anew, and no word changes.
+4. **Next** (the ruling's item 4): one worker commit, with D-1 (either gate's pair), the architect's D-2 in `types.ts`, the ruling's items 1 and 3, and nothing else; its push runs green; the reviewer's narrow read, with item 3 read clause by clause and the posture said again at the new head (its item 5); then the closing amendment, with the architect's D-4 and D-5 and Amendment 15 item 2's three tests.
+
+Read the last amendment first.

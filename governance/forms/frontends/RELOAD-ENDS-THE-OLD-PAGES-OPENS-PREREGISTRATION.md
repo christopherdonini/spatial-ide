@@ -969,3 +969,16 @@ Read the last amendment first.
 3. **Its readers:** the architect, in its posture check before the advisor's merge check; the reviewer, by hash against the approved block; the advisor, at the merge check (the ruling's item 3). §9 items 3 and 14 are read with the ruling's item 4.
 
 Read the last amendment first.
+
+## Amendment 13 — 2026-11-29 — the custodian's: the head series at 5ce0525a is not complete; ADV-2026-11-29-21 filed: one second series of three suites: references only
+
+*References only. Nothing above is edited.*
+
+1. **The head series' first part** ran at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645, at port 5180, in B's worktree with B's own target on D:. Green: `project.mjs` with E-1 PASS, and M-E1 failing E-1 as predicted, reverted with its sha256 equal; `reopen.mjs`; `second-open.mjs`; `admission-remediation.mjs`; `table.mjs` PC-E2 to PC-E4. `table.mjs` PC-E1 failed at the suite's check of its own input, with `SPATIAL_E2E_FILTER_ZONE_COUNTS` not set. `pan-anchor.mjs` and `recentre-crossing.mjs` did not run: the brief gave no command they could use. The cause is the brief.
+2. **The ruling** is ADV-2026-11-29-21, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-21-b-one-second-series-of-the-three-suites-and-a-rule-for-every-series-brief.md`. The four green suites stand and are not run again (its item 1). PC-E1 is recorded as not run and as what it printed, in one ledger line, with no investigation node (its item 2).
+3. **The second series** at 5ce0525a: `table.mjs` whole, `pan-anchor.mjs` and `recentre-crossing.mjs`, as the ruling's item 3 sets them. A warm start comes first. The zone counts are taken as that item allows. `pan-anchor.mjs` runs by its header's command, under a hard timeout from the last filed series of that suite. `recentre-crossing.mjs` runs on a measure build of 5ce0525a in B's own target on D:.
+4. **One report** (its item 5): the custodian holds the first part's hand-back and files it with the second part's, as one report, once the last suite has run. B's build gates wait for it (§10).
+5. **The series brief** holds one line for each suite §10 names: its command, where the command comes from, and what the run needs (its item 7).
+6. **Next:** the second series at the port after PR 359's measurement, in its turn with PR A's rows (its item 4); and a docs-lane node for the e2e README's missing entries, whose words go to the advisor before they are committed (its item 6).
+
+Read the last amendment first.
