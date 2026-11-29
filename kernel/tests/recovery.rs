@@ -864,20 +864,9 @@ fn a_projects_folder_with_an_empty_history_is_left_unlocked_at_its_open() {
     );
 }
 
-/// `dir` made unreadable to this process, or readable again, and whether the system said it was
-/// done. On Windows an entry denying Everyone (`S-1-1-0`) the list-folder right, added and then
-/// removed by `icacls`; on Linux and macOS the folder's mode.
-#[cfg(windows)]
-fn set_readable(dir: &Path, yes: bool) -> bool {
-    let deny = ["/deny", "*S-1-1-0:(RD)"];
-    let args = if yes { ["/remove:d", "*S-1-1-0"] } else { deny };
-    let done = std::process::Command::new("icacls")
-        .arg(dir)
-        .args(args)
-        .output();
-    done.is_ok_and(|o| o.status.success())
-}
-
+/// `dir` made unreadable to this process, or readable again, by its mode, and whether the system
+/// said it was done. Linux and macOS only: on Windows the folder is held open instead (see
+/// [`Unreadable`]).
 #[cfg(unix)]
 fn set_readable(dir: &Path, yes: bool) -> bool {
     use std::os::unix::fs::PermissionsExt;
@@ -887,11 +876,13 @@ fn set_readable(dir: &Path, yes: bool) -> bool {
 
 /// A folder made unreadable by [`set_readable`]; it is readable again when this is dropped, so a
 /// test that panics leaves nothing a later run or a person cannot delete.
+#[cfg(unix)]
 struct Unreadable {
     dir: PathBuf,
     restored: bool,
 }
 
+#[cfg(unix)]
 impl Unreadable {
     fn new(dir: &Path) -> Self {
         assert!(set_readable(dir, false), "the folder was made unreadable");
@@ -910,11 +901,45 @@ impl Unreadable {
     }
 }
 
+#[cfg(unix)]
 impl Drop for Unreadable {
     fn drop(&mut self) {
         if !self.restored && !set_readable(&self.dir, true) {
             eprintln!("{} could not be made readable again", self.dir.display());
         }
+    }
+}
+
+/// A folder made unreadable to this process by holding it open: the guard opens it with list
+/// access and share mode `0`, so any other open of it, `std::fs::read_dir`'s among them, fails
+/// while the guard lives. The handle is closed by `restore` or when the guard is dropped, a
+/// panic included, so nothing stays locked. This is the means of
+/// `an_unlistable_directory_arms_checks_only_with_its_reason` in
+/// `engine/tests/source_watch_adapter.rs`, and it is used here because an `icacls` deny did not
+/// stop this process's own listing of a folder in the worker's shell. The two flags are the
+/// Win32 constants written as plain integers, so no crate is needed.
+#[cfg(windows)]
+struct Unreadable {
+    held: Option<std::fs::File>,
+}
+
+#[cfg(windows)]
+impl Unreadable {
+    fn new(dir: &Path) -> Self {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_LIST_DIRECTORY: u32 = 1;
+        const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+        let held = OpenOptions::new()
+            .access_mode(FILE_LIST_DIRECTORY)
+            .share_mode(0)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+            .open(dir)
+            .expect("the folder was held open with share mode 0");
+        Unreadable { held: Some(held) }
+    }
+
+    fn restore(&mut self) {
+        drop(self.held.take());
     }
 }
 

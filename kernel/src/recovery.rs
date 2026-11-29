@@ -337,7 +337,9 @@ struct Walked {
 }
 
 /// The names of the folders under `root`, in name order. A root that is not there holds none; a
-/// root that is there and cannot be read gives the error `read_dir` gave.
+/// root that is there and cannot be read gives the error `read_dir` gave. On Windows a file at the
+/// store's path makes `read_dir` fail with OS error 267, a kind other than `NotFound`, so a start's
+/// list is refused there too.
 fn folder_names(root: &Path) -> std::io::Result<Vec<String>> {
     let entries = match std::fs::read_dir(root) {
         Ok(entries) => entries,
