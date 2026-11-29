@@ -3531,3 +3531,16 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 37 — 2026-11-29 — the custodian's: the commit of Amendment 35 item 10 at d54f74f9, the worker's report, its push runs: references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** is d54f74f9c85e117abe4759d0b2a880786247daeb on cut/b2-piece-1c-step-3-recovery-offer, from 66c9498656d4cf67183c262070befa4007cfc650, the one commit Amendment 35 item 10 names. The worker's report is filed at `state/consults/2026-11-29-b2-piece-1c-step-3-recovery-offer-k-c43-holds-the-folder-open-on-windows-worker-report.md`.
+2. **What the report says** it ran at that commit, in the worker's shell: K-C43 passing; M-K43 and M-K43-A each failing K-C43, at the step each names; the kernel and SKP tests, clippy, fmt, the shell's verify, verify-mutation and the plan job's checks, each exit code 0. Its count is 5130 lines over 46 files.
+3. **The push runs** at d54f74f9 have all ended in success, by gh run list (ADV-2026-11-28-10): Ported notices 46282750929, Rust fmt 46282750863, Governance CI — plan, queue, site 46282750872, Product CI — shell 46282750909, Product CI — Rust workspace 46282750889.
+4. **Next:** Amendment 35 item 10: the reviewer's narrow read of the commit's code lines, then the run parts, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.

@@ -2228,3 +2228,14 @@ Read the last amendment first.
 7. **Next:** the run part, after the port has served PR B's base runs and its J-E runs, reading the corrected head.
 
 Read the last amendment first.
+
+## Amendment 24 — 2026-11-29 — the custodian's: PR A's rows C-E1 and C-E2 at d6c2daf6, and ADV-2026-11-29-13 carried: references only
+
+*References only. Nothing above is edited.*
+
+1. **The rows** ran once each at d6c2daf69eb500027197945f5a4302f0508e0f69, by the tester at port 5180. C-E1 ended VOID at step 2's wait for the refusal's occurrence line, after two PASS lines. C-E2 ended FAIL, 7 of 12, the save raising two notices. The warm-up launch before C-E1, which ran out at the attach wait while the crate compiled, is recorded as not run, and it is no failure (ADV-2026-11-29-13 item 1). The hand-back is filed at `state/consults/2026-11-29-shell-migration-milestone-5-pr-a-rows-c-e1-and-c-e2-at-d6c2daf6-tester-report.md`.
+2. **The ruling** is ADV-2026-11-29-13, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-13-milestone-5-pr-a-rows-c-e1-and-c-e2-stand-a-reviewers-read-then-one-amendment-the-saved-here-line-an-s3-node.md`. Both rows stand as they ended, and neither is started again as it is. PR A takes no turn at the port until the advisor has ruled on the amendment of its item 5.
+3. **The findings** are the nodes `m5-pr-a-c-e2-two-save-notices-at-an-open-and-save-with-no-step` and `m5-pr-a-c-e1-no-second-raise-after-the-pan`, worked inside PR A. The saved-here line's node is `saved-here-line-shows-at-a-plain-open-and-save`, S3, not PR A's to change.
+4. **Next:** the reviewer's read, by reading at d6c2daf6 with the two runs' kept artefacts and no run (its item 4); then the architect's one amendment for both rows, to the advisor before any code and before any start (its item 5).
+
+Read the last amendment first.

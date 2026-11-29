@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `56b2728bc8a205ef594a0d94ceb33f5f84684eba56f42b21ffa390b719494aa4`) at `2026-11-29T16:42:07.833Z`.
+Generated from `PLAN.yaml` (sha256 `c91b4f804683632c1ed0c2080d63b7572df88285a1135174271df1cae58cea85`) at `2026-11-29T17:04:11.235Z`.
 
 ## 1. Next
 
@@ -154,6 +154,9 @@ Generated from `PLAN.yaml` (sha256 `56b2728bc8a205ef594a0d94ceb33f5f84684eba56f4
 - **recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell** — The recovery offer's K-C43 in the worker's shell on the laptop: a folder's icacls deny was set and did not stop the test's own listing (a62e72d7); on Windows the test now holds the folder open with share mode 0 (ADV-2026-11-29-01 item 5) (phase `prototype`) — never queued until placed
 - **console-measure-prime-a-describe-after-p0-at-its-fourth-run** — PR 359's MEASURE' stopped under S7 at its fourth run at 1b7c220b: a describe was recorded after P0 that the open does not explain; P0's label was behind the recorder, established by the run's own counts (ADV-2026-11-29-12 item 1) (phase `prototype`) — never queued until placed
 - **audit-normalize-comment-quotes-docs-09-for-words-it-does-not-hold** — The comment at kernel/src/permission/audit/normalize.rs:11 says docs/09 names usernames and machine identifiers, words docs/09 does not hold (ADV-2026-11-29-11 item 3, S3) (phase `prototype`) — never queued until placed
+- **m5-pr-a-c-e2-two-save-notices-at-an-open-and-save-with-no-step** — Milestone 5's PR A, C-E2 at d6c2daf6 FAIL, 7 of 12: the save raised two notices where N-4 predicted one; by the advisor's reading the second is what the app shows when the history holds no step for the open, for the reviewer to check (ADV-2026-11-29-13 items 1 and 2) (phase `prototype`) — never queued until placed
+- **m5-pr-a-c-e1-no-second-raise-after-the-pan** — Milestone 5's PR A, C-E1 at d6c2daf6 VOID: after the pan the ceiling refusal was not raised again within the step's wait; its cause not read (ADV-2026-11-29-13 items 1 and 3) (phase `prototype`) — never queued until placed
+- **saved-here-line-shows-at-a-plain-open-and-save** — The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

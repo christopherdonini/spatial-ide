@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-29T16:42:08.380Z",
-  "plan_hash": "56b2728bc8a205ef594a0d94ceb33f5f84684eba56f42b21ffa390b719494aa4",
+  "generated_at": "2026-11-29T17:04:12.048Z",
+  "plan_hash": "c91b4f804683632c1ed0c2080d63b7572df88285a1135174271df1cae58cea85",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13083,6 +13083,87 @@
       "felt_verdict": false,
       "entries": [],
       "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-11 item 3, graded S3, a finding of the docs lane, not in v0.2; found by the architect's posture addenda (state/consults/gates/2026-11-29-security-posture-addenda-prs-367-360-361-362-364-architect.md, its section on PR 367). Corrected in a comment-only piece after PR 367 merges, since PR 367 changes that file: the five-line form, the reviewer alone. The corrected sentence goes to the advisor as a draft first; it follows section 13 of ADR-017, by a read of it, and quotes docs/09 for nothing docs/09 does not hold.",
+      "dates": {
+        "opened": "2026-11-29",
+        "done": null
+      }
+    },
+    {
+      "id": "m5-pr-a-c-e2-two-save-notices-at-an-open-and-save-with-no-step",
+      "title": "Milestone 5's PR A, C-E2 at d6c2daf6 FAIL, 7 of 12: the save raised two notices where N-4 predicted one; by the advisor's reading the second is what the app shows when the history holds no step for the open, for the reviewer to check (ADV-2026-11-29-13 items 1 and 2)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "shell-migration-milestone-5"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 60,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-13 item 1, a finding worked inside PR A: closes when the amendment the architect drafts for both rows is ruled and C-E2 has run under it. The ledger's 1129l entry holds the head, the result and the hand-back's path.",
+      "dates": {
+        "opened": "2026-11-29",
+        "done": null
+      }
+    },
+    {
+      "id": "m5-pr-a-c-e1-no-second-raise-after-the-pan",
+      "title": "Milestone 5's PR A, C-E1 at d6c2daf6 VOID: after the pan the ceiling refusal was not raised again within the step's wait; its cause not read (ADV-2026-11-29-13 items 1 and 3)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "shell-migration-milestone-5"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 60,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-13 item 1, a finding worked inside PR A: closes when the amendment the architect drafts for both rows is ruled and C-E1 has run under it. The ledger's 1129l entry holds the head, the result and the hand-back's path.",
+      "dates": {
+        "opened": "2026-11-29",
+        "done": null
+      }
+    },
+    {
+      "id": "saved-here-line-shows-at-a-plain-open-and-save",
+      "title": "The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "shell-migration-milestone-5"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 60,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-13 item 6, graded S3, not PR A's to change. With PR A the line becomes a condition with the alert role and a row in Problems. Whether it shows at a save with no recorded step, and what it says, is a string the app shows: it stays under P6 and is the human's to see, in the digest with Part AD. No code changes for it now.",
       "dates": {
         "opened": "2026-11-29",
         "done": null
