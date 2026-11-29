@@ -1400,3 +1400,41 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 16 — 2026-11-29 — the custodian's: the reviewer's recompute filed; ADV-2026-11-29-26 carried before commit 4: rule W's step 6 and two replacements in K1 and K2, in the advisor's words
+
+*Nothing above is edited. The fenced texts in items 3, 4 and 5 are the advisor's, under the delegation of 2026-11-13, written by script from the ruling's items 3 and 4, byte for byte. Every other word here is the custodian's.*
+
+1. **The recompute** is filed at `state/consults/gates/2026-11-29-console-stream-lane-measure-prime-at-edb4e096-reviewer-recompute.md`. Its first line: agrees; 24 of 24 settled; Y 264, `filter-zoned.parquet` at 1024×640; X 224; P0 over B 2 to 3; no stop under S7; one finding. It is no gate verdict and takes no gate-log row. Its one finding, on ruled text and with no words proposed, went to the advisor as a question at 2026-11-29T22:12:58Z.
+2. **The ruling** is ADV-2026-11-29-26, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-26-pr-359-rule-w-gets-a-step-6-the-fraction-stays-from-y-and-k1-and-k2-name-the-load-it-is-said-of.md`. The finding is right (its item 1). ⟨FRACTION⟩ is not read at X: it stays as rule W reckons it, from Y (its item 2).
+3. **Rule W, step 6** (its item 3), in the advisor's words:
+
+````text
+Rule W, step 6 (added after the result; ADV-2026-11-29-26). ⟨FRACTION⟩ comes from Y (step 5) and is said of the load that gave Y. When Y is larger than X, ⟨FIGURE⟩ gives two loads, and K1 and K2 name the one that ⟨FRACTION⟩ is said of, by the two replacements below. When Y equals X, K1 and K2 stand as filed. Steps 1 to 5 are not changed: Y, X, ⟨H⟩, ⟨FIGURE⟩ and the table of fractions stay as they are.
+````
+
+4. **The two replacements** (its item 3), in the advisor's words. At baa3b94412738136ada12de4dea9e7ca9d8f8425, each Old stands once in this form: K1's at line 199 and K2's at line 208.
+
+````text
+Old: ⟨FRACTION⟩ one load of the size given below.
+New: ⟨FRACTION⟩ the larger of the two loads given below.
+````
+
+````text
+Old: so it shows ⟨FRACTION⟩ one load of that size,
+New: so it shows ⟨FRACTION⟩ the larger of those two loads,
+````
+
+5. **What this is** (its item 4), in the advisor's words:
+
+````text
+A change of two phrases of item 67 after the result, because the result showed that they do not say which load is meant.
+````
+
+   It changes no number and no step of the reckoning, and §8's item 7 is not met by it (its item 4).
+6. **Commit 4** (its items 5 and 6) is made by the custodian's script from rule W with step 6. By the advisor's own reading of the JSON, it writes ⟨H⟩ "two hundred", ⟨FIGURE⟩ with 264 at 1024 by 640 and 224 at 1280 by 800, and ⟨FRACTION⟩ "less than half of", and "only" stays. If the script gives anything else, it stops and the matter goes to the advisor. Item 67's comment (K3) names ADV-2026-11-29-26 beside ADV-2026-11-22-30, for the two phrases.
+7. **Next** (its items 7 and 8): commit 4; its push runs green; the reviewer's narrow read of commit 4 against rule W with step 6 (⟨H⟩, ⟨FIGURE⟩ and ⟨FRACTION⟩ against the JSON by its sha256 44515e9953a89cd6ffcba7b6f5384f972c760ec5dd00a336a23606f82fbf94d6, the two replacements by byte, the cost sentence, the cancel clause whole, and K3's list); the body; out of draft; the advisor's merge check, at which the advisor reads item 67 whole at commit 4's head. Beside these, and not after them: the security posture's addendum for this piece (ADV-2026-11-29-06 item 3), the architect's, by a read of the diff at edb4e096, dispatched at 2026-11-29T22:21:21Z. It does not wait for commit 4.
+
+Read the last amendment first.
+
+Nothing above is edited.

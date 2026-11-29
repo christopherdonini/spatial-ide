@@ -2381,3 +2381,42 @@ Read the last amendment first.
 2. **Its findings:** E-1 (Evidence; its correction changes one string of code) and D-1 (Documentation; words only), each with a pair; D-2 and D-3, each on ruled text, with no words proposed. None changes what a row asserts, the read says. Where they go, and whether C-E1 and C-E2 run at 093a5c6d before them, goes to the advisor before anything is committed or run.
 
 Read the last amendment first.
+
+## Amendment 30 — 2026-11-29 — the custodian's: ADV-2026-11-29-24 carried before the worker's commit: E-1 and D-1 as the read gives them, the E-2 pair replaced, C-E-K corrected a second time in the advisor's words
+
+*Nothing above is edited. The fenced texts in items 3, 4 and 5 are the advisor's, under the delegation of 2026-11-13, written by script from the ruling's items 3, 4 and 5, byte for byte. The fenced text in item 2 is the reviewer's, written by script from the narrow read of 093a5c6d. Every other word here is the custodian's.*
+
+1. **The ruling** is ADV-2026-11-29-24, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-24-milestone-5s-pr-a-one-more-worker-commit-before-the-rows-c-e-k-corrected-a-second-time-a-rule-ends-the-words.md`. Before C-E1 and C-E2 run, one worker commit holds E-1's pair, D-1's two pairs, the pair of item 3 below and the comment pair of item 5 below, and nothing else (its item 1). Two of them change a code line of `conditions-baseline.mjs`, C-E1's own suite, so the rows run after the commit.
+2. **E-1 and D-1** go in as the narrow read of 093a5c6d gives them (the ruling's item 2), filed at `state/consults/gates/2026-11-29-shell-migration-milestone-5-pr-a-test-commit-093a5c6d-reviewer-narrow-read.md`. E-1's pair changes one string of code: a VOID text that a tester reads and the app shows nowhere. D-1's two pairs, in the header of `conditions-baseline.mjs` and in the e2e README, are words under section 31 (d). E-1's pair, from the read:
+
+````text
+Old: no session log of this launch with a canvas-refusal line: ${sessionLogPath
+New: no session log of this launch with a canvas-refusal line, or not the file read at the write (${logPathAtWrite}): ${sessionLogPath
+````
+
+3. **E-2's pair replaced, class 9** (the ruling's item 3). The clause of Amendment 27 item 3 stands: the wait for the session store's folder carries the whole of the strip's reading. This pair replaces the narrow read's E-2 pair that Amendment 27 item 3 names (the narrow read of f1a32558). It is the class 9 that Amendment 27 item 3 records, and no new one. In the advisor's words:
+
+````text
+Old: async () => ({ found: existsSync(SESSION_STORE), recordNotices: (await read(page)).recordNotices })
+New: async () => ({ found: existsSync(SESSION_STORE), ...(await read(page)) })
+````
+
+   The predicate and the unused return value stay as they are. No run stands behind the pair: if the worker's `node --check` or its checks speak against it, the worker stops, and it goes to the advisor.
+4. **C-E-K, corrected a second time** (the ruling's item 4), in the advisor's words:
+
+````text
+C-E-K, corrected a second time. The corrected C-E-K of Amendment 27 says "every run that reached its console handle, whatever that run's end". That is untrue of a run that is stopped from outside after it reached the handle: by Ctrl+C, by a kill, or when the tester's runner ends it at a timeout. Neither suite handles a signal, so its `finally` does not run and no trace is written. C-E-K is read as said of the mechanism and of nothing wider: each suite tries the write in the `finally` around its one call of `run`, at every end that `run` returns or throws to that `finally`, and at no other end. A write that fails is logged. Amendments 26 and 27 are not edited.
+````
+
+5. **The comment in each suite's `finally`** (the ruling's item 5): one pair, the same in both suites, once in each. No signal handler is added (the ruling's item 6).
+
+````text
+Old: the render trace is kept whatever the end of a run that reached its console handle, as
+New: the render trace is written in this `finally`, at every end that `run` returns or throws to it and at no other (a run stopped from outside writes none), as
+````
+
+6. **A run stopped from outside** (the ruling's item 7) is recorded as not run, and its report says that no render trace was kept. It goes to the advisor before a second start. If the rows' brief gives the runner a limit, that limit lies above the suite's own bounds taken together, and the suite's line in the brief names the limit and how it was reckoned (ADV-2026-11-29-21 item 7).
+7. **For this piece only, from the narrow read of this commit on** (the ruling's item 9): a finding that changes only comment or README words, and comes with its pair, does not hold the rows. Such findings are applied together in one words commit after the rows have run, and the reviewer then states that no code line of either suite differs from the head the rows ran at. A finding that changes a code line, or that is on a ruled text, still goes to the advisor before the rows. ADV-2026-11-29-19 item 1 stays for every code line.
+8. **Next** (the ruling's items 8 and 10): the worker's commit; its push runs green; the reviewer's narrow read (each pair by byte, `node --check` on both suites, and §7's count), after PR 359's recompute; then C-E1 and C-E2 once each at that head, at the port in their turn. ADV-2026-11-29-18 item 8 stands.
+
+Read the last amendment first.
