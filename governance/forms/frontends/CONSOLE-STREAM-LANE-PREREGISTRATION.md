@@ -1377,3 +1377,14 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 14 — 2026-11-29 — the custodian's: ADV-2026-11-29-17 carried, before F1's commit: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-17-pr-359s-f1-goes-in-now-by-the-custodians-script-the-reviewers-reading-of-item-2-c-holds.md`. It answers Amendment 13 item 2's two questions; read its items there.
+2. **Next,** by the ruling: F1's one commit, then its push runs, then MEASURE' whole at that head with `SPATIAL_E2E_DEADLINE_MS=5400000`, at the port in its turn.
+
+Read the last amendment first.
+
+Nothing above is edited.
