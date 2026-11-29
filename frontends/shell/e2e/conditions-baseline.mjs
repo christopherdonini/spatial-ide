@@ -17,7 +17,7 @@
 //      any other count fails; the run is VOID with no such log file, with a different file after the settle than at the write, or no `canvas-refusal` line in it, never a count of 0 (Amendment 26, C-E1-4; Amendment 27, item 4);
 //   4. S-3 opens Problems; Dismiss the canvas refusal; reopen the copy. Once the reopen is admitted, wait within WAIT_TIMEOUT_MS for the old session's block to go; if it still
 //      stands at that bound the step FAILS. Then PASS on S-4, or on the new open's refusal as the strip's top with no S-5 line and Problems listing only the top's row; any other reading FAILS.
-// Exit 0 all PASS; 1 a check failed (step 4's wait for the old session's block included); 2 VOID (the arm pin, the fixture, any other wait that timed out).
+// Exit 0 all PASS; 1 a check failed (step 4's wait for the old session's block included); 2 VOID (the arm pin, the fixture, any other wait that timed out, any other `throw new Void` below, an app already listening on the CDP port, or a fatal error).
 // What this does not prove: any docs/08 figure, macOS or Linux, the shipped candidate arm (that is `conditions.mjs`), or a timing. Waits are harness bounds on readiness (ADR-018).
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, utimesSync, writeFileSync } from "node:fs";
