@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// E2E (SHELL-MIGRATION-MILESTONE-5-PREREGISTRATION.md section 4, C-E1 as Amendments 2, 3, 4 and 12 leave it): the baseline-only routes (canvas-ceiling, stream-terminal) in the real app, in
+// E2E (SHELL-MIGRATION-MILESTONE-5-PREREGISTRATION.md section 4, C-E1 as Amendments 2, 3, 4, 12 and 26 leave it): the baseline-only routes (canvas-ceiling, stream-terminal) in the real app, in
 // their own baseline-pinned process, run as `node e2e/conditions-baseline.mjs` from frontends/shell. WRITTEN, NOT RUN, by the build that added it: the run is the tester's.
 // The fixture is a scratch copy of `over-ceiling-refused.parquet` (a valid file whose first look is refused render-side, MANUAL-WALKTHROUGH.md Part D), made by the manual-walkthrough
 // fixture generator into this checkout's target/fixtures/manual-walkthrough; `--fixture <path>` names another copy. The copy is hashed before and after (the write is an mtime touch only).
@@ -12,7 +12,7 @@
 //   1. open the copy: the canvas refusal is the strip's top, with no S-3 and no S-5 line;
 //   2. one click on the Filter panel's `button.filter-clear`, not a pan (Amendment 26, C-E1-2, C-E1-1): the same refusal is raised again under the same view and open, S-5 reads exactly 2 raises,
 //      no `.record-notice` stands (Amendment 26, C-E1-3), and Problems shows 1 row (the top); then wait for the session store's folder and settle, VOID at the bound (Amendment 26, C-E1-2);
-//   3. write to the copy (mtime touch, sha256 unchanged) and pan: the top is session ended with S-3 at 1 and both conditions standing, or S-3 at 2 only when this launch's session log (the app's own
+//   3. write to the copy (mtime touch, sha256 unchanged) and pan (Amendment 26, C-E1-4): the top is session ended with S-3 at 1 and both conditions standing, or S-3 at 2 only when this launch's session log (the app's own
 //      log folder; Amendment 26, C-E1-4) holds, after the write, a `stream-terminal-failure` line whose detail opens with `engine.source_changed` (the extra row being that stream-terminal condition);
 //      any other count fails; the run is VOID with no such log file or no `canvas-refusal` line in it, never a count of 0 (Amendment 26, C-E1-4);
 //   4. S-3 opens Problems; Dismiss the canvas refusal; reopen the copy. Once the reopen is admitted, wait within WAIT_TIMEOUT_MS for the old session's block to go; if it still
@@ -150,7 +150,7 @@ async function run(page, consoleHandle, copy) {
   record("Problems shows 1 row, the top", shown.rows.length === 1 && shown.rows[0].top && !shown.rows[0].owner && shown.rows[0].text === SHOWN_ABOVE, JSON.stringify(shown.rows));
 
   // The Clear's step is recorded under the session store: wait for its folder (VOID at the bound), settle, then no record notice may stand (Amendment 26, C-E1-2, C-E1-3).
-  await waitFor("the session store's folder", async () => existsSync(SESSION_STORE), (found) => found === true);
+  await waitFor("the session store's folder", async () => ({ found: existsSync(SESSION_STORE), recordNotices: (await read(page)).recordNotices }), (r) => r.found === true);
   await settle(consoleHandle, "after the Clear");
   const recorded = await read(page);
   record("no .record-notice stands after the Clear", recorded.recordNotices === 0, `.record-notice ${recorded.recordNotices}`);
@@ -159,6 +159,7 @@ async function run(page, consoleHandle, copy) {
   const logAtWrite = sessionLogLines();
   if (logAtWrite === null) throw new Void(`no session log of this launch in ${APP_LOG_DIR} at the write (Amendment 26, C-E1-4)`);
   const lineBaseline = logAtWrite.length;
+  const logPathAtWrite = sessionLogPath;
   const later = new Date(Date.now() + 120_000);
   utimesSync(copy, later, later);
   if (sha256(copy) !== hashBefore) throw new Void("the copy's bytes changed under the write: it must be an mtime touch only");
@@ -167,7 +168,7 @@ async function run(page, consoleHandle, copy) {
   await settle(consoleHandle, "after session ended");
   const ended = await read(page); // read with the log, after the settle, so a late condition is in both or in neither
   const logLines = sessionLogLines();
-  if (logLines === null || !logLines.some((line) => /canvas-refusal/.test(line))) throw new Void(`no session log of this launch with a canvas-refusal line: ${sessionLogPath ?? `none in ${APP_LOG_DIR}`} (Amendment 26, C-E1-4)`);
+  if (logLines === null || sessionLogPath !== logPathAtWrite || !logLines.some((line) => /canvas-refusal/.test(line))) throw new Void(`no session log of this launch with a canvas-refusal line: ${sessionLogPath ?? `none in ${APP_LOG_DIR}`} (Amendment 26, C-E1-4)`);
   const terminals = sourceChangedTerminals(logLines.slice(lineBaseline));
   const expectedOthers = terminals > 0 ? 2 : 1;
   record("the top is session ended", ended.topClasses?.split(" ").includes("canvas-session-ended") === true, `the strip's first element has the classes ${JSON.stringify(ended.topClasses)}`);
@@ -241,7 +242,7 @@ async function main() {
   } catch (e) {
     if (!(e instanceof Void)) { console.error("conditions-baseline.mjs fatal:", e?.stack ?? e); voided = `fatal: ${e?.message ?? e}`; } else voided = e.message;
   } finally {
-    // Amendment 26, C-E-K: the render trace is kept whatever the run's end, as `console.mjs` keeps its ledger; a failure to write it is logged, never thrown; nothing asserts on the file.
+    // Amendment 26, C-E-K: the render trace is kept whatever the end of a run that reached its console handle, as `console.mjs` keeps its ledger; a failure to write it is logged, never thrown; nothing asserts on the file.
     try {
       mkdirSync(OUT_DIR, { recursive: true });
       const tracePath = join(OUT_DIR, `conditions-baseline-render-trace-${Date.now()}.json`);

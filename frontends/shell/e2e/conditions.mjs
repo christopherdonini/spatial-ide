@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// E2E (SHELL-MIGRATION-MILESTONE-5-PREREGISTRATION.md section 4, C-E2 as Amendments 2, 4 and 12 leave it): the shipped candidate arm's real-app proof of seam 8, on real WebView2,
+// E2E (SHELL-MIGRATION-MILESTONE-5-PREREGISTRATION.md section 4, C-E2 as Amendments 2, 4, 12 and 26 leave it): the shipped candidate arm's real-app proof of seam 8, on real WebView2,
 // run as `node e2e/conditions.mjs` from frontends/shell. WRITTEN, NOT RUN, by the build that added it: the run is the tester's.
 // The fixture is a scratch copy of `100k-happy-path.parquet`, made by the manual-walkthrough fixture generator into this checkout's target/fixtures/manual-walkthrough;
 // `--fixture <path>` names another copy of the same file. The copy is hashed before and after the run (a write here is an mtime touch only). The app's store is a scratch LOCALAPPDATA.
@@ -14,7 +14,7 @@
 //   2. write to the copy (an mtime touch with its sha256 unchanged, as `source-watch-idle.mjs:446-458`) and pan (H7): the top is session ended with S-3 at 2 (Amendment 26, C-E2-2);
 //   3. S-3 opens Problems, which lists the top row and the two `.save-notice` rows, SAVED then WITHHELD (Amendment 26, C-E2-2); `.canvas-session-ended` and each `.save-notice` are each once in the DOM;
 //      no `.canvas-refusal` holds an `.admission-refusal-code` and none stands that is not a notice (no viewport-refusal and no stream-terminal condition: H7);
-//   4. reopen the copy. Once the reopen is admitted, wait within WAIT_TIMEOUT_MS for session ended and the save notice to go; if either still stands at that bound the step FAILS.
+//   4. reopen the copy. Once the reopen is admitted, wait within WAIT_TIMEOUT_MS for session ended and the save notices to go; if any still stands at that bound the step FAILS.
 //      Then PASS on S-4; any other reading FAILS.
 // Exit 0 all PASS; 1 a check failed (step 4's wait for the old conditions included); 2 VOID (a precondition failed: the arm, the fixture, any other wait that timed out).
 // What this does not prove: any docs/08 figure, macOS or Linux, the baseline arm (that is `conditions-baseline.mjs`), or a timing. Waits are harness bounds on readiness (ADR-018).
@@ -124,7 +124,7 @@ async function run(page, consoleHandle, copy) {
   if (opened?.kind !== "admitted") throw new Void(`openPath did not admit the copy: ${JSON.stringify(opened)}`);
   await settle(consoleHandle, "after the open");
 
-  // 1. The save: a notice, and nothing else.
+  // 1. The save: SAVED_NOTICE then MARK_WITHHELD_NOTICE, and nothing else (Amendment 26, C-E2-1).
   const folder = join(TEMP_BASE, `spatial-conditions-save-${Date.now()}`);
   mkdirSync(folder, { recursive: true });
   const asked = await page.evaluate((f) => window.__SPATIAL_E2E__.e2eSaveProjectToFolder(f), folder);
@@ -207,7 +207,7 @@ async function main() {
   } catch (e) {
     if (!(e instanceof Void)) { console.error("conditions.mjs fatal:", e?.stack ?? e); voided = `fatal: ${e?.message ?? e}`; } else voided = e.message;
   } finally {
-    // Amendment 26, C-E-K: the render trace is kept whatever the run's end, as `console.mjs` keeps its ledger; a failure to write it is logged, never thrown; nothing asserts on the file.
+    // Amendment 26, C-E-K: the render trace is kept whatever the end of a run that reached its console handle, as `console.mjs` keeps its ledger; a failure to write it is logged, never thrown; nothing asserts on the file.
     try {
       mkdirSync(OUT_DIR, { recursive: true });
       const tracePath = join(OUT_DIR, `conditions-render-trace-${Date.now()}.json`);
