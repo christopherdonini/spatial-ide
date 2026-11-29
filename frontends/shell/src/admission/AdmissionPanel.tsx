@@ -217,6 +217,11 @@ export function openLivenessTextShouldShow(state: State, msSinceIssued: number):
  * - an in-flight open carrying an identity declaration is paying ADR-016's whole-file uniqueness
  *   scan RIGHT NOW (I11: refusal-cost honesty extends to a submit that has not yet failed) --
  *   named plainly rather than left to read as an ordinary, cheap re-open.
+ *   One case is named here and blocks nothing (AUTONOMY section 31 (c)): the engine refuses a
+ *   declared name that the file does not have, a name that nothing can address and a column that
+ *   is not an integer, each before any scan (`engine/src/dataset.rs`, `admit_identity`). When such
+ *   an open is still in flight after `OPEN_LIVENESS_DELAY_MS`, the line shows for an open that
+ *   scans nothing. It shows only while that one open is in flight.
  * - anything else in flight (a plain first open, or a CRS-assertion-only resubmit) gets the plain
  *   line: there is nothing more specific and honest to say about what it is paying.
  * `null` when nothing is in flight, matching `scanLivenessText`'s own `null` convention. */
@@ -366,7 +371,7 @@ const OPEN_PROJECT_IDLE = "Open project…";
 const OPEN_PROJECT_OPENING = "Opening project…";
 
 /** D1 and D2 (identity-declaration-route-for-session-tier): the offer's label and its first line. The advisor's words under the human's delegation of 2026-11-13 (ADV-2026-11-23-26 item 2), not
- * the human's; each is shown as the words commit set it. D2's present words are the advisor's ADV-2026-11-27-15 item 1, which replaces the D2 of ADV-2026-11-23-26 item 2. D2 is true of the code as follows: "opens this file again" is `runAdmitPath` called with the same path; "the filter and the selection are cleared and Colour by ends; the rest of the style is kept" is what an admission of
+ * the human's; D1 is shown as the words commit set it. D2's present words are the advisor's ADV-2026-11-27-15 item 1, which replaces the D2 of ADV-2026-11-23-26 item 2. D2 is true of the code as follows: "opens this file again" is `runAdmitPath` called with the same path; "the filter and the selection are cleared and Colour by ends; the rest of the style is kept" is what an admission of
  * another dataset does to the workspace (`workspaceState.ts`); "stays open as it is now" is that a refusal leaves App's `admitted` as it was. */
 const DECLARE_IDENTITY_LABEL = "Declare an identity column…";
 const DECLARE_IDENTITY_FIRST_LINE = "Declaring opens this file again with the column you choose. The filter and the selection are cleared and Colour by ends; the rest of the style is kept. If the column is refused, the file stays open as it is now.";
