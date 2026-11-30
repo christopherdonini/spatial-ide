@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T02:24:14.713Z",
-  "plan_hash": "9d4c1ff39eee3062086a8c64b4457adcc517c83cace6186b44dd06879bec6649",
+  "generated_at": "2026-11-30T02:44:22.827Z",
+  "plan_hash": "e172e28d7a38b8dd6f6ab7db5e4562d848e0a3c5b5d7613e78aa6e1f1c6f3bc0",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13166,6 +13166,31 @@
       "summary": "PROPOSED 2026-11-29 by ADV-2026-11-29-13 item 6, graded S3, not PR A's to change. With PR A the line becomes a condition with the alert role and a row in Problems. Whether it shows at a save with no recorded step, and what it says, is a string the app shows: it stays under P6 and is the human's to see, in the digest with Part AD. No code changes for it now.",
       "dates": {
         "opened": "2026-11-29",
+        "done": null
+      }
+    },
+    {
+      "id": "engine-cancel-test-interrupt-reaches-prepare",
+      "title": "The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3)",
+      "kind": "task",
+      "lane": "engine",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 60,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-11-30 by ADV-2026-11-30-05 item 2, graded S3, a piece of its own. The finding: cargo test --locked -p spatial-engine --no-fail-fast at 478d2222b947a9d73a23de238bc3d785ec96ce89 (A's no-app suites; state/consults/2026-11-30-a-second-save-is-announced-no-app-suites-at-478d2222-tester-report.md): the lib test cancel::tests::an_in_flight_query_is_interrupted_not_merely_flagged panicked at line 396 of engine/src/cancel.rs at that revision, on the unwrap of prepare, with DuckDB's INTERRUPT error. The test reads the same on main. The advisor's reading, for this node to check: the canceller thread cancels after a fixed sleep, so the interrupt landed during prepare, before the query ran; refuted by a panic at another line or by a prepare that cannot be interrupted. No earlier failure of this test is recorded on main. The fix may not be a longer sleep, a retry or a skip: it waits for a real sign that the query is running, and names the cause.",
+      "dates": {
+        "opened": "2026-11-30",
         "done": null
       }
     }

@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9d4c1ff39eee3062086a8c64b4457adcc517c83cace6186b44dd06879bec6649`) at `2026-11-30T02:24:13.698Z`.
+Generated from `PLAN.yaml` (sha256 `e172e28d7a38b8dd6f6ab7db5e4562d848e0a3c5b5d7613e78aa6e1f1c6f3bc0`) at `2026-11-30T02:44:22.211Z`.
 
 ## 1. Next
 
@@ -157,6 +157,7 @@ Generated from `PLAN.yaml` (sha256 `9d4c1ff39eee3062086a8c64b4457adcc517c83cace6
 - **m5-pr-a-c-e2-two-save-notices-at-an-open-and-save-with-no-step** — Milestone 5's PR A, C-E2 at d6c2daf6 FAIL, 7 of 12: the save raised two notices where N-4 predicted one; by the advisor's reading the second is what the app shows when the history holds no step for the open, for the reviewer to check (ADV-2026-11-29-13 items 1 and 2) (phase `prototype`) — never queued until placed
 - **m5-pr-a-c-e1-no-second-raise-after-the-pan** — Milestone 5's PR A, C-E1 at d6c2daf6 VOID: after the pan the ceiling refusal was not raised again within the step's wait; its cause not read (ADV-2026-11-29-13 items 1 and 3) (phase `prototype`) — never queued until placed
 - **saved-here-line-shows-at-a-plain-open-and-save** — The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3) (phase `prototype`) — never queued until placed
+- **engine-cancel-test-interrupt-reaches-prepare** — The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
