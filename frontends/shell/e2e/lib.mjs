@@ -55,7 +55,7 @@ export function storeForLaunch(env, { tmp = tmpdir() } = {}) {
 export function attachRefusal(env) {
   return env[OWN_STORE_WORD] === "1" ? null : `an app is already listening on CDP port ${CDP_PORT}, and its store cannot be known; stop it, or set ${OWN_STORE_WORD}=1 to attach to it on its own store`;
 }
-// The environment a launcher gives the app: `env` with LOCALAPPDATA the chosen folder (`env` itself is not changed, so the suites' reads of the session log, which Tauri puts under the user's own folder, stay where the app writes it).
+// The environment a launcher gives the app: `env` with LOCALAPPDATA the chosen folder and, for a fresh store, SPATIAL_IDE_AUDIT_LOG the file main's app would use (below) (`env` itself is not changed, so the suites' reads of the session log, which Tauri puts under the user's own folder, stay where the app writes it).
 let launchedStore = null;
 export function launchEnv(env = process.env, opts = {}) {
   const { dir, kind } = storeForLaunch(env, opts);
@@ -64,7 +64,7 @@ export function launchEnv(env = process.env, opts = {}) {
   const child = { ...env };
   if (dir !== undefined) child.LOCALAPPDATA = dir; // never the string "undefined"
   const own = env.LOCALAPPDATA;
-  if (kind === "fresh" && !env.SPATIAL_IDE_AUDIT_LOG && own && isAbsolute(own)) child.SPATIAL_IDE_AUDIT_LOG = join(own, "spatial-ide", "audit", "publish.jsonl"); // the audit log stays the own file, as on main
+  if (kind === "fresh" && !env.SPATIAL_IDE_AUDIT_LOG && own && isAbsolute(own)) child.SPATIAL_IDE_AUDIT_LOG = join(own, "spatial-ide", "audit", "publish.jsonl"); // the audit log stays the file main's app resolves (kernel resolve_log_path); not set when `own` is not a non-empty absolute path, where main's app refuses a publish and this one logs it under the fresh store (README, "The store of a launched app")
   return child;
 }
 async function refuseAttach(browser) {
@@ -272,7 +272,7 @@ const MEASURE_APP_URL_PREFIX = "http://tauri.localhost";
  * never `tauri dev`, never a config overlay. The CDP port is compiled in via the `measure-build`
  * cargo feature (`lib.rs`'s own `#[cfg(feature = "measure-build")]` block) and reads it from
  * `SPATIAL_E2E_CDP_PORT` at the child's own startup -- this function only needs to WAIT for the port
- * to come up, not open it, and passes the SAME env var through in the env it spawns with (`launchEnv()`'s copy of `process.env`, with `LOCALAPPDATA` set to the chosen store when there is one) (this file's
+ * to come up, not open it, and passes the SAME env var through in the env it spawns with (`launchEnv()`'s copy of `process.env`, with `LOCALAPPDATA` set to the chosen store when there is one, and `SPATIAL_IDE_AUDIT_LOG` as `launchEnv` sets it) (this file's
  * own `CDP_PORT` already reads it too, so one flag governs both the harness's own attach target and
  * the spawned process's own open port).
  *
