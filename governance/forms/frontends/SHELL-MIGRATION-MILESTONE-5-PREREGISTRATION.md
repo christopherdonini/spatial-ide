@@ -2516,4 +2516,12 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 2. **Its finding and notes.** Its one finding, D-R1, is Documentation, words only, for the closing amendment; it changes no code. Its notes N-1 to N-4 stand as filed; whether the runs of rows C-E1 and C-E2 at 4caf319d stand for 260d81f1 (its N-2) is for the advisor.
 3. **The base's build** D:/wt/m5a-base-target is removed, the read being done; the worktree D:/wt/m5a-base stays. **Next,** PR A's final candidate goes to the advisor: the runs of ADV-2026-11-30-03 item 7 and colour-refill (ADV-2026-11-30-14 item 1) at it, and D-R1 in the closing amendment.
 
+## Amendment 42 — 2026-11-30 — the custodian's: ADV-2026-11-30-15, PR A after its run part: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-11-30-15 is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-15-milestone-5-pr-a-after-its-run-part-the-order-stands-at-its-turn-not-now-d-r1-with-one-span-changed-c-e1-c-e2-stand-for-260d81f1.md`. By its item 1 the build gate is closed at 260d81f1, PASS WITH NOTES.
+2. **PR A's turn is not now** (its items 2 and 4). The final candidate is the head after PRs 363, 365 and 366 are on main and main is then merged in once; until then the branch is not touched and no run of PR A takes the port. At its turn the order (a) to (d) of its item 3 holds, with `refusal-contract-baseline` added to the runs, ahead of each piece behind PR A in the merge order.
+3. **The closing amendment** carries D-R1's New text with the one span of its item 5, and gives 4caf319d as the head at which rows C-E1 and C-E2 ran; they stand for 260d81f1 (its item 6).
+
 Read the last amendment first.

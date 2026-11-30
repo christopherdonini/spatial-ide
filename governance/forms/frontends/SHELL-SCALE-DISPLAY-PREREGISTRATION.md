@@ -1269,3 +1269,11 @@ A code or test comment that names one gives this form's name with the id (`SHELL
 5. **Next:**
    - the PR body names this commit;
    - the run parts at the port, with E-SCALE last. Each gate reads the correction in its run part. The reviewer observes M2 and M5 again at this head (Amendment 17 item 5).
+
+## Amendment 19 — 2026-11-30 — the custodian's: the E-SCALE series at 56897cb4
+
+*References only. Nothing above is edited.*
+
+1. **The series** at 56897cb477be31fed65a898a38dde8a3b3936de1 is filed at `state/consults/gates/2026-11-30-shell-scale-display-e-scale-series-at-56897cb4-tester-report.md`, sha256 703c5e6314b591f1821fc3f8d2e31b31e4b95001ddecfc526d876039338cf908. By the tester's report: run 1, the layout suite at the head, every step green, E-SCALE among them, after one warm-up and one warm start; run 2, M6 at the head, fails at E-SCALE Z2; run 3, at the P0 commit 1 f9604f29505105b36b563ae435456cf035b36e04, fails at E-SCALE Z1, its first assertion. The fixtures' sha256 are unchanged over the series.
+2. **The device pixel ratio** recorded at run 1 is 1, the record that Amendment 13's item (iv) leaves to the run part.
+3. **Next:** the two run parts (Amendment 18 item 5), each reading this series and the correction; the reviewer observes M2 and M5 again at this head.
