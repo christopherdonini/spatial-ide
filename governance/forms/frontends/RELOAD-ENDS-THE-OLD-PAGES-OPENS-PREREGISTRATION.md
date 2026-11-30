@@ -1011,4 +1011,49 @@ Read the last amendment first.
 3. **The rows:** one gate-log row for each run part, attempt 1, each PASS WITH NOTES.
 4. **Next:** the closing amendment, with the architect's N-2 to N-4 and the reviewer's N1 to N3; then the advisor's merge check.
 
+## Amendment 17 — 2026-11-30 — the custodian's closing amendment, written after both build gates' run parts were seen: references and hashes only, with the reviewer's words that ADV-2026-11-27-16 items 7 and 8 place here
+
+*References and hashes only, except the reviewer's lines in items 5 and 6, byte-copied as ADV-2026-11-27-16 items 7 and 8 ask. Nothing above is edited.*
+
+1. **The head** is 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 on cut/reload-ends-the-old-pages-opens, over the base ca57685263df8628e1b6d452e1423319a30b6596 (Amendment 2). No pull request is open for it. Its commits, in order, none a merge:
+   - f73dfed342bb504949c3d8172c3339bef1ae8b46: E-1 in `project.mjs`, the red commit;
+   - 5e1849acc9c87c682ea197924f7c49798eddcaf0: ADR-037, by script copy;
+   - c888f37adf334b4db4b95670ae8a9d1fb0699132: the code;
+   - 2962d546644aa992c23aea2b5c842a4f36df929d: the e2e README's Project entry and the two hooks' caller lines;
+   - 7bd3bf2269d058bf454d936ae06d4a8e08d88ec4: `page.rs`'s two boxed closure types named (clippy), the read parts' head;
+   - ae4b673fc3d783514b13a4e823f5a432e43aeb91: ADR-037's three clauses reworded (Amendment 6 item 2);
+   - 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645: the correction (Amendment 7).
+2. **The gates.** The two read parts at 7bd3bf2269d058bf454d936ae06d4a8e08d88ec4 took no gate-log row (Amendment 4 item 4). The two run parts at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 are each PASS WITH NOTES with no finding, the architect's at row 935 and the reviewer's at row 936, each with the posture "changes nothing" for (a), (b) and (c) (Amendment 16).
+3. **The evidence,** each by its path, the commit that filed it, and the sha256 of its bytes as filed:
+   - the architect's read part: `state/consults/gates/2026-11-27-reload-ends-the-old-pages-opens-build-gate-architect-read-part.md`, filed at a9abee36edeeca9f766d890c65733305b8a5ca29, sha256 aebfde84996aa3432970c3c498ca492281da5f7db193bdaa4115905c33d58eeb;
+   - the reviewer's read part: `state/consults/gates/2026-11-27-reload-ends-the-old-pages-opens-build-gate-reviewer-read-part.md`, filed at 7d27fa7674449a440170c83cc31cb602006c11de, sha256 5b0104ea232350734eefa8cf84e5235bf5f1dc0e79b5a42c42b71b7c0969bd01;
+   - the correction worker: `state/consults/2026-11-27-reload-ends-the-old-pages-opens-correction-worker-report.md`, filed at 1705262d553ca065e48930074695c8bed2d4f1fe, sha256 7f7fead9d5b2ce6f0242fda865cb30ca1e2ce2fca1323fc3c6f8ad29088621f3;
+   - ADR-037 as corrected: `state/drafts/ADR-037-main-window-page-lifecycle-and-kernel-held-opens.corrected.md`, filed at 7d27fa7674449a440170c83cc31cb602006c11de, sha256 fecf6ce0fa48827763fb2a046ec2252ad64d50b137a9e5fba12b0bb0fc487dca;
+   - the base run at the red commit: `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-base-run-at-the-red-commit-tester-report.md`, filed at a86062520e98a83af1c28c0105b3fa11e83df6ed, sha256 f4939c553da153f3023238494274109f9b62acc7abb524ad96e60d296c0ee865;
+   - the head series, as one report: `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-head-series-at-5ce0525a-tester-report.md`, filed at 3d8951d895cc413327f7de7472d375802dbdfafe, sha256 199394475cb51b9c833b3b15f97dc5b99fd0c5af0abae31f47effd7c19536fd0;
+   - the architect's run part: `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-architect-run-part.md`, filed at dbd115b1e26b039e8fa60fb89d6a2607f8a5f6e2, sha256 1dbe04f392b6e5e6f7b8497fab793a209acc791fe96c6ebf03e26a7d36475afe;
+   - the reviewer's run part: `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-reviewer-run-part.md`, filed at dbd115b1e26b039e8fa60fb89d6a2607f8a5f6e2, sha256 e8ab1db4e76567e7c8a67cba56d00762ac619a8631263eead87249b216b130dd.
+4. **The count at the corrected head,** under the class 8 of Amendment 3: by §7's command at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645, with `<merge-base>` ca576852, 1681 added and 17 deleted, 1698 changed lines over 8 files, against the declared 1250 lines over 8 files. It equals Amendment 7 item 3, as the reviewer's run part's N2 also finds. §7 is not edited.
+5. **The reviewer's copy of two build outputs** (ADV-2026-11-27-16 item 7; accepted there), as its read part discloses it, line 96 of `state/consults/gates/2026-11-27-reload-ends-the-old-pages-opens-build-gate-reviewer-read-part.md` at 7d27fa7674449a440170c83cc31cb602006c11de, sha256 of that line 766e9d64163d297bb8b2a44ca5a8046e9c489329f1d0ae3230e19b9c40acb796, verbatim:
+   ```text
+     - **Disclosure:** between attempts I copied two gitignored build outputs from D:/wt/reload into D:/wt/b-base: `renderer/bundle-viewer/dist/` and `viewer-asset-hashes.json`. `check-ignore` names .gitignore:6 and :9. `git diff --quiet B H -- renderer` gives rc 0, so both checkouts build them from the same tree. `git -C D:/wt/b-base status --porcelain` printed nothing afterwards. It is a copy, not a build write, and it goes beyond the instruction.
+   ```
+6. **The reviewer's words** (ADV-2026-11-27-16 item 8), from the same file at 7d27fa7674449a440170c83cc31cb602006c11de:
+   - its statement on the security posture, line 135, which heads its section 8 (lines 134 to 152, sha256 70884613efdfbd11383807f5f5d41a23c2b16fe51e83aacd662a5cee1e9b7803), verbatim:
+   ```text
+   **My words: the diff does not change the security posture.** That rests on these lines, over ADV-2026-11-26-18 item 2's six things:
+   ```
+   - its two notes on cases outside ordinary use, lines 191 to 193, sha256 2bed3d04df8e7eb7bcc28ed57be4ba5dfe34cd054003da2f25de379660dad57e, verbatim:
+   ```text
+   **Noted only; ordinary use cannot reach either:**
+   - (i) `close_dataset` calls `forget` even when the host's close fails. Only a version refusal would leave the dataset open, and the page always sends `SKP_VERSION`.
+   - (ii) `open_dataset`'s version check now comes after the gate (`host.open_dataset` runs after `admit`), so a bad-version open waits at the gate first.
+   ```
+7. **Both gates' posture statements stand with their verdicts** (ADV-2026-11-27-16 item 8): the architect's read part's, line 29 of `state/consults/gates/2026-11-27-reload-ends-the-old-pages-opens-build-gate-architect-read-part.md` at a9abee36edeeca9f766d890c65733305b8a5ca29, heading its section 1 (lines 27 to 55, sha256 401e775a7c7a6aa3632125902d9a1e0e3ae97100fbbfbb599d173391c5fa30b4); the reviewer's, item 6 above; and both run parts' "changes nothing" for (a), (b) and (c).
+8. **F-4's one clause** (ADV-2026-11-27-16 item 3): the clause of the architect's F-4 that no call between `PinnedOrigin` and `Pages` can run the hook rests on more than the repository. It holds because the hook runs on the event loop's thread, which is the framework's behaviour.
+9. **Clippy** (Amendment 5 item 3; Amendment 6 item 5). The head fails only where the base fails, with the single error in `publish.rs` and exit code 101 at each (the reviewer's run part, N1), so B adds no fix in `publish.rs`.
+10. **The notes of the run parts.** The architect's N-2: the posture check of §3 is owed at the final head, before the merge check (ADV-2026-11-29-03 item 3). Its N-3: F-6's ruled words say the three tests join the handle, and U-12 joins it only when one exists; the clause holds in every case that has a handle, and as it is ruled text, no words are proposed. Its N-4 is this amendment. The reviewer's N3: ADV-2026-11-27-16 item 1's hash, 459ad46285647b105a2537ecd8d229741f980c1a411d5cababebe82a7ab58be4 over 22141 bytes, is of the text below the drafts file's rule, from its line 5 to its end; the whole file's sha256 is fecf6ce0fa48827763fb2a046ec2252ad64d50b137a9e5fba12b0bb0fc487dca. The byte comparison of §9 item 14 at the merge check is made on that span.
+11. **CI at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645,** the push runs: Product CI — shell 45960162267, Ported notices 45960162157, Rust fmt 45960162161, Governance CI — plan, queue, site 45960162228, each completed with success, read again by gh before filing (ADV-2026-11-28-10).
+12. **Next:** B takes main in once the pieces before it in the merge order are on main (Amendments 9, 10 and 12): the merge commit; the two literals' commit; the note on ADR-020; the doc commit of the two hooks' caller lines; the reviewer's narrow read; the suites that start no app; the architect's posture check at the final head. Then the advisor's merge check.
+
 Read the last amendment first.
