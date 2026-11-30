@@ -7474,7 +7474,7 @@ nodes:
     order: null
     depends_on: []
     needs_human: {kind: none, minutes: 0}
-    gate: none
+    gate: governance/forms/engine/LOD-TIER-TEST-SWEEP-KEEPS-LOCK-UNTIL-FOLDER-REMOVED-PREREGISTRATION.md
     evidence: null
     budget_minutes: 30
     generation: 1

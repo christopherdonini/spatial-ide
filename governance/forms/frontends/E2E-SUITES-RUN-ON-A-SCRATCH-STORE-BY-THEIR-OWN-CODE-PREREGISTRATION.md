@@ -39,3 +39,13 @@ Out-of-scope: ADR none; security none -- test code only, the standard library, n
 5. **The budget:** 137 changed lines in 6 files over d05b5fa3c5ec92077b80b56f833772151bba0766, against 150 and 8.
 6. **CI at 9e6704ccf28cc5fae1ba4084c801750b9dd31c05:** DCO sign-off 46499521648; Exposure scan 46499521605; Ported notices 46499508167; Ported notices 46499521558; Product CI — shell 46499508285; Product CI — shell 46499521505, all success.
 7. **Open, for the advisor's reading** (the gate's Part 2, Open 1 to 3): whether Amendment 1 item 2 is discharged where a store holds no file of the app's (residency-harness, source-changed, source-watch-idle); the shared session-log folder; and selection's audit-log read, which no test or run observes.
+
+## Amendment 3 — 2026-11-30 — Correction round 2: the audit log stays where main has it (ADV-2026-11-30-22 items 4 to 8)
+
+*Written by the custodian before the correction's commit, under the advisor's ruling ADV-2026-11-30-22 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-22-pr-374-hold-for-its-security-posture-a-launched-apps-audit-log-stays-in-the-users-own-store-correction-round-2.md`). Its item 4 asks for this amendment "before the worker's commit: Amendment 1 item 1's sentence on the audit log is replaced by this item, by reference." The advisor's merge check at 9e6704cc, HOLD, is filed at `state/consults/merge-checks/PR-374-9e6704ccf28c.md`. Nothing above is edited.*
+
+1. **Amendment 1 item 1's sentence on the audit log is replaced** by ADV-2026-11-30-22 item 4, by reference. The clause of ADV-2026-11-30-21 item 3 that asked for it is taken back by ADV-2026-11-30-22 item 3. The rest of Amendment 1 item 1 stands.
+2. **Amendment 1 item 2 is met** for residency-harness, source-changed and source-watch-idle, by the reading of ADV-2026-11-30-22 item 6, for the reasons that item gives.
+3. **The gate and the run** follow ADV-2026-11-30-22 item 5. The reviewer reads the diff from 9e6704ccf28cc5fae1ba4084c801750b9dd31c05 to the new head, with the tests and the mutation, and says the posture's three sentences anew, with what would refute each. publish runs once at the port at the new head, with no store line, at the next boundary between two suites of a series then on the port, as Amendment 1 item 2's runs did.
+4. **The budget stands:** 150 lines and 8 files over d05b5fa3c5ec92077b80b56f833772151bba0766. An overrun is class 8 at the count.
+5. **The six store folders** of the port runs are removed by literal paths (ADV-2026-11-30-22 item 8). Before that, publish's audit log there was copied to the local evidence folder on D: (3168 bytes, sha256 7c440cc5d5844d907b3bbbddd3a98c7543b000c2d8206ca135d93f23cf7e4b0b, equal on both sides), as logged at 2026-11-30T20:20:18Z.

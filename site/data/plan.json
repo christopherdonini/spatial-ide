@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T20:00:17.295Z",
-  "plan_hash": "ced242a7fea1121f76713a17eadb4ebed3ebbe0b4e6bea991c9e7237f440009c",
+  "generated_at": "2026-11-30T20:24:01.971Z",
+  "plan_hash": "678c4f353236b5abe3692eac2700d2f6b5caa126dc4b9f534825c774040c5e16",
   "priorities_approved": true,
   "lanes": [
     {
@@ -12163,7 +12163,7 @@
         "kind": "none",
         "minutes": 0
       },
-      "gate": "none",
+      "gate": "governance/forms/engine/LOD-TIER-TEST-SWEEP-KEEPS-LOCK-UNTIL-FOLDER-REMOVED-PREREGISTRATION.md",
       "evidence": null,
       "budget_minutes": 30,
       "generation": 1,
