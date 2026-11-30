@@ -2494,4 +2494,11 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 2. **The ruling** is ADV-2026-11-30-14 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-14-pr-as-series-colour-refill-not-one-of-them-table-at-base-and-head-with-its-oracle-pr-365-takes-the-port.md`). Each of PR A's base and head series is 26 of the re-sweep's 27: `colour-refill` runs at PR A's final candidate (its item 1). `table` runs at the base, as part two, and inside the head series, with the oracle of the filed report named in part one (its item 2). The order at the port is PR 365's series at 129fe697, then `table` at the base, then PR A's head series, the same 25 and `table` (its item 3). The reports name the two instruments apart from the suites (its item 4).
 3. **The base's worktree and target,** D:/wt/m5a-base and D:/wt/m5a-base-target, stay until `table` has run there.
 
+## Amendment 39 — 2026-11-30 — the custodian's: PR A's base series, part two, and the head series dispatched: references only
+
+*References only. Nothing above is edited.*
+
+1. **The base series, part two,** `table` at 6bc401267d2ea4532215397b79264869b4c83570, is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-a-base-series-at-6bc40126-part-two-table-tester-report.md`, sha256 e6341d9e00bbbc0c42b312bb0beeaa537b32c9caa480a2f08e2610570580c832: green, `PC-E1` to `PC-E4`, with the oracle of Amendment 38 item 2 and the shared copy's sha256 equal to it. With part one, the base series is the 26: 24 suites green and the two instruments run with exit 0.
+2. **The head series** at 260d81f1a44a5060122ee2f843ff383988ff0c19 runs the same 26 at the port, as ADV-2026-11-30-14 item 3 orders.
+
 Read the last amendment first.
