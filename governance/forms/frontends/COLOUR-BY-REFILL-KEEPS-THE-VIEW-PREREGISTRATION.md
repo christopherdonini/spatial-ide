@@ -1036,6 +1036,16 @@ Nothing above is edited.
    The merge request waits for both answers.
 4. **The closing amendment** records what the report's last list names, references and hashes only.
 
+## Amendment 10 — 2026-11-30 — the custodian's: the series at b6f021ee and its E-FL filed: references only
+
+*References only. Nothing above is edited.*
+
+1. **The series** at b6f021eed77418d05cb726f3f26103c2556e0a2b is filed at `state/consults/2026-11-29-colour-by-refill-keeps-the-view-series-at-b6f021ee-tester-report.md`. Vitest, both builds and five of the six suites passed. open-fills-fit-view refused to start at its argument check, which asks for the measure build, so no step of it ran.
+2. **ADV-2026-11-29-08** is filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-08-pr-365s-series-needs-open-fills-fit-views-one-run-on-a-measure-build-the-five-runs-stand.md`. The five runs stand, and open-fills-fit-view needs one run on a measure build.
+3. **E-FL,** that one run, on the measure build at b6f021eed77418d05cb726f3f26103c2556e0a2b, is filed at `state/consults/2026-11-29-colour-by-refill-keeps-the-view-e-fl-at-b6f021ee-tester-report.md`: PASS.
+4. **The final candidate.** By ADV-2026-11-24-10 item 9 (`state/directives/2026-11-24-advisor-ruling-adv-2026-11-24-10-colour-by-refill-the-words-approved-as-filed-ac12-gains-one-sentence-d-a1-and-d-a2-oq-1-the-final-candidate-oq-2.md`), it is the head after main has been merged in. Main has changed product code since this series' main, b9d3c7856f8199221ebb5f3329ec8682b01b5ce0. Whether these runs stand as the final candidate's went to the advisor as a question at 2026-11-30T01:01:37Z.
+5. **Next:** the advisor's answer; then the closing amendment (Amendment 9 item 4), the body, out of draft, and the advisor's merge check.
+
 Read the last amendment first.
 
 Nothing above is edited.
