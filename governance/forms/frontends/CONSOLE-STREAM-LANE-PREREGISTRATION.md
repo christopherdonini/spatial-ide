@@ -1446,6 +1446,14 @@ A change of two phrases of item 67 after the result, because the result showed t
    - K3 is the draft's line, byte for byte.
 3. **Next** (Amendment 16 item 7): its push runs green; the reviewer's narrow read of commit 4; the body; out of draft; the advisor's merge check.
 
+### Amendment 18 — 2026-11-29 — the custodian's: commit 4's push runs green; ADV-2026-11-29-29 carried before its narrow read: references only
+
+*References only. Nothing above is edited.*
+
+1. **Commit 4's push runs** at 85b60b05e54e1f4f0923a26833b1c00cfabfb41c: Product CI — shell, Ported notices, DCO sign-off, Exposure scan, each completed with success (5 runs at that head, read by gh).
+2. **ADV-2026-11-29-29** is filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-29-pr-359-the-reviewer-says-the-posture-sentence-at-85b60b05-and-answers-the-addendums-other-reading.md`. The reviewer's narrow read of commit 4 also says the security posture's sentence for the piece at 85b60b05: for each of (a), (b) and (c) of ADV-2026-11-29-06 item 2, changes nothing, changes, or cannot say. Under (a) it answers by its own reading the reading that the posture addendum (`state/consults/gates/2026-11-29-security-posture-addendum-pr-359-at-edb4e096-architect.md`) names and does not rule. It makes no run.
+3. **Next** (Amendment 16 item 7; ADV-2026-11-29-29 item 4): that narrow read. If it says "changes nothing" for all three, the body, out of draft and the advisor's merge check follow. If it says "changes" or "cannot say" for any, it goes to the advisor at once, and nothing of PR 359 merges before the human's word.
+
 Read the last amendment first.
 
 Nothing above is edited.
