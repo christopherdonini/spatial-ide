@@ -576,3 +576,138 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 3. **E-A1's block** at 38e9209d, from the line starting `  // 1b.` up to the line starting `  // 2. The write`, excluded: sha256 bafadedc8a3576d73ba23f4c8a84a3c8ec753927f971a7e128390a3a19f821eb, the same as at T and at dab4e9d3. Lines 142 and 147 are unchanged.
 4. **The worker's checks at the head:** `node --check` of `conditions.mjs`, the shell's typecheck and tests (1673 passed), verify-cites, verify-quotes, verify-test-claims and verify-mutation, all exit 0.
 5. **Next,** in A's port turn: E-A1 at T as it stands, and at P at 38e9209d. Then both gates' run parts read Amendment 7 items 2, 4 and 5 at 38e9209d, and step 3's record line in the run at P.
+
+## Amendment 9 — 2026-11-29 — the architect's, approved in ADV-2026-11-29-28, under ADV-2026-11-29-27 item 5: the run at T, read; §5's prediction on C-E2's other checks is class 2; PR A's corrected C-E2 comes in by the merge; E-A1's block kept
+
+*Written after the run at T's outcome was seen. Approved in ADV-2026-11-29-28. Two cites, in items 1 and 4, are written from `e2e/` under ADV-2026-11-29-31: they name files as they stand at branch commits, which main's tree cannot hold, and a pin must be a commit on main. Nothing above is edited. Code is cited at the commit named beside it. None of those commits is on main, so each cite carries its commit and no hash (round 25, item 2). PR A's head is 4caf319d; its full id is 4caf319de88ca663ee791d64b8d107fcaa7696f7. Main's records are cited @ dbd115b1e26b039e8fa60fb89d6a2607f8a5f6e2, and each span's sha256 is listed after item 7, computed by the custodian's script before filing. Rulings are cited by id and item, and this form by section, amendment and item. A clause marked [judgment] is the architect's. Nothing here is reproduced text. "The report" is state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md @ dbd115b1.*
+
+1. **(a) Class 2: a wrong prediction.** Two predictions in §5 are wrong: the third Predicted bullet, in its clause that every other C-E2 check passes, and the fourth Predicted bullet, that at T every C-E2 check outside E-A1 passes. The cause is ADV-2026-11-29-27 item 2. At T the save answers two notices, and C-E2's own checks at e2e/conditions.mjs:135, :136, :176, :183 and :185 @ 6ccd00d0 fail on that count alone, as they did at d6c2daf6 (milestone 5's Amendment 26, C-E2-1; state/consults/2026-11-29-shell-migration-milestone-5-pr-a-rows-c-e1-and-c-e2-reviewer-read.md:44-49 @ dbd115b1).
+   - §9a's Runs bullet on how the run at T must end carries the same prediction. It is read under this class 2, not as a further one [judgment].
+   - I5 fired (ADV-2026-11-29-27 item 1). Neither §5 nor §9a is edited.
+
+2. **(b) E-A1's red at T shows H0: yes.**
+   - **Side by side.** The twelve C-E2 lines outside E-A1 at T (the report :38-41 and :45-52) have the same names and readings as the twelve at d6c2daf6 (state/consults/2026-11-29-shell-migration-milestone-5-pr-a-rows-c-e1-and-c-e2-at-d6c2daf6-tester-report.md:81-92 @ dbd115b1): the same five FAIL lines and the same seven PASS lines. The run at T adds only E-A1's three lines (the report :42-44).
+   - **The strip's top at T.**
+     - Before the second save, the top was SAVED_NOTICE's line. The save notices, in DOM order, are SAVED_NOTICE's and then MARK_WITHHELD_NOTICE's (the report :40), and the strip comes before Activity in the DOM (milestone 5's Amendment 26, C-E2-2). The withheld notice is S-3's one more (the report :41).
+     - After the second save, the top was SAVED_NOTICE's line again, read from the strip itself (conditions.mjs:162 @ 6ccd00d0; the report :43).
+     - From step 2 on, the top was session ended (the report :45).
+   - **Both failed checks are H0's reading.**
+     - The held strip element is still connected (the report :42; conditions.mjs:145, :152-160 @ 6ccd00d0).
+     - The strip's text after the second save equals step 1's line (the report :43; conditions.mjs:140, :161-166 @ 6ccd00d0).
+     - Neither check reads the count of notices, so the second notice that stands does not enter them [judgment, from conditions.mjs:138-167 @ 6ccd00d0].
+   - **The third check passed as predicted:** no `.condition-occurrences` stands (the report :44). §4's E-A1 entry predicts red at the first two checks only.
+   - **The second save reached the store** [judgment, by reading].
+     - The hook awaits the save and answers not-asked after it (frontends/shell/src/App.tsx:1484-1488 @ 38e9209d; A does not change App.tsx, §1). The suite awaits the first save before the second (conditions.mjs:129, :147 @ 6ccd00d0), so the saver's in-flight drop does not apply (§0.1, the saver).
+     - A refused answer or one with no view would have shown words other than those the strip showed (§0.1; the report :43).
+     - An answer that is not null is dispatched (App.tsx:2249-2257 @ 38e9209d).
+   - **PR 365's head does not bear on this** [judgment].
+     - PR 365's eight files since 2095a7ac (Amendment 3 item 3) hold none of ConditionView.tsx, conditions.ts, StudioLayout.tsx, ProblemsTab.tsx and saveProject.ts.
+     - Its App.tsx regions are the Colour-by effect, `issueQueryRef` and the canvas reset (governance/forms/frontends/COLOUR-BY-REFILL-KEEPS-THE-VIEW-PREREGISTRATION.md:258 @ dbd115b1). They are not the save site or the strip's top (App.tsx:2237-2259 and :2541 @ 38e9209d).
+     - T, which holds PR 365's head, changed none of C-E2's twelve readings outside E-A1.
+   - **What would refute it.** Each needs a read and no app start:
+     - (1) the two temp folders kept under ADV-2026-11-29-27 item 8 show no write at the second save's time. This counts only if the kernel writes there at every confirmed save, which was not read here;
+     - (2) a hunk of `git diff 2095a7ac 639a96cc -- frontends/shell/src/App.tsx` falls inside the save site or the strip's top render;
+     - (3) a strip-scoped reading before the second save that is not SAVED_NOTICE's line.
+   - **So,** under ADV-2026-11-29-27 item 5 (b): the run at T stands as A's red run, and no second run at T is made.
+
+3. **ADV-2026-11-29-27 item 3: the watcher's line comes after step 2's write, and the item does not fall.**
+   - **The suite's order at T:** step 1's checks (conditions.mjs:133-136 @ 6ccd00d0); step 1b (:138-167), whose wait on the held element runs to WAIT_TIMEOUT_MS, 60000 ms (:40, :150-160); step 2's write (:171); then the pan and the wait for session ended (:173-174).
+   - **The suite's clock.** Step 1's save folder is named by the suite's clock before the first save: 1795992015131 ms (the report :80; conditions.mjs:127 @ 6ccd00d0).
+     - Step 1b starts its wait only after the page's clock has passed the next whole second (:142-144).
+     - At T the element stayed connected (the report :42), so the wait ran to its bound. The write is therefore no earlier than 1795992076000 ms [judgment: the suite and the page read one machine clock].
+   - **The session log.** Its one warn line is at 1795992076172 ms (the report :64). Before it there is nothing but pool polls after the first look's tiles (the kept session log, lines 53-114; evidence, not Authority).
+   - **The last page read before the write** (conditions.mjs:161-164 @ 6ccd00d0) found a `.save-notice` with the alert role as the strip's top (the report :42-43). Session ended, which takes the top over the notices (the report :45), was not yet shown then.
+   - **Named, not blocking:** a case inside one request round trip, in which the log line is written before the DOM shows the raise.
+
+4. **(c) What the run at P needs.**
+   - **Why A cannot end green at 38e9209d:** the five checks stand at conditions.mjs:138, :139, :179, :186 and :188 @ 38e9209d (ADV-2026-11-29-27 item 5 (c)).
+   - **The way in:** the merge commit that Amendment 3 item 4 orders, of PR A's settled head into this branch, with the reviewer's narrow read (Amendment 2 item 1), once PR A's rows have run at that head (ADV-2026-11-29-27 item 6).
+   - **PR A's head may still move.**
+     - At 4caf319d its C-E2 is Amendment 26's (conditions.mjs:132-138, :147, :154-157 @ 4caf319d).
+     - Its narrow read and its rows are still to come (milestone 5's Amendment 30 item 8). A finding on a code line moves the head before the rows, and the one words commit of Amendment 30 item 7 moves it after them.
+     - A merges the head the rows ran at, or that words commit if it comes before A's merge [judgment]. A later move comes in by another merge with a narrow read (§9a, Base).
+   - **Taken by git with no hand** [judgment, from the two diffs of conditions.mjs since d6c2daf6]:
+     - PR A's step 2 count, its step 3 rows check, its import, `OUT_DIR`, `noticeText` and its `finally` (conditions.mjs:147, :154-155 @ 4caf319d);
+     - A's `isSavedLine` (conditions.mjs:85-86 @ 38e9209d).
+     - PR A's rows check reads SAVED_NOTICE's words by `includes`, so A's time in brackets passes it (:155 @ 4caf319d).
+   - **Needs a hand:**
+     - **The header:** line 5 and the step lines (:5, :12-14 @ 38e9209d against :5, :12-15 @ 4caf319d). Both sides' words are kept, step 1b included.
+     - **Step 1, the read:** PR A's `saved` and `withheld` by `noticeText` (:132-133 @ 4caf319d), joined with A's wait predicate by `isSavedLine` (:135 @ 38e9209d). PR A's `includes(saved)` (:134 @ 4caf319d) cannot match a line that ends with the time (frontends/shell/src/project/saveProject.ts:49, :123 @ 38e9209d), so at P that wait would end VOID [judgment].
+     - **Step 1, the notices check:** exactly two notices. The first is a saved line by `isSavedLine`. The second is MARK_WITHHELD_NOTICE's words, which carry no time (saveProject.ts:124 @ 38e9209d). It joins :137 @ 4caf319d with :138 @ 38e9209d.
+     - **Step 1, the S-3 line:** PR A's, as it stands (:138 @ 4caf319d).
+     - **Step 3, the check that each `.save-notice` is once in the DOM:** exactly two. The first equals step 1b's second line and is a saved line. The second is MARK_WITHHELD_NOTICE's words. It joins :157 @ 4caf319d with :188 @ 38e9209d, where Amendment 7 item 2's class 9 stands.
+     - **The e2e README's C-E2 entry** (e2e/README.md:929 at both heads; the build worker's words, :927). Step 1 states both the time and the withheld-mark notice, with S-3 at 1. Step 1b's words stay. Step 2 states S-3 at 2. Step 3 states the two `.save-notice` rows. Step 4 states the save notices.
+   - **No new class** [judgment]. Each line made by hand is PR A's ruled expectation joined with A's time form, which §4 places at P in steps 1 and 3. None adds a check. The narrow read checks each line against those two sources.
+   - **§7** [judgment]. After the merge, §7 counts by its first-parent sum, which does not see the lines resolved in the merge commit. The closing amendment names them by `git show --remerge-diff <merge> -- frontends/shell/e2e/conditions.mjs frontends/shell/e2e/README.md`, and the narrow read reads them.
+   - **Before the run at P** [judgment]: §9's suites that start no app pass at the merge's head, as Amendment 3 item 3 had them at the base.
+   - **The run at P** is made at A's head after the merge. E-A1 is predicted green there, and so is every C-E2 check [judgment].
+   - **To the advisor before that run** [judgment]: if PR A's C-E2 is not green at its settled head, or if ADV-2026-11-29-13 item 6's S3 node changes the second notice before the run at P, the reading of this item does not hold.
+
+5. **(d) E-A1's block: kept.**
+   - **What the hash covers.** Amendment 8 item 3's sha256 is over conditions.mjs:141-171 @ 38e9209d, from the line starting `  // 1b.` to the line before `  // 2. The write`.
+   - **The hash is not recomputed here, because the drafter had no shell.**
+     - The diff of conditions.mjs from 6ccd00d0 to 38e9209d has no hunk inside the block (:138-168 @ 6ccd00d0 against :141-171 @ 38e9209d). That agrees with Amendment 8 item 3.
+     - The recompute is owed before filing: `git show 38e9209d:frontends/shell/e2e/conditions.mjs | sed -n '141,171p' | sha256sum`, against bafadedc8a3576d73ba23f4c8a84a3c8ec753927f971a7e128390a3a19f821eb.
+   - **The merge can keep the block byte for byte** [judgment].
+     - PR A changes no line inside it.
+     - Every name the block reads stands at 4caf319d: `afterSave` (:134), `folder` (:128), `WAIT_TIMEOUT_MS` (:41), `sleep` (:49), `Void` (:51), `record` (:53) and `waitFor` (:58).
+     - With two notices, `saveNotices[0]` is still the strip's SAVED_NOTICE line, and the strip holds one `.save-notice` (milestone 5's Amendment 26, C-E2-1 and C-E2-2).
+   - **The conflict.** Git puts the block inside one conflict with step 1's checks, because PR A changes the two lines above it [judgment]. The hand takes the block as it stands. The narrow read recomputes the hash at the merge commit between the same two anchors. If it equals Amendment 8 item 3's, nothing is owed.
+   - **If it does not equal it:**
+     - The change is recorded by its class, and a run on the changed text at a commit that holds no fix is owed (§9a, Runs).
+     - That commit is a merge of PR A's settled head into T 6ccd00d0, with the changed block and PR A's C-E2 as they stand, and without P's lines in steps 1 and 3, since T holds no fix [judgment]. Its predicted end is red at E-A1's not-connected and differs checks only.
+     - Its ref, and how it is reached from main, go to the advisor before it is made.
+
+6. **The order** stays as ADV-2026-11-29-27 item 6 gives it: this amendment, ruled and filed; then PR A's rows; then A's merge of PR A's head, with its narrow read; then the run at P. Amendment 6 item 3's run part reads the run at T as this amendment's item 2 reads it.
+
+7. **The advisor's, added at the ruling (ADV-2026-11-29-28).**
+   - **Item 2's refuter (2) was read, and it is not met.** `git diff -U0 d6c2daf6 f64fac32 -- frontends/shell/src/App.tsx` has one hunk, at line 2193. It changes one comment, on the Colour-by effect. This branch changes nothing in `App.tsx` after f64fac32. At 38e9209d the save site is at lines 2237 to 2259 and the strip's top at line 2541, and neither is in the hunk.
+   - **Item 4's bullet "PR A's head may still move" was written before PR A's rows ran.** They have run at 4caf319d: C-E1 and C-E2 each ended PASS, 12 of 12. The narrow read of 4caf319d holds one finding, on words. A merges PR A's head after the one words commit that carries it, once the reviewer's statement on that commit is filed (ADV-2026-11-29-24 item 9).
+   - **The temp folders** of A's two dispatches stay until the run at P is reported.
+
+**Span hashes, set at filing** (ADV-2026-11-29-28 item 1). Each is the sha256 of the cited lines at dbd115b1e26b039e8fa60fb89d6a2607f8a5f6e2, joined with LF and a final newline, by the custodian's script:
+- `state/consults/2026-11-29-shell-migration-milestone-5-pr-a-rows-c-e1-and-c-e2-reviewer-read.md:44-49` @ dbd115b1: 6e8df9119b1c584d2791dc2a582a7fb68a848583efb1722ea4b259e07f298792
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:38-41` @ dbd115b1: fe6fc565b8f528ae7f41019cba954f86f90a4c36ab2d21731aad72e36903f81b
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:45-52` @ dbd115b1: b7f98bebb68fbff23f6a0850e2910f6c801f2990b443fd7cc4ab4b8b86c9ffb7
+- `state/consults/2026-11-29-shell-migration-milestone-5-pr-a-rows-c-e1-and-c-e2-at-d6c2daf6-tester-report.md:81-92` @ dbd115b1: 4c30f8147df46cb84cc73eb50e532242cfa20cf8373ed4f118467d87a8d74954
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:42-44` @ dbd115b1: fa8aa368c51e8484c88f9478b1a357ddab7fd992ac83c9928c8f7109c7769405
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:40` @ dbd115b1: 380fc913cce761b15f95335e0ec0f336366ed01bb84ee7cfde293297e7ae31e1
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:41` @ dbd115b1: ae9bf7958a4674efee4fa572c7bb514e6cb47fa1f5d4a01a630b48e946d19729
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:43` @ dbd115b1: b3a693c86da1712db843735552b9cdd86e4301c6b8277f60eb142c884c50246b
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:45` @ dbd115b1: 374a20d53bd206a74f7c961442eea86059931842c59f0cea10e225911c3f3082
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:42` @ dbd115b1: 39c252d856e28cf97f08f41b97c710447f7bf34cd77dff5f51d4a4b3089c2cd9
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:44` @ dbd115b1: 66731cc76b88ef5bb32d37776d3764da2a7d14eb65fc1ca58dbc935e9c18d7bb
+- `governance/forms/frontends/COLOUR-BY-REFILL-KEEPS-THE-VIEW-PREREGISTRATION.md:258` @ dbd115b1: 85b3f6b6e556cd337f3e095e17d5caefe0e9c6f1501c3866be7ba7a8848b7307
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:80` @ dbd115b1: 6527244981c90902115b321ac61baf6b50257284bf482b9471970ef0d1ccad2d
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:64` @ dbd115b1: a9ade72067f44faee5101b146e38a7321acff0aa7d47d47ea554529ac38c3e3d
+- `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:42-43` @ dbd115b1: 5fa6b7ec3cda2e9ea3f368ff173dec5f01660a0840c77b83fa3f08df646f876c
+- Item 5's block, `conditions.mjs` lines 141 to 171 at 38e9209db45d9b00063b2801381554d57f330fa7, the recompute that item 5 owes before filing: bafadedc8a3576d73ba23f4c8a84a3c8ec753927f971a7e128390a3a19f821eb, equal to Amendment 8 item 3's.
+
+## Amendment 10 — 2026-11-30 — the custodian's: ADV-2026-11-30-01, walkthrough row AF3a a sixth place of the merge, before the merge commit: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-30-01 is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-01-as-merge-of-pr-as-head-walkthrough-row-af3a-joined-as-proposed-a-sixth-place-that-needs-a-hand.md`. In A's merge of PR A's head 84de1443e0a7eff97bfbe8ee2c7dbc064ec680c5, row AF3a of `frontends/shell/MANUAL-WALKTHROUGH.md`, which both PR A and A change, is a sixth place that needs a hand, beside the five of Amendment 9 item 4 (its items 1 and 4).
+2. **The merged row** is PR A's row at 84de1443 with A's two replacements of 65981cb7 applied, each Old once, and nothing else changed (its item 1). Its item 2 gives the two sentences as they then read. By the custodian's script, the two replacements turn the row at d6c2daf6 into A's row at 38e9209d byte for byte. Applied to PR A's row, they give a row in which each of item 2's sentences stands once, and whose sha256, with LF, is a8ae2e5e6b1547f6fafecb847810eb62b201788533ed5060310e1cd49c0d790e.
+3. **The narrow read of the merge** checks that row by byte. It also says that rows AD1 and AE2 are A's, as git takes them, and that row AF2 is PR A's (its item 3).
+4. **A conflict at any place beyond the six** stops the worker, and it goes to the advisor (its item 4).
+5. **The statement** on PR A's words commit is filed at `state/consults/gates/2026-11-29-shell-migration-milestone-5-pr-a-words-commit-84de1443-reviewer-statement.md` (milestone 5's Amendment 33), so A's merge of that head may start (ADV-2026-11-29-28 items 4 and 5). Next: the merge by a worker; its push runs; the reviewer's narrow read of the merge; the suites that start no app at the merge's head; then the run at P in A's turn at the port.
+
+## Amendment 11 — 2026-11-30 — the custodian's: A's merge of PR A's head at 478d2222: references and hashes only
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The merge commit** is 478d2222b947a9d73a23de238bc3d785ec96ce89 on cut/a-second-save-is-announced. Its first parent is 38e9209db45d9b00063b2801381554d57f330fa7 and its second is PR A's head 84de1443e0a7eff97bfbe8ee2c7dbc064ec680c5. The worker's report is filed at `state/consults/2026-11-30-a-second-save-is-announced-merge-of-pr-a-head-84de1443-worker-report.md`.
+2. **The places by hand** were the six that Amendment 9 item 4 and Amendment 10 name, and no other, by the worker's report. Over the first parent the merge changes frontends/shell/MANUAL-WALKTHROUGH.md, frontends/shell/e2e/README.md, frontends/shell/e2e/conditions-baseline.mjs, frontends/shell/e2e/conditions.mjs.
+3. **The hashes, by the custodian's script at the merge:** E-A1's block, from the line that starts `  // 1b.` to the line before `  // 2. The write`, has sha256 bafadedc8a3576d73ba23f4c8a84a3c8ec753927f971a7e128390a3a19f821eb, as Amendment 8 item 3 gives it. Row AF3a has sha256 a8ae2e5e6b1547f6fafecb847810eb62b201788533ed5060310e1cd49c0d790e with LF, as Amendment 10 item 2 gives it.
+4. **Its push runs** at 478d2222b947a9d73a23de238bc3d785ec96ce89 each ended success: 46330125762 (Ported notices, push), 46330125799 (Product CI — shell, push).
+5. **Next** (ADV-2026-11-29-28 item 5): the reviewer's narrow read of the merge; the suites that start no app at the merge's head; then the run at P in A's turn at the port.
+
+## Amendment 12 — 2026-11-30 — the custodian's: the merge's narrow read: references only
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's narrow read** of the merge at 478d2222b947a9d73a23de238bc3d785ec96ce89 is filed at `state/consults/gates/2026-11-30-a-second-save-is-announced-merge-478d2222-reviewer-narrow-read.md`. It holds, with findings 0: the six places only, each join from its sources, the block equal to Amendment 8 item 3, AF3a equal to Amendment 10 item 2, AD1 and AE2 A's, and AF2 PR A's. It is no gate verdict and takes no gate-log row.
+2. **Next** (ADV-2026-11-29-28 item 5): the suites that start no app at 478d2222b947a9d73a23de238bc3d785ec96ce89, then the run at P, then the two run parts, each with the posture sentence.
+
+Read the last amendment first.

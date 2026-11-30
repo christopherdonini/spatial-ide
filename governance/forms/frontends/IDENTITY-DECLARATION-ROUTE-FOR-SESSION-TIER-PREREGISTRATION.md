@@ -1504,3 +1504,68 @@ Read the last amendment first.
 5. **Next:** text-id's merge-in of this head, with its narrow read (ADV-2026-11-27-15 item 7). Then the run part, after the port series.
 
 Read the last amendment first.
+
+## Amendment 14 — 2026-11-29 — the custodian's: E-1's series at 7fa66a68: references only
+
+*References only. Nothing above is edited.*
+
+1. **The series** at 7fa66a68a811cc20e09bf3251d0cb34d422fc81e is filed at `state/consults/2026-11-29-identity-declaration-route-for-session-tier-e-1-series-at-7fa66a68-tester-report.md`. Its first line reads SERIES GREEN. At the head all 13 steps passed. M-E1 failed at DECLARE-SESSION', the row it was made to fail, and was reverted; the fixtures' names and sha256 are the same before and after.
+2. **Its departure:** the head's run came after one warm-up that ended at the attach wait, before any step line, and a warm start, because the target was rebuilt.
+3. **Next,** by Amendment 12 item 8 and Amendment 13 item 5: the run part, with the checks not run at the head.
+
+Read the last amendment first.
+
+## Amendment 15 — 2026-11-29 — the custodian's: the build gate's two run parts at 7fa66a68: references only
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** is filed at `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-build-gate-architect-run-part.md`. Its verdict is PASS WITH NOTES, with five findings and no Architecture, Correctness or Evidence finding. D-1 to D-3 are Documentation, must-fix before the merge, with no code change. D-4 and D-5 are records for the closing amendment.
+2. **The reviewer's run part** is filed at `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-build-gate-reviewer-run-part.md`. Its verdict is PASS WITH NOTES, with one check red, three findings and no Correctness, Evidence or Architecture finding. D-1 and D-2 are Documentation, must-fix before the merge, with no code change. N-1 is handed to the advisor.
+   - Every check that starts no app exited 0 but one: verify-mutation at base e9bd2483 exits 1, with 3 of 13 new tests naming no recorded mutation.
+   - Both run parts read those three alike under ADV-2026-11-27-15 item 6. The renamed test in `candidateColumns.test.ts` is this piece's to record, with no mutation owed. The other two came in with PR A's merge and are PR A's to record. The closing amendment records all three.
+3. **The posture** (ADV-2026-11-29-06): both run parts say "changes nothing" for (a), (b) and (c).
+4. **One place, two sets of words** (ADV-2026-11-27-10 item 2). For row AG4 of the walkthrough, the architect's D-3 and the reviewer's D-2 give different New texts, so both go to the advisor before any commit. For the comment above the identity texts in `AdmissionPanel.tsx`, the architect's D-1 and the reviewer's D-1 give the same result.
+5. **The liveness line,** which ADV-2026-11-27-15 item 1 keeps, is handed to the advisor unreworded by both run parts.
+6. **Next:** the advisor's word on items 4 and 5. Then one worker commit with D-1, the architect's D-2 and row AG4 as ruled, its push runs and a narrow read. Then the closing amendment, with the architect's D-4 and D-5 and item 2's three tests.
+
+Read the last amendment first.
+
+## Amendment 16 — 2026-11-29 — the custodian's: ADV-2026-11-29-20 filed: row AG4's words and the liveness line's comment, before the worker's commit: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-20, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-20-the-identity-route-ag4-takes-the-architects-words-the-liveness-line-stands-its-case-named-in-the-comment.md`. It answers Amendment 15 items 4 and 5.
+2. **Row AG4** takes the architect's D-3, the ruling's item 1 pair, which holds the reviewer's D-2.
+3. **The liveness line** stands unchanged (the ruling's item 2). Its case is named in the doc of `openLivenessText`, in the ruling's item 3 lines, at the place that item gives. The worker may break the lines anew, and no word changes.
+4. **Next** (the ruling's item 4): one worker commit, with D-1 (either gate's pair), the architect's D-2 in `types.ts`, the ruling's items 1 and 3, and nothing else; its push runs green; the reviewer's narrow read, with item 3 read clause by clause and the posture said again at the new head (its item 5); then the closing amendment, with the architect's D-4 and D-5 and Amendment 15 item 2's three tests.
+
+Read the last amendment first.
+
+## Amendment 17 — 2026-11-29 — the custodian's: the worker's commit 50a6b0f5 received: references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** 50a6b0f50830ad44d533fed6d8acec914b11f45e, on the branch cut/identity-declaration-route-for-session-tier, received at 2026-11-29T20:48:00Z. It holds what Amendment 16 item 4 names and nothing else: the architect's D-1 in `frontends/shell/src/admission/AdmissionPanel.tsx`, the architect's D-2 in `frontends/shell/src/skp/types.ts`, row AG4's pair in `frontends/shell/MANUAL-WALKTHROUGH.md`, and the five comment lines in the doc of `openLivenessText`. Three files, 8 lines added and 3 removed.
+2. **Next:** its push runs green; then the reviewer's narrow read (ADV-2026-11-29-20 items 4 and 5); then the closing amendment.
+
+Read the last amendment first.
+
+## Amendment 18 — 2026-11-29 — the custodian's: the push runs at 50a6b0f5 green; the worker's report filed; the narrow read dispatched: references only
+
+*References only. Nothing above is edited.*
+
+1. **The push runs** at 50a6b0f50830ad44d533fed6d8acec914b11f45e, Product CI — shell and Ported notices, ended in success.
+2. **The worker's report** is filed at `state/consults/2026-11-29-identity-declaration-route-for-session-tier-amendment-16-commit-50a6b0f5-worker-report.md`.
+3. **The reviewer's narrow read** (ADV-2026-11-29-20 items 4 and 5) was dispatched at 2026-11-29T21:22:05Z. **Next:** the closing amendment (Amendment 16 item 4).
+
+Read the last amendment first.
+
+## Amendment 19 — 2026-11-29 — the custodian's: the narrow read of 50a6b0f5 filed: references only
+
+*References only. Nothing above is edited.*
+
+1. **The read** is filed at `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-commit-50a6b0f5-reviewer-narrow-read.md`. Its first line: held; ADV-2026-11-29-20 item 3 holds clause by clause; the posture changes nothing for docs/09, for ADR-019 and ADR-020, and for the page's calls; one finding. It is no gate verdict and takes no gate-log row.
+2. **Its one finding, F-1** (Documentation, a record, no code): D-2's New as filed carries two markdown escapes that the commit drops. The read proposes a record sentence for the closing amendment.
+3. **Next** (Amendment 16 item 4): the closing amendment, with the architect's D-4 and D-5, Amendment 15 item 2's three tests, and F-1.
+
+Read the last amendment first.

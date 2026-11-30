@@ -600,3 +600,49 @@ Read the last amendment first.
 9. **Next:** Part B's brief to the worker, on this amendment.
 
 Read the last amendment first.
+
+## Amendment 18 — 2026-11-29 — the custodian's: Part B's commit at 24c8d76b with its push runs green; the third condition held; class 9's mutations seen before the commit; class 8 at the count; the two read parts next
+
+*References only. Nothing above is edited.*
+
+1. **Part B's commit** is 24c8d76b0640dd366788da990e0ad5413de995c5 on the branch, over f5b29d89: six files, 112 insertions and 40 deletions. The worker's two hand-backs, its stop on the D: floor and its report after the resume, are filed at `state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-code-worker-report.md`.
+2. **The human's third condition** (Amendment 17 item 6) held at the worker's check: the resolved graph's features are the same at the base and the head, the root `Cargo.lock` is unchanged, and the shell's `Cargo.lock` gains two lines in the shell package's own dependency list (Hand-back 2, steps 2 and 3). The reviewer's read part checks it again.
+3. **Class 9's mutations** (Amendment 17 item 3): M-U7 and M-U8 failed as ADV-2026-11-29-04 predicts, and M-U2 in its Part B form was observed. All three were observed on the working tree before the commit, in the brief's order, not at Part B's head as item 3 names; the committed `webview_chrome.rs` differs from that tree in one comment line of U-8's doc (Hand-back 2, step 8). The reviewer's read part observes the three again at 24c8d76b, so that item 3 is met as written.
+4. **Class 8 at the count** (Amendment 17 item 7): by the hand-back's count at 24c8d76b, 547 lines over 9 files, past §7's 330 lines. §7 is not edited.
+5. **The checks** in the worker's shell are in Hand-back 2's table. `npm run verify` stopped at one timeout under the shared machine's cargo lock; its file passed alone, and the four steps it skipped passed on their own. It is recorded as a run, not as a code failure.
+6. **The push runs** at 24c8d76b ended green (ADV-2026-11-28-10): Product CI — shell 46275315907, Rust fmt 46275315879, Ported notices 46275315961, Governance CI — plan, queue, site 46275315876.
+7. **Next:** the two read parts at 24c8d76b (ADV-2026-11-29-04 item 3). The reviewer's carries the feature comparison, the lockfile sentence and item 3's three mutations. The architect's carries its drafts of Amendment 2 and of item 84, the posture check made against ADV-2026-11-29-06's three things, and the ruling's item 10 question. Then the advisor rules the words once.
+
+Read the last amendment first.
+
+## Amendment 19 — 2026-11-29 — the custodian's: the reviewer's read part at 24c8d76b, ADV-2026-11-29-14 and its measurement carried; the architect's read part dispatched: references only
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's read part** at 24c8d76b0640dd366788da990e0ad5413de995c5 is filed at `state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-reviewer-read-part.md`. It gives no verdict. Its findings are EV-1 (the two dependency lines are untargeted), DOC-1 and DOC-2, and its posture lines for Part B's diff, by ADV-2026-11-29-06, say changes nothing for each of the three.
+2. **The ruling** is ADV-2026-11-29-14, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-14-the-reload-keys-ev-1-goes-to-the-human-the-architects-read-part-now-one-measurement-first.md`. EV-1 goes to the human. Until their word, no commit changes the two lines in either direction, E-1's series does not run, the words commit is not made and the piece does not leave draft (its items 1 and 2).
+3. **The measurement** of its item 4 is filed beside the read part, at `state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-windows-only-lines-measurement-worker-report.md`. By the worker's report: with the two lines under the Windows-only table in the working tree, cargo took the lockfile of 24c8d76b with --locked and left it as it stands; the host, all-targets, Linux and macOS graphs, packages and features, equal those of f5b29d89; in the Windows graph the shell's package names both crates. The file was restored and the worktree is clean at 24c8d76b. Nothing was committed, and nothing here chooses the form.
+4. **The architect's read part** at 24c8d76b was dispatched, logged at 2026-11-29T17:29:44Z, with its drafts of ADR-037's Amendment 2 and of item 84 with its comment, the posture check for the piece whole and ADV-2026-11-29-04 item 10's question; its sentences on the lockfile and on features stay open until the human's word (ADV-2026-11-29-14 item 3).
+5. **Next:** the advisor's draft for the human from the read part and the measurement (its item 5); the architect's read part; then the human's word on EV-1. DOC-1 and DOC-2 go with the words commit (its item 6).
+
+Read the last amendment first.
+
+## Amendment 20 — 2026-11-29 — the custodian's: the architect's read part at 24c8d76b filed; both read parts and the measurement to the advisor for its draft for the human: references only
+
+*References only. Nothing above is edited.*
+
+1. **The architect's read part** at 24c8d76b0640dd366788da990e0ad5413de995c5 is filed at `state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-architect-read-part.md`, logged at 2026-11-29T17:50:31Z. It gives no verdict. It drafts ADR-037's Amendment 2 and item 84 with its comment, with the sentences on the lockfile and on features left open for the human's word on EV-1 (ADV-2026-11-29-14 item 3), and answers ADV-2026-11-29-04 item 10's question.
+2. **The posture check** for the piece whole, by ADV-2026-11-29-06: the architect's says cannot say for docs/09 and changes nothing for the data plane and for the page's calls. The reviewer's read part (`state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-reviewer-read-part.md`) says changes nothing for all three, for Part B's diff. Two gates' words for one place differ, so both go to the advisor (ADV-2026-11-27-10 item 2).
+3. **Next:** the advisor's draft for the human from the two read parts and the measurement (`state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-windows-only-lines-measurement-worker-report.md`), by ADV-2026-11-29-14 item 5. The two lines, E-1's series and the words commit wait for the human's word, as Amendment 19 item 2 says.
+
+Read the last amendment first.
+
+## Amendment 21 — 2026-11-29 — the custodian's: ADV-2026-11-29-16 carried and the draft ADV-2026-11-29-15 filed for the human: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-16, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-16-the-reload-keys-the-architects-cannot-say-sends-the-piece-to-the-human-what-waits-and-what-follows-their-word.md`. It does not choose between the two gates' words on docs/09. The architect's cannot-say sends the piece to the human (ADV-2026-11-29-06 item 4).
+2. **The draft for the human** is ADV-2026-11-29-15, filed at `state/consults/2026-11-29-advisor-draft-adv-2026-11-29-15-for-the-humans-approval-the-reload-keys-lines-in-the-windows-only-table-and-the-posture-not-the-humans-words.md`, not in force. Until the human approves it, ADV-2026-11-29-14 item 2 stands: no commit changes the two lines, E-1's series does not run, the words commit is not made, and the piece stays in draft.
+3. **After their word,** the order of ADV-2026-11-29-16 runs; read it there.
+
+Read the last amendment first.

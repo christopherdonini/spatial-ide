@@ -969,3 +969,46 @@ Read the last amendment first.
 3. **Its readers:** the architect, in its posture check before the advisor's merge check; the reviewer, by hash against the approved block; the advisor, at the merge check (the ruling's item 3). §9 items 3 and 14 are read with the ruling's item 4.
 
 Read the last amendment first.
+
+## Amendment 13 — 2026-11-29 — the custodian's: the head series at 5ce0525a is not complete; ADV-2026-11-29-21 filed: one second series of three suites: references only
+
+*References only. Nothing above is edited.*
+
+1. **The head series' first part** ran at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645, at port 5180, in B's worktree with B's own target on D:. Green: `project.mjs` with E-1 PASS, and M-E1 failing E-1 as predicted, reverted with its sha256 equal; `reopen.mjs`; `second-open.mjs`; `admission-remediation.mjs`; `table.mjs` PC-E2 to PC-E4. `table.mjs` PC-E1 failed at the suite's check of its own input, with `SPATIAL_E2E_FILTER_ZONE_COUNTS` not set. `pan-anchor.mjs` and `recentre-crossing.mjs` did not run: the brief gave no command they could use. The cause is the brief.
+2. **The ruling** is ADV-2026-11-29-21, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-21-b-one-second-series-of-the-three-suites-and-a-rule-for-every-series-brief.md`. The four green suites stand and are not run again (its item 1). PC-E1 is recorded as not run and as what it printed, in one ledger line, with no investigation node (its item 2).
+3. **The second series** at 5ce0525a: `table.mjs` whole, `pan-anchor.mjs` and `recentre-crossing.mjs`, as the ruling's item 3 sets them. A warm start comes first. The zone counts are taken as that item allows. `pan-anchor.mjs` runs by its header's command, under a hard timeout from the last filed series of that suite. `recentre-crossing.mjs` runs on a measure build of 5ce0525a in B's own target on D:.
+4. **One report** (its item 5): the custodian holds the first part's hand-back and files it with the second part's, as one report, once the last suite has run. B's build gates wait for it (§10).
+5. **The series brief** holds one line for each suite §10 names: its command, where the command comes from, and what the run needs (its item 7).
+6. **Next:** the second series at the port after PR 359's measurement, in its turn with PR A's rows (its item 4); and a docs-lane node for the e2e README's missing entries, whose words go to the advisor before they are committed (its item 6).
+
+Read the last amendment first.
+
+## Amendment 14 — 2026-11-29 — the custodian's: ADV-2026-11-29-22 filed; the second series dispatched: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-22, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-22-pr-359s-first-dispatch-no-start-pan-anchor-under-timeout-900-zone-counts-from-the-filed-report.md`. Its item 2: `pan-anchor.mjs` runs as `timeout 900 node e2e/pan-anchor.mjs` from frontends/shell, after the warm start; an end by the timeout is recorded as not run, with exit code 124, and goes to the advisor before a second start. Its item 3: the zone counts come from the filed report it names, once the shared fixture's sha256 is read again.
+2. **The second series** of Amendment 13 item 3 was dispatched at 2026-11-29T20:47:02Z, at 5ce0525a, with one line for each of its three suites (ADV-2026-11-29-21 item 7).
+3. **Next:** its report, filed with the first part's as one report (Amendment 13 item 4).
+
+Read the last amendment first.
+
+## Amendment 15 — 2026-11-29 — the custodian's: the head series at 5ce0525a filed as one report; its second part green: references only
+
+*References only. Nothing above is edited.*
+
+1. **The report** is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-head-series-at-5ce0525a-tester-report.md`, its two parts as one report (Amendment 13 item 4). Part two ran green at 5ce0525a: `table.mjs` whole, 4 PASS; `pan-anchor.mjs` under `timeout 900`, 16/16 PASS with exit code 0; `recentre-crossing.mjs` on a measure build of 5ce0525a, 6/6 PASS. With part one's four green suites, each of the series' seven suites has run green once at 5ce0525a.
+2. **Two notes, no finding.** The tester reports that the warm start's scratch `LOCALAPPDATA` was not taken by the app, whose session log went to the profile's log folder. It also reports that `recentre-crossing.mjs`'s start and end images were byte-identical at this head, unlike a note in the e2e README. That note goes to the docs-lane node of ADV-2026-11-29-21 item 6, whose words go to the advisor first.
+3. **The temp folders** (ADV-2026-11-29-23 item 7): the tester reports that none of the three suites made one, and it removed nothing.
+4. **Next:** B's build gates at 5ce0525a, the architect's and the reviewer's (§10), as the Opus slots free.
+
+## Amendment 16 — 2026-11-29 — the custodian's: both run parts at 5ce0525a filed, each PASS WITH NOTES with no finding, with their gate-log rows: references only
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-architect-run-part.md`: PASS WITH NOTES, no finding, and the posture changes nothing for (a), (b) and (c) (ADV-2026-11-29-06). Its N-1 asks that the branch's CI at 5ce0525a be confirmed before the row. The custodian read the push runs at 5ce0525a by gh (ADV-2026-11-28-10): Product CI — shell 45960162267, Ported notices 45960162157, Rust fmt 45960162161 and Governance CI — plan, queue, site 45960162228, each completed with success. Its N-2, N-3 and N-4 go to the closing amendment.
+2. **The reviewer's run part** is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-reviewer-run-part.md`: PASS WITH NOTES, no finding, and the posture changes nothing for (a), (b) and (c). Every check that starts no app ended 0, but clippy, which is red only where the base is red (ADV-2026-11-27-14 item 2). Its N1, N2 and N3 go to the closing amendment.
+3. **The rows:** one gate-log row for each run part, attempt 1, each PASS WITH NOTES.
+4. **Next:** the closing amendment, with the architect's N-2 to N-4 and the reviewer's N1 to N3; then the advisor's merge check.
+
+Read the last amendment first.

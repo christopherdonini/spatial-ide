@@ -3393,3 +3393,189 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 35 — 2026-11-29 — class 9 under ADV-2026-11-29-01 items 3 and 7: K-C43's folder held open on Windows; SKP-V0 §13.3's bullet
+
+*Post-result for the piece: lead-data drafted this after K-C43's red commit a62e72d7 (Amendment 33), the correction's commits e8bee5ba and 66c94986 (Amendment 34) and the probe of ADV-2026-11-29-01 item 2 (Amendment 34 item 8). The changed K-C43 has not been committed or run. Rulings are cited by id and item. Branch lines are cited at 66c94986. Texts marked verbatim are byte-copied from the source named; everything else is lead-data's. The drafter has no hashing tool, so the custodian pins each cited span at filing.*
+
+1. **Authority and scope.**
+   - ADV-2026-11-29-01 item 3: class 9 on ADV-2026-11-28-15 item 1 (ii) and on Amendment 31 item 4's K-C43 row, whose means changes after its red commit. Its item 7: class 9 on Amendment 31 item 5's §13.3 bullet, in this amendment. Its item 1 gives the means; its item 2's probe served (Amendment 34 item 8).
+   - Files, all already in Part 1 (§2.11; Amendment 10 item 2): `kernel/tests/recovery.rs`, `kernel/src/recovery.rs` (one doc sentence) and `protocol/skp/SKP-V0.md` (one line). No file is added.
+   - No product code changes, and no wire member, capability entry, dependency, manifest or lockfile. The hold uses `std::os::windows::fs::OpenOptionsExt` with two constants as plain integers; no crate is added (I6).
+   - **Not touched:** K-C43's test function (`kernel/tests/recovery.rs`, lines 930-976 at 66c94986); S-11, `RecoveryOffer.tsx` and `RecoveryOffer.test.tsx`; every other test; the code of `walk`, `folder_names`, `unreadable_store` and `list_recoverable`.
+
+2. **K-C43's means on Windows** (ADV-2026-11-29-01 items 1 and 3).
+   - **The row's sentence on the means.** Old (verbatim, Amendment 31 item 4, K-C43's row):
+     ```text
+     To make the folder unreadable: on Windows, `icacls <store> /deny *S-1-1-0:(RD)`, removed with `/remove:d *S-1-1-0`; on Linux and macOS, mode `0o000`, restored to `0o755`.
+     ```
+     New:
+     ```text
+     To make the folder unreadable: on Windows, the test opens the store's folder itself with list access (`FILE_LIST_DIRECTORY`, `1`), share mode `0` and `FILE_FLAG_BACKUP_SEMANTICS` (`0x0200_0000`), through `std::os::windows::fs::OpenOptionsExt` with the two constants as plain integers, as `an_unlistable_directory_arms_checks_only_with_its_reason` (`engine/tests/source_watch_adapter.rs`) opens its folder; it opens it before step (3), holds the handle through step (3) and drops it before step (4); on Linux and macOS, mode `0o000`, restored to `0o755`.
+     ```
+   - **The row's sentence on the guard.** Old (verbatim, the same row):
+     ```text
+     Each status is checked, and a guard's `Drop` restores access even if the test panics, as `DenyGuard` (`kernel/tests/session_history.rs`, lines 605-629 at ffef5945) and `readable` (`kernel/tests/project_reopen.rs`, lines 1173-1192 at ffef5945) do.
+     ```
+     New:
+     ```text
+     Each status is checked: on Windows the open's result, on Linux and macOS each mode change's. On Linux and macOS a guard's `Drop` restores access even if the test panics, as `DenyGuard` (`kernel/tests/session_history.rs`, lines 605-629 at ffef5945) and `readable` (`kernel/tests/project_reopen.rs`, lines 1173-1192 at ffef5945) do. On Windows the guard holds the handle, and the handle's drop gives access back, before step (4) and even if the test panics.
+     ```
+   - **The helpers** (`kernel/tests/recovery.rs`, lines 867-919 at 66c94986). The worker may re-wrap lines for rustfmt and writes the docs in its own words.
+     - `set_readable`'s Windows form (lines 870-880) goes. Its doc (lines 867-869) keeps only its Linux and macOS sense.
+     - `set_readable`'s Unix form (lines 881-886) is unchanged.
+     - The guard `Unreadable` keeps its name, `new(&Path) -> Self` and `restore(&mut self)` on every operating system, so K-C43's body, which calls them at lines 949 and 968, is not edited. Its struct, `impl` and `Drop` (lines 888-919) become its Unix form under `#[cfg(unix)]`, with their bodies unchanged: a dropped value does not give a mode back, so the guard must set it back.
+     - Its Windows form, under `#[cfg(windows)]`:
+       ```text
+       struct Unreadable {
+           held: Option<std::fs::File>,
+       }
+
+       impl Unreadable {
+           fn new(dir: &Path) -> Self {
+               use std::os::windows::fs::OpenOptionsExt;
+               const FILE_LIST_DIRECTORY: u32 = 1;
+               const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+               let held = OpenOptions::new()
+                   .access_mode(FILE_LIST_DIRECTORY)
+                   .share_mode(0)
+                   .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+                   .open(dir)
+                   .expect("the folder was held open with share mode 0");
+               Unreadable { held: Some(held) }
+           }
+
+           fn restore(&mut self) {
+               drop(self.held.take());
+           }
+       }
+       ```
+       It needs no `Drop` of its own: the `File`'s drop closes the handle whenever the guard is dropped, in a panic too. `OpenOptions` is already imported (line 13). Its doc says three things: the folder is held open with share mode 0, so another open of it, `read_dir`'s among them, fails; this is the means of the engine test named above; and an `icacls` deny did not stop this process's own listing in the worker's shell (Amendment 33 item 4).
+   - A refused open panics at its `expect`. It is not an early return.
+
+3. **H4 and I13** (read with Amendment 31 item 8).
+   - **H4 gains one sentence:** on windows-latest and in the worker's shell on the laptop, a folder that the test process holds open with list access and share mode 0 makes `std::fs::read_dir` of it fail with a kind other than `NotFound`. Discriminator: the changed K-C43's runs, on Product CI (Rust workspace)'s windows-latest entry at the head and in the worker's shell (item 5). The probe of Amendment 34 item 8 (`Err`, kind `Uncategorized`, OS error 32) is its one observation before them, and it was made in that shell only.
+   - **H4's run at a62e72d7 stays recorded as observed** (Amendment 33 item 2): on each of the three runners the deny took, and the list of before the code answered `Ok` with no record. H4's sentence on the deny is not edited; on Windows it is no longer K-C43's means. Its Linux and macOS sentence is still the means there.
+   - **I13 reads with this:** a runner, or the worker's shell on the laptop, where the changed step (3) cannot make the folder unreadable is I13's case, and it goes to the advisor (ADV-2026-11-29-01 item 3). On Windows that is the guard's open refused, or a step (3) reply that names the record. The edit of K-C43's helpers is this amendment's, under class 9; no other existing test is edited.
+
+4. **What stays**, each checked against `kernel/tests/recovery.rs` at 66c94986.
+   - No early return on any operating system. K-C43's body (lines 931-976) holds no `cfg` and no `return`, and no helper returns early after the change.
+   - Step (3)'s assertions, lines 950-966: the `Err` match whose `Ok` arm panics (line 953); the code (line 955); the keys, exactly `["detail"]` (lines 956-957); `detail` beginning `read_dir: ` and longer than that (line 959); neither the store's path nor the record's name in `detail` (lines 960-964); `message` equal to the fourth string with `detail` (lines 965-966). The row's words for them are unchanged.
+   - The two mutations and where each fails, as the row and K-C43's doc (lines 926-929) give them: M-K43 at step (3)'s refusal assertion; M-K43-A at step (1)'s assertion (line 941).
+   - Steps (1), (2) and (4), and the row's other sentences.
+
+5. **Red before its code** (ADV-2026-11-29-01 item 4).
+   - Amendment 31 item 2's kernel change is committed, at e8bee5ba, so the changed step (3) is not red before its code. This amendment says so before the changed test's commit. No commit is reordered or removed, and a62e72d7 is as it was.
+   - **Its evidence instead:** M-K43 run in the worker's shell at the changed test's commit, failing K-C43 at step (3)'s refusal assertion with the answer of before the code, `Ok` with `records: []` and `more: false`; and K-C43 green on Product CI (Rust workspace)'s three entries at the head. ADV-2026-11-28-16 did the same for U-7.
+   - **M-K43.** Old (verbatim, `kernel/src/recovery.rs`, line 363 at 66c94986, in `walk`; it stands once in the file; leading whitespace is not part of it):
+     ```text
+     walked.unreadable = Some(e);
+     ```
+     New:
+     ```text
+     drop(e);
+     ```
+   - Under M-K43, a step (3) reply that names the record means the hold did not take. That is I13's case (item 3), not M-K43's observation.
+   - M-K43-A is not changed, and its run at 66c94986 stays recorded as observed (Amendment 34 item 3). Lead-data's draft: the worker runs it again beside M-K43 at the changed test's commit, which is then Part 1's head (Amendment 31 item 4).
+   - The helpers' change moves the panic's line, and each run names the line it printed.
+   - Until the changed test is at the head, Amendment 33 item 5 stands. The reviewer's narrow read and the run parts read a head that holds it.
+
+6. **SKP-V0 §13.3 and Amendment 31 item 9 (a)** (ADV-2026-11-29-01 item 7).
+   - Old (verbatim, `protocol/skp/SKP-V0.md`, line 1559 at 66c94986; it stands once in the file):
+     ```text
+     - **A store that cannot be read.** At a start, when the session store's folder is there and cannot be read, the list is refused `skp.session_history_unwritable`, its `detail` `read_dir: ` and the error's text: an empty list would say that no record was left out. A store whose folder is not there holds no record, and the reply is an empty list with `more` `false`.
+     ```
+     New (verbatim, ADV-2026-11-29-01 item 7's fence, byte-copied from the ruling's file):
+     ```text
+     - **A store that cannot be read.** At a start, when the session store's folder is there and cannot be read, the list is refused `skp.session_history_unwritable`, its `detail` `read_dir: ` and the error's text: an empty list would say that no record was left out. When nothing is there at the store's path, the store holds no record, and the reply is an empty list with `more` `false`.
+     ```
+   - Its first sentence is unchanged. The line after it (line 1560 at 66c94986, `Not cancellable, no progress`) stays. This text replaces the first bullet of Amendment 31 item 5's New for §13.3. ADV-2026-11-28-17 item 2's two texts (Amendment 32 items 2 and 3) stand.
+   - **Amendment 31 item 9 (a) gains, by this append:** on Windows, a file at the store's path makes `read_dir` fail with OS error 267, a kind other than `NotFound`. This rests on the red commit's hand-back (Amendment 33 item 1), from the worker's probes, whose outputs were not saved (Amendment 34 item 8). So after Amendment 31 item 2's change a start's list is refused there too, as that item says it is on Unix. SKP-V0 says nothing of a file at the store's path. The worker names the case in one sentence of `folder_names`'s doc (`kernel/src/recovery.rs`, lines 339-340 at 66c94986), in its own words; no code changes. No test asserts it.
+
+7. **The finding** (ADV-2026-11-29-01 item 5). The worker's run of K-C43 at a62e72d7 in its shell is entered in the ledger by the custodian: the test, the revision, the assertion, the run's evidence, the cause as observed, and that why it is so is not established and the worker's reading is untested. Its node is `recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell`, and it closes when K-C43 as changed here is green at Part 1's head in the worker's shell and on the three entries. The change answers it because step (3) no longer rests on an access check, and it adds no retry, wait or skip.
+
+8. **The count**, by §2.11's counting over `97e2156d...` the head. These are estimates; the worker counts before its commit (Amendment 32 item 6).
+
+| File | Group | Change (about) |
+|---|---|---|
+| `kernel/tests/recovery.rs` | kernel tests | +20 (about 12 lines removed and 32 added, in a file Part 1 creates) |
+| `kernel/src/recovery.rs` | kernel product | +2 |
+| `protocol/skp/SKP-V0.md` | protocol | 0 (an edit of a line Part 1 added) |
+
+   - From the counts at 66c94986 (Amendment 34 item 5): kernel tests about 1,319 of 1,510; kernel product about 1,442 of 1,460 (Amendment 32 item 5); protocol 325 of 330.
+   - Part 1: about 5,125 lines over 46 files, against 5,200 and 47 (Amendment 21 item 2). Not passed. No class 8. §7 is not edited.
+
+9. **Shared paths** (§2.11's table, as N-7 revises it). Named, not ruled: `protocol/skp/SKP-V0.md` is named under the relink branch and under PR 353's `protocol/` row (rule (00)). `kernel/tests/recovery.rs` and `kernel/src/recovery.rs` are not named.
+
+10. **Next:**
+    - One commit after this amendment is filed, holding the changed K-C43 helpers, `folder_names`'s doc sentence and §13.3's line.
+    - M-K43, and M-K43-A, in the worker's shell at that commit.
+    - K-C43 in the worker's shell and on the three entries of the push run.
+    - The reviewer's narrow read of the commit's code lines.
+    - Then the run parts, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 36 — 2026-11-29 — the custodian's: Amendment 35 filed and pinned (lead-data's draft; the cited spans by sha256; the finding's node)
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The draft** is filed at `state/drafts/2026-11-29-b2-piece-1c-step-3-recovery-offer-class-9-k-c43-hold-lead-data-draft.md` (25336 bytes with its frame, sha256 46ae3c085378743763a7770f7d88b7e36e22806c7de0a4e7ad20a5d4f2d0ed4e). Amendment 35 is its fenced text, with N and DATE filled.
+2. **The spans Amendment 35 marks verbatim,** checked by the custodian's script, each standing once where it names it (sha256 of the text, without the indent): Amendment 31 item 4's two sentences of K-C43's row, de90903862680e71fef201b7d35c6d51fbb52a1a634ad48e771a0fea5f388500 and f81c1e20b5cf51d2afe59d52c8edac5992fda235cfd0bc6ecfd456e9470455a5; `protocol/skp/SKP-V0.md`, line 1559 at 66c9498656d4cf67183c262070befa4007cfc650, with its line end, 85f72e52611290b90f7f03d1fae58aee430476d433de92cdc58251dfded6cb86; ADV-2026-11-29-01 item 7's fenced line, with its line end, bf88adac99c049d6bd7438de9f891ce3db7383733df48a5f07d774622a7e23be, the same bytes as Amendment 35 item 6's New; M-K43's Old, `kernel/src/recovery.rs`, line 363 at 66c9498656d4cf67183c262070befa4007cfc650.
+3. **Amendment 35 item 8's count** starts from §2.11's counting, as Amendment 19 item 4's base 97e2156d571bfa3b6cbe216eeb4f4b884ac9c58b fixes it.
+4. **The finding** (ADV-2026-11-29-01 item 5) is entered in the ledger, and its node `recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell` is in the plan.
+5. **Next:** Amendment 35 item 10.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 37 — 2026-11-29 — the custodian's: the commit of Amendment 35 item 10 at d54f74f9, the worker's report, its push runs: references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** is d54f74f9c85e117abe4759d0b2a880786247daeb on cut/b2-piece-1c-step-3-recovery-offer, from 66c9498656d4cf67183c262070befa4007cfc650, the one commit Amendment 35 item 10 names. The worker's report is filed at `state/consults/2026-11-29-b2-piece-1c-step-3-recovery-offer-k-c43-holds-the-folder-open-on-windows-worker-report.md`.
+2. **What the report says** it ran at that commit, in the worker's shell: K-C43 passing; M-K43 and M-K43-A each failing K-C43, at the step each names; the kernel and SKP tests, clippy, fmt, the shell's verify, verify-mutation and the plan job's checks, each exit code 0. Its count is 5130 lines over 46 files.
+3. **The push runs** at d54f74f9 have all ended in success, by gh run list (ADV-2026-11-28-10): Ported notices 46282750929, Rust fmt 46282750863, Governance CI — plan, queue, site 46282750872, Product CI — shell 46282750909, Product CI — Rust workspace 46282750889.
+4. **Next:** Amendment 35 item 10: the reviewer's narrow read of the commit's code lines, then the run parts, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 38 — 2026-11-29 — the custodian's: the reviewer's narrow read of d54f74f9 filed; D-1's words next: references only
+
+*References only. Nothing above is edited.*
+
+1. **The read** of d54f74f9c85e117abe4759d0b2a880786247daeb against Amendment 35, the one its item 10 places after the commit and its push runs, is filed at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-k-c43-commit-d54f74f9-reviewer-narrow-read.md`. Its first line: held; one finding. It is no gate verdict and takes no gate-log row.
+2. **Its one finding, D-1** (Documentation, to be fixed before the merge, no code change): the doc of the Windows guard in `kernel/tests/recovery.rs` says more than the hold does. The read gives the exact Old and New pair. The words are the worker's, not the human's; Amendment 35 item 2 left the doc to the worker.
+3. **Its observation,** no finding: the OS error 267 in `folder_names`'s doc rests on the red commit's filed hand-back alone, as Amendment 35 item 6 says.
+4. **Next:** one worker commit of D-1's pair, comment lines only, and nothing else; its push runs green; then the run parts at that head, with E-RECOVER last at the port (Amendment 35 item 10).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 39 — 2026-11-29 — the custodian's: the worker's commit of D-1 at 409f0c1a received: references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** 409f0c1ac20d53be8c52fca42661553aa5466145, received at 2026-11-29T21:26:17Z. It holds D-1's pair of the narrow read of d54f74f9, comment lines only, in `kernel/tests/recovery.rs`, and nothing else: one file, 4 lines added and 3 removed. Its report is filed at `state/consults/2026-11-29-b2-piece-1c-step-3-recovery-offer-amendment-38-d-1-commit-409f0c1a-worker-report.md`.
+2. **Next** (Amendment 35 item 10): its push runs green; then the run parts at that head, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 40 — 2026-11-29 — the custodian's: the push runs at 409f0c1a green: references only
+
+*References only. Nothing above is edited.*
+
+1. **The push runs** at 409f0c1ac20d53be8c52fca42661553aa5466145 ended in success: Governance CI, Product CI — shell, Product CI — Rust workspace, Rust fmt and Ported notices, read at 2026-11-29T21:42:19Z.
+2. **Next** (Amendment 35 item 10): the run parts at 409f0c1a, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.

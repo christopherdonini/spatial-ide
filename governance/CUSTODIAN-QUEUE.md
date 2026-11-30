@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `64a471c9b761f56e39b812c2801b92521c1a85a5c12977ca93b88b841e332a5e`) at `2026-11-29T14:12:08.285Z`.
+Generated from `PLAN.yaml` (sha256 `e172e28d7a38b8dd6f6ab7db5e4562d848e0a3c5b5d7613e78aa6e1f1c6f3bc0`) at `2026-11-30T02:57:37.130Z`.
 
 ## 1. Next
 
@@ -151,6 +151,13 @@ Generated from `PLAN.yaml` (sha256 `64a471c9b761f56e39b812c2801b92521c1a85a5c129
 - **identity-unusable-fixture-detail-the-engine-writes** — The wire fixture v0-error-identity_unusable-with-candidates.json carries a message and a detail the engine does not write; bring them to a refusal the engine writes, or record the fixture as made by hand (phase `prototype`) — never queued until placed
 - **reload-asking-first-or-off-in-the-installed-build** — Asking first, or switching the reload off, in the installed build: the item ADR-037 does not decide, a piece of its own built on B's head (reload-ends-the-old-pages-opens) (phase `prototype`) — never queued until placed
 - **shell-failure-that-is-not-a-typed-refusal** — What the shell does with a failure that is not a typed refusal, for every panel: its first step says what each panel does today (the recovery offer's J at its reviewer read part) (phase `prototype`) — never queued until placed
+- **recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell** — The recovery offer's K-C43 in the worker's shell on the laptop: a folder's icacls deny was set and did not stop the test's own listing (a62e72d7); on Windows the test now holds the folder open with share mode 0 (ADV-2026-11-29-01 item 5) (phase `prototype`) — never queued until placed
+- **console-measure-prime-a-describe-after-p0-at-its-fourth-run** — PR 359's MEASURE' stopped under S7 at its fourth run at 1b7c220b: a describe was recorded after P0 that the open does not explain; P0's label was behind the recorder, established by the run's own counts (ADV-2026-11-29-12 item 1) (phase `prototype`) — never queued until placed
+- **audit-normalize-comment-quotes-docs-09-for-words-it-does-not-hold** — The comment at kernel/src/permission/audit/normalize.rs:11 says docs/09 names usernames and machine identifiers, words docs/09 does not hold (ADV-2026-11-29-11 item 3, S3) (phase `prototype`) — never queued until placed
+- **m5-pr-a-c-e2-two-save-notices-at-an-open-and-save-with-no-step** — Milestone 5's PR A, C-E2 at d6c2daf6 FAIL, 7 of 12: the save raised two notices where N-4 predicted one; by the advisor's reading the second is what the app shows when the history holds no step for the open, for the reviewer to check (ADV-2026-11-29-13 items 1 and 2) (phase `prototype`) — never queued until placed
+- **m5-pr-a-c-e1-no-second-raise-after-the-pan** — Milestone 5's PR A, C-E1 at d6c2daf6 VOID: after the pan the ceiling refusal was not raised again within the step's wait; its cause not read (ADV-2026-11-29-13 items 1 and 3) (phase `prototype`) — never queued until placed
+- **saved-here-line-shows-at-a-plain-open-and-save** — The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3) (phase `prototype`) — never queued until placed
+- **engine-cancel-test-interrupt-reaches-prepare** — The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

@@ -1036,6 +1036,32 @@ Nothing above is edited.
    The merge request waits for both answers.
 4. **The closing amendment** records what the report's last list names, references and hashes only.
 
+## Amendment 10 — 2026-11-30 — the custodian's: the series at b6f021ee and its E-FL filed: references only
+
+*References only. Nothing above is edited.*
+
+1. **The series** at b6f021eed77418d05cb726f3f26103c2556e0a2b is filed at `state/consults/2026-11-29-colour-by-refill-keeps-the-view-series-at-b6f021ee-tester-report.md`. Vitest, both builds and five of the six suites passed. open-fills-fit-view refused to start at its argument check, which asks for the measure build, so no step of it ran.
+2. **ADV-2026-11-29-08** is filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-08-pr-365s-series-needs-open-fills-fit-views-one-run-on-a-measure-build-the-five-runs-stand.md`. The five runs stand, and open-fills-fit-view needs one run on a measure build.
+3. **E-FL,** that one run, on the measure build at b6f021eed77418d05cb726f3f26103c2556e0a2b, is filed at `state/consults/2026-11-29-colour-by-refill-keeps-the-view-e-fl-at-b6f021ee-tester-report.md`: PASS.
+4. **The final candidate.** By ADV-2026-11-24-10 item 9 (`state/directives/2026-11-24-advisor-ruling-adv-2026-11-24-10-colour-by-refill-the-words-approved-as-filed-ac12-gains-one-sentence-d-a1-and-d-a2-oq-1-the-final-candidate-oq-2.md`), it is the head after main has been merged in. Main has changed product code since this series' main, b9d3c7856f8199221ebb5f3329ec8682b01b5ce0. Whether these runs stand as the final candidate's went to the advisor as a question at 2026-11-30T01:01:37Z.
+5. **Next:** the advisor's answer; then the closing amendment (Amendment 9 item 4), the body, out of draft, and the advisor's merge check.
+
+## Amendment 11 — 2026-11-30 — the custodian's: ADV-2026-11-30-02 filed: references only
+
+*References only. Nothing above is edited.*
+
+1. **ADV-2026-11-30-02** is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-02-pr-365s-final-candidate-is-not-b6f021ee-the-series-runs-once-more-after-pr-363s-merge-and-a-merge-of-main.md`. It answers Amendment 10 item 4: b6f021ee is not the final candidate.
+2. **The series** (item 2): vitest, both builds and §4's six suites, with open-fills-fit-view on a measure build, run once at the head that follows PR 363's merge and a merge of main into this branch. One report.
+3. **The series at b6f021ee** stays on record as a series at a head before the final candidate (item 3). The closing amendment names both and says which one is §4's.
+4. **The order and the posture** are items 5 and 6: after PR 363's merge, main is merged in, then come the narrow read, the push runs, the series, the closing amendment, the body and out of draft. Before the advisor's merge check, the architect's security posture addendum reads this piece's own diff.
+
+## Amendment 12 — 2026-11-30 — the custodian's: the security posture's sentence: references only
+
+*References only. Nothing above is edited.*
+
+1. **The security posture's sentence** (ADV-2026-11-30-02 item 6), by the architect's read of this piece's own diff to b6f021ee, is filed at `state/consults/gates/2026-11-30-security-posture-addenda-prs-363-365-366-architect.md` under PR 365: (a) docs/09, changes nothing; (b) ADR-019 and ADR-020, changes nothing; (c) the page's calls, changes nothing. It is no gate verdict and takes no gate-log row.
+2. **The order** stays as Amendment 11 item 4 gives it: this branch takes main in after PR 363 is merged.
+
 Read the last amendment first.
 
 Nothing above is edited.
