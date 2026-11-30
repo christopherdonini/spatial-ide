@@ -26,8 +26,9 @@
 
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const CDP_PORT = Number(process.env.SPATIAL_E2E_CDP_PORT ?? 9223);
@@ -42,6 +43,36 @@ const APP_URL_PREFIX = "http://localhost:5180"; // vite.config.ts's fixed dev-se
 // for autoplay) as an unrelated side effect of turning on a debug port.
 const WRY_DEFAULT_BROWSER_ARGS =
   "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required";
+
+// The app's store (e2e/README.md, "The store of a launched app"): a launch gets a fresh LOCALAPPDATA of its own unless the word names the own store.
+export const OWN_STORE_WORD = "SPATIAL_E2E_OWN_STORE";
+export function storeForLaunch(env, { tmp = tmpdir() } = {}) {
+  if (env[OWN_STORE_WORD] === "1") return { dir: env.LOCALAPPDATA, kind: "own" };
+  const set = env.LOCALAPPDATA;
+  if (set && basename(set).startsWith("spatial-")) return { dir: set, kind: "kept" }; // a folder a suite or a tester set
+  return { dir: mkdtempSync(join(tmp, "spatial-store-")), kind: "fresh" };
+}
+export function attachRefusal(env) {
+  return env[OWN_STORE_WORD] === "1" ? null : `an app is already listening on CDP port ${CDP_PORT}, and its store cannot be known; stop it, or set ${OWN_STORE_WORD}=1 to attach to it on its own store`;
+}
+// The environment a launcher gives the app: `env` with LOCALAPPDATA the chosen folder and, for a fresh store, SPATIAL_IDE_AUDIT_LOG the file main's app would use (below) (`env` itself is not changed, so the suites' reads of the session log, which Tauri puts under the user's own folder, stay where the app writes it).
+let launchedStore = null;
+export function launchEnv(env = process.env, opts = {}) {
+  const { dir, kind } = storeForLaunch(env, opts);
+  launchedStore = dir ?? null;
+  console.log(`e2e: the launched app's store is ${dir} (${kind})`);
+  const child = { ...env };
+  if (dir !== undefined) child.LOCALAPPDATA = dir; // never the string "undefined"
+  const own = env.LOCALAPPDATA;
+  if (kind === "fresh" && !env.SPATIAL_IDE_AUDIT_LOG && own && isAbsolute(own)) child.SPATIAL_IDE_AUDIT_LOG = join(own, "spatial-ide", "audit", "publish.jsonl"); // the audit log stays the file main's app resolves (kernel resolve_log_path); not set when `own` is not a non-empty absolute path, where main's app refuses a publish and this one logs it under the fresh store (README, "The store of a launched app")
+  return child;
+}
+async function refuseAttach(browser) {
+  const why = attachRefusal(process.env);
+  if (why === null) return;
+  await browser.close().catch(() => {});
+  throw new Error(why);
+}
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -162,10 +193,12 @@ export async function attachOrLaunch({ timeoutMs = 300_000 } = {}) {
   }
 
   if (browser) {
+    await refuseAttach(browser);
     const page = await findAppPage(browser);
     return { browser, page, launched: false, stop: () => stopSession(browser, false, null) };
   }
 
+  const appEnv = launchEnv();
   const overlayPath = writeConfigOverlay();
   // `detached: true` + `child.unref()` exist for one reason: a 2026-08-12 run left node.exe hung
   // ~16h after printing its final line, because this spawn was neither detached nor unref'd -- the
@@ -193,7 +226,7 @@ export async function attachOrLaunch({ timeoutMs = 300_000 } = {}) {
   const child = spawn("npx", ["tauri", "dev", "--config", overlayPath], {
     cwd: SHELL_DIR,
     shell: process.platform === "win32",
-    env: process.env,
+    env: appEnv,
     detached: true,
     windowsHide: true,
     stdio: ["ignore", logFd, logFd],
@@ -239,7 +272,7 @@ const MEASURE_APP_URL_PREFIX = "http://tauri.localhost";
  * never `tauri dev`, never a config overlay. The CDP port is compiled in via the `measure-build`
  * cargo feature (`lib.rs`'s own `#[cfg(feature = "measure-build")]` block) and reads it from
  * `SPATIAL_E2E_CDP_PORT` at the child's own startup -- this function only needs to WAIT for the port
- * to come up, not open it, and passes the SAME env var through via `env: process.env` (this file's
+ * to come up, not open it, and passes the SAME env var through in the env it spawns with (`launchEnv()`'s copy of `process.env`, with `LOCALAPPDATA` set to the chosen store when there is one, and `SPATIAL_IDE_AUDIT_LOG` as `launchEnv` sets it) (this file's
  * own `CDP_PORT` already reads it too, so one flag governs both the harness's own attach target and
  * the spawned process's own open port).
  *
@@ -262,6 +295,7 @@ export async function attachOrLaunchExe(exePath, { timeoutMs = 300_000 } = {}) {
   }
 
   if (browser) {
+    await refuseAttach(browser);
     const page = await findAppPage(browser, MEASURE_APP_URL_PREFIX);
     return { browser, page, launched: false, stop: () => stopSession(browser, false, null) };
   }
@@ -270,12 +304,13 @@ export async function attachOrLaunchExe(exePath, { timeoutMs = 300_000 } = {}) {
     throw new Error(`attachOrLaunchExe: exe not found at ${exePath} -- run "npm run build:measure" first`);
   }
 
+  const appEnv = launchEnv();
   mkdirSync(OUT_DIR, { recursive: true });
   const logFd = openSync(join(OUT_DIR, "measure-app.log"), "a");
   const child = spawn(exePath, [], {
     cwd: dirname(exePath),
     shell: false,
-    env: process.env,
+    env: appEnv,
     detached: true,
     windowsHide: true,
     stdio: ["ignore", logFd, logFd],
@@ -330,7 +365,7 @@ export async function attachSecondApp(dataFolder, { exePath, timeoutMs = 120_000
 
   mkdirSync(OUT_DIR, { recursive: true });
   const logFd = openSync(join(OUT_DIR, "second-app.log"), "a");
-  const env = { ...process.env, WEBVIEW2_USER_DATA_FOLDER: dataFolder };
+  const env = { ...process.env, ...(launchedStore ? { LOCALAPPDATA: launchedStore } : {}), WEBVIEW2_USER_DATA_FOLDER: dataFolder };
   delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
   const child = spawn(exe, [], { cwd: join(SHELL_DIR, "src-tauri"), shell: false, env, detached: true, windowsHide: true, stdio: ["ignore", logFd, logFd] });
   const spawnErrorPromise = new Promise((_resolve, reject) => {
