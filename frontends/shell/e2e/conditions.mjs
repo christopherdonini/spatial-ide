@@ -2,25 +2,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// E2E (SHELL-MIGRATION-MILESTONE-5-PREREGISTRATION.md section 4, C-E2 as Amendments 2, 4 and 12 leave it, with step 1b of A's second-save form): the shipped candidate arm's real-app proof of seam 8, on real WebView2,
+// E2E (SHELL-MIGRATION-MILESTONE-5-PREREGISTRATION.md section 4, C-E2 as Amendments 2, 4, 12 and 26 leave it, with step 1b of A's second-save form): the shipped candidate arm's real-app proof of seam 8, on real WebView2,
 // run as `node e2e/conditions.mjs` from frontends/shell. WRITTEN, NOT RUN, by the build that added it: the run is the tester's.
 // The fixture is a scratch copy of `100k-happy-path.parquet`, made by the manual-walkthrough fixture generator into this checkout's target/fixtures/manual-walkthrough;
 // `--fixture <path>` names another copy of the same file. The copy is hashed before and after the run (a write here is an mtime touch only). The app's store is a scratch LOCALAPPDATA.
 // The arm is the shipped one: `getResidencyArm()` is read back as "candidate" before the first `openPath`, and `setResidencyArm` is never called.
 //
 // Steps (the section's C-E2 row):
-//   1. open the copy; save through `e2eSaveProjectToFolder` into a new folder under the run's TMP: the strip's top is a `.save-notice`, the save notices hold one line, that begins with the owner's
-//      `SAVED_NOTICE` (read from `src/project/saveProject.ts` by name, as `project.mjs` reads S18) and ends with a time in brackets as `HH:MM:SS`, matched by pattern, and S-3 is absent (Amendment 4's N-4: exactly one notice here);
+//   1. open the copy; save through `e2eSaveProjectToFolder` into a new folder under the run's TMP: the strip's top is a `.save-notice`, the save notices are exactly (Amendment 26, C-E2-1)
+//      `SAVED_NOTICE` then `MARK_WITHHELD_NOTICE` (each read from `src/project/saveProject.ts` by name, as `project.mjs` reads S18), the first ending with a time in brackets as `HH:MM:SS`, matched by pattern, and S-3 reads 1 (Amendment 26, C-E2-2, over Amendment 4's N-4);
 //   1b. save again once the page's clock has passed into a later second than its reading after step 1: the first line's element is no longer connected, the strip's top `.save-notice` carries the alert role and its text differs from step 1's line, and no `.condition-occurrences` stands;
-//   2. write to the copy (an mtime touch with its sha256 unchanged, as `source-watch-idle.mjs:446-458`) and pan (H7): the top is session ended with S-3 at 1;
-//   3. S-3 opens Problems, which lists the top row and the `.save-notice` row; `.canvas-session-ended` and each `.save-notice` are each once in the DOM;
+//   2. write to the copy (an mtime touch with its sha256 unchanged, as `source-watch-idle.mjs:446-458`) and pan (H7): the top is session ended with S-3 at 2 (Amendment 26, C-E2-2);
+//   3. S-3 opens Problems, which lists the top row and the two `.save-notice` rows, SAVED then WITHHELD (Amendment 26, C-E2-2); `.canvas-session-ended` and each `.save-notice` are each once in the DOM;
 //      no `.canvas-refusal` holds an `.admission-refusal-code` and none stands that is not a notice (no viewport-refusal and no stream-terminal condition: H7);
-//   4. reopen the copy. Once the reopen is admitted, wait within WAIT_TIMEOUT_MS for session ended and the save notice to go; if either still stands at that bound the step FAILS.
+//   4. reopen the copy. Once the reopen is admitted, wait within WAIT_TIMEOUT_MS for session ended and the save notices to go; if any still stands at that bound the step FAILS.
 //      Then PASS on S-4; any other reading FAILS.
-// Exit 0 all PASS; 1 a check failed (step 4's wait for the old conditions included); 2 VOID (a precondition failed: the arm, the fixture, any other wait that timed out).
+// Exit 0 all PASS; 1 a check failed (step 4's wait for the old conditions included); 2 VOID (the arm, the fixture, any other wait that timed out, any other `throw new Void` below, an app already listening on the CDP port, or a fatal error).
 // What this does not prove: any docs/08 figure, macOS or Linux, the baseline arm (that is `conditions-baseline.mjs`), or a timing. Waits are harness bounds on readiness (ADR-018).
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, utimesSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +37,7 @@ const argv = process.argv.slice(2);
 const fixtureAt = argv.indexOf("--fixture");
 const FIXTURE = fixtureAt !== -1 ? argv[fixtureAt + 1] : join(HERE, "..", "..", "..", "target", "fixtures", "manual-walkthrough", "100k-happy-path.parquet");
 const SAVE_PROJECT_SOURCE = join(HERE, "..", "src", "project", "saveProject.ts");
+const OUT_DIR = join(HERE, "out");
 const MOUNT_READY_TIMEOUT_MS = 90_000;
 const WAIT_TIMEOUT_MS = 60_000;
 const PAN_PX = 120; // CSS px of pointer travel, in 12 steps
@@ -75,11 +76,11 @@ const settle = async (consoleHandle, what, quietMs = 2000) => {
   if (!outcome.settled) throw new Void(`the render trace was not quiet for ${quietMs}ms within 120000ms (${what})`);
 };
 
-/** `SAVED_NOTICE`'s text, read from the exported constant's own source by its name (`project.mjs`'s `s18Text`). */
-function savedNoticeText() {
+/** An exported notice's text (`SAVED_NOTICE`, `MARK_WITHHELD_NOTICE`), read from the constant's own source by its name (`project.mjs`'s `s18Text`). */
+function noticeText(name) {
   const source = readFileSync(SAVE_PROJECT_SOURCE, "utf8");
-  const found = /export const SAVED_NOTICE =\s*("(?:[^"\\]|\\.)*");/.exec(source);
-  if (found === null) throw new Void(`${SAVE_PROJECT_SOURCE} holds no exported SAVED_NOTICE constant`);
+  const found = new RegExp(`export const ${name} =\\s*("(?:[^"\\\\]|\\\\.)*");`).exec(source);
+  if (found === null) throw new Void(`${SAVE_PROJECT_SOURCE} holds no exported ${name} constant`);
   return JSON.parse(found[1]);
 }
 /** A save's first line as the saver builds it: `SAVED_NOTICE`'s words, then ` (HH:MM:SS)`. The time is matched by its form and never by a literal. */
@@ -126,17 +127,18 @@ async function run(page, consoleHandle, copy) {
   if (opened?.kind !== "admitted") throw new Void(`openPath did not admit the copy: ${JSON.stringify(opened)}`);
   await settle(consoleHandle, "after the open");
 
-  // 1. The save: a notice, and nothing else.
+  // 1. The save: SAVED_NOTICE then MARK_WITHHELD_NOTICE, and nothing else (Amendment 26, C-E2-1).
   const folder = join(TEMP_BASE, `spatial-conditions-save-${Date.now()}`);
   mkdirSync(folder, { recursive: true });
   const asked = await page.evaluate((f) => window.__SPATIAL_E2E__.e2eSaveProjectToFolder(f), folder);
   if (asked !== "asked") throw new Void(`e2eSaveProjectToFolder answered ${JSON.stringify(asked)}, expected "asked"`);
-  const saved = savedNoticeText();
+  const saved = noticeText("SAVED_NOTICE");
+  const withheld = noticeText("MARK_WITHHELD_NOTICE");
   const afterSave = await waitFor("the save notices", () => read(page), (r) => r.saveNotices.some((text) => isSavedLine(text, saved)));
   record("the strip's top is a .save-notice", afterSave.topClasses?.split(" ").includes("save-notice") === true, `the strip's first element has the classes ${JSON.stringify(afterSave.topClasses)}`);
   record("the top carries the alert role", afterSave.topAlert === "alert", `role ${JSON.stringify(afterSave.topAlert)}`);
-  record("the save notices hold one line: SAVED_NOTICE, then the time in brackets as HH:MM:SS (N-4: exactly one notice)", afterSave.saveNotices.length === 1 && isSavedLine(afterSave.saveNotices[0], saved), JSON.stringify(afterSave.saveNotices));
-  record("S-3 is absent", afterSave.othersText === null, `the strip's button reads ${JSON.stringify(afterSave.othersText)}`);
+  record("the save notices are exactly two: a SAVED_NOTICE line with the time in brackets as HH:MM:SS, then MARK_WITHHELD_NOTICE (Amendment 26, C-E2-1)", afterSave.saveNotices.length === 2 && isSavedLine(afterSave.saveNotices[0], saved) && afterSave.saveNotices[1] === withheld, JSON.stringify(afterSave.saveNotices));
+  record("S-3 reads 1 more in Problems", afterSave.othersText === MORE_IN_PROBLEMS(1), `the strip's button reads ${JSON.stringify(afterSave.othersText)}`);
 
   // 1b. E-A1, a second save is announced: save again, and what the strip shows is a new element whose text differs from the first save's line.
   // The first wait is a harness bound on readiness, not a timing: the page's clock must read a whole second past its own first reading, which follows step 1's.
@@ -176,16 +178,17 @@ async function run(page, consoleHandle, copy) {
   await pan(page);
   const ended = await waitFor("session ended in the strip", () => read(page), (r) => r.sessionEnded >= 1 && r.othersText !== null);
   record("the top is session ended, with the alert role through the owner's block", ended.topClasses?.split(" ").includes("canvas-session-ended") === true, `the strip's first element has the classes ${JSON.stringify(ended.topClasses)}`);
-  record("S-3 reads 1 more in Problems", ended.othersText === MORE_IN_PROBLEMS(1), `the button reads ${JSON.stringify(ended.othersText)}`);
+  record("S-3 reads 2 more in Problems", ended.othersText === MORE_IN_PROBLEMS(2), `the button reads ${JSON.stringify(ended.othersText)}`);
   record("no viewport-refusal and no stream-terminal condition (H7)", ended.refusalCodes === 0 && ended.plainRefusals === 0, `.admission-refusal-code ${ended.refusalCodes}, refusals that are not notices ${ended.plainRefusals}`);
 
   // 3. S-3 opens Problems.
   await page.click("button.attention-others");
   const open = await waitFor("the Problems tab", () => read(page), (r) => r.problemsSelected && r.rows.length > 0);
   record("S-3 opened Problems", open.problemsSelected, "the Problems tab is selected");
-  record("Problems lists the top row and the .save-notice row", open.rows.length === 2 && open.rows[0].top && !open.rows[0].owner && open.rows[0].text === SHOWN_ABOVE && !open.rows[1].top && open.rows[1].saveNotices === 1, JSON.stringify(open.rows));
+  const [placeholder, savedRow, withheldRow] = open.rows;
+  record("Problems lists the top placeholder, then the SAVED and the WITHHELD .save-notice rows (Amendment 26, C-E2-2)", open.rows.length === 3 && placeholder.top && !placeholder.owner && placeholder.text === SHOWN_ABOVE && !savedRow.top && savedRow.saveNotices === 1 && savedRow.text.includes(saved) && !withheldRow.top && withheldRow.saveNotices === 1 && withheldRow.text.includes(withheld), JSON.stringify(open.rows));
   record(".canvas-session-ended is once in the DOM", open.sessionEnded === 1, `${open.sessionEnded}`);
-  record("each .save-notice is once in the DOM", open.saveNotices.length === 1 && open.saveNotices[0] === afterSecondSave.text && isSavedLine(open.saveNotices[0], saved), JSON.stringify(open.saveNotices));
+  record("each .save-notice is once in the DOM: exactly two, a saved line equal to step 1b's second line, then MARK_WITHHELD_NOTICE", open.saveNotices.length === 2 && open.saveNotices[0] === afterSecondSave.text && isSavedLine(open.saveNotices[0], saved) && open.saveNotices[1] === withheld, JSON.stringify(open.saveNotices));
 
   // 4. The reopen: a successful open of the copy, and S-4 shows.
   const reopened = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), copy);
@@ -238,9 +241,18 @@ async function main() {
   } catch (e) {
     if (!(e instanceof Void)) { console.error("conditions.mjs fatal:", e?.stack ?? e); voided = `fatal: ${e?.message ?? e}`; } else voided = e.message;
   } finally {
+    // Amendment 26, C-E-K: the render trace is written in this `finally`, at every end that `run` returns or throws to it and at no other (a run stopped from outside writes none), as `console.mjs` keeps its ledger; a failure to write it is logged, never thrown; nothing asserts on the file.
+    try {
+      mkdirSync(OUT_DIR, { recursive: true });
+      const tracePath = join(OUT_DIR, `conditions-render-trace-${Date.now()}.json`);
+      writeFileSync(tracePath, JSON.stringify({ renderTrace: consoleHandle.renderTrace() }, null, 2));
+      console.log(`the render trace is kept: ${tracePath}`);
+    } catch (e) {
+      console.error(`conditions: failed to write the render trace: ${e.message}`);
+    }
     consoleHandle.dispose();
     await session.stop().catch(() => {});
-    console.log(`the scratch store, with the session log, is kept: ${SCRATCH}`);
+    console.log(`the scratch store (the app's data store) is kept: ${SCRATCH}; this suite reads no session log`);
   }
   if (voided) { console.log(`\nVOID  ${voided} -- not a PASS (checks recorded before it: ${results.length})`); process.exit(2); }
   const failed = results.filter((r) => !r.ok);
