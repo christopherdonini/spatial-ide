@@ -29,7 +29,7 @@
 // ## Audit-log determinism
 //
 // Reads back `SPATIAL_IDE_AUDIT_LOG` if the invoking environment set one (a temp path, for
-// isolation), else the default under the store the launch gave the app (`lib.mjs`'s `appStoreDir()`; `kernel/src/permission/audit/log.rs::resolve_log_path`'s
+// isolation), else the real per-user default (`kernel/src/permission/audit/log.rs::resolve_log_path`'s
 // own Windows branch, mirrored below) -- either way, only correct against a FRESHLY LAUNCHED app,
 // because an already-running instance this script merely attaches to was started with whatever
 // environment IT had, not this process's. `main()` below refuses to proceed if `attachOrLaunch`
@@ -60,7 +60,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { attachOrLaunch, attachConsole, appStoreDir, CDP_PORT } from "./lib.mjs";
+import { attachOrLaunch, attachConsole, CDP_PORT } from "./lib.mjs";
 import { beginStep, elapsedTail, ExportInconclusive, initTtl, pairEvaluate } from "./exportElapsed.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -182,13 +182,13 @@ async function waitForHook(page, hookName, timeoutMs = 20_000) {
 function resolveAuditLogPath() {
   if (process.env.SPATIAL_IDE_AUDIT_LOG) return process.env.SPATIAL_IDE_AUDIT_LOG;
   if (process.platform === "win32") {
-    if (!appStoreDir()) {
+    if (!process.env.LOCALAPPDATA) {
       throw new Error(
         "resolveAuditLogPath: SPATIAL_IDE_AUDIT_LOG is unset and LOCALAPPDATA is unset -- cannot " +
           "locate the real audit log"
       );
     }
-    return join(appStoreDir(), "spatial-ide", "audit", "publish.jsonl");
+    return join(process.env.LOCALAPPDATA, "spatial-ide", "audit", "publish.jsonl");
   }
   const xdg = process.env.XDG_DATA_HOME;
   const home = process.env.HOME;

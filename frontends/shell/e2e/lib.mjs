@@ -28,7 +28,7 @@ import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const CDP_PORT = Number(process.env.SPATIAL_E2E_CDP_PORT ?? 9223);
@@ -63,11 +63,9 @@ export function launchEnv(env = process.env, opts = {}) {
   console.log(`e2e: the launched app's store is ${dir} (${kind})`);
   const child = { ...env };
   if (dir !== undefined) child.LOCALAPPDATA = dir; // never the string "undefined"
+  const own = env.LOCALAPPDATA;
+  if (kind === "fresh" && !env.SPATIAL_IDE_AUDIT_LOG && own && isAbsolute(own)) child.SPATIAL_IDE_AUDIT_LOG = join(own, "spatial-ide", "audit", "publish.jsonl"); // the audit log stays the own file, as on main
   return child;
-}
-/** The folder the app's store is under: the one the last launch chose, else (an attach) the variable. The publish audit log is read from here. */
-export function appStoreDir(env = process.env) {
-  return launchedStore ?? env.LOCALAPPDATA;
 }
 async function refuseAttach(browser) {
   const why = attachRefusal(process.env);

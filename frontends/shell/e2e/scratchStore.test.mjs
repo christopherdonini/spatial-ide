@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
-import { OWN_STORE_WORD, appStoreDir, attachRefusal, launchEnv, storeForLaunch } from "./lib.mjs";
+import { OWN_STORE_WORD, attachRefusal, launchEnv, storeForLaunch } from "./lib.mjs";
 
 const OWN = "C:\\Users\\someone\\AppData\\Local";
 const base = mkdtempSync(join(tmpdir(), "spatial-scratch-test-"));
@@ -48,9 +48,21 @@ test("the_launcher_gives_the_app_the_chosen_store_and_leaves_the_environment", (
   assert.equal(dirname(child.LOCALAPPDATA), base);
   assert.equal(child.KEEP, "x");
   assert.equal(env.LOCALAPPDATA, OWN); // the suites' own reads of the environment (the session log) stay where the app writes
-  assert.equal(appStoreDir(env), child.LOCALAPPDATA); // the publish audit log is read from the app's store
   assert.equal("LOCALAPPDATA" in launchEnv({ [OWN_STORE_WORD]: "1" }, { tmp: base }), false); // never the string "undefined"
   const src = readFileSync(new URL("./lib.mjs", import.meta.url), "utf8"); // both launchers spawn with it
   assert.equal(src.match(/const appEnv = launchEnv\(\);/g)?.length, 2);
   assert.equal(src.match(/env: appEnv,/g)?.length, 2);
+});
+
+const OWN_LOG = join(OWN, "spatial-ide", "audit", "publish.jsonl");
+
+test("a_fresh_store_keeps_the_own_audit_log", () => {
+  const child = launchEnv({ LOCALAPPDATA: OWN }, { tmp: base });
+  assert.notEqual(child.LOCALAPPDATA, OWN);
+  assert.equal(child.SPATIAL_IDE_AUDIT_LOG, OWN_LOG);
+});
+
+test("a_set_audit_log_is_kept", () => {
+  const set = join(base, "mine.jsonl");
+  assert.equal(launchEnv({ LOCALAPPDATA: OWN, SPATIAL_IDE_AUDIT_LOG: set }, { tmp: base }).SPATIAL_IDE_AUDIT_LOG, set);
 });
