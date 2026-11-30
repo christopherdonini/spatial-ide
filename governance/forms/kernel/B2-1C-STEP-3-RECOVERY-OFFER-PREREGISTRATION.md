@@ -3608,3 +3608,23 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 43 — 2026-11-30 — the custodian's: the reviewer's narrow read of the merge held: references only
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** of the merge commit e164b31ac2a1efdf866da7445e650a12a94a89f5 is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-e164b31a-reviewer-narrow-read.md`. By it:
+   - the README's resolution holds on each of ADV-2026-11-30-24 item 7's four points;
+   - the files git merged without a conflict lost or doubled no line;
+   - the piece's own diff is unchanged;
+   - no launch in the merged tree reaches the user's own store unless the command sets `SPATIAL_E2E_OWN_STORE=1` (item 9);
+   - the posture's three answers are `changes nothing`.
+2. **Its findings:**
+   - **F1** (Evidence): console's REGRESS' step starts two suites that attach to console's app. The store node's code refuses an attach without the word, so the step fails by construction where the base can be green. It goes to the advisor before the series (ADV-2026-11-30-23 item 4).
+   - **F2 and F3** (Documentation): words of the scratch-store section, which is main's. On the branch they would make it a section both sides changed (ADV-2026-11-30-24 item 8), so they go to the advisor for the S3 node on main.
+   - **F4** (Correctness of test code): in conditions-baseline, a file of milestone 5's PR A in the piece's base. It is for the series' reading and for PR A's owner.
+3. **Next:** the series by Amendment 41 item 3, after the advisor's word on F1.
+
+Read the last amendment first.
+
+Nothing above is edited.
