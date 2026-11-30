@@ -64,3 +64,13 @@ Out-of-scope: ADR none; security none -- test code only, the standard library, n
 8. **For the merge request,** the gate names two things for the advisor.
    - An edge where the harness differs from main: a command that clears LOCALAPPDATA, or that sets SPATIAL_IDE_AUDIT_LOG empty. There, main's app refuses the publish, and the harness's app records it in the scratch store or in the user's own store.
    - One refuter of the sentence for (a): a reading by the human that the session history is a docs/09 log whose home must be the user's own store.
+
+## Amendment 5 — 2026-11-30 — The merge
+
+*Written by the custodian. References only. Nothing above is edited.*
+
+1. **Merged:** PR 374 at 15e321acee7e95e51b0808a0206b19c8da69bf5c, by the merge commit 9295f1bef4f9631a2fa05c7c49819673e6c5236f, by GitHub. The advisor's verdict is MERGE, filed at `state/consults/merge-checks/PR-374-15e321acee7e.md`, and the ruling that follows is ADV-2026-11-30-23, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-23-pr-374-merged-the-recovery-offer-goes-on-suites-on-their-own-stores-the-s3-follow-up-node.md`.
+2. **Main's runs at the merge:** Exposure scan 46519327485, Pages — plan, site, deploy 46519327378, Ported notices 46519327487, Product CI — shell 46519328022, each success.
+3. **The posture's one refuter,** the human's own reading of the session history, stays open for the human (ADV-2026-11-30-23 item 2).
+4. **What the gate named and did not block on** goes to the S3 node e2e-harness-scratch-store-follow-ups (its item 5).
+5. **The closing removal:** the worktree D:/wt/scratchstore and its target were removed, as logged at 2026-11-30T22:09:46Z. The logs in D:/wt-data/scratchstore stay.
