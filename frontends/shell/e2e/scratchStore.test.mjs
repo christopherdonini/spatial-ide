@@ -3,11 +3,11 @@
 
 // Plain Node test of lib.mjs's choice of the launched app's store (E2E-SUITES-RUN-ON-A-SCRATCH-STORE-BY-THEIR-OWN-CODE-PREREGISTRATION.md, Change): `npm run test:scratch-store`, part of `npm run verify`. No app is launched.
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
-import { OWN_STORE_WORD, attachRefusal, storeForLaunch } from "./lib.mjs";
+import { OWN_STORE_WORD, appStoreDir, attachRefusal, launchEnv, storeForLaunch } from "./lib.mjs";
 
 const OWN = "C:\\Users\\someone\\AppData\\Local";
 const base = mkdtempSync(join(tmpdir(), "spatial-scratch-test-"));
@@ -40,4 +40,17 @@ test("the_own_store_only_by_the_word", () => {
 test("an_app_already_listening_is_not_attached_without_the_word", () => {
   assert.match(attachRefusal({ LOCALAPPDATA: OWN }), new RegExp(OWN_STORE_WORD));
   assert.equal(attachRefusal({ LOCALAPPDATA: OWN, [OWN_STORE_WORD]: "1" }), null);
+});
+
+test("the_launcher_gives_the_app_the_chosen_store_and_leaves_the_environment", () => {
+  const env = { LOCALAPPDATA: OWN, KEEP: "x" };
+  const child = launchEnv(env, { tmp: base });
+  assert.equal(dirname(child.LOCALAPPDATA), base);
+  assert.equal(child.KEEP, "x");
+  assert.equal(env.LOCALAPPDATA, OWN); // the suites' own reads of the environment (the session log) stay where the app writes
+  assert.equal(appStoreDir(env), child.LOCALAPPDATA); // the publish audit log is read from the app's store
+  assert.equal("LOCALAPPDATA" in launchEnv({ [OWN_STORE_WORD]: "1" }, { tmp: base }), false); // never the string "undefined"
+  const src = readFileSync(new URL("./lib.mjs", import.meta.url), "utf8"); // both launchers spawn with it
+  assert.equal(src.match(/const appEnv = launchEnv\(\);/g)?.length, 2);
+  assert.equal(src.match(/env: appEnv,/g)?.length, 2);
 });

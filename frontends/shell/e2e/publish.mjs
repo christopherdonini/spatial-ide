@@ -60,7 +60,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { attachOrLaunch, attachConsole, CDP_PORT } from "./lib.mjs";
+import { attachOrLaunch, attachConsole, appStoreDir, CDP_PORT } from "./lib.mjs";
 import { beginStep, elapsedTail, ExportInconclusive, initTtl, pairEvaluate } from "./exportElapsed.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -182,13 +182,13 @@ async function waitForHook(page, hookName, timeoutMs = 20_000) {
 function resolveAuditLogPath() {
   if (process.env.SPATIAL_IDE_AUDIT_LOG) return process.env.SPATIAL_IDE_AUDIT_LOG;
   if (process.platform === "win32") {
-    if (!process.env.LOCALAPPDATA) {
+    if (!appStoreDir()) {
       throw new Error(
         "resolveAuditLogPath: SPATIAL_IDE_AUDIT_LOG is unset and LOCALAPPDATA is unset -- cannot " +
           "locate the real audit log"
       );
     }
-    return join(process.env.LOCALAPPDATA, "spatial-ide", "audit", "publish.jsonl");
+    return join(appStoreDir(), "spatial-ide", "audit", "publish.jsonl");
   }
   const xdg = process.env.XDG_DATA_HOME;
   const home = process.env.HOME;

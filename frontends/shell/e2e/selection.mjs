@@ -75,6 +75,7 @@ import {
   hoverIdAfterBarrier,
   MAX_ZOOM_NOTCHES,
   ZOOM_NOTCH_DELTA_Y,
+  appStoreDir,
 } from "./lib.mjs";
 import { beginStep, elapsedTail, ExportInconclusive, initTtl, pairEvaluate, pairRead } from "./exportElapsed.mjs";
 
@@ -114,7 +115,7 @@ const readExportUi = (page) =>
   }));
 
 function auditRecords(tag) {
-  const log = process.env.SPATIAL_IDE_AUDIT_LOG ?? join(process.env.LOCALAPPDATA ?? "", "spatial-ide", "audit", "publish.jsonl");
+  const log = process.env.SPATIAL_IDE_AUDIT_LOG ?? join(appStoreDir() ?? "", "spatial-ide", "audit", "publish.jsonl");
   if (!existsSync(log)) return `no audit log at ${log}`;
   const records = readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
   const intent = records.find((r) => r.phase === "intent" && typeof r.destination === "string" && r.destination.includes(tag));

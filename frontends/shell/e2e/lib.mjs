@@ -55,10 +55,19 @@ export function storeForLaunch(env, { tmp = tmpdir() } = {}) {
 export function attachRefusal(env) {
   return env[OWN_STORE_WORD] === "1" ? null : `an app is already listening on CDP port ${CDP_PORT}, and its store cannot be known; stop it, or set ${OWN_STORE_WORD}=1 to attach to it on its own store`;
 }
-function chooseStore() {
-  const { dir, kind } = storeForLaunch(process.env);
-  process.env.LOCALAPPDATA = dir; // the suite's own reads of LOCALAPPDATA, after the launch, follow it
+// The environment a launcher gives the app: `env` with LOCALAPPDATA the chosen folder (`env` itself is not changed, so the suites' reads of the session log, which Tauri puts under the user's own folder, stay where the app writes it).
+let launchedStore = null;
+export function launchEnv(env = process.env, opts = {}) {
+  const { dir, kind } = storeForLaunch(env, opts);
+  launchedStore = dir ?? null;
   console.log(`e2e: the launched app's store is ${dir} (${kind})`);
+  const child = { ...env };
+  if (dir !== undefined) child.LOCALAPPDATA = dir; // never the string "undefined"
+  return child;
+}
+/** The folder the app's store is under: the one the last launch chose, else (an attach) the variable. The publish audit log is read from here. */
+export function appStoreDir(env = process.env) {
+  return launchedStore ?? env.LOCALAPPDATA;
 }
 async function refuseAttach(browser) {
   const why = attachRefusal(process.env);
@@ -191,7 +200,7 @@ export async function attachOrLaunch({ timeoutMs = 300_000 } = {}) {
     return { browser, page, launched: false, stop: () => stopSession(browser, false, null) };
   }
 
-  chooseStore();
+  const appEnv = launchEnv();
   const overlayPath = writeConfigOverlay();
   // `detached: true` + `child.unref()` exist for one reason: a 2026-08-12 run left node.exe hung
   // ~16h after printing its final line, because this spawn was neither detached nor unref'd -- the
@@ -219,7 +228,7 @@ export async function attachOrLaunch({ timeoutMs = 300_000 } = {}) {
   const child = spawn("npx", ["tauri", "dev", "--config", overlayPath], {
     cwd: SHELL_DIR,
     shell: process.platform === "win32",
-    env: process.env,
+    env: appEnv,
     detached: true,
     windowsHide: true,
     stdio: ["ignore", logFd, logFd],
@@ -297,13 +306,13 @@ export async function attachOrLaunchExe(exePath, { timeoutMs = 300_000 } = {}) {
     throw new Error(`attachOrLaunchExe: exe not found at ${exePath} -- run "npm run build:measure" first`);
   }
 
-  chooseStore();
+  const appEnv = launchEnv();
   mkdirSync(OUT_DIR, { recursive: true });
   const logFd = openSync(join(OUT_DIR, "measure-app.log"), "a");
   const child = spawn(exePath, [], {
     cwd: dirname(exePath),
     shell: false,
-    env: process.env,
+    env: appEnv,
     detached: true,
     windowsHide: true,
     stdio: ["ignore", logFd, logFd],
@@ -358,7 +367,7 @@ export async function attachSecondApp(dataFolder, { exePath, timeoutMs = 120_000
 
   mkdirSync(OUT_DIR, { recursive: true });
   const logFd = openSync(join(OUT_DIR, "second-app.log"), "a");
-  const env = { ...process.env, WEBVIEW2_USER_DATA_FOLDER: dataFolder };
+  const env = { ...process.env, ...(launchedStore ? { LOCALAPPDATA: launchedStore } : {}), WEBVIEW2_USER_DATA_FOLDER: dataFolder };
   delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
   const child = spawn(exe, [], { cwd: join(SHELL_DIR, "src-tauri"), shell: false, env, detached: true, windowsHide: true, stdio: ["ignore", logFd, logFd] });
   const spawnErrorPromise = new Promise((_resolve, reject) => {
