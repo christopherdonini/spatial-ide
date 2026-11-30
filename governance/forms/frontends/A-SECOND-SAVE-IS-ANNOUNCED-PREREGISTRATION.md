@@ -693,4 +693,14 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 4. **A conflict at any place beyond the six** stops the worker, and it goes to the advisor (its item 4).
 5. **The statement** on PR A's words commit is filed at `state/consults/gates/2026-11-29-shell-migration-milestone-5-pr-a-words-commit-84de1443-reviewer-statement.md` (milestone 5's Amendment 33), so A's merge of that head may start (ADV-2026-11-29-28 items 4 and 5). Next: the merge by a worker; its push runs; the reviewer's narrow read of the merge; the suites that start no app at the merge's head; then the run at P in A's turn at the port.
 
+## Amendment 11 — 2026-11-30 — the custodian's: A's merge of PR A's head at 478d2222: references and hashes only
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The merge commit** is 478d2222b947a9d73a23de238bc3d785ec96ce89 on cut/a-second-save-is-announced. Its first parent is 38e9209db45d9b00063b2801381554d57f330fa7 and its second is PR A's head 84de1443e0a7eff97bfbe8ee2c7dbc064ec680c5. The worker's report is filed at `state/consults/2026-11-30-a-second-save-is-announced-merge-of-pr-a-head-84de1443-worker-report.md`.
+2. **The places by hand** were the six that Amendment 9 item 4 and Amendment 10 name, and no other, by the worker's report. Over the first parent the merge changes frontends/shell/MANUAL-WALKTHROUGH.md, frontends/shell/e2e/README.md, frontends/shell/e2e/conditions-baseline.mjs, frontends/shell/e2e/conditions.mjs.
+3. **The hashes, by the custodian's script at the merge:** E-A1's block, from the line that starts `  // 1b.` to the line before `  // 2. The write`, has sha256 bafadedc8a3576d73ba23f4c8a84a3c8ec753927f971a7e128390a3a19f821eb, as Amendment 8 item 3 gives it. Row AF3a has sha256 a8ae2e5e6b1547f6fafecb847810eb62b201788533ed5060310e1cd49c0d790e with LF, as Amendment 10 item 2 gives it.
+4. **Its push runs** at 478d2222b947a9d73a23de238bc3d785ec96ce89 each ended success: 46330125762 (Ported notices, push), 46330125799 (Product CI — shell, push).
+5. **Next** (ADV-2026-11-29-28 item 5): the reviewer's narrow read of the merge; the suites that start no app at the merge's head; then the run at P in A's turn at the port.
+
 Read the last amendment first.

@@ -1464,6 +1464,18 @@ A change of two phrases of item 67 after the result, because the result showed t
 4. **D2, the record:** in Amendment 17 item 2's first sub-bullet, "§5's lines" reads "§2.4's lines", as the commit message of 85b60b05 has it.
 5. **Next:** commit 5 and its push runs; the body; out of draft; the advisor's merge check.
 
+### Amendment 20 — 2026-11-30 — the closing amendment: references and hashes only
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The commits** on cut/console-stream-lane from base B, first parent only, oldest first, each by its full id: 03bb2e0e370c37167e51a453a8735037b84df4c5, 4eae8c9ce481cdd14319c1adebe20dd18dd5ec0d, 1d20b313dbd3ed625cf02575e7d24a1240a31b8a, 12251bc8850127b72a9fb2b5fce63c33ef2d7075, 8b8c38815a5fbc1e41e392366784a7c1c51a5783, 1b7c220b9f102088132ced998cfaaa32f1d04610, d8f127a8143b32e89a539bce147015d891d24b7b, f2788aa54b82d7ebea37cabb44084492e85ea8fb, edb4e0962972c5b4ffbbf89d23c4c0b09ad08d5a, 85b60b05e54e1f4f0923a26833b1c00cfabfb41c, 1e46d08ba89ffd53a9d59fa8ffda0e17e860fa65. The last two are commit 4 (Amendment 17) and commit 5.
+2. **The gates.** The gate log holds 11 rows for node console-stream-lane-limitation-67, the last dated 2026-11-27 with the verdict PASS. After it, with no row of their own: MEASURE' at edb4e0962972c5b4ffbbf89d23c4c0b09ad08d5a (`state/consults/gates/2026-11-29-console-stream-lane-measure-prime-at-edb4e096-tester-report.md`) and the reviewer's recompute (`state/consults/gates/2026-11-29-console-stream-lane-measure-prime-at-edb4e096-reviewer-recompute.md`); the architect's security posture addendum at edb4e096 (`state/consults/gates/2026-11-29-security-posture-addendum-pr-359-at-edb4e096-architect.md`); and the reviewer's narrow read of commit 4 at 85b60b05e54e1f4f0923a26833b1c00cfabfb41c (`state/consults/gates/2026-11-30-console-stream-lane-commit-4-85b60b05-reviewer-narrow-read.md`, Amendment 19).
+3. **Commit 5** is 1e46d08ba89ffd53a9d59fa8ffda0e17e860fa65. It changes one line of KNOWN-LIMITATIONS.md, line 527, by the narrow read's D1, words only, under AUTONOMY §31 (d), with no re-gate (Amendment 19 item 3). Line 527 at commit 5 has sha256 edd30c1bb8a3d813ffc9ad0e935900748d291460272d6a196f0f6da60e0c9f76 with LF. D2 is read as Amendment 19 item 4 gives it.
+4. **Its runs** at 1e46d08ba89ffd53a9d59fa8ffda0e17e860fa65 each ended success: 46328700526 (Ported notices, push), 46328707999 (Ported notices, pull_request), 46328708006 (DCO sign-off, pull_request), 46328708023 (Product CI — shell, pull_request), 46328708038 (Exposure scan, pull_request).
+5. **The body** lists the commits and commit 5's words: 4191 bytes, sha256 b7c08697478164aa2e13bc75469d2640749cdd54e48d70581e04716743056aae, equal to the live body when read by `gh pr view`. The pull request was taken out of draft at 2026-11-30T00:40:51Z.
+6. **The security posture's sentence** is Amendment 19 item 2's: (a), (b) and (c) each change nothing.
+7. **The merge** waits for the advisor's merge check. No merge waits for the tag (ADV-2026-11-27-02).
+
 Read the last amendment first.
 
 Nothing above is edited.
