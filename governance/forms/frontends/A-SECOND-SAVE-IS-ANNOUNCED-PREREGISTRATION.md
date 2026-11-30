@@ -683,4 +683,14 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 - `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md:42-43` @ dbd115b1: 5fa6b7ec3cda2e9ea3f368ff173dec5f01660a0840c77b83fa3f08df646f876c
 - Item 5's block, `conditions.mjs` lines 141 to 171 at 38e9209db45d9b00063b2801381554d57f330fa7, the recompute that item 5 owes before filing: bafadedc8a3576d73ba23f4c8a84a3c8ec753927f971a7e128390a3a19f821eb, equal to Amendment 8 item 3's.
 
+## Amendment 10 — 2026-11-30 — the custodian's: ADV-2026-11-30-01, walkthrough row AF3a a sixth place of the merge, before the merge commit: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-30-01 is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-01-as-merge-of-pr-as-head-walkthrough-row-af3a-joined-as-proposed-a-sixth-place-that-needs-a-hand.md`. In A's merge of PR A's head 84de1443e0a7eff97bfbe8ee2c7dbc064ec680c5, row AF3a of `frontends/shell/MANUAL-WALKTHROUGH.md`, which both PR A and A change, is a sixth place that needs a hand, beside the five of Amendment 9 item 4 (its items 1 and 4).
+2. **The merged row** is PR A's row at 84de1443 with A's two replacements of 65981cb7 applied, each Old once, and nothing else changed (its item 1). Its item 2 gives the two sentences as they then read. By the custodian's script, the two replacements turn the row at d6c2daf6 into A's row at 38e9209d byte for byte. Applied to PR A's row, they give a row in which each of item 2's sentences stands once, and whose sha256, with LF, is a8ae2e5e6b1547f6fafecb847810eb62b201788533ed5060310e1cd49c0d790e.
+3. **The narrow read of the merge** checks that row by byte. It also says that rows AD1 and AE2 are A's, as git takes them, and that row AF2 is PR A's (its item 3).
+4. **A conflict at any place beyond the six** stops the worker, and it goes to the advisor (its item 4).
+5. **The statement** on PR A's words commit is filed at `state/consults/gates/2026-11-29-shell-migration-milestone-5-pr-a-words-commit-84de1443-reviewer-statement.md` (milestone 5's Amendment 33), so A's merge of that head may start (ADV-2026-11-29-28 items 4 and 5). Next: the merge by a worker; its push runs; the reviewer's narrow read of the merge; the suites that start no app at the merge's head; then the run at P in A's turn at the port.
+
 Read the last amendment first.

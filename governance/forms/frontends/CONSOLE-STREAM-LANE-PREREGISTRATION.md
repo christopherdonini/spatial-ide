@@ -1454,6 +1454,16 @@ A change of two phrases of item 67 after the result, because the result showed t
 2. **ADV-2026-11-29-29** is filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-29-pr-359-the-reviewer-says-the-posture-sentence-at-85b60b05-and-answers-the-addendums-other-reading.md`. The reviewer's narrow read of commit 4 also says the security posture's sentence for the piece at 85b60b05: for each of (a), (b) and (c) of ADV-2026-11-29-06 item 2, changes nothing, changes, or cannot say. Under (a) it answers by its own reading the reading that the posture addendum (`state/consults/gates/2026-11-29-security-posture-addendum-pr-359-at-edb4e096-architect.md`) names and does not rule. It makes no run.
 3. **Next** (Amendment 16 item 7; ADV-2026-11-29-29 item 4): that narrow read. If it says "changes nothing" for all three, the body, out of draft and the advisor's merge check follow. If it says "changes" or "cannot say" for any, it goes to the advisor at once, and nothing of PR 359 merges before the human's word.
 
+### Amendment 19 — 2026-11-30 — the custodian's: the reviewer's narrow read of commit 4 at 85b60b05, with the security posture's sentence: references only
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** of commit 4 (Amendment 16 item 7) is filed at `state/consults/gates/2026-11-30-console-stream-lane-commit-4-85b60b05-reviewer-narrow-read.md`. Commit 4 holds against rule W with step 6: ⟨H⟩, ⟨FIGURE⟩ and ⟨FRACTION⟩ agree, K1 and K2 are byte-equal, and K3 meets its list. It is no gate verdict and takes no gate-log row.
+2. **The security posture's sentence** at 85b60b05 (ADV-2026-11-29-29): (a) docs/09, changes nothing; (b) ADR-019 and ADR-020, changes nothing; (c) the page's calls, changes nothing. On the reading the addendum names and does not rule, the reviewer answers no: the Console is not the log that docs/09's Posture sentence asks for, and the read says what would refute that. These go to the advisor's merge check. The read's note for the advisor's digest goes in the daily batch.
+3. **D1,** words only, in item 67's comment line: the read's Old and New are applied by the custodian's script as commit 5, which changes no code line. The PR body lists the words (AUTONOMY §31). After it, Amendment 17's "K3 is the draft's line, byte for byte" holds of 85b60b05 only.
+4. **D2, the record:** in Amendment 17 item 2's first sub-bullet, "§5's lines" reads "§2.4's lines", as the commit message of 85b60b05 has it.
+5. **Next:** commit 5 and its push runs; the body; out of draft; the advisor's merge check.
+
 Read the last amendment first.
 
 Nothing above is edited.
