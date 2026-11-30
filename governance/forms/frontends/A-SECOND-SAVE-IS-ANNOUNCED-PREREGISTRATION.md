@@ -710,4 +710,14 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 1. **The reviewer's narrow read** of the merge at 478d2222b947a9d73a23de238bc3d785ec96ce89 is filed at `state/consults/gates/2026-11-30-a-second-save-is-announced-merge-478d2222-reviewer-narrow-read.md`. It holds, with findings 0: the six places only, each join from its sources, the block equal to Amendment 8 item 3, AF3a equal to Amendment 10 item 2, AD1 and AE2 A's, and AF2 PR A's. It is no gate verdict and takes no gate-log row.
 2. **Next** (ADV-2026-11-29-28 item 5): the suites that start no app at 478d2222b947a9d73a23de238bc3d785ec96ce89, then the run at P, then the two run parts, each with the posture sentence.
 
+## Amendment 13 — 2026-11-30 — the custodian's: the suites that start no app at 478d2222, read under ADV-2026-11-30-05 item 2, and the run at P: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-30-05 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-05-room-on-c-the-red-in-as-engine-suite-is-a-finding-the-warm-up-stands.md`), item 2.
+2. **The suites that start no app** at 478d2222b947a9d73a23de238bc3d785ec96ce89 are reported at `state/consults/2026-11-30-a-second-save-is-announced-no-app-suites-at-478d2222-tester-report.md`. Their one red is the engine's lib test `an_in_flight_query_is_interrupted_not_merely_flagged`, in an engine suite of 490 passed and 1 failed. A's diff changes nothing under `engine/`. The ruling reads the red as a finding, held by the plan's node `engine-cancel-test-interrupt-reaches-prepare`, and nothing of these suites is run again. By the ruling, Amendment 9 item 4's line on the suites that start no app before the run at P is read as met for A in this case.
+3. **The run at P,** conditions.mjs at 478d2222b947a9d73a23de238bc3d785ec96ce89, ran once: GREEN, 15 checks PASS with E-A1's three among them, exit code 0, one start with no warm-up, the fixture's sha256 unchanged. The report is filed at `state/consults/2026-11-30-a-second-save-is-announced-run-at-p-478d2222-tester-report.md`.
+4. **The closing amendment** gives the engine suite as it ended, 490 passed and 1 failed, with the node's id (ADV-2026-11-30-05 item 2).
+5. **Next** (Amendment 12 item 2): the two run parts, each with the posture sentence.
+
 Read the last amendment first.
