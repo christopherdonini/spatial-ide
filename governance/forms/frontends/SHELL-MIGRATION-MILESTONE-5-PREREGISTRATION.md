@@ -2486,4 +2486,12 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 3. **In place of the early word** (the ruling), two reads that are not the checks: the advisor's read by git that no non-merge commit of either branch lacks a sign-off line; and the custodian's run of `profile-path-scan.mjs --range` from main's head 2719d985 to each head, clean for both: PR A's range read 38 commits, 5585 added lines and 19 path names, and A's read 48 commits, 5815 added lines and 19 path names. The checks run on each pull request when its branch takes main in at its turn.
 4. **PR A's head series** is read against the base series at 6bc40126, and PR A takes main in once, at its turn (the ruling).
 
+## Amendment 38 — 2026-11-30 — the custodian's: PR A's base series, part one, and ADV-2026-11-30-14: references only
+
+*References only. Nothing above is edited.*
+
+1. **The base series, part one,** at 6bc401267d2ea4532215397b79264869b4c83570, is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-a-base-series-at-6bc40126-tester-report.md`, sha256 43b92785f5db53116cb6b9824fc31887c7f9fb67122de387c7245b9a67dc4fab. Of the 26, 23 suites ran green, the two instruments ran and exited 0 with no verdict line, and `table` did not run, for want of its oracle.
+2. **The ruling** is ADV-2026-11-30-14 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-14-pr-as-series-colour-refill-not-one-of-them-table-at-base-and-head-with-its-oracle-pr-365-takes-the-port.md`). Each of PR A's base and head series is 26 of the re-sweep's 27: `colour-refill` runs at PR A's final candidate (its item 1). `table` runs at the base, as part two, and inside the head series, with the oracle of the filed report named in part one (its item 2). The order at the port is PR 365's series at 129fe697, then `table` at the base, then PR A's head series, the same 25 and `table` (its item 3). The reports name the two instruments apart from the suites (its item 4).
+3. **The base's worktree and target,** D:/wt/m5a-base and D:/wt/m5a-base-target, stay until `table` has run there.
+
 Read the last amendment first.
