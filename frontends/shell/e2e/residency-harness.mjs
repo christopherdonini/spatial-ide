@@ -103,7 +103,8 @@ const MOUNT_READY_TIMEOUT_MS = 90_000;
 // the full account of why this became the PRIMARY session-log-path source). `null` if
 // `LOCALAPPDATA` is unset in this environment -- `resolveSessionLogPathFromAppLogDir`'s own null
 // handling covers that case honestly rather than throwing at module load.
-const APP_LOG_DIR =
+// Read at each call, not at import: lib.mjs's launch gives the run a scratch LOCALAPPDATA (e2e/README.md, scratch store).
+const appLogDir = () =>
   process.env.LOCALAPPDATA != null ? join(process.env.LOCALAPPDATA, "dev.spatialide.shell", "logs") : null;
 
 const FIXTURE_FILTER_ZONED = "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\filter-zoned.parquet";
@@ -208,6 +209,7 @@ function resolveSessionLogPathFromAppLogDir(launchEpochMs) {
   // Computed first, unconditionally: every return path below carries the SAME threshold this call
   // actually used, even the two that never reach a directory listing at all.
   const thresholdSeconds = sessionLogThresholdSeconds(launchEpochMs);
+  const APP_LOG_DIR = appLogDir();
   if (!APP_LOG_DIR) {
     return {
       path: null,

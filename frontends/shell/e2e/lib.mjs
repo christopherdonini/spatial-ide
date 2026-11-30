@@ -26,8 +26,9 @@
 
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const CDP_PORT = Number(process.env.SPATIAL_E2E_CDP_PORT ?? 9223);
@@ -42,6 +43,29 @@ const APP_URL_PREFIX = "http://localhost:5180"; // vite.config.ts's fixed dev-se
 // for autoplay) as an unrelated side effect of turning on a debug port.
 const WRY_DEFAULT_BROWSER_ARGS =
   "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required";
+
+// The app's store (e2e/README.md, "The store of a launched app"): a launch gets a fresh LOCALAPPDATA of its own unless the word names the own store.
+export const OWN_STORE_WORD = "SPATIAL_E2E_OWN_STORE";
+export function storeForLaunch(env, { tmp = tmpdir() } = {}) {
+  if (env[OWN_STORE_WORD] === "1") return { dir: env.LOCALAPPDATA, kind: "own" };
+  const set = env.LOCALAPPDATA;
+  if (set && basename(set).startsWith("spatial-")) return { dir: set, kind: "kept" }; // a folder a suite or a tester set
+  return { dir: mkdtempSync(join(tmp, "spatial-store-")), kind: "fresh" };
+}
+export function attachRefusal(env) {
+  return env[OWN_STORE_WORD] === "1" ? null : `an app is already listening on CDP port ${CDP_PORT}, and its store cannot be known; stop it, or set ${OWN_STORE_WORD}=1 to attach to it on its own store`;
+}
+function chooseStore() {
+  const { dir, kind } = storeForLaunch(process.env);
+  process.env.LOCALAPPDATA = dir; // the suite's own reads of LOCALAPPDATA, after the launch, follow it
+  console.log(`e2e: the launched app's store is ${dir} (${kind})`);
+}
+async function refuseAttach(browser) {
+  const why = attachRefusal(process.env);
+  if (why === null) return;
+  await browser.close().catch(() => {});
+  throw new Error(why);
+}
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -162,10 +186,12 @@ export async function attachOrLaunch({ timeoutMs = 300_000 } = {}) {
   }
 
   if (browser) {
+    await refuseAttach(browser);
     const page = await findAppPage(browser);
     return { browser, page, launched: false, stop: () => stopSession(browser, false, null) };
   }
 
+  chooseStore();
   const overlayPath = writeConfigOverlay();
   // `detached: true` + `child.unref()` exist for one reason: a 2026-08-12 run left node.exe hung
   // ~16h after printing its final line, because this spawn was neither detached nor unref'd -- the
@@ -262,6 +288,7 @@ export async function attachOrLaunchExe(exePath, { timeoutMs = 300_000 } = {}) {
   }
 
   if (browser) {
+    await refuseAttach(browser);
     const page = await findAppPage(browser, MEASURE_APP_URL_PREFIX);
     return { browser, page, launched: false, stop: () => stopSession(browser, false, null) };
   }
@@ -270,6 +297,7 @@ export async function attachOrLaunchExe(exePath, { timeoutMs = 300_000 } = {}) {
     throw new Error(`attachOrLaunchExe: exe not found at ${exePath} -- run "npm run build:measure" first`);
   }
 
+  chooseStore();
   mkdirSync(OUT_DIR, { recursive: true });
   const logFd = openSync(join(OUT_DIR, "measure-app.log"), "a");
   const child = spawn(exePath, [], {
