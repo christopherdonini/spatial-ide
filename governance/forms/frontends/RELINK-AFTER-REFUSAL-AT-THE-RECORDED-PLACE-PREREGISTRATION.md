@@ -818,6 +818,17 @@ Nothing above is edited.
 6. **The security posture's sentence** (ADV-2026-11-30-02 item 6), by the architect's read of this piece's own diff from 26fe5604 to ae751e7e, is filed at `state/consults/gates/2026-11-30-security-posture-addenda-prs-363-365-366-architect.md`: (a) docs/09, changes nothing; (b) ADR-019 and ADR-020, changes nothing; (c) the page's calls, changes nothing. Its (a) names another reading, which it does not rule, and that reading goes to the advisor with the merge request.
 7. **Next:** the advisor's merge check of ae751e7eab0a4541dd94c701b2bc299cdd2e09c6.
 
+## Amendment 8 — 2026-11-30 — the custodian's: E-REOPEN at ae751e7e, and the two posture reads (ADV-2026-11-30-04 item 4; ADV-2026-11-30-06): references only
+
+*Written by the custodian. References only. Nothing above is edited.*
+
+1. **The rulings.** ADV-2026-11-30-04 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-04-pr-363-the-reopen-suite-runs-once-and-the-reviewer-says-the-posture-sentence-before-the-merge-check.md`) items 2 to 4, and ADV-2026-11-30-06 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-06-pr-363s-security-posture-both-gates-sentences-stand-the-difference-goes-to-the-human.md`).
+2. **E-REOPEN** ran once at ae751e7eab0a4541dd94c701b2bc299cdd2e09c6, at the port: green, exit 0, its eleven steps R1 to R10 and E-CHANGED each PASS, with R10 among them, in one start with no warm-up; the fixtures unchanged. The report is filed at `state/consults/2026-11-30-relink-after-refusal-e-reopen-at-ae751e7e-tester-report.md`.
+3. **K-F1** takes no run of its own (ADV-2026-11-30-04 item 2); the push runs at ae751e7e are those of Amendment 7 item 5. Part AE is the operator's, at a sitting. S-1 rests on nothing main changed.
+4. **The posture.** The reviewer's read is filed at `state/consults/gates/2026-11-30-relink-after-refusal-security-posture-at-ae751e7e-reviewer.md`: (a), (b) and (c), changes nothing. The architect's addendum (`state/consults/gates/2026-11-30-security-posture-addenda-prs-363-365-366-architect.md`, Amendment 7 item 6) says the same. Both stand (ADV-2026-11-30-06 item 1).
+5. **Where they differ,** in one line: if item 69's check were counted under docs/09, the reviewer says (a) would read "changes" and the architect says "changes nothing"; that reading is the human's (ADV-2026-11-30-06 items 2 and 3).
+6. **Next:** the advisor's merge check of ae751e7eab0a4541dd94c701b2bc299cdd2e09c6.
+
 Read the last amendment first.
 
 Nothing above is edited.
