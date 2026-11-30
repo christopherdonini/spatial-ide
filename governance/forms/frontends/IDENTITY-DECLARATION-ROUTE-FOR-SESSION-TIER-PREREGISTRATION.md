@@ -1568,4 +1568,86 @@ Read the last amendment first.
 2. **Its one finding, F-1** (Documentation, a record, no code): D-2's New as filed carries two markdown escapes that the commit drops. The read proposes a record sentence for the closing amendment.
 3. **Next** (Amendment 16 item 4): the closing amendment, with the architect's D-4 and D-5, Amendment 15 item 2's three tests, and F-1.
 
+## Amendment 20 — 2026-11-30 — the custodian's closing amendment, written after both build gates' run parts and the narrow read of 50a6b0f5 were seen: references and hashes only
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The head** is 50a6b0f50830ad44d533fed6d8acec914b11f45e, on origin, over the recorded base e9bd248359fc9276f7fb94a3108b319ada561120. Its first-parent commits, oldest first: f716d819, 721ee81c, 8db7a6ed, ca29d32c, 767033a2 (the build, Amendment 8); 912b3a2c (the words commit, Amendment 9); 09dfe6b1, the merge of PR A's head d6c2daf6 with parents 912b3a2c and d6c2daf6 (Amendment 10); 7fa66a68 (the correction, Amendment 13); and 50a6b0f5 (Amendment 17). No pull request is open for the branch.
+2. **The gates.** The build gate's run parts at 7fa66a68 are gate-log rows 933 (architect) and 934 (reviewer), each PASS WITH NOTES (Amendment 15). The read parts at 09dfe6b1 take no row (Amendment 12). The reviewer's narrow read of 50a6b0f5 held, and takes no row (Amendment 19).
+3. **The evidence,** each by path, the commit that filed it and its sha256:
+   1. `state/consults/2026-11-26-identity-declaration-route-for-session-tier-build-worker-report.md`, filed at be8341717d139e383f0d968d95d63bd7ec91fe3c, sha256 c832acacb53fb14f008c1b3d80a866f3571d2d187ff7e205b33c0d638b59769f.
+   2. `state/consults/gates/2026-11-27-identity-declaration-route-for-session-tier-build-gate-architect-read-part.md`, filed at 0851d0455a9e5181002e9c3094a7ba7f02a3029d, sha256 c46c325508b9d738d5128bee11d14ae808c1af461a8cfbc75b971a16469b1c08.
+   3. `state/consults/gates/2026-11-27-identity-declaration-route-for-session-tier-build-gate-reviewer-read-part.md`, filed at 7d27fa7674449a440170c83cc31cb602006c11de, sha256 703889639f358260a63b512f0a9537fbe83a3275aada51771a81f6939b4bfd91.
+   4. `state/consults/2026-11-27-identity-declaration-route-for-session-tier-correction-worker-report.md`, filed at a0aaa767a035548fb9a1007796ec765c544e6365, sha256 8eddc2040827abc4017da4910845dc5716d9847f5013017121ceaf052d20faf9.
+   5. `state/consults/2026-11-29-identity-declaration-route-for-session-tier-e-1-series-at-7fa66a68-tester-report.md`, filed at 8fe5a0f2770d72fd261f13f4447204a857b86523, sha256 e90d29ecb774537b3dba88cdf8e3fb44cab5ddae8658ac30e17926bbb0b2f96c.
+   6. `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-build-gate-architect-run-part.md`, filed at 4ceaba8f323fae0c6028a3fe0cc3673d75f4cef9, sha256 411049a76656de53864b3367806600275ac0b7f7d01e823391f9dd4e33e275a8.
+   7. `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-build-gate-reviewer-run-part.md`, filed at 4ceaba8f323fae0c6028a3fe0cc3673d75f4cef9, sha256 ddeed06965fe77adc880eb635ce7174dffbf42154f9673a475aa1ce239eb66ec.
+   8. `state/consults/2026-11-29-identity-declaration-route-for-session-tier-amendment-16-commit-50a6b0f5-worker-report.md`, filed at 3d8951d895cc413327f7de7472d375802dbdfafe, sha256 740c08875566a3088f69ae51a2aa56b3cd413bd8289032190b973209b0ef67c7.
+   9. `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-commit-50a6b0f5-reviewer-narrow-read.md`, filed at c50764a717e6308376334e158de6e3d2c99b0483, sha256 09d5139a002fe61f35fec1e85d961de11e21540e0516d5ae28f076b9b6e8ebf5.
+4. **The runs.** E-1's series at 7fa66a68 is SERIES GREEN: all 13 steps passed, and M-E1 failed at DECLARE-SESSION' and was reverted (Amendment 14, evidence 5). 50a6b0f5 changes comments, a type's doc, and row AG4 of the walkthrough, so no suite ran again at it; the narrow read covers it (Amendment 19).
+5. **verify-mutation, test by test** (Amendment 12 item 6; Amendment 15 item 2; the architect's D-4, at lines 96 to 100 of evidence 6, sha256 c342da293ef478c58a9642a45cab8dda38ba28b47d67d6a560c9c4503adb7cc4).
+   - **The run cited.** `node scripts/plan/verify-mutation.mjs --base e9bd248359fc9276f7fb94a3108b319ada561120 --head 7fa66a68a811cc20e09bf3251d0cb34d422fc81e`, the reviewer's check rp-11, exit 1, "3 of 13 new test(s) have no recorded mutation naming them" (evidence 7, line 65, sha256 8ae7e78d224f759b31133f9e3aa2b27f48cfdbef3ecdc0569db3ba4da97a77e5). The tool was the one in the tree at 7fa66a68: blob 5053612d0358, last changed in commit 7d24ed155a120556d6e726eea68237409270d975 (line 68, sha256 d6754823a2a0bdf21dcfbf5c6d4220d50c11cc33b827a3c8ce46cfa9aac77907). It is cited as the tool's output, not as an observation.
+   - **Amendment 13 item 3's figure,** 38 of 111, came from the correction worker's run with base 0bcf5434, not the recorded base. It names neither the tool's commit nor the base. The run above replaces it.
+   - **W-1 and W-2** show their mutations. M-W1 and M-W2 were observed by the reviewer's read part at 09dfe6b1 (evidence 3).
+   - **The renamed test in `candidateColumns.test.ts`** is this piece's to record. It is Amendment 5 item 8's rename with its assertion unchanged, so no mutation is owed for it (evidence 6, line 38, sha256 133e9b0dab5ea535ce34663feb53da6fd40dceed0953bfca3af2a17346381af8).
+   - **The tests in `App.lateResult.test.tsx` and `conditions.test.ts`** came in with PR A's head d6c2daf6 by the merge 09dfe6b1, which carried PR A's change only (Amendment 10 item 2). They are PR A's to record (line 39, sha256 6e1934b110ec078ef69acb33e97ac38237878cb16bf3e6cde47a616c0ffe9cc2).
+6. **E-1 at P0 was not observed** (the architect's D-5, at lines 102 to 105 of evidence 6, sha256 eb7c4b92d2b7c1a3afe98f2c6fbcd191aa92326a255468476b6eb7a813f5f7d5). The build worker wrote E-1 at P0 and did not run it (evidence 1), so §4's P0 failure for E-1 is recorded here as not observed. In its place: M-E1 at 7fa66a68 failed at the step's decisive assertion (evidence 5), and a missing control fails by name in the suite's own check, the failure that P0 would have shown. This amendment does not say that P0 behaved as §4 says for every test.
+7. **F-1** (the narrow read, Amendment 19 item 2). The reviewer proposed the record at line 146 of evidence 9 (sha256 816dabd93c001ecb3dea85a97da24f1ade886096a6c4f1280f3922c1a21ac8b8). Its words, with one change, the cited path given from its folder so that it is not read as a cite on main: D-2's New as filed (architect run part, §5 D-2) carries a backslash before each of its two inner backticks, as markdown escapes; commit 50a6b0f5 sets it with both backslashes removed, and `types.ts` line 147 in `frontends/shell/src/skp` @ 50a6b0f5 equals that text byte for byte.
+8. **Class 8: the count** (Amendment 9 item 6; Amendment 10 item 3). §7's counting command at e9bd2483...50a6b0f5 gives 999 added and 193 deleted over 48 files. Less `git diff 912b3a2c204ac6613c10e75f09c39fb29663671c 09dfe6b1de7b8b602ef4d67efa41a7d8e36ddcf9`, PR A's lines, file by file, this piece's own count is **1048 lines (868 added, 180 deleted) over 44 files**.
+   - Against §7's 650 lines over 38 files: 398 lines and 6 files over. Against the prediction, about 908 over 44 (Amendment 5 item 12) with about 2 more for row I8 (Amendment 9 item 3), so about 910: about 138 lines above, and the files as predicted. §7's line is not edited.
+   - **Where the lines sit, file by file.** The form estimates by file only for the files Amendment 2 and Amendment 5 name. Six of them are estimated whole, and they come to 60 lines against about 67. For the other files the form's estimates are by kind (§7's literal, wire member, shell code, tests and words, and Amendment 2 item 7's lines), so the lines above the prediction lie among those 38 files and cannot be placed in one of them by the form's figures. Every file's count is below, largest first:
+
+   | File | Added | Deleted | Lines | The form's estimate for the file |
+   |---|---|---|---|---|
+   | `kernel/tests/skp_admission_remediation.rs` | 172 | 1 | 173 | about 65, Amendment 5's share |
+   | `engine/src/identity.rs` | 105 | 25 | 130 | about 60, Amendment 5's share |
+   | `frontends/shell/src/admission/AdmissionPanel.test.ts` | 125 | 2 | 127 | by kind only (§7, Amendment 2 item 7) |
+   | `frontends/shell/src/admission/AdmissionPanel.tsx` | 81 | 9 | 90 | by kind only (§7, Amendment 2 item 7) |
+   | `frontends/shell/e2e/admission-remediation.mjs` | 73 | 1 | 74 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/conformance/fixtures/refusals-any-layer.json` | 26 | 26 | 52 | by kind only (§7, Amendment 2 item 7) |
+   | `docs/adr/ADR-016-stable-feature-identity-admission.md` | 47 | 0 | 47 | about 30 (Amendment 2) and about 24 (Amendment 5): about 54, the whole |
+   | `protocol/skp/tests/conformance/fixtures/refusals-at-deserialize.json` | 22 | 22 | 44 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/conformance/fixtures/requests-accept.json` | 19 | 19 | 38 | by kind only (§7, Amendment 2 item 7) |
+   | `frontends/shell/MANUAL-WALKTHROUGH.md` | 33 | 2 | 35 | about 2 (row I4), Amendment 5's share, and about 2 (row I8), Amendment 9's |
+   | `frontends/shell/src/admission/IdentityDeclarationForm.tsx` | 16 | 14 | 30 | about 16, Amendment 5's share |
+   | `protocol/skp/SKP-V0.md` | 21 | 8 | 29 | about 10, Amendment 5's share |
+   | `protocol/skp/tests/fixtures.rs` | 13 | 11 | 24 | about 3, Amendment 5's share |
+   | `frontends/shell/src/skp/__tests__/fixtures.test.ts` | 21 | 1 | 22 | by kind only (§7, Amendment 2 item 7) |
+   | `frontends/shell/e2e/README.md` | 14 | 0 | 14 | by kind only (§7, Amendment 2 item 7) |
+   | `frontends/shell/src/admission/admitDataset.test.ts` | 6 | 6 | 12 | by kind only (§7, Amendment 2 item 7) |
+   | `frontends/shell/src/skp/client.test.ts` | 5 | 5 | 10 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/src/v0/commands.rs` | 10 | 0 | 10 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/src/v0/mod.rs` | 9 | 1 | 10 | by kind only (§7, Amendment 2 item 7) |
+   | `kernel/src/skp.rs` | 8 | 1 | 9 | about 2, Amendment 5's share |
+   | `frontends/shell/src/skp/types.ts` | 6 | 1 | 7 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/conformance/README.md` | 6 | 0 | 6 | by kind only (§7, Amendment 2 item 7) |
+   | `KNOWN-LIMITATIONS.md` | 3 | 2 | 5 | by kind only (§7, Amendment 2 item 7) |
+   | `engine/src/error.rs` | 3 | 2 | 5 | about 4 (Amendment 5), the whole |
+   | `frontends/shell/src/admission/RefusalBlock.test.tsx` | 2 | 2 | 4 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-describe-response-caller-asserted.json` | 2 | 1 | 3 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-describe-response-session-ordinal.json` | 2 | 1 | 3 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-describe-response.json` | 2 | 1 | 3 | by kind only (§7, Amendment 2 item 7) |
+   | `frontends/shell/src/App.tsx` | 1 | 1 | 2 | about 2 (Amendment 2), the whole |
+   | `frontends/shell/src/admission/candidateColumns.test.ts` | 1 | 1 | 2 | about 2 (Amendment 5), the whole |
+   | `frontends/shell/src/admission/candidateColumns.ts` | 1 | 1 | 2 | about 3 (Amendment 5), the whole |
+   | `frontends/shell/src/project/saveProject.test.ts` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-cancel-request.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-close_dataset-request.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-describe-request.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-error-identity_ordinal_partitioned_unsupported.json` | 1 | 1 | 2 | about 2 (Amendment 5), the whole |
+   | `protocol/skp/tests/data/v0-open_dataset-request-with-crs_assertion-and-identity.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-open_dataset-request.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-record_step-request-filter-apply.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-record_step-request-style-set-fill-match.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-record_step-request-style-set.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-viewport_query-request-with-columns.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-viewport_query-request-with-filter.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+   | `protocol/skp/tests/data/v0-viewport_query-request.json` | 1 | 1 | 2 | by kind only (§7, Amendment 2 item 7) |
+
+9. **The classes recorded on this form:** class 9 Scope additions in Amendments 2 and 5, and row I8's quote and its note (Amendments 9 and 12); class 3, KNOWN-LIMITATIONS item 3's cites (Amendment 5 item 8) and Amendment 7 item 2's figures (Amendment 8 item 3); class 1, the reading of §7's count less PR A's lines (Amendment 10 item 3); class 8, the count (item 8 above).
+10. **The departures.** E-1's head run came after one warm-up that ended at the attach wait, before any step line, and a warm start (Amendment 14 item 2). E-1 at P0 was not observed (item 6). Amendment 13 item 3's verify-mutation figure used another base (item 5).
+11. **The posture** (ADV-2026-11-29-06): both run parts say "changes nothing" for (a), (b) and (c) (Amendment 15 item 3), and the narrow read says it again at 50a6b0f5 (Amendment 19 item 1).
+12. **CI at 50a6b0f50830ad44d533fed6d8acec914b11f45e,** the push runs: Product CI — shell, run 46308430606, and Ported notices, run 46308430498, both success (Amendment 18 item 1).
+13. **Next:** the advisor's merge check (the grant's item 5), with Amendment 9 item 5's byte comparisons and Amendment 12 item 2's D2. The branch holds PR A's commits through d6c2daf6, so it merges after PR A.
+
 Read the last amendment first.
