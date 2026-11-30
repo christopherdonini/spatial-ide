@@ -29,7 +29,7 @@
 // ## Audit-log determinism
 //
 // Reads back `SPATIAL_IDE_AUDIT_LOG` if the invoking environment set one (a temp path, for
-// isolation), else the real per-user default (`kernel/src/permission/audit/log.rs::resolve_log_path`'s
+// isolation), else the default under the store the launch gave the app (`lib.mjs`'s `appStoreDir()`; `kernel/src/permission/audit/log.rs::resolve_log_path`'s
 // own Windows branch, mirrored below) -- either way, only correct against a FRESHLY LAUNCHED app,
 // because an already-running instance this script merely attaches to was started with whatever
 // environment IT had, not this process's. `main()` below refuses to proceed if `attachOrLaunch`

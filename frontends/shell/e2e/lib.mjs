@@ -274,7 +274,7 @@ const MEASURE_APP_URL_PREFIX = "http://tauri.localhost";
  * never `tauri dev`, never a config overlay. The CDP port is compiled in via the `measure-build`
  * cargo feature (`lib.rs`'s own `#[cfg(feature = "measure-build")]` block) and reads it from
  * `SPATIAL_E2E_CDP_PORT` at the child's own startup -- this function only needs to WAIT for the port
- * to come up, not open it, and passes the SAME env var through via `env: process.env` (this file's
+ * to come up, not open it, and passes the SAME env var through in the env it spawns with (`launchEnv()`'s copy of `process.env`, with `LOCALAPPDATA` set to the chosen store when there is one) (this file's
  * own `CDP_PORT` already reads it too, so one flag governs both the harness's own attach target and
  * the spawned process's own open port).
  *
