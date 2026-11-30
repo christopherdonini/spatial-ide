@@ -1438,3 +1438,134 @@ Nothing above is edited.
    - Part AG with its items 4 and 5.
    - The build gates read each clause of the five strings, row I8 and Part AG against the head with the words commit in. A clause found untrue goes to the advisor unreworded.
 6. **The class 8 record** (its item 6). The closing amendment names, file by file, where the lines above Amendment 5 item 12's prediction sit, against §7's count at the head with the words commit in.
+
+## Amendment 10 — 2026-11-27 — the custodian's: PR A's new head taken in (ADV-2026-11-27-02 item 4; ADV-2026-11-23-15 item 4), before any gate
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The merge.** PR A's head moved from 806ad30843269f8012ec1d89f0224703a8078ad7 to d6c2daf69eb500027197945f5a4302f0508e0f69 (its Amendment 12's unit-test parts; PR A's form, Amendment 13). The custodian merged d6c2daf69eb500027197945f5a4302f0508e0f69 into this branch at 912b3a2c204ac6613c10e75f09c39fb29663671c, with no conflict, giving 09dfe6b1de7b8b602ef4d67efa41a7d8e36ddcf9 on origin.
+2. **What it brought.** By git, the patch-id of `git diff 912b3a2c204ac6613c10e75f09c39fb29663671c 09dfe6b1de7b8b602ef4d67efa41a7d8e36ddcf9` equals that of `git diff 806ad30843269f8012ec1d89f0224703a8078ad7 d6c2daf69eb500027197945f5a4302f0508e0f69`: the merge brought PR A's change unchanged (5 files changed, 131 insertions(+), 13 deletions(-)), and no line of this piece's own.
+3. **§7's count** is read as before, at e9bd2483 and this branch's head, less the lines of `git diff 912b3a2c204ac6613c10e75f09c39fb29663671c 09dfe6b1de7b8b602ef4d67efa41a7d8e36ddcf9`, which are PR A's. This piece's own count stays as Amendment 8 records it. This is a reading, class 1; §7 is not edited.
+4. **E-1 and both gates** read this head or a later one. Text-id takes 09dfe6b1de7b8b602ef4d67efa41a7d8e36ddcf9 in before its own gates (ADV-2026-11-27-01 item 7; ADV-2026-11-27-02 item 4).
+
+Read the last amendment first.
+
+## Amendment 11 — 2026-11-27 — the custodian's: the build gates in two parts (ADV-2026-11-27-08 item 3), before either gate
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-27-08 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-08-readings-on-363-and-366-right-the-build-gates-of-the-identity-route-and-b-in-two-parts-a-starts-on-pr-as-head-the-order-for-the-places.md`), item 3: this piece's two build gates are held in two parts, as PR 361's narrow read was (ADV-2026-11-23-12 item 2). Its item 5 places their read parts after the case-fold gate and ahead of B's.
+2. **What changes, with no line edited.** The list headed "Suites, green before either gate" changes in time only, and for its e2e item alone (the admission e2e suite with E-1, a tester's series). Every other item on that list stays green before the read part.
+3. **The read part.** Each gate reads or runs everything that starts no app: the diff against this form; the unit tests and the mutations M-K1, M-S1, M-S2 and M-T1, observed again inside the machine's holds; and the clause checks of every ruled string and document (Amendment 9). Its report is filed as the read part, with its findings. M-E1 needs the app, so it belongs to the run part.
+4. **The run part.** When the port has served the tester's series, each gate reads it and gives its verdict. Before that the gate is not complete and has no gate-log verdict.
+5. **Findings of the read part** are corrected before the series runs, so that the series runs once, at the head the gates will pass. A correction that changes code is read by the same gate in its run part.
+6. **The head** the read parts read is 09dfe6b1de7b8b602ef4d67efa41a7d8e36ddcf9 (Amendment 10 item 4), or a later head recorded by amendment.
+
+Read the last amendment first.
+
+## Amendment 12 — 2026-11-27 — the custodian's: the two read parts and ADV-2026-11-27-15, before the correction
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The read parts** at 09dfe6b1de7b8b602ef4d67efa41a7d8e36ddcf9 are filed at `state/consults/gates/2026-11-27-identity-declaration-route-for-session-tier-build-gate-architect-read-part.md` and `state/consults/gates/2026-11-27-identity-declaration-route-for-session-tier-build-gate-reviewer-read-part.md`, with no gate-log row. The ruling on their four places is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-15-the-identity-routes-four-places-d2-loses-its-whole-file-clause-row-i8s-note-by-one-span-class-9-the-known-limitations-comment-one-span-d-b-and-d-d-both-apply.md`.
+2. **A ruled string changed after a gate's finding** (its item 1). The reviewer's C-1 found D2's clause on the whole-file check untrue for a typed name that is refused before the scan. D2 is now item 1's text, replacing the D2 of ADV-2026-11-23-26 item 2.
+   - One span, the same in the constant `DECLARE_IDENTITY_FIRST_LINE` and in walkthrough row AG2.
+   - The comment above the two constants is in the worker's words, read at the run part.
+   - At the merge check, item 8 replaces ADV-2026-11-23-26 item 5 for D2.
+3. **Class 9** (its item 2). Row I8's note joins the region by item 2's one span. §9 item 18 then reads as item 2 gives it: row I4 changed beyond its quote; row I8 changed beyond its quote and this span; or a past result log edited.
+4. **Its items 3 and 4.** The KNOWN-LIMITATIONS comment under item 3 takes item 3's span. In `IdentityDeclarationForm.tsx`, the architect's D-b (its three spans) and the reviewer's D-d (in item 4's words) both apply.
+5. **The correction** holds the gates' own words for the rest (item 5), and items 1 to 4, and nothing else.
+   - The rest is the reviewer's D-a, D-b, D-c, D-e, D-f, D-h and D-j, and the architect's D-a.
+   - The run part reads items 1 to 4 clause by clause at the corrected head, with item 1's comment.
+6. **verify-mutation** (its item 6). At the run part, a gate says whether each of the three tests that D-f does not cover is this piece's to record. A check that still exits 1 at the corrected head is explained in the closing amendment, test by test.
+7. **Text-id** (its item 7). Text-id's merge-in of the corrected head has a narrow read, which says whether its three places then hold the texts of items 1 and 2.
+8. **What the read parts did not run at the head:** conformance on its own, clippy, the shell's `npm run verify` and CI's `node --test`. These run in the run part at the corrected head, with E-1 and M-E1, after the port series.
+
+Read the last amendment first.
+
+## Amendment 13 — 2026-11-27 — the custodian's: the correction, at 7fa66a68
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The correction** is one commit, 7fa66a68a811cc20e09bf3251d0cb34d422fc81e, over 09dfe6b1de7b8b602ef4d67efa41a7d8e36ddcf9.
+   - It holds Amendment 12's items 2 to 5 and nothing else: 20 lines added and 19 deleted, over 8 files.
+   - The worker's report is filed at `state/consults/2026-11-27-identity-declaration-route-for-session-tier-correction-worker-report.md`.
+2. **For the run part to read** (the worker's account):
+   - Item 1's comment above the two constants is the worker's words. The report gives them verbatim.
+   - D-j names ADR-016 §4 by a short edit of the predicate doc's existing parenthesis, not by a gate's verbatim words.
+   - D-h's sentence is joined to the sentence before it by a semicolon, in SKP-V0.md and in mod.rs. Its own words are copied unchanged.
+   - Row AG4 keeps the capital of the word after D-b's inserted text.
+   - D-d's lines are not broken anew.
+3. **The checks at the head:**
+   - The shell's typecheck and tests exited 0 (1683 passed).
+   - cargo fmt, verify-cites and verify-quotes exited 0.
+   - verify-mutation exits 1: W-1 and W-2 now show their mutations, and 38 tests still show none, item 6's three among them. At the run part a gate says, per ADV-2026-11-27-15 item 6, which of those three are this piece's to record.
+4. **Not run at the head,** and run in the run part (Amendment 12 item 8): the cargo suites, conformance, clippy, the shell's `npm run verify` and CI's `node --test`.
+5. **Next:** text-id's merge-in of this head, with its narrow read (ADV-2026-11-27-15 item 7). Then the run part, after the port series.
+
+Read the last amendment first.
+
+## Amendment 14 — 2026-11-29 — the custodian's: E-1's series at 7fa66a68: references only
+
+*References only. Nothing above is edited.*
+
+1. **The series** at 7fa66a68a811cc20e09bf3251d0cb34d422fc81e is filed at `state/consults/2026-11-29-identity-declaration-route-for-session-tier-e-1-series-at-7fa66a68-tester-report.md`. Its first line reads SERIES GREEN. At the head all 13 steps passed. M-E1 failed at DECLARE-SESSION', the row it was made to fail, and was reverted; the fixtures' names and sha256 are the same before and after.
+2. **Its departure:** the head's run came after one warm-up that ended at the attach wait, before any step line, and a warm start, because the target was rebuilt.
+3. **Next,** by Amendment 12 item 8 and Amendment 13 item 5: the run part, with the checks not run at the head.
+
+Read the last amendment first.
+
+## Amendment 15 — 2026-11-29 — the custodian's: the build gate's two run parts at 7fa66a68: references only
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** is filed at `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-build-gate-architect-run-part.md`. Its verdict is PASS WITH NOTES, with five findings and no Architecture, Correctness or Evidence finding. D-1 to D-3 are Documentation, must-fix before the merge, with no code change. D-4 and D-5 are records for the closing amendment.
+2. **The reviewer's run part** is filed at `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-build-gate-reviewer-run-part.md`. Its verdict is PASS WITH NOTES, with one check red, three findings and no Correctness, Evidence or Architecture finding. D-1 and D-2 are Documentation, must-fix before the merge, with no code change. N-1 is handed to the advisor.
+   - Every check that starts no app exited 0 but one: verify-mutation at base e9bd2483 exits 1, with 3 of 13 new tests naming no recorded mutation.
+   - Both run parts read those three alike under ADV-2026-11-27-15 item 6. The renamed test in `candidateColumns.test.ts` is this piece's to record, with no mutation owed. The other two came in with PR A's merge and are PR A's to record. The closing amendment records all three.
+3. **The posture** (ADV-2026-11-29-06): both run parts say "changes nothing" for (a), (b) and (c).
+4. **One place, two sets of words** (ADV-2026-11-27-10 item 2). For row AG4 of the walkthrough, the architect's D-3 and the reviewer's D-2 give different New texts, so both go to the advisor before any commit. For the comment above the identity texts in `AdmissionPanel.tsx`, the architect's D-1 and the reviewer's D-1 give the same result.
+5. **The liveness line,** which ADV-2026-11-27-15 item 1 keeps, is handed to the advisor unreworded by both run parts.
+6. **Next:** the advisor's word on items 4 and 5. Then one worker commit with D-1, the architect's D-2 and row AG4 as ruled, its push runs and a narrow read. Then the closing amendment, with the architect's D-4 and D-5 and item 2's three tests.
+
+Read the last amendment first.
+
+## Amendment 16 — 2026-11-29 — the custodian's: ADV-2026-11-29-20 filed: row AG4's words and the liveness line's comment, before the worker's commit: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-20, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-20-the-identity-route-ag4-takes-the-architects-words-the-liveness-line-stands-its-case-named-in-the-comment.md`. It answers Amendment 15 items 4 and 5.
+2. **Row AG4** takes the architect's D-3, the ruling's item 1 pair, which holds the reviewer's D-2.
+3. **The liveness line** stands unchanged (the ruling's item 2). Its case is named in the doc of `openLivenessText`, in the ruling's item 3 lines, at the place that item gives. The worker may break the lines anew, and no word changes.
+4. **Next** (the ruling's item 4): one worker commit, with D-1 (either gate's pair), the architect's D-2 in `types.ts`, the ruling's items 1 and 3, and nothing else; its push runs green; the reviewer's narrow read, with item 3 read clause by clause and the posture said again at the new head (its item 5); then the closing amendment, with the architect's D-4 and D-5 and Amendment 15 item 2's three tests.
+
+Read the last amendment first.
+
+## Amendment 17 — 2026-11-29 — the custodian's: the worker's commit 50a6b0f5 received: references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** 50a6b0f50830ad44d533fed6d8acec914b11f45e, on the branch cut/identity-declaration-route-for-session-tier, received at 2026-11-29T20:48:00Z. It holds what Amendment 16 item 4 names and nothing else: the architect's D-1 in `frontends/shell/src/admission/AdmissionPanel.tsx`, the architect's D-2 in `frontends/shell/src/skp/types.ts`, row AG4's pair in `frontends/shell/MANUAL-WALKTHROUGH.md`, and the five comment lines in the doc of `openLivenessText`. Three files, 8 lines added and 3 removed.
+2. **Next:** its push runs green; then the reviewer's narrow read (ADV-2026-11-29-20 items 4 and 5); then the closing amendment.
+
+Read the last amendment first.
+
+## Amendment 18 — 2026-11-29 — the custodian's: the push runs at 50a6b0f5 green; the worker's report filed; the narrow read dispatched: references only
+
+*References only. Nothing above is edited.*
+
+1. **The push runs** at 50a6b0f50830ad44d533fed6d8acec914b11f45e, Product CI — shell and Ported notices, ended in success.
+2. **The worker's report** is filed at `state/consults/2026-11-29-identity-declaration-route-for-session-tier-amendment-16-commit-50a6b0f5-worker-report.md`.
+3. **The reviewer's narrow read** (ADV-2026-11-29-20 items 4 and 5) was dispatched at 2026-11-29T21:22:05Z. **Next:** the closing amendment (Amendment 16 item 4).
+
+Read the last amendment first.
+
+## Amendment 19 — 2026-11-29 — the custodian's: the narrow read of 50a6b0f5 filed: references only
+
+*References only. Nothing above is edited.*
+
+1. **The read** is filed at `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-commit-50a6b0f5-reviewer-narrow-read.md`. Its first line: held; ADV-2026-11-29-20 item 3 holds clause by clause; the posture changes nothing for docs/09, for ADR-019 and ADR-020, and for the page's calls; one finding. It is no gate verdict and takes no gate-log row.
+2. **Its one finding, F-1** (Documentation, a record, no code): D-2's New as filed carries two markdown escapes that the commit drops. The read proposes a record sentence for the closing amendment.
+3. **Next** (Amendment 16 item 4): the closing amendment, with the architect's D-4 and D-5, Amendment 15 item 2's three tests, and F-1.
+
+Read the last amendment first.
