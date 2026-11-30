@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T11:21:20.894Z",
-  "plan_hash": "e172e28d7a38b8dd6f6ab7db5e4562d848e0a3c5b5d7613e78aa6e1f1c6f3bc0",
+  "generated_at": "2026-11-30T11:36:30.148Z",
+  "plan_hash": "0542e02d79c940836c80646f56b32c9d23bea5e098b446b25117007622c2c15e",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13189,6 +13189,33 @@
       "felt_verdict": false,
       "entries": [],
       "summary": "PROPOSED 2026-11-30 by ADV-2026-11-30-05 item 2, graded S3, a piece of its own. The finding: cargo test --locked -p spatial-engine --no-fail-fast at 478d2222b947a9d73a23de238bc3d785ec96ce89 (A's no-app suites; state/consults/2026-11-30-a-second-save-is-announced-no-app-suites-at-478d2222-tester-report.md): the lib test cancel::tests::an_in_flight_query_is_interrupted_not_merely_flagged panicked at line 396 of engine/src/cancel.rs at that revision, on the unwrap of prepare, with DuckDB's INTERRUPT error. The test reads the same on main. The advisor's reading, for this node to check: the canceller thread cancels after a fixed sleep, so the interrupt landed during prepare, before the query ran; refuted by a panic at another line or by a prepare that cannot be interrupted. No earlier failure of this test is recorded on main. The fix may not be a longer sleep, a retry or a skip: it waits for a real sign that the query is running, and names the cause.",
+      "dates": {
+        "opened": "2026-11-30",
+        "done": null
+      }
+    },
+    {
+      "id": "e2e-readme-missing-entries-reopen-header-recorder-provenance",
+      "title": "The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "relink-after-refusal-at-the-recorded-place"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 60,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-11-30 by ADV-2026-11-29-21 item 6 and ADV-2026-11-30-13 items 1 to 3, graded S3, the docs lane, not in v0.2; it stays behind the pieces in the order and takes no place at the port. Three parts, comments and README words only. (1) frontends/shell/e2e/README.md has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs (ADV-2026-11-29-21 item 6); their words go to the advisor before they are committed. (2) The reopen suite's header comment names R5, R8, R9 and E-CHANGED as the steps that read close_dataset rows, and R10 reads one too; after PR 363's merge (hence the dependency), one span, the Old and New of ADV-2026-11-30-13 item 1. (3) The provenance comment above limitation 67's list in frontends/shell/src/console/recorder.ts names no ruling of 2026-11-29 that set words of item 67; the worker lists, from the console form's amendments, each ruling that set words of item 67 as main has them, and the list goes to the advisor before the commit (ADV-2026-11-30-13 item 2). Rulings: state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-21-b-one-second-series-of-the-three-suites-and-a-rule-for-every-series-brief.md; state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-13-the-daily-batch-two-comments-join-the-docs-node-of-the-e2e-readmes-missing-entries-the-rest-noted.md.",
       "dates": {
         "opened": "2026-11-30",
         "done": null

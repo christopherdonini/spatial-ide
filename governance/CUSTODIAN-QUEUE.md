@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `e172e28d7a38b8dd6f6ab7db5e4562d848e0a3c5b5d7613e78aa6e1f1c6f3bc0`) at `2026-11-30T11:21:20.463Z`.
+Generated from `PLAN.yaml` (sha256 `0542e02d79c940836c80646f56b32c9d23bea5e098b446b25117007622c2c15e`) at `2026-11-30T11:36:29.706Z`.
 
 ## 1. Next
 
@@ -158,6 +158,7 @@ Generated from `PLAN.yaml` (sha256 `e172e28d7a38b8dd6f6ab7db5e4562d848e0a3c5b5d7
 - **m5-pr-a-c-e1-no-second-raise-after-the-pan** — Milestone 5's PR A, C-E1 at d6c2daf6 VOID: after the pan the ceiling refusal was not raised again within the step's wait; its cause not read (ADV-2026-11-29-13 items 1 and 3) (phase `prototype`) — never queued until placed
 - **saved-here-line-shows-at-a-plain-open-and-save** — The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3) (phase `prototype`) — never queued until placed
 - **engine-cancel-test-interrupt-reaches-prepare** — The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3) (phase `prototype`) — never queued until placed
+- **e2e-readme-missing-entries-reopen-header-recorder-provenance** — The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
