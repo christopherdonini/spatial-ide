@@ -2453,4 +2453,21 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 3. **D-2** is F-4's comment words in App.test.ts. It waits for the amendment that names the class-3 exception of ADV-2026-11-24-08 item 3 (a), then goes into one words commit.
 4. **D-6 and the Evidence paragraph** (the e2e runs at the base before any run at the head, ADV-2026-11-24-04 item 3) go to the advisor as a question. The merge request waits for the answer.
 
+## Amendment 35 — 2026-11-30 — the custodian's: ADV-2026-11-30-03 filed, and the exception of ADV-2026-11-24-08 item 3 (a) named for D-2: references only
+
+*References only. Nothing above is edited.*
+
+1. **ADV-2026-11-30-03** is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-03-milestone-5-pr-a-the-read-part-stands-the-e2e-series-are-owed-and-start-now-a-run-part-closes-the-gate.md`. It answers Amendment 34 item 4.
+2. **The read part** (its item 1): the build gate's PASS WITH NOTES, attempt 2, stands as the gate's read part.
+3. **The run part** (its item 2): §9's line "Suites, green first" binds the gate. A run part of the reviewer, with its own gate-log row and verdict, closes the gate after the series of item 4. The merge request waits for it. What it reads is its item 2's three points.
+4. **The series** (its item 4), at the port from now. Each is one series with one report, and its brief holds one line per suite:
+   - (a) the base series: the re-sweep's 27 suites at 6bc401267d2ea4532215397b79264869b4c83570, each by its own launch, in a worktree and a target on D:;
+   - (b) the head series: the same 27 at PR A's head as it stands when (a) has ended, with the two new suites not run again; its report names that head;
+   - (c) out of (b): the result, by name, of the assertion of `refusal-contract-baseline.mjs` that reads the status after the Dismiss.
+5. **A red or a VOID** is as its item 5 gives it, at the base and at the head.
+6. **D-6** (its item 3): the closing amendment records, in the ruling's words, that the order was broken by the advisor's later rulings. C-E1 and C-E2 stand: their runs at 4caf319d stand for 84de1443.
+7. **At the final candidate** (its item 7), these run again: the two new suites, every suite PR A's own diff changes, and every suite whose own file the merge of main changes, as the merge's narrow read names them. The closing amendment and the body say for each suite at which head it ran.
+8. **The exception for D-2,** named here before the edit (ADV-2026-11-24-08 item 3 (a); ADV-2026-11-30-03 item 9). The comments of the block in `frontends/shell/src/App.test.ts` that the reviewer's D-2 names are corrected by its three pairs, as class 3, comments only. No assertion and no code line of the file changes. The words go in one words commit, and the PR body lists them.
+9. **D-1, D-3, D-4 and D-5** go into the closing amendment in the reviewer's words, and N-1 is noted there (its item 9).
+
 Read the last amendment first.

@@ -1055,6 +1055,13 @@ Nothing above is edited.
 3. **The series at b6f021ee** stays on record as a series at a head before the final candidate (item 3). The closing amendment names both and says which one is §4's.
 4. **The order and the posture** are items 5 and 6: after PR 363's merge, main is merged in, then come the narrow read, the push runs, the series, the closing amendment, the body and out of draft. Before the advisor's merge check, the architect's security posture addendum reads this piece's own diff.
 
+## Amendment 12 — 2026-11-30 — the custodian's: the security posture's sentence: references only
+
+*References only. Nothing above is edited.*
+
+1. **The security posture's sentence** (ADV-2026-11-30-02 item 6), by the architect's read of this piece's own diff to b6f021ee, is filed at `state/consults/gates/2026-11-30-security-posture-addenda-prs-363-365-366-architect.md` under PR 365: (a) docs/09, changes nothing; (b) ADR-019 and ADR-020, changes nothing; (c) the page's calls, changes nothing. It is no gate verdict and takes no gate-log row.
+2. **The order** stays as Amendment 11 item 4 gives it: this branch takes main in after PR 363 is merged.
+
 Read the last amendment first.
 
 Nothing above is edited.

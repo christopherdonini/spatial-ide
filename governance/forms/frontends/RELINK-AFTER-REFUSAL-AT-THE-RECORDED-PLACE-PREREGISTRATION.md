@@ -806,6 +806,18 @@ Nothing above is edited.
 3. **From now** (its item 2): when two gates give different words for one place, both go to the advisor before the words commit. The custodian does not join them.
 4. **The verdict.** HOLD for bf11959dc4f4a83bd3ce10de73d8b35062ed7b16 (`state/consults/merge-checks/PR-363-bf11959dc4f4.md`; its item 3), with nothing in the piece wrong: PR 359's head will move with its measurement and its commit 4. When PR 359's final head is in this branch, with the reviewer's narrow read, the new head goes to the advisor. The advisor then reads that merge, the checks and this amendment.
 
+## Amendment 7 — 2026-11-30 — the custodian's: the merge of main at ae751e7e and its narrow read (ADV-2026-11-30-02 item 5): references and hashes only
+
+*Written by the custodian. References and hashes only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-30-02 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-02-pr-365s-final-candidate-is-not-b6f021ee-the-series-runs-once-more-after-pr-363s-merge-and-a-merge-of-main.md`), item 5, gives this piece's order now that PR 359 is merged: main merged in by a merge commit, the reviewer's narrow read of it, the amendment that records ADV-2026-11-27-10 item 2, then the advisor's merge check. That amendment is Amendment 6.
+2. **The merge-in.** Main 26fe5604db8b38c0c6625ae1167c46a31af239d7 was merged in at ae751e7eab0a4541dd94c701b2bc299cdd2e09c6 over bf11959dc4f4a83bd3ce10de73d8b35062ed7b16, by git merge --no-ff --signoff, with no conflict. The worker's report is filed at `state/consults/2026-11-30-relink-after-refusal-merge-in-ae751e7e-worker-report.md`. PR 359's final head 1e46d08ba89ffd53a9d59fa8ffda0e17e860fa65 is in that main, so it is now in this branch.
+3. **The narrow read** is filed at `state/consults/gates/2026-11-30-relink-after-refusal-merge-in-ae751e7e-reviewer-narrow-read.md`: PASS. The parents are as stated, and the merge carries no resolution content. The piece's own diff is unchanged: the patch-id of main to the new head, 1bb55d59d0fd2314165c201aa5719309c92b7ed7, equals that of the own commits, 0f02c164 to e4e6493d, by git at this filing, over 10 files. Main's side has no effect. The narrow read is no gate verdict and takes no gate-log row.
+4. **What rests on paths main changed** (its check 3), for the advisor's word on what runs again: E-REOPEN, Part AE and K-F1 go through `admitDataset.ts`, `openProject.ts` and the kernel's project module. Main changed these on their failure or panic paths only. S-1 rests on nothing main changed.
+5. **The push runs** at ae751e7eab0a4541dd94c701b2bc299cdd2e09c6, read by gh at this filing, all completed with success: DCO sign-off 46335989873, Exposure scan 46335989870, Governance CI — plan, queue, site 46335989781, Governance CI — plan, queue, site 46335989865, Ported notices 46335989783, Ported notices 46335989829, Product CI — Rust workspace 46335989810, Product CI — Rust workspace 46335989883, Product CI — shell 46335989807, Product CI — shell 46335989846, Rust fmt 46335989806, Rust fmt 46335989827.
+6. **The security posture's sentence** (ADV-2026-11-30-02 item 6), by the architect's read of this piece's own diff from 26fe5604 to ae751e7e, is filed at `state/consults/gates/2026-11-30-security-posture-addenda-prs-363-365-366-architect.md`: (a) docs/09, changes nothing; (b) ADR-019 and ADR-020, changes nothing; (c) the page's calls, changes nothing. Its (a) names another reading, which it does not rule, and that reading goes to the advisor with the merge request.
+7. **Next:** the advisor's merge check of ae751e7eab0a4541dd94c701b2bc299cdd2e09c6.
+
 Read the last amendment first.
 
 Nothing above is edited.
