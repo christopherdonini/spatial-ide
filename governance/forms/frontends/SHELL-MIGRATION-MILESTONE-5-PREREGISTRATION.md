@@ -2501,4 +2501,11 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 1. **The base series, part two,** `table` at 6bc401267d2ea4532215397b79264869b4c83570, is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-a-base-series-at-6bc40126-part-two-table-tester-report.md`, sha256 e6341d9e00bbbc0c42b312bb0beeaa537b32c9caa480a2f08e2610570580c832: green, `PC-E1` to `PC-E4`, with the oracle of Amendment 38 item 2 and the shared copy's sha256 equal to it. With part one, the base series is the 26: 24 suites green and the two instruments run with exit 0.
 2. **The head series** at 260d81f1a44a5060122ee2f843ff383988ff0c19 runs the same 26 at the port, as ADV-2026-11-30-14 item 3 orders.
 
+## Amendment 40 — 2026-11-30 — the custodian's: PR A's head series: references only
+
+*References only. Nothing above is edited.*
+
+1. **The head series** at 260d81f1a44a5060122ee2f843ff383988ff0c19, the 26 of ADV-2026-11-30-14 item 1, is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-a-head-series-at-260d81f1-tester-report.md`, sha256 ce17fec801d6c5b929e65df8cfbfe8f9b495a804dd95ad50b83a2e2537ce51c6. By the tester's report: 24 suites green, each with its own verdict or summary line, and the two instruments, `debug-session` and `residency-harness`, run with exit 0 and no verdict line. `table` ran with the oracle of Amendment 38 item 2, the shared copy's sha256 equal to it. No suite ended at the attach wait and no warm start ran. The fixtures' sha256 are unchanged over the run.
+2. **Next,** the reviewer's run part closes the gate (ADV-2026-11-30-03 item 2, with ADV-2026-11-30-14 item 4). The base's worktree and target stay until it has read.
+
 Read the last amendment first.
