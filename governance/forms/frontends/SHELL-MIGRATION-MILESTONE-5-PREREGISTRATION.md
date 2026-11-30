@@ -2537,4 +2537,14 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 4. **PR B's base is then 260d81f1** (its item 2). Its base record is PR A's head series there, as the reviewer's run part read it, and rows C-E1 and C-E2 at 4caf319d for the two conditions suites (ADV-2026-11-30-15 item 6). No base series is run for PR B.
 5. **PR B's head series** (its item 3) runs at the head after the merge: the 26 of PR A's series, with the two instruments named apart; the two conditions suites; and `jobs`, with J-E1 and J-E2. `colour-refill` is not run, and `table` runs with the cited oracle (its item 4). The reviewer's run part carries the narrow read of the merge (its item 1).
 
+## Amendment 44 — 2026-11-30 — the custodian's: ADV-2026-11-30-18; PR B's merge commit c903e6b3; PR B's head series dispatched: references only
+
+1. **The ruling** ADV-2026-11-30-18 is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-18-pr-bs-merge-of-pr-as-head-the-one-conflict-in-part-afs-table-the-resolution-stands.md`.
+2. **PR B took PR A's head 260d81f1 in** by the merge commit c903e6b359c9877d22825530daf95a15ab8babc3, parents 2aa41daf and 260d81f1. The worker's report is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-b-merge-of-pr-as-head-260d81f1-worker-report.md`.
+   - The one conflict, in the walkthrough's Part AF table, was resolved as ADV-2026-11-30-18 item 1 rules: AF3a from 260d81f1, and AF4, AF5 and AF6 from 2aa41daf. The merge has no hand-made line. The row checks of its item 3 read EQUAL, 17 of 17.
+   - §7's count after the merge, by §7's command with `<base>` 260d81f1 (D-1, Amendment 17 item 3), is 1,108, as before it. `git diff --stat 2aa41daf c903e6b3` names only the five files 260d81f1 brings.
+   - `npm run verify` exited 0 at the merge. Its push runs, 46457138480 and 46457138725, completed with success (ADV-2026-11-28-10).
+3. **PR B's head series** (Amendment 43 item 5) is dispatched at c903e6b3, with a new target. The two conditions suites and `jobs` are given the shared fixtures by their own flags, since this checkout has no fixtures folder of its own.
+4. **The reviewer's run part** follows the series. It carries the narrow read of the merge (ADV-2026-11-30-16 item 1), and the check of AF2's and AF3a's clauses against C-E1 and C-E2 at the head (ADV-2026-11-30-18 item 4).
+
 Read the last amendment first.
