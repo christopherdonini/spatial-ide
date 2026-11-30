@@ -2436,4 +2436,12 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 2. **The reviewer's statement** that no code line of either suite differs from 4caf319d (Amendment 30 item 7) comes next, as a short read of its own. A's merge of this head starts when that statement is filed and A's Amendment 9 is filed (ADV-2026-11-29-28 items 4 and 5, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-28-as-amendment-9-approved-as-it-stands-with-the-advisors-item-7-a-merges-pr-as-words-commit-head.md`).
 3. **The order, corrected.** Amendment 31 item 4 left out the reviewer's second attempt of PR A's build gate, which Amendment 13 item 4 owes after the rows (ADV-2026-11-24-14 item 7). After the statement come that second attempt at PR A's head, with ADV-2026-11-24-14 item 7's two checks and the security posture's sentence (ADV-2026-11-29-06; ADV-2026-11-29-28 item 7); then the closing amendment; then the advisor's merge check. PR A merges behind PR 359 (ADV-2026-11-29-31 item 6, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-31-replaces-30-as-amendment-9-two-cites-into-branch-only-files-written-from-e2e-each-place-described.md`).
 
+## Amendment 33 — 2026-11-30 — the custodian's: the reviewer's statement on PR A's words commit filed: references only
+
+*References only. Nothing above is edited.*
+
+1. **The statement** on 84de1443e0a7eff97bfbe8ee2c7dbc064ec680c5 against 4caf319d is filed at `state/consults/gates/2026-11-29-shell-migration-milestone-5-pr-a-words-commit-84de1443-reviewer-statement.md`. No code line of either suite differs from 4caf319d; D-1's three pairs are applied byte for byte; there is no finding. It is no gate verdict and takes no gate-log row (Amendment 30 item 7).
+2. **A's merge** of this head may now start (ADV-2026-11-29-28 item 4). It is done under A's form, by its Amendment 9 item 4, and records there.
+3. **Next** for PR A, as Amendment 32 item 3 gives it: the reviewer's second attempt of the build gate at 84de1443, with ADV-2026-11-24-14 item 7's two checks and the security posture's sentence; then the closing amendment; then the advisor's merge check. PR A merges behind PR 359.
+
 Read the last amendment first.
