@@ -2560,3 +2560,15 @@ Read the last amendment first.
    - The reviewer's carries the narrow read of the merge (ADV-2026-11-30-16 item 1), the narrow read of 4195e92c (Amendment 23 item 2), and the check of AF2's and AF3a's clauses (ADV-2026-11-30-18 item 4).
 
 Read the last amendment first.
+
+## Amendment 46 — 2026-11-30 — the custodian's: PR B's build gates, the run parts at c903e6b3: references only
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** at c903e6b359c9877d22825530daf95a15ab8babc3 is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-b-build-gate-architect-run-part.md`, sha256 3e8666a661cdab53f632b412c1f3b4eb4173515d637da564dfbb891a6a74bcee: PASS WITH NOTES, gate-log row attempt 8. Its read part's FAIL at e958b913240d296b7229cd976831b205fc8adbde (Amendment 20 item 1) had no row; it takes attempt 7 now, dated 2026-11-28, filed late.
+2. **The reviewer's run part** at c903e6b359c9877d22825530daf95a15ab8babc3 is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-b-build-gate-reviewer-run-part.md`, sha256 03a47622c8ef9e9f4731be6160d19139de6630638544cd5064f1c5ae5e3c72ec: PASS WITH NOTES, gate-log row attempt 4. It carries the narrow read of the merge (ADV-2026-11-30-16 item 1) and of 4195e92c (Amendment 23 item 2), and the check of AF2 and AF3a (ADV-2026-11-30-18 item 4): no clause contradicted. Its notes N-1 to N-3 stand as filed.
+3. **With the read parts, both build gates of PR B are closed** (ADV-2026-11-27-42 item 6). Neither run part has an Architecture, Correctness or Evidence finding. Posture (a), (b) and (c): changes nothing, in both.
+4. **The closing amendment's words.** The architect's N-1 (its clauses (i) to (iv)) and the reviewer's D-1 and D-2 each give words for the one place, PR B's closing amendment, beside Amendment 20 item 3 and Amendment 23 item 3, and they differ. They go to the advisor before they commit (ADV-2026-11-27-10 item 2).
+5. **Next:** the closing amendment, in the advisor's words; then PR B's pull request at its turn, after PR A is on main (Amendment 19 item 6; ADV-2026-11-30-15).
+
+Read the last amendment first.
