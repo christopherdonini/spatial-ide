@@ -2502,3 +2502,1080 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 14 — 2026-11-27 — the custodian's: ADV-2026-11-27-24 item 3, this piece behind text-id's C1 follow-up piece
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-27-24, filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-24-text-ids-c1-follow-up-way-a-identity-source-carried-by-the-engine-skp-0-17-on-one-protocol-line-the-recovery-offer-behind-it.md`. Its item 3 replaces ADV-2026-11-23-35 item 2 for this piece's base:
+   - this piece is built on the head of `text-id-reopen-with-a-recorded-declaration`;
+   - it takes the next unused literal after that piece's `skp/0.17`.
+2. **Its build is held** at least until that piece's build has a pushed head with its suites green. This replaces the reading of ADV-2026-11-23-35 item 3 that Amendment 12 item 12 and Amendment 13 item 6 record.
+3. **No figure is corrected.** No tracked record of this piece names `skp/0.17` or a later literal as its own. Amendment 12 item 11 already gives it the next unused literal.
+
+## Amendment 15 — 2026-11-27 — the custodian's: ADV-2026-11-27-33 item 3, two steps now, and the base ruled before Part 1's code
+
+*References only. Nothing above is edited. Written before any code.*
+
+1. **The ruling** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-33-three-free-places-the-null-refusal-builds-on-the-c1-head-the-recovery-offers-k-c34-row-and-a-narrow-read-now-the-fixture-node-s3.md`. By its item 3, the hold of ADV-2026-11-27-24 item 3 (Amendment 14 item 2) has met its condition. The C1 piece's build has a pushed head with its suites green, f7770e1a.
+2. **Now, lead-data's K-C34 row,** by an amendment, as Amendment 13 item 3 has it under `state/directives/2026-11-23-advisor-ruling-adv-2026-11-23-38-the-recovery-offers-seven-points-after-attempt-7-as-the-gate-recommends-k-c34-a-second-mutation-the-adr-036-notes-words.md`, item 6.
+3. **Now, the architect's narrow read,** with no verdict, filed as a consult. It reads Part 1 against the C1 piece's head f7770e1a, and against B's head 5ce0525a with ADR-037 as that head has it, for the three handlers Amendment 10 item 2 puts into `frontends/shell/src-tauri/src/commands.rs` and registers in `frontends/shell/src-tauri/src/lib.rs`. It answers the ruling's item 3 questions, names the shared paths, and recommends the base. It goes to the advisor, who rules the base before Part 1's code.
+4. **The merge:** whatever the base, after B (the ruling's item 3).
+5. **Amendment 13 item 6's last sentence** is read with item 5 of ADV-2026-11-26-01, as the human approved it (`state/directives/2026-11-26-the-humans-message-adv-2026-11-23-34-and-adv-2026-11-26-01-approved-two-additions-release-v0-2-into-main-once-the-architect-reads-what-assumes-main-two-text-id-lab-facts.md`): work goes on between the sitting's parts. While the human sits on a part, this piece is held as every piece is. This records the reading before the code, as the ruling's item 3 asks.
+
+## Amendment 16 — 2026-11-27 — the custodian's: K-C34's row (Amendment 13 item 3) and the architect's read of Part 1 (ADV-2026-11-27-33 item 3)
+
+*References and lead-data's row only. Nothing above is edited. Written before any code.*
+
+1. **K-C34's row.** Lead-data's draft is filed at `state/consults/2026-11-27-b2-piece-1c-step-3-recovery-offer-k-c34-second-mutation-row-lead-data.md`. Its row below replaces the K-C34 row of Amendment 6 item 7's New text (`:1468`), byte for byte from the filed draft. Mutation (1) keeps its words, with "H3, " inserted after "removed, " by lead-data, as its draft says.
+
+| Id | Test | Mutation | Fails |
+|---|---|---|---|
+| K-C34 | `a_twin_a_live_run_holds_is_left_when_its_projects_record_is_discarded` (after the call, the test drops its handle and reads the twin's files by path, byte for byte) | (1) `WouldBlock` taken as a lock held, so the twin is read, judged and removed through the search's own handle (Windows: the read fails, H1, the twin is left and K-C34 passes, a named pass case; macOS/Linux: removed, H3, observed on a macOS or Linux runner by a pushed mutation commit); (2) on `WouldBlock`, the twin's `history.jsonl` and `locations.json` are removed unread (ADV-2026-11-23-38 item 6) (Windows: the removal succeeds against the test's share-delete handle and takes effect once that handle closes, H2, so after the test drops its handle the read by path finds the files gone and K-C34 fails, observed at Part 2's head; macOS/Linux: the test's advisory lock does not stop the unlink, H3, and the read by path finds the files gone, so K-C34 fails; predicted, not observed by this piece) | K-C34 |
+
+2. **"H" in the row** names §0's hypotheses (H1 and H2 at `:31-32`, H3 by Amendment 2). "At H2" in ADV-2026-11-23-38 item 6 is Part 2's head (Amendment 10 item 5), as the draft reads it.
+3. **The test's held handle** is opened with std's default share mode. The draft gives this as a condition for the gates (its section on the Windows prediction, item 5); it goes to the build gates with the row.
+4. **If mutation (2) does not fail on Windows at Part 2's head,** ADV-2026-11-23-38 item 6 governs, as the draft's section of that name restates it.
+5. **The seven places the draft lists** (its last section) say K-C34 has no Windows failing observation, or that no mutation removes a file on Windows. Each is read as covering mutation (1) only. Mutation (2) is predicted to fail on Windows at Part 2's head; it is applied, run, recorded and reverted, and it never lands (Amendment 10 item 4).
+6. **The architect's read** of Part 1 against f7770e1a and B's head 5ce0525a is filed at `state/consults/2026-11-27-b2-piece-1c-step-3-recovery-offer-part-1-against-the-c1-head-and-b-architect-read.md`. It gives no verdict. It recommends the C1 piece's head with B's head merged in by the custodian. It also names an open that `recover_session`'s null-dataset arm starts and that ADR-037, on B's branch, does not count. Both go to the advisor, who rules the base before Part 1's code (the ruling's item 3).
+
+## Amendment 17 — 2026-11-27 — class 9 on ADV-2026-11-27-37 item 2 and ADV-2026-11-27-38 item 3: the open that `recover_session`'s null-dataset arm starts is counted among the page's opens, and is closed by the kernel when a later step refuses; the tests; ADR-037's Amendment 1 in Part 1; the budget under ADV-2026-11-27-38 item 2
+
+*Lead-data drafted this before any code. It was written after three things had been seen: the architect's read of Part 1 (`state/consults/2026-11-27-b2-piece-1c-step-3-recovery-offer-part-1-against-the-c1-head-and-b-architect-read.md`), the rulings ADV-2026-11-27-37 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-37-the-recovery-offers-base-c1-with-b-merged-in-its-recover-open-counted-adr-037-amendment-1-the-posture-check-the-places.md`) and ADV-2026-11-27-38 (not yet filed), and the architect's draft of ADR-037's Amendment 1. No test outcome of this piece exists. Rulings are cited by id and item. The form gate that passed the form reads this amendment once, whole (ADV-2026-11-27-37 item 2; ADV-2026-11-27-38 item 3). [R] cites are at 5ce0525a and [C1] cites at f7770e1a. The drafter has no hashing tool, so the custodian pins each span at filing. Nothing above is edited.*
+
+1. **Authority and scope.**
+   - ADV-2026-11-27-37 item 2 counts the open `recover_session` starts and does not accept the residual. ADV-2026-11-27-38 item 2 accepts the re-declared figures. ADV-2026-11-27-38 item 3 puts the kernel's close on a refusal after the open into this amendment. ADV-2026-11-27-38 item 4 keeps the order.
+   - The base is that of ADV-2026-11-27-37 item 1.
+   - **Not touched:**
+     - the handle arm of `recover_session`;
+     - `list_recoverable` and `discard_recoverable`;
+     - `kernel/src/project/mod.rs`. §2.3 `:93` [M] and §5 I8 `:311` [M] stand.
+     - the wire;
+     - every shell file;
+     - `capabilities/`.
+   - **The one kernel change** is item 5's close, in `kernel/src/recovery.rs`.
+
+2. **The handler** (`frontends/shell/src-tauri/src/commands.rs`, Part 1). For a null `dataset` it follows ADR-037 §2 to §5, as `open_dataset` (`commands.rs:86-101` [R]) and `open_project` (`commands.rs:244-268` [R]) do.
+   - **Two crate-private async functions** in `commands.rs`. The Tauri command calls them, and so do item 3's tests, so each mutation lands in the code that ships.
+     - `recover_on_page(pages, recorder, host, projects, request)`:
+       - If `request.dataset` is a handle, it runs `StepRecorder`'s `recover_session` entry point on `spawn_blocking` and makes no `Pages` call.
+       - If `request.dataset` is null, it first awaits `Pages::admit(&request.cancel_key)` (`page.rs:229` [R]). A refusal at the gate is the kernel's cancelled refusal (`page.rs:189-193` [R]), which §2.4's reused cancel codes cover (`:117` [M]).
+       - It then calls `recover_admitted` with the `Ticket` (`page.rs:128-142` [R]).
+     - `recover_admitted(pages, ticket, recorder, host, projects, request)`:
+       - It runs the kernel's `recover_session` on `spawn_blocking`.
+       - It then calls `Pages::settle(ticket, name, &host, projects)` (`page.rs:303-309` [R]). The name is the reply's `dataset` when the reply is `Ok` and `opened` is present, and `None` otherwise.
+       - It returns the reply and the `Settled` (`page.rs:113-123` [R]).
+   - **The `#[tauri::command] recover_session`:**
+     - It refuses a missing recorder before the gate, as `record_step` does (`commands.rs:195-199` [R]).
+     - It passes `projects_of(&app)` (`commands.rs:57-60` [R]).
+     - It starts the pool-lease poll only on `Settled::Current`, for an `Ok` reply with `opened` present, under the `cfg` of `commands.rs:95-100` [R].
+   - **The ruling's four clauses, and what meets each:**
+     - (a) The gate: `Pages::admit`.
+     - (b) The name is noted on its page: `Pages::settle`, `Current`.
+     - (c) The cancel key ends with the page. The in-flight entry carries `request.cancel_key`. `run_end` cancels that key (`page.rs:477-496` [R]), and the kernel's `begin_open(cancel_key)` registers it (§2.3 `:83` [M]).
+     - (d) A late reply is closed: `Pages::settle`, `Ended`, then the late close (`page.rs:320-355` [R]). Item 5 covers the replies that carry no name.
+   - **Unchanged and still reached:**
+     - `Pages::cancel` (`commands.rs:129-136`, `page.rs:420-446` [R]);
+     - `Pages::forget` (`commands.rs:173`, `page.rs:360-364` [R]).
+     - No public item of `page.rs` changes (`page.rs:195-447` [R]).
+   - **Doc comments made true** (comment lines only):
+     - `commands.rs:16-20` and `:126-128` [R];
+     - `page.rs:15-17`, `:21-23` and `:216` [R];
+     - `page.rs:117-121` [R], the list of tests that join the late close's handle, which gains T-2;
+     - `lib.rs:13-18` [R], if the gate reads it as naming only the open commands.
+   - **Registration:** `lib.rs:616-639` [R] gains the three commands (T-1).
+
+3. **The binding's tests** (Part 1). They go after T-1's row in §4. The ADR-037 proof (`ADR-037…md:154-159` [R]) asks for tests through the binding's own functions over a real `SkpHost`, `StepRecorder` and `Projects`.
+   - **Place (a): `frontends/shell/src-tauri/src/page.rs`'s `mod tests`.**
+     - It reuses `Rig`, `Latch`, `TestArm` with `Mode::Block`, and `poll`, `ready` and `assert_pending` (`page.rs:547-893` [R]).
+     - `Rig` gains one field, `recorder`, a clone of the recorder `rig()` already builds (`page.rs:701-702` [R]). This edits a test helper and no test; it is declared here for §5 I3.
+     - Figure: 340 lines in the src-tauri group.
+   - **Place (b): `commands.rs`'s own `mod tests`.**
+     - It builds a rig of its own: real host, recorder, `Projects`, `Pages`, a fixture, and a blocking watch arm. That is about 100 more lines and no `Rig` edit. `page.rs` is still edited, for its doc lines.
+     - Figure: 440 lines.
+   - **The gate chooses the place** (ADV-2026-11-27-38 item 2). Item 6 gives both totals.
+   - **Common to both places:**
+     - The crashed record is made by a second `StepRecorder` over the rig's `sessions` folder, on a host of its own. It records one step through `record_step` and is dropped without `end_session`, as K-C9's record is (`:2109` [M]).
+     - Each test runs the async functions on a tokio multi-thread runtime it builds. That uses `Cargo.toml:63` [R] (`rt-multi-thread`) and `:97` [R] (dev `macros`), with no Cargo or lockfile change (I6).
+
+| Id | Test | Mutation | Fails |
+|---|---|---|---|
+| T-2 | `a_recover_whose_reply_arrives_after_its_page_ended_is_closed`: a crashed `unsaved-` record; the gate's ticket taken under page 1; page 1 ends, and its line counts `opens_cancelled=0`; then `recover_admitted` with that ticket and a null `dataset`. The reply is `Ok` with `opened` present; `settle` answers `Ended` with a late close, which the test joins; the returned name is not in the catalog; and the current page's set is empty | `settle` given `None` in place of the returned name | T-2 |
+| T-3 | `a_page_end_cancels_a_recover_in_flight_and_leaves_its_record`: the history's bytes are read; `recover_on_page` with a null `dataset` runs on its own thread and stands in the watch arm (`Mode::Block`, inside step 4's open); page 1 ends; the arm is released. The reply is `engine.cancelled`; `settle` answers `Ended` with no name; the catalog's `names()` (`kernel/src/lib.rs:276` [C1]) is empty; the history is byte for byte as it was; and the end's line counts `opens_cancelled=1` | `admit` given the empty string in place of the request's `cancel_key` | T-3 |
+| T-4 | `a_new_pages_open_waits_for_an_earlier_pages_recover`: `recover_on_page` with a null `dataset` stands in the watch arm under page 1; page 1 ends; page 2's `admit` is pending; the arm is released and the recover returns; page 2's `admit` is then ready | the null arm takes the handle arm's path: no `admit` and no `settle` | T-4, T-3 |
+
+   - **Red at the base:** the two functions do not exist there, so the tests do not build (Amendment 10 item 2, `:2065-2067` [M]).
+   - **Known pass cases:** none.
+   - **E-RECOVER gains no step.** From the page, a counted recover open and an uncounted one look the same:
+     - the null arm binds no project (`:88` [M]), so no lock refusal can show;
+     - no handle reaches the new page;
+     - no e2e suite reads the page-end line (a search of `frontends/shell/e2e` [R] finds none);
+     - the shared log folder piece is not built (ADV-2026-11-27-37 item 4).
+   - **What E-RECOVER already covers:** its Recover drives the new handler, gate included, from the real shape (`:293` [M], as Amendment 2 revises it).
+   - **An option the gate may ask for, not drafted:** T-5, showing that the handle arm does not wait at the gate.
+
+4. **ADR-037's Amendment 1** lands in Part 1, the part that lands the handler (ADV-2026-11-27-37 item 2).
+   - **File:** `docs/adr/ADR-037-main-window-page-lifecycle-and-kernel-held-opens.md`.
+   - **Words:** the architect's draft under `state/drafts/`. The advisor rules them, and this form drafts none.
+   - **Index:** `docs/README.md`'s ADR-037 row is not edited. The precedent is the ADR-036 row, which names no amendment (`docs/README.md:73` [R]). The gate checks this.
+
+5. **The kernel closes the open it started when a later step refuses** (class 9 on ADV-2026-11-27-38 item 3; `kernel/src/recovery.rs`, Part 1). This is worded in the form's `recover_session` steps: Amendment 2 item 4 at `:627-634` [M], as Amendment 4 item 5 revises it at `:1079-1098` [M].
+   - **The rule.** For a null `dataset`, once step 4's `open_under` has returned a handle, a guard holds that handle. On every exit but the `Ok` reply, refusal and unwind alike, the guard closes it through `SkpHost::close_dataset` (`kernel/src/skp.rs:1625` [C1]) before the call answers. The guard is disarmed last, after step 6 and after the reply's intents are built.
+   - **The pattern** is `open_project` at the C1 head:
+     - it keeps a `close` for the handle `open_under` returned (`kernel/src/project/mod.rs:839-843` [C1]);
+     - it calls that close where a later write fails (`:864-872` [C1]);
+     - its reply guard closes the dataset on an unwind (`:949-964` [C1]).
+   - **The refusal exit.** Every refusal after step 2 leaves by one exit, in this order:
+     1. the open's close, when there is one;
+     2. the history handle dropped, which releases its lock;
+     3. step 2's reservation released (N-16, `:1149` [M]);
+     4. the answer.
+   - **`kernel/src/project/mod.rs` is not touched.** The pattern is copied, not called. `recovery.rs` is in the same crate as `begin_open` and `open_under` (both `pub(crate)`, `kernel/src/skp.rs:1118` and `:1139` [C1]) and `close_dataset` (`pub`, `:1625` [C1]). Nothing of `project/mod.rs` is needed, so no question goes to the advisor.
+   - **Step 4, after `open_under` returns.** The step looks the handle up in the catalog to run `DatasetRef::check`, as `kernel/src/project/mod.rs:848-852` [C1] does.
+     - `check` returns a `RefCheck` and refuses nothing (`kernel/src/dataset_ref.rs:321` [C1]). A catalog miss is therefore the step's one refusal after the open.
+     - Inside `open_under`, the catalog's `remove` runs only on a refused open (`kernel/src/skp.rs:1260`, `:1336` [C1]). After admission, only `close_dataset` removes the entry (`:1671` [C1]), and no client holds the handle yet. So when the miss occurs, nothing is left open. The guard's close still runs; its `unknown_dataset` answer is dropped.
+     - **The record:** byte for byte, since step 5 has not run. Its lock and reservation are released, and a later listing lists it again with the same steps, as K-C22 asserts for a refused open at accept.
+     - **No test row.** No mutation of the close could make a test fail when nothing is left open. That goes to the form gate (item 10).
+   - **Step 5** (`set_len` to the kept prefix, seek to its end, `sync_all`).
+     - Any failure refuses as `skp.session_history_unwritable`, the history-write code §2.4 reuses (`:117` [M]). This is the drafter's choice of code; the gate checks it.
+     - **The record when `set_len` refused:** byte for byte.
+     - **The record when `set_len` succeeded and a later part of the step refused:** cut to its kept prefix. The only bytes removed are those after the last kept line's LF, which `recover_bytes` does not keep.
+     - **A later listing, either way:** it reads the same kept steps, the same last `at` and the same count. With the lock and reservation released, it lists the record again, at a later start or at this run's next listing.
+     - The guard closes the open before the answer.
+   - **Step 6** (set the identity, bind, push) has no refusing branch.
+     - It changes only the recorder's state under its lock, and recovers a poisoned lock rather than refusing. N-16 (`:1148` [M]) already says that no refusal follows step 5.
+     - A refusing branch at step 6 is invalidator **I11** (item 7): it would be a refusal after the open, and it would need its own test, by amendment, before its code.
+   - **A panic between step 4 and the reply** is not a refusal under ADV-2026-11-27-38 item 3. The guard closes the open on the unwind, as `open_project`'s reply guard does. There is no test row; the gate may ask for one, by analogy with `mod.rs:1626` [C1].
+   - **The test,** added after K-C41 in §4:
+
+| Id | Test | Mutation | Fails |
+|---|---|---|---|
+| K-C42 | `a_refused_cut_after_the_open_closes_the_open_and_leaves_the_record` (a unit test in `kernel/src/recovery.rs`, as K-C27 is, `:1206` [M]): the private body that runs steps 4 to 6 for a null `dataset` is called with the history handle of a crashed `unsaved-` record, which the test opened without write access and locked itself, so step 5's `set_len` refuses after step 4's real open through the test's own `SkpHost`. It asserts: the refusal is `skp.session_history_unwritable`; the host's catalog `names()` (`kernel/src/lib.rs:276` [C1]) is empty; the history is byte for byte as it was; and after the call, a lock taken through a new handle succeeds | the guard's close removed from the refusal exit, which leaves the open in the catalog | K-C42 |
+
+   - **Red before the code:** the private body does not exist at the base, so the test does not build.
+   - **Known pass cases:** none. `set_len` on a handle without write access fails on Windows, and on macOS and Linux (ftruncate on a read-only descriptor). Taking the lock needs only read access, so the test rests on no hypothesis.
+   - **The refusal exit's release of the reservation and the lock** is K-C22's to assert, for the exit that every refusal shares. K-C42 asserts the lock as well.
+
+6. **The budget, under ADV-2026-11-27-38 item 2.** The groups are §2.11's, by part, as in Amendment 10 item 6 (`:2171-2197` [M]). §7 is not edited, because its budgets are §2.11 (`:323` [M]). Groups not listed are unchanged.
+
+| Group | Part 1 (Amendment 10) | Part 1 now | Part 2 | Together now |
+|---|---|---|---|---|
+| kernel product (`recovery.rs` takes item 5 and K-C42) | 950 | 1,040 | 210 | 1,250 |
+| src-tauri (`commands.rs`, `lib.rs`, `page.rs`) | 100 | 340 at place (a), 440 at place (b) | 0 | 340 / 440 |
+| records (Part 1: ADR-037's Amendment 1) | 0 | 25 | 160 | 185 |
+| **Total** | **≤ 4,670, ≤ 45 files** | **≤ 5,025 at (a), ≤ 5,125 at (b); ≤ 47 files** | **≤ 860, ≤ 6 files** | **≤ 5,885 at (a), ≤ 5,985 at (b); 50 files in the union** |
+
+   - **Kernel product, about 90 lines:**
+     - the guard, its disarm and its close, about 20;
+     - the one refusal exit, about 5;
+     - the source comments, about 20;
+     - K-C42, about 45. It counts in this group by K-C27's precedent, because the group is by file.
+   - **Src-tauri:** as in the first draft. About 70 product lines and 150 test lines at (a), plus margin. Place (b) adds about 100.
+   - **Records:** the architect's draft of Amendment 1 is 20 lines inside its block, plus the blank line before it, declared as 25. If the filed draft's count is larger, the custodian sets this figure from it before code.
+   - **Against the rulings:**
+     - ADV-2026-11-27-38 item 2 ruled Part 1 at most 4,990 lines plus the gap's lines: 4,990 + 90 = 5,080. Place (a) is under that (5,025, with the records placeholder of 80 brought down to 25). Place (b) passes it by about 45 lines.
+     - The whole is under 6,000 at either place.
+     - Files: item 5 adds none. Part 1 has 47, and the union has 48 + 2 (`page.rs` and the ADR-037 file) = 50. That holds if the literal's list at the base is no longer than §2.4's 29 files. The custodian's count goes to the advisor only if it passes 50.
+   - **The two gated parts stand.**
+
+7. **Additions to the form's sections** (read with the sections named):
+   - **§1, May claim** (`:37` [M]), adds two claims:
+     - the null arm's open is counted among the page's opens (T-2 to T-4);
+     - a refusal after that open leaves nothing open (K-C42).
+   - **§2.3, `recover_session`:** item 5's rule and its refusal exit.
+   - **§2.9, Seams** (`:175-182` [M]) gains two:
+     - `Pages::admit` and `Pages::settle` → `recover_on_page` and `recover_admitted` → the command;
+     - `SkpHost::close_dataset` → the refusal exit of `recover_session`.
+   - **§2.9, Guarantees** (`:183-188` [M]): ADR-037 §4 and §5 with its Amendment 1.
+   - **§5, Declared unchanged** (`:301-305` [M]) adds:
+     - `page.rs`'s public items and their behaviour;
+     - the four existing handlers, but for their doc comments;
+     - `kernel/src/project/mod.rs`, which stays untouched.
+   - **§5, Invalidators** (`:306-312` [M]) gains two:
+     - **I10**, a stop: the counting needs a new or changed public item of `page.rs`, a non-comment line of `page.rs` outside its tests, a protocol change, or a Cargo or lockfile change;
+     - **I11**: a refusing branch after step 5, or any edit of `kernel/src/project/mod.rs`. The latter is I8 and goes to the advisor (ADV-2026-11-27-38 item 3).
+   - **§8** (after item 15, `:1234` [M]) gains two items:
+     - **16.** The null arm's open reaches the kernel without the gate's ticket; or its returned name is not settled; or a `Pages` call appears in the handle arm, `list_recoverable` or `discard_recoverable`.
+     - **17.** A refusal of `recover_session` after step 4's open answers while that open is still in the catalog.
+   - **§9, Architect** (`:341-345` [M]): the handler against ADR-037 with its Amendment 1, once that amendment is accepted.
+   - **§2.12** (after D22, `:2321` [M]):
+
+| # | What | 1c form | Here | Why |
+|---|---|---|---|---|
+| D23 | rule | (none) | the null arm's open counted and closed on a later refusal (items 2 and 5); T-2 to T-4 and K-C42; ADR-037 Amendment 1 in Part 1 | ADV-2026-11-27-37 item 2; ADV-2026-11-27-38 item 3 |
+
+   - **Amendment 10 item 2:**
+     - Rules (`:2017-2022` [M]) gain item 5's close.
+     - Callers (`:2034-2039` [M]) gain item 2.
+     - Tests (`:2056-2064` [M]) gain T-2 to T-4 and K-C42.
+   - **Shared paths** (`:221-231` [M], with Amendment 2 N-7 at `:750-759` [M]): `page.rs` (Part 1) is shared with the reload piece, which merges ahead of this piece, so it is met by the order (ADV-2026-11-27-37 item 1).
+
+8. **Places this amendment makes stale, by line** [M], for the gate:
+   - `:43`: §1's ADRs line ("none is amended"). Item 4 makes it stale, and also `:2229`, the text Amendment 10 gives it.
+   - `:83`: §2.3's null arm, which says nothing of a close on a later refusal (item 5).
+   - `:632-634`: Amendment 2 item 4's steps 5 and 6, and its bullet that a refusal before step 5 leaves the history byte for byte. That bullet is incomplete: item 5 adds step 5's refusal and the state it leaves.
+   - `:2024`: "at most 45 files" and "Part 1 touches nothing under `docs/adr/`" (items 4 and 6).
+   - `:2017-2022`, `:2034-2039` and `:2056-2064` (item 7).
+   - `:214` and `:2178-2180`: the kernel product and src-tauri ceilings (item 6).
+   - `:2184`: records, Part 1 = 0 (item 6).
+   - `:2185`: the Total row (item 6).
+   - `:2191`: "48 files of 50" (item 6).
+   - `:2199-2201`: records by part. Part 1 now holds one (item 4).
+   - `:2257`: §5's declared-unchanged text for ADR-036. ADR-037 now changes too.
+   - `:175-188`, `:221-231` with `:750-759`, `:301-312`, `:327` with `:1231-1234`, and `:341-345` (item 7).
+   - **Not stale, but read with this amendment:**
+     - `:93` and `:311`: `kernel/src/project/mod.rs` not touched, and I8. Both stand.
+     - `:814`: N-13's open refused at accept.
+     - `:1088-1092`: Amendment 4's step 5.
+     - `:1145-1149`: N-16, which stands and which item 5 relies on.
+     - `:117`: the reused codes.
+     - `:2065-2068`: red at the base, and no known pass case in Part 1.
+     - `:2540`: Amendment 16 item 6, now answered.
+
+9. **Named, not changed:**
+   - **(a)** The kernel holds the cancel key only from step 4's `begin_open`. An end that lands during steps 1 to 3a meets `unknown`, the recover completes, and the late close closes it. That is ADR-037 §4's second outcome, and T-2 asserts it.
+   - **(b)** A recover whose reply arrives late leaves its adopted record with the run, and the run's normal end clears it. That is what ADR-037 consequence (e) already says of an unsaved open (`ADR-037…md:140` [R]). Whether Amendment 1 says so is the architect's call.
+   - **(c)** The new page's listing does not wait at the gate. It skips a record that is held, so nothing is offered twice.
+   - **(d)** The handle arm with its open closed under it: the architect's read names this case (its `:50-53`). It stays out, by ADV-2026-11-27-37 item 2.
+   - **(e)** No command, member or capability entry is added. The posture answer is the architect's (ADV-2026-11-27-37 item 3).
+
+10. **For the form gate:**
+    - (i) **Where the binding's tests live,** place (a) or (b) (ADV-2026-11-27-38 item 2). Place (b) passes Part 1's ruled figure by about 45 lines. If the gate chooses it, that goes to the advisor.
+    - (ii) **Step 4's catalog miss** has no test row. It can refuse after the open, but nothing is open by then (item 5). Does that meet ADV-2026-11-27-38 item 3?
+    - (iii) **K-C42's handle without write access** is the function's ordinary input, not a test parameter. K-C27 is the precedent.
+    - (iv) **The code** step 5's refusal answers with.
+
+11. **Next.** The form gate reads this amendment once, whole. No code of Part 1 is written before that gate has passed and ADR-037's Amendment 1 is accepted (ADV-2026-11-27-37 item 2; ADV-2026-11-27-38 item 4).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 18 — 2026-11-27 — the custodian's, at the commit that files Amendment 17: references and the pins of its cites
+
+*Written by the custodian at the commit that files Amendment 17, before any code. References and hashes only.*
+
+1. Amendment 17 is lead-data's redraft, appended byte for byte from its draft, `state/drafts/2026-11-27-b2-piece-1c-step-3-recovery-offer-amendment-17-redraft-under-adv-2026-11-27-38-lead-data-draft.md` (the hand-back's sha256 ac29acac4e167b413256965d07df98f89559c1ee7a4f8506262bad62a3992526): the text between its two marker lines, but for 1 rooted line cite(s) whose line is past the file on main, shortened to the file name by script and changed in nothing else: `mod.rs:1626` (under kernel/src/project).
+2. The rulings it names are ADV-2026-11-27-37 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-37-the-recovery-offers-base-c1-with-b-merged-in-its-recover-open-counted-adr-037-amendment-1-the-posture-check-the-places.md`) and ADV-2026-11-27-38, which its italic line calls not yet filed and which is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-38-the-recovery-offers-posture-answer-to-the-human-the-overrun-accepted-the-whole-at-most-6000-not-class-8-the-open-left-on-a-refusal-closed-by-the-kernel.md`. The advisor's draft ADV-2026-11-27-39 is filed at `state/consults/2026-11-27-advisor-draft-adv-2026-11-27-39-for-the-humans-approval-the-recovery-offers-three-commands-the-page-can-call-not-the-humans-words.md`; it is not in force, and the piece does not merge before the human's word on it (ADV-2026-11-27-38 item 1). The architect's draft of ADR-037's Amendment 1, which its item 4 names, is filed at `state/drafts/2026-11-27-adr-037-amendment-1-the-recovery-offers-open-counted-and-the-posture-answer-architect-draft.md`; its words are the advisor's to rule (ADV-2026-11-27-38 item 4).
+3. Its [M] cites are this form's lines as Amendment 16 left them, committed at 44e6b5beba4b772d7750eeb921be90273e32deac. Its [R] cites are read at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 and its [C1] cites at f7770e1aa225b7902ea56a77c0d0dbd8321fb942. The sha256 of each span it cites at those two commits, each line with its LF, computed by script, with the path in full (45 spans):
+
+- `frontends/shell/src-tauri/src/commands.rs:86-101 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:8a0316a2615f7e49a8aa9a36c89c3a394cc73f4e89a568f7da046acfa0af14b1`
+- `frontends/shell/src-tauri/src/commands.rs:244-268 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:fe851e55faaff32e4729f43563d3956dd563f5ded2e0a744ade34a70d0a2fccf`
+- `frontends/shell/src-tauri/src/page.rs:229 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:8d0765a9c8e2eaad73d2f95549871dfd25a85ca091dd1d790766d2aadf8e01ff`
+- `frontends/shell/src-tauri/src/page.rs:189-193 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:d5904784b487765706cd79d328f959d01ab2da39305aadd530e4470d7d0b2eb4`
+- `frontends/shell/src-tauri/src/page.rs:128-142 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:5f046bb4d55464312c83f34dc64b0ee8e8702d826a2f9d0822abc81bba71a486`
+- `frontends/shell/src-tauri/src/page.rs:303-309 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:0de08b49aa3604151a66dba4a79a302b9206791e730bea9d2062170f2eb05da9`
+- `frontends/shell/src-tauri/src/page.rs:113-123 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:47590fa7e8b554ab85f53c0cfc3db57548c02e168e7dd6d6397b5c13daf08831`
+- `frontends/shell/src-tauri/src/commands.rs:195-199 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:6f3148832b787468d518274883ca487c8e7409a2cfae470b409ae6e5f1f80c72`
+- `frontends/shell/src-tauri/src/commands.rs:57-60 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:c3bebfd7db3f01df6a22b1390bbeab18d2f2485fdd5ed0078ed7c89a43f8267a`
+- `frontends/shell/src-tauri/src/commands.rs:95-100 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:30779483999d522399e129d57c6557ff19de0a4c9ee1532a1d1ec9066f7d9dd4`
+- `frontends/shell/src-tauri/src/page.rs:477-496 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:aaaf4ec204eca3ab58d085f86a40ee67b29a2844ddf7998b30df80a415555c63`
+- `frontends/shell/src-tauri/src/page.rs:320-355 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:9688582e5396a8c3812926c2c36b8c45003a623a388312fae7c699af279ed31a`
+- `frontends/shell/src-tauri/src/commands.rs:129-136 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:291c6a049f9daf1340251ed403acdf4dc3c0b7746b2cbe47f398333cc93f613e`
+- `frontends/shell/src-tauri/src/page.rs:420-446 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:df18915eedba2fb0a06492580b113f331c99aca06c1448d63ad7827f57608b59`
+- `frontends/shell/src-tauri/src/commands.rs:173 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:a37e3333bf29527ba50f055432450af9ad592314edf9ec2fc0eb521dd792d5d6`
+- `frontends/shell/src-tauri/src/page.rs:360-364 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:ad7e13ea0e748519d397ba89a561e0cbc15c0b1ca7037eb2b16aa341508c4b2f`
+- `frontends/shell/src-tauri/src/page.rs:195-447 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:7c15a91135dcafe3439682863e938e7744d146d4971baec1a3a89b3423099e78`
+- `frontends/shell/src-tauri/src/commands.rs:16-20 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:aeffd3200188e9ba65923cff50060bf6ca78d9db1893e4640696a91323dfb7b9`
+- `frontends/shell/src-tauri/src/commands.rs:126-128 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:628c3456aa259b823e4ca0520ecbcc02b9feaa98732d685a18db7bea94069722`
+- `frontends/shell/src-tauri/src/page.rs:15-17 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:3d2df8112564a2689df66ff794c0fae2cd6e9f19d5c550bc1961307a39d9c99f`
+- `frontends/shell/src-tauri/src/page.rs:21-23 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:52db8f96db48a501e994d5a5963b9b900c31f315c435634e9b063c3797e6df73`
+- `frontends/shell/src-tauri/src/page.rs:216 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:b18f8c92eff53da19266d9b8236dd53d982a4612769d70912097b6726fd0526c`
+- `frontends/shell/src-tauri/src/page.rs:117-121 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:0e3ee3634eaebc42fe92bce0fd294fa315743905153610964f9872c2481de966`
+- `frontends/shell/src-tauri/src/lib.rs:13-18 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:0c6570e07ca616f793391228f4aafc7f8cd26accd929e99bb7c5f90bc11c2cfa`
+- `frontends/shell/src-tauri/src/lib.rs:616-639 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:7107b546774f543bf2621c1ac4f464c851482605c64ffc817640967c5ab808a6`
+- `docs/adr/ADR-037-main-window-page-lifecycle-and-kernel-held-opens.md:154-159 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:211aeed4bef8182cf237280f67a563a683c44ac81aef7f4781b2ca69d3341078`
+- `frontends/shell/src-tauri/src/page.rs:547-893 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:bfeffca85db1a6c5c28f92ffa2bd13c41a70e3a29f1dae823b2696d343b93c43`
+- `frontends/shell/src-tauri/src/page.rs:701-702 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:3c708b261ac358d835c1dca0beb25c7d42e07f49b2e1b5be9ed7a8fe8000a693`
+- `frontends/shell/src-tauri/Cargo.toml:63 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:409e3ce73b2e917ddb9b07d028d444748046876ea59c5b055b773d431825ff08`
+- `frontends/shell/src-tauri/Cargo.toml:97 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:96c66ff678940146219b539c94c0e727bbd4d2b45fa8b4ee021572f40d9e3890`
+- `docs/README.md:73 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:6e154fbdfebff15d153e59e936ecd98af32426e58bd564442d91619702ff81c9`
+- `docs/adr/ADR-037-main-window-page-lifecycle-and-kernel-held-opens.md:140 @ 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 sha256:403b34acf9a0ecee0c790e850ad3378bdeb7b9d29c01d84eaf86a71f86199348`
+- `kernel/src/lib.rs:276 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:9fc31c8fed631a4a42c388db90cd063a3a1a45a89c30d8b2d01e1fa43422298f`
+- `kernel/src/skp.rs:1625 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:ff25945643915ecd1790fa6d78fd42abcca6c4332c2f86070c4c9a2f15a95c3a`
+- `kernel/src/project/mod.rs:839-843 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:c4c41800b2cce49b946f1ed5a1797afaecfd2d39299a7db669c901f84408d7c4`
+- `kernel/src/project/mod.rs:864-872 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:13203b1ae7f1276210243af7879e52b18ca52889e8567022d29a416ceae05eac`
+- `kernel/src/project/mod.rs:949-964 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:0fbd902f9711b19f5151bd0cd3b4dfca8d981e69f1791954dd080c3c1c160ae7`
+- `kernel/src/skp.rs:1118 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:6eaf3cec911ed9d9aac1d3f2642982b11f435a5a836caf316bfaf5a09506efe6`
+- `kernel/src/skp.rs:1139 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:ebbc9e535638177140ae48040ac7295bb8caa9b72f17cbd97c32ecad7fdb3389`
+- `kernel/src/project/mod.rs:848-852 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:4181dd703b0e111956cfa1778d2d89b57f4f68572a3644cee7932b61e469860f`
+- `kernel/src/dataset_ref.rs:321 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:17d2198b9d2d046404cc7f15186d2161c9cf2a0fa7752b6a21c7314b77b0ff35`
+- `kernel/src/skp.rs:1260 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:d7563c914b16a6771f49899f0a4fad18b3e243e620bfcc5c4f60c0a2d2d92282`
+- `kernel/src/skp.rs:1336 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:d7563c914b16a6771f49899f0a4fad18b3e243e620bfcc5c4f60c0a2d2d92282`
+- `kernel/src/skp.rs:1671 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:566137ee849ca3663342ab9eb938de3990402baf75489f5b7312f91551cb74bc`
+- `kernel/src/project/mod.rs:1626 @ f7770e1aa225b7902ea56a77c0d0dbd8321fb942 sha256:63558014e8e6672623e521faead4be34a8ecb39feeb6b1e01eef8d126db262af`
+
+4. Next: the form gate reads Amendment 17 once, whole, with ADV-2026-11-27-38 item 1's question on the record that a recover and a discard each leave (ADV-2026-11-27-37 item 2; ADV-2026-11-27-38 items 1 and 3). No code of Part 1 is written before that gate has passed and ADR-037's Amendment 1 is accepted (ADV-2026-11-27-38 item 4).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 19 — 2026-11-28 — the custodian's: form gate attempt 8 filed, the gate's words for N-43 to N-46, the base 97e2156d, and ADV-2026-11-27-46
+
+*References and hashes only. Nothing above is edited.*
+
+1. **Form gate, attempt 8** (the architect, at 45ef4cc3): PASS WITH NOTES, filed at `state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-form-gate-architect-attempt-8.md` (its hand-back's sha256 ba09be4e7969ab6e8356d65bce55c379d4e60cc6ad65f8fdf081be3a7ffcf3cf). It reads Amendment 17 once and whole, as ADV-2026-11-27-37 item 2 asks.
+2. **N-43 to N-46** are the gate's words, not the human's or the build's. They apply as that report writes them, with no re-gate: N-43 restates Amendment 17 item 1's bullet on the shell files; N-44 replaces the first bullet of item 5's step 5; N-45 adds two places to item 8's list; N-46 adds a sentence to item 5 after K-C42's row. N-44's two cites, as the gate asked, are `kernel/src/skp.rs:1123 @ 45ef4cc302533fb1850a8a5d0e4fde0ca877caa6 sha256:619a7471b2b09ce29187a5b73ae3006665454a747843b74fe65bac03e7d3ae21` and `protocol/skp/src/v0/error.rs:126-132 @ 45ef4cc302533fb1850a8a5d0e4fde0ca877caa6 sha256:e9847a4cdbce3f2d6934ca10a25cea8f8c71d334e61badb9991e196b792b99ed`.
+3. **N-47** stays open, a must-fix before the merge: one appended row recording that 5ce0525a and f7770e1a are reachable from main, or each span of Amendment 18 item 3 pinned again at a main commit by script.
+4. **The base** (N-42; ADV-2026-11-27-43 item 1) is 97e2156d571bfa3b6cbe216eeb4f4b884ac9c58b, one commit on f533fadc giving the two literals in page.rs's tests the field. The worker's report is `state/consults/gates/2026-11-27-b2-piece-1c-step-3-recovery-offer-base-correction-97e2156d-worker-report.md`. The reviewer's narrow read passed, filed at `state/consults/gates/2026-11-27-b2-piece-1c-step-3-recovery-offer-base-correction-97e2156d-narrow-read-reviewer.md` (sha256 da198bd593357e6d092791a66ea921568bbf9079242dd3b15a2b381aacb355e9). CI at 97e2156d is green on every workflow it ran, push and pull_request, as that report lists. Part 1's count starts from 97e2156d, outside it.
+5. **ADV-2026-11-27-46** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-46-a-discard-leaves-one-session-log-line-written-by-the-binding-a-refused-recover-or-discard-leaves-a-line-amendment-1-stands-for-now.md`. It answers N-48 and N-49.
+   - Items 2 to 4 are class 9 on that ruling, in Part 1, before its code: the binding's `recovery-discarded` line on a discard that removed a record, and the `recover-refused` and `discard-refused` lines from where the shell calls the command. The lines count in Part 1, and the whole stays inside 6,000.
+   - Each line's test and mutation is named in Amendment 20, before Part 1's code, as item 4 of that ruling asks. No further form-gate attempt is made (item 5). Part 1's build gates read the lines, and the reviewer's report says where each is written.
+   - N-49: ADR-037's Amendment 1 stands as ADV-2026-11-27-41 has it (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-41-adr-037-amendment-1-accepted-in-the-architects-words-with-two-changes-the-catalog-miss-needs-no-test-row-place-b-accepted-beforehand.md`). The gate's three additions are ruled under a new id, and Part 1's code does not wait for that ruling (item 6).
+6. **Before Part 1's code:** Amendment 20; and room on D: with a margin named in the record (ADV-2026-11-27-40, `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-40-the-recovery-bases-suites-read-from-ci-on-a-draft-pull-request-no-target-of-an-open-piece-removed-for-them-part-1-waits-for-room-on-d.md`).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 20 — 2026-11-28 — class 9 on ADV-2026-11-27-46 items 2 to 4: the three session-log lines, their tests and mutations
+
+*Lead-data drafted this before any code of Part 1. It was written after these had been seen: the form gate, attempt 8, PASS WITH NOTES (Amendment 19 item 1), and the ruling ADV-2026-11-27-46. No test outcome of this piece exists. Rulings are cited by id and item. Branch lines are cited at the base 97e2156d (Amendment 19 item 4). The drafter has no hashing tool, so the custodian pins each cited span at filing. No further form-gate attempt is asked (ADV-2026-11-27-46 item 5). Part 1's build gates read these rows, and the reviewer's report says where each line is written.*
+
+1. **Authority and scope.**
+   - ADV-2026-11-27-46 item 2 asks for the binding's discard line, item 3 for the two refusal lines, and item 4 for a test and a mutation for each, counted in Part 1.
+   - No kernel file, wire item, capability entry or dependency changes. No file is added to Part 1.
+   - Files: `frontends/shell/src-tauri/src/commands.rs`, `frontends/shell/src-tauri/src/lib.rs`, the tests of `frontends/shell/src-tauri/src/page.rs`, `frontends/shell/src/project/RecoveryOffer.tsx` and `frontends/shell/src/project/RecoveryOffer.test.tsx`. All are in Part 1 already (§2.11; Amendment 10 item 2; Amendment 17 items 2 and 3, with N-43).
+   - **Not touched:**
+     - `frontends/shell/src-tauri/src/state.rs`;
+     - `frontends/shell/src/project/openProject.ts` and `frontends/shell/src/admission/admitDataset.ts`;
+     - `admission/AdmissionPanel.tsx` (I8);
+     - every existing test, K-4 among them.
+   - Amendment 17 item 1's "Not touched" list names `discard_recoverable`. It is read as that amendment's own scope; this amendment adds item 2's line to that handler.
+
+2. **The discard's line, written by the binding** (ADV-2026-11-27-46 item 2).
+   - **How B's line reaches the session log.**
+     - B's page-end line is written by `run_end` through its `log` closure (`frontends/shell/src-tauri/src/page.rs`, lines 508-513 at 97e2156d).
+     - `lib.rs` builds that closure: `try_state::<SessionLog>()`, then `SessionLog::append` (`frontends/shell/src-tauri/src/lib.rs`, lines 224-228 at 97e2156d).
+     - `SessionLog` is always managed (`lib.rs`, line 529 at 97e2156d; without it the app refuses to start, lines 393-398).
+   - **Why the write is not in `commands.rs`.** K-4 (`frontends/shell/src-tauri/src/commands.rs`, lines 879-918 at 97e2156d) fails on any product line of `commands.rs` that contains `.append(`. Its doc puts the host's own lines in `lib.rs` and `pool_poll.rs`, outside its reach by design (lines 868-870). So the write is placed in `lib.rs`, next to the write behind B's line.
+   - **`lib.rs`** gains `pub(crate) fn write_host_line(app: &tauri::AppHandle, level: &str, message: &str)`. Its body is the page-end closure's two calls:
+     - `if let Some(session_log) = app.try_state::<SessionLog>() {`
+     - `session_log.append(level, message);`
+     - `}`
+   - **`commands.rs`** gains two functions.
+     - `pub(crate) fn discard_and_log(recorder: &StepRecorder, request: <Part 1's discard request type>, log: &dyn Fn(&str, &str))`. It returns the recorder entry point's own result unchanged. Its body, line for line:
+       - `let kind = discarded_kind(&request.record);` (the record member read as `&str`; an accessor is added only if the member's type needs one);
+       - `let reply = recorder.discard_recoverable(request);` (the recorder's entry point of §2.3, by its built name);
+       - `if reply.is_ok() {`
+       - `log("info", &format!("recovery-discarded kind={kind}"));`
+       - `}`
+       - `reply`
+     - `fn discarded_kind(record: &str) -> &'static str`. Its body:
+       - `if record.starts_with("unsaved-") {`
+       - `"unsaved"`
+       - `} else {`
+       - `"project"`
+       - `}`
+   - **The command.**
+     - Part 1's `#[tauri::command] discard_recoverable` takes `app: tauri::AppHandle`.
+     - It refuses a missing recorder before any call, as `record_step` does (`commands.rs`, lines 195-199 at 97e2156d).
+     - On `spawn_blocking` it runs `discard_and_log`, with a closure that calls `crate::write_host_line(&app, level, message)`.
+     - It makes no `Pages` call (§8 item 16).
+   - **The line.**
+     - The message is `recovery-discarded kind=unsaved` or `recovery-discarded kind=project`, at level `info`, as the page-end line's level is (`page.rs`, line 509 at 97e2156d). `SessionLog::append` writes it after its millisecond stamp.
+     - It carries no record name, no path and no project identity.
+     - It is written only on the kernel's `Ok`, which comes after the removals of the form's step 4 (Amendment 4 item 5's text for `discard_recoverable`). A refused discard writes none.
+   - **Doc comment.** The module's doc in `commands.rs` (lines 16-20 at 97e2156d, which Amendment 17 item 2 already edits) gains a clause: `discard_recoverable` also writes the binding's `recovery-discarded` line through `write_host_line`, in `lib.rs`.
+
+3. **The refusal lines, from where the shell calls each command** (ADV-2026-11-27-46 item 3). Both are in `RecoveryOffer.tsx` (§2.7). Each catch has, in order, the three lines of `admitProject` (`frontends/shell/src/project/openProject.ts`, lines 80-82 at 97e2156d), with its own level.
+   - **`export async function admitRecovered(record, cancelKey, dataset)`.**
+     - It is Recover's `admit`, run through `runAdmitPath`, as `admitProject` is (`frontends/shell/src/admission/AdmissionPanel.tsx`, line 487 at 97e2156d).
+     - Its catch:
+       - `if (!(e instanceof SkpCallError)) throw e;`
+       - `const refusal = shownRefusal(formatRefusal(e.skpError));`
+       - ``logSessionEvent("recover-refused", `${refusal.code}: ${refusal.message}`);``
+     - It then returns the refused outcome.
+   - **`export async function discardEntry(record)`.**
+     - The Discard click calls it.
+     - Its try calls the discard wrapper and returns `null`.
+     - Its catch is the same three lines with ``logSessionEvent("discard-refused", `${refusal.code}: ${refusal.message}`);``, and it returns the refusal.
+   - **What the lines carry.** Each carries the code and the bounded message, as `reopen-refused` does. A recover or a discard that succeeds writes no line of this kind.
+
+4. **Tests**, added after T-4's row in §4.
+   - **Red at the base:** the functions do not exist at 97e2156d, so T-6 and T-7 do not build, and S-9 and S-10 fail at their import.
+   - **Known pass cases:** none.
+   - Each mutation is applied, run, recorded by name with its commit, and reverted, at Part 1's head.
+
+| Id | Test | Mutation | Fails |
+|---|---|---|---|
+| T-6 | `a_discard_that_removed_a_record_writes_one_session_log_line_naming_only_its_kind` (`page.rs`'s `mod tests`). On the rig with its `recorder` (Amendment 17 item 3), a crashed `unsaved-` record is made as Amendment 17 item 3's common part makes it. Its name is the one `unsaved-` entry of the rig's sessions folder. `crate::commands::discard_and_log` is called with `&*rig.recording_log()` (`page.rs`, lines 757-765 at 97e2156d). It asserts: the reply is `Ok` and the folder is gone; `rig.seen.lines()` is exactly `["info recovery-discarded kind=unsaved"]`; that line contains neither the record name, nor its 32-hex part, nor the sessions folder's path; a second discard of the name is `Err`, and the lines are still one | in `discard_and_log`, Old `if reply.is_ok() {`, New `if reply.is_err() {` | T-6, at its line-equality assertion |
+| T-7 | `the_discarded_kind_is_unsaved_for_an_unsaved_name_and_project_for_any_other` (`commands.rs`'s `mod tests`). `super::discarded_kind` of `unsaved-` followed by 32 `0` is `unsaved`; of 32 `0` it is `project` | in `discarded_kind`, Old `if record.starts_with("unsaved-") {`, New `if !record.starts_with("unsaved-") {` | T-7, at its first assertion; T-6 |
+| S-9 | `a_refused_recover_logs_one_line_with_its_code_and_bounded_message_and_one_that_succeeds_logs_none` (`RecoveryOffer.test.tsx`). `../skp/client` and `../diagnostics/log` are mocked as `frontends/shell/src/project/openProject.test.ts` mocks them (lines 20-42 at 97e2156d); `formatRefusal` and `shownRefusal` are real. The recover wrapper throws `skp.recoverable_record_locked` with a message holding U+202E: the outcome is `refused`, and the logs are `[{level: "recover-refused", message: "skp.recoverable_record_locked: " + shownText(message)}]`. Then, reset, the wrapper resolves an `opened` reply and describe resolves: the outcome is not `refused`, and the logs are `[]` | Old ``logSessionEvent("recover-refused", `${refusal.code}: ${refusal.message}`);``, New ``logSessionEvent("recover-refused", `${e.skpError.code}: ${e.skpError.message}`);`` | S-9, at its logs equality |
+| S-10 | `a_refused_discard_logs_one_line_with_its_code_and_message_and_one_that_succeeds_logs_none` (`RecoveryOffer.test.tsx`, the same mocks). The discard wrapper throws `skp.recoverable_record_unknown` with message `m`: the refusal is returned, and the logs are `[{level: "discard-refused", message: "skp.recoverable_record_unknown: m"}]`. Then, reset, the wrapper resolves `{}`: `null` is returned, and the logs are `[]` | Old ``logSessionEvent("discard-refused", `${refusal.code}: ${refusal.message}`);``, New: the line removed | S-10, at its logs equality |
+
+   - Each Old text stands once in its file, in the function named. Leading whitespace is not part of an Old text.
+   - No test row asserts the `write_host_line` link to the real file. B's page-end closure has no such row either (`page.rs`'s tests capture through `recording_log`).
+   - E-RECOVER gains no step.
+
+5. **The budget** (ADV-2026-11-27-46 item 4; ADV-2026-11-27-38 item 2). These are the groups of Amendment 17 item 6, at place (a).
+
+| Group | Part 1 (Amendment 17) | Part 1 now | Together now |
+|---|---|---|---|
+| src-tauri (`commands.rs` about 42 with T-7, `lib.rs` about 9, `page.rs` tests about 38) | 340 | 430 | 430 |
+| shell product (`RecoveryOffer.tsx`) | 500 | 520 | 520 |
+| shell tests (`RecoveryOffer.test.tsx`) | 500 | 540 | 540 |
+| **Total** | **≤ 5,025, ≤ 47 files** | **≤ 5,175, ≤ 47 files** | **≤ 6,035; 50 files in the union** |
+
+   - The whole passes 6,000 by about 35 lines. By ADV-2026-11-27-46 item 4 this goes to the advisor before Part 1's code. Nothing is shrunk here.
+   - No file is added.
+
+6. **Additions to the form's sections** (read with the sections named):
+   - **§1, May claim:** a discard that removed a record leaves one session-log line naming only its kind (T-6, T-7); a refused recover or discard leaves one line with its code and bounded message, and a successful one leaves none (S-9, S-10).
+   - **§2.9, Seams:** the managed `SessionLog` → `write_host_line` → `discard_and_log` → `discard_recoverable`; `logSessionEvent` → `admitRecovered` and `discardEntry`.
+   - **§5, Declared unchanged:** K-4 and its text; `state.rs`; `openProject.ts`; `admitDataset.ts`.
+   - **§5, Invalidators:** **I12**, a stop: the discard line needs an edit of K-4 or of `state.rs`, a write through `append_redacted`, or a call of `append` in `commands.rs`'s product lines. This goes to the advisor (ADV-2026-11-27-46 item 2).
+   - **§8, item 18:** a `recovery-discarded` line that carries a record name, a path or a project identity, or that is written on a refused discard; or a `recover-refused` or `discard-refused` line written on a success.
+   - **Amendment 10 item 2:**
+     - Tests gain T-6, T-7, S-9 and S-10.
+     - Callers: `discard_recoverable`'s chain gains `discard_and_log` and `write_host_line`, each with its product caller in Part 1.
+   - **§2.12, after D23:** | D24 | rule | (none) | the binding's `recovery-discarded` line, and the `recover-refused` and `discard-refused` lines from `RecoveryOffer.tsx` (items 2 and 3); T-6, T-7, S-9 and S-10 | ADV-2026-11-27-46 items 2 to 4 |
+
+7. **Shared paths** (§2.11's table, as N-7 revises it; Amendment 17 item 7), named and not ruled:
+   - `commands.rs` (PR 356);
+   - `page.rs` (the reload piece).
+   - `lib.rs`, `RecoveryOffer.tsx` and `RecoveryOffer.test.tsx` are not named in that list.
+
+8. **Named, not changed:**
+   - **(a)** `admitRecovered`'s catch also covers the `describe` that follows an `opened` reply, as `admitProject`'s does. So a refused `describe` after a recover writes `recover-refused` with that refusal's code.
+   - **(b)** An `engine.cancelled` refusal (at the gate, or at a page end) writes `recover-refused`, as `reopen-refused` is written for one.
+   - **(c)** The two refusal lines carry the kernel's message, bounded. Whether the four new codes' messages name the record is §2.4's and the build's, and is not ruled here.
+   - **(d)** The `info` level of the discard line is the drafter's, after the page-end line.
+
+9. **For the custodian:**
+   - (i) The whole at about 6,035 lines (item 5), which goes to the advisor before code.
+   - (ii) Whether the writer in `lib.rs`, which K-4 makes necessary, is "as the page-end line of B does" in ADV-2026-11-27-46 item 2. If it is not, that item sends the case to the advisor before code.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 21 — 2026-11-28 — the custodian's: ADV-2026-11-28-01 carried (the figures, the writer by literals, `recover-describe-refused` with lead-data's row) and ADV-2026-11-28-02 filed
+
+*References only. Nothing above is edited.*
+
+1. **The rulings.** ADV-2026-11-28-01 is filed at `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-01-the-whole-at-most-6060-lines-the-discard-line-in-lib-rs-by-literals-only-a-refusal-after-opened-is-recover-describe-refused.md` and ADV-2026-11-28-02 at `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-02-adr-037-amendment-1s-text-with-the-recovery-gates-three-additions-ruled-in-place-of-the-fence-of-adv-2026-11-27-41-item-1.md`. Amendment 20 above is the fenced text of lead-data's draft at `state/drafts/2026-11-28-b2-piece-1c-step-3-recovery-offer-amendment-20-lead-data-draft.md`, appended byte for byte with its date filled, as ADV-2026-11-28-01 item 5 asks. Its words are lead-data's, not the human's or the advisor's. Where this amendment summarises a ruling, the ruling's bytes govern.
+2. **The figures** (ADV-2026-11-28-01 item 1; class 9, declared before the code): Part 1 at most 5,200 lines, the whole at most 6,060, Part 2 at most 860; files at most 47 in Part 1 and 50 in the union. They replace ADV-2026-11-27-38 item 2's figure and the last sentence of ADV-2026-11-27-46 item 4. Where this form or the gate's N-45 row gives 6,000 for the merge check's count, the figure is 6,060. The added room is for the lines of ADV-2026-11-27-46 items 2 to 4 and ADV-2026-11-28-01 item 4 only.
+3. **The writer** (ADV-2026-11-28-01 item 2): Amendment 20's `write_host_line`, `discard_and_log`, `discarded_kind` and T-7 are read as that item rules them. In summary: the writer stays in `lib.rs`; its two parameters are `&'static str`, and `discard_and_log`'s `log` parameter is `&dyn Fn(&'static str, &'static str)`; `discarded_kind` becomes `discarded_line(record: &str) -> &'static str`, giving one of the two literal lines that item names, and no `format!` builds the line; T-7 calls `discarded_line`; `write_host_line`'s doc comment, in the worker's words, says what may reach it. I12 and §8 item 18 each gain that item's case of a text that is not a literal of the crate, a stop to the advisor. Both gates of Part 1 say, with the posture check, whether any text of the page can reach the session log through the new writer. If the `'static` types cannot be built as ruled, that goes to the advisor before any other way is taken.
+4. **Amendment 20's item 8:** (b), (c) and (d) stand, and the `info` level is accepted (ADV-2026-11-28-01 item 3). Its (a) is replaced by item 5 here.
+5. **`recover-describe-refused`** (ADV-2026-11-28-01 item 4; class 9 in Part 1): `admitRecovered` writes `recover-refused` only for a refusal of the recover call itself, and `recover-describe-refused`, with the code and the bounded message in the same form, for a refusal after an `opened` reply. The code is as lead-data's draft at `state/drafts/2026-11-28-b2-piece-1c-step-3-recovery-offer-s9-third-case-lead-data-draft.md` words it in its section 2, with its doc comment's sentence. S-9's row is that draft's section 1 row, in place of Amendment 20's: the test's new name, its three cases, M-S9 as drafted and M-S9-D. By that draft's section 3, Part 1 is at most 5,193 and the whole at most 6,053 before item 3's changes, which it does not count; the custodian's count before code shows them against item 2's figures.
+6. **For the gates** (ADV-2026-11-28-01 item 4, its last bullets): Part 1's architect gate says whether, after a refusal after an `opened` reply, the page closes the open, so that by ADR-037's Amendment 1 the record stays with this run and a normal end clears it. Part 2's gates say what the user is told then. If the changes the user asked to recover are cleared at the app's normal end with no word to the user, that goes to the advisor before Part 2's words are committed.
+7. **ADR-037's Amendment 1** (ADV-2026-11-28-02): its text is that ruling's fence, in place of ADV-2026-11-27-41 item 1's, appended after the ADR's last line in the part of this piece that lands `recover_session`'s handler. ADV-2026-11-27-41 items 2 to 8 stand, read with that text. The ruling's item 3, a listing that comes before an earlier page's recover has locked its record, is for the gates of both parts. Part 1's code does not wait for this filing.
+8. **No further form gate** (ADV-2026-11-28-01 item 5; ADV-2026-11-27-46 item 5). **Next:** Part 1's code, which waits only for room on D: (ADV-2026-11-27-40 item 4), with the margin named in the record before the build.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 22 — 2026-11-28 — the custodian's: Part 1's first phase (wire and kernel) at 96c3821a, the kernel product ceiling passed (class 8, recorded after the code), and K-C1's and K-C4's mutations for Part 1's gates
+
+*References only. Nothing above is edited.*
+
+1. **The report.** The first phase's worker report is filed at `state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-first-phase-wire-and-kernel-worker-report.md` (its hand-back's sha256 e3be69d0da2404f33fbc205627f1b6e02c86018c22a3fe357640ed76bf0c4f40). The phase is at 96c3821aad29e08e45d9e9d3905704ea0aca6201 on `cut/b2-piece-1c-step-3-recovery-offer`, 9 commits over the base 97e2156d; `git diff --shortstat 97e2156d...96c3821a` gives: 27 files changed, 3136 insertions(+), 159 deletions(-). By the report, both crates' suites gave 635 passed, 0 failed and 49 ignored at cc4352834ba7725e7cb6d0b576cb6c799a35a43c, the kernel's code commit, and `cargo fmt --check` passed. The second phase (src-tauri, the shell, the e2e suite written and not run, and ADR-037's Amendment 1) has not started.
+2. **Class 8, recorded after the code that passes it.** By `git diff --numstat 97e2156d...96c3821a`, insertions plus deletions, the custodian's run, the kernel product group (`kernel/src/lib.rs`, `kernel/src/project/store.rs`, `kernel/src/recovery.rs` with its unit tests, `kernel/src/session_history.rs`) is 1405 lines, against its Part 1 ceiling of 1,040 (Amendment 17 item 6): over by 365. Amendment 10 item 6 makes passing a ceiling class 8, recorded before the code that passes it. The code that passes it is cc4352834ba7725e7cb6d0b576cb6c799a35a43c, and this record comes after it: a departure from that item. The worker's brief left an overrun to the custodian to record, and the worker reported it at its end. Part 1's count is 3295 lines over 27 files, against at most 5,200 lines and 47 files (Amendment 21 item 2), so the part's figure is not passed and ADV-2026-11-23-38 item 1's last bullet does not apply. §7 is not edited. By the report, the first phase's other groups are within their Part 1 ceilings. The second phase's brief allows no kernel product line; a need for one stops it.
+3. **K-C1 and K-C4.** By the report, each row's mutation as worded did not fail its named test at cc435283. K-C1's (list this run's records) failed no test. K-C4's (listed at start) failed only `unsaved_records_are_listed_beside_more_than_64_project_records`. The worker then ran a second mutation for each, with two edits (K-C1b, K-C4b), which failed the named tests, and reports the two rows by them. A preregistered mutation changed after its result is a post-result change, and it is not applied here. Part 1's architect build gate reads the report's account (a second guard on each path) and says, for each row, whether its mutation stands as worded, is replaced by the two-edit mutation in an amendment, or goes to the advisor.
+4. **The other departures, for Part 1's gates.** The first red run held two cargo commands in one hold. Three of this piece's own tests (K-C3, K-C18, K-C19) were changed at b5161d1b, before the kernel's code commit, to end the run before a held history is read; K-C3's cut check now reads the kept bytes and requires one whole line after them. `kernel/src/session_history.rs` gains `pub(crate)` widenings for `recovery.rs`. `StepRecorder`'s three new `pub` methods have no product caller until the second phase.
+5. **Next.** The second phase is dispatched when D: has room for its target's growth and the 8,000 MB margin named in the ledger before the first phase. The reload keys' Part A has built on D: since 2026-11-28T04:11:16Z. If D: is short at the second phase's turn, the advisor is told which targets stand and which runs are queued for each (ADV-2026-11-27-40 item 4). Part 1's build gates read the second phase's head.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 23 — 2026-11-28 — the custodian's: ADV-2026-11-28-10 carried: the shell's run red at 96c3821a (a finding), the second phase's correction, and push runs read before Part 1's gates
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-10-a-piece-with-no-pull-request-has-its-ci-read-from-the-push-runs-the-recovery-offers-shell-run-at-96c3821a.md`.
+2. **A finding** (the human's rule of 2026-11-22, item 1; ADV-2026-11-28-10 item 2). At 96c3821a Product CI (shell) is red on the push (run 46105327277) and on PR 370 (run 46105330919), at the frontend's tests. Five assertions on the version literal fail, `skp/0.18` against `skp/0.17`, in `frontends/shell/src/skp/__tests__/fixtures.test.ts` and `frontends/shell/src/App.colour.test.tsx`. The steps after that one did not run. Amendment 22 and the first phase's report do not name it. The first phase's brief is not kept as a file, so it cannot be shown that the brief foresaw it, and it is recorded as a finding. Its cause is the state between the two phases: the first phase moved the wire to `skp/0.18`, and the shell's literal is the second phase's.
+3. **The second phase's correction.** The form allows existing tests to be edited for the version literal (§4's line on edited existing tests). The running second-phase worker was told by a message after 2026-11-28T05:09:23Z: the shell's literal and those tests' expected values move to agree with the wire, and nothing else in those files changes; each changed line is reported with its commit; Rust fmt, red at its first commit 3533b972 (run 46112143012), is corrected before its head; and it reports the push runs at its head.
+4. **Part 1's build gates** are dispatched on a head whose push runs are green (ADV-2026-11-28-10 item 1). A red run at that head is named in the record with its id and its failing step. A commit red on purpose, such as 3533b972 with its tests before their code, is evidence.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 24 — 2026-11-28 — the custodian's: Part 1's second phase at ffef5945, its runs green, its counts under the figures, and the shape of Part 1's build gates asked of the advisor
+
+*References only. Nothing above is edited.*
+
+1. **The report** is filed at `state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-second-phase-shell-and-src-tauri-worker-report.md` (its hand-back's sha256 dda6920617b22a210ab293d3a59bbae346d96697cd89896867542721c70ae035). The second phase is at ffef5945852de68bdaa9c8d90d725566823451b1 on `cut/b2-piece-1c-step-3-recovery-offer`, three commits over 96c3821a: 3533b972 (the tests red), b5aa2b47 (the code, with ADR-037's Amendment 1) and ffef5945 (E-RECOVER, written and not run). By the report, no stop was reached, no kernel line was written, each mutation failed its named test (its section 3), and the suites passed at ffef5945 (its section 8). The worker's account is the worker's.
+2. **The counts**, by the custodian's run of `git diff --numstat 96c3821a ffef5945`, insertions plus deletions: 1589 lines over 19 files, none of them a Cargo manifest or lock, `package-lock.json`, KNOWN-LIMITATIONS or MANUAL-WALKTHROUGH. src-tauri 428; the shell's product 388 over 6 files; its tests 452 over 7 files; e2e 298; ADR-037 23. Amendment 20 item 5's table gives src-tauri 430, the shell's product 520 and its tests 540; the report reads 528 and 550 for the last two from Amendment 21. Under either reading no group is passed, and the gates say which figures bind. Part 1, by `git diff --numstat 97e2156d...ffef5945`: 4884 lines over 46 files, against 5,200 and 47 (Amendment 21 item 2). Amendment 22 item 2's class 8 stands as recorded.
+3. **The runs at ffef5945** (ADV-2026-11-28-10 item 1). Push: Ported notices 46114138145 and Product CI (shell) 46114138237, success. PR 370's seven runs at the head, success: DCO sign-off 46114141698, Ported notices 46114141740, Exposure scan 46114141736, Rust fmt 46114141709, Governance CI 46114141719, Product CI (shell) 46114141716, Product CI (Rust workspace) 46114141701. At 3533b972, red on purpose, Product CI (shell) 46112143038 and Product CI (Rust workspace) 46112146654 failed, and Rust fmt failed (46112143012, push), which Amendment 23 item 3 named; Rust fmt is green at b5aa2b47 (46113973581, push). At b5aa2b47, Product CI (shell) 46113973575 was cancelled, by the push of ffef5945.
+4. **Departures and notes for the gates.** By the report: the brief's group figures differed from Amendments 20 and 21, and the worker took the later amendment's; the brief was the custodian's. The offer's listing at mount drops every error, so a failed list shows no offer. A project's Recover calls `admitRecovered` without the page gate, and a null dataset's runs through `runAdmitPath`. E-RECOVER has no npm script. A vitest run before the shell's build failed 5 notice tests (`duckdbAmalgamation`, `noticeByteIdentity`) on a notice not yet generated; they pass in `npm run verify` at ffef5945. That run is recorded in the ledger as a finding; the report names no revision or assertion for it.
+5. **Next.** Part 1's build gates are not yet dispatched. The form names no read part and run part for them, and E-RECOVER has no place in the port order. The advisor was asked at 2026-11-28T06:35:37Z (date -u) whether the two gates run in two parts, as the C1 and reload-keys gates did, or whole at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 25 — 2026-11-28 — the custodian's: ADV-2026-11-28-12 carried: Part 1's build gates in two parts, the runs at the port last, three questions to the read parts
+
+*References only. Nothing above is edited. Where this amendment summarises the ruling, its bytes govern.*
+
+1. **The ruling** is filed at `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-12-the-recovery-offers-part-1-build-gates-in-two-parts-its-port-runs-last-three-questions-to-the-read-parts.md`.
+2. **Two parts** (its item 1). Part 1's architect and reviewer build gates each run in a read part and a run part. The read parts go out on ffef5945. §9's suites and Amendment 10 item 5's "every suite of §9 is green" change in time only, and for the e2e suites alone; every other suite is green at ffef5945 (Amendment 24 item 3). No verdict and no gate-log row before the run part. A read part's finding is corrected before the series. Part 2's two build gates take the same shape.
+3. **The reviewer's runs** (its item 1; ADV-2026-11-28-11 items 1 and 3): the cargo and vitest suites and the mutations run in `recov-target`, each in a hold, each after its own read of C:. While C: is under its floor, the read part does what is a read, and it has not ended until the runs are made.
+4. **The place at the port: last** (its item 2), after the reload keys' E-1 and the log folder's E-1, not waiting for the log folder's if it is not ready. The series runs at the piece's newest pushed head when its place comes; one series at Part 2's head serves both parts' run parts if Part 2 stands by then (its item 3).
+5. **Part 2's build** (its item 4) does not wait for Part 1's gates, and no second target is made for this piece while D: is short.
+6. **The read parts' questions** are its item 5 (a) to (c), added to those already put (that item's list, and K-C1 and K-C4 of Amendment 22 item 3). Each answer goes to the advisor before the part's words are committed. Its item 6 is noted for the merge check.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 26 — 2026-11-28 — the custodian's: Part 1's architect read part filed; its findings held for the reviewer's read part; what goes to the advisor
+
+*References only. Nothing above is edited. Where this amendment summarises the report, its bytes govern.*
+
+1. **The architect's read part** at ffef5945 is filed at `state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-architect-read-part.md` (its hand-back's sha256 7c7b182601be2f7009c0a2f08604d8289a23af0219f493e8f880dd61986e74e6). It gives no verdict. By it: no file is outside §2.11's Scope as amended; the wire, the classes and the page lifecycle are met; ADR-037's Amendment 1 is one hunk after the ADR's last line, and its hash against the fence is the reviewer's check; no page text can reach the session log through the new writer.
+2. **Its findings:** C-1 changes code (the guard's disarm order, against Amendment 17 item 5). C-2 and D-1 to D-4 are words, in SKP-V0.md, recovery.rs, page.rs, commands.rs and RecoveryOffer.tsx. D-5 is two message strings under P6, with no words proposed. D-6 is a rename of three identifiers under §8 item 4, with no change in behaviour. All are held until the reviewer's read part; where its words for a place differ, both go to the advisor first (ADV-2026-11-27-10 item 2).
+3. **K-C1 and K-C4** (Amendment 22 item 3): its report reads that each is replaced by its two-edit form in a post-result amendment. That amendment waits for the reviewer's runs of both forms.
+4. **For the advisor** (ADV-2026-11-28-12 item 5): its answer to (a), with the design question it raises; D-5's strings; and a clause in ruled text at SKP-V0's §10.3, reported with no words. Item 5 (b) and (c) are the reviewer's.
+5. **The group figures** (Amendment 24 item 2): by its reading Amendment 21's bind, and every count is under both tables. The reviewer reads them too.
+6. **The reviewer's read part** went out at 2026-11-28T07:31:58Z (date -u) on ffef5945, reading main at 8cc4fdd8; its runs are in `recov-target`, each in a hold after its own read of C:.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 27 — 2026-11-28 — the custodian's: ADV-2026-11-28-15 carried: a failed listing logged and an unreadable store refused (class 9, its rows to come by amendment before their code); four message strings; one byte in SKP-V0 §10.3
+
+*References only. Nothing above is edited. Where this amendment summarises the ruling, its bytes govern; its fenced texts are taken from its file alone.*
+
+1. **The ruling** is filed at `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-15-the-recovery-offers-part-1-a-failed-listing-logged-and-an-unreadable-store-refused-four-message-strings-one-byte-in-skp-v0-10-3.md`, in answer to the custodian's message sent at 2026-11-28T07:55:56Z (date -u).
+2. **Class 9** (its item 1): the shell's log line for a typed refusal of the listing, and the kernel's refusal of a store folder that is there and cannot be read. Its kernel row, its shell row, their mutations and SKP-V0's sentences are drafted by lead-data and recorded by a later amendment of this form before any of their code, read together with the architect's D-3 and D-4. Each new test is committed red before its code (§4). The kernel group's further lines are class 8, recorded in that amendment before the code; the whole stays inside 5,200 lines and 47 files. Lead-data's draft waits for a place (the cap of two Opus agents).
+3. **The reviewer's answer to item 5 (a):** where it names a refusal or a case its item 1 does not, or gives another view, it goes to the advisor before the correction is dispatched.
+4. **The strings** (its item 2): four message texts and one rule text, each under P6 and each the advisor's, in its five fences. A test that holds an old text changes with it. The reviewer's run part checks each against the code as corrected, clause by clause.
+5. **SKP-V0 §10.3** (its item 3): one byte, the semicolon before "Outside" becomes a full stop, by its Old and New.
+6. **Taken with nothing ruled** (its item 4): the architect's answers on ADV-2026-11-28-01 item 4 and ADV-2026-11-28-02 items 3 and 4; the too-early listing is recorded in the source comment; ADR-037's fence stands. The group figures that bind are Amendment 21's. K-C1 and K-C4 are replaced by their two-edit forms in a post-result amendment, after the reviewer's runs of both forms.
+7. **Held** (its item 5): C-1, C-2, D-1 to D-4 and D-6, for the reviewer's read part; one correction carries C-2, D-3 and D-4 with item 2's SKP-V0 sentences.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 28 — 2026-11-28 — the custodian's: lead-data's class 9 draft filed (ADV-2026-11-28-15 item 1); one of its places is the architect's D-4, for the advisor
+
+*References only. Nothing above is edited. Where this amendment summarises the draft, its bytes govern. The draft binds nothing until a later amendment carries it.*
+
+1. **The draft** went out at 2026-11-28T08:19:41Z (date -u) and is filed at `state/drafts/2026-11-28-b2-piece-1c-step-3-recovery-offer-class-9-listing-refused-lead-data-draft.md` (its hand-back's sha256 7d5d24ae566cdee44a2ba505d8fbf8fc321bde2af9d13b3b7884aa76ae1256b6). It gives a kernel row, K-C43, with mutations M-K43 and M-K43-A; a shell row, S-11, with mutation M-S11; SKP-V0's sentences for §13.3, §13.4's reused list and §8's `skp/0.18` entry, and none for §10.4's row; a hypothesis, H4, that each of the kernel's three CI runners can make a folder unreadable to the test with no product seam, which K-C43's red run on each runner checks; and a stop, I13, for the advisor if it cannot.
+2. **Its scope and count, by its estimate:** no file added; about 131 lines; Part 1 about 5,015 over 46 files, against 5,200 and 47; the kernel product group about 1,430 against 1,040, which is class 8 and is recorded in the class 9 amendment before the code. It names two groups near their figures (src-tauri and protocol); the custodian counts them before the correction is dispatched.
+3. **One place, two texts:** its §13.4 sentence and the architect's D-4 fall on one line of SKP-V0. It gives both, and a third text that carries both, and rules nothing between them. They go to the advisor before any of them is committed (ADV-2026-11-27-10 item 2), with the reviewer's read part (Amendment 27 item 3).
+4. **Next:** after the advisor's ruling, the draft's amendment text is appended as the class 9 amendment, with that ruling's text at §13.4, before any code of its rows. The correction carries it with the held findings (Amendment 27 item 7).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 29 — 2026-11-28 — the custodian's: Part 1's reviewer read part filed; K-C1 and K-C4 read as their two-edit forms; what is taken, and what goes to the advisor
+
+*References only. Nothing above is edited. Where this amendment summarises the report, its bytes govern.*
+
+1. **The reviewer's read part** went out at 2026-11-28T07:31:58Z (date -u) and is filed at `state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-reviewer-read-part.md` (its hand-back's sha256 adee981de72c31a1bff2a07a6904743acf90a13ae26ad3922e6eeacaeb9b6a73). It gives no verdict. It read main at 8cc4fdd8, before ADV-2026-11-28-15 and Amendments 27 and 28. By it: at ffef5945 every row's mutation fails its named test except K-C1 and K-C4 as worded; the suites that start no app are green; ADR-037's Amendment 1 hashes equal to its fence, with a tampered control; every check of PR 370 passes; `verify-mutation` exits 1, for six src-tauri tests with no mutation note beside them and one parse artifact (its H).
+2. **K-C1 and K-C4, the post-result amendment** (Amendment 27 item 6): by its runs at ffef5945, K-C1b fails K-C1, with K-C6, K-C27 and K-C37, and K-C4b fails K-C4, with K-C7 and K-C16; the single-edit forms fail neither. From here each row's mutation is read as its two-edit form, K-C1b and K-C4b, as the first-phase worker's report gives them (`state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-first-phase-wire-and-kernel-worker-report.md`), and its runs at ffef5945 are their observation of record. Its I is answered by this item.
+3. **The count** (its check 2): 4,884 lines over 46 files at ffef5945, inside 5,200 and 47; the kernel product group's excess is Amendment 22 item 2's class 8. Before the correction is dispatched the custodian counts the groups with lead-data's rows and the correction's further lines, and any group past its figure is recorded as class 8 in the class 9 amendment, before the code.
+4. **Its answer to ADV-2026-11-28-12 item 5** (Amendment 27 item 3): (a) gives the same two causes as ADV-2026-11-28-15 item 1, and its list of refusals names `JoinError`; under item 1 (i) a failure that is not a typed refusal stays as it is, and the correction's reviewer read checks how that one reaches the shell. (b) is its D. (c): the five notice tests fail on a bare run before a build, at both commits, from the environment and not the piece; nothing changes.
+5. **Taken as the gates give them**, with no other gate's words for their places (AUTONOMY §31 (d)): the architect's C-1 (code), C-2, D-1 and D-2; its A (words at `lib.rs`), C (T-7's test renamed to the row's name, which ADV-2026-11-28-01 item 2 keeps) and H (a mutation note beside each of the six src-tauri tests). D-3 and D-4 wait for the class 9 amendment (Amendment 27 item 7). Its K is for the merge check. The correction's code lines get the reviewer's narrow read.
+6. **For the advisor, before the correction is dispatched:** two gates' words for one place (ADV-2026-11-27-10 item 2): the rename in `recovery.rs` (its B, the architect's D-6), with different names; and its nit at SKP-V0 §10.3, written without ADV-2026-11-28-15 item 3. Also: its D (the new bare `Cancel`, P6 rule 7, no words); its J (`busy` stays set after a rejection that is not a typed refusal; a code change with no row); its F with G (a precondition fault of E-RECOVER reads as a failure: a change in the harness, or the run part's reading, with G's words following that choice); its M (the writer's `AppHandle` half: a check in the run part, or the gap recorded); and the §13.4 place of Amendment 28 item 3.
+7. **Next:** the advisor's ruling; then the class 9 amendment, carrying lead-data's draft with that ruling's §13.4 text and the class 8 counts, before any code of its rows; then one correction; then the push runs at its head; then the run parts, with E-RECOVER last at the port (ADV-2026-11-28-12 item 2).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 30 — 2026-11-28 — the custodian's: ADV-2026-11-28-17 carried (the architect's names for the rename; SKP-V0's §13.4 and §8 texts; R-S13; J recorded with a node; the harness stays; the Discard's line read in the series' session log)
+
+*References only. Nothing above is edited. Where this amendment summarises the ruling, its bytes govern; its three fenced texts are taken from its file alone.*
+
+1. **The ruling** is filed at `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-17-the-recovery-offers-part-1-the-architects-names-two-skp-v0-texts-r-s13-j-a-node-the-discard-line-in-the-log.md`, in answer to the custodian's message sent at 2026-11-28T09:35:48Z (date -u).
+2. **The rename** (its item 1): the architect's D-6 names, at the eleven lines of `kernel/src/recovery.rs` it lists, the `expect` text among them. The worker then searches the piece's diff for `replay` in any case and reports each hit with what it is said of; a hit said of recovery is renamed too (§8 item 4). It gets the reviewer's narrow read.
+3. **SKP-V0** (its item 2): §13.4's sentence and the bullet of §8's `skp/0.18` entry are the ruling's first and second fences, byte for byte, in place of lead-data's New and of D-4's New for §13.4. Lead-data's §13.3 bullet stands; D-4 stands for §15.4, and D-3 for its own place. §10.3 keeps Amendment 27 item 5's full stop.
+4. **R-S13** (its item 3): the third fence, a constant in `RecoveryOffer.tsx` beside the labels for Recover and Discard; class 9 on ADV-2026-11-23-39 item 1, recorded in the class 9 amendment. `AdmissionPanel.tsx` is not edited.
+5. **J** (its item 4): no code change. One source comment at the two places, in the worker's words, names the node and the ruling; the reviewer's narrow read checks it. The node (what the shell does with a failure that is not a typed refusal, for every panel; its first step says what each panel does today) is opened on main by the custodian before the correction, and the advisor grades it. J is closed for this piece, and is no reason for a FAIL at the run part.
+6. **F and G** (its item 5): the harness stays. G's words are applied as the reviewer gives them (AUTONOMY §31 (d)). The tester's brief for E-RECOVER's series says that a run that stops on a missing fixture, on an app already listening or on a port not freed ran no step: it is void, recorded with its printed line and run again, and is not a finding.
+7. **M** (its item 6): no harness code. The tester copies the session log of the series' Discard run. Both run parts check one `recovery-discarded kind=unsaved` line at `info` after the Discard and none before it, and quote it with its place in the log. An assertion inside the suite is named in the shared log folder's form as a follow-up, or as a node.
+8. **Taken with nothing ruled** (its item 7): C-1, C-2, D-1, D-2, A, C and H; K-C1 and K-C4 in their two-edit forms (Amendment 29 item 2); H4 and I13 as drafted; the groups counted before the correction. Its item 8 is owed at Part 2's words.
+9. **Next:** the J node on main; then the class 9 amendment, carrying lead-data's draft with this ruling's two SKP-V0 texts, R-S13 and the class 8 counts, before any code of its rows; then one correction carrying Amendment 27 item 7, Amendment 29 item 5 and items 2 to 6 here; then the push runs at its head; then the run parts, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 31 — 2026-11-28 — class 9 under ADV-2026-11-28-15 item 1: a refused listing logged by the shell, an unreadable session store refused by the kernel
+
+*Post-result for the piece: lead-data drafted this after Part 1's runs at ffef5945 (Amendment 24 item 3) and the architect's read part (Amendment 26) had been seen. No outcome of the two rows below exists, and none of their code. Rulings are cited by id and item. Branch lines are cited at ffef5945. Texts marked verbatim are byte-copied from the file named; everything else is lead-data's. The drafter has no hashing tool, so the custodian pins each cited span at filing.*
+
+1. **Authority and scope.**
+   - ADV-2026-11-28-15 item 1 (i) and (ii): class 9 on ADV-2026-11-27-46 items 2 to 4 and on §2.3 and §2.4. Amendment 27 item 2.
+   - Files, all already in Part 1 (§2.11; Amendment 10 item 2): `kernel/src/recovery.rs`, `kernel/tests/recovery.rs`, `protocol/skp/SKP-V0.md`, `frontends/shell/src/project/RecoveryOffer.tsx` and `frontends/shell/src/project/RecoveryOffer.test.tsx`. No file is added.
+   - No new code, wire member, capability entry, dependency, manifest or lockfile change. `protocol/skp/src/v0/error.rs` is not edited. The refusal is built by `SkpError::protocol_with_fields` (`protocol/skp/src/v0/error.rs`, lines 35-48 at ffef5945), as `cut` builds its own.
+   - **Not touched:**
+     - `hex_folders`'s results, the dedupe, `MAX_RECOVERABLE_RECORDS`, `MAX_DEDUPE_RECORDS`, `more` and the at-open arm of `list_recoverable`;
+     - `frontends/shell/src-tauri/**` and `frontends/shell/src/App.tsx`;
+     - every existing test, K-C27 among them.
+
+2. **The kernel row** (ADV-2026-11-28-15 item 1 (ii)).
+   - **At ffef5945:**
+     - `list_recoverable`'s start arm calls `walk` (`kernel/src/recovery.rs`, line 536 at ffef5945).
+     - `walk` reads `folder_names(root).unwrap_or_default()` (line 358).
+     - `folder_names` gives `None` for every `read_dir` error but `NotFound` (lines 338-348; the arm is line 342).
+     - So a store folder that is there and cannot be read answers `Ok`, with no record and `more` false.
+   - **The change.** The worker may re-wrap lines for rustfmt; nothing else changes.
+     - `folder_names` returns `std::io::Result<Vec<String>>`. Its arms become `Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),` and `Err(e) => return Err(e),`, and its last line becomes `Ok(names)`. Its doc gains: a root that is there and cannot be read gives the error `read_dir` gave.
+     - `hex_folders`: line 401 becomes `for name in folder_names(root).ok()? {`. Its results are unchanged.
+     - `Walked` (lines 332-335) gains `unreadable: Option<std::io::Error>`, documented as `Some` when the store's folder is there and could not be read, in which case nothing was taken.
+     - `walk` keeps its signature, because K-C27 calls it and reads `taken` and `more` (line 1101). Its first line becomes `let mut walked = Walked { taken: Vec::new(), more: false, unreadable: None };`. Then:
+       ```text
+       let names = folder_names(root).unwrap_or_else(|e| {
+           walked.unreadable = Some(e);
+           Vec::new()
+       });
+       ```
+       Line 358 becomes `for name in names {`.
+     - A new private function after `walk`, `fn unreadable_store(e: std::io::Error) -> SkpError`, built as `cut` builds its refusal (lines 793-801):
+       ```text
+       let detail = format!("read_dir: {e}");
+       SkpError::protocol_with_fields(
+           "session_history_unwritable",
+           format!("[P6 placeholder] the session store could not be read, so no record is listed: {detail}"),
+           [("detail", detail)],
+       )
+       ```
+       The message is ADV-2026-11-28-15 item 2's fourth string (verbatim, from the ruling's fence): `[P6 placeholder] the session store could not be read, so no record is listed: {detail}`. Its doc comment, in the worker's words, says three things:
+       - it is a start's refusal when the store's folder is there and cannot be read, because an empty list would say that no record was left out;
+       - it is built as `cut`'s is;
+       - the error's text names no path.
+     - In the start arm, line 536 becomes `let Walked { taken, more: over, unreadable } = walk(&self.root, &held);`, followed by:
+       ```text
+       if let Some(e) = unreadable {
+           return Err(unreadable_store(e));
+       }
+       ```
+       Nothing has been taken at that point, so no lock is held. The doc comment of `list_recoverable` (lines 510-512) gains one sentence: at a start, a session store that is there and cannot be read refuses the list.
+   - **The reply:**
+     - the code is `skp.session_history_unwritable`;
+     - `fields` holds only `detail`, which begins `read_dir: ` and goes on with the error's text;
+     - `message` is the fourth string with that `detail`.
+   - **Unchanged:** a store folder that is not there still gives an empty list with `more` false. The bound, `more`, the dedupe and the at-open arm do not change.
+   - The binding passes the refusal through unchanged (`frontends/shell/src-tauri/src/commands.rs`, lines 286-300 at ffef5945).
+
+3. **The shell row** (ADV-2026-11-28-15 item 1 (i)).
+   - **Where.** The shell asks for the list in one place, at mount and at a project's open: `RecoveryOffer`'s effect (`frontends/shell/src/project/RecoveryOffer.tsx`, lines 142-155 at ffef5945). `App.tsx` mounts it with `projectDataset` `null` and with a reopen's handle (`frontends/shell/src/App.tsx`, lines 2337-2338 at ffef5945).
+   - **The handler.** The rejection handler `() => undefined` (line 149) becomes:
+     ```text
+     (e: unknown) => {
+       if (!(e instanceof SkpCallError)) return;
+       const refusal = shownRefusal(formatRefusal(e.skpError));
+       logSessionEvent("recover-list-refused", `${refusal.code}: ${refusal.message}`);
+     }
+     ```
+   - **The line.**
+     - Its name is ADV-2026-11-28-15 item 1 (i)'s (verbatim): `recover-list-refused`.
+     - Its fields are those of `recover-refused` and `discard-refused`: the code and the bounded message after `shownRefusal(formatRefusal(...))` (lines 80-84 and 97-98).
+     - The imports are already present (lines 25, 27, 28 and 30).
+     - It reaches the session log as those lines do: `logSessionEvent` (`frontends/shell/src/diagnostics/log.ts`, lines 20-22 at ffef5945), then `binding_log_session_event`, then `SessionLog::append_redacted` (`frontends/shell/src-tauri/src/commands.rs`, lines 463-470 at ffef5945).
+   - **What it does not do:**
+     - `listed` stays `null`, so the component renders nothing (line 206): no offer and no new text.
+     - A list that succeeds writes no such line.
+     - A failure that is not a typed refusal returns as before and writes nothing.
+     - The handler does not read `current`, so a refusal that arrives after the offer unmounted is still written once.
+   - **Comments** (in the worker's words):
+     - line 144's comment adds that a typed refusal writes one `recover-list-refused` line and any other failure writes none;
+     - the file's doc (lines 17-18) names the line beside `discard-refused`.
+
+4. **Tests**, added after S-10's row (Amendment 20 item 4). Each is committed and run red at a named commit before its code (§4), then green. Each mutation is applied, run, recorded by name with its commit, and reverted at Part 1's head.
+
+| Id | Test | Mutation | Fails |
+|---|---|---|---|
+| K-C43 | `a_start_whose_session_store_cannot_be_read_is_refused_and_one_with_no_store_lists_nothing` (`kernel/tests/recovery.rs`). A real `SkpHost` and `StepRecorder` through the file's `site` and `run` (lines 48-100 at ffef5945). `list_recoverable` is called with `ListRecoverableRequest { skp, dataset: None }`, not through `Run::list`, which expects `Ok`. In order: (1) with the site's store folder not there, the reply's `(records.len(), more)` is `Ok((0, false))`; (2) `crashed(&s, 2)` (lines 208-221) leaves a record, its two files are read, and the list names it; (3) the store folder is made unreadable (below), and the reply is `Err`, which the assertion's message prints otherwise: its `code` is `skp.session_history_unwritable`, its `fields` keys are exactly `["detail"]`, `detail` begins `read_dir: ` and is longer than that, `detail` holds neither the store's path nor the record's name, and `message` equals the fourth string with `{detail}` replaced by `detail`; (4) with access restored, the record's two files are byte for byte as in (2), and the list names the record again. To make the folder unreadable: on Windows, `icacls <store> /deny *S-1-1-0:(RD)`, removed with `/remove:d *S-1-1-0`; on Linux and macOS, mode `0o000`, restored to `0o755`. Each status is checked, and a guard's `Drop` restores access even if the test panics, as `DenyGuard` (`kernel/tests/session_history.rs`, lines 605-629 at ffef5945) and `readable` (`kernel/tests/project_reopen.rs`, lines 1173-1192 at ffef5945) do. No early return on any operating system | **M-K43:** in `walk`, Old `walked.unreadable = Some(e);`, New `drop(e);`. **M-K43-A:** in `folder_names`, Old `Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),`, New: the line removed | M-K43: K-C43, at step (3)'s refusal assertion. M-K43-A: K-C43, at step (1)'s assertion, and any test that lists a start before a store folder exists |
+| S-11 | `a_refused_listing_logs_one_line_with_its_code_and_bounded_message_and_shows_no_offer_and_any_other_listing_logs_none` (`RecoveryOffer.test.tsx`, with the file's mocks at lines 13-55 at ffef5945; the component, `formatRefusal` and `shownRefusal` are real). Each case renders `<RecoveryOffer>` afresh with a new `key` and settles as `mount` does (lines 100-107). `listed` and `logs` are reset between cases. **Case 1**, at mount: `listRecoverable` throws `skp.session_history_unwritable` with a message holding U+202E and longer than 1,024 characters. `listed` is `[null]`, the logs are `[{level: "recover-list-refused", message: "skp.session_history_unwritable: " + shownText(message)}]`, the container's text is empty, and no `.recovery-offer` stands. **Case 2**, at a project's open (`projectDataset` `"ds_1"`): it throws `skp.unknown_dataset` with the message `m`. `listed` is `["ds_1"]`, the logs are `[{level: "recover-list-refused", message: "skp.unknown_dataset: m"}]`, and nothing is rendered. **Case 3:** it resolves one `found` record; one `.recovery-entry` stands, and the logs are `[]`. **Case 4:** it rejects with a plain `Error`; the logs are `[]`, and nothing is rendered | **M-S11:** Old ``logSessionEvent("recover-list-refused", `${refusal.code}: ${refusal.message}`);``, New: the line removed | S-11, at case 1's logs equality |
+
+   - **Red runs:**
+     - K-C43 uses only items that are public at ffef5945, so it builds before its code. On each of the three entries of Product CI (Rust workspace) at the red commit, steps (1) and (2) pass, and step (3) fails at its refusal assertion, printing `Ok` with `records: []` and `more: false`. A reply there that names the record means the folder stayed readable on that runner (H4 false): that is a finding, not a red run.
+     - S-11 fails at case 1's logs equality, `[]` against one line, while the handler is still `() => undefined`.
+   - **Known pass cases:** no whole test passes before its code. The steps that pin unchanged behaviour do pass: K-C43's (1) and (2), and S-11's cases 3 and 4.
+   - **Why each mutation fails at an assertion and not at a compile:**
+     - M-K43's closure stops capturing `walked`, so `unreadable` is never `Some`.
+     - Under M-K43-A, a missing folder falls to `Err(e) => return Err(e),`.
+     - Under M-S11 `refusal` is unused, and vitest does not type-check. S-10's mutation has the same shape, and it was observed failing its test (Amendment 24 item 1).
+   - Each Old text stands once in its file, in the function named. Leading whitespace is not part of an Old text.
+
+5. **SKP-V0's sentences.** They are read together with the architect's D-3 and D-4 (ADV-2026-11-28-15 items 1 and 5).
+   - **§13.3.** Old (verbatim, `protocol/skp/SKP-V0.md`, line 1559 at ffef5945):
+     ```text
+     - **Not cancellable, no progress:** one pass over the store's folders.
+     ```
+     New:
+     ```text
+     - **A store that cannot be read.** At a start, when the session store's folder is there and cannot be read, the list is refused `skp.session_history_unwritable`, its `detail` `read_dir: ` and the error's text: an empty list would say that no record was left out. A store whose folder is not there holds no record, and the reply is an empty list with `more` `false`.
+     - **Not cancellable, no progress:** one pass over the store's folders.
+     ```
+     This is not D-3's place, since D-3 edits the `cannot-be-offered` bullet (line 1558). Read together: D-3's `no-step` is a record whose own history could not be opened, locked or read; this bullet is about the store's folder, before any record is reached.
+   - **§13.4.** This is the same place as D-4. Old (verbatim, line 1563):
+     ```text
+     Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no open dataset has). The four `skp.recoverable_record_*` codes are §14.4's and §15's, and this command returns none of them.
+     ```
+     Lead-data's New:
+     ```text
+     Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no open dataset has); `skp.session_history_unwritable`, as §10.4 gives it, at a start whose session store's folder is there and cannot be read (§13.3). The four `skp.recoverable_record_*` codes are §14.4's and §15's, and this command returns none of them.
+     ```
+     D-4's New for the first sentence (verbatim, from the architect's read part, D-4):
+     ```text
+     Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no open dataset has); `skp.session_history_unwritable`, as §10.4 gives it (no per-user data directory resolves).
+     ```
+     If both are taken, one text carries both:
+     ```text
+     Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no open dataset has); `skp.session_history_unwritable`, as §10.4 gives it (no per-user data directory resolves; or, at a start, the session store's folder is there and cannot be read, §13.3). The four `skp.recoverable_record_*` codes are §14.4's and §15's, and this command returns none of them.
+     ```
+     Which of them is taken is not lead-data's to decide (ADV-2026-11-27-10 item 2).
+   - **§8, the `skp/0.18` entry.** Old (verbatim, line 1232):
+     ```text
+     - **One code is reached by a new path.** `skp.session_history_unwritable` is `recover_session`'s refusal when the history could not be cut to its kept steps; its `detail` names `set_len`, `seek` or `sync_all`. Its code and field are §10.4's.
+     ```
+     New:
+     ```text
+     - **One code is reached by two new paths.** `skp.session_history_unwritable` is `recover_session`'s refusal when the history could not be cut to its kept steps, its `detail` naming `set_len`, `seek` or `sync_all`; and `list_recoverable`'s at a start when the session store's folder is there and cannot be read, its `detail` `read_dir: ` and the error's text (§13.3). Its code and field are §10.4's.
+     ```
+     Neither D-3 nor D-4 touches this line. The entry's "no message and no other code changes" (line 1228) stays true. The binding's no-recorder refusal at the three new commands, D-4's case, is not named in this bullet; whether it is named is for the gates.
+   - **§10.4's row** (line 1390): no clause. Its code and field are what §13.4 and §8 point to. The case is said in §13.3, as the cut's case is said in §14.3 (line 1594) and pointed to from §14.4 (line 1600) with no clause in the row.
+
+6. **The count**, by §2.11's counting over `97e2156d...` the head. These are estimates; the custodian's count before the code governs.
+
+| File | Group | Adds (about) |
+|---|---|---|
+| `kernel/src/recovery.rs` | kernel product | 25 |
+| `kernel/tests/recovery.rs` | kernel tests | 65 |
+| `protocol/skp/SKP-V0.md` | protocol | 1 (the other two edits are of lines Part 1 added) |
+| `frontends/shell/src/project/RecoveryOffer.tsx` | shell product | 8 |
+| `frontends/shell/src/project/RecoveryOffer.test.tsx` | shell tests | 32 |
+
+   - **Class 8, recorded here before the code** (ADV-2026-11-28-15 item 1; Amendment 27 item 2).
+     - The kernel product group was 1,405 at 96c3821a (Amendment 22 item 2), and the second phase wrote no kernel line (Amendment 24 item 1).
+     - With these rows it is about 1,430, against its Part 1 ceiling of 1,040 (Amendment 17 item 6): over by about 390, of which about 25 are these rows'.
+     - §7 is not edited.
+   - **The other groups:**
+     - shell product, 388 now, about 396 of 528;
+     - shell tests, 452 now, about 484 of 550 (Amendment 24 item 2; the figures that bind are Amendment 21's, by Amendment 27 item 6);
+     - kernel tests, about 1,253 of 1,510;
+     - protocol, about 325 of 330.
+     - The kernel tests and protocol figures come from the first-phase worker's counts at 96c3821a, 1,188 and 324 by its report; those are not the custodian's counts.
+   - **Part 1:** 4,884 lines over 46 files (Amendment 24 item 2) plus about 131 is about 5,015 over 46, against 5,200 and 47 (Amendment 21 item 2). Not passed.
+   - **Not counted here:**
+     - the held corrections: C-1, C-2, D-1 to D-6, ADV-2026-11-28-15 items 2 and 3, and K-C1b and K-C4b;
+     - src-tauri is at 428 of 430 (Amendment 24 item 2), and the protocol group has about 5 lines to spare.
+
+7. **Shared paths** (§2.11's table, as N-7 revises it; Amendment 17 item 7; Amendment 20 item 7). Named, not ruled:
+   - `protocol/skp/SKP-V0.md` is named under the relink branch, and under PR 353's `protocol/` row (rule (00)).
+   - `kernel/src/recovery.rs`, `kernel/tests/recovery.rs`, `RecoveryOffer.tsx` and `RecoveryOffer.test.tsx` are not named in that list.
+
+8. **Additions to the form's sections** (read with the sections named):
+   - **§0, Hypotheses: H4** (the drafter's reading, from K-O6's and E-1's practice in this repository): on each of Product CI (Rust workspace)'s three runners, the test process can make a folder it owns unreadable to itself. On Windows, a deny of Everyone's list-folder right makes `std::fs::read_dir` of that folder fail with a kind other than `NotFound`. On Linux and macOS the suite does not run as root, so mode `0o000` makes it fail with `PermissionDenied`. Discriminator: K-C43's red run on each runner (item 4).
+   - **§1, May claim:**
+     - a start whose session store's folder is there and cannot be read is refused, and a start with no store folder lists nothing (K-C43);
+     - a typed refusal of the list leaves one session-log line and shows no offer, and any other listing leaves no such line (S-11).
+   - **§2.3, Listing:** item 2's refusal.
+   - **§2.4, Wire:** item 5's sentences.
+   - **§2.9, Seams:**
+     - `std::fs::read_dir` → `folder_names` → `walk` → `list_recoverable`'s refusal;
+     - `logSessionEvent` → `RecoveryOffer`'s listing.
+   - **§5, Declared unchanged:**
+     - `walk`'s signature;
+     - `hex_folders`'s results;
+     - `more`, the bound, the dedupe and the at-open arm;
+     - the path of an untyped failure of the list;
+     - every existing test.
+   - **§5, Invalidators: I13**, a stop. It applies if K-C43 cannot make the folder unreadable on one of the three runners without a product seam or a new dependency, or if the row needs `walk`'s signature changed or an existing test edited. It goes to the advisor (ADV-2026-11-28-15 item 1).
+   - **§8, item 19:** any of these:
+     - a start's list that answers `Ok` when the store's folder is there and was not read;
+     - such a refusal whose `detail` or `message` carries a path;
+     - a change by these rows to `more`, the bound, the dedupe or the at-open arm;
+     - a `recover-list-refused` line written for a list that succeeded, or for a failure that is not a typed refusal.
+   - **Amendment 10 item 2:**
+     - Tests gain K-C43 and S-11.
+     - Callers: `unreadable_store`'s product caller is `list_recoverable`.
+   - **§2.12, after D24:** | D25 | rule | (none) | a start's list refused when the store's folder is there and cannot be read; the shell's `recover-list-refused` line; K-C43 and S-11 | ADV-2026-11-28-15 item 1 |
+
+9. **Named, not changed:**
+   - (a) A store path that is a file makes `read_dir` fail. On Unix the list is then refused. On Windows the error's kind is not established here, and if it is `NotFound` the list is empty, as for no folder. No test asserts this case.
+   - (b) An entry error during the walk, or a name that is not UTF-8, is still dropped (line 344). Neither can have either shape.
+   - (c) The at-open arm reads no list of folders. A store folder that cannot be read gives there what the probe gives (lines 554-558), unchanged.
+   - (d) The dedupe's own later read of the names still withholds on a failure and sets `more`.
+   - (e) In a development build, React's StrictMode (`frontends/shell/src/bootstrap.tsx`, line 26 at ffef5945) runs the effect twice. So a development run asks twice, and two refusals write two lines, one per call.
+   - (f) The user is told nothing when the list is refused (item 1 (i)). Whether a record says so is not drafted here.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 32 — 2026-11-28 — the custodian's: the class 9 amendment completed (Amendment 31 read with ADV-2026-11-28-17's two SKP-V0 texts; R-S13, class 9; the groups counted before the correction, class 8)
+
+*References only, but for the three texts below, which are byte-copied by script from the ruling's file. Nothing above is edited.*
+
+1. **Amendment 31** is the fenced text of lead-data's draft at `state/drafts/2026-11-28-b2-piece-1c-step-3-recovery-offer-class-9-listing-refused-lead-data-draft.md`, appended byte for byte with its number and date filled (Amendment 28 item 4). Its words are lead-data's. Its verbatim spans were checked by the custodian's script against their sources, each line with its LF:
+   - `protocol/skp/SKP-V0.md`:1232 at ffef5945, sha256 5d3d8c02b520cdc987d15b36721818b25cc2be82708c1d93f6afbee9d8b0d0ac;
+   - `protocol/skp/SKP-V0.md`:1559 at ffef5945, sha256 718ed5e587d88daa76ec5c6d51583828babb97803d5641bf4be5f42789f463c2;
+   - `protocol/skp/SKP-V0.md`:1563 at ffef5945, sha256 79038330a7fb12365430f1e6941500cde629f0a4a14b9a876c0060f718ca6e9e;
+   - the fourth string, `state/directives/2026-11-28-advisor-ruling-adv-2026-11-28-15-the-recovery-offers-part-1-a-failed-listing-logged-and-an-unreadable-store-refused-four-message-strings-one-byte-in-skp-v0-10-3.md`:57, sha256 f47a857bc6af3f3947ef55918f73ee05f438491f519451f40b18e5fdf76f9ba4;
+   - D-4's New for §13.4, `state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-architect-read-part.md`:193 inside its double backticks, sha256 04e46c6095caccb01d000d1ecdef515d2d9de74a5d867032ee0e08fc69bc881c;
+   - its other line cites are lead-data's, at ffef5945; the correction's reviewer read reads them.
+2. **§13.4** (ADV-2026-11-28-17 item 2, its first fence; sha256 9acc17814976d8243f7e6412bb94ecb3b27135234ab53f70f2c4298ea8258e67): this text replaces Amendment 31 item 5's three texts for §13.4, and D-4's New there.
+
+````text
+Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no open dataset has); `skp.session_history_unwritable`, with the code and the field §10.4 gives it, when no per-user data directory resolves, and at a start when the session store's folder is there and cannot be read (§13.3). The four `skp.recoverable_record_*` codes are §14.4's and §15's, and this command returns none of them.
+````
+
+3. **§8, the `skp/0.18` entry's bullet** (its second fence; sha256 39846dde1413eda7ab23eb39965f965c9e6daa77269910ed33cb3dda0572a60a): this text replaces Amendment 31 item 5's New for it. It names the binding's refusal when no per-user data directory resolves, so Amendment 31 item 5's question of whether that case is named is answered. Amendment 31 item 5's §13.3 bullet stands; D-3 stands at its own place; D-4 stands for §15.4 alone; §10.3 keeps Amendment 27 item 5's full stop.
+
+````text
+- **One code is reached by new paths.** `skp.session_history_unwritable` is `recover_session`'s refusal when the history could not be cut to its kept steps, its `detail` naming `set_len`, `seek` or `sync_all`; `list_recoverable`'s at a start when the session store's folder is there and cannot be read, its `detail` `read_dir: ` and the error's text (§13.3); and the refusal of each of the three commands when no per-user data directory resolves. Its code and field are §10.4's.
+````
+
+4. **R-S13** (its item 3; class 9 on ADV-2026-11-23-39 item 1, recorded here; its third fence, sha256 a729e2ad2cba8fb2583fa4b8bd3d6a01196637b7d82939590b1855ac90938b36): a constant in `RecoveryOffer.tsx` beside the labels for Recover and Discard, in place of the bare `Cancel` the reviewer's D names. It joins §2.8's R-S strings after R-S12, and §8 item 7 holds for it as for them. `AdmissionPanel.tsx` is not edited.
+
+````text
+[P6 placeholder] Cancel
+````
+
+5. **The groups, counted before the correction** (Amendment 29 item 3). At ffef5945, by the custodian's run of `git diff --numstat 97e2156d...ffef5945`, insertions plus deletions: Part 1 4884 lines over 46 files. Each group below is at its figure that binds; the additions are estimates, Amendment 31 item 6's for its rows and the custodian's for the correction's further lines. An edit of a line Part 1 added does not change a count; an edit of a line that was there before Part 1 adds two.
+
+| Group | Figure | At ffef5945 | Amendment 31's rows | The correction's further lines | Class 8 |
+|---|---|---|---|---|---|
+| protocol | 330 (Amendment 10 item 6) | 324 | about 1 | about 0: C-2, D-3, D-4, §10.3 and the strings edit lines Part 1 added | not passed by the estimate |
+| kernel product | 1,040 (Amendment 17 item 6) | 1405 | about 25 | about 5: C-1, C-2 and the strings; the rename edits lines Part 1 added | passed, as Amendment 22 item 2 records; the rows and the correction are recorded here, before their code, to at most 1,460 |
+| kernel tests | 1,510 | 1188 | about 65 | none | not passed |
+| src-tauri | 430 (Amendment 20 item 5) | 428 | none | about 20: H, six mutation notes; D-1, three edits of lines there before Part 1, with any re-wrap; A and C edit lines Part 1 added | passed: recorded here, before the code, to at most 460 |
+| shell product | 528 (Amendment 21 item 5, by Amendment 27 item 6) | 388 | about 8 | about 8: R-S13, J's comment at its two places, D-2 | not passed |
+| shell tests | 550 (Amendment 21 item 5, by Amendment 27 item 6) | 452 | about 32 | none | not passed |
+| e2e | 300 | 298 | none | about 0: G replaces one line Part 1 added | not passed by the estimate |
+| records | 25 (Amendment 17 item 6) | 23 | none | none | not passed |
+| **Part 1** | **5,200 lines, 47 files (Amendment 21 item 2)** | **4884, 46 files** | **about 131, no file** | **about 35, no file** | **not passed** |
+
+   The conformance, fixtures and literal groups take no line from either. §7 is not edited.
+6. **The worker counts before its commit,** by the same command at its head. A group past the figure this amendment leaves it (its figure, or 1,460 and 460 for the two groups recorded), Part 1 past 5,200 lines or 47 files, or a file added, is a stop before the commit: reported, and recorded by amendment before any commit of it.
+7. **Next:** one correction, by one worker, carrying Amendment 27 item 7, Amendment 29 item 5, Amendment 30 items 2 to 6, and Amendments 31 and 32: K-C43 and S-11 committed and run red at a named commit before their code (Amendment 31 item 4), then the code and the words; its push runs; the reviewer's narrow read of its code lines; then the run parts, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 33 — 2026-11-29 — the custodian's: K-C43 and S-11 red at a62e72d7 (Amendment 31 item 4); one run outside the runners, where the deny did not take, to the advisor
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The red commit** is a62e72d757bb50c09936c6a7f377f748e6ee3d2b on `cut/b2-piece-1c-step-3-recovery-offer`, the first after ffef5945852de68bdaa9c8d90d725566823451b1. By `git show --numstat` it adds 111 lines to `kernel/tests/recovery.rs` and 40 lines to `frontends/shell/src/project/RecoveryOffer.test.tsx`, and holds nothing else. The worker's hand-back is filed at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-part-1-correction-red-commit-worker-report.md` (5053 bytes, sha256 c4c4a04e81a522beed5b692d0437df028a3c62759ffa9853aa6b7e8d413cfa4e).
+2. **K-C43, red as item 4 words it, on each of Product CI (Rust workspace)'s three entries** at that commit: push run 46138088870, jobs 140957775280 (macos-latest), 140957775605 (windows-latest) and 140957775631 (ubuntu-24.04), each ended `failure`. Each job's log, read by `gh run view --log-failed`, holds one panic, K-C43's, at line 953 of `kernel/tests/recovery.rs` on the branch, with steps (1) and (2) passed before it: `(3) a store that cannot be read is refused; the start answered Ok(ListRecoverableResponse { records: [], more: false })`; and `test result: FAILED. 26 passed; 1 failed`. The pull request's run 46138093478 ended `failure` on the same three jobs; its log was not read. By item 8, H4 holds on each runner by its discriminator, and I13 is not met by its words.
+3. **S-11, red as item 4 words it:** in the worker's run at the commit (vitest on its file), at case 1's logs equality, the file's other 7 tests passing; and in Product CI (shell)'s push run 46138088941, whose job 140957775577 ended `failure` with one failed test, S-11's: `case 1's line: expected [] to deeply equal [ { …(2) } ]`.
+4. **One run outside the runners** (the custodian's finding, for the advisor). The worker's own run of K-C43 on this laptop, in its shell, which runs at High Mandatory Level in the Administrators group, ended at step (3) with a reply that names the record: the deny was set, by its checked status, and `std::fs::read_dir` and node's `readdirSync` still listed the folder (two probes, in the worker's log folder on D:). Item 8 names Product CI's three runners, so this run is not H4's discriminator. It bears on what can be observed in that shell: there K-C43 cannot pass at the head, and M-K43, which fails K-C43 at the same assertion, cannot be told apart from it. The row's last sentence, no early return on any operating system, stands, and nothing in the row changes. It goes to the advisor as a question.
+5. **Until the advisor rules,** the correction goes on from a62e72d7 with Amendment 32 item 7's steps after the red commit. In that shell, K-C43's result at the head is recorded as item 4's finding, not taken as a stop; its green is read on Product CI's three runners at the head; M-K43 waits for the ruling. Every other test, mutation and check is observed as the correction's brief has it.
+6. **Two readings, the custodian's, of the worker's two questions.** D-4's Old and New, in the architect's read part, each end in a space before the closing double backtick: that space is the code span's padding, and neither text holds it (SKP-V0's line has a comma straight after the last backtick). The sign-off line that `git commit -s` writes carries git's configured identity, as every commit on main does; the brief's bar is on a typed line and a typed address.
+7. **A departure:** by the facts script, the worker's first two calls read `.claude/agents/worker.md` in the main checkout, against the brief's bar on reading there. It read nothing else there.
+8. **Next:** the correction from a62e72d7; its push runs; the reviewer's narrow read of its code lines; then the run parts, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 34 — 2026-11-29 — the custodian's: the correction's two commits after the red commit (e8bee5ba, 66c94986); K-C43 in this shell as Amendment 33 item 4's finding; ADV-2026-11-29-01's probe serves
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The commits** after a62e72d7 on `cut/b2-piece-1c-step-3-recovery-offer`: e8bee5ba9938be86987900c9814db4c3d8994a49 (`feat: the recovery offer's Part 1, the class 9 rows' code (a start's refusal of an unreadable session store; the shell's recover-list-refused line)`; by `git show --numstat`, 2 files, 44 lines added and 12 removed) and 66c9498656d4cf67183c262070befa4007cfc650 (`fix: the recovery offer's Part 1 correction (the gates' held findings, ADV-2026-11-28-15's strings and byte, ADV-2026-11-28-17's rename, texts, R-S13 and J's comments)`; 8 files, 67 lines added and 37 removed). a62e72d7 is as it was. The worker's hand-back is filed at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-part-1-correction-worker-report.md` (16209 bytes with its frame, sha256 b2702c9f8ca58de9d83d44cf1cff8e6ba1c34279086a19768f6161ac7c49f727).
+2. **K-C43 in this shell** fails at step (3), at both commits, as Amendment 33 item 4's finding; steps (1) and (2) pass (the report's S-11 AND K-C43). S-11 is green at the head. Until the changed test is at the head, Amendment 33 item 5 stands (ADV-2026-11-29-01 item 4).
+3. **Observed at 66c94986** by the report's MUTATIONS: M-S11 fails S-11 alone, and M-K43-A fails K-C43 at its step (1) alone. The kernel change of Amendment 31 item 2 is committed, so the changed step (3) is not red before its code: its evidence is M-K43 in the worker's shell and K-C43 green on the three entries at the head (ADV-2026-11-29-01 item 4).
+4. **verify-mutation** at the head names one test: `frontends/shell/src/console/surfaceCompleteness.test.ts:205`, which came in with 3533b972. It is the parse artifact of the reviewer's finding H (`state/consults/gates/2026-11-28-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-reviewer-read-part.md`, its finding H), and `verify-mutation` is not a CI step. The six src-tauri tests of that finding now carry their notes.
+5. **The checks and the count** at the head are the report's STEP-9 CHECKS and COUNT AT THE HEAD: every check rc 0 but the kernel's run, whose one failing binary is K-C43's; no group over its figure.
+6. **The push runs** at 66c94986 are read with the next amendment.
+7. **The main checkout:** by the facts script the worker read nothing there. The worker definition it read is the read checkout's copy (the report's departure 2).
+8. **ADV-2026-11-29-01's probe** (its item 2) serves. In this shell, in a hold, with a folder of one entry held open as `an_unlistable_directory_arms_checks_only_with_its_reason` opens its folder (share mode 0), `std::fs::read_dir` of it answered `Err` with the kind `Uncategorized` and OS error 32. The hand-back is filed at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-part-1-k-c43-hold-probe-worker-report.md` (4684 bytes with its frame, sha256 e55a744021009d421699cf734d2862ce4602007e2f2df6a670f18d743cdfc79d). In the worker's log folder on D:, by the custodian's sha256: the probe's source `cp-01-probe.rs` (1349 bytes, 03faf1e9b68c5c349c586eea0749ef21cacc7438528f389175fa846b6ce60aa3) and its output `cp-04-probe-output.txt` (209 bytes, 3effbb45f4e5883eb68a25ca6499a9323aa797d7655cac02fcd3e4db579a9b93); the two earlier probes' sources `cr-06-probe.mjs` (830 bytes, 5f4e538c7c8fc87955a4f2b9674f334dfc1028f4204c7cc5860a6d81d7e42ac6) and `cr-07-probe.rs` (1106 bytes, 0b372710ff4622945cefabbedaaf8d43a46d96d65ee10bf43bec269a981da044), whose outputs were not saved and stand only in the red commit's filed hand-back (Amendment 33 item 1).
+9. **Next:** lead-data's class 9 amendment (ADV-2026-11-29-01 items 3 and 7), with the finding's node; then the changed K-C43's commit, M-K43 in the worker's shell, and K-C43 on the three entries at the head.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 35 — 2026-11-29 — class 9 under ADV-2026-11-29-01 items 3 and 7: K-C43's folder held open on Windows; SKP-V0 §13.3's bullet
+
+*Post-result for the piece: lead-data drafted this after K-C43's red commit a62e72d7 (Amendment 33), the correction's commits e8bee5ba and 66c94986 (Amendment 34) and the probe of ADV-2026-11-29-01 item 2 (Amendment 34 item 8). The changed K-C43 has not been committed or run. Rulings are cited by id and item. Branch lines are cited at 66c94986. Texts marked verbatim are byte-copied from the source named; everything else is lead-data's. The drafter has no hashing tool, so the custodian pins each cited span at filing.*
+
+1. **Authority and scope.**
+   - ADV-2026-11-29-01 item 3: class 9 on ADV-2026-11-28-15 item 1 (ii) and on Amendment 31 item 4's K-C43 row, whose means changes after its red commit. Its item 7: class 9 on Amendment 31 item 5's §13.3 bullet, in this amendment. Its item 1 gives the means; its item 2's probe served (Amendment 34 item 8).
+   - Files, all already in Part 1 (§2.11; Amendment 10 item 2): `kernel/tests/recovery.rs`, `kernel/src/recovery.rs` (one doc sentence) and `protocol/skp/SKP-V0.md` (one line). No file is added.
+   - No product code changes, and no wire member, capability entry, dependency, manifest or lockfile. The hold uses `std::os::windows::fs::OpenOptionsExt` with two constants as plain integers; no crate is added (I6).
+   - **Not touched:** K-C43's test function (`kernel/tests/recovery.rs`, lines 930-976 at 66c94986); S-11, `RecoveryOffer.tsx` and `RecoveryOffer.test.tsx`; every other test; the code of `walk`, `folder_names`, `unreadable_store` and `list_recoverable`.
+
+2. **K-C43's means on Windows** (ADV-2026-11-29-01 items 1 and 3).
+   - **The row's sentence on the means.** Old (verbatim, Amendment 31 item 4, K-C43's row):
+     ```text
+     To make the folder unreadable: on Windows, `icacls <store> /deny *S-1-1-0:(RD)`, removed with `/remove:d *S-1-1-0`; on Linux and macOS, mode `0o000`, restored to `0o755`.
+     ```
+     New:
+     ```text
+     To make the folder unreadable: on Windows, the test opens the store's folder itself with list access (`FILE_LIST_DIRECTORY`, `1`), share mode `0` and `FILE_FLAG_BACKUP_SEMANTICS` (`0x0200_0000`), through `std::os::windows::fs::OpenOptionsExt` with the two constants as plain integers, as `an_unlistable_directory_arms_checks_only_with_its_reason` (`engine/tests/source_watch_adapter.rs`) opens its folder; it opens it before step (3), holds the handle through step (3) and drops it before step (4); on Linux and macOS, mode `0o000`, restored to `0o755`.
+     ```
+   - **The row's sentence on the guard.** Old (verbatim, the same row):
+     ```text
+     Each status is checked, and a guard's `Drop` restores access even if the test panics, as `DenyGuard` (`kernel/tests/session_history.rs`, lines 605-629 at ffef5945) and `readable` (`kernel/tests/project_reopen.rs`, lines 1173-1192 at ffef5945) do.
+     ```
+     New:
+     ```text
+     Each status is checked: on Windows the open's result, on Linux and macOS each mode change's. On Linux and macOS a guard's `Drop` restores access even if the test panics, as `DenyGuard` (`kernel/tests/session_history.rs`, lines 605-629 at ffef5945) and `readable` (`kernel/tests/project_reopen.rs`, lines 1173-1192 at ffef5945) do. On Windows the guard holds the handle, and the handle's drop gives access back, before step (4) and even if the test panics.
+     ```
+   - **The helpers** (`kernel/tests/recovery.rs`, lines 867-919 at 66c94986). The worker may re-wrap lines for rustfmt and writes the docs in its own words.
+     - `set_readable`'s Windows form (lines 870-880) goes. Its doc (lines 867-869) keeps only its Linux and macOS sense.
+     - `set_readable`'s Unix form (lines 881-886) is unchanged.
+     - The guard `Unreadable` keeps its name, `new(&Path) -> Self` and `restore(&mut self)` on every operating system, so K-C43's body, which calls them at lines 949 and 968, is not edited. Its struct, `impl` and `Drop` (lines 888-919) become its Unix form under `#[cfg(unix)]`, with their bodies unchanged: a dropped value does not give a mode back, so the guard must set it back.
+     - Its Windows form, under `#[cfg(windows)]`:
+       ```text
+       struct Unreadable {
+           held: Option<std::fs::File>,
+       }
+
+       impl Unreadable {
+           fn new(dir: &Path) -> Self {
+               use std::os::windows::fs::OpenOptionsExt;
+               const FILE_LIST_DIRECTORY: u32 = 1;
+               const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+               let held = OpenOptions::new()
+                   .access_mode(FILE_LIST_DIRECTORY)
+                   .share_mode(0)
+                   .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+                   .open(dir)
+                   .expect("the folder was held open with share mode 0");
+               Unreadable { held: Some(held) }
+           }
+
+           fn restore(&mut self) {
+               drop(self.held.take());
+           }
+       }
+       ```
+       It needs no `Drop` of its own: the `File`'s drop closes the handle whenever the guard is dropped, in a panic too. `OpenOptions` is already imported (line 13). Its doc says three things: the folder is held open with share mode 0, so another open of it, `read_dir`'s among them, fails; this is the means of the engine test named above; and an `icacls` deny did not stop this process's own listing in the worker's shell (Amendment 33 item 4).
+   - A refused open panics at its `expect`. It is not an early return.
+
+3. **H4 and I13** (read with Amendment 31 item 8).
+   - **H4 gains one sentence:** on windows-latest and in the worker's shell on the laptop, a folder that the test process holds open with list access and share mode 0 makes `std::fs::read_dir` of it fail with a kind other than `NotFound`. Discriminator: the changed K-C43's runs, on Product CI (Rust workspace)'s windows-latest entry at the head and in the worker's shell (item 5). The probe of Amendment 34 item 8 (`Err`, kind `Uncategorized`, OS error 32) is its one observation before them, and it was made in that shell only.
+   - **H4's run at a62e72d7 stays recorded as observed** (Amendment 33 item 2): on each of the three runners the deny took, and the list of before the code answered `Ok` with no record. H4's sentence on the deny is not edited; on Windows it is no longer K-C43's means. Its Linux and macOS sentence is still the means there.
+   - **I13 reads with this:** a runner, or the worker's shell on the laptop, where the changed step (3) cannot make the folder unreadable is I13's case, and it goes to the advisor (ADV-2026-11-29-01 item 3). On Windows that is the guard's open refused, or a step (3) reply that names the record. The edit of K-C43's helpers is this amendment's, under class 9; no other existing test is edited.
+
+4. **What stays**, each checked against `kernel/tests/recovery.rs` at 66c94986.
+   - No early return on any operating system. K-C43's body (lines 931-976) holds no `cfg` and no `return`, and no helper returns early after the change.
+   - Step (3)'s assertions, lines 950-966: the `Err` match whose `Ok` arm panics (line 953); the code (line 955); the keys, exactly `["detail"]` (lines 956-957); `detail` beginning `read_dir: ` and longer than that (line 959); neither the store's path nor the record's name in `detail` (lines 960-964); `message` equal to the fourth string with `detail` (lines 965-966). The row's words for them are unchanged.
+   - The two mutations and where each fails, as the row and K-C43's doc (lines 926-929) give them: M-K43 at step (3)'s refusal assertion; M-K43-A at step (1)'s assertion (line 941).
+   - Steps (1), (2) and (4), and the row's other sentences.
+
+5. **Red before its code** (ADV-2026-11-29-01 item 4).
+   - Amendment 31 item 2's kernel change is committed, at e8bee5ba, so the changed step (3) is not red before its code. This amendment says so before the changed test's commit. No commit is reordered or removed, and a62e72d7 is as it was.
+   - **Its evidence instead:** M-K43 run in the worker's shell at the changed test's commit, failing K-C43 at step (3)'s refusal assertion with the answer of before the code, `Ok` with `records: []` and `more: false`; and K-C43 green on Product CI (Rust workspace)'s three entries at the head. ADV-2026-11-28-16 did the same for U-7.
+   - **M-K43.** Old (verbatim, `kernel/src/recovery.rs`, line 363 at 66c94986, in `walk`; it stands once in the file; leading whitespace is not part of it):
+     ```text
+     walked.unreadable = Some(e);
+     ```
+     New:
+     ```text
+     drop(e);
+     ```
+   - Under M-K43, a step (3) reply that names the record means the hold did not take. That is I13's case (item 3), not M-K43's observation.
+   - M-K43-A is not changed, and its run at 66c94986 stays recorded as observed (Amendment 34 item 3). Lead-data's draft: the worker runs it again beside M-K43 at the changed test's commit, which is then Part 1's head (Amendment 31 item 4).
+   - The helpers' change moves the panic's line, and each run names the line it printed.
+   - Until the changed test is at the head, Amendment 33 item 5 stands. The reviewer's narrow read and the run parts read a head that holds it.
+
+6. **SKP-V0 §13.3 and Amendment 31 item 9 (a)** (ADV-2026-11-29-01 item 7).
+   - Old (verbatim, `protocol/skp/SKP-V0.md`, line 1559 at 66c94986; it stands once in the file):
+     ```text
+     - **A store that cannot be read.** At a start, when the session store's folder is there and cannot be read, the list is refused `skp.session_history_unwritable`, its `detail` `read_dir: ` and the error's text: an empty list would say that no record was left out. A store whose folder is not there holds no record, and the reply is an empty list with `more` `false`.
+     ```
+     New (verbatim, ADV-2026-11-29-01 item 7's fence, byte-copied from the ruling's file):
+     ```text
+     - **A store that cannot be read.** At a start, when the session store's folder is there and cannot be read, the list is refused `skp.session_history_unwritable`, its `detail` `read_dir: ` and the error's text: an empty list would say that no record was left out. When nothing is there at the store's path, the store holds no record, and the reply is an empty list with `more` `false`.
+     ```
+   - Its first sentence is unchanged. The line after it (line 1560 at 66c94986, `Not cancellable, no progress`) stays. This text replaces the first bullet of Amendment 31 item 5's New for §13.3. ADV-2026-11-28-17 item 2's two texts (Amendment 32 items 2 and 3) stand.
+   - **Amendment 31 item 9 (a) gains, by this append:** on Windows, a file at the store's path makes `read_dir` fail with OS error 267, a kind other than `NotFound`. This rests on the red commit's hand-back (Amendment 33 item 1), from the worker's probes, whose outputs were not saved (Amendment 34 item 8). So after Amendment 31 item 2's change a start's list is refused there too, as that item says it is on Unix. SKP-V0 says nothing of a file at the store's path. The worker names the case in one sentence of `folder_names`'s doc (`kernel/src/recovery.rs`, lines 339-340 at 66c94986), in its own words; no code changes. No test asserts it.
+
+7. **The finding** (ADV-2026-11-29-01 item 5). The worker's run of K-C43 at a62e72d7 in its shell is entered in the ledger by the custodian: the test, the revision, the assertion, the run's evidence, the cause as observed, and that why it is so is not established and the worker's reading is untested. Its node is `recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell`, and it closes when K-C43 as changed here is green at Part 1's head in the worker's shell and on the three entries. The change answers it because step (3) no longer rests on an access check, and it adds no retry, wait or skip.
+
+8. **The count**, by §2.11's counting over `97e2156d...` the head. These are estimates; the worker counts before its commit (Amendment 32 item 6).
+
+| File | Group | Change (about) |
+|---|---|---|
+| `kernel/tests/recovery.rs` | kernel tests | +20 (about 12 lines removed and 32 added, in a file Part 1 creates) |
+| `kernel/src/recovery.rs` | kernel product | +2 |
+| `protocol/skp/SKP-V0.md` | protocol | 0 (an edit of a line Part 1 added) |
+
+   - From the counts at 66c94986 (Amendment 34 item 5): kernel tests about 1,319 of 1,510; kernel product about 1,442 of 1,460 (Amendment 32 item 5); protocol 325 of 330.
+   - Part 1: about 5,125 lines over 46 files, against 5,200 and 47 (Amendment 21 item 2). Not passed. No class 8. §7 is not edited.
+
+9. **Shared paths** (§2.11's table, as N-7 revises it). Named, not ruled: `protocol/skp/SKP-V0.md` is named under the relink branch and under PR 353's `protocol/` row (rule (00)). `kernel/tests/recovery.rs` and `kernel/src/recovery.rs` are not named.
+
+10. **Next:**
+    - One commit after this amendment is filed, holding the changed K-C43 helpers, `folder_names`'s doc sentence and §13.3's line.
+    - M-K43, and M-K43-A, in the worker's shell at that commit.
+    - K-C43 in the worker's shell and on the three entries of the push run.
+    - The reviewer's narrow read of the commit's code lines.
+    - Then the run parts, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 36 — 2026-11-29 — the custodian's: Amendment 35 filed and pinned (lead-data's draft; the cited spans by sha256; the finding's node)
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The draft** is filed at `state/drafts/2026-11-29-b2-piece-1c-step-3-recovery-offer-class-9-k-c43-hold-lead-data-draft.md` (25336 bytes with its frame, sha256 46ae3c085378743763a7770f7d88b7e36e22806c7de0a4e7ad20a5d4f2d0ed4e). Amendment 35 is its fenced text, with N and DATE filled.
+2. **The spans Amendment 35 marks verbatim,** checked by the custodian's script, each standing once where it names it (sha256 of the text, without the indent): Amendment 31 item 4's two sentences of K-C43's row, de90903862680e71fef201b7d35c6d51fbb52a1a634ad48e771a0fea5f388500 and f81c1e20b5cf51d2afe59d52c8edac5992fda235cfd0bc6ecfd456e9470455a5; `protocol/skp/SKP-V0.md`, line 1559 at 66c9498656d4cf67183c262070befa4007cfc650, with its line end, 85f72e52611290b90f7f03d1fae58aee430476d433de92cdc58251dfded6cb86; ADV-2026-11-29-01 item 7's fenced line, with its line end, bf88adac99c049d6bd7438de9f891ce3db7383733df48a5f07d774622a7e23be, the same bytes as Amendment 35 item 6's New; M-K43's Old, `kernel/src/recovery.rs`, line 363 at 66c9498656d4cf67183c262070befa4007cfc650.
+3. **Amendment 35 item 8's count** starts from §2.11's counting, as Amendment 19 item 4's base 97e2156d571bfa3b6cbe216eeb4f4b884ac9c58b fixes it.
+4. **The finding** (ADV-2026-11-29-01 item 5) is entered in the ledger, and its node `recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell` is in the plan.
+5. **Next:** Amendment 35 item 10.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 37 — 2026-11-29 — the custodian's: the commit of Amendment 35 item 10 at d54f74f9, the worker's report, its push runs: references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** is d54f74f9c85e117abe4759d0b2a880786247daeb on cut/b2-piece-1c-step-3-recovery-offer, from 66c9498656d4cf67183c262070befa4007cfc650, the one commit Amendment 35 item 10 names. The worker's report is filed at `state/consults/2026-11-29-b2-piece-1c-step-3-recovery-offer-k-c43-holds-the-folder-open-on-windows-worker-report.md`.
+2. **What the report says** it ran at that commit, in the worker's shell: K-C43 passing; M-K43 and M-K43-A each failing K-C43, at the step each names; the kernel and SKP tests, clippy, fmt, the shell's verify, verify-mutation and the plan job's checks, each exit code 0. Its count is 5130 lines over 46 files.
+3. **The push runs** at d54f74f9 have all ended in success, by gh run list (ADV-2026-11-28-10): Ported notices 46282750929, Rust fmt 46282750863, Governance CI — plan, queue, site 46282750872, Product CI — shell 46282750909, Product CI — Rust workspace 46282750889.
+4. **Next:** Amendment 35 item 10: the reviewer's narrow read of the commit's code lines, then the run parts, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 38 — 2026-11-29 — the custodian's: the reviewer's narrow read of d54f74f9 filed; D-1's words next: references only
+
+*References only. Nothing above is edited.*
+
+1. **The read** of d54f74f9c85e117abe4759d0b2a880786247daeb against Amendment 35, the one its item 10 places after the commit and its push runs, is filed at `state/consults/gates/2026-11-29-b2-piece-1c-step-3-recovery-offer-k-c43-commit-d54f74f9-reviewer-narrow-read.md`. Its first line: held; one finding. It is no gate verdict and takes no gate-log row.
+2. **Its one finding, D-1** (Documentation, to be fixed before the merge, no code change): the doc of the Windows guard in `kernel/tests/recovery.rs` says more than the hold does. The read gives the exact Old and New pair. The words are the worker's, not the human's; Amendment 35 item 2 left the doc to the worker.
+3. **Its observation,** no finding: the OS error 267 in `folder_names`'s doc rests on the red commit's filed hand-back alone, as Amendment 35 item 6 says.
+4. **Next:** one worker commit of D-1's pair, comment lines only, and nothing else; its push runs green; then the run parts at that head, with E-RECOVER last at the port (Amendment 35 item 10).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 39 — 2026-11-29 — the custodian's: the worker's commit of D-1 at 409f0c1a received: references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** 409f0c1ac20d53be8c52fca42661553aa5466145, received at 2026-11-29T21:26:17Z. It holds D-1's pair of the narrow read of d54f74f9, comment lines only, in `kernel/tests/recovery.rs`, and nothing else: one file, 4 lines added and 3 removed. Its report is filed at `state/consults/2026-11-29-b2-piece-1c-step-3-recovery-offer-amendment-38-d-1-commit-409f0c1a-worker-report.md`.
+2. **Next** (Amendment 35 item 10): its push runs green; then the run parts at that head, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 40 — 2026-11-29 — the custodian's: the push runs at 409f0c1a green: references only
+
+*References only. Nothing above is edited.*
+
+1. **The push runs** at 409f0c1ac20d53be8c52fca42661553aa5466145 ended in success: Governance CI, Product CI — shell, Product CI — Rust workspace, Rust fmt and Ported notices, read at 2026-11-29T21:42:19Z.
+2. **Next** (Amendment 35 item 10): the run parts at 409f0c1a, with E-RECOVER last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
