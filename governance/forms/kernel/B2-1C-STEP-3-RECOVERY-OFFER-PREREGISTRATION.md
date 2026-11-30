@@ -3579,3 +3579,18 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 41 — 2026-11-30 — the custodian's: main taken in, under ADV-2026-11-30-21 and ADV-2026-11-30-23: references only
+
+*References only. Nothing above is edited.*
+
+1. **The rulings:** ADV-2026-11-30-21 item 2, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-21-the-store-nodes-c1-and-the-recovery-offers-series-it-waits-for-the-node-item-4-of-adv-30-19-withdrawn.md`, and ADV-2026-11-30-23 items 3 and 4, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-23-pr-374-merged-the-recovery-offer-goes-on-suites-on-their-own-stores-the-s3-follow-up-node.md`. The run parts of Amendment 40 item 2 wait for them.
+2. **The merge commit** of main at 3bef4ce5814ceabf50a93473b6bcf888ddfdfce5 over 409f0c1ac20d53be8c52fca42661553aa5466145 is a worker's (Sonnet), dispatched as logged at 2026-11-30T22:41:03Z (date -u, the hold note).
+   - By git's own merge, one file conflicts: the e2e README, in one block at its end, where both sides appended sections. The branch's side holds words ruled under ADV-2026-11-27-30 item 3 and ADV-2026-11-27-31 item 6.
+   - The resolution is by script, with no word written by hand: the branch's side whole, one empty line, then main's side whole.
+   - The worker commits and runs npm ci and verify. The push waits for the advisor's word, because the conflict holds ruled words (ADV-2026-11-30-21 item 2).
+3. **Next:** the push; the reviewer's narrow read of what the merge resolved, and whether the piece's own diff is unchanged; then the series, each suite on a store of its own by its own code, with no store line, no `LOCALAPPDATA` and no `SPATIAL_E2E_OWN_STORE` in a command (ADV-2026-11-30-23 item 4). E-RECOVER is last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
