@@ -3594,3 +3594,17 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 42 — 2026-11-30 — the custodian's: the merge commit pushed, under ADV-2026-11-30-24: references only
+
+*References only. Nothing above is edited.*
+
+1. **The merge commit** is e164b31ac2a1efdf866da7445e650a12a94a89f5, with parents 409f0c1ac20d53be8c52fca42661553aa5466145 and 3bef4ce5814ceabf50a93473b6bcf888ddfdfce5. The worker's report is filed at `state/consults/gates/2026-11-30-b2-piece-1c-step-3-recovery-offer-main-in-at-3bef4ce5-worker-report.md`.
+   - The e2e README at that commit is 126135 bytes, sha256 faeb7d0a61142c9c7926c62b86bc88d47879c0ca0badccff8b436657c51c950a.
+   - The report's checks (a) to (e) each read EQUAL, and `npm run verify` exited 0 at that commit.
+2. **The push** was made on ADV-2026-11-30-24 item 7, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-24-pr-bs-closing-words-and-four-jobs-mutation-runs-pr-370s-readme-resolution-stands.md`. Item 8 of that ruling gives the rule for later merges that meet the scratch-store section.
+3. **Next:** the reviewer's narrow read of the merge: what it resolved, whether the piece's own diff is unchanged, and the three things of ADV-2026-11-30-24 item 9. Then the series, by Amendment 41 item 3.
+
+Read the last amendment first.
+
+Nothing above is edited.

@@ -2572,3 +2572,15 @@ Read the last amendment first.
 5. **Next:** the closing amendment, in the advisor's words; then PR B's pull request at its turn, after PR A is on main (Amendment 19 item 6; ADV-2026-11-30-15).
 
 Read the last amendment first.
+
+## Amendment 47 — 2026-11-30 — the custodian's: ADV-2026-11-30-24 on PR B's closing amendment: references only
+
+1. **The ruling** is ADV-2026-11-30-24, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-24-pr-bs-closing-words-and-four-jobs-mutation-runs-pr-370s-readme-resolution-stands.md`, items 1 to 5.
+2. **The closing amendment** takes the reviewer's D-1 and D-2 byte for byte (items 1 and 2), and the advisor's fenced text of item 3 for the architect's clause (iv). It also takes the custodian's reference line for clause (ii), and item 4's four runs for clause (iii).
+3. **Before it:** four runs of `jobs` at the port, one under each of four mutations, in PR B's worktree at c903e6b3, with nothing committed (item 4). The mutations are J-E1's own, J-E2's own, J-U2's for its member J-E2, and J-A1's for its member J-E1.
+   - A mutation under which its member does not fail goes to the advisor as class 2.
+   - A VOID goes to the advisor before a second start.
+   - The runs take the port at a boundary between two suites, and do not go ahead of a run that a merge request waits for.
+4. **Next:** the four runs; then the closing amendment; then PR B's pull request at its turn (item 5).
+
+Read the last amendment first.
