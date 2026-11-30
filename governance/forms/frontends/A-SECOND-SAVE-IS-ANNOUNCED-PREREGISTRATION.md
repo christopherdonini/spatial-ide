@@ -720,4 +720,14 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 4. **The closing amendment** gives the engine suite as it ended, 490 passed and 1 failed, with the node's id (ADV-2026-11-30-05 item 2).
 5. **Next** (Amendment 12 item 2): the two run parts, each with the posture sentence.
 
+## Amendment 14 — 2026-11-30 — the custodian's: the two run parts and ADV-2026-11-30-09: references only
+
+*References only. Nothing above is edited.*
+
+1. **The run parts** at 478d2222b947a9d73a23de238bc3d785ec96ce89, each PASS WITH NOTES, each with the posture "changes nothing" for (a), (b) and (c) (ADV-2026-11-29-06): the architect's at `state/consults/gates/2026-11-30-a-second-save-is-announced-build-gate-architect-run-part.md`, findings 0; the reviewer's at `state/consults/gates/2026-11-30-a-second-save-is-announced-build-gate-reviewer-run-part.md`, findings 2, both Documentation. Each takes a gate-log row.
+2. **The ruling.** ADV-2026-11-30-09 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-09-as-section-7-is-283-of-280-class-8-recorded-late-both-run-parts-filed-as-they-are.md`). §7's count at 478d2222b947a9d73a23de238bc3d785ec96ce89 by its second command, over the seven paths, is 283 of 280: class 8. It was not recorded before the merge. The closing amendment records it, with the command, 283 beside the first command's 267, and why they differ; §7 is not edited and nothing is cut to fit. The architect's N1 stands as it is, its figure being the net one.
+3. **D-2** (the ruling): for row AF3a, §9's byte check is against the two sentences of ADV-2026-11-30-01 item 2; for the other five spans, against ADV-2026-11-26-25 item 3, as before.
+4. **The closing amendment** also gives the engine suite as it ended, 490 passed and 1 failed, with the plan's node engine-cancel-test-interrupt-reaches-prepare (Amendment 13 item 4), and the merge's hand-made lines by remerge-diff (Amendment 9 item 4).
+5. **Next:** the closing amendment, then the advisor's merge check.
+
 Read the last amendment first.
