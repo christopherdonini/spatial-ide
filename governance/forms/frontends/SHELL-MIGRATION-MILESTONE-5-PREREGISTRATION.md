@@ -2444,4 +2444,13 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 2. **A's merge** of this head may now start (ADV-2026-11-29-28 item 4). It is done under A's form, by its Amendment 9 item 4, and records there.
 3. **Next** for PR A, as Amendment 32 item 3 gives it: the reviewer's second attempt of the build gate at 84de1443, with ADV-2026-11-24-14 item 7's two checks and the security posture's sentence; then the closing amendment; then the advisor's merge check. PR A merges behind PR 359.
 
+## Amendment 34 — 2026-11-30 — the custodian's: PR A's build gate, attempt 2: references only
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's build gate,** attempt 2, at 84de1443e0a7eff97bfbe8ee2c7dbc064ec680c5, is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-a-build-gate-reviewer-attempt-2.md`: PASS WITH NOTES. There is no Correctness finding and no Evidence finding held open. Its gate-log row is attempt 2 of node shell-migration-milestone-5's reviewer gate.
+2. **D-1, D-3, D-4 and D-5** are for the closing amendment.
+3. **D-2** is F-4's comment words in App.test.ts. It waits for the amendment that names the class-3 exception of ADV-2026-11-24-08 item 3 (a), then goes into one words commit.
+4. **D-6 and the Evidence paragraph** (the e2e runs at the base before any run at the head, ADV-2026-11-24-04 item 3) go to the advisor as a question. The merge request waits for the answer.
+
 Read the last amendment first.

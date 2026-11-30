@@ -1046,6 +1046,15 @@ Nothing above is edited.
 4. **The final candidate.** By ADV-2026-11-24-10 item 9 (`state/directives/2026-11-24-advisor-ruling-adv-2026-11-24-10-colour-by-refill-the-words-approved-as-filed-ac12-gains-one-sentence-d-a1-and-d-a2-oq-1-the-final-candidate-oq-2.md`), it is the head after main has been merged in. Main has changed product code since this series' main, b9d3c7856f8199221ebb5f3329ec8682b01b5ce0. Whether these runs stand as the final candidate's went to the advisor as a question at 2026-11-30T01:01:37Z.
 5. **Next:** the advisor's answer; then the closing amendment (Amendment 9 item 4), the body, out of draft, and the advisor's merge check.
 
+## Amendment 11 — 2026-11-30 — the custodian's: ADV-2026-11-30-02 filed: references only
+
+*References only. Nothing above is edited.*
+
+1. **ADV-2026-11-30-02** is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-02-pr-365s-final-candidate-is-not-b6f021ee-the-series-runs-once-more-after-pr-363s-merge-and-a-merge-of-main.md`. It answers Amendment 10 item 4: b6f021ee is not the final candidate.
+2. **The series** (item 2): vitest, both builds and §4's six suites, with open-fills-fit-view on a measure build, run once at the head that follows PR 363's merge and a merge of main into this branch. One report.
+3. **The series at b6f021ee** stays on record as a series at a head before the final candidate (item 3). The closing amendment names both and says which one is §4's.
+4. **The order and the posture** are items 5 and 6: after PR 363's merge, main is merged in, then come the narrow read, the push runs, the series, the closing amendment, the body and out of draft. Before the advisor's merge check, the architect's security posture addendum reads this piece's own diff.
+
 Read the last amendment first.
 
 Nothing above is edited.

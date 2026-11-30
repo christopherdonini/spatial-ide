@@ -703,4 +703,11 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 4. **Its push runs** at 478d2222b947a9d73a23de238bc3d785ec96ce89 each ended success: 46330125762 (Ported notices, push), 46330125799 (Product CI — shell, push).
 5. **Next** (ADV-2026-11-29-28 item 5): the reviewer's narrow read of the merge; the suites that start no app at the merge's head; then the run at P in A's turn at the port.
 
+## Amendment 12 — 2026-11-30 — the custodian's: the merge's narrow read: references only
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's narrow read** of the merge at 478d2222b947a9d73a23de238bc3d785ec96ce89 is filed at `state/consults/gates/2026-11-30-a-second-save-is-announced-merge-478d2222-reviewer-narrow-read.md`. It holds, with findings 0: the six places only, each join from its sources, the block equal to Amendment 8 item 3, AF3a equal to Amendment 10 item 2, AD1 and AE2 A's, and AF2 PR A's. It is no gate verdict and takes no gate-log row.
+2. **Next** (ADV-2026-11-29-28 item 5): the suites that start no app at 478d2222b947a9d73a23de238bc3d785ec96ce89, then the run at P, then the two run parts, each with the posture sentence.
+
 Read the last amendment first.
