@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `0542e02d79c940836c80646f56b32c9d23bea5e098b446b25117007622c2c15e`) at `2026-11-30T16:44:15.108Z`.
+Generated from `PLAN.yaml` (sha256 `ced242a7fea1121f76713a17eadb4ebed3ebbe0b4e6bea991c9e7237f440009c`) at `2026-11-30T17:02:42.216Z`.
 
 ## 1. Next
 
@@ -15,6 +15,7 @@ Generated from `PLAN.yaml` (sha256 `0542e02d79c940836c80646f56b32c9d23bea5e098b4
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
 - **colour-by-refill-keeps-the-view** — A Colour-by on a new column while attributes are not held refills the map without fitting the camera again (its form decides the shape and may edit residency/) (lane `shell`, order null, budget 0 min)
+- **e2e-suites-run-on-a-scratch-store-by-their-own-code** — The e2e suites that set no store of their own launch the app on the user's own store; on a tree that holds the recovery offer none may, so the suites take a scratch store by their own code (ADV-2026-11-30-19 items 3 and 5) (lane `shell`, order null, budget 120 min)
 - **recentre-stall-three-observations** — The re-centring stall report's three proposed observations (a timer around the layer build, deck's attribute-update counters, the render-trace layers line against the gap's edges), as one node behind the S1 fix (S3) (lane `shell`, order null, budget 90 min)
 - **shell-e2e-publish-audit-log-follows-app-dirs** — The shell end-to-end publish script resolves the audit log by the application-directory boundary table, every row, the Windows row included, a value counting only when non-empty and absolute (the reviewer O1 at port-2; filler entry 18) (lane `shell`, order null, budget 30 min)
 - **shell-migration-milestone-5** — Shell migration, milestone 5 -- conditions, Problems and Jobs: one home for failures and running work (lane `shell`, order null, budget 0 min)

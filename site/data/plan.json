@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T16:44:16.138Z",
-  "plan_hash": "0542e02d79c940836c80646f56b32c9d23bea5e098b446b25117007622c2c15e",
+  "generated_at": "2026-11-30T17:02:42.707Z",
+  "plan_hash": "ced242a7fea1121f76713a17eadb4ebed3ebbe0b4e6bea991c9e7237f440009c",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13216,6 +13216,31 @@
       "felt_verdict": false,
       "entries": [],
       "summary": "PROPOSED 2026-11-30 by ADV-2026-11-29-21 item 6 and ADV-2026-11-30-13 items 1 to 3, graded S3, the docs lane, not in v0.2; it stays behind the pieces in the order and takes no place at the port. Three parts, comments and README words only. (1) frontends/shell/e2e/README.md has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs (ADV-2026-11-29-21 item 6); their words go to the advisor before they are committed. (2) The reopen suite's header comment names R5, R8, R9 and E-CHANGED as the steps that read close_dataset rows, and R10 reads one too; after PR 363's merge (hence the dependency), one span, the Old and New of ADV-2026-11-30-13 item 1. (3) The provenance comment above limitation 67's list in frontends/shell/src/console/recorder.ts names no ruling of 2026-11-29 that set words of item 67; the worker lists, from the console form's amendments, each ruling that set words of item 67 as main has them, and the list goes to the advisor before the commit (ADV-2026-11-30-13 item 2). Rulings: state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-21-b-one-second-series-of-the-three-suites-and-a-rule-for-every-series-brief.md; state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-13-the-daily-batch-two-comments-join-the-docs-node-of-the-e2e-readmes-missing-entries-the-rest-noted.md.",
+      "dates": {
+        "opened": "2026-11-30",
+        "done": null
+      }
+    },
+    {
+      "id": "e2e-suites-run-on-a-scratch-store-by-their-own-code",
+      "title": "The e2e suites that set no store of their own launch the app on the user's own store; on a tree that holds the recovery offer none may, so the suites take a scratch store by their own code (ADV-2026-11-30-19 items 3 and 5)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "ready",
+      "order": null,
+      "depends_on": [],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "governance/forms/frontends/E2E-SUITES-RUN-ON-A-SCRATCH-STORE-BY-THEIR-OWN-CODE-PREREGISTRATION.md",
+      "evidence": null,
+      "budget_minutes": 120,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "OPENED 2026-11-30 by ADV-2026-11-30-19 item 5: test code only, on main as its base; it is on main before the recovery offer (PR 370) merges and does not wait for PR 363. The five-line form, the reviewer alone; the gate says the posture's three sentences. Ruling: state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-19-on-a-tree-that-holds-the-recovery-offer-no-e2e-suite-runs-against-the-apps-own-store-one-node-opened.md.",
       "dates": {
         "opened": "2026-11-30",
         "done": null
