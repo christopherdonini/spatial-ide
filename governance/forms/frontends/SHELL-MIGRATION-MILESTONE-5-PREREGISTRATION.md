@@ -2524,4 +2524,17 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 2. **PR A's turn is not now** (its items 2 and 4). The final candidate is the head after PRs 363, 365 and 366 are on main and main is then merged in once; until then the branch is not touched and no run of PR A takes the port. At its turn the order (a) to (d) of its item 3 holds, with `refusal-contract-baseline` added to the runs, ahead of each piece behind PR A in the merge order.
 3. **The closing amendment** carries D-R1's New text with the one span of its item 5, and gives 4caf319d as the head at which rows C-E1 and C-E2 ran; they stand for 260d81f1 (its item 6).
 
+## Amendment 43 — 2026-11-30 — the custodian's: ADV-2026-11-30-16 and ADV-2026-11-30-17; PR B's base series stopped; PR B takes PR A's head 260d81f1 in: references only
+
+*References only. Nothing above is edited.*
+
+1. **The rulings** ADV-2026-11-30-16 and ADV-2026-11-30-17 are filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-16-pr-b-takes-pr-as-head-260d81f1-in-now-the-base-series-stops-the-hold-that-stopped-the-port-the-folders.md` and `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-17-whether-a-run-of-the-other-project-waited-on-the-hold-is-not-known.md`.
+2. **PR B's base series at d6c2daf6 stopped** at a boundary, by the custodian (ADV-2026-11-30-16 item 2). Its report is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-b-base-series-at-d6c2daf6-tester-report.md`: no suite had a run of the series, so 0 green, 0 red and 29 not run. No suite failed there. The base's worktree and target are removed.
+3. **PR B takes PR A's head 260d81f1 in, by a merge commit, a worker's** (its item 1).
+   - **Before the merge,** §7's count at 2aa41daf, by §7's command with `<base>` d6c2daf6, is 1,108, with Amendment 16 item 3's three files at 61. App.tsx is 155 against 150, the class 8 of Amendment 15 item 8. No other row is over its ceiling, and the range holds no merge commit.
+   - **After the merge,** the count is read by §7's command with `<base>` 260d81f1, by D-1 (Amendment 17 item 3), so no line that came in by the merge is counted. The merge's hand-made lines are named apart.
+   - A conflict at a place that holds ruled words goes to the advisor before the merge commit is pushed. The push runs are read at the new head.
+4. **PR B's base is then 260d81f1** (its item 2). Its base record is PR A's head series there, as the reviewer's run part read it, and rows C-E1 and C-E2 at 4caf319d for the two conditions suites (ADV-2026-11-30-15 item 6). No base series is run for PR B.
+5. **PR B's head series** (its item 3) runs at the head after the merge: the 26 of PR A's series, with the two instruments named apart; the two conditions suites; and `jobs`, with J-E1 and J-E2. `colour-refill` is not run, and `table` runs with the cited oracle (its item 4). The reviewer's run part carries the narrow read of the merge (its item 1).
+
 Read the last amendment first.
