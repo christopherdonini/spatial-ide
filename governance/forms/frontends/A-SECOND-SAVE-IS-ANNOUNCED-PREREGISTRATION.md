@@ -778,4 +778,14 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 14. **CI at 478d2222b947a9d73a23de238bc3d785ec96ce89,** the push runs: Ported notices 46330125762, Product CI — shell 46330125799, each completed with success, read by gh before filing (ADV-2026-11-28-10). With no pull request, no governance workflow has run.
 15. **Next:** the advisor's merge check. A holds PR A's commits through 84de1443 and PR A has no pull request yet, so when A's pull request opens, and its order against PR A's, go to the advisor with it.
 
+## Amendment 16 — 2026-11-30 — the custodian's: ADV-2026-11-30-10 filed: complete as a build; no merge check yet; the pull request opens now as a draft, after PR A's: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-10-a-complete-as-a-build-no-merge-check-yet-pr-as-and-as-pull-requests-open-now-as-drafts.md`. A is complete as a build at 478d2222b947a9d73a23de238bc3d785ec96ce89, and Amendment 15 is its closing amendment (its item 1).
+2. **No merge check now** (its item 2). Against main, A's diff is PR A's and A's together, since A holds PR A's commits through 84de1443. A does not merge before PR A. Its place in the order is unchanged: after PR A, the identity route, text-id and B. Milestone 5's PR B stays behind A.
+3. **The pull request opens now, as a draft, after PR A's** (its item 3), so that the sign-off check and the exposure scan run for it. Its body says first that the branch holds PR A's commits through 84de1443, that the diff against main is both pieces' until PR A is on main and A has taken main in, and which commits are A's own (Amendment 15 item 1). It stays a draft until item 4 below is done. A failure of either check at the draft goes to the advisor, and nothing is pushed for it.
+4. **At A's turn** (its item 4), once PR A and the pieces before A are on main: main is merged in by a worker's merge commit with the reviewer's narrow read, and PR A's branch is not merged again; a conflict at ruled words, or a line made by hand, goes to the advisor before the push; the run at P is made once more at that head, in one start, and the run at T stands; the mutations and the posture stand if the narrow read finds A's own diff and test files unchanged, and otherwise the architect reads the difference; §7 is reckoned again by its second command; one amendment records it all; then the pull request leaves draft and the merge request goes to the advisor.
+5. **Until then A's branch is not touched** (its item 5).
+
 Read the last amendment first.

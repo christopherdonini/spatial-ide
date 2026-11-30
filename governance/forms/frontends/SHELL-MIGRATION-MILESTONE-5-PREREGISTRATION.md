@@ -2470,4 +2470,11 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 8. **The exception for D-2,** named here before the edit (ADV-2026-11-24-08 item 3 (a); ADV-2026-11-30-03 item 9). The comments of the block in `frontends/shell/src/App.test.ts` that the reviewer's D-2 names are corrected by its three pairs, as class 3, comments only. No assertion and no code line of the file changes. The words go in one words commit, and the PR body lists them.
 9. **D-1, D-3, D-4 and D-5** go into the closing amendment in the reviewer's words, and N-1 is noted there (its item 9).
 
+## Amendment 36 — 2026-11-30 — the custodian's: ADV-2026-11-30-10 filed: PR A's pull request opens now, as a draft, before A's: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-10-a-complete-as-a-build-no-merge-check-yet-pr-as-and-as-pull-requests-open-now-as-drafts.md`. Its item 3: PR A's pull request opens now as a draft, before the second-save piece's, so that the sign-off check and the exposure scan run for its branch. Its body is as this form's amendments ask, and it lists the D-2 words commit 260d81f1a44a5060122ee2f843ff383988ff0c19's three pairs (Amendment 35 item 8). A failure of either check at the draft goes to the advisor, and nothing is pushed for it.
+2. **The order** (its item 2): the second-save piece does not merge before PR A, and PR B stays behind it. PR A's run part and merge request are as Amendment 35 items 3 to 7 give them.
+
 Read the last amendment first.
