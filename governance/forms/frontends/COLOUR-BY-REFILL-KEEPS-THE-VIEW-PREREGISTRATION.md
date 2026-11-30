@@ -1073,6 +1073,14 @@ Nothing above is edited.
 5. **When PR 363 is merged** (ADV-2026-11-30-08 item 4), this branch takes main in once more. That merge's narrow read says whether any file outside state/, governance/ and site/ differs between H1 and the new head. If none differs, the series at H1 is the final candidate's, and the closing amendment gives both heads and says so. If any differs, or if the human does not approve PR 363 as it is, it goes to the advisor.
 6. **Next:** the series at H1 at the port, after PR A's base and head series.
 
+## Amendment 14 — 2026-11-30 — the custodian's: the series at H1: references only
+
+*References only. Nothing above is edited.*
+
+1. **The series at H1,** 129fe6979ce5e0a4c3165e5a298c8ba87b4af436, is filed at `state/consults/gates/2026-11-30-colour-by-refill-keeps-the-view-series-at-h1-129fe697-tester-report.md`, sha256 79ab078294458c4c0313b1c6bdbcea735dbc6db0828fb9b01898a5b19c9cc5fd: SERIES GREEN. vitest exited 0 (128 test files, 1618 tests passed); the bundle viewer's, the shell's and the measure build exited 0; `open-fills-fit-view` on the measure build, `colour`, `attributes`, `filter-panel`, `reopen` and `regression` each ran once to its end with exit 0, with no warm-up; the fixtures were byte-identical before and after.
+2. **What it stands for** is ADV-2026-11-30-08 item 4 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-08-pr-363-hold-for-the-humans-word-the-draft-adv-2026-11-30-07-pr-365-takes-main-in-now.md`): after PR 363 is merged, this branch takes main in once more, and the narrow read of that merge says whether any file outside `state/`, `governance/` and `site/` differs between H1 and the new head. If none differs, this is §4's series at the final candidate, as ADV-2026-11-30-02 item 2 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-02-pr-365s-final-candidate-is-not-b6f021ee-the-series-runs-once-more-after-pr-363s-merge-and-a-merge-of-main.md`) asks; if any differs, it goes to the advisor. The closing amendment gives both heads.
+3. **Next:** PR 363 waits for the human's word on ADV-2026-11-30-07; this piece waits behind it.
+
 Read the last amendment first.
 
 Nothing above is edited.
