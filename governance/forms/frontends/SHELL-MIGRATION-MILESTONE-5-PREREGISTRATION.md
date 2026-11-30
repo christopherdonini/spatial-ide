@@ -2548,3 +2548,15 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 4. **The reviewer's run part** follows the series. It carries the narrow read of the merge (ADV-2026-11-30-16 item 1), and the check of AF2's and AF3a's clauses against C-E1 and C-E2 at the head (ADV-2026-11-30-18 item 4).
 
 Read the last amendment first.
+
+## Amendment 45 — 2026-11-30 — the custodian's: PR B's head series at c903e6b3: references only
+
+1. **The series** (Amendment 43 item 5; Amendment 44 item 3) is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-b-head-series-at-c903e6b3-tester-report.md`, at c903e6b359c9877d22825530daf95a15ab8babc3.
+   - 27 suites are green, and the instruments `debug-session` and `residency-harness` each exit 0. No suite failed and none is VOID.
+   - The first warm start's label is not taken, by ADV-2026-11-30-20. The filing note gives that ruling's item 3.
+   - The departures the tester discloses are named in the filing note. Among them, suite 16 started while the store node's PAUSE stood.
+2. **Next,** the run part of both build gates at c903e6b359c9877d22825530daf95a15ab8babc3 (ADV-2026-11-27-42 item 6; Amendment 19 item 5; Amendment 23 item 7).
+   - The architect's and the reviewer's, each with its own gate-log row.
+   - The reviewer's carries the narrow read of the merge (ADV-2026-11-30-16 item 1), the narrow read of 4195e92c (Amendment 23 item 2), and the check of AF2's and AF3a's clauses (ADV-2026-11-30-18 item 4).
+
+Read the last amendment first.
