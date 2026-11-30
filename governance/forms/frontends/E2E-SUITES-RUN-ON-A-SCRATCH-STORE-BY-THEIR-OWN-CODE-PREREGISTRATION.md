@@ -27,3 +27,15 @@ Out-of-scope: ADR none; security none -- test code only, the standard library, n
    - In regression, a mint diagnostic that reads "not evaluated" counts as a failure of the run.
    - They take the port at the next boundary between two suites of the series then on it.
 3. **The merge request** goes to the advisor after the reviewer's gate has passed, with the posture's three sentences.
+
+## Amendment 2 — 2026-11-30 — The gate's close, attempt 2
+
+*Written by the custodian. References and hashes only. Nothing above is edited.*
+
+1. **Correction round 1** is at 1e9beb7d20e9ae24bc47073fa0502ef51ed944b8, committed after Amendment 1 was on main. Its worker's report is `state/consults/gates/2026-11-30-e2e-suites-run-on-a-scratch-store-by-their-own-code-worker-report-at-1e9beb7d.md`.
+2. **The six suites at the port** (Amendment 1 item 2) ran at 1e9beb7d20e9ae24bc47073fa0502ef51ed944b8. The tester's report is `state/consults/gates/2026-11-30-e2e-suites-scratch-store-port-runs-at-1e9beb7d-tester.md`.
+3. **The gate, attempt 2,** is the reviewer's, at `state/consults/gates/2026-11-30-e2e-suites-scratch-store-build-gate-at-1e9beb7d-reviewer.md`: PASS WITH NOTES. The posture changes nothing for (a), (b) and (c).
+4. **The words D1 to D4** of the gate's Part 1 are at 9e6704ccf28cc5fae1ba4084c801750b9dd31c05, with no re-gate, as the gate gives. The worker's report is `state/consults/gates/2026-11-30-e2e-suites-run-on-a-scratch-store-by-their-own-code-words-worker-report-at-9e6704cc.md`.
+5. **The budget:** 137 changed lines in 6 files over d05b5fa3c5ec92077b80b56f833772151bba0766, against 150 and 8.
+6. **CI at 9e6704ccf28cc5fae1ba4084c801750b9dd31c05:** DCO sign-off 46499521648; Exposure scan 46499521605; Ported notices 46499508167; Ported notices 46499521558; Product CI — shell 46499508285; Product CI — shell 46499521505, all success.
+7. **Open, for the advisor's reading** (the gate's Part 2, Open 1 to 3): whether Amendment 1 item 2 is discharged where a store holds no file of the app's (residency-harness, source-changed, source-watch-idle); the shared session-log folder; and selection's audit-log read, which no test or run observes.
