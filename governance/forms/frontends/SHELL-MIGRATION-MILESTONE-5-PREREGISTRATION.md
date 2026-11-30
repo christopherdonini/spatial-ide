@@ -2508,4 +2508,12 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 1. **The head series** at 260d81f1a44a5060122ee2f843ff383988ff0c19, the 26 of ADV-2026-11-30-14 item 1, is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-a-head-series-at-260d81f1-tester-report.md`, sha256 ce17fec801d6c5b929e65df8cfbfe8f9b495a804dd95ad50b83a2e2537ce51c6. By the tester's report: 24 suites green, each with its own verdict or summary line, and the two instruments, `debug-session` and `residency-harness`, run with exit 0 and no verdict line. `table` ran with the oracle of Amendment 38 item 2, the shared copy's sha256 equal to it. No suite ended at the attach wait and no warm start ran. The fixtures' sha256 are unchanged over the run.
 2. **Next,** the reviewer's run part closes the gate (ADV-2026-11-30-03 item 2, with ADV-2026-11-30-14 item 4). The base's worktree and target stay until it has read.
 
+## Amendment 41 — 2026-11-30 — the custodian's: PR A's build gate, its run part: references only
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's run part** at 260d81f1a44a5060122ee2f843ff383988ff0c19 (ADV-2026-11-30-03 item 2; ADV-2026-11-30-14 item 4) is filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-a-build-gate-reviewer-run-part.md`, sha256 ae530925d186cb447da7ceac7cca164ffc029af9b402f7d60417089018c1bbf1, with its gate-log row, attempt 3, PASS WITH NOTES. With the read part, the reviewer's attempt 2 at 84de1443, it closes PR A's build gate (ADV-2026-11-30-03 item 2).
+2. **Its finding and notes.** Its one finding, D-R1, is Documentation, words only, for the closing amendment; it changes no code. Its notes N-1 to N-4 stand as filed; whether the runs of rows C-E1 and C-E2 at 4caf319d stand for 260d81f1 (its N-2) is for the advisor.
+3. **The base's build** D:/wt/m5a-base-target is removed, the read being done; the worktree D:/wt/m5a-base stays. **Next,** PR A's final candidate goes to the advisor: the runs of ADV-2026-11-30-03 item 7 and colour-refill (ADV-2026-11-30-14 item 1) at it, and D-R1 in the closing amendment.
+
 Read the last amendment first.
