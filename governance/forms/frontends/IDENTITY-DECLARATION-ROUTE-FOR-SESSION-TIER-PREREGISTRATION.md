@@ -1650,4 +1650,14 @@ Read the last amendment first.
 12. **CI at 50a6b0f50830ad44d533fed6d8acec914b11f45e,** the push runs: Product CI — shell, run 46308430606, and Ported notices, run 46308430498, both success (Amendment 18 item 1).
 13. **Next:** the advisor's merge check (the grant's item 5), with Amendment 9 item 5's byte comparisons and Amendment 12 item 2's D2. The branch holds PR A's commits through d6c2daf6, so it merges after PR A.
 
+## Amendment 21 — 2026-11-30 — the custodian's: ADV-2026-11-30-12 filed: no merge check yet; Amendment 20 item 8 stands, with one line owed at the branch's turn; D-4 met by the cite: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-12-identity-route-no-merge-check-yet-after-pr-a-item-8-stands-one-line-owed-d-4-met-by-the-cite.md`. The piece is complete as a build at 50a6b0f5, and Amendment 20 is its closing amendment. No merge check is made now: no pull request is open, and the branch holds PR A's commits through d6c2daf6. Its place is directly after PR A (its item 1).
+2. **At its turn,** once PR A is on main (its item 2): main is merged in by a worker's merge commit with the reviewer's narrow read, and a conflict at ruled words goes to the advisor before the push; E-1's series runs once more at that head, at the port; §7's count is reckoned again by its command at that head, with no subtraction, and the figure is given with the reason if it is not 1048; the posture stands if the narrow read finds the piece's own diff unchanged, and otherwise the architect reads the difference; one amendment records these; the pull request opens then and not before; then the merge request.
+3. **Amendment 20 item 8 stands** as the class 8 record (its item 3). One line is owed in item 2's amendment: Amendment 5 item 12 bounds its own share at 240 lines over its 12 files; by Amendment 20's table those 12 files hold 488 lines; the count cannot part that amendment's lines from the earlier ones, so whether the bound held is not known. If a gate's run part gives a figure for that share, the line cites it instead.
+4. **The architect's D-4 is met** by Amendment 20 item 5's cite, and no run is owed (its item 4). Commit 50a6b0f5 changes three files and none is a test file, so the cite holds for the head.
+5. **At the merge check** the advisor compares, byte for byte: Amendment 9 item 5's list, with D2 as ADV-2026-11-27-15 item 1 gives it (Amendment 12 item 2), and row AG4 and the liveness line's comment as ADV-2026-11-29-20 gives them (its item 5).
+
 Read the last amendment first.
