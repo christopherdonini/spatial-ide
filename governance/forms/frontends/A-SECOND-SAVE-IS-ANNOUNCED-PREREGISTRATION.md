@@ -788,4 +788,12 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 4. **At A's turn** (its item 4), once PR A and the pieces before A are on main: main is merged in by a worker's merge commit with the reviewer's narrow read, and PR A's branch is not merged again; a conflict at ruled words, or a line made by hand, goes to the advisor before the push; the run at P is made once more at that head, in one start, and the run at T stands; the mutations and the posture stand if the narrow read finds A's own diff and test files unchanged, and otherwise the architect reads the difference; §7 is reckoned again by its second command; one amendment records it all; then the pull request leaves draft and the merge request goes to the advisor.
 5. **Until then A's branch is not touched** (its item 5).
 
+## Amendment 17 — 2026-11-30 — the custodian's: the draft #373 and ADV-2026-11-30-11: references only
+
+*References only. Nothing above is edited.*
+
+1. **The draft** is #373 at 478d2222b947a9d73a23de238bc3d785ec96ce89, opened under ADV-2026-11-30-10 item 3, beside PR A's #372. Both read mergeable CONFLICTING against main, so no pull_request workflow, the sign-off check and the exposure scan among them, has run for either. Their only runs are the earlier push runs.
+2. **The ruling** is ADV-2026-11-30-11 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-11-both-drafts-wait-no-merge-of-main-now-no-manual-dco-run-the-range-scans-in-place-of-the-early-word.md`): both drafts stay open as they are, and nothing is pushed for this. PR A's branch does not take main in now, A's branch stays untouched, and a manual run of `dco.yml` is not used or cited as a check.
+3. **In place of the early word** (the ruling), two reads that are not the checks: the advisor's read by git that no non-merge commit of either branch lacks a sign-off line; and the custodian's run of `profile-path-scan.mjs --range` from main's head 2719d985 to each head, clean for both: PR A's range read 38 commits, 5585 added lines and 19 path names, and A's read 48 commits, 5815 added lines and 19 path names. The checks run on each pull request when its branch takes main in at its turn.
+
 Read the last amendment first.

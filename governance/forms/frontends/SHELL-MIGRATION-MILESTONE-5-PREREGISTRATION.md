@@ -2477,4 +2477,13 @@ New: the render trace is written in this `finally`, at every end that `run` retu
 1. **The ruling** is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-10-a-complete-as-a-build-no-merge-check-yet-pr-as-and-as-pull-requests-open-now-as-drafts.md`. Its item 3: PR A's pull request opens now as a draft, before the second-save piece's, so that the sign-off check and the exposure scan run for its branch. Its body is as this form's amendments ask, and it lists the D-2 words commit 260d81f1a44a5060122ee2f843ff383988ff0c19's three pairs (Amendment 35 item 8). A failure of either check at the draft goes to the advisor, and nothing is pushed for it.
 2. **The order** (its item 2): the second-save piece does not merge before PR A, and PR B stays behind it. PR A's run part and merge request are as Amendment 35 items 3 to 7 give them.
 
+## Amendment 37 — 2026-11-30 — the custodian's: PR A's draft #372 and ADV-2026-11-30-11: references only
+
+*References only. Nothing above is edited.*
+
+1. **The draft** is #372 at 260d81f1a44a5060122ee2f843ff383988ff0c19, opened under ADV-2026-11-30-10 item 3, beside the second-save piece's #373. Both read mergeable CONFLICTING against main, so no pull_request workflow, the sign-off check and the exposure scan among them, has run for either. Their only runs are the earlier push runs.
+2. **The ruling** is ADV-2026-11-30-11 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-11-both-drafts-wait-no-merge-of-main-now-no-manual-dco-run-the-range-scans-in-place-of-the-early-word.md`): both drafts stay open as they are, and nothing is pushed for this. PR A's branch does not take main in now, A's branch stays untouched, and a manual run of `dco.yml` is not used or cited as a check.
+3. **In place of the early word** (the ruling), two reads that are not the checks: the advisor's read by git that no non-merge commit of either branch lacks a sign-off line; and the custodian's run of `profile-path-scan.mjs --range` from main's head 2719d985 to each head, clean for both: PR A's range read 38 commits, 5585 added lines and 19 path names, and A's read 48 commits, 5815 added lines and 19 path names. The checks run on each pull request when its branch takes main in at its turn.
+4. **PR A's head series** is read against the base series at 6bc40126, and PR A takes main in once, at its turn (the ruling).
+
 Read the last amendment first.
