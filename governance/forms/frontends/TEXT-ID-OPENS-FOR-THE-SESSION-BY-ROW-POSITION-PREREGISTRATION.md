@@ -1155,3 +1155,12 @@ Nothing above is edited.
 2. **The fixture.** The suite reads `text-id-no-integer-refused.parquet` from the shared fixtures folder under the main checkout's target, where it was not. The tester made it with this piece's generator at the head, and copied that one new file into the shared folder, as its brief allowed: 25267 bytes, sha256 b7b11a297ad35fa344b0c5cc8e79ba74eabdd21f5f4a0f750a7871fb63cfba7b. Nothing else in the folder changed.
 3. **One departure,** by the report: the tester's own waits for its runs checked in a loop, which its brief forbade. They ran nothing heavy and held no hold.
 4. **Next:** the run part of each gate, reading the correction (Amendment 20 item 5) and this series. The C1 piece takes the port for its E-R1.
+
+## Amendment 22 — 2026-12-01 — the custodian's: the route's head 50a6b0f5 comes in at 00159bd8, and its narrow read
+
+*References only. Nothing above is edited.*
+
+1. **The merge.** The identity route's head moved by one commit, 50a6b0f50830ad44d533fed6d8acec914b11f45e. As Amendment 10 item 3 has it, a worker took it in by a merge commit, 00159bd8a3234a23e029347b43d466f43594ccd0, over b7a3dae6b9f5c29262bc7472b1b4f1bd8ca024d2, with no conflict. Its report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-merge-00159bd8-worker-report.md`.
+2. **The narrow read** of that merge, by the reviewer, is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-merge-00159bd8-reviewer-narrow-read.md`. It held. The merge brought the route's commit only: three files, comment, doc and walkthrough lines, none of them executable. This piece's own diff is unchanged. The posture changes nothing for (a), (b) and (c). It has no finding.
+   - So the series at b7a3dae6 (Amendment 21) stands for 00159bd8.
+3. **Next:** the run part of each gate at 00159bd8, reading the correction (Amendment 20 item 5), the series (Amendment 21), and this merge with its narrow read.
