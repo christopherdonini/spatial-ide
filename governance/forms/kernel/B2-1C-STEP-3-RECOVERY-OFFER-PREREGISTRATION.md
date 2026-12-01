@@ -4055,3 +4055,16 @@ Nothing above is edited.
    - That is two agents, none of them Opus.
 9. **The macOS job** (its item 5): run again when runners come back. If none on this branch gets a runner by tomorrow's daily batch, it goes to the advisor.
 10. **Next:** the two reports. Then the closing records: the closing amendment and both run parts, citing the second pass's narrow read, section 2, for the order (F2).
+
+## Amendment 66 — 2026-12-01 — the custodian's: F1's comment pushed at 8a6ab2d3; the worker's report filed
+
+*No class. Nothing above is edited.*
+
+1. **The report** is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-f1-source-comment-at-8a6ab2d3-worker-report.md`, with the custodian's check by git.
+2. **F1** (ADV-2026-12-01-19 item 1) is at 8a6ab2d355acccc4eec32f17adf024d7b7667918, one commit of words alone on ffef215f. The comment is the ruling's line, byte for byte.
+   - **Where it went:** after the last bullet of §13.3's list, not directly after the start bullet. The worker read CommonMark's rules: an unindented comment between two bullets would end the list and start a second one. The ruling allows this place when that is so.
+   - The start bullet's sentence is unchanged.
+3. **§2.11's protocol group** is 327 at 8a6ab2d3, against its figure of 335 (ADV-2026-12-01-18 item 2). The other groups are as at ffef215f (Amendment 63 item 2).
+4. **The port** runs at ffef215f (Amendment 65 item 6). 8a6ab2d3 changes one comment line in SKP-V0 and no line a suite runs. The reviewer's run part says so at the final head.
+5. **The second checkout** `D:/wt/recov-f1` was removed by `git worktree remove` after the report, clean, as logged at 2026-12-01T15:38:22Z. The worker's logs stay in `D:/wt-data/recov-f1`.
+6. **Next:** the tester's report of the port. Then the closing records, with CI read at the final head.
