@@ -3680,3 +3680,19 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+---
+
+## Amendment 48 — 2026-12-01 — the custodian's: the series at 2b18cdad stopped at suite 1; to the advisor before a second start
+
+*References only. Nothing above is edited.*
+
+1. **The series** at 2b18cdad stopped. Its tester's report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-at-2b18cdad-tester-report-stop.md`. Suite 1, `admission-remediation`, ended at the attach wait twice, first as the warm-up and again after the brief's build wait, with no step line. By the brief that is a VOID and a stop. The other 26 did not run. Both npm ci runs, the two builds and the release build exited 0, the release build in 20m 18s.
+2. **A premise of the brief did not hold,** and it was the custodian's. The brief said the debug build that a launch starts goes on after the suite exits. It ended with the suite's exit, so the build wait found no build. On this new target the debug build is not done in two 300 s windows.
+3. **To the advisor,** as a stop before a second start, sent as logged at 2026-12-01T07:17:36Z (the hold note). The custodian's proposal: the debug profile built first, by one cargo build with no app started, in a shared hold; then the series from suite 1 as briefed.
+4. **Text-id's E-1** at its new head took the port at this series' first boundary while its tester waited (the text-id form's Amendment 31).
+5. **Next:** the advisor's word.
+
+Read the last amendment first.
+
+Nothing above is edited.
