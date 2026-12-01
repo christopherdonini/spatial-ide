@@ -152,10 +152,12 @@ fn tier_run() -> &'static TierRun {
 /// creates this run's folder empty.
 ///
 /// A live run holds its `<pid>.lock` open with no sharing, so opening it fails and its folder is
-/// skipped; a run that has exited has released it, so its folder and lock file are removed. No age,
-/// clock or process-liveness test is involved.
+/// skipped; a run that has exited has released it, so its folder is removed, and its lock file only
+/// once that folder is gone (removed here or already absent). Otherwise the lock file stays and a
+/// later sweep tries again. No age, clock or process-liveness test is involved.
 #[cfg(windows)]
 pub fn take_folder_and_sweep(runs: &Path, root: &Path, id: u32) -> std::fs::File {
+    use std::io::ErrorKind;
     use std::os::windows::fs::OpenOptionsExt;
     std::fs::create_dir_all(runs).expect("create the tier runs folder");
     let own = std::fs::OpenOptions::new()
@@ -180,9 +182,13 @@ pub fn take_folder_and_sweep(runs: &Path, root: &Path, id: u32) -> std::fs::File
         else {
             continue;
         };
-        let _ = std::fs::remove_dir_all(lock.with_extension(""));
+        let folder = lock.with_extension("");
+        let _ = std::fs::remove_dir_all(&folder);
         drop(finished);
-        let _ = std::fs::remove_file(&lock);
+        let absent = std::fs::metadata(&folder).is_err_and(|e| e.kind() == ErrorKind::NotFound);
+        if absent {
+            let _ = std::fs::remove_file(&lock);
+        }
     }
     let _ = std::fs::remove_dir_all(root);
     std::fs::create_dir_all(root).expect("create this run's tier folder");
