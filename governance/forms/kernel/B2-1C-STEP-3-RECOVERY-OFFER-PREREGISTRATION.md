@@ -3731,3 +3731,29 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+---
+
+## Amendment 51 — 2026-12-01 — the custodian's: ADV-2026-12-01-05; the two webview caches removed; the series goes on from suite 3
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-12-01-05 is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-05-recovery-c-floor-two-webview-caches-may-go-series-from-suite-3-text-id-merge-request-at-its-turn.md`. It grants the custodian's (A) on conditions. The stop was right, and the floor stands.
+2. **The removal** (its item 2), by the custodian, in the main session:
+   - At 2026-12-01T08:28:00Z, before it:
+     - a listing of `Default` by names alone showed both names;
+     - no LISTENING row was on 5180 or 9223, no app process ran, and no webview process named the app's data folder.
+   - The two folders were removed by literal paths, from 2026-12-01T08:28:13Z to 2026-12-01T08:28:13Z, exit code 0, within the bound. No hook refused it. Afterwards a listing found neither path. The paths were:
+     - `C:\Users\<user>\AppData\Local\dev.spatialide.shell\EBWebView\Default\Code Cache`
+     - `C:\Users\<user>\AppData\Local\dev.spatialide.shell\EBWebView\Default\Cache`
+   - C: read 40931 MB before and 41464 MB after.
+   - Nothing else of the app's folder was opened, moved or removed for it. Before the question, the custodian had sized the app's folder and its subfolders, by names and sizes alone, for the account it gave.
+3. **The series goes on from suite 3** (its item 4), at the same head and target, with no new build. The tester (claude-sonnet-5-5) was dispatched as logged at 2026-12-01T08:31:07Z (the hold note).
+   - Suites 1 and 2 stand.
+   - The brief has the tester read C: at each boundary between two suites, with each figure in the report. A second stop on C: comes to the advisor, and the tester removes nothing to make room.
+4. **Its item 6** (a proposed node: a launched app's webview data in a folder of the run's own) goes to the custodian's daily batch. Under its item 7, the advisor tells the human.
+5. **Next:** the series' report.
+
+Read the last amendment first.
+
+Nothing above is edited.

@@ -1318,3 +1318,14 @@ Nothing above is edited.
    - The 4fa563aa narrow read and the tester reports count 7 steps after `TEXTID'`, where each log has 6. D-N1's row covers this.
 2. **Both gates now stand at PASS WITH NOTES:** the architect's at 4fa563aa (Amendment 32) and the reviewer's at aac98c7a. The architect read before the words commit; that commit carries the words its D-R2 gave.
 3. **Next:** the closing amendment (D-R3, D-1 and D-N1; ADV-2026-12-01-02 item 7; ADV-2026-12-01-04 item 6), then the merge request to the advisor.
+
+---
+## Amendment 35 — 2026-12-01 — the custodian's: ADV-2026-12-01-05 items 8 and 9; the merge request at its turn
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-12-01-05 (`state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-05-recovery-c-floor-two-webview-caches-may-go-series-from-suite-3-text-id-merge-request-at-its-turn.md`), items 8 and 9:
+   - Both second run parts are noted. The advisor reckons the count at the merge check.
+   - The merge request comes at its turn. The branch holds the identity route, and through it milestone 5's PR A and the heads of PR 365 and PR 366, and a head of PR 364. None of these is on main.
+   - The closing amendment is written now. What the final candidate needs is ruled when its bases are on main.
+2. **Next:** the closing amendment (Amendment 34 item 3); the merge request when its bases are on main.
