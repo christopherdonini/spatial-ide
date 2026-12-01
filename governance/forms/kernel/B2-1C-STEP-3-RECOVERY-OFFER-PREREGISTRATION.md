@@ -3859,3 +3859,22 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+---
+
+## Amendment 55 — 2026-12-01 — the custodian's: the architect's consult on the kernel's part filed; five points to the advisor before any worker
+
+*References only. Nothing above is edited.*
+
+1. **The consult** (ADV-2026-12-01-09 item 5, its second step) is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-kernel-part-architect-consult.md`. It read only, at 2b18cdad, with its records at the commit of Amendment 54. It recommends one process-wide gate in `kernel/src/recovery.rs`, taken by `list_recoverable`'s two arms and by the probe sections of `recover_session` and `discard_recoverable`, with no new file, wire change, capability or dependency. It finds that the shipped build can meet the race, and that two of the words it was asked about must change.
+2. **To the advisor,** as a question needing a ruling, sent as logged at 2026-12-01T11:12:39Z (the hold note), with five points:
+   - whether the gate's Recover and Discard part, beyond Amendment 54 item 4's words, is built;
+   - the two words to change, each with its Old and the architect's draft New (its section 3);
+   - the route of a finding outside Amendment 54, pre-existing and not the race: the twin check reads a project's record this run holds as locked (its section 3);
+   - how K-C44's red stands first, since the kernel offers no seam that makes two listings overlap for certain without a sleep, and a retry is barred (its section 1);
+   - that in the development build the open's offer is also mounted twice, so earlier greens of suites that read a project's offer did not rule the race out (its sections 1 and 4).
+3. **Next:** the advisor's ruling. No worker is dispatched before it.
+
+Read the last amendment first.
+
+Nothing above is edited.
