@@ -10,8 +10,13 @@
 //! [`StepRecorder::discard_recoverable`].
 //!
 //! - **A record is read through its own handle, under its own lock** (H1: on Windows a held lock
-//!   makes a read through any other handle fail). A record whose lock is held is another run's, and
-//!   is never offered, read or removed. Listing removes nothing.
+//!   makes a read through any other handle fail). A record whose lock a probe finds held is never
+//!   offered, read or removed. This run's three entry points probe one at a time, under one gate.
+//!   A listing skips by name the records this run holds or is working on, and Recover and Discard
+//!   refuse such a record as unknown. So a lock that a probe meets is another run's, with one
+//!   exception: the candidate check, in a start's dedupe and in Recover's twin check, does not
+//!   look at this run's names. It reads a candidate that this run holds, a project's record with
+//!   the same `locations.json`, as locked. Listing removes nothing.
 //! - **No reply carries a path.** The data's place is read from `locations.json`, and only its last
 //!   name crosses, cut and marked as `open_project`'s `not_found` is.
 //! - **The state lock is never held across a probe, a read, `metadata` or the open.**
@@ -60,7 +65,6 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 /// and `discard_recoverable` take it before their reservation, and the first holds it through the
 /// twin check and not across the open. The order is always the gate, then the state lock. It
 /// touches no lock of another process.
-#[allow(dead_code)]
 static GATE: Mutex<()> = Mutex::new(());
 
 // ---------------------------------------------------------------------------------------------
@@ -553,6 +557,7 @@ impl StepRecorder {
                 return Err(SkpError::unknown_dataset(name));
             }
         }
+        let gate = lock(&GATE);
         let (held, project) = {
             let state = lock(&self.state);
             let project = req.dataset.as_ref().and_then(|h| {
@@ -600,6 +605,7 @@ impl StepRecorder {
             }
             (Some(_), None) => {}
         }
+        drop(gate);
         // Every lock is released: only now is the data's place looked at.
         let records = judged.iter().filter_map(|(name, j)| entry(name, j));
         Ok(ListRecoverableResponse {
@@ -632,6 +638,7 @@ impl StepRecorder {
         check_version(&req.skp)?;
         let record = req.record.as_str();
         shape_of(record).ok_or_else(|| unknown(record))?;
+        let gate = lock(&GATE);
         let _reserved = self.reserve(record)?;
         let dir = self.root.join(record);
         let file = match probe(&dir) {
@@ -656,6 +663,7 @@ impl StepRecorder {
             }
         }
         drop(file);
+        drop(gate);
         let _ = std::fs::remove_dir(&dir);
         Ok(DiscardRecoverableResponse {})
     }
@@ -671,6 +679,7 @@ impl StepRecorder {
         check_version(&req.skp)?;
         let record = req.record.as_str();
         let shape = shape_of(record).ok_or_else(|| unknown(record))?;
+        let gate = lock(&GATE);
         let _reserved = self.reserve(record)?;
         let dir = self.root.join(record);
         let file = match probe(&dir) {
@@ -691,6 +700,7 @@ impl StepRecorder {
         if shape == Shape::Unsaved {
             self.twin_check(record, &seen)?;
         }
+        drop(gate);
         let (Some(header), Some(place)) = (&seen.recovered.header, judged.place) else {
             return Err(refusal_of(record, CannotBeOfferedReason::LocationsRefused));
         };
@@ -724,8 +734,8 @@ impl StepRecorder {
     }
 
     /// Step 3a: the dedupe for this record alone, its names read after its lock. A twin is
-    /// `unknown`; a candidate another run's lock refuses is `locked`; any other withheld case, or a
-    /// dedupe that could not be completed, is `unknown`.
+    /// `unknown`; a candidate whose lock is held, by another run or by this one, is `locked`; any
+    /// other withheld case, or a dedupe that could not be completed, is `unknown`.
     fn twin_check(&self, record: &str, seen: &Seen) -> Result<(), SkpError> {
         let first = scan(&seen.recovered.lines).first_step;
         let folders = hex_folders(&self.root).ok_or_else(|| unknown(record))?;
@@ -1309,7 +1319,10 @@ mod tests {
             .map(|e| e.record)
             .collect();
         assert_eq!(offered, [r.copy.as_str()]);
-        assert!(!gate_is_taken(), "the gate is free once the start's listing returned");
+        assert!(
+            !gate_is_taken(),
+            "the gate is free once the start's listing returned"
+        );
 
         let (seen, reply) = taken_before_the_state_lock(&r.recorder, list(Some(r.handle.clone())));
         assert!(
@@ -1317,7 +1330,10 @@ mod tests {
             "a project's open's listing takes the gate before the state lock, and so before any probe"
         );
         assert!(reply.expect("an open's listing").records.is_empty());
-        assert!(!gate_is_taken(), "the gate is free once the open's listing returned");
+        assert!(
+            !gate_is_taken(),
+            "the gate is free once the open's listing returned"
+        );
     }
 
     /// **K-C45** (Amendment 56 item 4). `recover_session` probes the record's lock, reads it and

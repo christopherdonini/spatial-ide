@@ -149,7 +149,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
       .then(
         (reply) => current && setListed({ entries: reply.records.map((item) => entryOf(item, projectDataset !== null, formatTime)), more: reply.more }),
         (e: unknown) => {
-          if (!(e instanceof SkpCallError)) return;
+          if (!current || !(e instanceof SkpCallError)) return;
           const refusal = shownRefusal(formatRefusal(e.skpError));
           logSessionEvent("recover-list-refused", `${refusal.code}: ${refusal.message}`);
         }

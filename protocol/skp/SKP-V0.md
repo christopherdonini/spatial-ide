@@ -1604,7 +1604,7 @@ Four new codes, all minted by the host; §15 also returns the first two:
 
 | Code | Fields | When |
 |---|---|---|
-| `skp.recoverable_record_locked` | `record` | another run holds the record's history, or a twin's |
+| `skp.recoverable_record_locked` | `record` | another run holds the record's history; or, at the twin check, a live run (this one included) holds the history of a project's record whose `locations.json` is the same |
 | `skp.recoverable_record_unknown` | `record` | the name is not one of the two shapes; there is no such record; this run holds it or is working on it; or it is a twin of a project's record |
 | `skp.recoverable_record_refused` | `record`, `file`, `rule` | the record cannot be offered: `file` is `history.jsonl` or `locations.json` and `rule` says which rule |
 | `skp.recoverable_record_not_for_this_open` | `record` | the handle is not an open of the record's project and dataset, or the open holds a record or a binding |

@@ -124,6 +124,20 @@ async function recordStepRows(page) {
   );
 }
 
+/** The Console's `list_recoverable` rows, each with its outcome, in the Console's order. Read only for the report of a wait that failed. */
+async function listRecoverableRows(page) {
+  await page.evaluate(() => {
+    const panel = document.querySelector(".console-disclosure");
+    if (panel && panel.getAttribute("aria-expanded") !== "true") panel.click();
+    document.querySelectorAll('.console-group-header[aria-expanded="false"]').forEach((el) => el.click());
+  });
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll(".console-entry-class-a"))
+      .filter((el) => el.querySelector(".console-entry-header")?.textContent === "list_recoverable")
+      .map((el) => el.querySelector(".console-outcome")?.textContent ?? null)
+  );
+}
+
 /** Waits until exactly `count` `record_step` rows exist and all are `ok`: the kernel replied, after its flush. */
 async function waitForRows(page, count) {
   const polled = await waitForCondition(() => recordStepRows(page), (rows) => rows.length >= count && rows.every((o) => o === "ok"), 30_000);
@@ -170,7 +184,11 @@ async function readOffer(page) {
     (texts) => texts.length >= 1,
     30_000
   );
-  if (!shown.ok) throw new Error("no .recovery-entry-text appeared at start");
+  if (!shown.ok) {
+    const rows = await listRecoverableRows(page).catch((e) => `unreadable: ${e.message}`);
+    console.error(`recover: no offer appeared; the Console's list_recoverable rows and their outcomes: ${JSON.stringify(rows)}`);
+    throw new Error("no .recovery-entry-text appeared at start");
+  }
   if (shown.last.length !== 1) throw new Error(`expected one offered entry, saw ${JSON.stringify(shown.last)}`);
   const [text] = shown.last;
   if (!text.includes(FIXTURE_NAME)) throw new Error(`the offer's entry does not name ${FIXTURE_NAME}: ${JSON.stringify(text)}`);
