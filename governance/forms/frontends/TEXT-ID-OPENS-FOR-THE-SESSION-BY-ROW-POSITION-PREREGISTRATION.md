@@ -1177,3 +1177,24 @@ Nothing above is edited.
    - D-R1 and D-R2 (Documentation, unruled words, no code): the step's comment on the packaged build, and the README's sentence on M-25, each with an Old and New pair.
    - D-R3 (Documentation, record): the closing amendment records the file over §7's ceiling as class 8, with §7 not edited, and carries D2's two ranges.
 2. **Next:** the reviewer's run part at 00159bd8 is running. Then both run parts' findings go to the advisor together, before any correction, because E-R1 names choices that are the advisor's.
+
+---
+## Amendment 24 — 2026-12-01 — the custodian's: the reviewer's run part at 00159bd8, BLOCK; where the two run parts' words differ; a record correction
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's run part** at 00159bd8a3234a23e029347b43d466f43594ccd0 gave BLOCK, the gate log's row for this node, reviewer, attempt 1. Its report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-build-gate-reviewer-run-part.md`.
+   - M-15 was observed red, and the test of ADV-2026-11-27-22 item 9 is red under it too. The checks that start no app are green. `verify-mutation`'s exit 1 is read as a run of the mutation set; its 5 unnamed tests are Amendment 16's, none of them a §4 row.
+   - The corrections settle. The merge changes nothing. The posture changes nothing for (a), (b) and (c).
+   - E-1 (Evidence, blocking; test code only) is the architect's E-R1: the checks of `TEXTID'` at (a), no candidate listed, and at (d), no declaration form offered, cannot fail in the refused state where they run.
+   - E-2 (Evidence; not blocking on its own): at (b), "chosen, it opens" is met by (d)'s summary and canvas, which stay on screen through the dupkey refusal. The session log shows (b) opening. The reviewer has it corrected in E-1's commit.
+   - D-1 (Documentation, record): the closing amendment records the §7 overrun as class 8, with §7 not edited: 85 files against 84, and 2715 lines by ADV-2026-11-27-22 item 7's ranges against 2,150, where Amendment 9 recorded 384 over. It says whether the merge's 11 lines are counted.
+2. **Where the two run parts' words differ** (ADV-2026-11-27-10 item 2), for the advisor before any correction:
+   - (a): the architect counts candidates inside `.identity-declaration-form`; the reviewer asserts no candidate under `.admission-panel` and the form present.
+   - (d): both assert no `.identity-declaration-form`; the reviewer scopes it to `.admission-panel`, after the reopen's refusal renders.
+   - After the correction: the architect asks one re-run of E-1, and names for the advisor a mutation run in which a reopen's refusal gets `formFamily` `"identity"`. The reviewer asks `TEXTID'` and M-25 again, and names no new mutation.
+   - If the claims are reduced instead: the reviewer gives the README's and the pass note's words; the architect gives none.
+   - E-2 is the reviewer's alone. D-R1 and D-R2 (the step's comment on the packaged build; the README's sentence on M-25) are the architect's alone.
+   - The closing amendment's §7 record: both ask the file overrun as class 8. The reviewer adds the line count and the merge's 11 lines; the architect adds D2's two ranges.
+3. **A record correction.** The gate log's row for this node, architect, attempt 4, names this piece "(PR 364)", and so do the ledger's entries 1201h to 1201j. That is wrong. PR 364 is `cut/large-utf8-and-utf8-view-attribute-columns`, one of the bases §8 names. This piece has no PR of its own, and both run parts read its CI from the branch's push runs (ADV-2026-11-28-10 item 1).
+4. **Next:** both run parts' findings go to the advisor together, as a question needing a ruling, before any correction.
