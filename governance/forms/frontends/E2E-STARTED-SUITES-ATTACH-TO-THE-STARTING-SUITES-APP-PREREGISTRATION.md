@@ -68,3 +68,12 @@ Out-of-scope: ADR none; security none -- test code only, the standard library, n
    - The README at the head is the README at 004b0ebd with the gate's Old replaced by its New, byte for byte. Nothing else changed.
    - It is words only, which the gate gave with no re-gate. `npm run verify` exited 0. The branch is 73 changed lines in 4 files. The branch's CI at the head is green.
 2. **Next:** the PR's body, the PR out of draft, and the merge request to the advisor, naming the two open questions of Amendment 3 item 1.
+
+## Amendment 5 — 2026-12-01 — the custodian's: merged; the open points ruled; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 375 is merged at its head 4f875ee7cdd9496f0386fad7bbe35ed14d81e341 by the merge commit 9430ef4c1dd743d80555b47b50f985422a78bac2, by GitHub, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-375-4f875ee7cdd9.md`, and ruling ADV-2026-12-01-01, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-01-pr-375-merged-console-runs-again-recovery-goes-on-only-a-starting-suite-sets-the-starter-store-two-s3-items.md`. Main's runs at the merge commit ended in success: Exposure scan (push) 46574817254, Pages — plan, site, deploy (push) 46574817267, Ported notices (push) 46574817255, Product CI — shell (push) 46574817288.
+2. **The gate's two open points are ruled** by ADV-2026-12-01-01. There is no later piece for `runSuite`'s environment (item 5). Two more items go to the S3 node `e2e-harness-scratch-store-follow-ups` (item 6), placed in its PLAN summary.
+3. **The closing records** (item 7), by literal paths, as logged at 2026-12-01T04:48:46Z (date -u, the hold note): the worktree D:/wt/f1fix, with its branch kept; its target D:/wt-targets/f1fix; and the run's store folder `spatial-store-kGKQn7` in the temp folder. The logs under D:/wt-data/f1fix are kept.
+4. **The node is done** in PLAN.yaml, with evidence `{pr: 375}`.

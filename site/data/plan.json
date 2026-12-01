@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T01:05:49.283Z",
-  "plan_hash": "0a38cb7b3d1e9ba663d30ea0347b2d7a538892fcdd571ee870a249ab73e5499e",
+  "generated_at": "2026-12-01T04:50:12.332Z",
+  "plan_hash": "94deb31feb6c865a22a7375c707993c8bdfd25a150890fcddef620c98cebf251",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13269,7 +13269,7 @@
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "PLACED S3 2026-11-30 by the advisor's ruling ADV-2026-11-30-23 item 5 (state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-23-pr-374-merged-the-recovery-offer-goes-on-suites-on-their-own-stores-the-s3-follow-up-node.md), behind the pieces in the order: test code only; the five-line form, the reviewer alone; the gate says the posture's three sentences. It holds what the store node's gate named and did not block on, and the comment in pan-anchor.mjs that still describes an attach by hand, with the printed line that reads undefined (own); their words go to the advisor in the worker's list before the commit. No form yet.",
+      "summary": "PLACED S3 2026-11-30 by the advisor's ruling ADV-2026-11-30-23 item 5 (state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-23-pr-374-merged-the-recovery-offer-goes-on-suites-on-their-own-stores-the-s3-follow-up-node.md), behind the pieces in the order: test code only; the five-line form, the reviewer alone; the gate says the posture's three sentences. It holds what the store node's gate named and did not block on, and the comment in pan-anchor.mjs that still describes an attach by hand, with the printed line that reads undefined (own); their words go to the advisor in the worker's list before the commit. No form yet. ADV-2026-12-01-01 item 6 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-01-pr-375-merged-console-runs-again-recovery-goes-on-only-a-starting-suite-sets-the-starter-store-two-s3-items.md) adds two items: the attach line says the store is the one the starting suite named, not the app's; console's pass note for REGRESS' says what each started suite printed, an attach or a launch. Their words go to the advisor in the worker's list before the commit; a check of the app's own store against the name is not asked now.",
       "dates": {
         "opened": "2026-11-30",
         "done": null
@@ -13281,7 +13281,7 @@
       "kind": "task",
       "lane": "shell",
       "phase": "prototype",
-      "status": "ready",
+      "status": "done",
       "order": null,
       "depends_on": [],
       "needs_human": {
@@ -13289,15 +13289,17 @@
         "minutes": 0
       },
       "gate": "governance/forms/frontends/E2E-STARTED-SUITES-ATTACH-TO-THE-STARTING-SUITES-APP-PREREGISTRATION.md",
-      "evidence": null,
+      "evidence": {
+        "pr": 375
+      },
       "budget_minutes": 120,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "OPENED 2026-12-01 by the advisor's ruling ADV-2026-11-30-25 item 2 (state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-25-console-regress-red-since-pr-374-fixed-first-in-a-piece-of-its-own-the-recovery-offers-series-waits.md), on the narrow read's F1 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-e164b31a-reviewer-narrow-read.md): test code only, on main as its base; ahead of each series on a tree that holds 9295f1be, and its merge request does not wait for PR 363. The five-line form, the reviewer alone; the gate says the posture's three sentences. The word SPATIAL_E2E_OWN_STORE is not used for it. F2 and F3 of the narrow read go in as unruled words its reviewer checks (item 4). At the port: console once, whole, at the piece's head. The recovery offer's series waits for it (item 3).",
+      "summary": "MERGED 2026-12-01 as PR 375 at 4f875ee7 by the merge commit 9430ef4c, by GitHub, on the advisor's MERGE verdict (state/consults/merge-checks/PR-375-4f875ee7cdd9.md) and ruling ADV-2026-12-01-01 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-01-pr-375-merged-console-runs-again-recovery-goes-on-only-a-starting-suite-sets-the-starter-store-two-s3-items.md); the form's Amendment 5. Before: OPENED 2026-12-01 by the advisor's ruling ADV-2026-11-30-25 item 2 (state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-25-console-regress-red-since-pr-374-fixed-first-in-a-piece-of-its-own-the-recovery-offers-series-waits.md), on the narrow read's F1 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-e164b31a-reviewer-narrow-read.md): test code only, on main as its base; ahead of each series on a tree that holds 9295f1be, and its merge request does not wait for PR 363. The five-line form, the reviewer alone; the gate says the posture's three sentences. The word SPATIAL_E2E_OWN_STORE is not used for it. F2 and F3 of the narrow read go in as unruled words its reviewer checks (item 4). At the port: console once, whole, at the piece's head. The recovery offer's series waits for it (item 3).",
       "dates": {
         "opened": "2026-12-01",
-        "done": null
+        "done": "2026-12-01"
       }
     }
   ]

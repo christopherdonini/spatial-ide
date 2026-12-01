@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `0a38cb7b3d1e9ba663d30ea0347b2d7a538892fcdd571ee870a249ab73e5499e`) at `2026-12-01T01:05:49.061Z`.
+Generated from `PLAN.yaml` (sha256 `94deb31feb6c865a22a7375c707993c8bdfd25a150890fcddef620c98cebf251`) at `2026-12-01T04:50:11.972Z`.
 
 ## 1. Next
 
@@ -16,7 +16,6 @@ Generated from `PLAN.yaml` (sha256 `0a38cb7b3d1e9ba663d30ea0347b2d7a538892fcdd57
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
 - **colour-by-refill-keeps-the-view** — A Colour-by on a new column while attributes are not held refills the map without fitting the camera again (its form decides the shape and may edit residency/) (lane `shell`, order null, budget 0 min)
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) (lane `shell`, order null, budget 60 min)
-- **e2e-started-suites-attach-to-the-starting-suites-app** — console's step REGRESS' is red on main since PR 374, which refuses an attach without the word; a suite that another suite starts attaches to that suite's app when the starting suite names its store (ADV-2026-11-30-25 item 2) (lane `shell`, order null, budget 120 min)
 - **recentre-stall-three-observations** — The re-centring stall report's three proposed observations (a timer around the layer build, deck's attribute-update counters, the render-trace layers line against the gap's edges), as one node behind the S1 fix (S3) (lane `shell`, order null, budget 90 min)
 - **shell-e2e-publish-audit-log-follows-app-dirs** — The shell end-to-end publish script resolves the audit log by the application-directory boundary table, every row, the Windows row included, a value counting only when non-empty and absolute (the reviewer O1 at port-2; filler entry 18) (lane `shell`, order null, budget 30 min)
 - **shell-migration-milestone-5** — Shell migration, milestone 5 -- conditions, Problems and Jobs: one home for failures and running work (lane `shell`, order null, budget 0 min)
