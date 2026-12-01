@@ -1329,3 +1329,25 @@ Nothing above is edited.
    - The merge request comes at its turn. The branch holds the identity route, and through it milestone 5's PR A and the heads of PR 365 and PR 366, and a head of PR 364. None of these is on main.
    - The closing amendment is written now. What the final candidate needs is ruled when its bases are on main.
 2. **Next:** the closing amendment (Amendment 34 item 3); the merge request when its bases are on main.
+
+---
+## Amendment 36 — 2026-12-01 — the custodian's: the closing amendment (D-R3, D-1 and D-N1)
+
+*References only. Nothing above is edited.*
+
+1. **The size: class 8, with §7 not edited** (ADV-2026-12-01-02 item 7; the architect's D-R3 in `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-build-gate-architect-run-part-2.md`; the reviewer's D-1 in `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-build-gate-reviewer-run-part-2.md`). Counted by git at 2026-12-01T08:49:12Z, by section 7's rule (Amendment 9 item 6), at the final head aac98c7a7381588874d9500be9945b487f4674fb:
+   - 83812fd5 to ebf961d3: 84 files, 2313 lines in and 221 out, 2534 lines;
+   - fc6d4b00 to b7a3dae6: 13 files, 164 lines in and 17 out, 181 lines;
+   - the piece's own commits after the route's merge, 00159bd8 to aac98c7a (8acd4015, 4fa563aa, aac98c7a): 2 files, 38 lines in and 11 out, 49 lines. 4fa563aa, made under ADV-2026-12-01-03, is counted by the same rule;
+   - not counted: the route's merge 00159bd8, b7a3dae6 to 00159bd8: 3 files, 8 lines in and 3 out, 11 lines.
+   - **In all:** 2764 lines against 2,150 (Amendment 6 item 4), 614 over; 85 distinct files against 84.
+   - ADV-2026-12-01-02 item 7's 2,715 was the figure at the head of its day. Amendment 9's 384 is superseded.
+   - Section 7 is not edited.
+2. **CI at the final head,** by its push runs (ADV-2026-11-28-10 item 1), read by gh at 2026-12-01T08:49:12Z: Ported notices (push) 46600506056, success; Product CI — shell (push) 46600506063, success.
+3. **D-N1: the count of steps** (ADV-2026-12-01-04 item 6; the architect's D-N1). Each log of the five runs has thirteen step lines, `TEXTID'` and the twelve others, at lines 9 to 21: `TEXTID'` is at line 15, with six steps after it at lines 16 to 21. The logs are the E-1 run at 4fa563aa (e1n-07 in D:/wt-data/textid/e1n-1201, every step PASS) and the four runs at 8acd4015 (ts2-15, ts2-20, ts2-24 and ts2-28 in D:/wt-data/textid/ts2-1201). Where Amendment 31, the tester reports and the narrow read of 4fa563aa say 12 steps, or 7 after `TEXTID'`, they are read as thirteen and six.
+4. **Both gates' findings are now met:**
+   - D-R1 is in 8acd4015;
+   - D-R2 is in aac98c7a (Amendment 33);
+   - D-R3, D-1 and D-N1 are met here.
+   No finding of either gate is open.
+5. **Next:** the merge request to the advisor at its turn, once the identity route, milestone 5's PR A, the heads of PR 365 and PR 366, and PR 364's head are on main (ADV-2026-12-01-05 item 9).
