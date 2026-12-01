@@ -3999,3 +3999,12 @@ Nothing above is edited.
    - the totals move by these lines and no other; the closing amendment gives each count at the final head. A count that would pass one of these goes to the advisor before the commit, and each brief for a commit of this piece gives the group's count and its figure.
 4. **SKP-V0's two sentences** (its item 4), byte for byte as the filed ruling's fences give them: one sentence added to the bullet on a start, directly after the sentence that ends "it is offered at the project's open."; and one span in the order of checks, step (3). They go in the pass's push or in the next commit.
 5. **Next** (its items 3 and 7): SKP-V0's two sentences, in the pass's push or the next commit; the pass pushed; the shell's commit; the reviewer's narrow read of the pass; then the port, once. While C:'s room lasts, nothing else starts.
+
+## Amendment 63 — 2026-12-01 — the second pass pushed at ffef215f: the counts at its head against Amendment 62's figures; next the narrow read
+
+*A record of the push. No class. Nothing above is edited.*
+
+1. **The report** is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-second-pass-pushed-at-ffef215f-worker-high-report.md`. The branch is at ffef215faf2a6291701f5d2d16055fc099cb9d9c: cc33d793 (SKP-V0's two sentences, Amendment 62 item 4), 170bb0f9 (S-12b, red at cc33d793 by assertion) and ffef215f (the shell's part, Amendment 61 item 2), on ea908c70.
+2. **The counts** at the head, by the worker's run of `git diff --numstat 97e2156d...HEAD` (Amendment 62 item 3): kernel product 1,605 of 1,620; kernel tests 1,454 of 1,510; protocol 325 of 335; shell product 399 of 528; shell tests 503 by §2.11's list and 521 on the larger count, of 550. The two shell groups took 16 lines more of the 60.
+3. **The proofs:** M-S12a turned S-12a red and M-S12b turned S-12b red, once each; `npx vitest run src/project/RecoveryOffer.test.tsx` and `npm run verify` from frontends/shell ran green at the head.
+4. **Next** (Amendment 62 item 5): the reviewer's narrow read of the pass, d59ac680 to ffef215f; then the port, once, at the head that holds both passes.
