@@ -3878,3 +3878,46 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+---
+
+## Amendment 56 — 2026-12-01 — class 9 under ADV-2026-12-01-10 and ADV-2026-12-01-11: the gate in the three entry points; K-C44 as two tests and two further rows, each red certain; the waits; the words; the suites that read an offer; the twin check's node
+
+*The custodian's, before any code of the correction. Rulings are cited by id and item. The ruled words are in the filed rulings, byte for byte, and are not copied here. Nothing above is edited.*
+
+1. **Authority.** ADV-2026-12-01-10, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-10-recover-correction-the-gate-in-three-entry-points-k-c44-as-two-tests-offer-suites-run-again.md`, and ADV-2026-12-01-11, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-11-recover-correction-the-words-in-three-places-the-twin-check-a-node-of-its-own.md`. Between them they rule the five points of Amendment 55 item 2. The consult is the one Amendment 55 item 1 names. ADV-2026-12-01-12, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-12-correction-of-record-to-adv-2026-12-01-11-where-the-consult-was-read.md`, corrects the record of where ADV-2026-12-01-11 read the consult; no item of that ruling changes.
+2. **The gate** (ADV-2026-12-01-10 item 2). One gate for the process, as the architect's consult designs it (its section 1, way A), in `kernel/src/recovery.rs`:
+   - taken by `list_recoverable` in both arms, and by the probe sections of `recover_session` and `discard_recoverable`;
+   - never held across the open;
+   - always taken before the state lock.
+   - This widens Amendment 54 item 4's first path to the two further entry points, in the same file. No file is added.
+3. **The waits the gate adds** (ADV-2026-12-01-11 item 6), as the consult's section 4 lists them:
+   - a listing, a Recover and a Discard can each wait for one listing;
+   - the wait is never on the canvas: it is on the blocking thread that the shell's command already runs the call on;
+   - a cancel that arrives while a Recover waits at the gate finds no key yet.
+   - Both gates read these against docs/01 in their run parts.
+4. **The rows** (class 9). They replace Amendment 54 item 5's K-C44 and M-K44. Each row's red is certain. A red that depends on how threads fall is not a row's red, and no red test is started again to show red (ADV-2026-12-01-10 item 3).
+   - **K-C44a**, the listing's proof, in the own test module of `kernel/src/recovery.rs`, with no new `pub` item: the records a listing has probed are held only under the gate. The ruling gives one shape: while a walk's records are held, the gate cannot be taken, and once they are dropped it can. The shape is the worker's.
+     - **M-K44:** the gate not taken in `list_recoverable`; K-C44a red at each run.
+   - **K-C44b**, the behaviour beside it, in `kernel/tests/recovery.rs`: two listings of one run released together, over many rounds in one run of the test; each round's two replies offer the record; green with the gate.
+     - Under M-K44 its result is recorded as it falls, red or green, with the round at which it failed. It is not the row's proof, and a green of it under M-K44 is no finding.
+   - **K-C45**, Recover's proof: the probe section of `recover_session` runs only under the gate, shown by a test whose red is certain. Its shape and its place, the file's own test module or `kernel/tests/recovery.rs`, are the worker's.
+     - **M-K45:** the gate not taken in `recover_session`; K-C45 red at each run.
+   - **K-C46**, Discard's proof: the same for `discard_recoverable`.
+     - **M-K46:** the gate not taken in `discard_recoverable`; K-C46 red at each run.
+   - **The red commit** holds the gate declared and not yet taken, so that each proof is red by its assertion and not by a compile error.
+   - **If no such test is found within the caller rule,** the worker stops, and it goes to the advisor. No pause hook is added for a test.
+   - **S-12, M-S12 and `recover.mjs`'s one addition** stand as Amendment 54 item 5 has them (ADV-2026-12-01-10 item 5). No retry, sleep, longer bound or skip is part of the correction, as that item says.
+5. **The words** (ADV-2026-12-01-11 items 1 to 5), each byte as the filed ruling gives it, in the correction with the code or after it, never before:
+   - the header of `kernel/src/recovery.rs`: two whole lines go and seven come (its item 2);
+   - the comment above `twin_check` in the same file: two whole lines go and two come (its item 3);
+   - `protocol/skp/SKP-V0.md`: the one span in the table's row for `skp.recoverable_record_locked` (its item 4). SKP-V0's other three lines that say "another run" do not change. If SKP-V0's own practice asks for a line in a version's entry for a change of words, that line goes to the advisor before the commit.
+   - **Not changed:** `protocol/skp/src/v0/error.rs` and `frontends/shell/src/admission/formatRefusal.ts` (its item 5). Neither is on the paths.
+6. **The narrow read** says of each proof, in so many words, whether its red under its mutation is certain, and why (ADV-2026-12-01-10 item 3).
+7. **At the port** (ADV-2026-12-01-10 item 4; it adds to ADV-2026-12-01-09 item 7 and to step 6 of Amendment 54 item 6): each suite that reads an offer, at a start or at a project's open, runs again at the corrected head. `second-open` is one. The narrow read names the others, and says for each whether one of its checks could have passed because the race hid an offer. Such a check is named in its report.
+8. **The twin check and a record this run holds** (ADV-2026-12-01-11 items 8 and 9) is a node of its own, opened on main in this commit at grade S3: recovery-candidate-check-reads-this-runs-record-as-locked. It is not the race and is not in this correction. Its first step is the architect's read, reading only; then the advisor rules where it is corrected. It may run beside the worker and holds nothing. Until it is ruled, the words of item 5 say what the kernel does there.
+9. **Next:** the correction, by one worker-high, on Amendment 54 item 6's route as this amendment widens it: the four proofs and S-12 red at a named commit, then the code and the words.
+
+Read the last amendment first.
+
+Nothing above is edited.
