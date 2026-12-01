@@ -3951,3 +3951,13 @@ Nothing above is edited.
 6. **The words** (its item 7), each byte as the filed ruling's fences give it, each Old as it stands at d59ac680, in the code's commit or the next: the header of `kernel/src/recovery.rs` (four whole lines go and four come); the comment above `twin_check` (two go and two come); SKP-V0's row for `skp.recoverable_record_locked` (one span). A clause the code does not meet goes to the advisor before the words are committed. For SKP-V0's lines on a start and on the order of checks that way 1 makes untrue for a twin this run holds, the worker gives each Old and New with its check against the code, and they go to the advisor before they are committed.
 7. **The route** (its item 6): this amendment; the reviewer's narrow read of d59ac680, with M-K44L; one worker on the head that read leaves, the tests red and then the code with the words; then the reviewer's narrow read of the pass. The port runs once, at the head that holds both passes; nothing runs at the port at d59ac680. The twin check's node is worked on this branch and closes with the second pass; what it carried for P6 goes to the P6 list (its item 8).
 8. **Next:** the narrow read's return, then M-K44L.
+
+## Amendment 59 — 2026-12-01 — the custodian's: the reviewer's narrow read of d59ac680 filed; its five findings placed
+
+*References only. Nothing above is edited.*
+
+1. **The read** is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-correction-at-d59ac680-reviewer-narrow-read.md`. Its first line gives the reds of K-C44a, K-C45, K-C46 and S-12 as certain, departure 1 as keeping Amendment 56 item 2, the words as equal, five suites named, the posture's three answers as changes nothing, and five findings, none stopping the port.
+2. **F1, F2 and F3** (Documentation, must-fix before the merge; the worker's words in K-C44a's comment, `SEEN_WITHIN`'s and `ONE_AT_A_TIME`'s): the second pass's worker applies the read's replacements. F3's replacement holds the line ADV-2026-12-01-15 item 3 asks for in the comment on `ONE_AT_A_TIME` (Amendment 58 item 5).
+3. **F4** (Evidence): answered by ADV-2026-12-01-15 item 3, K-C44a's row as Amendment 58 item 3 corrects it, with M-K44L beside it.
+4. **F5** (the header's sentence that a lock a probe meets is another run's): that sentence goes under Amendment 58 item 6, whose New for the header no longer says it.
+5. **Next:** M-K44L, run once by the reviewer as a step of this read; then the second pass on the head this read leaves, d59ac680.
