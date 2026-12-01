@@ -1255,3 +1255,11 @@ Nothing above is edited.
 2. **The ruling** is ADV-2026-12-01-03, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-03-text-id-e-n1-closed-after-the-four-runs-b-waits-for-the-console-recovery-f3-to-the-s3-node.md`. E-N1 holds, and it is closed after the four runs (items 2 and 3). The changed assertion it approves is in its item 4. The commit changes only lines that run when `choose` waits for a close.
 3. **The route** (item 5): one commit, test code only, with one line of the custodian's in the next amendment. Then the reviewer's narrow read of it, alone, and E-1 once more, whole, at the new head, at the port. Then each gate's second run part, naming the head of each run, and D-R2's words commit.
 4. **Next:** the correction worker.
+
+---
+## Amendment 29 — 2026-12-01 — the custodian's: E-N1's commit 4fa563aa
+
+*References only. Nothing above is edited.*
+
+1. **The commit** (ADV-2026-12-01-03 item 5, the custodian's line): 4fa563aa4d3131813de5146d8e8a784a05f151c1, over 8acd4015, test code only, one file, 10 lines in and none out. Its worker's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-e-n1-commit-4fa563aa-worker-report.md`, with the push runs at the head as they stood when it was filed.
+2. **Next:** the reviewer's narrow read of it, alone, dispatched as logged at 2026-12-01T06:21:59Z (the hold note). Then E-1 once more at the new head, at the port, at the next boundary between two suites of the recovery offer's series.
