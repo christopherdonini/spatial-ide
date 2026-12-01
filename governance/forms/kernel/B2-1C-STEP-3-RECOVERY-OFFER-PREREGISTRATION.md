@@ -3643,3 +3643,16 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 45 — 2026-12-01 — the custodian's: main taken in at 79b76a11, holding the fix, under ADV-2026-12-01-01: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-12-01-01, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-01-pr-375-merged-console-runs-again-recovery-goes-on-only-a-starting-suite-sets-the-starter-store-two-s3-items.md` (items 2 to 4). The fix piece, PR 375, is merged as 9430ef4c.
+2. **The merge commit** is 2b18cdad1a41a6836a17be44982c51cfdb17447f, with parents e164b31a and 79b76a11, and it is pushed. There was no conflict: its tree is git's own merge of the two heads. `npm run verify` exited 0. The worker's report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-main-in-at-79b76a11-worker-report.md`.
+3. **The order at the port:** text-id's four runs come ahead of this branch's series (ADV-2026-12-01-02 item 8, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-02-text-id-step-corrected-with-the-reviewers-words-each-check-red-under-a-mutation-the-closing-count.md`).
+4. **Next:** the reviewer's narrow read of the merge. Then the series, whole, without the two conditions suites and `colour-refill` (ADV-2026-11-30-25 item 5).
+
+Read the last amendment first.
+
+Nothing above is edited.

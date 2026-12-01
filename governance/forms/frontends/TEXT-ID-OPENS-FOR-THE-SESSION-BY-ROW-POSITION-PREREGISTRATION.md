@@ -1198,3 +1198,22 @@ Nothing above is edited.
    - The closing amendment's §7 record: both ask the file overrun as class 8. The reviewer adds the line count and the merge's 11 lines; the architect adds D2's two ranges.
 3. **A record correction.** The gate log's row for this node, architect, attempt 4, names this piece "(PR 364)", and so do the ledger's entries 1201h to 1201j. That is wrong. PR 364 is `cut/large-utf8-and-utf8-view-attribute-columns`, one of the bases §8 names. This piece has no PR of its own, and both run parts read its CI from the branch's push runs (ADV-2026-11-28-10 item 1).
 4. **Next:** both run parts' findings go to the advisor together, as a question needing a ruling, before any correction.
+
+---
+## Amendment 25 — 2026-12-01 — the custodian's: ADV-2026-12-01-02: `TEXTID'` is corrected; the two corrected reads, (b)'s wait as class 9, and the route
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-12-01-02, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-02-text-id-step-corrected-with-the-reviewers-words-each-check-red-under-a-mutation-the-closing-count.md`. The step is corrected, and its claims are not reduced (item 2).
+2. **The two corrected reads** (item 3). They are the advisor's approval of the changed assertions under ADV-2026-11-27-31 item 2:
+   - (a): once the refusal's form is on the page, no `.identity-declaration-candidate` under `.admission-panel`, and a `.identity-declaration-form` under `.admission-panel`. The wait for the form has a harness bound and fails the step by name.
+   - (d): once the reopen's refusal is rendered with the choice's button present, no `.identity-declaration-form` under `.admission-panel`.
+3. **(b)'s wait, class 9 on this ruling** (item 4; the reviewer's E-2): after the click, the step waits for the close of (d)'s open, a new `close_dataset` row at `ok`, read as (d)'s wait reads it. Only then does it read the summary.
+4. **The route** (items 4 to 7):
+   - One correction commit on 00159bd8: the step, its doc comment in the worker's words, and D-R1 in the architect's words. `node --check` and the suites that start no app are green at the new head.
+   - Then the reviewer's narrow read, alone. It names one mutation of one line under which the new (a) check is red at its own line.
+   - Then one series at the port, four runs of `admission-remediation`: E-1 whole; M-25; the architect's mutation for (d); the narrow read's for (a). A mutation run in which the named check is not red comes to the advisor before anything further runs.
+   - Then each gate's short second run part. D-R2 goes in after the series, in a words-only commit.
+   - The closing amendment carries D-R3 and D-1: 2,715 lines against 2,150 and 85 files against 84, class 8, with the route's merge's 11 lines not counted and this ruling's commits counted.
+5. **The port** (item 8): text-id's four runs come ahead of the recovery offer's series. C1 (PR 369) takes the corrected head in at its turn (item 9).
+6. **Next:** the correction worker.
