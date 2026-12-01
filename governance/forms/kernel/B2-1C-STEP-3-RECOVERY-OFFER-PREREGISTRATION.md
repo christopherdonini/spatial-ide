@@ -3921,3 +3921,15 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 57 — 2026-12-01 — the custodian's: the correction pushed at d59ac680; two departures and the twin check's read to the advisor
+
+*References only. Nothing above is edited.*
+
+1. **The worker-high's report** is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-correction-at-d59ac680-worker-high-report.md`. By git, the red commit 5a00f4c01d718657e4fa2354f316c995ac2fb1f7 and the green commit d59ac680200dafb23ac1cfdb1288831163ea31a7 sit on 2b18cdad1a41a6836a17be44982c51cfdb17447f, and change the six files Amendment 56 names, 240 lines in and 9 out.
+2. **Its departures, to the advisor** (its section "The design and the departures"):
+   - departure 1: in `recover_session` and `discard_recoverable` the gate is taken before the reservation, not from the probe, which Amendment 56 item 2 names, so that K-C45 and K-C46 have a red that is certain;
+   - departure 2: no version line in SKP-V0, by the report's reading of its practice (ADV-2026-12-01-11 item 4);
+   - K-C44a's shape, as the report's section on timing gives it, proves that the gate is held before the first probe and free at return, and not that it is released only after the records drop.
+3. **The twin check's read** is filed at `state/consults/gates/2026-12-01-recovery-candidate-check-reads-this-runs-record-as-locked-architect-read.md`. It finds the twin check reached in ordinary use, recommends way 1, and finds the three words of ADV-2026-12-01-11 items 2 to 4, now in the code at d59ac680, untrue under way 1. To the advisor, with whether way 1 joins this correction (its item 9).
+4. **Next:** the reviewer's narrow read at d59ac680 (Amendment 56 item 6), then the suites that read an offer (its item 7). D: holds 32050 MB against its floor of 30720.
