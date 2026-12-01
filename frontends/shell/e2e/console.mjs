@@ -1156,6 +1156,7 @@ function runSuite(npmScript, label, session) {
     encoding: "utf8",
     env: startedSuiteEnv(process.env, session.store), // names this run's own app's store, so the suite attaches (lib.mjs)
   });
+  for (const line of (result.stdout ?? "").split(/\r?\n/)) if (line.startsWith("e2e: ")) console.log(`[${label}] ${line}`);
   return {
     label,
     exitCode: result.status,
