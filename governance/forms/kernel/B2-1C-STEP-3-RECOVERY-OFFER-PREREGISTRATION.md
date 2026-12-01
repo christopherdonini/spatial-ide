@@ -4090,3 +4090,26 @@ Nothing above is edited.
    - The first attempt's two stores, `spatial-recover-yvwQIw` and `spatial-recover-CkApCB`, go with the series' closing removal, by literal paths (the ruling's item 4).
 5. **From now** (the ruling's item 3, in place of ADV-2026-12-01-04 item 4), each series at the port starts with this debug build.
 6. **Next:** the tester's report of the second attempt. Then Amendment 65's closing route.
+
+## Amendment 68 — 2026-12-01 — the custodian's: the port at 8a6ab2d3 green: `recover` green, E-RECOVER's mutation red where declared, the four suites green; the run parts next
+
+*No class. Nothing above is edited.*
+
+1. **The tester's report** of the second attempt is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-port-at-8a6ab2d3-green-tester-report.md`, with the custodian's check on the run's files.
+2. **`recover`** (E-RECOVER) is green at the corrected head, on its first launch with no warm-up: RUN-1, RECOVER and DISCARD.
+3. **E-RECOVER's mutation** (Amendment 65) ran red at RECOVER's read-back, the line declared. RUN-1 passed. App.tsx was restored to the blob's bytes and the porcelain was empty after.
+4. **The four suites** (ADV-2026-12-01-19 item 4), `second-open`, `project`, `reopen` and `admission-remediation`, are green. The 22 other suites stand on their green at 2b18cdad.
+5. **The debug build** (ADV-2026-12-01-20 items 2 and 3) ended 0 in about three minutes.
+   - At `recover`'s launch, cargo was still compiling the shell's library under the suite's own start, by the tester's retaken listing.
+   - The launch came up within the attach wait.
+6. **M** (Amendment 30 item 7): the Discard run's session log holds one `recovery-discarded kind=unsaved` line at `info`, after the Discard, and the run's two earlier logs hold none. Both run parts check it against the copied logs.
+7. **The stores:**
+   - the first attempt's two stores were removed by literal paths (ADV-2026-12-01-20 item 4);
+   - the mutation run's store `spatial-recover-b7wk48` is kept, as is `spatial-recover-1btsO7` (ADV-2026-12-01-08).
+8. **The tester's departures:**
+   - its first compile listing failed on a quoting error and was retaken during RUN-1;
+   - it did not read `reopen`'s Summary block, whose step lines and exit code it read;
+   - it renamed its own copies.
+   - None changes a result.
+9. **C:** at least 41413 MB at every boundary of the run.
+10. **Next:** the two gates' run parts at 8a6ab2d3 (Amendment 54 item 6, step 7; Amendment 25 item 2). Then the closing amendment, CI at the head, and the merge request.
