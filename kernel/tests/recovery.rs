@@ -1040,3 +1040,92 @@ fn two_listings_of_one_run_released_together_each_offer_the_record() {
         }
     }
 }
+
+/// The first two of the three runs of K-C47 and K-C48 (the architect's read of 2b18cdad, section 1;
+/// Amendment 58 item 5): R0 saves a project from an open that took no step, so it leaves no record;
+/// R1 reopens the project and takes one step, which makes an `unsaved-` record carrying the
+/// project's dataset identity, and ends without `end_session`. The project's record name, its 32
+/// hex, and the record R1 left.
+fn a_project_and_a_record_left_by_its_reopen(s: &Site) -> (String, String) {
+    let hex = saved(s, 0, 0);
+    assert!(names(&s.root).is_empty(), "R0 leaves no record");
+    let r1 = run(s);
+    let handle = r1.reopened(&s.folder);
+    r1.step(&handle, 0.4);
+    drop((handle, r1));
+    let left = names(&s.root);
+    assert!(
+        left.len() == 1 && left[0].starts_with("unsaved-"),
+        "R1 leaves one `unsaved-` record: {left:?}"
+    );
+    (hex, left[0].clone())
+}
+
+/// The third run's own moves after its start's list: it reopens the project, takes a step and
+/// saves, which moves its own `unsaved-` record to the project's record, held by this run.
+fn this_run_reopens_steps_and_saves(r2: &Run, s: &Site, hex: &str) {
+    let handle = r2.reopened(&s.folder);
+    r2.step(&handle, 0.6);
+    let project = r2.save(&handle, &s.folder);
+    assert_eq!(
+        project,
+        format!("spatial://project/{hex}"),
+        "the project's identity"
+    );
+    let held = names(&s.root);
+    assert!(
+        held.iter().any(|n| n == hex),
+        "this run holds the project's record: {held:?}"
+    );
+}
+
+/// **K-C47** (Amendment 58 item 5). Three runs, with the real save and the real project open: R0
+/// saves the project, R1 reopens it and leaves a record, R2 lists its start, reopens the project,
+/// steps and saves, and then accepts the start's entry. R2 holds the project's record, whose
+/// `locations.json` is the entry's own; it is no twin, and Recover is accepted. Mutation (M-K47): in
+/// `twin_check`, this run's names not removed from the candidates. Expected failure: this test, at
+/// the answer to Recover, which is then `skp.recoverable_record_locked`, from the lock that this
+/// run's own history holds: no timing is in it.
+#[test]
+fn recover_of_a_start_entry_is_accepted_when_this_run_holds_the_projects_record() {
+    let s = site("kc47");
+    let (hex, y) = a_project_and_a_record_left_by_its_reopen(&s);
+    let r2 = run(&s);
+    let at_start = r2.list(None);
+    assert_eq!(
+        (listed(&at_start), at_start.more),
+        (vec![y.as_str()], false),
+        "R2's start offers the record R1 left"
+    );
+    this_run_reopens_steps_and_saves(&r2, &s, &hex);
+    let answer = r2.recover(&y, None).map(|_| ()).map_err(|e| e.code);
+    assert_eq!(
+        answer,
+        Ok(()),
+        "Recover of the start's entry is accepted: the project's record this run holds is no twin"
+    );
+}
+
+/// **K-C48** (Amendment 58 item 5). The same three runs; after R2's moves a second start's list,
+/// which stands for a reload of the page, lists the record R1 left, with `more` false. Mutation
+/// (M-K48): in the dedupe, this run's names not removed from the candidates. Expected failure: this
+/// test, at the second list, which then withholds the record and sets `more`: no timing is in it.
+#[test]
+fn a_second_start_list_offers_the_record_when_this_run_holds_the_projects_record() {
+    let s = site("kc48");
+    let (hex, y) = a_project_and_a_record_left_by_its_reopen(&s);
+    let r2 = run(&s);
+    let at_start = r2.list(None);
+    assert_eq!(
+        (listed(&at_start), at_start.more),
+        (vec![y.as_str()], false),
+        "R2's start offers the record R1 left"
+    );
+    this_run_reopens_steps_and_saves(&r2, &s, &hex);
+    let again = r2.list(None);
+    assert_eq!(
+        (listed(&again), again.more),
+        (vec![y.as_str()], false),
+        "a second start's list offers it: the project's record this run holds is no twin"
+    );
+}
