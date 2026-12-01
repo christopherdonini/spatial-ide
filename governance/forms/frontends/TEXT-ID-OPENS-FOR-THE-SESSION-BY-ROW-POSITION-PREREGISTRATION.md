@@ -1228,3 +1228,20 @@ Nothing above is edited.
 3. **D-R1,** by the custodian's byte check: the architect's New text is in the file once, and its Old text is not.
 4. **The worker's departures,** from its report: it made the edits with one node script, not Edit calls; one wait command was refused by a hook and did not run; and its report leaves out the whole diff that its brief asked for. Its line numbers and its Old and New sentences are in the report.
 5. **Next:** the reviewer's narrow read of the commit, alone (item 4). It names the mutation for (a) and the exact line for the architect's (d). Then the four runs at the port (item 5).
+
+---
+## Amendment 27 — 2026-12-01 — the custodian's: the narrow read of 8acd4015 held; the four runs started; E-N1 asked
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** (ADV-2026-12-01-02 item 4) is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-correction-at-8acd4015-reviewer-narrow-read.md`. It held. (a), (d) and (b) each meet item 3, no assertion is removed or loosened, and D-R1 is byte-equal. Its posture answers are `changes nothing` for all three.
+2. **The mutations it names,** each one line of `AdmissionPanel.tsx`: for (a), its line 712, showing the form-present half; for (d), the architect's, its line 393. The other half is shown live by `MAP'` and `DECLARE-SESSION'`. The custodian copied each Old and New from the read by bytes into D:/wt-data/textid/mut-1201, with M-25's, and checked each Old once and each New absent at 8acd4015:
+   - Ma-old.txt 47 bytes, sha256 3f70c5a0c81454ae964585b5ef1b86ecb00b31476c0146123398ceada6b97c31;
+   - Ma-new.txt 131 bytes, sha256 189f7164a3cab85266c817636c8e1d54f53b183f0f586ff4254229a18272be8c;
+   - Md-old.txt 108 bytes, sha256 d49d8f5116c105df1b437dc9976053afc72bfb6652fdf117b70d987ff1e465ff;
+   - Md-new.txt 70 bytes, sha256 4d175830310903a47d07a155bb026b0bbb5d7a691ee1819f03fc7523a72184a8;
+   - M25-old.txt 23 bytes, sha256 fa8f2e63facabab660a69103aca6edacaaebe9217bfc9d4c0191445837f1fbc2;
+   - M25-new.txt 32 bytes, sha256 8c0167c212663bf4b6fae6928697df824744a7de724376c1b1563f7f43c4540d;
+3. **The four runs** (item 5) started at the port at 2026-12-01T05:44:16Z (the hold note): E-1, M-25, M-d and M-a, at 8acd4015. A run that ends otherwise than named stops the series and goes to the advisor.
+4. **E-N1** (Evidence, not blocking): (b) reads its known close rows without the helper's wait for the Console to expand. It went to the advisor as a question, with the custodian's recommendation to close it after the series, since the mutation runs fail before (b).
+5. **Next:** the series' report; then each gate's short second run part (item 6).
