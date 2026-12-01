@@ -3961,3 +3961,11 @@ Nothing above is edited.
 3. **F4** (Evidence): answered by ADV-2026-12-01-15 item 3, K-C44a's row as Amendment 58 item 3 corrects it, with M-K44L beside it.
 4. **F5** (the header's sentence that a lock a probe meets is another run's): that sentence goes under Amendment 58 item 6, whose New for the header no longer says it.
 5. **Next:** M-K44L, run once by the reviewer as a step of this read; then the second pass on the head this read leaves, d59ac680.
+
+## Amendment 60 — 2026-12-01 — the custodian's: M-K44L's result filed; the second pass dispatched
+
+*References only. Nothing above is edited.*
+
+1. **M-K44L** (Amendment 58 item 4), run once by the reviewer, is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-correction-at-d59ac680-reviewer-m-k44l-addendum.md`: under the gate dropped right after the state lock's block in `list_recoverable`, K-C44b went red at round 1 of 200, listing 1. It is evidence and no proof. It was not green, so ADV-2026-12-01-15 item 3's message before the port is not owed. The file is restored at d59ac680's bytes.
+2. **The second pass** (Amendment 58 items 5 to 7, with Amendment 59 item 2) went to one worker-high on d59ac680, as logged at 2026-12-01T13:36:55Z (date -u, the hold note).
+3. **Next:** the worker's report; SKP-V0's sentences on a start and on the order of checks to the advisor before they are committed; then the reviewer's narrow read of the pass; then the port, once.
