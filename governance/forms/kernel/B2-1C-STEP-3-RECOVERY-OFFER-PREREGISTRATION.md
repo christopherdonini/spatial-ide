@@ -3810,3 +3810,52 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+---
+
+## Amendment 54 — 2026-12-01 — class 9 under ADV-2026-12-01-09 item 5: the deciding run named the cause, two start listings of one run reading each other's lock; the correction's tests and paths
+
+*The custodian's, under ADV-2026-12-01-09 item 5, before any code of the correction. Lines are cited at 2b18cdad. Rulings are cited by id and item. The diagnosis's mechanism is given in the custodian's words, not quoted. Nothing above is edited.*
+
+1. **Authority.** ADV-2026-12-01-09 items 4 and 5, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-09-recover-red-the-deciding-run-allowed-with-its-bounds-the-corrections-route-if-it-names-the-race.md`. The investigation node is recovery-offer-recover-red-at-2b18cdad (Amendment 52 item 3).
+2. **The deciding run** (its item 3), by the tester-high (claude-sonnet-5-5), at 2b18cdad, on the kept store, one launch, from 2026-12-01T10:31:28Z to 2026-12-01T10:32:11Z by its run log. Its report and its script are filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-deciding-run-tester-high-report.md`.
+   - (a) No entry appeared in the offer in 30057 ms from mount-ready.
+   - (b) The Console held two `list_recoverable` rows, both `ok`, with no error and no refusal, each with the request `{"skp":"skp/0.18","dataset":null}`.
+   - (c) One call alone, after (b), through the page's own invoke, returned one record, `unsaved-8895eac7c685464c1c9d1a9f02f644ff`, with `more` false.
+   - The sessions folder's two files had the same sizes and sha256 before and after. Recover and Discard were not clicked. The run ended by its own rule, at the first launch with no entry.
+   - Its departures, as it reports them: the hold's two lines were not captured, and the completion notice gave exit code 0; one edit to the script before it ran, none after. The launch added three npm debug logs under the kept store's `npm-cache/_logs`, outside its sessions folder. The evidence copy on D: (Amendment 53 item 4) was not touched.
+3. **The cause is named** (its item 4, first case): the race the diagnosis describes, in the product. In the custodian's words, from the diagnosis's section 2 (`state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-reviewer-diagnosis.md`):
+   - In a development build the offer is mounted in React's strict mode (`frontends/shell/src/bootstrap.tsx`, line 26), so its effect (`frontends/shell/src/project/RecoveryOffer.tsx`, lines 144-161) runs twice, and two start listings of one run are under way at once.
+   - A listing probes a record by taking its lock with `try_lock` (`kernel/src/recovery.rs`, line 157). A probe that finds the lock taken reads the record as busy (line 159), and the walk skips a busy record (line 374) without setting `more`. The probe that took the lock holds it until line 578.
+   - So while one listing holds the record's lock, the other reads it as another run's and answers with no record and `more` false. The run shows such an answer reaching the offer while the record was there to offer.
+   - The header of `kernel/src/recovery.rs` (line 13) says that a record whose lock is held is another run's, and SKP-V0's lines on a start speak of another run (line 1555 among them). Here the holder was the same run. Which of those words are true once the correction is in is the architect's to say (its item 5).
+4. **The paths** (its item 5: the paths the tests add). Every file is already in §2.11, in its group, and no file is added.
+   - kernel product, `kernel/src/recovery.rs`: how one run's listings stop reading each other's lock, in `list_recoverable` and the walk, as the architect's consult says;
+   - kernel tests, `kernel/tests/recovery.rs`: K-C44;
+   - shell product, `frontends/shell/src/project/RecoveryOffer.tsx`: what S-12 asks;
+   - shell tests, `frontends/shell/src/project/RecoveryOffer.test.tsx`: S-12;
+   - e2e, `frontends/shell/e2e/recover.mjs`: the one addition of item 5 below;
+   - protocol, `protocol/skp/SKP-V0.md`: only a word the advisor rules after its Old and New (its item 5, Words).
+   - **Not edited:** `frontends/shell/src/bootstrap.tsx`, so the offer stays mounted in strict mode; `frontends/shell/src-tauri/**`; `frontends/shell/src/App.tsx`; every other existing test and its assertions; any manifest, lockfile or workflow. A path outside this list needs an amendment of its own before it is touched.
+   - **Lines** are counted by §2.11's command in their groups. An overrun is class 8.
+5. **The rows** (class 9). Each test is committed and run red at a named commit before its code (its item 5).
+   - **K-C44** (`kernel/tests/recovery.rs`): two start listings of one run that overlap; each offers the record. How the test makes them overlap is the worker's, after the consult.
+     - **M-K44:** the correction's kernel change undone in the worker's shell; K-C44 red.
+   - **S-12** (`frontends/shell/src/project/RecoveryOffer.test.tsx`): the offer mounted in strict mode, with a list that is refused, writes the `recover-list-refused` line once. By the advisor's read it writes it twice today. Amendment 31 item 9 (e) named the two lines and did not change them; this row changes that, under ADV-2026-12-01-09 item 5.
+     - **M-S12:** the correction's shell change undone in the worker's shell; S-12 red.
+   - **`recover.mjs`, one addition, with no row of its own** (it asserts nothing): when the wait for the offer fails, the suite prints the Console's `list_recoverable` rows with their outcomes. No assertion of the suite changes, and E-RECOVER's row is as it was.
+   - No retry, sleep, longer bound or skip is part of the correction, in the product, the tests or the suite.
+6. **The route** (its items 5 to 9), in order:
+   1. this amendment;
+   2. the architect's consult, reading only, on the kernel's part, with the three questions of its item 5;
+   3. a word that must change goes to the advisor as Old and New before the commit;
+   4. one correction by one worker: the tests red at a named commit, then the code;
+   5. its push runs green, then the reviewer's narrow read of its code lines;
+   6. at the port: `recover` alone and whole (RUN-1, RECOVER and DISCARD; a red stops it and goes to the advisor); then E-RECOVER's mutation; then each suite the narrow read names as one the correction can reach. A green suite of the series at 2b18cdad stands only where the narrow read says the correction cannot change what that suite shows;
+   7. the two gates' run parts at the corrected head, each with the posture's three sentences for the correction too.
+   - The investigation node stays open until `recover` is green at the corrected head and an amendment records the cause with what showed it (its item 9).
+7. **Next:** the architect's consult.
+
+Read the last amendment first.
+
+Nothing above is edited.
