@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-30T22:26:58.261Z",
-  "plan_hash": "2759b2bdb18c3495217ba143dcc6570dd73a2792ea93cf1b355753a69f74a748",
+  "generated_at": "2026-12-01T01:05:49.283Z",
+  "plan_hash": "0a38cb7b3d1e9ba663d30ea0347b2d7a538892fcdd571ee870a249ab73e5499e",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13272,6 +13272,31 @@
       "summary": "PLACED S3 2026-11-30 by the advisor's ruling ADV-2026-11-30-23 item 5 (state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-23-pr-374-merged-the-recovery-offer-goes-on-suites-on-their-own-stores-the-s3-follow-up-node.md), behind the pieces in the order: test code only; the five-line form, the reviewer alone; the gate says the posture's three sentences. It holds what the store node's gate named and did not block on, and the comment in pan-anchor.mjs that still describes an attach by hand, with the printed line that reads undefined (own); their words go to the advisor in the worker's list before the commit. No form yet.",
       "dates": {
         "opened": "2026-11-30",
+        "done": null
+      }
+    },
+    {
+      "id": "e2e-started-suites-attach-to-the-starting-suites-app",
+      "title": "console's step REGRESS' is red on main since PR 374, which refuses an attach without the word; a suite that another suite starts attaches to that suite's app when the starting suite names its store (ADV-2026-11-30-25 item 2)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "ready",
+      "order": null,
+      "depends_on": [],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "governance/forms/frontends/E2E-STARTED-SUITES-ATTACH-TO-THE-STARTING-SUITES-APP-PREREGISTRATION.md",
+      "evidence": null,
+      "budget_minutes": 120,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "OPENED 2026-12-01 by the advisor's ruling ADV-2026-11-30-25 item 2 (state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-25-console-regress-red-since-pr-374-fixed-first-in-a-piece-of-its-own-the-recovery-offers-series-waits.md), on the narrow read's F1 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-e164b31a-reviewer-narrow-read.md): test code only, on main as its base; ahead of each series on a tree that holds 9295f1be, and its merge request does not wait for PR 363. The five-line form, the reviewer alone; the gate says the posture's three sentences. The word SPATIAL_E2E_OWN_STORE is not used for it. F2 and F3 of the narrow read go in as unruled words its reviewer checks (item 4). At the port: console once, whole, at the piece's head. The recovery offer's series waits for it (item 3).",
+      "dates": {
+        "opened": "2026-12-01",
         "done": null
       }
     }

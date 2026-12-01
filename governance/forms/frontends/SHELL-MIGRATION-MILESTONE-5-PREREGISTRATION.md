@@ -2572,3 +2572,49 @@ Read the last amendment first.
 5. **Next:** the closing amendment, in the advisor's words; then PR B's pull request at its turn, after PR A is on main (Amendment 19 item 6; ADV-2026-11-30-15).
 
 Read the last amendment first.
+
+## Amendment 47 — 2026-11-30 — the custodian's: ADV-2026-11-30-24 on PR B's closing amendment: references only
+
+1. **The ruling** is ADV-2026-11-30-24, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-24-pr-bs-closing-words-and-four-jobs-mutation-runs-pr-370s-readme-resolution-stands.md`, items 1 to 5.
+2. **The closing amendment** takes the reviewer's D-1 and D-2 byte for byte (items 1 and 2), and the advisor's fenced text of item 3 for the architect's clause (iv). It also takes the custodian's reference line for clause (ii), and item 4's four runs for clause (iii).
+3. **Before it:** four runs of `jobs` at the port, one under each of four mutations, in PR B's worktree at c903e6b3, with nothing committed (item 4). The mutations are J-E1's own, J-E2's own, J-U2's for its member J-E2, and J-A1's for its member J-E1.
+   - A mutation under which its member does not fail goes to the advisor as class 2.
+   - A VOID goes to the advisor before a second start.
+   - The runs take the port at a boundary between two suites, and do not go ahead of a run that a merge request waits for.
+4. **Next:** the four runs; then the closing amendment; then PR B's pull request at its turn (item 5).
+
+Read the last amendment first.
+
+## Amendment 48 — 2026-11-30 — the custodian's: PR B's closing amendment (ADV-2026-11-30-24 items 1 to 4)
+
+*The reviewer's two texts and the advisor's words are copied by script, byte for byte, from their files. The rest is references only. Nothing above is edited.*
+
+1. **D-1, the reviewer's words** (ADV-2026-11-30-24 item 1), from section 8 of the run part filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-b-build-gate-reviewer-run-part.md`. It holds the architect's clause (i), the count 1,108, and the sentence on what is unobserved that item 4 keeps:
+
+````text
+§7 at c903e6b3, by §7's command with `<base>` 260d81f1 (Amendment 17 item 3): 1,108; App.tsx 155 against 150, class 8; Amendment 15 item 5's two files 7 against 0, class 8; Amendment 16 item 3's three files 61, not class 8. verify-mutation (tool @ 7d24ed15) exited 1 with 8 MISS rows, the further cases of single-mutation rows: the tool's checklist reading, not an observation. Unobserved under their mutations: J-U1 case 1's later expectations, J-U2's rejection, J-A2's consumer release. J-E1 ran from the Filter panel's predicate (Amendment 15 item 7); H6 is neither confirmed nor refuted. jobs.mjs:185's VOID branch, changed at 4195e92c, was not reached by the head series, which recorded no VOID.
+````
+
+2. **D-2, the reviewer's words** (item 1), from the same section:
+
+````text
+`table` ran with the oracle of state/consults/2026-11-23-console-stream-lane-e2e-tester-2-report.md lines 44-45: PC-E1 printed the oracle [402, 392, 389, 421] (hs-37 line 7); the suite's own check found filter-zoned.parquet's sha256 prefix 92ed800ccbcc before and after its run (hs-37 line 15); the full sha256 92ed800ccbcc335e9078406bc0893d5b3c375b404e7e96b36ed43c4515112e46 stands at the series' start (hs-01-before.txt) and end (hs-38-fixtures-after.txt).
+````
+
+3. **The architect's clause (ii)** (item 2), references only: J-E1 and J-E2 ran at c903e6b3 in the head series, green with exit 0 (hs-20), by the line for `jobs` in Part 2 of the report filed at `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-b-head-series-at-c903e6b3-tester-report.md`.
+4. **The architect's clause (iv)**, in the advisor's words (item 3), from the ruling filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-24-pr-bs-closing-words-and-four-jobs-mutation-runs-pr-370s-readme-resolution-stands.md`:
+
+````text
+H4 is borne out by its discriminator: in J-E2 at c903e6b3 the Cancel gave S-11 and Cancel was offered again. The run does not tell an answer of `false` from a rejection, because `requestExportCancel` treats the two alike. That the answer was `false` rests on a reading: the publish panel's own comment says that a prepare started through the e2e destination hook registers no token. The architect names the Console's `binding_publish_cancel` row as what would tell the two apart, and no run read it.
+````
+
+5. **The architect's clause (iii)** (item 4): four runs of `jobs` at c903e6b3, each under one mutation, filed at `state/consults/gates/2026-12-01-shell-migration-milestone-5-pr-b-jobs-mutation-runs-at-c903e6b3-tester-report.md`.
+   - Each mutation was applied by script, `jobs` ran once, and the mutation was reverted. Nothing was committed, and the worktree was clean after each. No run was VOID. The logs are in D:/wt-data/m5b/mut-1201.
+   - **M1, J-E1's own (the Jobs Cancel not wired):** J-E1 failed, at its status step, the relinquished statement (mu-04). Its step on the row and the Filter panel's Cancel being gone passed. The status read showed all features, so the scan had ended on its own before that check.
+   - **M2, J-E2's own (the row is not removed):** J-E2 failed at its step on the row leaving when the prepare ends (mu-08).
+   - **M3, J-U2's, for its member J-E2 (no un-latch on `false`):** J-E2 failed at its step on S-11 and Cancel offered again, H4 (mu-14).
+   - **M4, J-A1's, for its member J-E1** (the mutation of the record beside J-A1's test, a reset in place of `handleCancelScan`): J-E1 failed at its status step, the relinquished statement (mu-20).
+   - Each mutation failed its member, so none goes to the advisor as class 2.
+6. **Next:** PR B's pull request at its turn (item 5), after PR A (ADV-2026-11-30-15).
+
+Read the last amendment first.

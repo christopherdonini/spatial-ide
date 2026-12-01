@@ -3579,3 +3579,67 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 41 — 2026-11-30 — the custodian's: main taken in, under ADV-2026-11-30-21 and ADV-2026-11-30-23: references only
+
+*References only. Nothing above is edited.*
+
+1. **The rulings:** ADV-2026-11-30-21 item 2, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-21-the-store-nodes-c1-and-the-recovery-offers-series-it-waits-for-the-node-item-4-of-adv-30-19-withdrawn.md`, and ADV-2026-11-30-23 items 3 and 4, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-23-pr-374-merged-the-recovery-offer-goes-on-suites-on-their-own-stores-the-s3-follow-up-node.md`. The run parts of Amendment 40 item 2 wait for them.
+2. **The merge commit** of main at 3bef4ce5814ceabf50a93473b6bcf888ddfdfce5 over 409f0c1ac20d53be8c52fca42661553aa5466145 is a worker's (Sonnet), dispatched as logged at 2026-11-30T22:41:03Z (date -u, the hold note).
+   - By git's own merge, one file conflicts: the e2e README, in one block at its end, where both sides appended sections. The branch's side holds words ruled under ADV-2026-11-27-30 item 3 and ADV-2026-11-27-31 item 6.
+   - The resolution is by script, with no word written by hand: the branch's side whole, one empty line, then main's side whole.
+   - The worker commits and runs npm ci and verify. The push waits for the advisor's word, because the conflict holds ruled words (ADV-2026-11-30-21 item 2).
+3. **Next:** the push; the reviewer's narrow read of what the merge resolved, and whether the piece's own diff is unchanged; then the series, each suite on a store of its own by its own code, with no store line, no `LOCALAPPDATA` and no `SPATIAL_E2E_OWN_STORE` in a command (ADV-2026-11-30-23 item 4). E-RECOVER is last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 42 — 2026-11-30 — the custodian's: the merge commit pushed, under ADV-2026-11-30-24: references only
+
+*References only. Nothing above is edited.*
+
+1. **The merge commit** is e164b31ac2a1efdf866da7445e650a12a94a89f5, with parents 409f0c1ac20d53be8c52fca42661553aa5466145 and 3bef4ce5814ceabf50a93473b6bcf888ddfdfce5. The worker's report is filed at `state/consults/gates/2026-11-30-b2-piece-1c-step-3-recovery-offer-main-in-at-3bef4ce5-worker-report.md`.
+   - The e2e README at that commit is 126135 bytes, sha256 faeb7d0a61142c9c7926c62b86bc88d47879c0ca0badccff8b436657c51c950a.
+   - The report's checks (a) to (e) each read EQUAL, and `npm run verify` exited 0 at that commit.
+2. **The push** was made on ADV-2026-11-30-24 item 7, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-24-pr-bs-closing-words-and-four-jobs-mutation-runs-pr-370s-readme-resolution-stands.md`. Item 8 of that ruling gives the rule for later merges that meet the scratch-store section.
+3. **Next:** the reviewer's narrow read of the merge: what it resolved, whether the piece's own diff is unchanged, and the three things of ADV-2026-11-30-24 item 9. Then the series, by Amendment 41 item 3.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 43 — 2026-11-30 — the custodian's: the reviewer's narrow read of the merge held: references only
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** of the merge commit e164b31ac2a1efdf866da7445e650a12a94a89f5 is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-e164b31a-reviewer-narrow-read.md`. By it:
+   - the README's resolution holds on each of ADV-2026-11-30-24 item 7's four points;
+   - the files git merged without a conflict lost or doubled no line;
+   - the piece's own diff is unchanged;
+   - no launch in the merged tree reaches the user's own store unless the command sets `SPATIAL_E2E_OWN_STORE=1` (item 9);
+   - the posture's three answers are `changes nothing`.
+2. **Its findings:**
+   - **F1** (Evidence): console's REGRESS' step starts two suites that attach to console's app. The store node's code refuses an attach without the word, so the step fails by construction where the base can be green. It goes to the advisor before the series (ADV-2026-11-30-23 item 4).
+   - **F2 and F3** (Documentation): words of the scratch-store section, which is main's. On the branch they would make it a section both sides changed (ADV-2026-11-30-24 item 8), so they go to the advisor for the S3 node on main.
+   - **F4** (Correctness of test code): in conditions-baseline, a file of milestone 5's PR A in the piece's base. It is for the series' reading and for PR A's owner.
+3. **Next:** the series by Amendment 41 item 3, after the advisor's word on F1.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 44 — 2026-12-01 — the custodian's: ADV-2026-11-30-25 on the narrow read's F1 to F4: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-30-25, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-25-console-regress-red-since-pr-374-fixed-first-in-a-piece-of-its-own-the-recovery-offers-series-waits.md`. It answers the narrow read's four findings (Amendment 43).
+2. **F1** is a defect of main's harness since PR 374 (item 1). It is fixed first, in a piece of its own on main (item 2). Until that fix is on main, no series runs `console` on a tree that holds 9295f1be (item 3).
+3. **The series waits for that fix** (item 3, the advisor's answer (c)). Then this branch takes main in once more, by a merge commit, with the reviewer's narrow read of that merge. Then the series runs whole, with `console` in it.
+4. **F2 and F3** go into the fix piece, not into the S3 node (item 4).
+5. **F4** is known (item 5). The two conditions suites and `colour-refill` are not run in this branch's series. The series' brief and report name the three, with the reasons the item gives.
+6. **Next:** the fix piece on main; then the merge, the narrow read and the series, in that order.
+
+Read the last amendment first.
+
+Nothing above is edited.

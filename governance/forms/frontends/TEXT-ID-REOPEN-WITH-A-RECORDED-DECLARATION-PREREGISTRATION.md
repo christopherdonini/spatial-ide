@@ -740,3 +740,14 @@ New:
    - Its commit also carries the session's Claude-Session line.
    - The function's doc comment in text-id's code names this step's (3) and (4) as callers, which is now true, and it is not edited.
 8. **Next:** the pull request's body names this head. Each gate reads the merge and the correction in its run part, at the port. The piece stays a draft until text-id is on main.
+
+## Amendment 11 — 2026-12-01 — the custodian's: E-R1 at f7770e1a
+
+*References only. Nothing above is edited.*
+
+1. **E-R1** ran at f7770e1aa225b7902ea56a77c0d0dbd8321fb942, at the port. The tester's report is filed at `state/consults/gates/2026-12-01-text-id-reopen-with-a-recorded-declaration-e-r1-at-f7770e1a-tester-report.md`.
+   - `admission-remediation` gave 14 steps of 14 green, `TEXTID-C1` among them. One warm-up start came first and ended at the attach wait.
+   - Under M-RD8, `TEXTID-C1` failed at its step (5), the choice offered beside a recorded declaration of `id`, as the step's own comment names. The other 13 steps passed, and the file was reverted to a clean tree.
+   - The shared fixtures were unchanged. The fixture `text-id-no-integer-refused.parquet` is the one text-id's series placed there (text-id Amendment 21), and this piece's generator is unchanged from text-id's head.
+2. **Departures,** by the report: an early in-progress hand-back, and waits of its own in a loop. Neither ran anything heavy.
+3. **Next:** each gate's run part, reading the merge, the correction (Amendment 10) and this run. The piece stays a draft until text-id is on main.
