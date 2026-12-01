@@ -1245,3 +1245,13 @@ Nothing above is edited.
 3. **The four runs** (item 5) started at the port at 2026-12-01T05:44:16Z (the hold note): E-1, M-25, M-d and M-a, at 8acd4015. A run that ends otherwise than named stops the series and goes to the advisor.
 4. **E-N1** (Evidence, not blocking): (b) reads its known close rows without the helper's wait for the Console to expand. It went to the advisor as a question, with the custodian's recommendation to close it after the series, since the mutation runs fail before (b).
 5. **Next:** the series' report; then each gate's short second run part (item 6).
+
+---
+## Amendment 28 — 2026-12-01 — the custodian's: the four runs ended as named; ADV-2026-12-01-03: E-N1 closed by one commit, and the route
+
+*References only. Nothing above is edited.*
+
+1. **The four runs** at 8acd4015 (ADV-2026-12-01-02 item 5): the tester's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-series-2-at-8acd4015-tester-report.md`, and its first line is the series' line. Each run ended as named. E-1 was green, with `TEXTID'` passing. In M-25, M-d and M-a, `TEXTID'` failed at its own line, and no step before it failed. The worktree was clean after each.
+2. **The ruling** is ADV-2026-12-01-03, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-03-text-id-e-n1-closed-after-the-four-runs-b-waits-for-the-console-recovery-f3-to-the-s3-node.md`. E-N1 holds, and it is closed after the four runs (items 2 and 3). The changed assertion it approves is in its item 4. The commit changes only lines that run when `choose` waits for a close.
+3. **The route** (item 5): one commit, test code only, with one line of the custodian's in the next amendment. Then the reviewer's narrow read of it, alone, and E-1 once more, whole, at the new head, at the port. Then each gate's second run part, naming the head of each run, and D-R2's words commit.
+4. **Next:** the correction worker.

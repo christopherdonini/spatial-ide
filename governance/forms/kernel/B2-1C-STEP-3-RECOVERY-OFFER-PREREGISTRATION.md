@@ -3668,3 +3668,15 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+---
+## Amendment 47 — 2026-12-01 — the custodian's: F3 goes to the S3 node; the series is next at the port
+
+*References only. Nothing above is edited.*
+
+1. **F3** of the narrow read of 2b18cdad (`state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-2b18cdad-reviewer-narrow-read.md`) goes to the S3 node `e2e-harness-scratch-store-follow-ups`, with ADV-2026-12-01-01 item 6's two items (ADV-2026-12-01-03 item 7, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-03-text-id-e-n1-closed-after-the-four-runs-b-waits-for-the-console-recovery-f3-to-the-s3-node.md`). It is placed in that node's PLAN summary, and it is not changed on this branch.
+2. **The port:** text-id's four runs are done (its form's Amendment 28). This branch's series is next, whole, without the two conditions suites and `colour-refill` (ADV-2026-11-30-25 item 5). Text-id's one E-1 at its new head takes the port at the next boundary between two suites (ADV-2026-12-01-03 item 5).
+
+Read the last amendment first.
+
+Nothing above is edited.
