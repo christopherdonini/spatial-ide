@@ -18,7 +18,7 @@
  *   a refused discard writes `discard-refused`; a refused list (at mount or at a project's open) writes `recover-list-refused`; a success writes none of them.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { describeOpened, type AdmissionOutcome, type Admitted } from "../admission/admitDataset";
 import { isOpenInFlight, OPEN_LIVENESS_DELAY_MS, openCancelKey, openLivenessText, requestOpenCancel, runAdmitPath, type State } from "../admission/AdmissionPanel";
@@ -140,16 +140,19 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
   const [shown, setShown] = useState<FormattedRefusal | null>(null);
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState(false);
+  // The dataset whose refused list this offer has logged: strict mode runs the effect below twice for one offer, and the two calls write one line between them.
+  const logged = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     let current = true;
-    // A refused or failed list shows no offer: the records stay where they are. A typed refusal writes one `recover-list-refused` line, and any other failure writes none.
+    // A refused or failed list shows no offer: the records stay where they are. A typed refusal writes one `recover-list-refused` line, whether or not the offer is still mounted when it arrives, and any other failure writes none.
     Promise.resolve()
       .then(() => listRecoverable(projectDataset))
       .then(
         (reply) => current && setListed({ entries: reply.records.map((item) => entryOf(item, projectDataset !== null, formatTime)), more: reply.more }),
         (e: unknown) => {
-          if (!current || !(e instanceof SkpCallError)) return;
+          if (!(e instanceof SkpCallError) || logged.current === projectDataset) return;
+          logged.current = projectDataset;
           const refusal = shownRefusal(formatRefusal(e.skpError));
           logSessionEvent("recover-list-refused", `${refusal.code}: ${refusal.message}`);
         }
