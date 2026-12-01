@@ -59,3 +59,12 @@ Out-of-scope: ADR none; security none -- test code only, the standard library, n
    - The gate leaves open, unruled: whether `runSuite`'s environment becomes a tested function of its own, and the store that the attach note names when the name is set by hand or the app on the port is not `console`'s.
 2. **Correction round 2:** a worker applies D2's words, byte for byte from files the custodian wrote from the gate's report. It first stopped before any change, with D: under its 30 GB floor; build output of a merged piece was removed, and it went on.
 3. **Next:** the worker's report, the PR's body, and then the merge request to the advisor, naming the two open questions above.
+
+## Amendment 4 — 2026-12-01 — the custodian's: correction round 2 at 4f875ee7
+
+*References only. Nothing above is edited.*
+
+1. **Correction round 2.** The worker pushed 4f875ee7cdd9496f0386fad7bbe35ed14d81e341: D2's words, one line of the README. Its report, with the custodian's check, is filed at `state/consults/gates/2026-12-01-e2e-started-suites-attach-correction-2-worker-report-at-4f875ee7.md`.
+   - The README at the head is the README at 004b0ebd with the gate's Old replaced by its New, byte for byte. Nothing else changed.
+   - It is words only, which the gate gave with no re-gate. `npm run verify` exited 0. The branch is 73 changed lines in 4 files. The branch's CI at the head is green.
+2. **Next:** the PR's body, the PR out of draft, and the merge request to the advisor, naming the two open questions of Amendment 3 item 1.
