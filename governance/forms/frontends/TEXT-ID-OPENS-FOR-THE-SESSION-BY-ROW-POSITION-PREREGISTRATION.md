@@ -1305,3 +1305,16 @@ Nothing above is edited.
    - The custodian's check: the README at the head holds the architect's New text once, and its Old text nowhere.
    - Item 7's condition held before the commit: M-25 failed at (a), with the choice not offered (Amendment 32 item 3).
 2. **Next:** the reviewer's second run part at aac98c7a, dispatched as logged at 2026-12-01T07:56:44Z (the hold note); then the closing amendment.
+
+---
+## Amendment 34 — 2026-12-01 — the custodian's: the reviewer's second run part at aac98c7a, PASS WITH NOTES; both gates pass; the closing amendment next
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's second run part** at aac98c7a7381588874d9500be9945b487f4674fb gave PASS WITH NOTES, the gate log's row for this node, reviewer, attempt 2. Its report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-build-gate-reviewer-run-part-2.md`.
+   - E-1 and E-2 are settled. Neither narrow read changes its verdict. The five runs bear out §4 and §5 and stand for aac98c7a.
+   - The words commit lands as ruled, so D-R2 is settled. Both push runs at aac98c7a succeeded. The posture changes nothing for (a), (b) and (c).
+   - D-1 (Documentation, record) is carried by the closing amendment, with the architect's D-R3 and D-N1. The report's section 5 gives the figure at aac98c7a, as locators.
+   - The 4fa563aa narrow read and the tester reports count 7 steps after `TEXTID'`, where each log has 6. D-N1's row covers this.
+2. **Both gates now stand at PASS WITH NOTES:** the architect's at 4fa563aa (Amendment 32) and the reviewer's at aac98c7a. The architect read before the words commit; that commit carries the words its D-R2 gave.
+3. **Next:** the closing amendment (D-R3, D-1 and D-N1; ADV-2026-12-01-02 item 7; ADV-2026-12-01-04 item 6), then the merge request to the advisor.

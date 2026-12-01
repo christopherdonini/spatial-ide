@@ -3714,3 +3714,20 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+---
+
+## Amendment 50 — 2026-12-01 — the custodian's: the second start stopped at the C: floor after two green suites; to the advisor
+
+*References only. Nothing above is edited.*
+
+1. **The second start** at 2b18cdad stopped before suite 3. Its tester's report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-second-start-at-2b18cdad-tester-report-stop.md`.
+   - The debug build (Amendment 49) exited 0.
+   - Suites 1 and 2 (admission-remediation, attributes) are green, with no warm-up.
+   - After suite 2, C: read under its floor of 40960 MB, so nothing further started. Suites 3 to 27 and both instruments were not run.
+2. **To the advisor,** as a stop needing a ruling, sent as logged at 2026-12-01T08:15:39Z (the hold note). The custodian's proposal: with no app running, remove the webview's two browser caches in the app's folder on C:, which refill by themselves, by literal paths. Then the series restarts from suite 3, at the same head and target.
+3. **Next:** the advisor's word.
+
+Read the last amendment first.
+
+Nothing above is edited.
