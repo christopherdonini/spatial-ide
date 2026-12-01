@@ -3696,3 +3696,21 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+---
+
+## Amendment 49 — 2026-12-01 — the custodian's: ADV-2026-12-01-04 rules (B); the series' second start, with the debug build before suite 1
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-12-01-04 is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-04-recovery-debug-build-before-suite-1-text-id-architect-words-commit-reviewer-the-count-thirteen.md`. Its items 1 to 4 are this piece's:
+   - the VOID of Amendment 48 stands;
+   - the debug profile is built before suite 1, by one command with no app started, in one shared hold, bounded at 45 minutes, with D: read first;
+   - then the series runs from suite 1 as briefed;
+   - from now on, each series on a target with no debug exe has this build before suite 1. The warm-up rule stays.
+2. **The second start** is dispatched to a tester at 2b18cdad, as logged at 2026-12-01T07:34:11Z (the hold note), with its logs in D:/wt-data/recov/rs2-1201. Its brief is the first start's with two changes. It adds the build as a step before suite 1 and removes the build wait. At suite 1's launches, it lists what cargo is compiling (item 3).
+3. **Next:** the series' report.
+
+Read the last amendment first.
+
+Nothing above is edited.

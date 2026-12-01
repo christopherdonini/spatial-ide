@@ -1280,3 +1280,18 @@ Nothing above is edited.
 
 1. **E-1 at 4fa563aa4d3131813de5146d8e8a784a05f151c1** (ADV-2026-12-01-03 item 5) ended as named: `admission-remediation` 12 of 12 green, `TEXTID'` passing, no warm-up, the worktree clean. Its tester's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-e-1-at-4fa563aa-tester-report.md`. It ran at the port while the recovery offer's tester waited at a boundary; the custodian removed the pause file as logged at 2026-12-01T06:55:17Z (the hold note).
 2. **Next:** each gate's second run part (ADV-2026-12-01-02 item 6), reading the four runs at 8acd4015 and this run, each with its head; then D-R2's words commit, its cite naming the report of the run that M-25 was in.
+
+---
+## Amendment 32 — 2026-12-01 — the custodian's: ADV-2026-12-01-04's order and count; the architect's second run part at 4fa563aa, PASS WITH NOTES; D-R2's words commit dispatched
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-12-01-04 is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-04-recovery-debug-build-before-suite-1-text-id-architect-words-commit-reviewer-the-count-thirteen.md`. Its item 5 sets the order: the architect's second run part, then D-R2's words-only commit, then the reviewer's second run part, which reads that commit with the rest. ADV-2026-12-01-03 item 5 is read as item 5 has it. Item 7 notes the four runs at 8acd4015 and E-1 at 4fa563aa.
+2. **The count of steps** (item 6). Each run of the step's suite has thirteen steps: `TEXTID'` and the twelve others. Amendment 31 item 1's "12 of 12" is read as thirteen. The filed reports are not changed.
+3. **The architect's second run part** at 4fa563aa4d3131813de5146d8e8a784a05f151c1 gave PASS WITH NOTES, the gate log's row for this node, architect, attempt 5. Its report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-build-gate-architect-run-part-2.md`.
+   - E-R1 and D-R1 are settled. Neither narrow read changes its verdict. The five runs bear out §4 and §5, and the three mutation runs at 8acd4015 stand for 4fa563aa. The posture changes nothing for (a), (b) and (c).
+   - D-R2 (Documentation, unruled words, no code): its Old and New are in the report's section 4. The New names the report of the series at 8acd4015, `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-series-2-at-8acd4015-tester-report.md`.
+   - D-R3 (Documentation, record): carried by the closing amendment with the reviewer's D-1 (ADV-2026-12-01-02 item 7). The report's section 4 lists what it owes.
+   - D-N1 (Documentation, record): the closing amendment carries one row on the count, by item 2 above.
+4. **D-R2's words commit** is dispatched to a worker, as logged at 2026-12-01T07:36:53Z (the hold note). It changes one sentence of the e2e README, the architect's Old and New byte for byte.
+5. **Next:** the words commit; then the reviewer's second run part (ADV-2026-12-01-02 item 6), which reads the correction, both narrow reads, the five runs with their heads, the words commit and its first part's findings; then the closing amendment.
