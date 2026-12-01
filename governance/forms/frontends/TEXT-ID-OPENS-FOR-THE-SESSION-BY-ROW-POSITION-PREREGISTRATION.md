@@ -1144,3 +1144,14 @@ Nothing above is edited.
 5. **Next:**
    - Each gate reads the correction in its run part, with the run. At the merge check, the advisor checks that (d)'s wait is the ruling's item 2's and that no assertion went.
    - The port order does not change.
+
+## Amendment 21 — 2026-12-01 — the custodian's: the series at b7a3dae6
+
+*References only. Nothing above is edited.*
+
+1. **The series** ran at b7a3dae6b9f5c29262bc7472b1b4f1bd8ca024d2, at the port. The tester's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-series-at-b7a3dae6-tester-report.md`.
+   - E-1: `admission-remediation` gave 13 steps of 13 green, `TEXTID'` among them, after one warm-up start that ended at the attach wait on the fresh target.
+   - M-25: `TEXTID'` failed at its (a), the choice not offered, as the step's own comment predicts. The other 12 steps passed, and the file was reverted to a clean tree.
+2. **The fixture.** The suite reads `text-id-no-integer-refused.parquet` from the shared fixtures folder under the main checkout's target, where it was not. The tester made it with this piece's generator at the head, and copied that one new file into the shared folder, as its brief allowed: 25267 bytes, sha256 b7b11a297ad35fa344b0c5cc8e79ba74eabdd21f5f4a0f750a7871fb63cfba7b. Nothing else in the folder changed.
+3. **One departure,** by the report: the tester's own waits for its runs checked in a loop, which its brief forbade. They ran nothing heavy and held no hold.
+4. **Next:** the run part of each gate, reading the correction (Amendment 20 item 5) and this series. The C1 piece takes the port for its E-R1.

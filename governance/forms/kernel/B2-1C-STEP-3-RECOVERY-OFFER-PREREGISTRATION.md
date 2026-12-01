@@ -3628,3 +3628,18 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 44 — 2026-12-01 — the custodian's: ADV-2026-11-30-25 on the narrow read's F1 to F4: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-30-25, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-25-console-regress-red-since-pr-374-fixed-first-in-a-piece-of-its-own-the-recovery-offers-series-waits.md`. It answers the narrow read's four findings (Amendment 43).
+2. **F1** is a defect of main's harness since PR 374 (item 1). It is fixed first, in a piece of its own on main (item 2). Until that fix is on main, no series runs `console` on a tree that holds 9295f1be (item 3).
+3. **The series waits for that fix** (item 3, the advisor's answer (c)). Then this branch takes main in once more, by a merge commit, with the reviewer's narrow read of that merge. Then the series runs whole, with `console` in it.
+4. **F2 and F3** go into the fix piece, not into the S3 node (item 4).
+5. **F4** is known (item 5). The two conditions suites and `colour-refill` are not run in this branch's series. The series' brief and report name the three, with the reasons the item gives.
+6. **Next:** the fix piece on main; then the merge, the narrow read and the series, in that order.
+
+Read the last amendment first.
+
+Nothing above is edited.
