@@ -7470,12 +7470,12 @@ nodes:
     kind: task
     lane: engine
     phase: prototype
-    status: ready
+    status: in-progress
     order: null
     depends_on: []
     needs_human: {kind: none, minutes: 0}
     gate: governance/forms/engine/LOD-TIER-TEST-SWEEP-KEEPS-LOCK-UNTIL-FOLDER-REMOVED-PREREGISTRATION.md
-    evidence: null
+    evidence: {pr: 376}
     budget_minutes: 30
     generation: 1
     felt_verdict: false

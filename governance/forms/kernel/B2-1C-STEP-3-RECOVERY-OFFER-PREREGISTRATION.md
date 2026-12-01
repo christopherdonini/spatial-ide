@@ -3790,3 +3790,23 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+---
+
+## Amendment 53 — 2026-12-01 — the custodian's: the reviewer's diagnosis of recover's red, undecided, to the advisor; ADV-2026-12-01-09: the deciding run allowed; the kept store copied
+
+*References only. Nothing above is edited.*
+
+1. **The diagnosis** (ADV-2026-12-01-08 item 2) is filed at the path Amendment 52 item 5 names. It reads only, at 2b18cdad, and its first word is undecided: by reading, the most probable cause is in the product, and reading cannot say whether it fired in this run.
+   - The store the listing read is the suite's own scratch store, the folder the first launch wrote. No STOP.
+   - The mechanism it names, its section 2: the dev build mounts the offer twice, so two start listings run at once, and one listing's lock on the history is read by the other as another run's, so the counted reply can be empty.
+   - Of the named candidates, one is in (the list came back with no session) and the rest are out, except an untyped failure, which it finds no trigger for and the logs cannot exclude.
+   - It names one run that would decide, which comes to the advisor before it runs, and where a correction would go: the kernel, the protocol document's words and the shell, with no suite change.
+2. **To the advisor** with the report's path (its item 3), sent as logged at 2026-12-01T10:06:10Z (the hold note).
+3. **ADV-2026-12-01-09** is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-09-recover-red-the-deciding-run-allowed-with-its-bounds-the-corrections-route-if-it-names-the-race.md`. The one run that decides is allowed, with its bounds (its item 3). It is a run for a diagnosis, no run of the suite, and neither green nor red. Its outcome decides what follows (its item 4). If it names the race, the correction goes ahead by its items 5 to 9; any other outcome goes to the advisor first.
+4. **The kept store's copy** (its item 3), by the custodian, at 2026-12-01T10:12:26Z: `<temp>\spatial-recover-1btsO7`, 9 files, to `D:/spatial-ide-local-evidence/recover-red-store-1201/spatial-recover-1btsO7`, each file's sha256 the same in both places. The history's sha256 is bffc814ecf8cbab8e78ce5d31928da4e491f1365239463bb3c0213ea547d3468, and that of `locations.json` is eeee865aefb94c89352ed337644732aabac85fb784987e6baeee661056d5296e. The copy is the evidence.
+5. **Next:** the deciding run, by a tester, at the port. `recover` itself is not started again before the correction.
+
+Read the last amendment first.
+
+Nothing above is edited.

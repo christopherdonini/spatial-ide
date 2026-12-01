@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T09:49:05.378Z",
-  "plan_hash": "1cca7ae277a996536a2cef0d712e66be8c1bb10527e40a11692d4ed9b899ca1c",
+  "generated_at": "2026-12-01T10:13:49.861Z",
+  "plan_hash": "8f0ab3b3ae7c72f793d025855db2d1f8d795c9d586c44f58d3a4d7c03ba0561b",
   "priorities_approved": true,
   "lanes": [
     {
@@ -12156,7 +12156,7 @@
       "kind": "task",
       "lane": "engine",
       "phase": "prototype",
-      "status": "ready",
+      "status": "in-progress",
       "order": null,
       "depends_on": [],
       "needs_human": {
@@ -12164,7 +12164,9 @@
         "minutes": 0
       },
       "gate": "governance/forms/engine/LOD-TIER-TEST-SWEEP-KEEPS-LOCK-UNTIL-FOLDER-REMOVED-PREREGISTRATION.md",
-      "evidence": null,
+      "evidence": {
+        "pr": 376
+      },
       "budget_minutes": 30,
       "generation": 1,
       "felt_verdict": false,
