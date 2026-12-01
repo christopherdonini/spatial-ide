@@ -46,14 +46,19 @@ const WRY_DEFAULT_BROWSER_ARGS =
 
 // The app's store (e2e/README.md, "The store of a launched app"): a launch gets a fresh LOCALAPPDATA of its own unless the word names the own store.
 export const OWN_STORE_WORD = "SPATIAL_E2E_OWN_STORE";
+// The starting suite names to a suite it starts the store its own app was given; the word keeps its one meaning (the user's own store).
+export const STARTER_STORE_WORD = "SPATIAL_E2E_STARTER_STORE";
+export function startedSuiteEnv(env, store) {
+  return store ? { ...env, [STARTER_STORE_WORD]: store } : env;
+}
 export function storeForLaunch(env, { tmp = tmpdir() } = {}) {
-  if (env[OWN_STORE_WORD] === "1") return { dir: env.LOCALAPPDATA, kind: "own" };
+  if (env[OWN_STORE_WORD] === "1" && !env[STARTER_STORE_WORD]) return { dir: env.LOCALAPPDATA, kind: "own" };
   const set = env.LOCALAPPDATA;
   if (set && basename(set).startsWith("spatial-")) return { dir: set, kind: "kept" }; // a folder a suite or a tester set
   return { dir: mkdtempSync(join(tmp, "spatial-store-")), kind: "fresh" };
 }
 export function attachRefusal(env) {
-  return env[OWN_STORE_WORD] === "1" ? null : `an app is already listening on CDP port ${CDP_PORT}, and its store cannot be known; stop it, or set ${OWN_STORE_WORD}=1 to attach to it on its own store`;
+  return env[OWN_STORE_WORD] === "1" || env[STARTER_STORE_WORD] ? null : `an app is already listening on CDP port ${CDP_PORT}, and its store cannot be known; stop it, or set ${OWN_STORE_WORD}=1 to attach to it on its own store`;
 }
 // The environment a launcher gives the app: `env` with LOCALAPPDATA the chosen folder and, for a fresh store, SPATIAL_IDE_AUDIT_LOG the file main's app would use (below) (`env` itself is not changed, so the suites' reads of the session log, which Tauri puts under the user's own folder, stay where the app writes it).
 let launchedStore = null;
@@ -67,9 +72,16 @@ export function launchEnv(env = process.env, opts = {}) {
   if (kind === "fresh" && !env.SPATIAL_IDE_AUDIT_LOG && own && isAbsolute(own)) child.SPATIAL_IDE_AUDIT_LOG = join(own, "spatial-ide", "audit", "publish.jsonl"); // the audit log stays the file main's app resolves (kernel resolve_log_path); not set when `own` is not a non-empty absolute path, where main's app refuses a publish and this one logs it under the fresh store (README, "The store of a launched app")
   return child;
 }
+export function attachNote(env) {
+  return env[STARTER_STORE_WORD] ? `e2e: attached to the starting suite's app on CDP port ${CDP_PORT}, its store is ${env[STARTER_STORE_WORD]}` : null;
+}
 async function refuseAttach(browser) {
   const why = attachRefusal(process.env);
-  if (why === null) return;
+  if (why === null) {
+    const note = attachNote(process.env);
+    if (note) console.log(note);
+    return;
+  }
   await browser.close().catch(() => {});
   throw new Error(why);
 }
@@ -256,7 +268,7 @@ export async function attachOrLaunch({ timeoutMs = 300_000 } = {}) {
 
   browser = await chromium.connectOverCDP(cdpUrl);
   const page = await findAppPage(browser);
-  return { browser, page, launched: true, stop: () => stopSession(browser, true, child) };
+  return { browser, page, launched: true, store: launchedStore, stop: () => stopSession(browser, true, child) };
 }
 
 // Tauri's packaged custom-protocol origin (`ADR-020`, `lib.rs`'s own `webview_origin` selector,

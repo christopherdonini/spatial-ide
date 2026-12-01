@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
-import { OWN_STORE_WORD, attachRefusal, launchEnv, storeForLaunch } from "./lib.mjs";
+import { OWN_STORE_WORD, STARTER_STORE_WORD, attachNote, attachRefusal, launchEnv, startedSuiteEnv, storeForLaunch } from "./lib.mjs";
 
 const OWN = "C:\\Users\\someone\\AppData\\Local";
 const base = mkdtempSync(join(tmpdir(), "spatial-scratch-test-"));
@@ -65,4 +65,37 @@ test("a_fresh_store_keeps_the_own_audit_log", () => {
 test("a_set_audit_log_is_kept", () => {
   const set = join(base, "mine.jsonl");
   assert.equal(launchEnv({ LOCALAPPDATA: OWN, SPATIAL_IDE_AUDIT_LOG: set }, { tmp: base }).SPATIAL_IDE_AUDIT_LOG, set);
+});
+
+const STARTER = join(base, "spatial-store-starter");
+
+test("a_started_suite_attaches_to_its_starters_app", () => {
+  assert.equal(STARTER_STORE_WORD, "SPATIAL_E2E_STARTER_STORE");
+  assert.equal(attachRefusal({ LOCALAPPDATA: OWN, [STARTER_STORE_WORD]: STARTER }), null);
+  assert.ok(attachNote({ [STARTER_STORE_WORD]: STARTER }).includes(STARTER));
+});
+
+test("without_the_name_the_refusal_stands", () => {
+  assert.match(attachRefusal({ LOCALAPPDATA: OWN }), new RegExp(OWN_STORE_WORD));
+  assert.match(attachRefusal({ LOCALAPPDATA: OWN, [STARTER_STORE_WORD]: "" }), new RegExp(OWN_STORE_WORD));
+  assert.equal(attachNote({ LOCALAPPDATA: OWN }), null);
+});
+
+test("the_word_keeps_one_meaning", () => {
+  assert.equal(storeForLaunch({ LOCALAPPDATA: OWN, [OWN_STORE_WORD]: "1" }, { tmp: base }).kind, "own");
+  const env = startedSuiteEnv({ LOCALAPPDATA: OWN }, STARTER);
+  assert.equal(env[STARTER_STORE_WORD], STARTER);
+  assert.equal(OWN_STORE_WORD in env, false); // naming the starter's store never sets the word
+  assert.deepEqual(startedSuiteEnv({ LOCALAPPDATA: OWN }, null), { LOCALAPPDATA: OWN }); // a starter that did not launch names nothing
+});
+
+test("a_named_suite_with_no_app_takes_no_own_store", () => {
+  const s = storeForLaunch({ LOCALAPPDATA: OWN, [OWN_STORE_WORD]: "1", [STARTER_STORE_WORD]: STARTER }, { tmp: base });
+  assert.equal(s.kind, "fresh");
+  assert.notEqual(s.dir, OWN);
+});
+
+test("console_names_its_store_to_the_suites_it_starts", () => {
+  const src = readFileSync(new URL("./console.mjs", import.meta.url), "utf8");
+  assert.match(src, /env: startedSuiteEnv\(process\.env, session\.store\)/);
 });

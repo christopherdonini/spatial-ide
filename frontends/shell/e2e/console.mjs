@@ -49,7 +49,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-import { attachOrLaunch, attachConsole, waitForSettle, CDP_PORT } from "./lib.mjs";
+import { attachOrLaunch, attachConsole, waitForSettle, CDP_PORT, startedSuiteEnv } from "./lib.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SHELL_DIR = join(HERE, "..");
@@ -1148,12 +1148,13 @@ async function stepCopytrunc(page) {
  * genuinely "the same fresh session" the piece asks for, not three separate app instances. Both
  * must exit 0.
  */
-function runSuite(npmScript, label) {
+function runSuite(npmScript, label, session) {
   const started = Date.now();
   const result = spawnSync("npm", ["run", npmScript], {
     cwd: SHELL_DIR,
     shell: process.platform === "win32",
     encoding: "utf8",
+    env: startedSuiteEnv(process.env, session.store), // names this run's own app's store, so the suite attaches (lib.mjs)
   });
   return {
     label,
@@ -1170,14 +1171,14 @@ function tail(text, n = 2000) {
   return text.length > n ? `…${text.slice(-n)}` : text;
 }
 
-async function stepRegress() {
-  const regression = runSuite("e2e:regression", "e2e:regression");
+async function stepRegress(session) {
+  const regression = runSuite("e2e:regression", "e2e:regression", session);
   if (regression.exitCode !== 0) {
     throw new Error(
       `REGRESS': npm run e2e:regression exited ${regression.exitCode} (${regression.ms}ms). Tail:\n${tail(regression.stdout)}\n${tail(regression.stderr)}`
     );
   }
-  const admission = runSuite("e2e:admission", "e2e:admission");
+  const admission = runSuite("e2e:admission", "e2e:admission", session);
   if (admission.exitCode !== 0) {
     throw new Error(
       `REGRESS': npm run e2e:admission exited ${admission.exitCode} (${admission.ms}ms). Tail:\n${tail(admission.stdout)}\n${tail(admission.stderr)}`
@@ -1275,7 +1276,7 @@ async function main() {
     await runStep("LABEL'", 60_000, () => stepLabel(page, consoleHandle));
     // MEASURE': opt-in (CONSOLE_MEASURE=1); a SKIP line without it. 24 runs: a step bound of 45 min, and the run's own deadline set by whoever runs it.
     await runStep("MEASURE'", 45 * 60_000, () => stepMeasure(page, consoleHandle));
-    await runStep("REGRESS'", 30 * 60_000, () => stepRegress());
+    await runStep("REGRESS'", 30 * 60_000, () => stepRegress(session));
 
     console.log("");
     console.log("== Summary ==");
