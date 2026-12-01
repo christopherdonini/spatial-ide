@@ -1295,3 +1295,13 @@ Nothing above is edited.
    - D-N1 (Documentation, record): the closing amendment carries one row on the count, by item 2 above.
 4. **D-R2's words commit** is dispatched to a worker, as logged at 2026-12-01T07:36:53Z (the hold note). It changes one sentence of the e2e README, the architect's Old and New byte for byte.
 5. **Next:** the words commit; then the reviewer's second run part (ADV-2026-12-01-02 item 6), which reads the correction, both narrow reads, the five runs with their heads, the words commit and its first part's findings; then the closing amendment.
+
+---
+## Amendment 33 — 2026-12-01 — the custodian's: D-R2's words commit aac98c7a
+
+*References only. Nothing above is edited.*
+
+1. **The commit** (ADV-2026-12-01-02 item 7; ADV-2026-12-01-04 item 5): aac98c7a7381588874d9500be9945b487f4674fb, over 4fa563aa. It is words only: one line of the e2e README, 1 line in and 1 out. Its worker's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-d-r2-words-commit-aac98c7a-worker-report.md`, with the push runs at the head as they stood when it was filed.
+   - The custodian's check: the README at the head holds the architect's New text once, and its Old text nowhere.
+   - Item 7's condition held before the commit: M-25 failed at (a), with the choice not offered (Amendment 32 item 3).
+2. **Next:** the reviewer's second run part at aac98c7a, dispatched as logged at 2026-12-01T07:56:44Z (the hold note); then the closing amendment.
