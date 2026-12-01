@@ -3984,3 +3984,18 @@ Nothing above is edited.
 4. **F1 to F5** stand as Amendment 59 places them (ADV-2026-12-01-17 items 1 to 3).
 5. **At the floor** (ADV-2026-12-01-16 item 6): when C: reads under 40960 MB, no heavy run and no new agent starts, and each running agent stops at its next boundary; work goes on when C: reads above it again.
 6. **Next:** the second pass's report; then the shell's commit under items 2 and 3; then the reviewer's narrow read of the pass; then the port, once.
+
+## Amendment 62 — 2026-12-01 — class 8 after the fact and class 9 before the push under ADV-2026-12-01-18: §2.11's figures; SKP-V0's two sentences; the second pass's report
+
+*Class 8 for item 2; class 9 for items 3 and 4, declared before the push. The ruling's words are in its file. Nothing above is edited.*
+
+1. **Authority:** ADV-2026-12-01-18, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-18-recover-second-pass-figures-declared-before-the-push-skp-v0-two-sentences-ruled.md`. The second pass's report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-second-pass-way-1-at-ea908c70-worker-high-report.md`: red e6dc1628, green ea908c70, not pushed, stopped at the kernel product figure.
+2. **Class 8, after the fact.** By the worker's count over the base Amendments 32 and 34 use, the kernel product group (`recovery.rs`, `session_history.rs`, `lib.rs`) stood at 1,597 at d59ac680, past Amendment 32 item 5's 1,460, with no figure declared for it.
+3. **Class 9, the figures from here** (its item 2):
+   - kernel product: at most 1,620 (1,605 at ea908c70);
+   - kernel tests: 1,510, as it stands (1,454 at ea908c70);
+   - protocol: at most 335, for the two sentences of item 4 (325 at ea908c70);
+   - the shell's product and tests groups: their figures as they stand, 528 and 550 (Amendment 32 item 5). By the custodian's run of `git diff --numstat 97e2156d...ea908c70`, shell product is 396; shell tests is 490 by §2.11's list, or 508 with the three test files that Amendment 32's 452 also counted (`RefusalBlock.test.tsx`, `admitDataset.test.ts`, `saveProject.test.ts`). Together they take at most 60 lines more, for ADV-2026-12-01-17 item 6 (Amendment 61 items 2 and 3), and the tests group at most 42 more on the larger count;
+   - the totals move by these lines and no other; the closing amendment gives each count at the final head. A count that would pass one of these goes to the advisor before the commit, and each brief for a commit of this piece gives the group's count and its figure.
+4. **SKP-V0's two sentences** (its item 4), byte for byte as the filed ruling's fences give them: one sentence added to the bullet on a start, directly after the sentence that ends "it is offered at the project's open."; and one span in the order of checks, step (3). They go in the pass's push or in the next commit.
+5. **Next** (its items 3 and 7): SKP-V0's two sentences, in the pass's push or the next commit; the pass pushed; the shell's commit; the reviewer's narrow read of the pass; then the port, once. While C:'s room lasts, nothing else starts.
