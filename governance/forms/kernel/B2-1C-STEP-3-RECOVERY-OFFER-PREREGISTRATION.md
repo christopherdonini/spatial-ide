@@ -4068,3 +4068,25 @@ Nothing above is edited.
 4. **The port** runs at ffef215f (Amendment 65 item 6). 8a6ab2d3 changes one comment line in SKP-V0 and no line a suite runs. The reviewer's run part says so at the final head.
 5. **The second checkout** `D:/wt/recov-f1` was removed by `git worktree remove` after the report, clean, as logged at 2026-12-01T15:38:22Z. The worker's logs stay in `D:/wt-data/recov-f1`.
 6. **Next:** the tester's report of the port. Then the closing records, with CI read at the final head.
+
+## Amendment 67 — 2026-12-01 — the custodian's: the port's first attempt VOID at `recover`; ADV-2026-12-01-20 filed; the second attempt dispatched with the debug build first
+
+*No class. Nothing above is edited.*
+
+1. **The tester's report** of the first attempt at ffef215f is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-port-at-ffef215f-void-at-recover-tester-report.md`.
+   - It stopped at step 3: `recover` VOID. Its warm-up and its one repeat each ended at the attach wait, with no step line.
+   - Nothing else ran, and nothing was removed. The fixture's sha256 was the expected one before each launch.
+2. **The ruling** ADV-2026-12-01-20 is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-20-the-void-no-finding-recov-to-8a6ab2d3-one-debug-build-first-each-series-starts-with-it.md`. The VOID stands and is no finding (its item 1).
+3. **Amendment 66 items 4 and 6** were overtaken when filed: the report above had come in before it. Items 4 and 5 here take their place.
+4. **The second attempt**, by the ruling's item 2:
+   - `D:/wt/recov` was fast-forwarded to 8a6ab2d355acccc4eec32f17adf024d7b7667918, as logged at 2026-12-01T15:51:28Z.
+   - The tester was dispatched as logged at 2026-12-01T15:52:59Z. Its brief is 19762 bytes, sha256 6a1650f6fc473a47bf319dde0298050f9b1dddac64a151776c0b96bb024fed06.
+   - The brief's order:
+     - one debug build by hand, in one shared hold, bound 45 minutes;
+     - then `recover` as ADV-2026-12-01-19 item 4 has it, with one warm-up allowed;
+     - a compile listing at each of `recover`'s launches (the ruling's item 2);
+     - then the mutation, then the four suites.
+   - The caches are not emptied again. The logs go in `D:/wt-data/recov/port2-1201`.
+   - The first attempt's two stores, `spatial-recover-yvwQIw` and `spatial-recover-CkApCB`, go with the series' closing removal, by literal paths (the ruling's item 4).
+5. **From now** (the ruling's item 3, in place of ADV-2026-12-01-04 item 4), each series at the port starts with this debug build.
+6. **Next:** the tester's report of the second attempt. Then Amendment 65's closing route.
