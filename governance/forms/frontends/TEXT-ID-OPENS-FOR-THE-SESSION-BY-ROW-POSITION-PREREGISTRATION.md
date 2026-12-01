@@ -1217,3 +1217,14 @@ Nothing above is edited.
    - The closing amendment carries D-R3 and D-1: 2,715 lines against 2,150 and 85 files against 84, class 8, with the route's merge's 11 lines not counted and this ruling's commits counted.
 5. **The port** (item 8): text-id's four runs come ahead of the recovery offer's series. C1 (PR 369) takes the corrected head in at its turn (item 9).
 6. **Next:** the correction worker.
+
+---
+## Amendment 26 — 2026-12-01 — the custodian's: the correction commit at 8acd4015; the reviewer's narrow read next, alone
+
+*References only. Nothing above is edited.*
+
+1. **The correction commit** is 8acd4015624bd32d2c58f652795d22e09039427e, over 00159bd8, under ADV-2026-12-01-02 items 3, 4 and 7. It changes one file, `frontends/shell/e2e/admission-remediation.mjs`, 27 lines in and 10 out, by git. The worker's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-correction-at-8acd4015-worker-report.md`.
+2. **Its checks,** by the worker: `node --check` of the file, `npm run verify` and `verify-cites` each exited 0. CI at the head, by its push runs: Ported notices (push) 46582392523, Product CI — shell (push) 46582392350, all successful.
+3. **D-R1,** by the custodian's byte check: the architect's New text is in the file once, and its Old text is not.
+4. **The worker's departures,** from its report: it made the edits with one node script, not Edit calls; one wait command was refused by a hook and did not run; and its report leaves out the whole diff that its brief asked for. Its line numbers and its Old and New sentences are in the report.
+5. **Next:** the reviewer's narrow read of the commit, alone (item 4). It names the mutation for (a) and the exact line for the architect's (d). Then the four runs at the port (item 5).

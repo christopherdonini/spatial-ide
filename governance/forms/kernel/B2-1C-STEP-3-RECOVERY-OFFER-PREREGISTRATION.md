@@ -3656,3 +3656,15 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 46 — 2026-12-01 — the custodian's: the narrow read of the merge 2b18cdad held: references only
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** of the merge 2b18cdad (ADV-2026-12-01-01 item 3) is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-2b18cdad-reviewer-narrow-read.md`. It held. The tree is git's own merge, no line of either side is lost or doubled, and the piece's own diff is unchanged. Without the word, no suite starts or attaches the app on the user's own store. Its posture answers are `changes nothing` for all three.
+2. **Its three findings** are Documentation, and none changes code. F1 and F2 are places that ADV-2026-12-01-01 item 6 already puts in the S3 node. F3 is a doc comment of main's in `console.mjs`, with the same gap as F1. It goes to the advisor in the daily batch, for the S3 node; it is not changed on this branch.
+3. **Next:** the series, whole, without the two conditions suites and `colour-refill` (ADV-2026-11-30-25 item 5), after text-id's four runs at the port (Amendment 45 item 3).
+
+Read the last amendment first.
+
+Nothing above is edited.
