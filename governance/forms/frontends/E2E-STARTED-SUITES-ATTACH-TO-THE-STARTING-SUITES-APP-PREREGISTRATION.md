@@ -32,3 +32,18 @@ Out-of-scope: ADR none; security none -- test code only, the standard library, n
    - The gate leaves open, unruled, whether `runSuite`'s environment should become a tested function of its own.
 2. **Correction round 1.** The worker pushed 004b0ebdc3b9b055d0bd1999d94256bff0599ffd: E1's line as the gate gave it, and D1's words, 2 files, 2 insertions and 1 deletion. The branch is 73 changed lines in 4 files. Its report is filed at `state/consults/gates/2026-12-01-e2e-started-suites-attach-correction-1-worker-report-at-004b0ebd.md`. The PR's body now names the fifth test a source-text guard and gives D1's words.
 3. **Next:** the reviewer's narrow read of the corrected code line, and `console` once, whole, at the port at 004b0ebd, by a tester. Both are dispatched. Then the merge request goes to the advisor, as the Merge line above has it.
+
+## Amendment 2 — 2026-12-01 — the custodian's: the narrow read of correction round 1, and `console` at the port at 004b0ebd
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** of correction round 1, by the reviewer, is filed at `state/consults/gates/2026-12-01-e2e-started-suites-attach-correction-1-at-004b0ebd-reviewer-narrow-read.md`. It held, with no finding.
+   - The diff is E1's line and D1's words only, each as the gate gave it.
+   - The line prints the started suites' `e2e: ` lines on a pass and on a failure, and changes no result.
+   - 73 lines in 4 files; CI green at 004b0ebd; the posture changes nothing for (a), (b) and (c).
+2. **`console` at the port,** once, whole, at 004b0ebdc3b9b055d0bd1999d94256bff0599ffd, by a tester, with no store line in its command. The report is filed at `state/consults/gates/2026-12-01-e2e-started-suites-attach-console-at-the-port-at-004b0ebd-tester-report.md`.
+   - 12 step lines: 11 PASS, and MEASURE' skipped as opt-in. Exit code 0, with no warm-up.
+   - REGRESS' passed: `e2e:regression` and `e2e:admission` each exited 0.
+   - `console`'s own store line named a fresh `spatial-store-` folder. Each started suite printed one line, prefixed with its script's name, saying that it attached to the starting suite's app on the CDP port and naming that same store. That meets The port line above.
+   - The shared fixtures were unchanged. The tester stopped the app `console` left running, and removed nothing.
+3. **Next:** the reviewer's build gate, attempt 2, at 004b0ebd, reading attempt 1, the correction, the narrow read and this run. Then the merge request goes to the advisor.
