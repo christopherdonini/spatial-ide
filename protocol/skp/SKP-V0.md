@@ -1559,6 +1559,8 @@ data   = { state: "found" } | { state: "not-found" }
 - **A store that cannot be read.** At a start, when the session store's folder is there and cannot be read, the list is refused `skp.session_history_unwritable`, its `detail` `read_dir: ` and the error's text: an empty list would say that no record was left out. When nothing is there at the store's path, the store holds no record, and the reply is an empty list with `more` `false`.
 - **Not cancellable, no progress:** one pass over the store's folders.
 
+<!-- The bullet's first sentence speaks of ordinary use. One case outside it: a save moves this run's `unsaved-` record to the project's `<hex>` folder and then removes the old folder's files, and a failure of that removal is not an error (kernel/src/session_history.rs, the save's move). If the history's removal fails, the folder that is left is an `unsaved-` record of this run, which is still going, with no lock on it and not among the names this run holds. A start's list asked later in the same run, as after a reload of the page, lists it, since the project's record this run holds is no candidate. Recover then opens the same changes a second time, and Discard removes the leftover. Ordinary use does not reach this: it needs a file removal to fail. -->
+
 ### 13.4 Refusal taxonomy
 
 Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no open dataset has); `skp.session_history_unwritable`, with the code and the field §10.4 gives it, when no per-user data directory resolves, and at a start when the session store's folder is there and cannot be read (§13.3). The four `skp.recoverable_record_*` codes are §14.4's and §15's, and this command returns none of them.
