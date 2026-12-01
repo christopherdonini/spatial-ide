@@ -4018,3 +4018,40 @@ Nothing above is edited.
 3. **F2** (Evidence): no test proves the order "the folder names, then this run's names" (ADV-2026-12-01-15 item 5). The read's section 2 proves it by the code. The closing amendment and the gates' run parts cite that section for the order, not K-C47 or K-C48. No row is added.
 4. **The port** (ADV-2026-12-01-15 item 6), once, at ffef215f, with the read's five suites: `recover`, `second-open`, `project`, `reopen` and `admission-remediation`; the webview's two cache folders emptied first under ADV-2026-12-01-16 item 2.
 5. **CI at ffef215f**, read from the pull request's checks: every check passed but the macOS L1 job, which was cancelled after about fifteen minutes with no runner assigned and no step run, as on both runs at cc33d793. It is no test result. To the advisor with the merge request.
+
+## Amendment 65 — 2026-12-01 — the custodian's: ADV-2026-12-01-19 filed (F1's words, F2, the port's five suites with `recover` first); the caches emptied; E-RECOVER's mutation declared; the P6 list; the tester and the worker dispatched
+
+*No class. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-19-recover-f1-a-source-comment-in-skp-v0-f2-stands-the-port-five-suites-recover-first.md`.
+2. **F1** (its item 1): one source comment in SKP-V0, in the advisor's words. The line is the ruling's fence line, copied to the worker's folder as `D:/wt-data/recov-f1/f1-line.txt`, 763 bytes, sha256 46d479d3f52f6def3562795f45491f50a6cfb160b3e2287b8bb5636fa29bb81e.
+   - One worker places it in a second checkout of the branch, `D:/wt/recov-f1`, detached at ffef215f, in one commit of words alone, and pushes it. Nothing gates it again; the reviewer's run part reads it against the fence.
+   - The ruling's place for it, or the list's last bullet if the empty lines would split the list: the worker decides by CommonMark and says so before the commit.
+   - §2.11's protocol group is 325 at ffef215f, against its figure of 335. This commit adds 2 or 3 lines.
+3. **F2** (its item 2) stands as Amendment 64 item 3 has it.
+4. **The P6 list** (its item 1, with ADV-2026-12-01-15 item 8), among this piece's P6 drafts (§2.8):
+   - R-S1's heading for the case F1 names: a record of this run's own that its save failed to remove, listed at a start after a reload;
+   - from the node `recovery-candidate-check-reads-this-runs-record-as-locked`: the message of `recoverable_record_locked` and its comment in `protocol/skp/src/v0/error.rs`, the page's guidance for that code, and the architect's read's note on that message's words at the twin check.
+5. **The caches** (ADV-2026-12-01-16 item 2, under ADV-2026-12-01-05 item 2's conditions), by the custodian at 2026-12-01T15:25:00Z:
+   - the conditions: no app process, no webview process of the app, no LISTENING row on 5180 or 9223, and no file in the port folder;
+   - a listing of `Default` by names alone;
+   - `Default/Code Cache` and `Default/Cache` under the app's webview folder removed by literal paths, exit 0, both gone after;
+   - C: 41417 MB before and 41479 MB after.
+6. **The port** (its item 4), once, at ffef215f. It started before F1's commit, so the reviewer's run part says that commit changes no line a suite runs. The order replaces Amendment 64 item 4's:
+   1. `recover`, alone and whole: RUN-1, RECOVER and DISCARD. One warm-up is allowed. A red or a VOID stops the run and goes to the advisor. A start that ends with no step line is a VOID here: the ruling governs, not Amendment 39 item 6's single repeat.
+   2. E-RECOVER's mutation, once (item 7 below).
+   3. `second-open`, `project`, `reopen` and `admission-remediation` (`npm run e2e:admission`).
+   - The tester reads C: and D: at each boundary. Under a floor, the run stops there.
+7. **E-RECOVER's mutation**, declared before its run. The form's row names it: the shell applies no returned steps.
+   - **The place:** in `frontends/shell/src/App.tsx`, the first line of `handleRecovered`'s body. Old occurs once at ffef215f.
+   - **Old:** `(next: Admitted | null, recovery: Recovery, fileName: string): void => {`
+   - **New:** `(next: Admitted | null, recovery: Recovery, fileName: string): void => { recovery = { ...recovery, steps: [] };`
+   - **Expected:** exit 1; RUN-1 passes; RECOVER fails at `e2e/recover.mjs`'s read-back of the filter and the fill colour, whose message begins `the recovered workspace is not the filter and fill colour of the killed run`.
+   - Green, or red anywhere else first, stops the run and goes to the advisor.
+   - The file is restored to ffef215f's blob, checked by sha256, before the next suite. The run's kept store stays.
+8. **Dispatched:**
+   - the tester, for the port, at 2026-12-01T15:34:58Z. Its logs go in `D:/wt-data/recov/port-1201`.
+   - the worker, for F1, at 2026-12-01T15:34:58Z.
+   - That is two agents, none of them Opus.
+9. **The macOS job** (its item 5): run again when runners come back. If none on this branch gets a runner by tomorrow's daily batch, it goes to the advisor.
+10. **Next:** the two reports. Then the closing records: the closing amendment and both run parts, citing the second pass's narrow read, section 2, for the order (F2).
