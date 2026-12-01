@@ -655,6 +655,16 @@ async function stepTextid(page, consoleHandle) {
       throw new Error(`TEXTID' ${stepId}: the choice's label was ${JSON.stringify(shown.last.label)}, expected ${JSON.stringify(ROW_POSITION_LABEL)}`);
     }
     // E-2: the page still shows the summary of the open before this one until that open's close; the close is waited for before the summary is read.
+    if (waitForClose) {
+      // E-N1: the closes known before the click are read only once the Console is expanded, as `openAnotherAndWaitForClose` reads them.
+      await readConsoleRows(page); // expands the Console; the rows are read again once it has
+      const expanded = await waitForCondition(
+        () => page.evaluate(() => document.querySelector(".console-disclosure")?.getAttribute("aria-expanded") ?? null),
+        (v) => v === "true",
+        10_000
+      );
+      if (!expanded.ok) throw new Error(`TEXTID' ${stepId}: the Console never expanded within 10s, so the closes before the click could not be read (last aria-expanded: ${JSON.stringify(expanded.last)})`);
+    }
     const known = waitForClose ? (await readConsoleRows(page)).filter((row) => row.header === "close_dataset").map((row) => row.request) : [];
     await page.evaluate(() => document.querySelector(".admission-row-position-choose").click());
     if (waitForClose) {
