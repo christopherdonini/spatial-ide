@@ -155,7 +155,7 @@ fn tier_run() -> &'static TierRun {
 /// skipped; a run that has exited has released it, so its folder and lock file are removed. No age,
 /// clock or process-liveness test is involved.
 #[cfg(windows)]
-fn take_folder_and_sweep(runs: &Path, root: &Path, id: u32) -> std::fs::File {
+pub fn take_folder_and_sweep(runs: &Path, root: &Path, id: u32) -> std::fs::File {
     use std::os::windows::fs::OpenOptionsExt;
     std::fs::create_dir_all(runs).expect("create the tier runs folder");
     let own = std::fs::OpenOptions::new()
