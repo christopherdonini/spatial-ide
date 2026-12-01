@@ -4008,3 +4008,13 @@ Nothing above is edited.
 2. **The counts** at the head, by the worker's run of `git diff --numstat 97e2156d...HEAD` (Amendment 62 item 3): kernel product 1,605 of 1,620; kernel tests 1,454 of 1,510; protocol 325 of 335; shell product 399 of 528; shell tests 503 by §2.11's list and 521 on the larger count, of 550. The two shell groups took 16 lines more of the 60.
 3. **The proofs:** M-S12a turned S-12a red and M-S12b turned S-12b red, once each; `npx vitest run src/project/RecoveryOffer.test.tsx` and `npm run verify` from frontends/shell ran green at the head.
 4. **Next** (Amendment 62 item 5): the reviewer's narrow read of the pass, d59ac680 to ffef215f; then the port, once, at the head that holds both passes.
+
+## Amendment 64 — 2026-12-01 — the custodian's: the reviewer's narrow read of the second pass filed; its two findings placed; the port's five suites
+
+*No class. Nothing above is edited.*
+
+1. **The read** is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-second-pass-at-ffef215f-reviewer-narrow-read.md`: the three reds and the four mutants certain; the locks sound; one line per offer; the words equal; the counts right; the posture "changes nothing" three times; two findings, none stopping the port.
+2. **F1** (Documentation; must-fix before the merge; does not stop the port): a record that this run's own save failed to remove is listed at a start after a reload, and SKP-V0 §13.3's first sentence is then untrue for it. Its words are SKP-V0's, so they go to the advisor; they are in a commit before the merge request.
+3. **F2** (Evidence): no test proves the order "the folder names, then this run's names" (ADV-2026-12-01-15 item 5). The read's section 2 proves it by the code. The closing amendment and the gates' run parts cite that section for the order, not K-C47 or K-C48. No row is added.
+4. **The port** (ADV-2026-12-01-15 item 6), once, at ffef215f, with the read's five suites: `recover`, `second-open`, `project`, `reopen` and `admission-remediation`; the webview's two cache folders emptied first under ADV-2026-12-01-16 item 2.
+5. **CI at ffef215f**, read from the pull request's checks: every check passed but the macOS L1 job, which was cancelled after about fifteen minutes with no runner assigned and no step run, as on both runs at cc33d793. It is no test result. To the advisor with the merge request.
