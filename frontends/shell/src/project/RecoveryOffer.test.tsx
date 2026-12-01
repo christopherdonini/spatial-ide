@@ -252,4 +252,17 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
     expect(mocks.logs, "one refused list writes one line").toEqual([{ level: "recover-list-refused", message: "skp.session_history_unwritable: m" }]);
     expect(container.textContent, "no text").toBe("");
   });
+
+  // S-12b (ADV-2026-12-01-17 item 6, Amendment 61 item 3). RECORDED MUTATION for M-S12b: the refused branch of the list's effect returns first when the offer is no longer mounted (`!current ||` before the `instanceof` test). Expected failure: S-12b, at its logs equality (no line).
+  it("an_offer_unmounted_before_its_list_is_refused_logs_one_line", async () => {
+    let refuse: (e: unknown) => void = () => undefined;
+    mocks.list = () => new Promise<ListRecoverableResponse>((_resolve, reject) => { refuse = reject; });
+    await mount();
+    expect(mocks.listed, "the list is asked for once and is not answered yet").toEqual([null]);
+    await act(async () => root.render(null));
+    expect(mocks.logs, "nothing is logged while the list is pending").toEqual([]);
+    await act(async () => refuse(refusal("skp.session_history_unwritable", "m")));
+    await settle();
+    expect(mocks.logs, "one refused list writes one line, though its offer is gone").toEqual([{ level: "recover-list-refused", message: "skp.session_history_unwritable: m" }]);
+  });
 });
