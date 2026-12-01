@@ -37,3 +37,17 @@ Out-of-scope: ADR none; security none -- test code only, the standard library, n
    - The pull request run 46623363704: its first attempt's macOS job was cancelled with no step run; the custodian re-ran it at 2026-12-01T10:56:35Z (date -u, the hold note), and its attempt 2 is green on all three.
    - Every check on the pull request passes at the head: 20 checks over 12 runs (46622772059, 46622772091, 46622772169, 46622772190, 46622772198, 46623363697, 46623363704, 46623363728, 46623363754, 46623363819, 46623363988, 46623364025), each read at this head with conclusion success.
 4. **Next:** the pull request's body, the pull request out of draft, and the merge request to the advisor, naming the two open points of item 1.
+
+## Amendment 2 — 2026-12-01 — the custodian's: merged; the open points ruled; main's runs; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 376 is merged at its head 264f11c58d607bb8d0e8cde15c73d8d63bf9fc22 by the merge commit 1efdcaf88fe9b56e0c2679090407dbbf6b18caba, by GitHub, at 2026-12-01T11:43:58Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-376-264f11c58d60.md`, and ruling ADV-2026-12-01-13, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-13-pr-376-merged-the-caller-rule-and-tests-folders-two-runs-on-one-build-folder-stand.md`.
+2. **The gate's two open points are ruled** by ADV-2026-12-01-13 items 1 and 2. The caller rule does not reach the new visibility of a function under a crate's `tests/` folder, and that holds for nothing else. Two processes of the one test binary on one build folder stand as they are; that would be the first candidate cause if one of the three tests is ever red in that case.
+3. **Main's runs** (its item 3).
+   - At the merge commit, success: Product CI — Rust workspace 46639271482, Ported notices 46639271581, Product CI — shell 46639271628, Rust fmt 46639271801, Exposure scan 46639271921.
+   - At the merge commit, failure: Governance CI — plan, queue, site 46639271771 and Pages — plan, site, deploy 46639271566. Each failed on one verify:plan issue, by its failed log: this node's status was still in-progress after the merge.
+   - The node was set done at cd0da6fc9dab28557881e74a064712c448e26744, a records commit, where each run ended in success: Exposure scan 46643552818, Governance CI — plan, queue, site 46643552879, Pages — plan, site, deploy 46643552921, Ported notices 46643553236.
+   - Reported to the advisor as logged at 2026-12-01T12:15:30Z (date -u, the hold note), with no revert proposed: the red was the record, not the merged code. ADV-2026-12-01-14, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-14-main-red-after-pr-376-on-a-plan-record-no-revert-open-nodes-and-merge-requests-from-now.md`, rules no revert; the finding's node, main-red-at-1efdcaf8-verify-plan-sweep-node-in-progress-after-its-merge, is opened and closed in this filing.
+4. **The closing records** (its item 4), by literal paths, as logged at 2026-12-01T12:16:03Z: the worktree D:/wt/sweep, with its branch kept; its target D:/wt-targets/sweep; the reader D:/wt/read-1201f and its target D:/wt-targets/read-1201f. The logs under D:/wt-data/sweep are kept.
+5. **The node is done** in PLAN.yaml, with evidence `{pr: 376}`.

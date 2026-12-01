@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T11:55:21.929Z",
-  "plan_hash": "74a0bd887021e1b0b9ca07505a275aa4e7ee33a0f116bb4d23e1a658c3b66969",
+  "generated_at": "2026-12-01T12:19:35.553Z",
+  "plan_hash": "22e4f4ae9a90ebebd0794b67ac91d2393bb54128b3b50fcdc777e31e1f2a5e37",
   "priorities_approved": true,
   "next": {
     "id": "large-utf8-and-utf8-view-attribute-columns",
@@ -1087,14 +1087,14 @@
         "minutes": 0
       },
       "evidence": {
-        "pr": 370
+        "branch": "cut/b2-piece-1c-step-3-recovery-offer"
       },
       "dates": {
         "opened": "2026-12-01",
         "done": null
       },
       "summary": "CAUSE NAMED 2026-12-01 by the deciding run (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-deciding-run-tester-high-report.md) under ADV-2026-12-01-09 item 4: two start listings of one run, in a development build, read each other's lock as another run's, in the product. The correction's route is the recovery form's Amendment 54 (class 9): the architect's consult, then one worker with K-C44 and S-12 red first. Before: OPENED 2026-12-01 by the advisor's ruling ADV-2026-12-01-08 item 1 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-08-recover-red-on-its-first-run-a-finding-the-reviewers-diagnosis-the-removal-after-one-check-the-sweep-starts.md), under the human's message of 2026-11-22, as the finding of the red in the series from suite 3 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-from-suite-3-at-2b18cdad-tester-report-recover-red.md). The failing assertion is the step RECOVER of frontends/shell/e2e/recover.mjs at 2b18cdad. The reviewer reads only, and first says which store the listing read at the second start; then the cause as product, suite or set-up, with the named candidates ruled in or out (item 2). Then the advisor rules the correction and what runs (item 3). recover is not started again until its cause is named; no retry, sleep, longer bound or skip is a correction.",
-      "evidence_label": "PR #370"
+      "evidence_label": "branch `cut/b2-piece-1c-step-3-recovery-offer`"
     },
     {
       "id": "property-testing-trial-proptest-and-fast-check",
