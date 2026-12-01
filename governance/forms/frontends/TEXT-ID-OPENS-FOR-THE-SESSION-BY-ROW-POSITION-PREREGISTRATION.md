@@ -1164,3 +1164,16 @@ Nothing above is edited.
 2. **The narrow read** of that merge, by the reviewer, is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-merge-00159bd8-reviewer-narrow-read.md`. It held. The merge brought the route's commit only: three files, comment, doc and walkthrough lines, none of them executable. This piece's own diff is unchanged. The posture changes nothing for (a), (b) and (c). It has no finding.
    - So the series at b7a3dae6 (Amendment 21) stands for 00159bd8.
 3. **Next:** the run part of each gate at 00159bd8, reading the correction (Amendment 20 item 5), the series (Amendment 21), and this merge with its narrow read.
+
+---
+## Amendment 23 — 2026-12-01 — the custodian's: the architect's run part at 00159bd8, BLOCK
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** at 00159bd8a3234a23e029347b43d466f43594ccd0 gave BLOCK, the gate log's row for this node, architect, attempt 4. Its report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-build-gate-architect-run-part.md`.
+   - The corrections settle. The merge changes nothing. §9 and §10 stand. The posture changes nothing for (a), (b) and (c).
+   - E-R1 (Evidence, blocking; test code, no product code): two checks of `TEXTID'`, at (a) that no candidate is listed and at (d) that no declaration form is offered, read an element that renders only in the admitted state. Neither can fail in the refused state where the step runs it, so §4's E-1 rows (a) and (d) on those points were not observed. The product property stands on S-T4 and the code.
+   - The report gives the correction and one re-run of E-1 at the port. It names two choices for the advisor: whether a mutation run is owed, and whether the claims are instead reduced to what the step checks.
+   - D-R1 and D-R2 (Documentation, unruled words, no code): the step's comment on the packaged build, and the README's sentence on M-25, each with an Old and New pair.
+   - D-R3 (Documentation, record): the closing amendment records the file over §7's ceiling as class 8, with §7 not edited, and carries D2's two ranges.
+2. **Next:** the reviewer's run part at 00159bd8 is running. Then both run parts' findings go to the advisor together, before any correction, because E-R1 names choices that are the advisor's.
