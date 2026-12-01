@@ -3757,3 +3757,36 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+---
+
+## Amendment 52 — 2026-12-01 — the custodian's: the series from suite 3 ended with 24 green and recover red on its first run, a finding; ADV-2026-12-01-08; the diagnosis; the removal
+
+*References only. Nothing above is edited.*
+
+1. **The series from suite 3** at 2b18cdad ended. Its tester's report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-from-suite-3-at-2b18cdad-tester-report-recover-red.md`.
+   - 24 suites are green, two of them from the first part, and both instruments exited 0.
+   - `recover` (E-RECOVER) is red, on its first run on record. It is not void: it printed its step lines and ran once.
+   - conditions, conditions-baseline and colour-refill were not run, under ADV-2026-11-30-25 item 5.
+2. **C:** stayed above its floor of 40960 MB at every boundary. It read 41457 MB at the start, 41337 MB at its lowest (after source-watch-idle) and 41343 MB at the end. D: went from 39886 to 37320 MB. The report gives each boundary.
+3. **The red is a finding** (ADV-2026-12-01-08 item 1, under the human's message of 2026-11-22, `state/directives/2026-11-22-the-humans-message-the-idle-time-work-flaky-tests-are-findings-the-cancel-node-subagent-compaction-guardian-and-monitor-a-property-testing-trial.md`).
+   - The test: `frontends/shell/e2e/recover.mjs`, its step RECOVER, at 2b18cdad.
+   - The failing assertion, as printed: `[RECOVER] FAIL (40830ms): no .recovery-entry-text appeared at start`.
+   - The evidence: the report above; the logs rs-37-* in D:/wt-data/recov/rs2-1201; the suite's kept store `<temp>\spatial-recover-1btsO7`.
+   - The investigation node: recovery-offer-recover-red-at-2b18cdad. Its ledger entry is 1201aa.
+   - `recover` is not started again until its cause is named. No retry, sleep, longer bound or skip is a correction. DISCARD and E-RECOVER's mutation are still owed (its item 3).
+4. **To the advisor** as a red before any second start, sent as logged at 2026-12-01T09:38:05Z (the hold note). The ruling ADV-2026-12-01-08 is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-08-recover-red-on-its-first-run-a-finding-the-reviewers-diagnosis-the-removal-after-one-check-the-sweep-starts.md`.
+5. **The diagnosis** (its item 2): the reviewer (claude-opus-5-5), reading only, at 2b18cdad, dispatched as logged at 2026-12-01T09:44:04Z (the hold note). Its report path is `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-reviewer-diagnosis.md`.
+6. **The removal** (ADV-2026-12-01-06 item 1; ADV-2026-12-01-08 item 4), by the custodian, in the main session:
+   - The check first: the recover run's log names a store at each of its two launches, and both lines name `spatial-recover-1btsO7`. That folder stays until the red is closed.
+   - From 2026-12-01T09:44:48Z to 2026-12-01T09:44:49Z, with no app process and no LISTENING row on 5180 or 9223, these went by literal paths under <temp>, each with exit code 0:
+     - the series' 19: `spatial-store-9btxwA`, `spatial-store-Bbtcrr`, `spatial-store-BkzY0I`, `spatial-store-FNcHUy`, `spatial-store-H1KKFZ`, `spatial-store-J30S8D`, `spatial-store-Oo1oIS`, `spatial-store-PF5IFV`, `spatial-store-RqHhLs`, `spatial-store-Rz3xxr`, `spatial-store-bolIHR`, `spatial-store-dM60oC`, `spatial-store-drSk3i`, `spatial-store-irc5rK`, `spatial-store-jMlEcg`, `spatial-store-nieKyr`, `spatial-store-p5YdnT`, `spatial-store-sDq9q2`, `spatial-store-u5nCxM`;
+     - `spatial-store-lModJx`, from the second start.
+   - The store node's six were already absent: `spatial-store-1jRxLg`, `spatial-store-aa3UsD`, `spatial-store-Uh2P6f`, `spatial-store-RUIzM3`, `spatial-store-MiLgG9`, `spatial-store-HgIlqY`.
+   - C: read 41339 MB before and 41340 MB after.
+   - The publish suite's outputs under the worktree's `target` folder may go now that this report is filed, if no record cites a file among them.
+7. **Next:** the reviewer's diagnosis, then the advisor (its item 3).
+
+Read the last amendment first.
+
+Nothing above is edited.

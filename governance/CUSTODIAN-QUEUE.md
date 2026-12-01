@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `e1af18883a7feb00ab467d25ed9f568e9d94a248f9a7cfe3404f6d2d0069dbfa`) at `2026-12-01T06:03:00.538Z`.
+Generated from `PLAN.yaml` (sha256 `1cca7ae277a996536a2cef0d712e66be8c1bb10527e40a11692d4ed9b899ca1c`) at `2026-12-01T09:49:05.071Z`.
 
 ## 1. Next
 
@@ -69,6 +69,7 @@ Generated from `PLAN.yaml` (sha256 `e1af18883a7feb00ab467d25ed9f568e9d94a248f9a7
 - **command-bar-enter-after-an-applied-result** — An Enter that lands after an applied filter result and before its render puts the applied text back in the command bar, can show the busy line with nothing pending, and leaves later presses refused (the held-Enter finding, ADV-2026-11-23-11 item 5) — evidence: branch `cut/command-bar-enter-after-applied`
 - **reload-ends-the-old-pages-opens** — A reload of the main window ends the old page opens, so the project the old page saved or reopened opens again with no lock refusal (finding B of Part AD; ADR-037) — evidence: branch `cut/reload-ends-the-old-pages-opens`
 - **a-second-save-is-announced** — A second save of the project is announced: its notice is a new element and carries the save time, and something true on the screen differs from the last save (finding A of Part AD) — evidence: branch `cut/a-second-save-is-announced`
+- **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: PR #370
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
 ## 6. Proposed / unscheduled

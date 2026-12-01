@@ -8196,3 +8196,20 @@ nodes:
     entries: []
     summary: "MERGED 2026-12-01 as PR 375 at 4f875ee7 by the merge commit 9430ef4c, by GitHub, on the advisor's MERGE verdict (state/consults/merge-checks/PR-375-4f875ee7cdd9.md) and ruling ADV-2026-12-01-01 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-01-pr-375-merged-console-runs-again-recovery-goes-on-only-a-starting-suite-sets-the-starter-store-two-s3-items.md); the form's Amendment 5. Before: OPENED 2026-12-01 by the advisor's ruling ADV-2026-11-30-25 item 2 (state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-25-console-regress-red-since-pr-374-fixed-first-in-a-piece-of-its-own-the-recovery-offers-series-waits.md), on the narrow read's F1 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-e164b31a-reviewer-narrow-read.md): test code only, on main as its base; ahead of each series on a tree that holds 9295f1be, and its merge request does not wait for PR 363. The five-line form, the reviewer alone; the gate says the posture's three sentences. The word SPATIAL_E2E_OWN_STORE is not used for it. F2 and F3 of the narrow read go in as unruled words its reviewer checks (item 4). At the port: console once, whole, at the piece's head. The recovery offer's series waits for it (item 3)."
     dates: {opened: 2026-12-01, done: 2026-12-01}
+  - id: recovery-offer-recover-red-at-2b18cdad
+    title: "recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1)"
+    kind: task
+    lane: shell
+    phase: prototype
+    status: in-progress
+    order: null
+    depends_on: [b2-piece-1c-step-3-recovery-offer]
+    needs_human: {kind: none, minutes: 0}
+    gate: governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md
+    evidence: {pr: 370}
+    budget_minutes: 60
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "OPENED 2026-12-01 by the advisor's ruling ADV-2026-12-01-08 item 1 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-08-recover-red-on-its-first-run-a-finding-the-reviewers-diagnosis-the-removal-after-one-check-the-sweep-starts.md), under the human's message of 2026-11-22, as the finding of the red in the series from suite 3 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-from-suite-3-at-2b18cdad-tester-report-recover-red.md). The failing assertion is the step RECOVER of frontends/shell/e2e/recover.mjs at 2b18cdad. The reviewer reads only, and first says which store the listing read at the second start; then the cause as product, suite or set-up, with the named candidates ruled in or out (item 2). Then the advisor rules the correction and what runs (item 3). recover is not started again until its cause is named; no retry, sleep, longer bound or skip is a correction."
+    dates: {opened: 2026-12-01, done: null}
