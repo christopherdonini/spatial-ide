@@ -626,13 +626,13 @@ async function stepDeclareSession(page, consoleHandle) {
 
 /**
  * `TEXTID'` (E-1 of `text-id-opens-for-the-session-by-row-position`): the choice to open a file whose own `id` column cannot serve by row position, through the real DOM.
- * (a) `text-id-no-integer-refused.parquet` (a text `id` and no other integer column) refuses as `engine.identity_unusable` with no candidate to declare; the choice (S-1)
+ * (a) `text-id-no-integer-refused.parquet` (a text `id` and no other integer column) refuses as `engine.identity_unusable` with the declaration form on the page and no candidate under the panel; the choice (S-1)
  * is offered; a click opens the file on the session tier, the summary shows S-3 beside the engine's statement, features draw, and the filter `id = 'key-1'` is refused as
  * `skp.filter_identity_alias_ambiguous`. (d) The project is saved to a scratch folder: `project.spatial` on disk holds `"identity": null` and no `set_aside` member. The saved
  * open of (a) is still in the window and the kernel holds the project it wrote, so before the reopen the step opens `no-id-column.parquet` (it admits) and waits, through
- * `openAnotherAndWaitForClose`, for the close of (a)'s open; the reopen is made once and is not retried. It is then refused for the same `id`, only the choice is offered, and a click opens it with S-3. (b) `dupkey-refused.parquet` (a repeated `id`) is offered the choice and,
- * chosen, opens. (c) `no-id-column.parquet` opens with no choice offered and no S-3. Every button is the page's own and is clicked, never `openPath` with an option, so the
- * click that sets the choice is the one the user makes. This step is written to be run on the packaged build; the 180 s bounds are harness bounds, not durations.
+ * `openAnotherAndWaitForClose`, for the close of (a)'s open; the reopen is made once and is not retried. It is then refused for the same `id`; once the choice's button is present no declaration form is under the panel, and a click opens it with S-3. (b) `dupkey-refused.parquet` (a repeated `id`) is offered the choice and,
+ * chosen, opens; after the click the step waits for the new `close_dataset` row at `ok` (the close of (d)'s open) before it reads the summary, once and with no retry. (c) `no-id-column.parquet` opens with no choice offered and no S-3. Every button is the page's own and is clicked, never `openPath` with an option, so the
+ * click that sets the choice is the one the user makes. The suite launches the app through `tauri dev` unless it attaches to a running one, so the step runs on a dev build; the packaged build is the operator's Part. Its bounds are harness bounds, not durations.
  */
 async function stepTextid(page, consoleHandle) {
   const readSummary = () =>
@@ -648,13 +648,26 @@ async function stepTextid(page, consoleHandle) {
       return button === null ? null : { label: button.textContent?.trim() ?? null, disabled: button.disabled };
     });
   /** The choice is offered with S-1's words; a click on it is the user's act. Waits for the summary to carry S-3 and for the canvas to draw. */
-  async function choose(stepId) {
+  async function choose(stepId, waitForClose = false) {
     const shown = await waitForCondition(offered, (v) => v !== null && !v.disabled, 10_000);
     if (!shown.ok) throw new Error(`TEXTID' ${stepId}: the choice was not offered within 10s (last: ${JSON.stringify(shown.last)})`);
     if (shown.last.label !== ROW_POSITION_LABEL) {
       throw new Error(`TEXTID' ${stepId}: the choice's label was ${JSON.stringify(shown.last.label)}, expected ${JSON.stringify(ROW_POSITION_LABEL)}`);
     }
+    // E-2: the page still shows the summary of the open before this one until that open's close; the close is waited for before the summary is read.
+    const known = waitForClose ? (await readConsoleRows(page)).filter((row) => row.header === "close_dataset").map((row) => row.request) : [];
     await page.evaluate(() => document.querySelector(".admission-row-position-choose").click());
+    if (waitForClose) {
+      const closed = await waitForCondition(
+        async () => (await readConsoleRows(page)).find((row) => row.header === "close_dataset" && row.outcome === "ok" && !known.includes(row.request)),
+        (row) => row !== undefined,
+        CLOSE_ROW_TIMEOUT_MS,
+        250
+      );
+      if (!closed.ok) {
+        throw new Error(`TEXTID' ${stepId}: no new close_dataset row at ok appeared in the Console within ${CLOSE_ROW_TIMEOUT_MS}ms of the click, its request not among the ${known.length} read before it`);
+      }
+    }
     const opened = await waitForCondition(readSummary, (v) => v.text !== null && v.text.includes(SET_ASIDE_CHOICE_LINE), 120_000);
     if (!opened.ok) throw new Error(`TEXTID' ${stepId}: the summary never carried the line "${SET_ASIDE_CHOICE_LINE}" within 120s (last: ${JSON.stringify(opened.last)})`);
     if (opened.last.rows["Session identity"] !== SESSION_IDENTITY_STATEMENT) {
@@ -664,14 +677,16 @@ async function stepTextid(page, consoleHandle) {
     const frac = fractionOf(await page.evaluate(() => window.__SPATIAL_E2E__.capturePixels()));
     if (frac <= 0.02) throw new Error(`TEXTID' ${stepId}: canvas non-background fraction ${(frac * 100).toFixed(2)}% <= 2% after the choice`);
   }
-  const noCandidates = () => page.evaluate(() => document.querySelectorAll(".admission-declare-identity .identity-declaration-candidate").length);
+  const underPanel = (selector) => page.evaluate((s) => document.querySelectorAll(`.admission-panel ${s}`).length, selector);
 
   // (a) the refusal, the choice, the open, and the filter naming `id`.
   const refusal = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE_TEXT_ID_NO_INTEGER);
   if (refusal.kind !== "refused" || refusal.code !== "engine.identity_unusable") {
     throw new Error(`TEXTID' (a): expected {kind:"refused", code:"engine.identity_unusable"}, got ${JSON.stringify(refusal)}`);
   }
-  if ((await noCandidates()) !== 0) throw new Error("TEXTID' (a): the refusal listed a candidate column; the file has no other integer column");
+  const formShown = await waitForCondition(() => underPanel(".identity-declaration-form"), (n) => n > 0, 10_000);
+  if (!formShown.ok) throw new Error(`TEXTID' (a): the refusal's declaration form was not on the page within 10s (last count: ${JSON.stringify(formShown.last)})`);
+  if ((await underPanel(".identity-declaration-candidate")) !== 0) throw new Error("TEXTID' (a): the refusal listed a candidate column; the file has no other integer column");
   await choose("(a)");
   const filtered = await page.evaluate(() => window.__SPATIAL_E2E__.queryWithFilter("id = 'key-1'"));
   if (filtered.kind !== "refused" || filtered.refusal.code !== "skp.filter_identity_alias_ambiguous") {
@@ -692,7 +707,9 @@ async function stepTextid(page, consoleHandle) {
     await openAnotherAndWaitForClose(page, "TEXTID' (d)", FIXTURE_NO_ID_COLUMN);
     const reopened = await withTimeout(page.evaluate((f) => window.__SPATIAL_E2E__.e2eOpenProjectFolder(f), folder), 120_000, "e2eOpenProjectFolder");
     if (reopened !== "engine.identity_unusable") throw new Error(`TEXTID' (d): the reopen answered ${JSON.stringify(reopened)}, expected "engine.identity_unusable"`);
-    if ((await noCandidates()) !== 0) throw new Error("TEXTID' (d): the reopen's refusal opened a declaration form; only the choice is offered");
+    const choiceShown = await waitForCondition(offered, (v) => v !== null, 10_000);
+    if (!choiceShown.ok) throw new Error(`TEXTID' (d): the reopen's refusal did not render the choice's button within 10s (last: ${JSON.stringify(choiceShown.last)})`);
+    if ((await underPanel(".identity-declaration-form")) !== 0) throw new Error("TEXTID' (d): the reopen's refusal opened a declaration form; only the choice is offered");
     await choose("(d)");
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -703,7 +720,7 @@ async function stepTextid(page, consoleHandle) {
   if (dup.kind !== "refused" || dup.code !== "engine.identity_unusable") {
     throw new Error(`TEXTID' (b): expected {kind:"refused", code:"engine.identity_unusable"}, got ${JSON.stringify(dup)}`);
   }
-  await choose("(b)");
+  await choose("(b)", true);
 
   // (c) a file with no `id` column is on the session tier with no choice offered and no S-3.
   const plain = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE_NO_ID_COLUMN);
@@ -712,7 +729,7 @@ async function stepTextid(page, consoleHandle) {
   if (!summary.ok) throw new Error(`TEXTID' (c): no "Session identity" row equal to the engine's statement (last: ${JSON.stringify(summary.last)})`);
   if (summary.last.text.includes(SET_ASIDE_CHOICE_LINE)) throw new Error("TEXTID' (c): the summary shows S-3 for a file whose choice was never made");
   if ((await offered()) !== null) throw new Error("TEXTID' (c): the choice was offered beside an admission");
-  return `(a) text-id-no-integer-refused.parquet: refused with no candidate, the choice offered and clicked, opened with S-3, drawn, the filter naming id refused as skp.filter_identity_alias_ambiguous; (d) project.spatial holds "identity": null and no set_aside, another file opened and the close of (a)'s open seen, the reopen refused with only the choice, opened with S-3 on a click; (b) dupkey-refused.parquet opened by the choice; (c) no-id-column.parquet opened with no choice and no S-3`;
+  return `(a) text-id-no-integer-refused.parquet: refused with the declaration form on the page and no candidate under the panel, the choice offered and clicked, opened with S-3, drawn, the filter naming id refused as skp.filter_identity_alias_ambiguous; (d) project.spatial holds "identity": null and no set_aside, another file opened and the close of (a)'s open seen, the reopen refused with the choice's button present and no declaration form under the panel, opened with S-3 on a click; (b) dupkey-refused.parquet opened by the choice after the close of (d)'s open was seen; (c) no-id-column.parquet opened with no choice and no S-3`;
 }
 
 /**
