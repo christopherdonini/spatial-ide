@@ -13,10 +13,10 @@
 //!   makes a read through any other handle fail). A record whose lock a probe finds held is never
 //!   offered, read or removed. This run's three entry points probe one at a time, under one gate.
 //!   A listing skips by name the records this run holds or is working on, and Recover and Discard
-//!   refuse such a record as unknown. So a lock that a probe meets is another run's, with one
-//!   exception: the candidate check, in a start's dedupe and in Recover's twin check, does not
-//!   look at this run's names. It reads a candidate that this run holds, a project's record with
-//!   the same `locations.json`, as locked. Listing removes nothing.
+//!   refuse such a record as unknown. The candidate check, in a start's dedupe and in Recover's
+//!   twin check, reads this run's names after the `<hex>` names and takes a project's record this
+//!   run holds for no twin, without probing it. A twin that this run holds, which a crash or a
+//!   failed removal inside a save's move can leave, is then not seen. Listing removes nothing.
 //! - **No reply carries a path.** The data's place is read from `locations.json`, and only its last
 //!   name crosses, cut and marked as `open_project`'s `not_found` is.
 //! - **The state lock is never held across a probe, a read, `metadata` or the open.**
@@ -448,11 +448,14 @@ fn hex_folders(root: &Path) -> Option<Vec<(String, u64)>> {
 }
 
 /// The dedupe, once per start, after the walk and while the walk's locks are held: the verdict on
-/// each taken record, in the walk's order. It reads the folder names itself.
-fn dedupe(root: &Path, taken: &[Taken]) -> Vec<Verdict> {
-    let Some(folders) = hex_folders(root) else {
+/// each taken record, in the walk's order. It reads the folder names itself, and then this run's
+/// names under a brief state lock: a `<hex>` folder this run holds is no candidate.
+fn dedupe(root: &Path, taken: &[Taken], state: &Mutex<State>) -> Vec<Verdict> {
+    let Some(mut folders) = hex_folders(root) else {
         return vec![Verdict::Withheld; taken.len()];
     };
+    let held = held_names(&lock(state));
+    folders.retain(|(name, _)| !held.contains(name));
     let verdict = |t: &Taken| {
         let seen = t.seen.as_ref();
         let first = seen.and_then(|s| scan(&s.recovered.lines).first_step);
@@ -578,7 +581,7 @@ impl StepRecorder {
                 if let Some(e) = unreadable {
                     return Err(unreadable_store(e));
                 }
-                let verdicts = dedupe(&self.root, &taken);
+                let verdicts = dedupe(&self.root, &taken, &self.state);
                 more = over;
                 for (t, verdict) in taken.iter().zip(verdicts) {
                     match verdict {
@@ -734,11 +737,13 @@ impl StepRecorder {
     }
 
     /// Step 3a: the dedupe for this record alone, its names read after its lock. A twin is
-    /// `unknown`; a candidate whose lock is held, by another run or by this one, is `locked`; any
-    /// other withheld case, or a dedupe that could not be completed, is `unknown`.
+    /// `unknown`; a project's record this run holds is no candidate; a candidate whose lock is held
+    /// is `locked`; any other withheld case, or a dedupe that could not be completed, is `unknown`.
     fn twin_check(&self, record: &str, seen: &Seen) -> Result<(), SkpError> {
         let first = scan(&seen.recovered.lines).first_step;
-        let folders = hex_folders(&self.root).ok_or_else(|| unknown(record))?;
+        let mut folders = hex_folders(&self.root).ok_or_else(|| unknown(record))?;
+        let held = held_names(&lock(&self.state));
+        folders.retain(|(name, _)| !held.contains(name));
         let locations = seen.locations.as_deref();
         match verdict_of(&self.root, locations, first.as_deref(), &folders) {
             Verdict::Offer => Ok(()),
@@ -1184,7 +1189,7 @@ mod tests {
             .expect("open");
         held.try_lock().expect("the test holds the twin's history");
 
-        let verdicts = dedupe(&root, &walked.taken);
+        let verdicts = dedupe(&root, &walked.taken, &r.recorder.state);
         assert_eq!(verdicts, [Verdict::Locked]);
         drop(held);
     }
@@ -1254,11 +1259,14 @@ mod tests {
     }
 
     /// The tests below look at the process's gate, so they run one at a time: a test that finds the
-    /// gate taken must find it taken by its own call.
+    /// gate taken must find it taken by its own call. No other test in this crate's unit tests calls
+    /// `list_recoverable`, `recover_session` or `discard_recoverable`; one that does must take this
+    /// lock too, or these tests' reds and their checks that the gate is free stop being certain.
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
-    /// How long a test waits to see its call take the gate. A call that takes it does so at once, so
-    /// the wait ends at once; it runs out only when the call never takes the gate.
+    /// How long a test waits to see its call take the gate. In the build under test the call takes it
+    /// as soon as its thread runs, so the wait ends then; it runs out when the call does not take the
+    /// gate, or when the call's thread does not reach the gate within this bound.
     const SEEN_WITHIN: Duration = Duration::from_secs(10);
 
     fn gate_is_taken() -> bool {
@@ -1288,12 +1296,12 @@ mod tests {
         })
     }
 
-    /// **K-C44a** (Amendment 56 item 4). The records a listing probes are held only under the gate: a
-    /// listing takes the gate before it takes the state lock, which it takes before it probes any
-    /// record, and it holds the gate until it returns. The test holds the state lock, so that the
-    /// listing stops there, and finds the gate taken by the listing at that point; then, once the
-    /// listing has returned, finds it free. Both arms are asked: a start's, which walks and
-    /// dedupes, and a project's open's.
+    /// **K-C44a** (Amendment 56 item 4). A listing takes the gate before it takes the state lock,
+    /// which it takes before it probes any record, and the gate is free once the listing has returned.
+    /// The test holds the state lock, so that the listing stops there, and finds the gate taken by the
+    /// listing at that point; then, once the listing has returned, finds it free. It asks a start's
+    /// listing, which walks and dedupes, and a listing with an open that is not a reopen, which probes
+    /// nothing. It does not show that the gate is released only after the probed records are dropped.
     ///
     /// Mutation (M-K44): the gate not taken in `list_recoverable`. Expected failure: this test, at
     /// its first assertion, at each run: the call never takes the gate, so no timing is in it.
