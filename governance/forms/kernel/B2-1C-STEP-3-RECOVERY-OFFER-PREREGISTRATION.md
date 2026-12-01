@@ -3969,3 +3969,18 @@ Nothing above is edited.
 1. **M-K44L** (Amendment 58 item 4), run once by the reviewer, is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-correction-at-d59ac680-reviewer-m-k44l-addendum.md`: under the gate dropped right after the state lock's block in `list_recoverable`, K-C44b went red at round 1 of 200, listing 1. It is evidence and no proof. It was not green, so ADV-2026-12-01-15 item 3's message before the port is not owed. The file is restored at d59ac680's bytes.
 2. **The second pass** (Amendment 58 items 5 to 7, with Amendment 59 item 2) went to one worker-high on d59ac680, as logged at 2026-12-01T13:36:55Z (date -u, the hold note).
 3. **Next:** the worker's report; SKP-V0's sentences on a start and on the order of checks to the advisor before they are committed; then the reviewer's narrow read of the pass; then the port, once.
+
+## Amendment 61 — 2026-12-01 — class 9 under ADV-2026-12-01-17: the shell's part, a refused list logged whether or not its offer is current; ADV-2026-12-01-16's stop at the floor
+
+*Class 9 for items 2 and 3, declared before their code. The rulings' words are in their files. Nothing above is edited.*
+
+1. **Authority:** ADV-2026-12-01-17, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-17-recover-correction-a-refused-list-logged-whether-or-not-current-s-12-gains-a-case.md`, which replaces ADV-2026-12-01-10 item 5 (Amendment 56's shell row); and ADV-2026-12-01-16, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-16-room-on-c-the-floor-stands-caches-before-each-series-main-target-on-three-conditions-webview-form-not-now.md`.
+2. **The shell's part, from now** (ADV-2026-12-01-17 item 6). In `frontends/shell/src/project/RecoveryOffer.tsx`, one refused list of one offer writes one `recover-list-refused` line, whether or not the offer is still mounted when the refusal arrives; in strict mode the two calls of one offer write one line between them. Whether a refusal is logged does not depend on `current`. How is the worker's.
+3. **The rows**, in `frontends/shell/src/project/RecoveryOffer.test.tsx`:
+   - **S-12a** (S-12 as it stands): strict mode with a refused list writes one line.
+   - **S-12b:** an offer unmounted before its list is refused writes one line. Its red at d59ac680 is certain, by the ruling's read, and is run at a named commit before the code.
+   - **M-S12** is restated for the new code, so that each of S-12a and S-12b is red under it or under a mutation of its own (M-S12a, M-S12b).
+   - Both files are on §2.11's list. It is one more commit on the second pass (or in it), before the pass's narrow read; from frontends/shell, `npx vitest run src/project/RecoveryOffer.test.tsx` and `npm run verify` run green after it.
+4. **F1 to F5** stand as Amendment 59 places them (ADV-2026-12-01-17 items 1 to 3).
+5. **At the floor** (ADV-2026-12-01-16 item 6): when C: reads under 40960 MB, no heavy run and no new agent starts, and each running agent stops at its next boundary; work goes on when C: reads above it again.
+6. **Next:** the second pass's report; then the shell's commit under items 2 and 3; then the reviewer's narrow read of the pass; then the port, once.
