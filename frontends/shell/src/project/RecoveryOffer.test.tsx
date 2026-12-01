@@ -6,7 +6,7 @@
  * client. The strings are asserted through `RecoveryOffer.tsx`'s own constants (each is the ruling's text under the P6 mark; the script that copied them compared the bytes).
  */
 
-import { act } from "react";
+import { act, StrictMode } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -235,5 +235,21 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
     await listAs(null);
     expect(mocks.logs, "case 4 logs none").toEqual([]);
     nothingShown();
+  });
+
+  // S-12 (Amendment 54 item 5, ADV-2026-12-01-09 item 5). RECORDED MUTATION for M-S12: the refused branch of the list's effect no longer reads `current`. Expected failure: S-12, at its logs equality (two lines).
+  it("a_refused_listing_mounted_in_strict_mode_logs_one_line", async () => {
+    mocks.list = async () => { throw refusal("skp.session_history_unwritable", "m"); };
+    await act(async () => {
+      root.render(
+        <StrictMode>
+          <RecoveryOffer projectDataset={null} confirmOpen={async () => true} onRecovered={() => undefined} />
+        </StrictMode>
+      );
+    });
+    await settle();
+    expect(mocks.listed, "strict mode runs the effect twice, so the list is asked for twice").toEqual([null, null]);
+    expect(mocks.logs, "one refused list writes one line").toEqual([{ level: "recover-list-refused", message: "skp.session_history_unwritable: m" }]);
+    expect(container.textContent, "no text").toBe("");
   });
 });

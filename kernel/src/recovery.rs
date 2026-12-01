@@ -54,6 +54,15 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// The gate, one for the process: a record's lock is probed, and read through, only under it, so one
+/// run's probes never meet one another's lock and read it as another run's. `list_recoverable`
+/// takes it before the state lock and holds it until its own locks are released; `recover_session`
+/// and `discard_recoverable` take it before their reservation, and the first holds it through the
+/// twin check and not across the open. The order is always the gate, then the state lock. It
+/// touches no lock of another process.
+#[allow(dead_code)]
+static GATE: Mutex<()> = Mutex::new(());
+
 // ---------------------------------------------------------------------------------------------
 // Names and words
 // ---------------------------------------------------------------------------------------------
@@ -1020,6 +1029,7 @@ impl StepRecorder {
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
+    use std::time::{Duration, Instant};
 
     use spatial_engine::fixture::{write_geoparquet, AttributeMode, FixtureSpec};
     use spatial_skp::v0::{OpenDatasetRequest, RecordStepRequest};
@@ -1231,5 +1241,136 @@ mod tests {
             .expect("a new handle")
             .try_lock()
             .expect("the lock is free");
+    }
+
+    /// The tests below look at the process's gate, so they run one at a time: a test that finds the
+    /// gate taken must find it taken by its own call.
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+
+    /// How long a test waits to see its call take the gate. A call that takes it does so at once, so
+    /// the wait ends at once; it runs out only when the call never takes the gate.
+    const SEEN_WITHIN: Duration = Duration::from_secs(10);
+
+    fn gate_is_taken() -> bool {
+        matches!(GATE.try_lock(), Err(std::sync::TryLockError::WouldBlock))
+    }
+
+    /// Runs `call` on a second thread while this thread holds the recorder's state lock, which each
+    /// entry point takes after the gate and none takes before it. The call goes as far as that lock
+    /// and stops there. This thread waits until the gate is taken, lets the call go on and finishes
+    /// it. It gives whether the gate was seen taken, and the call's reply. No product code is
+    /// asked to pause: the stop is the state lock, which the entry points take in any case.
+    fn taken_before_the_state_lock<R: Send>(
+        recorder: &StepRecorder,
+        call: impl FnOnce(&StepRecorder) -> R + Send,
+    ) -> (bool, R) {
+        std::thread::scope(|scope| {
+            let state = lock(&recorder.state);
+            let reply = scope.spawn(|| call(recorder));
+            let until = Instant::now() + SEEN_WITHIN;
+            let mut seen = gate_is_taken();
+            while !seen && Instant::now() < until {
+                std::thread::yield_now();
+                seen = gate_is_taken();
+            }
+            drop(state);
+            (seen, reply.join().expect("the call ends"))
+        })
+    }
+
+    /// **K-C44a** (Amendment 56 item 4). The records a listing probes are held only under the gate: a
+    /// listing takes the gate before it takes the state lock, which it takes before it probes any
+    /// record, and it holds the gate until it returns. The test holds the state lock, so that the
+    /// listing stops there, and finds the gate taken by the listing at that point; then, once the
+    /// listing has returned, finds it free. Both arms are asked: a start's, which walks and
+    /// dedupes, and a project's open's.
+    ///
+    /// Mutation (M-K44): the gate not taken in `list_recoverable`. Expected failure: this test, at
+    /// its first assertion, at each run: the call never takes the gate, so no timing is in it.
+    #[test]
+    fn a_listing_takes_the_gate_before_it_probes_a_record() {
+        let _one = lock(&ONE_AT_A_TIME);
+        let r = rig("k-c44a");
+        let list = |at: Option<DatasetHandle>| {
+            move |recorder: &StepRecorder| {
+                let skp = SKP_VERSION.to_string();
+                recorder.list_recoverable(ListRecoverableRequest { skp, dataset: at })
+            }
+        };
+        let (seen, reply) = taken_before_the_state_lock(&r.recorder, list(None));
+        assert!(
+            seen,
+            "a start's listing takes the gate before the state lock, and so before any probe"
+        );
+        let offered: Vec<String> = reply
+            .expect("a start's listing")
+            .records
+            .into_iter()
+            .map(|e| e.record)
+            .collect();
+        assert_eq!(offered, [r.copy.as_str()]);
+        assert!(!gate_is_taken(), "the gate is free once the start's listing returned");
+
+        let (seen, reply) = taken_before_the_state_lock(&r.recorder, list(Some(r.handle.clone())));
+        assert!(
+            seen,
+            "a project's open's listing takes the gate before the state lock, and so before any probe"
+        );
+        assert!(reply.expect("an open's listing").records.is_empty());
+        assert!(!gate_is_taken(), "the gate is free once the open's listing returned");
+    }
+
+    /// **K-C45** (Amendment 56 item 4). `recover_session` probes the record's lock, reads it and
+    /// checks its twin only under the gate: it takes the gate before its reservation, which takes the
+    /// state lock, and so before the probe. The call is an unsaved record asked for at an open, which
+    /// runs the whole probe section and is then refused as not for that open, before any open is
+    /// made. Same shape as K-C44a.
+    ///
+    /// Mutation (M-K45): the gate not taken in `recover_session`. Expected failure: this test, at
+    /// its first assertion, at each run.
+    #[test]
+    fn recover_takes_the_gate_before_it_probes_the_record() {
+        let _one = lock(&ONE_AT_A_TIME);
+        let r = rig("k-c45");
+        let (record, dataset) = (r.copy.clone(), Some(r.handle.clone()));
+        let (seen, reply) = taken_before_the_state_lock(&r.recorder, move |recorder| {
+            let (skp, cancel_key) = (SKP_VERSION.to_string(), "recover".to_string());
+            recorder.recover_session(RecoverSessionRequest {
+                skp,
+                record,
+                cancel_key,
+                dataset,
+            })
+        });
+        assert!(
+            seen,
+            "Recover takes the gate before its reservation, and so before its probe"
+        );
+        let refused = reply.expect_err("an unsaved record is not for an open");
+        assert_eq!(refused.code, "skp.recoverable_record_not_for_this_open");
+        assert!(!gate_is_taken(), "the gate is free once Recover returned");
+    }
+
+    /// **K-C46** (Amendment 56 item 4). `discard_recoverable` probes the record's lock and removes
+    /// its files only under the gate. Same shape as K-C45; the call discards the copy.
+    ///
+    /// Mutation (M-K46): the gate not taken in `discard_recoverable`. Expected failure: this test,
+    /// at its first assertion, at each run.
+    #[test]
+    fn discard_takes_the_gate_before_it_probes_the_record() {
+        let _one = lock(&ONE_AT_A_TIME);
+        let r = rig("k-c46");
+        let record = r.copy.clone();
+        let (seen, reply) = taken_before_the_state_lock(&r.recorder, move |recorder| {
+            let skp = SKP_VERSION.to_string();
+            recorder.discard_recoverable(DiscardRecoverableRequest { skp, record })
+        });
+        assert!(
+            seen,
+            "Discard takes the gate before its reservation, and so before its probe"
+        );
+        reply.expect("discarded");
+        assert!(!r.root().join(&r.copy).join(HISTORY).exists());
+        assert!(!gate_is_taken(), "the gate is free once Discard returned");
     }
 }

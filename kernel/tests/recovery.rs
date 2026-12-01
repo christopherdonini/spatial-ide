@@ -13,7 +13,7 @@ mod watch_support;
 use std::fs::OpenOptions;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Barrier};
 
 use serde_json::{json, Value};
 use spatial_engine::fixture::{write_geoparquet, AttributeMode, FixtureSpec};
@@ -999,4 +999,44 @@ fn a_start_whose_session_store_cannot_be_read_is_refused_and_one_with_no_store_l
     );
     let l = r.list(None);
     assert_eq!((listed(&l), l.more), (vec![name.as_str()], false), "(4)");
+}
+
+/// **K-C44b** (Amendment 56 item 4), the behaviour beside K-C44a. Two start listings of one run,
+/// through the one recorder the product shares between threads, are released together by a barrier,
+/// over many rounds in one run of this test; each round's two replies offer the record the run does
+/// not hold. The test stops at its first bad round and names it. It is not the row's proof (that is
+/// K-C44a, whose red does not depend on how the threads fall): under the mutation its result is
+/// recorded as it falls. Expected failure under M-K44: this test, at a round when the two listings'
+/// probes meet, if one does.
+#[test]
+fn two_listings_of_one_run_released_together_each_offer_the_record() {
+    const ROUNDS: usize = 200;
+    let s = site("kc44b");
+    let name = crashed(&s, 2);
+    let r = run(&s);
+    let start = || ListRecoverableRequest {
+        skp: SKP_VERSION.to_string(),
+        dataset: None,
+    };
+    for round in 1..=ROUNDS {
+        let released = Arc::new(Barrier::new(2));
+        let listings: Vec<_> = (0..2)
+            .map(|_| {
+                let (recorder, released) = (r.recorder.clone(), released.clone());
+                std::thread::spawn(move || {
+                    released.wait();
+                    recorder.list_recoverable(start())
+                })
+            })
+            .collect();
+        for (n, listing) in listings.into_iter().enumerate() {
+            let reply = listing.join().expect("a listing's thread ends");
+            let said = reply.map(|l| (listed(&l).iter().map(|s| s.to_string()).collect(), l.more));
+            assert_eq!(
+                said,
+                Ok((vec![name.clone()], false)),
+                "round {round} of {ROUNDS}, listing {n}: the record is offered"
+            );
+        }
+    }
 }
