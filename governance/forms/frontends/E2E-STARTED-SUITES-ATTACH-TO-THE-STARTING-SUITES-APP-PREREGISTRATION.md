@@ -47,3 +47,15 @@ Out-of-scope: ADR none; security none -- test code only, the standard library, n
    - `console`'s own store line named a fresh `spatial-store-` folder. Each started suite printed one line, prefixed with its script's name, saying that it attached to the starting suite's app on the CDP port and naming that same store. That meets The port line above.
    - The shared fixtures were unchanged. The tester stopped the app `console` left running, and removed nothing.
 3. **Next:** the reviewer's build gate, attempt 2, at 004b0ebd, reading attempt 1, the correction, the narrow read and this run. Then the merge request goes to the advisor.
+
+## Amendment 3 — 2026-12-01 — the custodian's: the gate's attempt 2 at 004b0ebd, PASS WITH NOTES, and correction round 2
+
+*References only. Nothing above is edited.*
+
+1. **The gate, attempt 2.** The reviewer's build gate at 004b0ebdc3b9b055d0bd1999d94256bff0599ffd gave PASS WITH NOTES, the gate log's row for this node, attempt 2. Its report is filed at `state/consults/gates/2026-12-01-e2e-started-suites-attach-build-gate-at-004b0ebd-reviewer.md`.
+   - E1, E2 and D1 of attempt 1 are settled. The port line is met: both started suites attached to `console`'s own app and named its store.
+   - There is no Correctness or Evidence finding. The posture changes nothing for (a), (b) and (c).
+   - D2 (Documentation, fixed before the merge with no re-gate): the README's parenthetical names the case in which `console`'s own app has exited before REGRESS', the narrow read's named case. The gate gives the Old and New.
+   - The gate leaves open, unruled: whether `runSuite`'s environment becomes a tested function of its own, and the store that the attach note names when the name is set by hand or the app on the port is not `console`'s.
+2. **Correction round 2:** a worker applies D2's words, byte for byte from files the custodian wrote from the gate's report. It first stopped before any change, with D: under its 30 GB floor; build output of a merged piece was removed, and it went on.
+3. **Next:** the worker's report, the PR's body, and then the merge request to the advisor, naming the two open questions above.
