@@ -1272,3 +1272,11 @@ Nothing above is edited.
 1. **The narrow read** (ADV-2026-12-01-03 item 5) is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-e-n1-commit-4fa563aa-reviewer-narrow-read.md`. It held. It says the commit keeps within item 4, and that the three mutation runs at 8acd4015 stand for the new head. Its posture answers are `changes nothing` for all three. It names no finding. On the guard line, the read's item 1 is the record: (a) and (d) evaluate it, to false, with no effect.
 2. **E-1 at 4fa563aa4d3131813de5146d8e8a784a05f151c1** (item 5): the custodian made the port's pause file as logged at 2026-12-01T06:42:43Z, and a tester was dispatched as logged at 2026-12-01T06:44:08Z (the hold note). It starts once the recovery offer's tester has paused at a boundary between two suites.
 3. **Next:** each gate's second run part (ADV-2026-12-01-02 item 6), reading the four runs at 8acd4015 and the new one, each with its head; then D-R2's words commit.
+
+---
+## Amendment 31 — 2026-12-01 — the custodian's: E-1 at 4fa563aa ended as named
+
+*References only. Nothing above is edited.*
+
+1. **E-1 at 4fa563aa4d3131813de5146d8e8a784a05f151c1** (ADV-2026-12-01-03 item 5) ended as named: `admission-remediation` 12 of 12 green, `TEXTID'` passing, no warm-up, the worktree clean. Its tester's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-e-1-at-4fa563aa-tester-report.md`. It ran at the port while the recovery offer's tester waited at a boundary; the custodian removed the pause file as logged at 2026-12-01T06:55:17Z (the hold note).
+2. **Next:** each gate's second run part (ADV-2026-12-01-02 item 6), reading the four runs at 8acd4015 and this run, each with its head; then D-R2's words commit, its cite naming the report of the run that M-25 was in.
