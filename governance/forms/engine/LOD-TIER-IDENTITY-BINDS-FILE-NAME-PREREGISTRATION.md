@@ -55,3 +55,14 @@ Out-of-scope: ADR none -- the tier reads the identity ADR-016 admitted, unchange
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 3 (2026-12-03, class 3: merged; main's runs; the closing records)
+
+*References only.*
+
+1. **Merged.** PR 377 is merged at its head `0b6782c6d6ebabdd6904e4573cbecf01c6583573` by the merge commit `ea6eaf615115bdf77d8a0ccebe3f68f5c1004bfd`, by GitHub, at 2026-12-03T11:40:59Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-377-0b6782c6d6eb.md`. The merge took way 1 of ADV-2026-12-01-14 item 5: the node named no pull request until this filing.
+2. **Main's runs at the merge commit,** read by gh at 2026-12-03T14:11:44Z, each completed success: Exposure scan 47098283831; Governance CI — plan, queue, site 47098283756; Pages — plan, site, deploy 47098283786; Ported notices 47098283721; Product CI — Rust workspace 47098283674; Product CI — shell 47098283926; Rust fmt 47098283682.
+3. **The closing records,** by literal paths, as logged at 2026-12-03T14:10:55Z (date -u, the hold note): the worktree D:/wt/lodid, with its branch kept at its head; its target D:/wt-targets/lodid; the read checkout D:/wt/read-1203b, where the form was drafted. The logs under D:/wt-data/lodid are kept.
+4. **The node is done** in PLAN.yaml, with evidence `{pr: 377}`. What stays open is on other nodes (Amendment 2 item 5).
+
+Nothing above is edited.
