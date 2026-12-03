@@ -24,15 +24,16 @@
 use std::sync::Arc;
 
 use arrow::array::{Array, ArrayRef, BinaryBuilder, Int64Builder, StringBuilder, UInt64Builder};
-use arrow::datatypes::{DataType, Field, Schema};
+use arrow::datatypes::{DataType, Field, Schema, SchemaRef};
 use arrow::record_batch::RecordBatch;
+use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use parquet::arrow::ArrowWriter;
 use parquet::file::metadata::KeyValue;
 use parquet::file::properties::WriterProperties;
 
 use spatial_engine::attributes::ProjectionError;
 use spatial_engine::identity::IdentityDeclaration;
-use spatial_engine::{CancelToken, Dataset, EngineError, ViewportQuery};
+use spatial_engine::{BatchStream, CancelToken, Dataset, EngineError, PoolConfig, ViewportQuery};
 
 const FEATURES: u64 = 10;
 
@@ -980,4 +981,120 @@ fn the_schema_probe_classifies_by_position_and_keeps_duckdbs_own_renames() {
             "{tag}: the fixture file must be unchanged by this run"
         );
     }
+}
+
+// ---------------------------------------------------------------------------------------------
+// open-path-hive-key-and-footer-column-alignment: a `<name>=<value>` folder on a file's path adds
+// no column and replaces no value, so a column of the file named like the folder's key reads the
+// file's own values, and the resident schema is the footer's, position by position.
+// ---------------------------------------------------------------------------------------------
+
+fn kv_path(rel: &str) -> std::path::PathBuf {
+    let path = std::env::temp_dir()
+        .join("spatial-engine-b1-hostile-names")
+        .join(rel);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    path
+}
+
+fn drain_stream(mut stream: BatchStream) -> Vec<RecordBatch> {
+    let (mut out, mut buf) = (Vec::new(), Vec::new());
+    while let Some(info) = stream.next_into(&mut buf) {
+        info.expect("a batch");
+        let reader =
+            arrow::ipc::reader::StreamReader::try_new(std::io::Cursor::new(&buf), None).unwrap();
+        out.extend(reader.map(|b| b.unwrap()));
+        buf.clear();
+    }
+    out
+}
+
+fn names_of(schema: &SchemaRef) -> Vec<String> {
+    schema.fields().iter().map(|f| f.name().clone()).collect()
+}
+
+/// The O2 tripwire: the resident names are the footer's, position by position, and the key-named
+/// column's Arrow type is the footer's, compared without nullability (a Struct by its children's
+/// names and types).
+fn footer_tripwire(ds: &Dataset, path: &std::path::Path, key: &str) {
+    let footer = ParquetRecordBatchReaderBuilder::try_new(std::fs::File::open(path).unwrap())
+        .expect("the footer reads")
+        .schema()
+        .clone();
+    assert_eq!(
+        names_of(ds.file_schema()),
+        names_of(&footer),
+        "resident names"
+    );
+    let type_of = |s: &SchemaRef| s.field_with_name(key).ok().map(|f| f.data_type().clone());
+    match (type_of(ds.file_schema()), type_of(&footer)) {
+        (Some(DataType::Struct(a)), Some(DataType::Struct(b))) => {
+            assert_eq!(a.len(), b.len(), "the struct's children");
+            for (x, y) in a.iter().zip(b.iter()) {
+                assert_eq!((x.name(), x.data_type()), (y.name(), y.data_type()));
+            }
+        }
+        (resident, in_footer) => assert_eq!(resident, in_footer, "the type of `{key}`"),
+    }
+}
+
+/// T1's fixture (an `id`, a `geometry` and a Utf8 `zone`) written at `rel`, opened through
+/// `Dataset::open_cancellable`, and `zone` read both ways, by the canvas's projected read and by the
+/// publish read: each must give the file's own values as written.
+fn zone_under_a_key_folder(rel: &str, declared: Option<IdentityDeclaration>) {
+    let path = kv_path(rel);
+    write(
+        &path,
+        "id",
+        &[Col {
+            name: "zone",
+            int: false,
+        }],
+    );
+    let ds = Dataset::open_cancellable(
+        &path,
+        None,
+        declared,
+        &CancelToken::new(),
+        PoolConfig::default(),
+    )
+    .expect("a file under a key folder opens");
+    footer_tripwire(&ds, &path, "zone");
+    let projection = ds
+        .resolve_projection(&["zone".to_string()])
+        .expect("admitted");
+    let q = ViewportQuery::all();
+    let canvas = ds.stream_projected_with_cancel(&q, &projection, CancelToken::new());
+    let publish = ds.stream_for_publish(&q, &projection, CancelToken::new());
+    for (read, stream) in [("canvas", canvas), ("publish", publish)] {
+        let mut values = string_values(&drain_stream(stream.expect("stream opened")), "zone");
+        values.sort();
+        assert_eq!(values, expected(0), "the {read} read's `zone` values");
+    }
+}
+
+/// T1: a Utf8 column `zone` under a `zone=folder` folder reads the file's values, not `folder`.
+/// Mutation M5: `Dataset::build_sql` reads the file without the option (both reads give `folder`).
+#[test]
+fn a_column_named_like_a_folders_key_reads_the_files_own_values() {
+    zone_under_a_key_folder("kv-zone/zone=folder/f.parquet", None);
+}
+
+/// T2: the same under `ZONE=folder`; the key's case does not matter.
+#[test]
+fn a_column_named_like_a_folders_key_in_another_case_reads_the_files_own_values() {
+    zone_under_a_key_folder("kv-zone-upper/ZONE=folder/f.parquet", None);
+}
+
+/// T-DEEP: the key folder is above the file's parent.
+#[test]
+fn a_key_folder_above_the_files_parent_replaces_no_value() {
+    zone_under_a_key_folder("kv-deep/zone=folder/sub/f.parquet", None);
+}
+
+/// T-DECL: a declared identity on T1's fixture opens, and `zone` still reads the file's values.
+#[test]
+fn a_declared_identity_beside_a_column_named_like_a_folders_key_reads_the_files_own_values() {
+    let declared = IdentityDeclaration::new("id", "test", "2026-12-03T00:00:00Z");
+    zone_under_a_key_folder("kv-decl/zone=folder/f.parquet", Some(declared));
 }

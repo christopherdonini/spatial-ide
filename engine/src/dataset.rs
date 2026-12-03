@@ -2435,4 +2435,41 @@ mod tests {
             }
         }
     }
+
+    /// T-ALIGN (open-path-hive-key-and-footer-column-alignment): the footer's column count and the
+    /// schema probe's agree, or the open is refused, in both directions. Mutation M7 (`m != n`
+    /// back to `m < n`): the `m = n + 1` row returns `Ok`.
+    #[test]
+    fn the_footer_and_the_schema_probe_must_agree_on_the_column_count() {
+        fn node(n: usize) -> NameNode {
+            let leaf = |i: usize| NameNode {
+                name: format!("c{i}"),
+                children: Vec::new(),
+            };
+            NameNode {
+                name: String::new(),
+                children: (0..n).map(leaf).collect(),
+            }
+        }
+        fn schema(m: usize) -> SchemaRef {
+            let fields: Vec<Field> = (0..m)
+                .map(|i| Field::new(format!("c{i}"), DataType::Utf8, true))
+                .collect();
+            Arc::new(Schema::new(fields))
+        }
+        let n = 3;
+        assert!(check_names_align(&node(n), &schema(n)).is_ok());
+        for m in [n + 1, n - 1] {
+            match check_names_align(&node(n), &schema(m)) {
+                Err(EngineError::InternalInconsistency { detail }) => assert_eq!(
+                    detail,
+                    format!(
+                        "the file's footer lists {n} top-level column(s) but the schema probe \
+                         reported {m}; which column each name reads could not be decided"
+                    )
+                ),
+                other => panic!("m = {m}: expected InternalInconsistency, got {other:?}"),
+            }
+        }
+    }
 }

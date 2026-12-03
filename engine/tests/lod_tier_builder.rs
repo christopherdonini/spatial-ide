@@ -45,6 +45,7 @@ use spatial_engine::lod::{
     LOD_MIN_TRIANGLE_AREA_LADDER, LOD_TIER_COUNT, LOD_TIER_LARGER_THAN_SOURCE, LOD_TIER_ROOT,
     LOD_TIER_STALE,
 };
+use spatial_engine::PoolConfig;
 
 // ---------------------------------------------------------------------------------------------
 // The fixture, and the ladder every shared test reads.
@@ -1912,7 +1913,6 @@ fn a_declared_identity_read_under_a_changed_name_is_tiered_from_the_column_duckd
 // RECORDED MUTATION: in `engine/src/lod.rs::identity_file_index`, delete the refusal of a
 // session-ordinal identity → an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_written
 // fails at file C, the build returning Ok with a tier read from the file's own `file_row_number`.
-// Taking position 0 where the bound name is not among the file's columns fails it at file D.
 #[test]
 #[cfg_attr(
     not(windows),
@@ -1921,23 +1921,12 @@ fn a_declared_identity_read_under_a_changed_name_is_tiered_from_the_column_duckd
 fn an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_written() {
     let cancel = CancelToken::new();
     let c = identity_source(scratch_dir("lod-id-C"), &[("file_row_number", 5000)]);
-    let d = identity_source(scratch_dir("lod-id-D").join("year=2024"), &[("id", 0)]);
     let c = Dataset::open(&c).expect("open C");
     assert!(
         c.identity().source().is_session_ordinal(),
         "file C: the identity"
     );
-    let skip = IdentityDeclaration {
-        skip_uniqueness_check: true,
-        ..IdentityDeclaration::new("year", "test", "2026-12-03T00:00:00Z")
-    };
-    let d = Dataset::open_with_declared_identity(&d, skip, &cancel).expect("open D");
-    assert_eq!(
-        d.identity().source().source_column(),
-        "year",
-        "file D: the identity"
-    );
-    for (file, source) in [("C", &c), ("D", &d)] {
+    for (file, source) in [("C", &c)] {
         match build_tiers(source, LOD_BUILD_WORKERS_ARM_S, &cancel, None) {
             Err(EngineError::Source(_)) => {}
             Err(other) => panic!("file {file}: expected engine.source, got {other}"),
@@ -1961,4 +1950,71 @@ fn an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_w
         );
         let _ = std::fs::remove_dir_all(&tiers);
     }
+}
+
+// T-D (open-path-hive-key-and-footer-column-alignment): the file D this test used to carry, now its
+// own test and another property. A `year=2024` folder adds no `year` column, so a declared identity
+// `year` names a column the file lacks and is refused at the open. RECORDED MUTATION: the option
+// removed from the one function in `engine/src/dataset.rs` → the open succeeds and this test fails.
+#[test]
+#[cfg_attr(
+    not(windows),
+    ignore = "boundary: application directories and free space (engine/src/app_dirs.rs, engine/src/lod.rs); deferred by engine/LOD-PREREGISTRATION.md Amendment 8(a)"
+)]
+fn a_declared_identity_named_like_a_folders_key_is_refused_at_open_as_a_column_the_file_lacks() {
+    let d = identity_source(scratch_dir("lod-id-D").join("year=2024"), &[("id", 0)]);
+    let skip = IdentityDeclaration {
+        skip_uniqueness_check: true,
+        ..IdentityDeclaration::new("year", "test", "2026-12-03T00:00:00Z")
+    };
+    let cancel = CancelToken::new();
+    match Dataset::open_cancellable(&d, None, Some(skip), &cancel, PoolConfig::default()) {
+        Err(EngineError::IdentityUnusable { detail, .. }) => {
+            assert!(detail.contains("no such column"), "{detail}")
+        }
+        Err(other) => panic!("expected engine.identity_unusable, got {other}"),
+        Ok(_) => panic!("a declared identity named after a folder's key opened"),
+    }
+}
+
+// T-REWRITE (open-path-hive-key-and-footer-column-alignment): PR 377's refusal again. A source
+// written at the same path with the column `a` alone after its open leaves the identity `fid`'s
+// position (3) past the footer's three columns, so the build is refused `Source`, naming `fid`,
+// and writes no tier. RECORDED MUTATION: in `engine/src/lod.rs::identity_file_index`, the not-found
+// arm returns `Ok(0)` → the build returns `Ok` from the rewrite's column `a` and this test fails at
+// its `Ok` arm; the arm's error made `InternalInconsistency` fails it at its `Err(other)` arm.
+#[test]
+#[cfg_attr(
+    not(windows),
+    ignore = "boundary: application directories and free space (engine/src/app_dirs.rs, engine/src/lod.rs); deferred by engine/LOD-PREREGISTRATION.md Amendment 8(a)"
+)]
+fn a_source_rewritten_without_the_identitys_column_is_refused_and_no_tier_is_written() {
+    let cancel = CancelToken::new();
+    let dir = scratch_dir("lod-id-R");
+    let four: &[(&str, u64)] = &[("a", 0), ("b", 1000), ("c", 2000), ("fid", 3000)];
+    let path = identity_source(dir.clone(), four);
+    let declared = IdentityDeclaration::new("fid", "test", "2026-12-03T00:00:00Z");
+    let source =
+        Dataset::open_cancellable(&path, None, Some(declared), &cancel, PoolConfig::default())
+            .expect("open");
+    let resident: Vec<&str> = (source.file_schema().fields().iter())
+        .map(|f| f.name().as_str())
+        .collect();
+    assert_eq!(resident, ["a", "b", "c", "fid", "bbox", "geometry"]);
+    identity_source(dir, &[("a", 0)]);
+    match build_tiers(&source, LOD_BUILD_WORKERS_ARM_S, &cancel, None) {
+        Err(EngineError::Source(detail)) => {
+            assert!(detail.contains("`fid` is not among the file's"), "{detail}")
+        }
+        Err(other) => panic!("expected engine.source, got {other}"),
+        Ok(_) => panic!("a tier was built from a rewrite whose footer lacks the identity"),
+    }
+    let (hash, _) = spatial_engine::index::content_hash(source.path(), &cancel).expect("hash");
+    let tiers = tier_run_root().join(LOD_TIER_ROOT).join(hash);
+    let written = std::fs::read_dir(&tiers).map_or(0, |rd| {
+        let parquet = |e: &std::fs::DirEntry| e.path().extension().is_some_and(|x| x == "parquet");
+        rd.filter_map(|e| e.ok()).filter(parquet).count()
+    });
+    assert_eq!(written, 0, "a tier was written");
+    let _ = std::fs::remove_dir_all(&tiers);
 }
