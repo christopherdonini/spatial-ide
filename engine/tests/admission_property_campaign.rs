@@ -14,7 +14,7 @@
 //!
 //! - **P1** — every generated predicate is either refused with a *named* `skp.filter_*` code, or
 //!   admitted with the bbox and the limit intact in the composed SQL. Checked two ways for every
-//!   admitted predicate: (a) the composition rule ADR-021 item 4 states as a string
+//!   admitted predicate: (a) the statement `Dataset::build_sql` composes (its WHERE by ADR-021 item 4), as a string
 //!   (`SELECT <projection> FROM read_parquet(?, hive_partitioning = 0) WHERE (<predicate>) AND <bbox> LIMIT <n>`) is
 //!   rebuilt here and parsed by DuckDB's own parser (`json_serialize_sql`, an oracle independent of
 //!   `predicate.rs`), and the parse must end its top-level `AND` in the four covering-bbox
