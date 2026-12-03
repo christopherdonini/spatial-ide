@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b94729dc8062e9b0bf803275d4a7f6203c5c35a7c919bb61bca1934d45b773e7`) at `2026-12-03T15:29:18.604Z`.
+Generated from `PLAN.yaml` (sha256 `6c92a440b8d8121dcd93d1278f8c6ee4cf023954d0279b4bdc728a82e8c6f3ad`) at `2026-12-03T15:44:12.811Z`.
 
 ## 1. Next
 
@@ -22,6 +22,7 @@ Generated from `PLAN.yaml` (sha256 `b94729dc8062e9b0bf803275d4a7f6203c5c35a7c919
 - **shell-migration-milestone-5** — Shell migration, milestone 5 -- conditions, Problems and Jobs: one home for failures and running work (lane `shell`, order null, budget 0 min)
 - **shell-scale-display** — The scale display in the status bar: a bar of a round length in the CRS's unit, shown only for a metre dataset (milestone 3's OPEN-7, deferred) (lane `shell`, order null, budget 0 min)
 - **advisor-session-merges-under-the-humans-rule** — The advisor session merges the custodian PRs that pass their gates, under the human rule of 2026-11-13, from their message advisor live: the merge request, the advisor merge check and verdict, the verdict filed as a consult, the revert PR after a red main, the two-hour fallback to the human; AUTONOMY section 9 and ruling 25 poll changed with it (the governance lane; S3 by the custodian) (lane `governance`, order null, budget 120 min)
+- **known-limitations-item-85-open-path-hive-key** — KNOWN-LIMITATIONS item 85: a file in a folder named <name>=<value> reads the folder's value in its column of that name (the advisor's words, ADV-2026-12-03-15; by a pull request, ADV-2026-12-03-16) (lane `governance`, order null, budget 60 min)
 - **scripts-tests-remove-their-temp-folders** — The test suites under scripts/plan and scripts/evidence remove the temp folders they make (ADV-2026-12-03-09 item 3, S3) (lane `governance`, order null, budget 60 min)
 - **site-waiting-on-you-lists-open-questions** — The site's Waiting on you also lists an in-progress node carrying an open question for the human, set by the custodian when a running piece stops for the human's ruling and cleared when the human answers (lane `governance`, order null, budget 45 min)
 - **macos-normalization-roots-uncanonicalized** — On macOS the audit log normalization roots are read uncanonicalized while recorded destinations are canonicalized, so a symlinked temporary-directory root never matches (lane `platform`, order null, budget 30 min)
