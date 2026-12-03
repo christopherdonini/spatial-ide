@@ -31,3 +31,27 @@ Out-of-scope: ADR none -- the tier reads the identity ADR-016 admitted, unchange
 - **The route (ADV-2026-12-03-06 item 1, `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-06-the-tier-identitys-218-lines-take-both-gates-c1s-step-4-the-cancel-fixs-class-one-webview-folder.md`):** the human's clause of 2026-09-16 on a size overrun found mid-piece governs. The single-gate route closes, the piece keeps this five-line form, and both gates read it, the architect and the reviewer. The tests are not trimmed to fit.
 - **The worker's report:** `state/consults/gates/2026-12-03-lod-tier-identity-binds-file-name-worker-report-at-1c14e4c5.md`.
 - **The gates:** the reviewer's gate carries what ADV-2026-12-03-04 asks of it. The architect's gate reads the change against the open path's alignment and says the posture's three sentences.
+
+## Amendment 2 (2026-12-03, class 3: the closing amendment, references and hashes only)
+
+*Written by the custodian after both build gates. It records what the gates and the rulings ask of the closing amendment and words nothing of its own beyond where each item points.*
+
+1. **The build.** The branch cut/lod-tier-identity-binds-file-name at `0b6782c6d6ebabdd6904e4573cbecf01c6583573`, on main at `52cc6a9dba785022cedf4ba34f88f413083b154f`:
+   - `1c14e4c59de2a13235ba35fbf8958b7aae07d79f`, the change (Amendment 1);
+   - `0b6782c6d6ebabdd6904e4573cbecf01c6583573`, the reviewer's D1 words in the doc comment of identity_file_index, under ADV-2026-12-03-08 item 1 (`state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-08-the-reviewers-d1-words-the-stop-on-c-stands-four-readings.md`).
+
+   By the diff `52cc6a9d...0b6782c6`: engine/src/lod.rs 37 insertions and 2 deletions; engine/tests/lod_tier_builder.rs 159 insertions and 21 deletions; 219 lines in all, on Amendment 1's route. No path under engine, kernel or protocol, and neither Cargo file, has changed on main since `52cc6a9d`.
+2. **The gates.**
+   - The architect's build gate at 1c14e4c5: gate-log row 970, PASS WITH NOTES (`state/consults/gates/2026-12-03-lod-tier-identity-binds-file-name-build-gate-at-1c14e4c5-architect.md`, filed at 97708263).
+   - The reviewer's build gate at 1c14e4c5: row 971, FAIL on E1 alone (`state/consults/gates/2026-12-03-lod-tier-identity-binds-file-name-build-gate-at-1c14e4c5-reviewer.md`, filed at 97708263).
+   - The reviewer's attempt 2 at 0b6782c6: row 972, PASS (`state/consults/gates/2026-12-03-lod-tier-identity-binds-file-name-build-gate-at-0b6782c6-reviewer-attempt-2.md`, filed at 9e02ccc5). Its sections 1 and 2 give the words commit checked byte for byte, both test commands green, and M1 to M3 each red at its own assertion.
+   - The posture (ADV-2026-11-29-06 item 2): (a), (b) and (c) changes nothing, by both gates (the architect's section 6; the reviewer's attempt-1 section 10 and attempt-2 section 4).
+3. **The doc words.** The architect's N2 and the reviewer's D1 found the same credit to check_names_align in identity_file_index's doc comment; ADV-2026-12-03-08 item 1 chose D1's words, applied at 0b6782c6 (row 972's report, section 1). The architect's N3, N4 and N5 are notes only.
+4. **The Change line's check_names_align** (ADV-2026-12-03-08 item 2; class 3). The Change line names check_names_align and field_path_exists as the open's own alignment. By both gates check_names_align compares the two counts and no order; the order of the file's columns in the resident schema is DuckDB's read order (the architect's section 1 and its N2; the reviewer's attempt-1 section 3 and its D1). The Change line is read with that correction and is not edited.
+5. **Carried, not held here** (ADV-2026-12-03-08 item 3; ADV-2026-12-03-09 item 5, `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-09-leftover-test-folders-go-on-four-conditions-two-nodes-opened.md`): N1, O1 and O2 to the node lod-tier-selection; O1 and O2 also to the node open-path-hive-key-and-footer-column-alignment, whose probe ADV-2026-12-03-12 allows (`state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-12-the-open-paths-probe-may-start-now-the-grade-waits-for-it.md`).
+6. **The checks:** the push runs at 0b6782c6, read by gh at 2026-12-03T11:02:53Z, each completed success: Governance CI — plan, queue, site (47079284181); Ported notices (47079283900); Product CI — Rust workspace (47079284005); Product CI — shell (47079283942); Rust fmt (47079284045).
+7. **The merge:** way 1 of ADV-2026-12-01-14 item 5. The node names no pull request until its closing records set it done. At the merge check the advisor reads the gates' sentences on the tiers' content (the architect's section 4; the reviewer's attempt-1 section 8) and the posture sentences (ADV-2026-12-03-04).
+
+Read the last amendment first.
+
+Nothing above is edited.
