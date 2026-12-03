@@ -500,20 +500,22 @@ mod tests {
     /// - M1: `t.cancel()` just before `execute_guarded`. Red at the join: the guard returned
     ///   `Cancelled` without running the closure, the unrun closure was dropped with its sender,
     ///   and `await_signal` panicked at once, well inside `TEST_LIVENESS_DEADLINE`.
-    /// - M2: the closure signals only after `query_arrow` returns. Red at its first assertion, after
-    ///   the full scan. [Record to come: re-taken against the `INTERRUPT` predicate.]
+    /// - M2: the closure signals only after `query_arrow` returns. Red at its first assertion, the
+    ///   `INTERRUPT` predicate, after the full scan (one module run, 55.83 s); the rest green.
     /// - M3: the re-interrupter's spawn in `cancel_inner` deleted. This test stayed green; it turns
     ///   red only when its one interrupt lands before DuckDB's clear at execution's start, which no
     ///   run can force. `a_cancel_landing_before_execution_begins_is_re_raised_once_it_has` turned
     ///   red at its `fired` assertion once its watchdog ended the query;
     ///   `the_re_interrupter_exits_when_the_execute_window_closes` now ends by its own watchdog and
-    ///   is red at its `fired` assertion, so M3 runs as a module. [Record to come.]
+    ///   is red at its `fired` assertion, so M3 runs as a module: 15 green, 2 red, 60.11 s.
     /// - M4: `cancel_inner`'s first interrupt deleted. The first interrupt is pinned by
-    ///   `a_cancel_outside_the_execute_window_is_reached_by_the_first_interrupt_alone`, which is red
-    ///   under M4; this test stays green, the re-interrupter ends its query. [Record to come.]
-    /// - M5: the closure calls `query_begun()` and returns `Err(duckdb::Error::QueryReturnedNoRows)`
-    ///   without running the query. Red at the first assertion, whatever the cancel's timing; the
-    ///   earlier any-`Err` predicate passes it. [Record to come.]
+    ///   `a_cancel_outside_the_execute_window_is_reached_by_the_first_interrupt_alone`,
+    ///   which is red under M4; this test and the other 15 stayed green: the re-interrupter ends
+    ///   its query.
+    /// - M5: the closure calls `query_begun()` and returns
+    ///   `Err(duckdb::Error::QueryReturnedNoRows)` without running the query. Red at the first
+    ///   assertion, whatever the cancel's timing; the earlier any-`Err` predicate passes it. The
+    ///   other 16 tests stayed green.
     #[test]
     fn an_in_flight_query_is_interrupted_not_merely_flagged() {
         // The case ADR-004 amendment 2 disqualified a transport over: work that keeps running after
@@ -568,8 +570,9 @@ mod tests {
     /// inside the window, which no test can force without a hook in the product.
     ///
     /// Mutations, each applied once, run as the module and reverted:
-    /// - M4: `cancel_inner`'s first interrupt deleted. [Record to come.]
-    /// - M3: the re-interrupter's spawn deleted. [Record to come.]
+    /// - M4: `cancel_inner`'s first interrupt deleted. Red at its drain bound by name, all 1024
+    ///   fetches returning `Some`; the module's other 16 tests stayed green.
+    /// - M3: the re-interrupter's spawn deleted. Green: this test never needs the re-interrupter.
     #[test]
     fn a_cancel_outside_the_execute_window_is_reached_by_the_first_interrupt_alone() {
         use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -698,7 +701,7 @@ mod tests {
 
     /// Ends by a deadline: a watchdog on a second handle interrupts the query after
     /// `TEST_LIVENESS_DEADLINE`, and the test then fails at `fired` by name. M3 (the
-    /// re-interrupter's spawn in `cancel_inner` deleted): [record to come].
+    /// re-interrupter's spawn in `cancel_inner` deleted): red at `fired`, in a 60.11 s module run.
     #[test]
     fn the_re_interrupter_exits_when_the_execute_window_closes() {
         // T3 (F2 then F1): once the guard has returned, the thread `cancel_inner` spawned must
