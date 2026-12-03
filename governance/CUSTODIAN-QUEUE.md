@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d0f35e19bca23ede6e8d056e23962f85360d589df1be4a84c4fcf459bb085e1c`) at `2026-12-03T23:12:04.923Z`.
+Generated from `PLAN.yaml` (sha256 `c54740587578379aecfc4801732fa6799b087ee8f8da1678f8d6ac19de2d51a6`) at `2026-12-03T23:47:34.272Z`.
 
 ## 1. Next
 
@@ -9,7 +9,6 @@ Generated from `PLAN.yaml` (sha256 `d0f35e19bca23ede6e8d056e23962f85360d589df1be
 ## 2. Ready
 
 - **large-utf8-and-utf8-view-attribute-columns** — LargeUtf8 and Utf8View attribute columns: which shipped path can make the engine emit either type, and what the shell does when it meets one (the architect O3 at PR 327) (lane `engine`, order null, budget 60 min)
-- **open-path-hive-key-and-footer-column-alignment** — Whether an open in the app today can reach a hive key named as a file column (O1) or a footer column left out of the bind (O2), and what a test would pin (ADV-2026-12-03-09 item 5) (lane `engine`, order null, budget 60 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)

@@ -868,3 +868,15 @@ and no test's name in §4 changes; §4's claims change by the spelling (changes 
    - The push runs, each completed with success: Ported notices 47202556707.
    - The pull request's checks: 12 pass of 12.
 6. **Next:** the merge request to the advisor, the first way (ADV-2026-12-01-14): the node takes `{pr: 381}` with done in the closing records.
+
+## Amendment 6 — 2026-12-03 — the custodian's: merged; main's runs; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 381 is merged at its head `4a09974033a48f260511d8fb976e6daa71e382d3` by the merge commit `3debf439823a5f67b63363105972bc899bd99e92`, by GitHub, at 2026-12-03T23:27:03Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-381-4a09974033a4.md`, with ADV-2026-12-03-28 (`state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-28-pr-381-merged-one-macos-restart-for-any-pr-the-pieces-behind-at-their-turn-the-shell-node-next.md`). The merge took way 1 of ADV-2026-12-01-14: the node named no pull request until this filing.
+2. **Main's runs at the merge commit,** read by gh at 2026-12-03T23:47:31Z, each completed success: Exposure scan 47227431693; Governance CI — plan, queue, site 47227431678; Pages — plan, site, deploy 47227431684; Ported notices 47227431481; Product CI — Rust workspace 47227431698; Product CI — shell 47227431662; Rust fmt 47227431483.
+3. **ADV-2026-12-03-27 items 7 and 8** (`state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-27-known-limitations-item-85-revised-words-ruled-they-go-on-the-branch-before-the-reviewers-build-gate.md`) are met by the reviewer's build gate, as ADV-2026-12-03-28 item 4 says; item 85 stands as merged. The one restart of the macOS job stands (item 3).
+4. **The pieces behind it** (section 10) take main in at their own turn, by a merge commit with the reviewer's narrow read, as ADV-2026-12-03-28 item 6 names them and the read: PR 364, 369, 370, 371, text-id and `cut/b1-close-nul-names`. None does so for this alone.
+5. **The closing records,** by literal paths, as logged at 2026-12-03T23:41:05Z (date -u, the hold note): the worktree D:/wt/openpath, with its branch kept at its head; its build folder D:/wt-data/openpath/target; the R6 logs D:/wt-data/openpath/r6 (ADV-2026-12-03-28 item 5); the probe's build folder D:/wt-targets/probe-openpath. The reviewer's logs under D:/wt-data/openpath/gate-rev and the probe's logs under D:/wt-data/probe-openpath are kept.
+6. **Whether a release carries the fix** stays reserved (ADV-2026-12-03-28 item 10). The advisor's draft for the human, ADV-2026-12-03-29, is filed at `state/consults/2026-12-03-advisor-draft-adv-2026-12-03-29-for-the-humans-approval-whether-a-release-carries-the-fix-of-pr-381-not-the-humans-words.md`, not in force.
+7. **The node is done** in PLAN.yaml, with evidence `{pr: 381}`. Main's runs at this records commit go to the advisor before its next merge (ADV-2026-12-03-28 item 5).
