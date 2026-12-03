@@ -751,3 +751,17 @@ New:
    - The shared fixtures were unchanged. The fixture `text-id-no-integer-refused.parquet` is the one text-id's series placed there (text-id Amendment 21), and this piece's generator is unchanged from text-id's head.
 2. **Departures,** by the report: an early in-progress hand-back, and waits of its own in a loop. Neither ran anything heavy.
 3. **Next:** each gate's run part, reading the merge, the correction (Amendment 10) and this run. The piece stays a draft until text-id is on main.
+
+## Amendment 12 — 2026-12-03 — the custodian's: the architect's run part at f7770e1a, PASS WITH NOTES
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** at f7770e1aa225b7902ea56a77c0d0dbd8321fb942 gave PASS WITH NOTES, the gate log's row for this node, architect, attempt 2. Its report is filed at `state/consults/gates/2026-12-03-text-id-reopen-with-a-recorded-declaration-build-gate-architect-run-part.md`.
+   - The correction settles, and the merge changes nothing the run shows.
+   - E-R1 bears out §4 and §5, and M-RD8 fails at step (5) as the step's comment and §4 say (Amendment 11).
+   - The posture (ADV-2026-11-29-06): (a) docs/09, (b) ADR-019 and ADR-020 and (c) what the page may call change nothing, for the piece and for the merge and the correction.
+2. **D1 and D2** (Documentation; test text in `admission-remediation.mjs`; the report's section 6) are the worker's words, applied with no re-gate. They are held for the reviewer's run part, so that one correction commit carries both gates' words. The pull request's body lists them.
+3. **N1,** a harness timing case in the wait (the report's section 3), is named and not blocking. Nothing is owed.
+4. **A later merge of text-id's head** is read for what the report's section 4 lists. If a line E-R1 executes, or a product file it crosses, changes, E-R1 runs again at the port.
+5. **The gate log.** No gate of this node had a row before this one, the two form gates (Amendments 2 and 3) among them. The row is attempt 2 because the architect's form gate was attempt 1. Nothing is added for the earlier gates here; it goes to the advisor in the daily batch.
+6. **Next:** the reviewer's run part, dispatched as logged at 2026-12-03T06:13:56Z. Then one correction commit with both gates' words. The piece stays a draft until text-id is on main.

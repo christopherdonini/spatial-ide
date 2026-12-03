@@ -4138,3 +4138,19 @@ Nothing above is edited.
 7. **The posture,** both gates (ADV-2026-11-29-06; Amendment 54 item 6, step 7): (a) docs/09 changes nothing, for the piece and for the corrections; (b) ADR-019 and ADR-020 change nothing; (c) what the page may call changes for the piece, by its three commands on the human's word on ADV-2026-11-27-39, and changes nothing for the corrections.
 8. **CI** at 8a6ab2d3, by gh: every pull_request run completed with success. The push run's macOS job had no runner and was run again on 2026-12-03 (ADV-2026-12-01-19 item 5).
 9. **Next:** the advisor's word on item 6. Then the closing amendment, with DOC-1, N1's count at the final head, the investigation node's cause and what showed it (Amendment 54 item 6), F2's cite and CI at the head. Then the merge request.
+
+## Amendment 70 — 2026-12-03 — the custodian's: ADV-2026-12-03-02 carried; N3 at 9bb5f557; the three things for the merge check
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-12-03-02, filed at `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-02-the-recovery-offers-run-parts-n2-replaced-in-the-record-n3-one-span-three-things-for-the-merge-check.md`. It answers Amendment 69 item 6.
+2. **N2** (its item 1). The closing amendment says the ruling's item 1 paragraph in its place, byte for byte from its fence. The architect's finding that the waits hold against docs/01 stands beside it. Amendment 56 item 3 is not edited.
+3. **N3** (its item 2) is the commit 9bb5f55729408e67536bf1c8e320b0ab515e67a5, on 8a6ab2d3, made by a worker and pushed as a fast-forward. The worker's report is filed at `state/consults/gates/2026-12-03-b2-piece-1c-step-3-recovery-offer-n3-worker-report.md`, with the custodian's check.
+   - It changes the comment's opening words in SKP-V0 and no other byte: 1 insertion and 1 deletion. §2.11's protocol group stays 327 of 335.
+   - No gate runs again. The run parts and the port stand for this head.
+4. **CI at 9bb5f557**, by gh at this filing: pull_request DCO sign-off 47048593777 completed success; pull_request Exposure scan 47048593627 completed success; pull_request Governance CI — plan, queue, site 47048593588 in_progress; pull_request Ported notices 47048593581 completed success; pull_request Product CI — Rust workspace 47048593561 in_progress; pull_request Product CI — shell 47048593658 in_progress; pull_request Rust fmt 47048593559 completed success; push Ported notices 47048586267 completed success; push Product CI — Rust workspace 47048586302 in_progress. The closing amendment reads them complete at the final head.
+5. **The merge check's three things** (its item 3):
+   - (i) The architect's run part, `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-architect-run-part.md`, says the five things of ADV-2026-11-27-39 item 3 in its posture section. The reviewer's run part, `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-reviewer-run-part.md`, was asked for its added line, reading only, by one message to the same agent, logged at 2026-12-03T06:16:29Z.
+   - (ii) The same message asks it what a successful `open_project`, `save_project` and `recover_session` each leave in the Console and in the session log, with the lines.
+   - (iii) The closing amendment gives the amendment and date, and the dates of the human's two approvals, from the records and git.
+6. **Next:** the reviewer's addendum, filed. Then the closing amendment, with items 2 and 5, DOC-1, N1's count at the final head, the investigation node's cause and what showed it (Amendment 54 item 6), F2's cite and CI at 9bb5f557. Then the merge request, naming that head.
