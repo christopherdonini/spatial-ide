@@ -496,19 +496,22 @@ mod tests {
     /// that runs the query has signalled that it began, so no cancel can reach prepare or the guard's
     /// step 2, and no sleep orders the two threads.
     ///
-    /// Mutations this test is held against, each applied once, run and reverted; what each was
-    /// observed to do is in the piece's report, not here, and what follows is what each is expected
-    /// to do:
-    /// - M1: `t.cancel()` just before `execute_guarded`. The guard returns `Cancelled` without
-    ///   running the closure, no signal is sent, and the test fails at the join.
-    /// - M2: the closure signals only after `query_arrow` returns. The query runs to completion
-    ///   before the cancel, and the test fails at its `Guarded::Err` assertion, or at the join if
-    ///   the scan outlasts `TEST_LIVENESS_DEADLINE`.
-    /// - M3: the re-interrupter's spawn in `cancel_inner` deleted. This test turns red only when
-    ///   its one interrupt lands before DuckDB's clear at execution's start, which no run can force;
-    ///   `a_cancel_landing_before_execution_begins_is_re_raised_once_it_has` is the test that fails.
-    /// - M4: `cancel_inner`'s first interrupt deleted. The re-interrupter ends the query without
-    ///   it, so this test is expected to stay green: the gap, pinned by no test here.
+    /// Mutations this test is held against, each applied once, run and reverted, as observed:
+    /// - M1: `t.cancel()` just before `execute_guarded`. Red at the join: the guard returned
+    ///   `Cancelled` without running the closure, the unrun closure was dropped with its sender,
+    ///   and `await_signal` panicked at once, well inside `TEST_LIVENESS_DEADLINE`.
+    /// - M2: the closure signals only after `query_arrow` returns. Red at its `Guarded::Err`
+    ///   assertion: the query ran to completion before the cancel, inside `TEST_LIVENESS_DEADLINE`,
+    ///   so the canceller's wait did not time out.
+    /// - M3: the re-interrupter's spawn in `cancel_inner` deleted. This test stayed green; it turns
+    ///   red only when its one interrupt lands before DuckDB's clear at execution's start, which no
+    ///   run can force. `a_cancel_landing_before_execution_begins_is_re_raised_once_it_has` turned
+    ///   red at its `fired` assertion once its watchdog ended the query;
+    ///   `the_re_interrupter_exits_when_the_execute_window_closes` has no watchdog and ran on to
+    ///   the run's bound, so M3 is run one test at a time.
+    /// - M4: `cancel_inner`'s first interrupt deleted. This test and the module's other tests
+    ///   stayed green: the re-interrupter ends the query without it. That is the gap, pinned by no
+    ///   test here, and it proves nothing.
     #[test]
     fn an_in_flight_query_is_interrupted_not_merely_flagged() {
         // The case ADR-004 amendment 2 disqualified a transport over: work that keeps running after
