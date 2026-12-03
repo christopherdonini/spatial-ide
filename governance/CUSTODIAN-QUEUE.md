@@ -1,15 +1,15 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b7f10839920836a52907c7c8bd056b9b1d4fe68e63745c9ab73843e09ac56fb0`) at `2026-12-03T07:45:31.954Z`.
+Generated from `PLAN.yaml` (sha256 `453fa364dada424386d9867e7757cbd36b46d28feed87d22497bd52532537fd3`) at `2026-12-03T08:05:26.392Z`.
 
 ## 1. Next
 
-- **large-utf8-and-utf8-view-attribute-columns** — LargeUtf8 and Utf8View attribute columns: which shipped path can make the engine emit either type, and what the shell does when it meets one (the architect O3 at PR 327) (lane `engine`)
+- **engine-cancel-test-interrupt-reaches-prepare** — The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3) (lane `engine`)
 
 ## 2. Ready
 
+- **engine-cancel-test-interrupt-reaches-prepare** — The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3) (lane `engine`, order null, budget 60 min)
 - **large-utf8-and-utf8-view-attribute-columns** — LargeUtf8 and Utf8View attribute columns: which shipped path can make the engine emit either type, and what the shell does when it meets one (the architect O3 at PR 327) (lane `engine`, order null, budget 60 min)
-- **lod-tier-identity-binds-file-name** — The LOD tier builder takes the identity name DuckDB bound and looks it up among the file's own footer names, so a renamed identity column reaches a different column there (lane `kernel-protocol`, order null, budget 60 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
@@ -58,6 +58,7 @@ Generated from `PLAN.yaml` (sha256 `b7f10839920836a52907c7c8bd056b9b1d4fe68e6374
 - **windows-case-fold-non-ascii** — The audit case policy on Windows folds non-ASCII letters as NTFS does, so a profile path differing only in non-ASCII case cannot escape the user-home redaction (wave 3's 1c-2 correction, S2, code-path-only) — evidence: branch `cut/windows-case-fold-non-ascii`
 - **b2-piece-1c-save-and-reopen** — B2 piece 1c -- Save project (linked) and reopen: the project's identity, the project file, the changed-file notice and the saved-here mark (step 3, the recovery offer after a crash, split to b2-piece-1c-step-3-recovery-offer on 2026-11-16) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **record-step-style-match-widening** — record_step admits a style.set match value on fillColor, with the step's dependencies naming the match column and its type (milestone 4's OPEN-4 (A′)), carried in piece 1c's step 1 by class 9 (the 1c form's Amendment 7) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
+- **lod-tier-identity-binds-file-name** — The LOD tier builder takes the identity name DuckDB bound and looks it up among the file's own footer names, so a renamed identity column reaches a different column there — evidence: branch `cut/lod-tier-identity-binds-file-name`
 - **opened-of-panic-sites-free-the-lock** — A panic while the reopen opened reply is built frees the project lock and closes the dataset (node d of ADV-2026-11-21-15 item 4 (iii), the four panic sites of opened_of) — evidence: branch `cut/opened-of-panic-frees-the-lock`
 - **recovery-candidate-check-reads-this-runs-record-as-locked** — The candidate check, in a start's dedupe and in Recover's twin check, does not look at this run's names, and reads a project's record that this run holds as locked: which sequences of ordinary use reach it, what Recover should answer, and where it is corrected (ADV-2026-12-01-11 item 8) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **identity-declaration-route-for-session-tier** — The app offers no way to declare an identity column for a file that opened on the session tier (no id column): the declaration form appears only when identity is refused — evidence: branch `cut/identity-declaration-route-for-session-tier`
@@ -160,7 +161,6 @@ Generated from `PLAN.yaml` (sha256 `b7f10839920836a52907c7c8bd056b9b1d4fe68e6374
 - **m5-pr-a-c-e2-two-save-notices-at-an-open-and-save-with-no-step** — Milestone 5's PR A, C-E2 at d6c2daf6 FAIL, 7 of 12: the save raised two notices where N-4 predicted one; by the advisor's reading the second is what the app shows when the history holds no step for the open, for the reviewer to check (ADV-2026-11-29-13 items 1 and 2) (phase `prototype`) — never queued until placed
 - **m5-pr-a-c-e1-no-second-raise-after-the-pan** — Milestone 5's PR A, C-E1 at d6c2daf6 VOID: after the pan the ceiling refusal was not raised again within the step's wait; its cause not read (ADV-2026-11-29-13 items 1 and 3) (phase `prototype`) — never queued until placed
 - **saved-here-line-shows-at-a-plain-open-and-save** — The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3) (phase `prototype`) — never queued until placed
-- **engine-cancel-test-interrupt-reaches-prepare** — The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3) (phase `prototype`) — never queued until placed
 - **e2e-readme-missing-entries-reopen-header-recorder-provenance** — The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
