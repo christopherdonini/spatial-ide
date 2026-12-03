@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b6f79b6249882ac512c8ab7561185a24bd8fef107ba20996d1f2b3682277d726`) at `2026-12-03T18:40:14.854Z`.
+Generated from `PLAN.yaml` (sha256 `ff291725ec415135815fafe60069664dd399683e8c6af9a7daac89eb0ecb0730`) at `2026-12-03T19:05:50.983Z`.
 
 ## 1. Next
 
@@ -57,7 +57,6 @@ Generated from `PLAN.yaml` (sha256 `b6f79b6249882ac512c8ab7561185a24bd8fef107ba2
 
 - **clippy-deny-warnings-workspace** — The workspace clippy diagnostics fixed, so cargo clippy over every target with -D warnings exits 0 (the cloud Linux run lists 48 distinct) — evidence: branch `cut/clippy-deny-warnings-workspace-12c`
 - **cancel-requested-stamped-before-the-flag-and-the-attempts-wrappers** — The cancel tests: the two ATTEMPTS wrappers in kernel/tests/skp_admission.rs and kernel/tests/skp_filter_cancellation.rs, and engine/src/cancel.rs, which publishes the cancelled flag before it stamps CANCELLATION_REQUESTED (the human message of 2026-11-22, item 1; ADV-2026-11-22-01 item 3) — evidence: branch `cut/cancel-stamp-order`
-- **engine-cancel-test-interrupt-reaches-prepare** — The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3) — evidence: branch `cut/engine-cancel-test-interrupt-reaches-prepare`
 - **engine-cancel-first-interrupt-pinned-by-a-test** — A test pins cancel_inner's first interrupt, which the in-flight cancel test no longer reddens alone once it cancels inside the guarded window (ADV-2026-12-03-07 item 2 (b), S3) — evidence: branch `cut/engine-cancel-first-interrupt-pinned-by-a-test`
 - **windows-case-fold-non-ascii** — The audit case policy on Windows folds non-ASCII letters as NTFS does, so a profile path differing only in non-ASCII case cannot escape the user-home redaction (wave 3's 1c-2 correction, S2, code-path-only) — evidence: branch `cut/windows-case-fold-non-ascii`
 - **b2-piece-1c-save-and-reopen** — B2 piece 1c -- Save project (linked) and reopen: the project's identity, the project file, the changed-file notice and the saved-here mark (step 3, the recovery offer after a crash, split to b2-piece-1c-step-3-recovery-offer on 2026-11-16) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
