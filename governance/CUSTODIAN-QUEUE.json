@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T07:22:17.047Z",
-  "plan_hash": "9b7acc190a952fa393e5e96ba13c8239afc904db1bf133aec57fed3845aba337",
+  "generated_at": "2026-12-03T07:33:27.143Z",
+  "plan_hash": "b7f10839920836a52907c7c8bd056b9b1d4fe68e63745c9ab73843e09ac56fb0",
   "priorities_approved": true,
   "next": {
     "id": "large-utf8-and-utf8-view-attribute-columns",
@@ -58,7 +58,7 @@
         "opened": "2026-10-23",
         "done": null
       },
-      "summary": "RULED 2026-10-23 (state/directives/2026-10-23-clicks-245-246-247-sort-window-fix-before-port-2-covering-case-route-1-244-c1-milestone-4-and-1c-open-items-ruled.md), covering-case's OPEN-7: its own node, after port-2 (which shares engine/src/lod.rs and engine/tests/lod_tier_builder.rs), done before build_tiers gets its first product caller. From the architect's route read (state/consults/2026-10-23-covering-case-collision-binds-other-column-route-architect-read.md, section 2): build_tiers takes the bound identity name and looks it up among arrow-rs's footer names; wrong under either yardstick."
+      "summary": "FORM COMMITTED 2026-12-03 (governance/forms/engine/LOD-TIER-IDENTITY-BINDS-FILE-NAME-PREREGISTRATION.md): five lines, the reviewer alone, the worker, at most 150 lines over 2 files, from lead-data's draft (state/drafts/2026-12-03-lod-tier-identity-binds-file-name-short-form-lead-data-draft.md), with the advisor's ruling ADV-2026-12-03-04 on it (state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-04-the-lod-tier-identity-form-the-builders-version-not-raised-the-session-ordinal-refusal-stays.md): the builder's version not raised, the gate saying no product caller exists at its head; the session-ordinal refusal stays; the posture's three sentences; the gate saying no tier with the old content can be read by the app. NEXT: the worker on a branch from main, its target on D:, its builds yielding to a series at the port; then the reviewer's gate. Before: RULED 2026-10-23 (state/directives/2026-10-23-clicks-245-246-247-sort-window-fix-before-port-2-covering-case-route-1-244-c1-milestone-4-and-1c-open-items-ruled.md), covering-case's OPEN-7: its own node, after port-2 (which shares engine/src/lod.rs and engine/tests/lod_tier_builder.rs), done before build_tiers gets its first product caller. From the architect's route read (state/consults/2026-10-23-covering-case-collision-binds-other-column-route-architect-read.md, section 2): build_tiers takes the bound identity name and looks it up among arrow-rs's footer names; wrong under either yardstick."
     },
     {
       "id": "publish-approval-kernel-parity",
