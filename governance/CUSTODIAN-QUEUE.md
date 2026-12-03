@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `a25239366d3c3ce4b79453b5c35b5e2fde92cd2fda707b82d9c8ec41743b1dce`) at `2026-12-03T16:07:16.109Z`.
+Generated from `PLAN.yaml` (sha256 `30f45c5148c399235a46029a1ea88568d99c87087238995304fc9b575fa550b0`) at `2026-12-03T16:25:38.696Z`.
 
 ## 1. Next
 
@@ -19,6 +19,7 @@ Generated from `PLAN.yaml` (sha256 `a25239366d3c3ce4b79453b5c35b5e2fde92cd2fda70
 - **e2e-launched-app-webview-data-folder** — Where a launched app's webview data lives for each kind of store in the e2e harness, when it is removed, and what a series then costs on C: (ADV-2026-12-01-06 item 5) (lane `shell`, order null, budget 60 min)
 - **recentre-stall-three-observations** — The re-centring stall report's three proposed observations (a timer around the layer build, deck's attribute-update counters, the render-trace layers line against the gap's edges), as one node behind the S1 fix (S3) (lane `shell`, order null, budget 90 min)
 - **shell-e2e-publish-audit-log-follows-app-dirs** — The shell end-to-end publish script resolves the audit log by the application-directory boundary table, every row, the Windows row included, a value counting only when non-empty and absolute (the reviewer O1 at port-2; filler entry 18) (lane `shell`, order null, budget 30 min)
+- **shell-filter-panel-says-applied-after-a-refused-reopen** — After a reopen whose first request is refused, the filter panel says Applied for the filter that request refused, and the refusal's strip comes back at each pan or zoom until the filter is cleared (ADV-2026-12-03-19 item 5, S3) (lane `shell`, order null, budget 60 min)
 - **shell-migration-milestone-5** — Shell migration, milestone 5 -- conditions, Problems and Jobs: one home for failures and running work (lane `shell`, order null, budget 0 min)
 - **shell-scale-display** — The scale display in the status bar: a bar of a round length in the CRS's unit, shown only for a metre dataset (milestone 3's OPEN-7, deferred) (lane `shell`, order null, budget 0 min)
 - **advisor-session-merges-under-the-humans-rule** — The advisor session merges the custodian PRs that pass their gates, under the human rule of 2026-11-13, from their message advisor live: the merge request, the advisor merge check and verdict, the verdict filed as a consult, the revert PR after a red main, the two-hour fallback to the human; AUTONOMY section 9 and ruling 25 poll changed with it (the governance lane; S3 by the custodian) (lane `governance`, order null, budget 120 min)
@@ -75,7 +76,6 @@ Generated from `PLAN.yaml` (sha256 `a25239366d3c3ce4b79453b5c35b5e2fde92cd2fda70
 - **a-second-save-is-announced** — A second save of the project is announced: its notice is a new element and carries the save time, and something true on the screen differs from the last save (finding A of Part AD) — evidence: branch `cut/a-second-save-is-announced`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
-- **known-limitations-item-85-open-path-hive-key** — KNOWN-LIMITATIONS item 85: a file in a folder named <name>=<value> reads the folder's value in its column of that name (the advisor's words, ADV-2026-12-03-15; by a pull request, ADV-2026-12-03-16) — evidence: branch `cut/known-limitations-item-85-open-path-hive-key`
 
 ## 6. Proposed / unscheduled
 

@@ -1,0 +1,425 @@
+# Open path: a `<name>=<value>` folder's key and the footer's column alignment — full preregistration
+
+- **File:** `governance/forms/engine/OPEN-PATH-HIVE-KEY-AND-FOOTER-COLUMN-ALIGNMENT-FULL-PREREGISTRATION.md`
+- **PLAN node:** `open-path-hive-key-and-footer-column-alignment`
+- **Authority:**
+  - ADV-2026-12-03-13 (items 1, 2, 3, 7, 8, 10, 11);
+  - ADV-2026-12-03-14 (items 1 to 12, 14);
+  - ADV-2026-12-03-18 (items 1 to 17: the twelve answers, the four changes, the route);
+  - all three are advisor rulings under the delegation of 2026-11-13;
+  - ADV-2026-11-29-06 item 2 (the posture sentences).
+- **Drafted by:** lead-data. Every decision below is a draft that the gates check.
+- **Committed before any code:** yes. This form is its own commit, before the branch carries code (ADV-2026-12-03-18 item 17).
+- **Form:** full, with both gates (§21a; §25 (e); ADV-2026-12-03-13 item 2).
+- **Pins:** code is cited by path and function.
+  - The first draft read it at main 86752a4c.
+  - This amendment read the following again at main 6fd7886b: `build_tiers`, `write_tier` and `identity_file_index` (engine/src/lod.rs); `probe_schema`, `check_names_align` and the open entry points (engine/src/dataset.rs); every `read_parquet(` line under engine/src; and the reopen path.
+  - If the architect's check asks for line-and-hash pins, the custodian adds them at filing (ADV-2026-12-03-18 item 12).
+- **Why a new file:** the fix changes a different property from the covering-case form's K2 (which value a column name reads, not which name binds) and from PR 377's form (the tier builder's footer position). Neither form is amended.
+- **Rule (00):** _[left for the custodian]_
+
+## §0 Facts and hypotheses
+
+**D-facts (each from a filed record or from the code):**
+
+- **D1.** The engine links DuckDB v1.5.5 through the crates `duckdb` and `libduckdb-sys` 1.10505.0, on main and at v0.1.0 (ADV-2026-12-03-14 item 12).
+- **D2.** With the default read, a `<name>=<value>` folder on the file's path replaces the values of the file's column of the same name (case folded) and binds that column at the key's type. A key matching none of the file's columns is appended as an extra column. Source: probe part 1 (state/consults/2026-12-03-open-path-hive-key-and-footer-column-alignment-probe-tester-report.md), through `Dataset::open_cancellable`:
+  - T1 and T2 open, and the projected and publish reads give the folder's value in every row;
+  - T3 is refused IdentityUnusable;
+  - T4 is refused Source, with a detail that is false about the file;
+  - T5 opens with the covering dropped.
+- **D3.** Probe part 2 (state/consults/2026-12-03-open-path-hive-key-and-footer-column-alignment-probe-part-2-tester-report.md):
+  - with `hive_partitioning = false` on a bare connection and the path written into the statement, T1 to T5 and CC-6's fixture each bind only the file's own columns, and the count equals the footer's;
+  - with the default read, a key folder above the file's parent also replaces the values;
+  - a declared identity on T1's fixture opens, and `zone` still reads the folder's value.
+- **D4.** Eight engine statements read a user's file through `read_parquet`, and none carries the option.
+  - The product reaches five:
+    - the two in `probe_schema` (the Arrow export and the `DESCRIBE`), with the path bound as `?`;
+    - `covering_sample`, with a quoted literal;
+    - `admit_identity`'s identity scan, with a quoted literal;
+    - `Dataset::build_sql` (engine/src/stream.rs), with `?`.
+  - No product caller reaches the other three (the route read, state/consults/2026-12-03-open-path-hive-key-and-footer-column-alignment-route-read-architect.md):
+    - `SpatialIndex::build_observed` (engine/src/index.rs);
+    - `rewrite` (the `COPY`) and `curve_keys` (engine/src/layout.rs), behind the `fixture` feature.
+  - `CONFIGURE_SQL` (engine/src/pool.rs) sets nothing about partitioning.
+- **D5.** `check_names_align` (engine/src/dataset.rs) refuses only when the schema probe reports fewer columns than the footer. Its doc comment names a `k=v` folder's key as the cause of trailing resident fields.
+- **D6.** `identity_file_index` (engine/src/lod.rs) refuses with `Source` when the identity's position in the resident schema is not below n, the footer's column count. `write_tier` reads the footer again, from the file at the dataset's path. The doc comment names a k=v folder's key as the case.
+- **D7.** CC-6 (engine/tests/covering_case_collision.rs) asserts the resident names `id, geometry, bbox, year` for a file under `year=2024` that holds no `year` column.
+- **D8.** File D in `an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_written` (engine/tests/lod_tier_builder.rs):
+  - it opens a file under `year=2024` with the declared identity `year` (skip_uniqueness_check true) and expects `Err(Source)` from the tier build;
+  - the comment above the test records PR 377's mutation: "Taking position 0 where the bound name is not among the file's columns fails it at file D." (verbatim).
+- **D9.** Three tests in engine/src/stream.rs's test module pin the statement's text `FROM read_parquet(?)`:
+  - `the_where_composition_matrix_matches_the_declared_rule_exactly`;
+  - `the_predicate_text_rides_verbatim_never_rewritten_or_case_folded`;
+  - `the_projected_select_prefix_places_declared_columns_after_geometry_and_leaves_where_verbatim`.
+- **D10.** The oracle in engine/tests/admission_property_campaign.rs (`composed_sql`, `check_composed`):
+  - it rebuilds the composition rule as its own string and parses that string, so it does not read the product's text;
+  - it accepts a FROM only when `read_parquet` has exactly one child, a `PARAMETER`.
+- **D11.** Before `write_tier`, `build_tiers` (engine/src/lod.rs) runs the following, and none of it compares the file with its open (lod.rs never calls `check_source_unchanged`):
+  - `linear_unit_of` (the admitted CRS, no file read);
+  - the source's `metadata`, `index::content_hash` and `ValidityHeuristic::of`;
+  - `tier_directory` and `read_manifest`;
+  - the free-disk preflight and the directory's creation.
+  - `write_tier` then opens the file, reads its footer again, and calls `identity_file_index` before any other lookup.
+- **D12.** A source can be rewritten at its path under an open `Dataset` on Windows (engine/tests/session_identity.rs, `the_pre_check_refuses_by_name_when_the_source_is_replaced_under_an_open_dataset`).
+- **D13 (was H1; probe part 3, state/consults/2026-12-03-open-path-hive-key-and-footer-column-alignment-probe-part-3-tester-report.md, part (d)).** `SELECT * FROM read_parquet(?, hive_partitioning = false)`, with the path bound through `query_arrow`, prepared on a connection configured with `CONFIGURE_SQL`. Disclosed departure: that statement was copied, because `configure_connection` is `pub(crate)`.
+- **D14 (was H2; the same report, part (d)).** On that connection, over T1 to T5, CC-6's fixture and the deep fixture:
+  - the bound count equals the footer's;
+  - the key column's values equal the file's own;
+  - no key column or folder value shows.
+- **D15 (the same report, part (e)).** A file whose own name is `zone=folder.parquet`, in a folder with no `=`, reads its own `zone` values with the default read and with the option.
+
+**Hypothesis:**
+
+- **H3.** With the option on, DuckDB v1.5.5 has no cause to bind a column the file does not hold:
+  - `file_row_number` and `filename` are virtual or option-only, and absent from `SELECT *`;
+  - `union_by_name` is not set;
+  - `CONFIGURE_SQL` sets only the extension and geoparquet-conversion settings.
+  This is a reading. D14 is the run over the named fixtures, and §5's first invalidator is its discriminator for every other file the suites open.
+
+## §1 What the piece may and may not claim
+
+**May claim, once its gates pass:**
+
+- every engine statement that reads a user's file through `read_parquet` reads that file's own columns alone;
+- a `<name>=<value>` folder anywhere on the path adds no column and replaces no value;
+- an open whose bound column count differs from the footer's, in either direction, is refused under InternalInconsistency;
+- a tier build over a source rewritten after its open, whose footer no longer reaches the identity's position, is refused `Source` and writes no tier.
+
+**May not claim:**
+
+- anything about v0.1.0 beyond the KNOWN-LIMITATIONS item's words;
+- that a release carries the fix (reserved, ADV-2026-12-03-14 item 14);
+- anything about `publish-bundle` beyond the route read's finding that it does not ship;
+- that showing a partition's key as a column is supported (ADV-2026-12-03-14 item 3: a later piece with its own ADR);
+- anything about a source rewritten after its open beyond T-REWRITE's one shape (N1 at PR 377 stays with `lod-tier-selection`);
+- any performance effect.
+
+## §2 Design
+
+### §2.1 The one crate-private place
+
+engine/src/dataset.rs gains one `pub(crate)` function beside `duckdb_literal_path`. It is the one place that spells a read of a user's file. Proposed text, with the name as a draft:
+
+```rust
+/// The engine's one spelling of a read of a user's file: the file's own columns alone. A
+/// `<name>=<value>` folder on the path adds no column and replaces no value
+/// (`hive_partitioning = false`). `arg` is the path argument as the statement gives it: `?` when
+/// the path is bound, or a quoted literal from `duckdb_literal_path`.
+pub(crate) fn read_parquet_file_only(arg: &str) -> String {
+    format!("read_parquet({arg}, hive_partitioning = false)")
+}
+```
+
+All eight statements build their `FROM` from it:
+
+| Statement | Function | Argument |
+|---|---|---|
+| S1 | `probe_schema`, the Arrow export | `?` |
+| S2 | `probe_schema`, the `DESCRIBE` | `?` |
+| S3 | `covering_sample` | `'{p}'` |
+| S4 | `admit_identity`'s identity scan | `'{p}'` |
+| S5 | `Dataset::build_sql` (stream.rs) | `?` |
+| S6 | `SpatialIndex::build_observed` (index.rs) | `'{p}'` |
+| S7 | `rewrite`'s `COPY` (layout.rs) | `'{s}'` |
+| S8 | `curve_keys` (layout.rs) | `'{src_sql}'` |
+
+The path escaping (`duckdb_literal_path`, and layout.rs's own) is unchanged. The function's text is the only new string, and it reaches no operator.
+
+**Unchanged:**
+
+- the metadata reads: `read_kv_metadata` (`parquet_kv_metadata`), `read_file_names` (`parquet_schema`), `covering_statistics` and `first_row_group_rows` (`parquet_metadata`), and engine/src/rowgroup.rs's metadata read;
+- `CONFIGURE_SQL`, since the option is set per statement, as ruled;
+- pool.rs's test-module statement, which reads an https URL and no file;
+- `files_read` in dataset.rs's test module (ADV-2026-12-03-18 item 3).
+
+**Comments.** The prose that restates `FROM read_parquet(?)` follows the new text:
+- the produce-path comment in stream.rs;
+- the doc comment in engine/src/trace.rs that states the statement;
+- the doc comment above `probe_schema` in dataset.rs.
+
+layout.rs's comment on the shared `SELECT ... FROM read_parquet(...) s` stays true and is unchanged.
+
+### §2.2 `check_names_align`: refuse unequal counts in either direction
+
+- The condition `m < n` becomes `m != n`, under the existing `EngineError::InternalInconsistency`.
+- The detail stays today's text, byte for byte, for both directions, and no string is added (ADV-2026-12-03-18 item 1).
+- The doc comment loses the folder's key. Proposed text: "The file's n columns are the n resident fields, no more and no fewer. The engine reads only a file's own columns, so a count that differs has no cause the engine knows of; the open is refused rather than show a column the file does not hold."
+- With the option on, no known open reaches the `m > n` arm (D14, H3). A direct unit test covers it (§4, T-ALIGN).
+
+### §2.3 `identity_file_index`
+
+- **The arm** stays (ADV-2026-12-03-14 item 6).
+- **Its error stays `Source`, with its detail unchanged** (ADV-2026-12-03-18 item 2).
+  - No open reaches the arm. A source rewritten at its path after its open does reach it: `write_tier` reads the footer again (D6, D11), and a footer with fewer columns leaves the identity's position past them.
+  - In that case the file is the cause, and `Source` says so. T-REWRITE (§4) pins it.
+- **Its doc comment** (lead-data's words, for the gates) loses the folder's key and names the rewritten source in its place:
+
+  > The footer position of the column DuckDB bound as the identity: the first byte-equal match of the identity's source column in the resident schema (`Dataset::file_schema`, the field `admit_identity` bound). At the open the file's columns are the resident schema, in the footer's order (`check_names_align` holds the two counts equal), so that position is the file's own column; the footer's name there may differ from the bound name. The footer is read again here, not at the open, so a source rewritten at its path after its open with fewer columns can leave that position past the footer's columns. It chooses no column: a session-ordinal identity, which no column of the file holds, and a position past the footer's columns are refused as `Source`, the file being the cause.
+
+- **Not changed here:** the function's `n > resident` arm (`InternalInconsistency`). A source rewritten after its open with more columns also reaches it. That case is outside this piece and stays with N1 at PR 377.
+
+### §2.4 File D, T-REWRITE, and PR 377's recorded mutation
+
+- **File D** leaves `an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_written`. That test keeps file C, the session ordinal, and its no-tier assertion.
+- **File D becomes its own test, T-D**, in engine/tests/lod_tier_builder.rs: through `Dataset::open_cancellable`, a declared identity `year` (skip_uniqueness_check true) on a file under `year=2024` is refused at open with `IdentityUnusable`, and the detail says the file has no such column.
+- **T-REWRITE pins PR 377's mutation again** (ADV-2026-12-03-18 item 5).
+  - Its fixture is `identity_source` with the columns `a`, `b`, `c`, `fid` (footer `a, b, c, fid, bbox, geometry`).
+  - It is opened through `Dataset::open_cancellable` with the declared identity `fid`, whose uniqueness is checked.
+  - It is then written again at the same path with the column `a` alone (footer `a, bbox, geometry`). `fid`'s position at the open, 3, is not below 3.
+  - `build_tiers` must give `Err(Source)` whose detail holds "`fid` is not among the file's", and the run's tier folder must hold no `.parquet`.
+  - Column 0 of the rewrite is a UInt64, so the mutation "taking position 0" builds tiers from `a` and the test goes red at its Ok arm.
+- **The comments.** The comment above the test that keeps file C names only the session-ordinal mutation (red at C). T-REWRITE carries the position-0 mutation and M11.
+
+### §2.5 Portability
+
+- Folder names holding `=` are legal on Windows, macOS and Linux, and the option is DuckDB's, not the operating system's.
+- The new tests follow their file's existing OS gate:
+  - none in b1_projection_hostile_names.rs or covering_case_collision.rs, unless the file already has one;
+  - lod_tier_builder.rs's `cfg_attr(not(windows), ignore)` for T-D and T-REWRITE.
+- Fixture paths are where each file's own fixtures are.
+
+### §2.6 Seams and callers
+
+- No new public item. The function in §2.1 is `pub(crate)`.
+- Its product callers are `probe_schema`, `covering_sample`, `admit_identity` and `build_sql`.
+- Its other callers are `build_observed` (no product caller, as today; the Experimental seams row of the engine's owner's index) and layout.rs (the fixture feature).
+- No change to any SKP type, kernel code, protocol/ or frontends/.
+
+## §3 P0 (already run)
+
+| Part | What it measured | Record |
+|---|---|---|
+| Part 1 | T1 to T5 with the default read, through `open_cancellable` | the probe report (D2) |
+| Part 2 | The option on a bare connection; the deep folder; a declared identity on T1's fixture | the part 2 report (D3) |
+| Part 3 | The bound statement with the option on a configured connection; the seven fixtures; a file's own name `zone=folder.parquet` | state/consults/2026-12-03-open-path-hive-key-and-footer-column-alignment-probe-part-3-tester-report.md (D13 to D15) |
+
+## §4 Tests, red first on main
+
+Each open below goes through `Dataset::open_cancellable`.
+
+**Where an open of a key-folder fixture succeeds (T1, T2, T-DEEP, T-DECL, T3 to T5, T5s, CC-6), the test reads two ways and compares:**
+
+- the key-named column is read by the projected canvas read (`resolve_projection`, then `stream_projected_with_cancel`) and by the publish read (`stream_for_publish`, with the same admitted projection), each over the file's true extent;
+- the values are compared with the file's own values as written;
+- where the key-named column is the identity, the geometry or the covering (T3 to T5, T5s), the comparison is the ids, the WKB bytes, or the N rows the bbox-filtered reads return.
+
+**The O2 tripwire (ADV-2026-12-03-18 item 7):** on each successful key-folder open:
+- `ds.file_schema()`'s names equal the arrow-rs footer's names, position by position, with the same count;
+- the key-named column's Arrow type equals the footer's.
+
+| Id | File | Fixture | Expected at the head | On main |
+|---|---|---|---|---|
+| T1 | b1_projection_hostile_names.rs | Utf8 `zone` at `.../kv-zone/zone=folder/f.parquet` | Ok; tripwire holds; both reads give the file's own `zone` values | both reads give `folder` (D2): red |
+| T2 | same | as T1, under `ZONE=folder` | as T1 | as T1: red |
+| T-DEEP | same | T1's file at `.../kv-deep/zone=folder/sub/f.parquet` | as T1 | values replaced (D3): red |
+| T-DECL | same | T1's fixture, declared identity `id` | Ok; `zone` reads the file's own values by both reads | `zone` reads `folder` (D3): red |
+| T3 | covering_case_collision.rs | standard spec at `.../kv-id/id=7/f.parquet` | Ok; identity verified over N distinct ids; both reads return the file's ids | refused IdentityUnusable (D2): red |
+| T4 | same | `.../kv-geom/geometry=a/f.parquet` | Ok; both reads return the file's WKB | refused Source (D2): red |
+| T5 | same | CC-6's spec at `.../kv-bbox/bbox=a/f.parquet` | Ok; `covering()` is Some; `rows_over_true_extent == N`; both reads return N rows | covering dropped (D2): red |
+| T5s | admission_format_semantics.rs | the F-6 shape (CrsMode::AbsentKey, StatisticsMode::Disabled, row_group_rows 64, degrees), written by `write_geoparquet` at `.../kv-sample/bbox=a/f.parquet` | Ok; sanity level `sample` | covering dropped, so the level is not `sample`: red (observed at the gate) |
+| CC-6 (changed) | covering_case_collision.rs | as today, under `year=2024` | resident names `id, geometry, bbox`; covering kept; N rows | names include `year`: red |
+| T-D | lod_tier_builder.rs | file D as today | refused IdentityUnusable at open, the detail naming no such column | opens Ok (D8): red |
+| T-REWRITE | lod_tier_builder.rs | §2.4: `a, b, c, fid`, declared `fid`, rewritten as `a` alone at the same path | `build_tiers` gives `Err(Source)` naming `fid`; no tier written | the same: **green** (it pins an existing arm; its red is M10 and M11) |
+| T-ALIGN | dataset.rs test module | a NameNode with n children and a schema with m fields | Err(InternalInconsistency) for m = n + 1 and m = n − 1; Ok for m = n | m = n + 1 gives Ok: red |
+| T-SCAN (new file) | engine/tests/read_parquet_file_only_scan.rs | engine/src/**/*.rs | exactly one counted line holds `read_parquet(`, in dataset.rs, and it holds `hive_partitioning = false` | eight statements counted, none with the option: red |
+| SQL-TEXT | stream.rs's three tests (D9) | — | prefixes read `FROM read_parquet(?, hive_partitioning = false)` | the old prefix: red |
+| ORACLE | admission_property_campaign.rs | — | see below | not a red-first test |
+
+T5s is the only fixture that reaches `covering_sample`. `sanity_check` returns before it unless no CRS rule applied, the covering is addressable and statistics are absent.
+
+**How T-SCAN reads a file (ADV-2026-12-03-18 item 4).** It reads each engine/src/**/*.rs file as text, line by line, lower-cased for the match, and counts the lines that hold `read_parquet(`, except the following:
+
+- **A comment line:** one whose first non-blank characters are `//`, which covers `//`, `///` and `//!`.
+  - A code line with a trailing comment counts as code, and so does a `/* */` block.
+  - Both fail closed: they can add a line to the count, never hide one.
+- **A test module:**
+  - It opens at a line that is exactly `#[cfg(test)]` at column 0, provided the next non-blank line starts with `mod ` at column 0 and ends with `{`.
+  - It runs through the first later line that is exactly `}`, the closing brace of a top-level item under rustfmt.
+  - A `#[cfg(test)]` on any other item (trace.rs's `TEST_LOCK`, cancel.rs's fields and functions) opens nothing.
+  - An opener with no closing line fails the test.
+
+The scan pins the spelling `read_parquet(` in any case. It cannot catch a spelling that splits the name or puts a space before `(`; §8 item 1's reading at the gate covers that. **S6 to S8 have no other pin:** no behavioural test reaches them (M8).
+
+**The oracle (ADV-2026-12-03-18 item 9: the covering and count oracles are unchanged).**
+
+- `composed_sql` restates the FROM as `read_parquet(?, hive_partitioning = false)`.
+- `check_composed`'s FROM rule becomes: the table function `read_parquet` with exactly two children:
+  - the first is a `PARAMETER`;
+  - the second is a `COMPARISON` of type `COMPARE_EQUAL`, whose left side is a column reference named `hive_partitioning` and whose right side is a `CONSTANT` false.
+- Every other FROM is refused, including the old one-child form. The refusal text follows ("FROM is not exactly read_parquet(?, hive_partitioning = false)").
+- Its parameter count stays five, and its P3 walk and forbidden list are unchanged.
+- The tree shape is my reading of DuckDB's named table-function argument. The gate observes it when the campaign runs green.
+- The oracle checks its own string, so it is a restatement and not a red-first test. SQL-TEXT and T-SCAN pin the product's text. The module doc's statement of the rule follows.
+
+**One run through the app (ADV-2026-12-03-18 item 14).**
+- The three probes and the tests above stop at the engine. `Dataset::build_sql` builds the one statement that the canvas read and the publish read use.
+- So one e2e suite runs at the head, at the dev port the brief names, once (§6, R6). The proposed suite is `regression`; the architect's form gate confirms it or names another, with its reason.
+
+**Mutations.** The reviewer's gate runs each one within its bound (§6).
+- Removing the option from one statement alone means writing that statement's `read_parquet(` text inline without the option.
+- T-SCAN is then red too, by construction, but the named test below is the pin.
+
+| Id | Mutation | Test expected red | Why |
+|---|---|---|---|
+| M1 | S1 alone (Arrow export) | CC-6 (changed); also T4 | Arrow binds `year` (4 columns) against DESCRIBE's 3, so `probe_schema` refuses InternalInconsistency; T4's geometry exports as Utf8 and is refused Source |
+| M2 | S2 alone (DESCRIBE) | CC-6 (changed) | the count mismatch in the other direction |
+| M3 | S3 alone (`covering_sample`) | T5s | `bbox.xmin` on a Utf8 `bbox` fails to bind, so the open gives Err(Query) |
+| M4 | S4 alone (the identity scan) | T3 | `id` reads 7 in every row: N rows, 1 distinct, refused IdentityUnusable |
+| M5 | S5 alone (`build_sql`) | T1 (both reads give `folder`); SQL-TEXT | values replaced at read time |
+| M6 | the option removed from §2.1's function | T1 to T5, T-DEEP, T-DECL, T5s, CC-6, T-D, T-SCAN | every statement |
+| M7 | `check_names_align` back to `m < n` | T-ALIGN | the m = n + 1 case |
+| M8 | S6, S7 or S8 inline without the option | T-SCAN only | no behavioural test reaches them: `build_observed` has no product caller, spatial_index.rs's fixtures sit under no `=` folder, and layout.rs is fixture-only |
+| M9 | CC-6's former mutation MKV | retired | CC-6's mutation is now M1, M2 or M6 |
+| M10 | PR 377's recorded mutation: `identity_file_index`'s not-found arm returns `Ok(0)` | T-REWRITE | column `a` is a UInt64, so the build returns Ok and writes tiers |
+| M11 | the not-found arm's error made `InternalInconsistency` | T-REWRITE | the test expects `Source` (ADV-2026-12-03-18 item 2) |
+
+## §5 Predictions, declared changes, unchanged, invalidators, falsification
+
+**Predictions:**
+- every test in §4's table except T-REWRITE and ORACLE is red on main, as the table says, and green at the head;
+- T-REWRITE is green on main and at the head;
+- M1 to M8, M10 and M11 turn their named tests red;
+- R6's suite exits 0.
+
+**Declared changes visible to an operator:**
+
+- a file under a `<name>=<value>` folder no longer shows `<name>` as a column when the file holds no such column. `describe.schema` loses that column, with no change to wire code;
+- such a file's own column of that name reads the file's values;
+- T3, T4 and T5's fixtures open with their identity, geometry and covering;
+- an open with unequal counts in either direction is refused InternalInconsistency, which no known file reaches.
+
+**Saved projects (ADV-2026-12-03-14 item 8; ADV-2026-12-03-18 item 8).** A project saved on main whose workspace names a column that came only from a folder's key:
+
+| Saved item | What the app shows on reopen | Code path | Test |
+|---|---|---|---|
+| Filter, or enabled clauses, naming the key-only column | **The reopen opens, with no notice for the dataset or the column:** `DatasetRef::check` compares only the file's observation and the admission claims, and both are unchanged.<br>**The filter panel shows "Applied: <the saved predicate>":** the filter or clauses are written as the view's filter in the admission's turn.<br>**The first look is refused before any ticket:** `skp.filter_unknown_column`, with the column.<br>**Where it shows:** the canvas's refusal strip, with the code, the message "refused: `<column>` is not a column this dataset carries" and a Dismiss button. The canvas draws nothing, and a saved view that applies still places the camera. The filter panel's own refusal block stays empty. The table tab in its filtered scope shows the same refusal in its own block.<br>**Dismiss hides the strip only:** each settled pan or zoom issues under the same filter, is refused again, and shows the strip again.<br>**The way out:** Clear or Apply in the filter panel, or a clause-card change that leaves no enabled clause naming the column. Each commits only a filter that was issued, and the canvas fills. The strip then clears on Dismiss or at the next pan or zoom whose query is issued.<br>**A disabled saved clause:** one naming the column is refused at its card when it is enabled. | kernel/src/project/mod.rs `Projects::open_project`, `opened_of`; kernel/src/dataset_ref.rs `DatasetRef::check`; kernel/src/skp.rs `viewport_query_build_error_of`, `predicate_admit_error_of`, `filter_error_of`; engine/src/predicate.rs `FilterError::UnknownColumn`'s Display; frontends/shell/src/App.tsx `handleReopened`, the `[admitted]` effect's first look, `reportViewportOutcome`, `attention.viewportRefusal`, `makeDebouncedViewportQuery`, `applyFilter`, `changeClauses`; frontends/shell/src/project/openProject.ts `reopenApply`; frontends/shell/src/filter/FilterPanel.tsx; frontends/shell/src/streaming/viewportStreamManager.ts `requestViewport`; frontends/shell/src/table/TableTab.tsx | No test pins the reopen path's refused first look; no new kernel or shell test is added (ADV-2026-12-03-18 item 8). Pinned in part: kernel/src/skp.rs `filter_unknown_column_maps_to_its_code_and_field`; frontends/shell/src/App.reopen.test.tsx T-8 (the first look runs under the saved filter); frontends/shell/src/App.command.test.tsx (a refused typed filter's and clause's display, outside the reopen path) |
+| Colour by naming the key-only column | Not restored. Notice O-18 (`colourByNotRestoredNotice`, frontends/shell/src/project/reopenNotices.ts); the rest of the style applies. | `reopenApply` and `readStyleDocument`, given the reopened data's columns (`handleReopened`) | Existing: style/document.test.ts, openProject.test.ts |
+| Declared identity on the key-only column | **The project is not opened.**<br>`open_under` passes the saved declaration with skip_uniqueness_check false, because the wire has no field for it (kernel/src/skp.rs, `host_minted_identity_declaration`).<br>`admit_identity`'s declared arm refuses `IdentityUnusable`, naming no such column, so `OpenFailure::Open` follows.<br>The shell shows the engine refusal with notice R-ENG (`ENGINE_REFUSAL_NOTICE`).<br>On main, such a save was possible only for a one-row file, since the uniqueness check needs as many distinct values as rows. | kernel/src/project/mod.rs `Projects::open_project`; kernel/src/dataset_ref.rs `mapped_column`; engine/src/dataset.rs `admit_identity`; frontends/shell/src/project/openProject.ts | T-D pins the engine's refusal; App.reopen.test.tsx T-11 pins the shell's engine-refusal line |
+
+- A saved identity that names a key colliding with one of the file's own columns (T3's shape) now reopens with the file's own values.
+- Published bundles are static and unaffected.
+
+**Unchanged:** as §2.1, plus kernel/src, protocol/, frontends/, renderer/, every Cargo manifest and the lockfile, docs/, and the ADRs. ADR-021's text states no `read_parquet` string.
+
+**Invalidators:**
+- an existing engine or kernel test that is newly refused at open by §2.2 at the head. That would mean a cause of an extra bound column with the option on: the work stops and goes to the advisor, and ADV-2026-12-03-14 item 5 reopens;
+- R6's suite failing a step at the head. The run's report goes to the advisor, and there is no second run without the advisor's word.
+
+**Falsification:** at the head, any test in §4 reads a value its file does not hold, or a name at a position that differs from the footer's.
+
+## §6 Instruments and heavy runs
+
+**Instruments:**
+- the arrow-rs footer reader (the engine's existing `parquet` dependency) for the tripwire;
+- DuckDB's `json_serialize_sql` for the oracle;
+- the engine's own reads for the values;
+- the e2e suite's own per-step table for R6.
+
+**Heavy runs, each with a bound.** These bounds are proposals, not measurements.
+- When a run reaches its bound, the agent stops that run and reports it as it fell (ADV-2026-12-03-14 item 13). The report goes to the advisor with what was running.
+- No bound is raised without the advisor's word (ADV-2026-12-03-18 item 10).
+
+| Id | Run | Bound |
+|---|---|---|
+| R1 | The engine's test build in the worker's fresh target | 30 min |
+| R2 | Red first on main: §4's test files at main, with the new tests applied | 15 min |
+| R3 | Green at the head: the engine suite, then kernel's dataset_ref.rs and project_save.rs | 45 min |
+| R4 | Each of M1 to M8, M10 and M11: one test file per mutation, with the incremental build | 15 min each |
+| R5 | admission_property_campaign.rs at the head | 20 min |
+| R6p | The shell's preparation for R6: `npm ci` in frontends/shell and renderer/bundle-viewer, then the shell's build | 20 min |
+| R6 | `npm run e2e:regression` (or the suite the architect names), once, at the head, at the dev port the brief names, with one warm-up launch allowed on a fresh target. The run's report, the app's stderr and the session log are copied right after it | 45 min from the first launch |
+
+## §7 Ceilings (§21c counting: insertions plus deletions, tests and comments included)
+
+The count is `git diff --numstat origin/main...HEAD -- . ':(exclude)<this form>'`. An overrun is filed as class 8.
+
+| File | Estimate | Ceiling |
+|---|---|---|
+| engine/src/dataset.rs | 60 | 80 |
+| engine/src/stream.rs | 12 | 20 |
+| engine/src/trace.rs | 2 | 4 |
+| engine/src/index.rs | 2 | 4 |
+| engine/src/layout.rs | 6 | 10 |
+| engine/src/lod.rs | 8 | 12 |
+| engine/tests/b1_projection_hostile_names.rs | 170 | 220 |
+| engine/tests/covering_case_collision.rs | 170 | 220 |
+| engine/tests/admission_format_semantics.rs | 50 | 70 |
+| engine/tests/lod_tier_builder.rs | 85 | 110 |
+| engine/tests/admission_property_campaign.rs | 20 | 30 |
+| engine/tests/read_parquet_file_only_scan.rs (new) | 55 | 75 |
+| KNOWN-LIMITATIONS.md | 12 | the advisor's words plus 4 |
+| **Total** | **≈652** | **800** |
+
+That is 12 files plus the form, over §21c's 150 lines and 8 files.
+
+## §8 Block on sight
+
+1. Any `read_parquet` statement under engine/src, outside comments and `#[cfg(test)]` modules, that does not take its text from §2.1's function.
+2. A change to a `parquet_schema`, `parquet_kv_metadata` or `parquet_metadata` statement, or to `CONFIGURE_SQL`.
+3. A new public item, or §2.1's function wider than `pub(crate)`.
+4. `check_names_align` accepting unequal counts, refusing under any error but `InternalInconsistency`, or with a detail other than today's text.
+5. A §4 open that does not go through `Dataset::open_cancellable`, or a successful key-folder open (T1, T2, T-DEEP, T-DECL, T3 to T5, T5s, CC-6) that is not read by both the projected read and the publish read against the file's own values.
+6. Any change under kernel/src, protocol/, frontends/, renderer/, capabilities/, docs/adr/ or docs/01, or to a Cargo manifest or the lockfile.
+7. Any new operator-facing string.
+8. KNOWN-LIMITATIONS text other than the advisor's filed words (§11).
+9. A change to the oracle beyond `composed_sql`'s FROM, the FROM-children rule, its refusal text and the module doc's statement of the rule.
+10. A ceiling overrun not filed as class 8.
+11. `identity_file_index`'s not-found arm under any error but `Source`, or with its detail changed; T-REWRITE or T-D accepting an error other than the one §2.4 names.
+12. A bound raised, or a heavy run repeated, without the advisor's word.
+
+## §9 Gates
+
+**Gates:**
+- **Architect.** The form gate, then the build gate (§21a, §25 (e)). The form gate confirms R6's suite or names another, with its reason.
+- **Reviewer.** Runs R2 to R5 and M1 to M8, M10 and M11 within their bounds, and records each named red.
+- **Suites.** R6 runs once at the head, before the merge check.
+
+**Posture (ADV-2026-11-29-06 item 2).** Each gate says, for each of the following, "changes nothing", "changes" (with what, and on which lines) or "cannot say":
+
+- (a) what docs/09 covers, read whole;
+- (b) how the data plane admits a consumer (ADR-019, ADR-020);
+- (c) what the page may call: the app's commands and the files under `capabilities/`.
+
+**Sentence (a) speaks in so many words to two changes** (ADV-2026-12-03-18 item 15): the FROM of the statement a filter is composed into, and the rule of the campaign's oracle for that statement's shape.
+- The form gate speaks to §4's oracle rule and §8 item 9; each build gate speaks to the diff.
+- A gate that says "changes" or "cannot say" there brings the piece to the human, and the advisor drafts their words.
+
+**The drafter's reading, for the gates to confirm or correct:**
+
+- **(a) changes nothing.**
+  - docs/09's section "Predicate admission (control-plane filter parsing)" covers the parser that admits caller-authored predicate text: statically linked, with no runtime extension fetch.
+  - **The FROM.** The piece changes the FROM a filter is composed into from `read_parquet(?)` to `read_parquet(?, hive_partitioning = false)` (`Dataset::build_sql`). That is a constant the engine writes, outside the predicate's text, which still rides verbatim after `WHERE` (SQL-TEXT).
+  - **The admission parser.** The parser and what it admits are unchanged. The option needs no extension load: it prepared on a connection with autoload and autoinstall off (D13).
+  - **The oracle's FROM rule** (§4's oracle, §8 item 9). It used to accept exactly one child, a `PARAMETER`. It now accepts exactly two, that `PARAMETER` and the one constant `hive_partitioning = false`, and refuses every other FROM, the old form included. Its P3 walk and forbidden list are unchanged.
+  - **The predicate's text.** Neither change admits any predicate text beyond what is admitted today.
+  - **Nothing else docs/09 covers is touched:** no grant, network access, socket or credential.
+- **(b) changes nothing.** No protocol/ or data-plane file is in scope.
+- **(c) changes nothing.** No command and no capabilities file is in scope.
+
+## §10 Rule (00) and merge order
+
+_[the custodian's list]_
+
+**Merge order (ADV-2026-12-03-14 item 11; ADV-2026-12-03-18 item 11):**
+
+- item 85's pull request (PR 378, governance/forms/root/KNOWN-LIMITATIONS-ITEM-85-OPEN-PATH-HIVE-KEY-PREREGISTRATION.md) merges first, and this fix's branch is cut from a main that holds it;
+- this fix then merges to main ahead of PR 364, 369, 370, 371 and text-id;
+- each of those then takes main in at its turn, by a merge commit with the reviewer's narrow read. That read lists each `read_parquet` statement under engine/src at the merged head and says whether it carries the option; T-SCAN's pass at that head is cited with it;
+- PR 370 takes main in once before its merge check (ADV-2026-12-03-03).
+
+## §11 KNOWN-LIMITATIONS
+
+- **Basis.** Item 85 is on main before the fix's branch is cut (§10).
+- **The fix revises item 85:**
+  - the v0.1.0 paragraph keeps the fault, by the code at the tag;
+  - the "On main" paragraph says what the fix does (a folder `<name>=<value>` adds no column and replaces no value) and what the operator loses (a key no longer shows as a column; ADV-2026-12-03-14 item 3);
+  - it carries the saved-project rows of §5.
+- **The words are the advisor's** (ADV-2026-12-03-18 item 16).
+  - Lead-data drafts the revised words with the form's first build, with a clause check against the code, from §5's rows as completed.
+  - The draft goes to the advisor before its commit.
+  - No KNOWN-LIMITATIONS text lands except the advisor's filed words (§8 item 8).
+
+## Amendments
+
+_(none)_

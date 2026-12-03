@@ -32,3 +32,12 @@ Out-of-scope: none of ADR / security / wire / guarantee is touched: no ADR file,
 2. **The size.** By the numstat from the merge base 6fd7886b to 9d570ea9: 9 lines inserted and 0 deleted in KNOWN-LIMITATIONS.md, the one file the Scope names, at its declared 9.
 3. **CI at 9d570ea9.** Every run at the head ended in success: 47144553017 Ported notices (push), 47144603660 DCO sign-off (pull_request), 47144603801 Ported notices (pull_request), 47144603873 Exposure scan (pull_request). Every check on the pull request passes at the head: 4 checks over 4 runs, each read at this head. Governance CI does not run for this path, by its pull request path filter (the gate's item 6).
 4. **Next:** the pull request out of draft and the merge request to the advisor, under ADV-2026-12-01-14's first way: the node names its branch and takes the pull request with `done` in the closing records.
+
+## Amendment 2 — 2026-12-03 — the custodian's: merged; main's runs; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 378 is merged at its head 9d570ea9672c890d4ffe35678a6ddda28ac6508b by the merge commit 281982def210240fd5bccda13f06fc90a2dc2b20, by GitHub, at 2026-12-03T16:22:33Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-378-9d570ea9672c.md`. By the verdict, the gate's N1 needs no words, and N2 is taken up when the fix's piece revises the item.
+2. **Main's runs at the merge commit,** each completed with success: Exposure scan 47149820267, Ported notices 47149820407, Pages — plan, site, deploy 47149820466.
+3. **The closing records,** by literal paths, as logged at 2026-12-03T16:23:56Z (date -u, the hold note): the worktree D:/wt/kl85, removed, with its branch kept. It had no target. The reviewer's scripts under D:/wt-data/kl85-gate are kept.
+4. **The node is done** in PLAN.yaml, with evidence `{pr: 378}` (ADV-2026-12-01-14, the first way).
