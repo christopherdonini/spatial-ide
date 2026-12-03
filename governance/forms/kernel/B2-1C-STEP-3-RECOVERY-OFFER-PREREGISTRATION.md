@@ -4113,3 +4113,28 @@ Nothing above is edited.
    - None changes a result.
 9. **C:** at least 41413 MB at every boundary of the run.
 10. **Next:** the two gates' run parts at 8a6ab2d3 (Amendment 54 item 6, step 7; Amendment 25 item 2). Then the closing amendment, CI at the head, and the merge request.
+
+## Amendment 69 — 2026-12-03 — the custodian's: both gates' run parts at 8a6ab2d3, PASS WITH NOTES; DOC-1 for the closing amendment; e2e's class 8 recorded; N2 and N3 to the advisor
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** at 8a6ab2d355acccc4eec32f17adf024d7b7667918 gave PASS WITH NOTES, the gate log's row for this node, architect, attempt 8. Its report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-architect-run-part.md`.
+   - The corrections settle. The guarantees hold. The wire holds. The port bears out §4 and §5.
+   - DOC-1 (Documentation, no code, no re-gate) is in item 4.
+2. **The reviewer's run part** at 8a6ab2d355acccc4eec32f17adf024d7b7667918 gave PASS WITH NOTES, the gate log's row for this node, reviewer, attempt 1. Its report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-reviewer-run-part.md`.
+   - Ten mutations were observed as declared. K-C44b under M-K44 fell at round 1 of 200 and is recorded as it fell, not as a proof.
+   - The suites that start no app and the verify scripts are green. The port meets the form, and M is at the Discard run's session log, line 5.
+   - N1, N2 and N3 (Documentation, no code) are in items 5 and 6.
+3. **The reviewer's stop.** The run part stopped at the API's spend limit after its log rp-33. The same agent was resumed on 2026-12-03 on a clean worktree, and its report says so in its own words. The ruling is filed at `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-01-on-the-daily-batch-moved-not-removed-no-new-scan-the-resume-right-c-reading-next.md` (its item 3).
+4. **DOC-1.** Amendment 68 item 4 is not edited. The closing amendment cites the greens that stand in the architect's words: `20 suites green and the instruments debug-session and residency-harness at exit 0, at 2b18cdad (the series report, line 7)`.
+5. **N1, class 8, recorded now.** By the reviewer's count at 8a6ab2d3, §2.11's e2e group is 316 lines of the piece's own and 336 by §2.11's command, because 20 README lines came from main's merges. Its figure is 300.
+   - It went over at d59ac680, where `recover.mjs` grew by a net 18 lines.
+   - §2.11 and §7 are not edited.
+   - The closing amendment gives the count at the final head, says whether main's 20 README lines are counted, and names the group of `store.rs`'s 2 lines.
+6. **To the advisor, in one message, with no words proposed:**
+   - **N2:** the clause of ADV-2026-12-01-11 item 6, as Amendment 56 item 3 restates it, that a listing, a Recover and a Discard can each wait for one listing. The reviewer reads it as incomplete, not untrue: a caller waits for whichever entry point holds the gate, in no set order. The architect reads the waits as holding against docs/01. Both gates find every wait on a blocking thread.
+   - **N3:** F1's comment, in ADV-2026-12-01-19 item 1's fallback place in SKP-V0. The reviewer finds that the bullet the comment names is not the nearest one.
+   - **The two sentences for docs/09** (ADV-2026-12-01-19 item 6). Both say changes nothing, and both name the same reading of docs/09 as what would refute them.
+7. **The posture,** both gates (ADV-2026-11-29-06; Amendment 54 item 6, step 7): (a) docs/09 changes nothing, for the piece and for the corrections; (b) ADR-019 and ADR-020 change nothing; (c) what the page may call changes for the piece, by its three commands on the human's word on ADV-2026-11-27-39, and changes nothing for the corrections.
+8. **CI** at 8a6ab2d3, by gh: every pull_request run completed with success. The push run's macOS job had no runner and was run again on 2026-12-03 (ADV-2026-12-01-19 item 5).
+9. **Next:** the advisor's word on item 6. Then the closing amendment, with DOC-1, N1's count at the final head, the investigation node's cause and what showed it (Amendment 54 item 6), F2's cite and CI at the head. Then the merge request.
