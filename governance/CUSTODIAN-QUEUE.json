@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T06:53:20.373Z",
-  "plan_hash": "edbf1f302f60289f3bb7b8567abfc1091503d20f7350312002550394e383fdce",
+  "generated_at": "2026-12-03T07:04:46.810Z",
+  "plan_hash": "0abeeecbca074aedaf410d27c479761660d6a281fd3a1477f8cbfc6f46b820a9",
   "priorities_approved": true,
   "next": {
     "id": "large-utf8-and-utf8-view-attribute-columns",
@@ -2717,7 +2717,7 @@
         "opened": "2026-11-30",
         "done": null
       },
-      "summary": "PROPOSED 2026-11-30 by ADV-2026-11-30-05 item 2, graded S3, a piece of its own. The finding: cargo test --locked -p spatial-engine --no-fail-fast at 478d2222b947a9d73a23de238bc3d785ec96ce89 (A's no-app suites; state/consults/2026-11-30-a-second-save-is-announced-no-app-suites-at-478d2222-tester-report.md): the lib test cancel::tests::an_in_flight_query_is_interrupted_not_merely_flagged panicked at line 396 of engine/src/cancel.rs at that revision, on the unwrap of prepare, with DuckDB's INTERRUPT error. The test reads the same on main. The advisor's reading, for this node to check: the canceller thread cancels after a fixed sleep, so the interrupt landed during prepare, before the query ran; refuted by a panic at another line or by a prepare that cannot be interrupted. No earlier failure of this test is recorded on main. The fix may not be a longer sleep, a retry or a skip: it waits for a real sign that the query is running, and names the cause."
+      "summary": "PROPOSED 2026-11-30 by ADV-2026-11-30-05 item 2, graded S3, a piece of its own. The finding: cargo test --locked -p spatial-engine --no-fail-fast at 478d2222b947a9d73a23de238bc3d785ec96ce89 (A's no-app suites; state/consults/2026-11-30-a-second-save-is-announced-no-app-suites-at-478d2222-tester-report.md): the lib test cancel::tests::an_in_flight_query_is_interrupted_not_merely_flagged panicked at line 396 of engine/src/cancel.rs at that revision, on the unwrap of prepare, with DuckDB's INTERRUPT error. The test reads the same on main. The advisor's reading, for this node to check: the canceller thread cancels after a fixed sleep, so the interrupt landed during prepare, before the query ran; refuted by a panic at another line or by a prepare that cannot be interrupted. No earlier failure of this test is recorded on main. The fix may not be a longer sleep, a retry or a skip: it waits for a real sign that the query is running, and names the cause. Seen again on 2026-12-03 at f7770e1aa225b7902ea56a77c0d0dbd8321fb942 (C1, PR 369), in the reviewer's run part, its log rp-03 (state/consults/gates/2026-12-03-text-id-reopen-with-a-recorded-declaration-build-gate-reviewer-run-part.md, section 9, O-1): the same panic at the unwrap of prepare, there at line 514 of engine/src/cancel.rs, under load on the shared machine; the run with --no-fail-fast (rp-05) and CI at that head passed it."
     },
     {
       "id": "e2e-readme-missing-entries-reopen-header-recorder-provenance",

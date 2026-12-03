@@ -777,3 +777,17 @@ New:
 3. **The rows that stand.** Row 958, the architect's run part, keeps its attempt 2 as filed (Amendment 12 item 5). The reviewer's run part, when it is filed, is the reviewer's attempt 2.
 4. **The gap.** The two rows were missing from the form gates' filing on 2026-11-27 (f39536be and e324ba36) to this commit.
 5. **Next:** the reviewer's run part (Amendment 12 item 6).
+
+## Amendment 14 — 2026-12-03 — the custodian's: the reviewer's run part at f7770e1a, PASS WITH NOTES
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's run part** at f7770e1aa225b7902ea56a77c0d0dbd8321fb942 gave PASS WITH NOTES, the gate log's row 961, reviewer, attempt 2 (Amendment 13 item 3). Its report is filed at `state/consults/gates/2026-12-03-text-id-reopen-with-a-recorded-declaration-build-gate-reviewer-run-part.md`.
+   - The correction and the merge hold against ADV-2026-11-27-31. The read parts' findings are settled or routed by ruling.
+   - M-RD1 to M-RD7 stand, and M-RD8 is red at its assertion. E-R1 bears out §4 and §5.
+   - The count equals Amendment 10 item 4's. CI at the head is green.
+   - The posture (ADV-2026-11-29-06): (a) docs/09, (b) ADR-019 and ADR-020 and (c) what the page may call change nothing.
+2. **O-1, outside this piece.** The engine's unchanged test `an_in_flight_query_is_interrupted_not_merely_flagged` failed once (the report's section 9) and passed on the next run and in CI. It is the finding of the node engine-cancel-test-interrupt-reaches-prepare (ADV-2026-11-30-05 item 2), and this commit adds the case to that node's summary. No new node.
+3. **The timing case at step (4).** Both gates name it, not blocking: the architect's N1 (Amendment 12 item 3), and the reviewer's, named for the step's source comment with no words (its Documentation: none). No words are applied for it.
+4. **D1 and D2** (Amendment 12 item 2) are the only words for the branch. D1 changes the step's return string, a code line. In place of Amendment 12 item 6's correction commit now, one worker commit applies them with the later merge of text-id's head, so that the narrow read of that merge reads them too (Amendment 12 item 4). The pull request's body lists them.
+5. **Next:** the piece stays a draft until text-id is on main. Then the merge of text-id's head with D1 and D2, the reviewer's narrow read, the closing amendment and the merge request.
