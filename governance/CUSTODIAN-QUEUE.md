@@ -1,13 +1,14 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6cb5515068d767d12957c280df86bbc0aa872c6320539729e3013b40b624e5fd`) at `2026-12-03T09:02:10.699Z`.
+Generated from `PLAN.yaml` (sha256 `c67ee3b55296b32597eba4b8ec04e9c2da98acf23be0d76c3fdb8ad127d91fd3`) at `2026-12-03T09:45:51.255Z`.
 
 ## 1. Next
 
-- **engine-cancel-test-interrupt-reaches-prepare** — The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3) (lane `engine`)
+- **engine-cancel-first-interrupt-pinned-by-a-test** — A test pins cancel_inner's first interrupt, which the in-flight cancel test no longer reddens alone once it cancels inside the guarded window (ADV-2026-12-03-07 item 2 (b), S3) (lane `engine`)
 
 ## 2. Ready
 
+- **engine-cancel-first-interrupt-pinned-by-a-test** — A test pins cancel_inner's first interrupt, which the in-flight cancel test no longer reddens alone once it cancels inside the guarded window (ADV-2026-12-03-07 item 2 (b), S3) (lane `engine`, order null, budget 60 min)
 - **engine-cancel-test-interrupt-reaches-prepare** — The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3) (lane `engine`, order null, budget 60 min)
 - **large-utf8-and-utf8-view-attribute-columns** — LargeUtf8 and Utf8View attribute columns: which shipped path can make the engine emit either type, and what the shell does when it meets one (the architect O3 at PR 327) (lane `engine`, order null, budget 60 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
