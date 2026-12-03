@@ -9,7 +9,7 @@
  * display classes it falls into and, for classes B/C, the fixed prose that accounts for it.
  *
  * NEXT-CUT.md's three-class table:
- *   A -- one of the eight SKP commands: exact serialized request, copyable. Display text is never
+ *   A -- one of the eleven SKP commands: exact serialized request, copyable. Display text is never
  *        owned here (I3: "the console owns no command shapes").
  *   B -- a binding-local Tauri command: prose + the command NAME only, never the argument object
  *        (ADR-024's fence), never a copy affordance, never the string "SKP" (I6).
@@ -25,7 +25,7 @@
 
 export type SurfaceClass = "A" | "B" | "C";
 
-/** A class-A row names one of the eight SKP commands. No display field: `console/recorder.ts` +
+/** A class-A row names one of the eleven SKP commands. No display field: `console/recorder.ts` +
  * `console/render.ts` own the actual rendered text, sourced from the captured request itself. */
 export interface ClassARow {
   readonly class: "A";
@@ -76,12 +76,12 @@ const BINDING_LOCAL_CITATION =
   "host-local, not part of the API; excluded from the SKP catalog (SKP-V0 §4 items 1/3/11/13; " +
   "ADR-024); not callable by a script, plugin, notebook, CLI, or AI client.";
 
-/** The eight SKP commands (`skp/client.ts`'s own `call("...", ...)` sites) -- kept here as the
- * class-A half of the registry. A ninth command changes `skp/client.ts`, this list, and
+/** The eleven SKP commands (`skp/client.ts`'s own `call("...", ...)` sites) -- kept here as the
+ * class-A half of the registry. A twelfth command changes `skp/client.ts`, this list, and
  * `surfaceCompleteness.test.ts`'s derived-set assertion together, or the completeness scan fails
  * the build (NEXT-CUT.md P2's own anti-debt-accrual mechanism). `record_step` (`skp/0.12`) is the
  * sixth, and it is what every committed filter and style edit shows here (B2 piece 1b); `save_project`
- * (`skp/0.13`) is the seventh, and it is what a save shows (B2 piece 1c); `open_project` (`skp/0.14`) is the eighth, and it is what a reopen shows (B2 piece 1c, Amendment 54). */
+ * (`skp/0.13`) is the seventh, and it is what a save shows (B2 piece 1c); `open_project` (`skp/0.14`) is the eighth, and it is what a reopen shows (B2 piece 1c, Amendment 54); `list_recoverable`, `recover_session` and `discard_recoverable` (`skp/0.18`) are the ninth to the eleventh, and they are what the recovery offer shows. */
 const CLASS_A_ROWS: readonly ClassARow[] = [
   { class: "A", command: "open_dataset" },
   { class: "A", command: "describe" },
@@ -91,6 +91,9 @@ const CLASS_A_ROWS: readonly ClassARow[] = [
   { class: "A", command: "record_step" },
   { class: "A", command: "save_project" },
   { class: "A", command: "open_project" },
+  { class: "A", command: "list_recoverable" },
+  { class: "A", command: "recover_session" },
+  { class: "A", command: "discard_recoverable" },
 ];
 
 /** The eight binding-local commands plus the dev-only E2E destination seam (NEXT-CUT.md's
@@ -239,7 +242,7 @@ const CLASS_C_ROWS = [
     action: "canvas.dismissCanvasRefusal",
     statement:
       "no API equivalent exists -- the Dismiss button on the .canvas-refusal banner only clears local " +
-      "App state (setCanvasRefusal(null)); it never reaches the kernel and never touches the status " +
+      "App state (the condition store's dismiss(id)); it never reaches the kernel and never touches the status " +
       "indicator beside it (rider 1).",
     owner: 'docs/03 §"The action console" (pure view state)',
   },
@@ -248,7 +251,7 @@ const CLASS_C_ROWS = [
     action: "canvas.dismissViewportRefusal",
     statement:
       "no API equivalent exists -- the Dismiss button on the viewport-refusal banner only clears local " +
-      "App state (setViewportRefusal(null)); it never reaches the kernel.",
+      "App state (the condition store's dismiss(id)); it never reaches the kernel.",
     owner: 'docs/03 §"The action console" (pure view state)',
   },
   {
@@ -326,7 +329,7 @@ const CLASS_C_ROWS = [
     class: "C",
     action: "layout.selectActivityTab",
     statement:
-      "[P6 placeholder] no API equivalent exists -- switching the Activity region between its Console, Notices and Table tabs is pure view state for this session, never sent to the kernel.",
+      "[P6 placeholder] no API equivalent exists -- switching the Activity region between its Console, Notices, Table and Problems tabs is pure view state for this session, never sent to the kernel.",
     owner: 'docs/03 §"The action console" (pure view state)',
   },
   {
