@@ -808,3 +808,40 @@ frontends/shell/src/streaming/viewportStreamManager.ts `requestViewport` (baseli
 ### (8) Counts
 
 No change. No count in §7 moves beyond Doc-9 (changes 25 and 26), and no test's name or claim in §4 changes beyond the spelling in changes 7 and 8.
+
+## Amendment 3 — 2026-12-03 — the custodian's: the words of the form gates' attempt 2, as given
+
+*Three must-fix findings of the two form gates' attempt 2 (ADV-2026-12-03-23 item 6), both PASS WITH NOTES at main 9bc48299: the architect's D-5 (`state/consults/gates/2026-12-03-open-path-hive-key-and-footer-column-alignment-form-gate-architect-attempt-2.md`) and the reviewer's N-1 and N-2 (`state/consults/gates/2026-12-03-open-path-hive-key-and-footer-column-alignment-form-gate-reviewer-attempt-2.md`). Each Old is the text inside its fence and occurs once in the form above, inside Amendment 2; the New is read in place of the Old; nothing above is edited. Each New is its gate's, byte for byte, taken by script from the gate's final message (inside its code fence for D-5, inside its code-span delimiters for N-1 and N-2). The two gates ran side by side, so neither has read the other's words here; the three places do not overlap, and the build gates read them in place. The other notes of both gates carry no form words.*
+
+**1. Amendment 2's change 3 (§2.1's doc comment), the architect's D-5.** Finding: the reason for the integer spelling, beside it.
+
+Old (once):
+```text
+(`hive_partitioning = 0`). `arg` is
+```
+New:
+```text
+(`hive_partitioning = 0`, the integer: DuckDB v1.5.5 parses the literal `false` as a cast, which the admission property campaign's walk of the whole statement reports). `arg` is
+```
+
+**2. Amendment 2's change 10 (§4's FROM rule for the oracle), the reviewer's N-1.** Finding: the right side's keys as part 4 printed them.
+
+Old (once):
+```text
+whose right side is a `CONSTANT` of type `INTEGER` whose value is 0, with no `CAST` (D16).
+```
+New:
+```text
+whose right side has class `CONSTANT` and type `VALUE_CONSTANT` and carries a `value` whose type id is `INTEGER` and whose own value is 0, with no `CAST` (D16).
+```
+
+**3. Amendment 2's (8) Counts, the reviewer's N-2.** Finding: §4's changed claims named.
+
+Old (once):
+```text
+and no test's name or claim in §4 changes beyond the spelling in changes 7 and 8.
+```
+New:
+```text
+and no test's name in §4 changes; §4's claims change by the spelling (changes 7, 8, 9 and 11), the oracle's FROM rule and the source of its tree (changes 10 and 12), the tripwire's type comparison (change 17) and the sentence under the test table (change 20).
+```
