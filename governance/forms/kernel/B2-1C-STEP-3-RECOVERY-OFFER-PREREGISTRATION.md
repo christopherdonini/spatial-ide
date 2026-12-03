@@ -4188,3 +4188,12 @@ Nothing above is edited.
      - Both statements were on main before the first approval. The reading of docs/09 is the advisor's to take, and the human's if it comes to a draft (ADV-2026-12-03-02 item 6).
 9. **The posture,** both gates (ADV-2026-11-29-06; Amendment 69 item 7): (a) docs/09 changes nothing, for the piece and for the corrections, each gate naming the same reading as what would refute it; (b) ADR-019 and ADR-020 change nothing; (c) what the page may call changes for the piece, by its three commands on the human's word on ADV-2026-11-27-39, and changes nothing for the corrections.
 10. **Next:** the merge request to the advisor, naming 9bb5f557 and the first way. After the merge, the closing records: this node done with `{pr}`, the investigation node closed, and the worktree and target removed (ADV-2026-11-14-11).
+
+## Amendment 72 — 2026-12-03 — the custodian's: ADV-2026-12-03-03 filed; no draft for the human is owed on the merge check's three things
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-03-the-recovery-offers-three-things-no-draft-for-the-human-c1s-two-form-gate-rows-entered-late.md`.
+2. **Its items 1 and 2.** The five things are said by both gates; the advisor checks the cites at the merge check. The reading that both gates name has its answer in the human's own word, so no draft for the human is owed.
+3. **Its item 3.** The piece waits for its turn. At its turn the merge request names the head, and the pull request's body is rewritten and read whole. If the head has changed by a merge of main, the reviewer's narrow read of that merge comes with the merge request.
+4. **Next:** the merge request at the piece's turn (Amendment 71 item 10).

@@ -765,3 +765,15 @@ New:
 4. **A later merge of text-id's head** is read for what the report's section 4 lists. If a line E-R1 executes, or a product file it crosses, changes, E-R1 runs again at the port.
 5. **The gate log.** No gate of this node had a row before this one, the two form gates (Amendments 2 and 3) among them. The row is attempt 2 because the architect's form gate was attempt 1. Nothing is added for the earlier gates here; it goes to the advisor in the daily batch.
 6. **Next:** the reviewer's run part, dispatched as logged at 2026-12-03T06:13:56Z. Then one correction commit with both gates' words. The piece stays a draft until text-id is on main.
+
+## Amendment 13 — 2026-12-03 — the custodian's: the gate log's rows for the two form gates, entered late (ADV-2026-12-03-03 item 4)
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-12-03-03 item 4, filed at `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-03-the-recovery-offers-three-things-no-draft-for-the-human-c1s-two-form-gate-rows-entered-late.md`.
+2. **The two rows,** appended at the gate log's end in this commit, each with the gate's own date (2026-11-27), its verdict, its report's path and the words that it was entered late:
+   - row 959: the architect's form gate (Amendment 2), attempt 1;
+   - row 960: the reviewer's form gate (Amendment 3), attempt 1.
+3. **The rows that stand.** Row 958, the architect's run part, keeps its attempt 2 as filed (Amendment 12 item 5). The reviewer's run part, when it is filed, is the reviewer's attempt 2.
+4. **The gap.** The two rows were missing from the form gates' filing on 2026-11-27 (f39536be and e324ba36) to this commit.
+5. **Next:** the reviewer's run part (Amendment 12 item 6).
