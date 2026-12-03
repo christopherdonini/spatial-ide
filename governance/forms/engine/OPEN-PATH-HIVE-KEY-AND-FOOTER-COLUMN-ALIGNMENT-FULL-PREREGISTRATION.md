@@ -423,3 +423,17 @@ _[the custodian's list]_
 ## Amendments
 
 _(none)_
+
+## Amendment 1 — 2026-12-03 — the custodian's: the Rule (00) line and §10's list
+
+*The two places this form left for the custodian (the header's Rule (00) line and §10's first paragraph) read as this amendment gives them. Nothing above is edited; the "_(none)_" above is the text as the form was committed. Computed by script at main 64bd6f8ce47242852c679cce20d592832e4a5ff9, by `git diff --name-only <main>...<head>` over §7's twelve code and test files, for every open pull request (`gh pr list --state open`) and every in-progress PLAN node's branch not yet in main: 15 heads in all.*
+
+1. **The piece's paths** are §7's: six files under engine/src, six under engine/tests (one of them new), and KNOWN-LIMITATIONS item 85. None is under protocol/, so the rule of one protocol/ piece at a time is not engaged.
+2. **Paths shared with an open pull request or an in-progress branch:**
+   - `engine/src/dataset.rs`: PR 369, PR 370, PR 371, the branch cut/text-id-opens-for-the-session-by-row-position (aac98c7a, no pull request);
+   - `engine/src/stream.rs`: PR 364, PR 369, PR 370, PR 371, the branch cut/text-id-opens-for-the-session-by-row-position (aac98c7a, no pull request);
+   - `engine/src/trace.rs`: PR 364, PR 369, PR 371, the branch cut/text-id-opens-for-the-session-by-row-position (aac98c7a, no pull request);
+   - no open pull request or in-progress branch touches `engine/src/index.rs`, `engine/src/layout.rs`, `engine/src/lod.rs`, `engine/tests/b1_projection_hostile_names.rs`, `engine/tests/covering_case_collision.rs`, `engine/tests/admission_format_semantics.rs`, `engine/tests/lod_tier_builder.rs`, `engine/tests/admission_property_campaign.rs`, `engine/tests/read_parquet_file_only_scan.rs`.
+3. **KNOWN-LIMITATIONS item 85** is claimed by no other piece: none of the 15 heads holds item 85's commit 9d570ea9, so none can carry the item's lines.
+4. **The order.** The heads that share a path are exactly those §10's merge order names (PR 364, 369, 370, 371 and text-id). That order is the advisor's (ADV-2026-12-03-14 item 11; ADV-2026-12-03-18 item 11): this fix merges first, and each of them then takes main in at its turn by a merge commit with the reviewer's narrow read, as §10 says.
+5. **Beside it, on disjoint paths:** PR 379 (engine/src/cancel.rs), and the node engine-cancel-first-interrupt-pinned-by-a-test (cancel.rs's test module and engine/README.md; ADV-2026-12-03-20, `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-20-the-first-interrupt-node-goes-ahead-as-the-read-shapes-it-six-defaults-the-macos-job-once-more.md`).
