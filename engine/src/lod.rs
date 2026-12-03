@@ -1363,7 +1363,7 @@ fn write_tier(
     let builder = ParquetRecordBatchReaderBuilder::try_new(file)
         .map_err(|e| EngineError::Source(format!("read the source's parquet footer: {e}")))?;
     let file_schema = builder.schema().clone();
-    let id_index = column_index(&file_schema, id_column)?;
+    let id_index = identity_file_index(source, &file_schema)?;
     let geometry_index = column_index(&file_schema, &geometry_column)?;
     let id_type = match file_schema.field(id_index).data_type() {
         DataType::UInt64 => IdType::U64,
@@ -1389,6 +1389,7 @@ fn write_tier(
         .build()
         .map_err(|e| EngineError::Source(format!("build the source reader: {e}")))?;
 
+    let footer_id_name = file_schema.field(id_index).name().clone();
     let schema = tier_schema(id_column, &geometry_column, id_type);
     let props = WriterProperties::builder()
         .set_compression(Compression::SNAPPY)
@@ -1417,7 +1418,7 @@ fn write_tier(
         }
         let Some(batch) = reader.next() else { break };
         let batch = batch.map_err(|e| EngineError::Source(format!("read a source batch: {e}")))?;
-        let ids = read_ids(&batch, id_column, id_type)?;
+        let ids = read_ids(&batch, &footer_id_name, id_type)?;
         let wkb = read_wkb_column(&batch, &geometry_column)?;
 
         let slice = simplify_rows(
@@ -1808,6 +1809,40 @@ fn emitted_batch(
         vec![ids, bbox, std::sync::Arc::new(geoms.finish()) as ArrayRef],
     )
     .map_err(|e| EngineError::Arrow(format!("assemble a tier batch: {e}")))
+}
+
+/// The footer position of the column DuckDB bound as the identity: the first byte-equal match of the
+/// identity's source column in the resident schema (`Dataset::file_schema`, the field
+/// `admit_identity` bound). The file's columns lead the resident schema in the footer's order
+/// (DuckDB's `SELECT * FROM read_parquet` order; `check_names_align` checks the count only), so
+/// that position is the file's own column in the footer read here; the
+/// footer's name there may differ from the bound name. It chooses no column: a session-ordinal
+/// identity, which no column of the file holds, and a bound name past the file's own columns (a
+/// k=v folder's key) are refused.
+fn identity_file_index(source: &Dataset, footer: &Schema) -> Result<usize> {
+    let identity = source.identity().source();
+    if identity.is_session_ordinal() {
+        return Err(EngineError::Source(
+            "the dataset's identity is the session ordinal; no column of the file holds it".into(),
+        ));
+    }
+    let n = footer.fields().len();
+    let resident = source.file_schema();
+    if n > resident.fields().len() {
+        return Err(EngineError::InternalInconsistency {
+            detail: format!(
+                "the file's footer lists {n} top-level column(s) but the resident schema has {}",
+                resident.fields().len()
+            ),
+        });
+    }
+    let name = identity.source_column();
+    match resident.fields().iter().position(|f| f.name() == name) {
+        Some(i) if i < n => Ok(i),
+        _ => Err(EngineError::Source(format!(
+            "identity column `{name}` is not among the file's {n} own column(s)"
+        ))),
+    }
 }
 
 fn column_index(schema: &std::sync::Arc<Schema>, name: &str) -> Result<usize> {
