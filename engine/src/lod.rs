@@ -1814,7 +1814,8 @@ fn emitted_batch(
 /// The footer position of the column DuckDB bound as the identity: the first byte-equal match of the
 /// identity's source column in the resident schema (`Dataset::file_schema`, the field
 /// `admit_identity` bound). The file's columns lead the resident schema in the footer's order
-/// (`check_names_align`), so that position is the file's own column in the footer read here; the
+/// (DuckDB's `SELECT * FROM read_parquet` order; `check_names_align` checks the count only), so
+/// that position is the file's own column in the footer read here; the
 /// footer's name there may differ from the bound name. It chooses no column: a session-ordinal
 /// identity, which no column of the file holds, and a bound name past the file's own columns (a
 /// k=v folder's key) are refused.
