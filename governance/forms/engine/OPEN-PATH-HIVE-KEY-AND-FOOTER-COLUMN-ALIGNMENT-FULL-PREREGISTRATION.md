@@ -845,3 +845,11 @@ New:
 ```text
 and no test's name in §4 changes; §4's claims change by the spelling (changes 7, 8, 9 and 11), the oracle's FROM rule and the source of its tree (changes 10 and 12), the tripwire's type comparison (change 17) and the sentence under the test table (change 20).
 ```
+
+## Amendment 4 — 2026-12-03 — the custodian's: class 8, a ceiling overrun in engine/src/index.rs; §7 not edited
+
+*References only. §7 is not edited.*
+
+1. **The count.** By §7's command at the branch's head a0bbab206ca288fd29d1f419e07797295cf479d9 (merge base f4a3069d), engine/src/index.rs is 5 and 2, 7 against its ceiling 4. Every other file is within its ceiling as amended, engine/src/lod.rs at 7 and 6 against 20 (Amendment 2 change 25); the total is 693 against 800.
+2. **The reason.** In `SpatialIndex::build_observed`, S6's argument becomes a call of §2.1's function around the quoted literal it used to take, which rustfmt wraps over four lines, and the FROM line takes `{src}`. Nothing outside §2.1's text is added. The worker's report gives the same reason (`state/consults/2026-12-03-open-path-hive-key-and-footer-column-alignment-build-worker-report.md`).
+3. **What follows.** The overrun goes to both build gates with the diff; §8 item 10 is met by this filing. No test, bound, Scope or other ceiling changes.

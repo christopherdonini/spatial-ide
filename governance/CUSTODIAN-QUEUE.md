@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `3eeb612a12cb82297ebe227a44addd81ebe28027ffeade92d63f7ff0b86fe7cd`) at `2026-12-03T19:50:16.603Z`.
+Generated from `PLAN.yaml` (sha256 `b3774611bec46c71cc1d03681904059752832db711e0b2696e256391d33fef55`) at `2026-12-03T20:24:12.602Z`.
 
 ## 1. Next
 
@@ -57,7 +57,6 @@ Generated from `PLAN.yaml` (sha256 `3eeb612a12cb82297ebe227a44addd81ebe28027ffea
 
 - **clippy-deny-warnings-workspace** — The workspace clippy diagnostics fixed, so cargo clippy over every target with -D warnings exits 0 (the cloud Linux run lists 48 distinct) — evidence: branch `cut/clippy-deny-warnings-workspace-12c`
 - **cancel-requested-stamped-before-the-flag-and-the-attempts-wrappers** — The cancel tests: the two ATTEMPTS wrappers in kernel/tests/skp_admission.rs and kernel/tests/skp_filter_cancellation.rs, and engine/src/cancel.rs, which publishes the cancelled flag before it stamps CANCELLATION_REQUESTED (the human message of 2026-11-22, item 1; ADV-2026-11-22-01 item 3) — evidence: branch `cut/cancel-stamp-order`
-- **engine-cancel-first-interrupt-pinned-by-a-test** — A test pins cancel_inner's first interrupt, which the in-flight cancel test no longer reddens alone once it cancels inside the guarded window (ADV-2026-12-03-07 item 2 (b), S3) — evidence: branch `cut/engine-cancel-first-interrupt-pinned-by-a-test`
 - **windows-case-fold-non-ascii** — The audit case policy on Windows folds non-ASCII letters as NTFS does, so a profile path differing only in non-ASCII case cannot escape the user-home redaction (wave 3's 1c-2 correction, S2, code-path-only) — evidence: branch `cut/windows-case-fold-non-ascii`
 - **b2-piece-1c-save-and-reopen** — B2 piece 1c -- Save project (linked) and reopen: the project's identity, the project file, the changed-file notice and the saved-here mark (step 3, the recovery offer after a crash, split to b2-piece-1c-step-3-recovery-offer on 2026-11-16) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **record-step-style-match-widening** — record_step admits a style.set match value on fillColor, with the step's dependencies naming the match column and its type (milestone 4's OPEN-4 (A′)), carried in piece 1c's step 1 by class 9 (the 1c form's Amendment 7) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
