@@ -19,3 +19,16 @@ Out-of-scope: none of ADR / security / wire / guarantee is touched: no ADR file,
 ### Amendments
 
 *(Opens empty; append-only.)*
+
+## Amendment 1 — 2026-12-03 — the custodian's: the gate's PASS WITH NOTES at 9d570ea9; the size; CI at the head; to the merge check
+
+*References only. Nothing above is edited.*
+
+1. **The gate.** The reviewer's gate, the reviewer alone, at 9d570ea9672c890d4ffe35678a6ddda28ac6508b gave PASS WITH NOTES, the gate log's row 974, attempt 1. Its report is filed at `state/consults/gates/2026-12-03-known-limitations-item-85-open-path-hive-key-gate-at-9d570ea9-reviewer.md` (sha256 of the file as filed 29899eaac97a83e16d1f9bc5859fb8b66c8de2900a7129f3822039156daea25c).
+   - There is no Correctness, Evidence or Documentation finding, so there is no correction round, and no clause of the item goes to the advisor (ADV-2026-12-03-16 item 4).
+   - The inserted text equals the fence of ADV-2026-12-03-15 item 6 with its one replacement, by the reviewer's script. Each of the six changes of its item 2 is borne out by the probe's filed reports; the filter's sentence holds against build_sql at the tag and on main; every path and test name in the two comments is on main.
+   - The posture changes nothing for (a), (b) and (c) (ADV-2026-11-29-06).
+   - Two notes, observations and not findings, for the advisor's sight: N1, on the first comment's closing words about build_sql; N2, on the scope of the "On main" sentence on a key that names no column.
+2. **The size.** By the numstat from the merge base 6fd7886b to 9d570ea9: 9 lines inserted and 0 deleted in KNOWN-LIMITATIONS.md, the one file the Scope names, at its declared 9.
+3. **CI at 9d570ea9.** Every run at the head ended in success: 47144553017 Ported notices (push), 47144603660 DCO sign-off (pull_request), 47144603801 Ported notices (pull_request), 47144603873 Exposure scan (pull_request). Every check on the pull request passes at the head: 4 checks over 4 runs, each read at this head. Governance CI does not run for this path, by its pull request path filter (the gate's item 6).
+4. **Next:** the pull request out of draft and the merge request to the advisor, under ADV-2026-12-01-14's first way: the node names its branch and takes the pull request with `done` in the closing records.
