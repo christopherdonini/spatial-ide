@@ -1105,7 +1105,7 @@ fn read_kv_metadata(conn: &Connection, path: &str) -> Result<Vec<(String, Vec<u8
         .collect())
 }
 
-/// Two drained reads of the same `SELECT * FROM read_parquet(?) LIMIT 0` (§10 Amendment 12,
+/// Two drained reads of the same `SELECT * FROM read_parquet(?, hive_partitioning = 0) LIMIT 0` (§10 Amendment 12,
 /// 12.1(a)) — the Arrow export (the types, and DuckDB's Arrow-truncated names) and DESCRIBE's
 /// `column_name` values (the names DuckDB actually binds by). Position *i* round-trips iff the two
 /// names are byte-equal; where they differ, **the resident field is named by DESCRIBE's name** (the
@@ -1114,7 +1114,10 @@ fn read_kv_metadata(conn: &Connection, path: &str) -> Result<Vec<(String, Vec<u8
 /// (12.4 item 29).
 fn probe_schema(conn: &Connection, path: &str) -> Result<SchemaRef> {
     let mut stmt = conn
-        .prepare("SELECT * FROM read_parquet(?) LIMIT 0")
+        .prepare(&format!(
+            "SELECT * FROM {} LIMIT 0",
+            read_parquet_file_only("?")
+        ))
         .map_err(|e| EngineError::Source(format!("prepare schema probe: {e}")))?;
     let arrow = stmt
         .query_arrow([duckdb_literal_path(path)])
@@ -1127,7 +1130,10 @@ fn probe_schema(conn: &Connection, path: &str) -> Result<SchemaRef> {
     arrow.for_each(drop);
 
     let mut describe_stmt = conn
-        .prepare("DESCRIBE SELECT * FROM read_parquet(?) LIMIT 0")
+        .prepare(&format!(
+            "DESCRIBE SELECT * FROM {} LIMIT 0",
+            read_parquet_file_only("?")
+        ))
         .map_err(|e| EngineError::Source(format!("prepare schema describe: {e}")))?;
     let bound_names: Vec<String> = describe_stmt
         .query_map([duckdb_literal_path(path)], |row| row.get::<_, String>(0))
@@ -1481,11 +1487,13 @@ fn read_file_names(conn: &Connection, path: &str, cancel: &CancelToken) -> Resul
     }
 }
 
-/// The file's n columns line up with the first n resident fields; trailing resident fields are
-/// names the file does not hold, such as a `k=v` folder's key (covering-case form, §2.2, K2).
+/// The file's n columns are the n resident fields, no more and no fewer. The engine reads only a
+/// file's own columns, so a count that differs has no cause the engine knows of; the open is
+/// refused: more resident fields would show a column the file does not hold, and fewer would leave
+/// undecided which column each name reads.
 fn check_names_align(file: &NameNode, schema: &SchemaRef) -> Result<()> {
     let (n, m) = (file.children.len(), schema.fields().len());
-    if m < n {
+    if m != n {
         return Err(EngineError::InternalInconsistency {
             detail: format!(
                 "the file's footer lists {n} top-level column(s) but the schema probe reported \
@@ -1807,12 +1815,15 @@ fn covering_sample(
 ) -> Result<Option<[f64; 4]>> {
     let sql = format!(
         "SELECT min(x0), min(y0), max(x1), max(y1) FROM (SELECT {xmin} AS x0, {ymin} AS y0, \
-         {xmax} AS x1, {ymax} AS y1 FROM read_parquet('{p}') LIMIT {n})",
+         {xmax} AS x1, {ymax} AS y1 FROM {src} LIMIT {n})",
         xmin = covering.xmin.to_sql(),
         ymin = covering.ymin.to_sql(),
         xmax = covering.xmax.to_sql(),
         ymax = covering.ymax.to_sql(),
-        p = duckdb_literal_path(path).replace('\'', "''"),
+        src = read_parquet_file_only(&format!(
+            "'{}'",
+            duckdb_literal_path(path).replace('\'', "''")
+        )),
         n = limit,
     );
     cancellable(conn, cancel, |conn| {
@@ -1939,6 +1950,14 @@ pub(crate) fn duckdb_literal_path(path: &str) -> String {
     out
 }
 
+/// The engine's one spelling of a read of a user's file: the file's own columns alone. A
+/// `<name>=<value>` folder on the path adds no column and replaces no value
+/// (`hive_partitioning = 0`, the integer: DuckDB v1.5.5 parses the literal `false` as a cast, which the admission property campaign's walk of the whole statement reports). `arg` is the path argument as the statement gives it: `?` when
+/// the path is bound, or a quoted literal (from `duckdb_literal_path` in dataset.rs and index.rs; from layout.rs's own `sql_string` in layout.rs).
+pub(crate) fn read_parquet_file_only(arg: &str) -> String {
+    format!("read_parquet({arg}, hive_partitioning = 0)")
+}
+
 /// Admit the dataset's feature identity — **ADR-016 §3–§6**.
 ///
 /// Refusal is the default: absent a declaration, the engine looks for its own `id` column and
@@ -2044,9 +2063,12 @@ fn admit_identity(
     // value — §4 admits the *type* and this refuses the *values*.
     let sql = format!(
         "SELECT count(*), count(DISTINCT \"{c}\"), min(\"{c}\"), max(\"{c}\") \
-         FROM read_parquet('{p}')",
+         FROM {src}",
         c = column.replace('"', "\"\""),
-        p = duckdb_literal_path(path).replace('\'', "''")
+        src = read_parquet_file_only(&format!(
+            "'{}'",
+            duckdb_literal_path(path).replace('\'', "''")
+        ))
     );
 
     // **G-A1's structural claim, made assertable.** This is the one place `admit_identity` can

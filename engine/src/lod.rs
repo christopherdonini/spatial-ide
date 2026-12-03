@@ -1813,12 +1813,13 @@ fn emitted_batch(
 
 /// The footer position of the column DuckDB bound as the identity: the first byte-equal match of the
 /// identity's source column in the resident schema (`Dataset::file_schema`, the field
-/// `admit_identity` bound). The file's columns lead the resident schema in the footer's order
-/// (DuckDB's `SELECT * FROM read_parquet` order; `check_names_align` checks the count only), so
-/// that position is the file's own column in the footer read here; the
-/// footer's name there may differ from the bound name. It chooses no column: a session-ordinal
-/// identity, which no column of the file holds, and a bound name past the file's own columns (a
-/// k=v folder's key) are refused.
+/// `admit_identity` bound). At the open the file's columns are the resident schema, in the footer's
+/// order (`check_names_align` holds the two counts equal), so that position is the file's own
+/// column; the footer's name there may differ from the bound name. The footer it is given is read
+/// again by `write_tier`, not taken from the open, so a source rewritten at its path after its open
+/// with fewer columns can leave that position past the footer's columns. It chooses no column: a
+/// session-ordinal identity, which no column of the file holds, and a position past the footer's
+/// columns are refused as `Source`, the file being the cause.
 fn identity_file_index(source: &Dataset, footer: &Schema) -> Result<usize> {
     let identity = source.identity().source();
     if identity.is_session_ordinal() {
