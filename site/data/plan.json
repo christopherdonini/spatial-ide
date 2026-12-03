@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T16:25:38.861Z",
-  "plan_hash": "30f45c5148c399235a46029a1ea88568d99c87087238995304fc9b575fa550b0",
+  "generated_at": "2026-12-03T16:37:16.703Z",
+  "plan_hash": "bb4c5a459bc1da3b7a7271303945558791d75098fb534758784465bbc8d89eba",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13219,7 +13219,7 @@
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "OPENED 2026-12-03 (ADV-2026-12-03-07 item 2 (b), state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-07-the-cancel-fix-the-closures-own-signal-stands-the-first-interrupt-a-node-of-its-own.md), S3, directly behind engine-cancel-test-interrupt-reaches-prepare. Its first step is lead-data's read: which cancels the first interrupt alone serves in the product as called today; whether a test can pin it with a certain red, with no sleep, no new product hook and no new dependency feature; and if none can, where the property is recorded as resting on reading. The read goes to the advisor before a form.",
+      "summary": "READ 2026-12-03 (state/consults/2026-12-03-engine-cancel-first-interrupt-pinned-by-a-test-lead-data-read.md): the first interrupt alone serves a cancel after the execute window in the stream's fetch loop, and a one-thread test can pin it with a certain red; the first assertion can tell the interrupt apart by its text; the test with no deadline gets a 60 s watchdog; one five-line form after PR 379 merges; six questions. NEXT: the advisor's word before a form. Before: OPENED 2026-12-03 (ADV-2026-12-03-07 item 2 (b), state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-07-the-cancel-fix-the-closures-own-signal-stands-the-first-interrupt-a-node-of-its-own.md), S3, directly behind engine-cancel-test-interrupt-reaches-prepare. Its first step is lead-data's read: which cancels the first interrupt alone serves in the product as called today; whether a test can pin it with a certain red, with no sleep, no new product hook and no new dependency feature; and if none can, where the property is recorded as resting on reading. The read goes to the advisor before a form.",
       "dates": {
         "opened": "2026-12-03",
         "done": null
