@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `0abeeecbca074aedaf410d27c479761660d6a281fd3a1477f8cbfc6f46b820a9`) at `2026-12-03T07:04:46.810Z`.
+Generated from `PLAN.yaml` (sha256 `9b7acc190a952fa393e5e96ba13c8239afc904db1bf133aec57fed3845aba337`) at `2026-12-03T07:22:17.047Z`.
 
 ## 1. Next
 
@@ -15,6 +15,7 @@ Generated from `PLAN.yaml` (sha256 `0abeeecbca074aedaf410d27c479761660d6a281fd3a
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
 - **colour-by-refill-keeps-the-view** — A Colour-by on a new column while attributes are not held refills the map without fitting the camera again (its form decides the shape and may edit residency/) (lane `shell`, order null, budget 0 min)
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) (lane `shell`, order null, budget 60 min)
+- **e2e-launched-app-webview-data-folder** — Where a launched app's webview data lives for each kind of store in the e2e harness, when it is removed, and what a series then costs on C: (ADV-2026-12-01-06 item 5) (lane `shell`, order null, budget 60 min)
 - **recentre-stall-three-observations** — The re-centring stall report's three proposed observations (a timer around the layer build, deck's attribute-update counters, the render-trace layers line against the gap's edges), as one node behind the S1 fix (S3) (lane `shell`, order null, budget 90 min)
 - **shell-e2e-publish-audit-log-follows-app-dirs** — The shell end-to-end publish script resolves the audit log by the application-directory boundary table, every row, the Windows row included, a value counting only when non-empty and absolute (the reviewer O1 at port-2; filler entry 18) (lane `shell`, order null, budget 30 min)
 - **shell-migration-milestone-5** — Shell migration, milestone 5 -- conditions, Problems and Jobs: one home for failures and running work (lane `shell`, order null, budget 0 min)

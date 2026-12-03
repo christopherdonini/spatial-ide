@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-03T07:04:47.005Z",
-  "plan_hash": "0abeeecbca074aedaf410d27c479761660d6a281fd3a1477f8cbfc6f46b820a9",
+  "generated_at": "2026-12-03T07:22:17.207Z",
+  "plan_hash": "9b7acc190a952fa393e5e96ba13c8239afc904db1bf133aec57fed3845aba337",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13274,6 +13274,33 @@
       "summary": "PLACED S3 2026-11-30 by the advisor's ruling ADV-2026-11-30-23 item 5 (state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-23-pr-374-merged-the-recovery-offer-goes-on-suites-on-their-own-stores-the-s3-follow-up-node.md), behind the pieces in the order: test code only; the five-line form, the reviewer alone; the gate says the posture's three sentences. It holds what the store node's gate named and did not block on, and the comment in pan-anchor.mjs that still describes an attach by hand, with the printed line that reads undefined (own); their words go to the advisor in the worker's list before the commit. No form yet. ADV-2026-12-01-01 item 6 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-01-pr-375-merged-console-runs-again-recovery-goes-on-only-a-starting-suite-sets-the-starter-store-two-s3-items.md) adds two items: the attach line says the store is the one the starting suite named, not the app's; console's pass note for REGRESS' says what each started suite printed, an attach or a launch. Their words go to the advisor in the worker's list before the commit; a check of the app's own store against the name is not asked now. ADV-2026-12-01-03 item 7 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-03-text-id-e-n1-closed-after-the-four-runs-b-waits-for-the-console-recovery-f3-to-the-s3-node.md) adds a third: the recovery offer's F3 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-2b18cdad-reviewer-narrow-read.md, F3), the doc comment on REGRESS' in console.mjs, which says both suites attach rather than relaunch, while in the case where console's app is gone regression launches; the narrow read proposes its words.",
       "dates": {
         "opened": "2026-11-30",
+        "done": null
+      }
+    },
+    {
+      "id": "e2e-launched-app-webview-data-folder",
+      "title": "Where a launched app's webview data lives for each kind of store in the e2e harness, when it is removed, and what a series then costs on C: (ADV-2026-12-01-06 item 5)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "ready",
+      "order": null,
+      "depends_on": [
+        "lod-tier-test-sweep-keeps-lock-until-folder-removed"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 60,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PLACED S3 2026-12-01 by the advisor's ruling ADV-2026-12-01-06 item 5 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-06-scratch-stores-go-by-literal-paths-the-project-save-folder-stays-d-item-1-owed-in-part-the-webview-node-s3.md), added to the plan on 2026-12-03 because the filing of that ruling missed it. Test code only; the five-line form, the reviewer alone; the gate says the posture's three sentences. Its form is drafted after the recovery series' report and uses its figures of C: at each boundary. The form says where a launched app's webview folder is for each kind of store (for a run on the user's own store, where it is today), when the folder is removed, what a series then costs on C: against today (if it costs more, that goes to the advisor before a worker starts), which suites read a time and what empty caches do to them, and the runs at the port that show it, a suite that starts a second app and console among them. If the variable does not take effect for an app that tauri dev starts, the node ends with that finding and no product code changes. Its README words go to the advisor before the commit. The session log's place is not this node's. Its place: behind the tier sweep (done, PR 376); if the figures of C: show a series cannot end above the floor, that goes to the advisor. Budget 60, the custodian's figure.",
+      "dates": {
+        "opened": "2026-12-01",
         "done": null
       }
     },
