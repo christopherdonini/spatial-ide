@@ -1,14 +1,13 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ce512c15dfb276997aabb1dd6793c73d7c56205f6c4346894ffc23f038cea768`) at `2026-12-03T17:20:49.560Z`.
+Generated from `PLAN.yaml` (sha256 `5e3a90918f2c9b422ba470b534c5ab6a9abfdc0b7fb4d96bccc49e83a476481a`) at `2026-12-03T17:40:51.023Z`.
 
 ## 1. Next
 
-- **engine-cancel-first-interrupt-pinned-by-a-test** — A test pins cancel_inner's first interrupt, which the in-flight cancel test no longer reddens alone once it cancels inside the guarded window (ADV-2026-12-03-07 item 2 (b), S3) (lane `engine`)
+- **large-utf8-and-utf8-view-attribute-columns** — LargeUtf8 and Utf8View attribute columns: which shipped path can make the engine emit either type, and what the shell does when it meets one (the architect O3 at PR 327) (lane `engine`)
 
 ## 2. Ready
 
-- **engine-cancel-first-interrupt-pinned-by-a-test** — A test pins cancel_inner's first interrupt, which the in-flight cancel test no longer reddens alone once it cancels inside the guarded window (ADV-2026-12-03-07 item 2 (b), S3) (lane `engine`, order null, budget 60 min)
 - **large-utf8-and-utf8-view-attribute-columns** — LargeUtf8 and Utf8View attribute columns: which shipped path can make the engine emit either type, and what the shell does when it meets one (the architect O3 at PR 327) (lane `engine`, order null, budget 60 min)
 - **open-path-hive-key-and-footer-column-alignment** — Whether an open in the app today can reach a hive key named as a file column (O1) or a footer column left out of the bind (O2), and what a test would pin (ADV-2026-12-03-09 item 5) (lane `engine`, order null, budget 60 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
@@ -59,6 +58,7 @@ Generated from `PLAN.yaml` (sha256 `ce512c15dfb276997aabb1dd6793c73d7c56205f6c43
 - **clippy-deny-warnings-workspace** — The workspace clippy diagnostics fixed, so cargo clippy over every target with -D warnings exits 0 (the cloud Linux run lists 48 distinct) — evidence: branch `cut/clippy-deny-warnings-workspace-12c`
 - **cancel-requested-stamped-before-the-flag-and-the-attempts-wrappers** — The cancel tests: the two ATTEMPTS wrappers in kernel/tests/skp_admission.rs and kernel/tests/skp_filter_cancellation.rs, and engine/src/cancel.rs, which publishes the cancelled flag before it stamps CANCELLATION_REQUESTED (the human message of 2026-11-22, item 1; ADV-2026-11-22-01 item 3) — evidence: branch `cut/cancel-stamp-order`
 - **engine-cancel-test-interrupt-reaches-prepare** — The engine test an_in_flight_query_is_interrupted_not_merely_flagged failed once, at 478d2222 on Windows under load: the interrupt reached the connection while the statement was still being prepared (ADV-2026-11-30-05 item 2, S3) — evidence: branch `cut/engine-cancel-test-interrupt-reaches-prepare`
+- **engine-cancel-first-interrupt-pinned-by-a-test** — A test pins cancel_inner's first interrupt, which the in-flight cancel test no longer reddens alone once it cancels inside the guarded window (ADV-2026-12-03-07 item 2 (b), S3) — evidence: branch `cut/engine-cancel-first-interrupt-pinned-by-a-test`
 - **windows-case-fold-non-ascii** — The audit case policy on Windows folds non-ASCII letters as NTFS does, so a profile path differing only in non-ASCII case cannot escape the user-home redaction (wave 3's 1c-2 correction, S2, code-path-only) — evidence: branch `cut/windows-case-fold-non-ascii`
 - **b2-piece-1c-save-and-reopen** — B2 piece 1c -- Save project (linked) and reopen: the project's identity, the project file, the changed-file notice and the saved-here mark (step 3, the recovery offer after a crash, split to b2-piece-1c-step-3-recovery-offer on 2026-11-16) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **record-step-style-match-widening** — record_step admits a style.set match value on fillColor, with the step's dependencies naming the match column and its type (milestone 4's OPEN-4 (A′)), carried in piece 1c's step 1 by class 9 (the 1c form's Amendment 7) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
