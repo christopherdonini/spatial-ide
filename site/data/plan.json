@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T13:34:28.930Z",
-  "plan_hash": "d5b43fdb391f5e9c3f04ad411d2143e4a7f8843cf3de4d3a1f3c3ffa9fd1c335",
+  "generated_at": "2026-12-04T14:08:57.912Z",
+  "plan_hash": "2de3afa28d8f3295261065c1d91663ba89717217bad85c04cf8b70a3da280221",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13451,7 +13451,7 @@
       "kind": "task",
       "lane": "kernel-protocol",
       "phase": "prototype",
-      "status": "proposed",
+      "status": "in-progress",
       "order": null,
       "depends_on": [],
       "needs_human": {
@@ -13459,12 +13459,14 @@
         "minutes": 0
       },
       "gate": "governance/forms/kernel/AUDIT-LOG-RELATIVE-OVERRIDE-REFUSAL-TEST-PREREGISTRATION.md",
-      "evidence": null,
+      "evidence": {
+        "branch": "cut/kernel-audit-log-relative-override-refusal-test"
+      },
       "budget_minutes": 60,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "FORM COMMITTED 2026-12-04 (governance/forms/kernel/AUDIT-LOG-RELATIVE-OVERRIDE-REFUSAL-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-28 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-28-the-kernel-test-of-the-audit-log-override-goes-next-five-line-form-reviewer-alone-the-harness-windows-rows-widened-into-it.md): placed next, the five-line form and the reviewer alone; one new test file under the kernel tests, no line of the audit log module and no manifest line; the rows widened by the advisor to the harness table's Windows rows, the forward-slash case and the bare server name, with a stop on any row other than the gate table of 4e2df619; two mutations; one run in a shared hold, the target on D:. Lead-data's draft: state/drafts/2026-12-04-kernel-audit-log-relative-override-refusal-test-form-lead-data-draft.md. Before: OPEN AT S3 2026-12-04, the kernel lane's queue, no slot (ADV-2026-12-04-22 item 7; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-22-the-follow-ups-first-part-yes-to-a-an-empty-override-a-fixed-value-too-the-override-on-windows-alone-the-readme-paragraph-in-scope.md): by grep of the places that set SPATIAL_IDE_AUDIT_LOG in the kernel's and the shell's Rust tests, each sets an absolute path, and no test pins the kernel's refusal of a relative override (the first part's form of e2e-harness-scratch-store-follow-ups, F11, governance/forms/frontends/E2E-HARNESS-SCRATCH-STORE-FOLLOW-UPS-FIRST-PART-PREREGISTRATION.md). The harness's fixed relative values stand on that refusal by the code alone.",
+      "summary": "PR 385 (draft) at f6efc1b2: the gate PASS WITH NOTES (state/consults/gates/2026-12-04-kernel-audit-log-relative-override-refusal-test-gate-at-f6efc1b2-reviewer.md; gate-log row 995); one new kernel test file; the head run and both mutations re-observed; the bare server name refused, as predicted; D1 words only, for the closing amendment once the CI jobs have run. Before: FORM COMMITTED 2026-12-04 (governance/forms/kernel/AUDIT-LOG-RELATIVE-OVERRIDE-REFUSAL-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-28 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-28-the-kernel-test-of-the-audit-log-override-goes-next-five-line-form-reviewer-alone-the-harness-windows-rows-widened-into-it.md): placed next, the five-line form and the reviewer alone; one new test file under the kernel tests, no line of the audit log module and no manifest line; the rows widened by the advisor to the harness table's Windows rows, the forward-slash case and the bare server name, with a stop on any row other than the gate table of 4e2df619; two mutations; one run in a shared hold, the target on D:. Lead-data's draft: state/drafts/2026-12-04-kernel-audit-log-relative-override-refusal-test-form-lead-data-draft.md. Before: OPEN AT S3 2026-12-04, the kernel lane's queue, no slot (ADV-2026-12-04-22 item 7; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-22-the-follow-ups-first-part-yes-to-a-an-empty-override-a-fixed-value-too-the-override-on-windows-alone-the-readme-paragraph-in-scope.md): by grep of the places that set SPATIAL_IDE_AUDIT_LOG in the kernel's and the shell's Rust tests, each sets an absolute path, and no test pins the kernel's refusal of a relative override (the first part's form of e2e-harness-scratch-store-follow-ups, F11, governance/forms/frontends/E2E-HARNESS-SCRATCH-STORE-FOLLOW-UPS-FIRST-PART-PREREGISTRATION.md). The harness's fixed relative values stand on that refusal by the code alone.",
       "dates": {
         "opened": "2026-12-04",
         "done": null

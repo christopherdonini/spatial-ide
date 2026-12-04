@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T13:34:28.724Z",
-  "plan_hash": "d5b43fdb391f5e9c3f04ad411d2143e4a7f8843cf3de4d3a1f3c3ffa9fd1c335",
+  "generated_at": "2026-12-04T14:08:57.747Z",
+  "plan_hash": "2de3afa28d8f3295261065c1d91663ba89717217bad85c04cf8b70a3da280221",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -777,6 +777,28 @@
       },
       "summary": "LANDED 2026-11-12: merged with 1c step 1 as PR #307 (9398efc6, the human's click), in ffc039d1, where the 1c form's Amendments 7 and 8 placed it; its consumer is milestone 4's PR B. It stays in progress until 1c's node is done: its gate is 1c's form, and a done node binds that form's claimed tests, steps 2 and 3's among them. Before: RULED 2026-11-11 by the human's message of 2026-11-11 (state/directives/2026-11-11-1c-open-7-1-a-p2-now-pan-anchor-route-b-diagnostic-now-stall-record-two-runs.md), item 1: OPEN-7-1 (a), in P2's one commit under P2's version (the 1c form's Amendment 8). Before: PLACED 2026-10-23 by the human (the 2026-10-23 directive's Milestone 4 line, OPEN-18 (b), and its Piece 1c line, OPEN-A2 (b)): inside 1c step 1 by class 9, declared in that form's Amendment 7; its commit place is OPEN-7-1 there. Its consumer is milestone 4's PR B (§2.3 (h); PB-R2), whose merge waits for it on main (round 8). It is done with step 1's merge, {pr} set only in that done commit. Before: PROPOSED 2026-10-21 by the custodian, from milestone 4's OPEN-4 (A′), ruled by the human (state/directives/2026-10-21-d-s10-go-adr-036-route-i-redaction-open-items-1c-and-milestone-4-ruled-docs-open-1-yes.md) and carried by ADR-036's pre-acceptance block (adr-036-pre-acceptance-block). The option's text (state/consults/2026-10-21-b1-shell-half-milestone-4-architect-draft.md, OPEN-4): a small data-lane piece widens record_step before milestone 4's PR B merges, or the widening is the first commit of 1c's step 1. It touches protocol/ (that draft's overlap section), so rule (00) keeps it apart from 1c's protocol/ steps. Which of the two is the human's; the human places it.",
       "evidence_label": "branch `cut/b2-piece-1c-save-and-reopen`"
+    },
+    {
+      "id": "kernel-audit-log-relative-override-refusal-test",
+      "title": "A kernel test that pins resolve_log_path's refusal of a relative SPATIAL_IDE_AUDIT_LOG, an empty one included (S3, the kernel lane's queue)",
+      "lane": "kernel-protocol",
+      "phase": "prototype",
+      "status": "in-progress",
+      "order": null,
+      "budget_minutes": 60,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": {
+        "branch": "cut/kernel-audit-log-relative-override-refusal-test"
+      },
+      "dates": {
+        "opened": "2026-12-04",
+        "done": null
+      },
+      "summary": "PR 385 (draft) at f6efc1b2: the gate PASS WITH NOTES (state/consults/gates/2026-12-04-kernel-audit-log-relative-override-refusal-test-gate-at-f6efc1b2-reviewer.md; gate-log row 995); one new kernel test file; the head run and both mutations re-observed; the bare server name refused, as predicted; D1 words only, for the closing amendment once the CI jobs have run. Before: FORM COMMITTED 2026-12-04 (governance/forms/kernel/AUDIT-LOG-RELATIVE-OVERRIDE-REFUSAL-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-28 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-28-the-kernel-test-of-the-audit-log-override-goes-next-five-line-form-reviewer-alone-the-harness-windows-rows-widened-into-it.md): placed next, the five-line form and the reviewer alone; one new test file under the kernel tests, no line of the audit log module and no manifest line; the rows widened by the advisor to the harness table's Windows rows, the forward-slash case and the bare server name, with a stop on any row other than the gate table of 4e2df619; two mutations; one run in a shared hold, the target on D:. Lead-data's draft: state/drafts/2026-12-04-kernel-audit-log-relative-override-refusal-test-form-lead-data-draft.md. Before: OPEN AT S3 2026-12-04, the kernel lane's queue, no slot (ADV-2026-12-04-22 item 7; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-22-the-follow-ups-first-part-yes-to-a-an-empty-override-a-fixed-value-too-the-override-on-windows-alone-the-readme-paragraph-in-scope.md): by grep of the places that set SPATIAL_IDE_AUDIT_LOG in the kernel's and the shell's Rust tests, each sets an absolute path, and no test pins the kernel's refusal of a relative override (the first part's form of e2e-harness-scratch-store-follow-ups, F11, governance/forms/frontends/E2E-HARNESS-SCRATCH-STORE-FOLLOW-UPS-FIRST-PART-PREREGISTRATION.md). The harness's fixed relative values stand on that refusal by the code alone.",
+      "evidence_label": "branch `cut/kernel-audit-log-relative-override-refusal-test`"
     },
     {
       "id": "recovery-candidate-check-reads-this-runs-record-as-locked",
@@ -2658,25 +2680,6 @@
         "done": null
       },
       "summary": "PROPOSED 2026-11-30 by ADV-2026-11-29-21 item 6 and ADV-2026-11-30-13 items 1 to 3, graded S3, the docs lane, not in v0.2; it stays behind the pieces in the order and takes no place at the port. Three parts, comments and README words only. (1) frontends/shell/e2e/README.md has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs (ADV-2026-11-29-21 item 6); their words go to the advisor before they are committed. (2) The reopen suite's header comment names R5, R8, R9 and E-CHANGED as the steps that read close_dataset rows, and R10 reads one too; after PR 363's merge (hence the dependency), one span, the Old and New of ADV-2026-11-30-13 item 1. (3) The provenance comment above limitation 67's list in frontends/shell/src/console/recorder.ts names no ruling of 2026-11-29 that set words of item 67; the worker lists, from the console form's amendments, each ruling that set words of item 67 as main has them, and the list goes to the advisor before the commit (ADV-2026-11-30-13 item 2). Rulings: state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-21-b-one-second-series-of-the-three-suites-and-a-rule-for-every-series-brief.md; state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-13-the-daily-batch-two-comments-join-the-docs-node-of-the-e2e-readmes-missing-entries-the-rest-noted.md."
-    },
-    {
-      "id": "kernel-audit-log-relative-override-refusal-test",
-      "title": "A kernel test that pins resolve_log_path's refusal of a relative SPATIAL_IDE_AUDIT_LOG, an empty one included (S3, the kernel lane's queue)",
-      "lane": "kernel-protocol",
-      "phase": "prototype",
-      "status": "proposed",
-      "order": null,
-      "budget_minutes": 60,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-12-04",
-        "done": null
-      },
-      "summary": "FORM COMMITTED 2026-12-04 (governance/forms/kernel/AUDIT-LOG-RELATIVE-OVERRIDE-REFUSAL-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-28 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-28-the-kernel-test-of-the-audit-log-override-goes-next-five-line-form-reviewer-alone-the-harness-windows-rows-widened-into-it.md): placed next, the five-line form and the reviewer alone; one new test file under the kernel tests, no line of the audit log module and no manifest line; the rows widened by the advisor to the harness table's Windows rows, the forward-slash case and the bare server name, with a stop on any row other than the gate table of 4e2df619; two mutations; one run in a shared hold, the target on D:. Lead-data's draft: state/drafts/2026-12-04-kernel-audit-log-relative-override-refusal-test-form-lead-data-draft.md. Before: OPEN AT S3 2026-12-04, the kernel lane's queue, no slot (ADV-2026-12-04-22 item 7; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-22-the-follow-ups-first-part-yes-to-a-an-empty-override-a-fixed-value-too-the-override-on-windows-alone-the-readme-paragraph-in-scope.md): by grep of the places that set SPATIAL_IDE_AUDIT_LOG in the kernel's and the shell's Rust tests, each sets an absolute path, and no test pins the kernel's refusal of a relative override (the first part's form of e2e-harness-scratch-store-follow-ups, F11, governance/forms/frontends/E2E-HARNESS-SCRATCH-STORE-FOLLOW-UPS-FIRST-PART-PREREGISTRATION.md). The harness's fixed relative values stand on that refusal by the code alone."
     },
     {
       "id": "e2e-publish-verify-bundle-in-the-series-build",
