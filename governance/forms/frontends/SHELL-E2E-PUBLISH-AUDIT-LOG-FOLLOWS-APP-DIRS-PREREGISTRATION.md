@@ -55,3 +55,13 @@ Committed before any change, per the short-form discipline; append-only once com
 - **Budget:** 30 minutes of work, as the node declares (declared, not measured).
 - **May not claim:** that the publish suite runs or passes off Windows (ADV-2026-12-04-19 item 7); anything about F5's case.
 - **Left as it is, and named:** `selection.mjs` resolves the audit log in a line of its own; it is on `e2e-harness-scratch-store-follow-ups` (ADV-2026-12-04-19 item 6). F5's case is on the same node.
+
+## Amendment 1 — 2026-12-04 — the custodian's: the reviewer's build gate at 08023d87; F1 corrected; the words to the branch
+
+*References only. Nothing above is edited.*
+
+1. **The gate.** The reviewer's build gate at `08023d8701cbf0c86f84a11c8e29d318e3aa6410`, PASS WITH NOTES, gate-log row 992: `state/consults/gates/2026-12-04-shell-e2e-publish-audit-log-follows-app-dirs-build-gate-at-08023d87-reviewer.md`. Its posture sentences (a), (b) and (c) each say changes nothing.
+2. **F1 corrected,** in the gate's words (its D1), verbatim: F1 corrected: `resolveAuditLogPath` has three call sites in `frontends/shell/e2e/publish.mjs` at f1196200 (`stepApproved`, `stepRefused`, `main()`); its win32 error was for LOCALAPPDATA unset or empty. §3's runs: the worker's runs precede commit 08023d87; the test file's run at the head is the gate's.
+3. **D2 and D3** (the doc comment of `resolveAuditLogPath` in `frontends/shell/e2e/lib.mjs`; the file-top comment of `frontends/shell/e2e/scratchStore.test.mjs`) are comment lines alone. They are made on the branch in one commit, byte for byte as the gate's Old and New. No narrow read follows, since no code line changes.
+4. **S1 and S2** (not blocking) are not taken. **S3,** with the gate's check 5, is one item on the PLAN node `e2e-harness-scratch-store-follow-ups`.
+5. **Next:** the words commit, then `e2e:publish` once at the port at the new head, as §4 has it.
