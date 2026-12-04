@@ -17,6 +17,11 @@
 // A row that is not there by its bound fails the step by name; the close reads and R6 name the form's stop 13. Every bound below is a harness bound, never a claim about how long anything takes (ADR-018).
 //
 // RECORDED MUTATIONS: entries are added by the commit that observes them.
+//
+// M1: `FilterPanel` renders the Applied line whenever `appliedFilter` is not null, ignoring the new prop: in `src/filter/FilterPanel.tsx`, `notAppliedToMap ? (` becomes `false ? (`.
+//   Expected, by the form's row: E-REFUSED fails on `.filter-active` present. The step checks the not-applied line first, and under M1 that line is absent, so the step fails there.
+//   Observed (run M1 at e36c127f8fd5e7fd3b668bffa10c2db2871f88ae, exit 1):
+//   [E-REFUSED] FAIL (10915ms): E-REFUSED: the not-applied line reads null, expected "Saved with the project, not applied to the map: \"zone_gone\" = 'residential'"
 
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
