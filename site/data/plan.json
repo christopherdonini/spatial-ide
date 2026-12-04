@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T15:33:28.035Z",
-  "plan_hash": "c804d7a51f7010ae234595d1c35bac7c9b51e7c2148afa8720f865121abbea5a",
+  "generated_at": "2026-12-04T15:53:30.778Z",
+  "plan_hash": "35f2debb679a6d593306829f90d99b2a193c830b6abbdf9adcf085946935c8dc",
   "priorities_approved": true,
   "lanes": [
     {
@@ -5284,7 +5284,7 @@
       "kind": "task",
       "lane": "kernel-protocol",
       "phase": "prototype",
-      "status": "proposed",
+      "status": "in-progress",
       "order": null,
       "depends_on": [
         "session-generation-other-recorded-mutations-name-no-commit"
@@ -5294,12 +5294,14 @@
         "minutes": 0
       },
       "gate": "governance/forms/kernel/INVALIDATE-GENERATION-CLAUSE-OBSERVED-BY-A-TEST-PREREGISTRATION.md",
-      "evidence": null,
+      "evidence": {
+        "branch": "cut/invalidate-generation-clause-observed-by-a-test"
+      },
       "budget_minutes": 60,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "FORM COMMITTED 2026-12-04 (governance/forms/kernel/INVALIDATE-GENERATION-CLAUSE-OBSERVED-BY-A-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-30 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-30-invalidate-generation-clause-test-goes-next-placed-by-the-advisor-into-the-existing-session-generation-test-file.md): placed next by the advisor under the delegation, S4, the five-line form and the reviewer alone; one new test in kernel/tests/session_generation.rs and one sentence added to the comment above invalidate_returns_exactly_the_tickets_of_the_generation_it_ended, no line of kernel/src/skp.rs; one mutation, the generation clause dropped from the filter, observed and reverted; one run in a shared hold, the target on D:, with its bound. Lead-data's draft: state/drafts/2026-12-04-invalidate-generation-clause-observed-by-a-test-form-lead-data-draft.md. Before: PROPOSED 2026-10-26 by the custodian under session-generation-other-recorded-mutations-name-no-commit's OPEN-1 (A) (state/consults/2026-10-26-session-generation-other-recorded-mutations-name-no-commit-five-line-form-architect-draft.md): by reading, dropping the generation clause from invalidate's filter fails no test in kernel/tests/session_generation.rs, because each test mints a name once; the clause is observable through the public API (mint, attribute, mint the same name again while live, invalidate). The product never reaches it, since each open mints a fresh handle. Proposed and unplaced until the human places it.",
+      "summary": "PR 386 (draft) at 21a55570: the gate PASS (state/consults/gates/2026-12-04-invalidate-generation-clause-observed-by-a-test-gate-at-21a55570-reviewer.md; gate-log row 996); one test and one comment sentence; the head run and the mutation re-observed; the closing amendment once the CI jobs have run; its macOS job the check of main (ADV-2026-12-04-31 item 5). Before: FORM COMMITTED 2026-12-04 (governance/forms/kernel/INVALIDATE-GENERATION-CLAUSE-OBSERVED-BY-A-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-30 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-30-invalidate-generation-clause-test-goes-next-placed-by-the-advisor-into-the-existing-session-generation-test-file.md): placed next by the advisor under the delegation, S4, the five-line form and the reviewer alone; one new test in kernel/tests/session_generation.rs and one sentence added to the comment above invalidate_returns_exactly_the_tickets_of_the_generation_it_ended, no line of kernel/src/skp.rs; one mutation, the generation clause dropped from the filter, observed and reverted; one run in a shared hold, the target on D:, with its bound. Lead-data's draft: state/drafts/2026-12-04-invalidate-generation-clause-observed-by-a-test-form-lead-data-draft.md. Before: PROPOSED 2026-10-26 by the custodian under session-generation-other-recorded-mutations-name-no-commit's OPEN-1 (A) (state/consults/2026-10-26-session-generation-other-recorded-mutations-name-no-commit-five-line-form-architect-draft.md): by reading, dropping the generation clause from invalidate's filter fails no test in kernel/tests/session_generation.rs, because each test mints a name once; the clause is observable through the public API (mint, attribute, mint the same name again while live, invalidate). The product never reaches it, since each open mints a fresh handle. Proposed and unplaced until the human places it.",
       "dates": {
         "opened": "2026-10-26",
         "done": null
