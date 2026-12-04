@@ -112,12 +112,13 @@ test("a_fresh_store_launch_uses_the_checkouts_webview_folder", () => {
 test("a_kept_store_launch_uses_the_same_webview_folder", () => {
   const fresh = launchEnv({ LOCALAPPDATA: OWN }, { tmp: base, out: OUT });
   const kept = launchEnv({ LOCALAPPDATA: join(base, "spatial-colour-y") }, { tmp: base, out: OUT });
+  assert.equal(kept[WEB], join(OUT, "webview"));
   assert.equal(kept[WEB], fresh[WEB]);
 });
 
 test("the_own_store_launch_sets_no_webview_folder", () => {
   assert.equal(WEB in launchEnv({ LOCALAPPDATA: OWN, [OWN_STORE_WORD]: "1" }, { tmp: base, out: OUT }), false);
-  assert.equal(launchEnv({ LOCALAPPDATA: OWN, [OWN_STORE_WORD]: "1", [WEB]: "X:\mine" }, { tmp: base, out: OUT })[WEB], "X:\mine"); // inherited passes through
+  assert.equal(launchEnv({ LOCALAPPDATA: OWN, [OWN_STORE_WORD]: "1", [WEB]: "X:\\mine" }, { tmp: base, out: OUT })[WEB], "X:\\mine"); // inherited passes through
 });
 
 test("the_launch_leaves_process_env_unchanged", () => {
