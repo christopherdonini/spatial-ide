@@ -28,7 +28,7 @@ import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, isAbsolute, join } from "node:path";
+import { basename, dirname, isAbsolute, join, posix, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const CDP_PORT = Number(process.env.SPATIAL_E2E_CDP_PORT ?? 9223);
@@ -71,6 +71,26 @@ export function launchEnv(env = process.env, opts = {}) {
   const own = env.LOCALAPPDATA;
   if (kind === "fresh" && !env.SPATIAL_IDE_AUDIT_LOG && own && isAbsolute(own)) child.SPATIAL_IDE_AUDIT_LOG = join(own, "spatial-ide", "audit", "publish.jsonl"); // the audit log stays the file main's app resolves (kernel resolve_log_path); not set when `own` is not a non-empty absolute path, where main's app refuses a publish and this one logs it under the fresh store (README, "The store of a launched app")
   return child;
+}
+/** Where the audit log of a run is: SPATIAL_IDE_AUDIT_LOG when non-empty, returned as it is; else the data directory by the table of `engine/src/app_dirs.rs` (`win32`: LOCALAPPDATA; `darwin`: HOME with Library/Application Support; any other platform: XDG_DATA_HOME, else HOME with .local/share), a value counting only when non-empty and absolute, a variable the table does not name for the platform never read, joined with spatial-ide/audit/publish.jsonl as `kernel/src/permission/audit/log.rs` joins it. "Absolute" and the joins are `path.win32` for `win32` and `path.posix` otherwise, so every row is testable on Windows. When no row resolves it throws, naming the platform and the variables it read, and gives no fallback path. An empty or relative inherited LOCALAPPDATA on a fresh store is left to the node `e2e-harness-scratch-store-follow-ups`. */
+export function resolveAuditLogPath(platform = process.platform, env = process.env) {
+  if (env.SPATIAL_IDE_AUDIT_LOG) return env.SPATIAL_IDE_AUDIT_LOG;
+  const p = platform === "win32" ? win32 : posix;
+  const usable = (name) => (env[name] && p.isAbsolute(env[name]) ? env[name] : null);
+  let dir = null;
+  let read;
+  if (platform === "win32") {
+    read = ["LOCALAPPDATA"];
+    dir = usable("LOCALAPPDATA");
+  } else if (platform === "darwin") {
+    read = ["HOME"];
+    if (usable("HOME")) dir = p.join(usable("HOME"), "Library", "Application Support");
+  } else {
+    read = ["XDG_DATA_HOME", "HOME"];
+    dir = usable("XDG_DATA_HOME") ?? (usable("HOME") ? p.join(usable("HOME"), ".local", "share") : null);
+  }
+  if (dir === null) throw new Error(`resolveAuditLogPath: no absolute value for ${read.join(", ")} on ${platform}, and SPATIAL_IDE_AUDIT_LOG is unset or empty`);
+  return p.join(dir, "spatial-ide", "audit", "publish.jsonl");
 }
 export function attachNote(env) {
   return env[STARTER_STORE_WORD] ? `e2e: attached to the starting suite's app on CDP port ${CDP_PORT}, its store is ${env[STARTER_STORE_WORD]}` : null;

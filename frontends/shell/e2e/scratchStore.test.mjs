@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
-import { OWN_STORE_WORD, STARTER_STORE_WORD, attachNote, attachRefusal, launchEnv, startedSuiteEnv, storeForLaunch } from "./lib.mjs";
+import { OWN_STORE_WORD, STARTER_STORE_WORD, attachNote, attachRefusal, launchEnv, resolveAuditLogPath, startedSuiteEnv, storeForLaunch } from "./lib.mjs";
 
 const OWN = "C:\\Users\\someone\\AppData\\Local";
 const base = mkdtempSync(join(tmpdir(), "spatial-scratch-test-"));
@@ -98,4 +98,39 @@ test("a_named_suite_with_no_app_takes_no_own_store", () => {
 test("console_names_its_store_to_the_suites_it_starts", () => {
   const src = readFileSync(new URL("./console.mjs", import.meta.url), "utf8");
   assert.match(src, /env: startedSuiteEnv\(process\.env, session\.store\)/);
+});
+
+const TAIL = ["spatial-ide", "audit", "publish.jsonl"];
+const throwsNaming = (platform, env, names) => assert.throws(() => resolveAuditLogPath(platform, env), (e) => e.message.includes(platform) && names.every((n) => e.message.includes(n)));
+
+test("the_audit_log_table_resolves_each_row", () => {
+  assert.equal(resolveAuditLogPath("win32", { LOCALAPPDATA: "C:\\L" }), ["C:\\L", ...TAIL].join("\\"));
+  assert.equal(resolveAuditLogPath("darwin", { HOME: "/h" }), "/h/Library/Application Support/spatial-ide/audit/publish.jsonl");
+  assert.equal(resolveAuditLogPath("linux", { XDG_DATA_HOME: "/x", HOME: "/h" }), "/x/spatial-ide/audit/publish.jsonl");
+  assert.equal(resolveAuditLogPath("linux", { HOME: "/h" }), "/h/.local/share/spatial-ide/audit/publish.jsonl");
+});
+
+test("an_empty_or_relative_value_is_not_taken", () => {
+  for (const bad of ["", "rel\\dir", "C:rel"]) throwsNaming("win32", { LOCALAPPDATA: bad }, ["LOCALAPPDATA"]);
+  for (const bad of ["", "rel/dir"]) {
+    throwsNaming("darwin", { HOME: bad }, ["HOME"]);
+    throwsNaming("linux", { XDG_DATA_HOME: bad }, ["XDG_DATA_HOME", "HOME"]);
+    throwsNaming("linux", { HOME: bad }, ["XDG_DATA_HOME", "HOME"]);
+    assert.equal(resolveAuditLogPath("linux", { XDG_DATA_HOME: bad, HOME: "/h" }), "/h/.local/share/spatial-ide/audit/publish.jsonl");
+    assert.equal(resolveAuditLogPath("linux", { XDG_DATA_HOME: "/x", HOME: bad }), "/x/spatial-ide/audit/publish.jsonl");
+  }
+});
+
+test("another_platforms_variable_is_not_read", () => {
+  throwsNaming("darwin", { XDG_DATA_HOME: "/x" }, ["HOME"]);
+  throwsNaming("linux", { LOCALAPPDATA: "/l" }, ["XDG_DATA_HOME"]);
+  throwsNaming("win32", { HOME: "C:\\h", XDG_DATA_HOME: "C:\\x" }, ["LOCALAPPDATA"]);
+});
+
+test("the_audit_log_override_comes_first_unchanged_and_empty_is_not_taken", () => {
+  for (const platform of ["win32", "darwin", "linux"]) {
+    assert.equal(resolveAuditLogPath(platform, { SPATIAL_IDE_AUDIT_LOG: "rel/x.jsonl" }), "rel/x.jsonl");
+    throwsNaming(platform, { SPATIAL_IDE_AUDIT_LOG: "" }, []);
+  }
+  assert.equal(resolveAuditLogPath("linux", { SPATIAL_IDE_AUDIT_LOG: "/o.jsonl", HOME: "/h" }), "/o.jsonl");
 });
