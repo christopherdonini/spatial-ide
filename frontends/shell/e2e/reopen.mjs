@@ -382,6 +382,8 @@ const notAppliedLine = (predicate) => `Saved with the project, not applied to th
  * filter was not applied, with no Applied line. Clear then shows neither line and the map draws. The card's text and switch are recorded in the note and not asserted.
  */
 async function stepRefused(page, consoleHandle) {
+  // R2 leaves the inspector's Style tab selected, and the layout hides the Layer tab's panel, where the filter input is, while another tab is selected; an open or a reopen does not change the tab.
+  await page.click("#inspector-tab-layer");
   const data = join(FOLDER_R, "parcels.parquet");
   copyFileSync(FIXTURE, data);
   await openFile(page, consoleHandle, data, "the copy in folder R");
