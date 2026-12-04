@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T22:33:00.547Z",
-  "plan_hash": "59324563a395fa7e5e2933000985db3c1f9c9bf40e241068def32725f4a255b1",
+  "generated_at": "2026-12-04T22:59:45.380Z",
+  "plan_hash": "b227a4fff6bb4abcb4e678fc64e607b631b071411482608e162a71ad496b7d94",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -172,7 +172,7 @@
         "opened": "2026-10-01",
         "done": null
       },
-      "summary": "PLACED NEXT 2026-12-04, graded S3 by the advisor, kind (b) (ADV-2026-12-04-41 items 1 to 8; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md): the full form and both gates; what it does in meaning, the CORRUPT line words fenced in item 4, the scope, the tests with their mutations and bounds, and the posture are in that file; NEXT: the architect drafts the form. Before: Found by the architect while drafting audit-reader-char-boundary (state/consults/2026-10-01-audit-reader-char-boundary-architect-draft.md, the second report): audit_show_lines reads the log with read_to_string, which errors on any invalid UTF-8, and the CLI then refuses the whole log naming its path, so one bad byte hides every record rather than showing one CORRUPT line. Not a panic; trusted, local input; not reproduced. The architect suggests S2, or S3 under the unreproduced tie-breaker; graded at placement. Any fix that adds a CORRUPT form for such a line is new operator wording, which is the human ruling."
+      "summary": "FORM COMMITTED 2026-12-04 (governance/forms/kernel/AUDIT-SHOW-INVALID-UTF8-WHOLE-REFUSAL-PREREGISTRATION.md, 615 lines), from the architect's draft (state/drafts/2026-12-04-audit-show-invalid-utf8-whole-refusal-form-architect-draft.md), no open point: the split in the reader, the bytes checked before any parse, T1 to T5 with M1 to M4, a ceiling of 330 changed lines over the two files; at this commit no unmerged branch changes either file; NEXT: the worker builds on its branch, P0 first. Before: PLACED NEXT 2026-12-04, graded S3 by the advisor, kind (b) (ADV-2026-12-04-41 items 1 to 8; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md): the full form and both gates; what it does in meaning, the CORRUPT line words fenced in item 4, the scope, the tests with their mutations and bounds, and the posture are in that file; NEXT: the architect drafts the form. Before: Found by the architect while drafting audit-reader-char-boundary (state/consults/2026-10-01-audit-reader-char-boundary-architect-draft.md, the second report): audit_show_lines reads the log with read_to_string, which errors on any invalid UTF-8, and the CLI then refuses the whole log naming its path, so one bad byte hides every record rather than showing one CORRUPT line. Not a panic; trusted, local input; not reproduced. The architect suggests S2, or S3 under the unreproduced tie-breaker; graded at placement. Any fix that adds a CORRUPT form for such a line is new operator wording, which is the human ruling."
     },
     {
       "id": "advisor-session-merges-under-the-humans-rule",
