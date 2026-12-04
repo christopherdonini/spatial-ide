@@ -135,3 +135,17 @@ Each fact is read from `kernel/tests/session_generation.rs` at a904c916, the bra
   - the gate;
   - each CI job that ran the file's tests, by name and run id.
 - **The posture:** the gate gives the posture's three sentences (ADV-2026-11-29-06 item 2). This form does not draft them.
+
+## Amendment 1 — 2026-12-04 — the custodian's: the gate; the gate's D1 by reference; no run on this machine; the CI jobs that ran the file's tests; the merge request
+
+*References only. Nothing above is edited.*
+
+1. **The gate:** the reviewer alone, PASS WITH NOTES at `1dbc59f7c2728ccb1b529c70e80fe1eb2bcbf094`, report `state/consults/gates/2026-12-04-session-generation-module-comment-duration-sentence-gate-at-1dbc59f7-reviewer.md`, gate-log row 997.
+2. **D1, words only, by reference:** §1 F4 counts one assertion message whose words are the product's at run time; the gate report's Check 1 (F4) counts four, and its finding D1 stands as the correction. The sentence's truth does not change (the gate's Check 4).
+3. **No run on this machine and no mutation** (§3). The worker ran the format check and verify-cites only; the gate ran the format check again (exit 0) and checked the text by script. The worker's one departure, an Edit call that failed because the file had not been read and was repeated after a read, leaves the bytes as the form's (the gate's Check 3).
+4. **The CI jobs that ran the file's tests,** each at the head, each with a runner, each completed with success; each job's log shows every one of the file's 13 tests passing once and none failing:
+   - the push run 47387837372: `cargo test --workspace (windows-latest)`, job 145232853118; `L1 portable correctness · cargo test --workspace (ubuntu-24.04)`, job 145232854163; `L1 portable correctness · cargo test --workspace (macos-latest)`, job 145232854116.
+   - the pull_request run 47388227548: `cargo test --workspace (windows-latest)`, job 145234242697; `L1 portable correctness · cargo test --workspace (ubuntu-24.04)`, job 145234242171; `L1 portable correctness · cargo test --workspace (macos-latest)`, job 145234242513.
+   The format job `cargo fmt --check (workspace and src-tauri)`, job 145234241487 of the pull_request run 47388227467, succeeded. All 7 pull_request runs at the head completed with success.
+5. **Main:** its runs at `6abfd1c02b5a60d0ed48c5a0cd4371c711825da3` (PR 386's merge, its macOS job among them) and its 4 runs at `61f29224543a3c72cfb9e9ce53dbb50959dc2699`, the commit the branch was cut from, completed with success (ADV-2026-12-04-32 item 6).
+6. **Next:** the merge request to the advisor (ADV-2026-12-04-32 item 7), naming `61f29224` as the commit of main the branch was cut from, the gate, and the six jobs of item 4.
