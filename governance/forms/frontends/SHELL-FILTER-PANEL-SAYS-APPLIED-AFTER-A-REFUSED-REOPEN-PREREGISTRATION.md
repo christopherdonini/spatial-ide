@@ -681,3 +681,9 @@ New:
 4. **The fix** (its item 3): one branch commit that changes `frontends/shell/e2e/reopen.mjs` alone: at the start of `stepRefused`, before its first use of the filter panel, a click on `#inspector-tab-layer`, with a comment that names the cause. No wait, bound or retry changes, and no other line. Any worker writes it; the reviewer reads that commit in a narrow read before the series goes on. Its head is the final candidate (§10 item 4).
 5. **What stands** (its item 5): the frontend build, the full vitest and the debug build of the run at a6078876, if the reviewer's narrow read says in so many words that none of the three reads `frontends/shell/e2e/reopen.mjs`. The build's target is kept.
 6. **Then** (its items 4, 6 and 7): the series goes on at the new head with `reopen` whole, `filter-panel`, `command-bar`, `project`, `regression` and the M1 run, the bounds unchanged; then M1's header commit, the item 85 commit with its words unchanged, and the reviewer's build gate.
+
+## Amendment 9 — 2026-12-04 — the custodian's: the fix commit, its narrow read and ADV-2026-12-04-15
+
+1. **The fix commit** (Amendment 8 item 4): e36c127f on the branch, by a worker; its report is filed on main. Its head is the final candidate (§10 item 4).
+2. **Its narrow read:** the reviewer, PASS WITH NOTES (gate-log row 990): `state/consults/gates/2026-12-04-shell-filter-panel-says-applied-after-a-refused-reopen-narrow-read-at-e36c127f-reviewer.md`.
+3. **ADV-2026-12-04-15** (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-15-the-filter-panel-frontend-build-again-at-e36c127f-the-vitest-and-debug-build-stand-the-series-goes-on.md`; its source 1269 bytes, sha256 74eddc2e010007cc0a81d8e83f094bb9c93b681671f1672a94679b3afb0c8a9f): its items govern. The frontend build runs again at e36c127f; the full vitest and the debug build stand from a6078876; then the series goes on at e36c127f as Amendment 8 item 6 has it.
