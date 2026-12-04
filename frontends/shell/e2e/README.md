@@ -883,7 +883,7 @@ npm run e2e:colour
 npm run e2e:reopen
 ```
 
-*Draft for the human's sight (the form's section 9 and item 2e): the entry follows `governance/forms/kernel/B2-1C-SAVE-AND-REOPEN-PREREGISTRATION.md` Amendment 54 item 9 (E-REOPEN R1 to R9 and E-CHANGED), and its sentences are not the human's wording.*
+*Draft for the human's sight (the form's section 9 and item 2e): the entry follows `governance/forms/kernel/B2-1C-SAVE-AND-REOPEN-PREREGISTRATION.md` Amendment 54 item 9 (E-REOPEN R1 to R9 and E-CHANGED), its E-REFUSED step follows `governance/forms/frontends/SHELL-FILTER-PANEL-SAYS-APPLIED-AFTER-A-REFUSED-REOPEN-PREREGISTRATION.md` §3 and §4, and its sentences are not the human's wording.*
 
 `e2e/reopen.mjs` saves a project from the real app on real WebView2 with `filter-zoned.parquet` (read only), then reopens it in the same window through the real `open_project` command, and reads the applied workspace from the page. As the Project spec does, it sets `LOCALAPPDATA` to a fresh scratch folder before it launches the app, launches its own app and refuses one already listening on the CDP port, and removes the scratch store and every folder it made (under the OS temp folder) at the end of every run.
 

@@ -988,7 +988,7 @@ export default function App() {
   // this file borrows.
   const activeFilterRef = useRef<Filter | null>(null);
   /** SHELL-FILTER-PANEL-SAYS-APPLIED-AFTER-A-REFUSED-REOPEN-PREREGISTRATION.md §2.1: the filter that a reopen's admission left in `activeFilterRef` for this dataset, until a map request carrying it is
-   * issued or a filter change commits. UI state of App alone: not in the workspace, not saved, no step. The ref is read by the issue seams, the state by the panel (`notAppliedToMap`). */
+   * issued, a filter change commits or another open is admitted (`handleAdmitted`). UI state of App alone: not in the workspace, not saved, no step. The ref is read by the issue seams, the state by the panel (`notAppliedToMap`). */
   const [notAppliedMark, setNotAppliedMark] = useState<{ dataset: string; filter: Filter } | null>(null);
   const notAppliedMarkRef = useRef<{ dataset: string; filter: Filter } | null>(null);
   const writeMark = useCallback((next: { dataset: string; filter: Filter } | null): void => {
@@ -1231,7 +1231,7 @@ export default function App() {
   /**
    * B2 piece 1c (O-15; Amendment 54 item 5 (h), (i)): a reopen's admission, beside `handleAdmitted`, which runs first as for any open. In the
    * same turn the saved clauses and filter (O-16) and the style (O-18, W-STYLE) go through the reducer's own transitions, from the view as the
-   * admission leaves it, so the first look runs under the saved filter, which is marked (`notAppliedMark`) until a map request carrying it is issued or a filter change commits. The saved view is held for the `[admitted]` effect (O-17), the saver
+   * admission leaves it, so the first look runs under the saved filter, which is marked (`notAppliedMark`) until a map request carrying it is issued, a filter change commits or another open is admitted. The saved view is held for the `[admitted]` effect (O-17), the saver
    * adopts the open (O-11), the identity is held (item 5 (f)), and the places are shown. No step is recorded for any of it, as none is for an open.
    * When the file holds clauses, the filter is the one they combine to, as the reducer derives it; with none, the saved filter is applied.
    */

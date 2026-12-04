@@ -16,7 +16,7 @@ interface FilterPanelProps {
    * currently sits in the input (which may be un-applied, or a refused typo the input still shows
    * per P4 item 4's "input keeps text"). `null` while the view holds no filter. The panel shows it as Applied unless `notAppliedToMap` says that no map request carrying it has been issued in this admission. */
   appliedFilter: Filter | null;
-  /** `App.tsx`'s reopen mark: true from a reopen's admission, for the saved filter that `appliedFilter` then holds, until a map request carrying it is issued or a filter change commits. While it is true and
+  /** `App.tsx`'s reopen mark: true from a reopen's admission, for the saved filter that `appliedFilter` then holds, until a map request carrying it is issued, a filter change commits or another open is admitted. While it is true and
    * `appliedFilter` is not null, the panel shows `.filter-not-applied` in place of `.filter-active`. */
   notAppliedToMap: boolean;
   /** `App.tsx`'s `handleApplyFilter` -- the SAME function the dev-only `queryWithFilter` E2E hook
