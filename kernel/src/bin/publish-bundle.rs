@@ -828,6 +828,11 @@ mod audit_show_tests {
     /// One byte that is not valid UTF-8, in the middle line of five, costs that line alone: the
     /// sound pairs on either side read as they do today, and the middle line is one CORRUPT line
     /// under its own number that prints none of its bytes.
+    ///
+    /// Mutation M1 observed at 1e68d3426c38e970129cdcf8397e80bd0a9d4f71:
+    /// with the read restored to `std::fs::read_to_string` (the argument `bytes.as_bytes()`), this
+    /// test panics at its `expect` with the refusal ("could not read the audit log at …"); the
+    /// change was reverted.
     #[test]
     fn an_invalid_utf8_byte_in_a_middle_line_is_one_corrupt_line_among_the_sound_records() {
         let d = workspace("audit-show-invalid-utf8-middle-line");
@@ -865,6 +870,11 @@ mod audit_show_tests {
     /// The last line of a log, cut inside a two-byte character with no line feed after it (the
     /// shape a write cut short inside a character would leave), is one CORRUPT line under its own
     /// number; the pair above it reads as it does today.
+    ///
+    /// Mutation M1 observed at 1e68d3426c38e970129cdcf8397e80bd0a9d4f71:
+    /// with the read restored to `std::fs::read_to_string` (the argument `bytes.as_bytes()`), this
+    /// test panics at its `expect` with the refusal ("could not read the audit log at …"); the
+    /// change was reverted.
     #[test]
     fn an_invalid_utf8_last_line_with_no_line_feed_is_one_corrupt_line() {
         let d = workspace("audit-show-invalid-utf8-last-line");
@@ -896,6 +906,10 @@ mod audit_show_tests {
     /// and number for number: lines ended by `\r\n`, a blank line, a non-ASCII character, a line
     /// that does not parse, and a last line ending in `\r` with no line feed after it. The expected
     /// lines are the base's output for these bytes, run at the base before the change.
+    ///
+    /// Mutation M4 observed at 1e68d3426c38e970129cdcf8397e80bd0a9d4f71:
+    /// with `split_lines` also ending a line at a `\r`, this test fails at its `line 5` assertion
+    /// (the line that does not parse is numbered 8); the change was reverted.
     #[test]
     fn a_valid_log_reads_line_for_line_and_number_for_number_as_it_did_read_as_a_string() {
         let d = workspace("audit-show-valid-log-crlf");

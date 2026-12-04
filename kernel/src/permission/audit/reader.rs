@@ -591,6 +591,10 @@ mod tests {
     /// The byte split gives the lines, and the numbers, that `str::lines` gives the same text:
     /// `\r\n` and `\n` endings, a bare `\r` inside a line and at the end, blank lines, a final `\n`,
     /// an empty log and non-ASCII characters.
+    ///
+    /// Mutation M3 observed at 1e68d3426c38e970129cdcf8397e80bd0a9d4f71:
+    /// with the `\r` strip in `split_lines` removed, this test fails at its `"a\r\nb"` sample
+    /// (`[97, 13]` against `[97]`); the change was reverted.
     #[test]
     fn the_byte_split_gives_the_lines_and_numbers_str_lines_gives() {
         for text in [
@@ -618,6 +622,11 @@ mod tests {
     /// does not parse has today: the outcome left without its intent is an orphan outcome, the
     /// intent left without its outcome is an orphan intent, and neither is ever shown as a sound
     /// pair.
+    ///
+    /// Mutation M2 observed at 1e68d3426c38e970129cdcf8397e80bd0a9d4f71:
+    /// with the line's bytes replaced (`String::from_utf8_lossy`) and then parsed in place of the
+    /// CORRUPT line, this test fails at its first assertion (both attempts render as SUCCEEDED);
+    /// the change was reverted.
     #[test]
     fn a_record_whose_partner_line_is_not_valid_utf8_is_an_orphan_never_a_sound_pair() {
         let parts: &[&[u8]] = &[
