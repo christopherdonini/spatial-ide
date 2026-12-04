@@ -351,6 +351,7 @@ describe("App: the Filter section after a reopen says Applied only for a filter 
   it("T-R5 (both arms): a refused Apply's recovery re-issue of the saved filter, when issued, turns the line into Applied; when refused, the line stands", async () => {
     for (const arm of ARMS) {
       start(arm);
+      mocks.logs.length = 0;
       // The recovery issued: the saved filter was never carried to an issued outcome, so the line stands until the recovery is issued.
       const first = await reopenTo(CARDS);
       await refuse(first, "skp.too_many_pending_streams");
