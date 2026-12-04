@@ -112,3 +112,30 @@ Out-of-scope: ADR none; security none -- test code only, the standard library, n
 | branch c903e6b3 | c903e6b3 | `frontends/shell/package.json` | absent at its head |
 | branch 24c8d76b | 24c8d76b | none | absent at its head |
 | branch aac98c7a | aac98c7a | `frontends/shell/package.json` | absent at its head |
+
+## Amendment 2 — 2026-12-04 — the custodian's: the build gate's D1, N1 and N2, and the runs at the port, by ADV-2026-12-04-06
+
+The build gate, the reviewer alone, attempt 1, is PASS WITH NOTES at 23b3c973 (`state/consults/gates/2026-12-04-e2e-launched-app-webview-data-folder-build-gate-at-23b3c973-reviewer.md`, gate-log row 984). ADV-2026-12-04-06 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-06-the-webview-readme-sentence-lands-n1-and-n2-both-one-branch-commit-and-a-narrow-read-the-port-runs-go-with-their-bounds.md`) rules on its notes and on the runs at the port. Its items govern; in short:
+
+1. **The README paragraph** (ADV-2026-12-04-06 item 1). The reviewer's sentence goes after the third sentence. The paragraph below replaces §3's fence and the fence of ADV-2026-12-03-06 item 5. It is copied by script from the ruling's fence: 951 bytes without the final line feed, sha256 c034c2bbe3484b6ab0dee832f5e3b7ffeb8be2568aefaea3626b0ad0c1938d0f. The old paragraph, 813 bytes and sha256 30f5d030…, stands once in the README at 23b3c973, as its end.
+
+````text
+**The launched app's webview data.** When a suite launches the app on a kept or a fresh store, the harness points the app's WebView2 at a data folder in the checkout the suite runs from, `e2e/out/webview`, through `WEBVIEW2_USER_DATA_FOLDER`. Each such launch uses that one folder again. On the user's own store the harness sets no such folder, and the webview's data stays where Tauri puts it, in `dev.spatialide.shell\EBWebView` under the user's own local app-data folder. A `WEBVIEW2_USER_DATA_FOLDER` that the command itself sets passes through on that store, and the webview's data then goes to that folder. Nothing the app keeps is in the webview's folder: the shell uses no webview storage. The harness removes neither this folder nor the store folders; a series' closing removal takes them by their paths. The session log is the app's own and stays in `dev.spatialide.shell\logs` under the user's own local app-data folder, whatever the store.
+````
+
+2. **One commit on the branch** (ADV-2026-12-04-06 items 2 and 3), with these three changes and no other:
+   - In `frontends/shell/e2e/README.md`, the last paragraph becomes the paragraph above. The one sentence goes in after the third sentence, and no other byte changes.
+   - N1, in `frontends/shell/e2e/scratchStore.test.mjs`, the test a_kept_store_launch_uses_the_same_webview_folder. The line `  assert.equal(kept[WEB], fresh[WEB]);`, which stands once at 23b3c973, becomes two lines: `  assert.equal(kept[WEB], join(OUT, "webview"));`, then the old line.
+   - N2, in the same file, the test the_own_store_launch_sets_no_webview_folder. The two literals `"X:\mine"`, both on one line at 23b3c973, each become `"X:\\mine"`.
+3. **The narrow read** of that commit, by the reviewer (ADV-2026-12-04-06 item 3):
+   - the README's last paragraph against the fence above, by script;
+   - the node test file run once, by `node --test`;
+   - one mutant for N1, observed once and reverted: the variable is set for no store, and the kept-store test fails at the new line;
+   - the posture's three sentences, if the commit changes any of them.
+4. **N3** (the doc comment above `attachOrLaunchExe`) goes onto the S3 follow-up node, `e2e-harness-scratch-store-follow-ups` (ADV-2026-11-30-23 item 5). **N4** is corrected: `open-fills-fit-view` launches through `attachOrLaunchExe`, on the measure build (ADV-2026-12-04-06 item 4).
+5. **The runs at the port** go at the head the narrow read leaves, before the filter-panel's series, as §4 says, in its order (ADV-2026-12-04-06 item 5).
+   - The debug build goes first, bound 45 minutes; then the measure build that `open-fills-fit-view` needs, bound 60 minutes. Each runs by hand in one hold, with D: read before each.
+   - The suites' bounds: 20 minutes each for `open-fills-fit-view`, `debug-session`, `publish` and `second-open`; 40 minutes for `console`.
+   - The report files each build's and each run's start and end, and what §4 lists. A bound reached, a red, or an F10 launch goes to the advisor. No run starts a second time without the advisor's word.
+6. **Not run for this piece:** `recentre-crossing` and `residency-harness`. The merge request says so (ADV-2026-12-04-06 item 6).
+7. **Room on D:** after the series' report is filed, its two builds go by their paths if the filter-panel piece's build needs the room. The worktree and `e2e/out/webview` go at the closing records (ADV-2026-12-04-06 item 7).
