@@ -193,10 +193,12 @@ fn audit_show_lines(path_arg: Option<PathBuf>) -> Result<Vec<String>, String> {
         Some(p) => p,
         None => spatial_kernel::permission::audit::resolve_log_path().map_err(|e| e.to_string())?,
     };
-    match std::fs::read_to_string(&path) {
-        Ok(text) => {
+    // Bytes, not a string: a line that is not valid UTF-8 is the reader's to report as one CORRUPT
+    // line (`render_audit_log`), where a read into a string would refuse the whole log for it.
+    match std::fs::read(&path) {
+        Ok(bytes) => {
             let mut lines = vec![format!("[audit log: {}]", path.display())];
-            lines.extend(spatial_kernel::permission::audit::render_audit_log(&text));
+            lines.extend(spatial_kernel::permission::audit::render_audit_log(&bytes));
             if lines.len() == 1 {
                 lines.push("(empty -- nothing has been published on this machine yet)".to_string());
             }
