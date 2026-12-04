@@ -155,6 +155,9 @@ fn a_ticket_is_attributable_only_under_a_live_generation() {
 /// minted again for that name while it was still live, with no pruning call between, since
 /// `prune_locked` sweeps an attribution whose generation is no longer live. This test mints
 /// each name once, and `SkpHost::open_dataset` mints a fresh `DatasetHandle` for every open.
+/// `invalidate_leaves_out_a_ticket_of_the_generation_a_second_mint_replaced`, below, observes
+/// the `*tg == g` clause by minting a name again while it is live, with no call on the registry
+/// between that mint and `invalidate`.
 #[test]
 fn invalidate_returns_exactly_the_tickets_of_the_generation_it_ended() {
     let g = GenerationRegistry::new();
@@ -182,6 +185,44 @@ fn invalidate_returns_exactly_the_tickets_of_the_generation_it_ended() {
         g.invalidate("ds_a", SessionEndReason::ObservedChange)
             .is_none(),
         "a second invalidation has nothing left to end"
+    );
+}
+
+/// **A name minted again while it is still live, then ended.** `invalidate`'s report holds the
+/// tickets of the generation it ended and no ticket attributed to the generation a second
+/// `mint_for_open` replaced: that is its generation clause, which
+/// `invalidate_returns_exactly_the_tickets_of_the_generation_it_ended` does not reach. Between
+/// the second mint and `invalidate` this test makes no call on the registry, since
+/// `live_generation`, `attribute_ticket`, `ticket_liveness`, `ended_reason` and the two counting
+/// instruments each prune first and would sweep the old attribution; `mint_for_open` prunes
+/// before it inserts the new generation, so the second mint leaves it in place. It calls neither
+/// counting instrument, whose doc comments list their callers by test name.
+///
+/// RECORDED MUTATION: in `GenerationRegistry::invalidate` (`kernel/src/skp.rs`), drop `*tg == g`
+/// from the filter that collects the ended tickets, leaving `d == dataset` alone. Applied at
+/// `9abd40b221bdab875b1d725225ef543bc281a16c` with this test added, run and reverted:
+/// `invalidate_leaves_out_a_ticket_of_the_generation_a_second_mint_replaced` FAILED on
+/// `the report holds no ticket of the replaced generation` (`left: ["sh_a1"]`).
+#[test]
+fn invalidate_leaves_out_a_ticket_of_the_generation_a_second_mint_replaced() {
+    let g = GenerationRegistry::new();
+    g.mint_for_open("ds_a", SessionRef::mint());
+    g.attribute_ticket("sh_a1", "ds_a");
+    // Minted again while live, and no call on the registry until `invalidate` (the doc above).
+    g.mint_for_open("ds_a", SessionRef::mint());
+
+    let report = g
+        .invalidate("ds_a", SessionEndReason::ObservedChange)
+        .expect("ds_a has a live generation to end");
+    assert_eq!(
+        report.tickets,
+        Vec::<String>::new(),
+        "the report holds no ticket of the replaced generation"
+    );
+    assert_eq!(
+        g.ticket_liveness("sh_a1"),
+        TicketLiveness::Unknown,
+        "a ticket of the replaced generation is not recorded dead"
     );
 }
 
