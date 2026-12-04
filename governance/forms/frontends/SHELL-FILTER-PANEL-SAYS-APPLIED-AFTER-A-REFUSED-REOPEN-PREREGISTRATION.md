@@ -385,3 +385,15 @@ Nothing was run.
 
    This piece merges on main, not behind PR 363 (ADV-2026-12-04-01 item 13). Each pull request above that shares a path takes main in at its own turn, with the reviewer's narrow read (ADV-2026-12-03-28 item 6, `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-28-pr-381-merged-one-macos-restart-for-any-pr-the-pieces-behind-at-their-turn-the-shell-node-next.md`). The regions are compared there, as ADV-2026-11-16-06 item 4 has them.
 5. **§10's bounds and their inputs are not filled.** @@WALL-reopen, @@WALL-filter-panel, @@WALL-command-bar, @@WALL-project, @@WALL-regression and @@VITEST-FULL each name a wall time from the last filed green run on main's tree. The last base-tree series filed are `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-a-base-series-at-6bc40126-tester-report.md` (all five suites green at 6bc40126) and `state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-b-base-series-at-d6c2daf6-tester-report.md` (stopped; none of the five run). Neither states a wall time for any of the five suites, or a full vitest run. The one time filed is regression's, 315766 ms, inside the console suite's REGRESS' line (line 57 of the first). So @@BOUND-* and @@BOUND-VITEST-FULL cannot be computed by ADV-2026-12-04-01 item 11's rule. They go to the advisor, and no series run starts before the advisor names them. The debug build's bound, 45 minutes, and each mutation's focused vitest bound, 10 minutes, stand as item 11 gives them.
+
+## Amendment 2 — 2026-12-04 — the custodian's: §10's series bounds, by ADV-2026-12-04-03
+
+1. **ADV-2026-12-04-03** (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-03-the-filter-panel-series-bounds-regression-15-the-four-suites-20-the-full-vitest-10-no-filed-time-20.md`) names the bounds that ADV-2026-12-04-01 item 11's rule could not give (Amendment 1 item 5). Its items govern. In place of §10 item 4's tokens:
+   - @@BOUND-reopen, @@BOUND-filter-panel, @@BOUND-command-bar and @@BOUND-project: 20 minutes each (its item 2). The `reopen` run that observes M1 takes the same 20 minutes.
+   - @@BOUND-regression: 15 minutes (its item 1).
+   - @@BOUND-VITEST-FULL: 10 minutes (its item 3).
+   - @@WALL-reopen, @@WALL-filter-panel, @@WALL-command-bar, @@WALL-project and @@VITEST-FULL: no time is filed on main's tree, as Amendment 1 item 5 records. @@WALL-regression: the two figures its item 1 names.
+2. **Standing** (its item 4): the debug build by hand, 45 minutes; each mutation's focused vitest run, 10 minutes.
+3. **The series report** files each run's start and end by the clock, and whether the hold's wait is inside them; the full vitest run's too (its item 5).
+4. **At a bound** (its item 7): the run is stopped, recorded as void with what was running, and goes to the advisor.
+5. With these, Amendment 1 item 5's line that no series run starts before the advisor names the bounds is met. Nothing else in the form changes.
