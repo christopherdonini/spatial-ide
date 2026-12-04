@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d1e34cfb20bb6044d1ea2c7785710bb2bf8e14b5620a743b83ebafe841cbddb0`) at `2026-12-04T10:02:18.356Z`.
+Generated from `PLAN.yaml` (sha256 `95bfbaa77e00c7a02cbf487891577aba523fd88703ce6abf31f8e2d41ef9a4f6`) at `2026-12-04T10:25:47.662Z`.
 
 ## 1. Next
 
@@ -59,7 +59,6 @@ Generated from `PLAN.yaml` (sha256 `d1e34cfb20bb6044d1ea2c7785710bb2bf8e14b5620a
 - **recovery-candidate-check-reads-this-runs-record-as-locked** — The candidate check, in a start's dedupe and in Recover's twin check, does not look at this run's names, and reads a project's record that this run holds as locked: which sequences of ordinary use reach it, what Recover should answer, and where it is corrected (ADV-2026-12-01-11 item 8) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **identity-declaration-route-for-session-tier** — The app offers no way to declare an identity column for a file that opened on the session tier (no id column): the declaration form appears only when identity is refused — evidence: branch `cut/identity-declaration-route-for-session-tier`
 - **text-id-opens-for-the-session-by-row-position** — A file whose own id column is text is refused, and can open only if it holds a unique 64-bit integer column; the identity form offers, by the user choice, to open it for this session only, identified by row position (the human, 2026-11-23) — evidence: branch `cut/text-id-opens-for-the-session-by-row-position`
-- **shell-e2e-publish-audit-log-follows-app-dirs** — The shell end-to-end publish script resolves the audit log by the application-directory boundary table, every row, the Windows row included, a value counting only when non-empty and absolute (the reviewer O1 at port-2; filler entry 18) — evidence: branch `cut/shell-e2e-publish-audit-log-follows-app-dirs`
 - **shell-tests-temp-folder-of-the-runs-own** — The shell crate session-log and publish tests make their folders under one fixed folder in the system temporary folder, so two test runs at once on one TMP could collide (the architect N4 on PR 343) — evidence: branch `cut/shell-tests-temp-folder`
 - **console-stream-lane-limitation-67** — The Console keeps data requests, cancels and session-log lines in a ring of 128 of their own and every other entry in a ring of 128, its label showing both drop counts (known limitation 67; ADV-2026-11-22-17, ADV-2026-11-22-22) — evidence: branch `cut/console-stream-lane`
 - **relink-after-refusal-at-the-recorded-place** — After a reopen is refused because its data file is not at the place the project folder records, the shell offers to choose the file again (node f of ADV-2026-11-21-15 item 4 (iv), KNOWN-LIMITATIONS item 73) — evidence: branch `cut/relink-after-refusal`

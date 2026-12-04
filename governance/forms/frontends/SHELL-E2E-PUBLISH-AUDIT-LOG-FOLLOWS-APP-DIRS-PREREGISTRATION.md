@@ -75,3 +75,16 @@ Committed before any change, per the short-form discipline; append-only once com
 3. **F4's fresh-store row, as observed.** The store line names a fresh store; the audit-log line names the file under the suite's inherited `LOCALAPPDATA`, not under that store, as F4 gives for a fresh store. The custodian's reading is in the report's header.
 4. **CI** on PR 383 at `12ab54bfa6663ecb3b87d941026ab2625f5edd56`, read by gh at the filing (2026-12-04T10:02:15Z), each completed success: DCO sign-off (pull_request) 47307957288; Exposure scan (pull_request) 47307957202; Ported notices (pull_request) 47307957229; Ported notices (push) 47307634487; Product CI — shell (pull_request) 47307957157; Product CI — shell (push) 47307634638.
 5. **Next:** PR 383 out of draft, then the advisor's merge check, with the wall time above. The worktree D:/wt/auditlog, the build D:/wt-targets/auditlog-target and the data folders D:/wt-data/auditlog and D:/wt-data/auditlog-gate stay until the closing records.
+
+## Amendment 3 — 2026-12-04 — the custodian's: merged; main's runs; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 383 is merged at its head `12ab54bfa6663ecb3b87d941026ab2625f5edd56` by the merge commit `20e20599867a7d6a0ff880ff5f6bbde7fecb4f76`, by GitHub, at 2026-12-04T10:17:51Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-383-12ab54bfa666.md`, with ADV-2026-12-04-20 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-20-pr-383-merged-f4-stands-the-closing-records-the-tester-brief-template-sends-the-hold-lines-where-the-tester-can-copy-them.md`).
+2. **Main's runs at the merge commit,** read by gh at 2026-12-04T10:25:41Z, each completed success: Exposure scan 47314584635; Pages — plan, site, deploy 47314584553; Ported notices 47314584425; Product CI — shell 47314584446.
+3. **F4's fresh-store row** (Amendment 2 item 3) stands as the harness has worked since PR 374; no finding against the piece (ADV-2026-12-04-20 item 3).
+4. **The tester's departures** (`state/consults/2026-12-04-shell-e2e-publish-audit-log-follows-app-dirs-port-run-at-12ab54bf-tester-report.md`) are read in ADV-2026-12-04-20 item 5; the hold lines' cause is corrected once, in the tester brief's template.
+5. **The suite's time:** 626 s is the filed time of `publish`; its next bound is 25 minutes (ADV-2026-12-04-20 item 6).
+6. **A piece that takes main in** meets the changed files ADV-2026-12-04-20 item 7 names; its narrow read says so at each merge of main.
+7. **The closing records,** by literal paths, as logged at 2026-12-04T10:20:45Z and 2026-12-04T10:21:05Z (date -u, the hold note): the worktree D:/wt/auditlog, with its branch kept at its head; the build folder D:/wt-targets/auditlog-target; the data folders D:/wt-data/auditlog and D:/wt-data/auditlog-gate.
+8. **The node is done** in PLAN.yaml, with evidence `{pr: 383}`. Its F5 and the gate's S3 are the first part of the node `e2e-harness-scratch-store-follow-ups` (ADV-2026-12-04-21, `state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-21-the-follow-ups-node-goes-next-its-first-part-the-audit-log-items-five-line-form-reviewer-alone-the-words-behind-the-order.md`). Main's runs at this records commit go to the advisor before its next merge (ADV-2026-12-04-20 item 4).
