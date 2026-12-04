@@ -557,3 +557,80 @@ New:
 ````text
 The tests land in a commit before the change, and their red there is recorded by the focused run, under the bound the advisor names for it.
 ````
+
+## Amendment 4 — 2026-12-04 — the custodian's: the words after the second form gates, by ADV-2026-12-04-07
+
+At attempt 2 the architect's gate is FAIL and the reviewer's PASS WITH NOTES, both on words (`state/consults/gates/2026-12-04-shell-filter-panel-says-applied-after-a-refused-reopen-form-gate-architect-attempt-2.md`, gate-log row 985; `state/consults/gates/2026-12-04-shell-filter-panel-says-applied-after-a-refused-reopen-form-gate-reviewer-attempt-2.md`, row 986). ADV-2026-12-04-07 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-07-the-filter-panel-forms-second-gates-four-places-land-the-activefilterref-comment-the-reopen-bound-the-architects-third-attempt.md`) rules on them. Its items govern; in short:
+
+1. **The four places land** (its item 1), each New by script from its filed report: T-R6's test name (9a) and §5's falsification (9b), with the architect's Old, which holds the reviewer's; the header and §2.3's lead-in (9c, 9d), the reviewer's D-6; what the new prop's doc says (9e), the reviewer's D-9.
+2. **The comment above `activeFilterRef`'s declaration in `App.tsx` is in scope,** as comment lines alone (its item 2). §2.6 gains the advisor's bullet below (9f), placed after the bullet on the doc of `getActiveFilter`. The comment's own words are the worker's, and the build gates read them.
+3. **The `reopen` bound is 30 minutes,** for its run in the series and for the run that observes M1 (its item 3). This replaces ADV-2026-12-04-03 item 2 for `reopen` alone, and the 20 minutes in this form's Amendment 3 item 6. The suite's own deadline is 20 minutes by default, and a bound of the same length would not tell the two apart.
+4. **Next** (its items 5 and 6): the architect alone, attempt 3, reads this amendment's places and nothing else. The reviewer's gate has passed, and it does not read again. The build starts when that attempt has passed: worker-high, with its own read of the kernel's reopen first (ADV-2026-12-04-02 item 2). A place that attempt names goes to the advisor.
+
+### The pairs
+
+**9a. T-R6's test name (§4), the architect's F1-2 (the reviewer's D-8 gives the same text).** Old:
+
+````text
+"T-R6 (both arms), the falsification's mirror: no filter whose request was issued shows the not-applied line"
+````
+
+New:
+
+````text
+"T-R6 (both arms), the falsification's mirror: no filter whose map request was issued shows the not-applied line"
+````
+
+**9b. §5's falsification, first bullet, the architect's F2-2 (the reviewer's D-7 gives the same text).** Old:
+
+````text
+a reachable state in either arm shows "Applied: X" when no request carrying X was issued in this admission.
+````
+
+New:
+
+````text
+a reachable state in either arm shows "Applied: X" when no map request (§1) carrying X was issued in this admission.
+````
+
+**9c. The header's verbatim span, the reviewer's D-6 (a).** Old:
+
+````text
+The one verbatim span is item 4's string, which §2.3 places.
+````
+
+New:
+
+````text
+The one verbatim span is ADV-2026-12-04-05 item 3's string, which §2.3 places.
+````
+
+**9d. §2.3's lead-in, the reviewer's D-6 (b).** Old:
+
+````text
+Its text is the ruling's string (verbatim, byte-copied from `state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-01-the-filter-panel-node-class-a-change-a-its-not-applied-line-the-form-drafted-now-for-both-form-gates.md:22`):
+````
+
+New:
+
+````text
+Its text is the ruling's string (verbatim, byte-copied from the fence of ADV-2026-12-04-05 item 3, which replaces the fence of ADV-2026-12-04-01 item 4):
+````
+
+**9e. §2.6's first bullet, the reviewer's D-9.** Old:
+
+````text
+which the panel shows as Applied unless the new prop says it has not been sent.
+````
+
+New:
+
+````text
+which the panel shows as Applied unless the new prop says that no map request (§1) carrying it has been issued in this admission.
+````
+
+**9f. §2.6's new bullet, the advisor's (ADV-2026-12-04-07 item 2), after the bullet on the doc of `getActiveFilter`.** Added:
+
+````text
+- The comment above `activeFilterRef`'s declaration in `App.tsx` (that the ref is what every issue site reads, kept in sync by `commitActiveFilter`) is reworded, in comment lines alone, to what holds by the code: the map's issue sites (§2.4) read the ref; the Table tab's first scope and Colour by's wait for it read the view's filter; and the ref's writers are the three that the bullet above names.
+````
