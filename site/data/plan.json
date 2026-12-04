@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T17:32:34.860Z",
-  "plan_hash": "16fd32a7d6ae58695a495aab66d89c8587b426c0726e07db8100dbb54312f0e4",
+  "generated_at": "2026-12-04T17:44:28.093Z",
+  "plan_hash": "d40e88cb89e0f86de91b21551d1449cdc73912ae2eb8cabc1b072a577b6e3acc",
   "priorities_approved": true,
   "lanes": [
     {
@@ -5313,7 +5313,7 @@
       "kind": "task",
       "lane": "kernel-protocol",
       "phase": "prototype",
-      "status": "ready",
+      "status": "in-progress",
       "order": null,
       "depends_on": [
         "invalidate-generation-clause-observed-by-a-test"
@@ -5323,12 +5323,14 @@
         "minutes": 0
       },
       "gate": "governance/forms/kernel/SESSION-GENERATION-MODULE-COMMENT-DURATION-SENTENCE-PREREGISTRATION.md",
-      "evidence": null,
+      "evidence": {
+        "branch": "cut/session-generation-module-comment-duration-sentence"
+      },
       "budget_minutes": 30,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "PLACED by ADV-2026-12-04-32 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-32-pr-386-merged-its-closing-records-the-gates-four-notes-what-goes-next-the-module-comments-sentence-on-durations-placed-by-the-advisor.md) at S4, from N3 of PR 386's gate: two lines of the module comment replaced by the ruling's five, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request (item 7); the second part, typed_terminal_codes.rs, when that file is free of the four branches; the engine fact recorded and no more. Form committed from lead-data's draft (state/drafts/2026-12-04-session-generation-module-comment-duration-sentence-form-lead-data-draft.md).",
+      "summary": "PR 387 (draft) at 1dbc59f7: the gate PASS WITH NOTES (state/consults/gates/2026-12-04-session-generation-module-comment-duration-sentence-gate-at-1dbc59f7-reviewer.md; gate-log row 997); the five lines byte for byte, comment words only; D1 words only, to the closing amendment by reference; the closing amendment once the CI jobs have run. Before: PLACED by ADV-2026-12-04-32 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-32-pr-386-merged-its-closing-records-the-gates-four-notes-what-goes-next-the-module-comments-sentence-on-durations-placed-by-the-advisor.md) at S4, from N3 of PR 386's gate: two lines of the module comment replaced by the ruling's five, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request (item 7); the second part, typed_terminal_codes.rs, when that file is free of the four branches; the engine fact recorded and no more. Form committed from lead-data's draft (state/drafts/2026-12-04-session-generation-module-comment-duration-sentence-form-lead-data-draft.md).",
       "dates": {
         "opened": "2026-12-04",
         "done": null
