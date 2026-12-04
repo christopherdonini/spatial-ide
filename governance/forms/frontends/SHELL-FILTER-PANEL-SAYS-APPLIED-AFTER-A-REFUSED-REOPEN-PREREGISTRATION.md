@@ -634,3 +634,26 @@ which the panel shows as Applied unless the new prop says that no map request (�
 ````text
 - The comment above `activeFilterRef`'s declaration in `App.tsx` (that the ref is what every issue site reads, kept in sync by `commitActiveFilter`) is reworded, in comment lines alone, to what holds by the code: the map's issue sites (§2.4) read the ref; the Table tab's first scope and Colour by's wait for it read the view's filter; and the ref's writers are the three that the bullet above names.
 ````
+
+## Amendment 5 — 2026-12-04 — the custodian's: §2.6's bullet on the comment above `activeFilterRef` corrected by ADV-2026-12-04-08, ruled at 02:46Z on 2026-12-04, before any code of the piece, and filed after the webview node's series
+
+At attempt 3, alone on Amendment 4's places, the architect's gate is PASS WITH NOTES (`state/consults/gates/2026-12-04-shell-filter-panel-says-applied-after-a-refused-reopen-form-gate-architect-attempt-3.md`, gate-log row 988). Its one finding, F1-3 (Documentation), is in the ruled text that 9f carries. ADV-2026-12-04-08 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-08-the-filter-panel-forms-bullet-corrected-no-further-form-reading-the-build-starts-the-filing-after-the-webview-series.md`) rules on it. Its items govern; in short:
+
+1. **The bullet is replaced** (its items 1 and 2): one pair below (10a). The Old is the bullet as Amendment 4's 9f carries it, and the New is the ruling's fence, byte for byte.
+2. **The architect does not read the form again** (its item 3). Both build gates read the bullet and the comment the worker writes under it, clause by clause against the code. A clause either gate finds untrue goes to the advisor with its Old and New.
+3. **The build starts** by worker-high, with its own read of the kernel's reopen first (its item 4; ADV-2026-12-04-02 item 2). Its brief carries the fence and names the ruling, and its heavy commands take the shared hold.
+4. **The filing** (its item 5): this amendment, the report of attempt 3 with its row, and the ruling are filed at the first commit gate after the webview node's series, before either build gate is dispatched and before the worker's branch is pushed.
+
+### The pair
+
+**10a. §2.6's bullet on the comment above `activeFilterRef` (Amendment 4's 9f), by ADV-2026-12-04-08 items 1 and 2.** Old:
+
+````text
+- The comment above `activeFilterRef`'s declaration in `App.tsx` (that the ref is what every issue site reads, kept in sync by `commitActiveFilter`) is reworded, in comment lines alone, to what holds by the code: the map's issue sites (§2.4) read the ref; the Table tab's first scope and Colour by's wait for it read the view's filter; and the ref's writers are the three that the bullet above names.
+````
+
+New:
+
+````text
+- The comment above `activeFilterRef`'s declaration in `App.tsx` (that the ref is what every issue site reads, kept in sync by `commitActiveFilter`) is reworded, in comment lines alone, to what holds by the code: the sites B1 to B5 and C1 to C4 of §2.4 read the ref; the own request of an Apply, a Clear or a card change carries its new filter, which reaches the ref when that request is issued; the candidate session's tile requests, the fit-view plan's among them (C5 and C6 of §2.4), carry the session's own `currentFilter`, which `reissueUnrestricted` sets from its filter argument; the Table tab's first scope and Colour by's wait for it read the view's filter; and the ref's writers are the three that the bullet above names. A design sentence that the comment quotes is kept byte for byte or dropped.
+````

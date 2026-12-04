@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `fc2645053492810be754f79b585417cfe123e890da0aaf8135842fa673a5799d`) at `2026-12-04T02:42:20.000Z`.
+Generated from `PLAN.yaml` (sha256 `c4b241b6c9931c01439f9b3e326b806183b24e62f997e515006ca5146d54ca91`) at `2026-12-04T03:34:11.842Z`.
 
 ## 1. Next
 
@@ -20,6 +20,7 @@ Generated from `PLAN.yaml` (sha256 `fc2645053492810be754f79b585417cfe123e890da0a
 - **shell-filter-panel-says-applied-after-a-refused-reopen** — After a reopen whose first request is refused, the filter panel says Applied for the filter that request refused, and the refusal's strip comes back at each pan or zoom until the filter is cleared (ADV-2026-12-03-19 item 5, S3) (lane `shell`, order null, budget 60 min)
 - **shell-migration-milestone-5** — Shell migration, milestone 5 -- conditions, Problems and Jobs: one home for failures and running work (lane `shell`, order null, budget 0 min)
 - **shell-scale-display** — The scale display in the status bar: a bar of a round length in the CRS's unit, shown only for a metre dataset (milestone 3's OPEN-7, deferred) (lane `shell`, order null, budget 0 min)
+- **webview-series-debug-session-no-page-at-211ca157** — The webview node's series at 211ca157 stopped at debug-session: the app's page did not appear on localhost:5180 within the 60 s wait (a finding under the human's message of 2026-11-22; ADV-2026-12-04-09) (lane `shell`, order null, budget 60 min)
 - **advisor-session-merges-under-the-humans-rule** — The advisor session merges the custodian PRs that pass their gates, under the human rule of 2026-11-13, from their message advisor live: the merge request, the advisor merge check and verdict, the verdict filed as a consult, the revert PR after a red main, the two-hour fallback to the human; AUTONOMY section 9 and ruling 25 poll changed with it (the governance lane; S3 by the custodian) (lane `governance`, order null, budget 120 min)
 - **scripts-tests-remove-their-temp-folders** — The test suites under scripts/plan and scripts/evidence remove the temp folders they make (ADV-2026-12-03-09 item 3, S3) (lane `governance`, order null, budget 60 min)
 - **site-waiting-on-you-lists-open-questions** — The site's Waiting on you also lists an in-progress node carrying an open question for the human, set by the custodian when a running piece stops for the human's ruling and cleared when the human answers (lane `governance`, order null, budget 45 min)
