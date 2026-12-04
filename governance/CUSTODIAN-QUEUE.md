@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `a26b23927f622291e3fe8801f2572c9c04801d9128bb014029eae48e50252a75`) at `2026-12-04T19:20:30.157Z`.
+Generated from `PLAN.yaml` (sha256 `ee546e758fdcfbe9f68afd85f2a0365aa11de3c5fae25f4646bdcdbd6e8dae2d`) at `2026-12-04T19:56:09.081Z`.
 
 ## 1. Next
 
@@ -49,7 +49,6 @@ Generated from `PLAN.yaml` (sha256 `a26b23927f622291e3fe8801f2572c9c04801d9128bb
 
 ## 5. In progress
 
-- **session-identity-module-comment-duration-sentence** — The module comment's sentence on durations in the session identity test file states what the file's tests assert and where the file handles time (the second comment of ADV-2026-12-04-33 item 5) — evidence: branch `cut/session-identity-module-comment-duration-sentence`
 - **clippy-deny-warnings-workspace** — The workspace clippy diagnostics fixed, so cargo clippy over every target with -D warnings exits 0 (the cloud Linux run lists 48 distinct) — evidence: branch `cut/clippy-deny-warnings-workspace-12c`
 - **large-utf8-and-utf8-view-attribute-columns** — LargeUtf8 and Utf8View attribute columns: which shipped path can make the engine emit either type, and what the shell does when it meets one (the architect O3 at PR 327) — evidence: branch `cut/large-utf8-and-utf8-view-attribute-columns`
 - **cancel-requested-stamped-before-the-flag-and-the-attempts-wrappers** — The cancel tests: the two ATTEMPTS wrappers in kernel/tests/skp_admission.rs and kernel/tests/skp_filter_cancellation.rs, and engine/src/cancel.rs, which publishes the cancelled flag before it stamps CANCELLATION_REQUESTED (the human message of 2026-11-22, item 1; ADV-2026-11-22-01 item 3) — evidence: branch `cut/cancel-stamp-order`
@@ -156,6 +155,7 @@ Generated from `PLAN.yaml` (sha256 `a26b23927f622291e3fe8801f2572c9c04801d9128bb
 - **m5-pr-a-c-e1-no-second-raise-after-the-pan** — Milestone 5's PR A, C-E1 at d6c2daf6 VOID: after the pan the ceiling refusal was not raised again within the step's wait; its cause not read (ADV-2026-11-29-13 items 1 and 3) (phase `prototype`) — never queued until placed
 - **saved-here-line-shows-at-a-plain-open-and-save** — The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3) (phase `prototype`) — never queued until placed
 - **shell-filter-refused-reopen-left-out-matters** — The seven matters the filter panel's refused-reopen fix left as they were (its form's §1, Left out and named; item 85's comment): which of them an operator can meet in the default arm (S4, no slot) (phase `prototype`) — never queued until placed
+- **plan-check-github-server-error-reads-as-not-merged** — The plan check on a GitHub server error says a pull request is not merged when its state was not read (two Pages runs on main, at ff765d09 and a806e5a3; S4, no slot) (phase `prototype`) — never queued until placed
 - **e2e-readme-missing-entries-reopen-header-recorder-provenance** — The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3) (phase `prototype`) — never queued until placed
 - **e2e-publish-verify-bundle-in-the-series-build** — Whether a series one debug build should build the kernel example verify-bundle too, so that e2e:publish does not compile it inside its own bound (S4, the harness, no slot) (phase `prototype`) — never queued until placed
 - **webview-series-debug-session-no-page-at-211ca157** — The webview node's series at 211ca157 stopped at debug-session: the app's page did not appear on localhost:5180 within the 60 s wait (a finding under the human's message of 2026-11-22; ADV-2026-12-04-09) (phase `prototype`) — never queued until placed

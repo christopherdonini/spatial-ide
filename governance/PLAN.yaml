@@ -3264,18 +3264,18 @@ nodes:
     kind: task
     lane: engine
     phase: prototype
-    status: in-progress
+    status: done
     order: null
     depends_on: [session-generation-module-comment-duration-sentence]
     needs_human: {kind: none, minutes: 0}
     gate: governance/forms/engine/SESSION-IDENTITY-MODULE-COMMENT-DURATION-SENTENCE-PREREGISTRATION.md
-    evidence: {branch: cut/session-identity-module-comment-duration-sentence}
+    evidence: {pr: 388}
     budget_minutes: 30
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "PR 388 (draft) at b7a6b741: the gate PASS WITH NOTES (state/consults/gates/2026-12-04-session-identity-module-comment-duration-sentence-gate-at-b7a6b741-reviewer.md; gate-log row 998); the seven lines byte for byte, comment words only; D1 and D2 words only, to the closing amendment by reference; the closing amendment once the CI jobs have run. Before: PLACED by ADV-2026-12-04-33 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-33-pr-387-merged-its-closing-records-the-gates-finding-and-notes-the-p4-corpus-file-stays-the-session-identity-comment-goes-next.md) at S4, its words given by ADV-2026-12-04-34 items 2 to 4 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-34-the-session-identity-comment-in-seven-lines-one-fact-more-the-first-part-stays-as-merged.md): two lines of the module comment replaced by the ruling's seven, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request; the merge request waits for main's runs at e73805ff and at the closing records commit (ADV-2026-12-04-33 item 7); admission_p4_corpus.rs stays (item 4); typed_terminal_codes.rs waits (item 6). Form committed from lead-data's revised draft (state/drafts/2026-12-04-session-identity-module-comment-duration-sentence-form-lead-data-draft.md)."
-    dates: {opened: 2026-12-04, done: null}
+    summary: "DONE 2026-12-04: PR 388 merged at b7a6b741 by 70ddedfe on the advisor's MERGE (state/consults/merge-checks/PR-388-b7a6b7413613.md; ADV-2026-12-04-35, state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-35-pr-388-merged-its-closing-records-the-workers-call-counts-the-pages-run-at-a806e5a3-on-an-s4-node-what-goes-next.md); main green there, all seven runs, its three Rust workspace jobs with runners, macOS among them, the file's tests passing in each log; D1 and D2 closed by Amendment 1 item 2; the worker's call counts: nothing follows; the form's Amendment 2; typed_terminal_codes.rs waits; worktree and data folders removed, branch kept. Before: PR 388 (draft) at b7a6b741: the gate PASS WITH NOTES (state/consults/gates/2026-12-04-session-identity-module-comment-duration-sentence-gate-at-b7a6b741-reviewer.md; gate-log row 998); the seven lines byte for byte, comment words only; D1 and D2 words only, to the closing amendment by reference; the closing amendment once the CI jobs have run. Before: PLACED by ADV-2026-12-04-33 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-33-pr-387-merged-its-closing-records-the-gates-finding-and-notes-the-p4-corpus-file-stays-the-session-identity-comment-goes-next.md) at S4, its words given by ADV-2026-12-04-34 items 2 to 4 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-34-the-session-identity-comment-in-seven-lines-one-fact-more-the-first-part-stays-as-merged.md): two lines of the module comment replaced by the ruling's seven, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request; the merge request waits for main's runs at e73805ff and at the closing records commit (ADV-2026-12-04-33 item 7); admission_p4_corpus.rs stays (item 4); typed_terminal_codes.rs waits (item 6). Form committed from lead-data's revised draft (state/drafts/2026-12-04-session-identity-module-comment-duration-sentence-form-lead-data-draft.md)."
+    dates: {opened: 2026-12-04, done: 2026-12-04}
   - id: adr-035-close-races-note
     title: "ADR-035 -- an appended, dated note recording what kernel-generation-close-races makes historical (Decision 3's no-session-reference case unreachable; invalidate marks only on a live removal; Decision 2's mint-race arm standing)"
     kind: task
@@ -8246,6 +8246,23 @@ nodes:
     felt_verdict: false
     entries: []
     summary: "OPEN AT S4 2026-12-04, no slot (ADV-2026-12-04-18 item 5; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-18-pr-382-merged-the-closing-records-the-seven-left-out-matters-on-an-s4-node-what-goes-next-the-custodians-to-propose.md): the seven matters the piece shell-filter-panel-says-applied-after-a-refused-reopen (PR 382, merged as a29fe2ad) left as they were, by reference to its form's §1, Left out and named, items 1 to 7 (governance/forms/frontends/SHELL-FILTER-PANEL-SAYS-APPLIED-AFTER-A-REFUSED-REOPEN-PREREGISTRATION.md), which KNOWN-LIMITATIONS item 85's source comment also names. Its first step, when it gets a slot, is a read that says which of them an operator can meet in the default arm."
+    dates: {opened: 2026-12-04, done: null}
+  - id: plan-check-github-server-error-reads-as-not-merged
+    title: "The plan check on a GitHub server error says a pull request is not merged when its state was not read (two Pages runs on main, at ff765d09 and a806e5a3; S4, no slot)"
+    kind: task
+    lane: governance
+    phase: prototype
+    status: proposed
+    order: null
+    depends_on: []
+    needs_human: {kind: none, minutes: 0}
+    gate: none
+    evidence: null
+    budget_minutes: 0
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "OPEN AT S4 2026-12-04, no slot, no work now (ADV-2026-12-04-35 item 5; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-35-pr-388-merged-its-closing-records-the-workers-call-counts-the-pages-run-at-a806e5a3-on-an-s4-node-what-goes-next.md). The first: Pages run 47289170613 at ff765d09, its plan check got HTTP 500 from GitHub for pull request 167 (ADV-2026-12-04-18 item 3; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-18-pr-382-merged-the-closing-records-the-seven-left-out-matters-on-an-s4-node-what-goes-next-the-custodians-to-propose.md). The second: Pages run 47407005788 at a806e5a3, job 145300142724, HTTP 503 for pull request 360, merged since 2026-11-29; on it the check's line says that the pull request is not merged, and the state was not read. Main at a806e5a3 stays not green on record. Scope when taken: the check's line says what happened. Whether the check asks GitHub again is not ruled; nobody adds a second ask before the advisor rules it against the human's message of 2026-11-22. A third run of this kind goes to the advisor when it happens."
     dates: {opened: 2026-12-04, done: null}
   - id: known-limitations-item-85-open-path-hive-key
     title: "KNOWN-LIMITATIONS item 85: a file in a folder named <name>=<value> reads the folder's value in its column of that name (the advisor's words, ADV-2026-12-03-15; by a pull request, ADV-2026-12-03-16)"

@@ -247,3 +247,18 @@ Each fact is read from `engine/tests/session_identity.rs` at e73805ff, the branc
    The format job `cargo fmt --check (workspace and src-tauri)`, job 145288644819 of the pull_request run 47403720755, succeeded. All 7 pull_request runs at the head completed with success.
 5. **Main** (ADV-2026-12-04-33 item 7): its 7 runs at `e73805ff28572328ab84002ba781249a6f9a566d` (PR 387's merge, its macOS job among them), its 4 runs at `8e27d4225556f1f32cb4a4f1950900fc7b6e5a4b` (PR 387's closing records) and its 4 runs at `73dd8c5014c9040eccf6570946ac6363fb40cc16`, the commit the branch was cut from, completed with success.
 6. **Next:** the merge request to the advisor (ADV-2026-12-04-33 items 5 and 7), naming `73dd8c50` as the commit of main the branch was cut from, the gate, and the six jobs of item 4.
+
+## Amendment 2 — 2026-12-04 — the custodian's: merged; main's runs at the merge commit, its macOS job among them; the gate's findings and notes closed; the worker's call counts; what goes next; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 388 is merged at its head `b7a6b7413613b1ac5a4f15c9576adc80ab1dce39` by the merge commit `70ddedfeae8f4e04579d0928cba4def2384c59ac`, by GitHub, at 2026-12-04T19:38:20Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-388-b7a6b7413613.md`, with ADV-2026-12-04-35 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-35-pr-388-merged-its-closing-records-the-workers-call-counts-the-pages-run-at-a806e5a3-on-an-s4-node-what-goes-next.md`).
+2. **Main's runs at the merge commit,** read by gh to their end at 2026-12-04T19:56:02Z (ADV-2026-12-04-35 item 2): all seven completed with success, on push.
+   - Product CI — Rust workspace, run 47410389744, its first attempt: its three jobs `L1 portable correctness · cargo test --workspace (macos-latest)`, job 145312014431, `L1 portable correctness · cargo test --workspace (ubuntu-24.04)`, job 145312014826, `cargo test --workspace (windows-latest)`, job 145312014864 each ran with a runner and succeeded; each job's log shows each of the file's 18 tests passing once and none failing.
+   - The six others: Exposure scan 47410389818; Governance CI — plan, queue, site 47410390174; Pages — plan, site, deploy 47410389829; Ported notices 47410389761; Product CI — shell 47410389995; Rust fmt 47410389813.
+   - **The macOS job got a runner** at that commit (`L1 portable correctness · cargo test --workspace (macos-latest)`, job 145312014431), so ADV-2026-12-04-32 item 3 was not needed.
+3. **The gate's findings and notes** (ADV-2026-12-04-35 item 3; the gate at `state/consults/gates/2026-12-04-session-identity-module-comment-duration-sentence-gate-at-b7a6b741-reviewer.md`): D1 and D2 are closed by Amendment 1 item 2; N1's words stay; N2 asks nothing.
+4. **The worker's call counts** (ADV-2026-12-04-35 item 4): nothing follows for the piece. Its report ends with its line on refusals.
+5. **What goes next** (ADV-2026-12-04-35 item 6): `kernel/tests/typed_terminal_codes.rs` waits; the custodian's proposal follows these records.
+6. **The closing records,** by literal paths, as logged at 2026-12-04T19:40:11Z (date -u, the hold note): the worktree D:/wt/sid, with its branch kept on the remote at its head; the data folders D:/wt-data/sid and D:/wt-data/sid-gate. The piece had no build folder.
+7. **The node is done.** The advisor's next merge waits for main's runs at `70ddedfe` and at this records commit (ADV-2026-12-04-35 item 7).
