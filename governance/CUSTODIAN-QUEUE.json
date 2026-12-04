@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T20:14:40.024Z",
-  "plan_hash": "ee546e758fdcfbe9f68afd85f2a0365aa11de3c5fae25f4646bdcdbd6e8dae2d",
+  "generated_at": "2026-12-04T20:30:26.363Z",
+  "plan_hash": "99ebb096d37f604efac76389df0ecdacd08878aa2ada760ad5b37e481c5511a2",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -1821,7 +1821,7 @@
         "opened": "2026-10-11",
         "done": null
       },
-      "summary": "PROPOSED 2026-10-11 by the human (state/directives/2026-10-11-open-11-a-piece-f-opens-ported-notices-required.md, item 2): piece f's architect found (its form's open question 5 and finding A) that no unit test pins App's per-dataset key remount of WorkingCanvas; the stand-in keys its record on the dataset prop, so R1 holds with or without the key, contrary to the sweep. A stand-in that records instance identity would close it; a new test, outside the docs lane. Stays proposed; the human grades and places it."
+      "summary": "FORM COMMITTED 2026-12-04 (governance/forms/frontends/APP-KEY-REMOUNT-UNIT-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-36 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-36-app-key-remount-unit-test-placed-graded-s3-it-goes-next.md) and ADV-2026-12-04-37 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-37-the-architects-open-point-the-shell-ci-log-has-one-pass-line-per-file-two-facts-more-the-form-may-commit.md): placed by the advisor under the delegation, S3, next; the five-line form and the reviewer alone, the architect drafting; one file, App.layout.test.tsx: the canvas stand-in also records each instance under a number its once-per-instance effect takes, and one new test asserts that a second open unmounts the first instance and mounts a second; one mutation, the key line dropped from the WorkingCanvas element of App.tsx, observed and reverted, never committed; a run at the head and one with the mutation, each in a shared hold with its bound; the merge request names the shell CI job with the file line of 11 tests. The architect's draft: state/drafts/2026-12-04-app-key-remount-unit-test-form-architect-draft.md. Before: PROPOSED 2026-10-11 by the human (state/directives/2026-10-11-open-11-a-piece-f-opens-ported-notices-required.md, item 2): piece f's architect found (its form's open question 5 and finding A) that no unit test pins App's per-dataset key remount of WorkingCanvas; the stand-in keys its record on the dataset prop, so R1 holds with or without the key, contrary to the sweep. A stand-in that records instance identity would close it; a new test, outside the docs lane. Stays proposed; the human grades and places it."
     },
     {
       "id": "filter-identity-alias-ambiguous-guidance-line-and-note",

@@ -4920,13 +4920,13 @@ nodes:
     order: null
     depends_on: [stale-test-names-and-comments]
     needs_human: {kind: none, minutes: 0}
-    gate: none
+    gate: governance/forms/frontends/APP-KEY-REMOUNT-UNIT-TEST-PREREGISTRATION.md
     evidence: null
     budget_minutes: 60
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "PROPOSED 2026-10-11 by the human (state/directives/2026-10-11-open-11-a-piece-f-opens-ported-notices-required.md, item 2): piece f's architect found (its form's open question 5 and finding A) that no unit test pins App's per-dataset key remount of WorkingCanvas; the stand-in keys its record on the dataset prop, so R1 holds with or without the key, contrary to the sweep. A stand-in that records instance identity would close it; a new test, outside the docs lane. Stays proposed; the human grades and places it."
+    summary: "FORM COMMITTED 2026-12-04 (governance/forms/frontends/APP-KEY-REMOUNT-UNIT-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-36 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-36-app-key-remount-unit-test-placed-graded-s3-it-goes-next.md) and ADV-2026-12-04-37 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-37-the-architects-open-point-the-shell-ci-log-has-one-pass-line-per-file-two-facts-more-the-form-may-commit.md): placed by the advisor under the delegation, S3, next; the five-line form and the reviewer alone, the architect drafting; one file, App.layout.test.tsx: the canvas stand-in also records each instance under a number its once-per-instance effect takes, and one new test asserts that a second open unmounts the first instance and mounts a second; one mutation, the key line dropped from the WorkingCanvas element of App.tsx, observed and reverted, never committed; a run at the head and one with the mutation, each in a shared hold with its bound; the merge request names the shell CI job with the file line of 11 tests. The architect's draft: state/drafts/2026-12-04-app-key-remount-unit-test-form-architect-draft.md. Before: PROPOSED 2026-10-11 by the human (state/directives/2026-10-11-open-11-a-piece-f-opens-ported-notices-required.md, item 2): piece f's architect found (its form's open question 5 and finding A) that no unit test pins App's per-dataset key remount of WorkingCanvas; the stand-in keys its record on the dataset prop, so R1 holds with or without the key, contrary to the sweep. A stand-in that records instance identity would close it; a new test, outside the docs lane. Stays proposed; the human grades and places it."
     dates: {opened: 2026-10-11, done: null}
   - id: export-current-view-after-unreported-fit
     title: "The Export panel's Current view after an unreported fit: after an issued Apply or Clear, the default Current view export sends the box from before the map fitted itself, until the next pan, zoom or Zoom to layer; the approval dialog shows that box's four numbers"
