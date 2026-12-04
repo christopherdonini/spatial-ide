@@ -145,6 +145,7 @@ const fresh = (platform, env) => launchEnv(env, { tmp: base, platform });
 
 test("the_win32_helper_takes_a_drive_with_a_root_and_a_unc_path_not_a_root_alone_nor_a_drive_alone", () => {
   for (const [v, ok] of ROWS) assert.equal(isAbsoluteFor("win32", v), ok, JSON.stringify(v));
+  assert.equal(isAbsoluteFor("win32", "C:/l"), true);
   assert.equal(isAbsoluteFor("win32", undefined), false);
   assert.equal(isAbsoluteFor("linux", "/x"), true);
   assert.equal(isAbsoluteFor("linux", "x"), false);
