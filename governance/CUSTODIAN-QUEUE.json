@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T21:21:59.110Z",
-  "plan_hash": "57b737c9fc02892e79691107a08ea21b520a8f9625d12a358f060595f4134c9d",
+  "generated_at": "2026-12-04T21:48:16.396Z",
+  "plan_hash": "aedb10693b7d19dc4d1d0fe06c8f558b4c1a160046204cdb38f1ea9f833aa46d",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -799,28 +799,6 @@
       },
       "summary": "RULED 2026-12-01 (ADV-2026-12-01-15; the recovery form's Amendment 58): way 1, on the recovery offer's branch, in a second pass before the port; the node closes with that pass, and its P6 items go to the P6 list. Before: READ FILED 2026-12-01 at `state/consults/gates/2026-12-01-recovery-candidate-check-reads-this-runs-record-as-locked-architect-read.md`: reached in ordinary use by one crash (a reopen of the project, a change and a save, then Recover on the start's entry) and, at a start's dedupe, by a page reload; the architect recommends way 1, the candidate check skipping this run's names read after the hex names; the three ruled words of ADV-2026-12-01-11 items 2 to 4 would change; to the advisor (its item 9). Before: OPENED S3 2026-12-01 by the advisor's ruling ADV-2026-12-01-11 item 8 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-11-recover-correction-the-words-in-three-places-the-twin-check-a-node-of-its-own.md): a finding of the architect's consult (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-kernel-part-architect-consult.md, its sections 3 and 4) on the recovery offer's own code, pre-existing, not the race, and not in recover's correction. First step: the architect's read, reading only: which sequences of ordinary use reach it (the ruling names one crash, a later open of the same data, a save and a click on the start's entry), what Recover should answer and how the kernel would know it, the files and whether one lies outside the form's list, and the same for the start's dedupe. Then to the advisor, who rules whether it is corrected on PR 370's branch before the piece's gates close or behind its merge with a KNOWN-LIMITATIONS sentence whose words are the advisor's; the grade is ruled again after the read. It may run beside the worker and holds nothing. Until it is ruled, the words of ADV-2026-12-01-11 items 2 to 4 say what the kernel does there. It carries for P6: the message of recoverable_record_locked and its comment in protocol/skp/src/v0/error.rs, and the page's guidance for that code (the recovery form's Amendment 56 item 8).",
       "evidence_label": "branch `cut/b2-piece-1c-step-3-recovery-offer`"
-    },
-    {
-      "id": "app-key-remount-unit-test",
-      "title": "A unit test that pins App's per-dataset key remount of WorkingCanvas: App.layout.test.tsx's stand-in records mounts per dataset prop value, so R1 passes with or without the key",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "in-progress",
-      "order": null,
-      "budget_minutes": 60,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": {
-        "branch": "cut/app-key-remount-unit-test"
-      },
-      "dates": {
-        "opened": "2026-10-11",
-        "done": null
-      },
-      "summary": "CLOSING AMENDMENT 2 filed: the shell CI jobs at the head (runs 47422509619 and 47422265834), the file line of 11 tests, no failure; the merge request next. PR 389 (draft) at 364905b9: the gate PASS (state/consults/gates/2026-12-04-app-key-remount-unit-test-gate-at-364905b9-reviewer.md; gate-log row 999), no finding; the closing amendment next, then the merge request. IN PROGRESS 2026-12-04 on its branch cut/app-key-remount-unit-test (PR 389, a draft): the worker's commit 364905b9 on main 18cda73e, one file, 33 lines added and 1 deleted against the budget of 40; the mutation observed and reverted, the head run with all 11 tests passing; the reviewer's gate next. FORM COMMITTED 2026-12-04 (governance/forms/frontends/APP-KEY-REMOUNT-UNIT-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-36 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-36-app-key-remount-unit-test-placed-graded-s3-it-goes-next.md) and ADV-2026-12-04-37 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-37-the-architects-open-point-the-shell-ci-log-has-one-pass-line-per-file-two-facts-more-the-form-may-commit.md): placed by the advisor under the delegation, S3, next; the five-line form and the reviewer alone, the architect drafting; one file, App.layout.test.tsx: the canvas stand-in also records each instance under a number its once-per-instance effect takes, and one new test asserts that a second open unmounts the first instance and mounts a second; one mutation, the key line dropped from the WorkingCanvas element of App.tsx, observed and reverted, never committed; a run at the head and one with the mutation, each in a shared hold with its bound; the merge request names the shell CI job with the file line of 11 tests. The architect's draft: state/drafts/2026-12-04-app-key-remount-unit-test-form-architect-draft.md. Before: PROPOSED 2026-10-11 by the human (state/directives/2026-10-11-open-11-a-piece-f-opens-ported-notices-required.md, item 2): piece f's architect found (its form's open question 5 and finding A) that no unit test pins App's per-dataset key remount of WorkingCanvas; the stand-in keys its record on the dataset prop, so R1 holds with or without the key, contrary to the sweep. A stand-in that records instance identity would close it; a new test, outside the docs lane. Stays proposed; the human grades and places it.",
-      "evidence_label": "branch `cut/app-key-remount-unit-test`"
     },
     {
       "id": "identity-declaration-route-for-session-tier",
@@ -2626,7 +2604,7 @@
     },
     {
       "id": "plan-check-github-server-error-reads-as-not-merged",
-      "title": "The plan check on a GitHub server error says a pull request is not merged when its state was not read (two Pages runs on main, at ff765d09 and a806e5a3; S4, no slot)",
+      "title": "The plan check on a GitHub server error says a pull request is not merged when its state was not read (three runs on main: Pages at ff765d09 and a806e5a3, Governance CI at 3bd3c6b9; S3 by ADV-2026-12-04-38)",
       "lane": "governance",
       "phase": "prototype",
       "status": "proposed",
@@ -2641,7 +2619,7 @@
         "opened": "2026-12-04",
         "done": null
       },
-      "summary": "OPEN AT S4 2026-12-04, no slot, no work now (ADV-2026-12-04-35 item 5; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-35-pr-388-merged-its-closing-records-the-workers-call-counts-the-pages-run-at-a806e5a3-on-an-s4-node-what-goes-next.md). The first: Pages run 47289170613 at ff765d09, its plan check got HTTP 500 from GitHub for pull request 167 (ADV-2026-12-04-18 item 3; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-18-pr-382-merged-the-closing-records-the-seven-left-out-matters-on-an-s4-node-what-goes-next-the-custodians-to-propose.md). The second: Pages run 47407005788 at a806e5a3, job 145300142724, HTTP 503 for pull request 360, merged since 2026-11-29; on it the check's line says that the pull request is not merged, and the state was not read. Main at a806e5a3 stays not green on record. Scope when taken: the check's line says what happened. Whether the check asks GitHub again is not ruled; nobody adds a second ask before the advisor rules it against the human's message of 2026-11-22. A third run of this kind goes to the advisor when it happens."
+      "summary": "GRADED S3 2026-12-04 by the advisor, and it may go next (ADV-2026-12-04-38 items 6 to 12; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-38-pr-389-merged-its-closing-records-the-third-plan-check-failure-on-a-github-server-error-the-node-graded-s3-may-go-next.md): the scope, the ruling on asking again with its ceilings, the facts for the form and both gates are in that file. The third: Governance CI run 47429749861 at 3bd3c6b9, job 145379601902, HTTP 503 for pull request 174, merged since 2026-10-04; not run again; main at 3bd3c6b9 not green on record. A fourth at main's runs at 32dc8639 or the closing records of PR 389 goes to the advisor with the run and the log lines. Before: OPEN AT S4 2026-12-04, no slot, no work now (ADV-2026-12-04-35 item 5; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-35-pr-388-merged-its-closing-records-the-workers-call-counts-the-pages-run-at-a806e5a3-on-an-s4-node-what-goes-next.md). The first: Pages run 47289170613 at ff765d09, its plan check got HTTP 500 from GitHub for pull request 167 (ADV-2026-12-04-18 item 3; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-18-pr-382-merged-the-closing-records-the-seven-left-out-matters-on-an-s4-node-what-goes-next-the-custodians-to-propose.md). The second: Pages run 47407005788 at a806e5a3, job 145300142724, HTTP 503 for pull request 360, merged since 2026-11-29; on it the check's line says that the pull request is not merged, and the state was not read. Main at a806e5a3 stays not green on record. Scope when taken: the check's line says what happened. Whether the check asks GitHub again is not ruled; nobody adds a second ask before the advisor rules it against the human's message of 2026-11-22. A third run of this kind goes to the advisor when it happens."
     },
     {
       "id": "e2e-readme-missing-entries-reopen-header-recorder-provenance",
