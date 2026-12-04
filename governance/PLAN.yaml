@@ -3016,18 +3016,18 @@ nodes:
     kind: task
     lane: shell
     phase: prototype
-    status: proposed
+    status: done
     order: null
     depends_on: []
     needs_human: {kind: none, minutes: 0}
     gate: none
-    evidence: null
+    evidence: {pr: 343}
     budget_minutes: 45
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. frontends/shell/src-tauri/src/state.rs's append interpolates level raw and escapes only newlines in message, against its own one-line contract (state/cloud/wave1/A1.md, Finding A1-2)."
-    dates: {opened: 2026-09-26, done: null}
+    summary: "DONE 2026-12-04 by commit 37fc83bc of PR 343 (merged as 85adddaf), with no code (ADV-2026-12-04-41 item 10; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md). What main does, which is not what the title says: both texts pass through one_line; a line feed is written as a backslash and n; a carriage return, like each other control character, is replaced by U+FFFD and not escaped. The test a_control_character_in_the_pages_text_never_breaks_the_session_log_line gives each text a carriage return and a line feed and asserts two lines for two records. Before: Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. frontends/shell/src-tauri/src/state.rs's append interpolates level raw and escapes only newlines in message, against its own one-line contract (state/cloud/wave1/A1.md, Finding A1-2)."
+    dates: {opened: 2026-09-26, done: 2026-12-04}
 
   - id: engine-cancel-before-stream-window
     title: "A cancel landing between the producer's last cancellation check and stream_arrow is not lost (wave-1 A5 observation 4)"
@@ -3062,7 +3062,7 @@ nodes:
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. issueEpoch grows with the distinct tile keys visited and is freed when the dataset closes: a per-session growth with a ceiling (state/cloud/wave1/A5.md)."
+    summary: "PLACED BEHIND audit-show-invalid-utf8-whole-refusal 2026-12-04 (ADV-2026-12-04-41 item 9; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md): S2, kind (c), the full form and both gates; its form may be drafted when a place under the cap is free while the first piece waits for a gate or the advisor; the hazard its form answers and the facts it lists are in that item. Before: Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. issueEpoch grows with the distinct tile keys visited and is freed when the dataset closes: a per-session growth with a ceiling (state/cloud/wave1/A5.md)."
     dates: {opened: 2026-09-26, done: null}
 
   - id: audit-show-invalid-utf8-whole-refusal
@@ -3070,7 +3070,7 @@ nodes:
     kind: task
     lane: publish-viewer
     phase: prototype
-    status: proposed
+    status: ready
     order: null
     depends_on: []
     needs_human: {kind: none, minutes: 0}
@@ -3080,7 +3080,7 @@ nodes:
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "Found by the architect while drafting audit-reader-char-boundary (state/consults/2026-10-01-audit-reader-char-boundary-architect-draft.md, the second report): audit_show_lines reads the log with read_to_string, which errors on any invalid UTF-8, and the CLI then refuses the whole log naming its path, so one bad byte hides every record rather than showing one CORRUPT line. Not a panic; trusted, local input; not reproduced. The architect suggests S2, or S3 under the unreproduced tie-breaker; graded at placement. Any fix that adds a CORRUPT form for such a line is new operator wording, which is the human ruling."
+    summary: "PLACED NEXT 2026-12-04, graded S3 by the advisor, kind (b) (ADV-2026-12-04-41 items 1 to 8; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md): the full form and both gates; what it does in meaning, the CORRUPT line words fenced in item 4, the scope, the tests with their mutations and bounds, and the posture are in that file; NEXT: the architect drafts the form. Before: Found by the architect while drafting audit-reader-char-boundary (state/consults/2026-10-01-audit-reader-char-boundary-architect-draft.md, the second report): audit_show_lines reads the log with read_to_string, which errors on any invalid UTF-8, and the CLI then refuses the whole log naming its path, so one bad byte hides every record rather than showing one CORRUPT line. Not a panic; trusted, local input; not reproduced. The architect suggests S2, or S3 under the unreproduced tie-breaker; graded at placement. Any fix that adds a CORRUPT form for such a line is new operator wording, which is the human ruling."
     dates: {opened: 2026-10-01, done: null}
   - id: audit-reader-char-boundary
     title: "The audit reader's plain_date refuses a non-char-boundary slice instead of panicking (wave-1 A3 observation 1)"

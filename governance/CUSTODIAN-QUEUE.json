@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T22:16:14.909Z",
-  "plan_hash": "523d2a257ae70e244a718d077eadc9746dbfc09dd1765052419a6c6b82cc932f",
+  "generated_at": "2026-12-04T22:33:00.547Z",
+  "plan_hash": "59324563a395fa7e5e2933000985db3c1f9c9bf40e241068def32725f4a255b1",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -154,6 +154,25 @@
         "done": null
       },
       "summary": "CORRECTED 2026-11-27 at 56897cb4 (ADV-2026-11-27-29; Amendment 18); NEXT: the run parts at the port, E-SCALE last. Before: ADV-2026-11-27-29 RULED 2026-11-27 (Amendment 17: the bar's maximum to its test, the item an image, the seam's comment, two README clauses, two spans); NEXT: one correction commit, then the run parts at the port. Before: BOTH READ PARTS IN 2026-11-27 (Amendments 15 and 16; the questions to the advisor); NEXT: the ruling, one correction commit, the run part at the port. Before: ARCHITECT READ PART IN 2026-11-27 (Amendment 15: F1 by the worker; F2 to F6 to the advisor); NEXT: the reviewer's read part, then one correction commit. Before: WORDS IN 2026-11-27 at cbea7d4e (PR 368, draft; the U4 correction 8c1e68d3, the suites green at both heads); NEXT: the gates' read parts, the architect and the reviewer. Before: WORDS RULED 2026-11-27 (Amendment 14; ADV-2026-11-27-28); NEXT: the U4 correction's suites, the draft PR, the words commit, the gates' read parts. Before: U4 RULED 2026-11-27 (Amendment 13, class 1; ADV-2026-11-27-25: way (a), structural types inside src/layout/); NEXT: one correction commit, the suites green, the draft PR, the gates' read parts; the words wait for the advisor's wording. Before: BUILT 2026-11-27 at 9f8b67cd (Amendment 11: 491 of 760 lines over 10 files; the head's suites held at the disk floor, now the custodian's; four places for the advisor); NEXT: the suites, the draft PR, the gates in two parts, E-SCALE last at the port. Before: ITEM D RULED 2026-11-27 (Amendment 10; ADV-2026-11-27-23: the string ids named with the form in comments and test names, class 9); NEXT: the build worker from 530d7b0e; E-SCALE last on the port. Before: NARROW READ 2026-11-27 (Amendment 9: nothing blocks at 530d7b0e; table B's cite fixes, class 3; item D, the S-ids, at the advisor); NEXT: the advisor on item D, then the worker. Before: BASE 2026-11-27 530d7b0e (Amendment 8; ADV-2026-11-27-21: f64fac32 with the identity route's head merged in; limitation 80, Part AI); NEXT: the architect's narrow read of §2 at the base, then the worker; E-SCALE last on the port. Before: FORM PASSED 2026-11-23 (ADV-2026-11-23-24: E6 closed with the gate words under section 31 (d), no attempt 4, row 877 stays FAIL; the custodian Amendment 7 records the closing); NEXT: the build under the placeholder mark, placed by ADV-2026-11-23-17 item 11 as ADV-2026-11-23-25 item 2 refines it; the strings, the new limitation item and row 5 by a ruling of their own. FORM GATE ATTEMPT 3 FAIL 2026-11-23 (gate-log row 877, state/consults/gates/2026-11-23-shell-scale-display-form-gate-architect-attempt-3.md): E6 Evidence, words only, a forced scale factor recorded reaching WebView2 in milestone 2 run 5; D11 to D15; the custodian Amendment 6 carries the gate words byte for byte with four pins; NEXT: the advisor call on E6 under AUTONOMY 31 (d), else the architect form gate, attempt 4; no code before the form passes. AMENDMENT 4 DRAFTED 2026-11-23 by the architect (state/consults/2026-11-23-shell-scale-display-amendment-4-architect-draft.md) after ADV-2026-11-23-19 and the form gate attempt 2, filed with the custodian Amendment 5 carrying the 49 pin hashes; the architect form gate attempt 3 next. Before: FORM GATE ATTEMPT 2 FAIL 2026-11-23 (state/consults/gates/2026-11-23-shell-scale-display-form-gate-architect-attempt-2.md, gate-log row 872); Amendment 4 by the architect drafting. Before: RULED ADV-2026-11-23-19: OPEN-1 (A) without the human word, OPEN-2 to OPEN-6 (a); the next amendment answers whether E-SCALE runs at a forced display scale factor other than 1. Before: FORM GATE FAIL 2026-11-23 (state/consults/gates/2026-11-23-shell-scale-display-form-gate-architect.md, gate-log row 864); Amendment 2 by the architect filed with the custodian Amendment 3; the architect form gate attempt 2 next. Before: FORM FILED 2026-11-23: governance/forms/frontends/SHELL-SCALE-DISPLAY-PREREGISTRATION.md from the architect's draft (state/consults/2026-11-23-shell-scale-display-architect-draft.md), its Amendment 1 with the span hashes; full form, both gates, next; its OPEN items to the advisor (ADV-2026-11-23-15 item 8). Before: FORM DRAFTING 2026-11-23 (the human's message of 2026-11-23 item 3 (d); ADV-2026-11-23-15 item 7 (d)): placed as the second gap piece; the architect drafts its form, its class by ADV-2026-11-16-06 item 2. Before: PROPOSED 2026-10-11 by the human (state/directives/2026-10-11-merges-210-211-pilot-recorder-2f-milestone-3-rulings.md, item 5, OPEN-7 (c)): out of milestone 3 and into a node of its own, with (a)'s shape as drafted in milestone 3's form (frontends/shell/SHELL-MIGRATION-MILESTONE-3-PREREGISTRATION.md, 2.8's OPEN-7 (a) part, 7's SC row and constants, row Y12): one read-only WorkingCanvasHandle method (a fourth exception under canvas/), a pure scaleBar.ts, a length in {1, 2, 5} times a power of ten in CRS units, shown only for a metre dataset, never as a ratio and never as distance on the ground. The human places it later."
+    },
+    {
+      "id": "audit-show-invalid-utf8-whole-refusal",
+      "title": "publish-bundle --audit-show refuses the whole audit log over one invalid UTF-8 byte, instead of reporting that line as CORRUPT (node 6 drafting consult)",
+      "lane": "publish-viewer",
+      "phase": "prototype",
+      "status": "ready",
+      "order": null,
+      "budget_minutes": 60,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-10-01",
+        "done": null
+      },
+      "summary": "PLACED NEXT 2026-12-04, graded S3 by the advisor, kind (b) (ADV-2026-12-04-41 items 1 to 8; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md): the full form and both gates; what it does in meaning, the CORRUPT line words fenced in item 4, the scope, the tests with their mutations and bounds, and the posture are in that file; NEXT: the architect drafts the form. Before: Found by the architect while drafting audit-reader-char-boundary (state/consults/2026-10-01-audit-reader-char-boundary-architect-draft.md, the second report): audit_show_lines reads the log with read_to_string, which errors on any invalid UTF-8, and the CLI then refuses the whole log naming its path, so one bad byte hides every record rather than showing one CORRUPT line. Not a panic; trusted, local input; not reproduced. The architect suggests S2, or S3 under the unreproduced tie-breaker; graded at placement. Any fix that adds a CORRUPT form for such a line is new operator wording, which is the human ruling."
     },
     {
       "id": "advisor-session-merges-under-the-humans-rule",
@@ -1330,25 +1349,6 @@
       "summary": "Routed by the exposure-profile-paths form (Amendment 4, 4.7; Amendment 7, 7.6 and 7.7; drafts in state/drafts/): engine/CORPUS-REPRODUCIBILITY-PREREGISTRATION.md carries a grep pattern whose regex alternation after a Users root the scanner reads as a segment; state/consults/gates/2026-09-27-exposure-profile-paths-gate1-reviewer.md carries an invented 8.3 example (a filed report, byte-identical under AUTONOMY.md section 25(b)); --diff-filter=ACMR skips type changes. Exempting segments that name no person (a punctuation-only segment, the macOS shared folder) changes round 29 item 1's matcher and is the human's, queued for the weekly window. The type-change item is taken by exposure-scan-ci-backstop (its form, section 0's intake table) and leaves this node when that node is done; the two main-side hits and the punctuation-only segment stay here. Routed by PR #153 gate 1 (architect N4, state/consults/gates/2026-10-02-exposure-scan-ci-backstop-gate1-architect.md): GitHub does not run pull_request workflows while a PR has a merge conflict, so such a PR goes unscanned until the conflict is resolved; the push to main still scans it. A note, not a clause."
     },
     {
-      "id": "shell-session-log-line-framing",
-      "title": "The shell's session log keeps one line per record: level escaped, and carriage returns escaped in both fields (wave-1 A1-2)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "proposed",
-      "order": null,
-      "budget_minutes": 45,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-09-26",
-        "done": null
-      },
-      "summary": "Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. frontends/shell/src-tauri/src/state.rs's append interpolates level raw and escapes only newlines in message, against its own one-line contract (state/cloud/wave1/A1.md, Finding A1-2)."
-    },
-    {
       "id": "tile-issue-epoch-growth",
       "title": "TileViewportStreamManager's issueEpoch map bounded within a dataset session (wave-1 A5 observation 5)",
       "lane": "shell",
@@ -1365,26 +1365,7 @@
         "opened": "2026-09-26",
         "done": null
       },
-      "summary": "Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. issueEpoch grows with the distinct tile keys visited and is freed when the dataset closes: a per-session growth with a ceiling (state/cloud/wave1/A5.md)."
-    },
-    {
-      "id": "audit-show-invalid-utf8-whole-refusal",
-      "title": "publish-bundle --audit-show refuses the whole audit log over one invalid UTF-8 byte, instead of reporting that line as CORRUPT (node 6 drafting consult)",
-      "lane": "publish-viewer",
-      "phase": "prototype",
-      "status": "proposed",
-      "order": null,
-      "budget_minutes": 60,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-10-01",
-        "done": null
-      },
-      "summary": "Found by the architect while drafting audit-reader-char-boundary (state/consults/2026-10-01-audit-reader-char-boundary-architect-draft.md, the second report): audit_show_lines reads the log with read_to_string, which errors on any invalid UTF-8, and the CLI then refuses the whole log naming its path, so one bad byte hides every record rather than showing one CORRUPT line. Not a panic; trusted, local input; not reproduced. The architect suggests S2, or S3 under the unreproduced tie-breaker; graded at placement. Any fix that adds a CORRUPT form for such a line is new operator wording, which is the human ruling."
+      "summary": "PLACED BEHIND audit-show-invalid-utf8-whole-refusal 2026-12-04 (ADV-2026-12-04-41 item 9; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md): S2, kind (c), the full form and both gates; its form may be drafted when a place under the cap is free while the first piece waits for a gate or the advisor; the hazard its form answers and the facts it lists are in that item. Before: Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. issueEpoch grows with the distinct tile keys visited and is freed when the dataset closes: a per-session growth with a ceiling (state/cloud/wave1/A5.md)."
     },
     {
       "id": "adr-index-unknown-flag-writes",
