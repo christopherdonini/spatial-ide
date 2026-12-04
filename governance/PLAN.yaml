@@ -3259,6 +3259,23 @@ nodes:
     entries: []
     summary: "DONE 2026-12-04: PR 387 merged at 1dbc59f7 by e73805ff on the advisor's MERGE (state/consults/merge-checks/PR-387-1dbc59f7c272.md; ADV-2026-12-04-33, state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-33-pr-387-merged-its-closing-records-the-gates-finding-and-notes-the-p4-corpus-file-stays-the-session-identity-comment-goes-next.md); main green there, all seven runs, its three Rust workspace jobs with runners, macOS among them, the file's tests passing in each log; D1 closed by Amendment 1 item 2; the form's Amendment 2; the next comment, session_identity.rs, placed by item 5, its node and form to follow with ADV-2026-12-04-34, the answer to the draft's open point; the second part, typed_terminal_codes.rs, waits (item 6); worktree and data folders removed, branch kept. Before: PR 387 (draft) at 1dbc59f7: the gate PASS WITH NOTES (state/consults/gates/2026-12-04-session-generation-module-comment-duration-sentence-gate-at-1dbc59f7-reviewer.md; gate-log row 997); the five lines byte for byte, comment words only; D1 words only, to the closing amendment by reference; the closing amendment once the CI jobs have run. Before: PLACED by ADV-2026-12-04-32 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-32-pr-386-merged-its-closing-records-the-gates-four-notes-what-goes-next-the-module-comments-sentence-on-durations-placed-by-the-advisor.md) at S4, from N3 of PR 386's gate: two lines of the module comment replaced by the ruling's five, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request (item 7); the second part, typed_terminal_codes.rs, when that file is free of the four branches; the engine fact recorded and no more. Form committed from lead-data's draft (state/drafts/2026-12-04-session-generation-module-comment-duration-sentence-form-lead-data-draft.md)."
     dates: {opened: 2026-12-04, done: 2026-12-04}
+  - id: session-identity-module-comment-duration-sentence
+    title: "The module comment's sentence on durations in the session identity test file states what the file's tests assert and where the file handles time (the second comment of ADV-2026-12-04-33 item 5)"
+    kind: task
+    lane: engine
+    phase: prototype
+    status: ready
+    order: null
+    depends_on: [session-generation-module-comment-duration-sentence]
+    needs_human: {kind: none, minutes: 0}
+    gate: governance/forms/engine/SESSION-IDENTITY-MODULE-COMMENT-DURATION-SENTENCE-PREREGISTRATION.md
+    evidence: null
+    budget_minutes: 30
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "PLACED by ADV-2026-12-04-33 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-33-pr-387-merged-its-closing-records-the-gates-finding-and-notes-the-p4-corpus-file-stays-the-session-identity-comment-goes-next.md) at S4, its words given by ADV-2026-12-04-34 items 2 to 4 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-34-the-session-identity-comment-in-seven-lines-one-fact-more-the-first-part-stays-as-merged.md): two lines of the module comment replaced by the ruling's seven, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request; the merge request waits for main's runs at e73805ff and at the closing records commit (ADV-2026-12-04-33 item 7); admission_p4_corpus.rs stays (item 4); typed_terminal_codes.rs waits (item 6). Form committed from lead-data's revised draft (state/drafts/2026-12-04-session-identity-module-comment-duration-sentence-form-lead-data-draft.md)."
+    dates: {opened: 2026-12-04, done: null}
   - id: adr-035-close-races-note
     title: "ADR-035 -- an appended, dated note recording what kernel-generation-close-races makes historical (Decision 3's no-session-reference case unreachable; invalidate marks only on a live removal; Decision 2's mint-race arm standing)"
     kind: task

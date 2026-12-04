@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T18:34:24.302Z",
-  "plan_hash": "ca53f5f86a1f93fb112c5d0aaaa0d63167da1db33db939ec208e069139504ae1",
+  "generated_at": "2026-12-04T18:45:50.541Z",
+  "plan_hash": "7ef87d16c9b1d75ce8e214f611b11040b360e668e48b896e34a6fe25d1877fc2",
   "priorities_approved": true,
   "lanes": [
     {
@@ -5334,6 +5334,33 @@
       "dates": {
         "opened": "2026-12-04",
         "done": "2026-12-04"
+      }
+    },
+    {
+      "id": "session-identity-module-comment-duration-sentence",
+      "title": "The module comment's sentence on durations in the session identity test file states what the file's tests assert and where the file handles time (the second comment of ADV-2026-12-04-33 item 5)",
+      "kind": "task",
+      "lane": "engine",
+      "phase": "prototype",
+      "status": "ready",
+      "order": null,
+      "depends_on": [
+        "session-generation-module-comment-duration-sentence"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "governance/forms/engine/SESSION-IDENTITY-MODULE-COMMENT-DURATION-SENTENCE-PREREGISTRATION.md",
+      "evidence": null,
+      "budget_minutes": 30,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PLACED by ADV-2026-12-04-33 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-33-pr-387-merged-its-closing-records-the-gates-finding-and-notes-the-p4-corpus-file-stays-the-session-identity-comment-goes-next.md) at S4, its words given by ADV-2026-12-04-34 items 2 to 4 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-34-the-session-identity-comment-in-seven-lines-one-fact-more-the-first-part-stays-as-merged.md): two lines of the module comment replaced by the ruling's seven, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request; the merge request waits for main's runs at e73805ff and at the closing records commit (ADV-2026-12-04-33 item 7); admission_p4_corpus.rs stays (item 4); typed_terminal_codes.rs waits (item 6). Form committed from lead-data's revised draft (state/drafts/2026-12-04-session-identity-module-comment-duration-sentence-form-lead-data-draft.md).",
+      "dates": {
+        "opened": "2026-12-04",
+        "done": null
       }
     },
     {
