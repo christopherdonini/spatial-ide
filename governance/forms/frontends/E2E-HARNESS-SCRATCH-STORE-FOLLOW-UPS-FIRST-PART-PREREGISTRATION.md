@@ -60,3 +60,13 @@ Committed before any change, per the short-form discipline; append-only once com
 - **Budget:** 60 minutes of work, as the node declares (declared, not measured).
 - **May not claim:** that a suite runs or passes off Windows; that the helper equals Rust's rule for a path form §3's table does not hold (ADV-2026-12-04-21 item 7); that the app's refusal of §2 was observed in an app run.
 - **Limits, said:** the Rust side of (c) stands on the documentation's sentence for `Path::is_absolute` that the audit-log gate quoted, not on a run of Rust (ADV-2026-12-04-21 item 6). Off Windows a launched app's store is not the fresh folder (F7); that fact goes onto the node `port-4-l2-smoke`, whose Linux application smoke test is by its title the first app run off Windows, as an item to settle before a suite runs there (ADV-2026-12-04-22 item 4).
+
+## Amendment 1 — 2026-12-04 — the custodian's: the reviewer's gate at 4e2df619; D1 and D2 to the branch; D3 to the advisor
+
+*References only. Nothing above is edited.*
+
+1. **The gate.** The reviewer's gate at `4e2df619454be36743c9ac24f56c88f7c75fd7c5`, PASS WITH NOTES, gate-log row 993: `state/consults/gates/2026-12-04-e2e-harness-scratch-store-follow-ups-first-part-gate-at-4e2df619-reviewer.md`. Its posture sentences (a), (b) and (c) each say changes nothing.
+2. **The branch.** The code at `a7c254de1dc83a78e38667249db96deb857c29ad`; the README line at `4e2df619454be36743c9ac24f56c88f7c75fd7c5`, the fence of ADV-2026-12-04-23 byte for byte (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-23-the-follow-ups-first-part-the-readme-paragraphs-new-the-workers-with-six-changes-line-912-alone-the-gate-compares-by-script.md`).
+3. **D1 and D2** (the doc comments of `isAbsoluteFor` and `launchEnv` in `frontends/shell/e2e/lib.mjs`) are comment lines alone, made on the branch in one commit byte for byte as the gate's Old and New. No narrow read follows, since no code line changes. **D3** is the advisor's words and goes to the advisor (ADV-2026-12-04-23 item 3). **D4** binds the pull request's title and body.
+4. **The ground in section 2 for the empty-override branch** is not borne out on this machine: the gate's check 6 found an empty variable reaching a child that Node spawned. The branch stands on ADV-2026-12-04-22 items 2 and 4 as the gate reads them (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-22-the-follow-ups-first-part-yes-to-a-an-empty-override-a-fixed-value-too-the-override-on-windows-alone-the-readme-paragraph-in-scope.md`).
+5. **Next:** the words commit (D1, D2); one debug build and the three runs at the port, as section 4 has them; D3 as the advisor rules.
