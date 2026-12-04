@@ -1,0 +1,57 @@
+# The e2e publish script finds the audit log by the application-directory boundary table (shell-e2e-publish-audit-log-follows-app-dirs) — five-line short form (`AUTONOMY.md` §21d)
+
+Committed before any change, per the short-form discipline; append-only once committed. The shell lane's piece the advisor placed as filler entry 18 in ADV-2026-11-15-13 (`state/directives/2026-11-15-advisor-ruling-adv-2026-11-15-13-shell-e2e-publish-audit-log-follows-app-dirs-filler-18-s3-budget-30-the-whole-boundary-table-the-windows-row-included.md`) and started in ADV-2026-12-04-19 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-19-the-publish-audit-log-node-goes-next-five-line-form-the-reviewer-alone-proved-by-a-table-of-environments-then-one-run.md`), under the human's delegation of 2026-11-13. Drafted by the custodian from the code at main 8754fd3f; the facts below are by my reading and the gate checks them.
+
+---
+
+## 1. Facts to confirm
+
+- **F1, the function today.** `resolveAuditLogPath` in `frontends/shell/e2e/publish.mjs` takes no arguments and reads `process.env` and `process.platform`:
+  - `SPATIAL_IDE_AUDIT_LOG`, when non-empty, is returned as it is;
+  - on Windows, `LOCALAPPDATA` joined with `spatial-ide/audit/publish.jsonl`, with no check that it is absolute, and an error when it is unset;
+  - on every other platform, `XDG_DATA_HOME`, else `HOME/.local/share`, with no check that either is absolute; macOS has no row of its own;
+  - otherwise an error.
+
+  Its two callers are the steps that read the audit records back for a destination tag (APPROVED' and REFUSED', each expecting two records).
+- **F2, the boundary table.** `engine/src/app_dirs.rs` gives the data directory: `LOCALAPPDATA` on Windows; `HOME/Library/Application Support` on macOS; `XDG_DATA_HOME`, else `HOME/.local/share`, on other Unix; none elsewhere. `data_dir_for` uses a value only when it is an absolute path (`absolute_value`), and a variable the table does not name for a platform is never read for it.
+- **F3, the app's log.** `resolve_log_path` in `kernel/src/permission/audit/log.rs` takes `SPATIAL_IDE_AUDIT_LOG` first, refusing a relative one, and otherwise joins `spatial-ide/audit/publish.jsonl` onto that data directory, refusing when there is none.
+- **F4, the launched app's environment (ADV-2026-12-04-19 item 4, first bullet).** Since PR 374, `launchEnv` in `frontends/shell/e2e/lib.mjs` copies the suite's environment, sets `LOCALAPPDATA` to the store `storeForLaunch` chose, and, for a fresh store only, sets `SPATIAL_IDE_AUDIT_LOG` to the file under the inherited `LOCALAPPDATA` when that value is non-empty and absolute and no override was set. On Windows, case by case, the function's answer is the file the launched app writes:
+  - **a set override:** the suite and the app carry the same `SPATIAL_IDE_AUDIT_LOG`; both use it;
+  - **the own store** (`SPATIAL_E2E_OWN_STORE=1`): the app's `LOCALAPPDATA` is the suite's own, and no override is set; both join the same file onto it;
+  - **a fresh store:** the app's `LOCALAPPDATA` is the new folder, and its override is the file under the suite's inherited `LOCALAPPDATA`, which is the function's answer;
+  - **a kept store** (the inherited `LOCALAPPDATA` is a `spatial-` folder): the app's `LOCALAPPDATA` is that same folder, with no override; both join the same file onto it.
+- **F5, the case this node does not change (ADV-2026-12-04-19 item 4, second bullet).** Where the inherited `LOCALAPPDATA` is empty or relative, `launchEnv` sets no override and the app writes under the fresh store, while the function, after this change, throws. That case belongs to the node `e2e-harness-scratch-store-follow-ups`. It is named here and not changed.
+- **F6, the test file.** `npm run verify` in `frontends/shell` runs `e2e/scratchStore.test.mjs` through its script line `test:scratch-store`. That file already imports `launchEnv` and other names from `lib.mjs` without starting any suite, and tests `launchEnv`'s audit-log line. By git, no open head changes `lib.mjs`, `publish.mjs` or `scratchStore.test.mjs`; ten open heads change `package.json`.
+
+## 2. The change
+
+- **Where the function lives.** `resolveAuditLogPath` moves from `publish.mjs` into `lib.mjs`, exported, so that the test imports it without starting a suite (ADV-2026-12-04-19 item 5). `publish.mjs` imports it, and its two callers call it with no arguments. No new module, and no line of `package.json`.
+- **Its arguments.** `resolveAuditLogPath(platform = process.platform, env = process.env)`.
+- **Its rule:**
+  - `SPATIAL_IDE_AUDIT_LOG`, when non-empty, is returned first and unchanged (ADV-2026-11-15-13 item 3). The kernel refuses a relative override (F3); the function returning it is named here and not changed.
+  - Otherwise the data directory by the table of F2, every row, the Windows row included, a value counting only when it is non-empty and absolute: `win32`, `LOCALAPPDATA`; `darwin`, `HOME` with `Library/Application Support`; any other platform, `XDG_DATA_HOME`, else `HOME` with `.local/share`. A variable the table does not name for the platform is not read.
+  - "Absolute" and the joins are the platform's own: `path.win32` for `win32`, `path.posix` otherwise, so that every row is testable on Windows.
+  - The answer is the data directory joined with `spatial-ide/audit/publish.jsonl`.
+  - When no row resolves, it throws an error that names the platform and the variables it read, and no fallback path.
+- **Its doc comment** says the rule above, that it mirrors F2's table and F3's join, and F5's case by name.
+
+## 3. Tests and the mutation
+
+- **The table**, in `scratchStore.test.mjs`, as `node:test` tests of `resolveAuditLogPath` with explicit platform and environment, nothing launched:
+  - each row of F2's table resolving: `win32` with an absolute `LOCALAPPDATA`; `darwin` with an absolute `HOME`; `linux` with an absolute `XDG_DATA_HOME`; `linux` with only an absolute `HOME`;
+  - for each variable of each row, an empty value and a relative value: the row does not take it (the next row where the table has one, else the error);
+  - a variable of another platform's row is not read: `darwin` with only `XDG_DATA_HOME`, and `linux` with only `LOCALAPPDATA`, throw;
+  - the override, set, returned unchanged on each platform; empty, not taken.
+- **The mutation** (ADV-2026-12-04-19 item 5), observed by the worker on a tree that carries it and reverted before the commit: without the check for an absolute path, the rows with a relative value fail. More mutations may be observed; each is recorded with its failing test.
+- **The runs:** `npm run test:scratch-store` and `npm run verify` green at the head, by the worker.
+
+## 4. The form
+
+- **The node:** `shell-e2e-publish-audit-log-follows-app-dirs`. ADV-2026-11-15-13 placed it; ADV-2026-12-04-19 starts it and answers its open item.
+- **Its class:** the five-line form and the reviewer alone, with the standard worker (ADV-2026-11-16-06 item 2 (b): test code, one module). No product line: no wire, ADR, CRS, product concurrency, security, persistence or seam. It stays under 150 lines and 8 files (§21c). The gate gives the posture's three sentences (ADV-2026-11-29-06).
+- **Scope:** `frontends/shell/e2e/lib.mjs`, `frontends/shell/e2e/publish.mjs`, `frontends/shell/e2e/scratchStore.test.mjs`. Any other file comes to the custodian before it changes.
+- **No retry, sleep, longer timeout or skip** is added.
+- **The run at the port** (ADV-2026-12-04-19 item 5): after the reviewer's gate, `npm run e2e:publish` once at the piece's head, on a fresh store, by a tester, by the PAUSE and ACK files of port 5180, after the frontend build and the debug build by hand. Bounds: the debug build 45 minutes, the suite 20 minutes. It proves the Windows row alone. Its wall time is filed with the merge request (item 8).
+- **Budget:** 30 minutes of work, as the node declares (declared, not measured).
+- **May not claim:** that the publish suite runs or passes off Windows (ADV-2026-12-04-19 item 7); anything about F5's case.
+- **Left as it is, and named:** `selection.mjs` resolves the audit log in a line of its own; it is on `e2e-harness-scratch-store-follow-ups` (ADV-2026-12-04-19 item 6). F5's case is on the same node.
