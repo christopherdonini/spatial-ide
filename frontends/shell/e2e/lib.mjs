@@ -61,12 +61,16 @@ export function attachRefusal(env) {
   return env[OWN_STORE_WORD] === "1" || env[STARTER_STORE_WORD] ? null : `an app is already listening on CDP port ${CDP_PORT}, and its store cannot be known; stop it, or set ${OWN_STORE_WORD}=1 to attach to it on its own store`;
 }
 // The environment a launcher gives the app: `env` with LOCALAPPDATA the chosen folder and, for a fresh store, SPATIAL_IDE_AUDIT_LOG the file main's app would use (below) (`env` itself is not changed, so the suites' reads of the session log, which Tauri puts under the user's own folder, stay where the app writes it).
+// On a kept or a fresh store it also sets WEBVIEW2_USER_DATA_FOLDER to `webview` under the out folder (`opts.out`, default e2e/out), made if absent and the same for every such launch; on the own store it sets none and an inherited value passes through. Only the copy changes, never `env` or process.env; nothing removes the folder.
 let launchedStore = null;
 export function launchEnv(env = process.env, opts = {}) {
   const { dir, kind } = storeForLaunch(env, opts);
   launchedStore = dir ?? null;
-  console.log(`e2e: the launched app's store is ${dir} (${kind})`);
+  const web = kind === "own" ? null : join(opts.out ?? OUT_DIR, "webview");
+  if (web) mkdirSync(web, { recursive: true });
+  console.log(`e2e: the launched app's store is ${dir} (${kind})${web ? `, its webview folder is ${web}` : ""}`);
   const child = { ...env };
+  if (web) child.WEBVIEW2_USER_DATA_FOLDER = web;
   if (dir !== undefined) child.LOCALAPPDATA = dir; // never the string "undefined"
   const own = env.LOCALAPPDATA;
   if (kind === "fresh" && !env.SPATIAL_IDE_AUDIT_LOG && own && isAbsolute(own)) child.SPATIAL_IDE_AUDIT_LOG = join(own, "spatial-ide", "audit", "publish.jsonl"); // the audit log stays the file main's app resolves (kernel resolve_log_path); not set when `own` is not a non-empty absolute path, where main's app refuses a publish and this one logs it under the fresh store (README, "The store of a launched app")
