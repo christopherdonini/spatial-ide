@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// Plain Node test of lib.mjs's choice of the launched app's store (E2E-SUITES-RUN-ON-A-SCRATCH-STORE-BY-THEIR-OWN-CODE-PREREGISTRATION.md, Change): `npm run test:scratch-store`, part of `npm run verify`. No app is launched.
+// Plain Node test of lib.mjs's choice of the launched app's store (E2E-SUITES-RUN-ON-A-SCRATCH-STORE-BY-THEIR-OWN-CODE-PREREGISTRATION.md, Change) and of `resolveAuditLogPath`'s table (SHELL-E2E-PUBLISH-AUDIT-LOG-FOLLOWS-APP-DIRS-PREREGISTRATION.md, section 3): `npm run test:scratch-store`, part of `npm run verify`. No app is launched.
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
