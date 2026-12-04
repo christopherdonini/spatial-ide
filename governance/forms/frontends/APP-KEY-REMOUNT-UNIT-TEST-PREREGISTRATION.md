@@ -160,3 +160,22 @@ ADV-2026-12-04-37 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-37
 - **Two facts more,** each confirmed by the gate from the file at the head (its item 3): **F12**, the file holds 11 tests; **F13**, no test of the file is skipped, marked todo or run alone.
 - **To the advisor before a merge request** (its item 5): a file line in the CI log that does not read 11 tests, or a log that holds a failed test.
 - **A fact of the custodian's, for section 3:** by its script at main `23712352`, the line `key={admitted.dataset}` stands twice in `App.tsx` as an attribute line: on the `<WorkingCanvas>` element and on the `<TableTab>` element. The mutation removes the first alone; the second is not touched.
+
+## Amendment 2 (the custodian, before the merge request): the gate; the size; the shell CI jobs at the head; the pass lines and the head runs' times; main's runs; the merge request
+
+*References only. Nothing above is edited.*
+
+1. **The gate:** the reviewer alone, PASS at `364905b9dad3135993689aaa5a65ea1357149937`, report `state/consults/gates/2026-12-04-app-key-remount-unit-test-gate-at-364905b9-reviewer.md`, gate-log row 999, no finding. Its checks 1 to 10 confirm F1 to F13 and Amendment 1's fact of the custodian's, and re-observe the mutation of section 3 (its Check 8). Its two observations ask no change.
+2. **The size:** 33 lines inserted and 1 deleted, against the drafter's count of 31 and 1 in section 6. The recorded mutation comment's error line wraps to three lines, which section 2's blocks did not count (the gate's Checks 2 and 3). The declared budget of 40 holds, so no class 6 amendment is due.
+3. **The shell CI jobs at the head** (Amendment 1, section 6; ADV-2026-12-04-37 item 2): `typecheck · build · vitest · cargo test` of Product CI — shell, job 145354433230 of the pull_request run 47422509619, and job 145353585352 of the push run 47422265834, each at the head, each completed with success.
+   - **The file's pass line** in the pull_request job's log, verbatim: `✓ src/App.layout.test.tsx (11 tests) 994ms`. It counts 11 tests (F12). The push job's log has the same line for the file, with its own time.
+   - **The totals** in each job's log, verbatim: `Test Files  127 passed (127)` and `Tests  1614 passed (1614)`. No file and no test failed.
+   - **The new test's stdout:** each log holds 2 stdout blocks whose header names the new test. Each carries one `[render-trace] describe.extent` object, the app's console output during that test. They are stdout headers, not pass lines.
+   - The condition of Amendment 1 for the advisor (a file line that does not read 11 tests, or a failed test) did not arise.
+4. **The new test's pass line** (ADV-2026-12-04-37 item 4), printed by `--reporter=verbose` on section 4's command line, with no file changed for it, verbatim:
+   - the worker's head run (`D:/wt-data/akr/a-03-run.log`): `✓ src/App.layout.test.tsx > App: the Map Studio frame, through the real App (milestone 1) > the reopen remounts the canvas: a second open on another path unmounts the first instance and mounts a second one 25ms`;
+   - the gate's head run (`D:/wt-data/akr-gate/g-06-run.log`): `✓ src/App.layout.test.tsx > App: the Map Studio frame, through the real App (milestone 1) > the reopen remounts the canvas: a second open on another path unmounts the first instance and mounts a second one 27ms`.
+5. **The head runs' times** (section 6), by their start and end files (date -u): the worker's from 2026-12-04T20:45:02Z to 2026-12-04T20:45:08Z; the gate's from 2026-12-04T21:04:47Z to 2026-12-04T21:04:53Z.
+6. **The mutation's record:** the worker's run (`D:/wt-data/akr/a-02-run.log`) and the gate's (`D:/wt-data/akr-gate/g-11-run.log`) each fail the new test alone, at section 3's message, with R1 and the other nine passing. The RECORDED MUTATION comment above the new test records it at `18cda73ee21de390ad160d71e26191f3755c599b`. The worker's run was made before the comment's placeholders were filled, so the line its failure names is two lines above the head's (the gate's Check 9).
+7. **Main:** its 4 runs at `18cda73ee21de390ad160d71e26191f3755c599b`, the commit the branch was cut from, and its 4 runs at `b59cc29f6935abc4daec822116d47b761ab66a96` completed with success, on push.
+8. **Next:** PR 389 out of draft, then the merge request to the advisor (section 6; ADV-2026-12-04-37 items 2 and 4), naming `18cda73e` as the commit of main the branch was cut from.
