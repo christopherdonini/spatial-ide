@@ -1,46 +1,27 @@
 {
-  "generated_at": "2026-12-04T18:45:50.384Z",
-  "plan_hash": "7ef87d16c9b1d75ce8e214f611b11040b360e668e48b896e34a6fe25d1877fc2",
+  "generated_at": "2026-12-04T19:07:59.440Z",
+  "plan_hash": "a26b23927f622291e3fe8801f2572c9c04801d9128bb014029eae48e50252a75",
   "priorities_approved": true,
   "next": {
-    "id": "session-identity-module-comment-duration-sentence",
-    "title": "The module comment's sentence on durations in the session identity test file states what the file's tests assert and where the file handles time (the second comment of ADV-2026-12-04-33 item 5)",
-    "lane": "engine",
+    "id": "publish-approval-kernel-parity",
+    "title": "Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2)",
+    "lane": "kernel-protocol",
     "phase": "prototype",
     "status": "ready",
     "order": null,
-    "budget_minutes": 30,
+    "budget_minutes": 0,
     "needs_human": {
       "kind": "none",
       "minutes": 0
     },
     "evidence": null,
     "dates": {
-      "opened": "2026-12-04",
+      "opened": "2026-11-12",
       "done": null
     },
-    "summary": "PLACED by ADV-2026-12-04-33 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-33-pr-387-merged-its-closing-records-the-gates-finding-and-notes-the-p4-corpus-file-stays-the-session-identity-comment-goes-next.md) at S4, its words given by ADV-2026-12-04-34 items 2 to 4 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-34-the-session-identity-comment-in-seven-lines-one-fact-more-the-first-part-stays-as-merged.md): two lines of the module comment replaced by the ruling's seven, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request; the merge request waits for main's runs at e73805ff and at the closing records commit (ADV-2026-12-04-33 item 7); admission_p4_corpus.rs stays (item 4); typed_terminal_codes.rs waits (item 6). Form committed from lead-data's revised draft (state/drafts/2026-12-04-session-identity-module-comment-duration-sentence-form-lead-data-draft.md)."
+    "summary": "AFTER THE TAG (ADV-2026-12-04-21 item 8, state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-21-the-follow-ups-node-goes-next-its-first-part-the-audit-log-items-five-line-form-reviewer-alone-the-words-behind-the-order.md): it stays where the human placed it, after the tag; the custodian does not start it in the v0.2 week. Before: PLACED 2026-11-12 by the human's third message of 2026-11-12 (21:15Z) (state/directives/2026-11-12-third-message-open-3-a-gates-now-typed-check-reading-rule-first-look-s1-publish-approval-s2-second-open-rulings-308-restore-item-47-floor-order.md), item 4 (a) (line 19): the publish approval consult's option (E) (state/consults/2026-11-12-b1-shell-half-pr-b-publish-approval-colour-by-column-architect-consult.md), a later node, S3, not for v0.2. After publish-approval-columns-line. NEXT: its form, when the human places it in a slot."
   },
   "ready": [
-    {
-      "id": "session-identity-module-comment-duration-sentence",
-      "title": "The module comment's sentence on durations in the session identity test file states what the file's tests assert and where the file handles time (the second comment of ADV-2026-12-04-33 item 5)",
-      "lane": "engine",
-      "phase": "prototype",
-      "status": "ready",
-      "order": null,
-      "budget_minutes": 30,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-12-04",
-        "done": null
-      },
-      "summary": "PLACED by ADV-2026-12-04-33 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-33-pr-387-merged-its-closing-records-the-gates-finding-and-notes-the-p4-corpus-file-stays-the-session-identity-comment-goes-next.md) at S4, its words given by ADV-2026-12-04-34 items 2 to 4 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-34-the-session-identity-comment-in-seven-lines-one-fact-more-the-first-part-stays-as-merged.md): two lines of the module comment replaced by the ruling's seven, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request; the merge request waits for main's runs at e73805ff and at the closing records commit (ADV-2026-12-04-33 item 7); admission_p4_corpus.rs stays (item 4); typed_terminal_codes.rs waits (item 6). Form committed from lead-data's revised draft (state/drafts/2026-12-04-session-identity-module-comment-duration-sentence-form-lead-data-draft.md)."
-    },
     {
       "id": "publish-approval-kernel-parity",
       "title": "Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2)",
@@ -665,6 +646,28 @@
     }
   ],
   "in_progress": [
+    {
+      "id": "session-identity-module-comment-duration-sentence",
+      "title": "The module comment's sentence on durations in the session identity test file states what the file's tests assert and where the file handles time (the second comment of ADV-2026-12-04-33 item 5)",
+      "lane": "engine",
+      "phase": "prototype",
+      "status": "in-progress",
+      "order": null,
+      "budget_minutes": 30,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": {
+        "branch": "cut/session-identity-module-comment-duration-sentence"
+      },
+      "dates": {
+        "opened": "2026-12-04",
+        "done": null
+      },
+      "summary": "PR 388 (draft) at b7a6b741: the gate PASS WITH NOTES (state/consults/gates/2026-12-04-session-identity-module-comment-duration-sentence-gate-at-b7a6b741-reviewer.md; gate-log row 998); the seven lines byte for byte, comment words only; D1 and D2 words only, to the closing amendment by reference; the closing amendment once the CI jobs have run. Before: PLACED by ADV-2026-12-04-33 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-33-pr-387-merged-its-closing-records-the-gates-finding-and-notes-the-p4-corpus-file-stays-the-session-identity-comment-goes-next.md) at S4, its words given by ADV-2026-12-04-34 items 2 to 4 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-34-the-session-identity-comment-in-seven-lines-one-fact-more-the-first-part-stays-as-merged.md): two lines of the module comment replaced by the ruling's seven, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request; the merge request waits for main's runs at e73805ff and at the closing records commit (ADV-2026-12-04-33 item 7); admission_p4_corpus.rs stays (item 4); typed_terminal_codes.rs waits (item 6). Form committed from lead-data's revised draft (state/drafts/2026-12-04-session-identity-module-comment-duration-sentence-form-lead-data-draft.md).",
+      "evidence_label": "branch `cut/session-identity-module-comment-duration-sentence`"
+    },
     {
       "id": "clippy-deny-warnings-workspace",
       "title": "The workspace clippy diagnostics fixed, so cargo clippy over every target with -D warnings exits 0 (the cloud Linux run lists 48 distinct)",

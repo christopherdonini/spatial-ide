@@ -1,14 +1,13 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `7ef87d16c9b1d75ce8e214f611b11040b360e668e48b896e34a6fe25d1877fc2`) at `2026-12-04T18:45:50.384Z`.
+Generated from `PLAN.yaml` (sha256 `a26b23927f622291e3fe8801f2572c9c04801d9128bb014029eae48e50252a75`) at `2026-12-04T19:07:59.440Z`.
 
 ## 1. Next
 
-- **session-identity-module-comment-duration-sentence** — The module comment's sentence on durations in the session identity test file states what the file's tests assert and where the file handles time (the second comment of ADV-2026-12-04-33 item 5) (lane `engine`)
+- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`)
 
 ## 2. Ready
 
-- **session-identity-module-comment-duration-sentence** — The module comment's sentence on durations in the session identity test file states what the file's tests assert and where the file handles time (the second comment of ADV-2026-12-04-33 item 5) (lane `engine`, order null, budget 30 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
@@ -50,6 +49,7 @@ Generated from `PLAN.yaml` (sha256 `7ef87d16c9b1d75ce8e214f611b11040b360e668e48b
 
 ## 5. In progress
 
+- **session-identity-module-comment-duration-sentence** — The module comment's sentence on durations in the session identity test file states what the file's tests assert and where the file handles time (the second comment of ADV-2026-12-04-33 item 5) — evidence: branch `cut/session-identity-module-comment-duration-sentence`
 - **clippy-deny-warnings-workspace** — The workspace clippy diagnostics fixed, so cargo clippy over every target with -D warnings exits 0 (the cloud Linux run lists 48 distinct) — evidence: branch `cut/clippy-deny-warnings-workspace-12c`
 - **large-utf8-and-utf8-view-attribute-columns** — LargeUtf8 and Utf8View attribute columns: which shipped path can make the engine emit either type, and what the shell does when it meets one (the architect O3 at PR 327) — evidence: branch `cut/large-utf8-and-utf8-view-attribute-columns`
 - **cancel-requested-stamped-before-the-flag-and-the-attempts-wrappers** — The cancel tests: the two ATTEMPTS wrappers in kernel/tests/skp_admission.rs and kernel/tests/skp_filter_cancellation.rs, and engine/src/cancel.rs, which publishes the cancelled flag before it stamps CANCELLATION_REQUESTED (the human message of 2026-11-22, item 1; ADV-2026-11-22-01 item 3) — evidence: branch `cut/cancel-stamp-order`

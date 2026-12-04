@@ -3264,17 +3264,17 @@ nodes:
     kind: task
     lane: engine
     phase: prototype
-    status: ready
+    status: in-progress
     order: null
     depends_on: [session-generation-module-comment-duration-sentence]
     needs_human: {kind: none, minutes: 0}
     gate: governance/forms/engine/SESSION-IDENTITY-MODULE-COMMENT-DURATION-SENTENCE-PREREGISTRATION.md
-    evidence: null
+    evidence: {branch: cut/session-identity-module-comment-duration-sentence}
     budget_minutes: 30
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "PLACED by ADV-2026-12-04-33 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-33-pr-387-merged-its-closing-records-the-gates-finding-and-notes-the-p4-corpus-file-stays-the-session-identity-comment-goes-next.md) at S4, its words given by ADV-2026-12-04-34 items 2 to 4 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-34-the-session-identity-comment-in-seven-lines-one-fact-more-the-first-part-stays-as-merged.md): two lines of the module comment replaced by the ruling's seven, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request; the merge request waits for main's runs at e73805ff and at the closing records commit (ADV-2026-12-04-33 item 7); admission_p4_corpus.rs stays (item 4); typed_terminal_codes.rs waits (item 6). Form committed from lead-data's revised draft (state/drafts/2026-12-04-session-identity-module-comment-duration-sentence-form-lead-data-draft.md)."
+    summary: "PR 388 (draft) at b7a6b741: the gate PASS WITH NOTES (state/consults/gates/2026-12-04-session-identity-module-comment-duration-sentence-gate-at-b7a6b741-reviewer.md; gate-log row 998); the seven lines byte for byte, comment words only; D1 and D2 words only, to the closing amendment by reference; the closing amendment once the CI jobs have run. Before: PLACED by ADV-2026-12-04-33 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-33-pr-387-merged-its-closing-records-the-gates-finding-and-notes-the-p4-corpus-file-stays-the-session-identity-comment-goes-next.md) at S4, its words given by ADV-2026-12-04-34 items 2 to 4 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-34-the-session-identity-comment-in-seven-lines-one-fact-more-the-first-part-stays-as-merged.md): two lines of the module comment replaced by the ruling's seven, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request; the merge request waits for main's runs at e73805ff and at the closing records commit (ADV-2026-12-04-33 item 7); admission_p4_corpus.rs stays (item 4); typed_terminal_codes.rs waits (item 6). Form committed from lead-data's revised draft (state/drafts/2026-12-04-session-identity-module-comment-duration-sentence-form-lead-data-draft.md)."
     dates: {opened: 2026-12-04, done: null}
   - id: adr-035-close-races-note
     title: "ADR-035 -- an appended, dated note recording what kernel-generation-close-races makes historical (Decision 3's no-session-reference case unreachable; invalidate marks only on a live removal; Decision 2's mint-race arm standing)"
