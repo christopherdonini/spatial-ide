@@ -29,8 +29,7 @@
 // ## Audit-log determinism
 //
 // Reads back `SPATIAL_IDE_AUDIT_LOG` if the invoking environment set one (a temp path, for
-// isolation), else the real per-user default (`kernel/src/permission/audit/log.rs::resolve_log_path`'s
-// own Windows branch, mirrored below) -- either way, only correct against a FRESHLY LAUNCHED app,
+// isolation), else the real per-user default (`resolveAuditLogPath` in `lib.mjs`, which holds the rule and its doc comment) -- either way, only correct against a FRESHLY LAUNCHED app,
 // because an already-running instance this script merely attaches to was started with whatever
 // environment IT had, not this process's. `main()` below refuses to proceed if `attachOrLaunch`
 // attached rather than launched, rather than silently reading from an indeterminate log.
@@ -60,7 +59,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { attachOrLaunch, attachConsole, CDP_PORT } from "./lib.mjs";
+import { attachOrLaunch, attachConsole, CDP_PORT, resolveAuditLogPath } from "./lib.mjs";
 import { beginStep, elapsedTail, ExportInconclusive, initTtl, pairEvaluate } from "./exportElapsed.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -173,28 +172,6 @@ async function waitForHook(page, hookName, timeoutMs = 20_000) {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   throw new Error(`waitForHook: window.__SPATIAL_E2E__.${hookName} did not appear within ${timeoutMs}ms`);
-}
-
-/** Where the audit log lives for THIS run: the override this process's own environment carries (a
- * temp path, if the invoker set one before launching -- see this file's top comment), else the
- * real per-user default -- `kernel/src/permission/audit/log.rs::resolve_log_path`'s Windows branch,
- * mirrored rather than imported (this is a Node script, not Rust). */
-function resolveAuditLogPath() {
-  if (process.env.SPATIAL_IDE_AUDIT_LOG) return process.env.SPATIAL_IDE_AUDIT_LOG;
-  if (process.platform === "win32") {
-    if (!process.env.LOCALAPPDATA) {
-      throw new Error(
-        "resolveAuditLogPath: SPATIAL_IDE_AUDIT_LOG is unset and LOCALAPPDATA is unset -- cannot " +
-          "locate the real audit log"
-      );
-    }
-    return join(process.env.LOCALAPPDATA, "spatial-ide", "audit", "publish.jsonl");
-  }
-  const xdg = process.env.XDG_DATA_HOME;
-  const home = process.env.HOME;
-  if (xdg) return join(xdg, "spatial-ide", "audit", "publish.jsonl");
-  if (home) return join(home, ".local", "share", "spatial-ide", "audit", "publish.jsonl");
-  throw new Error("resolveAuditLogPath: could not resolve a default audit log location from the environment");
 }
 
 /**
