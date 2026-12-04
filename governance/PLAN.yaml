@@ -3230,18 +3230,35 @@ nodes:
     kind: task
     lane: kernel-protocol
     phase: prototype
-    status: in-progress
+    status: done
     order: null
     depends_on: [session-generation-other-recorded-mutations-name-no-commit]
     needs_human: {kind: none, minutes: 0}
     gate: governance/forms/kernel/INVALIDATE-GENERATION-CLAUSE-OBSERVED-BY-A-TEST-PREREGISTRATION.md
-    evidence: {branch: cut/invalidate-generation-clause-observed-by-a-test}
+    evidence: {pr: 386}
     budget_minutes: 60
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "PR 386 (draft) at 21a55570: the gate PASS (state/consults/gates/2026-12-04-invalidate-generation-clause-observed-by-a-test-gate-at-21a55570-reviewer.md; gate-log row 996); one test and one comment sentence; the head run and the mutation re-observed; the closing amendment once the CI jobs have run; its macOS job the check of main (ADV-2026-12-04-31 item 5). Before: FORM COMMITTED 2026-12-04 (governance/forms/kernel/INVALIDATE-GENERATION-CLAUSE-OBSERVED-BY-A-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-30 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-30-invalidate-generation-clause-test-goes-next-placed-by-the-advisor-into-the-existing-session-generation-test-file.md): placed next by the advisor under the delegation, S4, the five-line form and the reviewer alone; one new test in kernel/tests/session_generation.rs and one sentence added to the comment above invalidate_returns_exactly_the_tickets_of_the_generation_it_ended, no line of kernel/src/skp.rs; one mutation, the generation clause dropped from the filter, observed and reverted; one run in a shared hold, the target on D:, with its bound. Lead-data's draft: state/drafts/2026-12-04-invalidate-generation-clause-observed-by-a-test-form-lead-data-draft.md. Before: PROPOSED 2026-10-26 by the custodian under session-generation-other-recorded-mutations-name-no-commit's OPEN-1 (A) (state/consults/2026-10-26-session-generation-other-recorded-mutations-name-no-commit-five-line-form-architect-draft.md): by reading, dropping the generation clause from invalidate's filter fails no test in kernel/tests/session_generation.rs, because each test mints a name once; the clause is observable through the public API (mint, attribute, mint the same name again while live, invalidate). The product never reaches it, since each open mints a fresh handle. Proposed and unplaced until the human places it."
-    dates: {opened: 2026-10-26, done: null}
+    summary: "DONE 2026-12-04: PR 386 merged at 21a55570 by 6abfd1c0 on the advisor's MERGE (state/consults/merge-checks/PR-386-21a55570239a.md; ADV-2026-12-04-32, state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-32-pr-386-merged-its-closing-records-the-gates-four-notes-what-goes-next-the-module-comments-sentence-on-durations-placed-by-the-advisor.md); main green there, all seven runs, its three Rust workspace jobs with runners, macOS among them, the test's line in each log; the form's Amendment 2; N3 placed as session-generation-module-comment-duration-sentence; worktree, build and data folders removed, branch kept. Before: PR 386 (draft) at 21a55570: the gate PASS (state/consults/gates/2026-12-04-invalidate-generation-clause-observed-by-a-test-gate-at-21a55570-reviewer.md; gate-log row 996); one test and one comment sentence; the head run and the mutation re-observed; the closing amendment once the CI jobs have run; its macOS job the check of main (ADV-2026-12-04-31 item 5). Before: FORM COMMITTED 2026-12-04 (governance/forms/kernel/INVALIDATE-GENERATION-CLAUSE-OBSERVED-BY-A-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-30 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-30-invalidate-generation-clause-test-goes-next-placed-by-the-advisor-into-the-existing-session-generation-test-file.md): placed next by the advisor under the delegation, S4, the five-line form and the reviewer alone; one new test in kernel/tests/session_generation.rs and one sentence added to the comment above invalidate_returns_exactly_the_tickets_of_the_generation_it_ended, no line of kernel/src/skp.rs; one mutation, the generation clause dropped from the filter, observed and reverted; one run in a shared hold, the target on D:, with its bound. Lead-data's draft: state/drafts/2026-12-04-invalidate-generation-clause-observed-by-a-test-form-lead-data-draft.md. Before: PROPOSED 2026-10-26 by the custodian under session-generation-other-recorded-mutations-name-no-commit's OPEN-1 (A) (state/consults/2026-10-26-session-generation-other-recorded-mutations-name-no-commit-five-line-form-architect-draft.md): by reading, dropping the generation clause from invalidate's filter fails no test in kernel/tests/session_generation.rs, because each test mints a name once; the clause is observable through the public API (mint, attribute, mint the same name again while live, invalidate). The product never reaches it, since each open mints a fresh handle. Proposed and unplaced until the human places it."
+    dates: {opened: 2026-10-26, done: 2026-12-04}
+  - id: session-generation-module-comment-duration-sentence
+    title: "The module comment's sentence on durations in the session generation test file states what the file's tests assert and its one use of std::time (N3 of PR 386's gate)"
+    kind: task
+    lane: kernel-protocol
+    phase: prototype
+    status: ready
+    order: null
+    depends_on: [invalidate-generation-clause-observed-by-a-test]
+    needs_human: {kind: none, minutes: 0}
+    gate: governance/forms/kernel/SESSION-GENERATION-MODULE-COMMENT-DURATION-SENTENCE-PREREGISTRATION.md
+    evidence: null
+    budget_minutes: 30
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "PLACED by ADV-2026-12-04-32 item 5 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-32-pr-386-merged-its-closing-records-the-gates-four-notes-what-goes-next-the-module-comments-sentence-on-durations-placed-by-the-advisor.md) at S4, from N3 of PR 386's gate: two lines of the module comment replaced by the ruling's five, comment words only, no test, helper or other line; the five-line form, the reviewer alone; no run on this machine and no mutation, the pull request's CI jobs the run, named in the merge request (item 7); the second part, typed_terminal_codes.rs, when that file is free of the four branches; the engine fact recorded and no more. Form committed from lead-data's draft (state/drafts/2026-12-04-session-generation-module-comment-duration-sentence-form-lead-data-draft.md)."
+    dates: {opened: 2026-12-04, done: null}
   - id: adr-035-close-races-note
     title: "ADR-035 -- an appended, dated note recording what kernel-generation-close-races makes historical (Decision 3's no-session-reference case unreachable; invalidate marks only on a live removal; Decision 2's mint-race arm standing)"
     kind: task
