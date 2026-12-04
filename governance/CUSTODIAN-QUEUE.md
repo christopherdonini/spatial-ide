@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `95bfbaa77e00c7a02cbf487891577aba523fd88703ce6abf31f8e2d41ef9a4f6`) at `2026-12-04T10:25:47.662Z`.
+Generated from `PLAN.yaml` (sha256 `5852c734d57f81e25f2df71be007b72981416a427d148ccdb8ce0a0819c85f98`) at `2026-12-04T10:40:33.332Z`.
 
 ## 1. Next
 
@@ -157,6 +157,7 @@ Generated from `PLAN.yaml` (sha256 `95bfbaa77e00c7a02cbf487891577aba523fd88703ce
 - **saved-here-line-shows-at-a-plain-open-and-save** — The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3) (phase `prototype`) — never queued until placed
 - **shell-filter-refused-reopen-left-out-matters** — The seven matters the filter panel's refused-reopen fix left as they were (its form's §1, Left out and named; item 85's comment): which of them an operator can meet in the default arm (S4, no slot) (phase `prototype`) — never queued until placed
 - **e2e-readme-missing-entries-reopen-header-recorder-provenance** — The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3) (phase `prototype`) — never queued until placed
+- **kernel-audit-log-relative-override-refusal-test** — A kernel test that pins resolve_log_path's refusal of a relative SPATIAL_IDE_AUDIT_LOG, an empty one included (S3, the kernel lane's queue) (phase `prototype`) — never queued until placed
 - **webview-series-debug-session-no-page-at-211ca157** — The webview node's series at 211ca157 stopped at debug-session: the app's page did not appear on localhost:5180 within the 60 s wait (a finding under the human's message of 2026-11-22; ADV-2026-12-04-09) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
