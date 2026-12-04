@@ -397,3 +397,163 @@ Nothing was run.
 3. **The series report** files each run's start and end by the clock, and whether the hold's wait is inside them; the full vitest run's too (its item 5).
 4. **At a bound** (its item 7): the run is stopped, recorded as void with what was running, and goes to the advisor.
 5. With these, Amendment 1 item 5's line that no series run starts before the advisor names the bounds is met. Nothing else in the form changes.
+
+## Amendment 3 — 2026-12-04 — the custodian's: the words after both form gates, by ADV-2026-12-04-05
+
+Both form gates failed at attempt 1, on words by their own account (`state/consults/gates/2026-12-04-shell-filter-panel-says-applied-after-a-refused-reopen-form-gate-architect.md`, gate-log row 982; `state/consults/gates/2026-12-04-shell-filter-panel-says-applied-after-a-refused-reopen-form-gate-reviewer.md`, row 983). ADV-2026-12-04-05 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-05-the-filter-panel-forms-words-the-tables-request-out-the-panel-line-to-the-map-the-ceilings-both-gates-again.md`) settles which words land, and its items govern. Each Old below stands once in the form above this amendment, counted by script; each New replaces its Old. Each gate's Old and New are taken by script from its filed report, below its rule; the advisor's two fences are taken from the ruling's file. Nothing here is the human's wording.
+
+1. **The Table's request is out of the claim** (its item 1). The Table tab's first scope, Colour by's wait for it and the export's scope read the view's filter and are left as they are (§1, left out 4). This is words, not design.
+2. **The claim, its mirror and §2.4's note** (its item 2): the architect's F1, its three pairs. The third New ends with the advisor's sentence, appended after its last sentence. The reviewer's C-2 is met by them.
+3. **The panel's line** (its item 3): the fence of ADV-2026-12-04-01 item 4 is replaced by the advisor's, and the rest of that item stands. §2.3's source for the string is now ADV-2026-12-04-05 item 3's fence. Each test's expected text, E-REFUSED and the P6 row follow the new string. `.filter-active`'s text does not change.
+4. **The doc comments in `applyFilter`'s region** are inside change A, on the terms of ADV-2026-12-04-02 item 1 (its item 4): the architect's F3, whole; and the reviewer's C-1 bullet, which governs what the doc of `getActiveFilter` says. The text of the `filter-recovery-failed` log line is not changed.
+5. **§0's writers of the view's filter** (its item 5): the architect's F2. The reviewer's D-2 is met by it.
+6. **The findings one gate alone gives** (its item 6): the architect's F4; the reviewer's D-1, D-3 and D-4. D-4's figures: the `reopen` run that observes M1 is bounded at 20 minutes (ADV-2026-12-04-03 item 2), and the focused run that records the tests' red at 10 minutes.
+7. **The ceilings** (its item 7, the reviewer's D-5): @@CEIL-UNIT, for `frontends/shell/src/App.reopenNotApplied.test.tsx`, is 600 in place of 450; @@CEIL-TOTAL is 802 in place of 650, the sum of §7's per-path ceilings with that figure. Amendment 1 item 3's other figures stand. Both are declared before code; beyond them the overrun is class 8, as the form says.
+8. **Next** (its item 9): both gates again, attempt 2, side by side. Each reads the amended places, the string wherever the form has it, the claim against the request sites, and the three posture sentences. No code before both pass. A place where the two differ again goes to the advisor.
+
+### The pairs
+
+**2a. The claim (§1), the architect's F1, pair 1.** Old:
+
+````text
+After the change, the Filter section shows "Applied: {predicate}" only for a filter that a request carried to an issued outcome in this admission.
+````
+
+New:
+
+````text
+After the change, the Filter section shows "Applied: {predicate}" only for a filter that a map request (one of §2.4's sites B1 to B5 and C1 to C4, or an Apply's, Clear's or card change's own request) carried to an issued outcome in this admission. A Table or Colour by request (§2.4's note) is not a map request: its issued outcome changes neither line (left out 4).
+````
+
+**2b. The mirror (§5), the architect's F1, pair 2.** Old:
+
+````text
+- **Mirror:** a reachable state shows the not-applied line for a filter whose request was issued.
+````
+
+New:
+
+````text
+- **Mirror:** a reachable state shows the not-applied line for a filter whose map request (§1) was issued.
+````
+
+**2c. §2.4's note, the architect's F1, pair 3, with the advisor's sentence at its end.** Old:
+
+````text
+An Apply's own primary request carries a new `Filter` object, not the ref's, so it is not in the table. Its issued outcome clears the mark through 2.5 (b).
+````
+
+New:
+
+````text
+An Apply's own primary request carries a new `Filter` object, not the ref's, so it is not in the table. Its issued outcome clears the mark through 2.5 (b). Two further sites, in both arms, send the view's filter, which in the filter-only branch is the marked object and in the card branch an object with the same predicate: the Table tab's first scope (`TableTab`'s effect, `source.start(viewFilter)`, through `TableSource.start`'s `viewportQuery`) and Colour by's wait for it (`StylePanel`'s `applyColourBy`, `waitForFirstScope`, which calls the same `start`). They are not map requests (§1); their issued outcome does not clear the mark, and the piece leaves them as they are (left out 4). The export's scope reads the view's filter too (`resolveScope`'s `filterAsApplied`); it is no map request, and what the export sends was not read for this form.
+````
+
+**3. The panel's line (§2.3's fence).** Old:
+
+````text
+Saved with the project, not applied: {predicate}
+````
+
+New:
+
+````text
+Saved with the project, not applied to the map: {predicate}
+````
+
+**4a. §2.6's sentence, the architect's F3.** Old:
+
+````text
+- `applyFilter`'s sentence at `App.tsx:353-355` (that the recovery's predicate minted once before and cannot be refused on filter grounds) is reworded to what is true after a reopen.
+````
+
+New:
+
+````text
+- `applyFilter`'s sentence at `App.tsx:353-355` (that the recovery's predicate minted once before and cannot be refused on filter grounds) is reworded, in comment lines alone (ADV-2026-12-04-02 item 1), to these words or the worker's own that keep each clause: "That recovery predicate is already-admitted (it minted once before), so it cannot itself be refused on filter grounds (design item 3's own claim), except after a reopen: `handleReopened` writes the saved filter into the ref before any request carries it, so until a request carrying that filter is issued or a filter change commits, the recovery sends a filter that was not issued before and can be refused, which the `catch` below logs as `filter-recovery-failed`." The rest of the sentence stays. In the same region, comment lines alone: `ApplyFilterDeps.getActiveFilter`'s doc names the ref's other writers (`commitFilterChange` for a card change, `handleAdmitted`, `handleReopened`), and the recovery paragraph's "last successfully-issued" is qualified by the reopen case. The `filter-recovery-failed` log text is left as it is (§9).
+````
+
+**4b. §2.6, the reviewer's C-1.** Old:
+
+````text
+- The comment at `:2025-2030` is checked, and changed only if it becomes untrue.
+````
+
+New:
+
+````text
+- The comment at `:2025-2030` is checked, and changed only if it becomes untrue.
+- The doc of `ApplyFilterDeps.getActiveFilter` in `App.tsx` (that the ref doubles as the last successfully-issued filter, since only `commitActiveFilter` writes it) is reworded to what holds by the code: `handleAdmitted`, `commitFilterChange` and `handleReopened` write the ref, and after a reopen it can hold a filter no request has issued. It is a region where comment lines alone change, on ADV-2026-12-04-02 item 1's terms.
+````
+
+**5. §0's writers, the architect's F2.** Old:
+
+````text
+and the admission's rebinding (`frontends/shell/src/workspace/workspaceState.ts:158`)
+````
+
+New:
+
+````text
+and the admission (`frontends/shell/src/workspace/workspaceState.ts`'s `admit`: a new view at `:134`, a rebinding at `:158`; each writes null)
+````
+
+**6a. §2.5 (a), the architect's F4.** Old:
+
+````text
+  - Candidate: a local wrapper around `session.reissueUnrestricted`, used both at `issueQueryRef` (`:1801`) and at the first look (`:1834`).
+````
+
+New:
+
+````text
+  - Candidate: a local wrapper around `session.reissueUnrestricted`, used both at `issueQueryRef` (`:1801`) and at the first look (`:1834`). It returns the session's own promise, as `issueViewportQuery` returns the manager's, and attaches its clearing `.then` (with a no-op rejection handler) beside it, so each caller's handlers and a rejection reach the caller as before.
+````
+
+**6b. §4's harness, the reviewer's D-1.** Old:
+
+````text
+- `App.reopen.test.tsx`'s client, dialog, log, events and canvas stand-ins (`:40-158`), with `openProject` answering from a queue;
+````
+
+New:
+
+````text
+- `App.reopen.test.tsx`'s client, dialog, log, events and canvas stand-ins (its `vi.mock` blocks for `./skp/client`, `./skp/dialog`, `./diagnostics/log`, `./skp/events` and `./canvas/WorkingCanvas`; not its `./streaming/viewportStreamManager` block, which answers every request issued and which §3's baseline stand-in replaces), with `openProject` answering from a queue;
+````
+
+**6c. T-R6's card change, the reviewer's D-3.** Old:
+
+````text
+With the first look held, a card change issued shows no not-applied line.
+````
+
+New:
+
+````text
+With the first look held, a card change that leaves an enabled card (a second card added through the bar), issued, gives "Applied: " + the cards' combination, and no not-applied line.
+````
+
+**6d. The M1 run, the reviewer's D-4, pair 1.** Old:
+
+````text
+   - **M1:** one `reopen` run on a tree that carries M1, recorded in the series report.
+````
+
+New:
+
+````text
+   - **M1:** one `reopen` run on a tree that carries M1, recorded in the series report, under @@BOUND-reopen.
+````
+
+**6e. The focused run, the reviewer's D-4, pair 2.** Old:
+
+````text
+The tests land in a commit before the change, and their red there is recorded by the focused run.
+````
+
+New:
+
+````text
+The tests land in a commit before the change, and their red there is recorded by the focused run, under the bound the advisor names for it.
+````
