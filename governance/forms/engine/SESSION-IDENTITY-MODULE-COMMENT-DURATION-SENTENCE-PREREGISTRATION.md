@@ -233,3 +233,17 @@ Each fact is read from `engine/tests/session_identity.rs` at e73805ff, the branc
 
   It waits until main's runs at e73805ff and at PR 387's closing-records commit have been read (ADV-2026-12-04-33 item 7, paraphrase).
 - **The posture:** the gate gives the posture's three sentences (ADV-2026-11-29-06 item 2). This form does not draft them.
+
+## Amendment 1 — 2026-12-04 — the custodian's: the gate; the gate's D1 and D2 by reference; no run on this machine; the CI jobs that ran the file's tests; main's runs; the merge request
+
+*References only. Nothing above is edited.*
+
+1. **The gate:** the reviewer alone, PASS WITH NOTES at `b7a6b7413613b1ac5a4f15c9576adc80ab1dce39`, report `state/consults/gates/2026-12-04-session-identity-module-comment-duration-sentence-gate-at-b7a6b741-reviewer.md`, gate-log row 998.
+2. **D1 and D2, words only, by reference:** §1 F4's count of the expect calls that carry the engine's error, outside the messages, is corrected by the gate's finding D1; §1 F3's count of the doc comments that name the helper is corrected by its finding D2. Each finding stands as the correction. The count of messages that insert a value at run time, 19, is confirmed by the gate's Check 1 (F4), and the seven lines' truth does not change (its Check 4).
+3. **No run on this machine and no mutation** (§3). The worker ran the format check and verify-cites only; the gate ran the format check again (exit 0) and checked the text by script (its Check 3). By the facts script (ADV-2026-11-26-02), the worker's run made 2 Edit calls and 4 Write calls; its report names one Edit, two files written and no departure, and its folder holds those two files. The facts do not show which calls failed or were repeated. The bytes are the form's (the gate's Check 3), so the difference changes no fact of the change; it is named in the merge request.
+4. **The CI jobs that ran the file's tests,** each at the head, each with a runner, each completed with success; each job's log shows every one of the file's 18 tests passing once and none failing:
+   - the push run 47403491673: `cargo test --workspace (windows-latest)`, job 145287861896; `L1 portable correctness · cargo test --workspace (ubuntu-24.04)`, job 145287862501; `L1 portable correctness · cargo test --workspace (macos-latest)`, job 145287862654.
+   - the pull_request run 47403720812: `cargo test --workspace (windows-latest)`, job 145288646648; `L1 portable correctness · cargo test --workspace (ubuntu-24.04)`, job 145288646081; `L1 portable correctness · cargo test --workspace (macos-latest)`, job 145288646572.
+   The format job `cargo fmt --check (workspace and src-tauri)`, job 145288644819 of the pull_request run 47403720755, succeeded. All 7 pull_request runs at the head completed with success.
+5. **Main** (ADV-2026-12-04-33 item 7): its 7 runs at `e73805ff28572328ab84002ba781249a6f9a566d` (PR 387's merge, its macOS job among them), its 4 runs at `8e27d4225556f1f32cb4a4f1950900fc7b6e5a4b` (PR 387's closing records) and its 4 runs at `73dd8c5014c9040eccf6570946ac6363fb40cc16`, the commit the branch was cut from, completed with success.
+6. **Next:** the merge request to the advisor (ADV-2026-12-04-33 items 5 and 7), naming `73dd8c50` as the commit of main the branch was cut from, the gate, and the six jobs of item 4.
