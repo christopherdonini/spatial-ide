@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b32e3bd63cca39ebdd72a4a9d289a41e580be657836306fa9e3e56ae1fccd425`) at `2026-12-04T15:07:33.831Z`.
+Generated from `PLAN.yaml` (sha256 `c804d7a51f7010ae234595d1c35bac7c9b51e7c2148afa8720f865121abbea5a`) at `2026-12-04T15:33:27.870Z`.
 
 ## 1. Next
 
@@ -55,7 +55,6 @@ Generated from `PLAN.yaml` (sha256 `b32e3bd63cca39ebdd72a4a9d289a41e580be6578363
 - **windows-case-fold-non-ascii** — The audit case policy on Windows folds non-ASCII letters as NTFS does, so a profile path differing only in non-ASCII case cannot escape the user-home redaction (wave 3's 1c-2 correction, S2, code-path-only) — evidence: branch `cut/windows-case-fold-non-ascii`
 - **b2-piece-1c-save-and-reopen** — B2 piece 1c -- Save project (linked) and reopen: the project's identity, the project file, the changed-file notice and the saved-here mark (step 3, the recovery offer after a crash, split to b2-piece-1c-step-3-recovery-offer on 2026-11-16) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **record-step-style-match-widening** — record_step admits a style.set match value on fillColor, with the step's dependencies naming the match column and its type (milestone 4's OPEN-4 (A′)), carried in piece 1c's step 1 by class 9 (the 1c form's Amendment 7) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
-- **kernel-audit-log-relative-override-refusal-test** — A kernel test that pins resolve_log_path's refusal of a relative SPATIAL_IDE_AUDIT_LOG, an empty one included (S3, the kernel lane's queue) — evidence: branch `cut/kernel-audit-log-relative-override-refusal-test`
 - **recovery-candidate-check-reads-this-runs-record-as-locked** — The candidate check, in a start's dedupe and in Recover's twin check, does not look at this run's names, and reads a project's record that this run holds as locked: which sequences of ordinary use reach it, what Recover should answer, and where it is corrected (ADV-2026-12-01-11 item 8) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **identity-declaration-route-for-session-tier** — The app offers no way to declare an identity column for a file that opened on the session tier (no id column): the declaration form appears only when identity is refused — evidence: branch `cut/identity-declaration-route-for-session-tier`
 - **text-id-opens-for-the-session-by-row-position** — A file whose own id column is text is refused, and can open only if it holds a unique 64-bit integer column; the identity form offers, by the user choice, to open it for this session only, identified by row position (the human, 2026-11-23) — evidence: branch `cut/text-id-opens-for-the-session-by-row-position`

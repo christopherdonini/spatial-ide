@@ -95,3 +95,9 @@ Committed before any change, per the short-form discipline; append-only once com
 6. **Items, no work now:** the second part's three (the bare server name, ADV-2026-12-04-24 item 2; and the two of ADV-2026-12-04-27 item 4) on the PLAN node `e2e-harness-scratch-store-follow-ups`; the harness item of ADV-2026-12-04-27 item 5 on the PLAN node `e2e-publish-verify-bundle-in-the-series-build`, S4, no slot.
 7. **The closing records,** by literal paths, as logged at 2026-12-04T13:09:53Z (date -u, the hold note): the worktree D:/wt/fu1, with its branch kept at its head; the build folder D:/wt-targets/fu1-target; the data folders D:/wt-data/fu1 and D:/wt-data/fu1-narrow.
 8. **The node stays in progress** for its second part, behind the order; its evidence names this part's branch, kept at its head, until the second part opens its own. Main's runs at this records commit go to the advisor before its next merge (ADV-2026-12-04-27 item 2).
+
+## Amendment 4 — 2026-12-04 — the custodian's: one reference line for §4's limit on the Rust side
+
+*References only. Nothing above is edited.*
+
+1. **§4's limit on the Rust side** (ADV-2026-12-04-28 item 8; ADV-2026-12-04-29 item 4): for the rows of the kernel test's table, Rust's answers now stand on runs of Rust, on this machine and in CI, and the bare server name is refused by Rust where (c)'s helper takes it as absolute: observed, no longer a prediction (`governance/forms/kernel/AUDIT-LOG-RELATIVE-OVERRIDE-REFUSAL-TEST-PREREGISTRATION.md`, Amendments 1 and 2; PR 385, merged as `04fd30a8bdd8f5c58ecacc2df8bb2d2b96e5ed76`).
