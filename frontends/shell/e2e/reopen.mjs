@@ -17,6 +17,11 @@
 // A row that is not there by its bound fails the step by name; the close reads and R6 name the form's stop 13. Every bound below is a harness bound, never a claim about how long anything takes (ADR-018).
 //
 // RECORDED MUTATIONS: entries are added by the commit that observes them.
+//
+// M1: `FilterPanel` renders the Applied line whenever `appliedFilter` is not null, ignoring the new prop: in `src/filter/FilterPanel.tsx`, `notAppliedToMap ? (` becomes `false ? (`.
+//   Expected, by the form's row: E-REFUSED fails on `.filter-active` present. The step checks the not-applied line first, and under M1 that line is absent, so the step fails there.
+//   Observed (run M1 at e36c127f8fd5e7fd3b668bffa10c2db2871f88ae, exit 1):
+//   [E-REFUSED] FAIL (10915ms): E-REFUSED: the not-applied line reads null, expected "Saved with the project, not applied to the map: \"zone_gone\" = 'residential'"
 
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -32,6 +37,7 @@ const FOLDER_Q = mk("q");
 const FOLDER_P2 = mk("p2");
 const FOLDER_C = mk("changed");
 const FOLDER_SPARE = mk("spare");
+const FOLDER_R = mk("refused");
 const DATA_DIR = mk("data");
 process.env.LOCALAPPDATA = SCRATCH;
 
@@ -48,6 +54,8 @@ const BAR = ".command-input";
 const MOUNT_READY_TIMEOUT_MS = 90_000;
 const CLAUSE_A = `"zone" = 'residential'`;
 const CLAUSE_C = `"zone" <> 'residential'`;
+/** E-REFUSED's edit of the saved clause: a column that `filter-zoned.parquet` lacks. */
+const CLAUSE_GONE = `"zone_gone" = 'residential'`;
 const SET_COLOUR = "#112233";
 const POSE = { x: 2_600_900 + 1 / 3, y: 1_200_900 + 2 / 7, zoom: -1 + 1 / 7 };
 const HOOKS = ["openPath", "e2eSaveProjectToFolder", "e2eOpenProjectFolder", "e2eRelinkFile", "e2eReadWorkspace", "e2eSetViewState"];
@@ -56,7 +64,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function dropFolders() {
-  for (const path of [FOLDER_P, FOLDER_Q, FOLDER_P2, FOLDER_C, FOLDER_SPARE, DATA_DIR, SCRATCH]) {
+  for (const path of [FOLDER_P, FOLDER_Q, FOLDER_P2, FOLDER_C, FOLDER_SPARE, FOLDER_R, DATA_DIR, SCRATCH]) {
     try {
       rmSync(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
     } catch (e) {
@@ -370,6 +378,58 @@ async function stepChanged(page, consoleHandle) {
   return `F4's predecessor handle closed (${ring}); F4 (F1 with its mtime 60 s later) opened; the notice names mtime alone: ${JSON.stringify(notices)}`;
 }
 
+/** `FilterPanel`'s not-applied line: ADV-2026-12-04-05 item 3's string, then the predicate the view holds. */
+const notAppliedLine = (predicate) => `Saved with the project, not applied to the map: ${predicate}`;
+
+/**
+ * E-REFUSED (SHELL-FILTER-PANEL-SAYS-APPLIED-AFTER-A-REFUSED-REOPEN-PREREGISTRATION.md §3's route 1): a saved project whose one clause names a column the data lacks is reopened. The
+ * file is edited by bytes, in its own folder on the suite's own store; the reopen is admitted, its first look is refused as `skp.filter_unknown_column`, and the panel says the saved
+ * filter was not applied, with no Applied line. Clear then shows neither line and the map draws. The card's text and switch are recorded in the note and not asserted.
+ */
+async function stepRefused(page, consoleHandle) {
+  // R2 leaves the inspector's Style tab selected, and the layout hides the Layer tab's panel, where the filter input is, while another tab is selected; an open or a reopen does not change the tab.
+  await page.click("#inspector-tab-layer");
+  const data = join(FOLDER_R, "parcels.parquet");
+  copyFileSync(FIXTURE, data);
+  await openFile(page, consoleHandle, data, "the copy in folder R");
+  await page.fill("input.filter-predicate", CLAUSE_A);
+  await page.click("button.filter-apply");
+  await expectCards(page, [CLAUSE_A], ["true"], CLAUSE_A);
+  expectAnswer(await hookSave(page, FOLDER_R), "asked", "the first e2eSaveProjectToFolder");
+  // As `stepChanged` does: another file is opened and the close of R's handle is seen, so that the window's open no longer holds the project's lock.
+  const known = closedTexts(await readConsole(page));
+  let closed;
+  await openFile(page, consoleHandle, FIXTURE, "another file", async () => { closed = await waitClosed(page, known, "R's handle"); });
+  const ring = `${closed.label}; the close_dataset row has ${closed.rows.length - 1 - closed.fresh.index} entries after it`;
+  // The clause's JSON-escaped text is replaced by bytes, never by re-serialising. It must stand in exactly two places: `workspace.filter.predicate` and `workspace.clauses[0].text`.
+  const file = join(FOLDER_R, "project.spatial");
+  const from = JSON.stringify(CLAUSE_A).slice(1, -1);
+  const to = JSON.stringify(CLAUSE_GONE).slice(1, -1);
+  const text = readFileSync(file).toString("latin1");
+  const places = text.split(from).length - 1;
+  if (places !== 2) throw new Error(`${file} holds the clause ${from} in ${places} places, expected exactly 2 (workspace.filter.predicate and workspace.clauses[0].text)`);
+  writeFileSync(file, Buffer.from(text.split(from).join(to), "latin1"));
+  const edited = readFile(FOLDER_R).workspace;
+  if (edited.filter?.predicate !== CLAUSE_GONE || !same(edited.clauses.map((c) => c.text), [CLAUSE_GONE])) throw new Error(`the edited file's workspace reads ${JSON.stringify(edited)}, expected ${CLAUSE_GONE} in its filter and its one clause`);
+  expectAnswer(await hookOpen(page, FOLDER_R), "admitted", "the reopen of R");
+  const code = await waitFor(
+    "the first look's refusal in the canvas strip",
+    () => page.evaluate(() => document.querySelector(".canvas-refusal .admission-refusal-code")?.textContent ?? null),
+    (c) => c !== null,
+    60_000
+  );
+  if (code !== "skp.filter_unknown_column") throw new Error(`the strip's code reads ${code}, expected skp.filter_unknown_column`);
+  const lines = () => page.evaluate(() => ({ notApplied: document.querySelector(".filter-not-applied")?.textContent ?? null, applied: document.querySelector(".filter-active")?.textContent ?? null }));
+  const shown = await lines();
+  if (shown.notApplied !== notAppliedLine(CLAUSE_GONE)) throw new Error(`the not-applied line reads ${JSON.stringify(shown.notApplied)}, expected ${JSON.stringify(notAppliedLine(CLAUSE_GONE))}`);
+  if (shown.applied !== null) throw new Error(`the Applied line reads ${JSON.stringify(shown.applied)}, expected none`);
+  const cards = await readCards(page);
+  await page.click("button.filter-clear");
+  await waitFor("neither line after Clear", lines, (l) => l.notApplied === null && l.applied === null, 30_000);
+  const pixels = await waitFor("non-background pixels after Clear", () => page.evaluate(async () => (await window.__SPATIAL_E2E__.capturePixels([])).nonBackgroundCount), (n) => n > 0, 60_000, 500);
+  return `R's handle closed (${ring}); ${CLAUSE_A} became ${CLAUSE_GONE} in the file's two places; the reopen was admitted; the strip's code ${code}; the not-applied line read ${JSON.stringify(shown.notApplied)} and no Applied line; the card read ${JSON.stringify(cards.texts)}, switch ${cards.on.join()}; after Clear neither line, and ${pixels} non-background pixels`;
+}
+
 async function main() {
   const watchdog = setTimeout(() => {
     console.error("reopen: SPATIAL_E2E_DEADLINE_MS (default 1200000) exceeded -- presumed hung, failing loudly");
@@ -383,7 +443,7 @@ async function main() {
     dropFolders();
     return;
   }
-  console.log(`reopen: the store for this run is ${SCRATCH}; the folders are ${[FOLDER_P, FOLDER_Q, FOLDER_P2, FOLDER_C, FOLDER_SPARE, DATA_DIR].join(", ")}`);
+  console.log(`reopen: the store for this run is ${SCRATCH}; the folders are ${[FOLDER_P, FOLDER_Q, FOLDER_P2, FOLDER_C, FOLDER_SPARE, FOLDER_R, DATA_DIR].join(", ")}`);
   let session;
   try {
     session = await attachOrLaunch();
@@ -440,7 +500,8 @@ async function main() {
       (await runStep("R7", 120_000, () => stepR7(page, ctx))) &&
       (await runStep("R8", 240_000, () => stepR8(page, consoleHandle, ctx))) &&
       (await runStep("R9", 400_000, () => stepR9(page, consoleHandle))) &&
-      (await runStep("E-CHANGED", 300_000, () => stepChanged(page, consoleHandle)));
+      (await runStep("E-CHANGED", 300_000, () => stepChanged(page, consoleHandle))) &&
+      (await runStep("E-REFUSED", 300_000, () => stepRefused(page, consoleHandle)));
     console.log("\n== Summary ==");
     for (const r of results) console.log(`${r.id.padEnd(9)}  ${r.status.padEnd(6)}  ${r.note}`);
     process.exitCode = results.some((r) => r.status === "FAIL") || !ok ? 1 : 0;
