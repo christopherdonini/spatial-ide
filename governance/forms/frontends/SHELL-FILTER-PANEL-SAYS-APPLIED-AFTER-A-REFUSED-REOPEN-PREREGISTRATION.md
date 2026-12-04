@@ -699,3 +699,8 @@ New:
 1. **The two commits** (ADV-2026-12-04-16 item 2): 94fcea7485e0446406a9fbad9735be532e705966 (M1's entry) and efb93707f2217f026de0ee79920a4a6fe4f870a0 (item 85), by one worker; its report: `state/consults/2026-12-04-shell-filter-panel-says-applied-after-a-refused-reopen-m1-entry-and-item-85-commits-worker-report.md`.
 2. **The reviewer's build gate** (§10 item 6) at efb93707: PASS WITH NOTES (gate-log row 991): `state/consults/gates/2026-12-04-shell-filter-panel-says-applied-after-a-refused-reopen-build-gate-at-efb93707-reviewer.md`.
 3. **Its D-1** went to the advisor; the merge request waits for the ruling. **Its D-2** is met by reference in the closing amendment.
+
+## Amendment 12 — 2026-12-04 — the custodian's: ADV-2026-12-04-17 and the D-1 commit
+
+1. **ADV-2026-12-04-17** (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-17-the-filter-panel-item-85-seventh-matter-clause-the-reviewers-new-one-more-commit-the-pr-at-its-head.md`; its source 2376 bytes, sha256 a10d826f19df70444a2712c490e4ce7ed5c3fcf23af1b88a9f9789c60d26437a): its items govern. The fence of ADV-2026-12-04-11 item 7 is amended as its item 1 gives it.
+2. **The D-1 commit:** d74775851bb99978b21f7de54c0a68f27238753f, `KNOWN-LIMITATIONS.md` alone, by a worker; its report: `state/consults/2026-12-04-shell-filter-panel-says-applied-after-a-refused-reopen-item-85-d1-commit-worker-report.md`. It is the head the pull request is opened at.
