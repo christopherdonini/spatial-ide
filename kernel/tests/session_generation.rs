@@ -15,8 +15,11 @@
 //! doc comment. It does not score G-A2 either: it asserts the kernel's refusal, not an owner's
 //! consequence.
 //!
-//! No duration, no rate and no performance word appears in this file (ADR-018; A6). The
-//! concurrency test asserts a *count*, never a time.
+//! No test in this file asserts a duration, a rate or a performance figure, and no assertion's
+//! message carries a performance word (ADR-018; A6). The concurrency test asserts a *count*, never
+//! a time. The file uses `std::time` in one place: `touch_modification_time` sets a file's
+//! modification time 120 seconds past the present, so that the source reads as changed. No test
+//! measures that span or waits for it.
 //!
 //! **`SOURCE-WATCHER-PREREGISTRATION.md` §2b's Amendment 1 update.** `mint_for_open` now takes the
 //! `SessionRef` `open_dataset` mints (here, a bare `SessionRef::mint()` — these tests exercise the
