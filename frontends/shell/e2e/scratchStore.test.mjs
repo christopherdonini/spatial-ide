@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
-import { OWN_STORE_WORD, STARTER_STORE_WORD, attachNote, attachRefusal, launchEnv, resolveAuditLogPath, startedSuiteEnv, storeForLaunch } from "./lib.mjs";
+import { OWN_STORE_WORD, STARTER_STORE_WORD, attachNote, attachRefusal, isAbsoluteFor, launchEnv, resolveAuditLogPath, secondAppEnv, startedSuiteEnv, storeForLaunch } from "./lib.mjs";
 
 const OWN = "C:\\Users\\someone\\AppData\\Local";
 const base = mkdtempSync(join(tmpdir(), "spatial-scratch-test-"));
@@ -127,10 +127,80 @@ test("another_platforms_variable_is_not_read", () => {
   throwsNaming("win32", { HOME: "C:\\h", XDG_DATA_HOME: "C:\\x" }, ["LOCALAPPDATA"]);
 });
 
-test("the_audit_log_override_comes_first_unchanged_and_empty_is_not_taken", () => {
-  for (const platform of ["win32", "darwin", "linux"]) {
-    assert.equal(resolveAuditLogPath(platform, { SPATIAL_IDE_AUDIT_LOG: "rel/x.jsonl" }), "rel/x.jsonl");
-    throwsNaming(platform, { SPATIAL_IDE_AUDIT_LOG: "" }, []);
+test("the_audit_log_override_comes_first_when_absolute_and_is_refused_otherwise", () => {
+  for (const [platform, abs] of [["win32", "C:\\o.jsonl"], ["darwin", "/o.jsonl"], ["linux", "/o.jsonl"]]) {
+    assert.equal(resolveAuditLogPath(platform, { SPATIAL_IDE_AUDIT_LOG: abs }), abs);
+    for (const bad of ["rel/x.jsonl", ""]) throwsNaming(platform, { SPATIAL_IDE_AUDIT_LOG: bad, LOCALAPPDATA: "C:\\L", HOME: "/h" }, ["SPATIAL_IDE_AUDIT_LOG"]);
   }
   assert.equal(resolveAuditLogPath("linux", { SPATIAL_IDE_AUDIT_LOG: "/o.jsonl", HOME: "/h" }), "/o.jsonl");
+});
+
+const NOT_USABLE = "spatial-e2e-inherited-LOCALAPPDATA-not-usable";
+const EMPTY = "spatial-e2e-inherited-SPATIAL_IDE_AUDIT_LOG-empty";
+const OVR = "SPATIAL_IDE_AUDIT_LOG";
+const UNC = "\\\\srv\\share\\l";
+const LONG = "\\\\?\\C:\\l";
+const ROWS = [["C:\\l", true], ["\\l", false], ["/l", false], ["C:l", false], [UNC, true], [LONG, true], ["", false]]; // the rows of the audit-log gate's check 5
+const fresh = (platform, env) => launchEnv(env, { tmp: base, platform });
+
+test("the_win32_helper_takes_a_drive_with_a_root_and_a_unc_path_not_a_root_alone_nor_a_drive_alone", () => {
+  for (const [v, ok] of ROWS) assert.equal(isAbsoluteFor("win32", v), ok, JSON.stringify(v));
+  assert.equal(isAbsoluteFor("win32", "C:/l"), true);
+  assert.equal(isAbsoluteFor("win32", undefined), false);
+  assert.equal(isAbsoluteFor("linux", "/x"), true);
+  assert.equal(isAbsoluteFor("linux", "x"), false);
+  assert.equal(isAbsoluteFor("darwin", ""), false);
+});
+
+test("each_row_goes_through_the_resolver_as_the_data_folder_as_the_override_and_through_a_fresh_launch", () => {
+  for (const [v, ok] of ROWS) {
+    const file = ok ? `${v}\\spatial-ide\\audit\\publish.jsonl` : null;
+    if (ok) assert.equal(resolveAuditLogPath("win32", { LOCALAPPDATA: v }), file);
+    else throwsNaming("win32", { LOCALAPPDATA: v }, ["LOCALAPPDATA"]);
+    if (ok) assert.equal(resolveAuditLogPath("win32", { [OVR]: v }), v);
+    else throwsNaming("win32", { [OVR]: v }, [OVR]);
+    assert.equal(fresh("win32", { LOCALAPPDATA: v })[OVR], file ?? NOT_USABLE, JSON.stringify(v));
+  }
+});
+
+test("a_fresh_store_on_win32_with_a_data_folder_not_usable_gets_the_fixed_value_that_the_resolver_refuses", () => {
+  for (const bad of ["", "rel\\dir", "\\x"]) {
+    const env = { LOCALAPPDATA: bad };
+    const child = fresh("win32", env);
+    assert.equal(child[OVR], NOT_USABLE);
+    throwsNaming("win32", env, ["LOCALAPPDATA"]);
+    throwsNaming("win32", child, [OVR]);
+  }
+  assert.equal(fresh("win32", {})[OVR], NOT_USABLE); // none inherited at all: the same case
+});
+
+test("an_inherited_empty_override_gets_its_fixed_value_on_win32_on_each_kind_of_store_and_is_carried_elsewhere", () => {
+  const kept = join(base, "spatial-kept-store");
+  const envs = [{ LOCALAPPDATA: OWN, [OWN_STORE_WORD]: "1", [OVR]: "" }, { LOCALAPPDATA: kept, [OVR]: "" }, { LOCALAPPDATA: OWN, [OVR]: "" }];
+  for (const env of envs) {
+    const child = fresh("win32", env);
+    assert.equal(child[OVR], EMPTY);
+    throwsNaming("win32", env, [OVR]);
+    throwsNaming("win32", child, [OVR]);
+    for (const platform of ["darwin", "linux"]) assert.equal(fresh(platform, env)[OVR], "");
+  }
+});
+
+test("off_win32_a_fresh_store_sets_no_override", () => {
+  for (const platform of ["darwin", "linux"]) assert.equal(OVR in fresh(platform, { LOCALAPPDATA: "/l" }), false);
+});
+
+test("a_non_empty_inherited_override_is_passed_through_on_win32", () => {
+  for (const set of ["C:\\o.jsonl", "rel.jsonl"]) assert.equal(fresh("win32", { LOCALAPPDATA: OWN, [OVR]: set })[OVR], set);
+});
+
+test("the_second_app_carries_the_first_apps_store_and_override_exactly", () => {
+  const env = { KEEP: "x", LOCALAPPDATA: OWN, [OVR]: "C:\\mine.jsonl", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--a" };
+  const before = { ...env };
+  assert.deepEqual(secondAppEnv(env, "D:\\wv", { store: "S", audit: "C:\\a.jsonl" }), { KEEP: "x", LOCALAPPDATA: "S", [OVR]: "C:\\a.jsonl", WEBVIEW2_USER_DATA_FOLDER: "D:\\wv" });
+  assert.deepEqual(secondAppEnv(env, "D:\\wv", { store: "S", audit: undefined }), { KEEP: "x", LOCALAPPDATA: "S", WEBVIEW2_USER_DATA_FOLDER: "D:\\wv" });
+  assert.deepEqual(secondAppEnv(env, "D:\\wv", null), { KEEP: "x", LOCALAPPDATA: OWN, [OVR]: "C:\\mine.jsonl", WEBVIEW2_USER_DATA_FOLDER: "D:\\wv" }); // no launch: as before
+  assert.deepEqual(env, before);
+  const src = readFileSync(new URL("./lib.mjs", import.meta.url), "utf8"); // attachSecondApp builds B's environment through it
+  assert.equal(src.match(/const env = secondAppEnv\(process\.env, dataFolder, launched\);/g)?.length, 1);
 });

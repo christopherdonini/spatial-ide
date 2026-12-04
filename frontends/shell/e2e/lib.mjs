@@ -28,7 +28,7 @@ import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, isAbsolute, join, posix, win32 } from "node:path";
+import { basename, dirname, join, posix, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const CDP_PORT = Number(process.env.SPATIAL_E2E_CDP_PORT ?? 9223);
@@ -60,23 +60,43 @@ export function storeForLaunch(env, { tmp = tmpdir() } = {}) {
 export function attachRefusal(env) {
   return env[OWN_STORE_WORD] === "1" || env[STARTER_STORE_WORD] ? null : `an app is already listening on CDP port ${CDP_PORT}, and its store cannot be known; stop it, or set ${OWN_STORE_WORD}=1 to attach to it on its own store`;
 }
-// The environment a launcher gives the app: `env` with LOCALAPPDATA the chosen folder and, for a fresh store, SPATIAL_IDE_AUDIT_LOG the file main's app would use (below) (`env` itself is not changed, so the suites' reads of the session log, which Tauri puts under the user's own folder, stay where the app writes it).
+/** Whether `value` is an absolute path on `platform`. `win32`: a drive letter and colon followed by `\` or `/`, or two backslashes followed by a character that is not a separator (a UNC path, the long-path prefix included); not an empty value, not a root without a drive (`\x`, `/x`), not a drive without a root (`C:x`). Any other platform: a non-empty value that `path.posix.isAbsolute` takes. */
+export function isAbsoluteFor(platform, value) {
+  if (typeof value !== "string" || value === "") return false;
+  if (platform === "win32") return /^[A-Za-z]:[\\/]/.test(value) || /^\\\\[^\\/]/.test(value);
+  return posix.isAbsolute(value);
+}
+const AUDIT_EMPTY = "spatial-e2e-inherited-SPATIAL_IDE_AUDIT_LOG-empty"; // fixed relative values: the app refuses a publish on them, by name
+const AUDIT_NOT_USABLE = "spatial-e2e-inherited-LOCALAPPDATA-not-usable";
 let launchedStore = null;
+let launched = null; // what the last launch gave the child: its store and its SPATIAL_IDE_AUDIT_LOG (undefined when absent)
+/** The environment a launcher gives the app: `env` with LOCALAPPDATA the chosen folder (`env` itself is not changed, so the suites' reads of the session log, which Tauri puts under the user's own folder, stay where the app writes it). `opts.platform` (default `process.platform`) decides SPATIAL_IDE_AUDIT_LOG, on `win32` alone: an inherited override that is empty becomes `spatial-e2e-inherited-SPATIAL_IDE_AUDIT_LOG-empty`, on each kind of store; on a fresh store with none inherited, it is spatial-ide/audit/publish.jsonl under the inherited LOCALAPPDATA when `isAbsoluteFor` takes that as absolute (the file main's app would use, for each form of path scratchStore.test.mjs tests), else `spatial-e2e-inherited-LOCALAPPDATA-not-usable`; a non-empty inherited override is passed through. Both fixed values are relative, so the app refuses a publish on them. Off `win32` no override is set and the child carries the inherited one. Records the store and the override given, for `secondAppEnv`. */
 export function launchEnv(env = process.env, opts = {}) {
-  const { dir, kind } = storeForLaunch(env, opts);
+  const { platform = process.platform, ...storeOpts } = opts;
+  const { dir, kind } = storeForLaunch(env, storeOpts);
   launchedStore = dir ?? null;
   console.log(`e2e: the launched app's store is ${dir} (${kind})`);
   const child = { ...env };
   if (dir !== undefined) child.LOCALAPPDATA = dir; // never the string "undefined"
-  const own = env.LOCALAPPDATA;
-  if (kind === "fresh" && !env.SPATIAL_IDE_AUDIT_LOG && own && isAbsolute(own)) child.SPATIAL_IDE_AUDIT_LOG = join(own, "spatial-ide", "audit", "publish.jsonl"); // the audit log stays the file main's app resolves (kernel resolve_log_path); not set when `own` is not a non-empty absolute path, where main's app refuses a publish and this one logs it under the fresh store (README, "The store of a launched app")
+  if (platform === "win32") {
+    const inherited = env.SPATIAL_IDE_AUDIT_LOG;
+    const fresh = kind === "fresh" && inherited === undefined;
+    if (inherited === "") child.SPATIAL_IDE_AUDIT_LOG = AUDIT_EMPTY;
+    else if (fresh && isAbsoluteFor(platform, env.LOCALAPPDATA)) child.SPATIAL_IDE_AUDIT_LOG = win32.join(env.LOCALAPPDATA, "spatial-ide", "audit", "publish.jsonl");
+    else if (fresh) child.SPATIAL_IDE_AUDIT_LOG = AUDIT_NOT_USABLE;
+  }
+  launched = { store: dir, audit: child.SPATIAL_IDE_AUDIT_LOG };
   return child;
 }
-/** Where the audit log of a run is: SPATIAL_IDE_AUDIT_LOG when non-empty, returned as it is; else the data directory by the table of `engine/src/app_dirs.rs` (`win32`: LOCALAPPDATA; `darwin`: HOME with Library/Application Support; any other platform: XDG_DATA_HOME, else HOME with .local/share), a value counting only when non-empty and absolute, a variable the table does not name for the platform never read, joined with spatial-ide/audit/publish.jsonl as `kernel/src/permission/audit/log.rs` joins it. "Absolute" and the joins are `path.win32` for `win32` and `path.posix` otherwise, so every row is testable on Windows. When no row resolves it throws, naming the platform and the variables it read, and gives no fallback path. An empty or relative inherited LOCALAPPDATA on a fresh store is left to the node `e2e-harness-scratch-store-follow-ups`, and so are two cases where this function names a file and the app refuses the publish: a win32 value rooted without a drive (`\x`, `/x`), which `path.win32` takes as absolute and Rust's `Path::is_absolute` does not; and SPATIAL_IDE_AUDIT_LOG set but empty on the own or a kept store, which the kernel's `resolve_log_path` refuses as a relative override. */
+/** Where the audit log of a run is. SPATIAL_IDE_AUDIT_LOG, when present: returned as it is if `isAbsoluteFor` takes it, else this throws naming the variable (an empty one included). Otherwise the data directory by the table of `engine/src/app_dirs.rs` (`win32`: LOCALAPPDATA; `darwin`: HOME with Library/Application Support; any other platform: XDG_DATA_HOME, else HOME with .local/share), a value counting only when `isAbsoluteFor` takes it, a variable the table does not name for the platform never read, joined with spatial-ide/audit/publish.jsonl as `kernel/src/permission/audit/log.rs` joins it, by `path.win32` for `win32` and `path.posix` otherwise, so every row is testable on Windows. When no row resolves it throws, naming the platform and the variables it read, and gives no fallback path. */
 export function resolveAuditLogPath(platform = process.platform, env = process.env) {
-  if (env.SPATIAL_IDE_AUDIT_LOG) return env.SPATIAL_IDE_AUDIT_LOG;
+  const override = env.SPATIAL_IDE_AUDIT_LOG;
+  if (override !== undefined) {
+    if (isAbsoluteFor(platform, override)) return override;
+    throw new Error(`resolveAuditLogPath: SPATIAL_IDE_AUDIT_LOG is set to ${JSON.stringify(override)}, which is not an absolute path on ${platform}`);
+  }
   const p = platform === "win32" ? win32 : posix;
-  const usable = (name) => (env[name] && p.isAbsolute(env[name]) ? env[name] : null);
+  const usable = (name) => (isAbsoluteFor(platform, env[name]) ? env[name] : null);
   let dir = null;
   let read;
   if (platform === "win32") {
@@ -89,8 +109,20 @@ export function resolveAuditLogPath(platform = process.platform, env = process.e
     read = ["XDG_DATA_HOME", "HOME"];
     dir = usable("XDG_DATA_HOME") ?? (usable("HOME") ? p.join(usable("HOME"), ".local", "share") : null);
   }
-  if (dir === null) throw new Error(`resolveAuditLogPath: no absolute value for ${read.join(", ")} on ${platform}, and SPATIAL_IDE_AUDIT_LOG is unset or empty`);
+  if (dir === null) throw new Error(`resolveAuditLogPath: no absolute value for ${read.join(", ")} on ${platform}, and SPATIAL_IDE_AUDIT_LOG is unset`);
   return p.join(dir, "spatial-ide", "audit", "publish.jsonl");
+}
+/** App B's environment: `env`; when `launched` (what `launchEnv` last gave app A: `{ store, audit }`) is not null, A's store as LOCALAPPDATA (when A had one) and A's SPATIAL_IDE_AUDIT_LOG exactly, removed when A had none; then WEBVIEW2_USER_DATA_FOLDER, and no WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS. With `launched` null (an attach, no launch) `env` is unchanged but for those two. `env` is not changed. */
+export function secondAppEnv(env, dataFolder, launched) {
+  const b = { ...env };
+  if (launched !== null) {
+    if (launched.store !== undefined) b.LOCALAPPDATA = launched.store;
+    if (launched.audit === undefined) delete b.SPATIAL_IDE_AUDIT_LOG;
+    else b.SPATIAL_IDE_AUDIT_LOG = launched.audit;
+  }
+  b.WEBVIEW2_USER_DATA_FOLDER = dataFolder;
+  delete b.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
+  return b;
 }
 export function attachNote(env) {
   return env[STARTER_STORE_WORD] ? `e2e: attached to the starting suite's app on CDP port ${CDP_PORT}, its store is ${env[STARTER_STORE_WORD]}` : null;
@@ -397,8 +429,7 @@ export async function attachSecondApp(dataFolder, { exePath, timeoutMs = 120_000
 
   mkdirSync(OUT_DIR, { recursive: true });
   const logFd = openSync(join(OUT_DIR, "second-app.log"), "a");
-  const env = { ...process.env, ...(launchedStore ? { LOCALAPPDATA: launchedStore } : {}), WEBVIEW2_USER_DATA_FOLDER: dataFolder };
-  delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
+  const env = secondAppEnv(process.env, dataFolder, launched);
   const child = spawn(exe, [], { cwd: join(SHELL_DIR, "src-tauri"), shell: false, env, detached: true, windowsHide: true, stdio: ["ignore", logFd, logFd] });
   const spawnErrorPromise = new Promise((_resolve, reject) => {
     child.on("error", (err) => reject(new Error(`attachSecondApp: launcher failure: failed to spawn "${exe}": ${err.message} -- see e2e/out/second-app.log`)));
