@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-04T20:30:26.363Z",
-  "plan_hash": "99ebb096d37f604efac76389df0ecdacd08878aa2ada760ad5b37e481c5511a2",
+  "generated_at": "2026-12-04T20:50:18.949Z",
+  "plan_hash": "6d5d07e7e9a71dec6b054122fd6c3e0d415e4ee894079281fceae1830997260b",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -799,6 +799,28 @@
       },
       "summary": "RULED 2026-12-01 (ADV-2026-12-01-15; the recovery form's Amendment 58): way 1, on the recovery offer's branch, in a second pass before the port; the node closes with that pass, and its P6 items go to the P6 list. Before: READ FILED 2026-12-01 at `state/consults/gates/2026-12-01-recovery-candidate-check-reads-this-runs-record-as-locked-architect-read.md`: reached in ordinary use by one crash (a reopen of the project, a change and a save, then Recover on the start's entry) and, at a start's dedupe, by a page reload; the architect recommends way 1, the candidate check skipping this run's names read after the hex names; the three ruled words of ADV-2026-12-01-11 items 2 to 4 would change; to the advisor (its item 9). Before: OPENED S3 2026-12-01 by the advisor's ruling ADV-2026-12-01-11 item 8 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-11-recover-correction-the-words-in-three-places-the-twin-check-a-node-of-its-own.md): a finding of the architect's consult (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-kernel-part-architect-consult.md, its sections 3 and 4) on the recovery offer's own code, pre-existing, not the race, and not in recover's correction. First step: the architect's read, reading only: which sequences of ordinary use reach it (the ruling names one crash, a later open of the same data, a save and a click on the start's entry), what Recover should answer and how the kernel would know it, the files and whether one lies outside the form's list, and the same for the start's dedupe. Then to the advisor, who rules whether it is corrected on PR 370's branch before the piece's gates close or behind its merge with a KNOWN-LIMITATIONS sentence whose words are the advisor's; the grade is ruled again after the read. It may run beside the worker and holds nothing. Until it is ruled, the words of ADV-2026-12-01-11 items 2 to 4 say what the kernel does there. It carries for P6: the message of recoverable_record_locked and its comment in protocol/skp/src/v0/error.rs, and the page's guidance for that code (the recovery form's Amendment 56 item 8).",
       "evidence_label": "branch `cut/b2-piece-1c-step-3-recovery-offer`"
+    },
+    {
+      "id": "app-key-remount-unit-test",
+      "title": "A unit test that pins App's per-dataset key remount of WorkingCanvas: App.layout.test.tsx's stand-in records mounts per dataset prop value, so R1 passes with or without the key",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "in-progress",
+      "order": null,
+      "budget_minutes": 60,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": {
+        "branch": "cut/app-key-remount-unit-test"
+      },
+      "dates": {
+        "opened": "2026-10-11",
+        "done": null
+      },
+      "summary": "IN PROGRESS 2026-12-04 on its branch cut/app-key-remount-unit-test (PR 389, a draft): the worker's commit 364905b9 on main 18cda73e, one file, 33 lines added and 1 deleted against the budget of 40; the mutation observed and reverted, the head run with all 11 tests passing; the reviewer's gate next. FORM COMMITTED 2026-12-04 (governance/forms/frontends/APP-KEY-REMOUNT-UNIT-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-36 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-36-app-key-remount-unit-test-placed-graded-s3-it-goes-next.md) and ADV-2026-12-04-37 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-37-the-architects-open-point-the-shell-ci-log-has-one-pass-line-per-file-two-facts-more-the-form-may-commit.md): placed by the advisor under the delegation, S3, next; the five-line form and the reviewer alone, the architect drafting; one file, App.layout.test.tsx: the canvas stand-in also records each instance under a number its once-per-instance effect takes, and one new test asserts that a second open unmounts the first instance and mounts a second; one mutation, the key line dropped from the WorkingCanvas element of App.tsx, observed and reverted, never committed; a run at the head and one with the mutation, each in a shared hold with its bound; the merge request names the shell CI job with the file line of 11 tests. The architect's draft: state/drafts/2026-12-04-app-key-remount-unit-test-form-architect-draft.md. Before: PROPOSED 2026-10-11 by the human (state/directives/2026-10-11-open-11-a-piece-f-opens-ported-notices-required.md, item 2): piece f's architect found (its form's open question 5 and finding A) that no unit test pins App's per-dataset key remount of WorkingCanvas; the stand-in keys its record on the dataset prop, so R1 holds with or without the key, contrary to the sweep. A stand-in that records instance identity would close it; a new test, outside the docs lane. Stays proposed; the human grades and places it.",
+      "evidence_label": "branch `cut/app-key-remount-unit-test`"
     },
     {
       "id": "identity-declaration-route-for-session-tier",
@@ -1803,25 +1825,6 @@
         "done": null
       },
       "summary": "NOTE 2026-10-22 from #243's architect (state/consults/gates/2026-10-22-stale-assertion-messages-and-product-comments-gate1-architect.md): kin lines of the same class, frontends/shell/src/App.test.ts:1079 (App is mounted at :54-55), residencyStatus.ts:153, WorkingCanvas.tsx:593 and WorkingCanvas.test.ts:59, for this node's list when the human places it. Before: PROPOSED 2026-10-22 under the human's OPEN-3 (a) (state/directives/2026-10-22-away-until-monday-241-r1-on-5400-f7-a-milestone-4-1c-code-o0-b-docs-lane-ruled-i4-a.md) on frontends/shell/STALE-ASSERTION-MESSAGES-AND-PRODUCT-COMMENTS-PREREGISTRATION.md: the lines its OPEN-3 lists, from piece f's re-sweep and the architect's draft. Two are describe titles, so name changes with their own list evidence. The human places it."
-    },
-    {
-      "id": "app-key-remount-unit-test",
-      "title": "A unit test that pins App's per-dataset key remount of WorkingCanvas: App.layout.test.tsx's stand-in records mounts per dataset prop value, so R1 passes with or without the key",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "proposed",
-      "order": null,
-      "budget_minutes": 60,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-10-11",
-        "done": null
-      },
-      "summary": "FORM COMMITTED 2026-12-04 (governance/forms/frontends/APP-KEY-REMOUNT-UNIT-TEST-PREREGISTRATION.md), before any code, on ADV-2026-12-04-36 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-36-app-key-remount-unit-test-placed-graded-s3-it-goes-next.md) and ADV-2026-12-04-37 (state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-37-the-architects-open-point-the-shell-ci-log-has-one-pass-line-per-file-two-facts-more-the-form-may-commit.md): placed by the advisor under the delegation, S3, next; the five-line form and the reviewer alone, the architect drafting; one file, App.layout.test.tsx: the canvas stand-in also records each instance under a number its once-per-instance effect takes, and one new test asserts that a second open unmounts the first instance and mounts a second; one mutation, the key line dropped from the WorkingCanvas element of App.tsx, observed and reverted, never committed; a run at the head and one with the mutation, each in a shared hold with its bound; the merge request names the shell CI job with the file line of 11 tests. The architect's draft: state/drafts/2026-12-04-app-key-remount-unit-test-form-architect-draft.md. Before: PROPOSED 2026-10-11 by the human (state/directives/2026-10-11-open-11-a-piece-f-opens-ported-notices-required.md, item 2): piece f's architect found (its form's open question 5 and finding A) that no unit test pins App's per-dataset key remount of WorkingCanvas; the stand-in keys its record on the dataset prop, so R1 holds with or without the key, contrary to the sweep. A stand-in that records instance identity would close it; a new test, outside the docs lane. Stays proposed; the human grades and places it."
     },
     {
       "id": "filter-identity-alias-ambiguous-guidance-line-and-note",
