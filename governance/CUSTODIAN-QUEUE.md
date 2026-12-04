@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `c4b241b6c9931c01439f9b3e326b806183b24e62f997e515006ca5146d54ca91`) at `2026-12-04T03:34:11.842Z`.
+Generated from `PLAN.yaml` (sha256 `49eac4440fe23074385f6d2d6e2a4ed93edbc97d4a56a4d8b11d7b8c2e6d62fc`) at `2026-12-04T04:11:14.569Z`.
 
 ## 1. Next
 
@@ -14,13 +14,10 @@ Generated from `PLAN.yaml` (sha256 `c4b241b6c9931c01439f9b3e326b806183b24e62f997
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
 - **colour-by-refill-keeps-the-view** — A Colour-by on a new column while attributes are not held refills the map without fitting the camera again (its form decides the shape and may edit residency/) (lane `shell`, order null, budget 0 min)
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) (lane `shell`, order null, budget 60 min)
-- **e2e-launched-app-webview-data-folder** — Where a launched app's webview data lives for each kind of store in the e2e harness, when it is removed, and what a series then costs on C: (ADV-2026-12-01-06 item 5) (lane `shell`, order null, budget 60 min)
 - **recentre-stall-three-observations** — The re-centring stall report's three proposed observations (a timer around the layer build, deck's attribute-update counters, the render-trace layers line against the gap's edges), as one node behind the S1 fix (S3) (lane `shell`, order null, budget 90 min)
 - **shell-e2e-publish-audit-log-follows-app-dirs** — The shell end-to-end publish script resolves the audit log by the application-directory boundary table, every row, the Windows row included, a value counting only when non-empty and absolute (the reviewer O1 at port-2; filler entry 18) (lane `shell`, order null, budget 30 min)
-- **shell-filter-panel-says-applied-after-a-refused-reopen** — After a reopen whose first request is refused, the filter panel says Applied for the filter that request refused, and the refusal's strip comes back at each pan or zoom until the filter is cleared (ADV-2026-12-03-19 item 5, S3) (lane `shell`, order null, budget 60 min)
 - **shell-migration-milestone-5** — Shell migration, milestone 5 -- conditions, Problems and Jobs: one home for failures and running work (lane `shell`, order null, budget 0 min)
 - **shell-scale-display** — The scale display in the status bar: a bar of a round length in the CRS's unit, shown only for a metre dataset (milestone 3's OPEN-7, deferred) (lane `shell`, order null, budget 0 min)
-- **webview-series-debug-session-no-page-at-211ca157** — The webview node's series at 211ca157 stopped at debug-session: the app's page did not appear on localhost:5180 within the 60 s wait (a finding under the human's message of 2026-11-22; ADV-2026-12-04-09) (lane `shell`, order null, budget 60 min)
 - **advisor-session-merges-under-the-humans-rule** — The advisor session merges the custodian PRs that pass their gates, under the human rule of 2026-11-13, from their message advisor live: the merge request, the advisor merge check and verdict, the verdict filed as a consult, the revert PR after a red main, the two-hour fallback to the human; AUTONOMY section 9 and ruling 25 poll changed with it (the governance lane; S3 by the custodian) (lane `governance`, order null, budget 120 min)
 - **scripts-tests-remove-their-temp-folders** — The test suites under scripts/plan and scripts/evidence remove the temp folders they make (ADV-2026-12-03-09 item 3, S3) (lane `governance`, order null, budget 60 min)
 - **site-waiting-on-you-lists-open-questions** — The site's Waiting on you also lists an in-progress node carrying an open question for the human, set by the custodian when a running piece stops for the human's ruling and cleared when the human answers (lane `governance`, order null, budget 45 min)
@@ -72,6 +69,7 @@ Generated from `PLAN.yaml` (sha256 `c4b241b6c9931c01439f9b3e326b806183b24e62f997
 - **command-bar-enter-after-an-applied-result** — An Enter that lands after an applied filter result and before its render puts the applied text back in the command bar, can show the busy line with nothing pending, and leaves later presses refused (the held-Enter finding, ADV-2026-11-23-11 item 5) — evidence: branch `cut/command-bar-enter-after-applied`
 - **reload-ends-the-old-pages-opens** — A reload of the main window ends the old page opens, so the project the old page saved or reopened opens again with no lock refusal (finding B of Part AD; ADR-037) — evidence: branch `cut/reload-ends-the-old-pages-opens`
 - **a-second-save-is-announced** — A second save of the project is announced: its notice is a new element and carries the save time, and something true on the screen differs from the last save (finding A of Part AD) — evidence: branch `cut/a-second-save-is-announced`
+- **shell-filter-panel-says-applied-after-a-refused-reopen** — After a reopen whose first request is refused, the filter panel says Applied for the filter that request refused, and the refusal's strip comes back at each pan or zoom until the filter is cleared (ADV-2026-12-03-19 item 5, S3) — evidence: branch `cut/shell-filter-panel-says-applied-after-a-refused-reopen`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
@@ -163,6 +161,7 @@ Generated from `PLAN.yaml` (sha256 `c4b241b6c9931c01439f9b3e326b806183b24e62f997
 - **m5-pr-a-c-e1-no-second-raise-after-the-pan** — Milestone 5's PR A, C-E1 at d6c2daf6 VOID: after the pan the ceiling refusal was not raised again within the step's wait; its cause not read (ADV-2026-11-29-13 items 1 and 3) (phase `prototype`) — never queued until placed
 - **saved-here-line-shows-at-a-plain-open-and-save** — The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3) (phase `prototype`) — never queued until placed
 - **e2e-readme-missing-entries-reopen-header-recorder-provenance** — The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3) (phase `prototype`) — never queued until placed
+- **webview-series-debug-session-no-page-at-211ca157** — The webview node's series at 211ca157 stopped at debug-session: the app's page did not appear on localhost:5180 within the 60 s wait (a finding under the human's message of 2026-11-22; ADV-2026-12-04-09) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
@@ -189,3 +188,4 @@ Generated from `PLAN.yaml` (sha256 `c4b241b6c9931c01439f9b3e326b806183b24e62f997
 - **recorder-write-latency-measure** — Evidence Recorder: a declared write-latency measure with its own sample, so the brief overhead acceptance can be established before the Recorder evaluation ends (Amendment 2 C2-d keeps E5 a lower bound) (phase `prototype`) — ambition, never queued
 - **reuse-round-1-bundle** — Reuse archaeology round 1, the advisor bundle, filed as one docs-and-data piece (not under docs/) (phase `prototype`) — ambition, never queued
 - **shell-test-executables-carry-the-common-controls-manifest** — The shell crate test executables carry the Common Controls v6 manifest, so that the tauri mock runtime can be used in its tests (ADV-2026-11-20-22 item 4) (phase `prototype`) — ambition, never queued
+- **e2e-launched-app-webview-data-folder** — Where a launched app's webview data lives for each kind of store in the e2e harness, when it is removed, and what a series then costs on C: (ADV-2026-12-01-06 item 5) (phase `prototype`) — ambition, never queued
