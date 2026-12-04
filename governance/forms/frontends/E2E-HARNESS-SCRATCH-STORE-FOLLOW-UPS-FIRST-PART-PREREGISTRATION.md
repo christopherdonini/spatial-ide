@@ -82,3 +82,16 @@ Committed before any change, per the short-form discipline; append-only once com
 5. **The probe on the empty variable (ADV-2026-12-04-24 item 6), by reference:** the gate report at 4e2df619, its Check 6 and its command 15 (`state/consults/gates/2026-12-04-e2e-harness-scratch-store-follow-ups-first-part-gate-at-4e2df619-reviewer.md`).
 6. **CI** on PR 384 at `2a2f3b8011163c6f41627f692db9a2389012e687`, read by gh at the filing (2026-12-04T12:47:32Z), each completed success: DCO sign-off (pull_request) 47336590133; Exposure scan (pull_request) 47336590136; Ported notices (pull_request) 47336590230; Ported notices (push) 47336495091; Product CI — shell (pull_request) 47336590130; Product CI — shell (push) 47336495270.
 7. **Next:** PR 384 out of draft, then the advisor's merge check, with the wall times above. The worktree D:/wt/fu1, the build D:/wt-targets/fu1-target and the data folders D:/wt-data/fu1 and D:/wt-data/fu1-narrow stay until the closing records.
+
+## Amendment 3 — 2026-12-04 — the custodian's: merged; main's runs; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 384 is merged at its head `2a2f3b8011163c6f41627f692db9a2389012e687` by the merge commit `0ee58a4d1723bc0e02054acf1b0fdbe01c6aacc5`, by GitHub, at 2026-12-04T13:07:10Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-384-2a2f3b801116.md`, with ADV-2026-12-04-27 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-27-pr-384-merged-the-closing-records-the-second-parts-items-the-bounds-from-the-filed-times-propose-the-next-piece.md`).
+2. **Main's runs at the merge commit,** read by gh at 2026-12-04T13:12:18Z, each completed success: Exposure scan 47340641045; Pages — plan, site, deploy 47340640990; Ported notices 47340640974; Product CI — shell 47340641033.
+3. **The words:** the gate's D1, D2 and D3 and the narrow read's N1 stand in the branch byte for byte, by the advisor's script; nothing is open on the piece (ADV-2026-12-04-27 item 3).
+4. **The bounds from the filed times** (ADV-2026-12-04-27 item 6): `publish` 643 s, 25 minutes; `selection` 515 s, 20 minutes; `second-open` 16 s, 10 minutes.
+5. **What the runs do not show** (ADV-2026-12-04-27 item 8): they exercise one case of the launcher, and the refusal on a fixed value is not observed in an app run. A record of this piece claims no more.
+6. **Items, no work now:** the second part's three (the bare server name, ADV-2026-12-04-24 item 2; and the two of ADV-2026-12-04-27 item 4) on the PLAN node `e2e-harness-scratch-store-follow-ups`; the harness item of ADV-2026-12-04-27 item 5 on the PLAN node `e2e-publish-verify-bundle-in-the-series-build`, S4, no slot.
+7. **The closing records,** by literal paths, as logged at 2026-12-04T13:09:53Z (date -u, the hold note): the worktree D:/wt/fu1, with its branch kept at its head; the build folder D:/wt-targets/fu1-target; the data folders D:/wt-data/fu1 and D:/wt-data/fu1-narrow.
+8. **The node stays in progress** for its second part, behind the order; its evidence names this part's branch, kept at its head, until the second part opens its own. Main's runs at this records commit go to the advisor before its next merge (ADV-2026-12-04-27 item 2).

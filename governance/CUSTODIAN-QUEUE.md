@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `5e00964d2b242ee47942b15cc7ae6d826563a1243095eb2626bdd3cf2893a4da`) at `2026-12-04T12:47:39.859Z`.
+Generated from `PLAN.yaml` (sha256 `54c00f98f2bdee652c85d536128d96887611ea79399158189b3e35baa8c5c3eb`) at `2026-12-04T13:12:21.218Z`.
 
 ## 1. Next
 
@@ -158,6 +158,7 @@ Generated from `PLAN.yaml` (sha256 `5e00964d2b242ee47942b15cc7ae6d826563a1243095
 - **shell-filter-refused-reopen-left-out-matters** — The seven matters the filter panel's refused-reopen fix left as they were (its form's §1, Left out and named; item 85's comment): which of them an operator can meet in the default arm (S4, no slot) (phase `prototype`) — never queued until placed
 - **e2e-readme-missing-entries-reopen-header-recorder-provenance** — The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3) (phase `prototype`) — never queued until placed
 - **kernel-audit-log-relative-override-refusal-test** — A kernel test that pins resolve_log_path's refusal of a relative SPATIAL_IDE_AUDIT_LOG, an empty one included (S3, the kernel lane's queue) (phase `prototype`) — never queued until placed
+- **e2e-publish-verify-bundle-in-the-series-build** — Whether a series one debug build should build the kernel example verify-bundle too, so that e2e:publish does not compile it inside its own bound (S4, the harness, no slot) (phase `prototype`) — never queued until placed
 - **webview-series-debug-session-no-page-at-211ca157** — The webview node's series at 211ca157 stopped at debug-session: the app's page did not appear on localhost:5180 within the 60 s wait (a finding under the human's message of 2026-11-22; ADV-2026-12-04-09) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
