@@ -717,3 +717,15 @@ New:
 6. **The series** at e36c127f: `state/consults/2026-12-04-shell-filter-panel-says-applied-after-a-refused-reopen-series-at-e36c127f-tester-report.md` (sha256 of the file as filed 747e407226b55184c3707ef19cf376570f2513955532bbb5dc3df73c3bd0a266).
 7. **CI at d7477585.** Pull request 382's own runs, each completed with success: Ported notices 47289192218, DCO sign-off 47289192024, Exposure scan 47289192004, Product CI — shell 47289192088. The push runs, each completed with success: Ported notices 47287582780. The pull request's checks: 6 pass of 6.
 8. **Next:** the merge request to the advisor, the first way (ADV-2026-12-01-14): the node takes `{pr: 382}` with done in the closing records.
+
+## Amendment 14 — 2026-12-04 — the custodian's: merged; main's runs; the P6 row; the left-out matters' node; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 382 is merged at its head `d74775851bb99978b21f7de54c0a68f27238753f` by the merge commit `a29fe2ad78e4216dbaf0f4c08d91837173c49045`, by GitHub, at 2026-12-04T07:48:03Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-382-d74775851bb9.md`, with ADV-2026-12-04-18 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-18-pr-382-merged-the-closing-records-the-seven-left-out-matters-on-an-s4-node-what-goes-next-the-custodians-to-propose.md`).
+2. **Main's runs at the merge commit,** read by gh at 2026-12-04T07:53:09Z, each completed success: Exposure scan 47292142462; Pages — plan, site, deploy 47292142535; Ported notices 47292142472; Product CI — shell 47292142504.
+3. **The P6 row** (§10 item 8; ADV-2026-12-04-18 item 4) is on the PLAN node `operator-sitting-queue`: the string as ADV-2026-12-04-05 item 3 has it, and the reopen that shows it, E-REFUSED's route (§3).
+4. **The left-out matters** (§1, Left out and named, items 1 to 7) are on the PLAN node `shell-filter-refused-reopen-left-out-matters`, S4, with no slot (ADV-2026-12-04-18 item 5).
+5. **A piece that takes main in** meets the changed lines ADV-2026-12-04-18 item 6 names; its narrow read compares the regions.
+6. **The closing records,** by literal paths, as logged at 2026-12-04T07:50:59Z and 2026-12-04T07:51:20Z (date -u, the hold note): the worktree D:/wt/fpanel, with its branch kept at its head; the read worktree D:/wt/read-1204b; the build folder D:/wt-targets/fpanel-target; the data folder D:/wt-data/fpanel.
+7. **The node is done** in PLAN.yaml, with evidence `{pr: 382}`. Main's runs at this records commit go to the advisor before its next merge (ADV-2026-12-04-18 item 4).

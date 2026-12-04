@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `60150a295e3067f7d0edf3273e294902081220032591e76955e2e82f7117ebd7`) at `2026-12-04T07:32:40.134Z`.
+Generated from `PLAN.yaml` (sha256 `f177143d30e9768571d72a51d77770377b1cbb63f40d05b8afa5dfb04d356912`) at `2026-12-04T07:54:58.203Z`.
 
 ## 1. Next
 
@@ -69,7 +69,6 @@ Generated from `PLAN.yaml` (sha256 `60150a295e3067f7d0edf3273e294902081220032591
 - **command-bar-enter-after-an-applied-result** — An Enter that lands after an applied filter result and before its render puts the applied text back in the command bar, can show the busy line with nothing pending, and leaves later presses refused (the held-Enter finding, ADV-2026-11-23-11 item 5) — evidence: branch `cut/command-bar-enter-after-applied`
 - **reload-ends-the-old-pages-opens** — A reload of the main window ends the old page opens, so the project the old page saved or reopened opens again with no lock refusal (finding B of Part AD; ADR-037) — evidence: branch `cut/reload-ends-the-old-pages-opens`
 - **a-second-save-is-announced** — A second save of the project is announced: its notice is a new element and carries the save time, and something true on the screen differs from the last save (finding A of Part AD) — evidence: branch `cut/a-second-save-is-announced`
-- **shell-filter-panel-says-applied-after-a-refused-reopen** — After a reopen whose first request is refused, the filter panel says Applied for the filter that request refused, and the refusal's strip comes back at each pan or zoom until the filter is cleared (ADV-2026-12-03-19 item 5, S3) — evidence: branch `cut/shell-filter-panel-says-applied-after-a-refused-reopen`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
@@ -160,6 +159,7 @@ Generated from `PLAN.yaml` (sha256 `60150a295e3067f7d0edf3273e294902081220032591
 - **m5-pr-a-c-e2-two-save-notices-at-an-open-and-save-with-no-step** — Milestone 5's PR A, C-E2 at d6c2daf6 FAIL, 7 of 12: the save raised two notices where N-4 predicted one; by the advisor's reading the second is what the app shows when the history holds no step for the open, for the reviewer to check (ADV-2026-11-29-13 items 1 and 2) (phase `prototype`) — never queued until placed
 - **m5-pr-a-c-e1-no-second-raise-after-the-pan** — Milestone 5's PR A, C-E1 at d6c2daf6 VOID: after the pan the ceiling refusal was not raised again within the step's wait; its cause not read (ADV-2026-11-29-13 items 1 and 3) (phase `prototype`) — never queued until placed
 - **saved-here-line-shows-at-a-plain-open-and-save** — The line that the session history holds no saved-here mark shows at a plain open and save, where nothing is amiss (ADV-2026-11-29-13 item 6, S3) (phase `prototype`) — never queued until placed
+- **shell-filter-refused-reopen-left-out-matters** — The seven matters the filter panel's refused-reopen fix left as they were (its form's §1, Left out and named; item 85's comment): which of them an operator can meet in the default arm (S4, no slot) (phase `prototype`) — never queued until placed
 - **e2e-readme-missing-entries-reopen-header-recorder-provenance** — The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3) (phase `prototype`) — never queued until placed
 - **webview-series-debug-session-no-page-at-211ca157** — The webview node's series at 211ca157 stopped at debug-session: the app's page did not appear on localhost:5180 within the 60 s wait (a finding under the human's message of 2026-11-22; ADV-2026-12-04-09) (phase `prototype`) — never queued until placed
 
