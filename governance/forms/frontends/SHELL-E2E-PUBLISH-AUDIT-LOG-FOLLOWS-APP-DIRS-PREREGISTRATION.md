@@ -65,3 +65,13 @@ Committed before any change, per the short-form discipline; append-only once com
 3. **D2 and D3** (the doc comment of `resolveAuditLogPath` in `frontends/shell/e2e/lib.mjs`; the file-top comment of `frontends/shell/e2e/scratchStore.test.mjs`) are comment lines alone. They are made on the branch in one commit, byte for byte as the gate's Old and New. No narrow read follows, since no code line changes.
 4. **S1 and S2** (not blocking) are not taken. **S3,** with the gate's check 5, is one item on the PLAN node `e2e-harness-scratch-store-follow-ups`.
 5. **Next:** the words commit, then `e2e:publish` once at the port at the new head, as §4 has it.
+
+## Amendment 2 — 2026-12-04 — the custodian's: the run at the port; the closing amendment before the merge check
+
+*References only. Nothing above is edited.*
+
+1. **The words commit.** `12ab54bfa6663ecb3b87d941026ab2625f5edd56`, comment lines alone (Amendment 1 item 3): the gate's D2 and D3, byte for byte.
+2. **The run at the port** (§4, ADV-2026-12-04-19 item 5) at `12ab54bfa6663ecb3b87d941026ab2625f5edd56`, on a fresh store, once: green. Its steps: OPEN PASS; APPROVED' PASS; REFUSED' PASS; EXPIRED' SKIP; FILTERED' PASS. The suite's wall time (item 8): 626 s, from 2026-12-04T09:48:18Z to 2026-12-04T09:58:44Z. The frontend build and the debug build ran first, by hand, within their bounds. The report: `state/consults/2026-12-04-shell-e2e-publish-audit-log-follows-app-dirs-port-run-at-12ab54bf-tester-report.md`. It proves the Windows row alone (item 7).
+3. **F4's fresh-store row, as observed.** The store line names a fresh store; the audit-log line names the file under the suite's inherited `LOCALAPPDATA`, not under that store, as F4 gives for a fresh store. The custodian's reading is in the report's header.
+4. **CI** on PR 383 at `12ab54bfa6663ecb3b87d941026ab2625f5edd56`, read by gh at the filing (2026-12-04T10:02:15Z), each completed success: DCO sign-off (pull_request) 47307957288; Exposure scan (pull_request) 47307957202; Ported notices (pull_request) 47307957229; Ported notices (push) 47307634487; Product CI — shell (pull_request) 47307957157; Product CI — shell (push) 47307634638.
+5. **Next:** PR 383 out of draft, then the advisor's merge check, with the wall time above. The worktree D:/wt/auditlog, the build D:/wt-targets/auditlog-target and the data folders D:/wt-data/auditlog and D:/wt-data/auditlog-gate stay until the closing records.
