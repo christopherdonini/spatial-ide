@@ -193,3 +193,99 @@
 | `verify-test-claims-withdrawn-overruling-` | 1 | 0 | 1 |
 | `verify-test-claims-withdrawn-range-` | 1 | 0 | 1 |
 | `verify-test-claims-withdrawn-remote-` | 1 | 0 | 1 |
+
+## Round 3, under ADV-2026-12-03-10 item 1 (`state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-10-the-leftover-test-folders-removal-goes-on-in-further-rounds.md`)
+
+- **When:** from 2026-12-04T00:19:55Z to 2026-12-04T00:29:33Z (date -u, the hold note): no commit gate, no test of scripts/ and no agent of ours ran.
+- **Which:** round 1's 162 prefixes by the same rule, each found again in scripts/ at 2f84ce47bdc9a9ae9c5b0b27ac527558432d3ee4 before the removal (git grep). A link, a junction or a file under such a name was left: 0.
+- **How:** names from a new listing of the temp folder made just before (62104 entries), `rd /s /q` in bounded steps for each prefix, ten minutes in all. It took 550 s; stopped at the bound: no. Folders a command failed on while in use: 0.
+- **C:** 45242 MB before, 47620 MB after (df -m).
+- **Removed:** 58402 of 58402 folders listed; 85 prefixes had folders, and all 85 are cleared. The list includes folders the tests made after round 2. No round follows unless a later listing finds more.
+
+| prefix | listed | removed | left |
+|---|---|---|---|
+| `commit-on-main-` | 4 | 4 | 0 |
+| `docsonly-test-` | 18 | 18 | 0 |
+| `gate-log-` | 2 | 2 | 0 |
+| `halt-cache-bare-` | 2 | 2 | 0 |
+| `health-build-` | 2 | 2 | 0 |
+| `health-drift-` | 2 | 2 | 0 |
+| `health-shape-` | 2 | 2 | 0 |
+| `hooks-test-repo-` | 32 | 32 | 0 |
+| `resume-` | 2 | 2 | 0 |
+| `resume-missing-` | 2 | 2 | 0 |
+| `site-bugs-plan-` | 24 | 24 | 0 |
+| `site-corrupt-bh-` | 2 | 2 | 0 |
+| `site-corrupt-health-` | 2 | 2 | 0 |
+| `stop-allow-bg-` | 2 | 2 | 0 |
+| `stop-allow-cap-` | 2 | 2 | 0 |
+| `stop-allow-daily-` | 2 | 2 | 0 |
+| `stop-allow-env-` | 2 | 2 | 0 |
+| `stop-allow-halt-` | 2 | 2 | 0 |
+| `stop-allow-human-` | 2 | 2 | 0 |
+| `stop-allow-nolease-absent-` | 2 | 2 | 0 |
+| `stop-allow-nolease-other-` | 2 | 2 | 0 |
+| `stop-allow-relinquished-` | 2 | 2 | 0 |
+| `stop-block-` | 2 | 2 | 0 |
+| `stop-block-own-lease-` | 2 | 2 | 0 |
+| `stop-block-reason-` | 2 | 2 | 0 |
+| `stop-cli-` | 2 | 2 | 0 |
+| `stop-cli-halt-` | 2 | 2 | 0 |
+| `stop-cli-human-only-` | 2 | 2 | 0 |
+| `stop-default-plan-` | 2 | 2 | 0 |
+| `stop-halt-send-` | 2 | 2 | 0 |
+| `stop-halt-waiting-` | 2 | 2 | 0 |
+| `stop-missing-plan-` | 2 | 2 | 0 |
+| `stop-no-notify-` | 2 | 2 | 0 |
+| `telegram-dedupe-` | 2 | 2 | 0 |
+| `telegram-dedupe-keys-` | 2 | 2 | 0 |
+| `verdict-cite-` | 2 | 2 | 0 |
+| `verdict-set-` | 8 | 8 | 0 |
+| `verify-cites-` | 22 | 22 | 0 |
+| `verify-cites-git-` | 2 | 2 | 0 |
+| `verify-drift-` | 2 | 2 | 0 |
+| `verify-mutation-` | 2 | 2 | 0 |
+| `verify-mutation-noref-` | 2 | 2 | 0 |
+| `verify-offline-note-pr-` | 2 | 2 | 0 |
+| `verify-pass-` | 2 | 2 | 0 |
+| `verify-quotes-` | 41451 | 41451 | 0 |
+| `verify-quotes-baseline-fault-` | 1379 | 1379 | 0 |
+| `verify-quotes-baseline-hash-count-` | 1379 | 1379 | 0 |
+| `verify-quotes-baseline-no-hash-key-` | 1379 | 1379 | 0 |
+| `verify-quotes-realref-` | 12541 | 12541 | 0 |
+| `verify-test-claims-` | 3 | 3 | 0 |
+| `verify-test-claims-dot-segment-` | 4 | 4 | 0 |
+| `verify-test-claims-leading-dot-` | 1 | 1 | 0 |
+| `verify-test-claims-mainmentions-` | 1 | 1 | 0 |
+| `verify-test-claims-mention-` | 1 | 1 | 0 |
+| `verify-test-claims-notrow-` | 1 | 1 | 0 |
+| `verify-test-claims-origin-` | 2 | 2 | 0 |
+| `verify-test-claims-origin-seed-` | 1 | 1 | 0 |
+| `verify-test-claims-row-` | 8 | 8 | 0 |
+| `verify-test-claims-samepr-` | 8 | 8 | 0 |
+| `verify-test-claims-samepr-merge-` | 1 | 1 | 0 |
+| `verify-test-claims-samepr-origin-` | 8 | 8 | 0 |
+| `verify-test-claims-samepr-wdorigin-` | 1 | 1 | 0 |
+| `verify-test-claims-samepr-withdrawn-` | 1 | 1 | 0 |
+| `verify-test-claims-shared-grammar-` | 1 | 1 | 0 |
+| `verify-test-claims-superseded-` | 7 | 7 | 0 |
+| `verify-test-claims-superseded-dblbacktick-` | 1 | 1 | 0 |
+| `verify-test-claims-superseded-hexbranch-` | 1 | 1 | 0 |
+| `verify-test-claims-superseded-namemismatch-` | 1 | 1 | 0 |
+| `verify-test-claims-superseded-remote-` | 2 | 2 | 0 |
+| `verify-test-claims-superseded-widespan-` | 1 | 1 | 0 |
+| `verify-test-claims-superseded-wrongline-` | 1 | 1 | 0 |
+| `verify-test-claims-wdorigin-` | 1 | 1 | 0 |
+| `verify-test-claims-wdorigin-seed-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-` | 20 | 20 | 0 |
+| `verify-test-claims-withdrawn-backtick-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-both-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-existing-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-hexbranch-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-mainunchecked-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-miscarrier-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-noname-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-otherpath-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-overruling-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-range-` | 1 | 1 | 0 |
+| `verify-test-claims-withdrawn-remote-` | 1 | 1 | 0 |
