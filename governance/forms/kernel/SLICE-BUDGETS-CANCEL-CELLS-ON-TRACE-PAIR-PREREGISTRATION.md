@@ -842,3 +842,115 @@ Words only. No code text of R1 to R12 changes except the doc lines on `TRACE_POL
    The line count is unchanged (six), so §7's "Taking R3-alt adds 3" stands.
 
 Superseded index: Amendment 1 item 1's six doc lines on `TRACE_POLL` (item 1).
+
+### Amendment 4 — Results (class 1, post-result: written by the custodian on main after the run of record at A had been seen; nothing above is edited, and no test, assertion, prediction or code line changes)
+
+Post-result. It is the record §2 item 6 asks for, of the run of record at A, with the item ADV-2026-12-05-12 item 5 asks for (`state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-12-the-slice-budgets-run-at-a-not-void-under-i8-the-run-of-record-the-affinity-named-as-it-fell-each-build-gate-reads-i8.md`).
+
+1. **Commit A:** `f4155f0027268f41276606d691bf7d07e3e773d6` on `cut/slice-budgets-cancel-cells-on-trace-pair`, cut from main `ede747ea338b86e22d75be04a0f0315c7e73dcbc`. Its two files at A, named in words (ADV-2026-12-05-11): `kernel/tests/slice_budgets.rs`, 53239 bytes, 1153 lines; `kernel/RESULTS.md`, 362312 bytes, 4873 lines. By `git diff --numstat` from the base to A: 339 changed lines over 2 files, against §7's 450. The worker's report, with its release build, its two rustfmt layout changes and its four script checks: `state/consults/2026-12-05-slice-budgets-cancel-cells-on-trace-pair-build-worker-report-at-f4155f00.md`.
+2. **The run of record,** the custodian's own call, at A, from `D:/wt/sbc` with a clean tree, from 2026-12-05T09:05:32Z to 2026-12-05T09:07:11Z (date -u), exit 0. The command is §6's. The worktree's target folder is `D:/wt-targets/sbc-target`, on drive D:; the harness writes its artifact under the worktree's own `target` folder, also on D:. The environment it ran with, verbatim from the file the call wrote:
+   ```text
+   CARGO_TARGET_DIR=D:/wt-targets/sbc-target
+   TEMP=D:/wt-data/sbc/tmp
+   CARGO_PROFILE_RELEASE_DEBUG=false
+   TMP=D:/wt-data/sbc/tmp
+   ```
+   The log's first line, its producer-resident line and its test line, byte-copied by script, verbatim. The first shows no build, and no line of the log holds `Compiling` (I4):
+   ```text
+   Finished `release` profile [optimized] target(s) in 0.38s
+   producer-resident peak 1727968 B vs declared bound 83886080 B; private commit peak 88616960 B
+   test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 98.46s
+   ```
+   - The log: 1588 bytes, sha256 0377ab1e68dd36a1ac0cd4632b61a334fd09a2d3ffd9b61af420c09a4d55e676. The artifact, `slice-budgets.json`: 10890 bytes, sha256 ee7de2d2e48d96af0b1578d1de5df0f5c97868a00b3853567ad82ad80e95f9e2. Both were copied, with the hold's lines, the environment and the affinity reading, to `D:/spatial-ide-local-evidence/2026-12-05-sbc-run-of-record`, outside the repository; each copy is byte-equal to its source.
+3. **The printed cancellation lines,** byte-copied by script from the log, verbatim:
+   ```text
+   cancel mid-stream   pair p50 0.003 ms  p95 0.080 ms  max 0.182 ms  (n=30, max batches after cancel 0)
+   cancel mid-stream   reported, no budget: client to adapter p50 0.075 ms  p95 0.104 ms
+   cancel before first pair p50 4.147 ms  p95 6.082 ms  max 6.239 ms  (n=30, max batches after cancel 0)
+   cancel before first reported, no budget: client to adapter p50 0.192 ms  p95 0.253 ms
+   ```
+4. **The artifact's fields** §2 item 6 names, each byte-copied by script from the artifact, unchanged, in the artifact's order of these four:
+   ```json
+     "verdict_note": "all hard gates met; no docs/08 row's verdict is given by this run",
+     "hardware_profile": "Intel(R) Core(TM) i9-9980HK CPU @ 2.40GHz | cores 8/16 | RAM 63.7 GiB | Microsoft Windows 10 Pro 19045",
+     "cancellation": {
+       "budget": "docs/08 — cancellation acknowledged < 100 ms, any operation, scored as ADR-018 defines it",
+       "scored": "ADR-018's pair, read from one engine trace per trial: CANCELLATION_REQUESTED (cancel_requested, stamped inside CancelToken::cancel when the adapter cancels the source) to PRODUCER_CANCELLED (cancel_observed, stamped by the producer); both are offsets from the trace's single Instant origin, read after the producer stamped PRODUCER_FINISHED",
+       "reported_no_budget": "client_to_adapter: the adapter's own Instant when it parses the CANCEL frame minus the client's Instant immediately before the send; this is the interval of kernel/RESULTS.md's earlier cancellation rows and not ADR-018's pair. requested_to_finished: CANCELLATION_REQUESTED to PRODUCER_FINISHED, the quiescent instant",
+       "underivable_rule": "a trial whose pair is absent or runs backwards, or whose trace dropped records, is not derivable; a case with any such trial has no p50 or p95 (null) and is not scored: it has no verdict and is neither a missed budget nor a regression; verdict_note names it under NOT SCORED, apart from REGRESSION, and the run fails by name as NOT SCORED",
+       "trials_per_case": 30,
+       "percentile_method": "nearest rank over the sorted samples (sort and index), raw samples included",
+       "mid_stream": {
+         "pair_p50_ms": 0.003, "pair_p95_ms": 0.080,
+         "pair_min_ms": 0.001, "pair_max_ms": 0.182,
+         "pair_underivable_trials": 0,
+         "pair_samples_ms": [0.002, 0.035, 0.001, 0.001, 0.001, 0.007, 0.182, 0.001, 0.005, 0.010, 0.003, 0.002, 0.001, 0.002, 0.021, 0.070, 0.041, 0.001, 0.006, 0.065, 0.001, 0.029, 0.001, 0.003, 0.080, 0.001, 0.029, 0.001, 0.041, 0.001],
+         "trace_dropped_records": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+         "requested_to_finished_samples_ms": [6.877, 6.565, 6.471, 6.486, 6.492, 6.611, 6.590, 6.438, 6.591, 6.630, 6.962, 6.693, 6.440, 6.228, 6.461, 5.171, 6.297, 6.711, 5.091, 5.330, 6.287, 5.184, 6.072, 6.616, 5.095, 5.381, 5.096, 5.043, 5.230, 5.077],
+         "client_to_adapter_p50_ms": 0.075, "client_to_adapter_p95_ms": 0.104,
+         "client_to_adapter_samples_ms": [0.085, 0.075, 0.074, 0.078, 0.071, 0.077, 0.080, 0.071, 0.074, 0.104, 0.073, 0.079, 0.073, 0.108, 0.075, 0.072, 0.080, 0.074, 0.074, 0.080, 0.077, 0.073, 0.079, 0.072, 0.079, 0.076, 0.100, 0.078, 0.071, 0.073],
+         "batches_generated_after_cancel_max": 0,
+         "cancel_to_terminal_p50_ms": 0.163, "cancel_to_terminal_p95_ms": 0.231,
+         "batches_after_cancel": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+       },
+       "before_first_batch": {
+         "note": "no credit granted, so nothing was ever delivered; the query is running when the CANCEL arrives. This is the case a flag polled between batches cannot serve.",
+         "pair_p50_ms": 4.147, "pair_p95_ms": 6.082,
+         "pair_min_ms": 1.985, "pair_max_ms": 6.239,
+         "pair_underivable_trials": 0,
+         "pair_samples_ms": [5.006, 5.221, 2.426, 5.578, 4.347, 4.061, 4.467, 5.892, 2.677, 5.738, 6.239, 2.937, 4.592, 3.843, 3.795, 2.170, 3.370, 6.082, 4.147, 2.853, 5.726, 5.979, 4.330, 2.619, 2.309, 4.698, 3.403, 5.960, 1.985, 3.436],
+         "trace_dropped_records": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+         "requested_to_finished_samples_ms": [7.220, 7.143, 4.358, 7.504, 6.362, 6.069, 6.692, 8.059, 4.512, 7.663, 8.199, 5.083, 6.559, 5.732, 5.870, 4.205, 5.425, 8.091, 6.079, 4.747, 7.683, 8.923, 6.317, 4.528, 4.354, 7.020, 5.311, 8.093, 3.992, 5.420],
+         "client_to_adapter_p50_ms": 0.192, "client_to_adapter_p95_ms": 0.253,
+         "client_to_adapter_samples_ms": [0.235, 0.211, 0.170, 0.170, 0.172, 0.116, 0.250, 0.178, 0.253, 0.247, 0.169, 0.171, 0.231, 0.235, 0.162, 0.192, 0.257, 0.190, 0.154, 0.212, 0.225, 0.218, 0.216, 0.183, 0.183, 0.248, 0.174, 0.201, 0.197, 0.166],
+         "batches_generated_after_cancel_max": 0,
+         "cancel_to_terminal_p50_ms": 0.430, "cancel_to_terminal_p95_ms": 0.523,
+         "batches_after_cancel": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+       }
+     },
+     "canary": {
+       "instrument": "fixed transport-insensitive integer loop; touches no socket and no database",
+       "short_iterations": 40000000,
+       "long_iterations": 400000000,
+       "instrument_finding": "the 40M-iteration canary that kernel/tests/concurrency_in_situ.rs uses is too short to be a stable instrument on this hardware: it sits inside the CPU's own frequency-transition window. Read the dispersion of the canary_40m_ms samples in this artifact rather than any figure quoted in prose -- an earlier version of this string quoted 'near 7 ms' and 'up to 3x', neither of which was a measurement taken from any run. The 400M-iteration reading is carried alongside it and is the one a reader should use.",
+       "start": {"short_ms": [10.932, 10.938, 10.738, 10.532, 10.885], "short_min_ms": 10.532, "long_ms": [109.781, 111.884, 111.158], "long_min_ms": 109.781},
+       "mid_after_cancel_trials": {"short_ms": [11.778, 11.199, 11.267, 10.465, 13.219], "short_min_ms": 10.465, "long_ms": [106.898, 108.766, 109.055], "long_min_ms": 106.898},
+       "end": {"short_ms": [10.879, 10.656, 10.865, 10.752, 10.669], "short_min_ms": 10.656, "long_ms": [108.580, 108.988, 108.940], "long_min_ms": 108.580},
+       "settled_after_20s_idle": {"short_ms": [16.357, 11.173, 11.419, 11.162, 10.756], "short_min_ms": 10.756, "long_ms": [108.352, 110.485, 110.140], "long_min_ms": 108.352},
+       "why_four_points": "two readings cannot separate 'the machine drifted' from 'this harness left work running behind it'; a mid-run reading and a settled reading can"
+     }
+   ```
+5. **The affinity** (ADV-2026-12-05-12 item 5).
+   - §6's sentence, in its words, byte-copied by script from §6 above:
+   ```text
+   **Affinity:** the custodian session's pin to cores 0 to 7 (affinity 0xFF), which (0) keeps. It is read back before the call and recorded.
+   ```
+   - The exclusive hold's lines, verbatim, with the process ids masked; the fourth and fifth are the hold and its release:
+   ```text
+   MACHINE_QUEUED exclusive project=SpatialIDE: waiting to be first, for no other heavy run, 120 s since the last one, and 60 one-second samples averaging under 10% with at most 5 over 25%
+   MACHINE_WAITING exclusive: quiet=False average=3.0% peaks-over-25=0 samples=5 others=none since-last-end=299s because: samples 5/60
+   MACHINE_QUIET quiet=True average=2.9% peaks-over-25=0 samples=60 others=none since-last-end=358s
+   MACHINE_HOLD exclusive project=SpatialIDE cores=all affinity=FFFF shell=bash.exe:<pid> also=bash.exe:<pid> (commands started from now on inherit it; release when done)
+   MACHINE_RELEASED project=SpatialIDE shell=bash.exe:<pid> affinity=FF (cores 0-7)
+   ```
+   - The session pin had lapsed since this session's process started at 2026-12-03T00:19:12Z, a restart; it read 65535. It was set again to 255 at 2026-12-05T09:03:50Z, and a new call read back 255 at 2026-12-05T09:03:59Z, before the call (date -u, the hold note). The affinity read inside the hold, just before the command, was 65535 (FFFF), as the hold's line gives it.
+   - I8 was raised as a stop and came to the advisor at 2026-12-05T09:08:12Z (the hold note), before anything was filed. ADV-2026-12-05-12 rules that the run is not void under I8 and is the run of record, and that no second run is made.
+   - §6's clause that (0) keeps the session pin does not hold inside an exclusive hold: the adopted script widens the hold's shell to all cores and puts the pin back at release. The run facts name the affinity FFFF. No figure is stated for 0xFF, and none of this says the run was made at 0xFF (ADV-2026-12-05-12 item 4).
+6. **The predictions of §5,** each marked by the figure that decides it, taken by script from the artifact and the log above.
+   - **P1:** held at A for the build and the run: the worker's release build exited 0, and the run of record completed with its one test passed and no panic. Product CI at the head is read at the pull request, before the build gates.
+   - **P2:** held. Mid-stream: 30 of 30 trials derivable.
+   - **P3:** held. Before the first batch: 30 of 30 trials derivable.
+   - **P4:** held mid-stream: pair p95 0.08 ms, below 5 ms; max 0.182 ms, below 100 ms. **Not held** before the first batch: pair p95 6.082 ms, at or above 5 ms; its max is 6.239 ms, below 100 ms. By §5, P4 false with a p95 below 100 ms is recorded.
+   - **P5:** held. `trace_dropped_records` is 0 in all 60 trials.
+   - **P6:** held. In all 60 trials, requested to finished is at least the pair. The smallest margin is 5.015 ms mid-stream and 1.835 ms before the first batch.
+   - **P7:** held. Client-to-adapter p95: 0.104 ms mid-stream and 0.253 ms before the first batch, each below 5 ms. It is reported only.
+   - **P8:** held. Batches after cancel: 0 in every trial of both cases, against at most 1. The producer-resident peak is within its declared bound, by the producer-resident line in item 2.
+   - **P9:** held. The `hardware_profile` in item 4 names the machine, with 8 cores and 16 threads.
+7. **What follows** (§5).
+   - Both cases are scored, so nothing goes to the advisor as not scored (ADV-2026-12-05-10 item 7).
+   - P4's miss before the first batch is recorded. No budget, sample count, percentile rule or verdict rule changes.
+   - The verdict on a `docs/08` row is not given here; it goes to the advisor after the measurement, as its own matter (ADV-2026-12-05-07 item 6).
+   - Next: the draft pull request and both build gates. Each gate brief gives the run facts, both readings of I8 and ADV-2026-12-05-12's path; each gate gives its own reading of I8 and of §8 item 9 (ADV-2026-12-05-12 item 6).
+8. **What this is not:** the log and the artifact are evidence, not Authority. This is not a `docs/08` row and gives no verdict. No figure here is compared with a figure of another session or with the earlier rows (the artifact's `comparison_scope`). Nothing is written to `kernel/RESULTS.md` beyond N1 to N3.
+
+Superseded index: §6's clause that (0) keeps the session pin, for a run inside an exclusive hold (item 5; ADV-2026-12-05-12 item 5). §6 is not edited.
