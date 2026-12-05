@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T00:16:32.692Z",
-  "plan_hash": "742746ecd1f6e44c5d8040bb38076932149e39df6adc54ecd3ed8cd9705847f2",
+  "generated_at": "2026-12-05T00:28:28.668Z",
+  "plan_hash": "09a193ed6e66493820f1137d9066f6712e54740a1421cea84f53431ea43a4801",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -1368,7 +1368,7 @@
         "opened": "2026-09-26",
         "done": null
       },
-      "summary": "PLACED BEHIND audit-show-invalid-utf8-whole-refusal 2026-12-04 (ADV-2026-12-04-41 item 9; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md): S2, kind (c), the full form and both gates; its form may be drafted when a place under the cap is free while the first piece waits for a gate or the advisor; the hazard its form answers and the facts it lists are in that item. Before: Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. issueEpoch grows with the distinct tile keys visited and is freed when the dataset closes: a per-session growth with a ceiling (state/cloud/wave1/A5.md)."
+      "summary": "FORM COMMITTED 2026-12-05 from the architect's draft (state/drafts/2026-12-04-tile-issue-epoch-growth-form-architect-draft.md), before any code: governance/forms/frontends/TILE-ISSUE-EPOCH-GROWTH-PREREGISTRATION.md, the full form; its two form gates, the architect and the reviewer, next; the build follows the form's gate (ADV-2026-12-04-41 item 9). Before: PLACED BEHIND audit-show-invalid-utf8-whole-refusal 2026-12-04 (ADV-2026-12-04-41 item 9; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md): S2, kind (c), the full form and both gates; its form may be drafted when a place under the cap is free while the first piece waits for a gate or the advisor; the hazard its form answers and the facts it lists are in that item. Before: Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. issueEpoch grows with the distinct tile keys visited and is freed when the dataset closes: a per-session growth with a ceiling (state/cloud/wave1/A5.md)."
     },
     {
       "id": "adr-index-unknown-flag-writes",
