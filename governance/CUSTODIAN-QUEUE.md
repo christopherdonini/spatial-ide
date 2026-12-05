@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `3c1b89dd20522974eead7ac01c731033d484415e9a0ca4840b1249f8653176db`) at `2026-12-05T14:01:37.854Z`.
+Generated from `PLAN.yaml` (sha256 `a0806c6704ca82290b7bc453a5709f0d8b7f131f76067735473ce5a856b0be9e`) at `2026-12-05T14:17:25.509Z`.
 
 ## 1. Next
 
@@ -161,6 +161,7 @@ Generated from `PLAN.yaml` (sha256 `3c1b89dd20522974eead7ac01c731033d484415e9a0c
 - **claude-code-harness-audit-and-prompt-audit** — Two audits, after the custodian runs Claude Code 2.1.337 (harness-audit needs 2.1.335 or later). (phase `prototype`) — never queued until placed
 - **slice-budgets-verdict-section** — A new dated section of kernel/RESULTS.md records the budget verdict on the slice-budgets run of record for its two cancellation cases (phase `prototype`) — never queued until placed
 - **docs-08-reference-profile** — Whether docs/08 names a reference hardware profile for budget verdicts (phase `prototype`) — never queued until placed
+- **lines-class-canvas-measurement** — Measure docs/08's Lines class on the working canvas: frame time, first pixels, VRAM, and the partial view at the canvas's vertex ceiling (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
