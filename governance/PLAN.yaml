@@ -8486,3 +8486,75 @@ nodes:
     entries: []
     summary: "OPENED AND CLOSED 2026-12-01 in one filing (ADV-2026-12-01-14 item 4). The test: verify:plan, in Governance CI run 46639271771 and Pages run 46639271566, at 1efdcaf88fe9b56e0c2679090407dbbf6b18caba. Its failing line, by the governance run's failed log: node lod-tier-test-sweep-keeps-lock-until-folder-removed has status in-progress, but PR #376 is reported merged. The cause: the node named its pull request as evidence while still in progress, and the merge landed while the custodian's filing that set it done was in its commit gate. Closed by cd0da6fc, where the node is done and main's four runs ended in success. No revert (ADV-2026-12-01-14 item 2). From now an open node names its branch, never its pull request, and takes {pr} with done in its closing records; each merge request says so; no merge request goes while a filing is in its commit gate (item 5)."
     dates: {opened: 2026-12-01, done: 2026-12-01}
+
+  - id: shell-migration-tests-weakened-assertions-consult
+    title: "Weakened assertions in the shell migration's tests. A read-only consult."
+    kind: task
+    lane: governance
+    phase: prototype
+    status: proposed
+    order: null
+    depends_on: []
+    needs_human: {kind: none, minutes: 0}
+    gate: none
+    evidence: null
+    budget_minutes: 0
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "PLACED 2026-12-05 by ADV-2026-12-05-13 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-13-the-humans-message-filed-four-governance-nodes-none-before-the-tag-two-checks.md): the human's message of 2026-12-05, its item 1, filed at state/directives/2026-12-05-the-humans-message-typed-in-the-advisors-session-four-research-pieces-and-two-checks.md. Not started before the tag (ADV-2026-12-05-13 item 3; the draft ADV-2026-12-05-14 asks the human, optional); before it opens its brief goes to the advisor (item 4). It ends in a filed consult; no form and no gate."
+    dates: {opened: 2026-12-05, done: null}
+
+  - id: kernel-stress-loop-research-consult
+    title: "A stress loop for the kernel. Research only, a consult."
+    kind: task
+    lane: governance
+    phase: prototype
+    status: proposed
+    order: null
+    depends_on: []
+    needs_human: {kind: none, minutes: 0}
+    gate: none
+    evidence: null
+    budget_minutes: 0
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "PLACED 2026-12-05 by ADV-2026-12-05-13 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-13-the-humans-message-filed-four-governance-nodes-none-before-the-tag-two-checks.md): the human's message of 2026-12-05, its item 2, filed at state/directives/2026-12-05-the-humans-message-typed-in-the-advisors-session-four-research-pieces-and-two-checks.md. Not started before the tag (ADV-2026-12-05-13 item 3; the draft ADV-2026-12-05-14 asks the human, optional); before it opens its brief goes to the advisor (item 4). It ends in a filed consult; no form and no gate."
+    dates: {opened: 2026-12-05, done: null}
+
+  - id: code-review-observing-trial-before-the-gates
+    title: "/code-review before the gates, as an observing trial."
+    kind: task
+    lane: governance
+    phase: prototype
+    status: proposed
+    order: null
+    depends_on: []
+    needs_human: {kind: none, minutes: 0}
+    gate: none
+    evidence: null
+    budget_minutes: 0
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "PLACED 2026-12-05 by ADV-2026-12-05-13 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-13-the-humans-message-filed-four-governance-nodes-none-before-the-tag-two-checks.md): the human's message of 2026-12-05, its item 3, filed at state/directives/2026-12-05-the-humans-message-typed-in-the-advisors-session-four-research-pieces-and-two-checks.md. Not started before the tag (ADV-2026-12-05-13 item 3; the draft ADV-2026-12-05-14 asks the human, optional); before it opens its brief goes to the advisor (item 4). It ends in a filed consult; no form and no gate."
+    dates: {opened: 2026-12-05, done: null}
+
+  - id: claude-code-harness-audit-and-prompt-audit
+    title: "Two audits, after the custodian runs Claude Code 2.1.337 (harness-audit needs 2.1.335 or later)."
+    kind: task
+    lane: governance
+    phase: prototype
+    status: proposed
+    order: null
+    depends_on: []
+    needs_human: {kind: none, minutes: 0}
+    gate: none
+    evidence: null
+    budget_minutes: 0
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "PLACED 2026-12-05 by ADV-2026-12-05-13 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-13-the-humans-message-filed-four-governance-nodes-none-before-the-tag-two-checks.md): the human's message of 2026-12-05, its item 4, filed at state/directives/2026-12-05-the-humans-message-typed-in-the-advisors-session-four-research-pieces-and-two-checks.md. Not started before the tag (ADV-2026-12-05-13 item 3; the draft ADV-2026-12-05-14 asks the human, optional); before it opens its brief goes to the advisor (item 4). It ends in a filed consult; no form and no gate."
+    dates: {opened: 2026-12-05, done: null}

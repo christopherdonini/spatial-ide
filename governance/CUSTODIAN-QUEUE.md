@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `0e2857871d818fdc114cbe957d835c0cf5a41cb412391bb01b392834f4d701ef`) at `2026-12-05T10:32:05.754Z`.
+Generated from `PLAN.yaml` (sha256 `64def3974f10186e6ecb78c725e4325b64133c5cb418ced4e777423862690ddf`) at `2026-12-05T10:44:42.618Z`.
 
 ## 1. Next
 
@@ -155,6 +155,10 @@ Generated from `PLAN.yaml` (sha256 `0e2857871d818fdc114cbe957d835c0cf5a41cb41239
 - **e2e-readme-missing-entries-reopen-header-recorder-provenance** — The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3) (phase `prototype`) — never queued until placed
 - **e2e-publish-verify-bundle-in-the-series-build** — Whether a series one debug build should build the kernel example verify-bundle too, so that e2e:publish does not compile it inside its own bound (S4, the harness, no slot) (phase `prototype`) — never queued until placed
 - **webview-series-debug-session-no-page-at-211ca157** — The webview node's series at 211ca157 stopped at debug-session: the app's page did not appear on localhost:5180 within the 60 s wait (a finding under the human's message of 2026-11-22; ADV-2026-12-04-09) (phase `prototype`) — never queued until placed
+- **shell-migration-tests-weakened-assertions-consult** — Weakened assertions in the shell migration's tests. A read-only consult. (phase `prototype`) — never queued until placed
+- **kernel-stress-loop-research-consult** — A stress loop for the kernel. Research only, a consult. (phase `prototype`) — never queued until placed
+- **code-review-observing-trial-before-the-gates** — /code-review before the gates, as an observing trial. (phase `prototype`) — never queued until placed
+- **claude-code-harness-audit-and-prompt-audit** — Two audits, after the custodian runs Claude Code 2.1.337 (harness-audit needs 2.1.335 or later). (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
