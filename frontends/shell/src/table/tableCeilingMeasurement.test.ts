@@ -174,6 +174,8 @@ describe("the table ceiling's measurement (table-max-attribute-bytes-measurement
   const D2: Dataset = { name: "D2", columns: utf8Columns(2_048) };
   const D3: Dataset = { name: "D3", columns: mixedColumns };
 
+  // RECORDED MUTATION for "TM-1" (M1), observed at 0531a4aa73ea1956aad8a5b07ba0e3da3b156b18: in `add` (tableSource.ts) `this.held += bytes;` became
+  // `this.held += 0;`. Failure: `expect(held).toBe(counted)` received 0; reverted.
   it("TM-1: D1, 32 utf8 columns of 2,097-byte values in 100-row batches, fed up to the ceiling: the count equals the kept blocks' bytes and is within it", async () => {
     const { held, counted, phase } = record(D1, await feed(D1));
     expect(["completed", "stopped"]).toContain(phase);
@@ -181,6 +183,8 @@ describe("the table ceiling's measurement (table-max-attribute-bytes-measurement
     expect(held).toBeLessThanOrEqual(TABLE_MAX_ATTRIBUTE_BYTES);
   }, 120_000);
 
+  // RECORDED MUTATION for "TM-2" (M1), observed at 0531a4aa73ea1956aad8a5b07ba0e3da3b156b18: in `add` (tableSource.ts) `this.held += bytes;` became
+  // `this.held += 0;`. Failure: `expect(held).toBe(counted)` received 0; reverted.
   it("TM-2: D2, 32 utf8 columns of 2,048-byte values in 100-row batches: the count equals the kept blocks' bytes and is within the ceiling", async () => {
     const { held, counted, phase } = record(D2, await feed(D2));
     expect(["completed", "stopped"]).toContain(phase);
@@ -188,6 +192,8 @@ describe("the table ceiling's measurement (table-max-attribute-bytes-measurement
     expect(held).toBeLessThanOrEqual(TABLE_MAX_ATTRIBUTE_BYTES);
   }, 120_000);
 
+  // RECORDED MUTATION for "TM-3" (M1), observed at 0531a4aa73ea1956aad8a5b07ba0e3da3b156b18: in `add` (tableSource.ts) `this.held += bytes;` became
+  // `this.held += 0;`. Failure: `expect(held).toBe(counted)` received 0; reverted.
   it("TM-3: D3, 8 utf8, 8 int64, 8 float64 and 8 bool columns, 1 value in 10 null, in 100-row batches: the count equals the kept blocks' bytes and is within the ceiling", async () => {
     const { held, counted, phase } = record(D3, await feed(D3));
     expect(["completed", "stopped"]).toContain(phase);
