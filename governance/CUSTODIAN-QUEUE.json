@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T12:29:02.309Z",
-  "plan_hash": "df99b95b38b825ab0526f432cb991c89a76a2b4d25785f5dc57c437bb4d06b66",
+  "generated_at": "2026-12-05T12:47:06.806Z",
+  "plan_hash": "cd67a65021dbed0b9872fde46b0e64d58532d6187be2ba3c8cd9d186c0d0b86a",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2720,7 +2720,7 @@
         "opened": "2026-12-05",
         "done": null
       },
-      "summary": "PLACED 2026-12-05 by ADV-2026-12-05-20 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-20-the-slice-budgets-verdict-a-piece-of-its-own-a-new-results-section-full-form-both-gates-no-run-no-code.md): kind (c), grade S3, full form and both gates; no run and no code; one new dated section appended to kernel/RESULTS.md, written whole by the form; lead-data drafts the form, and the draft goes to the advisor before it is committed and before any gate; first in the order (ADV-2026-12-05-22 item 5, state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-22-the-owners-index-piece-waits-for-the-four-held-branches-that-change-the-kernel-readme-no-form-no-worker.md); its form says in one line that its owner index line is owed and waits, naming ADV-2026-12-05-22, and that line joins slice-budgets-owners-index. "
+      "summary": "FORM COMMITTED 2026-12-05 with its Revision 1 by ADV-2026-12-05-24 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-24-the-verdict-section-form-committed-with-five-changes-and-one-addition-op1-op2-as-drafted-op5-one-derived-figure.md), from lead-data's draft (state/drafts/2026-12-05-slice-budgets-verdict-section-form-lead-data-draft.md), before any change to kernel/RESULTS.md: governance/forms/kernel/SLICE-BUDGETS-VERDICT-SECTION-PREREGISTRATION.md; NEXT: the two form gates, the architect and the reviewer, each when a place under the cap is free; then the fill, the branch and the pull request. PLACED 2026-12-05 by ADV-2026-12-05-20 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-20-the-slice-budgets-verdict-a-piece-of-its-own-a-new-results-section-full-form-both-gates-no-run-no-code.md): kind (c), grade S3, full form and both gates; no run and no code; one new dated section appended to kernel/RESULTS.md, written whole by the form; lead-data drafts the form, and the draft goes to the advisor before it is committed and before any gate; first in the order (ADV-2026-12-05-22 item 5, state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-22-the-owners-index-piece-waits-for-the-four-held-branches-that-change-the-kernel-readme-no-form-no-worker.md); its form says in one line that its owner index line is owed and waits, naming ADV-2026-12-05-22, and that line joins slice-budgets-owners-index. "
     },
     {
       "id": "docs-08-reference-profile",
