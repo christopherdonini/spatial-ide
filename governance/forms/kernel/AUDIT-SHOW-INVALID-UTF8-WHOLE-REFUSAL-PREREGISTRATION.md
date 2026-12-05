@@ -613,3 +613,5 @@ Assertions only; nothing is measured.
 - **Operator:** none. A valid log's output is unchanged, and the ruling names no operator run.
 
 ## §10. Amendments (opens empty, append-only; classes 1 to 9; each correction round ends with a superseded index)
+
+- **Amendment 1** (class 3, record correction; made after the build's results were seen). §0 F1's lead-in counts three literals; four follow (the header, the empty-log line, the missing-file line, the refusal), each byte-equal to the base by the architect's build gate at 9c89ae51.
