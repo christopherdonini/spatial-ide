@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T14:51:45.774Z",
-  "plan_hash": "8e1cc9509b509417cfc15b26fab7a07871994d7a0d6484ad02bfe31c9d555d93",
+  "generated_at": "2026-12-05T15:13:17.963Z",
+  "plan_hash": "e7ac61833ba3ad0e4e5a188912f520e7619d8b40d39e70be6c264d9be141cb2d",
   "priorities_approved": true,
   "lanes": [
     {
@@ -4279,7 +4279,7 @@
       "kind": "task",
       "lane": "shell",
       "phase": "prototype",
-      "status": "proposed",
+      "status": "done",
       "order": null,
       "depends_on": [
         "catalog-open-drop-reproduction"
@@ -4289,15 +4289,17 @@
         "minutes": 0
       },
       "gate": "governance/forms/frontends/EXTENT-DEGENERATE-ZOOM-DOC-PREREGISTRATION.md",
-      "evidence": null,
+      "evidence": {
+        "pr": 394
+      },
       "budget_minutes": 20,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "GATE PASSED 2026-12-05: the reviewer alone, PASS WITH NOTES at 059207b7 on PR 394 (gate-log row 1019); Product CI, shell, success at the head; NEXT: the advisor's merge check. Before: FORM COMMITTED 2026-12-05 (governance/forms/frontends/EXTENT-DEGENERATE-ZOOM-DOC-PREREGISTRATION.md), the five-line form by ADV-2026-12-05-19 item 2, placed by ADV-2026-12-05-21 item 4 while the product pieces wait: comment words only, one file, a line budget of 12; NEXT: a Sonnet worker, then the reviewer alone. Before: RULED 2026-09-26, question round 25, item 1, (c): frontends/shell/src/canvas/extent.ts's doc drifted from its degenerate-zoom behaviour. Worked after catalog-open-drop-reproduction (RULED 2026-09-26, question round 25, item 1: reproduction first, before the other five).",
+      "summary": "DONE 2026-12-05: PR 394 merged at 059207b7 by 1f3803a2 on the advisor's MERGE (state/consults/merge-checks/PR-394-059207b7d948.md); ADV-2026-12-05-29; the worktree and its two data folders removed by literal paths, their top-level files first copied to the local evidence folder; the reviewer's observation is the proposed node extent-one-zero-span-test. Before: GATE PASSED 2026-12-05: the reviewer alone, PASS WITH NOTES at 059207b7 on PR 394 (gate-log row 1019); Product CI, shell, success at the head; NEXT: the advisor's merge check. Before: FORM COMMITTED 2026-12-05 (governance/forms/frontends/EXTENT-DEGENERATE-ZOOM-DOC-PREREGISTRATION.md), the five-line form by ADV-2026-12-05-19 item 2, placed by ADV-2026-12-05-21 item 4 while the product pieces wait: comment words only, one file, a line budget of 12; NEXT: a Sonnet worker, then the reviewer alone. Before: RULED 2026-09-26, question round 25, item 1, (c): frontends/shell/src/canvas/extent.ts's doc drifted from its degenerate-zoom behaviour. Worked after catalog-open-drop-reproduction (RULED 2026-09-26, question round 25, item 1: reproduction first, before the other five).",
       "dates": {
         "opened": "2026-09-26",
-        "done": null
+        "done": "2026-12-05"
       }
     },
     {
@@ -7392,7 +7394,7 @@
     },
     {
       "id": "lines-class-budget-measurement",
-      "title": "Measure docs/08's Lines class (1M features / 10M vertices) for the working canvas, once lines are drawn",
+      "title": "Measure docs/08's Lines class (1M features / 10M vertices) on the data path that feeds the working canvas; the canvas's own half is the node lines-class-canvas-measurement",
       "kind": "task",
       "lane": "measurement",
       "phase": "prototype",
@@ -7411,7 +7413,7 @@
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "FORM GATES 2026-12-05: the architect PASS WITH NOTES (gate-log row 1020) and the reviewer PASS WITH NOTES (row 1021), at f4b1f09c; the copy question (A or B), the title question, N1 and both amendments, whose words differ at section 8 item 5, go to the advisor before any commit (ADV-2026-11-27-10 item 2); NEXT: the advisor's ruling, then the amendments, then the worker. Before: FORM COMMITTED 2026-12-05 with its Revision 1 by ADV-2026-12-05-26 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-26-the-lines-form-may-be-committed-with-changes-op1-the-data-paths-half-op2-a-the-results-amendment-alone.md), from lead-data's draft (state/drafts/2026-12-05-lines-class-budget-measurement-form-lead-data-draft.md): governance/forms/kernel/LINES-CLASS-BUDGET-MEASUREMENT-PREREGISTRATION.md. This node is the data path's half: the stream that the working canvas would consume, at the class's scale, not the canvas's own measurement, which node lines-class-canvas-measurement holds (item 2). NEXT: the two form gates, the architect and the reviewer, one dispatch at a time; no fixture, build or run before both close. Before: RULED 2026-12-05 by ADV-2026-12-05-26: the draft may be committed with its changes (a Revision 1; OP1, this node is the data path's half; OP2 (a), the Results amendment alone; three additions to section 6); NEXT: after the verdict section's narrow read, the form's commit and both form gates; no fixture, build or run before both close. Before: PLACED 2026-12-05 by ADV-2026-12-05-21 item 1 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-21-the-lines-class-measurement-placed-s3-prepared-only-the-geographic-tiers-not-placed-one-read-later-the-order-stands.md): grade S3, kind (c), full form and both gates; prepared only: lead-data drafts the form by reading when a place is free, and no fixture, build or run is made before the advisor has read the draft; second in the order, after the verdict section (ADV-2026-12-05-22 item 5, state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-22-the-owners-index-piece-waits-for-the-four-held-branches-that-change-the-kernel-readme-no-form-no-worker.md); its owner index line is owed and waits while held branches change kernel/README.md (ADV-2026-12-05-22 item 3). Recorded 2026-10-07 under geometry-lines-cut's OPEN-5 (A), ruled in question round 64 (state/directives/2026-10-07-round-63-and-64-rulings.md; engine/GEOMETRY-LINES-PREREGISTRATION.md, Amendment 1, item 5): the lines cut makes no performance claim, and docs/08 defines a Lines class it does not measure. A measurement needs a scale fixture and a harness row, preregistered on its own. Waiting on the human's placement.",
+      "summary": "AMENDED 2026-12-05 by ADV-2026-12-05-28: reading (B), the shared test module for the machine instruments that module holds; Amendments 1 and 2 appended; the title changed (its item 6); NEXT: the architect's narrow read for Amendment 3, behind the verdict fill and its gates (its item 9); no code, fixture, build or run before all three are on main. Before: FORM GATES 2026-12-05: the architect PASS WITH NOTES (gate-log row 1020) and the reviewer PASS WITH NOTES (row 1021), at f4b1f09c; the copy question (A or B), the title question, N1 and both amendments, whose words differ at section 8 item 5, go to the advisor before any commit (ADV-2026-11-27-10 item 2); NEXT: the advisor's ruling, then the amendments, then the worker. Before: FORM COMMITTED 2026-12-05 with its Revision 1 by ADV-2026-12-05-26 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-26-the-lines-form-may-be-committed-with-changes-op1-the-data-paths-half-op2-a-the-results-amendment-alone.md), from lead-data's draft (state/drafts/2026-12-05-lines-class-budget-measurement-form-lead-data-draft.md): governance/forms/kernel/LINES-CLASS-BUDGET-MEASUREMENT-PREREGISTRATION.md. This node is the data path's half: the stream that the working canvas would consume, at the class's scale, not the canvas's own measurement, which node lines-class-canvas-measurement holds (item 2). NEXT: the two form gates, the architect and the reviewer, one dispatch at a time; no fixture, build or run before both close. Before: RULED 2026-12-05 by ADV-2026-12-05-26: the draft may be committed with its changes (a Revision 1; OP1, this node is the data path's half; OP2 (a), the Results amendment alone; three additions to section 6); NEXT: after the verdict section's narrow read, the form's commit and both form gates; no fixture, build or run before both close. Before: PLACED 2026-12-05 by ADV-2026-12-05-21 item 1 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-21-the-lines-class-measurement-placed-s3-prepared-only-the-geographic-tiers-not-placed-one-read-later-the-order-stands.md): grade S3, kind (c), full form and both gates; prepared only: lead-data drafts the form by reading when a place is free, and no fixture, build or run is made before the advisor has read the draft; second in the order, after the verdict section (ADV-2026-12-05-22 item 5, state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-22-the-owners-index-piece-waits-for-the-four-held-branches-that-change-the-kernel-readme-no-form-no-worker.md); its owner index line is owed and waits while held branches change kernel/README.md (ADV-2026-12-05-22 item 3). Recorded 2026-10-07 under geometry-lines-cut's OPEN-5 (A), ruled in question round 64 (state/directives/2026-10-07-round-63-and-64-rulings.md; engine/GEOMETRY-LINES-PREREGISTRATION.md, Amendment 1, item 5): the lines cut makes no performance claim, and docs/08 defines a Lines class it does not measure. A measurement needs a scale fixture and a harness row, preregistered on its own. Waiting on the human's placement.",
       "dates": {
         "opened": "2026-10-07",
         "done": null
@@ -13968,7 +13970,7 @@
     },
     {
       "id": "lines-class-canvas-measurement",
-      "title": "Measure docs/08's Lines class on the working canvas: frame time, first pixels, VRAM, and the partial view at the canvas's vertex ceiling",
+      "title": "Measure docs/08's Lines class on the working canvas: frame time, first pixels, VRAM, the partial view at the canvas's vertex ceiling, and input, picking and selection latency and time to stable view",
       "kind": "task",
       "lane": "measurement",
       "phase": "prototype",
@@ -13987,7 +13989,34 @@
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "PROPOSED 2026-12-05 by ADV-2026-12-05-26 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-26-the-lines-form-may-be-committed-with-changes-op1-the-data-paths-half-op2-a-the-results-amendment-alone.md): no slot, not placed. The working canvas's half of the Lines-class measurement: frame time, first pixels, VRAM, and the partial view at the canvas's vertex ceiling (MAX_RESIDENT_VERTICES). It carries F3's facts by reference (governance/forms/kernel/LINES-CLASS-BUDGET-MEASUREMENT-PREREGISTRATION.md, section 0, F3). The data path's half is node lines-class-budget-measurement. While this node is open, no record says that the Lines class is measured for the working canvas. ",
+      "summary": "RECORD WIDENED 2026-12-05 by ADV-2026-12-05-28 item 7: this node also holds input latency, picking latency, selection latency and time to stable view, named in its title with the four it held; it holds no other item of the Measured list of docs/08. Before: PROPOSED 2026-12-05 by ADV-2026-12-05-26 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-26-the-lines-form-may-be-committed-with-changes-op1-the-data-paths-half-op2-a-the-results-amendment-alone.md): no slot, not placed. The working canvas's half of the Lines-class measurement: frame time, first pixels, VRAM, and the partial view at the canvas's vertex ceiling (MAX_RESIDENT_VERTICES). It carries F3's facts by reference (governance/forms/kernel/LINES-CLASS-BUDGET-MEASUREMENT-PREREGISTRATION.md, section 0, F3). The data path's half is node lines-class-budget-measurement. While this node is open, no record says that the Lines class is measured for the working canvas. ",
+      "dates": {
+        "opened": "2026-12-05",
+        "done": null
+      }
+    },
+    {
+      "id": "extent-one-zero-span-test",
+      "title": "A test in extent.test.ts for a bbox with one span zero and the other positive, with its mutation",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "extent-degenerate-zoom-doc"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-12-05 by ADV-2026-12-05-29 item 3 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-29-pr-394-merged-closing-records-as-proposed-the-braces-accepted-a-test-node-for-one-zero-span-the-fill-script-on-main-first.md): no slot, not placed. The observation of the reviewer at the gate of PR 394: no test pins the case that the doc comment above fitViewStateForBbox now states, a bbox with one span zero and the other positive, fitted on its positive span and clamped. One test in frontends/shell/src/canvas/extent.test.ts for that case, with its mutation. When a place is free, it is proposed to the advisor with the branches that change that test file.",
       "dates": {
         "opened": "2026-12-05",
         "done": null

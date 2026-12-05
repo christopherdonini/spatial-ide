@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `8e1cc9509b509417cfc15b26fab7a07871994d7a0d6484ad02bfe31c9d555d93`) at `2026-12-05T14:51:45.615Z`.
+Generated from `PLAN.yaml` (sha256 `e7ac61833ba3ad0e4e5a188912f520e7619d8b40d39e70be6c264d9be141cb2d`) at `2026-12-05T15:13:17.807Z`.
 
 ## 1. Next
 
@@ -82,7 +82,6 @@ Generated from `PLAN.yaml` (sha256 `8e1cc9509b509417cfc15b26fab7a07871994d7a0d64
 - **governance-ci-built-site** — Governance -- the site built by CI after merge, the design also addressing tracked-queue conflicts between sibling PRs (phase `prototype`) — never queued until placed
 - **table-max-attribute-bytes-in-app-measurement** — TABLE_MAX_ATTRIBUTE_BYTES, the table's attribute ceiling, measured in the app's window, before any performance claim on the table (phase `prototype`) — never queued until placed
 - **verify-mutation-test-temp-dirs** — verify-mutation's own tests remove their mkdtemp directories (weekly window (b)) (phase `prototype`) — never queued until placed
-- **extent-degenerate-zoom-doc** — extent.ts's doc matches its degenerate-zoom behaviour (weekly window (c)) (phase `prototype`) — never queued until placed
 - **verify-quotes-show-cites-narrowed** — verify-quotes --show-cites prints no false FAILs when narrowed (weekly window (e)) (phase `prototype`) — never queued until placed
 - **adr-023-s2-widenings-adr-021-consult** — Consult: whether ADR-023's section 2 widenings owe ADR-021 a note (weekly window (f)) (phase `prototype`) — never queued until placed
 - **verify-cites-test-temp-dirs** — verify-cites' pre-existing test removes its temp directory (round 26, item 4 (c)) (phase `prototype`) — never queued until placed
@@ -106,7 +105,7 @@ Generated from `PLAN.yaml` (sha256 `8e1cc9509b509417cfc15b26fab7a07871994d7a0d64
 - **profile-path-scan-stdin-mode** — The profile-path scanner gains a stdin mode, so a mod can run the scanner's own matcher on content not yet on disk (guardian-v0's G5, left out of v0 by round 43, item 3) (phase `prototype`) — never queued until placed
 - **mp-prime-e2e-covered-fixture** — E2E: MP-1's step MP' opens F-1, which has no covering, so it is predicted to meet the no-covering refusal; a step on F-1c, its covered twin (phase `prototype`) — never queued until placed
 - **corpus-natural-earth-line-files** — Natural Earth vector lines, public domain, generated into the compatibility corpus by a project generator, carrying a real-world MultiLineString (8a's OPEN-1 (B)) (phase `prototype`) — never queued until placed
-- **lines-class-budget-measurement** — Measure docs/08's Lines class (1M features / 10M vertices) for the working canvas, once lines are drawn (phase `prototype`) — never queued until placed
+- **lines-class-budget-measurement** — Measure docs/08's Lines class (1M features / 10M vertices) on the data path that feeds the working canvas; the canvas's own half is the node lines-class-canvas-measurement (phase `prototype`) — never queued until placed
 - **engine-open-neighbour-reads-unbound-to-cancel** — At a dataset open, read_kv_metadata and probe_schema's two statements are not bound to the open's cancel token (phase `prototype`) — never queued until placed
 - **stale-lines-outside-the-four-files** — Same-class stale lines outside the docs-lane piece's four files: residencyStatus.test.ts's titles and comments calling ruled strings drafts, residencyArm.test.ts's App-cannot-be-rendered comment, WorkingCanvas.test.ts's no-mount line, and engine/src/identity.rs's two stale line cites into session_identity.rs (phase `prototype`) — never queued until placed
 - **filter-identity-alias-ambiguous-guidance-line-and-note** — A guidance line in the app for skp.filter_identity_alias_ambiguous, in the human's wording at P6, and a KNOWN-LIMITATIONS note: a declared identity beside the file's own id column refuses the first filter on id, and the message does not say what to do (phase `prototype`) — never queued until placed
@@ -161,7 +160,8 @@ Generated from `PLAN.yaml` (sha256 `8e1cc9509b509417cfc15b26fab7a07871994d7a0d64
 - **claude-code-harness-audit-and-prompt-audit** — Two audits, after the custodian runs Claude Code 2.1.337 (harness-audit needs 2.1.335 or later). (phase `prototype`) — never queued until placed
 - **slice-budgets-verdict-section** — A new dated section of kernel/RESULTS.md records the budget verdict on the slice-budgets run of record for its two cancellation cases (phase `prototype`) — never queued until placed
 - **docs-08-reference-profile** — Whether docs/08 names a reference hardware profile for budget verdicts (phase `prototype`) — never queued until placed
-- **lines-class-canvas-measurement** — Measure docs/08's Lines class on the working canvas: frame time, first pixels, VRAM, and the partial view at the canvas's vertex ceiling (phase `prototype`) — never queued until placed
+- **lines-class-canvas-measurement** — Measure docs/08's Lines class on the working canvas: frame time, first pixels, VRAM, the partial view at the canvas's vertex ceiling, and input, picking and selection latency and time to stable view (phase `prototype`) — never queued until placed
+- **extent-one-zero-span-test** — A test in extent.test.ts for a bbox with one span zero and the other positive, with its mutation (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
