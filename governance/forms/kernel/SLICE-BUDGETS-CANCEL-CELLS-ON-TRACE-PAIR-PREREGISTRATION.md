@@ -814,3 +814,31 @@ Superseded index: R3's doc lines on `TRACE_POLL` and R3-alt's four lines (item 1
 3. **`cargo fmt --all -- --check` (§6, the worker at A).** It is a lint, free under THE MACHINE paragraph (F8), and it runs outside a hold. Its bound is 300 seconds; its start and end are taken by `date -u` and its exit code is logged. §6's sentence "Every agent run listed here is inside a shared hold" and §8 item 10's second bullet do not reach it.
 
 *Superseded index of this round (the custodian's): Amendment 1's own index, above; from Amendment 2, the Authority block's words on item 6's four sub-points (item 1). Amendment 2's items 2 and 3 withdraw no text: they fix how §8 item 3, §5's Falsification, §6 and §8 item 10 are read.*
+
+*The custodian, the architect's narrow re-read at `c4da908c38f308c54c3f4e47374133be0a1e3ab0`, attempt 2, PASS WITH NOTES (`state/consults/gates/2026-12-05-slice-budgets-cancel-cells-on-trace-pair-form-gate-architect-attempt-2.md`, gate-log row 1013), before any code, before any build or run and before any outcome has been seen: C1 and E1 are closed, and its verdict closes the form gate (ADV-2026-12-05-11 item 5). Amendment 3 below is its DA-1 amendment, byte-copied from its report; the custodian's only change is its `<n>`, numbered 3. Class: as Amendment 1 item 1. DA-1 is Documentation, words only, and none of its words are the human's; it lands with no second read, under AUTONOMY §31 (d), as the reviewer's D1 to D3 do by the same ruling. Its Old span occurs once in this form, in Amendment 1 item 1.*
+
+### Amendment 3 — the architect's form gate, attempt 2, at c4da908c; before dispatch, no build, no run, no outcome seen
+
+Words only. No code text of R1 to R12 changes except the doc lines on `TRACE_POLL`.
+
+1. The doc lines Amendment 1 item 1 gives above `const TRACE_POLL` are replaced. Old:
+   ```rust
+   /// The wait for a trial's `PRODUCER_FINISHED` checks once, then once a second, until
+   /// `RECV_DEADLINE` has passed. The wait enters no figure: the pair and the quiescent interval are
+   /// read from the trace's own stamps, and the trial's other figures are taken before the wait. It
+   /// adds at most about a second per trial after the producer finishes, and so sets the idle time
+   /// before the next trial; that effect is not measured. Past `RECV_DEADLINE` the run fails and
+   /// names the wait.
+   ```
+   New:
+   ```rust
+   /// The wait for a trial's `PRODUCER_FINISHED` checks once, then once a second, until
+   /// `RECV_DEADLINE` has passed. The wait enters no figure: the pair, the quiescent interval and the
+   /// drop count are read from the trace once `PRODUCER_FINISHED`, the trial's last stamp, is in
+   /// it, and the trial's other figures are taken before the wait. It adds at most about a second per
+   /// trial after the producer finishes, and so lengthens the idle time before the next trial; that
+   /// effect is not measured. Past `RECV_DEADLINE` the run fails and names the wait.
+   ```
+   The line count is unchanged (six), so §7's "Taking R3-alt adds 3" stands.
+
+Superseded index: Amendment 1 item 1's six doc lines on `TRACE_POLL` (item 1).
