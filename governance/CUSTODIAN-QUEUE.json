@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T04:04:53.907Z",
-  "plan_hash": "9bee2d803a5289333257d3b3f69496c8051e9cd66f6e1b1bc3c8e5fb126817a2",
+  "generated_at": "2026-12-05T04:37:45.434Z",
+  "plan_hash": "24c7eefb306c292896640fbb4e8cb764157bb632229b0b7a18e7add02e0d8355",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -1194,7 +1194,7 @@
         "opened": "2026-10-24",
         "done": null
       },
-      "summary": "PLACED 2026-12-05 (ADV-2026-12-05-07; state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-07-the-table-ceiling-measurement-goes-next-s3-full-form-both-gates-slice-budgets-placed-behind-it-prepared-only.md): next, S3, a full form and both gates; nothing timed; no change to the constant, the check, a shown line, a dependency, a lockfile, a package script or a test-runner setting; no docs/08 row and no performance claim; KNOWN-LIMITATIONS unchanged; the comment words at the constant to the advisor before the build; NEXT: the architect drafts the form by reading. Before: PROPOSED 2026-10-24 (state/directives/2026-10-24-sort-window-a-both-gates-pr-c-table-ceiling-approved-covering-case-open-a-to-f-kl-item-51-line-probe-branch.md, item 2): the value is approved as a declared, unmeasured ceiling, its derivation stated at the constant (1,000 rows, 32 columns, about 2 KiB a value); a measurement is a later node, before any performance claim. Milestone 4's PR C declares the constant (frontends/shell/SHELL-MIGRATION-MILESTONE-4-PREREGISTRATION.md, Amendment 7 when committed)."
+      "summary": "FORM COMMITTED 2026-12-05 from the architect's draft (state/drafts/2026-12-05-table-max-attribute-bytes-measurement-form-architect-draft.md), before any code: governance/forms/frontends/TABLE-MAX-ATTRIBUTE-BYTES-MEASUREMENT-PREREGISTRATION.md, the full form; its two form gates, the architect and the reviewer, next; the comment words of its §2 item 3 to the advisor before the build (ADV-2026-12-05-07 item 5). Before: PLACED 2026-12-05 (ADV-2026-12-05-07; state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-07-the-table-ceiling-measurement-goes-next-s3-full-form-both-gates-slice-budgets-placed-behind-it-prepared-only.md): next, S3, a full form and both gates; nothing timed; no change to the constant, the check, a shown line, a dependency, a lockfile, a package script or a test-runner setting; no docs/08 row and no performance claim; KNOWN-LIMITATIONS unchanged; the comment words at the constant to the advisor before the build; NEXT: the architect drafts the form by reading. Before: PROPOSED 2026-10-24 (state/directives/2026-10-24-sort-window-a-both-gates-pr-c-table-ceiling-approved-covering-case-open-a-to-f-kl-item-51-line-probe-branch.md, item 2): the value is approved as a declared, unmeasured ceiling, its derivation stated at the constant (1,000 rows, 32 columns, about 2 KiB a value); a measurement is a later node, before any performance claim. Milestone 4's PR C declares the constant (frontends/shell/SHELL-MIGRATION-MILESTONE-4-PREREGISTRATION.md, Amendment 7 when committed)."
     },
     {
       "id": "verify-mutation-test-temp-dirs",
