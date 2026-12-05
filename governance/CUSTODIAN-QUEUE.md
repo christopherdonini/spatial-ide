@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d351abd8b61791b7a5f063142f92e404226680696314940f5ecd3878bbb90928`) at `2026-12-05T05:05:09.286Z`.
+Generated from `PLAN.yaml` (sha256 `855bdae71a21edffe9592532b30eae480529291c7909adb0239f3edac3a159aa`) at `2026-12-05T05:22:17.494Z`.
 
 ## 1. Next
 
@@ -80,6 +80,7 @@ Generated from `PLAN.yaml` (sha256 `d351abd8b61791b7a5f063142f92e404226680696314
 - **briefb-part-o-walkthrough** — Part O — the nine-step recipe walkthrough, after B3 only (phase `prototype`) — never queued until placed
 - **governance-ci-built-site** — Governance -- the site built by CI after merge, the design also addressing tracked-queue conflicts between sibling PRs (phase `prototype`) — never queued until placed
 - **table-max-attribute-bytes-measurement** — TABLE_MAX_ATTRIBUTE_BYTES, the table's first-scope ceiling of 64 MiB, is declared and unmeasured: measure it before any performance claim (phase `prototype`) — never queued until placed
+- **table-max-attribute-bytes-in-app-measurement** — TABLE_MAX_ATTRIBUTE_BYTES, the table's attribute ceiling, measured in the app's window, before any performance claim on the table (phase `prototype`) — never queued until placed
 - **verify-mutation-test-temp-dirs** — verify-mutation's own tests remove their mkdtemp directories (weekly window (b)) (phase `prototype`) — never queued until placed
 - **extent-degenerate-zoom-doc** — extent.ts's doc matches its degenerate-zoom behaviour (weekly window (c)) (phase `prototype`) — never queued until placed
 - **verify-quotes-show-cites-narrowed** — verify-quotes --show-cites prints no false FAILs when narrowed (weekly window (e)) (phase `prototype`) — never queued until placed
