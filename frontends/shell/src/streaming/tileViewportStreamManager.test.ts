@@ -1066,8 +1066,8 @@ describe("TileViewportStreamManager", () => {
       const bbox = { xmin: frame.originX, ymin: frame.originY, xmax: frame.originX + cellSize, ymax: frame.originY + cellSize };
       const farBbox = { xmin: 10_000, ymin: 10_000, xmax: 10_000 + cellSize, ymax: 10_000 + cellSize };
 
-      // Pre-attach: the ticket resolves AFTER "0:0" has already been superseded (its own epoch
-      // bumped by the cover-drop loop's "issuing" branch) -- `mintAndStart` resumes past its own
+      // Pre-attach: the ticket resolves AFTER "0:0" has already been superseded (its own epoch entry
+      // deleted by the cover-drop loop's "issuing" branch) -- `mintAndStart` resumes past its own
       // `try` with a real ticket nobody wants any more.
       let resolveTicket: ((v: { stream: string; expires_in_ms: number }) => void) | null = null;
       viewportQueryMock.mockImplementationOnce(() => new Promise((resolve) => { resolveTicket = resolve; }));
@@ -1383,7 +1383,7 @@ describe("TileViewportStreamManager", () => {
       expect(manager.queuedCount).toBe(0);
       expect(manager.trackedTileCount).toBe(outcome3.issued.length); // nothing of plan 1 survived
 
-      // The drop leaves the tile genuinely re-queryable (its epoch was bumped and its tracking
+      // The drop leaves the tile genuinely re-queryable (its epoch entry absent and its tracking
       // entry removed, exactly as the supersede path leaves an out-of-view tile): a later plan that
       // covers (1, 1) again plans it afresh (issued or queued -- the concurrency cap decides which,
       // and this plan's other three cells take the three slots first, exactly as plan 1 did).
