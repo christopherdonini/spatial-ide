@@ -624,7 +624,8 @@ body,
   padding: 0.35rem 0.5rem;
 }
 
-.filter-active {
+.filter-active,
+.filter-not-applied {
   margin: 0.5rem 0 0;
   font-size: 0.8rem;
   font-style: italic;

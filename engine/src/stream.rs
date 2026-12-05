@@ -1442,7 +1442,10 @@ impl Dataset {
             projection.push_str(", ");
             projection.push_str(&quote_ident(f.name()));
         }
-        let mut sql = format!("SELECT {projection} FROM read_parquet(?)");
+        let mut sql = format!(
+            "SELECT {projection} FROM {}",
+            crate::dataset::read_parquet_file_only("?")
+        );
 
         // **The caller's predicate, verbatim, wrapped in exactly the one added paren pair the
         // design note (`NEXT-CUT.md`) describes.** Never rewritten, normalized, or case-folded —
@@ -1802,7 +1805,7 @@ fn produce(
         .prepare(sql)
         .map_err(|e| classify(cancel, "prepare", &e.to_string()))?;
     // **This is not "planning" in the query-planner sense.** The file path is a bound parameter
-    // (`FROM read_parquet(?)`), so DuckDB cannot open the file, read its footer, or plan the scan
+    // (`FROM read_parquet(?, hive_partitioning = 0)`), so DuckDB cannot open the file, read its footer, or plan the scan
     // yet — it does not know which file. What this call costs is settled by `SPAN_STATEMENT_PREPARE`
     // (`producer_started → sql_prepared`), not assumed from its name.
     crate::trace::mark(crate::trace::SQL_PREPARED, 0, 0);
@@ -3849,9 +3852,10 @@ mod tests {
 
             const BBOX_COND: &str = "\"bbox\".\"xmin\" <= ? AND \"bbox\".\"xmax\" >= ? AND \
                                       \"bbox\".\"ymin\" <= ? AND \"bbox\".\"ymax\" >= ?";
-            const PREFIX: &str = "SELECT \"id\" AS \"id\", \"geometry\" FROM read_parquet(?)";
+            const PREFIX: &str =
+                "SELECT \"id\" AS \"id\", \"geometry\" FROM read_parquet(?, hive_partitioning = 0)";
             const PROJECTED_PREFIX: &str =
-                "SELECT \"id\" AS \"id\", \"geometry\", \"zone\" FROM read_parquet(?)";
+                "SELECT \"id\" AS \"id\", \"geometry\", \"zone\" FROM read_parquet(?, hive_partitioning = 0)";
 
             type Case = (Option<AdmittedPredicate>, Option<Bbox>, Option<u64>, String);
             // Eight `(filter, bbox, limit)` cells, carried as the WHERE/LIMIT *suffix* alone — the
@@ -3934,7 +3938,7 @@ mod tests {
                 .expect("build_sql");
             assert_eq!(
                 sql,
-                format!("SELECT \"id\" AS \"id\", \"geometry\" FROM read_parquet(?) WHERE ({odd})")
+                format!("SELECT \"id\" AS \"id\", \"geometry\" FROM read_parquet(?, hive_partitioning = 0) WHERE ({odd})")
             );
         }
 
@@ -3961,7 +3965,7 @@ mod tests {
             assert_eq!(
                 sql,
                 format!(
-                    "SELECT \"id\" AS \"id\", \"geometry\", \"zone\" FROM read_parquet(?) WHERE ({odd})"
+                    "SELECT \"id\" AS \"id\", \"geometry\", \"zone\" FROM read_parquet(?, hive_partitioning = 0) WHERE ({odd})"
                 )
             );
         }
