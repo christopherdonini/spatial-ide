@@ -119,9 +119,12 @@ const DEGENERATE_FALLBACK_ZOOM = 0;
  * The zoom and local target that fit `bbox` inside a `widthPx` x `heightPx` viewport, with a
  * fractional margin so features at the very edge are not clipped against the canvas edge.
  *
- * A zero-area bbox (every vertex coincident -- one point, or a batch of duplicate points) has
- * nothing to compute a scale from; it falls back to `MAX_ZOOM`, the same scale the single-point
- * anchor this replaces used, rather than an infinite or NaN zoom.
+ * A bbox with neither span positive (every vertex coincident -- one point, or a batch of duplicate
+ * points) has nothing to compute a scale from; it falls back to `DEGENERATE_FALLBACK_ZOOM`, the
+ * same scale the single-point anchor this replaces used, rather than an infinite or NaN zoom. A
+ * bbox with one span zero and the other positive has no area but is not degenerate here: it is
+ * fitted on its positive span alone and clamped to `MIN_ZOOM` and `MAX_ZOOM`, as every computed
+ * fit is.
  */
 export function fitViewStateForBbox(
   bbox: AuthoritativeBbox,

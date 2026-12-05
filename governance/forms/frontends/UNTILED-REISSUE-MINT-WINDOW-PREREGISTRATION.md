@@ -864,3 +864,16 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 4 — 2026-12-04 — the custodian's: merged; main's runs; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 358 is merged at its head `13271dc70d784866d48fc8b8c3876b5c728426fe` by the merge commit `32bbbe9508b0b9a9746abdf7f3334d06d4fadffd`, at 2026-11-29T14:48:52Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-358-13271dc70d78.md`.
+2. **Main's runs at the merge commit,** read by gh at the filing (2026-12-04T08:54:13Z), each completed success: Exposure scan 46274893718; Pages — plan, site, deploy 46274893688; Ported notices 46274893698; Product CI — shell 46274893744.
+3. **The closing records,** by literal paths, as logged in the hold note (date -u): the worktree C:/dev/wt/mint, removed at 2026-11-27T12:42:46Z, its branch `cut/untiled-reissue-mint-window` kept; the build output D:/wt-targets/mint/debug and D:/wt-targets/mint/release, removed by 2026-11-30T23:39:32Z; the folder D:/wt-targets/mint itself and the empty data folder D:/wt-data/mint, removed at 2026-12-04T08:52:53Z.
+4. **The node is done** in PLAN.yaml, with evidence `{pr: 358}` and its done date 2026-11-29, the merge's. These records come five days after the merge: the series at the port came first.
+
+Read the last amendment first.
+
+Nothing above is edited.

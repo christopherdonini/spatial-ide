@@ -1476,6 +1476,14 @@ A change of two phrases of item 67 after the result, because the result showed t
 6. **The security posture's sentence** is Amendment 19 item 2's: (a), (b) and (c) each change nothing.
 7. **The merge** waits for the advisor's merge check. No merge waits for the tag (ADV-2026-11-27-02).
 
+### Amendment 21 — 2026-11-30 — the custodian's: the merge: references and hashes only
+
+*References only. Nothing above is edited.*
+
+1. **The merge check:** the advisor's verdict, MERGE, at 1e46d08b, is filed at `state/consults/merge-checks/PR-359-1e46d08ba89f.md`, sha256 18a9a8672df2d2ae444bc872904d08b8f212a61c39c0f3227e18cbd8d33bb426.
+2. **The merge:** PR 359 was merged by the merge commit dd62fc60477ed7b02a7dc78af4ab66654f296ac3 at 2026-11-30T01:05:36Z, read by gh. Main's runs at it all completed with success: Exposure scan 46332774989, Pages — plan, site, deploy 46332774992, Ported notices 46332775005, Product CI — shell 46332775064.
+3. **The final count** (the verdict's item 5): by the form's own command, the count at the head 1e46d08b is 731 added and 136 removed, 867 in all, against the ceiling of 850. Amendment 11's class 8 names 861, before commit 4's six lines in KNOWN-LIMITATIONS.md.
+
 Read the last amendment first.
 
 Nothing above is edited.

@@ -3579,3 +3579,621 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 41 — 2026-11-30 — the custodian's: main taken in, under ADV-2026-11-30-21 and ADV-2026-11-30-23: references only
+
+*References only. Nothing above is edited.*
+
+1. **The rulings:** ADV-2026-11-30-21 item 2, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-21-the-store-nodes-c1-and-the-recovery-offers-series-it-waits-for-the-node-item-4-of-adv-30-19-withdrawn.md`, and ADV-2026-11-30-23 items 3 and 4, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-23-pr-374-merged-the-recovery-offer-goes-on-suites-on-their-own-stores-the-s3-follow-up-node.md`. The run parts of Amendment 40 item 2 wait for them.
+2. **The merge commit** of main at 3bef4ce5814ceabf50a93473b6bcf888ddfdfce5 over 409f0c1ac20d53be8c52fca42661553aa5466145 is a worker's (Sonnet), dispatched as logged at 2026-11-30T22:41:03Z (date -u, the hold note).
+   - By git's own merge, one file conflicts: the e2e README, in one block at its end, where both sides appended sections. The branch's side holds words ruled under ADV-2026-11-27-30 item 3 and ADV-2026-11-27-31 item 6.
+   - The resolution is by script, with no word written by hand: the branch's side whole, one empty line, then main's side whole.
+   - The worker commits and runs npm ci and verify. The push waits for the advisor's word, because the conflict holds ruled words (ADV-2026-11-30-21 item 2).
+3. **Next:** the push; the reviewer's narrow read of what the merge resolved, and whether the piece's own diff is unchanged; then the series, each suite on a store of its own by its own code, with no store line, no `LOCALAPPDATA` and no `SPATIAL_E2E_OWN_STORE` in a command (ADV-2026-11-30-23 item 4). E-RECOVER is last at the port.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 42 — 2026-11-30 — the custodian's: the merge commit pushed, under ADV-2026-11-30-24: references only
+
+*References only. Nothing above is edited.*
+
+1. **The merge commit** is e164b31ac2a1efdf866da7445e650a12a94a89f5, with parents 409f0c1ac20d53be8c52fca42661553aa5466145 and 3bef4ce5814ceabf50a93473b6bcf888ddfdfce5. The worker's report is filed at `state/consults/gates/2026-11-30-b2-piece-1c-step-3-recovery-offer-main-in-at-3bef4ce5-worker-report.md`.
+   - The e2e README at that commit is 126135 bytes, sha256 faeb7d0a61142c9c7926c62b86bc88d47879c0ca0badccff8b436657c51c950a.
+   - The report's checks (a) to (e) each read EQUAL, and `npm run verify` exited 0 at that commit.
+2. **The push** was made on ADV-2026-11-30-24 item 7, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-24-pr-bs-closing-words-and-four-jobs-mutation-runs-pr-370s-readme-resolution-stands.md`. Item 8 of that ruling gives the rule for later merges that meet the scratch-store section.
+3. **Next:** the reviewer's narrow read of the merge: what it resolved, whether the piece's own diff is unchanged, and the three things of ADV-2026-11-30-24 item 9. Then the series, by Amendment 41 item 3.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 43 — 2026-11-30 — the custodian's: the reviewer's narrow read of the merge held: references only
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** of the merge commit e164b31ac2a1efdf866da7445e650a12a94a89f5 is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-e164b31a-reviewer-narrow-read.md`. By it:
+   - the README's resolution holds on each of ADV-2026-11-30-24 item 7's four points;
+   - the files git merged without a conflict lost or doubled no line;
+   - the piece's own diff is unchanged;
+   - no launch in the merged tree reaches the user's own store unless the command sets `SPATIAL_E2E_OWN_STORE=1` (item 9);
+   - the posture's three answers are `changes nothing`.
+2. **Its findings:**
+   - **F1** (Evidence): console's REGRESS' step starts two suites that attach to console's app. The store node's code refuses an attach without the word, so the step fails by construction where the base can be green. It goes to the advisor before the series (ADV-2026-11-30-23 item 4).
+   - **F2 and F3** (Documentation): words of the scratch-store section, which is main's. On the branch they would make it a section both sides changed (ADV-2026-11-30-24 item 8), so they go to the advisor for the S3 node on main.
+   - **F4** (Correctness of test code): in conditions-baseline, a file of milestone 5's PR A in the piece's base. It is for the series' reading and for PR A's owner.
+3. **Next:** the series by Amendment 41 item 3, after the advisor's word on F1.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 44 — 2026-12-01 — the custodian's: ADV-2026-11-30-25 on the narrow read's F1 to F4: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-30-25, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-25-console-regress-red-since-pr-374-fixed-first-in-a-piece-of-its-own-the-recovery-offers-series-waits.md`. It answers the narrow read's four findings (Amendment 43).
+2. **F1** is a defect of main's harness since PR 374 (item 1). It is fixed first, in a piece of its own on main (item 2). Until that fix is on main, no series runs `console` on a tree that holds 9295f1be (item 3).
+3. **The series waits for that fix** (item 3, the advisor's answer (c)). Then this branch takes main in once more, by a merge commit, with the reviewer's narrow read of that merge. Then the series runs whole, with `console` in it.
+4. **F2 and F3** go into the fix piece, not into the S3 node (item 4).
+5. **F4** is known (item 5). The two conditions suites and `colour-refill` are not run in this branch's series. The series' brief and report name the three, with the reasons the item gives.
+6. **Next:** the fix piece on main; then the merge, the narrow read and the series, in that order.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 45 — 2026-12-01 — the custodian's: main taken in at 79b76a11, holding the fix, under ADV-2026-12-01-01: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-12-01-01, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-01-pr-375-merged-console-runs-again-recovery-goes-on-only-a-starting-suite-sets-the-starter-store-two-s3-items.md` (items 2 to 4). The fix piece, PR 375, is merged as 9430ef4c.
+2. **The merge commit** is 2b18cdad1a41a6836a17be44982c51cfdb17447f, with parents e164b31a and 79b76a11, and it is pushed. There was no conflict: its tree is git's own merge of the two heads. `npm run verify` exited 0. The worker's report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-main-in-at-79b76a11-worker-report.md`.
+3. **The order at the port:** text-id's four runs come ahead of this branch's series (ADV-2026-12-01-02 item 8, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-02-text-id-step-corrected-with-the-reviewers-words-each-check-red-under-a-mutation-the-closing-count.md`).
+4. **Next:** the reviewer's narrow read of the merge. Then the series, whole, without the two conditions suites and `colour-refill` (ADV-2026-11-30-25 item 5).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 46 — 2026-12-01 — the custodian's: the narrow read of the merge 2b18cdad held: references only
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** of the merge 2b18cdad (ADV-2026-12-01-01 item 3) is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-2b18cdad-reviewer-narrow-read.md`. It held. The tree is git's own merge, no line of either side is lost or doubled, and the piece's own diff is unchanged. Without the word, no suite starts or attaches the app on the user's own store. Its posture answers are `changes nothing` for all three.
+2. **Its three findings** are Documentation, and none changes code. F1 and F2 are places that ADV-2026-12-01-01 item 6 already puts in the S3 node. F3 is a doc comment of main's in `console.mjs`, with the same gap as F1. It goes to the advisor in the daily batch, for the S3 node; it is not changed on this branch.
+3. **Next:** the series, whole, without the two conditions suites and `colour-refill` (ADV-2026-11-30-25 item 5), after text-id's four runs at the port (Amendment 45 item 3).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+---
+## Amendment 47 — 2026-12-01 — the custodian's: F3 goes to the S3 node; the series is next at the port
+
+*References only. Nothing above is edited.*
+
+1. **F3** of the narrow read of 2b18cdad (`state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-merge-2b18cdad-reviewer-narrow-read.md`) goes to the S3 node `e2e-harness-scratch-store-follow-ups`, with ADV-2026-12-01-01 item 6's two items (ADV-2026-12-01-03 item 7, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-03-text-id-e-n1-closed-after-the-four-runs-b-waits-for-the-console-recovery-f3-to-the-s3-node.md`). It is placed in that node's PLAN summary, and it is not changed on this branch.
+2. **The port:** text-id's four runs are done (its form's Amendment 28). This branch's series is next, whole, without the two conditions suites and `colour-refill` (ADV-2026-11-30-25 item 5). Text-id's one E-1 at its new head takes the port at the next boundary between two suites (ADV-2026-12-01-03 item 5).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+---
+
+## Amendment 48 — 2026-12-01 — the custodian's: the series at 2b18cdad stopped at suite 1; to the advisor before a second start
+
+*References only. Nothing above is edited.*
+
+1. **The series** at 2b18cdad stopped. Its tester's report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-at-2b18cdad-tester-report-stop.md`. Suite 1, `admission-remediation`, ended at the attach wait twice, first as the warm-up and again after the brief's build wait, with no step line. By the brief that is a VOID and a stop. The other 26 did not run. Both npm ci runs, the two builds and the release build exited 0, the release build in 20m 18s.
+2. **A premise of the brief did not hold,** and it was the custodian's. The brief said the debug build that a launch starts goes on after the suite exits. It ended with the suite's exit, so the build wait found no build. On this new target the debug build is not done in two 300 s windows.
+3. **To the advisor,** as a stop before a second start, sent as logged at 2026-12-01T07:17:36Z (the hold note). The custodian's proposal: the debug profile built first, by one cargo build with no app started, in a shared hold; then the series from suite 1 as briefed.
+4. **Text-id's E-1** at its new head took the port at this series' first boundary while its tester waited (the text-id form's Amendment 31).
+5. **Next:** the advisor's word.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+---
+
+## Amendment 49 — 2026-12-01 — the custodian's: ADV-2026-12-01-04 rules (B); the series' second start, with the debug build before suite 1
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-12-01-04 is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-04-recovery-debug-build-before-suite-1-text-id-architect-words-commit-reviewer-the-count-thirteen.md`. Its items 1 to 4 are this piece's:
+   - the VOID of Amendment 48 stands;
+   - the debug profile is built before suite 1, by one command with no app started, in one shared hold, bounded at 45 minutes, with D: read first;
+   - then the series runs from suite 1 as briefed;
+   - from now on, each series on a target with no debug exe has this build before suite 1. The warm-up rule stays.
+2. **The second start** is dispatched to a tester at 2b18cdad, as logged at 2026-12-01T07:34:11Z (the hold note), with its logs in D:/wt-data/recov/rs2-1201. Its brief is the first start's with two changes. It adds the build as a step before suite 1 and removes the build wait. At suite 1's launches, it lists what cargo is compiling (item 3).
+3. **Next:** the series' report.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+---
+
+## Amendment 50 — 2026-12-01 — the custodian's: the second start stopped at the C: floor after two green suites; to the advisor
+
+*References only. Nothing above is edited.*
+
+1. **The second start** at 2b18cdad stopped before suite 3. Its tester's report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-second-start-at-2b18cdad-tester-report-stop.md`.
+   - The debug build (Amendment 49) exited 0.
+   - Suites 1 and 2 (admission-remediation, attributes) are green, with no warm-up.
+   - After suite 2, C: read under its floor of 40960 MB, so nothing further started. Suites 3 to 27 and both instruments were not run.
+2. **To the advisor,** as a stop needing a ruling, sent as logged at 2026-12-01T08:15:39Z (the hold note). The custodian's proposal: with no app running, remove the webview's two browser caches in the app's folder on C:, which refill by themselves, by literal paths. Then the series restarts from suite 3, at the same head and target.
+3. **Next:** the advisor's word.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+---
+
+## Amendment 51 — 2026-12-01 — the custodian's: ADV-2026-12-01-05; the two webview caches removed; the series goes on from suite 3
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-12-01-05 is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-05-recovery-c-floor-two-webview-caches-may-go-series-from-suite-3-text-id-merge-request-at-its-turn.md`. It grants the custodian's (A) on conditions. The stop was right, and the floor stands.
+2. **The removal** (its item 2), by the custodian, in the main session:
+   - At 2026-12-01T08:28:00Z, before it:
+     - a listing of `Default` by names alone showed both names;
+     - no LISTENING row was on 5180 or 9223, no app process ran, and no webview process named the app's data folder.
+   - The two folders were removed by literal paths, from 2026-12-01T08:28:13Z to 2026-12-01T08:28:13Z, exit code 0, within the bound. No hook refused it. Afterwards a listing found neither path. The paths were:
+     - `C:\Users\<user>\AppData\Local\dev.spatialide.shell\EBWebView\Default\Code Cache`
+     - `C:\Users\<user>\AppData\Local\dev.spatialide.shell\EBWebView\Default\Cache`
+   - C: read 40931 MB before and 41464 MB after.
+   - Nothing else of the app's folder was opened, moved or removed for it. Before the question, the custodian had sized the app's folder and its subfolders, by names and sizes alone, for the account it gave.
+3. **The series goes on from suite 3** (its item 4), at the same head and target, with no new build. The tester (claude-sonnet-5-5) was dispatched as logged at 2026-12-01T08:31:07Z (the hold note).
+   - Suites 1 and 2 stand.
+   - The brief has the tester read C: at each boundary between two suites, with each figure in the report. A second stop on C: comes to the advisor, and the tester removes nothing to make room.
+4. **Its item 6** (a proposed node: a launched app's webview data in a folder of the run's own) goes to the custodian's daily batch. Under its item 7, the advisor tells the human.
+5. **Next:** the series' report.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+---
+
+## Amendment 52 — 2026-12-01 — the custodian's: the series from suite 3 ended with 24 green and recover red on its first run, a finding; ADV-2026-12-01-08; the diagnosis; the removal
+
+*References only. Nothing above is edited.*
+
+1. **The series from suite 3** at 2b18cdad ended. Its tester's report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-from-suite-3-at-2b18cdad-tester-report-recover-red.md`.
+   - 24 suites are green, two of them from the first part, and both instruments exited 0.
+   - `recover` (E-RECOVER) is red, on its first run on record. It is not void: it printed its step lines and ran once.
+   - conditions, conditions-baseline and colour-refill were not run, under ADV-2026-11-30-25 item 5.
+2. **C:** stayed above its floor of 40960 MB at every boundary. It read 41457 MB at the start, 41337 MB at its lowest (after source-watch-idle) and 41343 MB at the end. D: went from 39886 to 37320 MB. The report gives each boundary.
+3. **The red is a finding** (ADV-2026-12-01-08 item 1, under the human's message of 2026-11-22, `state/directives/2026-11-22-the-humans-message-the-idle-time-work-flaky-tests-are-findings-the-cancel-node-subagent-compaction-guardian-and-monitor-a-property-testing-trial.md`).
+   - The test: `frontends/shell/e2e/recover.mjs`, its step RECOVER, at 2b18cdad.
+   - The failing assertion, as printed: `[RECOVER] FAIL (40830ms): no .recovery-entry-text appeared at start`.
+   - The evidence: the report above; the logs rs-37-* in D:/wt-data/recov/rs2-1201; the suite's kept store `<temp>\spatial-recover-1btsO7`.
+   - The investigation node: recovery-offer-recover-red-at-2b18cdad. Its ledger entry is 1201aa.
+   - `recover` is not started again until its cause is named. No retry, sleep, longer bound or skip is a correction. DISCARD and E-RECOVER's mutation are still owed (its item 3).
+4. **To the advisor** as a red before any second start, sent as logged at 2026-12-01T09:38:05Z (the hold note). The ruling ADV-2026-12-01-08 is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-08-recover-red-on-its-first-run-a-finding-the-reviewers-diagnosis-the-removal-after-one-check-the-sweep-starts.md`.
+5. **The diagnosis** (its item 2): the reviewer (claude-opus-5-5), reading only, at 2b18cdad, dispatched as logged at 2026-12-01T09:44:04Z (the hold note). Its report path is `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-reviewer-diagnosis.md`.
+6. **The removal** (ADV-2026-12-01-06 item 1; ADV-2026-12-01-08 item 4), by the custodian, in the main session:
+   - The check first: the recover run's log names a store at each of its two launches, and both lines name `spatial-recover-1btsO7`. That folder stays until the red is closed.
+   - From 2026-12-01T09:44:48Z to 2026-12-01T09:44:49Z, with no app process and no LISTENING row on 5180 or 9223, these went by literal paths under <temp>, each with exit code 0:
+     - the series' 19: `spatial-store-9btxwA`, `spatial-store-Bbtcrr`, `spatial-store-BkzY0I`, `spatial-store-FNcHUy`, `spatial-store-H1KKFZ`, `spatial-store-J30S8D`, `spatial-store-Oo1oIS`, `spatial-store-PF5IFV`, `spatial-store-RqHhLs`, `spatial-store-Rz3xxr`, `spatial-store-bolIHR`, `spatial-store-dM60oC`, `spatial-store-drSk3i`, `spatial-store-irc5rK`, `spatial-store-jMlEcg`, `spatial-store-nieKyr`, `spatial-store-p5YdnT`, `spatial-store-sDq9q2`, `spatial-store-u5nCxM`;
+     - `spatial-store-lModJx`, from the second start.
+   - The store node's six were already absent: `spatial-store-1jRxLg`, `spatial-store-aa3UsD`, `spatial-store-Uh2P6f`, `spatial-store-RUIzM3`, `spatial-store-MiLgG9`, `spatial-store-HgIlqY`.
+   - C: read 41339 MB before and 41340 MB after.
+   - The publish suite's outputs under the worktree's `target` folder may go now that this report is filed, if no record cites a file among them.
+7. **Next:** the reviewer's diagnosis, then the advisor (its item 3).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+---
+
+## Amendment 53 — 2026-12-01 — the custodian's: the reviewer's diagnosis of recover's red, undecided, to the advisor; ADV-2026-12-01-09: the deciding run allowed; the kept store copied
+
+*References only. Nothing above is edited.*
+
+1. **The diagnosis** (ADV-2026-12-01-08 item 2) is filed at the path Amendment 52 item 5 names. It reads only, at 2b18cdad, and its first word is undecided: by reading, the most probable cause is in the product, and reading cannot say whether it fired in this run.
+   - The store the listing read is the suite's own scratch store, the folder the first launch wrote. No STOP.
+   - The mechanism it names, its section 2: the dev build mounts the offer twice, so two start listings run at once, and one listing's lock on the history is read by the other as another run's, so the counted reply can be empty.
+   - Of the named candidates, one is in (the list came back with no session) and the rest are out, except an untyped failure, which it finds no trigger for and the logs cannot exclude.
+   - It names one run that would decide, which comes to the advisor before it runs, and where a correction would go: the kernel, the protocol document's words and the shell, with no suite change.
+2. **To the advisor** with the report's path (its item 3), sent as logged at 2026-12-01T10:06:10Z (the hold note).
+3. **ADV-2026-12-01-09** is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-09-recover-red-the-deciding-run-allowed-with-its-bounds-the-corrections-route-if-it-names-the-race.md`. The one run that decides is allowed, with its bounds (its item 3). It is a run for a diagnosis, no run of the suite, and neither green nor red. Its outcome decides what follows (its item 4). If it names the race, the correction goes ahead by its items 5 to 9; any other outcome goes to the advisor first.
+4. **The kept store's copy** (its item 3), by the custodian, at 2026-12-01T10:12:26Z: `<temp>\spatial-recover-1btsO7`, 9 files, to `D:/spatial-ide-local-evidence/recover-red-store-1201/spatial-recover-1btsO7`, each file's sha256 the same in both places. The history's sha256 is bffc814ecf8cbab8e78ce5d31928da4e491f1365239463bb3c0213ea547d3468, and that of `locations.json` is eeee865aefb94c89352ed337644732aabac85fb784987e6baeee661056d5296e. The copy is the evidence.
+5. **Next:** the deciding run, by a tester, at the port. `recover` itself is not started again before the correction.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+---
+
+## Amendment 54 — 2026-12-01 — class 9 under ADV-2026-12-01-09 item 5: the deciding run named the cause, two start listings of one run reading each other's lock; the correction's tests and paths
+
+*The custodian's, under ADV-2026-12-01-09 item 5, before any code of the correction. Lines are cited at 2b18cdad. Rulings are cited by id and item. The diagnosis's mechanism is given in the custodian's words, not quoted. Nothing above is edited.*
+
+1. **Authority.** ADV-2026-12-01-09 items 4 and 5, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-09-recover-red-the-deciding-run-allowed-with-its-bounds-the-corrections-route-if-it-names-the-race.md`. The investigation node is recovery-offer-recover-red-at-2b18cdad (Amendment 52 item 3).
+2. **The deciding run** (its item 3), by the tester-high (claude-sonnet-5-5), at 2b18cdad, on the kept store, one launch, from 2026-12-01T10:31:28Z to 2026-12-01T10:32:11Z by its run log. Its report and its script are filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-deciding-run-tester-high-report.md`.
+   - (a) No entry appeared in the offer in 30057 ms from mount-ready.
+   - (b) The Console held two `list_recoverable` rows, both `ok`, with no error and no refusal, each with the request `{"skp":"skp/0.18","dataset":null}`.
+   - (c) One call alone, after (b), through the page's own invoke, returned one record, `unsaved-8895eac7c685464c1c9d1a9f02f644ff`, with `more` false.
+   - The sessions folder's two files had the same sizes and sha256 before and after. Recover and Discard were not clicked. The run ended by its own rule, at the first launch with no entry.
+   - Its departures, as it reports them: the hold's two lines were not captured, and the completion notice gave exit code 0; one edit to the script before it ran, none after. The launch added three npm debug logs under the kept store's `npm-cache/_logs`, outside its sessions folder. The evidence copy on D: (Amendment 53 item 4) was not touched.
+3. **The cause is named** (its item 4, first case): the race the diagnosis describes, in the product. In the custodian's words, from the diagnosis's section 2 (`state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-reviewer-diagnosis.md`):
+   - In a development build the offer is mounted in React's strict mode (`frontends/shell/src/bootstrap.tsx`, line 26), so its effect (`frontends/shell/src/project/RecoveryOffer.tsx`, lines 144-161) runs twice, and two start listings of one run are under way at once.
+   - A listing probes a record by taking its lock with `try_lock` (`kernel/src/recovery.rs`, line 157). A probe that finds the lock taken reads the record as busy (line 159), and the walk skips a busy record (line 374) without setting `more`. The probe that took the lock holds it until line 578.
+   - So while one listing holds the record's lock, the other reads it as another run's and answers with no record and `more` false. The run shows such an answer reaching the offer while the record was there to offer.
+   - The header of `kernel/src/recovery.rs` (line 13) says that a record whose lock is held is another run's, and SKP-V0's lines on a start speak of another run (line 1555 among them). Here the holder was the same run. Which of those words are true once the correction is in is the architect's to say (its item 5).
+4. **The paths** (its item 5: the paths the tests add). Every file is already in §2.11, in its group, and no file is added.
+   - kernel product, `kernel/src/recovery.rs`: how one run's listings stop reading each other's lock, in `list_recoverable` and the walk, as the architect's consult says;
+   - kernel tests, `kernel/tests/recovery.rs`: K-C44;
+   - shell product, `frontends/shell/src/project/RecoveryOffer.tsx`: what S-12 asks;
+   - shell tests, `frontends/shell/src/project/RecoveryOffer.test.tsx`: S-12;
+   - e2e, `frontends/shell/e2e/recover.mjs`: the one addition of item 5 below;
+   - protocol, `protocol/skp/SKP-V0.md`: only a word the advisor rules after its Old and New (its item 5, Words).
+   - **Not edited:** `frontends/shell/src/bootstrap.tsx`, so the offer stays mounted in strict mode; `frontends/shell/src-tauri/**`; `frontends/shell/src/App.tsx`; every other existing test and its assertions; any manifest, lockfile or workflow. A path outside this list needs an amendment of its own before it is touched.
+   - **Lines** are counted by §2.11's command in their groups. An overrun is class 8.
+5. **The rows** (class 9). Each test is committed and run red at a named commit before its code (its item 5).
+   - **K-C44** (`kernel/tests/recovery.rs`): two start listings of one run that overlap; each offers the record. How the test makes them overlap is the worker's, after the consult.
+     - **M-K44:** the correction's kernel change undone in the worker's shell; K-C44 red.
+   - **S-12** (`frontends/shell/src/project/RecoveryOffer.test.tsx`): the offer mounted in strict mode, with a list that is refused, writes the `recover-list-refused` line once. By the advisor's read it writes it twice today. Amendment 31 item 9 (e) named the two lines and did not change them; this row changes that, under ADV-2026-12-01-09 item 5.
+     - **M-S12:** the correction's shell change undone in the worker's shell; S-12 red.
+   - **`recover.mjs`, one addition, with no row of its own** (it asserts nothing): when the wait for the offer fails, the suite prints the Console's `list_recoverable` rows with their outcomes. No assertion of the suite changes, and E-RECOVER's row is as it was.
+   - No retry, sleep, longer bound or skip is part of the correction, in the product, the tests or the suite.
+6. **The route** (its items 5 to 9), in order:
+   1. this amendment;
+   2. the architect's consult, reading only, on the kernel's part, with the three questions of its item 5;
+   3. a word that must change goes to the advisor as Old and New before the commit;
+   4. one correction by one worker: the tests red at a named commit, then the code;
+   5. its push runs green, then the reviewer's narrow read of its code lines;
+   6. at the port: `recover` alone and whole (RUN-1, RECOVER and DISCARD; a red stops it and goes to the advisor); then E-RECOVER's mutation; then each suite the narrow read names as one the correction can reach. A green suite of the series at 2b18cdad stands only where the narrow read says the correction cannot change what that suite shows;
+   7. the two gates' run parts at the corrected head, each with the posture's three sentences for the correction too.
+   - The investigation node stays open until `recover` is green at the corrected head and an amendment records the cause with what showed it (its item 9).
+7. **Next:** the architect's consult.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+---
+
+## Amendment 55 — 2026-12-01 — the custodian's: the architect's consult on the kernel's part filed; five points to the advisor before any worker
+
+*References only. Nothing above is edited.*
+
+1. **The consult** (ADV-2026-12-01-09 item 5, its second step) is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-kernel-part-architect-consult.md`. It read only, at 2b18cdad, with its records at the commit of Amendment 54. It recommends one process-wide gate in `kernel/src/recovery.rs`, taken by `list_recoverable`'s two arms and by the probe sections of `recover_session` and `discard_recoverable`, with no new file, wire change, capability or dependency. It finds that the shipped build can meet the race, and that two of the words it was asked about must change.
+2. **To the advisor,** as a question needing a ruling, sent as logged at 2026-12-01T11:12:39Z (the hold note), with five points:
+   - whether the gate's Recover and Discard part, beyond Amendment 54 item 4's words, is built;
+   - the two words to change, each with its Old and the architect's draft New (its section 3);
+   - the route of a finding outside Amendment 54, pre-existing and not the race: the twin check reads a project's record this run holds as locked (its section 3);
+   - how K-C44's red stands first, since the kernel offers no seam that makes two listings overlap for certain without a sleep, and a retry is barred (its section 1);
+   - that in the development build the open's offer is also mounted twice, so earlier greens of suites that read a project's offer did not rule the race out (its sections 1 and 4).
+3. **Next:** the advisor's ruling. No worker is dispatched before it.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+---
+
+## Amendment 56 — 2026-12-01 — class 9 under ADV-2026-12-01-10 and ADV-2026-12-01-11: the gate in the three entry points; K-C44 as two tests and two further rows, each red certain; the waits; the words; the suites that read an offer; the twin check's node
+
+*The custodian's, before any code of the correction. Rulings are cited by id and item. The ruled words are in the filed rulings, byte for byte, and are not copied here. Nothing above is edited.*
+
+1. **Authority.** ADV-2026-12-01-10, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-10-recover-correction-the-gate-in-three-entry-points-k-c44-as-two-tests-offer-suites-run-again.md`, and ADV-2026-12-01-11, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-11-recover-correction-the-words-in-three-places-the-twin-check-a-node-of-its-own.md`. Between them they rule the five points of Amendment 55 item 2. The consult is the one Amendment 55 item 1 names. ADV-2026-12-01-12, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-12-correction-of-record-to-adv-2026-12-01-11-where-the-consult-was-read.md`, corrects the record of where ADV-2026-12-01-11 read the consult; no item of that ruling changes.
+2. **The gate** (ADV-2026-12-01-10 item 2). One gate for the process, as the architect's consult designs it (its section 1, way A), in `kernel/src/recovery.rs`:
+   - taken by `list_recoverable` in both arms, and by the probe sections of `recover_session` and `discard_recoverable`;
+   - never held across the open;
+   - always taken before the state lock.
+   - This widens Amendment 54 item 4's first path to the two further entry points, in the same file. No file is added.
+3. **The waits the gate adds** (ADV-2026-12-01-11 item 6), as the consult's section 4 lists them:
+   - a listing, a Recover and a Discard can each wait for one listing;
+   - the wait is never on the canvas: it is on the blocking thread that the shell's command already runs the call on;
+   - a cancel that arrives while a Recover waits at the gate finds no key yet.
+   - Both gates read these against docs/01 in their run parts.
+4. **The rows** (class 9). They replace Amendment 54 item 5's K-C44 and M-K44. Each row's red is certain. A red that depends on how threads fall is not a row's red, and no red test is started again to show red (ADV-2026-12-01-10 item 3).
+   - **K-C44a**, the listing's proof, in the own test module of `kernel/src/recovery.rs`, with no new `pub` item: the records a listing has probed are held only under the gate. The ruling gives one shape: while a walk's records are held, the gate cannot be taken, and once they are dropped it can. The shape is the worker's.
+     - **M-K44:** the gate not taken in `list_recoverable`; K-C44a red at each run.
+   - **K-C44b**, the behaviour beside it, in `kernel/tests/recovery.rs`: two listings of one run released together, over many rounds in one run of the test; each round's two replies offer the record; green with the gate.
+     - Under M-K44 its result is recorded as it falls, red or green, with the round at which it failed. It is not the row's proof, and a green of it under M-K44 is no finding.
+   - **K-C45**, Recover's proof: the probe section of `recover_session` runs only under the gate, shown by a test whose red is certain. Its shape and its place, the file's own test module or `kernel/tests/recovery.rs`, are the worker's.
+     - **M-K45:** the gate not taken in `recover_session`; K-C45 red at each run.
+   - **K-C46**, Discard's proof: the same for `discard_recoverable`.
+     - **M-K46:** the gate not taken in `discard_recoverable`; K-C46 red at each run.
+   - **The red commit** holds the gate declared and not yet taken, so that each proof is red by its assertion and not by a compile error.
+   - **If no such test is found within the caller rule,** the worker stops, and it goes to the advisor. No pause hook is added for a test.
+   - **S-12, M-S12 and `recover.mjs`'s one addition** stand as Amendment 54 item 5 has them (ADV-2026-12-01-10 item 5). No retry, sleep, longer bound or skip is part of the correction, as that item says.
+5. **The words** (ADV-2026-12-01-11 items 1 to 5), each byte as the filed ruling gives it, in the correction with the code or after it, never before:
+   - the header of `kernel/src/recovery.rs`: two whole lines go and seven come (its item 2);
+   - the comment above `twin_check` in the same file: two whole lines go and two come (its item 3);
+   - `protocol/skp/SKP-V0.md`: the one span in the table's row for `skp.recoverable_record_locked` (its item 4). SKP-V0's other three lines that say "another run" do not change. If SKP-V0's own practice asks for a line in a version's entry for a change of words, that line goes to the advisor before the commit.
+   - **Not changed:** `protocol/skp/src/v0/error.rs` and `frontends/shell/src/admission/formatRefusal.ts` (its item 5). Neither is on the paths.
+6. **The narrow read** says of each proof, in so many words, whether its red under its mutation is certain, and why (ADV-2026-12-01-10 item 3).
+7. **At the port** (ADV-2026-12-01-10 item 4; it adds to ADV-2026-12-01-09 item 7 and to step 6 of Amendment 54 item 6): each suite that reads an offer, at a start or at a project's open, runs again at the corrected head. `second-open` is one. The narrow read names the others, and says for each whether one of its checks could have passed because the race hid an offer. Such a check is named in its report.
+8. **The twin check and a record this run holds** (ADV-2026-12-01-11 items 8 and 9) is a node of its own, opened on main in this commit at grade S3: recovery-candidate-check-reads-this-runs-record-as-locked. It is not the race and is not in this correction. Its first step is the architect's read, reading only; then the advisor rules where it is corrected. It may run beside the worker and holds nothing. Until it is ruled, the words of item 5 say what the kernel does there.
+9. **Next:** the correction, by one worker-high, on Amendment 54 item 6's route as this amendment widens it: the four proofs and S-12 red at a named commit, then the code and the words.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 57 — 2026-12-01 — the custodian's: the correction pushed at d59ac680; two departures and the twin check's read to the advisor
+
+*References only. Nothing above is edited.*
+
+1. **The worker-high's report** is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-correction-at-d59ac680-worker-high-report.md`. By git, the red commit 5a00f4c01d718657e4fa2354f316c995ac2fb1f7 and the green commit d59ac680200dafb23ac1cfdb1288831163ea31a7 sit on 2b18cdad1a41a6836a17be44982c51cfdb17447f, and change the six files Amendment 56 names, 240 lines in and 9 out.
+2. **Its departures, to the advisor** (its section "The design and the departures"):
+   - departure 1: in `recover_session` and `discard_recoverable` the gate is taken before the reservation, not from the probe, which Amendment 56 item 2 names, so that K-C45 and K-C46 have a red that is certain;
+   - departure 2: no version line in SKP-V0, by the report's reading of its practice (ADV-2026-12-01-11 item 4);
+   - K-C44a's shape, as the report's section on timing gives it, proves that the gate is held before the first probe and free at return, and not that it is released only after the records drop.
+3. **The twin check's read** is filed at `state/consults/gates/2026-12-01-recovery-candidate-check-reads-this-runs-record-as-locked-architect-read.md`. It finds the twin check reached in ordinary use, recommends way 1, and finds the three words of ADV-2026-12-01-11 items 2 to 4, now in the code at d59ac680, untrue under way 1. To the advisor, with whether way 1 joins this correction (its item 9).
+4. **Next:** the reviewer's narrow read at d59ac680 (Amendment 56 item 6), then the suites that read an offer (its item 7). D: holds 32050 MB against its floor of 30720.
+
+## Amendment 58 — 2026-12-01 — class 2 and class 9 under ADV-2026-12-01-15: the gate before the reservation; K-C44a's row; way 1 on this branch, a second pass before the port
+
+*Class 2 for items 2 and 3; class 9 for items 5 to 7. The ruling's words are in its file. Nothing above is edited.*
+
+1. **Authority:** ADV-2026-12-01-15, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-15-recover-correction-both-departures-stand-k-c44a-row-corrected-way-1-a-second-pass-before-the-port.md`.
+2. **Class 2, the gate's place** (its item 1). Amendment 56 item 2 named the probe; in `recover_session` and `discard_recoverable` the gate is taken before the reservation, as at d59ac680. The order, the gate and then the state lock, and the gate never held across the open, stand. SKP-V0 takes no line in its entry for the change of words (its item 2).
+3. **Class 2, Amendment 56 item 4's row K-C44a** (its item 3), corrected to say: K-C44a is the proof that a listing holds the gate before its first probe and that the gate is free when it returns, in both arms. That the gate is held until the listing's own locks are dropped is not proven by it. That half rests on the two gates' read of where the gate is dropped, and on K-C44b.
+4. **One more mutation, in the reviewer's narrow read of d59ac680, run once** (its item 3): **M-K44L**, the gate dropped in `list_recoverable` right after the state lock's block, before the walk. K-C44b's result is recorded as it falls, with its round; it is evidence and no proof. If K-C44b is green under it, the advisor is told before the port.
+5. **Class 9, way 1** (its items 4 to 6). In a start's dedupe and in Recover's twin check, this run's names are read after the `<hex>` names, and a project's record this run holds is no candidate: it is not probed and not read. Way 2 is not taken. The rows, in `kernel/tests/recovery.rs`, from the real shape the architect's read gives (three runs with the real save and the real project open):
+   - **K-C47:** Recover of the start's entry is accepted where it is refused as locked at d59ac680. **M-K47:** this run's names not removed from the candidates in the twin check; K-C47 red.
+   - **K-C48:** a second start's list in the third run, standing for a reload, lists the record with `more` false where it is withheld at d59ac680. **M-K48:** the names not removed from the candidates in the dedupe; K-C48 red.
+   - Each is committed and run red at a named commit before its code, and its red is certain. K-C27 keeps its assertion; a call whose text changes because `dedupe` takes one more argument is no changed assertion.
+   - One line in the test module's comment on `ONE_AT_A_TIME`, in the worker's words: a unit test of this crate that calls one of the three entry points takes it too.
+   - The paths: `kernel/src/recovery.rs`, `kernel/tests/recovery.rs` and `protocol/skp/SKP-V0.md`, all on §2.11's list. No change on the wire.
+6. **The words** (its item 7), each byte as the filed ruling's fences give it, each Old as it stands at d59ac680, in the code's commit or the next: the header of `kernel/src/recovery.rs` (four whole lines go and four come); the comment above `twin_check` (two go and two come); SKP-V0's row for `skp.recoverable_record_locked` (one span). A clause the code does not meet goes to the advisor before the words are committed. For SKP-V0's lines on a start and on the order of checks that way 1 makes untrue for a twin this run holds, the worker gives each Old and New with its check against the code, and they go to the advisor before they are committed.
+7. **The route** (its item 6): this amendment; the reviewer's narrow read of d59ac680, with M-K44L; one worker on the head that read leaves, the tests red and then the code with the words; then the reviewer's narrow read of the pass. The port runs once, at the head that holds both passes; nothing runs at the port at d59ac680. The twin check's node is worked on this branch and closes with the second pass; what it carried for P6 goes to the P6 list (its item 8).
+8. **Next:** the narrow read's return, then M-K44L.
+
+## Amendment 59 — 2026-12-01 — the custodian's: the reviewer's narrow read of d59ac680 filed; its five findings placed
+
+*References only. Nothing above is edited.*
+
+1. **The read** is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-correction-at-d59ac680-reviewer-narrow-read.md`. Its first line gives the reds of K-C44a, K-C45, K-C46 and S-12 as certain, departure 1 as keeping Amendment 56 item 2, the words as equal, five suites named, the posture's three answers as changes nothing, and five findings, none stopping the port.
+2. **F1, F2 and F3** (Documentation, must-fix before the merge; the worker's words in K-C44a's comment, `SEEN_WITHIN`'s and `ONE_AT_A_TIME`'s): the second pass's worker applies the read's replacements. F3's replacement holds the line ADV-2026-12-01-15 item 3 asks for in the comment on `ONE_AT_A_TIME` (Amendment 58 item 5).
+3. **F4** (Evidence): answered by ADV-2026-12-01-15 item 3, K-C44a's row as Amendment 58 item 3 corrects it, with M-K44L beside it.
+4. **F5** (the header's sentence that a lock a probe meets is another run's): that sentence goes under Amendment 58 item 6, whose New for the header no longer says it.
+5. **Next:** M-K44L, run once by the reviewer as a step of this read; then the second pass on the head this read leaves, d59ac680.
+
+## Amendment 60 — 2026-12-01 — the custodian's: M-K44L's result filed; the second pass dispatched
+
+*References only. Nothing above is edited.*
+
+1. **M-K44L** (Amendment 58 item 4), run once by the reviewer, is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-correction-at-d59ac680-reviewer-m-k44l-addendum.md`: under the gate dropped right after the state lock's block in `list_recoverable`, K-C44b went red at round 1 of 200, listing 1. It is evidence and no proof. It was not green, so ADV-2026-12-01-15 item 3's message before the port is not owed. The file is restored at d59ac680's bytes.
+2. **The second pass** (Amendment 58 items 5 to 7, with Amendment 59 item 2) went to one worker-high on d59ac680, as logged at 2026-12-01T13:36:55Z (date -u, the hold note).
+3. **Next:** the worker's report; SKP-V0's sentences on a start and on the order of checks to the advisor before they are committed; then the reviewer's narrow read of the pass; then the port, once.
+
+## Amendment 61 — 2026-12-01 — class 9 under ADV-2026-12-01-17: the shell's part, a refused list logged whether or not its offer is current; ADV-2026-12-01-16's stop at the floor
+
+*Class 9 for items 2 and 3, declared before their code. The rulings' words are in their files. Nothing above is edited.*
+
+1. **Authority:** ADV-2026-12-01-17, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-17-recover-correction-a-refused-list-logged-whether-or-not-current-s-12-gains-a-case.md`, which replaces ADV-2026-12-01-10 item 5 (Amendment 56's shell row); and ADV-2026-12-01-16, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-16-room-on-c-the-floor-stands-caches-before-each-series-main-target-on-three-conditions-webview-form-not-now.md`.
+2. **The shell's part, from now** (ADV-2026-12-01-17 item 6). In `frontends/shell/src/project/RecoveryOffer.tsx`, one refused list of one offer writes one `recover-list-refused` line, whether or not the offer is still mounted when the refusal arrives; in strict mode the two calls of one offer write one line between them. Whether a refusal is logged does not depend on `current`. How is the worker's.
+3. **The rows**, in `frontends/shell/src/project/RecoveryOffer.test.tsx`:
+   - **S-12a** (S-12 as it stands): strict mode with a refused list writes one line.
+   - **S-12b:** an offer unmounted before its list is refused writes one line. Its red at d59ac680 is certain, by the ruling's read, and is run at a named commit before the code.
+   - **M-S12** is restated for the new code, so that each of S-12a and S-12b is red under it or under a mutation of its own (M-S12a, M-S12b).
+   - Both files are on §2.11's list. It is one more commit on the second pass (or in it), before the pass's narrow read; from frontends/shell, `npx vitest run src/project/RecoveryOffer.test.tsx` and `npm run verify` run green after it.
+4. **F1 to F5** stand as Amendment 59 places them (ADV-2026-12-01-17 items 1 to 3).
+5. **At the floor** (ADV-2026-12-01-16 item 6): when C: reads under 40960 MB, no heavy run and no new agent starts, and each running agent stops at its next boundary; work goes on when C: reads above it again.
+6. **Next:** the second pass's report; then the shell's commit under items 2 and 3; then the reviewer's narrow read of the pass; then the port, once.
+
+## Amendment 62 — 2026-12-01 — class 8 after the fact and class 9 before the push under ADV-2026-12-01-18: §2.11's figures; SKP-V0's two sentences; the second pass's report
+
+*Class 8 for item 2; class 9 for items 3 and 4, declared before the push. The ruling's words are in its file. Nothing above is edited.*
+
+1. **Authority:** ADV-2026-12-01-18, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-18-recover-second-pass-figures-declared-before-the-push-skp-v0-two-sentences-ruled.md`. The second pass's report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-second-pass-way-1-at-ea908c70-worker-high-report.md`: red e6dc1628, green ea908c70, not pushed, stopped at the kernel product figure.
+2. **Class 8, after the fact.** By the worker's count over the base Amendments 32 and 34 use, the kernel product group (`recovery.rs`, `session_history.rs`, `lib.rs`) stood at 1,597 at d59ac680, past Amendment 32 item 5's 1,460, with no figure declared for it.
+3. **Class 9, the figures from here** (its item 2):
+   - kernel product: at most 1,620 (1,605 at ea908c70);
+   - kernel tests: 1,510, as it stands (1,454 at ea908c70);
+   - protocol: at most 335, for the two sentences of item 4 (325 at ea908c70);
+   - the shell's product and tests groups: their figures as they stand, 528 and 550 (Amendment 32 item 5). By the custodian's run of `git diff --numstat 97e2156d...ea908c70`, shell product is 396; shell tests is 490 by §2.11's list, or 508 with the three test files that Amendment 32's 452 also counted (`RefusalBlock.test.tsx`, `admitDataset.test.ts`, `saveProject.test.ts`). Together they take at most 60 lines more, for ADV-2026-12-01-17 item 6 (Amendment 61 items 2 and 3), and the tests group at most 42 more on the larger count;
+   - the totals move by these lines and no other; the closing amendment gives each count at the final head. A count that would pass one of these goes to the advisor before the commit, and each brief for a commit of this piece gives the group's count and its figure.
+4. **SKP-V0's two sentences** (its item 4), byte for byte as the filed ruling's fences give them: one sentence added to the bullet on a start, directly after the sentence that ends "it is offered at the project's open."; and one span in the order of checks, step (3). They go in the pass's push or in the next commit.
+5. **Next** (its items 3 and 7): SKP-V0's two sentences, in the pass's push or the next commit; the pass pushed; the shell's commit; the reviewer's narrow read of the pass; then the port, once. While C:'s room lasts, nothing else starts.
+
+## Amendment 63 — 2026-12-01 — the second pass pushed at ffef215f: the counts at its head against Amendment 62's figures; next the narrow read
+
+*A record of the push. No class. Nothing above is edited.*
+
+1. **The report** is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-second-pass-pushed-at-ffef215f-worker-high-report.md`. The branch is at ffef215faf2a6291701f5d2d16055fc099cb9d9c: cc33d793 (SKP-V0's two sentences, Amendment 62 item 4), 170bb0f9 (S-12b, red at cc33d793 by assertion) and ffef215f (the shell's part, Amendment 61 item 2), on ea908c70.
+2. **The counts** at the head, by the worker's run of `git diff --numstat 97e2156d...HEAD` (Amendment 62 item 3): kernel product 1,605 of 1,620; kernel tests 1,454 of 1,510; protocol 325 of 335; shell product 399 of 528; shell tests 503 by §2.11's list and 521 on the larger count, of 550. The two shell groups took 16 lines more of the 60.
+3. **The proofs:** M-S12a turned S-12a red and M-S12b turned S-12b red, once each; `npx vitest run src/project/RecoveryOffer.test.tsx` and `npm run verify` from frontends/shell ran green at the head.
+4. **Next** (Amendment 62 item 5): the reviewer's narrow read of the pass, d59ac680 to ffef215f; then the port, once, at the head that holds both passes.
+
+## Amendment 64 — 2026-12-01 — the custodian's: the reviewer's narrow read of the second pass filed; its two findings placed; the port's five suites
+
+*No class. Nothing above is edited.*
+
+1. **The read** is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-second-pass-at-ffef215f-reviewer-narrow-read.md`: the three reds and the four mutants certain; the locks sound; one line per offer; the words equal; the counts right; the posture "changes nothing" three times; two findings, none stopping the port.
+2. **F1** (Documentation; must-fix before the merge; does not stop the port): a record that this run's own save failed to remove is listed at a start after a reload, and SKP-V0 §13.3's first sentence is then untrue for it. Its words are SKP-V0's, so they go to the advisor; they are in a commit before the merge request.
+3. **F2** (Evidence): no test proves the order "the folder names, then this run's names" (ADV-2026-12-01-15 item 5). The read's section 2 proves it by the code. The closing amendment and the gates' run parts cite that section for the order, not K-C47 or K-C48. No row is added.
+4. **The port** (ADV-2026-12-01-15 item 6), once, at ffef215f, with the read's five suites: `recover`, `second-open`, `project`, `reopen` and `admission-remediation`; the webview's two cache folders emptied first under ADV-2026-12-01-16 item 2.
+5. **CI at ffef215f**, read from the pull request's checks: every check passed but the macOS L1 job, which was cancelled after about fifteen minutes with no runner assigned and no step run, as on both runs at cc33d793. It is no test result. To the advisor with the merge request.
+
+## Amendment 65 — 2026-12-01 — the custodian's: ADV-2026-12-01-19 filed (F1's words, F2, the port's five suites with `recover` first); the caches emptied; E-RECOVER's mutation declared; the P6 list; the tester and the worker dispatched
+
+*No class. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-19-recover-f1-a-source-comment-in-skp-v0-f2-stands-the-port-five-suites-recover-first.md`.
+2. **F1** (its item 1): one source comment in SKP-V0, in the advisor's words. The line is the ruling's fence line, copied to the worker's folder as `D:/wt-data/recov-f1/f1-line.txt`, 763 bytes, sha256 46d479d3f52f6def3562795f45491f50a6cfb160b3e2287b8bb5636fa29bb81e.
+   - One worker places it in a second checkout of the branch, `D:/wt/recov-f1`, detached at ffef215f, in one commit of words alone, and pushes it. Nothing gates it again; the reviewer's run part reads it against the fence.
+   - The ruling's place for it, or the list's last bullet if the empty lines would split the list: the worker decides by CommonMark and says so before the commit.
+   - §2.11's protocol group is 325 at ffef215f, against its figure of 335. This commit adds 2 or 3 lines.
+3. **F2** (its item 2) stands as Amendment 64 item 3 has it.
+4. **The P6 list** (its item 1, with ADV-2026-12-01-15 item 8), among this piece's P6 drafts (§2.8):
+   - R-S1's heading for the case F1 names: a record of this run's own that its save failed to remove, listed at a start after a reload;
+   - from the node `recovery-candidate-check-reads-this-runs-record-as-locked`: the message of `recoverable_record_locked` and its comment in `protocol/skp/src/v0/error.rs`, the page's guidance for that code, and the architect's read's note on that message's words at the twin check.
+5. **The caches** (ADV-2026-12-01-16 item 2, under ADV-2026-12-01-05 item 2's conditions), by the custodian at 2026-12-01T15:25:00Z:
+   - the conditions: no app process, no webview process of the app, no LISTENING row on 5180 or 9223, and no file in the port folder;
+   - a listing of `Default` by names alone;
+   - `Default/Code Cache` and `Default/Cache` under the app's webview folder removed by literal paths, exit 0, both gone after;
+   - C: 41417 MB before and 41479 MB after.
+6. **The port** (its item 4), once, at ffef215f. It started before F1's commit, so the reviewer's run part says that commit changes no line a suite runs. The order replaces Amendment 64 item 4's:
+   1. `recover`, alone and whole: RUN-1, RECOVER and DISCARD. One warm-up is allowed. A red or a VOID stops the run and goes to the advisor. A start that ends with no step line is a VOID here: the ruling governs, not Amendment 39 item 6's single repeat.
+   2. E-RECOVER's mutation, once (item 7 below).
+   3. `second-open`, `project`, `reopen` and `admission-remediation` (`npm run e2e:admission`).
+   - The tester reads C: and D: at each boundary. Under a floor, the run stops there.
+7. **E-RECOVER's mutation**, declared before its run. The form's row names it: the shell applies no returned steps.
+   - **The place:** in `frontends/shell/src/App.tsx`, the first line of `handleRecovered`'s body. Old occurs once at ffef215f.
+   - **Old:** `(next: Admitted | null, recovery: Recovery, fileName: string): void => {`
+   - **New:** `(next: Admitted | null, recovery: Recovery, fileName: string): void => { recovery = { ...recovery, steps: [] };`
+   - **Expected:** exit 1; RUN-1 passes; RECOVER fails at `e2e/recover.mjs`'s read-back of the filter and the fill colour, whose message begins `the recovered workspace is not the filter and fill colour of the killed run`.
+   - Green, or red anywhere else first, stops the run and goes to the advisor.
+   - The file is restored to ffef215f's blob, checked by sha256, before the next suite. The run's kept store stays.
+8. **Dispatched:**
+   - the tester, for the port, at 2026-12-01T15:34:58Z. Its logs go in `D:/wt-data/recov/port-1201`.
+   - the worker, for F1, at 2026-12-01T15:34:58Z.
+   - That is two agents, none of them Opus.
+9. **The macOS job** (its item 5): run again when runners come back. If none on this branch gets a runner by tomorrow's daily batch, it goes to the advisor.
+10. **Next:** the two reports. Then the closing records: the closing amendment and both run parts, citing the second pass's narrow read, section 2, for the order (F2).
+
+## Amendment 66 — 2026-12-01 — the custodian's: F1's comment pushed at 8a6ab2d3; the worker's report filed
+
+*No class. Nothing above is edited.*
+
+1. **The report** is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-f1-source-comment-at-8a6ab2d3-worker-report.md`, with the custodian's check by git.
+2. **F1** (ADV-2026-12-01-19 item 1) is at 8a6ab2d355acccc4eec32f17adf024d7b7667918, one commit of words alone on ffef215f. The comment is the ruling's line, byte for byte.
+   - **Where it went:** after the last bullet of §13.3's list, not directly after the start bullet. The worker read CommonMark's rules: an unindented comment between two bullets would end the list and start a second one. The ruling allows this place when that is so.
+   - The start bullet's sentence is unchanged.
+3. **§2.11's protocol group** is 327 at 8a6ab2d3, against its figure of 335 (ADV-2026-12-01-18 item 2). The other groups are as at ffef215f (Amendment 63 item 2).
+4. **The port** runs at ffef215f (Amendment 65 item 6). 8a6ab2d3 changes one comment line in SKP-V0 and no line a suite runs. The reviewer's run part says so at the final head.
+5. **The second checkout** `D:/wt/recov-f1` was removed by `git worktree remove` after the report, clean, as logged at 2026-12-01T15:38:22Z. The worker's logs stay in `D:/wt-data/recov-f1`.
+6. **Next:** the tester's report of the port. Then the closing records, with CI read at the final head.
+
+## Amendment 67 — 2026-12-01 — the custodian's: the port's first attempt VOID at `recover`; ADV-2026-12-01-20 filed; the second attempt dispatched with the debug build first
+
+*No class. Nothing above is edited.*
+
+1. **The tester's report** of the first attempt at ffef215f is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-port-at-ffef215f-void-at-recover-tester-report.md`.
+   - It stopped at step 3: `recover` VOID. Its warm-up and its one repeat each ended at the attach wait, with no step line.
+   - Nothing else ran, and nothing was removed. The fixture's sha256 was the expected one before each launch.
+2. **The ruling** ADV-2026-12-01-20 is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-20-the-void-no-finding-recov-to-8a6ab2d3-one-debug-build-first-each-series-starts-with-it.md`. The VOID stands and is no finding (its item 1).
+3. **Amendment 66 items 4 and 6** were overtaken when filed: the report above had come in before it. Items 4 and 5 here take their place.
+4. **The second attempt**, by the ruling's item 2:
+   - `D:/wt/recov` was fast-forwarded to 8a6ab2d355acccc4eec32f17adf024d7b7667918, as logged at 2026-12-01T15:51:28Z.
+   - The tester was dispatched as logged at 2026-12-01T15:52:59Z. Its brief is 19762 bytes, sha256 6a1650f6fc473a47bf319dde0298050f9b1dddac64a151776c0b96bb024fed06.
+   - The brief's order:
+     - one debug build by hand, in one shared hold, bound 45 minutes;
+     - then `recover` as ADV-2026-12-01-19 item 4 has it, with one warm-up allowed;
+     - a compile listing at each of `recover`'s launches (the ruling's item 2);
+     - then the mutation, then the four suites.
+   - The caches are not emptied again. The logs go in `D:/wt-data/recov/port2-1201`.
+   - The first attempt's two stores, `spatial-recover-yvwQIw` and `spatial-recover-CkApCB`, go with the series' closing removal, by literal paths (the ruling's item 4).
+5. **From now** (the ruling's item 3, in place of ADV-2026-12-01-04 item 4), each series at the port starts with this debug build.
+6. **Next:** the tester's report of the second attempt. Then Amendment 65's closing route.
+
+## Amendment 68 — 2026-12-01 — the custodian's: the port at 8a6ab2d3 green: `recover` green, E-RECOVER's mutation red where declared, the four suites green; the run parts next
+
+*No class. Nothing above is edited.*
+
+1. **The tester's report** of the second attempt is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-port-at-8a6ab2d3-green-tester-report.md`, with the custodian's check on the run's files.
+2. **`recover`** (E-RECOVER) is green at the corrected head, on its first launch with no warm-up: RUN-1, RECOVER and DISCARD.
+3. **E-RECOVER's mutation** (Amendment 65) ran red at RECOVER's read-back, the line declared. RUN-1 passed. App.tsx was restored to the blob's bytes and the porcelain was empty after.
+4. **The four suites** (ADV-2026-12-01-19 item 4), `second-open`, `project`, `reopen` and `admission-remediation`, are green. The 22 other suites stand on their green at 2b18cdad.
+5. **The debug build** (ADV-2026-12-01-20 items 2 and 3) ended 0 in about three minutes.
+   - At `recover`'s launch, cargo was still compiling the shell's library under the suite's own start, by the tester's retaken listing.
+   - The launch came up within the attach wait.
+6. **M** (Amendment 30 item 7): the Discard run's session log holds one `recovery-discarded kind=unsaved` line at `info`, after the Discard, and the run's two earlier logs hold none. Both run parts check it against the copied logs.
+7. **The stores:**
+   - the first attempt's two stores were removed by literal paths (ADV-2026-12-01-20 item 4);
+   - the mutation run's store `spatial-recover-b7wk48` is kept, as is `spatial-recover-1btsO7` (ADV-2026-12-01-08).
+8. **The tester's departures:**
+   - its first compile listing failed on a quoting error and was retaken during RUN-1;
+   - it did not read `reopen`'s Summary block, whose step lines and exit code it read;
+   - it renamed its own copies.
+   - None changes a result.
+9. **C:** at least 41413 MB at every boundary of the run.
+10. **Next:** the two gates' run parts at 8a6ab2d3 (Amendment 54 item 6, step 7; Amendment 25 item 2). Then the closing amendment, CI at the head, and the merge request.
+
+## Amendment 69 — 2026-12-03 — the custodian's: both gates' run parts at 8a6ab2d3, PASS WITH NOTES; DOC-1 for the closing amendment; e2e's class 8 recorded; N2 and N3 to the advisor
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** at 8a6ab2d355acccc4eec32f17adf024d7b7667918 gave PASS WITH NOTES, the gate log's row for this node, architect, attempt 8. Its report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-architect-run-part.md`.
+   - The corrections settle. The guarantees hold. The wire holds. The port bears out §4 and §5.
+   - DOC-1 (Documentation, no code, no re-gate) is in item 4.
+2. **The reviewer's run part** at 8a6ab2d355acccc4eec32f17adf024d7b7667918 gave PASS WITH NOTES, the gate log's row for this node, reviewer, attempt 1. Its report is filed at `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-reviewer-run-part.md`.
+   - Ten mutations were observed as declared. K-C44b under M-K44 fell at round 1 of 200 and is recorded as it fell, not as a proof.
+   - The suites that start no app and the verify scripts are green. The port meets the form, and M is at the Discard run's session log, line 5.
+   - N1, N2 and N3 (Documentation, no code) are in items 5 and 6.
+3. **The reviewer's stop.** The run part stopped at the API's spend limit after its log rp-33. The same agent was resumed on 2026-12-03 on a clean worktree, and its report says so in its own words. The ruling is filed at `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-01-on-the-daily-batch-moved-not-removed-no-new-scan-the-resume-right-c-reading-next.md` (its item 3).
+4. **DOC-1.** Amendment 68 item 4 is not edited. The closing amendment cites the greens that stand in the architect's words: `20 suites green and the instruments debug-session and residency-harness at exit 0, at 2b18cdad (the series report, line 7)`.
+5. **N1, class 8, recorded now.** By the reviewer's count at 8a6ab2d3, §2.11's e2e group is 316 lines of the piece's own and 336 by §2.11's command, because 20 README lines came from main's merges. Its figure is 300.
+   - It went over at d59ac680, where `recover.mjs` grew by a net 18 lines.
+   - §2.11 and §7 are not edited.
+   - The closing amendment gives the count at the final head, says whether main's 20 README lines are counted, and names the group of `store.rs`'s 2 lines.
+6. **To the advisor, in one message, with no words proposed:**
+   - **N2:** the clause of ADV-2026-12-01-11 item 6, as Amendment 56 item 3 restates it, that a listing, a Recover and a Discard can each wait for one listing. The reviewer reads it as incomplete, not untrue: a caller waits for whichever entry point holds the gate, in no set order. The architect reads the waits as holding against docs/01. Both gates find every wait on a blocking thread.
+   - **N3:** F1's comment, in ADV-2026-12-01-19 item 1's fallback place in SKP-V0. The reviewer finds that the bullet the comment names is not the nearest one.
+   - **The two sentences for docs/09** (ADV-2026-12-01-19 item 6). Both say changes nothing, and both name the same reading of docs/09 as what would refute them.
+7. **The posture,** both gates (ADV-2026-11-29-06; Amendment 54 item 6, step 7): (a) docs/09 changes nothing, for the piece and for the corrections; (b) ADR-019 and ADR-020 change nothing; (c) what the page may call changes for the piece, by its three commands on the human's word on ADV-2026-11-27-39, and changes nothing for the corrections.
+8. **CI** at 8a6ab2d3, by gh: every pull_request run completed with success. The push run's macOS job had no runner and was run again on 2026-12-03 (ADV-2026-12-01-19 item 5).
+9. **Next:** the advisor's word on item 6. Then the closing amendment, with DOC-1, N1's count at the final head, the investigation node's cause and what showed it (Amendment 54 item 6), F2's cite and CI at the head. Then the merge request.
+
+## Amendment 70 — 2026-12-03 — the custodian's: ADV-2026-12-03-02 carried; N3 at 9bb5f557; the three things for the merge check
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-12-03-02, filed at `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-02-the-recovery-offers-run-parts-n2-replaced-in-the-record-n3-one-span-three-things-for-the-merge-check.md`. It answers Amendment 69 item 6.
+2. **N2** (its item 1). The closing amendment says the ruling's item 1 paragraph in its place, byte for byte from its fence. The architect's finding that the waits hold against docs/01 stands beside it. Amendment 56 item 3 is not edited.
+3. **N3** (its item 2) is the commit 9bb5f55729408e67536bf1c8e320b0ab515e67a5, on 8a6ab2d3, made by a worker and pushed as a fast-forward. The worker's report is filed at `state/consults/gates/2026-12-03-b2-piece-1c-step-3-recovery-offer-n3-worker-report.md`, with the custodian's check.
+   - It changes the comment's opening words in SKP-V0 and no other byte: 1 insertion and 1 deletion. §2.11's protocol group stays 327 of 335.
+   - No gate runs again. The run parts and the port stand for this head.
+4. **CI at 9bb5f557**, by gh at this filing: pull_request DCO sign-off 47048593777 completed success; pull_request Exposure scan 47048593627 completed success; pull_request Governance CI — plan, queue, site 47048593588 in_progress; pull_request Ported notices 47048593581 completed success; pull_request Product CI — Rust workspace 47048593561 in_progress; pull_request Product CI — shell 47048593658 in_progress; pull_request Rust fmt 47048593559 completed success; push Ported notices 47048586267 completed success; push Product CI — Rust workspace 47048586302 in_progress. The closing amendment reads them complete at the final head.
+5. **The merge check's three things** (its item 3):
+   - (i) The architect's run part, `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-architect-run-part.md`, says the five things of ADV-2026-11-27-39 item 3 in its posture section. The reviewer's run part, `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-reviewer-run-part.md`, was asked for its added line, reading only, by one message to the same agent, logged at 2026-12-03T06:16:29Z.
+   - (ii) The same message asks it what a successful `open_project`, `save_project` and `recover_session` each leave in the Console and in the session log, with the lines.
+   - (iii) The closing amendment gives the amendment and date, and the dates of the human's two approvals, from the records and git.
+6. **Next:** the reviewer's addendum, filed. Then the closing amendment, with items 2 and 5, DOC-1, N1's count at the final head, the investigation node's cause and what showed it (Amendment 54 item 6), F2's cite and CI at 9bb5f557. Then the merge request, naming that head.
+
+## Amendment 71 — 2026-12-03 — the custodian's closing amendment: Part 1 at 9bb5f557, for the merge request
+
+*References only, and the words the rulings place here. Nothing above is edited.*
+
+1. **The final head** is 9bb5f55729408e67536bf1c8e320b0ab515e67a5 (Amendment 70 item 3). Since 8a6ab2d3 it changes one comment line in SKP-V0 and no line a build, a test or a suite reads. Both gates' run parts and the port at 8a6ab2d3 stand for it (ADV-2026-12-03-02 item 2). The first way of ADV-2026-12-01-14 item 5 holds: the node names its branch, and takes `{pr}` with done in its closing records.
+2. **N2,** in the words of ADV-2026-12-03-02 item 1, in place of the clause of ADV-2026-12-01-11 item 6 that Amendment 56 item 3 restates:
+
+   > The waits at the gate. A listing, a Recover and a Discard each wait at the gate for whichever call of this run holds it: a listing from before its first probe until its own locks are released, a Recover from before its reservation through its twin check, a Discard from before its reservation through the removal of the record's files. The gate grants no order, so a call can wait for more than one holder in turn, and no bound on the wait is claimed. Each wait is on a blocking thread, and none is on the canvas. A cancel that arrives while a Recover waits at the gate finds no key yet.
+
+   The architect's finding that the waits hold against docs/01 stands beside it (`state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-architect-run-part.md`, section 3).
+3. **DOC-1.** The greens of Amendment 68 item 4 that stand, in the architect's words: `20 suites green and the instruments debug-session and residency-harness at exit 0, at 2b18cdad (the series report, line 7)`.
+4. **N1 at the final head** (Amendment 69 item 5), by `git diff --numstat 97e2156d...9bb5f557`: `recover.mjs` 306 and the e2e README 30, so 336 by §2.11's command.
+   - 20 of the README's lines came from main's merges and are not counted as the piece's. By the piece's own lines the group is 316, against 300: class 8, recorded in Amendment 69 item 5.
+   - `store.rs`'s 2 lines are counted in the kernel product group: 1,607 of 1,620 (the reviewer's run part, section 5).
+5. **The investigation node** `recovery-offer-recover-red-at-2b18cdad` (Amendment 54 item 6, its last bullet):
+   - The cause is recorded in Amendment 54 item 3, from the diagnosis (`state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-reviewer-diagnosis.md`, section 2): two start listings of one run, under strict mode in a development build, each reading the other's lock on a record as busy.
+   - What showed it is the deciding run at 2b18cdad (Amendment 54 item 2; `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-deciding-run-tester-high-report.md`): no entry in the offer, two `ok` listings in the Console, and one listing alone then returning the record.
+   - `recover` was green at the corrected head 8a6ab2d3 on its first launch (Amendment 68; `state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-port-at-8a6ab2d3-green-tester-report.md`). No line it reads changed since.
+   - So the node's condition is met. It closes in this piece's closing records.
+6. **F2's order** stands on the second pass's narrow read, section 2 (`state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-second-pass-at-ffef215f-reviewer-narrow-read.md`), as the architect's run part reads it.
+7. **CI at 9bb5f557**, read by gh before this amendment (ADV-2026-11-28-10): every run completed with success: pull_request DCO sign-off 47048593777; pull_request Exposure scan 47048593627; pull_request Governance CI — plan, queue, site 47048593588; pull_request Ported notices 47048593581; pull_request Product CI — Rust workspace 47048593561; pull_request Product CI — shell 47048593658; pull_request Rust fmt 47048593559; push Ported notices 47048586267; push Product CI — Rust workspace 47048586302.
+8. **For the merge check** (ADV-2026-12-03-02 item 3):
+   - **(i) The five things** of ADV-2026-11-27-39 item 3. The architect's run part says all five in its posture section (`state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-architect-run-part.md`). The reviewer's run part says network access in its section 10 (a), the data plane's admission of a consumer in (b) and `capabilities/` in (c) (`state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-reviewer-run-part.md`). Its addendum adds one line each for no dependency and no listening socket (`state/consults/gates/2026-12-03-b2-piece-1c-step-3-recovery-offer-part-1-build-gate-reviewer-run-part-addendum.md`, section 1).
+   - **(ii) What a successful call leaves,** by the addendum, section 2, with its lines:
+     - `open_project`: its own Console row, class A; then `describe` and the offer's `list_recoverable` on an opened reply. No session-log line of its own; `reopen-refused` only on a refusal.
+     - `save_project`: its own Console row, class A, with a class B folder-pick row at an open's first save. No session-log line, on success or refusal.
+     - `recover_session`: its own Console row, class A, with `describe` after a null-dataset Recover. No session-log line of its own; `recover-refused` or `recover-describe-refused` only on a refusal.
+     - In debug and measure builds, an open or a null-dataset Recover that settles as current also starts the pool poll's lines. The canvas's first look writes its own lines after any admission.
+   - **(iii) The dates.** The form's body gave the three commands their three class-A Console rows (the body's line on `console/surfaceRegistry.ts`), filed at96f56d28 at 2026-11-23T14:52:54Z. That a successful Recover leaves no line in the session log was first said in Amendment 20 item 6, §1 May claim, filed at 51f5e1da at 2026-11-28T02:01:37Z.
+     - The human's approval of ADV-2026-11-27-39 was received before 2026-11-28T10:29:43Z (filed at 25621ee3 at 2026-11-28T10:45:24Z, `state/directives/2026-11-28-the-humans-message-adv-2026-11-26-21-adv-2026-11-27-39-and-adv-2026-11-27-45-approved-the-old-window-closed.md`), and again before 2026-11-29T12:28:21Z (filed at a7f8a361 at 2026-11-29T12:45:21Z, `state/directives/2026-11-29-the-humans-message-adv-2026-11-26-21-adv-2026-11-27-39-and-adv-2026-11-27-45-approved-again.md`).
+     - Both statements were on main before the first approval. The reading of docs/09 is the advisor's to take, and the human's if it comes to a draft (ADV-2026-12-03-02 item 6).
+9. **The posture,** both gates (ADV-2026-11-29-06; Amendment 69 item 7): (a) docs/09 changes nothing, for the piece and for the corrections, each gate naming the same reading as what would refute it; (b) ADR-019 and ADR-020 change nothing; (c) what the page may call changes for the piece, by its three commands on the human's word on ADV-2026-11-27-39, and changes nothing for the corrections.
+10. **Next:** the merge request to the advisor, naming 9bb5f557 and the first way. After the merge, the closing records: this node done with `{pr}`, the investigation node closed, and the worktree and target removed (ADV-2026-11-14-11).
+
+## Amendment 72 — 2026-12-03 — the custodian's: ADV-2026-12-03-03 filed; no draft for the human is owed on the merge check's three things
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-03-the-recovery-offers-three-things-no-draft-for-the-human-c1s-two-form-gate-rows-entered-late.md`.
+2. **Its items 1 and 2.** The five things are said by both gates; the advisor checks the cites at the merge check. The reading that both gates name has its answer in the human's own word, so no draft for the human is owed.
+3. **Its item 3.** The piece waits for its turn. At its turn the merge request names the head, and the pull request's body is rewritten and read whole. If the head has changed by a merge of main, the reviewer's narrow read of that merge comes with the merge request.
+4. **Next:** the merge request at the piece's turn (Amendment 71 item 10).

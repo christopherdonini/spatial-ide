@@ -604,6 +604,13 @@ Nothing above is edited.
    - The advisor then reads only the merge, the checks and the amendment that records them, and writes the verdict for the new head.
 3. **What the verdict read** is its item 2. Nothing in the piece is wrong.
 
+## Amendment 7 — 2026-11-30 — the custodian's: the security posture's sentence: references only
+
+*References only. Nothing above is edited.*
+
+1. **The security posture's sentence** (ADV-2026-11-30-02 item 6), by the architect's read of this piece's own diff to 79f4380b, is filed at `state/consults/gates/2026-11-30-security-posture-addenda-prs-363-365-366-architect.md` under PR 366: (a) docs/09, changes nothing; (b) ADR-019 and ADR-020, changes nothing; (c) the page's calls, changes nothing. It is no gate verdict and takes no gate-log row.
+2. **The order** (ADV-2026-11-30-02 item 5): this piece comes behind PR 365.
+
 Read the last amendment first.
 
 Nothing above is edited.
