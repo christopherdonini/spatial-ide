@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `64def3974f10186e6ecb78c725e4325b64133c5cb418ced4e777423862690ddf`) at `2026-12-05T10:44:42.618Z`.
+Generated from `PLAN.yaml` (sha256 `d3f1f3a58979cab1aceb14fe200c4b4a8090a545893bf26b32329ec8f90012ee`) at `2026-12-05T11:25:04.824Z`.
 
 ## 1. Next
 
@@ -103,7 +103,6 @@ Generated from `PLAN.yaml` (sha256 `64def3974f10186e6ecb78c725e4325b64133c5cb418
 - **kernel-composed-ceiling-projected-stream** — The kernel's composed per-stream ceilings do not cover a live projected stream's attribute buffers -- recompose and declare that bound (ADR-010 rule 6) (phase `prototype`) — never queued until placed
 - **sitting-part-r-row-r1** — Walkthrough Part R, row R1 -- close the window during a publish, relaunch at once, and check the two processes do not conflict (node 8; the exit-drain ruling's condition (c)) (phase `prototype`) — never queued until placed
 - **profile-path-scan-stdin-mode** — The profile-path scanner gains a stdin mode, so a mod can run the scanner's own matcher on content not yet on disk (guardian-v0's G5, left out of v0 by round 43, item 3) (phase `prototype`) — never queued until placed
-- **slice-budgets-cancel-cells-on-trace-pair** — The docs/08 measurement harness scores its cancellation cells on ADR-018's pair (cancel_requested to the producer's cancel_observed, from the engine trace), with the client-to-adapter interval kept as a reported figure (phase `prototype`) — never queued until placed
 - **mp-prime-e2e-covered-fixture** — E2E: MP-1's step MP' opens F-1, which has no covering, so it is predicted to meet the no-covering refusal; a step on F-1c, its covered twin (phase `prototype`) — never queued until placed
 - **corpus-natural-earth-line-files** — Natural Earth vector lines, public domain, generated into the compatibility corpus by a project generator, carrying a real-world MultiLineString (8a's OPEN-1 (B)) (phase `prototype`) — never queued until placed
 - **lines-class-budget-measurement** — Measure docs/08's Lines class (1M features / 10M vertices) for the working canvas, once lines are drawn (phase `prototype`) — never queued until placed
