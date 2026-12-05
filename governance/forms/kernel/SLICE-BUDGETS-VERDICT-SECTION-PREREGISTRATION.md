@@ -372,3 +372,52 @@ Superseded index:
 5. §2 item 4 step 4 and §4: "nil" means the number 0. Step 4 also stops unless `{{QUIET_LINE}}` holds `others=none`, the words the block's last part states.
 
 Superseded index: §6's three script paths (item 1); §6's words "`pages.yml` runs only on a push to main" (item 1); §2 item 3's locator "the token after `max `" for the two max cells (item 3); "nil" in §2 item 4 step 4 and §4 (item 5).
+
+*The custodian, by ADV-2026-12-05-27 (`state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-27-the-verdict-form-n1-to-n3-as-amendment-3-n4-whole-as-amendment-4-no-further-read.md`), the advisor's ruling under the delegation of 2026-11-13, before any fill and before any outcome of this piece. Amendment 3 is the custodian's frame for N1, N2 and N3 of the architect's narrow second read (`state/consults/gates/2026-12-05-slice-budgets-verdict-section-form-gate-architect-attempt-2.md`, gate-log row 1018), each Old and New byte-copied by script from that report (the ruling's item 4). Amendment 4 is that report's N4 amendment, whole, its heading's number set to 4 by the custodian (the ruling's item 5). Both land under AUTONOMY §31 (d), with no further read (the ruling's item 6).*
+
+### Amendment 3 — the architect's narrow second read, attempt 2, at 3117a173, its N1 to N3; before the fill: no section is appended and no outcome of this piece exists; the run of record's figures were seen before this form was drafted (§0 D1)
+
+The architect's form gate report, attempt 2 (`state/consults/gates/2026-12-05-slice-budgets-verdict-section-form-gate-architect-attempt-2.md`), gives these words, and ADV-2026-12-05-27 items 1 to 3 take each one; the custodian applies them. Nothing above is edited, and no line of §2 item 2's block is added or removed.
+
+1. (Class 5, on a gate and on ADV-2026-12-05-27 item 1: N1.) Amendment 1 item 7, its first bullet, the stop on the three unhashed lines. Old, found once:
+   ```text
+   are each found as a whole line in the slice-budgets form's Amendment 4,
+   ```
+   New:
+   ```text
+   are each equal to a whole line of the slice-budgets form's Amendment 4 once that line's three leading spaces, the indent of its fenced block, are removed,
+   ```
+2. (Class 5, on a gate and on ADV-2026-12-05-27 item 2: N2.) Amendment 1 item 6, its may-not New. Old, found once:
+   ```text
+   ; the quiescent interval is reported in each row below,
+   ```
+   New:
+   ```text
+   ; the quiescent interval, from the trace's `CANCELLATION_REQUESTED` to its `PRODUCER_FINISHED`, which the producer stamps once its lease is resolved and its work is over, is reported in each row below,
+   ```
+3. (Class 5, on a gate and on ADV-2026-12-05-27 item 3: N3.) Amendment 1 item 5, the sentence on ADR-018 item 2 that ADV-2026-12-05-25 item 5 gave. Old, found once:
+   ```text
+   ADR-018 item 2 asks for the producer's clock; the advisor's ruling ADV-2026-12-05-25 reads that as the clock domain
+   ```
+   New:
+   ```text
+   ADR-018 item 2 asks for the producer's clock, which it glosses as the thread that owns the operation; the advisor's ruling ADV-2026-12-05-25 reads that clause as the clock domain
+   ```
+
+Superseded index: Amendment 1 item 7's words on a whole line of the slice-budgets form's Amendment 4 (item 1); Amendment 1 item 6's may-not words on the quiescent interval, as that item gave them (item 2); Amendment 1 item 5's sentence on ADR-018 item 2, as ADV-2026-12-05-25 worded it (item 3).
+
+### Amendment 4 — the architect's form gate, attempt 2, at 3117a173; before the fill: no section is appended and no outcome of this piece exists; the run of record's figures were seen before this form was drafted (§0 D1)
+
+The architect's form gate report, attempt 2 (`state/consults/gates/2026-12-05-slice-budgets-verdict-section-form-gate-architect-attempt-2.md`), gives these words; the custodian applies them. Nothing above is edited, and no line of §2 item 2's block is added or removed.
+
+1. (Class 3.) After Amendment 1 item 6, the derived figures are each case's dropped-records cell and its three quiescent figures, eight in all, each taken by the script as an entry of a per-trial array of the hash-checked artifact (ADV-2026-12-05-25 item 4). §2 item 3's sentence "It is the one exception to the byte copy that ADV-2026-12-05-20 item 4 asks for." and the header's Revision 1 words "§2 item 3 names the one derived figure." are read as naming these eight.
+2. (Class 5, on a gate and on ADV-2026-12-05-25 item 5's I6.) §2 item 2's block, the first bullet of its last part. Old, found once:
+   ```text
+   both are the human's to overturn. If either is overturned, this section is withdrawn
+   ```
+   New:
+   ```text
+   both are the human's to overturn, as is ADV-2026-12-05-25's reading of ADR-018 item 2's clock clause, stated above the table. If any of the three is overturned, this section is withdrawn
+   ```
+
+Superseded index: §2 item 3's sentence on "the one exception", and the header's Revision 1 words "the one derived figure" (item 1); the block's sentence "If either is overturned" (item 2).
