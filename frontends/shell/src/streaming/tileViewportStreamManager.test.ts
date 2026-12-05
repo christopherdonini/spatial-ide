@@ -1419,6 +1419,9 @@ describe("TileViewportStreamManager", () => {
       return { manager, onTileDropped };
     };
 
+    // RECORDED MUTATION for "IE-1" (M1), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: C1 becomes
+    // `(this.issueEpoch.get(tileKey) ?? epoch) === epoch`. Failure: `expect(onTileDropped).not.toHaveBeenCalled()`,
+    // AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times; reverted.
     it("IE-1: a refused mint whose tile was dropped meets no entry, and is neither requeued nor reported dropped", async () => {
       const { manager, onTileDropped } = setUp();
       let reject!: (e: unknown) => void;
@@ -1435,6 +1438,9 @@ describe("TileViewportStreamManager", () => {
       expect(entryAtComparison).toBe(false);
     });
 
+    // RECORDED MUTATION for "IE-2" (M2), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: C2's operand
+    // becomes `(this.issueEpoch.get(tileKey) ?? epoch) !== epoch`. Failure: `expect(dataPlaneAttachMock).not.toHaveBeenCalled()`,
+    // AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times; reverted.
     it("IE-2: a ticket minted for a tile dropped while it minted meets no entry and is abandoned before attach", async () => {
       const { manager } = setUp();
       let resolve!: (v: { stream: string; expires_in_ms: number }) => void;
@@ -1450,6 +1456,9 @@ describe("TileViewportStreamManager", () => {
       expect(entryAtComparison).toBe(false);
     });
 
+    // RECORDED MUTATION for "IE-3" (M3), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: C3 becomes
+    // `(this.issueEpoch.get(tileKey) ?? epoch) === epoch`. Failure: `expect(onTileDropped).not.toHaveBeenCalled()`,
+    // AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times; reverted.
     it("IE-3: a failed attach for a tile dropped while it attached meets no entry: the ticket is cancelled and no drop is reported", async () => {
       const { manager, onTileDropped } = setUp();
       viewportQueryMock.mockResolvedValueOnce({ stream: "sh_left", expires_in_ms: 30_000 });
@@ -1467,6 +1476,9 @@ describe("TileViewportStreamManager", () => {
       expect(entryAtComparison).toBe(false);
     });
 
+    // RECORDED MUTATION for "IE-4" (M4), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: C4's operand
+    // becomes `(this.issueEpoch.get(tileKey) ?? epoch) !== epoch`. Failure: `expect(startStreamMock).not.toHaveBeenCalled()`,
+    // AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times; reverted.
     it("IE-4: an attach that resolves for a tile dropped while it attached meets no entry, and no stream is started", async () => {
       const { manager } = setUp();
       viewportQueryMock.mockResolvedValueOnce({ stream: "sh_left", expires_in_ms: 30_000 });
@@ -1484,6 +1496,13 @@ describe("TileViewportStreamManager", () => {
       expect(entryAtComparison).toBe(false);
     });
 
+    // RECORDED MUTATION for "IE-5" (M5), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: `beginIssue`'s
+    // `++this.issueEpochCounter` becomes `(this.issueEpoch.get(tileKey) ?? 0) + 1`. Failure: the first
+    // `expect(startStreamMock).not.toHaveBeenCalled()`, AssertionError: expected "vi.fn()" to not be called
+    // at all, but actually been called 1 times; reverted.
+    // RECORDED MUTATION for "IE-5" (M8), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: `releaseIssueEpoch`'s
+    // body becomes `this.issueEpoch.delete(tileKey);`. Failure: `expect(startStreamMock).toHaveBeenCalledTimes(1)`,
+    // AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times; reverted.
     it("IE-5: a tile that leaves and re-enters the view while its first mint is pending gets a new number: that mint is abandoned even when it resolves first", async () => {
       const { manager } = setUp();
       let resolveFirst!: (v: { stream: string; expires_in_ms: number }) => void;
@@ -1509,6 +1528,10 @@ describe("TileViewportStreamManager", () => {
       expect(secondNumber).not.toBe(firstNumber);
     });
 
+    // RECORDED MUTATION for "IE-6" (M6), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: the prune's "issuing"
+    // branch delete becomes `this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1)`. Failure:
+    // `expect([...epochs(manager).keys()]).toEqual([last])`, AssertionError: expected [ '0:0', '0:1', '0:2', '0:3', …(6) ]
+    // to deeply equal [ '0:9' ]; reverted.
     it("IE-6: tiles dropped while minting leave no entry: ten cells visited in turn leave one entry, the mint still pending, and clearAll leaves none", () => {
       const { manager } = setUp();
       let last = "";
@@ -1519,6 +1542,18 @@ describe("TileViewportStreamManager", () => {
       expect(epochs(manager).size).toBe(0);
     });
 
+    // RECORDED MUTATION for "IE-7" (M7), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: the release before
+    // `this.tileState.set(tileKey, "in-flight")` is removed. Failure: (a)'s `expect(epochs(a.manager).size).toBe(0)`,
+    // AssertionError: expected 1 to be +0 // Object.is equality; reverted.
+    // RECORDED MUTATION for "IE-7" (M9), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: the release in C1's
+    // block is removed. Failure: (b)'s `expect(epochs(b.manager).size).toBe(0)`,
+    // AssertionError: expected 1 to be +0 // Object.is equality; reverted.
+    // RECORDED MUTATION for "IE-7" (M10), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: the release in C3's
+    // block is removed. Failure: (c)'s `expect(epochs(c.manager).size).toBe(0)`,
+    // AssertionError: expected 1 to be +0 // Object.is equality; reverted.
+    // RECORDED MUTATION for "IE-7" (M11), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: the release in C2's
+    // block is removed. Failure: (d)'s `expect(epochs(d.manager).size).toBe(0)`,
+    // AssertionError: expected 1 to be +0 // Object.is equality; reverted.
     it("IE-7: an issue leaves no entry once it settles: minted after its one requeue, refused, its attach failed, or abandoned after stop()", async () => {
       // (a) a retryable refusal, then the requeued mint goes into a stream
       const a = setUp();
