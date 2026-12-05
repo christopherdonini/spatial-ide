@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d3f1f3a58979cab1aceb14fe200c4b4a8090a545893bf26b32329ec8f90012ee`) at `2026-12-05T11:51:05.474Z`.
+Generated from `PLAN.yaml` (sha256 `df99b95b38b825ab0526f432cb991c89a76a2b4d25785f5dc57c437bb4d06b66`) at `2026-12-05T12:05:49.372Z`.
 
 ## 1. Next
 
@@ -38,6 +38,7 @@ Generated from `PLAN.yaml` (sha256 `d3f1f3a58979cab1aceb14fe200c4b4a8090a545893b
 - **docs-02-adr-017-entry-current** — docs/02's ADR-017 entry brought current with every appended section (the ADR-017 note's OPEN-4 (c), S4, the docs lane last) — blocked by: sitting-wording-n1-to-n7, adr-029-stale-line-cites
 - **fixture-determinism-off-windows-record** — kernel/FIXTURES.md on determinism (byte-identical on one machine, different across platforms, with the Linux sizes and hashes), and the G5 entry point gains the hash check the S entry point has — blocked by: posix-backslash-is-inside-and-redaction-label
 - **module-docs-drift-sweep-area-d** — Kernel and engine module docs: the never-refuses and unreachable claims the Table, record_step and publish have overtaken, the withdrawn cancellation bound, and smaller statements (drift sweep area D, findings 1 to 6) — blocked by: b2-piece-1c-save-and-reopen
+- **slice-budgets-owners-index** — The kernel owner index names the slice-budgets form in its measurement passes list, with the commit its pointer was checked at — blocked by: large-utf8-and-utf8-view-attribute-columns, text-id-opens-for-the-session-by-row-position, text-id-reopen-with-a-recorded-declaration, identity-scan-refuses-a-null-by-name
 - **briefb-b2-save-reopen** — B2 — Save project, Snapshot data, session history, lineage and preferences, in five stages, each with its own form — blocked by: decision-adr-029-scan-progress-route
 - **entry-77-code-signing** — Entry 77 — code signing for the Windows installer — blocked by: signpath-application-draft
 - **m13-bracketed-values** — Part M row M13's two bracketed values — blocked by: release-v0-2-0
@@ -158,6 +159,8 @@ Generated from `PLAN.yaml` (sha256 `d3f1f3a58979cab1aceb14fe200c4b4a8090a545893b
 - **kernel-stress-loop-research-consult** — A stress loop for the kernel. Research only, a consult. (phase `prototype`) — never queued until placed
 - **code-review-observing-trial-before-the-gates** — /code-review before the gates, as an observing trial. (phase `prototype`) — never queued until placed
 - **claude-code-harness-audit-and-prompt-audit** — Two audits, after the custodian runs Claude Code 2.1.337 (harness-audit needs 2.1.335 or later). (phase `prototype`) — never queued until placed
+- **slice-budgets-verdict-section** — A new dated section of kernel/RESULTS.md records the budget verdict on the slice-budgets run of record for its two cancellation cases (phase `prototype`) — never queued until placed
+- **docs-08-reference-profile** — Whether docs/08 names a reference hardware profile for budget verdicts (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

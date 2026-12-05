@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T11:51:05.474Z",
-  "plan_hash": "d3f1f3a58979cab1aceb14fe200c4b4a8090a545893bf26b32329ec8f90012ee",
+  "generated_at": "2026-12-05T12:05:49.372Z",
+  "plan_hash": "df99b95b38b825ab0526f432cb991c89a76a2b4d25785f5dc57c437bb4d06b66",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -466,6 +466,31 @@
       "summary": "PLACED 2026-11-05 (evening) by the human's ruling (state/directives/2026-11-05-8c-full-form-nine-s2-placed-u12-slot-2-u1-reproducer-adr-notes-words-e2e-readme-words-8b-d3.md, item 2): the docs lane, 6 of 7, still after 1c. Before: PROPOSED 2026-11-05 by the custodian, from the drift-sweep triage of area D (state/consults/2026-11-05-drift-sweep-areas-c-d-triage-architect.md, D1 to D6, and C2's README lines; the platform sweep state/consults/2026-11-03-platform-drift-sweep-area-d.md): confirmed by reading on main: kernel/README.md's admission-class sum, with its claim that in the shipped shell the class never refuses, and engine/src/pool.rs's twin, no longer count the Table's filtered query or record_step's filter admission (D1; pool.rs also cites a paragraph one line off); the stream-lease refusal called unreachable on the natural-completion path in kernel/README.md, engine/README.md and pool.rs, while the kernel's own doc in skp.rs says every pending ticket already holds the lease, and publish leases the same class (D2); engine/README.md restating the uninterruptible-window sentence engine/src/stream.rs withdrew, the publish write being chunked (D3); kernel/src/permission/approval.rs saying a future surface adds a third implementation, which exists, and that the trait has one method (D4); engine/src/lib.rs's measurement scope silent on the clang-cl build of the bundled DuckDB (D5); kernel/src/skp.rs's every Tauri command handler sentence, overbroad (D6); and ADR-036 called Proposed in kernel/README.md's owner's index lines and engine/README.md (C2). Whether the extra admissions overlap in ordinary timing is not decidable by reading; KNOWN-LIMITATIONS tells users the truth. GRADED S2 by the custodian for D1 to D3 (a guarantee or bound a reviewer relies on, stated untrue); D4 to D6 and C2's lines S3, riding. Shares both READMEs with module-readme-moved-form-paths, kernel/README.md with kernel-composed-ceiling-projected-stream and 1c's records, and skp.rs with open-dataset-close-serialised-under-the-catalog-lock and pre-admission-change-detail-braces; one path each under rule (00). Placement the human's.",
       "blocked_by": [
         "b2-piece-1c-save-and-reopen"
+      ]
+    },
+    {
+      "id": "slice-budgets-owners-index",
+      "title": "The kernel owner index names the slice-budgets form in its measurement passes list, with the commit its pointer was checked at",
+      "lane": "kernel-protocol",
+      "phase": "prototype",
+      "status": "blocked",
+      "order": null,
+      "budget_minutes": 30,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-05",
+        "done": null
+      },
+      "summary": "BLOCKED 2026-12-05 by ADV-2026-12-05-22 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-22-the-owners-index-piece-waits-for-the-four-held-branches-that-change-the-kernel-readme-no-form-no-worker.md): under the human rule of 2026-11-23, item 5, it merges after the four held branches that change kernel/README.md, so no form and no worker now; at its turn the lines are read again against main, and the route of ADV-2026-12-05-18 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-18-the-kernel-owners-index-update-by-a-pull-request-five-line-form-reviewer-alone-lead-data-as-defined-a-miss-recorded.md) holds: a five-line form, a Sonnet worker, the reviewer alone, the advisor merge check. Lead-data drew its two lines in state/drafts/2026-12-05-slice-budgets-owners-index-lead-data-draft.md, kept. The owed index lines of later kernel pieces join this node (ADV-2026-12-05-22 item 3). Placed first by ADV-2026-12-05-19 item 1 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-19-the-owners-index-piece-first-the-extent-comment-piece-approved-in-shape-after-a-check-of-the-other-product-nodes.md), which ADV-2026-12-05-22 replaces. ",
+      "blocked_by": [
+        "large-utf8-and-utf8-view-attribute-columns",
+        "text-id-opens-for-the-session-by-row-position",
+        "text-id-reopen-with-a-recorded-declaration",
+        "identity-scan-refuses-a-null-by-name"
       ]
     },
     {
@@ -1688,7 +1713,7 @@
         "opened": "2026-10-07",
         "done": null
       },
-      "summary": "Recorded 2026-10-07 under geometry-lines-cut's OPEN-5 (A), ruled in question round 64 (state/directives/2026-10-07-round-63-and-64-rulings.md; engine/GEOMETRY-LINES-PREREGISTRATION.md, Amendment 1, item 5): the lines cut makes no performance claim, and docs/08 defines a Lines class it does not measure. A measurement needs a scale fixture and a harness row, preregistered on its own. Waiting on the human's placement."
+      "summary": "PLACED 2026-12-05 by ADV-2026-12-05-21 item 1 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-21-the-lines-class-measurement-placed-s3-prepared-only-the-geographic-tiers-not-placed-one-read-later-the-order-stands.md): grade S3, kind (c), full form and both gates; prepared only: lead-data drafts the form by reading when a place is free, and no fixture, build or run is made before the advisor has read the draft; second in the order, after the verdict section (ADV-2026-12-05-22 item 5, state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-22-the-owners-index-piece-waits-for-the-four-held-branches-that-change-the-kernel-readme-no-form-no-worker.md); its owner index line is owed and waits while held branches change kernel/README.md (ADV-2026-12-05-22 item 3). Recorded 2026-10-07 under geometry-lines-cut's OPEN-5 (A), ruled in question round 64 (state/directives/2026-10-07-round-63-and-64-rulings.md; engine/GEOMETRY-LINES-PREREGISTRATION.md, Amendment 1, item 5): the lines cut makes no performance claim, and docs/08 defines a Lines class it does not measure. A measurement needs a scale fixture and a harness row, preregistered on its own. Waiting on the human's placement."
     },
     {
       "id": "engine-open-neighbour-reads-unbound-to-cancel",
@@ -1935,7 +1960,7 @@
         "opened": "2026-10-20",
         "done": null
       },
-      "summary": "FORM AHEAD DRAFTED 2026-10-24 (state/consults/2026-10-24-lod-tiers-geographic-crs-form-ahead-lead-data-draft.md): the full form, about 850 changed lines, so not a filler; it lifts T8's refusal, so a property under test changes; five questions for the human when it is placed (OPEN-1 the key set, OPEN-2 the ellipsoid, OPEN-3 edges and epoch, OPEN-4 the square-metre record, OPEN-5 the method); its paths overlap port-2 (engine/src/lod.rs, engine/tests/lod_tier_builder.rs), so it cannot start while port-2 is in flight. Stays proposed. Before: RULED 2026-10-24 (state/directives/2026-10-24-weekend-exception-third-product-slot-placements-forms-ahead-250-click.md, line 17): a form ahead, drafted by lead-data, drafts only; the node stays proposed. Before: RULED 2026-10-21 (headed), item 2e, proposed and unplaced; it meets R1, R6 and R10 of the guardrails brief (the human's words). It represents governance C's sheet row L1591: item 1 (2)'s follow-on, geographic-CRS tiers, which engine/LOD-PREREGISTRATION.md's amendment says is owed its own preregistered gate."
+      "summary": "NOT PLACED FOR BUILDING 2026-12-05 by ADV-2026-12-05-21 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-21-the-lines-class-measurement-placed-s3-prepared-only-the-geographic-tiers-not-placed-one-read-later-the-order-stands.md): one read step may be prepared, behind the lines draft and not today: lead-data reads its draft of 2026-10-24 against main and the architect gives its recommendation on the five questions, both to the advisor in one message; no form and no code before the advisor rules on it. FORM AHEAD DRAFTED 2026-10-24 (state/consults/2026-10-24-lod-tiers-geographic-crs-form-ahead-lead-data-draft.md): the full form, about 850 changed lines, so not a filler; it lifts T8's refusal, so a property under test changes; five questions for the human when it is placed (OPEN-1 the key set, OPEN-2 the ellipsoid, OPEN-3 edges and epoch, OPEN-4 the square-metre record, OPEN-5 the method); its paths overlap port-2 (engine/src/lod.rs, engine/tests/lod_tier_builder.rs), so it cannot start while port-2 is in flight. Stays proposed. Before: RULED 2026-10-24 (state/directives/2026-10-24-weekend-exception-third-product-slot-placements-forms-ahead-250-click.md, line 17): a form ahead, drafted by lead-data, drafts only; the node stays proposed. Before: RULED 2026-10-21 (headed), item 2e, proposed and unplaced; it meets R1, R6 and R10 of the guardrails brief (the human's words). It represents governance C's sheet row L1591: item 1 (2)'s follow-on, geographic-CRS tiers, which engine/LOD-PREREGISTRATION.md's amendment says is owed its own preregistered gate."
     },
     {
       "id": "residency-instrument-followups",
@@ -1973,7 +1998,7 @@
         "opened": "2026-10-20",
         "done": null
       },
-      "summary": "RULED 2026-10-21 (headed), item 2e, proposed and unplaced. It represents governance C's sheet row E62: moving the raw notice payload to a fetched dist asset, recorded in the then state/NEXT-CUT.md, since archived."
+      "summary": "UNCHANGED 2026-12-05 by ADV-2026-12-05-21 item 3 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-21-the-lines-class-measurement-placed-s3-prepared-only-the-geographic-tiers-not-placed-one-read-later-the-order-stands.md): stays proposed, no work; if taken up, its shape goes to the advisor first. RULED 2026-10-21 (headed), item 2e, proposed and unplaced. It represents governance C's sheet row E62: moving the raw notice payload to a fetched dist asset, recorded in the then state/NEXT-CUT.md, since archived."
     },
     {
       "id": "pre-1-0-trademark-search",
@@ -2677,6 +2702,44 @@
         "done": null
       },
       "summary": "PLACED 2026-12-05 by ADV-2026-12-05-13 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-13-the-humans-message-filed-four-governance-nodes-none-before-the-tag-two-checks.md): the human's message of 2026-12-05, its item 4, filed at state/directives/2026-12-05-the-humans-message-typed-in-the-advisors-session-four-research-pieces-and-two-checks.md. Not started before the tag (ADV-2026-12-05-13 item 3; the draft ADV-2026-12-05-14 asks the human, optional); before it opens its brief goes to the advisor (item 4). It ends in a filed consult; no form and no gate."
+    },
+    {
+      "id": "slice-budgets-verdict-section",
+      "title": "A new dated section of kernel/RESULTS.md records the budget verdict on the slice-budgets run of record for its two cancellation cases",
+      "lane": "kernel-protocol",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 120,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-05",
+        "done": null
+      },
+      "summary": "PLACED 2026-12-05 by ADV-2026-12-05-20 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-20-the-slice-budgets-verdict-a-piece-of-its-own-a-new-results-section-full-form-both-gates-no-run-no-code.md): kind (c), grade S3, full form and both gates; no run and no code; one new dated section appended to kernel/RESULTS.md, written whole by the form; lead-data drafts the form, and the draft goes to the advisor before it is committed and before any gate; first in the order (ADV-2026-12-05-22 item 5, state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-22-the-owners-index-piece-waits-for-the-four-held-branches-that-change-the-kernel-readme-no-form-no-worker.md); its form says in one line that its owner index line is owed and waits, naming ADV-2026-12-05-22, and that line joins slice-budgets-owners-index. "
+    },
+    {
+      "id": "docs-08-reference-profile",
+      "title": "Whether docs/08 names a reference hardware profile for budget verdicts",
+      "lane": "measurement",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "ruling",
+        "minutes": 10
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-05",
+        "done": null
+      },
+      "summary": "PROPOSED 2026-12-05 by ADV-2026-12-05-20 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-20-the-slice-budgets-verdict-a-piece-of-its-own-a-new-results-section-full-form-both-gates-no-run-no-code.md): no slot; docs/08 names no reference profile, and the advisor reading that a section of kernel/RESULTS.md may take a verdict from the slice-budgets run does not make the machine one; an edit to docs/08 goes to the human first, and the advisor brings it to the human when they have time. "
     }
   ],
   "unscheduled": [
