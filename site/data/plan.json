@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T13:12:21.831Z",
-  "plan_hash": "dec7fa96e24552314fb9831371a0e5a6143b6530a67aee69da21dedbfc871e01",
+  "generated_at": "2026-12-05T13:27:33.808Z",
+  "plan_hash": "58ee640a12fbc18ffa25e9b1afc37dab234c4493e3905c6bc2850057e174dcc8",
   "priorities_approved": true,
   "lanes": [
     {
@@ -4288,13 +4288,13 @@
         "kind": "none",
         "minutes": 0
       },
-      "gate": "none",
+      "gate": "governance/forms/frontends/EXTENT-DEGENERATE-ZOOM-DOC-PREREGISTRATION.md",
       "evidence": null,
       "budget_minutes": 20,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "RULED 2026-09-26, question round 25, item 1, (c): frontends/shell/src/canvas/extent.ts's doc drifted from its degenerate-zoom behaviour. Worked after catalog-open-drop-reproduction (RULED 2026-09-26, question round 25, item 1: reproduction first, before the other five).",
+      "summary": "FORM COMMITTED 2026-12-05 (governance/forms/frontends/EXTENT-DEGENERATE-ZOOM-DOC-PREREGISTRATION.md), the five-line form by ADV-2026-12-05-19 item 2, placed by ADV-2026-12-05-21 item 4 while the product pieces wait: comment words only, one file, a line budget of 12; NEXT: a Sonnet worker, then the reviewer alone. Before: RULED 2026-09-26, question round 25, item 1, (c): frontends/shell/src/canvas/extent.ts's doc drifted from its degenerate-zoom behaviour. Worked after catalog-open-drop-reproduction (RULED 2026-09-26, question round 25, item 1: reproduction first, before the other five).",
       "dates": {
         "opened": "2026-09-26",
         "done": null

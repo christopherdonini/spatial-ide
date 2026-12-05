@@ -2592,13 +2592,13 @@ nodes:
     order: null
     depends_on: [catalog-open-drop-reproduction]
     needs_human: {kind: none, minutes: 0}
-    gate: none
+    gate: governance/forms/frontends/EXTENT-DEGENERATE-ZOOM-DOC-PREREGISTRATION.md
     evidence: null
     budget_minutes: 20
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "RULED 2026-09-26, question round 25, item 1, (c): frontends/shell/src/canvas/extent.ts's doc drifted from its degenerate-zoom behaviour. Worked after catalog-open-drop-reproduction (RULED 2026-09-26, question round 25, item 1: reproduction first, before the other five)."
+    summary: "FORM COMMITTED 2026-12-05 (governance/forms/frontends/EXTENT-DEGENERATE-ZOOM-DOC-PREREGISTRATION.md), the five-line form by ADV-2026-12-05-19 item 2, placed by ADV-2026-12-05-21 item 4 while the product pieces wait: comment words only, one file, a line budget of 12; NEXT: a Sonnet worker, then the reviewer alone. Before: RULED 2026-09-26, question round 25, item 1, (c): frontends/shell/src/canvas/extent.ts's doc drifted from its degenerate-zoom behaviour. Worked after catalog-open-drop-reproduction (RULED 2026-09-26, question round 25, item 1: reproduction first, before the other five)."
     dates: {opened: 2026-09-26, done: null}
 
   - id: verify-quotes-show-cites-narrowed
