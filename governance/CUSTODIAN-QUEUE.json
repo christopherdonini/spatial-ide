@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T02:37:00.924Z",
-  "plan_hash": "0820f486a25e4e9cf51a8aaf53aed86b2a7c3a57e78519e8d2b270e635d6a88f",
+  "generated_at": "2026-12-05T02:49:36.324Z",
+  "plan_hash": "c3334706a222fd44773b8d75bd45dc9fcb0bb66e4c5a26b2c968595707245c3a",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -801,6 +801,28 @@
       "evidence_label": "branch `cut/b2-piece-1c-step-3-recovery-offer`"
     },
     {
+      "id": "tile-issue-epoch-growth",
+      "title": "TileViewportStreamManager's issueEpoch map bounded within a dataset session (wave-1 A5 observation 5)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "in-progress",
+      "order": null,
+      "budget_minutes": 30,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": {
+        "branch": "cut/tile-issue-epoch-growth"
+      },
+      "dates": {
+        "opened": "2026-09-26",
+        "done": null
+      },
+      "summary": "PR 391 OPENED 2026-12-05 as a draft at ce66227d; the worker report filed (state/consults/2026-12-05-tile-issue-epoch-growth-build-worker-report.md); NEXT: both build gates. Before: QUOTES CHECK AT THE HEAD 2026-12-05 (ADV-2026-12-05-04; state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-04-the-tile-build-stop-was-right-one-local-quotes-run-at-the-head-under-a-bound-then-the-draft-pr-and-both-build-gates.md): verify-quotes at ce66227d, one run by the custodian in a shared hold under its bound, exit 0; the base checks named; NEXT: the draft pull request and both build gates. Before: BUILT 2026-12-05 at ce66227d (P0 f57fbfc6, code 0ecab0a0, mutation comments ce66227d): P0, the head runs and M1 to M11 as the form predicts; STOPPED at the worker step 7, verify-quotes at the brief bound (exit 124), a custodian bound, not the form; the branch pushed as it stands (section 9); the stop with the advisor. Before: AMENDMENT 1 FILED 2026-12-05 (ADV-2026-12-05-02; state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-02-the-tile-form-gates-the-tree-step-bound-f11-the-reviewer-words-plus-one-sentence-amendment-1-as-described-no-form-re-gate.md): the gates' words, F11 as ruled, the tree step bounded by the ruling, the commit-id wrap sentence; no form gate reads it again; NEXT: the build, by ADV-2026-12-04-41 item 9 and section 6. Before: BOTH FORM GATES PASS WITH NOTES 2026-12-05 at e92ea9f5, attempt 1 (state/consults/gates/2026-12-05-tile-issue-epoch-growth-form-gate-architect.md; state/consults/gates/2026-12-05-tile-issue-epoch-growth-form-gate-reviewer.md; gate-log rows 1002 and 1003): Documentation only, words only; to the advisor: a bound for section 6's tree step, and F11's line reference, which the two gates word differently; NEXT: the advisor's word, then the form's Amendment 1, then the build. Before: FORM COMMITTED 2026-12-05 from the architect's draft (state/drafts/2026-12-04-tile-issue-epoch-growth-form-architect-draft.md), before any code: governance/forms/frontends/TILE-ISSUE-EPOCH-GROWTH-PREREGISTRATION.md, the full form; its two form gates, the architect and the reviewer, next; the build follows the form's gate (ADV-2026-12-04-41 item 9). Before: PLACED BEHIND audit-show-invalid-utf8-whole-refusal 2026-12-04 (ADV-2026-12-04-41 item 9; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md): S2, kind (c), the full form and both gates; its form may be drafted when a place under the cap is free while the first piece waits for a gate or the advisor; the hazard its form answers and the facts it lists are in that item. Before: Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. issueEpoch grows with the distinct tile keys visited and is freed when the dataset closes: a per-session growth with a ceiling (state/cloud/wave1/A5.md).",
+      "evidence_label": "branch `cut/tile-issue-epoch-growth`"
+    },
+    {
       "id": "identity-declaration-route-for-session-tier",
       "title": "The app offers no way to declare an identity column for a file that opened on the session tier (no id column): the declaration form appears only when identity is refused",
       "lane": "shell",
@@ -1328,25 +1350,6 @@
         "done": null
       },
       "summary": "Routed by the exposure-profile-paths form (Amendment 4, 4.7; Amendment 7, 7.6 and 7.7; drafts in state/drafts/): engine/CORPUS-REPRODUCIBILITY-PREREGISTRATION.md carries a grep pattern whose regex alternation after a Users root the scanner reads as a segment; state/consults/gates/2026-09-27-exposure-profile-paths-gate1-reviewer.md carries an invented 8.3 example (a filed report, byte-identical under AUTONOMY.md section 25(b)); --diff-filter=ACMR skips type changes. Exempting segments that name no person (a punctuation-only segment, the macOS shared folder) changes round 29 item 1's matcher and is the human's, queued for the weekly window. The type-change item is taken by exposure-scan-ci-backstop (its form, section 0's intake table) and leaves this node when that node is done; the two main-side hits and the punctuation-only segment stay here. Routed by PR #153 gate 1 (architect N4, state/consults/gates/2026-10-02-exposure-scan-ci-backstop-gate1-architect.md): GitHub does not run pull_request workflows while a PR has a merge conflict, so such a PR goes unscanned until the conflict is resolved; the push to main still scans it. A note, not a clause."
-    },
-    {
-      "id": "tile-issue-epoch-growth",
-      "title": "TileViewportStreamManager's issueEpoch map bounded within a dataset session (wave-1 A5 observation 5)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "proposed",
-      "order": null,
-      "budget_minutes": 30,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-09-26",
-        "done": null
-      },
-      "summary": "QUOTES CHECK AT THE HEAD 2026-12-05 (ADV-2026-12-05-04; state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-04-the-tile-build-stop-was-right-one-local-quotes-run-at-the-head-under-a-bound-then-the-draft-pr-and-both-build-gates.md): verify-quotes at ce66227d, one run by the custodian in a shared hold under its bound, exit 0; the base checks named; NEXT: the draft pull request and both build gates. Before: BUILT 2026-12-05 at ce66227d (P0 f57fbfc6, code 0ecab0a0, mutation comments ce66227d): P0, the head runs and M1 to M11 as the form predicts; STOPPED at the worker step 7, verify-quotes at the brief bound (exit 124), a custodian bound, not the form; the branch pushed as it stands (section 9); the stop with the advisor. Before: AMENDMENT 1 FILED 2026-12-05 (ADV-2026-12-05-02; state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-02-the-tile-form-gates-the-tree-step-bound-f11-the-reviewer-words-plus-one-sentence-amendment-1-as-described-no-form-re-gate.md): the gates' words, F11 as ruled, the tree step bounded by the ruling, the commit-id wrap sentence; no form gate reads it again; NEXT: the build, by ADV-2026-12-04-41 item 9 and section 6. Before: BOTH FORM GATES PASS WITH NOTES 2026-12-05 at e92ea9f5, attempt 1 (state/consults/gates/2026-12-05-tile-issue-epoch-growth-form-gate-architect.md; state/consults/gates/2026-12-05-tile-issue-epoch-growth-form-gate-reviewer.md; gate-log rows 1002 and 1003): Documentation only, words only; to the advisor: a bound for section 6's tree step, and F11's line reference, which the two gates word differently; NEXT: the advisor's word, then the form's Amendment 1, then the build. Before: FORM COMMITTED 2026-12-05 from the architect's draft (state/drafts/2026-12-04-tile-issue-epoch-growth-form-architect-draft.md), before any code: governance/forms/frontends/TILE-ISSUE-EPOCH-GROWTH-PREREGISTRATION.md, the full form; its two form gates, the architect and the reviewer, next; the build follows the form's gate (ADV-2026-12-04-41 item 9). Before: PLACED BEHIND audit-show-invalid-utf8-whole-refusal 2026-12-04 (ADV-2026-12-04-41 item 9; state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-41-the-audit-show-piece-goes-next-s3-full-form-both-gates-the-tile-piece-behind-it-the-log-framing-node-closes.md): S2, kind (c), the full form and both gates; its form may be drafted when a place under the cap is free while the first piece waits for a gate or the advisor; the hazard its form answers and the facts it lists are in that item. Before: Wave-1 S2 record (state/cloud/wave1-prompts.md, the S2 rule: real but bounded, recorded as a PLAN note); still present at main when triaged. issueEpoch grows with the distinct tile keys visited and is freed when the dataset closes: a per-session growth with a ceiling (state/cloud/wave1/A5.md)."
     },
     {
       "id": "adr-index-unknown-flag-writes",
