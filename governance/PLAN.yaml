@@ -8651,7 +8651,7 @@ nodes:
     kind: task
     lane: engine
     phase: prototype
-    status: proposed
+    status: ready
     order: null
     depends_on: [open-path-hive-key-and-footer-column-alignment]
     needs_human: {kind: none, minutes: 0}
@@ -8661,7 +8661,7 @@ nodes:
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "PLACED 2026-12-06 by ADV-2026-12-05-32 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-32-the-pr-381-fix-on-release-v0-2-placed-one-engine-node-lead-data-drafts-the-form-behind-the-363-and-364-merge-ins.md), the second bullet of its item 6 replaced by ADV-2026-12-05-33 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-33-a-correction-to-adv-2026-12-05-32-item-85-keeps-its-number-and-mains-place-on-the-branch.md): kind (b), a fault a user can meet, S1 as ADV-2026-12-03-13 graded it; the human's message approving ADV-2026-12-03-29 is state/directives/2026-12-05-the-humans-second-message-adv-2026-12-03-29-and-adv-2026-12-05-14-approved.md. The pull request is based on release/v0.2 and nothing of main is merged into it; its gates read the range from release/v0.2. Full form and both gates; lead-data drafts the form by reading, and the draft goes to the advisor before it is committed and before any gate. The form, the gate reports and this node are records on main. Its place: behind the merges of main into PR 363 and PR 364, ahead of the verdict section's gates and the lines form's narrow read."
+    summary: "FORM COMMITTED 2026-12-06 (governance/forms/engine/V0-2-OPEN-PATH-HIVE-KEY-AND-FOOTER-COLUMN-FIX-FULL-PREREGISTRATION.md): lead-data's draft with its revision-1 edits (state/drafts/2026-12-06-v0-2-open-path-hive-key-and-footer-column-fix-form-revision-1-lead-data-edits.md), applied by script, with the fills of ADV-2026-12-05-42 items 8 and 10 and the Rule (00) line. NEXT: both form gates, the architect and the reviewer; their amendment words go to the advisor before any commit (ADV-2026-12-05-42 item 12); no code, build or run before both close. Before: PLACED 2026-12-06 by ADV-2026-12-05-32 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-32-the-pr-381-fix-on-release-v0-2-placed-one-engine-node-lead-data-drafts-the-form-behind-the-363-and-364-merge-ins.md), the second bullet of its item 6 replaced by ADV-2026-12-05-33 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-33-a-correction-to-adv-2026-12-05-32-item-85-keeps-its-number-and-mains-place-on-the-branch.md): kind (b), a fault a user can meet, S1 as ADV-2026-12-03-13 graded it; the human's message approving ADV-2026-12-03-29 is state/directives/2026-12-05-the-humans-second-message-adv-2026-12-03-29-and-adv-2026-12-05-14-approved.md. The pull request is based on release/v0.2 and nothing of main is merged into it; its gates read the range from release/v0.2. Full form and both gates; lead-data drafts the form by reading, and the draft goes to the advisor before it is committed and before any gate. The form, the gate reports and this node are records on main. Its place: behind the merges of main into PR 363 and PR 364, ahead of the verdict section's gates and the lines form's narrow read."
     dates: {opened: 2026-12-06, done: null}
   - id: shell-tests-check-classes-from-the-weakened-assertions-consult
     title: "The classes of checks from the weakened-assertions consult, each placed on its own after the tag (ADV-2026-12-05-37 item 3)"

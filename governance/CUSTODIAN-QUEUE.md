@@ -1,13 +1,14 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ed57a9e68e919dc674832e89c9d9c4c5642a262aced90c2e95a6b6d268d7df33`) at `2026-12-06T03:41:58.906Z`.
+Generated from `PLAN.yaml` (sha256 `f90552ec6812252dd9ed40e514ff836dcad5b3a4cb836e532379228af7bd35b3`) at `2026-12-06T03:53:59.267Z`.
 
 ## 1. Next
 
-- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`)
+- **v0-2-open-path-hive-key-and-footer-column-fix** — The fix of PR 381 carried onto release/v0.2 by a pull request based on that branch (ADV-2026-12-03-29, ADV-2026-12-05-32) (lane `engine`)
 
 ## 2. Ready
 
+- **v0-2-open-path-hive-key-and-footer-column-fix** — The fix of PR 381 carried onto release/v0.2 by a pull request based on that branch (ADV-2026-12-03-29, ADV-2026-12-05-32) (lane `engine`, order null, budget 0 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
@@ -160,7 +161,6 @@ Generated from `PLAN.yaml` (sha256 `ed57a9e68e919dc674832e89c9d9c4c5642a262aced9
 - **docs-08-reference-profile** — Whether docs/08 names a reference hardware profile for budget verdicts (phase `prototype`) — never queued until placed
 - **lines-class-canvas-measurement** — Measure docs/08's Lines class on the working canvas: frame time, first pixels, VRAM, the partial view at the canvas's vertex ceiling, and input, picking and selection latency and time to stable view (phase `prototype`) — never queued until placed
 - **extent-one-zero-span-test** — A test in extent.test.ts for a bbox with one span zero and the other positive, with its mutation (phase `prototype`) — never queued until placed
-- **v0-2-open-path-hive-key-and-footer-column-fix** — The fix of PR 381 carried onto release/v0.2 by a pull request based on that branch (ADV-2026-12-03-29, ADV-2026-12-05-32) (phase `prototype`) — never queued until placed
 - **shell-tests-check-classes-from-the-weakened-assertions-consult** — The classes of checks from the weakened-assertions consult, each placed on its own after the tag (ADV-2026-12-05-37 item 3) (phase `prototype`) — never queued until placed
 - **e2e-regression-refused-open-summary-outside-the-layers-region** — e2e regression: after a refused open, the summary outside the Layers region is the earlier dataset's, or absent (phase `prototype`) — never queued until placed
 - **engine-open-first-part-takes-no-cancel-token** — The first part of an open takes no cancel token (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
