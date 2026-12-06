@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `adf46c05d57a6ad4c8f8a805a339619b58ab07240bf7d9ddf26a97695c849ca5`) at `2026-12-06T04:28:30.486Z`.
+Generated from `PLAN.yaml` (sha256 `3200c196d0acd5b8174209a52d11ee92156bbbffacd350066491a09f03180f15`) at `2026-12-06T04:45:12.921Z`.
 
 ## 1. Next
 
@@ -164,6 +164,7 @@ Generated from `PLAN.yaml` (sha256 `adf46c05d57a6ad4c8f8a805a339619b58ab07240bf7
 - **e2e-regression-refused-open-summary-outside-the-layers-region** — e2e regression: after a refused open, the summary outside the Layers region is the earlier dataset's, or absent (phase `prototype`) — never queued until placed
 - **engine-open-first-part-takes-no-cancel-token** — The first part of an open takes no cancel token (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
 - **kernel-save-crash-tested-at-one-moment-only** — One moment of a save is crash-tested (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
+- **main-t-d-comment-mutation-clause** — Main's T-D comment: the untrue mutation clause corrected in the reviewer's words (ADV-2026-12-06-21 item 5) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
