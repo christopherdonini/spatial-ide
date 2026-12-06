@@ -46,3 +46,13 @@ expect(text(".feature-last-click")).toBe("[P6 placeholder] Last click: no featur
   - The custodian did not read docs/09, ADR-019 or ADR-020 for this form.
   - The reviewer gives the three sentences. A "changes" or a "cannot say" brings the piece to the human.
 - **The merge request** carries: the `Product CI — shell` run by its id, with its conclusion; the commit of main the branch was cut from; the fourteen new lines, byte-copied from the head and marked so; the reviewer's gate, by its path and gate-log row.
+
+## Amendment 1, 2026-12-06: the gate finding D-1 applied (ADV-2026-12-06-12 item 1)
+
+- **Cause:** the reviewer gate, attempt 1, at 80cab27c (`state/consults/gates/2026-12-06-p6-marks-feature-tab-and-tool-switch-gate-at-80cab27c-reviewer.md`, finding D-1). The last sentence of the Labels paragraph in the module doc comment of `frontends/shell/src/feature/FeatureTab.tsx` is untrue at the head, because twelve of the strings it covers no longer carry the mark.
+- **The change:** a worker replaces that one comment line with the gate New, byte for byte as the gate report gives its Old and New. Nothing else changes.
+- **The departure:** that line lies outside the Change line above, which allows no character beyond the mark, and outside the Out-of-scope line, which excludes wording beyond the mark. It is made under ADV-2026-12-06-12 item 1, with the gate finding as its cause.
+- **The size:** 47 changed lines, 24 inserted and 24 deleted, against the budget of 50.
+- **No narrow read** (ADV-2026-12-06-12 item 1): at the merge check the advisor compares the new commit with the gate New by script and checks that the diff from 80cab27c is that one line.
+- **D-2:** the merge request cites the gate check 5 for the sha256 return, not the worker records.
+- **The merge request** comes when the pull request runs at the new head are green.
