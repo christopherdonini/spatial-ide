@@ -38,12 +38,14 @@ use spatial_engine::cancel::CancelToken;
 use spatial_engine::dataset::Dataset;
 use spatial_engine::error::EngineError;
 use spatial_engine::fixture::{write_geoparquet, CoordinateDomain, CrsMode, FixtureSpec};
+use spatial_engine::identity::IdentityDeclaration;
 use spatial_engine::lod::{
     LodTierKey, TierBatch, TierBuildProgress, TierMiss, TierSet, LOD_BUILD_WORKERS,
     LOD_BUILD_WORKERS_ARM_S, LOD_CRS_NOT_LINEAR, LOD_CRS_UNIT_UNDECLARED,
     LOD_MIN_TRIANGLE_AREA_LADDER, LOD_TIER_COUNT, LOD_TIER_LARGER_THAN_SOURCE, LOD_TIER_ROOT,
     LOD_TIER_STALE,
 };
+use spatial_engine::PoolConfig;
 
 // ---------------------------------------------------------------------------------------------
 // The fixture, and the ladder every shared test reads.
@@ -1823,4 +1825,42 @@ fn the_second_run_half_of_the_two_runs_test() {
     let set = build_tiers(&source, LOD_BUILD_WORKERS_ARM_S, &cancel, None).expect("build");
     println!("{SECOND_RUN_DIRECTORY}{}", set.directory().display());
     drop_tiers(&set);
+}
+
+// T-D (open-path-hive-key-and-footer-column-alignment, carried to release/v0.2): a `year=2024`
+// folder adds no `year` column, so a declared identity `year` names a column the file lacks and is
+// refused at the open. RECORDED MUTATION: the option removed from the one function in
+// `engine/src/dataset.rs` → the schema probe lists a `year` column the footer lacks, so
+// `check_names_align` refuses the open `InternalInconsistency` and this test fails at its
+// `Err(other)` arm.
+#[test]
+#[cfg_attr(
+    not(windows),
+    ignore = "boundary: application directories and free space (engine/src/app_dirs.rs, engine/src/lod.rs); deferred by engine/LOD-PREREGISTRATION.md Amendment 8(a)"
+)]
+fn a_declared_identity_named_like_a_folders_key_is_refused_at_open_as_a_column_the_file_lacks() {
+    let d = scratch_dir("lod-id-D")
+        .join("year=2024")
+        .join("source.parquet");
+    let rings: Vec<(u64, Vec<Vec<[f64; 2]>>)> = (0..23)
+        .map(|i| {
+            (
+                i,
+                dense_circle(2_600_000.0 + i as f64 * 47.0, 1_200_000.0, 22.0, 144),
+            )
+        })
+        .collect();
+    write_source(&d, &geo_key(&lv95_definition()), &rings);
+    let skip = IdentityDeclaration {
+        skip_uniqueness_check: true,
+        ..IdentityDeclaration::new("year", "test", "2026-12-03T00:00:00Z")
+    };
+    let cancel = CancelToken::new();
+    match Dataset::open_cancellable(&d, None, Some(skip), &cancel, PoolConfig::default()) {
+        Err(EngineError::IdentityUnusable { detail, .. }) => {
+            assert!(detail.contains("no such column"), "{detail}")
+        }
+        Err(other) => panic!("expected engine.identity_unusable, got {other}"),
+        Ok(_) => panic!("a declared identity named after a folder's key opened"),
+    }
 }
