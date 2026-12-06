@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T10:12:44.510Z",
-  "plan_hash": "320d8b41cbd4878347ac426896cbccc39431edbe5a655eb79dac6f2db770f0fb",
+  "generated_at": "2026-12-06T10:28:05.621Z",
+  "plan_hash": "cece6eab8f2651f483494600bf9525e1324418fd2d1d95b4a425cbe30e06920d",
   "priorities_approved": true,
   "lanes": [
     {
@@ -14259,7 +14259,7 @@
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "PLACED 2026-12-06 by ADV-2026-12-06-34 item 4 (state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-34-what-the-humans-three-approvals-string-15-the-toolchain-and-the-two-lab-results-start-now.md): one node, the product slot, full form, both gates, not in v0.2; graded S2, it takes its turn after the pieces in a round now. The human approved ADV-2026-12-06-11 (state/directives/2026-12-06-the-humans-message-adv-2026-12-06-32-14-and-11-approved-the-toolchain-stays-the-results-of-labs-10-and-11-as-leads-for-the-advisor.md); its eleven items are the draft at state/consults/2026-12-06-advisor-draft-adv-2026-12-06-11-for-the-humans-approval-on-g3-the-export-of-a-new-local-folder-not-the-humans-words.md. The architect drafts the form, reading only, from those items and its design consult (state/consults/2026-12-06-g3-a-design-for-the-export-of-a-new-local-folder-architect-consult.md): the files, the two commands, the one new value of the approval route with a proposed name, and what of the dialog goes. The custodian adds which held branches change each of its files; it is not a strings piece, so the human's rule of 2026-11-23 holds. The words of ADR-024's appended amendment, the value's name and question 14 are the advisor's, ruled when the draft is back; no code before that. NEXT: the architect drafts the form.",
+      "summary": "DRAFT BACK 2026-12-06 (the architect's, filed under state/drafts with the held branches by file; fourteen open points, the new route value proposed as shell-picker); NEXT: the advisor rules open points 1 to 3 and the rest; then the form commits and both form gates; no code before that. Before: PLACED 2026-12-06 by ADV-2026-12-06-34 item 4 (state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-34-what-the-humans-three-approvals-string-15-the-toolchain-and-the-two-lab-results-start-now.md): one node, the product slot, full form, both gates, not in v0.2; graded S2, it takes its turn after the pieces in a round now. The human approved ADV-2026-12-06-11 (state/directives/2026-12-06-the-humans-message-adv-2026-12-06-32-14-and-11-approved-the-toolchain-stays-the-results-of-labs-10-and-11-as-leads-for-the-advisor.md); its eleven items are the draft at state/consults/2026-12-06-advisor-draft-adv-2026-12-06-11-for-the-humans-approval-on-g3-the-export-of-a-new-local-folder-not-the-humans-words.md. The architect drafts the form, reading only, from those items and its design consult (state/consults/2026-12-06-g3-a-design-for-the-export-of-a-new-local-folder-architect-consult.md): the files, the two commands, the one new value of the approval route with a proposed name, and what of the dialog goes. The custodian adds which held branches change each of its files; it is not a strings piece, so the human's rule of 2026-11-23 holds. The words of ADR-024's appended amendment, the value's name and question 14 are the advisor's, ruled when the draft is back; no code before that. NEXT: the architect drafts the form.",
       "dates": {
         "opened": "2026-12-06",
         "done": null
