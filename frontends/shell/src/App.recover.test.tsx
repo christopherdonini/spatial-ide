@@ -86,7 +86,7 @@ vi.mock("./streaming/viewportStreamManager", () => {
   return { VIEWPORT_QUERY_MIN_INTERVAL_MS: 120, ViewportStreamManager: MockViewportStreamManager };
 });
 
-// The candidate-arm session boundary, for S-15 alone (the file's `beforeEach` keeps the baseline arm). A stand-in on the model of `App.lateResult.test.tsx`'s: it is not the real candidate session, and what that
+// The candidate-arm session boundary, for S-15 and S-16 alone (the file's `beforeEach` keeps the baseline arm). A stand-in on the model of `App.lateResult.test.tsx`'s: it is not the real candidate session, and what that
 // session does around a refused request is not under this test. Its `reissueUnrestricted` records the request's filter as the baseline manager's mock does and gives the reply `mocks.reissueReply` holds.
 vi.mock("./residency/candidateArmSession", () => ({
   startCandidateArmSession: () => ({
