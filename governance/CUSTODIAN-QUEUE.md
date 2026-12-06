@@ -1,14 +1,13 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `63d162b510225ee0159a698b9053935f0425c537b9d0cc82c3ed1e7213a4e0bc`) at `2026-12-06T08:24:12.583Z`.
+Generated from `PLAN.yaml` (sha256 `8833256852ca52cc529778219aec3d1efb12be91be3df0d52f8f23a1b9809959`) at `2026-12-06T09:19:52.146Z`.
 
 ## 1. Next
 
-- **v0-2-open-path-hive-key-and-footer-column-fix** — The fix of PR 381 carried onto release/v0.2 by a pull request based on that branch (ADV-2026-12-03-29, ADV-2026-12-05-32) (lane `engine`)
+- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`)
 
 ## 2. Ready
 
-- **v0-2-open-path-hive-key-and-footer-column-fix** — The fix of PR 381 carried onto release/v0.2 by a pull request based on that branch (ADV-2026-12-03-29, ADV-2026-12-05-32) (lane `engine`, order null, budget 0 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
