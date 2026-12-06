@@ -4695,3 +4695,41 @@ so a refused filter stands as the `viewport-refusal` condition; nothing is recor
 2. **The reviewer's narrow read** of that commit checks the four clauses of the New against the code itself and says so (ADV-2026-12-06-38 item 2). The architect reads it again only if the line that lands differs from its New (ADV-2026-12-06-36 item 2).
 3. **The pull request's body** lists the cases the New names, in its words.
 4. **Its count** is recorded at the closing amendment, with the reviewer's two references (ADV-2026-12-06-36 item 1) and what stands of S-15 (item 3).
+
+## Amendment 78 — 2026-12-06 — the custodian's, class 9 and class 8 under ADV-2026-12-06-39: a project's record issues its recovered filter's query once, after the last filter step; S-16 on the candidate arm; the shell groups' new estimates and ranges
+
+Made after the reviewer's narrow read of `2088f08a5eb07b00b6d5b3648a88ef1dcf6c56e5`, DOES NOT HOLD (`state/consults/gates/2026-12-06-b2-piece-1c-step-3-recovery-offer-amendment-77-narrow-read-at-2088f08a-reviewer.md`, its C-1), and before any change to the branch after it. The ruling is `state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-39-pr-370s-c-1-is-code-the-query-issued-once-after-the-last-filter-step-and-the-first-held-branch-by-the-turn-to-merge.md`, items 1 to 6. The words below are the custodian's on the ruling's substance (its item 5), not the advisor's and not the human's.
+
+1. **The fix (class 9).** In `handleRecovered` in `frontends/shell/src/App.tsx`, for a project's record (`next === null`):
+   - the steps' filters are committed in their order, as now;
+   - the recovered filter's query is issued once, after the last `filter.apply` step, under the filter the view then has, and its outcome is reported by `reportViewportOutcome`, as now;
+   - a record with no `filter.apply` step issues no query, as now.
+   - The other arm (`next !== null`) is not changed.
+   - The code and its comment are the worker's. The doc comment of `handleRecovered` is not changed: Amendment 77's line stays as it landed, and the reviewer's proposed insertion is not taken (the ruling's item 4). If the change makes a word of that doc comment untrue, the worker stops and reports.
+2. **S-16 (class 9).** One row is added to `frontends/shell/src/App.recover.test.tsx`, on the candidate arm, through the stand-in of Amendment 76 item 2.
+   - **What it shows:** a project's record with two `filter.apply` steps makes one request after Recover, under the last step's filter; and when that request is refused, the refusal stands as the `viewport-refusal` condition.
+   - It sets the candidate arm inside the test, as S-15 does. Its name and text are the worker's, to this description.
+   - No test that stands in the file changes, in its assertions or its arm. If one must, the worker stops, and it goes to the advisor (the ruling's item 3).
+   - **Its recorded mutation:** the query issued inside the loop again, once for each filter step. Expected failure: at the count of requests.
+3. **Red first** (the ruling's item 3).
+   - S-16 is committed alone and run red at that commit, on top of `2088f08a5eb07b00b6d5b3648a88ef1dcf6c56e5`, whose code makes two requests. It fails at the count of requests. If it is not red by behaviour there, or fails at another assertion, the worker stops and reports what it showed.
+   - Then the fix's commit. At the head: S-16, S-13, S-14 and S-15 green; the mutation run red and restored, not committed.
+4. **The count (class 8).** Counted as Amendment 74 item 6 has it. "Before" is the reviewer's count at `d8bde50ce0ba3779f01f61b816bbc9834ac4c8fe` (its round gate report, section 2). `2088f08a5eb07b00b6d5b3648a88ef1dcf6c56e5` leaves both groups as they were: the numstat of the two files against `97e2156d` is the same at both commits, as the filing script checked.
+
+| Group | Figure | Before | This change (estimate) | After | Class 8 |
+|---|---|---|---|---|---|
+| shell product | 528 | 401 | the fix with its comment +3 (0 to +12) | 401 + 3 = 404 (401 to 413) | within |
+| shell tests | 550 | 592 by §2.11's list, 610 on the larger count | S-16 with its mutation line +34 (+26 to +45) | 592 + 34 = 626 (618 to 637); 610 + 34 = 644 (636 to 655) | passed, Amendment 74 item 5 |
+
+   - The other three groups are not moved.
+   - A count above the top of its range stops the worker (the ruling's item 5). The ranges are set here and are not moved after a count.
+   - Part 1 as a whole: this change adds about +37 (+26 to +57) and no file.
+5. **Both gates read the change, narrowly** (the ruling's item 6).
+   - **The reviewer** runs S-16 red at its named commit and green at the head, and the mutation. It runs every row of the round again at the new head: the five rows its round gate ran at `d8bde50ce0ba3779f01f61b816bbc9834ac4c8fe` (K-C49, K-C50, S-13, S-14, S-15).
+   - **The architect** reads the changed code against its own list of orders in its round report (`state/consults/gates/2026-12-06-b2-piece-1c-step-3-recovery-offer-amendment-76-round-gate-architect.md`). It says which of them the change closes and which stay named.
+   - **Each gate** gives its three posture sentences for the change.
+6. **What stands.**
+   - Amendment 77's items 3 and 4 stand.
+   - The pull request's body gains one line naming this change and S-16. The custodian makes that edit after the worker's push.
+   - The closing amendment records this amendment's counts and both gates' references.
+   - Part 2 waits until the round closes.
