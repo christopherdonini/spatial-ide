@@ -8731,3 +8731,21 @@ nodes:
     entries: []
     summary: "PROPOSED 2026-12-06 by ADV-2026-12-05-37 item 5 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-37-three-platform-reports-read-the-two-consult-nodes-done-leads-to-nodes-and-a-read-two-drafts-for-the-human.md): a lead of the consult filed at state/consults/2026-12-05-platform-consult-kernel-stress-loop.md, read from code by an agent that ran nothing. No slot. The custodian read the cited lines at 710cfbc4 and found them as the consult says: kernel/tests/project_save_crash.rs aborts once, after the temp file is staged and before the rename; Projects::save in kernel/src/project/mod.rs writes the machine files, then the project file, then the history. The kernel tests session_history_crash and project_lock_crash abort around the step recorder and the project lock, not at those moments."
     dates: {opened: 2026-12-06, done: null}
+
+  - id: p6-marks-feature-tab-and-tool-switch
+    title: "The fourteen P6 marks of FeatureTab.tsx and ToolSwitch.tsx go (ADV-2026-12-06-10 item 1)"
+    kind: task
+    lane: shell
+    phase: prototype
+    status: ready
+    order: null
+    depends_on: []
+    needs_human: {kind: none, minutes: 0}
+    gate: governance/forms/frontends/P6-MARKS-FEATURE-TAB-AND-TOOL-SWITCH-PREREGISTRATION.md
+    evidence: null
+    budget_minutes: 30
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "READY 2026-12-06: the five-line form committed before any code. The human block (v) answer moved the twenty strings to set A (read by ADV-2026-12-06-06 item 3); ADV-2026-12-06-10 item 1 takes the fourteen of these two files now, as the custodian listing gives them; the six of StudioLayout.tsx are a second piece behind a17db128 (item 2). No unmerged cut branch changes the four files. The reviewer alone."
+    dates: {opened: 2026-12-06, done: null}
