@@ -214,7 +214,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
     else setShown(refusal);
   }
 
-  if (listed === null || listed.entries.length === 0) return null;
+  if (listed === null || (listed.entries.length === 0 && !listed.more)) return null;
   const idle = !busy && !isOpenInFlight(state);
   const liveness = live ? openLivenessText(state) : null;
   const refusal = shown ?? (state.kind === "refused" ? state.refusal : null);

@@ -1013,9 +1013,13 @@ pub struct RecoverableRecord {
     pub data: RecoverableData,
 }
 
-/// What the kernel found when it looked at the data file's place by `metadata` alone (no byte of
-/// the file is read), or why the record cannot be recovered. `found` and `not-found` are facts at
-/// the moment of the list and not a promise: the open at `recover_session` is the check.
+/// Why the record cannot be recovered, or what the kernel knows of its data. At a start, that is
+/// what the kernel found when it looked at the data file's place by `metadata` alone (no byte of
+/// the file is read): `found` and `not-found` are facts at the moment of the list and not a
+/// promise, and the open at `recover_session` is the check. At a project's open, a record that is
+/// offered is `found`, with no look at the data file's place: the reopen that gave the handle
+/// opened the project's data, and `recover_session` with that handle opens nothing and refuses a
+/// record whose dataset is not the open's. `not-found` is not given there.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "state", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum RecoverableData {

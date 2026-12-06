@@ -2516,4 +2516,22 @@ mod tests {
         let absolute = std::path::absolute(&at).expect("an absolute path");
         assert_eq!(entries[0].path, absolute);
     }
+
+    /// The record's `locations.json` writer refuses a path over the store's string bound as
+    /// `skp.session_history_unwritable`, its `detail` naming `locations.json` and the rule, and
+    /// returns no bytes. Mutation: `locations_file` writing the path lossily on the store writer's
+    /// refusal. Expected failure: this test, at `expect_err`.
+    #[test]
+    fn the_records_locations_writer_refuses_a_path_over_the_stores_bound() {
+        let at =
+            std::env::temp_dir().join("a".repeat(store::LOCATIONS_LIMITS.max_string_bytes + 1));
+        let refused = locations_file(&DatasetUri::mint(), &at).expect_err("refused");
+        assert_eq!(refused.code, "skp.session_history_unwritable");
+        let detail = &refused.fields["detail"];
+        assert!(
+            detail.starts_with("locations.json: the dataset's path is "),
+            "{detail}"
+        );
+        assert!(detail.ends_with("over the ceiling of 4096"), "{detail}");
+    }
 }

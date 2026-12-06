@@ -17,8 +17,10 @@
 //!   twin check, reads this run's names after the `<hex>` names and takes a project's record this
 //!   run holds for no twin, without probing it. A twin that this run holds, which a crash or a
 //!   failed removal inside a save's move can leave, is then not seen. Listing removes nothing.
-//! - **No reply carries a path.** The data's place is read from `locations.json`, and only its last
-//!   name crosses, cut and marked as `open_project`'s `not_found` is.
+//! - **No reply carries a path, but for an engine refusal's own message.** The data's place is
+//!   read from `locations.json`, and only its last name crosses, cut and marked as
+//!   `open_project`'s `not_found` is. A refused open at Recover keeps the engine's message
+//!   unedited (SKP-V0 §5), and that message may name that place.
 //! - **The state lock is never held across a probe, a read, `metadata` or the open.**
 
 use std::fs::{File, OpenOptions, TryLockError};
@@ -216,6 +218,8 @@ struct Judged {
     /// The dataset's place, from `locations.json`'s entry for the header's dataset.
     place: Option<PathBuf>,
     file_name: Option<String>,
+    /// Judged for a project's open: its offered entry is `found`, with no look at `place`.
+    at_open: bool,
 }
 
 /// The steps and marks of the kept lines.
@@ -267,6 +271,7 @@ fn judge(seen: Option<&Seen>, at_open: bool) -> Judged {
         last_at: None,
         place: None,
         file_name: None,
+        at_open,
     };
     let Some(seen) = seen else {
         return only(CannotBeOfferedReason::NoStep);
@@ -308,15 +313,20 @@ fn judge(seen: Option<&Seen>, at_open: bool) -> Judged {
         last_at: found.last_at,
         place,
         file_name,
+        at_open,
     }
 }
 
-/// An entry of the list, from a judged record. `metadata` of the data's place is the only look at
-/// the data (no byte of it is read), and is taken by the caller after every lock is released.
+/// An entry of the list, from a judged record. At a start, `metadata` of the data's place is the
+/// only look at the data (no byte of it is read), and is taken by the caller after every lock is
+/// released. At a project's open, an offered record is `found` with no look at the data: the
+/// reopen that gave the handle opened the project's data, and `recover_session` with that
+/// handle opens nothing.
 fn entry(record: &str, judged: &Judged) -> Option<RecoverableRecord> {
     let data = match &judged.say {
         Say::Quiet => return None,
         Say::Only(reason) => RecoverableData::CannotBeOffered { reason: *reason },
+        Say::Offer if judged.at_open => RecoverableData::Found {},
         Say::Offer => match judged.place.as_deref().map(std::fs::metadata) {
             Some(Ok(_)) => RecoverableData::Found {},
             _ => RecoverableData::NotFound {},
@@ -350,9 +360,9 @@ struct Walked {
 }
 
 /// The names of the folders under `root`, in name order. A root that is not there holds none; a
-/// root that is there and cannot be read gives the error `read_dir` gave. On Windows a file at the
-/// store's path makes `read_dir` fail with OS error 267, a kind other than `NotFound`, so a start's
-/// list is refused there too.
+/// root that is there and cannot be read gives the error `read_dir` gave. Any error but `NotFound`,
+/// as a file at the store's path can give, refuses a start's list; no test plants such a file, and
+/// K-C43 makes the folder unreadable by other means.
 fn folder_names(root: &Path) -> std::io::Result<Vec<String>> {
     let entries = match std::fs::read_dir(root) {
         Ok(entries) => entries,
@@ -609,7 +619,8 @@ impl StepRecorder {
             (Some(_), None) => {}
         }
         drop(gate);
-        // Every lock is released: only now is the data's place looked at.
+        // Every lock is released: only now is the data's place looked at, and only for a start's
+        // entries. An open's offered record is `found` with no look.
         let records = judged.iter().filter_map(|(name, j)| entry(name, j));
         Ok(ListRecoverableResponse {
             records: records.collect(),

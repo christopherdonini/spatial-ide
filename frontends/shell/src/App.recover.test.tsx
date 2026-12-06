@@ -232,7 +232,7 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(texts(".reopen-notice")).toEqual([CHANGED_TEXT.replace("{file}", "parcels.parquet").replace("{components}", "size, crs")]);
   });
 
-  // RECORDED MUTATION for S-14: in `handleRecovered`, the `next === null` arm's `void applyFilterWith(...)` line removed. Expected failure: the last request carries no recovered filter.
+  // RECORDED MUTATION for S-14: in `handleRecovered`, the `commit(...)` call guarded by `next !== null`, so the `next === null` arm does not make the recovered filter the view's active filter. Expected failure: the last request carries no recovered filter.
   it("recover_of_a_projects_record_applies_the_steps_to_the_open_and_records_none", async () => {
     mocks.reopenReply = async () => ({
       opened: {
@@ -263,7 +263,7 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(mocks.recorded, "no step is recorded for a recovery").toEqual([]);
   });
 
-  // RECORDED MUTATION for S-15: in `handleRecovered`, the `next === null` arm does not report its query's outcome (the `reportViewportOutcome` call removed). Expected failure: no `viewport-refusal` condition stands.
+  // RECORDED MUTATION for S-15: in `handleRecovered`, the `next === null` arm issues its query and does not report the outcome (`reportViewportOutcome(` replaced by `void (`). Expected failure: no `viewport-refusal` condition stands.
   it("a_refused_recovered_filter_of_a_projects_record_is_shown_and_stays_the_views_filter", async () => {
     setResidencyArm("candidate");
     mocks.reopenReply = async () => ({

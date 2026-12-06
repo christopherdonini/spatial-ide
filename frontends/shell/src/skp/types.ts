@@ -479,7 +479,7 @@ export interface ListRecoverableRequest {
 /** Why a listed record cannot be recovered; Discard stays. */
 export type CannotBeOfferedReason = "no-step" | "later-version" | "locations-refused";
 
-/** What the kernel found at the data file's place by its metadata alone, or why the record cannot be recovered. A fact at the moment of the list. */
+/** Why the record cannot be recovered, or what the kernel knows of its data. At a start, what the kernel found at the data file's place by its metadata alone: a fact at the moment of the list. At a project's open, an offered record is `found` with no look at that place, since the reopen that gave the handle opened the project's data; `recover_session` with that handle opens nothing and refuses a record whose dataset is not the open's. `not-found` is not given there. */
 export type RecoverableData = { state: "found" } | { state: "not-found" } | { state: "cannot-be-offered"; reason: CannotBeOfferedReason };
 
 /** One record a run left. `record` is a name in the session store, never a path; `file_name` is a last name, or `null`; a record that cannot be offered has `null` and `0`. */

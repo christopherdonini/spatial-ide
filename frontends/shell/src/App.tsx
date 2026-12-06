@@ -1279,7 +1279,7 @@ export default function App() {
   /**
    * The recovery offer's Recover (the recovery offer's preregistration, section 2.7): what a recover returns goes through the same transitions `handleReopened` uses, and **no step is recorded** for any of
    * it (the record already holds them). `next` is the open `recover_session` made, which `handleAdmitted` adopts as for any open and the first look then runs under the recovered filter; `null` is a
-   * project's record, whose steps apply to the open on the map (the filter through `applyFilterWith`, which issues the query, and committing nothing). The style goes as `styleTransitions` from the style the view has to the one
+   * project's record, whose steps apply to the open on the map (the filter becomes the view's active filter as in the other arm, and its query is issued through `issueQueryRef` and reported by `reportViewportOutcome`, the route the open's first look takes, so a refused filter stands as the `viewport-refusal` condition; nothing is recorded). The style goes as `styleTransitions` from the style the view has to the one
    * the steps give, and becomes the baseline the next committed edit diffs from. When the check names a difference, R-S4 is shown where the reopen's notices show, its components the check's `observed` words and then its
    * `admission` words, joined by a comma and a space.
    */
@@ -1300,8 +1300,10 @@ export default function App() {
           activeFilterRef.current = filter;
           apply({ action: "filter.apply", params: { filter } });
         };
-        if (next === null) void applyFilterWith(step.params.filter, commit);
-        else commit(step.params.filter);
+        commit(step.params.filter);
+        // A project's record has no first look to come: the recovered filter's query is issued here, as that look is, and its outcome reported as that look's is.
+        const issue = issueQueryRef.current;
+        if (next === null && resource !== null && issue !== null) reportViewportOutcome(issue(null, null, activeFilterRef.current), resource);
       }
       for (const transition of styleTransitions(current, target)) apply(transition);
       lastCommittedStyle.current = target;
@@ -1310,7 +1312,7 @@ export default function App() {
       const text = CHANGED_TEXT.replace("{file}", () => fileName).replace("{components}", () => components.join(", "));
       dispatchConditions({ type: "raise", route: "reopen-notice", code: "project.reopen_notice", ordinal: 0, target: { kind: "resource" }, generation: resource, display: { kind: "text", text } });
     },
-    [handleAdmitted, applyFilterWith]
+    [handleAdmitted, reportViewportOutcome]
   );
 
   /** The identity this window holds for its current open, or `null` (S9's own-window place, Amendment 54 item 5 (f)). */
