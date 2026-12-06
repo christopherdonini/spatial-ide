@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f90552ec6812252dd9ed40e514ff836dcad5b3a4cb836e532379228af7bd35b3`) at `2026-12-06T04:07:15.124Z`.
+Generated from `PLAN.yaml` (sha256 `adf46c05d57a6ad4c8f8a805a339619b58ab07240bf7d9ddf26a97695c849ca5`) at `2026-12-06T04:28:30.486Z`.
 
 ## 1. Next
 
@@ -13,7 +13,6 @@ Generated from `PLAN.yaml` (sha256 `f90552ec6812252dd9ed40e514ff836dcad5b3a4cb83
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
 - **colour-by-refill-keeps-the-view** — A Colour-by on a new column while attributes are not held refills the map without fitting the camera again (its form decides the shape and may edit residency/) (lane `shell`, order null, budget 0 min)
-- **p6-marks-feature-tab-and-tool-switch** — The fourteen P6 marks of FeatureTab.tsx and ToolSwitch.tsx go (ADV-2026-12-06-10 item 1) (lane `shell`, order null, budget 30 min)
 - **recentre-stall-three-observations** — The re-centring stall report's three proposed observations (a timer around the layer build, deck's attribute-update counters, the render-trace layers line against the gap's edges), as one node behind the S1 fix (S3) (lane `shell`, order null, budget 90 min)
 - **shell-migration-milestone-5** — Shell migration, milestone 5 -- conditions, Problems and Jobs: one home for failures and running work (lane `shell`, order null, budget 0 min)
 - **shell-scale-display** — The scale display in the status bar: a bar of a round length in the CRS's unit, shown only for a metre dataset (milestone 3's OPEN-7, deferred) (lane `shell`, order null, budget 0 min)

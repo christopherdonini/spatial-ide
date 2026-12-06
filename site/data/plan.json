@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T04:07:15.272Z",
-  "plan_hash": "f90552ec6812252dd9ed40e514ff836dcad5b3a4cb836e532379228af7bd35b3",
+  "generated_at": "2026-12-06T04:28:30.660Z",
+  "plan_hash": "adf46c05d57a6ad4c8f8a805a339619b58ab07240bf7d9ddf26a97695c849ca5",
   "priorities_approved": true,
   "lanes": [
     {
@@ -14047,7 +14047,7 @@
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "FORM COMMITTED 2026-12-06 (governance/forms/engine/V0-2-OPEN-PATH-HIVE-KEY-AND-FOOTER-COLUMN-FIX-FULL-PREREGISTRATION.md): lead-data's draft with its revision-1 edits (state/drafts/2026-12-06-v0-2-open-path-hive-key-and-footer-column-fix-form-revision-1-lead-data-edits.md), applied by script, with the fills of ADV-2026-12-05-42 items 8 and 10 and the Rule (00) line. NEXT: both form gates, the architect and the reviewer; their amendment words go to the advisor before any commit (ADV-2026-12-05-42 item 12); no code, build or run before both close. Before: PLACED 2026-12-06 by ADV-2026-12-05-32 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-32-the-pr-381-fix-on-release-v0-2-placed-one-engine-node-lead-data-drafts-the-form-behind-the-363-and-364-merge-ins.md), the second bullet of its item 6 replaced by ADV-2026-12-05-33 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-33-a-correction-to-adv-2026-12-05-32-item-85-keeps-its-number-and-mains-place-on-the-branch.md): kind (b), a fault a user can meet, S1 as ADV-2026-12-03-13 graded it; the human's message approving ADV-2026-12-03-29 is state/directives/2026-12-05-the-humans-second-message-adv-2026-12-03-29-and-adv-2026-12-05-14-approved.md. The pull request is based on release/v0.2 and nothing of main is merged into it; its gates read the range from release/v0.2. Full form and both gates; lead-data drafts the form by reading, and the draft goes to the advisor before it is committed and before any gate. The form, the gate reports and this node are records on main. Its place: behind the merges of main into PR 363 and PR 364, ahead of the verdict section's gates and the lines form's narrow read.",
+      "summary": "FORM GATES 2026-12-06: both FAIL at d4bf02f0 on words only, the architect filed at state/consults/gates/2026-12-06-v0-2-open-path-hive-key-and-footer-column-fix-form-gate-architect.md (gate-log row 1023) and the reviewer at state/consults/gates/2026-12-06-v0-2-open-path-hive-key-and-footer-column-fix-form-gate-reviewer.md (row 1024); their amendment words went to the advisor side by side, and the advisor rules every item in one ruling after reading both reports whole; nothing is appended to the form before it, then both gates read the amendment narrowly before code. ADV-2026-12-06-20 (state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-20-v0-2-fix-form-only-this-projects-rebuildable-output-leaves-d-each-folder-named-first-a-red-workspace-run-is-red-ci.md) rules the space on D: and a red workspace run. Before: FORM COMMITTED 2026-12-06 (governance/forms/engine/V0-2-OPEN-PATH-HIVE-KEY-AND-FOOTER-COLUMN-FIX-FULL-PREREGISTRATION.md): lead-data's draft with its revision-1 edits (state/drafts/2026-12-06-v0-2-open-path-hive-key-and-footer-column-fix-form-revision-1-lead-data-edits.md), applied by script, with the fills of ADV-2026-12-05-42 items 8 and 10 and the Rule (00) line. NEXT: both form gates, the architect and the reviewer; their amendment words go to the advisor before any commit (ADV-2026-12-05-42 item 12); no code, build or run before both close. Before: PLACED 2026-12-06 by ADV-2026-12-05-32 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-32-the-pr-381-fix-on-release-v0-2-placed-one-engine-node-lead-data-drafts-the-form-behind-the-363-and-364-merge-ins.md), the second bullet of its item 6 replaced by ADV-2026-12-05-33 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-33-a-correction-to-adv-2026-12-05-32-item-85-keeps-its-number-and-mains-place-on-the-branch.md): kind (b), a fault a user can meet, S1 as ADV-2026-12-03-13 graded it; the human's message approving ADV-2026-12-03-29 is state/directives/2026-12-05-the-humans-second-message-adv-2026-12-03-29-and-adv-2026-12-05-14-approved.md. The pull request is based on release/v0.2 and nothing of main is merged into it; its gates read the range from release/v0.2. Full form and both gates; lead-data drafts the form by reading, and the draft goes to the advisor before it is committed and before any gate. The form, the gate reports and this node are records on main. Its place: behind the merges of main into PR 363 and PR 364, ahead of the verdict section's gates and the lines form's narrow read.",
       "dates": {
         "opened": "2026-12-06",
         "done": null
@@ -14167,7 +14167,7 @@
       "kind": "task",
       "lane": "shell",
       "phase": "prototype",
-      "status": "ready",
+      "status": "done",
       "order": null,
       "depends_on": [],
       "needs_human": {
@@ -14175,15 +14175,17 @@
         "minutes": 0
       },
       "gate": "governance/forms/frontends/P6-MARKS-FEATURE-TAB-AND-TOOL-SWITCH-PREREGISTRATION.md",
-      "evidence": null,
+      "evidence": {
+        "pr": 395
+      },
       "budget_minutes": 30,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "READY 2026-12-06: the five-line form committed before any code. The human block (v) answer moved the twenty strings to set A (read by ADV-2026-12-06-06 item 3); ADV-2026-12-06-10 item 1 takes the fourteen of these two files now, as the custodian listing gives them; the six of StudioLayout.tsx are a second piece behind a17db128 (item 2). No unmerged cut branch changes the four files. The reviewer alone.",
+      "summary": "DONE 2026-12-06: PR 395 merged at d848590f by db1d2b65 on the advisor's MERGE (state/consults/merge-checks/PR-395-d848590f3e85.md); the worktree and its three data folders removed by literal paths, their top-level files first copied to the local evidence folder. Before: READY 2026-12-06: the five-line form committed before any code. The human block (v) answer moved the twenty strings to set A (read by ADV-2026-12-06-06 item 3); ADV-2026-12-06-10 item 1 takes the fourteen of these two files now, as the custodian listing gives them; the six of StudioLayout.tsx are a second piece behind a17db128 (item 2). No unmerged cut branch changes the four files. The reviewer alone.",
       "dates": {
         "opened": "2026-12-06",
-        "done": null
+        "done": "2026-12-06"
       }
     }
   ]
