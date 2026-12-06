@@ -293,4 +293,40 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(texts(".filter-active"), "the recovered filter stays the view's filter").toEqual(["Applied: zone = 'a'"]);
     expect(mocks.recorded, "no step is recorded for a recovery").toEqual([]);
   });
+
+  // RECORDED MUTATION for S-16: in `handleRecovered`, the `next === null` arm issues its query inside the loop again, once for each `filter.apply` step. Expected failure: the count of requests made after Recover (two where one is asserted).
+  it("a_projects_record_with_two_filter_steps_issues_one_query_under_the_last_and_its_refusal_stands", async () => {
+    setResidencyArm("candidate");
+    mocks.reopenReply = async () => ({
+      opened: {
+        project: "spatial://project/0000000000000000000000000000000a",
+        dataset: "ds_00000000000000000000000000000002",
+        session: "sr_00000000000000000000000000000002",
+        workspace: { filter: null, clauses: [], style: { ...toStyleDocument(DEFAULT_STYLE_STATE) }, view: { centre: [encodeHexF64(2_600_000.5), encodeHexF64(1_200_000.25)], zoom: encodeHexF64(6.5) } },
+        view: { state: "applies" },
+        check: { observed: [], admission: [] },
+        lineage: { folder_file: "absent", previous_file: null },
+      },
+    });
+    mocks.recoverReply = async () => ({
+      dataset: "ds_00000000000000000000000000000002",
+      opened: null,
+      steps: [
+        { action: "filter.apply", params: { filter: { dialect: "duckdb-expr/0", predicate: "zone = 'a'" } } },
+        { action: "filter.apply", params: { filter: { dialect: "duckdb-expr/0", predicate: "zone = 'b'" } } },
+      ],
+    });
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    mocks.reissueReply = async () => {
+      throw new SkpCallError({ code: "skp.filter_unknown_column", message: "no such column", fields: { column: "zone" } });
+    };
+    const before = mocks.requests.length;
+    await click(".recovery-recover");
+    const after = mocks.requests.slice(before);
+    expect(after, "one request is made after Recover, not one for each filter step").toHaveLength(1);
+    expect(after[0], "the request is under the last step's filter").toEqual({ dialect: "duckdb-expr/0", predicate: "zone = 'b'" });
+    expect(container.querySelector(".canvas-refusal .admission-refusal-code")?.textContent, "the refusal stands as a viewport-refusal condition").toBe("skp.filter_unknown_column");
+  });
 });
