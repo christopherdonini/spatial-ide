@@ -3849,9 +3849,10 @@ mod tests {
 
             const BBOX_COND: &str = "\"bbox\".\"xmin\" <= ? AND \"bbox\".\"xmax\" >= ? AND \
                                       \"bbox\".\"ymin\" <= ? AND \"bbox\".\"ymax\" >= ?";
-            const PREFIX: &str = "SELECT \"id\" AS \"id\", \"geometry\" FROM read_parquet(?)";
+            const PREFIX: &str =
+                "SELECT \"id\" AS \"id\", \"geometry\" FROM read_parquet(?, hive_partitioning = 0)";
             const PROJECTED_PREFIX: &str =
-                "SELECT \"id\" AS \"id\", \"geometry\", \"zone\" FROM read_parquet(?)";
+                "SELECT \"id\" AS \"id\", \"geometry\", \"zone\" FROM read_parquet(?, hive_partitioning = 0)";
 
             type Case = (Option<AdmittedPredicate>, Option<Bbox>, Option<u64>, String);
             // Eight `(filter, bbox, limit)` cells, carried as the WHERE/LIMIT *suffix* alone — the
@@ -3934,7 +3935,7 @@ mod tests {
                 .expect("build_sql");
             assert_eq!(
                 sql,
-                format!("SELECT \"id\" AS \"id\", \"geometry\" FROM read_parquet(?) WHERE ({odd})")
+                format!("SELECT \"id\" AS \"id\", \"geometry\" FROM read_parquet(?, hive_partitioning = 0) WHERE ({odd})")
             );
         }
 
@@ -3961,7 +3962,7 @@ mod tests {
             assert_eq!(
                 sql,
                 format!(
-                    "SELECT \"id\" AS \"id\", \"geometry\", \"zone\" FROM read_parquet(?) WHERE ({odd})"
+                    "SELECT \"id\" AS \"id\", \"geometry\", \"zone\" FROM read_parquet(?, hive_partitioning = 0) WHERE ({odd})"
                 )
             );
         }

@@ -14,8 +14,8 @@
 //!
 //! - **P1** — every generated predicate is either refused with a *named* `skp.filter_*` code, or
 //!   admitted with the bbox and the limit intact in the composed SQL. Checked two ways for every
-//!   admitted predicate: (a) the composition rule ADR-021 item 4 states as a string
-//!   (`SELECT <projection> FROM read_parquet(?) WHERE (<predicate>) AND <bbox> LIMIT <n>`) is
+//!   admitted predicate: (a) the statement `Dataset::build_sql` composes (its WHERE by ADR-021 item 4), as a string
+//!   (`SELECT <projection> FROM read_parquet(?, hive_partitioning = 0) WHERE (<predicate>) AND <bbox> LIMIT <n>`) is
 //!   rebuilt here and parsed by DuckDB's own parser (`json_serialize_sql`, an oracle independent of
 //!   `predicate.rs`), and the parse must end its top-level `AND` in the four covering-bbox
 //!   comparisons and carry exactly one `LIMIT <n>`; (b) the real stream is drained and every row it
@@ -677,7 +677,7 @@ fn composed_sql(predicate: &str, projection: &[String], limit: u64) -> String {
         cols.push_str(&q(c));
     }
     format!(
-        "SELECT {cols} FROM read_parquet(?) WHERE ({predicate}) AND \"bbox\".\"xmin\" <= ? AND \
+        "SELECT {cols} FROM read_parquet(?, hive_partitioning = 0) WHERE ({predicate}) AND \"bbox\".\"xmin\" <= ? AND \
          \"bbox\".\"xmax\" >= ? AND \"bbox\".\"ymin\" <= ? AND \"bbox\".\"ymax\" >= ? LIMIT {limit}"
     )
 }
@@ -791,16 +791,34 @@ fn check_composed(
             bad.push(format!("{k} present"));
         }
     }
-    // FROM: exactly the engine's own `read_parquet(?)`.
+    // FROM: exactly the engine's own `read_parquet(?, hive_partitioning = 0)`: two children, the
+    // path parameter and an equality whose left side is the column reference `hive_partitioning`
+    // and whose right side is the integer constant 0 (no cast; DuckDB parses `false` as one).
     let from = &node["from_table"];
     let from_ok = from["type"] == "TABLE_FUNCTION"
         && from["function"]["function_name"] == "read_parquet"
         && from["function"]["children"]
             .as_array()
-            .map(|c| c.len() == 1 && c[0]["class"] == "PARAMETER")
+            .map(|c| {
+                let option = c.get(1).map(|o| (&o["left"], &o["right"]));
+                c.len() == 2
+                    && c[0]["class"] == "PARAMETER"
+                    && c[1]["class"] == "COMPARISON"
+                    && c[1]["type"] == "COMPARE_EQUAL"
+                    && option.is_some_and(|(l, r)| {
+                        l["class"] == "COLUMN_REF"
+                            && l["column_names"]
+                                .as_array()
+                                .is_some_and(|n| n.len() == 1 && n[0] == "hive_partitioning")
+                            && r["class"] == "CONSTANT"
+                            && r["type"] == "VALUE_CONSTANT"
+                            && r["value"]["type"]["id"] == "INTEGER"
+                            && r["value"]["value"] == 0
+                    })
+            })
             .unwrap_or(false);
     if !from_ok {
-        bad.push("FROM is not exactly read_parquet(?)".to_string());
+        bad.push("FROM is not exactly read_parquet(?, hive_partitioning = 0)".to_string());
     }
     // Select list: exactly id, geometry, then the projection.
     let sel = node["select_list"].as_array().cloned().unwrap_or_default();
