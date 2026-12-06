@@ -56,3 +56,11 @@ expect(text(".feature-last-click")).toBe("[P6 placeholder] Last click: no featur
 - **No narrow read** (ADV-2026-12-06-12 item 1): at the merge check the advisor compares the new commit with the gate New by script and checks that the diff from 80cab27c is that one line.
 - **D-2:** the merge request cites the gate check 5 for the sha256 return, not the worker records.
 - **The merge request** comes when the pull request runs at the new head are green.
+
+## Amendment 2, 2026-12-06: the closing amendment
+
+- **Head:** d848590f3e851542983bdd3c05487f2abbd2a862 on cut/p6-marks-feature-tab-and-tool-switch, PR 395, from main 02405a3bea7b0ac266b303768bc57cdf5d506d9c.
+- **The size, corrected:** 48 changed lines, 24 inserted and 24 deleted, by git diff --numstat from 02405a3b to d848590f, within the budget of 50. Amendment 1 gave 47, copied from the gate report; the sum of its own two figures is 48.
+- **The D-1 line:** one line of FeatureTab.tsx, 1 inserted and 1 deleted from 80cab27c; the worker report `state/consults/2026-12-06-p6-marks-d-1-worker-report.md`.
+- **The gate:** `state/consults/gates/2026-12-06-p6-marks-feature-tab-and-tool-switch-gate-at-80cab27c-reviewer.md`, row 1022 of `state/gate-log.json` (reviewer, attempt 1, PASS WITH NOTES). D-2: the sha256 return rests on the gate check 5.
+- **CI at d848590f,** every run success: DCO sign-off 47603247598; Exposure scan 47603247633; Ported notices 47603243933 and 47603247588; Product CI — shell 47603243998 and 47603247617.
