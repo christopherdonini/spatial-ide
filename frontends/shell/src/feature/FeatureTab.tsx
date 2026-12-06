@@ -30,7 +30,7 @@ import type { InspectedFeature, InspectedPick } from "../workspace/workspaceStat
  *
  * Labels: Feature, Pin, Zoom to selection and Clear selection are the human's (Amendment 1 A11), as are the words
  * `Selected, ignoring filter` (the plan's section 3 label; only that count is shown, A9). The two refusals' texts are
- * HoverReadoutView's own constants. Everything else is a P6 placeholder.
+ * HoverReadoutView's own constants. Every string here still marked `[P6 placeholder]` is a P6 placeholder; the twelve unmarked under ADV-2026-12-06-10 item 1 are read as the human's yes to each as it stands (ADV-2026-12-06-06 item 3).
  */
 
 /** Whether the inspected feature is drawn. Decided by App from a current view box only (Amendment 2 item 2 (c)): with
