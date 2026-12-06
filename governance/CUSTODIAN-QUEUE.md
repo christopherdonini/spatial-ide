@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `31c0113909019031c9e0f10c09a28c650ad4d502b27a9446004ba2a85b4191e8`) at `2026-12-06T09:56:49.390Z`.
+Generated from `PLAN.yaml` (sha256 `320d8b41cbd4878347ac426896cbccc39431edbe5a655eb79dac6f2db770f0fb`) at `2026-12-06T10:12:44.357Z`.
 
 ## 1. Next
 
@@ -165,6 +165,7 @@ Generated from `PLAN.yaml` (sha256 `31c0113909019031c9e0f10c09a28c650ad4d502b27a
 - **kernel-save-crash-tested-at-one-moment-only** — One moment of a save is crash-tested (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
 - **main-t-d-comment-mutation-clause** — Main's T-D comment: the untrue mutation clause corrected in the reviewer's words (ADV-2026-12-06-21 item 5) (phase `prototype`) — never queued until placed
 - **finding-d-shell-half-refusal-guidance-true-at-an-open** — Finding D, the shell half: at an open, the refusal shows no guidance line that is untrue of it (ADV-2026-12-06-35 item 8) (phase `prototype`) — never queued until placed
+- **g3-export-of-a-new-local-folder** — G3, the export flow: the export of a new local folder (ADV-2026-12-06-11; placed by ADV-2026-12-06-34 item 4) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

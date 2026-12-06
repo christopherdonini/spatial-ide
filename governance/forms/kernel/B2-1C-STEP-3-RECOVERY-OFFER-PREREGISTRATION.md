@@ -4674,3 +4674,24 @@ Made after the round's worker stopped at S-15 before any commit, the branch at 9
 5. **The count (class 8).** The stand-in is larger than the edit it replaces. The shell tests' row of Amendment 74 item 6 becomes: S-13 +8; S-14 +31; S-15 with its stand-in, the new `mocks` member and its reset +44 (+37 to +56); total +83 (+76 to +95); After 503 + 83 = 586 (579 to 598) by §2.11's list, and 521 + 83 = 604 (597 to 616) on the larger count. The other four rows stand. A count above the top of this range stops the worker (ADV-2026-12-06-27 item 4). The range is set here and is not moved after a count. Part 1 as a whole: the round adds about +156 (+139 to +190) and no file.
 6. **E1's call.** The worker's report says how `handleRecovered`'s call reaches the `reportViewportOutcome` of the present render and why that is safe, and both gates read it. No retry, wait or lint switch is added to make it pass.
 7. **Amendment 74 item 1's leftover word** (ADV-2026-12-06-29 item 2): item 1 says "the four form texts of item 9"; item 9 lists six, and item 9 is what is read.
+
+## Amendment 77 — 2026-12-06 — the custodian's, class 9 under ADV-2026-12-06-36 item 2 and ADV-2026-12-06-38: the doc comment of `handleRecovered`, the architect's pair
+
+Made after both round gates at `d8bde50ce0ba3779f01f61b816bbc9834ac4c8fe`, PASS WITH NOTES each, and before any change to the branch after them. The rulings are `state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-36-pr-370s-round-gates-l5-not-a-departure-the-doc-comment-pair-by-one-amendment-s-15-no-further-assertion-class-9.md` (item 2, the shape; item 4, class 9 for the form's own pairs and texts) and `state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-38-pr-370s-round-the-architects-pair-for-the-doc-comment-of-handlerecovered-taken-byte-for-byte.md` (the pair taken byte for byte). The pair is the architect's D-1 in its gate report, `state/consults/gates/2026-12-06-b2-piece-1c-step-3-recovery-offer-amendment-76-round-gate-architect.md`. It is copied below by script from that file at this commit, and the same script checked that its Old stands exactly once in `frontends/shell/src/App.tsx` at `d8bde50ce0ba3779f01f61b816bbc9834ac4c8fe` and its New nowhere.
+
+**The pair (class 9),** in the doc comment of `handleRecovered`, part of one line. Old, verbatim:
+
+```
+so a refused filter stands as the `viewport-refusal` condition; nothing is recorded).
+```
+
+New, verbatim (sha256 3c17f628fd2a21e3edaada6963c8d81ebf4254f5548dd2c98b0cef523de8f8a1 over its bytes with no newline):
+
+```
+so a refused filter stands as the `viewport-refusal` condition; nothing is recorded. Not covered, AUTONOMY section 31: an open admitted while Recover's call is in flight can get these steps in place of the record's open, and the open's first look answered after the refusal can clear it; nor the baseline arm, a dev-only switch, whose 120 ms throttle can leave this query unissued).
+```
+
+1. **One commit of the worker holding that change alone.** The worker replaces the Old with the New in place, on its one line, and changes nothing else in the branch. These are not the human's words, so the line takes no re-gate of its words. If a check refuses the line as given, the worker stops and reports.
+2. **The reviewer's narrow read** of that commit checks the four clauses of the New against the code itself and says so (ADV-2026-12-06-38 item 2). The architect reads it again only if the line that lands differs from its New (ADV-2026-12-06-36 item 2).
+3. **The pull request's body** lists the cases the New names, in its words.
+4. **Its count** is recorded at the closing amendment, with the reviewer's two references (ADV-2026-12-06-36 item 1) and what stands of S-15 (item 3).
