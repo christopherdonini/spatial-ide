@@ -1294,6 +1294,7 @@ export default function App() {
       if (next !== null) handleAdmitted(next);
       const resource = next === null ? admittedDatasetRef.current : next.dataset;
       const apply = (transition: ViewTransition) => dispatch({ type: "view.transition", view: viewId, transition });
+      let filtered = false;
       for (const step of recovery.steps) {
         if (step.action !== "filter.apply") continue;
         const commit = (filter: Filter | null) => {
@@ -1301,10 +1302,11 @@ export default function App() {
           apply({ action: "filter.apply", params: { filter } });
         };
         commit(step.params.filter);
-        // A project's record has no first look to come: the recovered filter's query is issued here, as that look is, and its outcome reported as that look's is.
-        const issue = issueQueryRef.current;
-        if (next === null && resource !== null && issue !== null) reportViewportOutcome(issue(null, null, activeFilterRef.current), resource);
+        filtered = true;
       }
+      // A project's record has no first look to come: the recovered filter's query is issued here once, after the last filter step, as that look is, and its outcome reported as that look's is.
+      const issue = issueQueryRef.current;
+      if (next === null && filtered && resource !== null && issue !== null) reportViewportOutcome(issue(null, null, activeFilterRef.current), resource);
       for (const transition of styleTransitions(current, target)) apply(transition);
       lastCommittedStyle.current = target;
       const components = [...(recovery.check?.observed ?? []), ...(recovery.check?.admission ?? [])];
