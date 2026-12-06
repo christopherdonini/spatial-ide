@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T00:29:22.032Z",
-  "plan_hash": "f906039fde8966fb01ce1cee699f83cb23098c5cd353d7a33f541743fbe1daba",
+  "generated_at": "2026-12-06T01:00:02.572Z",
+  "plan_hash": "3ba4a33f0a1095577b5e5cc29475816b59b5ed2f80e97803b51b459637c69650",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13791,7 +13791,7 @@
       "kind": "task",
       "lane": "governance",
       "phase": "prototype",
-      "status": "proposed",
+      "status": "done",
       "order": null,
       "depends_on": [],
       "needs_human": {
@@ -13799,15 +13799,17 @@
         "minutes": 0
       },
       "gate": "none",
-      "evidence": null,
+      "evidence": {
+        "path": "state/consults/2026-12-05-platform-consult-weakened-assertions-and-repeating-findings.md"
+      },
       "budget_minutes": 0,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "PLACED 2026-12-05 by ADV-2026-12-05-13 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-13-the-humans-message-filed-four-governance-nodes-none-before-the-tag-two-checks.md): the human's message of 2026-12-05, its item 1, filed at state/directives/2026-12-05-the-humans-message-typed-in-the-advisors-session-four-research-pieces-and-two-checks.md. Not started before the tag (ADV-2026-12-05-13 item 3; the draft ADV-2026-12-05-14 asks the human, optional); before it opens its brief goes to the advisor (item 4). It ends in a filed consult; no form and no gate.",
+      "summary": "DONE 2026-12-06: closed on its report by ADV-2026-12-05-37 item 1 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-37-three-platform-reports-read-the-two-consult-nodes-done-leads-to-nodes-and-a-read-two-drafts-for-the-human.md): the platform consult filed at state/consults/2026-12-05-platform-consult-weakened-assertions-and-repeating-findings.md; it gives what the item asks for as far as merged, over the eight milestone merges on main; milestone 5 is not merged and not covered. W1 becomes a proposed node after the custodian reads its pair; W2 gets no node (item 2); the second part is a proposed governance node held until the tag (item 3). Before: PLACED 2026-12-05 by ADV-2026-12-05-13 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-13-the-humans-message-filed-four-governance-nodes-none-before-the-tag-two-checks.md): the human's message of 2026-12-05, its item 1, filed at state/directives/2026-12-05-the-humans-message-typed-in-the-advisors-session-four-research-pieces-and-two-checks.md. Not started before the tag (ADV-2026-12-05-13 item 3; the draft ADV-2026-12-05-14 asks the human, optional); before it opens its brief goes to the advisor (item 4). It ends in a filed consult; no form and no gate.",
       "dates": {
         "opened": "2026-12-05",
-        "done": null
+        "done": "2026-12-06"
       }
     },
     {
@@ -13816,7 +13818,7 @@
       "kind": "task",
       "lane": "governance",
       "phase": "prototype",
-      "status": "proposed",
+      "status": "done",
       "order": null,
       "depends_on": [],
       "needs_human": {
@@ -13824,15 +13826,17 @@
         "minutes": 0
       },
       "gate": "none",
-      "evidence": null,
+      "evidence": {
+        "path": "state/consults/2026-12-05-platform-consult-kernel-stress-loop.md"
+      },
       "budget_minutes": 0,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "PLACED 2026-12-05 by ADV-2026-12-05-13 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-13-the-humans-message-filed-four-governance-nodes-none-before-the-tag-two-checks.md): the human's message of 2026-12-05, its item 2, filed at state/directives/2026-12-05-the-humans-message-typed-in-the-advisors-session-four-research-pieces-and-two-checks.md. Not started before the tag (ADV-2026-12-05-13 item 3; the draft ADV-2026-12-05-14 asks the human, optional); before it opens its brief goes to the advisor (item 4). It ends in a filed consult; no form and no gate.",
+      "summary": "DONE 2026-12-06: closed on its report by ADV-2026-12-05-37 item 4 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-37-three-platform-reports-read-the-two-consult-nodes-done-leads-to-nodes-and-a-read-two-drafts-for-the-human.md): the platform consult filed at state/consults/2026-12-05-platform-consult-kernel-stress-loop.md; the invariants and the budget go to the human as the draft ADV-2026-12-05-36; nothing is built or run for it. Before: PLACED 2026-12-05 by ADV-2026-12-05-13 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-13-the-humans-message-filed-four-governance-nodes-none-before-the-tag-two-checks.md): the human's message of 2026-12-05, its item 2, filed at state/directives/2026-12-05-the-humans-message-typed-in-the-advisors-session-four-research-pieces-and-two-checks.md. Not started before the tag (ADV-2026-12-05-13 item 3; the draft ADV-2026-12-05-14 asks the human, optional); before it opens its brief goes to the advisor (item 4). It ends in a filed consult; no form and no gate.",
       "dates": {
         "opened": "2026-12-05",
-        "done": null
+        "done": "2026-12-06"
       }
     },
     {
@@ -14019,6 +14023,141 @@
       "summary": "PROPOSED 2026-12-05 by ADV-2026-12-05-29 item 3 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-29-pr-394-merged-closing-records-as-proposed-the-braces-accepted-a-test-node-for-one-zero-span-the-fill-script-on-main-first.md): no slot, not placed. The observation of the reviewer at the gate of PR 394: no test pins the case that the doc comment above fitViewStateForBbox now states, a bbox with one span zero and the other positive, fitted on its positive span and clamped. One test in frontends/shell/src/canvas/extent.test.ts for that case, with its mutation. When a place is free, it is proposed to the advisor with the branches that change that test file.",
       "dates": {
         "opened": "2026-12-05",
+        "done": null
+      }
+    },
+    {
+      "id": "v0-2-open-path-hive-key-and-footer-column-fix",
+      "title": "The fix of PR 381 carried onto release/v0.2 by a pull request based on that branch (ADV-2026-12-03-29, ADV-2026-12-05-32)",
+      "kind": "task",
+      "lane": "engine",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "open-path-hive-key-and-footer-column-alignment"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PLACED 2026-12-06 by ADV-2026-12-05-32 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-32-the-pr-381-fix-on-release-v0-2-placed-one-engine-node-lead-data-drafts-the-form-behind-the-363-and-364-merge-ins.md), the second bullet of its item 6 replaced by ADV-2026-12-05-33 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-33-a-correction-to-adv-2026-12-05-32-item-85-keeps-its-number-and-mains-place-on-the-branch.md): kind (b), a fault a user can meet, S1 as ADV-2026-12-03-13 graded it; the human's message approving ADV-2026-12-03-29 is state/directives/2026-12-05-the-humans-second-message-adv-2026-12-03-29-and-adv-2026-12-05-14-approved.md. The pull request is based on release/v0.2 and nothing of main is merged into it; its gates read the range from release/v0.2. Full form and both gates; lead-data drafts the form by reading, and the draft goes to the advisor before it is committed and before any gate. The form, the gate reports and this node are records on main. Its place: behind the merges of main into PR 363 and PR 364, ahead of the verdict section's gates and the lines form's narrow read.",
+      "dates": {
+        "opened": "2026-12-06",
+        "done": null
+      }
+    },
+    {
+      "id": "shell-tests-check-classes-from-the-weakened-assertions-consult",
+      "title": "The classes of checks from the weakened-assertions consult, each placed on its own after the tag (ADV-2026-12-05-37 item 3)",
+      "kind": "task",
+      "lane": "governance",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "shell-migration-tests-weakened-assertions-consult"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-12-06 by ADV-2026-12-05-37 item 3 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-37-three-platform-reports-read-the-two-consult-nodes-done-leads-to-nodes-and-a-read-two-drafts-for-the-human.md): the classes of checks in the second part of the consult filed at state/consults/2026-12-05-platform-consult-weakened-assertions-and-repeating-findings.md. No slot; paused until the tag, and each check then gets its own placement. The two checks that need ESLint installed in CI are the human's.",
+      "dates": {
+        "opened": "2026-12-06",
+        "done": null
+      }
+    },
+    {
+      "id": "e2e-regression-refused-open-summary-outside-the-layers-region",
+      "title": "e2e regression: after a refused open, the summary outside the Layers region is the earlier dataset's, or absent",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "shell-migration-tests-weakened-assertions-consult"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-12-06 by ADV-2026-12-05-37 item 2 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-37-three-platform-reports-read-the-two-consult-nodes-done-leads-to-nodes-and-a-read-two-drafts-for-the-human.md): W1 of the consult filed at state/consults/2026-12-05-platform-consult-weakened-assertions-and-repeating-findings.md, with its title. No slot. The custodian read the pair at 2bbc9fe4 and e7086242 and found it as the consult says: in stepRefusal and stepAbsentCrs of frontends/shell/e2e/regression.mjs the absence check of the summary went from the whole page to the Layers region, under OPEN-1 (A) of the milestone 1 form. Unmerged branches that change that file on 2026-12-06: cut/b2-piece-1c-step-3-recovery-offer (PR 370), cut/identity-scan-refuses-a-null-by-name (PR 371), cut/text-id-reopen-with-a-recorded-declaration (PR 369) and cut/text-id-opens-for-the-session-by-row-position (no PR yet).",
+      "dates": {
+        "opened": "2026-12-06",
+        "done": null
+      }
+    },
+    {
+      "id": "engine-open-first-part-takes-no-cancel-token",
+      "title": "The first part of an open takes no cancel token (ADV-2026-12-05-37 item 5)",
+      "kind": "task",
+      "lane": "engine",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "kernel-stress-loop-research-consult"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-12-06 by ADV-2026-12-05-37 item 5 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-37-three-platform-reports-read-the-two-consult-nodes-done-leads-to-nodes-and-a-read-two-drafts-for-the-human.md): a lead of the consult filed at state/consults/2026-12-05-platform-consult-kernel-stress-loop.md, read from code by an agent that ran nothing. No slot. The custodian read the cited lines at 710cfbc4 and found them as the consult says: in engine/src/dataset.rs the footer key-value read (read_kv_metadata) and the schema probe (probe_schema) take no cancel token, the file-names read after them does, and the descriptor read takes none; read_kv_metadata collects every pair with no ceiling of its own. Whether a real file makes this window long is suspected only.",
+      "dates": {
+        "opened": "2026-12-06",
+        "done": null
+      }
+    },
+    {
+      "id": "kernel-save-crash-tested-at-one-moment-only",
+      "title": "One moment of a save is crash-tested (ADV-2026-12-05-37 item 5)",
+      "kind": "task",
+      "lane": "kernel-protocol",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "kernel-stress-loop-research-consult"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-12-06 by ADV-2026-12-05-37 item 5 (state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-37-three-platform-reports-read-the-two-consult-nodes-done-leads-to-nodes-and-a-read-two-drafts-for-the-human.md): a lead of the consult filed at state/consults/2026-12-05-platform-consult-kernel-stress-loop.md, read from code by an agent that ran nothing. No slot. The custodian read the cited lines at 710cfbc4 and found them as the consult says: kernel/tests/project_save_crash.rs aborts once, after the temp file is staged and before the rename; Projects::save in kernel/src/project/mod.rs writes the machine files, then the project file, then the history. The kernel tests session_history_crash and project_lock_crash abort around the step recorder and the project lock, not at those moments.",
+      "dates": {
+        "opened": "2026-12-06",
         "done": null
       }
     }

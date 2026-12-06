@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f906039fde8966fb01ce1cee699f83cb23098c5cd353d7a33f541743fbe1daba`) at `2026-12-06T00:29:21.855Z`.
+Generated from `PLAN.yaml` (sha256 `3ba4a33f0a1095577b5e5cc29475816b59b5ed2f80e97803b51b459637c69650`) at `2026-12-06T01:00:02.407Z`.
 
 ## 1. Next
 
@@ -153,14 +153,17 @@ Generated from `PLAN.yaml` (sha256 `f906039fde8966fb01ce1cee699f83cb23098c5cd353
 - **e2e-readme-missing-entries-reopen-header-recorder-provenance** — The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3) (phase `prototype`) — never queued until placed
 - **e2e-publish-verify-bundle-in-the-series-build** — Whether a series one debug build should build the kernel example verify-bundle too, so that e2e:publish does not compile it inside its own bound (S4, the harness, no slot) (phase `prototype`) — never queued until placed
 - **webview-series-debug-session-no-page-at-211ca157** — The webview node's series at 211ca157 stopped at debug-session: the app's page did not appear on localhost:5180 within the 60 s wait (a finding under the human's message of 2026-11-22; ADV-2026-12-04-09) (phase `prototype`) — never queued until placed
-- **shell-migration-tests-weakened-assertions-consult** — Weakened assertions in the shell migration's tests. A read-only consult. (phase `prototype`) — never queued until placed
-- **kernel-stress-loop-research-consult** — A stress loop for the kernel. Research only, a consult. (phase `prototype`) — never queued until placed
 - **code-review-observing-trial-before-the-gates** — /code-review before the gates, as an observing trial. (phase `prototype`) — never queued until placed
 - **claude-code-harness-audit-and-prompt-audit** — Two audits, after the custodian runs Claude Code 2.1.337 (harness-audit needs 2.1.335 or later). (phase `prototype`) — never queued until placed
 - **slice-budgets-verdict-section** — A new dated section of kernel/RESULTS.md records the budget verdict on the slice-budgets run of record for its two cancellation cases (phase `prototype`) — never queued until placed
 - **docs-08-reference-profile** — Whether docs/08 names a reference hardware profile for budget verdicts (phase `prototype`) — never queued until placed
 - **lines-class-canvas-measurement** — Measure docs/08's Lines class on the working canvas: frame time, first pixels, VRAM, the partial view at the canvas's vertex ceiling, and input, picking and selection latency and time to stable view (phase `prototype`) — never queued until placed
 - **extent-one-zero-span-test** — A test in extent.test.ts for a bbox with one span zero and the other positive, with its mutation (phase `prototype`) — never queued until placed
+- **v0-2-open-path-hive-key-and-footer-column-fix** — The fix of PR 381 carried onto release/v0.2 by a pull request based on that branch (ADV-2026-12-03-29, ADV-2026-12-05-32) (phase `prototype`) — never queued until placed
+- **shell-tests-check-classes-from-the-weakened-assertions-consult** — The classes of checks from the weakened-assertions consult, each placed on its own after the tag (ADV-2026-12-05-37 item 3) (phase `prototype`) — never queued until placed
+- **e2e-regression-refused-open-summary-outside-the-layers-region** — e2e regression: after a refused open, the summary outside the Layers region is the earlier dataset's, or absent (phase `prototype`) — never queued until placed
+- **engine-open-first-part-takes-no-cancel-token** — The first part of an open takes no cancel token (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
+- **kernel-save-crash-tested-at-one-moment-only** — One moment of a save is crash-tested (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

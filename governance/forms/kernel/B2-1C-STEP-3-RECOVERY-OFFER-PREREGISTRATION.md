@@ -4197,3 +4197,12 @@ Nothing above is edited.
 2. **Its items 1 and 2.** The five things are said by both gates; the advisor checks the cites at the merge check. The reading that both gates name has its answer in the human's own word, so no draft for the human is owed.
 3. **Its item 3.** The piece waits for its turn. At its turn the merge request names the head, and the pull request's body is rewritten and read whole. If the head has changed by a merge of main, the reviewer's narrow read of that merge comes with the merge request.
 4. **Next:** the merge request at the piece's turn (Amendment 71 item 10).
+
+## Amendment 73 — 2026-12-06 — the custodian's: what Amendments 71 and 72 said of a final head and of the merge request, withdrawn (ADV-2026-12-05-41)
+
+*References only, class 1. Nothing above is edited.*
+
+1. **Amendment 71 item 1** called 9bb5f55729408e67536bf1c8e320b0ab515e67a5 the final head. That is withdrawn: 9bb5f557 is H1, Part 1's last head, and Part 2 is not built.
+2. **Amendment 71 item 10** named 9bb5f557 for the merge request. That is withdrawn: under Amendment 10 item 5 the one merge comes after both parts' gates have passed, at H2, and no state between the parts reaches main.
+3. **Amendment 72 item 4** carried that merge request as the next step. It is withdrawn on the same ground. The piece is out of the merge order until H2 has passed its gates (ADV-2026-12-05-41 item 3).
+4. **The lead** came from the filed independent review of PR 370 at 9bb5f557, its first finding (`state/drafts/2026-12-05-platform-independent-review-pr-370.md`). The ruling is ADV-2026-12-05-41 (`state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-41-pr-370-9bb5f557-is-part-1s-head-amendment-73-out-of-the-merge-order-what-comes-before-part-2s-build.md`).
