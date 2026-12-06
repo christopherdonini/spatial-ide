@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => ({
   recorded: [] as unknown[],
   requests: [] as ({ predicate: string } | null)[],
   styles: [] as import("./style/document").StyleState[],
+  /** The reply the candidate-arm stand-in's `reissueUnrestricted` gives for a request: `null` is an issued reply. */
+  reissueReply: null as null | (() => Promise<unknown>),
 }));
 
 vi.mock("./skp/client", () => {
@@ -84,6 +86,22 @@ vi.mock("./streaming/viewportStreamManager", () => {
   return { VIEWPORT_QUERY_MIN_INTERVAL_MS: 120, ViewportStreamManager: MockViewportStreamManager };
 });
 
+// The candidate-arm session boundary, for S-15 alone (the file's `beforeEach` keeps the baseline arm). A stand-in on the model of `App.lateResult.test.tsx`'s: it is not the real candidate session, and what that
+// session does around a refused request is not under this test. Its `reissueUnrestricted` records the request's filter as the baseline manager's mock does and gives the reply `mocks.reissueReply` holds.
+vi.mock("./residency/candidateArmSession", () => ({
+  startCandidateArmSession: () => ({
+    manager: { queuedCount: 0, gridFrame: null, activeLevel: 1 },
+    onViewportChanged: () => {},
+    cancelPendingViewportChange: () => {},
+    reissueUnrestricted: (_bbox?: unknown, filter?: { predicate: string } | null): Promise<unknown> => {
+      mocks.requests.push(filter ?? null);
+      return (mocks.reissueReply ?? (async () => ({ kind: "issued", streamHandle: "st_1" })))();
+    },
+    stop: async (): Promise<void> => {},
+    relinquishFill: () => {},
+  }),
+}));
+
 vi.mock("./canvas/WorkingCanvas", () => {
   const MockWorkingCanvas = forwardRef<import("./canvas/WorkingCanvas").WorkingCanvasHandle, import("./canvas/WorkingCanvas").WorkingCanvasProps>(function MockWorkingCanvas(props, ref) {
     mocks.styles.push(props.style);
@@ -121,6 +139,7 @@ vi.mock("./canvas/WorkingCanvas", () => {
 import App from "./App";
 import { CHANGED_TEXT, PROJECT_OFFER_TEXT } from "./project/RecoveryOffer";
 import { __resetResidencyArmForTests, setResidencyArm } from "./residency/residencyArm";
+import { SkpCallError } from "./skp/client";
 import { encodeHexF64 } from "./skp/codec";
 import type { RecoverableRecord, RecoverSessionResponse, ReopenCheck } from "./skp/types";
 import { DEFAULT_STYLE_STATE, toStyleDocument } from "./style/document";
@@ -146,7 +165,7 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
   let root: Root;
 
   beforeEach(() => {
-    Object.assign(mocks, { listed: [], lists: [], recovers: [], recoverReply: null, reopenReply: null, recorded: [], requests: [], styles: [] });
+    Object.assign(mocks, { listed: [], lists: [], recovers: [], recoverReply: null, reopenReply: null, recorded: [], requests: [], styles: [], reissueReply: null });
     setResidencyArm("baseline");
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -211,5 +230,67 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     await mount();
     await click(".recovery-recover");
     expect(texts(".reopen-notice")).toEqual([CHANGED_TEXT.replace("{file}", "parcels.parquet").replace("{components}", "size, crs")]);
+  });
+
+  // RECORDED MUTATION for S-14: in `handleRecovered`, the `next === null` arm's `void applyFilterWith(...)` line removed. Expected failure: the last request carries no recovered filter.
+  it("recover_of_a_projects_record_applies_the_steps_to_the_open_and_records_none", async () => {
+    mocks.reopenReply = async () => ({
+      opened: {
+        project: "spatial://project/0000000000000000000000000000000a",
+        dataset: "ds_00000000000000000000000000000002",
+        session: "sr_00000000000000000000000000000002",
+        workspace: { filter: null, clauses: [], style: { ...toStyleDocument(DEFAULT_STYLE_STATE) }, view: { centre: [encodeHexF64(2_600_000.5), encodeHexF64(1_200_000.25)], zoom: encodeHexF64(6.5) } },
+        view: { state: "applies" },
+        check: { observed: [], admission: [] },
+        lineage: { folder_file: "absent", previous_file: null },
+      },
+    });
+    mocks.recoverReply = async () => ({
+      dataset: "ds_00000000000000000000000000000002",
+      opened: null,
+      steps: [
+        { action: "filter.apply", params: { filter: { dialect: "duckdb-expr/0", predicate: "zone = 'a'" } } },
+        { action: "style.set", params: { property: "fillOpacity", value: 0.5 } },
+      ],
+    });
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    await click(".recovery-recover");
+    expect(mocks.recovers).toEqual([{ record: PROJECT_RECORD, dataset: "ds_00000000000000000000000000000002" }]);
+    expect(mocks.requests.at(-1), "the recovered filter is queried on the open").toEqual({ dialect: "duckdb-expr/0", predicate: "zone = 'a'" });
+    expect(mocks.styles.at(-1)?.fillOpacity, "the recovered style applies").toBe(0.5);
+    expect(mocks.recorded, "no step is recorded for a recovery").toEqual([]);
+  });
+
+  // RECORDED MUTATION for S-15: in `handleRecovered`, the `next === null` arm does not report its query's outcome (the `reportViewportOutcome` call removed). Expected failure: no `viewport-refusal` condition stands.
+  it("a_refused_recovered_filter_of_a_projects_record_is_shown_and_stays_the_views_filter", async () => {
+    setResidencyArm("candidate");
+    mocks.reopenReply = async () => ({
+      opened: {
+        project: "spatial://project/0000000000000000000000000000000a",
+        dataset: "ds_00000000000000000000000000000002",
+        session: "sr_00000000000000000000000000000002",
+        workspace: { filter: null, clauses: [], style: { ...toStyleDocument(DEFAULT_STYLE_STATE) }, view: { centre: [encodeHexF64(2_600_000.5), encodeHexF64(1_200_000.25)], zoom: encodeHexF64(6.5) } },
+        view: { state: "applies" },
+        check: { observed: [], admission: [] },
+        lineage: { folder_file: "absent", previous_file: null },
+      },
+    });
+    mocks.recoverReply = async () => ({
+      dataset: "ds_00000000000000000000000000000002",
+      opened: null,
+      steps: [{ action: "filter.apply", params: { filter: { dialect: "duckdb-expr/0", predicate: "zone = 'a'" } } }],
+    });
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    mocks.reissueReply = async () => {
+      throw new SkpCallError({ code: "skp.filter_unknown_column", message: "no such column", fields: { column: "zone" } });
+    };
+    await click(".recovery-recover");
+    expect(container.querySelector(".canvas-refusal .admission-refusal-code")?.textContent, "the refusal stands as a viewport-refusal condition").toBe("skp.filter_unknown_column");
+    expect(texts(".filter-active"), "the recovered filter stays the view's filter").toEqual(["Applied: zone = 'a'"]);
+    expect(mocks.recorded, "no step is recorded for a recovery").toEqual([]);
   });
 });

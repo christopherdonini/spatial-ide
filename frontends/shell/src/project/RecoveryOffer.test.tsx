@@ -126,6 +126,14 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
     expect(texts(".recovery-more")).toEqual([MORE_TEXT]);
   });
 
+  // RECORDED MUTATION for S-13: the offer returns null on an empty list whatever `more` says. Expected failure: no footer shows.
+  it("an_empty_list_with_more_shows_the_footer", async () => {
+    mocks.list = listing([], true);
+    await mount();
+    expect(container.querySelectorAll(".recovery-entry")).toHaveLength(0);
+    expect(texts(".recovery-more")).toEqual([MORE_TEXT]);
+  });
+
   // RECORDED MUTATION for S-2: Discard drops the entry without calling the client. Expected failure: no discard call.
   it("discard_calls_the_kernel_and_drops_the_entry", async () => {
     mocks.list = listing([recordOf(), recordOf({ record: OTHER })]);

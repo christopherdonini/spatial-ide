@@ -321,3 +321,44 @@ fn recovering_at_a_projects_open_binds_the_open_and_its_next_step_continues_that
     drop((reply, r)); // frees the lock: on Windows a held lock stops a read through another handle
     assert_eq!(last_line(&dir, &hex)["step"]["parent"], last);
 }
+
+/// **K-C49.** A project's record whose data moved, at the reopen that re-linked it: the offer is
+/// `found`, though the place the record's own `locations.json` holds is gone, and Recover with that
+/// open is accepted and opens nothing. Mutation: the at-open entry's state taken from the record's
+/// own place again. Expected failure: this test, at the entry's state.
+#[test]
+fn a_projects_record_whose_data_moved_is_offered_as_found_at_the_reopen_that_relinked_it() {
+    const TEST: &str =
+        "a_projects_record_whose_data_moved_is_offered_as_found_at_the_reopen_that_relinked_it";
+    let dir = scratch(TEST, "project");
+    let hex = names(&dir).remove(0);
+    let moved = dir.join("moved");
+    std::fs::create_dir_all(&moved).expect("the new folder");
+    let at = moved.join("parcels.parquet");
+    std::fs::rename(dir.join("data").join("parcels.parquet"), &at).expect("the data moved");
+    let r = run(&dir);
+    let wire = json!({
+        "skp": SKP_VERSION, "folder": dir.join("project").display().to_string(),
+        "cancel_key": "k", "answer": null, "relink": at.display().to_string(),
+        "set_aside_file_id": false
+    });
+    let req: OpenProjectRequest = serde_json::from_value(wire).expect("the request");
+    let reply = r.projects.open_project_command(req).expect("reopened");
+    let opened = serde_json::to_value(reply).expect("the reply serializes");
+    let handle: DatasetHandle =
+        serde_json::from_value(opened["opened"]["dataset"].clone()).expect("a handle");
+    let l = r.list(Some(&handle));
+    assert_eq!(l.records.len(), 1);
+    assert_eq!(l.records[0].record, hex);
+    assert_eq!(
+        l.records[0].data,
+        RecoverableData::Found {},
+        "the open found the data, wherever it was moved to"
+    );
+    let reply = r.recover(&hex, Some(&handle));
+    assert_eq!(
+        (reply.dataset.as_str(), reply.opened.is_none()),
+        (handle.as_str(), true)
+    );
+    drop((reply, r)); // frees the lock: on Windows a held lock stops a read through another handle
+}
