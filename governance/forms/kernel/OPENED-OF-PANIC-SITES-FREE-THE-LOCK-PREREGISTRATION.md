@@ -577,3 +577,16 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 5 — 2026-12-04 — the custodian's: merged; main's runs; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 361 is merged at its head `5eebf80f75d6be4844ac017bc639f0ad2e018528` by the merge commit `246f695235cf614c86b276782649b70f0bec6686`, at 2026-11-29T16:16:31Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-361-5eebf80f75d6.md`.
+2. **Main's runs at the merge commit,** read by gh at the filing (2026-12-04T08:54:13Z), each completed success: Exposure scan 46283080317; Governance CI — plan, queue, site 46283080314; Pages — plan, site, deploy 46283080289; Ported notices 46283080346; Product CI — Rust workspace 46283080397; Product CI — shell 46283080350; Rust fmt 46283080391.
+3. **The closing records,** by literal paths, as logged in the hold note (date -u): the worktree dpanic on C:, removed at 2026-11-29T20:29:38Z, its branch `cut/opened-of-panic-frees-the-lock` kept; the build output D:/wt-targets/dpanic/debug, removed by 2026-12-01T03:21:55Z; the folder D:/wt-targets/dpanic itself, removed at 2026-12-04T08:52:53Z. Kept: D:/wt-targets/dpanic-target, which holds fixtures (the hold note, 2026-11-30T23:38:57Z); and the data folder D:/wt-data/dpanic, which holds the tests' leftover folders, junctions among them, whose removal goes to the advisor in the daily batch.
+4. **The node is done** in PLAN.yaml, with evidence `{pr: 361}` and its done date 2026-11-29, the merge's. These records come five days after the merge: the series at the port came first.
+
+Read the last amendment first.
+
+Nothing above is edited.

@@ -43,7 +43,7 @@ export function ToolSwitch({
   onSelectMode: (mode: SelectionMode) => void;
 }) {
   return (
-    <div className="tool-switch" role="group" aria-label="[P6 placeholder] Map tool">
+    <div className="tool-switch" role="group" aria-label="Map tool">
       <div className="tool-switch-row">
         {TOOLS.map(({ tool: candidate, action }) => {
           const entry = actionEntry(action);
@@ -62,7 +62,7 @@ export function ToolSwitch({
           );
         })}
         {tool === "select" && (
-          <div className="tool-switch-modes" role="group" aria-label="[P6 placeholder] Selection mode">
+          <div className="tool-switch-modes" role="group" aria-label="Selection mode">
             {MODES.map(({ mode: candidate, label }) => (
               <button
                 key={candidate}

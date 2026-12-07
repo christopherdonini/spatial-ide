@@ -710,4 +710,90 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 1. **The reviewer's narrow read** of the merge at 478d2222b947a9d73a23de238bc3d785ec96ce89 is filed at `state/consults/gates/2026-11-30-a-second-save-is-announced-merge-478d2222-reviewer-narrow-read.md`. It holds, with findings 0: the six places only, each join from its sources, the block equal to Amendment 8 item 3, AF3a equal to Amendment 10 item 2, AD1 and AE2 A's, and AF2 PR A's. It is no gate verdict and takes no gate-log row.
 2. **Next** (ADV-2026-11-29-28 item 5): the suites that start no app at 478d2222b947a9d73a23de238bc3d785ec96ce89, then the run at P, then the two run parts, each with the posture sentence.
 
+## Amendment 13 — 2026-11-30 — the custodian's: the suites that start no app at 478d2222, read under ADV-2026-11-30-05 item 2, and the run at P: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-30-05 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-05-room-on-c-the-red-in-as-engine-suite-is-a-finding-the-warm-up-stands.md`), item 2.
+2. **The suites that start no app** at 478d2222b947a9d73a23de238bc3d785ec96ce89 are reported at `state/consults/2026-11-30-a-second-save-is-announced-no-app-suites-at-478d2222-tester-report.md`. Their one red is the engine's lib test `an_in_flight_query_is_interrupted_not_merely_flagged`, in an engine suite of 490 passed and 1 failed. A's diff changes nothing under `engine/`. The ruling reads the red as a finding, held by the plan's node `engine-cancel-test-interrupt-reaches-prepare`, and nothing of these suites is run again. By the ruling, Amendment 9 item 4's line on the suites that start no app before the run at P is read as met for A in this case.
+3. **The run at P,** conditions.mjs at 478d2222b947a9d73a23de238bc3d785ec96ce89, ran once: GREEN, 15 checks PASS with E-A1's three among them, exit code 0, one start with no warm-up, the fixture's sha256 unchanged. The report is filed at `state/consults/2026-11-30-a-second-save-is-announced-run-at-p-478d2222-tester-report.md`.
+4. **The closing amendment** gives the engine suite as it ended, 490 passed and 1 failed, with the node's id (ADV-2026-11-30-05 item 2).
+5. **Next** (Amendment 12 item 2): the two run parts, each with the posture sentence.
+
+## Amendment 14 — 2026-11-30 — the custodian's: the two run parts and ADV-2026-11-30-09: references only
+
+*References only. Nothing above is edited.*
+
+1. **The run parts** at 478d2222b947a9d73a23de238bc3d785ec96ce89, each PASS WITH NOTES, each with the posture "changes nothing" for (a), (b) and (c) (ADV-2026-11-29-06): the architect's at `state/consults/gates/2026-11-30-a-second-save-is-announced-build-gate-architect-run-part.md`, findings 0; the reviewer's at `state/consults/gates/2026-11-30-a-second-save-is-announced-build-gate-reviewer-run-part.md`, findings 2, both Documentation. Each takes a gate-log row.
+2. **The ruling.** ADV-2026-11-30-09 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-09-as-section-7-is-283-of-280-class-8-recorded-late-both-run-parts-filed-as-they-are.md`). §7's count at 478d2222b947a9d73a23de238bc3d785ec96ce89 by its second command, over the seven paths, is 283 of 280: class 8. It was not recorded before the merge. The closing amendment records it, with the command, 283 beside the first command's 267, and why they differ; §7 is not edited and nothing is cut to fit. The architect's N1 stands as it is, its figure being the net one.
+3. **D-2** (the ruling): for row AF3a, §9's byte check is against the two sentences of ADV-2026-11-30-01 item 2; for the other five spans, against ADV-2026-11-26-25 item 3, as before.
+4. **The closing amendment** also gives the engine suite as it ended, 490 passed and 1 failed, with the plan's node engine-cancel-test-interrupt-reaches-prepare (Amendment 13 item 4), and the merge's hand-made lines by remerge-diff (Amendment 9 item 4).
+5. **Next:** the closing amendment, then the advisor's merge check.
+
+## Amendment 15 — 2026-11-30 — the custodian's closing amendment, written after both build gates' run parts were seen: references and hashes only
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The head** is 478d2222b947a9d73a23de238bc3d785ec96ce89 on cut/a-second-save-is-announced, over the base f64fac32f3c75da5b4ea57e5b38eee89b92ec22a. No pull request is open for it. Its commits, in first-parent order:
+   - T, 6ccd00d011b9765504c9e088c1354f530827491f: the tests alone;
+   - P, 4184d0850b059d38cca5b0a40f2308004b624bdb: the code;
+   - 65981cb71d28694c04d260ab7ff912595185edac: the seven walkthrough spans and the e2e README sentence;
+   - dab4e9d3b45f487d9e0af2531030104a6dd5b761: the mutations recorded beside their tests;
+   - 38e9209db45d9b00063b2801381554d57f330fa7: the correction (Amendment 8);
+   - 478d2222b947a9d73a23de238bc3d785ec96ce89: the merge of PR A's head 84de1443e0a7eff97bfbe8ee2c7dbc064ec680c5 (Amendment 11).
+   PR A's branch has since moved one commit, to 260d81f1a44a5060122ee2f843ff383988ff0c19, which changes `frontends/shell/src/App.test.ts` only, a path outside §7. This branch does not hold it.
+2. **The gates.** The two read parts at dab4e9d3b45f487d9e0af2531030104a6dd5b761 took no gate-log row (Amendment 7 item 1). The two run parts at 478d2222b947a9d73a23de238bc3d785ec96ce89 are each PASS WITH NOTES, the architect's at row 938 and the reviewer's at row 939, each with the posture "changes nothing" for (a), (b) and (c) (Amendment 14 item 1). The merge's narrow read is no gate verdict (Amendment 12 item 1).
+3. **The evidence,** each by its path, the commit that filed it, and the sha256 of its bytes as filed:
+   - the build worker: `state/consults/2026-11-27-a-second-save-is-announced-build-worker-report.md`, filed at b4a138a56d398dc225e12c32186a7fd24ba9051d, sha256 7fd7020e66caa646aeecc8e5f4f57dc98928fb8ca2e46fefd03e33bcd229e654;
+   - the architect's read part: `state/consults/gates/2026-11-27-a-second-save-is-announced-build-gate-architect-read-part.md`, filed at 3ad974d81797e693af4a862038143e2fd8488dfd, sha256 5ba5c5de3d7ec1e4a060d9d2f9b9cf5c381708978a0dc88f9a9f3e8f4e78a997;
+   - the reviewer's read part: `state/consults/gates/2026-11-27-a-second-save-is-announced-build-gate-reviewer-read-part.md`, filed at a7be8395f0fdaddf0549f2a990050ae693cb2839, sha256 af2edea6f1fa309fe7474c2160ca5c6da96ab4444f1ac5b29264d0e80d50d3ed;
+   - the correction worker: `state/consults/2026-11-27-a-second-save-is-announced-correction-worker-report.md`, filed at 0c3fc883efec2fe14081478a0e720f30bebaf0ed, sha256 6904269f4884d84f1bd48c04ed964de83a8d8c047075fb1f92a8e3d88eab74df;
+   - E-A1's runs, the first dispatch: `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-first-dispatch.md`, filed at dbd115b1e26b039e8fa60fb89d6a2607f8a5f6e2, sha256 66f9ca6c2e587e5d272f6cf5ec285a2f01e35ad2ea944b581a858d1194beb5f1;
+   - E-A1's runs, the second dispatch (the run at T): `state/consults/gates/2026-11-29-a-second-save-is-announced-e-a1-runs-tester-second-dispatch.md`, filed at dbd115b1e26b039e8fa60fb89d6a2607f8a5f6e2, sha256 dadf3db03bfe825cd8461babd2a573e9156a6ede2af9718fe24031d913c4e6df;
+   - the merge worker: `state/consults/2026-11-30-a-second-save-is-announced-merge-of-pr-a-head-84de1443-worker-report.md`, filed at d9f028b994029ada0790110c095986f5d9abf564, sha256 adc86caff7e5fa54b61f3b1eec6d118fb291e079a7f6994ed5191fba6ba739c2;
+   - the merge's narrow read: `state/consults/gates/2026-11-30-a-second-save-is-announced-merge-478d2222-reviewer-narrow-read.md`, filed at d0e6264187b409b05865223e3f3dfeb46c9c4649, sha256 d9f02bbcfe34d9b8bf73634c4e927b09eeeb3cfd5eeec3f7e05d083f52612063;
+   - the suites that start no app: `state/consults/2026-11-30-a-second-save-is-announced-no-app-suites-at-478d2222-tester-report.md`, filed at 7ea18e995e3352513cd036afd262c8ef4bd84c1e, sha256 94029e50fb6adff9f0cb8923e61196c6b07315211cbb2ffa0fa934788db59edc;
+   - the run at P: `state/consults/2026-11-30-a-second-save-is-announced-run-at-p-478d2222-tester-report.md`, filed at 441482fd9fc361a8051c7103a6e0cfb9a6b910df, sha256 715c52e78c6c02201b3276760b125ff35ac1096c2686d5246e487e4d3b29033e;
+   - the architect's run part: `state/consults/gates/2026-11-30-a-second-save-is-announced-build-gate-architect-run-part.md`, filed at 9866c0ed7e52a469fc0caefa5a739b5fff0f464c, sha256 bc6315725687cf60c1bcbc55ef94e7040e4960e0b7c1710df9b02229e3248e37;
+   - the reviewer's run part: `state/consults/gates/2026-11-30-a-second-save-is-announced-build-gate-reviewer-run-part.md`, filed at 9866c0ed7e52a469fc0caefa5a739b5fff0f464c, sha256 7461804065443f7b64aed0be6146c21438a8f23f5ef10b14e59a805638cd6925.
+4. **The runs.** E-A1 at T, in the second dispatch: red at its not-connected and differs checks, and the run at T stands as A's red run (Amendment 9 item 2). The first dispatch's end at the attach wait is not a run (ADV-2026-11-29-27 item 7). The run at P at 478d2222b947a9d73a23de238bc3d785ec96ce89: green, 15 checks PASS (Amendment 13 item 3).
+5. **The engine suite** at 478d2222b947a9d73a23de238bc3d785ec96ce89, as it ended: 490 passed and 1 failed. The red is the lib test `an_in_flight_query_is_interrupted_not_merely_flagged`, held by the plan's node engine-cancel-test-interrupt-reaches-prepare (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-05-room-on-c-the-red-in-as-engine-suite-is-a-finding-the-warm-up-stands.md`, item 2). A changes nothing under `engine/`.
+6. **The mutations.** M-A1, M-A2, M-A3, M-A5, M-A6 and M-A7 were observed by the build worker at 65981cb71d28694c04d260ab7ff912595185edac (Amendment 5 item 3) and by the reviewer's read part at dab4e9d3b45f487d9e0af2531030104a6dd5b761 (its check 5). M-A4 is not used (§4). The recorded lines matched what the read part saw except the two M-A3 OBSERVED messages, whose pair was applied at 38e9209db45d9b00063b2801381554d57f330fa7 (Amendment 7 item 5). The reviewer's run part reads the six as standing at 478d2222b947a9d73a23de238bc3d785ec96ce89, with no run made again. No `verify-mutation` run is an observation here.
+7. **Class 8: §7, recorded late** (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-09-as-section-7-is-283-of-280-class-8-recorded-late-both-run-parts-filed-as-they-are.md`, items 1 to 3).
+   - The count by §7's second command, `git log --first-parent --no-merges --numstat f64fac32..478d2222 --` over the seven paths: 245 added and 38 deleted, **283 over 7 files, against the ceiling of 280.** Per commit: 6ccd00d0 129/0, 4184d085 96/34, dab4e9d3 16/0, 38e9209d 4/4.
+   - Beside it, the net figure by the first command, `git diff --numstat f64fac32...38e9209d --` over the same paths: 237 added and 30 deleted, 267 (Amendment 8 item 2). It was the count until the merge.
+   - Why they differ: the sum counts a line that one of A's commits added and a later one took out again, once as added and once as deleted; the net figure does not count it. A's last commit of its own is 38e9209d. After it comes the merge alone, whose lines by hand are named apart (item 8). So the count rose at the merge because §7's rule changes its command there.
+   - The overrun was not recorded before the merge. Nobody reckoned the count by the second command before the merge, and the advisor did not ask for it when approving Amendment 9 (the ruling's item 3).
+   - §7 is not edited, and nothing is cut or packed to fit.
+   - The architect's N1, which predicts 267 of 280 with no class 8, is recorded as it stands. Its figure is the net one.
+8. **The merge's lines by hand** (Amendment 9 item 4's §7 bullet; Amendment 10), by `git show --remerge-diff 478d2222 -- frontends/shell/e2e/conditions.mjs frontends/shell/e2e/README.md frontends/shell/MANUAL-WALKTHROUGH.md`: 5 hunks, each inside a conflict. The lines it adds stand at 478d2222 as lines 5, 13, 14, 137, 140, 191 of `frontends/shell/e2e/conditions.mjs`, line 929 of `frontends/shell/e2e/README.md`, and line 2086 of `frontends/shell/MANUAL-WALKTHROUGH.md` (row AF3a).
+   - Lines 14 and 137 of `frontends/shell/e2e/conditions.mjs` equal lines of A's at 38e9209d byte for byte, and stand in the hunks because they sat inside a conflict.
+   - The other six stand in neither parent. They are the joins of Amendment 9 item 4 and Amendment 10, each checked by the narrow read (Amendment 12 item 1).
+   - None of them is in §7's sum (item 7).
+9. **D-2** (the ruling's item 4). For row AF3a, §9's byte check of ADV-2026-11-26-25 item 3's New texts is made against the two sentences of ADV-2026-11-30-01 item 2, and the row's sha256 is Amendment 10 item 2's. For the other five spans, in AD1 and AE2, it is made against ADV-2026-11-26-25 item 3, as before. The reviewer's run part finds each of the five New texts and each of the two sentences once at 478d2222.
+10. **The classes recorded on this form:** class 9, F1 (Amendment 7 item 2); class 2, SP-T1's name (Amendment 7 item 3); class 2, §5's predictions on C-E2's other checks (Amendment 9 item 1); class 8, §7 (item 7).
+11. **The departures.** The reviewer's three in its read part are accepted (ADV-2026-11-27-20 item 6; Amendment 7 item 7) and recorded as the read part discloses them, under its heading "What I did, and departures". The reviewer's run part discloses two small scripts written beside its logs, and that its read part's logs were not in A's log folder, where the brief placed them: the mutation logs there fit the build worker's observations of Amendment 5 item 3. No mutation run was owed, so this changed nothing (its "What I did, and departures").
+12. **Named, not findings.** The architect's N3: E-A1's block sha256 at the branch commits (Amendments 8 item 3 and 11 item 3) is the frozen-text equality check of ADV-2026-11-29-27 item 5 (d) and ADV-2026-11-29-28 item 5, not a test-text pin. Its N4: the raw run logs carry an unmasked profile path, and nothing from them is filed by this amendment.
+13. **The temp folders.** The run at T's three were copied to the local evidence folder, each tree equal by sha256, and removed after the run at P was filed (ADV-2026-11-30-05 item 1). The run at P removed its own after its green.
+14. **CI at 478d2222b947a9d73a23de238bc3d785ec96ce89,** the push runs: Ported notices 46330125762, Product CI — shell 46330125799, each completed with success, read by gh before filing (ADV-2026-11-28-10). With no pull request, no governance workflow has run.
+15. **Next:** the advisor's merge check. A holds PR A's commits through 84de1443 and PR A has no pull request yet, so when A's pull request opens, and its order against PR A's, go to the advisor with it.
+
+## Amendment 16 — 2026-11-30 — the custodian's: ADV-2026-11-30-10 filed: complete as a build; no merge check yet; the pull request opens now as a draft, after PR A's: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-10-a-complete-as-a-build-no-merge-check-yet-pr-as-and-as-pull-requests-open-now-as-drafts.md`. A is complete as a build at 478d2222b947a9d73a23de238bc3d785ec96ce89, and Amendment 15 is its closing amendment (its item 1).
+2. **No merge check now** (its item 2). Against main, A's diff is PR A's and A's together, since A holds PR A's commits through 84de1443. A does not merge before PR A. Its place in the order is unchanged: after PR A, the identity route, text-id and B. Milestone 5's PR B stays behind A.
+3. **The pull request opens now, as a draft, after PR A's** (its item 3), so that the sign-off check and the exposure scan run for it. Its body says first that the branch holds PR A's commits through 84de1443, that the diff against main is both pieces' until PR A is on main and A has taken main in, and which commits are A's own (Amendment 15 item 1). It stays a draft until item 4 below is done. A failure of either check at the draft goes to the advisor, and nothing is pushed for it.
+4. **At A's turn** (its item 4), once PR A and the pieces before A are on main: main is merged in by a worker's merge commit with the reviewer's narrow read, and PR A's branch is not merged again; a conflict at ruled words, or a line made by hand, goes to the advisor before the push; the run at P is made once more at that head, in one start, and the run at T stands; the mutations and the posture stand if the narrow read finds A's own diff and test files unchanged, and otherwise the architect reads the difference; §7 is reckoned again by its second command; one amendment records it all; then the pull request leaves draft and the merge request goes to the advisor.
+5. **Until then A's branch is not touched** (its item 5).
+
+## Amendment 17 — 2026-11-30 — the custodian's: the draft #373 and ADV-2026-11-30-11: references only
+
+*References only. Nothing above is edited.*
+
+1. **The draft** is #373 at 478d2222b947a9d73a23de238bc3d785ec96ce89, opened under ADV-2026-11-30-10 item 3, beside PR A's #372. Both read mergeable CONFLICTING against main, so no pull_request workflow, the sign-off check and the exposure scan among them, has run for either. Their only runs are the earlier push runs.
+2. **The ruling** is ADV-2026-11-30-11 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-11-both-drafts-wait-no-merge-of-main-now-no-manual-dco-run-the-range-scans-in-place-of-the-early-word.md`): both drafts stay open as they are, and nothing is pushed for this. PR A's branch does not take main in now, A's branch stays untouched, and a manual run of `dco.yml` is not used or cited as a check.
+3. **In place of the early word** (the ruling), two reads that are not the checks: the advisor's read by git that no non-merge commit of either branch lacks a sign-off line; and the custodian's run of `profile-path-scan.mjs --range` from main's head 2719d985 to each head, clean for both: PR A's range read 38 commits, 5585 added lines and 19 path names, and A's read 48 commits, 5815 added lines and 19 path names. The checks run on each pull request when its branch takes main in at its turn.
+
 Read the last amendment first.

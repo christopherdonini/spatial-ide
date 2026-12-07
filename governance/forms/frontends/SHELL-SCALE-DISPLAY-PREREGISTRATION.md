@@ -1269,3 +1269,20 @@ A code or test comment that names one gives this form's name with the id (`SHELL
 5. **Next:**
    - the PR body names this commit;
    - the run parts at the port, with E-SCALE last. Each gate reads the correction in its run part. The reviewer observes M2 and M5 again at this head (Amendment 17 item 5).
+
+## Amendment 19 — 2026-11-30 — the custodian's: the E-SCALE series at 56897cb4
+
+*References only. Nothing above is edited.*
+
+1. **The series** at 56897cb477be31fed65a898a38dde8a3b3936de1 is filed at `state/consults/gates/2026-11-30-shell-scale-display-e-scale-series-at-56897cb4-tester-report.md`, sha256 703c5e6314b591f1821fc3f8d2e31b31e4b95001ddecfc526d876039338cf908. By the tester's report: run 1, the layout suite at the head, every step green, E-SCALE among them, after one warm-up and one warm start; run 2, M6 at the head, fails at E-SCALE Z2; run 3, at the P0 commit 1 f9604f29505105b36b563ae435456cf035b36e04, fails at E-SCALE Z1, its first assertion. The fixtures' sha256 are unchanged over the series.
+2. **The device pixel ratio** recorded at run 1 is 1, the record that Amendment 13's item (iv) leaves to the run part.
+3. **Next:** the two run parts (Amendment 18 item 5), each reading this series and the correction; the reviewer observes M2 and M5 again at this head.
+
+## Amendment 20 — 2026-11-30 — the custodian's: the build gate's run parts at 56897cb4
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** at 56897cb477be31fed65a898a38dde8a3b3936de1 is filed at `state/consults/gates/2026-11-30-shell-scale-display-build-gate-architect-run-part.md`, sha256 9c110f1d383a3ef96a5a0e1b476ea80c82db4148bd87723c570543731d41b536, with its gate-log row, PASS WITH NOTES. **The reviewer's run part** is filed at `state/consults/gates/2026-11-30-shell-scale-display-build-gate-reviewer-run-part.md`, sha256 81bd79651c29a50081ae19a836307afb3c848e14bd874dcf78f824edde6bfdf6, with its gate-log row, PASS WITH NOTES. With the read parts of Amendments 15 and 16, they close the build gate at 56897cb4 (Amendment 18 item 5).
+2. **The device pixel ratio.** Both run parts read the record of 1 (Amendment 19 item 2) as deciding that Amendment 13's item (iv) stands, with nothing for the advisor. The architect's N1, Evidence, a note that changes no code, finds that the 1 may be the ratio the suite's earlier viewport calls emulate, not the display's. No later record calls it the display's scaling, and row AI5 stays the check at the human's own scaling.
+3. **The reviewer's D-RP1,** Documentation, words only and the custodian's, is applied to PR 368's body: its five pairs, each once, read back by gh. M2 and M5 were observed again at the head (Amendment 17 item 5); M1, M3 and M4 stand as observed at cbea7d4e.
+4. **Next:** the piece waits for its turn in the merge order, after PR 365, PR A and the identity route, as the PR body's merge line has it; then the closing amendment, with D2's one reference, and the merge request to the advisor.

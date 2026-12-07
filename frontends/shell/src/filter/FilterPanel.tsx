@@ -12,10 +12,13 @@ import type { Filter } from "../skp/types";
 import { predicateTextToFilter } from "./predicateInput";
 
 interface FilterPanelProps {
-  /** `activeFilter` (`App.tsx`) -- the last SUCCESSFULLY applied filter, distinct from whatever text
+  /** `activeFilter` (`App.tsx`) -- the view's filter (the last one an Apply or a card change committed, or the one a reopen restored), distinct from whatever text
    * currently sits in the input (which may be un-applied, or a refused typo the input still shows
-   * per P4 item 4's "input keeps text"). `null` while no filter is applied. */
+   * per P4 item 4's "input keeps text"). `null` while the view holds no filter. The panel shows it as Applied unless `notAppliedToMap` says that no map request carrying it has been issued in this admission. */
   appliedFilter: Filter | null;
+  /** `App.tsx`'s reopen mark: true from a reopen's admission, for the saved filter that `appliedFilter` then holds, until a map request carrying it is issued, a filter change commits or another open is admitted. While it is true and
+   * `appliedFilter` is not null, the panel shows `.filter-not-applied` in place of `.filter-active`. */
+  notAppliedToMap: boolean;
   /** `App.tsx`'s `handleApplyFilter` -- the SAME function the dev-only `queryWithFilter` E2E hook
    * calls (deviation-3 retrofit, "hook and panel drive the identical seam"). */
   onApply: (filter: Filter | null) => Promise<ApplyFilterOutcome>;
@@ -48,7 +51,7 @@ interface FilterPanelProps {
  * **Out of scope, by name** (NEXT-CUT.md's scope fence): visual builder, autocomplete, saved/named
  * filters, "filtered layer" naming, publish/style, any measurement claim.
  */
-export default function FilterPanel({ appliedFilter, onApply, scanState, onCancel }: FilterPanelProps) {
+export default function FilterPanel({ appliedFilter, notAppliedToMap, onApply, scanState, onCancel }: FilterPanelProps) {
   const [predicateText, setPredicateText] = useState("");
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<FormattedRefusal | null>(null);
@@ -124,7 +127,12 @@ export default function FilterPanel({ appliedFilter, onApply, scanState, onCance
         )}
       </div>
 
-      {appliedFilter && <p className="filter-active">Applied: {appliedFilter.predicate}</p>}
+      {appliedFilter &&
+        (notAppliedToMap ? (
+          <p className="filter-not-applied">Saved with the project, not applied to the map: {appliedFilter.predicate}</p>
+        ) : (
+          <p className="filter-active">Applied: {appliedFilter.predicate}</p>
+        ))}
 
       {livenessMessage && (
         <div className="scan-liveness" role="status">

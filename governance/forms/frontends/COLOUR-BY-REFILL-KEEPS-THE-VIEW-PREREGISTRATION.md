@@ -1062,6 +1062,25 @@ Nothing above is edited.
 1. **The security posture's sentence** (ADV-2026-11-30-02 item 6), by the architect's read of this piece's own diff to b6f021ee, is filed at `state/consults/gates/2026-11-30-security-posture-addenda-prs-363-365-366-architect.md` under PR 365: (a) docs/09, changes nothing; (b) ADR-019 and ADR-020, changes nothing; (c) the page's calls, changes nothing. It is no gate verdict and takes no gate-log row.
 2. **The order** stays as Amendment 11 item 4 gives it: this branch takes main in after PR 363 is merged.
 
+## Amendment 13 — 2026-11-30 — the custodian's: ADV-2026-11-30-08, the merge of main at 129fe697 and its narrow read: references and hashes only
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-30-08 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-08-pr-363-hold-for-the-humans-word-the-draft-adv-2026-11-30-07-pr-365-takes-main-in-now.md`), item 4: while PR 363 waits for the human, this branch takes main in now, and the series of ADV-2026-11-30-02 item 2 runs at that head, H1, at the port in its turn. It changes the order of Amendment 12 item 2.
+2. **The merge commit** is 129fe6979ce5e0a4c3165e5a298c8ba87b4af436 on cut/colour-by-refill-keeps-the-view, H1. Its first parent is b6f021eed77418d05cb726f3f26103c2556e0a2b and its second is main at 02ea3e0a12d67663cd51f3d616edb7bf87ae8399. No conflict. The worker's report is filed at `state/consults/2026-11-30-colour-by-refill-keeps-the-view-merge-in-129fe697-worker-report.md`.
+3. **The reviewer's narrow read** is filed at `state/consults/gates/2026-11-30-colour-by-refill-keeps-the-view-merge-in-129fe697-reviewer-narrow-read.md`: PASS. The piece's own hunks are byte-identical to those of its diff at b6f021eed77418d05cb726f3f26103c2556e0a2b; main's side reaches the suites' paths through frontends/shell/src/admission/admitDataset.ts, frontends/shell/src/project/openProject.ts and kernel/src/project/mod.rs, not through the piece's lines. It is no gate verdict and takes no gate-log row.
+4. **The push runs** at H1, by gh at this filing: 46346552720 (Governance CI — plan, queue, site, success), 46346552732 (Product CI — shell, success), 46346552625 (Product CI — Rust workspace, in_progress), 46346552737 (Exposure scan, success), 46346552608 (Ported notices, success), 46346552606 (DCO sign-off, success), 46346552691 (Rust fmt, success), 46346549463 (Product CI — shell, success), 46346549427 (Product CI — Rust workspace, in_progress), 46346549475 (Ported notices, success), 46346549395 (Governance CI — plan, queue, site, success), 46346549447 (Rust fmt, success). The series starts only when every one of them has ended success.
+5. **When PR 363 is merged** (ADV-2026-11-30-08 item 4), this branch takes main in once more. That merge's narrow read says whether any file outside state/, governance/ and site/ differs between H1 and the new head. If none differs, the series at H1 is the final candidate's, and the closing amendment gives both heads and says so. If any differs, or if the human does not approve PR 363 as it is, it goes to the advisor.
+6. **Next:** the series at H1 at the port, after PR A's base and head series.
+
+## Amendment 14 — 2026-11-30 — the custodian's: the series at H1: references only
+
+*References only. Nothing above is edited.*
+
+1. **The series at H1,** 129fe6979ce5e0a4c3165e5a298c8ba87b4af436, is filed at `state/consults/gates/2026-11-30-colour-by-refill-keeps-the-view-series-at-h1-129fe697-tester-report.md`, sha256 79ab078294458c4c0313b1c6bdbcea735dbc6db0828fb9b01898a5b19c9cc5fd: SERIES GREEN. vitest exited 0 (128 test files, 1618 tests passed); the bundle viewer's, the shell's and the measure build exited 0; `open-fills-fit-view` on the measure build, `colour`, `attributes`, `filter-panel`, `reopen` and `regression` each ran once to its end with exit 0, with no warm-up; the fixtures were byte-identical before and after.
+2. **What it stands for** is ADV-2026-11-30-08 item 4 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-08-pr-363-hold-for-the-humans-word-the-draft-adv-2026-11-30-07-pr-365-takes-main-in-now.md`): after PR 363 is merged, this branch takes main in once more, and the narrow read of that merge says whether any file outside `state/`, `governance/` and `site/` differs between H1 and the new head. If none differs, this is §4's series at the final candidate, as ADV-2026-11-30-02 item 2 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-02-pr-365s-final-candidate-is-not-b6f021ee-the-series-runs-once-more-after-pr-363s-merge-and-a-merge-of-main.md`) asks; if any differs, it goes to the advisor. The closing amendment gives both heads.
+3. **Next:** PR 363 waits for the human's word on ADV-2026-11-30-07; this piece waits behind it.
+
 Read the last amendment first.
 
 Nothing above is edited.

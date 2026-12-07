@@ -611,3 +611,16 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 3 — 2026-12-04 — the custodian's: merged; main's runs; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 360 is merged at its head `2d0c6d36fedaf49fba1a638c690bd9a0d6499f29` by the merge commit `03f1779e1ee9acfa9b9d0b77527526c34c7c3d2e`, at 2026-11-29T15:58:40Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-360-2d0c6d36feda.md`.
+2. **Main's runs at the merge commit,** read by gh at the filing (2026-12-04T08:54:13Z), each completed success: Exposure scan 46281384167; Governance CI — plan, queue, site 46281384124; Pages — plan, site, deploy 46281384134; Ported notices 46281384140; Product CI — Rust workspace 46281384181; Product CI — shell 46281384133; Rust fmt 46281384146.
+3. **The closing records,** by literal paths, as logged in the hold note (date -u): the worktree C:/dev/wt/gclose, removed at 2026-11-27T12:42:51Z, its branch `cut/describe-failed-close` kept; the build output D:/wt-targets/gclose/debug, removed by 2026-11-30T23:39:32Z; the folder D:/wt-targets/gclose itself, removed at 2026-12-04T08:52:53Z. The data folder D:/wt-data/gclose is kept for now: it holds a reparse point, and its removal goes to the advisor in the daily batch.
+4. **The node is done** in PLAN.yaml, with evidence `{pr: 360}` and its done date 2026-11-29, the merge's. These records come five days after the merge: the series at the port came first.
+
+Read the last amendment first.
+
+Nothing above is edited.

@@ -21,8 +21,12 @@
 //! - **No throughput claim, and nothing here may cite ADR-012** (its open risk 3). Byte totals and
 //!   durations are recorded separately and deliberately not divided.
 //! - **No transport conclusion.** One adapter is exercised. That is not a comparison.
-//! - Both ends run in **one process**, so a producer-side observation and a client-side one are on
-//!   the **same clock**: no clock-relation bound is needed, and none is claimed. That is the reason
+//! - Both ends run in **one process**. Cancellation is **scored on ADR-018's pair**, read from the
+//!   engine trace (`spatial_engine::trace`): `CANCELLATION_REQUESTED` (`cancel_requested`) to
+//!   `PRODUCER_CANCELLED` (`cancel_observed`), two offsets from one trace's single `Instant`
+//!   origin. The client's `Instant` before the CANCEL send to the adapter's `Instant` when it
+//!   parses the frame is **reported beside it with no budget**; it is not ADR-018's interval. No
+//!   clock-relation bound is needed for either, and none is claimed. That is the reason
 //!   cancellation is measured here rather than in the browser.
 //!
 //! ## Scope carried by every figure below
@@ -40,6 +44,7 @@ use spatial_data_plane::server::DataPlaneConfig;
 use spatial_data_plane::session::SUBPROTOCOL;
 use spatial_data_plane::{wire, RunningDataPlane};
 use spatial_engine::fixture::{write_geoparquet, FixtureFacts, FixtureSpec};
+use spatial_engine::trace::{self, Trace, TraceKey};
 use spatial_kernel::{Catalog, EngineSourceFactory, StreamParams, OPERATION};
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::Message;
@@ -270,6 +275,92 @@ fn json_f64s(v: &[f64]) -> String {
 
 fn json_u64s(v: &[u64]) -> String {
     let body: Vec<String> = v.iter().map(|x| x.to_string()).collect();
+    format!("[{}]", body.join(", "))
+}
+
+// ---------------------------------------------------------------------------------------------
+// ADR-018's pair, read from the engine trace (`spatial_engine::trace`, read and not changed)
+// ---------------------------------------------------------------------------------------------
+
+/// The wait for a trial's `PRODUCER_FINISHED` checks once, then once a second, until
+/// `RECV_DEADLINE` has passed. The wait enters no figure: the pair, the quiescent interval and the
+/// drop count are read from the trace once `PRODUCER_FINISHED`, the trial's last stamp, is in
+/// it, and the trial's other figures are taken before the wait. It adds at most about a second per
+/// trial after the producer finishes, and so lengthens the idle time before the next trial; that
+/// effect is not measured. Past `RECV_DEADLINE` the run fails and names the wait.
+const TRACE_POLL: Duration = Duration::from_secs(1);
+
+/// One cancellation trial, read from its own trace once the producer has finished.
+struct TracedCancel {
+    /// ADR-018's scored interval, `CANCELLATION_REQUESTED` to `PRODUCER_CANCELLED`, in ms. `None`
+    /// when either end is absent or the pair runs backwards (`Trace::segment_ms`).
+    observed_ms: Option<f64>,
+    /// `CANCELLATION_REQUESTED` to `PRODUCER_FINISHED`, the quiescent instant, in ms. Reported
+    /// beside the pair with no budget (ADR-018 item 2).
+    quiescent_ms: Option<f64>,
+    /// Records the trace's ceiling refused (`Trace::dropped`). A trial with any is not scored.
+    dropped: u64,
+}
+
+impl TracedCancel {
+    /// The scored figure, or `None` when the pair is not derivable from this trial's trace.
+    fn scored(&self) -> Option<f64> {
+        if self.dropped == 0 {
+            self.observed_ms
+        } else {
+            None
+        }
+    }
+}
+
+/// Starts one trial's trace. This binary holds one test and no product code starts a trace, so a
+/// refusal is a defect and fails by name.
+fn start_trace(case: &str, trial: usize) -> trace::TraceGuard {
+    trace::start(TraceKey {
+        dataset: DATASET.to_string(),
+        label: format!("slice-budgets-cancel-{case}-{trial}"),
+        ..Default::default()
+    })
+    .unwrap_or_else(|| panic!("{case} trial {trial}: another trace is running in this process"))
+}
+
+/// Waits until the producer has stamped `PRODUCER_FINISHED`, its last stamp, so that every stamp
+/// of this trial is in its trace and none can land in the next trial's; then reads the trial.
+/// Bounded by `RECV_DEADLINE`: past it the run fails and names the wait.
+async fn read_traced_cancel(tr: &Trace, case: &str, trial: usize) -> TracedCancel {
+    let deadline = Instant::now() + RECV_DEADLINE;
+    while tr.first(trace::PRODUCER_FINISHED).is_none() {
+        assert!(
+            Instant::now() < deadline,
+            "{case} trial {trial}: no PRODUCER_FINISHED in the trace within {RECV_DEADLINE:?} of the terminal"
+        );
+        tokio::time::sleep(TRACE_POLL).await;
+    }
+    TracedCancel {
+        observed_ms: tr.segment_ms(trace::CANCELLATION_REQUESTED, trace::PRODUCER_CANCELLED),
+        quiescent_ms: tr.segment_ms(trace::CANCELLATION_REQUESTED, trace::PRODUCER_FINISHED),
+        dropped: tr.dropped(),
+    }
+}
+
+/// A case's scored samples, and how many of its trials had no derivable pair.
+fn case_scores(trials: &[TracedCancel]) -> (Vec<f64>, usize) {
+    let scored: Vec<f64> = trials.iter().filter_map(TracedCancel::scored).collect();
+    let underivable = trials.len() - scored.len();
+    (scored, underivable)
+}
+
+/// p50, p95, min and max over a sorted, non-empty sample (`pct`'s nearest rank).
+fn summary(s: &[f64]) -> [f64; 4] {
+    [pct(s, 0.50), pct(s, 0.95), s[0], s[s.len() - 1]]
+}
+
+fn json_opt(x: Option<f64>) -> String {
+    x.map_or_else(|| "null".to_string(), |x| format!("{x:.3}"))
+}
+
+fn json_opt_f64s(v: &[Option<f64>]) -> String {
+    let body: Vec<String> = v.iter().map(|x| json_opt(*x)).collect();
     format!("[{}]", body.join(", "))
 }
 
@@ -538,14 +629,20 @@ async fn measure_the_slice_against_docs_08() {
     // ---- Cancellation, case 1: mid-stream ----------------------------------------------------
     //
     // Generous credit, so the producer is genuinely in flight — generating, framing and writing —
-    // when the CANCEL frame arrives. Latency is the producer's own `Instant`, stamped inside the
-    // adapter the moment it parses the frame, minus the client's `Instant` taken immediately
-    // before the send. Both ends are in this process, so those are the same clock: **no
-    // clock-relation bound is needed and none is claimed.**
-    let mut mid_latency = Vec::new();
+    // when the CANCEL frame arrives. **Scored on ADR-018's pair, read from this trial's engine
+    // trace:** `CANCELLATION_REQUESTED`, stamped inside `CancelToken::cancel` when the adapter
+    // cancels the source on parsing the frame, to `PRODUCER_CANCELLED`, stamped by the producer
+    // when it reads the flag. **Reported beside it with no budget:** the client's `Instant`
+    // immediately before the send to the adapter's own `Instant` when it parses the frame (not
+    // ADR-018's pair), and `CANCELLATION_REQUESTED` to `PRODUCER_FINISHED`, the quiescent instant.
+    // One trace per trial: started before the connection, read once the producer has finished,
+    // and dropped before the next trial.
+    let mut mid_traced = Vec::new();
+    let mut mid_client_to_adapter = Vec::new();
     let mut mid_after = Vec::new();
     let mut mid_to_terminal = Vec::new();
     for trial in 0..CANCEL_TRIALS {
+        let guard = start_trace("mid", trial);
         let mut c = connect(&dp).await;
         start(&mut c, params(None)).await;
         grant(&mut c, 100_000).await;
@@ -566,22 +663,27 @@ async fn measure_the_slice_against_docs_08() {
         assert_eq!(col.terminal, Some(wire::TERM_CANCELLED), "trial {trial}");
         let states = dp.registry.snapshot();
         let s = states.last().expect("stream");
-        let observed = s.observed_at().expect("the producer observed the cancel");
-        mid_latency.push(observed.duration_since(sent_at).as_secs_f64() * 1000.0);
+        let parsed = s.observed_at().expect("the adapter parsed the cancel");
+        mid_client_to_adapter.push(parsed.duration_since(sent_at).as_secs_f64() * 1000.0);
         mid_after.push(s.batches_after_cancel());
         mid_to_terminal.push(to_terminal);
         c.close(None).await.ok();
+        mid_traced.push(read_traced_cancel(&guard.trace(), "mid-stream", trial).await);
+        drop(guard);
     }
 
     // ---- Cancellation, case 2: before the first batch ----------------------------------------
     //
     // The case a flag polled between batches cannot serve. No credit is granted, so nothing is
     // ever delivered; the query is running when the CANCEL arrives. docs/08's budget says "any
-    // operation", and an operation that has produced nothing is one of them.
-    let mut early_latency = Vec::new();
+    // operation", and an operation that has produced nothing is one of them. Scored, reported and
+    // traced as case 1.
+    let mut early_traced = Vec::new();
+    let mut early_client_to_adapter = Vec::new();
     let mut early_after = Vec::new();
     let mut early_to_terminal = Vec::new();
     for trial in 0..CANCEL_TRIALS {
+        let guard = start_trace("early", trial);
         let mut c = connect(&dp).await;
         start(&mut c, params(None)).await;
         tokio::time::sleep(Duration::from_millis(50)).await;
@@ -597,11 +699,13 @@ async fn measure_the_slice_against_docs_08() {
         assert_eq!(col.terminal, Some(wire::TERM_CANCELLED), "trial {trial}");
         let states = dp.registry.snapshot();
         let s = states.last().expect("stream");
-        let observed = s.observed_at().expect("the producer observed the cancel");
-        early_latency.push(observed.duration_since(sent_at).as_secs_f64() * 1000.0);
+        let parsed = s.observed_at().expect("the adapter parsed the cancel");
+        early_client_to_adapter.push(parsed.duration_since(sent_at).as_secs_f64() * 1000.0);
         early_after.push(s.batches_after_cancel());
         early_to_terminal.push(to_terminal);
         c.close(None).await.ok();
+        early_traced.push(read_traced_cancel(&guard.trace(), "before-first-batch", trial).await);
+        drop(guard);
     }
 
     let canary_mid = Canary::take("mid — after 60 cancel trials");
@@ -691,8 +795,15 @@ async fn measure_the_slice_against_docs_08() {
     //
     // Asserted, not merely recorded: a future run that regresses past a docs/08 budget must fail
     // loudly rather than be absorbed into a new number.
-    let mid_sorted = sorted(&mid_latency);
-    let early_sorted = sorted(&early_latency);
+    // ADR-018 item 2's pair carries the verdict. A case with any trial whose pair is not
+    // derivable gets no p50 and no p95 (OP1 of this harness's form, as ruled): it is not scored,
+    // which is neither a missed budget nor a regression, and it is kept out of `misses`.
+    let (mid_scored, mid_underivable) = case_scores(&mid_traced);
+    let (early_scored, early_underivable) = case_scores(&early_traced);
+    let mid_sum = (mid_underivable == 0).then(|| summary(&sorted(&mid_scored)));
+    let early_sum = (early_underivable == 0).then(|| summary(&sorted(&early_scored)));
+    let mid_ca_sorted = sorted(&mid_client_to_adapter);
+    let early_ca_sorted = sorted(&early_client_to_adapter);
     let resident_bound =
         (spatial_data_plane::MAX_INFLIGHT_BATCHES + 1) * spatial_data_plane::MAX_FRAME_BYTES;
     let worst_resident = *peak_resident.iter().max().unwrap() as usize;
@@ -713,7 +824,7 @@ async fn measure_the_slice_against_docs_08() {
   "free_disk_bytes": {{ "before": {free_before}, "after": {free_after} }},
   "comparison_scope": "within-session only (bake-off README §21 Q1 / §22.1). No figure here may be compared with any number from any earlier session or any bake-off phase.",
   "throughput_claim": "none. Byte totals and durations are recorded separately and deliberately not divided; ADR-012 open risk 3 forbids a throughput claim citing it, and no transport conclusion is drawn here.",
-  "clock_note": "both ends run in this process, so producer-side and client-side instants are the same clock: no clock-relation bound is needed and none is claimed",
+  "clock_note": "both ends run in this process. The scored pair is two offsets from one trace's single Instant origin; the reported client-to-adapter figure is two Instants of this process. No clock-relation bound is needed and none is claimed",
   "canary": {{
     "instrument": "fixed transport-insensitive integer loop; touches no socket and no database",
     "short_iterations": {canary_short_iters},
@@ -737,25 +848,37 @@ async fn measure_the_slice_against_docs_08() {
     "shape": "irregular polygons, per-feature vertex counts vary, every 7th carries an interior ring"
   }},
   "cancellation": {{
-    "budget": "docs/08 — cancellation acknowledged < 100 ms, any operation",
-    "measured": "producer-side: the adapter's own Instant at the moment it parses the CANCEL frame, minus the client's Instant immediately before the send",
+    "budget": "docs/08 — cancellation acknowledged < 100 ms, any operation, scored as ADR-018 defines it",
+    "scored": "ADR-018's pair, read from one engine trace per trial: CANCELLATION_REQUESTED (cancel_requested, stamped inside CancelToken::cancel when the adapter cancels the source) to PRODUCER_CANCELLED (cancel_observed, stamped by the producer); both are offsets from the trace's single Instant origin, read after the producer stamped PRODUCER_FINISHED",
+    "reported_no_budget": "client_to_adapter: the adapter's own Instant when it parses the CANCEL frame minus the client's Instant immediately before the send; this is the interval of kernel/RESULTS.md's earlier cancellation rows and not ADR-018's pair. requested_to_finished: CANCELLATION_REQUESTED to PRODUCER_FINISHED, the quiescent instant",
+    "underivable_rule": "a trial whose pair is absent or runs backwards, or whose trace dropped records, is not derivable; a case with any such trial has no p50 or p95 (null) and is not scored: it has no verdict and is neither a missed budget nor a regression; verdict_note names it under NOT SCORED, apart from REGRESSION, and the run fails by name as NOT SCORED",
     "trials_per_case": {trials},
     "percentile_method": "nearest rank over the sorted samples (sort and index), raw samples included",
     "mid_stream": {{
-      "p50_ms": {mid_p50:.3}, "p95_ms": {mid_p95:.3},
-      "min_ms": {mid_min:.3}, "max_ms": {mid_max:.3},
+      "pair_p50_ms": {mid_p50}, "pair_p95_ms": {mid_p95},
+      "pair_min_ms": {mid_min}, "pair_max_ms": {mid_max},
+      "pair_underivable_trials": {mid_underivable},
+      "pair_samples_ms": {mid_pair_samples},
+      "trace_dropped_records": {mid_dropped},
+      "requested_to_finished_samples_ms": {mid_quiescent_samples},
+      "client_to_adapter_p50_ms": {mid_ca_p50:.3}, "client_to_adapter_p95_ms": {mid_ca_p95:.3},
+      "client_to_adapter_samples_ms": {mid_ca_samples},
       "batches_generated_after_cancel_max": {mid_after_max},
       "cancel_to_terminal_p50_ms": {mid_term_p50:.3}, "cancel_to_terminal_p95_ms": {mid_term_p95:.3},
-      "samples_ms": {mid_samples},
       "batches_after_cancel": {mid_after_samples}
     }},
     "before_first_batch": {{
       "note": "no credit granted, so nothing was ever delivered; the query is running when the CANCEL arrives. This is the case a flag polled between batches cannot serve.",
-      "p50_ms": {early_p50:.3}, "p95_ms": {early_p95:.3},
-      "min_ms": {early_min:.3}, "max_ms": {early_max:.3},
+      "pair_p50_ms": {early_p50}, "pair_p95_ms": {early_p95},
+      "pair_min_ms": {early_min}, "pair_max_ms": {early_max},
+      "pair_underivable_trials": {early_underivable},
+      "pair_samples_ms": {early_pair_samples},
+      "trace_dropped_records": {early_dropped},
+      "requested_to_finished_samples_ms": {early_quiescent_samples},
+      "client_to_adapter_p50_ms": {early_ca_p50:.3}, "client_to_adapter_p95_ms": {early_ca_p95:.3},
+      "client_to_adapter_samples_ms": {early_ca_samples},
       "batches_generated_after_cancel_max": {early_after_max},
       "cancel_to_terminal_p50_ms": {early_term_p50:.3}, "cancel_to_terminal_p95_ms": {early_term_p95:.3},
-      "samples_ms": {early_samples},
       "batches_after_cancel": {early_after_samples}
     }}
   }},
@@ -827,23 +950,35 @@ async fn measure_the_slice_against_docs_08() {
             vmax = facts.max_vertices_per_feature,
             fixture_build_ms = fixture_build_ms,
             trials = CANCEL_TRIALS,
-            mid_p50 = pct(&mid_sorted, 0.50),
-            mid_p95 = pct(&mid_sorted, 0.95),
-            mid_min = mid_sorted[0],
-            mid_max = mid_sorted[mid_sorted.len() - 1],
+            mid_p50 = json_opt(mid_sum.map(|s| s[0])),
+            mid_p95 = json_opt(mid_sum.map(|s| s[1])),
+            mid_min = json_opt(mid_sum.map(|s| s[2])),
+            mid_max = json_opt(mid_sum.map(|s| s[3])),
+            mid_underivable = mid_underivable,
+            mid_pair_samples = json_opt_f64s(&mid_traced.iter().map(TracedCancel::scored).collect::<Vec<_>>()),
+            mid_dropped = json_u64s(&mid_traced.iter().map(|t| t.dropped).collect::<Vec<_>>()),
+            mid_quiescent_samples = json_opt_f64s(&mid_traced.iter().map(|t| t.quiescent_ms).collect::<Vec<_>>()),
+            mid_ca_p50 = pct(&mid_ca_sorted, 0.50),
+            mid_ca_p95 = pct(&mid_ca_sorted, 0.95),
+            mid_ca_samples = json_f64s(&mid_client_to_adapter),
             mid_after_max = mid_after.iter().max().unwrap(),
             mid_term_p50 = pct(&sorted(&mid_to_terminal), 0.50),
             mid_term_p95 = pct(&sorted(&mid_to_terminal), 0.95),
-            mid_samples = json_f64s(&mid_latency),
             mid_after_samples = json_u64s(&mid_after),
-            early_p50 = pct(&early_sorted, 0.50),
-            early_p95 = pct(&early_sorted, 0.95),
-            early_min = early_sorted[0],
-            early_max = early_sorted[early_sorted.len() - 1],
+            early_p50 = json_opt(early_sum.map(|s| s[0])),
+            early_p95 = json_opt(early_sum.map(|s| s[1])),
+            early_min = json_opt(early_sum.map(|s| s[2])),
+            early_max = json_opt(early_sum.map(|s| s[3])),
+            early_underivable = early_underivable,
+            early_pair_samples = json_opt_f64s(&early_traced.iter().map(TracedCancel::scored).collect::<Vec<_>>()),
+            early_dropped = json_u64s(&early_traced.iter().map(|t| t.dropped).collect::<Vec<_>>()),
+            early_quiescent_samples = json_opt_f64s(&early_traced.iter().map(|t| t.quiescent_ms).collect::<Vec<_>>()),
+            early_ca_p50 = pct(&early_ca_sorted, 0.50),
+            early_ca_p95 = pct(&early_ca_sorted, 0.95),
+            early_ca_samples = json_f64s(&early_client_to_adapter),
             early_after_max = early_after.iter().max().unwrap(),
             early_term_p50 = pct(&sorted(&early_to_terminal), 0.50),
             early_term_p95 = pct(&sorted(&early_to_terminal), 0.95),
-            early_samples = json_f64s(&early_latency),
             early_after_samples = json_u64s(&early_after),
             runs = STREAM_RUNS,
             fb_p50 = pct(&sorted(&first_batch), 0.50),
@@ -892,17 +1027,23 @@ async fn measure_the_slice_against_docs_08() {
     // panic meant nobody went looking. An artifact that cannot tell you whether its own run passed
     // is the kind of evidence this project spent three bake-off phases learning to distrust.
     let mut misses: Vec<String> = Vec::new();
-    if pct(&mid_sorted, 0.95) >= 100.0 {
-        misses.push(format!(
-            "mid-stream cancel p95 {:.3} ms >= 100 ms",
-            pct(&mid_sorted, 0.95)
-        ));
-    }
-    if pct(&early_sorted, 0.95) >= 100.0 {
-        misses.push(format!(
-            "cancel-before-first p95 {:.3} ms >= 100 ms",
-            pct(&early_sorted, 0.95)
-        ));
+    // A case with no derivable pair is not scored: no p95, so no verdict (ADR-018's clarification
+    // under item 6 makes a failed p95 MISSED). It goes into `not_scored`, never into `misses`.
+    let mut not_scored: Vec<String> = Vec::new();
+    for (case, underivable, sum) in [
+        ("mid-stream", mid_underivable, mid_sum),
+        ("cancel-before-first", early_underivable, early_sum),
+    ] {
+        match sum {
+            None => not_scored.push(format!(
+                "{case}: ADR-018's pair not derivable in {underivable} of {CANCEL_TRIALS} trials, so no p50 or p95"
+            )),
+            Some(s) if s[1] >= 100.0 => misses.push(format!(
+                "{case} cancel p95 {:.3} ms >= 100 ms on ADR-018's pair",
+                s[1]
+            )),
+            Some(_) => {}
+        }
     }
     if *mid_after.iter().max().unwrap() > 1 || *early_after.iter().max().unwrap() > 1 {
         misses.push("more than one batch generated after cancellation was observed".to_string());
@@ -912,24 +1053,61 @@ async fn measure_the_slice_against_docs_08() {
             "producer-resident peak {worst_resident} B exceeded the declared bound {resident_bound} B"
         ));
     }
-    write_artifact(&if misses.is_empty() {
-        "all hard gates met; see RESULTS.md for the per-row verdicts".to_string()
+    // The artifact keeps the two apart: a missed hard gate under REGRESSION, a case with no p95
+    // under NOT SCORED, which is not a missed budget and not a regression.
+    let mut verdict_parts: Vec<String> = Vec::new();
+    if !misses.is_empty() {
+        verdict_parts.push(format!(
+            "REGRESSION - hard gates missed: {}",
+            misses.join("; ")
+        ));
+    }
+    if !not_scored.is_empty() {
+        verdict_parts.push(format!(
+            "NOT SCORED - no p50 or p95, not a missed budget and not a regression: {}",
+            not_scored.join("; ")
+        ));
+    }
+    write_artifact(&if verdict_parts.is_empty() {
+        "all hard gates met; no docs/08 row's verdict is given by this run".to_string()
     } else {
-        format!("REGRESSION - hard gates missed: {}", misses.join("; "))
+        verdict_parts.join(" | ")
     });
 
-    println!(
-        "cancel mid-stream   p50 {:.3} ms  p95 {:.3} ms  (n={CANCEL_TRIALS}, max batches after cancel {})",
-        pct(&mid_sorted, 0.50),
-        pct(&mid_sorted, 0.95),
-        mid_after.iter().max().unwrap()
-    );
-    println!(
-        "cancel before first p50 {:.3} ms  p95 {:.3} ms  (n={CANCEL_TRIALS}, max batches after cancel {})",
-        pct(&early_sorted, 0.50),
-        pct(&early_sorted, 0.95),
-        early_after.iter().max().unwrap()
-    );
+    for (case, underivable, sum, ca, after) in [
+        (
+            "cancel mid-stream  ",
+            mid_underivable,
+            mid_sum,
+            &mid_ca_sorted,
+            &mid_after,
+        ),
+        (
+            "cancel before first",
+            early_underivable,
+            early_sum,
+            &early_ca_sorted,
+            &early_after,
+        ),
+    ] {
+        match sum {
+            Some(s) => println!(
+                "{case} pair p50 {:.3} ms  p95 {:.3} ms  max {:.3} ms  (n={CANCEL_TRIALS}, max batches after cancel {})",
+                s[0],
+                s[1],
+                s[3],
+                after.iter().max().unwrap()
+            ),
+            None => println!(
+                "{case} pair not derivable in {underivable} of {CANCEL_TRIALS} trials: no p50 or p95"
+            ),
+        }
+        println!(
+            "{case} reported, no budget: client to adapter p50 {:.3} ms  p95 {:.3} ms",
+            pct(ca, 0.50),
+            pct(ca, 0.95)
+        );
+    }
     println!(
         "first batch p50 {:.1} ms / total p50 {:.1} ms  (n={STREAM_RUNS})",
         pct(&sorted(&first_batch), 0.50),
@@ -940,17 +1118,21 @@ async fn measure_the_slice_against_docs_08() {
         worst_resident, resident_bound, peak_private
     );
 
-    // docs/08: cancellation acknowledged < 100 ms, any operation.
-    assert!(
-        pct(&mid_sorted, 0.95) < 100.0,
-        "REGRESSION: mid-stream cancel p95 {:.3} ms exceeds the docs/08 100 ms budget",
-        pct(&mid_sorted, 0.95)
-    );
-    assert!(
-        pct(&early_sorted, 0.95) < 100.0,
-        "REGRESSION: cancel-before-first-batch p95 {:.3} ms exceeds the docs/08 100 ms budget",
-        pct(&early_sorted, 0.95)
-    );
+    // docs/08: cancellation < 100 ms, any operation, scored on ADR-018's pair at p95. A case that
+    // is not scored has no p95 and is not asserted here; it fails by name below, after the other
+    // hard gates, as NOT SCORED.
+    for (case, sum) in [
+        ("mid-stream", mid_sum),
+        ("cancel-before-first-batch", early_sum),
+    ] {
+        if let Some(s) = sum {
+            assert!(
+                s[1] < 100.0,
+                "REGRESSION: {case} cancel p95 {:.3} ms on ADR-018's pair exceeds the docs/08 100 ms budget",
+                s[1]
+            );
+        }
+    }
     assert!(
         *mid_after.iter().max().unwrap() <= 1 && *early_after.iter().max().unwrap() <= 1,
         "REGRESSION: more than one batch generated after cancellation was observed"
@@ -958,5 +1140,14 @@ async fn measure_the_slice_against_docs_08() {
     assert!(
         worst_resident <= resident_bound,
         "REGRESSION: producer-resident peak {worst_resident} exceeded the declared bound {resident_bound}"
+    );
+
+    // Not scored is not missed: a case with no derivable pair has no p95 and so no verdict. The
+    // run still fails, by name and after every hard gate above, so that a green run is never read
+    // as a budget met (OP1 of this harness's form, as ruled).
+    assert!(
+        not_scored.is_empty(),
+        "NOT SCORED - not a missed budget: {}",
+        not_scored.join("; ")
     );
 }

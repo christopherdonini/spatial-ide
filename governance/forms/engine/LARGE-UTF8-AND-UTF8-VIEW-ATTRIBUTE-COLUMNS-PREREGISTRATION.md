@@ -819,3 +819,27 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 7 — 2026-12-07 — the closing amendment of the merge-in at d1298e65 (ADV-2026-12-05-58): references and hashes only
+
+*Written by the custodian. References and hashes only. Nothing above is edited.*
+
+1. **The merge-in.** Main 4c949646322a764027067607f58af2e5a981dc32, PR 367's merge, was merged in at d1298e65eb25347bb003fbb1bc8a615e90567cec over a30f5fe866ada34a5397a2f7b60a41f852067cc2 by one merge commit (ADV-2026-12-05-30 item 4; ADV-2026-12-05-57 item 3).
+   - One file conflicted, `engine/README.md`, in the owner's index line that begins `- **Last verified at:**`. The line keeps the base, then the piece's span, then main's, as ADV-2026-12-05-58 item 3 lets stand.
+   - The worker's report: `state/consults/2026-12-05-large-utf8-and-utf8-view-attribute-columns-main-in-at-d1298e65-worker-report.md`. Its three departures are in the ledger, and nothing follows from them (the same item).
+2. **The narrow read of the merge-in:** `state/consults/gates/2026-12-05-large-utf8-main-in-narrow-read-at-d1298e65-reviewer.md` (filed at 16b7749fae6e7e7a17e3344a6d900e9f5e5fc1a8; sha256 d14072b8bef4f13a4b26d95fb3378b3a8d6acc04ac967d83d184e0fa5498bcf8). It HOLDS. It has no gate-log row.
+3. **U2, run again once at d1298e65** (ADV-2026-12-05-58 item 1): `state/consults/2026-12-06-large-utf8-and-utf8-view-attribute-columns-u2-run-again-at-d1298e65-tester-report.md` (filed at 02405a3bea7b0ac266b303768bc57cdf5d506d9c). Its first sentence, copied by script: «U2: AS FILED at d1298e65.» That is the expected outcome of item 1.
+4. **Not run again** (ADV-2026-12-05-58 item 2): P0, the mutations M1 to M4 and M1b, P1 and P2; the suites of the earlier heads; the words workers' checks; and U1.
+5. **N2** (ADV-2026-12-05-58 item 5).
+   - §9's Suites line names one series report at the final candidate (ADV-2026-11-16-06 item 2 (d), filed under `state/directives/2026-11-16-advisor-ruling-adv-2026-11-16-06-…`).
+   - No record holds it because none was made: no record shows a series for this piece dispatched, waived or ruled.
+   - The suites' runs on record are the build worker's, `state/consults/2026-11-23-large-utf8-and-utf8-view-attribute-columns-worker-report.md`, and the reviewer's build gate at b035ccb3, `state/consults/gates/2026-11-23-large-utf8-and-utf8-view-attribute-columns-build-gate-reviewer.md` (gate-log row 887). Each gives `cargo test --locked -p spatial-engine` and `cargo test --locked -p spatial-kernel` rc 0. At d1298e65 there are the pull request's checks (item 6).
+6. **The checks at d1298e65:** 20, each SUCCESS (gh pr view, read by the script that appends this amendment, at main 941ae783b1a2ec44ce10234948025f424a7bb0f7). GitHub gives the pull request as MERGEABLE and CLEAN.
+   - None of the piece's 7 paths changed on main between 4c949646 and 941ae783 (git diff --name-only, by the same script).
+   - So it does not take main in again (ADV-2026-12-05-58 item 6).
+7. **The body** is brought to the head.
+8. **The merge** comes after the advisor's merge check (ADV-2026-12-07-18 item 20). It is made by a merge commit (§9), and it does not go into `release/v0.2`.
+
+Read the last amendment first.
+
+Nothing above is edited.

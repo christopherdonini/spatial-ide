@@ -38,12 +38,14 @@ use spatial_engine::cancel::CancelToken;
 use spatial_engine::dataset::Dataset;
 use spatial_engine::error::EngineError;
 use spatial_engine::fixture::{write_geoparquet, CoordinateDomain, CrsMode, FixtureSpec};
+use spatial_engine::identity::IdentityDeclaration;
 use spatial_engine::lod::{
     LodTierKey, TierBatch, TierBuildProgress, TierMiss, TierSet, LOD_BUILD_WORKERS,
     LOD_BUILD_WORKERS_ARM_S, LOD_CRS_NOT_LINEAR, LOD_CRS_UNIT_UNDECLARED,
     LOD_MIN_TRIANGLE_AREA_LADDER, LOD_TIER_COUNT, LOD_TIER_LARGER_THAN_SOURCE, LOD_TIER_ROOT,
     LOD_TIER_STALE,
 };
+use spatial_engine::PoolConfig;
 
 // ---------------------------------------------------------------------------------------------
 // The fixture, and the ladder every shared test reads.
@@ -361,16 +363,33 @@ fn dense_circle(cx: f64, cy: f64, r: f64, n: usize) -> Vec<Vec<[f64; 2]>> {
 /// A minimal GeoParquet written by this test, so a source with an arbitrary `geo` key can exist
 /// without teaching the shipped fixture generator a CRS shape only one test needs.
 fn write_source(path: &Path, geo_key: &str, rings: &[(u64, Vec<Vec<[f64; 2]>>)]) {
+    write_source_with_ids(path, geo_key, rings, &[("id", 0)]);
+}
+
+/// `write_source` with the identity-shaped columns named: each `(name, offset)` is a UInt64 column
+/// holding the row's id plus the offset, written ahead of `bbox` and `geometry` in the order given.
+fn write_source_with_ids(
+    path: &Path,
+    geo_key: &str,
+    rings: &[(u64, Vec<Vec<[f64; 2]>>)],
+    id_columns: &[(&str, u64)],
+) {
     std::fs::create_dir_all(path.parent().expect("dir")).expect("dir");
-    let schema = std::sync::Arc::new(Schema::new(vec![
-        std::sync::Arc::new(Field::new("id", DataType::UInt64, false)),
-        std::sync::Arc::new(Field::new(
-            "bbox",
-            DataType::Struct(test_bbox_fields()),
-            false,
-        )),
-        std::sync::Arc::new(Field::new("geometry", DataType::Binary, false)),
-    ]));
+    let mut fields: Vec<std::sync::Arc<Field>> = id_columns
+        .iter()
+        .map(|(name, _)| std::sync::Arc::new(Field::new(*name, DataType::UInt64, false)))
+        .collect();
+    fields.push(std::sync::Arc::new(Field::new(
+        "bbox",
+        DataType::Struct(test_bbox_fields()),
+        false,
+    )));
+    fields.push(std::sync::Arc::new(Field::new(
+        "geometry",
+        DataType::Binary,
+        false,
+    )));
+    let schema = std::sync::Arc::new(Schema::new(fields));
     let props = WriterProperties::builder()
         .set_compression(Compression::SNAPPY)
         .set_key_value_metadata(Some(vec![KeyValue::new(
@@ -381,7 +400,6 @@ fn write_source(path: &Path, geo_key: &str, rings: &[(u64, Vec<Vec<[f64; 2]>>)])
     let file = std::fs::File::create(path).expect("create source");
     let mut writer = ArrowWriter::try_new(file, schema.clone(), Some(props)).expect("writer");
 
-    let mut ids = UInt64Builder::with_capacity(rings.len());
     let mut geoms = BinaryBuilder::new();
     let (mut xmin, mut ymin, mut xmax, mut ymax) = (
         arrow::array::Float64Builder::new(),
@@ -389,8 +407,7 @@ fn write_source(path: &Path, geo_key: &str, rings: &[(u64, Vec<Vec<[f64; 2]>>)])
         arrow::array::Float64Builder::new(),
         arrow::array::Float64Builder::new(),
     );
-    for (id, polygon) in rings {
-        ids.append_value(*id);
+    for (_, polygon) in rings {
         geoms.append_value(spatial_engine::wkb::encode_polygon(polygon));
         let mut b = [
             f64::INFINITY,
@@ -421,15 +438,19 @@ fn write_source(path: &Path, geo_key: &str, rings: &[(u64, Vec<Vec<[f64; 2]>>)])
         ],
         None,
     ));
-    let batch = RecordBatch::try_new(
-        schema,
-        vec![
-            std::sync::Arc::new(ids.finish()) as ArrayRef,
-            bbox,
-            std::sync::Arc::new(geoms.finish()) as ArrayRef,
-        ],
-    )
-    .expect("batch");
+    let mut columns: Vec<ArrayRef> = id_columns
+        .iter()
+        .map(|(_, offset)| {
+            let mut ids = UInt64Builder::with_capacity(rings.len());
+            rings
+                .iter()
+                .for_each(|(id, _)| ids.append_value(*id + *offset));
+            std::sync::Arc::new(ids.finish()) as ArrayRef
+        })
+        .collect();
+    columns.push(bbox);
+    columns.push(std::sync::Arc::new(geoms.finish()) as ArrayRef);
+    let batch = RecordBatch::try_new(schema, columns).expect("batch");
     writer.write(&batch).expect("write");
     writer.close().expect("close");
 }
@@ -1823,4 +1844,177 @@ fn the_second_run_half_of_the_two_runs_test() {
     let set = build_tiers(&source, LOD_BUILD_WORKERS_ARM_S, &cancel, None).expect("build");
     println!("{SECOND_RUN_DIRECTORY}{}", set.directory().display());
     drop_tiers(&set);
+}
+
+// ---------------------------------------------------------------------------------------------
+// lod-tier-identity-binds-file-name: the tier builder reads the column DuckDB bound for the identity,
+// at its position among the file's own columns, or refuses; it never picks one by name.
+// ---------------------------------------------------------------------------------------------
+
+/// A source of 23 dense circles (a count and spacing no other test here uses) whose identity-shaped
+/// columns are `columns`, written to `dir/source.parquet`.
+fn identity_source(dir: PathBuf, columns: &[(&str, u64)]) -> PathBuf {
+    let path = dir.join("source.parquet");
+    let rings: Vec<(u64, Vec<Vec<[f64; 2]>>)> = (0..23)
+        .map(|i| {
+            (
+                i,
+                dense_circle(2_600_000.0 + i as f64 * 47.0, 1_200_000.0, 22.0, 144),
+            )
+        })
+        .collect();
+    write_source_with_ids(&path, &geo_key(&lv95_definition()), &rings, columns);
+    path
+}
+
+// RECORDED MUTATION: in `engine/src/lod.rs::write_tier`, look the bound name up by byte equality
+// among the footer's names, as before → a_declared_identity_read_under_a_changed_name_is_tiered_from_the_column_duckdb_bound
+// fails at file A's ids assertion, the tier holding id+2000 (the file's own `ID_1`) where DuckDB's
+// `ID_1` is the file's `ID`, id+1000.
+#[test]
+#[cfg_attr(
+    not(windows),
+    ignore = "boundary: application directories and free space (engine/src/app_dirs.rs, engine/src/lod.rs); deferred by engine/LOD-PREREGISTRATION.md Amendment 8(a)"
+)]
+fn a_declared_identity_read_under_a_changed_name_is_tiered_from_the_column_duckdb_bound() {
+    let cancel = CancelToken::new();
+    let declared = || IdentityDeclaration::new("ID_1", "test", "2026-12-03T00:00:00Z");
+    let a: &[(&str, u64)] = &[("id", 0), ("ID", 1000), ("ID_1", 2000)];
+    let b: &[(&str, u64)] = &[("id", 0), ("ID", 1000)];
+    for (file, columns, names) in [
+        ("A", a, &["id", "ID_1", "ID_1_1"][..]),
+        ("B", b, &["id", "ID_1"][..]),
+    ] {
+        let path = identity_source(scratch_dir(&format!("lod-id-{file}")), columns);
+        let source =
+            Dataset::open_with_declared_identity(&path, declared(), &cancel).expect("open");
+        let resident: Vec<&str> = source
+            .file_schema()
+            .fields()
+            .iter()
+            .take(names.len())
+            .map(|f| f.name().as_str())
+            .collect();
+        assert_eq!(resident, names, "file {file}: the resident names");
+        let set = build_tiers(&source, LOD_BUILD_WORKERS_ARM_S, &cancel, None)
+            .unwrap_or_else(|e| panic!("file {file}: the build failed: {e}"));
+        for tier in set.tiers() {
+            assert_eq!(
+                read_ids(tier.record().path(), "ID_1"),
+                (0..23).map(|i| i + 1000).collect::<Vec<u64>>(),
+                "file {file}: tier {} holds another column's ids",
+                tier.record().tier()
+            );
+        }
+        drop_tiers(&set);
+    }
+}
+
+// RECORDED MUTATION: in `engine/src/lod.rs::identity_file_index`, delete the refusal of a
+// session-ordinal identity → an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_written
+// fails at file C, the build returning Ok with a tier read from the file's own `file_row_number`.
+#[test]
+#[cfg_attr(
+    not(windows),
+    ignore = "boundary: application directories and free space (engine/src/app_dirs.rs, engine/src/lod.rs); deferred by engine/LOD-PREREGISTRATION.md Amendment 8(a)"
+)]
+fn an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_written() {
+    let cancel = CancelToken::new();
+    let c = identity_source(scratch_dir("lod-id-C"), &[("file_row_number", 5000)]);
+    let c = Dataset::open(&c).expect("open C");
+    assert!(
+        c.identity().source().is_session_ordinal(),
+        "file C: the identity"
+    );
+    for (file, source) in [("C", &c)] {
+        match build_tiers(source, LOD_BUILD_WORKERS_ARM_S, &cancel, None) {
+            Err(EngineError::Source(_)) => {}
+            Err(other) => panic!("file {file}: expected engine.source, got {other}"),
+            Ok(_) => {
+                panic!("file {file}: a tier was built from an identity with no column of its own")
+            }
+        }
+        let (hash, _) = spatial_engine::index::content_hash(source.path(), &cancel).expect("hash");
+        let tiers = tier_run_root().join(LOD_TIER_ROOT).join(hash);
+        let written: Vec<PathBuf> = std::fs::read_dir(&tiers)
+            .map(|rd| {
+                rd.filter_map(|e| e.ok())
+                    .map(|e| e.path())
+                    .filter(|p| p.extension().is_some_and(|x| x == "parquet"))
+                    .collect()
+            })
+            .unwrap_or_default();
+        assert!(
+            written.is_empty(),
+            "file {file}: a tier was written: {written:?}"
+        );
+        let _ = std::fs::remove_dir_all(&tiers);
+    }
+}
+
+// T-D (open-path-hive-key-and-footer-column-alignment): the file D this test used to carry, now its
+// own test and another property. A `year=2024` folder adds no `year` column, so a declared identity
+// `year` names a column the file lacks and is refused at the open. RECORDED MUTATION: the option
+// removed from the one function in `engine/src/dataset.rs` → the open succeeds and this test fails.
+#[test]
+#[cfg_attr(
+    not(windows),
+    ignore = "boundary: application directories and free space (engine/src/app_dirs.rs, engine/src/lod.rs); deferred by engine/LOD-PREREGISTRATION.md Amendment 8(a)"
+)]
+fn a_declared_identity_named_like_a_folders_key_is_refused_at_open_as_a_column_the_file_lacks() {
+    let d = identity_source(scratch_dir("lod-id-D").join("year=2024"), &[("id", 0)]);
+    let skip = IdentityDeclaration {
+        skip_uniqueness_check: true,
+        ..IdentityDeclaration::new("year", "test", "2026-12-03T00:00:00Z")
+    };
+    let cancel = CancelToken::new();
+    match Dataset::open_cancellable(&d, None, Some(skip), &cancel, PoolConfig::default()) {
+        Err(EngineError::IdentityUnusable { detail, .. }) => {
+            assert!(detail.contains("no such column"), "{detail}")
+        }
+        Err(other) => panic!("expected engine.identity_unusable, got {other}"),
+        Ok(_) => panic!("a declared identity named after a folder's key opened"),
+    }
+}
+
+// T-REWRITE (open-path-hive-key-and-footer-column-alignment): PR 377's refusal again. A source
+// written at the same path with the column `a` alone after its open leaves the identity `fid`'s
+// position (3) past the footer's three columns, so the build is refused `Source`, naming `fid`,
+// and writes no tier. RECORDED MUTATION: in `engine/src/lod.rs::identity_file_index`, the not-found
+// arm returns `Ok(0)` → the build returns `Ok` from the rewrite's column `a` and this test fails at
+// its `Ok` arm; the arm's error made `InternalInconsistency` fails it at its `Err(other)` arm.
+#[test]
+#[cfg_attr(
+    not(windows),
+    ignore = "boundary: application directories and free space (engine/src/app_dirs.rs, engine/src/lod.rs); deferred by engine/LOD-PREREGISTRATION.md Amendment 8(a)"
+)]
+fn a_source_rewritten_without_the_identitys_column_is_refused_and_no_tier_is_written() {
+    let cancel = CancelToken::new();
+    let dir = scratch_dir("lod-id-R");
+    let four: &[(&str, u64)] = &[("a", 0), ("b", 1000), ("c", 2000), ("fid", 3000)];
+    let path = identity_source(dir.clone(), four);
+    let declared = IdentityDeclaration::new("fid", "test", "2026-12-03T00:00:00Z");
+    let source =
+        Dataset::open_cancellable(&path, None, Some(declared), &cancel, PoolConfig::default())
+            .expect("open");
+    let resident: Vec<&str> = (source.file_schema().fields().iter())
+        .map(|f| f.name().as_str())
+        .collect();
+    assert_eq!(resident, ["a", "b", "c", "fid", "bbox", "geometry"]);
+    identity_source(dir, &[("a", 0)]);
+    match build_tiers(&source, LOD_BUILD_WORKERS_ARM_S, &cancel, None) {
+        Err(EngineError::Source(detail)) => {
+            assert!(detail.contains("`fid` is not among the file's"), "{detail}")
+        }
+        Err(other) => panic!("expected engine.source, got {other}"),
+        Ok(_) => panic!("a tier was built from a rewrite whose footer lacks the identity"),
+    }
+    let (hash, _) = spatial_engine::index::content_hash(source.path(), &cancel).expect("hash");
+    let tiers = tier_run_root().join(LOD_TIER_ROOT).join(hash);
+    let written = std::fs::read_dir(&tiers).map_or(0, |rd| {
+        let parquet = |e: &std::fs::DirEntry| e.path().extension().is_some_and(|x| x == "parquet");
+        rd.filter_map(|e| e.ok()).filter(parquet).count()
+    });
+    assert_eq!(written, 0, "a tier was written");
+    let _ = std::fs::remove_dir_all(&tiers);
 }
