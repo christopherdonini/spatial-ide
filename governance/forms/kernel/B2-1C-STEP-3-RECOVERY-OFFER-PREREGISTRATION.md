@@ -4765,3 +4765,179 @@ Made before Part 2's code, on the rows worker's report, `state/consults/2026-12-
 3. **The stop.** A count of the whole above 6,566 lines, or of Part 2 above 860, or a 51st file, stops the worker before that commit, and the count goes to the advisor. At the merge check the advisor reads the whole against these figures, and both of Part 2's gates say whether the piece is still one they could read whole.
 4. **K-C9's fixture** (the ruling's item 3). Commit R, a9f17b6a, adds the torn last line to K-C9's fixture. It is Amendment 4 item 8's row, so adding it is inside the one edit of a Part 1 test that Amendment 10 item 3 allows. Part 1's fixture at 3989179e had no torn line, short of item 3. The closing amendment records that shortfall, and the reviewer's gate of Part 2 says whether anything Part 1's gates concluded from K-C9 rested on the fixture as it then was.
 5. **What follows** (the ruling's item 4). The code worker of Part 2 starts on a9f17b6a once this amendment is on main, with item 3's stop in its brief.
+
+## Amendment 81 — 2026-12-07 — the custodian's, written after the piece's outcomes were seen: ADV-2026-12-07-18 on Part 2's two build gates at 8f35b2ab (K-C51 a timed row in another shape, the words, class 8, the route note, the trailers, the order)
+
+Written after the piece's outcomes were seen: both build gates of Part 2 at 8f35b2ab89f29a27f10efcfd6a2d2696c8f29504, gate-log rows 1045 (the architect, FAIL) and 1046 (the reviewer, FAIL), with their reports `state/consults/gates/2026-12-07-b2-piece-1c-step-3-recovery-offer-part-2-build-gate-architect.md` and `state/consults/gates/2026-12-07-b2-piece-1c-step-3-recovery-offer-part-2-build-gate-reviewer.md`, and the advisor's ruling `state/directives/2026-12-07-advisor-ruling-adv-2026-12-07-18-pr-370-part-2-k-c51-a-timed-row-in-another-shape-the-words-class-8-the-route-note-the-trailers-and-g3-on-pr-365.md` (item 16). References and byte copies only; nothing above is edited.
+
+1. **The ruling's items 1 to 15, byte for byte,** copied by script from the filed ruling. They are the advisor's words under the delegation of 2026-11-13, not the human's, and they hold for this form as far as they are its.
+
+````text
+**K-C51**
+
+1. **The architect's E-1 stands, on both sides of the row.**
+   - The red under M-K51 waits for the call's thread inside a bounded look.
+   - The green can fail on a correct build. The test takes the state lock when it first sees the reservation. If its thread first sees it only after the call has passed its check of the open, the call goes on through step 4a and lets the gate go while its reservation still stands, and the test finds the gate free.
+   - Amendment 79 item 6 told the worker to stop there. It did not, and the record says so.
+
+2. **The row stays, as a timed row, in a shape whose green cannot fail on a correct build.** Way (a) is not taken: no product code is asked to pause for a test. Way (c) is the fallback of item 4.
+   - The look counts the gate as let go too early only when it finds the gate not taken and then, in that order, finds the folder of one of the two twins still there. The look for the gate is the module's own `gate_is_taken`, so a poisoned gate is not read as held.
+   - Why the green is then certain: a correct build lets the gate go only after `remove_twins` has returned, and by then both twins' folders are removed, as the test's last assertion already requires. So the two findings never hold together, however the threads fall.
+   - The red stays not certain. Under M-K51 the test fails when its thread takes the state lock before the call's check of the open and the call's thread lets the gate go within `HELD_FOR`.
+   - The test changes in its look alone. Its fixture, its last assertions and M-K51 stay.
+
+3. **The comments say that, and no more.** The worker rewrites the doc of `HELD_FOR` and the doc of K-C51 for the new look: what counts as the failure; that the green does not depend on how the threads fall, and why; that the red under M-K51 is not certain, and on what it depends. The words "at each run" go from M-K51's expected failure. The architect's C-4 pairs and the reviewer's suggested check are not applied as given, since the look changes.
+
+4. **If the architect's read of that commit finds that the green can still fail on a correct build,** K-C51 and `HELD_FOR` are removed by one commit, the rule then rests on review and on the guard that `adopt_bound` takes by value, and the record says so. No further ruling is needed for that.
+
+5. The record names the row as: green certain by its shape; red observed by the reviewer after the change, and not certain (AUTONOMY §31 (c)).
+
+**The words**
+
+Each pair is copied by script from the report it comes from.
+
+6. **The doc of `remove_record`:** the reviewer's finding 2.
+7. **SKP-V0 §13.3, the twin sentence:** the reviewer's finding 1. It also names the empty history.
+8. **SKP-V0 §14.3 step (3):** the architect's C-3. These are my words in place of the clause that ADV-2026-12-06-24 item 9 gave. The form's §2.3 carries the same clause, and the amendment records that it reads so there too.
+9. **The doc of `GATE`:** the reviewer's finding 4b, which keeps the line's length.
+10. **One gate alone, all taken:** the architect's D-3 and D-4; the reviewer's 1b and 4.
+
+**Records**
+
+11. **Class 8, accepted.** Part 2's kernel product passes its 210 lines. The amendment gives the reviewer's counts: 324 by the form's per-file count, of which 243 are product lines and 81 the crate's test module; the four-file group at 1,884 against 1,846. No figure of the form is moved. The whole stands at 6,172 of 6,566 and Part 2 at 564 of 860. The stop of ADV-2026-12-07-09 item 2 named the whole and Part 2, not a group, so the worker broke no stop here. The counts are read again after this round's commit.
+
+12. **The closing record's list** is both gates' together: M-K41 also fails K-C24; `known` has no row; the edit applied for K-C40; K-C9's fixture, with the reviewer's answer that no Part 1 gate rested on it; K-C11 observed red by the reviewer; M-K36 named in its Part 2 form; K-C34's red on macOS and Linux still owed; the worker's missed stop of item 1.
+
+13. **Whether the piece can be read whole:** both answers are recorded. Nothing changes: the piece stays one piece, gated in its two parts as ADV-2026-11-23-29 ruled. At the merge check I read the whole against its figures.
+
+14. **The route note (Amendment 21 item 6).** By the architect: after a refusal that follows an `opened` reply, the user sees that refusal, the entry stays with Recover, a second Recover is refused as unknown, and a normal end clears the record with no word to the user.
+   - It does not hold this round. The case needs a refusal inside one round trip, right after an open that succeeded (AUTONOMY §31 (c)).
+   - It is said to the user in KNOWN-LIMITATIONS. I write that sentence with Part 2's words, and I check R-S10's words against this case when I do.
+   - One proposed node: after such a refusal the record is given back, or the user is told. I grade it in the batch.
+
+15. **The sign-off trailers stand.** This repository's own check requires a sign-off on every commit, main's commits carry the same trailer, and history is never rewritten. The reviewer's finding 7 is closed as no fault. Briefs do not forbid the sign-off.
+````
+
+2. **The words of items 6 to 10.** Each pair is copied by script from the report and finding its Source names. Each Old stands once in its file at 8f35b2ab (git show, by the same script). The worker applies each pair byte for byte (item 17).
+
+- **W6, `remove_record`'s doc (item 6).** Source: `state/consults/gates/2026-12-07-b2-piece-1c-step-3-recovery-offer-part-2-build-gate-reviewer.md`, finding 2. File: `kernel/src/recovery.rs`.
+
+Old:
+
+````text
+/// handle is dropped and the folder removed. A removal that fails stops the rest and is ignored, as
+/// `end_session`'s are, so a record is never left with its history gone and its places kept.
+````
+
+New:
+
+````text
+/// handle is dropped and the folder removed. A removal that fails is ignored, as `end_session`'s
+/// are, and stops the rest, so a record is never left with its places gone and its history kept.
+````
+
+- **W7, SKP-V0 §13.3, the twin sentence (item 7).** Source: `state/consults/gates/2026-12-07-b2-piece-1c-step-3-recovery-offer-part-2-build-gate-reviewer.md`, finding 1. File: `protocol/skp/SKP-V0.md`.
+
+Old:
+
+````text
+A record cleared for what it holds takes its twins with it: the `unsaved-` records whose `locations.json` is the same and whose kept steps are the first kept steps of this one (or neither holds a step), unless a live run holds them.
+````
+
+New:
+
+````text
+A record cleared for what it holds takes its twins with it: of the first 256 `unsaved-` records in name order, those whose `locations.json` is the same, whose history has a header the reader accepts, and whose kept steps are the first kept steps of this one (or neither holds a step). A twin is left when a live run holds it, when its history is empty or cannot be locked or read, or when it is past those 256.
+````
+
+- **W8, SKP-V0 §14.3 step (3) (item 8).** Source: `state/consults/gates/2026-12-07-b2-piece-1c-step-3-recovery-offer-part-2-build-gate-architect.md`, C-3. File: `protocol/skp/SKP-V0.md`.
+
+Old:
+
+````text
+which a list at an open leaves out, is not refused
+````
+
+New:
+
+````text
+which a list at an open clears, leaves out while a live run holds it, or lists `cannot-be-offered`, is not refused for that
+````
+
+- **W9, `GATE`'s doc (item 9).** Source: `state/consults/gates/2026-12-07-b2-piece-1c-step-3-recovery-offer-part-2-build-gate-reviewer.md`, finding 4b. File: `kernel/src/recovery.rs`.
+
+Old:
+
+````text
+holds it through its removals.
+````
+
+New:
+
+````text
+keeps it through file removals.
+````
+
+- **W10a, SKP-V0 §14.3, the Twins bullet (item 10).** Source: `state/consults/gates/2026-12-07-b2-piece-1c-step-3-recovery-offer-part-2-build-gate-architect.md`, D-3. File: `protocol/skp/SKP-V0.md`.
+
+Old:
+
+````text
+For an `unsaved-` record no twin is looked for.
+````
+
+New:
+
+````text
+For an `unsaved-` record nothing is removed: step (3)'s twin check only refuses.
+````
+
+- **W10b, the header of the kernel's recovery tests (item 10).** Source: `state/consults/gates/2026-12-07-b2-piece-1c-step-3-recovery-offer-part-2-build-gate-architect.md`, D-4. File: `kernel/tests/recovery.rs`.
+
+Old:
+
+````text
+**The recovery offer, Part 1**
+````
+
+New:
+
+````text
+**The recovery offer, Parts 1 and 2**
+````
+
+- **W10c, SKP-V0 §15.3, the second bullet (item 10).** Source: `state/consults/gates/2026-12-07-b2-piece-1c-step-3-recovery-offer-part-2-build-gate-reviewer.md`, finding 1b. File: `protocol/skp/SKP-V0.md`.
+
+Old:
+
+````text
+It removes the one record it is given and, for a project's record, its twins (§13.3) before its own files,
+````
+
+New:
+
+````text
+It removes the one record it is given and, for a project's record whose history it can read, its twins (§13.3) before its own files,
+````
+
+- **W10d, the module doc's line on the twin probe (item 10).** Source: `state/consults/gates/2026-12-07-b2-piece-1c-step-3-recovery-offer-part-2-build-gate-reviewer.md`, finding 4. File: `kernel/src/recovery.rs`.
+
+Old:
+
+````text
+//!   each one, and so leaves any record a live run holds, this run's included.
+````
+
+New:
+
+````text
+//!   each of the first 256 `unsaved-` records whose `locations.json` matches, and so leaves any
+//!   record a live run holds, this run's included.
+````
+
+3. **Item 8 in the form's §2.3.** W8's Old stands 2 times in this form above this amendment. The form is append-only, so §2.3 and each place above that carries that clause read as W8's New (item 8).
+4. **The order** (items 16 to 18): this amendment; then one worker commit with W6 to W10d and K-C51's look with its comments (item 17); then each gate reads once more after Part 2's words are committed too (item 18). The class 8 counts are read again after the worker's commit (item 11).
+
+Read the last amendment first.
+
+Nothing above is edited.
