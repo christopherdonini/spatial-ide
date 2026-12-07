@@ -412,6 +412,42 @@ fn a_project_record_with_nothing_after_its_saved_mark_is_cleared_at_its_open_wit
     assert!(last.starts_with(MARK), "{last}");
 }
 
+/// **K-C28.** A project's record with nothing after its last mark, held by a handle the test opens
+/// and locks on a history that holds a header and a step: at its open the reply lists no entry, in
+/// any state, and after the call, once the test drops its handle, both files are as they were.
+/// Mutation: `WouldBlock` taken as a lock held, so the record is read and judged through the
+/// listing's own handle (Windows: the read fails, H1, and an entry is listed `cannot-be-offered`;
+/// macOS and Linux: the record is cleared, H3). Expected failure: this test, at the list.
+#[test]
+fn a_project_record_a_live_run_holds_is_neither_cleared_nor_offered_at_its_open() {
+    let s = site("kc28");
+    let hex = saved(&s, 1, 0);
+    assert!(lines(&s, &hex).len() >= 3, "a header, a step and a mark");
+    let before = (file(&s, &hex, HISTORY), file(&s, &hex, LOCATIONS));
+    let r = run(&s);
+    let handle = r.reopened(&s.folder);
+    let holder = held(&s, &hex);
+    assert!(r.list(Some(&handle)).records.is_empty());
+    drop(holder);
+    assert_eq!((file(&s, &hex, HISTORY), file(&s, &hex, LOCATIONS)), before);
+}
+
+/// **K-C29.** A project's record with a step after its last mark: a header, s1, a mark after s1, s2.
+/// At its open it is offered, and nothing is cleared. Mutation: any `saved-here` mark makes the
+/// record clearable. Expected failure: this test, at the entry.
+#[test]
+fn a_project_record_with_a_step_after_its_last_mark_is_offered_not_cleared() {
+    let s = site("kc29");
+    let hex = saved(&s, 1, 1);
+    let before = (file(&s, &hex, HISTORY), file(&s, &hex, LOCATIONS));
+    let r = run(&s);
+    let handle = r.reopened(&s.folder);
+    let l = r.list(Some(&handle));
+    assert_eq!(listed(&l), [hex.as_str()]);
+    assert_eq!(l.records[0].data, RecoverableData::Found {});
+    assert_eq!((file(&s, &hex, HISTORY), file(&s, &hex, LOCATIONS)), before);
+}
+
 /// Three copies of the record `name`, each broken one way: no step, a later version, and a
 /// `locations.json` the reader refuses.
 fn broken(s: &Site, name: &str) -> [String; 3] {
@@ -841,6 +877,56 @@ fn clearing_a_projects_record_at_its_open_removes_its_unsaved_twin() {
     assert_eq!((there(&hex), there(&u)), (false, false));
 }
 
+/// **K-C34.** The twin of a project's record, held by a handle the test opens and locks on a history
+/// that holds a header and a step. The record is discarded, and the twin is left: after the call,
+/// once the test drops its handle, its two files are as they were. Mutation (1): `WouldBlock` taken
+/// as a lock held, so the twin is read, judged and removed through the search's own handle (Windows:
+/// the read fails, H1, so the twin is left and this test passes, a named pass case; macOS and Linux:
+/// removed, H3). Mutation (2): on `WouldBlock` the twin's two files are removed unread. Expected
+/// failure of (2) on Windows: this test, at the twin's files, once the handle is dropped (H2).
+#[test]
+fn a_twin_a_live_run_holds_is_left_when_its_projects_record_is_discarded() {
+    let s = site("kc34");
+    let hex = saved(&s, 1, 2);
+    let u = its_unsaved_twin(&s, &hex);
+    assert!(lines(&s, &u).len() >= 2, "a header and a step");
+    let before = (file(&s, &u, HISTORY), file(&s, &u, LOCATIONS));
+    let holder = held(&s, &u);
+    let r = run(&s);
+    r.discard(&hex).expect("discarded");
+    drop(holder);
+    assert!(!s.root.join(&hex).exists(), "the record is discarded");
+    assert_eq!((file(&s, &u, HISTORY), file(&s, &u, LOCATIONS)), before);
+}
+
+/// **K-C35.** An `unsaved-` record U of a header, s1 and s2, and a project's record R of a header, s1
+/// and a line the reader refuses: U holds a step that R does not, so it is no twin. R is discarded,
+/// and U stays and is listed at the next start. Mutation: the twin judged by its first step alone.
+/// Expected failure: this test, at the start's list.
+#[test]
+fn an_unsaved_record_with_a_step_the_projects_record_does_not_hold_is_not_removed_with_it() {
+    let s = site("kc35");
+    let hex = saved(&s, 1, 1);
+    let all = lines(&s, &hex);
+    assert_eq!(all.len(), 4, "a header, s1, a mark and s2: {all:?}");
+    let locations = file(&s, &hex, LOCATIONS);
+    let u = plant(
+        &s,
+        &[all[0].clone(), all[1].clone(), all[3].clone()],
+        &locations,
+    );
+    let refused = [
+        all[0].clone(),
+        all[1].clone(),
+        "this line is refused".to_string(),
+    ];
+    plant_as(&s, &hex, Some(&refused), &locations);
+    let r = run(&s);
+    r.discard(&hex).expect("discarded");
+    assert!(!s.root.join(&hex).exists(), "the record is discarded");
+    assert_eq!(listed(&r.list(None)), [u.as_str()]);
+}
+
 /// A project's record rewritten as the lines of a history that holds a `restored` mark: the
 /// header, s1, s2, the mark to s1, s3 after it, and (when `saved`) a `saved-here` mark after s3.
 fn restored(s: &Site, hex: &str, saved: bool) -> Vec<String> {
@@ -956,6 +1042,26 @@ fn a_projects_folder_with_no_history_is_cleared_at_its_open() {
     let handle = r.reopened(&s.folder);
     assert!(r.list(Some(&handle)).records.is_empty());
     assert!(!dir.exists(), "the folder is gone");
+}
+
+/// **K-C40.** A project saved and its recorder ended normally, which leaves no folder for it; then
+/// the project is reopened in a new recorder. At its open nothing is listed and nothing is removed.
+/// Mutation: the clear run on an absent folder, its removal errors returned. Expected failure: this
+/// test, at the list.
+#[test]
+fn a_reopen_with_no_record_folder_lists_nothing_and_removes_nothing() {
+    let s = site("kc40");
+    let first = run(&s);
+    let handle = first.open(&s.data);
+    first.step(&handle, 0.35);
+    first.save(&handle, &s.folder);
+    first.recorder.end_session();
+    drop((handle, first));
+    let r = run(&s);
+    let handle = r.reopened(&s.folder);
+    let before = names(&s.root);
+    assert!(r.list(Some(&handle)).records.is_empty());
+    assert_eq!(names(&s.root), before);
 }
 
 /// **K-C41.** A project's folder with an empty history is left unlocked at its open. Mutation: the

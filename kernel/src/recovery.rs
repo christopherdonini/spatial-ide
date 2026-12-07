@@ -16,7 +16,11 @@
 //!   refuse such a record as unknown. The candidate check, in a start's dedupe and in Recover's
 //!   twin check, reads this run's names after the `<hex>` names and takes a project's record this
 //!   run holds for no twin, without probing it. A twin that this run holds, which a crash or a
-//!   failed removal inside a save's move can leave, is then not seen. Listing removes nothing.
+//!   failed removal inside a save's move can leave, is then not seen. A start's listing removes
+//!   nothing. A listing at an open clears the project's record that holds nothing its project file
+//!   lacks, and the twin search, which `recover_session` and `discard_recoverable` run for a
+//!   project's record too, removes its `unsaved-` twins: that search skips no record by name, probes
+//!   each one, and so leaves any record a live run holds, this run's included.
 //! - **No reply carries a path, but for an engine refusal's own message.** The data's place is
 //!   read from `locations.json`, and only its last name crosses, cut and marked as
 //!   `open_project`'s `not_found` is. A refused open at Recover keeps the engine's message
@@ -62,11 +66,14 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 /// The gate, one for the process: a record's lock is probed, and read through, only under it, so one
-/// run's probes never meet one another's lock and read it as another run's. `list_recoverable`
-/// takes it before the state lock and holds it until its own locks are released; `recover_session`
-/// and `discard_recoverable` take it before their reservation, and the first holds it through the
-/// twin check and not across the open. The order is always the gate, then the state lock. It
-/// touches no lock of another process.
+/// run's probes never meet one another's lock and read it as another run's. A twin search probes, so
+/// it runs under it too. `list_recoverable` takes it before the state lock and holds it until its
+/// own locks are released, a clear and its twin search among them; `discard_recoverable` takes it
+/// before its reservation and holds it through its removals. `recover_session` takes it before its
+/// reservation and lets it go before an open (an `unsaved-` record's) or, for a project's record,
+/// which starts no open, after step 4a's twin search and before the cut. The order is always the
+/// gate, then the state lock; it is never held across an open, and it touches no lock of another
+/// process.
 static GATE: Mutex<()> = Mutex::new(());
 
 // ---------------------------------------------------------------------------------------------
@@ -181,22 +188,35 @@ fn probe(dir: &Path) -> Probe {
 struct Seen {
     recovered: Recovered,
     locations: Option<Vec<u8>>,
+    /// The reader's failing line is the file's last segment and ends in no LF: a torn last write,
+    /// which `History::append` never acknowledged. A read cut at its bound is never torn.
+    torn: bool,
 }
 
 fn read_seen(dir: &Path, file: &File) -> Option<Seen> {
     let bytes = read_through(file, MAX_SESSION_HISTORY_BYTES + 1).ok()?;
+    let recovered = recover_bytes(&bytes);
+    let segments = bytes.split_inclusive(|b| *b == b'\n').count();
+    let last = recovered
+        .failure
+        .as_ref()
+        .is_some_and(|f| f.line == segments);
+    let torn =
+        last && bytes.last() != Some(&b'\n') && bytes.len() as u64 <= MAX_SESSION_HISTORY_BYTES;
+    let bound = LOCATIONS_LIMITS.max_bytes as u64 + 1;
+    let locations = read_locations_bytes(&dir.join(LOCATIONS), bound);
     Some(Seen {
-        recovered: recover_bytes(&bytes),
-        locations: read_locations_bytes(&dir.join(LOCATIONS)),
+        recovered,
+        locations,
+        torn,
     })
 }
 
-/// `locations.json`, bounded to the reader's own limit and one byte more, which the reader then
-/// refuses.
-fn read_locations_bytes(path: &Path) -> Option<Vec<u8>> {
+/// `locations.json`, bounded to `limit` bytes: the reader's own limit and one byte more, which the
+/// reader then refuses, or an equal length and one byte more in the twin search.
+fn read_locations_bytes(path: &Path, limit: u64) -> Option<Vec<u8>> {
     let file = File::open(path).ok()?;
     let mut bytes = Vec::new();
-    let limit = LOCATIONS_LIMITS.max_bytes as u64 + 1;
     file.take(limit).read_to_end(&mut bytes).ok()?;
     Some(bytes)
 }
@@ -207,8 +227,6 @@ enum Say {
     Offer,
     /// Listed with Discard only.
     Only(CannotBeOfferedReason),
-    /// A project's record with no step after its last `saved-here` mark: not listed, and left.
-    Quiet,
 }
 
 struct Judged {
@@ -227,6 +245,8 @@ struct Scan {
     steps: u64,
     last_at: Option<String>,
     first_step: Option<String>,
+    /// The kept step ids, in order.
+    ids: Vec<String>,
     restored: bool,
     marked: bool,
     after_mark: u64,
@@ -237,6 +257,7 @@ fn scan(lines: &[String]) -> Scan {
         steps: 0,
         last_at: None,
         first_step: None,
+        ids: Vec::new(),
         restored: false,
         marked: false,
         after_mark: 0,
@@ -250,7 +271,8 @@ fn scan(lines: &[String]) -> Scan {
             out.after_mark += 1;
             out.last_at = step["at"].as_str().map(str::to_string);
             let id = step["id"].as_str().map(str::to_string);
-            out.first_step = out.first_step.take().or(id);
+            out.first_step = out.first_step.take().or(id.clone());
+            out.ids.extend(id);
         } else if v["mark"]["kind"] == "saved-here" {
             (out.marked, out.after_mark) = (true, 0);
         } else if v["mark"]["kind"] == "restored" {
@@ -263,7 +285,9 @@ fn scan(lines: &[String]) -> Scan {
 /// Judge a record. The order is the listing's: no kept step, then a later version (a header's
 /// `actions` over this kernel's, or a `restored` mark, which no product code writes), then a
 /// `locations.json` that is refused or holds no entry for the header's one dataset. At a project's
-/// open, a record with no step after its last `saved-here` mark is then left unlisted.
+/// open, a record with no step after its last `saved-here` mark that is judged here was not cleared
+/// (`clearable`): the reader's failing line has bytes after it, so it is listed `no-step`, ahead of
+/// the `locations.json` check.
 fn judge(seen: Option<&Seen>, at_open: bool) -> Judged {
     let only = |reason| Judged {
         say: Say::Only(reason),
@@ -295,10 +319,10 @@ fn judge(seen: Option<&Seen>, at_open: bool) -> Judged {
         Say::Only(CannotBeOfferedReason::NoStep)
     } else if header.is_some_and(|h| h.actions > ACTIONS) || found.restored {
         Say::Only(CannotBeOfferedReason::LaterVersion)
+    } else if at_open && found.marked && found.after_mark == 0 {
+        Say::Only(CannotBeOfferedReason::NoStep)
     } else if place.is_none() {
         Say::Only(CannotBeOfferedReason::LocationsRefused)
-    } else if at_open && found.marked && found.after_mark == 0 {
-        Say::Quiet
     } else {
         Say::Offer
     };
@@ -322,9 +346,8 @@ fn judge(seen: Option<&Seen>, at_open: bool) -> Judged {
 /// released. At a project's open, an offered record is `found` with no look at the data: the
 /// reopen that gave the handle opened the project's data, and `recover_session` with that
 /// handle opens nothing.
-fn entry(record: &str, judged: &Judged) -> Option<RecoverableRecord> {
+fn entry(record: &str, judged: &Judged) -> RecoverableRecord {
     let data = match &judged.say {
-        Say::Quiet => return None,
         Say::Only(reason) => RecoverableData::CannotBeOffered { reason: *reason },
         Say::Offer if judged.at_open => RecoverableData::Found {},
         Say::Offer => match judged.place.as_deref().map(std::fs::metadata) {
@@ -332,13 +355,145 @@ fn entry(record: &str, judged: &Judged) -> Option<RecoverableRecord> {
             _ => RecoverableData::NotFound {},
         },
     };
-    Some(RecoverableRecord {
+    RecoverableRecord {
         record: record.to_string(),
         file_name: judged.file_name.clone(),
         last_step_at: judged.last_at.clone(),
         steps: judged.steps,
         data,
-    })
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// A project's open: the clear, and the twin search
+// ---------------------------------------------------------------------------------------------
+
+/// The project's record `<root>/<name>` at its open, read by name and none walked (Amendment 4
+/// item 2, as Amendments 6 to 9 leave it). `None` lists nothing: there is no folder, the history
+/// is empty (a run may be making it), a live run holds it, or the record was cleared here. A folder
+/// with no history is cleared; so is a record with nothing after its last `saved-here` mark,
+/// which a normal end would have removed, with its twins. Under the gate, as the caller holds it.
+fn at_open(root: &Path, name: &str) -> Option<Judged> {
+    let dir = root.join(name);
+    let listed = || Some(judge(None, true));
+    match std::fs::metadata(&dir) {
+        Ok(_) => {}
+        Err(e) if e.kind() == ErrorKind::NotFound => return None,
+        Err(_) => return listed(),
+    }
+    match std::fs::metadata(dir.join(HISTORY)) {
+        Ok(_) => {}
+        Err(e) if e.kind() == ErrorKind::NotFound => return clear_folder(&dir),
+        Err(_) => return listed(),
+    }
+    // A history of 0 bytes is `probe`'s `Gone`: a run may be making it, so it is left unlocked.
+    let file = match probe(&dir) {
+        Probe::Held(file) => file,
+        Probe::Gone | Probe::Busy => return None,
+        Probe::Failed => return listed(),
+    };
+    let Some(seen) = read_seen(&dir, &file) else {
+        return listed();
+    };
+    if !clearable(&seen) {
+        return Some(judge(Some(&seen), true));
+    }
+    remove_twins(root, &seen);
+    remove_record(&dir, file);
+    None
+}
+
+/// Whether a record read holds nothing that the project file it was saved to lacks: its header's
+/// `actions` is one this kernel has, its kept lines hold a `saved-here` mark and no step after the
+/// last one and no `restored` mark, and the reader found no failing line but a torn last one.
+fn clearable(seen: &Seen) -> bool {
+    let found = scan(&seen.recovered.lines);
+    let header = seen.recovered.header.as_ref();
+    let whole = seen.recovered.failure.is_none() || seen.torn;
+    let known = header.is_some_and(|h| h.actions <= ACTIONS);
+    known && whole && found.marked && found.after_mark == 0 && !found.restored
+}
+
+/// A folder with no `history.jsonl`: its `locations.json`, any temporary history and the folder are
+/// removed, and a removal that fails is ignored. It lists nothing.
+fn clear_folder(dir: &Path) -> Option<Judged> {
+    let tmp = format!("{HISTORY}.tmp-");
+    let entries = std::fs::read_dir(dir).into_iter().flatten().flatten();
+    let names = entries.filter_map(|e| e.file_name().into_string().ok());
+    for name in names.filter(|n| n == LOCATIONS || n.starts_with(&tmp)) {
+        let _ = std::fs::remove_file(dir.join(name));
+    }
+    let _ = std::fs::remove_dir(dir);
+    None
+}
+
+/// A record's two files removed while `file`, its history's handle, holds the lock (H2); then the
+/// handle is dropped and the folder removed. A removal that fails stops the rest and is ignored, as
+/// `end_session`'s are, so a record is never left with its history gone and its places kept.
+fn remove_record(dir: &Path, file: File) {
+    let gone = |name: &str| match std::fs::remove_file(dir.join(name)) {
+        Ok(()) => true,
+        Err(e) => e.kind() == ErrorKind::NotFound,
+    };
+    let _ = [HISTORY, LOCATIONS].into_iter().all(gone);
+    drop(file);
+    let _ = std::fs::remove_dir(dir);
+}
+
+/// The twin search (Amendment 4 item 3, with Amendments 6 and 79): the `unsaved-` records that hold
+/// only what the project's record `seen` holds are removed. The caller holds the gate and the
+/// project's record's lock, and no state lock is held; nothing is refused. At most
+/// [`MAX_DEDUPE_RECORDS`] `unsaved-` folders are examined, in name order, and the rest stay. A
+/// record is a candidate when its `locations.json` holds the same bytes, and a record a live run
+/// holds (this run included, by H1 and H3) is left by its probe, unread, as is any record the
+/// probe cannot lock.
+fn remove_twins(root: &Path, seen: &Seen) {
+    let (Some(mine), Ok(names)) = (seen.locations.as_deref(), folder_names(root)) else {
+        return;
+    };
+    let ids = scan(&seen.recovered.lines).ids;
+    let unsaved = names.iter().filter(|n| shape_of(n) == Some(Shape::Unsaved));
+    for name in unsaved.take(MAX_DEDUPE_RECORDS) {
+        let dir = root.join(name);
+        if !same_places(&dir, mine) {
+            continue;
+        }
+        match probe(&dir) {
+            Probe::Held(file) if is_twin(&file, &ids) => remove_record(&dir, file),
+            _ => {}
+        }
+    }
+}
+
+/// Whether `dir`'s `locations.json` holds exactly `mine`: its length by `metadata` first, and only
+/// an equal length is read, bounded to that length and one byte more.
+fn same_places(dir: &Path, mine: &[u8]) -> bool {
+    let path = dir.join(LOCATIONS);
+    let equal = std::fs::metadata(&path).is_ok_and(|m| m.len() == mine.len() as u64);
+    equal && read_locations_bytes(&path, mine.len() as u64 + 1).as_deref() == Some(mine)
+}
+
+/// Whether the history behind `file`, locked by this handle, is a twin of the record whose kept
+/// step ids are `ids`: it holds a header, and either at least one kept step and its kept step ids
+/// are the first of `ids`, or neither holds a step. Its header and first step are read first, and
+/// the whole history only when that first step is the project's record's first.
+fn is_twin(file: &File, ids: &[String]) -> bool {
+    let Ok(head) = recover_head(file) else {
+        return false;
+    };
+    let first = scan(&head.lines).first_step;
+    if head.header.is_none() || first.as_deref() != ids.first().map(String::as_str) {
+        return false;
+    }
+    let Ok(bytes) = read_through(file, MAX_SESSION_HISTORY_BYTES + 1) else {
+        return false;
+    };
+    let mine = scan(&recover_bytes(&bytes).lines).ids;
+    if mine.is_empty() {
+        ids.is_empty()
+    } else {
+        ids.starts_with(&mine)
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -503,7 +658,8 @@ fn verdict_of(
 }
 
 fn candidate(dir: &Path, mine: &[u8], first: Option<&str>) -> Verdict {
-    match read_locations_bytes(&dir.join(LOCATIONS)) {
+    let bound = LOCATIONS_LIMITS.max_bytes as u64 + 1;
+    match read_locations_bytes(&dir.join(LOCATIONS), bound) {
         Some(theirs) if theirs == mine => {}
         Some(_) => return Verdict::Offer,
         None if !dir.join(LOCATIONS).exists() => return Verdict::Offer,
@@ -557,8 +713,10 @@ fn held_names(state: &State) -> Vec<String> {
 impl StepRecorder {
     /// `list_recoverable` (SKP-V0 §13). With no `dataset`, a start's list: the `unsaved-` records
     /// left by runs that ended without `end_session`. With one, that open's project's record, when
-    /// the open is a reopen. Nothing is removed, and no record another run holds is offered. At a
-    /// start, a session store that is there and cannot be read refuses the list.
+    /// the open is a reopen, and clears that record, with its twins, when it holds nothing the
+    /// project file lacks (`at_open`). A start removes nothing, and no record another run holds is
+    /// offered or cleared. At a start, a session store that is there and cannot be read refuses the
+    /// list.
     pub fn list_recoverable(
         &self,
         req: ListRecoverableRequest,
@@ -607,12 +765,7 @@ impl StepRecorder {
             (Some(_), Some(project)) => {
                 let name = project.hex().to_string();
                 if !held.contains(&name) {
-                    let dir = self.root.join(&name);
-                    let seen = match probe(&dir) {
-                        Probe::Gone | Probe::Busy => None,
-                        Probe::Failed => Some(judge(None, true)),
-                        Probe::Held(file) => Some(judge(read_seen(&dir, &file).as_ref(), true)),
-                    };
+                    let seen = at_open(&self.root, &name);
                     judged.extend(seen.map(|j| (name, j)));
                 }
             }
@@ -621,7 +774,7 @@ impl StepRecorder {
         drop(gate);
         // Every lock is released: only now is the data's place looked at, and only for a start's
         // entries. An open's offered record is `found` with no look.
-        let records = judged.iter().filter_map(|(name, j)| entry(name, j));
+        let records = judged.iter().map(|(name, j)| entry(name, j));
         Ok(ListRecoverableResponse {
             records: records.collect(),
             more,
@@ -651,7 +804,7 @@ impl StepRecorder {
     ) -> Result<DiscardRecoverableResponse, SkpError> {
         check_version(&req.skp)?;
         let record = req.record.as_str();
-        shape_of(record).ok_or_else(|| unknown(record))?;
+        let shape = shape_of(record).ok_or_else(|| unknown(record))?;
         let gate = lock(&GATE);
         let _reserved = self.reserve(record)?;
         let dir = self.root.join(record);
@@ -663,6 +816,12 @@ impl StepRecorder {
                 return Err(refused(record, HISTORY, "the history could not be locked"))
             }
         };
+        // Step 3a: a project's record takes its twins with it. The listing's conditions are not
+        // checked again; an `unsaved-` record gets no search. A record that cannot be read has none.
+        let seen = (shape == Shape::Project).then(|| read_seen(&dir, &file));
+        if let Some(Some(seen)) = seen {
+            remove_twins(&self.root, &seen);
+        }
         for name in [HISTORY, LOCATIONS] {
             match std::fs::remove_file(dir.join(name)) {
                 Ok(()) => {}
@@ -684,8 +843,8 @@ impl StepRecorder {
 
     /// `recover_session` (SKP-V0 §14), in the form's order: the name, the reservation, the lock and
     /// the read, the listing's conditions again, for an `unsaved-` record the dedupe for it alone,
-    /// then the open (or the check of the open given), the cut to the kept steps and the push into
-    /// this run's records. A refusal releases the record's lock and leaves the record as it was, except after a failure of the cut's seek or sync_all, which can leave the history already cut to its kept steps.
+    /// then the open (or the check of the open given), for a project's record the twin search
+    /// (step 4a, under the gate), the cut to the kept steps and the push into this run's records. A refusal releases the record's lock and leaves the record as it was, except after a failure of the cut's seek or sync_all, which can leave the history already cut to its kept steps.
     pub fn recover_session(
         &self,
         req: RecoverSessionRequest,
@@ -714,7 +873,6 @@ impl StepRecorder {
         if shape == Shape::Unsaved {
             self.twin_check(record, &seen)?;
         }
-        drop(gate);
         let (Some(header), Some(place)) = (&seen.recovered.header, judged.place) else {
             return Err(refusal_of(record, CannotBeOfferedReason::LocationsRefused));
         };
@@ -741,8 +899,11 @@ impl StepRecorder {
             kept_intents,
         };
         match (shape, &req.dataset) {
-            (Shape::Unsaved, None) => self.adopt_new(&adopt, file),
-            (Shape::Project, Some(handle)) => self.adopt_bound(&adopt, file, handle),
+            (Shape::Unsaved, None) => {
+                drop(gate);
+                self.adopt_new(&adopt, file)
+            }
+            (Shape::Project, Some(handle)) => self.adopt_bound(&adopt, file, handle, &seen, gate),
             _ => Err(SkpError::recoverable_record_not_for_this_open(record)),
         }
     }
@@ -973,6 +1134,8 @@ impl StepRecorder {
         a: &Adopt,
         file: File,
         handle: &DatasetHandle,
+        seen: &Seen,
+        gate: MutexGuard<'static, ()>,
     ) -> Result<RecoverSessionResponse, SkpError> {
         let project: ProjectUri = format!("spatial://project/{}", a.record)
             .parse()
@@ -984,6 +1147,10 @@ impl StepRecorder {
         if !self.bindable(&lock(&self.state), handle, &project, a.reference.uri()) {
             return Err(not_here());
         }
+        // Step 4a: the twins are removed, under the gate, which starts no open here, after the last
+        // check and before the first change to the record. This step refuses nothing.
+        remove_twins(&self.root, seen);
+        drop(gate);
         cut(&file, a.kept)?;
         let holder = Holder::Project(project.clone());
         if !self.push(a, file, holder, handle, Some(project)) {
@@ -1280,6 +1447,11 @@ mod tests {
     /// gate, or when the call's thread does not reach the gate within this bound.
     const SEEN_WITHIN: Duration = Duration::from_secs(10);
 
+    /// How long K-C51 looks for the gate to be let go while the call waits at a lock the test holds:
+    /// a call that lets it go does so at once, and a call that holds it never does, so the wait runs
+    /// out only for a call that holds it.
+    const HELD_FOR: Duration = Duration::from_secs(2);
+
     fn gate_is_taken() -> bool {
         matches!(GATE.try_lock(), Err(std::sync::TryLockError::WouldBlock))
     }
@@ -1407,5 +1579,81 @@ mod tests {
         reply.expect("discarded");
         assert!(!r.root().join(&r.copy).join(HISTORY).exists());
         assert!(!gate_is_taken(), "the gate is free once Discard returned");
+    }
+
+    /// **K-C51** (Amendment 79 item 6). `recover_session` runs a project's twin search, its step 4a,
+    /// only under the gate: the gate is let go after that step and not before. The record is a
+    /// project's, its open is the reopen of that project and holds no record, and the store holds two
+    /// twins of it (the copy, and the folder of the record the recorder held, whose handle the test
+    /// drops). The test lets the call get past its reservation, then holds the state lock, which the
+    /// call next takes at its first check of the open, before step 4a: the call waits there. The gate
+    /// is then taken by the call, and the test looks for it free for as long as `HELD_FOR`. When the
+    /// test lets the call go on, the twins are removed and the record is adopted.
+    ///
+    /// Mutation (M-K51): the gate let go before step 4a, as at 3989179e. Expected failure: this test,
+    /// at its first assertion, at each run: the call lets the gate go before it waits, so the test
+    /// finds it free. The look is a try-lock that either finds the gate free or does not.
+    #[test]
+    fn recover_runs_a_projects_twin_search_only_under_the_gate() {
+        let _one = lock(&ONE_AT_A_TIME);
+        let r = rig("k-c51");
+        let (hex, root) = ("22".repeat(16), r.root());
+        let project: ProjectUri = format!("spatial://project/{hex}")
+            .parse()
+            .expect("a project");
+        let (copy, made) = (root.join(&r.copy), root.join(&hex));
+        let bytes = std::fs::read(copy.join(HISTORY)).expect("the history");
+        let header = recover_bytes(&bytes).header.expect("the header");
+        std::fs::create_dir(&made).expect("the project's folder");
+        std::fs::write(made.join(HISTORY), &bytes).expect("the project's history");
+        std::fs::copy(copy.join(LOCATIONS), made.join(LOCATIONS)).expect("its places");
+        let own = lock(&r.recorder.state).records.remove(0).dir;
+        r.recorder.reopened(
+            r.handle.as_str(),
+            header.datasets[0].uri().clone(),
+            &project,
+        );
+
+        let recorder = &r.recorder;
+        let (record, dataset) = (hex.clone(), Some(r.handle.clone()));
+        let (freed, reply) = std::thread::scope(|scope| {
+            let reply = scope.spawn(move || {
+                let (skp, cancel_key) = (SKP_VERSION.to_string(), "recover".to_string());
+                recorder.recover_session(RecoverSessionRequest {
+                    skp,
+                    record,
+                    cancel_key,
+                    dataset,
+                })
+            });
+            let until = Instant::now() + SEEN_WITHIN;
+            let state = loop {
+                let state = lock(&recorder.state);
+                if state.reserved.contains(&hex) {
+                    break state;
+                }
+                assert!(Instant::now() < until, "the call reaches its reservation");
+                drop(state);
+                std::thread::yield_now();
+            };
+            let until = Instant::now() + HELD_FOR;
+            let mut freed = GATE.try_lock().is_ok();
+            while !freed && Instant::now() < until {
+                std::thread::yield_now();
+                freed = GATE.try_lock().is_ok();
+            }
+            drop(state);
+            (freed, reply.join().expect("the call ends"))
+        });
+        assert!(
+            !freed,
+            "the gate is held through step 4a, so it is not free while the call waits before it"
+        );
+        reply.expect("recovered");
+        assert!(!gate_is_taken(), "the gate is free once Recover returned");
+        assert_eq!(
+            (made.exists(), copy.exists(), own.exists()),
+            (true, false, false)
+        );
     }
 }
