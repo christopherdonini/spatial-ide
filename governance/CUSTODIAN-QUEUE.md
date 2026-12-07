@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `e7ac61833ba3ad0e4e5a188912f520e7619d8b40d39e70be6c264d9be141cb2d`) at `2026-12-05T18:47:23.534Z`.
+Generated from `PLAN.yaml` (sha256 `5551e00fe1f03f88df721681a882390b5999276938a62c14ef5ae094c4b24c36`) at `2026-12-07T06:10:01.583Z`.
 
 ## 1. Next
 
@@ -53,7 +53,6 @@ Generated from `PLAN.yaml` (sha256 `e7ac61833ba3ad0e4e5a188912f520e7619d8b40d39e
 - **clippy-deny-warnings-workspace** — The workspace clippy diagnostics fixed, so cargo clippy over every target with -D warnings exits 0 (the cloud Linux run lists 48 distinct) — evidence: branch `cut/clippy-deny-warnings-workspace-12c`
 - **large-utf8-and-utf8-view-attribute-columns** — LargeUtf8 and Utf8View attribute columns: which shipped path can make the engine emit either type, and what the shell does when it meets one (the architect O3 at PR 327) — evidence: branch `cut/large-utf8-and-utf8-view-attribute-columns`
 - **cancel-requested-stamped-before-the-flag-and-the-attempts-wrappers** — The cancel tests: the two ATTEMPTS wrappers in kernel/tests/skp_admission.rs and kernel/tests/skp_filter_cancellation.rs, and engine/src/cancel.rs, which publishes the cancelled flag before it stamps CANCELLATION_REQUESTED (the human message of 2026-11-22, item 1; ADV-2026-11-22-01 item 3) — evidence: branch `cut/cancel-stamp-order`
-- **windows-case-fold-non-ascii** — The audit case policy on Windows folds non-ASCII letters as NTFS does, so a profile path differing only in non-ASCII case cannot escape the user-home redaction (wave 3's 1c-2 correction, S2, code-path-only) — evidence: branch `cut/windows-case-fold-non-ascii`
 - **b2-piece-1c-save-and-reopen** — B2 piece 1c -- Save project (linked) and reopen: the project's identity, the project file, the changed-file notice and the saved-here mark (step 3, the recovery offer after a crash, split to b2-piece-1c-step-3-recovery-offer on 2026-11-16) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **record-step-style-match-widening** — record_step admits a style.set match value on fillColor, with the step's dependencies naming the match column and its type (milestone 4's OPEN-4 (A′)), carried in piece 1c's step 1 by class 9 (the 1c form's Amendment 7) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **recovery-candidate-check-reads-this-runs-record-as-locked** — The candidate check, in a start's dedupe and in Recover's twin check, does not look at this run's names, and reads a project's record that this run holds as locked: which sequences of ordinary use reach it, what Recover should answer, and where it is corrected (ADV-2026-12-01-11 item 8) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
@@ -154,14 +153,19 @@ Generated from `PLAN.yaml` (sha256 `e7ac61833ba3ad0e4e5a188912f520e7619d8b40d39e
 - **e2e-readme-missing-entries-reopen-header-recorder-provenance** — The e2e README has no entry for pan-anchor.mjs and no command block for admission-remediation.mjs; with two comments, the reopen suite's header and recorder.ts's provenance comment (ADV-2026-11-29-21 item 6; ADV-2026-11-30-13; S3) (phase `prototype`) — never queued until placed
 - **e2e-publish-verify-bundle-in-the-series-build** — Whether a series one debug build should build the kernel example verify-bundle too, so that e2e:publish does not compile it inside its own bound (S4, the harness, no slot) (phase `prototype`) — never queued until placed
 - **webview-series-debug-session-no-page-at-211ca157** — The webview node's series at 211ca157 stopped at debug-session: the app's page did not appear on localhost:5180 within the 60 s wait (a finding under the human's message of 2026-11-22; ADV-2026-12-04-09) (phase `prototype`) — never queued until placed
-- **shell-migration-tests-weakened-assertions-consult** — Weakened assertions in the shell migration's tests. A read-only consult. (phase `prototype`) — never queued until placed
-- **kernel-stress-loop-research-consult** — A stress loop for the kernel. Research only, a consult. (phase `prototype`) — never queued until placed
 - **code-review-observing-trial-before-the-gates** — /code-review before the gates, as an observing trial. (phase `prototype`) — never queued until placed
 - **claude-code-harness-audit-and-prompt-audit** — Two audits, after the custodian runs Claude Code 2.1.337 (harness-audit needs 2.1.335 or later). (phase `prototype`) — never queued until placed
 - **slice-budgets-verdict-section** — A new dated section of kernel/RESULTS.md records the budget verdict on the slice-budgets run of record for its two cancellation cases (phase `prototype`) — never queued until placed
 - **docs-08-reference-profile** — Whether docs/08 names a reference hardware profile for budget verdicts (phase `prototype`) — never queued until placed
 - **lines-class-canvas-measurement** — Measure docs/08's Lines class on the working canvas: frame time, first pixels, VRAM, the partial view at the canvas's vertex ceiling, and input, picking and selection latency and time to stable view (phase `prototype`) — never queued until placed
 - **extent-one-zero-span-test** — A test in extent.test.ts for a bbox with one span zero and the other positive, with its mutation (phase `prototype`) — never queued until placed
+- **shell-tests-check-classes-from-the-weakened-assertions-consult** — The classes of checks from the weakened-assertions consult, each placed on its own after the tag (ADV-2026-12-05-37 item 3) (phase `prototype`) — never queued until placed
+- **e2e-regression-refused-open-summary-outside-the-layers-region** — e2e regression: after a refused open, the summary outside the Layers region is the earlier dataset's, or absent (phase `prototype`) — never queued until placed
+- **engine-open-first-part-takes-no-cancel-token** — The first part of an open takes no cancel token (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
+- **kernel-save-crash-tested-at-one-moment-only** — One moment of a save is crash-tested (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
+- **main-t-d-comment-mutation-clause** — Main's T-D comment: the untrue mutation clause corrected in the reviewer's words (ADV-2026-12-06-21 item 5) (phase `prototype`) — never queued until placed
+- **finding-d-shell-half-refusal-guidance-true-at-an-open** — Finding D, the shell half: at an open, the refusal shows no guidance line that is untrue of it (ADV-2026-12-06-35 item 8) (phase `prototype`) — never queued until placed
+- **g3-export-of-a-new-local-folder** — G3, the export flow: the export of a new local folder (ADV-2026-12-06-11; placed by ADV-2026-12-06-34 item 4) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
