@@ -440,3 +440,31 @@ A post-result amendment: it is written after an outcome of the piece was seen (t
 A post-result amendment: it is written after the piece's outcomes were seen (S-1 to S-4 red at c503455e, commit C 8e90e4cd green, and both build gates' reports at 8e90e4cd), on the architect's finding D-3 in its build gate, `state/consults/gates/2026-12-07-finding-d-shell-half-refusal-guidance-true-at-an-open-build-gate-architect.md` (gate-log row 1040, PASS WITH NOTES), and the advisor's ruling ADV-2026-12-07-15, `state/directives/2026-12-07-advisor-ruling-adv-2026-12-07-15-g3-a-map-of-size-0-way-a-pr-397s-comment-words-and-pr-363-first.md`, item 6. It touches no test, prediction or code. The Old is the form's text as committed; the New is the architect's words, not the human's.
 
 1. §2e, its first paragraph (D-3). Old: «At Open project it also shows the owner line.» New: «At Open project the panel's block also shows the owner line; the Console's `open_project` row shows none.»
+
+### Amendment 5 — 2026-12-07 — the closing amendment, after both build gates (PASS WITH NOTES) and the merge-in of main: references and hashes only, with the record ADV-2026-12-07-08 item 3 and ADV-2026-12-07-10 item 4 ask for
+
+*Written by the custodian after the piece's outcomes were seen: a post-result amendment (class 1). References and hashes only, under the record cap; nothing in §1 to §9 changes.*
+
+1. **The commits** on `cut/finding-d-shell-half-refusal-guidance-true-at-an-open`, over the base `4e422392454b1c1129dddf8401797b3597d759d8` (§9a):
+   - S-1 to S-4, red first, with S-1b: `c503455e0ff073778ff66b4195422f2e32f2ecaf`;
+   - the change, commit C: `8e90e4cd6b34c4a24daff7cec76f063ac5fe0da8`;
+   - the build gates' comment words (ADV-2026-12-07-15 items 3 to 5), with no gate read: `3e94e6686c4288d7a35c3a1e59ec5e7d5398e26c`;
+   - main at `844811e7c34d32065303fbdbbb7c5515d92250ab` taken in after PR 363 merged, with no conflict: `7a1ee0d8b14ec0ab4c5e9c9e1bd5e5a4821fc22a`.
+2. **The final figure (§7)**, by `git diff --numstat 4e422392 3e94e668`, insertions plus deletions: `RefusalBlock.tsx` 13; `AdmissionPanel.tsx` 2; `ConsolePanel.tsx` 2; product 17; `RefusalBlock.test.tsx` 59; `App.reopen.test.tsx` 42; tests 101; total 118 across 5 files. Each is inside its declared range; no class 8.
+3. **The first red run and the two stops (ADV-2026-12-07-08 item 3; ADV-2026-12-07-10 item 4).** The first red run at `c503455e` did not load one file, `App.reopen.test.tsx`, because `src/generated/NOTICE.txt` was missing, so S-2 and S-3 ran nothing there; S-1 and S-4 were red and S-1b green, and those stand as the first run of those rows. The notice generator, run alone next, failed for want of the viewer's build. The two stops are one harness fault of the brief in two steps, with no test outcome in either. S-2 and S-3 were first run at `c503455e` after the preparation of ADV-2026-12-07-10 item 2, and each failed at its named assertion. The first and third code worker reports give both runs' lines (item 7).
+4. **The mutations:** M1 to M5 each made its test fail at `8e90e4cd` (the third code worker report); the reviewer's build gate observed each failing its row by name there and ran `verify-mutation`: PASS.
+5. **The gates:** the architect's build gate, PASS WITH NOTES (gate-log row 1040), and the reviewer's, PASS WITH NOTES (row 1041), both at `8e90e4cd`; their words as ADV-2026-12-07-15 chooses them (`state/directives/2026-12-07-advisor-ruling-adv-2026-12-07-15-g3-a-map-of-size-0-way-a-pr-397s-comment-words-and-pr-363-first.md`): in `3e94e668`, and D-3 as Amendment 4; D-4 a note; no e2e run (item 7). The merge-in's narrow read at `7a1ee0d8`: HOLDS (row 1044).
+6. **The checks at `7a1ee0d8`:** the pull request's 10 checks, each completed with success (gh, read before 2026-12-07T06:52:32Z): cfg boundary (PORTABILITY R2); every commit is signed off; no profile path in the range; ported-notices; ported-notices; tauri build (NSIS, build-only, no signing) / tauri build (NSIS, build-only, no signing); tauri build (NSIS, build-only, no signing) / tauri build (NSIS, build-only, no signing); test · verify:plan · queue/site drift; typecheck · build · vitest · cargo test; typecheck · build · vitest · cargo test.
+7. **The evidence**, each by its path, the commit that filed it, and the sha256 of its bytes as filed:
+   - `state/consults/2026-12-07-finding-d-shell-half-refusal-guidance-true-at-an-open-code-worker-report.md`, filed at `4d456ab44b5fb5a3cbfeb50f6bbfe3ba2e3331a9`, sha256 `43740e55fd3ecf1b8d1ced721d506ef90969b2a0a9a3e10e493ca5d19d043915`;
+   - `state/consults/2026-12-07-finding-d-shell-half-refusal-guidance-true-at-an-open-code-worker-report-2.md`, filed at `4d456ab44b5fb5a3cbfeb50f6bbfe3ba2e3331a9`, sha256 `dd38a3f0ed9f5f0f9904e6e5ea5eb7e9cc2683d7e8e912533aa27f2dc44159a1`;
+   - `state/consults/2026-12-07-finding-d-shell-half-refusal-guidance-true-at-an-open-code-worker-report-3.md`, filed at `4d456ab44b5fb5a3cbfeb50f6bbfe3ba2e3331a9`, sha256 `b7aaf8de2dec06fb4d7c7d5703d074a413e0c7d1ceac7716f48d71c5594bf769`;
+   - `state/consults/gates/2026-12-07-finding-d-shell-half-refusal-guidance-true-at-an-open-build-gate-architect.md`, filed at `722b2804c279ca21b38da6723ad9155918070a0e`, sha256 `c3f424823d1b7c8793be5734ba7e14a8ffe9593bc006cf3bfe504f6e0b244962`;
+   - `state/consults/gates/2026-12-07-finding-d-shell-half-refusal-guidance-true-at-an-open-build-gate-reviewer.md`, filed at `722b2804c279ca21b38da6723ad9155918070a0e`, sha256 `1d79aa1726260b395543e08e7cba1a957a08e38fe908d148858c5387b8b8b48d`;
+   - `state/consults/2026-12-07-finding-d-shell-half-refusal-guidance-true-at-an-open-comment-words-worker-report.md`, filed at `722b2804c279ca21b38da6723ad9155918070a0e`, sha256 `f83d40b4615027373862960a8a6f3d07567f9a58d9c39f4322f3f0c5420e88a8`;
+   - `state/consults/2026-12-07-finding-d-shell-half-refusal-guidance-true-at-an-open-main-in-844811e7-worker-report.md`, filed at `c2a9a88fc958251266e4a6aebc5e1af387a6586d`, sha256 `b4dc6ee8f1cb6b4d24789d41d86e608a7f0378a30f39347ec53a5b9ad147660c`;
+   - `state/consults/gates/2026-12-07-finding-d-shell-half-refusal-guidance-true-at-an-open-main-in-7a1ee0d8-reviewer-narrow-read.md`, filed at `c2a9a88fc958251266e4a6aebc5e1af387a6586d`, sha256 `a1a33ce7684859b23ed2ce9fe59d611dc0fc0fa8e4e19d836d9b5771446e5a43`.
+
+Read the last amendment first.
+
+Nothing above is edited.
