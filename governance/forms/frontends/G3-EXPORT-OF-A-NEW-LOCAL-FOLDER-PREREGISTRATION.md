@@ -1057,3 +1057,118 @@ Either answer goes to the human. ADV-2026-12-07-12 is the advisor's draft of the
 - **S-25** (the Console's `effect` text for the class B row `binding_publish_cancel` in `surfaceRegistry.ts`, in place of today's, which names an attempt id; every export now runs under the host-made key of H-b step 4): cancels the running export under the given key, if one is still running; finding none is not an error.
 - **The marks** (ADV-2026-12-07-14 item 4). In the code, S-18, S-22, S-23 and S-24 carry the visible `[P6 placeholder] ` prefix, as the page's placeholders and the host's `FILTER_SCOPE_SENTENCE` carry it today. S-19, S-20, S-21 and S-25 take the registry's unmarked form (§8 item 9).
 ~~~
+
+### Amendment 2 — 2026-12-07 — a declaration before code, written before any code and before any outcome, on the two narrow reads of Amendment 1, with no class
+
+Made from the two narrow reads of Amendment 1 at main 10ea1176: the architect's (gate-log row 1042, `state/consults/gates/2026-12-07-g3-export-of-a-new-local-folder-amendment-1-narrow-read-architect.md`) and the reviewer's (row 1043, `state/consults/gates/2026-12-07-g3-export-of-a-new-local-folder-amendment-1-narrow-read-reviewer.md`), with the choices of ADV-2026-12-07-16 (`state/directives/2026-12-07-advisor-ruling-adv-2026-12-07-16-g3-amendment-2-before-code-the-reviewers-words-the-850-the-ceilings-left-and-pr-363s-and-pr-397s-folders.md`) items 1 to 10. Each Old and New below is copied by script from the report its Source names, and each of the advisor's sentences by script from the ruling. Each Old stands once in the form as it stood before this amendment (counted by script). The places are named by the items of Amendment 1 whose words they change.
+
+1. Item 27, row P9.
+   Source: the reviewer's narrow read, R-1; ADV-2026-12-07-16 item 2.
+   Old:
+~~~text
+with the Export section open and `publishSummary` answered, an open of another file shows no open-during-export ask (`open-during-export-ask`);
+~~~
+   New:
+~~~text
+with the Export section open, an open of another file while a `publishSummary` call is still pending, and again after it is answered, shows no open-during-export ask (`open-during-export-ask`);
+~~~
+
+2. Item 18's second New, §4, "What holds the old behaviour".
+   Source: the reviewer's narrow read, R-2, its first pair; ADV-2026-12-07-16 item 3.
+   Old:
+~~~text
+`frontends/shell/src/App.table.test.tsx` (it ends a run with an `"unknown-attempt"` outcome, which H-f removes);
+~~~
+   New:
+~~~text
+`frontends/shell/src/App.table.test.tsx` (it ends a run with an `"unknown-attempt"` outcome, which H-f removes); `frontends/shell/e2e/exportElapsed.mjs` (`initTtl` reads the `PENDING_ATTEMPT_TTL` line H-f removes and stops the suite as a harness failure when it cannot; `verdict` reads `"unknown-attempt"`; `publish.mjs` and `selection.mjs` import it) and `frontends/shell/e2e/exportElapsed.test.mjs` (run by `npm run verify`, so by CI);
+~~~
+
+3. Item 30's New, §4, "Removed tests".
+   Source: the reviewer's narrow read, R-2, its second pair; ADV-2026-12-07-16 item 3.
+   Old:
+~~~text
+`a_second_execute_under_a_running_attempt_id_is_unknown_and_leaves_the_running_token_registered` becomes R11.
+~~~
+   New:
+~~~text
+`a_second_execute_under_a_running_attempt_id_is_unknown_and_leaves_the_running_token_registered` becomes R11. In `frontends/shell/e2e/exportElapsed.test.mjs`, T1 (the `PENDING_ATTEMPT_TTL` line read from `publish.rs`) goes with the TTL, and T2 and T3 (the verdict on an `unknown-attempt` outcome) go with `ExecuteOutcome::UnknownAttempt`; each is named in the PR body.
+~~~
+
+4. §4: what is left of the two files (added).
+   Source: ADV-2026-12-07-16 item 3, the advisor's words, byte-copied.
+~~~text
+After T1 to T3 go, what is left of `frontends/shell/e2e/exportElapsed.mjs` and of its test is kept or removed as the code needs, and the PR body says which. If `verdict` goes, T4 goes with it. If the test file goes whole, the `test:export-elapsed` line and its entry in the `verify` line go from the `scripts` of `frontends/shell/package.json`, and nothing else in that file changes; the file then counts among the files touched.
+~~~
+   Also in ADV-2026-12-07-16 item 3 (paraphrase; the ruling is what counts): no dependency line and no lockfile changes; if the code needs more of that file than the item says, it stops and the matter goes to the advisor; both build gates say in one line what `npm run verify` no longer runs, and why; the files ceiling stays at 48.
+
+5. Item 16, the size-0 bullet.
+   Source: the reviewer's narrow read, R-3; ADV-2026-12-07-16 item 4.
+   Old:
+~~~text
+  - At a width or height of 0 the map shows no area but the canvas reports nothing, so the store keeps the box from before: the summary is not withdrawn, and Current view sends that box, as it does today (the doc of `PublishPanelProps.getViewBox` in `frontends/shell/src/publish/PublishPanel.tsx`).
+~~~
+   New:
+~~~text
+  - At a width or height of 0 the map shows no area, and the store follows the canvas as the doc of `PublishPanelProps.getViewBox` in `frontends/shell/src/publish/PublishPanel.tsx` has it: after a resize to 0 the canvas reports nothing, so the store keeps the box from before, the summary is not withdrawn and Current view sends that box, as it does today; after a fit at size 0 the store holds a box computed for 1 px, which the summary follows as it follows any change of the store.
+~~~
+
+6. Item 2, §1, Strings.
+   Source: the reviewer's narrow read, R-4; ADV-2026-12-07-16 item 5.
+   Old:
+~~~text
+marked P6 placeholder (S-1 to S-25)
+~~~
+   New:
+~~~text
+marked P6 placeholder (S-1 to S-25), but the Console registry's `effect` texts S-19, S-20, S-21 and S-25, which take the registry's unmarked form (§8 item 9),
+~~~
+
+7. Item 29, row E-CHANGED′.
+   Source: the reviewer's narrow read, R-5; ADV-2026-12-07-16 item 7.
+   Old:
+~~~text
+then `publishExportWithDestination` is called with the kept digest)
+~~~
+   New:
+~~~text
+then `publishExportWithDestination` is called with the kept digest; the hook sends the page's current inputs with the digest it is given)
+~~~
+
+8. Item 37's Source line (§7, test lines added: 850, confirmed).
+   Source: the architect's narrow read, N-1; ADV-2026-12-07-16 item 6.
+   Old:
+~~~text
+    Source: ADV-2026-12-07-13 item 7; ADV-2026-12-07-14 item 2 (P9).
+~~~
+   New:
+~~~text
+    Source: ADV-2026-12-07-13 item 7 (the architect's estimate for R11, R12, P7 and P8, to 800); the further 50 lines for P9 are the architect's, as a consequence of ADV-2026-12-07-14 item 2, which takes the row and names no ceiling.
+~~~
+
+9. Amendment 1's opening paragraph, the places it touches.
+   Source: the architect's narrow read, N-5; ADV-2026-12-07-16 item 7.
+   Old:
+~~~text
+It touches §1, §2 (K-c, H-a, H-b, H-c, H-e, the page, Platform, the items table), §4, §5, §7, §8, §9 and the strings list, and invalidates nothing.
+~~~
+   New:
+~~~text
+It touches the Header (Made from), §1, §2 (K-c, H-a, H-b, H-c, H-e, the page, Platform, the items table), §4, §5, §7, §8, §9 and the strings list, and invalidates nothing.
+~~~
+
+10. §7, Budget: the two ceilings (added).
+   Source: ADV-2026-12-07-16 item 8, the advisor's words, byte-copied.
+~~~text
+The ceilings for product lines added (250 to 450) and for test lines removed (236 to 500) are left as declared. The reviewer's narrow read of Amendment 1 doubted both before any code (its note R-7). Going over either is class 8, and its amendment names this note.
+~~~
+
+11. §4, row R7 (added).
+   Source: ADV-2026-12-07-16 item 9, the advisor's words, byte-copied. The reviewer's narrow read of this amendment says whether the sentence is true of the design, and gives its own if it is not (the same item, paraphrase).
+~~~text
+Row R7's test passes a digest that is not the summary's, so that under the row's mutation the run is refused at the approval and no bundle is written under the test's working folder.
+~~~
+
+12. Not taken (ADV-2026-12-07-16 items 3, 4, 5 and 9, paraphrase): the pairs of N-2, N-3 and N-4; the reviewer's nits on row R1's folder, row E-FILTERED′'s mutation and §9's cargo command. The worker names the folder and the mutation in the tests' recorded-mutation comments, and the build gates read them there.
+
+13. What follows (ADV-2026-12-07-16 items 10 and 11, paraphrase): the reviewer alone reads this amendment narrowly, before the code; the architect does not read again. If the reviewer's read holds, the code starts at once, on the held branch the custodian names under the human's rule of 2026-11-23 as ADV-2026-12-06-39 item 7 reads it, or on main if no held branch changes one of the piece's files. The merge, not the code, waits for the human's answer to ADV-2026-12-07-12.
