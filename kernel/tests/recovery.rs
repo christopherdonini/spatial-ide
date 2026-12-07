@@ -383,21 +383,33 @@ fn an_unsaved_record_moved_to_a_project_record_is_not_offered_twice() {
     );
 }
 
-/// **K-C9**, in its first form (Part 1). Mutation: the mark not considered. Expected failure: this
-/// test, at the list at the open.
+/// **K-C9**, as Amendment 4 item 8 has it (Part 2). The record another recorder left, dropped
+/// without `end_session`: a header, a step, a `saved-here` mark after it, and a torn last line. At
+/// its open the record is cleared with no offer, and the open's first step and save write the mark.
+/// Mutation: the record left in place (OPEN-2 (A) as filed). Expected failure: this test, at the
+/// folder's removal.
 #[test]
-fn a_project_record_with_nothing_after_its_saved_mark_is_not_offered() {
+fn a_project_record_with_nothing_after_its_saved_mark_is_cleared_at_its_open_with_no_offer() {
+    const MARK: &str = r#"{"mark":{"kind":"saved-here""#;
     let s = site("kc9");
     let hex = saved(&s, 1, 0);
     let last = lines(&s, &hex).pop().expect("a last line");
-    assert!(
-        last.starts_with(r#"{"mark":{"kind":"saved-here""#),
-        "{last}"
-    );
+    assert!(last.starts_with(MARK), "{last}");
+    let mut bytes = file(&s, &hex, HISTORY);
+    bytes.extend_from_slice(br#"{"step":{"id":"ste"#);
+    std::fs::write(s.root.join(&hex).join(HISTORY), bytes).expect("a torn last line");
     let r = run(&s);
     let handle = r.reopened(&s.folder);
     assert!(r.list(Some(&handle)).records.is_empty());
-    assert!(s.root.join(&hex).join(HISTORY).exists(), "the folder stays");
+    assert!(!s.root.join(&hex).exists(), "the record's folder is gone");
+    // The open's first step makes a record of its own, and its first save moves that record to the
+    // project's folder, which is free, and writes the mark. The step sets the value the save writes.
+    r.step(&handle, 0.35);
+    let project = r.save(&handle, &s.folder);
+    assert_eq!(project, format!("spatial://project/{hex}"));
+    drop((handle, r));
+    let last = lines(&s, &hex).pop().expect("a last line");
+    assert!(last.starts_with(MARK), "{last}");
 }
 
 /// Three copies of the record `name`, each broken one way: no step, a later version, and a
@@ -750,6 +762,85 @@ fn an_unsaved_record_whose_twin_a_live_run_holds_is_withheld_alone_and_more_is_s
     assert_eq!((listed(&l), l.more), (vec![second.as_str()], true));
 }
 
+/// **K-C30.** A project's record: a header, s1, a `saved-here` mark after s1, a line the reader
+/// refuses (it ends in an LF), and s2. What the reader keeps ends at the mark, but the damage is no
+/// torn last write: at its open the record is listed with Discard only, and nothing is cleared.
+/// Mutation: a failing line not considered by the clear. Expected failure: this test, at the entry.
+#[test]
+fn a_project_record_damaged_before_its_end_is_not_cleared_and_is_listed_with_discard_only() {
+    let s = site("kc30");
+    let hex = saved(&s, 1, 1);
+    let mut kept = lines(&s, &hex);
+    assert_eq!(kept.len(), 4, "a header, s1, the mark and s2: {kept:?}");
+    kept.insert(3, "this line is refused".to_string());
+    let text: String = kept.iter().map(|l| format!("{l}\n")).collect();
+    std::fs::write(s.root.join(&hex).join(HISTORY), text).expect("a damaged history");
+    let before = (file(&s, &hex, HISTORY), file(&s, &hex, LOCATIONS));
+    let r = run(&s);
+    let handle = r.reopened(&s.folder);
+    let l = r.list(Some(&handle));
+    assert_eq!(listed(&l), [hex.as_str()]);
+    let only = RecoverableData::CannotBeOffered {
+        reason: CannotBeOfferedReason::NoStep,
+    };
+    assert_eq!(l.records[0].data, only);
+    assert_eq!(
+        (file(&s, &hex, HISTORY), file(&s, &hex, LOCATIONS)),
+        before,
+        "nothing is cleared"
+    );
+}
+
+/// The `unsaved-` record that is the twin of the project's record `hex`: its header and first step,
+/// and its `locations.json` byte for byte.
+fn its_unsaved_twin(s: &Site, hex: &str) -> String {
+    let all = lines(s, hex);
+    plant(s, &all[..2], &file(s, hex, LOCATIONS))
+}
+
+/// **K-C31.** A project's record, discarded, and its twin. Mutation: the twin search not called from
+/// `discard_recoverable`. Expected failure: this test, at the two folders.
+#[test]
+fn discarding_a_projects_record_removes_its_unsaved_twin() {
+    let s = site("kc31");
+    let hex = saved(&s, 1, 2);
+    let u = its_unsaved_twin(&s, &hex);
+    let r = run(&s);
+    r.discard(&hex).expect("discarded");
+    let there = |name: &str| s.root.join(name).exists();
+    assert_eq!((there(&hex), there(&u)), (false, false));
+    assert!(r.list(None).records.is_empty());
+}
+
+/// **K-C32.** A project's record, recovered at its open, and its twin. Mutation: the twin search not
+/// called from `recover_session`. Expected failure: this test, at the two folders.
+#[test]
+fn recovering_a_projects_record_removes_its_unsaved_twin() {
+    let s = site("kc32");
+    let hex = saved(&s, 1, 2);
+    let u = its_unsaved_twin(&s, &hex);
+    let r = run(&s);
+    let handle = r.reopened(&s.folder);
+    r.recover(&hex, Some(&handle)).expect("recovered");
+    let there = |name: &str| s.root.join(name).exists();
+    assert_eq!((there(&hex), there(&u)), (true, false));
+}
+
+/// **K-C33.** A project's record with nothing after its last mark, cleared at its open, and its twin.
+/// Mutation: the twin search not called from the clear. Expected failure: this test, at the two
+/// folders.
+#[test]
+fn clearing_a_projects_record_at_its_open_removes_its_unsaved_twin() {
+    let s = site("kc33");
+    let hex = saved(&s, 1, 0);
+    let u = its_unsaved_twin(&s, &hex);
+    let r = run(&s);
+    let handle = r.reopened(&s.folder);
+    assert!(r.list(Some(&handle)).records.is_empty());
+    let there = |name: &str| s.root.join(name).exists();
+    assert_eq!((there(&hex), there(&u)), (false, false));
+}
+
 /// A project's record rewritten as the lines of a history that holds a `restored` mark: the
 /// header, s1, s2, the mark to s1, s3 after it, and (when `saved`) a `saved-here` mark after s3.
 fn restored(s: &Site, hex: &str, saved: bool) -> Vec<String> {
@@ -845,6 +936,26 @@ fn an_unsaved_record_whose_projects_folder_holds_no_history_is_listed() {
     std::fs::write(s.root.join(&hex).join("history.jsonl.tmp-0123"), b"x").expect("a temporary");
     let l = run(&s).list(None);
     assert_eq!((listed(&l), l.more), (vec![name.as_str()], false));
+}
+
+/// **K-C39.** The project's folder holds its `locations.json` and a temporary history, and no
+/// `history.jsonl`. At its open nothing is listed and the folder is cleared. Mutation: the folder
+/// left in place. Expected failure: this test, at the folder's removal.
+#[test]
+fn a_projects_folder_with_no_history_is_cleared_at_its_open() {
+    let s = site("kc39");
+    let hex = saved(&s, 1, 0);
+    let dir = s.root.join(&hex);
+    std::fs::remove_file(dir.join(HISTORY)).expect("the history removed");
+    std::fs::write(dir.join("history.jsonl.tmp-0123"), b"x").expect("a temporary");
+    assert!(
+        dir.join(LOCATIONS).exists(),
+        "the folder keeps its locations"
+    );
+    let r = run(&s);
+    let handle = r.reopened(&s.folder);
+    assert!(r.list(Some(&handle)).records.is_empty());
+    assert!(!dir.exists(), "the folder is gone");
 }
 
 /// **K-C41.** A project's folder with an empty history is left unlocked at its open. Mutation: the
