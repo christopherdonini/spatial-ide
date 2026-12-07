@@ -28,7 +28,7 @@ import { FormattedRefusal, refusalGuidance } from "./formatRefusal";
  *
  * **At an open** (finding D's shell half), the optional `atOpen` prop is set by the two surfaces that show an open's refusal
  * (`AdmissionPanel`; the Console's `open_dataset` and `open_project` rows) and withholds the guidance of the codes in
- * `SESSION_ENDED_GUIDANCE_CODES`: a refused open mints no session, so a line that speaks of an admitted session that has ended is untrue there.
+ * `SESSION_ENDED_GUIDANCE_CODES`: an open refused with one of these codes is refused before its session is minted, so a line that speaks of an admitted session that has ended is untrue there.
  * Absent or false, the block renders as before; App's session-ended block and every other surface leave it unset.
  */
 export default function RefusalBlock({ refusal, reopen = false, owner = null, atOpen = false }: { refusal: FormattedRefusal; reopen?: boolean; owner?: string | null; atOpen?: boolean }) {
@@ -57,5 +57,5 @@ export default function RefusalBlock({ refusal, reopen = false, owner = null, at
 /** The codes whose guidance names the user's own assertion: withheld at a reopen. */
 const ASSERTION_GUIDANCE_CODES: ReadonlySet<string> = new Set(["engine.crs_assertion_conflict"]);
 
-/** The codes whose guidance speaks of an admitted session that has ended: withheld at an open, where none was minted. */
+/** The codes whose guidance speaks of an admitted session that has ended: withheld at an open, which refuses with these codes before a session is minted. */
 const SESSION_ENDED_GUIDANCE_CODES: ReadonlySet<string> = new Set(["engine.source_changed", "engine.source_coverage_lost"]);

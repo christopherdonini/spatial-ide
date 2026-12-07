@@ -134,7 +134,7 @@ describe("RefusalBlock at a reopen (Amendment 54 item 5 (g); Amendment 56 item 4
 });
 
 describe("RefusalBlock at an open (finding D's shell half; S-1, S-1b, S-4)", () => {
-  /** The `engine.source_coverage_lost` refusal the kernel builds before admission: the code and message from the kernel's pinned bytes, split at the first ": "; no fields. */
+  /** An `engine.source_coverage_lost` refusal: the code and message from the kernel's pinned bytes of the refusal a `viewport_query` gets after admission, split at the first ": "; no fields. The decision reads the code alone. */
   const coverageLost = (): SkpError => {
     const at = REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL.indexOf(": ");
     return { code: REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL.slice(0, at), message: REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL.slice(at + 2), fields: {} };
