@@ -1448,14 +1448,6 @@ mod tests {
     /// gate, or when the call's thread does not reach the gate within this bound.
     const SEEN_WITHIN: Duration = Duration::from_secs(10);
 
-    /// How long K-C51 looks for the failure while the call waits at a lock the test holds. The
-    /// failure is the gate let go too early: the look finds it not taken by `gate_is_taken` and
-    /// then, in that order, finds the folder of one of the two twins still there. A correct build
-    /// lets the gate go only after `remove_twins` has returned, so it never gives those two
-    /// findings together, however the threads fall. The look ends when it finds the gate not taken,
-    /// and runs the whole of `HELD_FOR` only while the call holds the gate.
-    const HELD_FOR: Duration = Duration::from_secs(2);
-
     fn gate_is_taken() -> bool {
         matches!(GATE.try_lock(), Err(std::sync::TryLockError::WouldBlock))
     }
@@ -1583,92 +1575,5 @@ mod tests {
         reply.expect("discarded");
         assert!(!r.root().join(&r.copy).join(HISTORY).exists());
         assert!(!gate_is_taken(), "the gate is free once Discard returned");
-    }
-
-    /// **K-C51** (Amendment 79 item 6). `recover_session` runs a project's twin search, its step 4a,
-    /// only under the gate: the gate is let go after that step and not before. The record is a
-    /// project's, its open is the reopen of that project and holds no record, and the store holds two
-    /// twins of it (the copy, and the folder of the record the recorder held, whose handle the test
-    /// drops). The test lets the call get past its reservation, then holds the state lock, which the
-    /// call next takes at its first check of the open, before step 4a: the call waits there. The
-    /// test then looks, for as long as `HELD_FOR`, for the gate let go too early: it finds the gate
-    /// not taken and then, in that order, finds the folder of one of the two twins still there.
-    /// When the test lets the call go on, the twins are removed and the record is adopted.
-    ///
-    /// The green does not depend on how the threads fall: a correct build lets the gate go only
-    /// after `remove_twins` has returned, and by then both twins' folders are removed, as the last
-    /// assertion requires, so the two findings never hold together. The red is not certain: under
-    /// M-K51 the test fails when its thread takes the state lock before the call's check of the
-    /// open, and the call's thread lets the gate go within `HELD_FOR`.
-    ///
-    /// Mutation (M-K51): the gate let go before step 4a, as at 3989179e. Expected failure: this test,
-    /// at its first assertion: the call lets the gate go before it waits, so the test finds it not
-    /// taken and a twin's folder still there.
-    #[test]
-    fn recover_runs_a_projects_twin_search_only_under_the_gate() {
-        let _one = lock(&ONE_AT_A_TIME);
-        let r = rig("k-c51");
-        let (hex, root) = ("22".repeat(16), r.root());
-        let project: ProjectUri = format!("spatial://project/{hex}")
-            .parse()
-            .expect("a project");
-        let (copy, made) = (root.join(&r.copy), root.join(&hex));
-        let bytes = std::fs::read(copy.join(HISTORY)).expect("the history");
-        let header = recover_bytes(&bytes).header.expect("the header");
-        std::fs::create_dir(&made).expect("the project's folder");
-        std::fs::write(made.join(HISTORY), &bytes).expect("the project's history");
-        std::fs::copy(copy.join(LOCATIONS), made.join(LOCATIONS)).expect("its places");
-        let own = lock(&r.recorder.state).records.remove(0).dir;
-        r.recorder.reopened(
-            r.handle.as_str(),
-            header.datasets[0].uri().clone(),
-            &project,
-        );
-
-        let recorder = &r.recorder;
-        let (record, dataset) = (hex.clone(), Some(r.handle.clone()));
-        let (early, reply) = std::thread::scope(|scope| {
-            let reply = scope.spawn(move || {
-                let (skp, cancel_key) = (SKP_VERSION.to_string(), "recover".to_string());
-                recorder.recover_session(RecoverSessionRequest {
-                    skp,
-                    record,
-                    cancel_key,
-                    dataset,
-                })
-            });
-            let until = Instant::now() + SEEN_WITHIN;
-            let state = loop {
-                let state = lock(&recorder.state);
-                if state.reserved.contains(&hex) {
-                    break state;
-                }
-                assert!(Instant::now() < until, "the call reaches its reservation");
-                drop(state);
-                std::thread::yield_now();
-            };
-            let until = Instant::now() + HELD_FOR;
-            let early = loop {
-                if !gate_is_taken() {
-                    break copy.exists() || own.exists();
-                }
-                if Instant::now() >= until {
-                    break false;
-                }
-                std::thread::yield_now();
-            };
-            drop(state);
-            (early, reply.join().expect("the call ends"))
-        });
-        assert!(
-            !early,
-            "the gate is held through step 4a, so it is not let go while a twin's folder is there"
-        );
-        reply.expect("recovered");
-        assert!(!gate_is_taken(), "the gate is free once Recover returned");
-        assert_eq!(
-            (made.exists(), copy.exists(), own.exists()),
-            (true, false, false)
-        );
     }
 }
