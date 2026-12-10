@@ -1300,3 +1300,22 @@ Read the last amendment first.
 8. **The architect's build gate,** by name: §8 item 15, the sentence of §2 H-b, this commit and R16, beside the five effects of Amendment 4 item 10.
 
 Read the last amendment first.
+
+### Amendment 7 — 2026-12-10 — the custodian's: post-result amendment, class 3: the prediction for FILTERED′ in §3 is corrected before any suite has run in the app (ADV-2026-12-10-21 items 5 to 7)
+
+*Outcomes seen before this was written: the unit tests of the piece and their mutations, up to 92647defb5f57a9480f3b825c8e688e70f4e7fb8. The standing step FILTERED′ has asserted on main, since before the piece, what item 1 says. No e2e suite has run in the app on this piece. Everything above is not edited.*
+
+1. **The prediction.** The table of §3 says for FILTERED′, verbatim: "the filter sentence is in the summary and the manifest." That is wrong, and the error is the draft's. The step exports under the whole-file scope with a filter on. What it asserts, on main and at 92647def alike, and what is now predicted:
+   - the summary's `filter_scope` is null: it carries no sentence about the filter;
+   - the manifest's `operation.filter` is whole-file;
+   - the bundle holds all 2000 rows.
+
+   The suite does not change.
+2. **Where the sentence is carried:** under the current view with a filter on, and in no other case (`filter_scope_sentence` in `frontends/shell/src-tauri/src/publish.rs`). It is tested there by `the_whole_dataset_scope_carries_no_filter_scope_sentence_with_or_without_a_filter` and `the_current_view_scope_carries_the_filter_scope_sentence_only_with_a_filter_active`, and in the app by EV2 and EV4 of the step E-CV in `frontends/shell/e2e/export-view.mjs`.
+3. **For both build gates, by name.** The first condition of the human's item 1 (ADV-2026-12-06-11) is that what will be exported is shown before the click, and it names "whether my filter is included". Under the whole-file scope with a filter on, the summary shows the row-scope line for the whole file and no sentence about the filter. Each gate says in so many words whether the condition is met in this case, and where. If a gate cannot say that it is met, it goes to the human under their item 11.
+4. **Two test names in `publish.rs` that say prepare stay:** `a_multipolygon_encoded_dataset_reaches_prepare_refused_with_its_typed_code_before_any_pin_is_taken` and `a_session_tier_dataset_reaches_prepare_refused_with_its_typed_code_before_any_pin_is_taken_in_both_scopes`. The lines of their recorded mutations and filed reports name them. The closing amendment names them with this reason. If a build gate asks for the rename, it is made then, with the gate's words.
+5. **The comment in `.github/workflows/product-ci-shell.yml`** above the step that runs `npm run verify` names `test:export-elapsed`, which this piece removes as Amendment 2 allows. The comment stays out of the piece: a workflow file changes only with the human's word, and the advisor's draft for it is ADV-2026-12-10-22. The closing amendment says that the comment names a step that no longer exists. The PR body says in plain words that CI runs one check fewer, and why.
+
+The ruling: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-21-the-six-marks-d-2-in-other-words-and-row-u10-g3-the-prediction-for-filtered-corrected-before-the-run.md`.
+
+Read the last amendment first.
