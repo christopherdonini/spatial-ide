@@ -2636,3 +2636,50 @@ Read the last amendment first.
 6. **Next:** the push of the merge; the words commit, four pairs and nothing else; then steps (b) to (d) of ADV-2026-11-30-15 item 3 at that head.
 
 Read the last amendment first.
+
+## Amendment 50 — 2026-12-10 — the custodian's: PR A's closing amendment (PR 372; ADV-2026-11-30-15 item 3 (c))
+
+*Written after PR A's outcomes were seen. The reviewer's text and the advisor's words are copied by script from their files. The rest is references. Each line number was read at the commit it names. Nothing above is edited.*
+
+1. **The final candidate** is 3f4cbcff5d051a543b6e463878a1f9a8236f5103: the merge of main of Amendment 49, and on it one words commit of four replacements in three files, comments and README text alone (ADV-2026-12-10-09 item 1, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-09-pr-372-one-words-commit-of-four-pairs-g3-phase-1-read-alone-before-phase-2.md`; `state/consults/2026-12-10-shell-migration-milestone-5-pr-a-words-after-the-narrow-read-worker-report.md`). The sign-off check and the exposure scan passed at the merge commit and at this head.
+2. **At which head each suite ran** (ADV-2026-11-30-03 item 7, `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-03-milestone-5-pr-a-the-read-part-stands-the-e2e-series-are-owed-and-start-now-a-run-part-closes-the-gate.md`):
+   - **At the final candidate,** each once and each green, in two parts with two testers (ADV-2026-12-10-12, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-12-pr-372-the-five-results-stand-three-suites-by-a-new-tester-and-no-foreground-wait.md`):
+     - the first: `conditions`, `conditions-baseline`, `refusal-contract-baseline`, `reopen`, `console` (`state/consults/gates/2026-12-10-shell-migration-milestone-5-pr-a-series-at-3f4cbcff-tester-report.md`);
+     - the second: `publish`, `selection`, `colour-refill` (`state/consults/gates/2026-12-10-shell-migration-milestone-5-pr-a-series-at-3f4cbcff-second-part-tester-report.md`).
+     - **Why two:** the harness's permission check refused a call of the first tester, a loop of hashes run only to let time pass, and the tester stopped. The brief caused the case: it asked for 3 minutes to pass and gave no allowed way to wait for them. The same tester had waited by repeated hashing once before, which was not refused. That is a departure from its brief.
+   - **At the base 6bc40126 and at 260d81f1, green, and not at the final candidate as a suite of their own:** `admission-remediation`, `attributes`, `colour`, `command-bar`, `export-view`, `filter`, `filter-panel`, `layout`, `open-fills-fit-view`, `pan-anchor`, `project`, `recentre-crossing`, `recording`, `regression`, `second-open`, `source-changed`, `source-watch-idle`, `style`, `table` (Amendments 38 to 40). Nothing more is claimed for them. The two instruments, `debug-session` and `residency-harness`, ran at those two heads with exit 0 and no verdict line.
+   - **Rows C-E1 and C-E2** passed at 4caf319d (`state/consults/2026-11-29-shell-migration-milestone-5-pr-a-rows-c-e1-and-c-e2-at-4caf319d-tester-report.md`), and stand for 260d81f1 (ADV-2026-11-30-15 item 6, `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-15-milestone-5-pr-a-after-its-run-part-the-order-stands-at-its-turn-not-now-d-r1-with-one-span-changed-c-e1-c-e2-stand-for-260d81f1.md`). Their suites, `conditions-baseline` and `conditions`, are among the eight above.
+   - **Without the app:** 1701 unit tests, the typecheck and the build passed at the merge commit 05f49dac (`state/consults/gates/2026-12-10-shell-migration-milestone-5-pr-a-main-in-at-05f49dac-narrow-read-reviewer.md`). The runs at the final candidate, each success: on pull_request: DCO sign-off 48477332902; Exposure scan 48477332992; Ported notices 48477332923; Product CI — shell 48477333029; and on push: Ported notices 48477323994; Product CI — shell 48477324045.
+3. **The condition of F-4, and the three likely breaks (D-3, D-R1).** The reviewer's words (`state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-a-build-gate-reviewer-run-part.md`, section 8), with the one span that ADV-2026-11-30-15 item 5 changes:
+
+````text
+The assertion of `frontends/shell/e2e/refusal-contract-baseline.mjs` that reads `.residency-status` after the Dismiss (step OVERCEIL', lines 268-285, the file unchanged over 6bc40126...260d81f1) passed at the base 6bc40126 and at the head 260d81f1, with the same status text after the Dismiss. Of the comparison's three likely breaks, refusal-contract-baseline 268-274 was reached and did not occur; residency-harness 719 and regression under F-1's edge were not reached by these runs (the harness's default fixture raises no ceiling refusal, and the regression suite has no step that ends a session), so the runs neither show nor rule them out.
+````
+
+   At the final candidate the same step passed, with the same status text (sr-08-refusal-contract-baseline.log):
+
+````text
+[OVERCEIL'] PASS (9154ms): admitted (render-side refusal, not admission-side); .canvas-refusal and .residency-status both present after settle; 78191 of 100000 features rendered (23.8% pixels non-bg); Dismiss removed the banner but .residency-status remained: "78191 of 100000 features rendered — declared ceiling reached (MAX_RESIDENT_VERTICES)"
+````
+
+4. **D-1, class 2:** what failed under each mutation at 84de1443, beside what the register predicted, is check 4 of the read part (`state/consults/gates/2026-11-30-shell-migration-milestone-5-pr-a-build-gate-reviewer-attempt-2.md`). The observed sets differ from the predictions for C-U1, C-U2, C-U3, C-U5, C-U6 (C-A3 never fails), C-U8, C-R2, C-R3, C-K1, C-A1 and C-A5. No code changes for it.
+5. **D-2** is done: its three pairs are the commit 260d81f1 (Amendment 35 item 8).
+6. **D-3, the rest of ADV-2026-11-24-08** (`state/directives/2026-11-24-advisor-ruling-adv-2026-11-24-08-milestone-5-pr-a-the-comparison-f-1-f-2-and-n-1-as-recommended-f-3-the-part-with-pr-a-f-4-a-and-b-pr-b-re-sweep-wider.md`):
+   - **Superseded (its item 1):** in section 2.2, the sentence that calls it the suppression App applies today (line 221 of this form), by Amendment 2's C-A1. Also the sentence `Its two set sites also raise.` (line 243) and the second cite of the session-ended row of the routes table (line 212), by finding F-2 of the comparison (`state/consults/2026-11-24-shell-migration-milestone-5-pr-a-comparison-of-the-re-sweep-with-the-head-architect.md`): the reset adapter only writes null, and it does not raise.
+   - **The Part (item 2)** is Part AF.
+   - **Still owed (item 3 (b)):** three comments of two e2e suites that PR A does not edit: `refusal-contract-baseline.mjs` line 205, and `residency-harness.mjs` lines 691 and 707, at the final candidate.
+   - **Found late (item 5):** `App.table.test.tsx`, `App.test.ts` and `App.lateResult.test.tsx`, as part 4 of the comparison has them, and the four base lines of `App.lateResult.test.tsx` that the re-sweep did not name: 812, 842, 1045 and 1107 at 6bc40126.
+7. **D-4, class 8,** by the command of section 7 at the final candidate: 24 files and 2,598 lines, against 3,094.
+   - **Over their own line:** App.conditions.test.tsx 562 of 480, conditionsConstants.ts 26 of 20, package.json 2 of 1.
+   - **With no line of their own:** limits.ts 10, limits.test.ts 19, WorkingCanvas.wiring.test.tsx 51, App.lateResult.test.tsx 99, App.table.test.tsx 2, App.test.ts 26, conditions-baseline.mjs 265.
+8. **D-5:** verify-mutation at 84de1443 (the script last changed at 7d24ed15) ended with exit 1 and two MISS rows, C-U6b and N8-G. That run is no observation; check 4 of the read part observed the mutations of both tests.
+9. **D-6,** in the advisor's words (ADV-2026-11-30-03 item 3):
+
+````text
+ADV-2026-11-24-04 item 3 puts the base runs before any e2e run at the head. My later rulings on the port's order named PR A's two rows and no base runs, and my rulings of 2026-11-29 sent those rows to the port.
+````
+
+10. **The notes:** the read part's N-1 stands as it is. The run part's N-3 lists the clauses of rows AF1 to AF3a that rows C-E1 and C-E2 do not show, or show in part. No run is claimed for them here; they are seen at the sitting.
+11. **Next:** the pull request leaves draft, and the merge request goes to the advisor (ADV-2026-11-30-15 item 3 (d)).
+
+Read the last amendment first.
