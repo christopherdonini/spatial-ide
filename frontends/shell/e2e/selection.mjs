@@ -65,6 +65,7 @@ import {
   attachOrLaunch,
   attachConsole,
   waitForSettle,
+  resolveAuditLogPath,
   canvasRect,
   doWheel,
   zoomInOneNotch,
@@ -114,7 +115,12 @@ const readExportUi = (page) =>
   }));
 
 function auditRecords(tag) {
-  const log = process.env.SPATIAL_IDE_AUDIT_LOG ?? join(process.env.LOCALAPPDATA ?? "", "spatial-ide", "audit", "publish.jsonl");
+  let log;
+  try {
+    log = resolveAuditLogPath();
+  } catch (e) {
+    return e.message;
+  }
   if (!existsSync(log)) return `no audit log at ${log}`;
   const records = readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
   const intent = records.find((r) => r.phase === "intent" && typeof r.destination === "string" && r.destination.includes(tag));
