@@ -412,10 +412,10 @@ impl GrantSet {
     /// it would also have expired naturally at the end of its own lifetime. Matches on the SAME
     /// predicate `find` uses (`operation` and `scope_mismatch`), **ignoring expiry** — consumed is
     /// consumed either way — so a caller that just successfully (or unsuccessfully) executed an
-    /// attempt can evict its grant immediately rather than waiting on a future `prune_expired` to
+    /// export can evict its grant immediately rather than waiting on a future `prune_expired` to
     /// notice it has gone stale. `frontends/shell/src-tauri/src/publish.rs` calls this once
-    /// `execute_with_progress` reaches a terminal outcome. Returns whether anything was removed —
-    /// `false` is not an error, only "nothing here matched" (e.g. the attempt's own grant issuance
+    /// `export_with_progress` reaches a terminal outcome. Returns whether anything was removed —
+    /// `false` is not an error, only "nothing here matched" (e.g. the export's own grant issuance
     /// itself had already refused, so nothing was ever added).
     pub fn remove_matching(&mut self, facts: &OperationFacts) -> bool {
         let before = self.grants.len();
@@ -781,7 +781,7 @@ mod tests {
     }
 
     /// **S1's own end-to-end shape**: many more publish attempts than `MAX_GRANTS`, each one
-    /// minted then immediately consumed (mirroring `execute_with_progress`'s own
+    /// minted then immediately consumed (mirroring `export_with_progress`'s own
     /// `remove_matching` call after a terminal outcome) -- the set never grows past what is
     /// momentarily live, so the 65th (or 700th) never refuses.
     #[test]

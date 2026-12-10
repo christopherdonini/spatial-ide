@@ -534,7 +534,7 @@ mod tests {
     /// **The regression this cut's own reviewer gate exists to prove**: before [`AUDIT_LOG_GATE`]
     /// was made `static`, each [`AuditLog`] instance held its OWN `Mutex`, which said nothing about
     /// two *different* instances (exactly what
-    /// `frontends/shell/src-tauri/src/publish.rs::execute_with_progress`'s per-attempt
+    /// `frontends/shell/src-tauri/src/publish.rs::export_with_progress`'s per-export
     /// `AuditLog::open_for` makes routine) writing the same file concurrently. Twelve threads, each
     /// opening its OWN `AuditLog` for the SAME resolved log path and writing its own intent+outcome
     /// pair, is that exact shape. **What this proves**: every line present parses as valid JSON —

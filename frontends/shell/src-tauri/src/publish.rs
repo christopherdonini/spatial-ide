@@ -2370,6 +2370,137 @@ mod tests {
         assert!(phase_names.contains(&"writing-manifest"), "{phase_names:?}");
     }
 
+    /// F8 (read-2 finding 8), the pin events of `run_export`: they are made in `run_export`, not in
+    /// `export_with_progress`, so the test above (which reaches `export_with_progress` alone) never
+    /// sees them. An export of an unpinned dataset through `run_export` emits the pin phase carrying
+    /// the host-made key and the bytes hashed, then the publish phases carrying the same key and no
+    /// bytes: every event under one key, the one the page's Cancel computes.
+    #[test]
+    fn the_pin_events_of_an_export_carry_the_export_key_and_the_bytes() {
+        let (_guard, d, _log) = logged_workspace("pin-events-key");
+        let ds = Arc::new(unpinned_fixture(&d));
+        assert!(ds.content_pin().is_none());
+        let inputs = inputs_for(ds);
+        let digest = digest_of(&inputs);
+        let key = prepare_cancel_key("ds_pin_events");
+        let events: Arc<StdMutex<Vec<PublishProgressEvent>>> = Arc::new(StdMutex::new(Vec::new()));
+        let sink = events.clone();
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        let outcome = rt
+            .block_on(run_export(
+                Arc::new(RunningPublishes::new()),
+                Arc::new(Mutex::new(GrantSet::new())),
+                key.clone(),
+                inputs,
+                digest,
+                Some(d.join("out-pin-events")),
+                move |event| sink.lock().unwrap_or_else(|e| e.into_inner()).push(event),
+            ))
+            .expect("the export ran");
+        assert!(
+            matches!(outcome, ExportOutcome::Success { .. }),
+            "got {outcome:?}"
+        );
+
+        let events = events.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        let pin: Vec<&PublishProgressEvent> = events
+            .iter()
+            .filter(|e| e.phase == PIN_PHASE_LABEL)
+            .collect();
+        assert!(!pin.is_empty(), "no pin event reached the sink: {events:?}");
+        assert!(
+            events.iter().all(|e| e.attempt_id == key),
+            "every event, pin and publish phases alike, carries the export's key: {events:?}"
+        );
+        assert!(
+            pin.iter()
+                .all(|e| e.bytes_done.is_some() && e.bytes_total.is_some()),
+            "a pin event carries the bytes: {pin:?}"
+        );
+        let last = pin.last().unwrap();
+        assert_eq!(
+            last.bytes_done, last.bytes_total,
+            "the last pin event reaches the total"
+        );
+        assert!(
+            events
+                .iter()
+                .filter(|e| e.phase != PIN_PHASE_LABEL)
+                .all(|e| e.bytes_done.is_none() && e.bytes_total.is_none()),
+            "a publish-phase event carries no bytes: {events:?}"
+        );
+    }
+
+    /// F8, the shown form of the two paths in `Success`: the destination and the audit log are resolved
+    /// with the verbatim prefix on Windows (`\\?\C:\...`), which the page must never show
+    /// (`display_path`). Both paths are the shown form and both name something that exists.
+    #[test]
+    fn the_success_paths_are_in_the_shown_form() {
+        let (_guard, d, _log) = logged_workspace("shown-form");
+        let inputs = inputs_for(fixture(&d, 20));
+        let outcome = export(&Mutex::new(GrantSet::new()), &inputs, &d.join("out-shown"));
+        let ExportOutcome::Success {
+            bundle_path,
+            audit_path,
+            ..
+        } = outcome
+        else {
+            panic!("got {outcome:?}");
+        };
+        for (name, shown) in [("bundle_path", &bundle_path), ("audit_path", &audit_path)] {
+            assert!(
+                !shown.starts_with(r"\\?\"),
+                "{name} is shown with the verbatim prefix: {shown}"
+            );
+            assert!(Path::new(shown).exists(), "{name} names nothing: {shown}");
+        }
+        assert!(bundle_path.ends_with("out-shown"), "{bundle_path}");
+        assert!(audit_path.ends_with("audit.jsonl"), "{audit_path}");
+    }
+
+    /// F8, the values of `class_words`, `class_line` and `grantor`: the summary carries S-1 byte for
+    /// byte, the class line as the kernel's three words (`OPERATION`, `OPERATION_CLASS`,
+    /// `REVERSIBILITY_CLASS`), and the grantor as the principal the grant is minted for (kind, then
+    /// id: here the operating-system user, set for this test), and the success repeats the grantor.
+    #[test]
+    fn the_summary_and_the_success_carry_the_class_words_the_class_line_and_the_grantor() {
+        let (_guard, d, _log) = logged_workspace("summary-values");
+        let before = std::env::var("USERNAME").ok();
+        std::env::set_var("USERNAME", "tester-g3");
+        let inputs = inputs_for(fixture(&d, 20));
+        let composed = summary(&inputs);
+        let outcome = export(&Mutex::new(GrantSet::new()), &inputs, &d.join("out-values"));
+        match before {
+            Some(v) => std::env::set_var("USERNAME", v),
+            None => std::env::remove_var("USERNAME"),
+        }
+
+        let SummaryOutcome::Summary { summary } = composed else {
+            panic!("the summary was refused: {composed:?}");
+        };
+        assert_eq!(
+            summary.class_words,
+            "[P6 placeholder] This writes a new folder. The app cannot undo that. You can delete \
+             the folder yourself, but that does not take back copies made of it. Nothing that exists is \
+             replaced, and nothing is sent anywhere."
+        );
+        assert_eq!(
+            summary.class_line,
+            "publish-static-bundle — class 3 — irreversible"
+        );
+        assert_eq!(summary.grantor, "os-user tester-g3");
+        let ExportOutcome::Success { grantor, .. } = outcome else {
+            panic!("got {outcome:?}");
+        };
+        assert_eq!(
+            grantor, "os-user tester-g3",
+            "the success names the same grantor"
+        );
+    }
+
     #[test]
     fn running_publishes_cancel_is_a_lookup_not_an_error_on_a_miss() {
         let running = RunningPublishes::new();
@@ -2880,14 +3011,13 @@ mod tests {
     /// the engine's own multipolygon fixture, through the shell's real prepare path: a dataset whose
     /// encoding is `geoarrow.multipolygon` is a pin-free refusal that carries its typed code
     /// (`publish.geometry_encoding_not_publishable`, the same `refusal_detail` form the shell parses
-    /// for every other publish refusal), never takes a pin as a side effect, stashes no pending
-    /// attempt and leaves no destination. The refusal is the kernel's own preflight, reached through
-    /// this crate's `prepare_with_progress`, so the shell proves the code arrives at the shell
+    /// for every other publish refusal), never takes a pin as a side effect and leaves no destination. The refusal is the kernel's own preflight, reached through
+    /// this crate's `export_with_progress`, so the shell proves the code arrives at the shell
     /// boundary and not only inside the kernel (`kernel/tests/publish.rs`, K-2).
     ///
     /// RECORDED MUTATION: in `kernel/src/publish/mod.rs`, move the encoding check out of
     /// `preflight_pinless_parts` and into the pinned `preflight`, after the content pin is required.
-    /// `prepare_with_progress` then takes the pin before refusing, and this test fails by name at
+    /// `export_with_progress` then takes the pin before refusing, and this test fails by name at
     /// the no-pin assertion.
     ///
     /// Observed over `ac538440` on the uncommitted tree of the shell commit:
@@ -2951,10 +3081,10 @@ mod tests {
     /// 4, row R3).** FX-S, the form's 200-feature file with a foreign-key column and no `id`
     /// column, opened with no CRS assertion and no declared identity, so the open admits the
     /// session tier (`kernel/tests/publish_identity_tier.rs`, K-U1, opens the same file the same
-    /// way through `Catalog::open_cancellable`). Through this crate's `prepare_with_progress`, in
+    /// way through `Catalog::open_cancellable`). Through this crate's `export_with_progress`, in
     /// both scopes, a dataset on the session tier is a pin-free refusal that carries its typed code
     /// (`publish.session_identity_not_publishable`, the `refusal_detail` form the shell parses for
-    /// every other publish refusal), never takes a pin as a side effect, stashes no pending attempt
+    /// every other publish refusal), never takes a pin as a side effect,
     /// and leaves no destination. The refusal is the kernel's own preflight, reached through the
     /// shell's real prepare path with an unpinned dataset and no grant or approval of the test's
     /// making, so the shell proves the code arrives at the shell boundary and not only inside the
@@ -2962,7 +3092,7 @@ mod tests {
     ///
     /// RECORDED MUTATION: in `kernel/src/publish/mod.rs`, move the session-tier check out of
     /// `preflight_pinless_parts` and into the pinned `preflight`, after the content pin is
-    /// required. `prepare_with_progress` then takes the pin before refusing, and this test fails by
+    /// required. `export_with_progress` then takes the pin before refusing, and this test fails by
     /// name at the no-pin assertion.
     ///
     /// OBSERVED at e5a96db74b634ec51777c9e359213720bd6ca88c, with the mutation applied alone:

@@ -466,8 +466,8 @@ pub async fn binding_publish_export(
 
 /// The Cancel-publish control's own seam (`NEXT-CUT.md` P2 item 3: "wires to the CancelToken seam
 /// if present; if absent host-side, add the minimal token" — P1 left none; this piece adds it,
-/// [`RunningPublishes`]). `true` iff a running publish for this `attempt_id` was found and
-/// cancelled; `false` is not an error (already finished, or an id this registry never held —
+/// [`RunningPublishes`]). `true` iff a running publish for this `attempt_id` (the key the page computes for a dataset, `prepare_cancel_key`: no attempt is minted) was found and
+/// cancelled; `false` is not an error (already finished, or a key this registry never held —
 /// `RunningPublishes::cancel`'s own doc comment).
 #[tauri::command]
 pub fn binding_publish_cancel(
