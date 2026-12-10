@@ -1319,3 +1319,65 @@ Read the last amendment first.
 The ruling: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-21-the-six-marks-d-2-in-other-words-and-row-u10-g3-the-prediction-for-filtered-corrected-before-the-run.md`.
 
 Read the last amendment first.
+
+### Amendment 8 — 2026-12-10 — the custodian's: outcomes were seen before this was written (the six suites at 92647def); a declaration before the correcting code, with no class: the two red steps of the first runs in the app (ADV-2026-12-10-25)
+
+*Written after the first run of the six re-pointed suites in the real app and before any of the code below. Nothing above is edited.*
+
+1. **What was seen,** at 92647defb5f57a9480f3b825c8e688e70f4e7fb8, each suite once: publish, selection, export-view and command-bar green; colour red at PB-E2 (ii) and console red at CLASSB′, every other step of those two green or skipped by design. No mutation was run. The report: `state/consults/gates/2026-12-10-g3-export-of-a-new-local-folder-phase-2-e2e-suites-and-mutations-at-92647def-tester-report.md`, sha256 aa7ef60d92a95db2c8d059ab2c24f69f2ffcbdccc3d5b1115715a1bc4a95be99.
+2. **The causes are read from the code and not shown by a run.**
+   - CLASSB′: the step calls `publishSummary` and `publishExportWithDestination` inside one call into the page. `answerRef` is set by an effect after the next render, so the dev seam finds no staged scope, and the staged-scope check refuses. The click reads the state `answer` and never the reference.
+   - PB-E2 (ii): the step asks the hook for the whole file while the section's own choice is Current view. The section draws a summary only for its own choice, as it is meant to.
+3. **The correction of CLASSB′** is in `frontends/shell/src/publish/PublishPanel.tsx`, because a wait in the suite would hide a fault of the seam. Two pairs.
+
+Pair 1, Old:
+
+```
+  // The latest answer, readable outside a render (the e2e hook below reads it), and the sequence number of the latest ask.
+  const answerRef = useRef<SummaryAnswer | null>(null);
+  useEffect(() => {
+    answerRef.current = answer;
+  }, [answer]);
+```
+
+Pair 1, New:
+
+```
+  // The latest answer, set together with the state and so readable before the next render (the e2e hook below reads it), and the sequence number of the latest ask.
+  const answerRef = useRef<SummaryAnswer | null>(null);
+```
+
+Pair 2, Old:
+
+```
+    if (seq === askSeq.current) setAnswer({ key: summaryInputsKey(inputs), inputs, staged, outcome });
+```
+
+Pair 2, New:
+
+```
+    if (seq === askSeq.current) {
+      answerRef.current = { key: summaryInputsKey(inputs), inputs, staged, outcome };
+      setAnswer(answerRef.current);
+    }
+```
+
+4. **The correction of PB-E2** is in `frontends/shell/e2e/colour.mjs`: one line before the line that makes the folder `spatial-colour-bundle-`. The suite chooses Whole dataset in the open section, as a user would.
+
+```
+  await waitFor("the open section's Whole dataset choice", () => page.evaluate(() => { const r = document.querySelector('input[name="publish-scope"][value="whole"]'); if (r && !r.checked) r.click(); return r?.checked === true; }), (on) => on === true, 20_000);
+```
+
+5. **No assertion of either step changes.** Items 3 and 4 are one commit, and nothing else is in it.
+6. **The prediction,** at the new head: CLASSB′ passes; PB-E2 passes in (i) to (v); the four other suites pass as before.
+7. **What refutes it:** either step red again. The tester then stops, and it goes to the advisor.
+8. **No unit test is added for item 3.** CLASSB′ is red without the change, by the report of item 1, and is its test.
+9. **The runs at the new head:** all six suites again, then the 11 recorded mutations and the closing run of publish.
+10. **For both build gates, by name** (ADV-2026-12-10-25 item 4), beside the items of Amendments 6 and 7: each says whether, after item 3, the dev seam still goes through the same run and the same staged-scope check as the click, and that nothing in a release build reads the reference. The reviewer also says whether CLASSB′ at the new head is a test of item 3. No separate narrow read follows the commit.
+11. **The size:** the ceilings of phase 2 stay as Amendment 4 item 2 has them. What would pass one goes to the advisor before its commit.
+12. **KNOWN-LIMITATIONS, class 3.** The documentation rows of this form name items 5, 8, 42, 58 and 66. The text of item 58 names no dialog; the comment of item 59 does. They are read as 5, 8, 42, 59 and 66. The five pairs for items 5, 8 and 66, and the dated clause for their comments, are items 7 and 8 of the ruling. The worker of the documents reads items 5, 8 and 66 whole, item 42's paragraph on main and item 59, clause by clause, and writes no words of its own.
+13. **The store of the colour run** (the ruling's item 10): the suite removes it itself at its end, by `dropFolders` in `colour.mjs`. The word `kept` in its log is the launcher's, which does not remove it. Nothing of it stands.
+
+The ruling: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-25-g3-the-two-red-steps-are-corrected-and-five-pairs-for-known-limitations.md`.
+
+Read the last amendment first.
