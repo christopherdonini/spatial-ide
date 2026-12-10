@@ -162,7 +162,9 @@ impl AuditLog {
         normalize_destination(&self.path)
     }
 
-    /// The raw resolved path, for tests that read the file back.
+    /// The raw resolved path. Product callers: `boundary::execute`, which checks it against the
+    /// destination, and the shell's export command, whose success Details show where the audit
+    /// record is. Tests read the file back through it too.
     pub fn path(&self) -> &Path {
         &self.path
     }

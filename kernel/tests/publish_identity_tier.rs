@@ -263,7 +263,7 @@ fn a_session_tier_dataset_is_refused_before_the_pin_and_at_the_boundary_in_both_
                 SESSION_REFUSAL_CODE,
                 "R1 {label}: expected the session-tier refusal, got {e}"
             ),
-            Ok(()) => panic!("R1 {label}: preflight_pinless admitted a session-tier dataset"),
+            Ok(_) => panic!("R1 {label}: preflight_pinless admitted a session-tier dataset"),
         }
         assert!(
             ds.content_pin().is_none(),

@@ -49,16 +49,17 @@ pub struct ReaderCeilings {
 
 /// **This panic is reachable from a live `spawn_blocking` task** (release-cut fix batch nit,
 /// stated rather than silently assumed harmless): `reader_ceilings()` is called from inside
-/// `preflight()`, which the shell's `binding_publish_prepare` command runs on `spawn_blocking`
-/// (`commands.rs`) — a panic there does not crash the process (tokio's `JoinHandle` catches it,
-/// and that command already maps a panicked join to a plain error string), but it is a real panic
+/// `preflight_pinless()` and `preflight()`, which the shell's `binding_publish_summary` and
+/// `binding_publish_export` commands run on `spawn_blocking` (`commands.rs`) — a panic there does
+/// not crash the process (tokio's `JoinHandle` catches it, and those commands already map a
+/// panicked join to a plain error string), but it is a real panic
 /// on a real request thread, not merely a theoretical build-time path. **In practice it can only
 /// fire from a compiled-in constant that is malformed AT COMPILE TIME** (`CEILINGS_JSON` is
 /// `include_str!`-ed, fixed for the life of the binary), so a shipped, already-built binary can
 /// never newly trigger it at runtime from any caller input — the first `cargo test` or `cargo
 /// build` after an edit to `ceilings.json` would already have panicked in CI, before anything
 /// shipped. The comment below is this function's own build-time-defect framing; this note is what
-/// that framing means for the one caller that reaches it through an async command.
+/// that framing means for the callers that reach it through an async command.
 fn field_u64(root: &Value, field: &'static str) -> u64 {
     root.get(field).and_then(Value::as_u64).unwrap_or_else(|| {
         panic!(

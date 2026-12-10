@@ -394,8 +394,8 @@ impl GrantSet {
     /// for the whole app session) has no such natural bound — without pruning, every `prepare` call
     /// only ever grows the set, and the 65th in a session refuses `GrantCeilingExceeded` forever
     /// (S1, found at this cut's own reviewer gate). `frontends/shell/src-tauri/src/publish.rs`
-    /// calls this once per `binding_publish_prepare`, mirroring `PendingAttempts::insert`'s own
-    /// prune-on-insert precedent in the same file. Every grant this crate mints declares a bounded
+    /// calls this once per `binding_publish_export`, directly before it mints that export's grant.
+    /// Every grant this crate mints declares a bounded
     /// `lifetime` (`PublishGrant::new`), so an expired grant is dead weight, never a live
     /// authorization anything could still need: removing it changes nothing [`Self::find`] could
     /// have located (an expired grant already refuses there with `GrantExpired`), only how long the

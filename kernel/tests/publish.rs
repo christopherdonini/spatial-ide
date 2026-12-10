@@ -659,6 +659,48 @@ fn preflight_pinless_succeeds_on_an_unpinned_small_dataset_and_never_touches_the
     );
 }
 
+/// **G3, K-a, test K3.** The facts `preflight_pinless` returns do not depend on the request's
+/// destination: the summary command builds its request with a destination the host makes, and the
+/// export command's destination exists only after the picker. One destination is absent, one is an
+/// existing directory; the facts are equal and neither call refuses.
+// RECORDED MUTATION: K3, a `req.destination.exists()` refusal (`PublishError::DestinationExists`) added at the head of `preflight_pinless_parts`. Observed over 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65 on the uncommitted tree of the kernel commit, applied alone, then reverted with its own reverse patch.
+// This test FAILED by name at its `expect("an existing destination")`, which panicked with `DestinationExists`. Reverted.
+#[test]
+fn pinless_facts_do_not_depend_on_the_destination() {
+    let d = workspace("pinless-facts-destination");
+    let path = fixture(&d, 50);
+    let ds = Dataset::open(&path).unwrap(); // deliberately NOT pinned
+    let v = viewer();
+
+    let absent = d.join("absent");
+    let existing = d.join("existing");
+    std::fs::create_dir_all(&existing).unwrap();
+    assert!(!absent.exists() && existing.exists());
+
+    let a = preflight_pinless(&request(&ds, &v, absent)).expect("an absent destination");
+    let b = preflight_pinless(&request(&ds, &v, existing)).expect("an existing destination");
+    assert_eq!(a, b);
+    assert!(a.style_hash.starts_with("sha256:"), "{}", a.style_hash);
+}
+
+/// **G3, K-a, test K4.** The style hash `preflight_pinless` returns is the one `preflight` gives
+/// for the same request once the source is pinned, so the shell's summary shows the hash the
+/// export will record.
+// RECORDED MUTATION: K4, `preflight_pinless` hashes `req.style_source` (the raw document) in place of the compiled style hash. Observed over 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65 on the uncommitted tree of the kernel commit, applied alone, then reverted with its own reverse patch.
+// This test FAILED by name at its `assert_eq!`, left "sha256:f432d9db9df74d1fbd55f841e83581240a7b910853db9315c0d2b4a7ed5111ef", right "sha256:eea4baa331b073c9a7d1af5d05d9290006af6c21081e1f8e861c8d4cd218fb11". Reverted.
+#[test]
+fn pinless_style_hash_equals_preflight_style_hash() {
+    let d = workspace("pinless-style-hash");
+    let path = fixture(&d, 50);
+    let ds = pinned(&path);
+    let v = viewer();
+    let req = request(&ds, &v, d.join("bundle"));
+
+    let facts = preflight_pinless(&req).unwrap();
+    let pre = spatial_kernel::publish::preflight(&req).unwrap();
+    assert_eq!(facts.style_hash, pre.style_hash());
+}
+
 /// **ADR-025 (RELEASE-0.1 item 3e), the refusal itself.** `#[ignore]`d for the same reason
 /// `kernel/tests/scale_pass.rs` is (its own module doc): proving this property needs a source
 /// whose *real, scanned* row count exceeds `MAX_FEATURES` (2,000,000) — `verified_rows()` is a
@@ -787,7 +829,7 @@ fn a_dataset_whose_verified_row_count_exceeds_max_features_refuses_before_any_ha
             );
         }
         Err(other) => panic!("expected ReaderCeilingExceeded, got a different refusal: {other}"),
-        Ok(()) => panic!("expected ReaderCeilingExceeded, preflight_pinless admitted the request"),
+        Ok(_) => panic!("expected ReaderCeilingExceeded, preflight_pinless admitted the request"),
     }
     assert!(
         !dest.exists(),
