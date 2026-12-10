@@ -39,8 +39,8 @@ const mocks = vi.hoisted(() => ({
   },
   /** `requestViewport` calls on the mocked baseline manager (RF9). */
   viewportRequests: 0,
-  /** The scope each mocked `publishPrepare` call carried (RF8). */
-  prepareScopes: [] as unknown[],
+  /** The scope each mocked `publishSummary` call carried (RF8). */
+  summaryScopes: [] as unknown[],
 }));
 
 function describeFixture(): import("./skp/types").DescribeResponse {
@@ -127,9 +127,9 @@ vi.mock("./streaming/viewportStreamManager", () => {
 vi.mock("./publish/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./publish/client")>()),
   subscribePublishProgress: () => () => {},
-  publishPrepare: async (_handle: string, _styleDoc: string, scope: unknown) => {
-    mocks.prepareScopes.push(scope);
-    return { status: "picker-cancelled" };
+  publishSummary: async (_handle: string, _styleDoc: string, scope: unknown) => {
+    mocks.summaryScopes.push(scope);
+    return { status: "refused", message: "no summary in this test" };
   },
 }));
 
@@ -207,7 +207,7 @@ describe("App: the Map Studio frame, through the real App (milestone 1)", () => 
     mocks.canvas.fitCalls = 0;
     mocks.canvas.props = null;
     mocks.viewportRequests = 0;
-    mocks.prepareScopes = [];
+    mocks.summaryScopes = [];
     // The suite's shipped default is the candidate arm; this file mocks the baseline manager.
     setResidencyArm("baseline");
     container = document.createElement("div");
@@ -533,17 +533,17 @@ describe("App: the Map Studio frame, through the real App (milestone 1)", () => 
   const twoWindows = () => act(async () => void (await new Promise((r) => setTimeout(r, 300))));
 
   // RECORDED MUTATION for "RF8": empty App's `onViewportWithinLastQuery` handler (the JSX prop on
-  // `<WorkingCanvas>` becomes `() => {}`). Expected failure: the Export prepare carries b1, not b2.
-  // OBSERVED AT 6554b96c926a7f884b2cde952660df42f4238110: FAILED -- toEqual on the prepare scope: expected xmin 100, ymin 100, xmax 600, ymax 500 (b2), received 0, 0, 1000, 800 (b1).
+  // `<WorkingCanvas>` becomes `() => {}`). Expected failure: the Export summary carries b1, not b2.
+  // OBSERVED AT 6554b96c926a7f884b2cde952660df42f4238110: FAILED -- toEqual on the summary scope: expected xmin 100, ymin 100, xmax 600, ymax 500 (b2), received 0, 0, 1000, 800 (b1).
   // Reverted after observing.
-  it("RF8: after a within-report the Export panel's Current-view prepare carries the within box, not the last reported one", async () => {
+  it("RF8: after a within-report the Export panel's Current-view summary carries the within box, not the last reported one", async () => {
     await open(PATH_A);
     const [b1, b2] = [box(0, 0, 1000, 800), box(100, 100, 600, 500)];
     await inAct(() => canvasProps().onViewportChanged(b1));
     await inAct(() => canvasProps().onViewportWithinLastQuery(b2));
     click(q(".publish-disclosure"));
-    await inAct(() => q<HTMLButtonElement>(".publish-open")!.click());
-    expect(mocks.prepareScopes).toEqual([{ kind: "viewport-bbox", bbox: b2 }]);
+    await inAct(() => {}); // the section's own summary ask, made when it opens
+    expect(mocks.summaryScopes).toEqual([{ kind: "viewport-bbox", bbox: b2 }]);
   });
 
   // RECORDED MUTATION for "RF9": App's within handler also calls the debounced entry point

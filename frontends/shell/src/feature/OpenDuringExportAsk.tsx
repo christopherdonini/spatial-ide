@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 import type { ExportRunEnd } from "../publish/PublishPanel";
-import type { ExecuteOutcome } from "../publish/types";
+import type { ExportOutcome } from "../publish/types";
 
 /**
  * Opening a dataset while an export runs (SHELL-MIGRATION-MILESTONE-2-PREREGISTRATION.md, Amendment 1 B3 and Amendment 7). App renders the ask
@@ -21,14 +21,14 @@ export const LATE_CANCEL_FINISHED = "The export was not cancelled: it finished b
 export const LATE_CANCEL_FINISHED_UNAUDITED =
   "The export was not cancelled: it finished before the cancel could stop it, but its outcome record could not be audited. The bundle was written to:";
 
-export type FinishedOutcome = Extract<ExecuteOutcome, { status: "success" | "succeeded-unaudited" }>;
+export type FinishedOutcome = Extract<ExportOutcome, { status: "success" | "succeeded-unaudited" }>;
 
 /**
- * Whether the statement is shown for a run (Amendment 7 item 2(c)): the choice was made for this run, it is an execute run, and its `ended` resolved to a
- * bundle on disk. A prepare run, a refused or unknown-attempt outcome and a run kept going show none. Nothing here reads what `cancel()` answered.
+ * Whether the statement is shown for a run (Amendment 7 item 2(c)): the choice was made for this run, and its `ended` resolved to a
+ * bundle on disk. Any other outcome of the export command and a run kept going show none. Nothing here reads what `cancel()` answered.
  */
 export function lateCancelOutcome(cancelChosen: boolean, end: ExportRunEnd | null): FinishedOutcome | null {
-  if (!cancelChosen || end === null || end.phase !== "execute") return null;
+  if (!cancelChosen || end === null) return null;
   const outcome = end.outcome;
   return outcome.status === "success" || outcome.status === "succeeded-unaudited" ? outcome : null;
 }

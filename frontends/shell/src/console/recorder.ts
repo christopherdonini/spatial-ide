@@ -85,7 +85,7 @@ export interface SkpRequestEntry {
  * argument object (ADR-024's fence) -- there is no field here one could occupy. `outcome` has no
  * `"refused"` member: a binding command is host-local UI furniture, not an SKP request, and never
  * produces a typed `SkpError`-shaped refusal at this boundary (a `{status: "refused"}` VALUE some
- * of these commands resolve with, e.g. `binding_publish_execute`, is a resolved outcome, not a
+ * of these commands resolve with, e.g. `binding_publish_export`, is a resolved outcome, not a
  * rejected promise -- it is `"ok"` at this layer; the registry row's own prose is what a reader
  * consults for what the command does, not this entry).
  *

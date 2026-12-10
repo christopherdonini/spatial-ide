@@ -146,38 +146,37 @@ const CLASS_B_ROWS = [
   },
   {
     class: "B",
-    command: "binding_publish_prepare",
+    command: "binding_publish_summary",
     effect:
-      "opens the native OS destination picker host-side, runs the pure publish preflight, and " +
-      "mints a single-use, TTL-bounded PublishGrant from facts the host itself holds -- never " +
-      "from anything the request asserts about itself (ADR-024).",
+      "reads what an export would hold and returns the host's summary of it, with a digest the host makes. " +
+      "It mints no grant, pins nothing, opens no audit log and writes no file (ADR-024).",
     citation: BINDING_LOCAL_CITATION,
   },
   {
     class: "B",
-    command: "binding_publish_execute",
+    command: "binding_publish_export",
     effect:
-      "takes the single-use pending publish attempt, opens a fresh audit log for it alone, and " +
-      "runs the permission boundary's one approval comparison against the operator's " +
-      "already-typed confirmation phrase.",
+      "opens the native OS Save picker host-side, refuses a name that is already taken before any grant or audit record, " +
+      "mints a single-use, TTL-bounded PublishGrant for exactly the picked destination from facts the host itself holds, " +
+      "and runs the permission boundary, where the approval's answer is the picked destination's name and is withheld " +
+      "when the export no longer matches the summary's digest (ADR-024).",
     citation: BINDING_LOCAL_CITATION,
   },
   {
     class: "B",
     command: "binding_publish_cancel",
     effect:
-      "cancels a running publish for the given attempt id, if one is still running; finding " +
-      "none is not an error.",
+      "cancels the running export under the given key, if one is still running; finding none is not an error.",
     citation: BINDING_LOCAL_CITATION,
   },
   {
     class: "B",
-    command: "binding_publish_prepare_e2e_destination",
+    command: "binding_publish_export_e2e_destination",
     effect:
       "dev-only E2E test seam, compiled out of every release build (#[cfg(debug_assertions)] on " +
-      "both its definition and its handler registration): mirrors binding_publish_prepare but " +
-      "accepts a destination string directly, standing in for the native save dialog no " +
-      "CDP-driven E2E suite can reach; the grant is still minted host-side from that destination.",
+      "both its definition and its handler registration): mirrors binding_publish_export but " +
+      "accepts a destination string directly, standing in for the native Save picker and for the approving click, " +
+      "which no CDP-driven E2E suite can reach; the grant is still minted host-side from that destination.",
     citation: BINDING_LOCAL_CITATION,
   },
 ] as const satisfies readonly ClassBRow[];
