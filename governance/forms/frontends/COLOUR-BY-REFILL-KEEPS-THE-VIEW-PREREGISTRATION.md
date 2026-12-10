@@ -1099,3 +1099,39 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 16 — 2026-12-10 — the custodian's: the closing amendment: the series at the final head, the three lines the advisor worded, and what row 896's last list asks: references and hashes
+
+*Written after the piece's outcomes were seen. References, hashes and one byte copy. Nothing above is edited.*
+
+1. **The final head** is 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65. Its parent is the merge of main at df7b24a634fdd29272496fad5d1b178dbfbf9651, 08aaa22017fe1a4cf199621f7513d7f13627a3bd.
+2. **§4's series is the one at that head:** `state/consults/gates/2026-12-10-colour-by-refill-keeps-the-view-series-at-h2-5cf18082-tester-report.md`, the hand-back's sha256 fdbc28d6630bcf007c513ba37deca699ab42b970d824c9f29f470e8aa871200a: GREEN. vitest passed 1640 tests of 1640 in 130 files. The six suites of §4 and, on its own line as Amendment 15 asks, E-RK1 (3 of 3) each ran once with exit 0; none was void and there was no warm-up.
+3. **The two series before it** stay on record as series at heads before the final candidate (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-02-pr-365s-final-candidate-is-not-b6f021ee-the-series-runs-once-more-after-pr-363s-merge-and-a-merge-of-main.md`, item 3; `state/directives/2026-12-07-advisor-ruling-adv-2026-12-07-19-pr-370-part-2s-words-drafted-by-lead-data-g3s-workflow-comment-untouched-g3-after-pr-365s-merge-in-and-pr-365s-way.md`, item 6): at b6f021eed77418d05cb726f3f26103c2556e0a2b (Amendment 10) and at 129fe6979ce5e0a4c3165e5a298c8ba87b4af436 (Amendment 14).
+4. **Three lines of `frontends/shell/src/App.tsx` are text of neither side of the merge.** The advisor worded them (`state/directives/2026-12-07-advisor-ruling-adv-2026-12-07-20-pr-365s-app-tsx-hunk-mains-side-with-the-pieces-option-and-u2r-on-three-conditions.md`, items 2 and 5). They are main's lines with the option of this piece passed through, and each stands once at the final head:
+
+````text
+      const reissue = (bbox: Bbox | null, filter: Filter | null, options?: { keepCamera: true }): Promise<RequestOutcome> => {
+        const issuing = session.reissueUnrestricted(bbox, filter, options);
+      issueQueryRef.current = (bbox, _bboxCrs, filter, options) => reissue(bbox, filter, options);
+````
+
+   With the option removed at each of them, tests fail (`state/consults/gates/2026-12-10-colour-by-refill-main-in-narrow-read-at-08aaa220-reviewer.md`, row 1048). The merge commit and its two worker reports: `state/consults/2026-12-07-colour-by-refill-keeps-the-view-main-in-at-df7b24a6-worker-report.md` and `state/consults/2026-12-07-colour-by-refill-keeps-the-view-main-in-at-df7b24a6-second-attempt-worker-report.md`.
+5. **After that merge, one commit of words,** the final head itself: D-1 and D-2 of that read, in the words of the reviewer (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-02-pr-365-the-reviewers-words-land-e-rk1-joins-the-series-and-g3-starts-from-the-words-commit.md`, item 1; `state/consults/2026-12-10-colour-by-refill-keeps-the-view-readme-words-worker-report.md`). D-3 is left for a documents piece (its item 2).
+6. **What the last list of row 896 asks** (`state/consults/gates/2026-11-24-colour-by-refill-keeps-the-view-build-gate-architect.md`):
+   - The gates: row 886 (`state/consults/gates/2026-11-23-colour-by-refill-keeps-the-view-build-gate-reviewer.md`), row 893 (`state/consults/gates/2026-11-24-colour-by-refill-keeps-the-view-fix-narrow-read-reviewer.md`) and row 896. The ruling on the words: `state/directives/2026-11-24-advisor-ruling-adv-2026-11-24-10-colour-by-refill-the-words-approved-as-filed-ac12-gains-one-sentence-d-a1-and-d-a2-oq-1-the-final-candidate-oq-2.md`.
+   - RF10, declared unchanged, went red at da55b7a608369030a88182955840c6b33b9cebcf: class 2, a missed prediction of §5 (row 886, D-7). Its cause and its resolution are item 1 of `state/directives/2026-11-23-advisor-ruling-adv-2026-11-23-23-colour-by-refill-amendment-7-as-drafted-no-narrow-read-deviations-class-2-runs-before-05z-or-after-the-sitting.md`, and Amendment 7.
+   - The two deviations of item 2 of that ruling, class 2, are recorded in Amendment 7.
+   - The observations of row 886 are in its report: P0, the eleven mutations, RF10 at 2095a7ac471d2441fd8e054a448d334c7bcde455, and M-F1.
+   - E-RK1 before the piece was merged with main: runs 1, 2 and 3 in `state/consults/2026-11-24-colour-by-refill-keeps-the-view-e2e-series-2-tester-report.md`, and the three VOID runs in the two reports Amendment 8 item 4 names (`state/directives/2026-11-24-advisor-ruling-adv-2026-11-24-01-colour-by-refills-e2e-before-the-change-the-fix-commits-suite-over-p0-the-three-void-runs-recorded-a-log-folder-finding.md`, item 3).
+   - The `noticeDeterminism` test timed out once in the whole vitest run at 480445f9a49841a4317015b3821ae28d4597e05b and passed when run again alone: `state/consults/2026-11-24-colour-by-refill-keeps-the-view-words-and-suite-fix-worker-reports.md`.
+   - The count of §7: 941 changed lines over 12 paths at d636c3b6a952779a9ef2652cfd891541d3d53339. At the final head, against its merge base with main: 928 added and 21 removed, 949 over 12 paths. The ceiling is 980.
+   - The merge check of AC12 (Amendment 4 item 1, its item 8), by this script: the row is the same at the build base e4e6493d92ec941425dd6566c0a4ec154c7eb633, at df7b24a634fdd29272496fad5d1b178dbfbf9651 and at main b95890718229ec1f09c7031b70ddf3698dfcef76. So the third cell this piece replaces is the one main has at df7b24a634fdd29272496fad5d1b178dbfbf9651, as the PR body says. The sentence added to the second cell is item 5 of the ruling on the words.
+   - CI at the final head, by gh at this filing, each completed with success: 48444592723 (Product CI — Rust workspace, pull_request), 48444592733 (Governance CI — plan, queue, site, pull_request), 48444592810 (Product CI — shell, pull_request), 48444592720 (DCO sign-off, pull_request), 48444592725 (Rust fmt, pull_request), 48444592796 (Exposure scan, pull_request), 48444592687 (Ported notices, pull_request), 48444584881 (Product CI — shell, push), 48444584889 (Ported notices, push). The PR shows 14 checks, each success.
+   - The PR body lists N-1 to N-4, D-1 to D-6, D-F1, and D-A1 and D-A2.
+   - The finding on the folder of the session log: `state/consults/2026-11-24-finding-the-shells-session-log-does-not-follow-a-changed-localappdata.md`.
+7. **The posture:** (a), (b) and (c) each changes nothing, by the architect's read to b6f021ee (Amendment 12) and by the reviewer's read of the last merge (row 1048).
+8. **Next:** out of draft, and the merge check of the advisor. The merge is by a merge commit: the comment of item 51 of KNOWN-LIMITATIONS.md cites code at 39d096e9.
+
+Read the last amendment first.
+
+Nothing above is edited.
