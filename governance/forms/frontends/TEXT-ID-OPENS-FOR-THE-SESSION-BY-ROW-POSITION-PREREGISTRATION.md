@@ -1351,3 +1351,38 @@ Nothing above is edited.
    - D-R3, D-1 and D-N1 are met here.
    No finding of either gate is open.
 5. **Next:** the merge request to the advisor at its turn, once the identity route, milestone 5's PR A, the heads of PR 365 and PR 366, and PR 364's head are on main (ADV-2026-12-01-05 item 9).
+
+---
+## Amendment 37 — 2026-12-10 — the custodian's: outcomes were seen before this was written (both gates' verdicts and the confirming read at aac98c7a); a declaration before the commit, with no class: eleven pairs of words and one test (ADV-2026-12-10-26)
+
+*Nothing above is edited. No line of the commit below exists yet.*
+
+1. **What was seen.** Both build gates passed at aac98c7a7381588874d9500be9945b487f4674fb (Amendment 36). The reviewer's confirming read of the platform review at that head found six leads true. None is in what the piece does. The report: `state/consults/gates/2026-12-10-text-id-opens-for-the-session-by-row-position-confirming-read-of-the-platform-review-at-aac98c7a-reviewer.md`, sha256 d122853c7933c12adaee62326dc9acb1a531f4f50bb881a2b4a9d5c3821ae6f0.
+2. **The words,** each by its label in that report and its file. The fences are the report's, byte for byte, but for D-1 and F-2:
+   - 1a, `protocol/skp/SKP-V0.md`: the list of what may be declared, section 1;
+   - 1b, `protocol/skp/SKP-V0.md`: where the refusal carries the list, section 1;
+   - 1c, `frontends/shell/src/skp/types.ts`: the list in the page's types;
+   - 1d, `engine/src/identity.rs`: the doc of the list;
+   - 1e, `engine/src/identity.rs`: the doc of the list on the session tier;
+   - 1f, `protocol/skp/src/v0/commands.rs`: the doc of the wire field;
+   - 1g, `protocol/skp/SKP-V0.md`: the skp/0.16 entry of section 8;
+   - D-1, `KNOWN-LIMITATIONS.md`: the comment of item 3;
+   - N-2, `frontends/shell/e2e/README.md`: the suite's store;
+   - F-1, `frontends/shell/e2e/admission-remediation.mjs`: the comment on an attached app's store;
+   - F-2, `engine/src/identity.rs`: the doc's list of callers.
+   - D-1's Old is taken from the head, because the filed report writes its two cites in another form. Its New and the pair of F-2 are the fences of items 2 and 5 of the ruling.
+   - ADR-016 and the skp/0.15 entry of section 8 do not change.
+3. **The test,** S-T10, in `frontends/shell/src/admission/AdmissionPanel.test.ts`: `a_plain_open_of_the_same_file_after_the_choice_does_not_carry_it`. It starts from an admitted state whose describe carries `set_aside_column: "id"` and whose options carry the choice. It calls `runAdmitPath` on the same path with empty options, where the admit refuses `engine.identity_unusable` with the column `id`. It asserts that the options the admit received equal the empty options, and that `rowPositionOffer` of the resulting state is not null.
+4. **Its mutation, M-28,** applied alone and reverted: `runAdmitPath` merges the prior state's options when the path is the same. **Predicted:** S-T10 fails at the assertion on the options the admit received. The test carries one line that names the mutation, and one dated line that says what was observed and at which commit.
+5. **What refutes it:** S-T10 red without the mutation, or the mutation not failing at that assertion. The worker then stops, and it goes to the advisor.
+6. **One commit on aac98c7a** holds items 2 and 3 and nothing else. No product code changes but in comments. The suite's behaviour stays as it is.
+7. **N-3 is read and left.** The closing amendment names it with the reviewer's reason (item 6 of the ruling).
+8. **N-4 is answered by PR 371** (item 7 of the ruling), read by the custodian at its head 73f95dd82070c6f50ecf4c3831e0b4a02b49de37. There the scan counts the values that are not null, and a null is refused before the check for repeats. One null among 100 otherwise unique integers in a file's own `id` gives the detail that the column is null in 1 of 100 rows. Its test `a_single_null_in_an_otherwise_unique_integer_id_is_refused_by_name_as_a_null`, in `engine/tests/identity_null_refusal.rs`, asserts that detail, the column `id`, and that the words on a shared identity are absent. No part of the case is left over, so no node is proposed. The closing amendment of this form says so.
+9. **After the commit** (item 8 of the ruling):
+   - main is merged in once, after PR 399 is on main if that is a matter of hours;
+   - every conflict goes to the advisor before the merge commit, with both sides and the proposed resolution;
+   - one narrow read by the reviewer covers the commit and the merge, with the points that item 8 names, among them `runAdmitPath` as merged, the sentence for section 22 of `governance/AUTONOMY.md` and the three posture sentences;
+   - if a resolution writes or drops a line of code that neither side holds, or the merged code does something neither piece does alone, both build gates give an addendum, and that goes to the advisor first;
+   - then E-1's series once at that head, the closing amendment, the pull request and the merge request.
+
+The ruling: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-26-text-id-the-confirming-reads-pairs-stand-one-test-and-the-order-with-three-additions.md`.
