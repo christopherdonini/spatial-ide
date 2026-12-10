@@ -1424,3 +1424,19 @@ Read the last amendment first.
 The rulings: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-29-g3-the-mutations-rows-2-and-9-and-row-9-once-more-with-a-window-watch.md` and `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-30-g3-the-exe-rule-for-row-9-and-for-the-closing-run.md`.
 
 Read the last amendment first.
+
+### Amendment 10 — 2026-12-10 — the custodian's: outcomes were seen before this was written (the architect's narrow re-read at 58c60087, its finding 7); class 1, post-result amendment: §9 point 8 is read in new words (ADV-2026-12-10-37 item 3)
+
+Written after the outcomes. The architect's narrow re-read at 58c60087 (`state/consults/gates/2026-12-10-g3-export-of-a-new-local-folder-build-gate-architect-narrow-re-read-at-58c60087.md`, gate-log row 1059) found, as its finding 7, that the ADR-024 note's clause on when the grant is minted is untrue on its plain reading, and that the same words stand in §9's posture point 8. The ruling is ADV-2026-12-10-37 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-37-g3-the-words-for-when-the-grant-is-minted-the-forms-point-8-and-a-comment.md`). §9 is not rewritten.
+
+1. **§9 point 8 is read from now on in these words,** byte-copied from the fence of ADV-2026-12-10-37 item 3:
+
+````text
+8. The approval's lifetime: the 600 s pending attempt goes. A 60 s grant takes its place; the export's run mints it after the taken-name check, the pin and the preflight, not at the click.
+````
+
+   - **What it supersedes:** point 8 as filed, line 395 of this file at 71d290c4, sha256 23ac907e2d6842aa4f9146e655e41bef01b2440ad96a44eef816edf1170a3b28 of the line with its LF. Nothing else of §9 changes.
+   - **What it does not say:** that the time between the click and the grant, which has no bound, is accepted. That is the human's, as the architect's effect 4, in the advisor's draft (ADV-2026-12-10-37 items 2 and 8).
+   - **The code and the ADR:** this amendment changes neither. The note's pair (item 2) and the pair in the comment above `EXPORT_GRANT_LIFETIME` in `frontends/shell/src-tauri/src/publish.rs` (item 4) go in one words commit on the piece's branch, after the reviewer's build gate hands back and before the commit of the two crates (item 5). The architect closes finding 7 at that commit (item 6).
+
+Read the last amendment first.

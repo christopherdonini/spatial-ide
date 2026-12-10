@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f6b02692a82ddb15d5aa131cc29ea4d1846dc499e5dcbfb910c9f0fb5ca7f388`) at `2026-12-10T21:04:01.426Z`.
+Generated from `PLAN.yaml` (sha256 `504d57616b07784e99412a80c0fa32ef154925037a1d177fd9b000290c58390a`) at `2026-12-10T22:03:24.665Z`.
 
 ## 1. Next
 
@@ -163,6 +163,7 @@ Generated from `PLAN.yaml` (sha256 `f6b02692a82ddb15d5aa131cc29ea4d1846dc499e5dc
 - **reopened-project-starts-from-its-saved-filter** — A reopened project starts from the filter its file holds, so that a save of it writes its saved-here mark (ADV-2026-12-10-03 item 10) (phase `prototype`) — never queued until placed
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
+- **open-tried-once-more-after-a-notification-before-admission** — An open is tried once more when a change signal arrives between arming the watch and admission; a signal in the second attempt refuses as today (the human approved ADV-2026-12-06-37) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
