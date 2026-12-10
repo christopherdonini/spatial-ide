@@ -673,9 +673,9 @@ mod tests {
     }
 
     /// **S1, this cut's own reviewer gate**: a long-lived `GrantSet` (`frontends/shell`'s own
-    /// managed state) that never prunes hits `MAX_GRANTS` forever after 64 `prepare` calls in one
+    /// managed state) that never prunes hits `MAX_GRANTS` forever after 64 grants added in one
     /// session, since nothing ever removed an old, already-expired grant. `prune_expired` is the
-    /// fix, called before `add` on every prepare (`publish.rs`) -- this proves the UNDERLYING
+    /// fix, called before `add` in each export that reaches its grant step (`publish.rs`) -- this proves the UNDERLYING
     /// property directly: many more than `MAX_GRANTS` short-lived grants, pruned between each add,
     /// never hit the ceiling.
     #[test]
