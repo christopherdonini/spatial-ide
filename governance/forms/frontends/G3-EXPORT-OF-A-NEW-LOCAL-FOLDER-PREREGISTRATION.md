@@ -1184,3 +1184,53 @@ Row R7's test passes a digest that is not the summary's, so that under the row's
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 4 — 2026-12-10 — the custodian's: post-result amendment, class 8: phase 1 over its figures, the figures of phase 2, and the one commit before phase 2 declared before its tests are run (ADV-2026-12-10-09; ADV-2026-12-10-10)
+
+*Outcomes of the piece were seen before this was written: phase 1 at 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31, its tests and its recorded mutations. Items 5 and 6 are written before any of their tests or mutations is run. §7 and everything above are not edited.*
+
+1. **The overrun of phase 1** (class 8). The reviewer read phase 1 alone (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-phase-1-read-at-71b7c7e3-reviewer.md`): product 652 added and 1030 removed, tests 866 added and 712 removed, 11 files. Over §7: product added (450), tests added (850), tests removed (500). Its part 3 gives what was not foreseen. Amendment 2 item 10 carries the note that doubted two of these ceilings before any code.
+2. **The figures of phase 2 alone** (ADV-2026-12-10-10 item 1, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-10-g3-phase-2s-figures-53-files-one-commit-before-phase-2-the-marks-and-the-five-effects.md`), each a ceiling:
+
+   | | Added | Removed |
+   |---|---|---|
+   | Product | 700 | 1200 |
+   | Tests, e2e included | 1250 | 1400 |
+   | Documents, counted apart | 220 | 170 |
+
+   - Documents are the Markdown files in the piece's diff. Phase 1 has none.
+   - The count is by the reviewer's script r-02-count.mjs (2779 bytes, sha256 bc99f4a3ffcf11a68811552be9e2cf8f56bc3b5065de48498ccc4e973324859f), by the rule of the split in part 2 of its report. Documents are taken out of it by name.
+   - Phase 2 is counted from the head of the commit of item 4. Phase 1 is counted again at that head, and the next amendment records both counts and their sum.
+   - The worker stops before any figure is passed, and a stop goes to the advisor.
+   - **Files: 53 for the piece.** The five above 48 are only files that findings 4 and 5 of the read name. The two Cargo files are among them only if the human approves the draft ADV-2026-12-10-11 (`state/consults/2026-12-10-advisor-draft-adv-2026-12-10-11-for-the-humans-approval-g3-removes-two-unused-crates-from-the-shell-not-the-humans-words.md`). Until then the piece changes no Cargo file.
+3. **The worker's departure** in phase 1: it went on after a refused read. Its report is filed with its two answers (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-phase-1-kernel-and-host-worker-report.md`).
+4. **One commit before phase 2** (ADV-2026-12-10-10 item 3; ADV-2026-12-10-09 item 4, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-09-pr-372-one-words-commit-of-four-pairs-g3-phase-1-read-alone-before-phase-2.md`). It holds:
+   - the removals A, B and C of the read's part 3: `with_registered_cancel`, `RunningPublishes::insert` and `ShellPickerApproval::new`;
+   - finding 1, removal D: `Authority` and the shared-set fallback go, and the boundary reads a call-local set only;
+   - finding 2: the taken-name check also looks at the picked path, `picked.exists()`;
+   - findings 6 and 7;
+   - the tests and mutations of items 5 and 6.
+5. **Two new rows,** in `frontends/shell/src-tauri/src/publish.rs`, each on `export_with_progress`, with no sleep and no retry:
+
+   | Row | Test (name proposed) | What it does | Mutation | Predicted to fail at |
+   |---|---|---|---|---|
+   | R13, finding 1 | a destination whose folder is replaced during the pin is refused | The source is unpinned. The pin's own progress callback, at its first call, renames the picked folder's parent and puts a link to another folder in its place (a junction on Windows, a symlink elsewhere). Asserted: the outcome is `Refused`; nothing is written in either folder; the audit log holds an intent and an outcome `refused` with the kind `NoGrant` | the fallback put back: with the call-local set empty, the boundary is handed the shared set under its lock | its first assertion, the outcome: the export returns `Success` |
+   | R14, finding 2, Windows alone | a taken name picked with a trailing dot is refused before any grant or audit record | A folder `parcels` exists, and the picked name is `parcels.`. Asserted: the outcome is `NameTaken`; no audit log; no grant in the shared set; the folder is as it was | `picked.exists()` deleted from the check | its first assertion, the outcome: `Refused`, with the kernel's text for a destination that exists |
+
+6. **Three mutations of tests that stand,** each applied alone and reverted:
+   - **R11,** in the reviewer's words (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-phase-1-read-at-71b7c7e3-reviewer.md`, under the findings): in `run_exclusive`, the three lines that return `None` when `try_insert` fails are replaced by `running.remove(key); let _ = running.try_insert(key.to_string(), cancel.clone());`. Predicted: its first assertion, that the second call must be refused, with the second export returning `Success`. It takes the place of the recorded mutation, which named `with_registered_cancel`.
+   - **The older test of the key that is gone after any outcome** moves to `run_exclusive` and keeps its three outcomes and its assertions. Mutation: `running.remove(key)` deleted from `run_exclusive`. Predicted: the assertion that a finished export leaves no entry behind, 1 against 0.
+   - **M3, the test of a grant added while a publish runs** (finding 7). Mutation: the removal from the shared set moved to after the boundary. Predicted: its last assertion, that C's grant survived, 0 against 1.
+   - A mutation that fails anywhere else, or does not fail, is recorded as it happened and goes to the advisor before phase 2.
+7. **A deviation of phase 1:** under its mutation, R3 fails at the outcome. Its row predicted the audit line count.
+8. **The marks** (ADV-2026-12-10-10 item 5).
+   - A string that the page shows, and whose words the piece adds or changes, carries the visible prefix: S-1 and S-11 now, and S-6, S-8, S-9 and the new labels of S-2 and S-12 in phase 2, beside S-18, S-22, S-23 and S-24.
+   - A string that reads on screen byte for byte as main shows it carries none: S-3, S-4, S-10 and S-15, if that is so. The narrow read of item 9 says it for S-3.
+   - S-7, S-13 and S-17 carry a code comment alone, because the page shows none of them.
+   - With §8 item 9 and the strings section, "marked" reads so: by the visible prefix where the page shows the piece's own words, and by the code comment for those three. The Console's effect texts stay as Amendment 1 has them.
+   - S-1 and S-11 take their prefix in the commit of item 4. The sitting's rows name S-7, S-13 and S-17, and the PR body lists every marked string and these three.
+9. **Then the reviewer reads that commit narrowly,** with the host's and the kernel's tests run at it, and gives its early word on the posture again. Phase 2 starts when that read holds.
+10. **The five effects** of part 6 of the read go to both build gates one by one, as ADV-2026-12-10-10 item 7 has it.
+11. **Findings 3 and 10** change nothing. **Findings 5 and 8** go into phase 2.
+
+Read the last amendment first.
