@@ -408,7 +408,8 @@ fn display_path(path: &std::path::Path) -> String {
 ///
 /// 1. `None` is `PickerCancelled`: no grant, no audit line, no file.
 /// 2. The destination is resolved; a taken name is `NameTaken`, before any grant or audit record. The
-///    name is looked for at the resolved path and at the picked one: the resolved path has the
+///    name is looked for at the resolved path and at the picked one, each by a call that does not
+///    follow a link (a link whose target is gone holds its name): the resolved path has the
 ///    verbatim prefix on Windows, which does not read a name such as `parcels.` as `parcels`, and the
 ///    kernel's own check looks at the picked path.
 /// 3. The summary is recomposed from this call's inputs and its digest compared with `summary_digest`;
@@ -441,7 +442,7 @@ pub fn export_with_progress(
         Ok(d) => d,
         Err(e) => return refused(e.to_string()),
     };
-    if resolved.exists() || picked.exists() {
+    if resolved.symlink_metadata().is_ok() || picked.symlink_metadata().is_ok() {
         return ExportOutcome::NameTaken;
     }
     let unchanged = match compose_summary(inputs) {
@@ -473,6 +474,8 @@ pub fn export_with_progress(
         content_hash: facts.content_hash.clone(),
     };
     let minted = DestinationScope::exact(&resolved).and_then(|destination| {
+        // Where the path leads now: the grant is kept only if that is the destination step 2 resolved.
+        let kept = destination == DestinationScope::Exact(resolved.clone());
         PublishGrant::new(
             OperationKind::Publish,
             source,
@@ -480,8 +483,9 @@ pub fn export_with_progress(
             principal.clone(),
             EXPORT_GRANT_LIFETIME,
         )
+        .map(|grant| (grant, kept))
     });
-    let grant = match minted {
+    let (grant, kept) = match minted {
         Ok(g) => g,
         Err(e) => return refused(e.to_string()),
     };
@@ -489,8 +493,11 @@ pub fn export_with_progress(
         let mut held = grants.lock().unwrap_or_else(|e| e.into_inner());
         // The set lives for the whole app session: without pruning, every export only grows it.
         held.prune_expired(Instant::now());
-        if let Err(e) = held.add(grant) {
-            return refused(e.to_string());
+        // A grant for another folder is never put in the shared set, so no call leaves one behind.
+        if kept {
+            if let Err(e) = held.add(grant) {
+                return refused(e.to_string());
+            }
         }
     }
     let consume_grant = || {
@@ -518,7 +525,8 @@ pub fn export_with_progress(
     // grant is found the call-local set is empty, and the boundary refuses at its step 4 with its
     // intent and outcome records. That happens when the folder the grant was minted for is no longer
     // the folder this export resolved (the grant names where the path leads now, `facts` names where
-    // it led at the picker), and the export lands nowhere.
+    // it led at the picker), when the grant has expired by now, or when another export with the same
+    // facts has removed it. In each case the export lands nowhere.
     let mut local = GrantSet::new();
     {
         let mut shared = grants.lock().unwrap_or_else(|e| e.into_inner());
@@ -1756,6 +1764,7 @@ mod tests {
     /// grant or audit record, and not the kernel's destination-exists refusal after them.
     // MUTATION: R14.
     // Observed over 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31 on the uncommitted tree of the commit before phase 2, applied alone, this one test run by exact name: `resolved.exists() || picked.exists()` set back to `resolved.exists()` in `export_with_progress`. It failed by name at its first assertion, the outcome: `Refused` with the kernel's `publish.destination_exists` text for the picked path, where `NameTaken` was expected. Reverted.
+    // Observed over 2ecf25d571375a426eecf2ce9b7932ddf43972e5 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: the picked path's half deleted from the check, `resolved.symlink_metadata().is_ok()` alone. It failed by name at its first assertion, the outcome: `Refused` with the kernel's `publish.destination_exists` text for the picked path (`parcels.`), where `NameTaken` was expected. Reverted.
     #[cfg(windows)]
     #[test]
     fn a_taken_name_picked_with_a_trailing_dot_is_refused_before_any_grant_or_audit_record() {
@@ -1999,6 +2008,7 @@ mod tests {
     /// no grant is found, the call-local set is empty and the boundary refuses at its grant step.
     // MUTATION: R13.
     // Observed over 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31 on the uncommitted tree of the commit before phase 2, applied alone, this one test run by exact name: the fallback put back in `export_with_progress`: with the call-local set empty, the boundary is handed the shared set under its lock, and that set is consumed after the boundary. It failed by name at the outcome assertion, the first after the three assertions that the swap happened: the export returned `Success` and wrote its bundle into the other folder. Reverted.
+    // Observed over 2ecf25d571375a426eecf2ce9b7932ddf43972e5 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: the condition of finding 1 removed (`if kept {` around `held.add(grant)` set to `if true {`), so that the grant is always added. It failed by name at its last assertion on the call, that the shared set is empty: "a grant for another folder was kept" (left: 1, right: 0), after every assertion before it had passed. Reverted.
     #[test]
     fn a_destination_whose_folder_is_replaced_during_the_pin_is_refused() {
         let (_guard, d, log) = logged_workspace("folder-replaced-during-pin");
@@ -2063,10 +2073,49 @@ mod tests {
         assert_eq!(records[1]["phase"], "outcome", "{records:?}");
         assert_eq!(records[1]["outcome"], "refused", "{records:?}");
         assert_eq!(records[1]["error_kind"], "NoGrant", "{records:?}");
+        // The grant minted after the swap names the other folder, and the shared set never holds it.
+        assert_eq!(
+            grants.lock().unwrap().len(),
+            0,
+            "a grant for another folder was kept"
+        );
         // The link goes without being followed: the folder it led to is still there.
         drop(link);
         assert!(!parent.exists(), "the link was not removed");
         assert!(moved.is_dir() && elsewhere.is_dir());
+    }
+
+    /// F4, R15: a link whose target is gone holds its name. `exists()` follows a link and says the name
+    /// is free, so the pick went on to a grant, an audit record and the write, and was refused at the
+    /// end. The check does not follow a link: the pick is refused before any grant or audit record, and
+    /// the link stays.
+    // MUTATION: R15.
+    // Observed over 2ecf25d571375a426eecf2ce9b7932ddf43972e5 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: the check put back as it was at 66b0a9fb22efe948a275b4c81d51d8f8438c7b2c, `resolved.exists() || picked.exists()`. It failed by name at its outcome assertion, the first after the two on the case: `Refused` with `publish.destination_not_writable` ("Access is denied", os error 5) for the picked path, where `NameTaken` was expected. Reverted.
+    #[test]
+    fn a_name_held_by_a_link_whose_target_is_gone_is_refused_before_any_grant_or_audit_record() {
+        let (_guard, d, log) = logged_workspace("name-held-by-a-dead-link");
+        let inputs = inputs_for(fixture(&d, 20));
+        let (gone, picked) = (d.join("gone"), d.join("held"));
+        std::fs::create_dir(&gone).unwrap();
+        make_link(&picked, &gone);
+        let link = LinkGuard(picked.clone());
+        std::fs::remove_dir(&gone).unwrap();
+        let grants = Mutex::new(GrantSet::new());
+        // The case is what it claims: the link is there, and followed it names nothing.
+        assert!(picked.symlink_metadata().is_ok(), "{picked:?} is no link");
+        assert!(!picked.exists(), "{picked:?} leads somewhere");
+
+        let outcome = export(&grants, &inputs, &picked);
+
+        assert!(
+            matches!(outcome, ExportOutcome::NameTaken),
+            "got {outcome:?}"
+        );
+        assert!(!log.exists(), "a taken name must not open the audit log");
+        assert_eq!(grants.lock().unwrap().len(), 0);
+        assert!(picked.symlink_metadata().is_ok(), "the link was removed");
+        drop(link);
+        assert!(picked.symlink_metadata().is_err(), "the link stayed");
     }
 
     // MUTATION: R12.
