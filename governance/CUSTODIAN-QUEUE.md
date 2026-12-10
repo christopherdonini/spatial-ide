@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `749e658b34e409837fe615e8d83041be69df007f4a818848b02ce80776761b2a`) at `2026-12-10T15:22:58.415Z`.
+Generated from `PLAN.yaml` (sha256 `85fe10812447eb87b35766eb6c6c8a94bf2b582ab3c07b88fcdffb3398f6fa09`) at `2026-12-10T15:49:59.217Z`.
 
 ## 1. Next
 
@@ -62,7 +62,6 @@ Generated from `PLAN.yaml` (sha256 `749e658b34e409837fe615e8d83041be69df007f4a81
 - **a-second-save-is-announced** — A second save of the project is announced: its notice is a new element and carries the save time, and something true on the screen differs from the last save (finding A of Part AD) — evidence: branch `cut/a-second-save-is-announced`
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
-- **p6-marks-studio-layout** — The six P6 marks of StudioLayout.tsx go, and a test compares the six strings (ADV-2026-12-10-20) — evidence: branch `cut/p6-marks-studio-layout`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
 ## 6. Proposed / unscheduled
