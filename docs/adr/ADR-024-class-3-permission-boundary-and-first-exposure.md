@@ -310,3 +310,17 @@ Note 2026-11-06 — the two passages describing the filter sentence under Whole 
 ## Appended note, 2026-11-13
 
 Note 2026-11-13 — the approval dialog also renders `published_columns`, one host-composed line naming id, the geometry and each attribute column the pending attempt publishes, in the request's declared order, beside `row_scope` in the field list (publish-approval-columns-line). Nothing else changes, and this ADR stays Proposed.
+
+## Appended note, 2026-12-10
+
+*Appended on the human's approval of ADV-2026-12-06-11, typed on 2026-12-06 (`state/directives/2026-12-06-the-humans-message-adv-2026-12-06-32-14-and-11-approved-the-toolchain-stays-the-results-of-labs-10-and-11-as-leads-for-the-advisor.md`). The words are the advisor's under the delegation of 2026-11-13, not the human's. Nothing above this heading is changed.*
+
+Amendment (g3-export-of-a-new-local-folder). In the app, the export of a new local folder is approved by the click on the accept button of the Save picker that the host opens. No phrase is typed and no second confirmation follows. The approval dialog, its expiry sentence and the pending attempt are gone from the app, and the note of 2026-10-20 on its ten minutes no longer describes the app. The grant is minted at the act, for a lifetime that the code declares under `MAX_GRANT_LIFETIME`.
+
+Two things are named plainly. In the app, the destination and the approval now both rest on the one picker answer: the host's check shows that the destination executed is the destination picked, and no longer that a person typed its name. In a debug build, the test seam that stands in for the picker also stands in for the approving click.
+
+The approval holds on four conditions. What will be exported is shown before the click: the row scope, whether the filter is included, the columns, and what will be written. One click approves one export, and nothing is remembered for the next. The destination comes only from the picker the host opens, never from the page. An export that differs from what was shown is refused. A name that is already taken is refused before it counts as an approval: nothing is written or replaced, the app does not open the picker again by itself, and no audit record is left. The kernel's own checks stay as they are.
+
+The operation stays declared irreversible, in ADR-017 and in the audit record. `approval_route` gains a fourth value, `"shell-picker"`, within `spatial-audit/1`; the tag and the outcome record's 16 keys are unchanged. The human approved this widening on the term of the Decision's expiry clause: it holds only as long as nothing outside this log's own writer and its own reader reads it.
+
+Unchanged: `publish-bundle` keeps its typed phrase. Overwriting and sharing outside this computer are not built; if either is designed, its confirmation is at least as strong as the typed phrase. This surface is in no release until the human has passed it as an exposure review at a sitting. This ADR stays Proposed.
