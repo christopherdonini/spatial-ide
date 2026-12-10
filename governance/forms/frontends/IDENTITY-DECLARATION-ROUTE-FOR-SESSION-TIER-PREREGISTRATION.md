@@ -1736,3 +1736,22 @@ Read the last amendment first.
 12. **Next:** the pull request, then the merge request. The advisor compares, byte for byte, Amendment 21 item 5's list and the two pairs of Amendment 23.
 
 Read the last amendment first.
+
+## Amendment 25 — 2026-12-10 — the custodian's: both build gates' addenda, and three version literals in a test (ADV-2026-12-10-23 item 3; ADV-2026-12-10-24): references only
+
+*Written after both addenda were filed and after the commit below. Nothing above is edited.*
+
+1. **Why the addenda.** Commit 05da6e57 changes what the code does and came after the last gate verdicts, rows 933 and 934 at 7fa66a68. Each build gate therefore gave a verdict at 2c8463b125036cf73cdcfac3a11926c904f81a57 on the piece's own change since then (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-23-identity-route-both-build-gates-give-a-verdict-at-the-head-before-the-merge-request.md`).
+2. **The architect:** PASS WITH NOTES, gate-log row 1056, `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-build-gate-addendum-at-2c8463b1-architect.md`, sha256 6dac9c5a68f7e162083a0c6dfd8c514556b0a65d1e2e7dfab737547424496b1c.
+3. **The reviewer:** PASS WITH NOTES, gate-log row 1057, `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-build-gate-addendum-at-2c8463b1-reviewer.md`, sha256 cf01feb0cb4dc0eef4a136a7f24cb03b9452981fe7f15442b0ddc08fb7cc8afd.
+4. **The posture.** Each says for the piece at 2c8463b1 against main that it changes nothing in (a) the security model of `docs/09_Security_and_Privacy.md`, (b) how the data plane admits a consumer, and (c) what the page may call.
+5. **The finding.** The reviewer's report has one, Documentation: three request literals in `frontends/shell/src/admission/RefusalBlock.test.tsx` named the old protocol version. It is fixed before the merge (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-24-identity-route-the-three-version-literals-in-a-test-are-fixed-before-the-merge.md`, item 1).
+6. **The commit:** 38beb7b38c9065d3fb2779a403226c7610a15858, the pair of that ruling's item 2 three times in that one file, checked by script.
+7. **The worker's runs:** the typecheck and the whole of that test file, each exit 0, before the commit; the test's recorded mutation once at the new head, which failed at the assertion on the `open_dataset` row, as recorded, and was reverted. The report: `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-three-version-literals-worker-report.md`, sha256 5dbf12ea8ead182f341f5e3bc47c129a5ef808bc98a40bd5befd5a86b077fe76.
+8. **CI at 38beb7b3:** all 14 checks ended in success.
+9. **What stands from 2c8463b1:** the two addendum verdicts and the series of E-1, under section 22 of `governance/AUTONOMY.md`, on the check of ADV-2026-12-10-24 item 3. The advisor makes that check at the merge check.
+10. **§7's count at 38beb7b3,** by its command from main, with no subtraction: 1106 lines (921 added, 185 deleted) over 45 files. The excess over §7 is class 8, as in Amendment 24 item 6.
+11. **Amendment 24 items 3 and 12** were written before these steps. The narrow read of abd8fd4d stays as filed, with no row.
+12. **Next:** the pull request out of draft, then the merge request at 38beb7b3.
+
+Read the last amendment first.
