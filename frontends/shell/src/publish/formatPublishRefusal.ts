@@ -28,8 +28,8 @@ import type { FormattedRefusal } from "../admission/formatRefusal";
  * code in front of a sentence is not something to show them.
  *
  * **Not every message crossing this seam is prefixed.** `PublishPanel` also builds refusals from
- * strings this kernel never produced -- an IPC rejection (`settlePrepareOutcome`), the
- * unknown-attempt sentence -- so a message with no `publish.*` prefix keeps the pre-existing
+ * strings this kernel never produced -- an IPC rejection (`settleExportOutcome`), the
+ * no-settled-view sentence -- so a message with no `publish.*` prefix keeps the pre-existing
  * `"publish-refused"` label and is passed through untouched. That label is deliberately not a
  * `publish.`-namespaced code: it names "this had no typed code", which is a different fact from any
  * refusal the kernel names.

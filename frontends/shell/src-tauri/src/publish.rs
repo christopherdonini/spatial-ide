@@ -2280,7 +2280,7 @@ mod tests {
     }
 
     #[test]
-    fn a_row_predicate_refuses_through_prepare_with_the_p0_message_and_stashes_nothing() {
+    fn a_row_predicate_refuses_through_the_export_with_the_p0_message_and_stashes_nothing() {
         let (_guard, d, log) = logged_workspace("p0-through-export");
         let ds = fixture(&d, 30);
         let predicate = spatial_engine::AdmittedPredicate::admit("zone = 'residential'", &ds)
@@ -2739,7 +2739,7 @@ mod tests {
     /// refuses an unpinned request; the export is the shipped path the command takes -- it pins, then
     /// exports. Both halves are asserted here, so the pair cannot silently drift apart.
     #[test]
-    fn an_unpinned_dataset_still_refuses_through_the_pin_free_path_but_prepare_now_pins_it() {
+    fn an_unpinned_dataset_still_refuses_through_the_pin_free_path_but_the_export_now_pins_it() {
         let (_guard, d, _log) = logged_workspace("unpinned-refuses");
         let ds = Arc::new(unpinned_fixture(&d));
         let inputs = inputs_for(ds.clone());
@@ -3067,7 +3067,7 @@ mod tests {
     /// the function the export command actually calls) — and proof that a successful pin still
     /// reaches a finished export, unaffected by the pin-free check running first.
     #[test]
-    fn prepare_with_progress_reports_the_pin_phase_and_still_reaches_a_prompt() {
+    fn export_with_progress_reports_the_pin_phase_and_still_reaches_a_finished_export() {
         let (_guard, d, _log) = logged_workspace("prepare-with-progress");
         let ds = Arc::new(unpinned_fixture(&d));
         assert!(ds.content_pin().is_none());
@@ -3115,7 +3115,7 @@ mod tests {
     /// does not build; this one proves the general mechanism — the pin-free path — on a fixture that
     /// is built in every `cargo test`.
     #[test]
-    fn a_license_refusal_reaches_prepare_with_progress_before_any_pin_is_taken() {
+    fn a_license_refusal_reaches_export_with_progress_before_any_pin_is_taken() {
         let (_guard, d, log) = logged_workspace("license-refusal-before-pin");
         let path = d.join("forbidden.parquet");
         write_geoparquet(
@@ -3157,7 +3157,7 @@ mod tests {
     }
 
     /// **K-5 (`engine/MULTIPOLYGON-MP1-PREREGISTRATION.md` section 4; ADR-034 Decision 10).** F-1,
-    /// the engine's own multipolygon fixture, through the shell's real prepare path: a dataset whose
+    /// the engine's own multipolygon fixture, through the shell's real export path: a dataset whose
     /// encoding is `geoarrow.multipolygon` is a pin-free refusal that carries its typed code
     /// (`publish.geometry_encoding_not_publishable`, the same `refusal_detail` form the shell parses
     /// for every other publish refusal), never takes a pin as a side effect and leaves no destination. The refusal is the kernel's own preflight, reached through
@@ -3235,7 +3235,7 @@ mod tests {
     /// (`publish.session_identity_not_publishable`, the `refusal_detail` form the shell parses for
     /// every other publish refusal), never takes a pin as a side effect,
     /// and leaves no destination. The refusal is the kernel's own preflight, reached through the
-    /// shell's real prepare path with an unpinned dataset and no grant or approval of the test's
+    /// shell's real export path with an unpinned dataset and no grant or approval of the test's
     /// making, so the shell proves the code arrives at the shell boundary and not only inside the
     /// kernel.
     ///
@@ -3459,7 +3459,7 @@ mod tests {
     /// free, and a concurrent export of an unrelated dataset (F2, a second fixture in a
     /// sub-directory) completes. The barrier is released before any assertion, and the second export
     /// starts only after `try_lock` has proved the mutex free, so no mutation can hang this test.
-    // RECORDED MUTATION: a_concurrent_prepare_is_not_held_behind_a_running_publishs_grant_lock, M2, observed at c92b17b: in execute_with_progress, the guard held across boundary::execute (the base shape).
+    // RECORDED MUTATION: a_concurrent_prepare_is_not_held_behind_a_running_publishs_grant_lock, M2, observed at c92b17b: in execute_with_progress [now `export_with_progress`], the guard held across boundary::execute (the base shape).
     // It failed at its try_lock assertion, "try_lock found the shared grants mutex held while publish_prepared ran". Reverted.
     // P0: at the base, ff57832, it failed at the same assertion (commit 6035fe7).
     #[test]
