@@ -1381,3 +1381,46 @@ Pair 2, New:
 The ruling: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-25-g3-the-two-red-steps-are-corrected-and-five-pairs-for-known-limitations.md`.
 
 Read the last amendment first.
+
+### Amendment 9 — 2026-12-10 — the custodian's: outcomes were seen before this was written (the six suites and mutation rows 1, 2, 5, 6, 8, 9, 10 and 11 at 1b9f03c9); class 2, deviation recorded after results, with the reason: the predictions of rows 2 and 9, and the runs still to make (ADV-2026-12-10-29; ADV-2026-12-10-30)
+
+*Written after those runs and before any further run. Nothing above is edited.*
+
+1. **What was seen,** at 1b9f03c98f543c156b047b97f5d0198ed5e341d8. The report: `state/consults/gates/2026-12-10-g3-export-of-a-new-local-folder-phase-2-e2e-suites-and-mutations-at-1b9f03c9-tester-report.md`, sha256 c8b4cfab01b6083227b3a764b4020c45a9c94004476c9fe45e711685c3687bcb.
+   - The six suites are green, each in one run. This is what Amendment 8 item 6 predicted.
+   - Rows 1, 5, 6, 8, 10 and 11 failed at the step each names and at no other.
+   - Rows 2 and 9 differed from their predictions (items 2 and 3). Rows 3, 4 and 7 and the closing run of publish were not run.
+   - The predictions of rows 2 and 9 stand in the headers of `publish.mjs` and `command-bar.mjs` at 1b9f03c9 and in the worker's list of the mutations. No row of this form holds them.
+2. **Row 2, M-APPROVED: the prediction was short by one step.** It named APPROVED′ alone, and CHANGED′ failed too.
+   - The reason: the last assertion of CHANGED′ reads `approval_route` in its own outcome record, so the mutation must fail it. TAKEN′ leaves no record, and OPEN and FILTERED′ assert no route.
+   - The prediction as it now stands: APPROVED′ and CHANGED′ fail, each on that field; OPEN, TAKEN′ and FILTERED′ pass.
+   - The row counts as observed. It is not a VOID and is not run again. The value `shell-dialog` in the records shows that the mutation was in the app: outside one comment, no line of the shell host names it at this head.
+3. **Row 9, M-REVEAL: half of the prediction is refuted at this head.** E-REVEAL failed with the first of its two messages, as predicted. E-SLASH was predicted to fail and passed.
+   - The row counts for E-REVEAL. Why E-SLASH passed is not shown.
+   - By the code, the click that the mutation makes opens the host's Save picker, and the host does not answer until the picker is answered. Either the picker stood while E-SLASH passed, or the click opened no picker. No suite reaches the picker (gap D-2). So the row is run once more, with a watch of the app's own windows (item 6).
+   - Why E-SLASH failed on 2026-10-19 is not looked into, whatever that run shows.
+4. **A departure of the tester.** It ran rows 10, 11 and 2 after row 9 had differed from its prediction. The three rows count as observed. From here on a difference stops the tester at that row, and no later row runs before the advisor's word.
+5. **Rows 3, 4 and 7, step by step, before they are run.** Each is one change in `frontends/shell/src-tauri/src/publish.rs`.
+   - **Row 3, M-TAKEN** (publish): the check for a taken name before the export is removed. The export goes on to the kernel, which refuses the taken name. TAKEN′ fails at its first assertion: the outcome's status is refused, where name-taken is expected. OPEN, APPROVED′, CHANGED′ and FILTERED′ pass.
+   - **Row 4, M-CHANGED** (publish): the comparison of the two digests is skipped. CHANGED′ fails at its first assertion: the outcome's status is success, where summary-changed is expected. OPEN, APPROVED′, TAKEN′ and FILTERED′ pass.
+   - **Row 7, M-PB-E2c** (colour): the summary names no attribute column. PB-E2 fails at (i) alone. Its (ii) to (v) pass, because the section shows the same changed line that the hook returns, and the export composes the summary again by the same changed function, so the digests agree. PB-E1, PB-E5, PB-E3 and PB-E4 pass.
+6. **Row 9 again, once,** under the same patch, applied alone.
+   - **The watch.** Once a second, from the launch to the end of the run, it writes the clock time and the title of every top-level window that belongs to the process of the app this run launched. It reads the title of no window of any other process. It is the tester's own script, kept out of the repository, and its text goes into the report. Nobody clicks in the picker.
+   - **Declared:** E-REVEAL fails with one of its two written messages; E-SLASH passes; the other 13 steps pass; and a window titled `Name the new folder for the export` is on the watch's lines from E-REVEAL's failure to the end of E-SLASH.
+   - **How that is read.** The suite's step lines carry no clock time, so a second script of the tester's writes the time before each line as it comes. The title must be in every sample from the time of E-REVEAL's failure line to that of E-SLASH's line, and in the first sample after it.
+   - **The watch is tried first** on a Save dialog with that title, opened and closed by a process of the tester's own. If it does not show that dialog, row 9 is not run.
+   - Any difference from what is declared, and above all no such window, stops the tester, and it goes to the advisor with the watch's lines.
+   - Afterwards the tester stops the app it launched, and says that no window of that title is left and that no folder was made by it.
+7. **The order:** rows 3, 4 and 7, then row 9 again, then the closing run of publish last, on the committed host and the committed page. The closing run is predicted green in its five steps.
+8. **The rule that shows which host ran.** The custodian's brief made a host row a VOID without a compile line of the shell host. The launcher's log holds 0 bytes, so no run could have met that rule, and it goes. In its place (ADV-2026-12-10-30 items 1 to 5):
+   - **Rows 3, 4 and 7:** the sha256 and the time of the exe, before the launch and after the run. They must differ, and the new time must be after the launch began. If not, the run is a VOID.
+   - **Row 9:** the same. Also, the diff of the whole worktree against 1b9f03c9, saved before its launch, names `frontends/shell/src/publish/PublishPanel.tsx` and no other file. If either does not hold, the run is a VOID.
+   - **The closing run:** the exe before the launch and after the run. Either it is the same file, by sha256 and time, as after row 9, or it was built again, with a time after the closing run's launch began. Anything else is a VOID.
+   - **After the closing run:** the worktree differs from 1b9f03c9 in no file, shown by a command's output, and the exe on disk is named by its sha256 and time. The report says which launch built it from the committed host sources, row 9's or the closing run's.
+   - **A VOID** is run once more. A second VOID goes to the advisor. This holds for all five runs.
+9. **The words,** in the commit that adds the observed lines, after the runs: the three pairs of ADV-2026-12-10-29 item 6. Pair 1 is for `publish.mjs`. Pairs 2 and 3 are for `command-bar.mjs` and go in only if row 9's second run shows all that item 6 declares. If E-REVEAL fails there with its second message, pair 3 goes to the advisor before the commit. The ceilings of phase 2 stay (Amendment 8 item 11).
+10. **For the gates, by name,** beside the items of Amendments 6, 7 and 8. The reviewer says whether, by the code, each of the eleven rows' predictions as it now stands names every step its mutation must fail. Both build gates read this amendment with the tester's reports.
+
+The rulings: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-29-g3-the-mutations-rows-2-and-9-and-row-9-once-more-with-a-window-watch.md` and `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-30-g3-the-exe-rule-for-row-9-and-for-the-closing-run.md`.
+
+Read the last amendment first.
