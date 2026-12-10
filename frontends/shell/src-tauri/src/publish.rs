@@ -416,7 +416,8 @@ fn display_path(path: &std::path::Path) -> String {
 ///    a mismatch refuses nothing here, the approval below withholds its answer.
 /// 4. The pin (cancellable, reporting through `on_pin_progress`), then `preflight`.
 /// 5. The grant, minted from facts the host holds and scoped `DestinationScope::exact` to the
-///    destination step 2 resolved, for [`EXPORT_GRANT_LIFETIME`].
+///    destination step 2 resolved, for [`EXPORT_GRANT_LIFETIME`]. If that path leads to another
+///    folder by now, no grant is minted.
 /// 6. A fresh audit log (F-9), then one critical section that finds this export's grant, copies it
 ///    into a call-local set and removes it from the shared one. `boundary::execute` runs with a
 ///    [`ShellPickerApproval`] and reads that call-local set only: with no grant found it is empty,
@@ -474,8 +475,10 @@ pub fn export_with_progress(
         content_hash: facts.content_hash.clone(),
     };
     let minted = DestinationScope::exact(&resolved).and_then(|destination| {
-        // Where the path leads now: the grant is kept only if that is the destination step 2 resolved.
-        let kept = destination == DestinationScope::Exact(resolved.clone());
+        // Where the path leads now: a grant is built only if that is the destination step 2 resolved.
+        if destination != DestinationScope::Exact(resolved.clone()) {
+            return Ok(None);
+        }
         PublishGrant::new(
             OperationKind::Publish,
             source,
@@ -483,9 +486,9 @@ pub fn export_with_progress(
             principal.clone(),
             EXPORT_GRANT_LIFETIME,
         )
-        .map(|grant| (grant, kept))
+        .map(Some)
     });
-    let (grant, kept) = match minted {
+    let grant = match minted {
         Ok(g) => g,
         Err(e) => return refused(e.to_string()),
     };
@@ -493,8 +496,8 @@ pub fn export_with_progress(
         let mut held = grants.lock().unwrap_or_else(|e| e.into_inner());
         // The set lives for the whole app session: without pruning, every export only grows it.
         held.prune_expired(Instant::now());
-        // A grant for another folder is never put in the shared set, so no call leaves one behind.
-        if kept {
+        // No grant is built for another folder, so no call puts one in the shared set or leaves one behind.
+        if let Some(grant) = grant {
             if let Err(e) = held.add(grant) {
                 return refused(e.to_string());
             }
@@ -523,10 +526,9 @@ pub fn export_with_progress(
     // section finds this export's grant, copies it into a call-local set and removes it from the
     // shared one; `boundary::execute` reads that call-local set only and never the shared one. If no
     // grant is found the call-local set is empty, and the boundary refuses at its step 4 with its
-    // intent and outcome records. That happens when the folder the grant was minted for is no longer
-    // the folder this export resolved (the grant names where the path leads now, `facts` names where
-    // it led at the picker), when the grant has expired by now, or when another export with the same
-    // facts has removed it. In each case the export lands nowhere.
+    // intent and outcome records. That happens when the path led to another folder at the mint than at
+    // the picker, so that no grant was minted, when the grant has expired by now, or when another
+    // export with the same facts has removed it. In each case the export lands nowhere.
     let mut local = GrantSet::new();
     {
         let mut shared = grants.lock().unwrap_or_else(|e| e.into_inner());
@@ -2003,12 +2005,13 @@ mod tests {
     /// F1, R13: the folder the picker named is replaced by a link to another folder while the pin
     /// runs. The source is unpinned, so the pin calls back; the callback, at its first call and only
     /// then, renames the picked folder's parent and puts a link to the other folder at the same path.
-    /// The dataset and the audit log lie outside both folders. The grant is minted after the pin, from
-    /// where the path leads then, so it names the other folder while `facts` names the folder picked:
-    /// no grant is found, the call-local set is empty and the boundary refuses at its grant step.
+    /// The dataset and the audit log lie outside both folders. After the pin, where the path leads is
+    /// compared with the destination step 2 resolved: it is another folder, so no grant is built. The
+    /// shared set stays empty, the call-local set is empty and the boundary refuses at its grant step.
     // MUTATION: R13.
     // Observed over 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31 on the uncommitted tree of the commit before phase 2, applied alone, this one test run by exact name: the fallback put back in `export_with_progress`: with the call-local set empty, the boundary is handed the shared set under its lock, and that set is consumed after the boundary. It failed by name at the outcome assertion, the first after the three assertions that the swap happened: the export returned `Success` and wrote its bundle into the other folder. Reverted.
     // Observed over 2ecf25d571375a426eecf2ce9b7932ddf43972e5 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: the condition of finding 1 removed (`if kept {` around `held.add(grant)` set to `if true {`), so that the grant is always added. It failed by name at its last assertion on the call, that the shared set is empty: "a grant for another folder was kept" (left: 1, right: 0), after every assertion before it had passed. Reverted.
+    // Observed over d6f3ba6c0bf42aebe23a9ff215b40cb86fbb35c5 on the uncommitted tree of the commit of Amendment 6, on 2026-12-10, applied alone as a saved patch, this one test run by exact name: the comparison in `export_with_progress` removed (`if destination != DestinationScope::Exact(resolved.clone()) { return Ok(None); }`), so that the grant is always built and added. It failed by name at its last assertion on the call, that the shared set is empty: "a grant for another folder was kept" (left: 1, right: 0), after every assertion before it had passed. Reverted.
     #[test]
     fn a_destination_whose_folder_is_replaced_during_the_pin_is_refused() {
         let (_guard, d, log) = logged_workspace("folder-replaced-during-pin");
@@ -2073,7 +2076,7 @@ mod tests {
         assert_eq!(records[1]["phase"], "outcome", "{records:?}");
         assert_eq!(records[1]["outcome"], "refused", "{records:?}");
         assert_eq!(records[1]["error_kind"], "NoGrant", "{records:?}");
-        // The grant minted after the swap names the other folder, and the shared set never holds it.
+        // No grant is built for the other folder, so the shared set never holds one.
         assert_eq!(
             grants.lock().unwrap().len(),
             0,
@@ -2083,6 +2086,89 @@ mod tests {
         drop(link);
         assert!(!parent.exists(), "the link was not removed");
         assert!(moved.is_dir() && elsewhere.is_dir());
+    }
+
+    /// F1, R16: R13's case, with one grant for the other folder already in the shared set. It covers
+    /// this export's own dataset name and content hash at `elsewhere/out`, where the picked path leads
+    /// after the swap. It is made by hand from a second, pinned open of the same file, because the
+    /// export's own dataset is not pinned until the export pins it. No grant is built for another
+    /// folder, so the call-local set is empty and the boundary is never handed this one: the export is
+    /// refused, nothing is written in either folder and the grant put in is still there.
+    // MUTATION: R16.
+    // Observed over d6f3ba6c0bf42aebe23a9ff215b40cb86fbb35c5 on the uncommitted tree of the commit of Amendment 6, on 2026-12-10, applied alone as a saved patch, this one test run by exact name: the fallback put back in `export_with_progress` (with the call-local set empty, the boundary is handed the shared set under its lock, which holds the grant for the other folder). It failed by name at its outcome assertion, the first after the three swap assertions, with the message "got Success { bundle_path: …" and the rest of the outcome's fields (the bundle path it names ends in picked-in\out, the path that leads to the other folder). Reverted.
+    #[test]
+    fn a_grant_for_the_folder_the_path_leads_to_now_is_never_handed_to_the_boundary() {
+        let (_guard, d, log) = logged_workspace("grant-for-the-other-folder");
+        let inputs = inputs_for(Arc::new(unpinned_fixture(&d)));
+        let digest = digest_of(&inputs);
+        let (parent, moved) = (d.join("picked-in"), d.join("picked-in-moved"));
+        let elsewhere = d.join("elsewhere");
+        std::fs::create_dir(&parent).unwrap();
+        std::fs::create_dir(&elsewhere).unwrap();
+        let picked = parent.join("out");
+        let _link = LinkGuard(parent.clone());
+        let pinned = Dataset::open(&d.join("parcels.parquet")).unwrap();
+        pinned.pin_content(&CancelToken::new()).unwrap();
+        let other = grant_for(&inputs_for(Arc::new(pinned)), &elsewhere.join("out"));
+        let grants = Mutex::new(GrantSet::new());
+        grants.lock().unwrap().add(other).unwrap();
+        let mut calls = 0u32;
+        let mut swap = |_done: u64, _total: u64| {
+            calls += 1;
+            if calls == 1 {
+                std::fs::rename(&parent, &moved).unwrap();
+                make_link(&parent, &elsewhere);
+            }
+        };
+
+        let outcome = export_with_progress(
+            &grants,
+            &inputs,
+            &digest,
+            Some(picked),
+            &CancelToken::new(),
+            Some(&mut swap),
+            None,
+        );
+
+        // The swap happened, with or without the code under test.
+        assert!(
+            calls >= 1,
+            "the pin never called back, so nothing was swapped"
+        );
+        assert!(moved.is_dir(), "the picked folder was not moved aside");
+        assert_eq!(
+            std::fs::canonicalize(&parent).unwrap(),
+            std::fs::canonicalize(&elsewhere).unwrap(),
+            "the picked path does not lead to the other folder"
+        );
+        // What the export did.
+        assert!(
+            matches!(outcome, ExportOutcome::Refused { .. }),
+            "got {outcome:?}"
+        );
+        assert_eq!(
+            listing(&moved),
+            Vec::<String>::new(),
+            "nothing may be written in the folder that was picked"
+        );
+        assert_eq!(
+            listing(&elsewhere),
+            Vec::<String>::new(),
+            "nothing may be written in the folder the path leads to now"
+        );
+        let records = audit_records(&log);
+        assert_eq!(records.len(), 2, "{records:?}");
+        assert_eq!(records[0]["phase"], "intent", "{records:?}");
+        assert_eq!(records[1]["phase"], "outcome", "{records:?}");
+        assert_eq!(records[1]["outcome"], "refused", "{records:?}");
+        assert_eq!(records[1]["error_kind"], "NoGrant", "{records:?}");
+        // The grant put in is not this export's: it stays, and it is the only one.
+        assert_eq!(
+            grants.lock().unwrap().len(),
+            1,
+            "the grant put in was consumed or another was added"
+        );
     }
 
     /// F4, R15: a link whose target is gone holds its name. `exists()` follows a link and says the name

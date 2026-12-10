@@ -1102,7 +1102,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
 
   // RECORDED MUTATION for "RB12g" (a row beyond the table; the reviewer's C1, gate 1 of PR 217): in `answerOpenAsk` (App.tsx) iterate the ask's runs only (`for (const run of ask.runs)`).
   // Expected failure: the cancels list, which lacks the execute's key.
-  // AT f64418bcc7eee2d0f418bd59f8c00c9554f2c04b (PR 217 gate 3) this mutation survives (28 of 28 pass): since d245975c a run reported while the ask stands is added to the ask's runs, so they hold every run the choice acts on. With that line also removed, RB12g fails as observed below. AT c8810488412f344d42b8afdaba216fcc8058c02e the re-pointed RB12g also passes with it (1 of 1, run by name).
+  // AT f64418bcc7eee2d0f418bd59f8c00c9554f2c04b (PR 217 gate 3) this mutation survives (28 of 28 pass): since d245975c a run reported while the ask stands is added to the ask's runs, so they hold every run the choice acts on. With that line also removed, RB12g failed there at the cancels list, as first observed at b258dff0620ea5e46a6a53856b8c70d4c0ce8781 (expected [ Array(1) ] to deeply equal [ …(2) ]). AT c8810488412f344d42b8afdaba216fcc8058c02e the re-pointed RB12g also passes with it (1 of 1, run by name).
   // RECORDED MUTATION for "RB12g" pass 3 (the reviewer's C1-R, gate 2 of PR 217): in `handleExportRunning` (App.tsx) remove the line that adds the run to the standing ask (`if (askRef.current !== null) askRef.current = { ...askRef.current, runs: [...askRef.current.runs, run] };`).
   // Expected failure: pass 3's statement is null, because the execute ended before the choice and is in neither the ask's runs nor the runs standing.
   // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB12g: Cancel the export and go on cancels an export that started after the ask appeared, once, and the statement follows its outcome": AssertionError: pass 3: decided at the choice, the statement names the bundle the finished export gave: expected null to be 'C:/out/g3'. Reverted after observing.
@@ -1186,7 +1186,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     expect(closes(handle4), "pass 4: the old handle is closed once").toBe(1);
   });
 
-  // RECORDED MUTATION for "P9": in `askSummary` (PublishPanel.tsx) report the summary call as a run (`onExportRunning({ cancel: () => publishCancel(prepareCancelKey(datasetHandle)), ended: settled })`). Expected failure: the ask shows over a pending summary call.
+  // RECORDED MUTATION for "P9": in `askSummary` (PublishPanel.tsx) report the summary call as a run (`onExportRunning` is called with the export's cancel, and with the summary call's promise mapped to `picker-cancelled` as `ended`). Expected failure: the ask shows over a pending summary call.
   // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P9: a summary call reports no run; an export call that is still pending does": AssertionError: a pending summary call is no run, so no ask: expected <div …(3)><p …(1)></p>. Reverted after observing.
   it("P9: a summary call reports no run; an export call that is still pending does", async () => {
     await open("C:/data/a.parquet");

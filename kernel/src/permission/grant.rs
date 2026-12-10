@@ -394,8 +394,8 @@ impl GrantSet {
     /// for the whole app session) has no such natural bound — without pruning, every `prepare` call
     /// only ever grows the set, and the 65th in a session refuses `GrantCeilingExceeded` forever
     /// (S1, found at this cut's own reviewer gate). `frontends/shell/src-tauri/src/publish.rs`
-    /// calls this once per `binding_publish_export`, directly before it mints that export's grant.
-    /// Every grant this crate mints declares a bounded
+    /// calls this once in each export that reaches its grant step, directly before that export's
+    /// grant, if it has one, is put in the set. Every grant this crate mints declares a bounded
     /// `lifetime` (`PublishGrant::new`), so an expired grant is dead weight, never a live
     /// authorization anything could still need: removing it changes nothing [`Self::find`] could
     /// have located (an expired grant already refuses there with `GrantExpired`), only how long the
@@ -413,10 +413,10 @@ impl GrantSet {
     /// predicate `find` uses (`operation` and `scope_mismatch`), **ignoring expiry** — consumed is
     /// consumed either way — so a caller that just successfully (or unsuccessfully) executed an
     /// export can evict its grant immediately rather than waiting on a future `prune_expired` to
-    /// notice it has gone stale. `frontends/shell/src-tauri/src/publish.rs` calls this once
-    /// `export_with_progress` reaches a terminal outcome. Returns whether anything was removed —
-    /// `false` is not an error, only "nothing here matched" (e.g. the export's own grant issuance
-    /// itself had already refused, so nothing was ever added).
+    /// notice it has gone stale. `frontends/shell/src-tauri/src/publish.rs` calls this directly
+    /// before `boundary::execute` runs, and when the audit log cannot be opened. Returns whether
+    /// anything was removed — `false` is not an error, only "nothing here matched" (e.g. the export's
+    /// own grant issuance itself had already refused, so nothing was ever added).
     pub fn remove_matching(&mut self, facts: &OperationFacts) -> bool {
         let before = self.grants.len();
         self.grants
