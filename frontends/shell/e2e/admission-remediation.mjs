@@ -50,7 +50,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // TEXTID' saves a project, so, as `project.mjs` does, the app's store is a scratch folder: `LOCALAPPDATA` must be in place before `lib.mjs` reads the environment for the spawn it makes.
-// A run that attaches to a running app uses that app's own store, and TEXTID' (d) adds a project to it.
+// A run that attaches to a running app uses that app's own store, and TEXTID' (d) and TEXTID-C1 (1) each add a project to it.
 const TEMP_BASE = realpathSync.native(tmpdir());
 const SCRATCH_STORE = mkdtempSync(join(TEMP_BASE, "spatial-textid-store-"));
 process.env.LOCALAPPDATA = SCRATCH_STORE;
@@ -227,9 +227,11 @@ async function readConsoleRows(page) {
  * `reopen.mjs` waits for at its R5: a new `close_dataset` row at `ok` in the Console, whose request text is not among those read before the
  * open (each close names its own handle, so the texts differ). The poll runs to `CLOSE_ROW_TIMEOUT_MS` and then fails the step by name; the
  * caller's own call that needed the close is never retried. The Console is left as it was found: expanded only for the reads.
- * Callers: `TEXTID'` (d), and the C1 piece's `TEXTID-C1` (3) and (4) once that branch has this function.
+ * With `replaced`, the request text of the replaced open's `describe` row, the wait is for that open's close alone: `describe` and `close_dataset` send the
+ * same members, so the two rows of one open have the same request text.
+ * Callers: `TEXTID'` (d) and `TEXTID-C1` (3), without `replaced`, and `TEXTID-C1` (4), with it.
  */
-async function openAnotherAndWaitForClose(page, stepId, path) {
+async function openAnotherAndWaitForClose(page, stepId, path, replaced = null) {
   const wasExpanded = await page.evaluate(() => document.querySelector(".console-disclosure")?.getAttribute("aria-expanded") === "true");
   try {
     await readConsoleRows(page); // expands the Console; the rows are read again once it has
@@ -243,13 +245,13 @@ async function openAnotherAndWaitForClose(page, stepId, path) {
     const opened = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), path);
     if (opened.kind !== "admitted") throw new Error(`${stepId}: openPath(${path}) returned ${JSON.stringify(opened)}, expected {kind:"admitted"}`);
     const closed = await waitForCondition(
-      async () => (await readConsoleRows(page)).find((row) => row.header === "close_dataset" && row.outcome === "ok" && !known.includes(row.request)),
+      async () => (await readConsoleRows(page)).find((row) => row.header === "close_dataset" && row.outcome === "ok" && (replaced === null ? !known.includes(row.request) : row.request === replaced)),
       (row) => row !== undefined,
       CLOSE_ROW_TIMEOUT_MS,
       250
     );
     if (!closed.ok) {
-      throw new Error(`${stepId}: no new close_dataset row at ok appeared in the Console within ${CLOSE_ROW_TIMEOUT_MS}ms of opening ${path}, its request not among the ${known.length} read before the open`);
+      throw new Error(`${stepId}: no new close_dataset row at ok${replaced === null ? "" : " that names the replaced open"} appeared in the Console within ${CLOSE_ROW_TIMEOUT_MS}ms of opening ${path}, its request not among the ${known.length} read before the open`);
     }
     return closed.last;
   } finally {
@@ -747,7 +749,7 @@ async function stepTextid(page, consoleHandle) {
 
 /**
  * `TEXTID-C1` (E-R1 of `text-id-reopen-with-a-recorded-declaration`): a reopen whose project file records a declaration of `id` is refused with no choice to open by row position,
- * and its refusal block names the declaration as its source, through the real DOM. The unrun step is the tester's at the port.
+ * and its refusal block names the declaration as its source, through the real DOM. The step is run by the tester, at the port, not by the build.
  * (1) `text-id-no-integer-refused.parquet` is refused, the choice is clicked, and the open is saved to a scratch folder (P0's shape, `"identity": null`). (2) P2 is a copy of that
  * folder whose `project.spatial` records the identity `{"column":"id"}`, written in the project reader's own spelling (the line-oriented layout, one LF at the end), which the reader
  * checks byte for byte. (3) `no-id-column.parquet` is opened first, through `openAnotherAndWaitForClose`, and the step waits for the close of (1)'s open: the project a first save wrote stays
@@ -756,7 +758,7 @@ async function stepTextid(page, consoleHandle) {
  * (4) `no-id-column.parquet` is opened again, through the same function, to replace the control's open in the window, and the step waits for the close of the control's open; only then the
  * first folder is removed. A first folder that still holds the project makes the reopen ask, and a project this window holds is refused as `skp.project_open_elsewhere`. (5) Only then P2 is opened through `e2eOpenProjectFolder`, which must answer
  * `engine.identity_unusable` at its first call: an answer of `question` or `skp.project_open_elsewhere` fails the step by name as not reaching C1. The refusal block shows the field row
- * `identity_source` reading `mapped:id`, the owner line R-ENG, and no button of the choice. This step is written to be run on the packaged build; its bounds are harness bounds.
+ * `identity_source` reading `mapped:id`, the owner line R-ENG, and no button of the choice. The suite launches the app through `tauri dev` unless it attaches to a running one, so the step runs on a dev build; the packaged build is the operator's Part. Its bounds are harness bounds, not durations.
  * Mutation M-RD8: as M-RD5, `rowPositionOffer` no longer checks `identity_source`. Expected failure: step (5) fails at "the choice to open by row position was offered". Observed at the port by the tester, not by the build.
  */
 async function stepTextidC1(page) {
@@ -771,12 +773,18 @@ async function stepTextidC1(page) {
     });
   const readRefusal = () =>
     page.evaluate(() => ({
-      code: document.querySelector(".admission-refusal-code")?.textContent ?? null,
-      owner: document.querySelector(".admission-refusal-owner")?.textContent ?? null,
+      code: document.querySelector(".admission-panel .admission-refusal-code")?.textContent ?? null,
+      owner: document.querySelector(".admission-panel .admission-refusal-owner")?.textContent ?? null,
       fields: Object.fromEntries(
-        Array.from(document.querySelectorAll(".admission-refusal-fields dt")).map((dt) => [dt.textContent, dt.nextElementSibling?.textContent ?? null])
+        Array.from(document.querySelectorAll(".admission-panel .admission-refusal-fields dt")).map((dt) => [dt.textContent, dt.nextElementSibling?.textContent ?? null])
       ),
     }));
+  /** The panel's own refusal block, once it is on the page. The Console shows blocks of the same classes while it is expanded, so each read is under the panel. */
+  async function shownRefusal(stepId) {
+    const block = await waitForCondition(readRefusal, (v) => v.code !== null, 10_000);
+    if (!block.ok) throw new Error(`TEXTID-C1 ${stepId}: the panel showed no refusal block within 10s`);
+    return block.last;
+  }
   /** The choice is offered with S-1's label; a click on it is the user's act, and the summary then carries S-3. */
   async function choose(stepId) {
     const shown = await waitForCondition(offered, (v) => v !== null && !v.disabled, 10_000);
@@ -815,14 +823,25 @@ async function stepTextidC1(page) {
     await openAnotherAndWaitForClose(page, "TEXTID-C1 (3)", FIXTURE_NO_ID_COLUMN);
     const control = await withTimeout(page.evaluate((f) => window.__SPATIAL_E2E__.e2eOpenProjectFolder(f), first), 120_000, "e2eOpenProjectFolder");
     if (control !== "engine.identity_unusable") throw new Error(`TEXTID-C1 (3): the control's reopen answered ${JSON.stringify(control)}, expected "engine.identity_unusable"`);
-    const controlRefusal = await readRefusal();
+    const controlRefusal = await shownRefusal("(3)");
     if (controlRefusal.fields.identity_source !== "file:id") {
       throw new Error(`TEXTID-C1 (3): the control's refusal shows identity_source ${JSON.stringify(controlRefusal.fields.identity_source)}, expected "file:id" (fields: ${JSON.stringify(controlRefusal.fields)})`);
     }
     await choose("(3)");
 
     // (4) another open replaces the control's open in the window and the step waits for its close; then the first folder goes.
-    await openAnotherAndWaitForClose(page, "TEXTID-C1 (4)", FIXTURE_NO_ID_COLUMN);
+    // The Console names the control's open: the first `describe` at ok after the `open_project` of the first folder at ok.
+    const controlOpen = await waitForCondition(
+      async () => {
+        const rows = await readConsoleRows(page);
+        const at = rows.findIndex((row) => row.header === "open_project" && row.outcome === "ok" && JSON.parse(row.request).folder === first);
+        return at === -1 ? undefined : rows.slice(at).find((row) => row.header === "describe" && row.outcome === "ok")?.request;
+      },
+      (request) => request !== undefined,
+      10_000
+    );
+    if (!controlOpen.ok) throw new Error("TEXTID-C1 (4): the Console showed no describe row at ok for the control's open within 10s");
+    await openAnotherAndWaitForClose(page, "TEXTID-C1 (4)", FIXTURE_NO_ID_COLUMN, controlOpen.last);
     rmSync(first, { recursive: true, force: true });
 
     // (5) P2: refused for the recorded declaration, with its source named, R-ENG beside it, and no choice.
@@ -831,14 +850,14 @@ async function stepTextidC1(page) {
       throw new Error(`TEXTID-C1 (5): the reopen of P2 answered ${JSON.stringify(reopened)} at its first call, so it did not reach C1`);
     }
     if (reopened !== "engine.identity_unusable") throw new Error(`TEXTID-C1 (5): the reopen of P2 answered ${JSON.stringify(reopened)}, expected "engine.identity_unusable"`);
-    const shown = await readRefusal();
+    const shown = await shownRefusal("(5)");
     if (shown.fields.column !== "id") throw new Error(`TEXTID-C1 (5): the refusal's column is ${JSON.stringify(shown.fields.column)}, expected "id"`);
     if (shown.fields.identity_source !== "mapped:id") {
       throw new Error(`TEXTID-C1 (5): the refusal's identity_source is ${JSON.stringify(shown.fields.identity_source)}, expected "mapped:id" (fields: ${JSON.stringify(shown.fields)})`);
     }
     if (shown.owner !== ENGINE_REFUSAL_NOTICE) throw new Error(`TEXTID-C1 (5): the owner line is ${JSON.stringify(shown.owner)}, expected R-ENG ${JSON.stringify(ENGINE_REFUSAL_NOTICE)}`);
     if ((await offered()) !== null) throw new Error("TEXTID-C1 (5): the choice to open by row position was offered beside a recorded declaration of `id`");
-    return `(1) text-id-no-integer-refused.parquet chosen and saved; (3) another file opened and the close of (1)'s open seen, the control's reopen refused with identity_source file:id and the choice offered, and opened by a click; (4) another file opened and the close of the control's open seen; (5) P2, the same folder with its identity recorded as {"column":"id"}, refused as engine.identity_unusable with identity_source mapped:id, R-ENG beside it and no choice offered`;
+    return `(1) text-id-no-integer-refused.parquet chosen and saved; (3) another file opened and the close of (1)'s open seen, the control's reopen refused with identity_source file:id and the choice offered, and opened by a click; (4) another file opened and the close of the control's open seen; (5) P2, a copy of the saved folder with its identity recorded as {"column":"id"}, refused as engine.identity_unusable with identity_source mapped:id, R-ENG beside it and no choice offered`;
   } finally {
     rmSync(first, { recursive: true, force: true });
     rmSync(second, { recursive: true, force: true });
@@ -969,7 +988,7 @@ async function stepConflict(page) {
   const dom = await page.evaluate(() => ({
     crsForm: document.querySelector(".crs-assertion-form") !== null,
     identityForm: document.querySelector(".identity-declaration-form") !== null,
-    guidance: document.querySelector(".admission-refusal-guidance")?.textContent ?? null,
+    guidance: document.querySelector(".admission-panel .admission-refusal-guidance")?.textContent ?? null,
   }));
   if (dom.crsForm || dom.identityForm) {
     throw new Error(`CONFLICT': a remediation form rendered for engine.crs_assertion_conflict (I1 violation): ${JSON.stringify(dom)}`);

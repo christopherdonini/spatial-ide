@@ -90,7 +90,7 @@
   "expect": "refused_any_layer",
   "roundtrip": false,
   "document": {
-   "skp": "skp/0.16 ",
+   "skp": "skp/0.17 ",
    "dataset": "ds_0123456789abcdef0123456789abcdef"
   },
   "expected_refusal_code": "skp.version_unsupported"
