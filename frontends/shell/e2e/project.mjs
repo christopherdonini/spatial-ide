@@ -13,8 +13,8 @@
 // `project.spatial` from disk and lists the folder; nothing but the hook's two-word answer crosses CDP.
 //
 // **The store is a scratch folder.** As `recording.mjs` does, the suite sets `LOCALAPPDATA` to a fresh folder before it launches the app, so the machine store
-// (the session record, the project's folder under `projects/`) lands there. It launches its own app and refuses one already listening. The three project folders
-// are made with `mkdtempSync` under the OS temp folder. All four are removed at the end, a failing run included; a folder the operating system will not free
+// (the session record, the project's folder under `projects/`) lands there. It launches its own app and refuses one already listening. The four project folders
+// are made with `mkdtempSync` under the OS temp folder. All five are removed at the end, a failing run included; a folder the operating system will not free
 // while the app still runs is named in the output.
 //
 // **The pose.** Before the save, `e2eSetViewState` puts the camera at three numbers with no short decimal spelling. The file's `view` must hold their HexF64
@@ -24,7 +24,7 @@
 // canonical form refuses it, and Windows allows it), opens that copy, and saves into the folder it sits in: the kernel's `judge` finds the data inside the folder with no
 // canonical spelling, the reply names it, and the page shows S18 (INSIDE-OPEN, INSIDE-SAVE, NOTICE-S18; Amendment 20 item 5). No mock stands anywhere on that path.
 //
-// **Not proved here:** the native folder picker (OP1); reopen; that the machine store holds what the form says (the kernel's tests do); and any timing. Every
+// **Not proved here:** the native folder picker (OP1); a reopen in the page that saved (`reopen.mjs`); that the machine store holds what the form says (the kernel's tests do); and any timing. Every
 // bound below is a harness bound, never a claim about how long anything takes (ADR-018).
 //
 // RECORDED MUTATIONS, each applied alone and reverted, each failing at the step it names. Entries are added by the commit that observes them.
@@ -49,6 +49,11 @@
 //   Expected: a non-zero exit, failing at NOTICE-S18, S18 not among the save notices.
 //   Observed (run g1c-m-s18 at 9e0d4b08f17ef07033af4ea35b4f512fc7c5a4f6, exit 1):
 //   [NOTICE-S18] FAIL (10013ms): NOTICE-S18: waited 10000ms for S18's text among the save notices; the last reading was [...]
+//
+// M-E1: the page's end never started. In `src-tauri/src/lib.rs`'s `on_page_load`, the `Started` arm returns before `start_page_end(webview)`.
+//   Expected: a non-zero exit, failing at E-1, the reopen after the reload refused.
+//   Observed (run bs-11 at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645, exit 1):
+//   [E-1] FAIL (7369ms): E-1: the reopen of the fourth folder after the reload answered "skp.project_open_elsewhere", expected "admitted"
 
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -396,6 +401,9 @@ async function stepNoticeS18(page, ctx) {
  * its first pixels drawn, the open is saved into the fourth folder, and the page is reloaded with no close in the page between that save and the reload. The reopen
  * of the fourth folder through `e2eOpenProjectFolder` must then answer `admitted`: the old page's open, and the project lock it holds, end with the old page.
  * Before the fix the answer is `skp.project_open_elsewhere`.
+ *
+ * Then the page is reloaded once more and the same folder reopened (ADV-2026-12-06-12 item 2). The open that must end this time came from `open_project`, so that
+ * command must have noted its name on its page; if it had not, the second reopen would meet the lock of the first.
  */
 async function stepReloadReopen(page, consoleHandle) {
   const outcome = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE);
@@ -411,17 +419,19 @@ async function stepReloadReopen(page, consoleHandle) {
   const saved = await hookSave(page, FOLDER_FOUR);
   if (saved !== "asked") throw new Error(`the e2eSaveProjectToFolder into the fourth folder answered ${JSON.stringify(saved)}, expected "asked"`);
   await readFolder(page, FOLDER_FOUR);
-  await page.reload({ waitUntil: "load" });
-  await waitFor(
-    "the app header, the openPath hook and the e2eOpenProjectFolder hook, after the reload",
-    () => page.evaluate(() => document.querySelector(".app-header") !== null && typeof window.__SPATIAL_E2E__?.openPath === "function" && typeof window.__SPATIAL_E2E__?.e2eOpenProjectFolder === "function"),
-    (ready) => ready === true,
-    MOUNT_READY_TIMEOUT_MS,
-    300
-  );
-  const answer = await withTimeout(page.evaluate((f) => window.__SPATIAL_E2E__.e2eOpenProjectFolder(f), FOLDER_FOUR), 90_000, "e2eOpenProjectFolder");
-  if (answer !== "admitted") throw new Error(`the reopen of the fourth folder after the reload answered ${JSON.stringify(answer)}, expected "admitted"`);
-  return 'the fixture was opened and saved into the fourth folder, the page was reloaded, and the reopen of that folder answered "admitted"';
+  for (const which of ["the reload", "the second reload"]) {
+    await page.reload({ waitUntil: "load" });
+    await waitFor(
+      `the app header, the openPath hook and the e2eOpenProjectFolder hook, after ${which}`,
+      () => page.evaluate(() => document.querySelector(".app-header") !== null && typeof window.__SPATIAL_E2E__?.openPath === "function" && typeof window.__SPATIAL_E2E__?.e2eOpenProjectFolder === "function"),
+      (ready) => ready === true,
+      MOUNT_READY_TIMEOUT_MS,
+      300
+    );
+    const answer = await withTimeout(page.evaluate((f) => window.__SPATIAL_E2E__.e2eOpenProjectFolder(f), FOLDER_FOUR), 90_000, "e2eOpenProjectFolder");
+    if (answer !== "admitted") throw new Error(`the reopen of the fourth folder after ${which} answered ${JSON.stringify(answer)}, expected "admitted"`);
+  }
+  return 'the fixture was opened and saved into the fourth folder; after a reload the reopen of that folder answered "admitted", and after a second reload it did so again';
 }
 
 async function main() {
