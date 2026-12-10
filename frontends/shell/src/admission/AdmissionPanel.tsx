@@ -10,7 +10,7 @@ import { fileNotFoundNotice, QUESTION_CANCEL, QUESTION_COPY, QUESTION_SAME, QUES
 import { cancel as cancelClient } from "../skp/client";
 import { crsCatalog } from "../skp/crsCatalog";
 import { pickFile, pickProjectFolder } from "../skp/dialog";
-import type { ReopenAnswer } from "../skp/types";
+import type { IdentityDeclaration, ReopenAnswer } from "../skp/types";
 import { admitDataset, AdmitOptions, Admitted, AdmissionOutcome } from "./admitDataset";
 import { splitCandidateColumns } from "./candidateColumns";
 import CrsAssertionForm from "./CrsAssertionForm";
@@ -70,6 +70,9 @@ export type State =
        * `.identity` off of it to decide which liveness line applies (I11: the whole-file
        * uniqueness check is a materially different wait than a plain open). */
       options: AdmitOptions;
+      /** The `admitted` state this run started from, held only when it is a session-tier admission that `identityDeclarationOffer` offered the declaration for
+       * (a declaration started from that offer, or the same file opened again). A cancel of this run returns to it, so the offer is back. */
+      resume?: Extract<State, { kind: "admitted" }>;
     }
   | {
       kind: "refused";
@@ -104,7 +107,13 @@ export type State =
       /** A reopen refusal's owner place (B2 piece 1c, `project/openProject.ts`'s `reopenRefusalPlace`), shown inside the block. Absent for a dataset open. */
       owner?: string | null;
     }
-  | { kind: "admitted"; admitted: Admitted }
+  | {
+      kind: "admitted";
+      admitted: Admitted;
+      /** The path this admission opened and the `AdmitOptions` it ran with (`runAdmitPath` sets both), so that `identityDeclarationOffer` can offer a declaration against the same file under the same CRS assertion. */
+      path: string;
+      options: AdmitOptions;
+    }
   /** B2 piece 1c (O-14): a reopen's run ended at a `question` (S8) or a `not_found` (S11). `options` are the run's, so that a choice re-enters
    * the run with the answer it gave; nothing else is held between the calls (SKP-V0.md section 12.3). */
   | { kind: "question"; folder: string; options: AdmitOptions }
@@ -157,6 +166,38 @@ export function relinkOffer(state: State): { folder: string; options: AdmitOptio
   return null;
 }
 
+/** The declaration the panel offers beside the Open buttons, or `null`. */
+export interface IdentityDeclarationOffer {
+  path: string;
+  options: AdmitOptions;
+  candidateColumns: string[];
+}
+
+/** The identity declaration a state offers (identity-declaration-route-for-session-tier, section 2 item 4 (b)), or `null`. It is offered when every one of these holds:
+ * - the state is `admitted`, which is a dataset the panel itself has admitted and no run in flight;
+ * - the run was a direct open, not a reopen (`options.reopen` is unset): a project's reopen is not offered the declaration;
+ * - the dataset's identity is on the session tier (`describe.identity.class` is `"session-ordinal"`);
+ * - the engine's list came with it (`candidate_columns` is neither `null` nor absent), and the list may be empty;
+ * - the dataset the panel admitted is the dataset on the map (`datasetOnMap`, the handle of App's own `admitted`): a later admission by another route (a reopen) has
+ *   replaced the map's dataset, and a declaration against the earlier file would replace what the operator is looking at.
+ * It carries the run's own path and `AdmitOptions`, so that the declaration is sent for the same file under the same CRS assertion. The one decision site: the panel's render and
+ * `runAdmitPath`'s hold of the admission both read this function. */
+export function identityDeclarationOffer(state: State, datasetOnMap: string | null): IdentityDeclarationOffer | null {
+  if (state.kind !== "admitted") return null;
+  if (state.options.reopen !== undefined) return null;
+  const identity = state.admitted.describe.identity;
+  if (identity.class !== "session-ordinal") return null;
+  if (identity.candidate_columns === null || identity.candidate_columns === undefined) return null;
+  if (datasetOnMap === null || state.admitted.dataset !== datasetOnMap) return null;
+  return { path: state.path, options: state.options, candidateColumns: identity.candidate_columns };
+}
+
+/** The options a declaration submits (section 2 item 4 (c)): the offer's own, with the declaration over them. A CRS assertion the session open was admitted under is carried, as a
+ * remediation submit carries it (`IdentityDeclarationForm`'s refused-state submit merges the same way); nothing else of the run is. */
+export function declarationOptions(offer: IdentityDeclarationOffer, identity: IdentityDeclaration): AdmitOptions {
+  return { ...offer.options, identity };
+}
+
 /** The `AdmitOptions` the in-flight open (if any) is actually running with -- see the `State`
  * union's own field comments for why this is not simply `state.options` in the `"refused"` case. */
 function inFlightOptions(state: State): AdmitOptions | null {
@@ -176,6 +217,11 @@ export function openLivenessTextShouldShow(state: State, msSinceIssued: number):
  * - an in-flight open carrying an identity declaration is paying ADR-016's whole-file uniqueness
  *   scan RIGHT NOW (I11: refusal-cost honesty extends to a submit that has not yet failed) --
  *   named plainly rather than left to read as an ordinary, cheap re-open.
+ *   One case is named here and blocks nothing (AUTONOMY section 31 (c)): the engine refuses a
+ *   declared name that the file does not have, a name that nothing can address and a column that
+ *   is not an integer, each before any scan (`engine/src/dataset.rs`, `admit_identity`). When such
+ *   an open is still in flight after `OPEN_LIVENESS_DELAY_MS`, the line shows for an open that
+ *   scans nothing. It shows only while that one open is in flight.
  * - anything else in flight (a plain first open, or a CRS-assertion-only resubmit) gets the plain
  *   line: there is nothing more specific and honest to say about what it is paying.
  * `null` when nothing is in flight, matching `scanLivenessText`'s own `null` convention. */
@@ -244,11 +290,12 @@ export async function runAdmitPath(
   // `inFlight`), never resets to the bare `{kind: "opening"}` a plain first-open (or a fresh path)
   // uses -- see the `State["refused"]["inFlight"]` doc comment above for what that reset used to
   // break.
-  deps.setState((prev) =>
-    prev.kind === "refused" && prev.path === path
-      ? { ...prev, inFlight: true, cancelKey, pendingOptions: options }
-      : { kind: "opening", cancelKey, options }
-  );
+  deps.setState((prev) => {
+    if (prev.kind === "refused" && prev.path === path) return { ...prev, inFlight: true, cancelKey, pendingOptions: options };
+    // An open of the same path while the session-tier offer stands (a declaration from the offer, or the same file opened again) holds the admission it started from, so that Cancel returns to it with its offer. The offer's own rule is the test.
+    if (prev.kind === "admitted" && prev.path === path && identityDeclarationOffer(prev, prev.admitted.dataset) !== null) return { kind: "opening", cancelKey, options, resume: prev };
+    return { kind: "opening", cancelKey, options };
+  });
 
   const outcome = await deps.admit(path, cancelKey, options);
 
@@ -271,6 +318,8 @@ export async function runAdmitPath(
           // whatever the operator had typed into it survive because `kind` never left `"refused"`.
           return { ...prev, inFlight: false, cancelKey: null, pendingOptions: null };
         }
+        // A declaration from the session-tier offer, or an open of the same file again, was cancelled: back to the admission it started from, with its offer. The file was never closed.
+        if (prev.kind === "opening" && prev.cancelKey === cancelKey && prev.resume !== undefined) return prev.resume;
         // A plain open was cancelled (or this is a stale cancellation racing a fresher attempt for
         // the same path/refusal -- the guard above already excluded it): the pre-open state, i.e.
         // idle, with the one-line note ADR-018 §1 permits (no duration, no "acknowledged").
@@ -283,7 +332,9 @@ export async function runAdmitPath(
       // A family -- and now its accumulated `options` -- only carries forward from a refusal
       // against this SAME path: a fresh path (a new file picked, or a fresh E2E `openPath` call)
       // never inherits a stale family or option set from whatever was previously open.
-      const priorFamily = prev.kind === "refused" && prev.path === path ? prev.formFamily : null;
+      // A declaration from the session-tier offer is an `opening` that holds `resume`, with the declaration in the run's options. The offer goes with the admission, so such a run refused with a code that starts no family of its own (`engine.query` is the case) keeps the identity form: it is how the user declares again. One such code does not: `engine.crs_assertion_conflict` gives no form, whatever came before (`nextFormFamily`).
+      const fromOffer = prev.kind === "opening" && prev.resume !== undefined && options.identity !== undefined && options.identity !== null;
+      const priorFamily: FormFamily = prev.kind === "refused" && prev.path === path ? prev.formFamily : fromOffer ? "identity" : null;
       return {
         kind: "refused",
         path,
@@ -300,7 +351,7 @@ export async function runAdmitPath(
     return outcome;
   }
 
-  deps.setState(() => ({ kind: "admitted", admitted: outcome.admitted }));
+  deps.setState(() => ({ kind: "admitted", admitted: outcome.admitted, path, options }));
   if (outcome.reopened !== undefined && deps.onReopened !== undefined) deps.onReopened(outcome.admitted, outcome.reopened);
   else deps.onAdmitted(outcome.admitted);
   return outcome;
@@ -321,6 +372,12 @@ const newCancelKey = (): string => (typeof crypto.randomUUID === "function" ? cr
 const OPEN_PROJECT_IDLE = "Open project…";
 const OPEN_PROJECT_OPENING = "Opening project…";
 
+/** D1 and D2 (identity-declaration-route-for-session-tier): the offer's label and its first line. The advisor's words under the human's delegation of 2026-11-13 (ADV-2026-11-23-26 item 2), not
+ * the human's; D1 is shown as the words commit set it. D2's present words are the advisor's ADV-2026-11-27-15 item 1, which replaces the D2 of ADV-2026-11-23-26 item 2. D2 is true of the code as follows: "opens this file again" is `runAdmitPath` called with the same path; "the filter and the selection are cleared and Colour by ends; the rest of the style is kept" is what an admission of
+ * another dataset does to the workspace (`workspaceState.ts`); "stays open as it is now" is that a refusal leaves App's `admitted` as it was. */
+const DECLARE_IDENTITY_LABEL = "Declare an identity column…";
+const DECLARE_IDENTITY_FIRST_LINE = "Declaring opens this file again with the column you choose. The filter and the selection are cleared and Colour by ends; the rest of the style is kept. If the column is refused, the file stays open as it is now.";
+
 interface Props {
   onAdmitted: (admitted: Admitted) => void;
   /** Resolves `true` at once when no export runs; otherwise `App` asks, and `false` (Keep exporting) drops the open. */
@@ -329,6 +386,8 @@ interface Props {
   onReopened: (admitted: Admitted, reopened: Reopened) => void;
   /** The project identity this window holds, or `null`; read when a reopen is refused, for S9's own-window place (Amendment 54 item 5 (f)). */
   heldProject: () => string | null;
+  /** The handle of the dataset on the map, or `null` (App's own `admitted`): the identity declaration is offered only while the dataset this panel admitted is that one (`identityDeclarationOffer`). */
+  datasetOnMap: string | null;
 }
 
 /** What the command bar's `/open` calls (SHELL-MIGRATION-MILESTONE-3-PREREGISTRATION.md section 2.7): it does what a click of Open does at that moment.
@@ -348,7 +407,7 @@ export interface AdmissionPanelHandle {
  * path. B2 piece 1c adds the Open project control (O-19a): a folder picked runs `reopenPath`, which is `runAdmitPath` with the reopen's own
  * `admit`, and S8's choices and S11's re-link re-enter it.
  */
-const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function AdmissionPanel({ onAdmitted, confirmOpen, onReopened, heldProject }, ref) {
+const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function AdmissionPanel({ onAdmitted, confirmOpen, onReopened, heldProject, datasetOnMap }, ref) {
   const [state, setState] = useState<State>({ kind: "idle", note: null });
   /** The keys Cancel was pressed for (Amendment 54 item 5 (e)), read by `runAdmitPath` when a reopen's `question` or `not_found` arrives. */
   const cancelledKeys = useRef(new Set<string>());
@@ -495,6 +554,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
 
   const openLivenessMessage = showOpenLiveness ? openLivenessText(state) : null;
   const offer = state.kind === "refused" ? relinkOffer(state) : null;
+  const declareOffer = identityDeclarationOffer(state, datasetOnMap);
 
   return (
     <div className="admission-panel">
@@ -531,6 +591,20 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
       )}
 
       {state.kind === "idle" && state.note && <p className="admission-open-cancelled-note">{state.note}</p>}
+
+      {/* Identity-declaration-route-for-session-tier: a file that opened on the session tier is offered the declaration beside the Open buttons. The offer renders only in the `admitted` state, where
+          `isOpenInFlight` is false, so the form is never disabled here; its submit is `admitPath` with `declarationOptions`, the same function a remediation submit uses. */}
+      {declareOffer !== null && (
+        <details className="admission-declare-identity">
+          <summary>{DECLARE_IDENTITY_LABEL}</summary>
+          <p className="admission-declare-identity-first-line">{DECLARE_IDENTITY_FIRST_LINE}</p>
+          <IdentityDeclarationForm
+            candidateColumns={declareOffer.candidateColumns}
+            disabled={false}
+            onSubmit={(identity) => void admitPath(declareOffer.path, declarationOptions(declareOffer, identity))}
+          />
+        </details>
+      )}
 
       {/* S8 (B2 piece 1c): the reopen's question. A choice re-enters the run with its answer and a fresh key; the third ends the run. */}
       {state.kind === "question" && (
