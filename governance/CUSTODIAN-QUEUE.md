@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6c86104102019b56d800409e1c581b53c2c2d6d45dc3a5752247481fb054e82b`) at `2026-12-10T02:39:23.085Z`.
+Generated from `PLAN.yaml` (sha256 `4bab85e8e78a1bbb57622378682b913d68ec538bda4e8e7fb6228d59d05631ed`) at `2026-12-10T03:18:46.914Z`.
 
 ## 1. Next
 
@@ -11,7 +11,6 @@ Generated from `PLAN.yaml` (sha256 `6c86104102019b56d800409e1c581b53c2c2d6d45dc3
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
-- **colour-by-refill-keeps-the-view** — A Colour-by on a new column while attributes are not held refills the map without fitting the camera again (its form decides the shape and may edit residency/) (lane `shell`, order null, budget 0 min)
 - **recentre-stall-three-observations** — The re-centring stall report's three proposed observations (a timer around the layer build, deck's attribute-update counters, the render-trace layers line against the gap's edges), as one node behind the S1 fix (S3) (lane `shell`, order null, budget 90 min)
 - **shell-migration-milestone-5** — Shell migration, milestone 5 -- conditions, Problems and Jobs: one home for failures and running work (lane `shell`, order null, budget 0 min)
 - **shell-scale-display** — The scale display in the status bar: a bar of a round length in the CRS's unit, shown only for a metre dataset (milestone 3's OPEN-7, deferred) (lane `shell`, order null, budget 0 min)
@@ -165,6 +164,7 @@ Generated from `PLAN.yaml` (sha256 `6c86104102019b56d800409e1c581b53c2c2d6d45dc3
 - **g3-export-of-a-new-local-folder** — G3, the export flow: the export of a new local folder (ADV-2026-12-06-11; placed by ADV-2026-12-06-34 item 4) (phase `prototype`) — never queued until placed
 - **reopened-project-starts-from-its-saved-filter** — A reopened project starts from the filter its file holds, so that a save of it writes its saved-here mark (ADV-2026-12-10-03 item 10) (phase `prototype`) — never queued until placed
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
+- **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

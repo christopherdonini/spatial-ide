@@ -5008,3 +5008,229 @@ OP6 is run in Part AI, the recovery offer's Part, and not in this one.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 83 — 2026-12-10 — the custodian's, written after the piece's outcomes were seen: the words of ADV-2026-12-10-05 as they land (KNOWN-LIMITATIONS items 4, 10, 70 and 76, row AI7, two source comments), and the removal of K-C51
+
+*Written after the piece's outcomes were seen, and before the commit that lands the words. The head is fa063c1cde8f73f5befb3f7fa26fe49d0fe2dfe8. The texts are byte copies made by script; nothing above is edited.*
+
+1. **The ruling** is ADV-2026-12-10-05 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-05-pr-370-the-words-after-both-narrow-gates-item-76-bullets-2-3-and-7-items-4-and-10-and-the-order.md`), on the two narrow gates: the architect at 093668a59e17226615bef1a67ffcc774b88ee9e2 (`state/consults/gates/2026-12-10-b2-piece-1c-step-3-recovery-offer-narrow-gate-at-093668a5-architect.md`, row 1049) and the reviewer at the head (`state/consults/gates/2026-12-10-b2-piece-1c-step-3-recovery-offer-narrow-gate-at-fa063c1c-reviewer.md`, row 1050). The words are the advisor's or a gate's, not the human's. Each Old stands once in its file at the head.
+
+2. **What this replaces in Amendment 82:** in the fence of its item 5, bullets 2 and 3 whole and the first condition of bullet 7; in its item 7, the size and the sha256 of Part AI. The rest of Amendment 82 stands.
+
+3. **Item 76, bullet 2, whole** (ADV-2026-12-10-05 item 1):
+
+````text
+    - At a start, a session that never saved whose data file cannot be found can only be discarded, and no re-link is offered. One whose file is found is listed with Recover, and Recover is refused if the file cannot then be opened. That is always so for a file that was opened by row position because its id column cannot serve (item 3): Recover does not offer that choice, so those changes can only be discarded. The changes of a session that had saved a project are offered when that project has been opened, on the data that open found, also when the file was chosen where it is now, as item 73 says.
+````
+
+   That Recover is refused at a start for a file opened by row position rests on reading. No test shows it.
+
+4. **Item 76, bullet 3, whole** (ADV-2026-12-10-05 item 2):
+
+````text
+    - A project that was opened in a later run of the app and then changed counts as a session that never saved, as long as the project is not saved in that run. It also counts as one after a save there, while the project's earlier offer is unanswered or another window of the app holds its history (item 70). Its changes are offered at a start, under the data file's name. Recover there opens the data file and not the project, and brings back only the changes made after the project was opened. A filter or a style value that the project file holds and that was not changed after the open does not come with them; a filter that was changed comes back whole, with any condition of the project's filter it still held. The project file is not changed. Once changes offered when the project was opened have been recovered there, the project no longer counts as such a session: later changes in that run are kept with the recovered ones, a start does not list them after a crash, and they are offered when the project is next opened.
+````
+
+5. **Item 76, bullet 7, its first condition** (ADV-2026-12-10-05 item 3, the reviewer's sentence):
+
+   Old:
+
+````text
+while another window of the app holds a saved project's session history made from the same data at the same place,
+````
+
+   New:
+
+````text
+while another window of the app holds the session history of the project that session had open, or of a copy of that project, with the data at the same place,
+````
+
+6. **Item 76, its comment** (ADV-2026-12-10-05 item 4): four changes.
+
+   The rulings it names; the custodian words this clause, in the form the comment uses:
+
+   Old:
+
+````text
+and ADV-2026-11-23-39 item 5 (bullets 5 to 8); bullet 9 is the sentence
+````
+
+   New:
+
+````text
+and ADV-2026-11-23-39 item 5 (bullets 5 to 8), and changed in ADV-2026-12-10-05 items 1 to 3 (bullets 2, 3 and 7); bullet 9 is the sentence
+````
+
+   For bullet 2, the architect's W-5:
+
+   Old:
+
+````text
+whichever place the open found the data at).
+````
+
+   New:
+
+````text
+whichever place the open found the data at); StepRecorder::adopt_new in recovery.rs (opens with set_aside_file_id false, so a file opened by the row position choice is refused) and RecoveryOffer (shows the refusal and no choice).
+````
+
+   For bullet 3:
+
+   Old:
+
+````text
+(give such an open a record of its own, an unsaved- one);
+````
+
+   New:
+
+````text
+(give such an open a record of its own, an unsaved- one), which StepRecorder::adopt_project there cannot move at a save while the project's folder of an earlier run is there; StepRecorder::adopt_bound and StepRecorder::push in recovery.rs (a Recover at the project's open binds that open to the project, so record_step continues the project's record, which walk does not take at a start and at_open offers at the next open); changeClauses and commitFilterChange in App.tsx (a change to the cards records the whole combined filter as one filter.apply step);
+````
+
+   For bullet 7, the architect's W-4:
+
+   Old:
+
+````text
+Verdict::Locked when probe finds the project record's history locked by another handle,
+````
+
+   New:
+
+````text
+only for a project record whose locations file, which holds the dataset's identity and its path, equals the session's byte for byte, as a copy of the project can also have: Verdict::Locked when probe finds the project record's history locked by another handle,
+````
+
+7. **Item 4** (ADV-2026-12-10-05 item 5; the comment is the architect's W-1):
+
+   Old:
+
+````text
+Nothing restores them from the session record.
+````
+
+   New:
+
+````text
+After a crash, Recover brings back from the session record the filter, as one card, and the style values that were set, but not the view (item 76).
+````
+
+   The comment:
+
+   Old:
+
+````text
+The session record is unchanged. -->
+````
+
+   New:
+
+````text
+The paragraph's last sentence is replaced since b2-piece-1c-step-3-recovery-offer, the advisor's wording and not the human's; where the code does it: read_kept_intents in kernel/src/recovery.rs and handleRecovered in frontends/shell/src/App.tsx. -->
+````
+
+8. **Item 10** (ADV-2026-12-10-05 item 6, the architect's W-2):
+
+   Old:
+
+````text
+Nothing reads them back.
+````
+
+   New:
+
+````text
+After a crash, Recover at a start of the app (item 76) opens the file at that path with that assertion and that declaration, without asking.
+````
+
+   The comment:
+
+   Old:
+
+````text
+which replaces the admitted dataset as every open does). -->
+````
+
+   New:
+
+````text
+which replaces the admitted dataset as every open does). The sentence on Recover is the advisor's wording since b2-piece-1c-step-3-recovery-offer, not the human's; where the code does it: StepRecorder::adopt_new in kernel/src/recovery.rs. -->
+````
+
+9. **Item 70's comment, its part (7)** (ADV-2026-12-10-05 item 8, the reviewer's finding 5):
+
+   Old:
+
+````text
+judge in recovery.rs gives Say::Only for a record with no kept step, one a later version wrote and one with no recorded place,
+````
+
+   New:
+
+````text
+judge in recovery.rs gives Say::Only for a record that cannot be read, one with no kept step, one a later version wrote, one with no recorded place and, at a project's open, one with no step kept after its last saved-here mark that clearable did not clear,
+````
+
+10. **One blank line fewer** between the comment of item 76 and item 77 (the reviewer's finding 6).
+
+11. **Row AI7 of Part AI** (ADV-2026-12-10-05 item 7, the architect's W-6):
+
+   Old:
+
+````text
+In the Inspector's Style tab, move **Fill opacity** to a value you can tell from the one shown, and do not save.
+````
+
+   New:
+
+````text
+In the Inspector's Style tab, open **▸ Style** if it is closed, move **Fill opacity** to a value you can tell from the one shown, and do not save.
+````
+
+   Part AI, cut as in Amendment 82 item 7, is then 14960 bytes, sha256 8d32cb2daadf77cd873f87e894552b0d1223c8e42b5de8eb9fe6fe74bf5e9977.
+
+12. **Two source comments, with no ruling** (ADV-2026-12-10-05 item 9; the architect's S-1 and S-2). In `kernel/src/session_history.rs`:
+
+   Old:
+
+````text
+//! [`recover`] and `locations.json` are a producer ahead of its consumer,
+//! `b2-piece-1c-save-and-reopen`'s recovery offer (the human's round 8 exemption).
+````
+
+   New:
+
+````text
+//! The recovery offer (`crate::recovery`) reads `locations.json`, and reads a history through its
+//! locked handle with `recover_bytes`. [`recover`] reads a history by its folder; only tests call
+//! it, for example `an_aborted_process_keeps_every_step_it_was_told_was_recorded` in
+//! `kernel/tests/session_history_crash.rs`, which must read what the shipped writer left on disk.
+````
+
+   In `frontends/shell/src/style/document.ts`:
+
+   Old:
+
+````text
+ * and no `localStorage` or session-recoverable copy of it exists.
+````
+
+   New:
+
+````text
+ * and no `localStorage` copy of it exists. The style values a session sets are recorded as steps in the
+ * kernel's session history, and Recover brings them back after a crash (`App.tsx`'s `handleRecovered`).
+````
+
+13. **K-C51 and `HELD_FOR` are gone,** removed at the head by one commit that only deletes, as item 4 of ADV-2026-12-07-18 ruled beforehand (ADV-2026-12-10-05 item 10).
+    - The architect showed that the green could fail on a correct build: the test could miss the moment it waits for.
+    - The order inside `adopt_bound`, the twin search before the gate is let go, now rests on review and on the guard that `adopt_bound` takes by value. No row tests it. M-K51 has no row to fail and is not run.
+    - Amendment 79's K-C51 and M-K51, and Amendment 81's copy of items 2, 3 and 5 of ADV-2026-12-07-18, describe a row that no longer exists.
+
+14. **The order** (ADV-2026-12-10-05 items 11 to 13): this amendment; one words commit with items 3 to 12 and nothing else; then each gate reads that commit once, narrowly and with no run, and gives a verdict. The architect also reads the removal, and reads bullets 2, 3 and 7 and the sentences of items 4 and 10 against the code. The reviewer reads for its findings 1 to 6. A finding on a word of the advisor goes back to the advisor.
+
+Read the last amendment first.
+
+Nothing above is edited.
