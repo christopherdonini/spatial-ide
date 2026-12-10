@@ -122,7 +122,7 @@ impl PublishScope {
     }
 
     /// The whole-file words are today's; the current-view words are S-24, a marked P6 placeholder
-    /// (the advisor's words, ADV-2026-12-06-43 item 4, not the human's).
+    /// (the advisor's words, ADV-2026-12-07-13 items 1 and 5, not the human's).
     fn row_scope_sentence(&self) -> String {
         match self {
             Self::WholeFile => {
@@ -158,15 +158,6 @@ pub struct ShellPickerApproval {
     summary_unchanged: bool,
 }
 
-impl ShellPickerApproval {
-    pub fn new(picked_phrase: String, summary_unchanged: bool) -> Self {
-        Self {
-            picked_phrase,
-            summary_unchanged,
-        }
-    }
-}
-
 impl ApprovalSource for ShellPickerApproval {
     fn respond(&self, _prompt: &ApprovalPrompt) -> Result<Approval, PermissionError> {
         let answer = if self.summary_unchanged {
@@ -187,15 +178,19 @@ impl ApprovalSource for ShellPickerApproval {
 // -------------------------------------------------------------------------------------------
 
 /// S-1, a P6 placeholder (ADV-2026-12-06-43 item 4, not the human's words): the plain class words.
+/// The visible `[P6 placeholder] ` prefix is the mark (ADV-2026-12-10-10 item 5); every byte after it
+/// is unchanged.
 const PLAIN_CLASS_WORDS: &str =
-    "This writes a new folder. The app cannot undo that. You can delete \
+    "[P6 placeholder] This writes a new folder. The app cannot undo that. You can delete \
      the folder yourself, but that does not take back copies made of it. Nothing that exists is \
      replaced, and nothing is sent anywhere.";
 
 /// S-11, a P6 placeholder (ADV-2026-12-06-43 item 4, not the human's words): today's outcome sentence
 /// without its clause on the destination, which is not known before the picker answers. **Never a row
-/// or partition count**: `publish::preflight_pinless` reads no data, so none is known yet.
-const OUTCOME_SUMMARY: &str = "This will create a folder named in the Save picker, containing the \
+/// or partition count**: `publish::preflight_pinless` reads no data, so none is known yet. The visible
+/// `[P6 placeholder] ` prefix is the mark (ADV-2026-12-10-10 item 5); every byte after it is unchanged.
+const OUTCOME_SUMMARY: &str =
+    "[P6 placeholder] This will create a folder named in the Save picker, containing the \
      selected rows as one or more data partitions, the interactive viewer page, and a manifest.";
 
 /// What an export would hold, composed by the host from facts it holds; the page renders it and
@@ -408,34 +403,25 @@ fn display_path(path: &std::path::Path) -> String {
     }
 }
 
-/// The grants one `boundary::execute` reads: a call-local copy of the found grant, or the shared set
-/// under its guard (the no-grant path — see [`export_with_progress`]).
-enum Authority<'a> {
-    Local(GrantSet),
-    Shared(std::sync::MutexGuard<'a, GrantSet>),
-}
-
-impl Authority<'_> {
-    fn set(&self) -> &GrantSet {
-        match self {
-            Self::Local(set) => set,
-            Self::Shared(held) => held,
-        }
-    }
-}
-
 /// **The one inner function both `binding_publish_export` and its debug seam call (§8 item 4):**
 /// `picked` is the Save picker's answer, and everything after it is here.
 ///
 /// 1. `None` is `PickerCancelled`: no grant, no audit line, no file.
-/// 2. The destination is resolved; a taken name is `NameTaken`, before any grant or audit record.
+/// 2. The destination is resolved; a taken name is `NameTaken`, before any grant or audit record. The
+///    name is looked for at the resolved path and at the picked one: the resolved path has the
+///    verbatim prefix on Windows, which does not read a name such as `parcels.` as `parcels`, and the
+///    kernel's own check looks at the picked path.
 /// 3. The summary is recomposed from this call's inputs and its digest compared with `summary_digest`;
 ///    a mismatch refuses nothing here, the approval below withholds its answer.
 /// 4. The pin (cancellable, reporting through `on_pin_progress`), then `preflight`.
 /// 5. The grant, minted from facts the host holds and scoped `DestinationScope::exact` to the
 ///    destination step 2 resolved, for [`EXPORT_GRANT_LIFETIME`].
-/// 6. A fresh audit log (F-9), then `boundary::execute` with a [`ShellPickerApproval`]; its refusal is
-///    `SummaryChanged`, or `NameRefused` when the digests were equal.
+/// 6. A fresh audit log (F-9), then one critical section that finds this export's grant, copies it
+///    into a call-local set and removes it from the shared one. `boundary::execute` runs with a
+///    [`ShellPickerApproval`] and reads that call-local set only: with no grant found it is empty,
+///    and the boundary refuses at its grant step with its intent and outcome records. The shared set
+///    is never handed to the boundary. Its refusal is `SummaryChanged`, or `NameRefused` when the
+///    digests were equal.
 ///
 /// `publish_unguarded` is never referenced (`tests/sole_caller_scan.rs` asserts it crate-wide).
 pub fn export_with_progress(
@@ -455,7 +441,7 @@ pub fn export_with_progress(
         Ok(d) => d,
         Err(e) => return refused(e.to_string()),
     };
-    if resolved.exists() {
+    if resolved.exists() || picked.exists() {
         return ExportOutcome::NameTaken;
     }
     let unchanged = match compose_summary(inputs) {
@@ -521,42 +507,35 @@ pub fn export_with_progress(
             return refused(e.to_string());
         }
     };
-    let approval = ShellPickerApproval::new(boundary::confirmation_phrase(&resolved), unchanged);
+    let approval = ShellPickerApproval {
+        picked_phrase: boundary::confirmation_phrase(&resolved),
+        summary_unchanged: unchanged,
+    };
 
     // **The shared mutex is not held while `publish_prepared` runs** (invariant I2). One critical
     // section finds this export's grant, copies it into a call-local set and removes it from the
-    // shared one; `boundary::execute` then runs against the local copy. If no grant is found the
-    // guard stays held and the boundary runs against the shared set and refuses at its step 4.
-    let mut shared = grants.lock().unwrap_or_else(|e| e.into_inner());
-    let local = shared
-        .find(&facts, Instant::now())
-        .ok()
-        .cloned()
-        .and_then(|grant| {
-            let mut one = GrantSet::new();
-            one.add(grant).ok()?;
-            Some(one)
-        });
-    let authority = match local {
-        Some(one) => {
-            shared.remove_matching(&facts);
-            drop(shared);
-            Authority::Local(one)
+    // shared one; `boundary::execute` reads that call-local set only and never the shared one. If no
+    // grant is found the call-local set is empty, and the boundary refuses at its step 4 with its
+    // intent and outcome records. That happens when the folder the grant was minted for is no longer
+    // the folder this export resolved (the grant names where the path leads now, `facts` names where
+    // it led at the picker), and the export lands nowhere.
+    let mut local = GrantSet::new();
+    {
+        let mut shared = grants.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(found) = shared.find(&facts, Instant::now()).ok().cloned() {
+            let _ = local.add(found);
         }
-        None => Authority::Shared(shared),
-    };
+        shared.remove_matching(&facts);
+    }
     let attempt = PublishAttempt {
         request: &request,
-        grants: authority.set(),
+        grants: &local,
         approval: &approval,
         principal: &principal,
         audit: &audit,
         clock: &rfc3339_utc_now,
     };
     let result = boundary::execute(&attempt, cancel, progress);
-    if let Authority::Shared(mut held) = authority {
-        held.remove_matching(&facts);
-    }
 
     let audit_path = display_path(audit.path());
     match result {
@@ -857,14 +836,6 @@ impl RunningPublishes {
         Self::default()
     }
 
-    /// Registers `token`, replacing whatever is under the key (see [`with_registered_cancel`]); an
-    /// export registers through [`Self::try_insert`].
-    pub fn insert(&self, attempt_id: String, token: CancelToken) {
-        let mut g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-        g.insert(attempt_id, token);
-        self.count.send_replace(g.len());
-    }
-
     /// Registers `token` only if the key is absent; `false` leaves the registered token untouched.
     /// The check and the insert are one critical section.
     pub fn try_insert(&self, attempt_id: String, token: CancelToken) -> bool {
@@ -961,37 +932,6 @@ where
     let out = body(cancel).await;
     running.remove(key);
     Some(out)
-}
-
-/// Register a fresh [`CancelToken`] under `key`, run `body` with it, and remove the key
-/// **unconditionally** afterwards, whatever `body` produced. Its insert replaces; an export registers
-/// through [`run_exclusive`], which removes only the key it inserted.
-///
-/// **No product caller remains since the prepare command went (G3); kept because the form's row R11
-/// names it as that row's mutation.** **M4, this batch's reviewer gate.** The prepare command
-/// hand-wrote this insert/await/remove sequence, and the removal — the thing that keeps a finished publish's token
-/// from lingering in the registry, where a later `binding_publish_cancel` under the same key would
-/// find and "cancel" something already over — was covered by no test at all: that command is not
-/// reachable from a unit test without a live Tauri app. Written once, here, it is
-/// (`tests::a_registered_cancel_key_is_gone_from_running_publishes_after_any_outcome`).
-///
-/// The token stays reachable for exactly as long as `body` runs. A panic inside the blocking task does
-/// not skip the removal: `spawn_blocking`'s `JoinHandle` surfaces it as an `Err`, so `body` still
-/// returns normally here.
-#[allow(dead_code)]
-pub async fn with_registered_cancel<T, Fut>(
-    running: &RunningPublishes,
-    key: &str,
-    body: impl FnOnce(CancelToken) -> Fut,
-) -> T
-where
-    Fut: std::future::Future<Output = T>,
-{
-    let cancel = CancelToken::new();
-    running.insert(key.to_string(), cancel.clone());
-    let out = body(cancel).await;
-    running.remove(key);
-    out
 }
 
 // -------------------------------------------------------------------------------------------
@@ -1434,9 +1374,9 @@ mod tests {
       }
     }"##;
 
-    /// The row-scope sentence of a `ViewportBbox` scope is S-24: the advisor's words (ADV-2026-12-06-43
-    /// item 4, not the human's) as a marked P6 placeholder, with the four numbers in the order the
-    /// sentence names them (xmin, ymin, xmax, ymax). Today's words, which name the click, are gone.
+    /// The row-scope sentence of a `ViewportBbox` scope is S-24: the advisor's words (ADV-2026-12-07-13
+    /// items 1 and 5, not the human's) as a marked P6 placeholder, with the four numbers in the order
+    /// the sentence names them (xmin, ymin, xmax, ymax). Today's words, which name the click, are gone.
     #[test]
     fn the_viewport_bbox_row_scope_sentence_is_the_advisors_words_with_the_four_numbers() {
         let scope = PublishScope::ViewportBbox {
@@ -1809,6 +1749,42 @@ mod tests {
         assert_eq!(listing(&taken), vec!["keep.txt".to_string()]);
     }
 
+    /// A folder `parcels` exists and the picked name is `parcels.`, as a plain path (the form the
+    /// picker answers with, which Windows reads as `parcels`). The resolved path has the verbatim
+    /// prefix, which keeps the dot, so it names a folder that does not exist; the picked path names the
+    /// folder that does. The check looks at both, so the refusal is the host's `NameTaken` before any
+    /// grant or audit record, and not the kernel's destination-exists refusal after them.
+    // MUTATION: R14.
+    // Observed over 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31 on the uncommitted tree of the commit before phase 2, applied alone, this one test run by exact name: `resolved.exists() || picked.exists()` set back to `resolved.exists()` in `export_with_progress`. It failed by name at its first assertion, the outcome: `Refused` with the kernel's `publish.destination_exists` text for the picked path, where `NameTaken` was expected. Reverted.
+    #[cfg(windows)]
+    #[test]
+    fn a_taken_name_picked_with_a_trailing_dot_is_refused_before_any_grant_or_audit_record() {
+        let (_guard, d, log) = logged_workspace("taken-name-trailing-dot");
+        let inputs = inputs_for(fixture(&d, 20));
+        let taken = d.join("parcels");
+        std::fs::create_dir(&taken).unwrap();
+        std::fs::write(taken.join("keep.txt"), b"mine").unwrap();
+        // `workspace` hands back a verbatim path, which Windows does not normalize: the plain form is
+        // what the picker answers with.
+        let picked = PathBuf::from(display_path(&d)).join("parcels.");
+        let grants = Mutex::new(GrantSet::new());
+
+        let outcome = export(&grants, &inputs, &picked);
+
+        assert!(
+            matches!(outcome, ExportOutcome::NameTaken),
+            "got {outcome:?}"
+        );
+        // The case is what it claims: the resolved path does not see the folder, the picked one does.
+        let resolved = permission::grant::resolve_destination(&picked).unwrap();
+        assert!(!resolved.exists(), "{resolved:?} must not name the folder");
+        assert!(picked.exists(), "{picked:?} must name the folder");
+        assert!(!log.exists(), "a taken name must not open the audit log");
+        assert_eq!(grants.lock().unwrap().len(), 0);
+        assert_eq!(std::fs::read(taken.join("keep.txt")).unwrap(), b"mine");
+        assert_eq!(listing(&taken), vec!["keep.txt".to_string()]);
+    }
+
     // MUTATION: R4.
     // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: The digest comparison `Ok(summary) => summary.summary_digest == summary_digest` replaced by `Ok(_) => true`. It failed by name: the export with a stale digest returned `Success` and wrote the bundle (out-changed) instead of `SummaryChanged`. Reverted.
     #[test]
@@ -1853,7 +1829,10 @@ mod tests {
         let mut set = GrantSet::new();
         set.add(grant_for(&inputs, &other)).unwrap();
         let audit = AuditLog::open_for(&resolved).unwrap();
-        let approval = ShellPickerApproval::new(boundary::confirmation_phrase(&picked), true);
+        let approval = ShellPickerApproval {
+            picked_phrase: boundary::confirmation_phrase(&picked),
+            summary_unchanged: true,
+        };
         let (request, principal) = (inputs.request(other), Principal::from_environment());
         let attempt = PublishAttempt {
             request: &request,
@@ -1980,6 +1959,114 @@ mod tests {
         assert_refused_picker_pair(&audit_records(&log));
         assert_eq!(grants.lock().unwrap().len(), 0, "the grant is consumed");
         assert!(!dest.exists());
+    }
+
+    /// A link at `link` to the folder `target`: a junction on Windows, which needs no privilege, and a
+    /// symlink elsewhere. Equal in what it does to `make_link` in `kernel/tests/project_resolver.rs`.
+    fn make_link(link: &Path, target: &Path) {
+        #[cfg(windows)]
+        {
+            // `cmd` reads a `/` in a path as a switch, so both paths are given with `\`.
+            let back = |p: &Path| p.display().to_string().replace('/', "\\");
+            let made = std::process::Command::new("cmd")
+                .args(["/C", "mklink", "/J"])
+                .arg(back(link))
+                .arg(back(target))
+                .output()
+                .expect("cmd");
+            assert!(made.status.success(), "mklink /J: {made:?}");
+        }
+        #[cfg(not(windows))]
+        std::os::unix::fs::symlink(target, link).expect("symlink");
+    }
+
+    /// Removes what is at its path when dropped: a junction with `remove_dir`, a symlink with
+    /// `remove_file`; neither follows the link, and an empty folder left where no link was made is
+    /// removed too. An error is ignored, so it can run while a test unwinds.
+    struct LinkGuard(PathBuf);
+
+    impl Drop for LinkGuard {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir(&self.0).or_else(|_| std::fs::remove_file(&self.0));
+        }
+    }
+
+    /// F1, R13: the folder the picker named is replaced by a link to another folder while the pin
+    /// runs. The source is unpinned, so the pin calls back; the callback, at its first call and only
+    /// then, renames the picked folder's parent and puts a link to the other folder at the same path.
+    /// The dataset and the audit log lie outside both folders. The grant is minted after the pin, from
+    /// where the path leads then, so it names the other folder while `facts` names the folder picked:
+    /// no grant is found, the call-local set is empty and the boundary refuses at its grant step.
+    // MUTATION: R13.
+    // Observed over 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31 on the uncommitted tree of the commit before phase 2, applied alone, this one test run by exact name: the fallback put back in `export_with_progress`: with the call-local set empty, the boundary is handed the shared set under its lock, and that set is consumed after the boundary. It failed by name at the outcome assertion, the first after the three assertions that the swap happened: the export returned `Success` and wrote its bundle into the other folder. Reverted.
+    #[test]
+    fn a_destination_whose_folder_is_replaced_during_the_pin_is_refused() {
+        let (_guard, d, log) = logged_workspace("folder-replaced-during-pin");
+        let ds = Arc::new(unpinned_fixture(&d));
+        let inputs = inputs_for(ds);
+        let digest = digest_of(&inputs);
+        let (parent, moved) = (d.join("picked-in"), d.join("picked-in-moved"));
+        let elsewhere = d.join("elsewhere");
+        std::fs::create_dir(&parent).unwrap();
+        std::fs::create_dir(&elsewhere).unwrap();
+        let picked = parent.join("out");
+        let link = LinkGuard(parent.clone());
+        let grants = Mutex::new(GrantSet::new());
+        let mut calls = 0u32;
+        let mut swap = |_done: u64, _total: u64| {
+            calls += 1;
+            if calls == 1 {
+                std::fs::rename(&parent, &moved).unwrap();
+                make_link(&parent, &elsewhere);
+            }
+        };
+
+        let outcome = export_with_progress(
+            &grants,
+            &inputs,
+            &digest,
+            Some(picked),
+            &CancelToken::new(),
+            Some(&mut swap),
+            None,
+        );
+
+        // The swap happened, with or without the code under test.
+        assert!(
+            calls >= 1,
+            "the pin never called back, so nothing was swapped"
+        );
+        assert!(moved.is_dir(), "the picked folder was not moved aside");
+        assert_eq!(
+            std::fs::canonicalize(&parent).unwrap(),
+            std::fs::canonicalize(&elsewhere).unwrap(),
+            "the picked path does not lead to the other folder"
+        );
+        // What the export did.
+        assert!(
+            matches!(outcome, ExportOutcome::Refused { .. }),
+            "got {outcome:?}"
+        );
+        assert_eq!(
+            listing(&moved),
+            Vec::<String>::new(),
+            "nothing may be written in the folder that was picked"
+        );
+        assert_eq!(
+            listing(&elsewhere),
+            Vec::<String>::new(),
+            "nothing may be written in the folder the path leads to now"
+        );
+        let records = audit_records(&log);
+        assert_eq!(records.len(), 2, "{records:?}");
+        assert_eq!(records[0]["phase"], "intent", "{records:?}");
+        assert_eq!(records[1]["phase"], "outcome", "{records:?}");
+        assert_eq!(records[1]["outcome"], "refused", "{records:?}");
+        assert_eq!(records[1]["error_kind"], "NoGrant", "{records:?}");
+        // The link goes without being followed: the folder it led to is still there.
+        drop(link);
+        assert!(!parent.exists(), "the link was not removed");
+        assert!(moved.is_dir() && elsewhere.is_dir());
     }
 
     // MUTATION: R12.
@@ -2292,7 +2379,7 @@ mod tests {
         );
 
         let token = CancelToken::new();
-        running.insert("a".into(), token.clone());
+        assert!(running.try_insert("a".into(), token.clone()));
         assert_eq!(running.len(), 1);
         assert!(!token.is_cancelled());
 
@@ -2564,7 +2651,9 @@ mod tests {
 
     /// The export key is reachable WHILE the body runs and absent after it returns -- **whatever
     /// the outcome**, which is why this runs the same assertion over a refusal, a cancellation and a
-    /// taken name. Delete `running.remove(key)` from `with_registered_cancel` and every case fails.
+    /// taken name. Delete `running.remove(key)` from `run_exclusive` and the first case fails.
+    // RECORDED MUTATION: a_registered_cancel_key_is_gone_from_running_publishes_after_any_outcome.
+    // Observed over 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31 on the uncommitted tree of the commit before phase 2, applied alone, this one test run by exact name: `running.remove(key)` deleted from `run_exclusive`. It failed by name at its assertion that a finished export leaves no entry behind, "a finished export must leave no entry behind" (left: 1, right: 0), in its first case. Reverted.
     #[tokio::test]
     async fn a_registered_cancel_key_is_gone_from_running_publishes_after_any_outcome() {
         for outcome in [
@@ -2577,7 +2666,7 @@ mod tests {
             let running = RunningPublishes::new();
             let key = prepare_cancel_key("ds_abc123");
             let (registry, lookup) = (&running, key.as_str());
-            let returned = with_registered_cancel(&running, &key, move |cancel| async move {
+            let returned = run_exclusive(&running, &key, move |cancel| async move {
                 assert!(
                     registry.cancel(lookup),
                     "the token must be reachable under its own key while the body runs"
@@ -2592,9 +2681,11 @@ mod tests {
             assert!(
                 matches!(
                     returned,
-                    ExportOutcome::Refused { .. }
-                        | ExportOutcome::Cancelled
-                        | ExportOutcome::NameTaken
+                    Some(
+                        ExportOutcome::Refused { .. }
+                            | ExportOutcome::Cancelled
+                            | ExportOutcome::NameTaken
+                    )
                 ),
                 "the body's own value is returned unchanged"
             );
@@ -3140,7 +3231,7 @@ mod tests {
     /// `ExportRunning`, runs nothing, creates nothing and removes nothing; the registered token is
     /// still the first call's.
     // MUTATION: R11.
-    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: `run_exclusive` replaced at the call in `run_export` by `with_registered_cancel` (the replacing insert), wrapped as `Some(..)`. It failed by name at its first assertion, "the second call must be refused": the second export ran in full and returned `Success`. Reverted.
+    // Observed over 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31 on the uncommitted tree of the commit before phase 2, applied alone, this one test run by exact name: in `run_exclusive`, the three lines that return `None` when `try_insert` fails replaced by `running.remove(key); let _ = running.try_insert(key.to_string(), cancel.clone());` (a registration that replaces). It failed by name at its first assertion, "the second call must be refused": the second export ran in full and returned `Ok(Success { .. })`. Reverted. This replaces the earlier recorded mutation, which named a function that is gone.
     #[test]
     fn a_second_export_of_a_running_dataset_runs_nothing_and_leaves_the_running_token() {
         let (_guard, d, _log) = logged_workspace("second-export");
@@ -3198,8 +3289,8 @@ mod tests {
     /// (C) is added to the shared set meanwhile. A's export consumed A's grant in the critical section
     /// that found it, so C's grant survives A's finish. Same discipline as T2: the barrier is released
     /// before any assertion, and C is added only after `try_lock` has proved the mutex free.
-    // RECORDED MUTATION: a_grant_added_while_a_publish_runs_survives_that_publishs_consumption, M3, observed at c92b17b: on the Ok path, remove_matching moved to after the boundary.
-    // It failed at its last assertion, "C's grant must have survived A's consumption", C being refused with "no grant authorizes". Reverted.
+    // RECORDED MUTATION: a_grant_added_while_a_publish_runs_survives_that_publishs_consumption, M3.
+    // Observed over 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31 on the uncommitted tree of the commit before phase 2, applied alone, this one test run by exact name: the removal from the shared set, `remove_matching`, moved from the critical section that finds the grant to after `boundary::execute`. It failed by name at its last assertion, "C's grant must have survived A's consumption" (left: 0, right: 1). Reverted.
     #[test]
     fn a_grant_added_while_a_publish_runs_survives_that_publishs_consumption() {
         let (_guard, d, _log) = logged_workspace("park-grant-survives");
@@ -3450,11 +3541,11 @@ mod tests {
     #[tokio::test]
     async fn the_exit_drain_returns_when_the_registry_empties_and_at_its_ceiling_otherwise() {
         let running = RunningPublishes::new();
-        running.insert("a".into(), CancelToken::new());
+        assert!(running.try_insert("a".into(), CancelToken::new()));
         let at_ceiling = running.wait_idle(Duration::ZERO).await;
         running.remove("a");
         let remove_first = running.wait_idle(Duration::from_secs(60)).await;
-        running.insert("b".into(), CancelToken::new());
+        assert!(running.try_insert("b".into(), CancelToken::new()));
         let (wait_first, ()) = tokio::join!(running.wait_idle(Duration::from_secs(60)), async {
             tokio::task::yield_now().await;
             running.remove("b");
@@ -3477,7 +3568,7 @@ mod tests {
         let running = RunningPublishes::new();
         let empty = running.on_exit_requested();
         let token = CancelToken::new();
-        running.insert("a".into(), token.clone());
+        assert!(running.try_insert("a".into(), token.clone()));
         let first = running.on_exit_requested();
         let cancelled = token.is_cancelled();
         let second = running.on_exit_requested();
