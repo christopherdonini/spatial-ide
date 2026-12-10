@@ -231,6 +231,7 @@ async function stepExportBundle(page, consoleHandle, ctx) {
     const button = document.querySelector(".publish-disclosure");
     if (button && button.getAttribute("aria-expanded") !== "true") button.click();
   });
+  await waitFor("the open section's Whole dataset choice", () => page.evaluate(() => { const r = document.querySelector('input[name="publish-scope"][value="whole"]'); if (r && !r.checked) r.click(); return r?.checked === true; }), (on) => on === true, 20_000);
   const parent = mkdtempSync(join(TEMP_BASE, "spatial-colour-bundle-"));
   ctx.folders.push(parent);
   const destination = join(parent, "bundle");

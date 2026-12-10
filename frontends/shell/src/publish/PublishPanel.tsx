@@ -376,11 +376,8 @@ const PublishPanel = forwardRef<PublishPanelHandle, PublishPanelProps>(function 
   const currentInputs = inputsFor(scope, viewBox);
   const currentKey = currentInputs === null ? null : summaryInputsKey(currentInputs);
 
-  // The latest answer, readable outside a render (the e2e hook below reads it), and the sequence number of the latest ask.
+  // The latest answer, set together with the state and so readable before the next render (the e2e hook below reads it), and the sequence number of the latest ask.
   const answerRef = useRef<SummaryAnswer | null>(null);
-  useEffect(() => {
-    answerRef.current = answer;
-  }, [answer]);
   const askSeq = useRef(0);
 
   /** Takes the summary for `choice` on the box as it is now, stages the scope with it, and keeps the answer if no later ask was made. A call that throws becomes a refusal. */
@@ -395,7 +392,10 @@ const PublishPanel = forwardRef<PublishPanelHandle, PublishPanelProps>(function 
     } catch (e) {
       outcome = { status: "refused", message: e instanceof Error ? e.message : String(e) };
     }
-    if (seq === askSeq.current) setAnswer({ key: summaryInputsKey(inputs), inputs, staged, outcome });
+    if (seq === askSeq.current) {
+      answerRef.current = { key: summaryInputsKey(inputs), inputs, staged, outcome };
+      setAnswer(answerRef.current);
+    }
     return outcome;
   }
   const askRef = useRef(askSummary);
