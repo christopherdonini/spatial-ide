@@ -1262,3 +1262,41 @@ Read the last amendment first.
 7. **Each build gate** takes §8 item 15 and that sentence of §2 H-b with this case by name, beside the five effects of Amendment 4 item 10.
 
 Read the last amendment first.
+
+### Amendment 6 — 2026-12-10 — the custodian's: a declaration before code on a gate's finding, with no class: no grant is built for another folder, the test R16, and the words (ADV-2026-12-10-17)
+
+*Outcomes of the piece were seen before this was written: phase 1, the page's part of phase 2, and the host commit of Amendment 5 at d6f3ba6c0bf42aebe23a9ff215b40cb86fbb35c5 with its tests and mutations. Items 2 to 4 are written before any of their code, tests or mutations exists, but for the two mutations that the reviewer ran at that commit and that items 3 and 5 name. Everything above is not edited.*
+
+1. **The host commit of Amendment 5** is d6f3ba6c0bf42aebe23a9ff215b40cb86fbb35c5 (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-phase-2-the-host-commit-of-amendment-5-worker-report.md`). The reviewer read it narrowly: it holds, with seven findings (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-phase-2-the-host-commit-of-amendment-5-narrow-read-reviewer.md`). All seven are taken up here (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-17-g3-no-grant-is-built-for-another-folder-test-r16-the-words-no-separate-narrow-read.md`).
+   - **§8 item 15, as it happened.** When the folder is replaced during the pin, that commit still built a grant with the other folder's scope, and dropped it. Its worker said so in its report, as an open point. The reviewer's finding 1 holds item 15 not met as written there. The sentence of §2 H-b on a grant remembered across calls is met.
+2. **The code, in `export_with_progress`** (`frontends/shell/src-tauri/src/publish.rs`), ADV-2026-12-10-17 item 1:
+   - The scope of where the path leads now is computed first and compared with `DestinationScope::Exact` of the destination step 2 resolved. `PublishGrant::new` is called only when the two are equal.
+   - When they differ, no grant is built. Everything else stays as it is at d6f3ba6c: the audit log is opened, the critical section finds nothing, the call-local set is empty, and the boundary refuses at its grant step with its intent and outcome records.
+3. **The tests and mutations,** each mutation applied alone and reverted, the one test run by its exact name, with no sleep, no retry and no skip. Each observation is a dated line at its test.
+
+   | Row | Test | What is asserted | Mutation | Predicted to fail at |
+   |---|---|---|---|---|
+   | R13, again | `a_destination_whose_folder_is_replaced_during_the_pin_is_refused` | as it stands at d6f3ba6c. Its doc, the comment at its last assertion on the call and its mutation line are written for the new code. | the comparison removed, so that the grant is always built and added | the assertion that the shared set is empty, 1 against 0; every assertion before it passes |
+   | R16, new | the case of R13 with a grant for the other folder already in the shared set (the worker names it) | One grant is put into the shared set before the call, for the export's own dataset name and content hash, at the destination in the other folder where the picked path leads after the swap. Then, in this order: R13's three assertions that the swap happened; the outcome is `Refused`; nothing is written in the folder that was picked, and nothing in the other folder; two records, intent and outcome, the outcome refused with the error kind that R13 asserts; the shared set holds one grant, the one put in. | the fallback put back: with the call-local set empty, the boundary is handed the shared set | the outcome: `Success`, with the bundle in the other folder |
+
+   - **Why R16:** the reviewer put that fallback back at d6f3ba6c, and all 61 tests under `publish::` passed. R13 caught it before that commit. Now the shared set is empty in R13's case, and the fallback has nothing to hand over.
+   - If either mutation does not fail where predicted, the worker stops before part B, and it goes to the advisor.
+4. **The words,** in the same commit, each an Old and a New of the read:
+   - pair B and its companion (its part 3): step 5 of the doc of `export_with_progress`, and the comment above the critical section;
+   - finding 5 (RB12g) and finding 6 (P9), both in `frontends/shell/src/App.selection.test.tsx`;
+   - finding 7, the doc of `remove_matching` in `kernel/src/permission/grant.rs`;
+   - finding 7, the doc of `prune_expired` there, with other words than the read's, because an export with no grant puts none in the set. New: "calls this once in each export that reaches its grant step, directly before that export's grant, if it has one, is put in the set.";
+   - finding 3 (RC9), in `frontends/shell/src/App.command.test.tsx`: the read's New, with the words "by the reviewer's run of 2026-12-10" after the commit it names.
+
+   The worker checks each clause of each New against the code and the logs as its commit leaves them. A clause that does not hold goes to the advisor, and the worker rewords nothing alone.
+5. **RC9, as it happened.**
+   - The line of the first worker said that its mutation failed. That worker's own log of the run shows a pass.
+   - The second worker changed the line to say that the mutation survives, from that log.
+   - The reviewer ran the recorded mutation at d6f3ba6c, and it failed with the message of the first line.
+   - The reviewer infers from file times that the logged pass belongs to an earlier form of the mutation.
+   - The custodian's note on the first worker's report, and ledger 1210o, say that the claim does not hold. Ledger 1210p corrects both.
+6. **The order.** One commit with items 2 to 4 and nothing else in it, then part B in its own commits. There is no separate narrow read of the commit (ADV-2026-12-10-17 item 5). Its lines count in phase 2, whose ceilings stay.
+7. **The reviewer's build gate,** by name: repeats the mutations of R13 and R16 at the head it gates; lists again every return of `export_with_progress` after the comparison, and says for each whether the shared set holds a grant of that call; says in so many words whether any call can build an export grant with a scope other than the exact scope of the destination step 2 resolved; and reads the words of item 4 clause by clause.
+8. **The architect's build gate,** by name: §8 item 15, the sentence of §2 H-b, this commit and R16, beside the five effects of Amendment 4 item 10.
+
+Read the last amendment first.
