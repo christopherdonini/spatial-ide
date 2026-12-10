@@ -89,3 +89,36 @@ A mutation that does not fail at its string goes to the advisor, and nothing is 
 - **Posture** (ADV-2026-11-29-06 item 2). The custodian's reading of the paths: no `protocol/`, `kernel/`, `engine/`, `src-tauri/` or `capabilities/` path, no command, nothing on the data plane. The reviewer gives the three sentences. A "changes" or a "cannot say" brings the piece to the human.
 - **The merge** is on its own, after the gate, CI and the advisor's merge check (ADV-2026-12-10-20 item 3). The piece is for main; whether it goes into v0.2 is the human's (its item 4).
 - **The merge request** carries: the `Product CI — shell` run by its id, with its conclusion; the commit of main the branch was cut from; the six new lines, byte-copied from the head; the reviewer's gate, by its path and gate-log row.
+
+## Amendment 1 — 2026-12-10 — the custodian's: class 3, after the gate and before the words are committed: one comment line of the test, and row U10 of the walkthrough (ADV-2026-12-10-21 items 1 to 4)
+
+*Outcomes of the piece were seen before this was written: the test, its six mutations and the checks at 54e788e2b65e8377da7c194246bd7c6972202657 (`state/consults/2026-12-10-p6-marks-studio-layout-worker-report.md`), and the reviewer's gate there, PASS WITH NOTES, gate-log row 1055 (`state/consults/gates/2026-12-10-p6-marks-studio-layout-gate-at-54e788e2-reviewer.md`). Neither change below exists in the branch yet. Everything above is not edited.*
+
+1. **The ground of the piece,** beside ADV-2026-12-06-06 item 3: the human approved ADV-2026-12-06-14 after that ruling (`state/directives/2026-12-06-the-humans-message-adv-2026-12-06-32-14-and-11-approved-the-toolchain-stays-the-results-of-labs-10-and-11-as-leads-for-the-advisor.md`; the text approved: `state/consults/2026-12-06-advisor-draft-adv-2026-12-06-14-for-the-humans-approval-on-all-the-strings-of-the-sitting-so-far-not-the-humans-words.md`). Its item 4 says of the twenty strings of block (v) that they go in "without their mark". The six are among the twenty. The Authority line above did not name that message.
+2. **The test's header** (the gate's D-2, with the advisor's words and not the reviewer's), in `frontends/shell/src/layout/StudioLayout.words.test.tsx`. Old, then New, each one line with its leading space:
+
+````text
+ * The six strings of `StudioLayout` that the human approved as they stand are shown as approved, with no draft mark.
+````
+
+````text
+ * The six strings of `StudioLayout` are among the twenty strings of block (v), which go in "without their mark" by item 4 of the human's approved ADV-2026-12-06-14; they have no draft mark.
+````
+
+3. **Row U10 of `frontends/shell/MANUAL-WALKTHROUGH.md`** (the gate's D-1, with the reviewer's pair) says of the six strings that each starts with the mark, and this piece makes that untrue. The walkthrough becomes the piece's third file. Its ground is item 6 of the human's approved message, which covers the walkthrough rows that hold the old words; that row U10 is such a row is the advisor's reading, named to the human. The superseded span, then the New:
+
+````text
+Each starts with `[P6 placeholder]`: the three toggle labels in the top bar, the empty-Inspector text, the Export section's one-line purpose, the three splitter labels, the attention strip's landmark name, the watcher item in the status bar, and the statements of the seven new layout rows in the Console
+````
+
+````text
+Each starts with `[P6 placeholder]`: the Export section's one-line purpose, the watcher item in the status bar, and the statements of the seven new layout rows in the Console
+````
+
+   The row's other words and its empty result log stay.
+4. **The search that missed the row.** "The facts at the base" says that no document compares or quotes one of the six. That search looked for the strings as they are written. Row U10 describes them by their place and quotes none, so the search did not find it.
+5. **The size:** three files, and 85 changed lines of the 90.
+6. **The order:** one commit with the two pairs and nothing else, and no read after it; then the merge request. The advisor compares both pairs by script.
+7. **v0.2:** item 7 of the human's approved message places these strings in v0.2, as a piece against `release/v0.2`, with the other string groups and not now. That answers what "The merge" above left to the human.
+
+The ruling: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-21-the-six-marks-d-2-in-other-words-and-row-u10-g3-the-prediction-for-filtered-corrected-before-the-run.md`.
