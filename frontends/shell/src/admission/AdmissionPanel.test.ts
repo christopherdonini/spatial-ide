@@ -894,6 +894,19 @@ it("a_declaration_after_a_refused_set_aside_carries_no_set_aside", () => {
   expect("setAsideFileId" in declared).toBe(false);
 });
 
+// RECORDED MUTATION for S-T10 (M-28): `runAdmitPath` sends the earlier admission's options with the new ones when the path is the same (`{ ...prev.options, ...options }`). Expected failure: the options below hold `setAsideFileId`. A guard: green before the mutation.
+// OBSERVED 2026-12-10, on the tree of this commit over aac98c7a: FAILED -- AssertionError: expected { setAsideFileId: true } to deeply equal {}. Reverted.
+it("a_plain_open_of_the_same_file_after_the_choice_does_not_carry_it", async () => {
+  // The file stands admitted by the choice; opened again plainly, `admit` refuses its `id` again and the user is asked again.
+  const chosen = admittedState(sessionDescribe({ set_aside_column: "id" }), { setAsideFileId: true });
+  const admit = vi.fn().mockResolvedValueOnce({ kind: "refused", refusal: refusal("engine.identity_unusable", ID_REFUSAL), owner: ENGINE_REFUSAL_NOTICE });
+  const { harness, deps } = depsFor(admit);
+  harness.setState(() => chosen);
+  await runAdmitPath(U1_PATH, {}, deps);
+  expect(admit.mock.calls[0][2]).toEqual({});
+  expect(rowPositionOffer(harness.state), "the user is asked again").not.toBeNull();
+});
+
 // RECORDED MUTATION for S-T9 (A) (M-27): `reopenRetryOptions` spreads the run's options (`{ ...options, reopen }`). Expected failure: the retry carries `setAsideFileId`. A guard: green before the mutation, as `reopenPath` built a retry's options from the reopen alone.
 it("a_retry_after_a_question_or_a_not_found_reply_does_not_carry_the_choice", () => {
   const run: AdmitOptions = { reopen: { answer: "copy", relink: "C:/moved/parcels.parquet" }, setAsideFileId: true };

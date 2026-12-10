@@ -201,7 +201,9 @@ pub struct DatasetIdentity {
     /// The file's integer columns of every width [`admit_column_type`] takes, reported on the
     /// **session tier** so an operator can still declare a mapping (R-I3's own sentence). Empty on
     /// the native and mapped paths, where the list is carried by the refusal instead. Unranked and
-    /// unpreselected, as it is there.
+    /// unpreselected, as it is there. Left out: a name that holds a comma, a name nothing can
+    /// address and, on an open made by the caller's choice (ADR-016, Amendment 3), the file's own
+    /// `id` column.
     candidate_columns: Vec<String>,
     /// Whether this identity is the session tier **by the caller's choice** to set aside the file's
     /// own `id` column (ADR-016 Amendment 3), rather than because the file has no such column.
@@ -279,12 +281,15 @@ impl DatasetIdentity {
     /// `cfg(test)`-gated. Since `skp/0.15` it has a product caller: the kernel's
     /// `describe_dataset` carries it as `describe.identity.candidate_columns` on the session tier
     /// (ADR-016, Amendment 2), from this accessor and no other function, in the order recorded
-    /// here. The refusal carries the same list on the native and mapped paths.
+    /// here. The refusal carries the same list on the native and mapped paths; on an open made by
+    /// the caller's choice (ADR-016, Amendment 3) this list leaves out the file's own `id` column,
+    /// which the refusal's list may hold.
     ///
     /// **Its other callers**, named so the caller-grep can verify them:
     /// `engine/tests/session_identity.rs::a_single_file_keyless_source_admits_on_the_session_tier_and_records_its_basis`,
     /// `engine/tests/identity.rs::a_file_whose_key_is_not_called_id_admits_on_the_session_tier_until_a_mapping_is_declared`,
-    /// and `engine/tests/b1_projection_hostile_names.rs::a_native_id_with_u0000_opens_on_the_session_tier_with_no_nul_candidate`.
+    /// `engine/tests/b1_projection_hostile_names.rs::a_native_id_with_u0000_opens_on_the_session_tier_with_no_nul_candidate`,
+    /// and tests of `engine/tests/text_id_set_aside_session_tier.rs`.
     pub fn candidate_columns(&self) -> &[String] {
         &self.candidate_columns
     }

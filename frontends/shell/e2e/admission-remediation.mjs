@@ -49,7 +49,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // TEXTID' saves a project, so, as `project.mjs` does, the app's store is a scratch folder: `LOCALAPPDATA` must be in place before `lib.mjs` reads the environment for the spawn it makes.
-// A run that attaches to a running app leaves that app's own store as it is.
+// A run that attaches to a running app uses that app's own store, and TEXTID' (d) adds a project to it.
 const TEMP_BASE = realpathSync.native(tmpdir());
 const SCRATCH_STORE = mkdtempSync(join(TEMP_BASE, "spatial-textid-store-"));
 process.env.LOCALAPPDATA = SCRATCH_STORE;
