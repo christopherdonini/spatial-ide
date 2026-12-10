@@ -1234,3 +1234,31 @@ Nothing above is edited.
 11. **Findings 3 and 10** change nothing. **Findings 5 and 8** go into phase 2.
 
 Read the last amendment first.
+
+### Amendment 5 — 2026-12-10 — the custodian's: a declaration before code on a gate's finding, with no class: one host commit after the page, and phase 1 counted again (ADV-2026-12-10-14)
+
+*Outcomes of the piece were seen before this was written: phase 1, the commit before phase 2 at 66b0a9fb22efe948a275b4c81d51d8f8438c7b2c with its tests and mutations, and the page's part of phase 2. Items 3 and 4 are written before any of their code, tests or mutations exists. Everything above is not edited.*
+
+1. **The commit of Amendment 4 item 4** is 66b0a9fb22efe948a275b4c81d51d8f8438c7b2c (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-the-commit-before-phase-2-worker-report.md`). The reviewer read it narrowly: it holds, with six findings, none of them before phase 2 (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-the-commit-before-phase-2-narrow-read-reviewer.md`). Findings 1, 2 and 4 are taken up here (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-14-g3-the-leftover-grant-and-the-dangling-link-in-one-host-commit-amendment-5-first.md`). Findings 3, 5 and 6 change nothing.
+2. **Phase 1 counted again** at that commit, from 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65, by the script of Amendment 4 item 2 (the read's part 8): product 650 added and 1089 removed, tests 1005 added and 699 removed, 11 files.
+   - Phase 2's count and the sum of both are recorded when phase 2 has its last code commit. The commit of item 3 counts in phase 2.
+   - The script splits Rust files only. For the page, a file is test by its name, `*.test.ts` or `*.test.tsx`, and an e2e file by its folder. The script's count for such a file, whole, goes under tests.
+3. **One host commit, after the page's part** (ADV-2026-12-10-14 items 1 and 2), in `frontends/shell/src-tauri/src/publish.rs` alone:
+   - **Finding 1.** In `export_with_progress` the grant is added to the shared set only if its scope equals the destination that step 2 resolved. Otherwise the call-local set stays empty, and the boundary refuses at its grant step with its two records, as now. R13's present assertions stay as they are.
+   - **Finding 2.** The comment above the critical section takes the reviewer's New. The worker checks each clause of it against the code after the fix. A clause that no longer holds goes to the advisor, and the worker rewords nothing alone.
+   - **Finding 4.** The taken-name check looks at the resolved path and at the picked one by a call that does not follow a link, `symlink_metadata().is_ok()` in place of `exists()`.
+4. **The tests and mutations,** each mutation applied alone and reverted, with no sleep, no retry and no skip:
+
+   | Row | Test | What is asserted | Mutation | Predicted to fail at |
+   |---|---|---|---|---|
+   | R13, one more assertion | `a_destination_whose_folder_is_replaced_during_the_pin_is_refused` | after its present assertions on the records: the shared set is empty | the condition of finding 1 removed, so that the grant is always added | the new assertion, 1 against 0; every assertion before it passes |
+   | R15, new | a name held by a link whose target is gone is refused before any grant or audit record (name proposed) | The link is made at the picked name with `make_link`, and its target is then removed. First, that the case is what it claims: the link is there, and the name does not exist when the link is followed. Then: the outcome is `NameTaken`; no audit log; the shared set is empty; the link is still there | the check put back as it is at 66b0a9fb22efe948a275b4c81d51d8f8438c7b2c, `resolved.exists() \|\| picked.exists()` | the outcome, the first assertion after the two on the case: `Refused` |
+   | R14, again, because its line changes | `a_taken_name_picked_with_a_trailing_dot_is_refused_before_any_grant_or_audit_record` | as it stands | the picked path's half deleted from the new check | its first assertion, the outcome: `Refused`, with the kernel's text for a destination that exists |
+
+   - If the link cannot be made on the machine as `make_link` makes it, the worker stops, and it goes to the advisor.
+   - A mutation that fails anywhere else, or does not fail, is recorded as it happened and goes to the advisor before the build gates.
+5. **§8 item 15, as it happened.** Phase 1's worker, and the worker of the commit before phase 2, answered it as met. Finding 1 shows that it was not met in one case: when the folder is replaced during the pin, the grant names the other folder, and it stays in the shared set after the call. That is also the grant remembered across calls that §2 H-b forbids.
+6. **The reviewer then reads the commit narrowly,** with the host's tests run at it. The read lists every return of `export_with_progress` that comes after the grant is added, and says for each whether the shared set still holds a grant of that call (ADV-2026-12-10-14 item 3).
+7. **Each build gate** takes §8 item 15 and that sentence of §2 H-b with this case by name, beside the five effects of Amendment 4 item 10.
+
+Read the last amendment first.
