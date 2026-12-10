@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 /**
- * The six strings of `StudioLayout` that the human approved as they stand are shown as approved, with no draft mark.
+ * The six strings of `StudioLayout` are among the twenty strings of block (v), which go in "without their mark" by item 4 of the human's approved ADV-2026-12-06-14; they have no draft mark.
  * The real `StudioLayout` is mounted with empty slots, nothing mocked, and each string is compared whole. See
  * `governance/forms/frontends/P6-MARKS-STUDIO-LAYOUT-PREREGISTRATION.md`, whose table gives the rows named below.
  */
