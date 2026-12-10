@@ -247,6 +247,7 @@ async function stepExportBundle(page, consoleHandle, ctx) {
     }
   };
   // RECORDED MUTATION M-PB-E2c, applied alone: in `compose_summary` (src-tauri/src/publish.rs) `published_columns` is composed from `&[]` in place of `&request.attributes`; the shell exe is rebuilt with it and rebuilt again after the revert.  Expected failure: (i) alone: the summary's line names the id and the geometry only; (ii) to (v) pass.
+  // OBSERVED AT 1b9f03c98f543c156b047b97f5d0198ed5e341d8: FAILED -- "PB-E2: (i) FAILED: published_columns is "Columns published: id and the geometry only.", expected "Columns published: id, the geometry, and zone." ; passed: (ii) (iii) (iv) (v)". Reverted after observing.
   await check("(i)", () => {
     expect(summary.published_columns === COLUMNS_LINE, `published_columns is ${JSON.stringify(summary.published_columns)}, expected ${JSON.stringify(COLUMNS_LINE)}`);
     return "the summary names zone";
@@ -268,6 +269,7 @@ async function stepExportBundle(page, consoleHandle, ctx) {
   });
   const styleText = readFileSync(join(bundle, "style.json"), "utf8");
   // RECORDED MUTATION M-PB-E2, applied alone: in `PublishPanel` (src/publish/PublishPanel.tsx) the style document the panel sends is `JSON.stringify(toStyleDocument({ ...style, fillMatch: null }))` in place of `JSON.stringify(toStyleDocument(style))` (the `styleDoc` memo).  Expected failure: (iv) fails: style.json holds the literal; the published columns follow the document, so (i), (iii) and (v) fail with it and (ii) passes.
+  // OBSERVED AT 1b9f03c98f543c156b047b97f5d0198ed5e341d8: FAILED -- "PB-E2: (i) FAILED: published_columns is "Columns published: id and the geometry only.", expected "Columns published: id, the geometry, and zone." | (iii) FAILED: manifest schema names after the first two read [], expected ["zone"] | (iv) FAILED: style.json fill_color reads {"literal":"#4285f4"}, expected the match | (v) FAILED: the viewer draws ["#4285f4","#4285f4","#4285f4","#4285f4","#4285f4"], the legend's swatches are ["#a6cee3","#1f78b4","#b2df8a","#33a02c","#9e9e9e"] ; passed: (ii)". Reverted after observing.
   await check("(iv)", () => {
     const match = JSON.parse(styleText).layer?.fill_color?.match;
     expect(match !== undefined, `style.json fill_color reads ${JSON.stringify(JSON.parse(styleText).layer?.fill_color)}, expected the match`);

@@ -25,9 +25,9 @@
 //   E-BARFOCUS frontends/shell/src/command/commandDraft.ts, replace `if (key.shiftKey || state.completed || count === 0) return none;` with `return { pos, effect: none.effect, preventDefault: true };` (Tab is always intercepted; until correction round 1 of PR #233 the guard read `!state.open` in place of `state.completed`).
 //             Expected: step E-BARFOCUS fails, "E-BARFOCUS: Tab with no list open left the bar's input holding the focus"; E-CTRLK fails too, on its Tab completion.
 //   E-REVEAL  frontends/shell/src/publish/PublishPanel.tsx, replace `reveal() { if (!expanded)` with `reveal() { document.querySelector(".publish-open")?.click(); if (!expanded)` (the Export button is clicked, when it is there and enabled; the step's last /export is the one that finds it so).
-//             Expected: step E-REVEAL fails, either "E-REVEAL: an export has started (.publish-preparing is showing)" or, while the host's native picker stands, "E-REVEAL: timed out after 60000ms".
-//             Step E-SLASH fails too, and this is expected (Amendment 8 item 7; the round 2 record, state/consults/2026-10-19-shell-migration-milestone-3-pr-a-round-2-e2e-custodian-runs.md): the click the mutation makes has opened the host's native picker, which stands
-//             over the page while E-SLASH runs, so its first assertion fails with `E-SLASH: / pressed from the map left the bar focused holding "", expected it focused holding "/"`. Two steps fail for this one mutation.
+//             Expected: step E-REVEAL fails, either "E-REVEAL: an export has started (.publish-preparing is showing)" or "E-REVEAL: timed out after 60000ms".
+//             Observed at 1b9f03c9 in two runs, the first on 2026-12-10: E-REVEAL failed with the first message and E-SLASH passed. In the second run the host's Save picker stood, by its window, while E-SLASH ran.
+//             Before G3, on 2026-10-19, the mutation of that time failed E-SLASH too (state/consults/2026-10-19-shell-migration-milestone-3-pr-a-round-2-e2e-custodian-runs.md); why was not looked into.
 //   E-SLASH   frontends/shell/src/layout/actionRegistry.ts, replace `return event.key === "/" && !isEditable(focus);` with `return event.key === "/";` (an editable focus no longer ignores it).
 //             Expected: step E-SLASH fails, "E-SLASH: the focus left the Filter section's input when / was typed in it".
 //

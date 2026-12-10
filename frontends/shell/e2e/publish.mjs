@@ -29,9 +29,13 @@
 //
 // RECORDED MUTATIONS, each applied alone, the suite run, the failing step recorded by name with the commit, then reverted (each exact text is in the PR's table).
 //   M-FLAG      src/App.tsx, the PublishPanel element: `filterActive={activeFilter !== null}` set to `filterActive={false}`. Expected: FILTERED' fails at the wait's timeout message; the steps before it pass.
-//   M-APPROVED  src-tauri/src/publish.rs, `ShellPickerApproval::route` returns `ApprovalRoute::ShellDialog`. Expected: APPROVED' fails on the outcome record's approval_route ("shell-dialog", "shell-picker" expected).
+//               Observed at 1b9f03c98f543c156b047b97f5d0198ed5e341d8 on 2026-12-10: [FILTERED'] FAIL (20068ms): FILTERED': the wait for the summary hook to be replaced after the Apply did not end within 20000ms
+//   M-APPROVED  src-tauri/src/publish.rs, `ShellPickerApproval::route` returns `ApprovalRoute::ShellDialog`. Expected: APPROVED' fails on the outcome record's approval_route ("shell-dialog", "shell-picker" expected), and CHANGED' fails on the same field of its own outcome record.
+//               Observed at 1b9f03c98f543c156b047b97f5d0198ed5e341d8 on 2026-12-10: [APPROVED'] FAIL (2456ms): APPROVED': outcome record's approval_route is "shell-dialog", expected "shell-picker"; [CHANGED'] FAIL (245ms): CHANGED': the outcome record reads refused, ApprovalRefused, shell-dialog; expected refused, ApprovalRefused, shell-picker
 //   M-TAKEN     src-tauri/src/publish.rs, `export_with_progress`: the taken-name pre-check removed. Expected: TAKEN' fails on its outcome (not "name-taken").
+//               Observed at 1b9f03c98f543c156b047b97f5d0198ed5e341d8 on 2026-12-10: [TAKEN'] FAIL (51ms): TAKEN': the export into a taken name returned {"status":"refused","message":"publish.destination_exists: [...
 //   M-CHANGED   src-tauri/src/publish.rs, `export_with_progress`: the digest comparison skipped. Expected: CHANGED' fails on its outcome (a success, not "summary-changed"), the bundle at the destination.
+//               Observed at 1b9f03c98f543c156b047b97f5d0198ed5e341d8 on 2026-12-10: [CHANGED'] FAIL (1686ms): CHANGED': the export with the kept digest after the style changed returned {"status":"success"[...
 //
 // `waitForMountReady`/`waitForHook`/`withTimeout` are duplicated from filter.mjs rather than
 // imported -- this workspace's own established convention for sibling test files.
