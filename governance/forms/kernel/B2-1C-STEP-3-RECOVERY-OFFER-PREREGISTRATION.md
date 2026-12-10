@@ -5234,3 +5234,31 @@ In the Inspector's Style tab, open **▸ Style** if it is closed, move **Fill op
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 84 — 2026-12-10 — the custodian's, written after the piece's outcomes were seen: both narrow gates at d30a1681, the words commit of ADV-2026-12-10-07, what the closing amendment owes, and the place of PR 370 in the merge order
+
+*Post-result. Written after the piece's outcomes were seen. The head is e42bb55abf397f0db12152130d338f3185483201. Nothing above is edited.*
+
+1. **The gates at d30a168175eda789547da835f7547c7a45507477** (Amendment 83 item 14) both end PASS WITH NOTES: the architect (`state/consults/gates/2026-12-10-b2-piece-1c-step-3-recovery-offer-narrow-gate-at-d30a1681-architect.md`, row 1052) and the reviewer (`state/consults/gates/2026-12-10-b2-piece-1c-step-3-recovery-offer-narrow-gate-at-d30a1681-reviewer.md`, row 1053). The report on the commit they read is `state/consults/2026-12-10-b2-piece-1c-step-3-recovery-offer-words-after-the-narrow-gates-worker-report.md`.
+
+2. **The ruling** on their notes is ADV-2026-12-10-07 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-07-pr-370-one-sentence-of-item-76-one-clause-of-its-comment-and-its-place-in-the-merge-order.md`). Its item 2 replaces the second sentence of bullet 3 of KNOWN-LIMITATIONS item 76, which Amendment 83 item 4 gives; the new sentence is the one in the report of the architect, byte for byte, by script. Its item 3 takes N-2 of that report, one clause of the comment under item 76, as given there.
+
+3. **The words commit** is e42bb55abf397f0db12152130d338f3185483201: the two replacements in KNOWN-LIMITATIONS.md and nothing else (`state/consults/2026-12-10-b2-piece-1c-step-3-recovery-offer-words-after-the-second-narrow-gates-worker-report.md`). No further read follows it. The branch is not touched again until its turn.
+
+4. **Known and not said in item 76** (ADV-2026-12-10-07 item 2): another window of the app held the history of the project and then crashed. Its folder stays, so a later save in this session is refused as well, and the session goes on counting as one that never saved.
+
+5. **Known in the comment under item 76:** it names ADV-2026-12-10-05 items 1 to 3 as the last ruling on bullets 2, 3 and 7. The second sentence of bullet 3 is now that of ADV-2026-12-10-07 item 2. The commit was held to the two replacements, so the comment does not say so.
+
+6. **What the closing amendment owes:**
+   - by ADV-2026-12-07-18 item 12 (`state/directives/2026-12-07-advisor-ruling-adv-2026-12-07-18-pr-370-part-2-k-c51-a-timed-row-in-another-shape-the-words-class-8-the-route-note-the-trailers-and-g3-on-pr-365.md`): M-K41 also fails K-C24; `known` has no row; the edit applied for K-C40; the fixture of K-C9, with the answer of the reviewer that no gate of Part 1 rested on it; K-C11 observed red by the reviewer; M-K36 named in its Part 2 form; the red of K-C34 on macOS and Linux, still owed; the stop of item 1 that the worker missed;
+   - by item 11 of the same ruling: the class 8 counts, read again at the final head;
+   - by ADV-2026-12-10-01 item 13 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-01-pr-370-part-2s-words-the-new-items-bullets-the-operator-parts-body-drafted-first-and-the-order.md`): the label of the row for OP-R4 differs from the one in §9;
+   - by ADV-2026-12-10-03 item 15 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-03-pr-370-the-operator-parts-eight-points-words-changed-for-two-cases-and-a-kernel-piece-after-it.md`): row AI7 was added by that item and is not one of §9;
+   - by ADV-2026-12-10-04 item 9 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-04-pr-370-the-operator-part-lands-with-twelve-replacements-and-a-tester-tries-its-start-lines.md`): the filter half of ADV-2026-12-10-03 item 5 is shown by no row;
+   - by ADV-2026-12-10-05 item 1 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-05-pr-370-the-words-after-both-narrow-gates-item-76-bullets-2-3-and-7-items-4-and-10-and-the-order.md`): that Recover is refused at a start for a file opened by row position rests on reading, with no test;
+   - by ADV-2026-12-10-05 item 10: the removal of K-C51, what the order inside `adopt_bound` rests on since, and M-K51 not run (Amendment 83 item 13);
+   - by ADV-2026-12-10-07 item 2: the case of item 4 above.
+
+7. **The place in the merge order** (ADV-2026-12-10-07 item 4). PR 370 is in the order again, behind every piece its branch holds that main does not. At its turn: main merged in; the narrow read of that merge by the reviewer; one e2e series of every suite at that head, which is the final candidate; the closing amendment; the merge request. A red suite blocks. A void run goes to the advisor. The move of the `unsaved-` folders stays where ADV-2026-12-01-07, approved by the human, puts it.
+
+Read the last amendment first.

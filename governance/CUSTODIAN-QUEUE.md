@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b7ed1e217b9d0836d3a13708b75ab14e0df083880e074d7abe50e9b00e381a4f`) at `2026-12-10T03:42:57.454Z`.
+Generated from `PLAN.yaml` (sha256 `543262fb57a6c78b7ce1c256fc413d1f24f58ba6352750bc4ca1b74092a8333a`) at `2026-12-10T04:40:02.796Z`.
 
 ## 1. Next
 
@@ -134,7 +134,6 @@ Generated from `PLAN.yaml` (sha256 `b7ed1e217b9d0836d3a13708b75ab14e0df083880e07
 - **pan-anchor-drag-waits-for-its-own-lines** — e2e/pan-anchor.mjs: drag waits for the view-state lines its own gesture produces, not a wall-clock quiet period (test only) (phase `prototype`) — never queued until placed
 - **verify-test-claims-and-verify-mutation-read-files-over-one-mebibyte** — verify-test-claims and verify-mutation read a file over one mebibyte through git: the buffer option for their two git reads (the advisor ruling ADV-2026-11-15-09 item 5, proposed, unplaced) (phase `prototype`) — never queued until placed
 - **kernel-close-unbounded-waits-and-the-host-main-thread** — The kernel close waits on two things this code does not bound, and by documentation its binding runs on the host main thread (a finding by reading, ADV-2026-11-22-38 item 6) (phase `prototype`) — never queued until placed
-- **partitioned-ordinal-refusal-opens-the-identity-form** — A partitioned source is refused by name before any identity is read, and the engine message and the shell guidance stop offering a declaration that cannot work (re-aimed by ADV-2026-11-23-27 item 1) (phase `prototype`) — never queued until placed
 - **app-log-folder-shared-with-test-runs** — The app session-log folder does not follow a suite LOCALAPPDATA, so the test runs logs and the human sitting logs share one folder, told apart by their stamps alone (phase `prototype`) — never queued until placed
 - **identity-unusable-fixture-detail-the-engine-writes** — The wire fixture v0-error-identity_unusable-with-candidates.json carries a message and a detail the engine does not write; bring them to a refusal the engine writes, or record the fixture as made by hand (phase `prototype`) — never queued until placed
 - **reload-asking-first-or-off-in-the-installed-build** — Asking first, or switching the reload off, in the installed build: the item ADR-037 does not decide, a piece of its own built on B's head (reload-ends-the-old-pages-opens) (phase `prototype`) — never queued until placed

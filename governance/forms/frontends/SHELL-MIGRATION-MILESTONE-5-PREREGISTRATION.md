@@ -2618,3 +2618,21 @@ H4 is borne out by its discriminator: in J-E2 at c903e6b3 the Cancel gave S-11 a
 6. **Next:** PR B's pull request at its turn (item 5), after PR A (ADV-2026-11-30-15).
 
 Read the last amendment first.
+
+## Amendment 49 — 2026-12-10 — the custodian's: PR A (PR 372) at its turn, step (a): the count and the conflict of its merge of main, filed before the push
+
+*Written after PR A's outcomes were seen. Nothing above is edited.*
+
+1. **The turn.** PRs 363, 365 and 366 are on main, so PR A has its turn (ADV-2026-11-30-15 items 2 and 3, `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-15-milestone-5-pr-a-after-its-run-part-the-order-stands-at-its-turn-not-now-d-r1-with-one-span-changed-c-e1-c-e2-stand-for-260d81f1.md`). Main at ebb04c7c795427c77d7d3cf4d8cb0217b6264ec8 was merged into 260d81f1a44a5060122ee2f843ff383988ff0c19 by the commit 05f49dacb5e9c47457c458bba0646a34482572d2, which was not pushed when this was written (`state/consults/2026-12-10-shell-migration-milestone-5-pr-a-main-in-worker-report.md`).
+2. **The count,** by the command of §7: 24 files, 2458 lines added and 140 removed, 2598 in all, against 3,094.
+   - Before the merge, the base is 6bc401267d2ea4532215397b79264869b4c83570. After it, the base is the main it took in. The figures are the same.
+3. **The conflicts: one,** at the end of `frontends/shell/e2e/README.md`, where each side added a section.
+   - Both sections stay byte for byte, with one blank line between them: main's on the store of a launched app first, then PR A's. No word was made by hand.
+   - Main's section holds words of ADV-2026-12-04-26 (`state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-26-the-follow-ups-first-part-n1-stands-the-readme-line-takes-the-reviewers-new-the-runs-start-at-8a6d9530.md`), so the conflict went to the advisor before the push.
+4. **The ruling** is ADV-2026-12-10-08 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-08-pr-372-the-merge-of-main-pushed-as-it-is-and-one-words-commit-that-names-conditions-baseline.md`): the merge commit is pushed as it is, once this is filed. One words commit follows it, with the pair of its item 3. Part AF keeps its letter.
+5. **The narrow read** of the merge by the reviewer HOLDS WITH NOTES (`state/consults/gates/2026-12-10-shell-migration-milestone-5-pr-a-main-in-at-05f49dac-narrow-read-reviewer.md`, row 1054). The pair of the ruling holds.
+   - **The suites it names** for step (b): conditions, conditions-baseline, colour-refill, refusal-contract-baseline, reopen, console, publish and selection.
+   - **D-1, words only,** to fix before the merge: the README section and the header comments of the two new suites give the wrong exit code for an app that already listens on the port. Its three pairs go in the same words commit as the pair of ADV-2026-12-10-08, with no further read (ADV-2026-12-10-09 item 1, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-09-pr-372-one-words-commit-of-four-pairs-g3-phase-1-read-alone-before-phase-2.md`).
+6. **Next:** the push of the merge; the words commit, four pairs and nothing else; then steps (b) to (d) of ADV-2026-11-30-15 item 3 at that head.
+
+Read the last amendment first.
