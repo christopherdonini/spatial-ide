@@ -1084,3 +1084,18 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 15 — 2026-12-10 — the custodian's: a declaration before the run: E-RK1 joins the series at the final head (ADV-2026-12-10-02 item 4)
+
+*Appended before the series at the final head starts. Nothing above is edited.*
+
+1. **The final head** is 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65: the merge of main at 08aaa22017fe1a4cf199621f7513d7f13627a3bd and, on top of it, the three README pairs of its narrow read (D-1 and D-2 of `state/consults/gates/2026-12-10-colour-by-refill-main-in-narrow-read-at-08aaa220-reviewer.md`), words alone.
+2. **What joins.** E-RK1, `frontends/shell/e2e/colour-refill.mjs`, runs once at that head, as a seventh suite after §4's six, on the ruling ADV-2026-12-10-02 item 4 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-02-pr-365-the-reviewers-words-land-e-rk1-joins-the-series-and-g3-starts-from-the-words-commit.md`).
+3. **Why.** Since E-RK1 last ran, main has changed the binding in `frontends/shell/src/App.tsx` that the refill goes through, and the `frontends/shell/e2e/lib.mjs` that the suite launches the app with.
+4. **How its outcome counts.** A red blocks, as a red of the six does. A VOID is not a PASS: it goes to the advisor with its printed reason, and the piece does not go to its merge request on it.
+5. **Its fixture,** `colour-refill-300k.parquet`, is made on D: by the piece's generator test when it is not there, inside the floor of D:. It is rebuildable output and goes with the piece's folders after the merge.
+6. **The series report** gives E-RK1 its own line.
+
+Read the last amendment first.
+
+Nothing above is edited.
