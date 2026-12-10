@@ -15,8 +15,10 @@
 //! - **The home** is the per-user data directory the audit log resolves ([`default_root`]), never a
 //!   project folder. `locations.json` beside a history is the only file that holds a path.
 //!
-//! [`recover`] and `locations.json` are a producer ahead of its consumer,
-//! `b2-piece-1c-save-and-reopen`'s recovery offer (the human's round 8 exemption).
+//! The recovery offer (`crate::recovery`) reads `locations.json`, and reads a history through its
+//! locked handle with `recover_bytes`. [`recover`] reads a history by its folder; only tests call
+//! it, for example `an_aborted_process_keeps_every_step_it_was_told_was_recorded` in
+//! `kernel/tests/session_history_crash.rs`, which must read what the shipped writer left on disk.
 
 use std::fs::{File, OpenOptions};
 use std::io::{ErrorKind, Read, Seek, SeekFrom, Write};

@@ -37,7 +37,8 @@
  * `StyleState` is the `style` member of the view in the workspace state (`workspaceState.ts`), changed
  * only through `style.set` transitions (`viewTransitions.ts`). Saving a project writes this module's
  * document as the workspace's `style` (`project/saveProject.ts`); nothing here writes a file itself,
- * and no `localStorage` or session-recoverable copy of it exists.
+ * and no `localStorage` copy of it exists. The style values a session sets are recorded as steps in the
+ * kernel's session history, and Recover brings them back after a crash (`App.tsx`'s `handleRecovered`).
  */
 
 import { Style } from "../../../../renderer/style-ts/src/style";
