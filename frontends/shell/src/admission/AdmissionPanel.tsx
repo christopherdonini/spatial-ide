@@ -560,7 +560,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
 
       {state.kind === "refused" && (
         <>
-          <RefusalBlock refusal={state.refusal} reopen={state.options.reopen !== undefined} owner={state.owner ?? null} />
+          <RefusalBlock refusal={state.refusal} reopen={state.options.reopen !== undefined} owner={state.owner ?? null} atOpen />
           {/* Item 73: the refusal at the recorded place offers the same choice S11 does; `handleRelink` and the run's own options are unchanged. */}
           {offer !== null && (
             <button type="button" className="admission-reopen-relink" onClick={() => void handleRelink(offer.folder, offer.options)}>

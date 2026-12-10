@@ -1189,3 +1189,301 @@ So, as Amendment 3 asks the closing to say: no run shows GROUP' in the ordinary 
 Read the last amendment first.
 
 Nothing above is edited.
+
+### Amendment 5 — 2026-11-27 — when MEASURE' and commit 4 run (ADV-2026-11-27-03 item 2): references only
+
+1. **The ruling.** ADV-2026-11-27-03 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-03-pr-358-owes-no-decision-of-the-human-before-main-pr-359s-measurement-and-commit-4-no-longer-wait-for-the-sitting.md`), item 2, replaces the words "after the sitting" in:
+   - ADV-2026-11-22-22 item 4, ADV-2026-11-22-28 item 6 and ADV-2026-11-22-45 item 9;
+   - this form's §6 and §10, and "The merge" of Amendment 3.
+
+   No filed line is edited.
+2. **From now** (item 2):
+   - MEASURE' runs once port 5180 is free and the tester's start in the sitting's checkout is filed (ADV-2026-11-26-19 item 5), and never while the human sits a part.
+   - Then commit 4: item 67's words by rule W, by the custodian's script (§10 item 4). The reviewer reads it narrowly against the rule.
+   - Then PR 359's body is brought to the head (Amendment 4), and the pull request leaves draft.
+3. **The fixtures** (item 2; §3). The walkthrough fixtures under `target/fixtures/manual-walkthrough/` are hashed before and after MEASURE'. The sitting uses them too. A hash that differs afterwards is a stop to the advisor before anything else runs.
+4. **The order when the port is free** (item 3):
+   - first, the tester's start in the sitting's checkout;
+   - then, in this order: PR 359's measurement, PR 365's series, PR A's two e2e rows and the identity route's E-1;
+   - B's red run goes with the first hold that is free beside them.
+5. **The merge** no longer waits for the tag (ADV-2026-11-27-02 item 1). It waits for the advisor's merge check, the sitting's checkout with its filed start, and the human's app to be closed. It does not go into `release/v0.2`.
+6. **The custodian's reading:** two more lines repeat the words of §6 and of Amendment 3's "The merge", and are read with items 2 and 5:
+   - §9's entry for `e2e/console.mjs` with `CONSOLE_MEASURE=1`;
+   - Amendment 4's item 6 (What is left).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 6 — 2026-11-27 — the order of the runs on the port (ADV-2026-11-27-05 item 2): references only
+
+1. ADV-2026-11-27-05 item 2 replaces ADV-2026-11-27-03 item 3's list, and with it Amendment 5 item 4 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-05-pr-360s-merge-verdict-bs-red-run-second-on-the-port-after-the-testers-start.md`).
+2. The runs on port 5180 go one at a time, in this order:
+   - the tester's start in the sitting's checkout;
+   - B's red run at f73dfed3;
+   - PR 359's measurement;
+   - PR 365's series;
+   - PR A's two e2e rows;
+   - the identity route's E-1.
+3. Builds and unit tests go on in holds beside them.
+4. Amendment 5's other items stand.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 7 — 2026-11-29 — the custodian's: MEASURE' at 1b7c220b stopped under S7 at its fourth run (§11; §6, rule W step 2): to the advisor
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The run.** The tester's hand-back is filed at `state/consults/gates/2026-11-29-console-stream-lane-measure-prime-tester-report.md` (14330 bytes with its frame, sha256 c3970b9201f7a7d0586b196d98b55423efe79c16daceeef3d19bbed5c7dc67b4). It ran §6's MEASURE' once, at the branch head 1b7c220b9f102088132ced998cfaaa32f1d04610, after a warm-up run that ended at the attach wait and a warm start.
+2. **The stop.** The fourth run (`filter-zoned.parquet`, 1024×640, the first of three) stopped under S7 by the reading after P1 (Amendment 1, The reading after P1, its step 4). The names found were `describe`, `close_dataset` and the reading's two toggles; Amendment 1's The open's own entries of the other kind places `describe` before P0. Why it was recorded after P0 in that run is not established. The stop's text is the hand-back's MEASURE' FAIL line.
+3. **The three settled runs** (`filter-zoned.parquet`, 1280×800) give stream-added 223 and other-added 0 each. By rule W step 2 the measurement ends at the stop and rule W is not applied; 21 of the 24 runs were not made. The JSON is in the tester's log folder on D: (3147 bytes, sha256 0edec286582880b7a8f9f365f8ed008ae5f5f52626aec6ae9c0a84e3d93abdc8).
+4. **No other stop:** every other step passed, REGRESS' included (not S6); no `setViewportSize` failure (not S8); the fixtures' hashes were equal before and after (not S9).
+5. **The brief's departures** (the hand-back's Departures 1 and 2): the suite's command did not set `SPATIAL_E2E_DEADLINE_MS=5400000` as §6 names, and the run ended before the default deadline; the suite does not move LOCALAPPDATA, so its session log went to the app's own logs folder.
+6. **Next:** the advisor's word on S7 (§11). PR 359 does not merge, and commit 4 waits, until then (Amendment 5).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 8 — 2026-11-29 — the custodian's: ADV-2026-11-29-05 carried (the stop stands; a finding; the architect's consult by reading; the order): references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-05, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-05-pr-359s-measure-prime-stop-stands-the-architect-checks-the-p0-reading-p0-waits-for-the-opens-two-entries.md`. It answers Amendment 7.
+2. **The stop stands** (its item 1). The three settled runs enter no figure, commit 4 waits, PR 359 stays in draft, and MEASURE' is not run again as it is.
+3. **The finding** (its item 2) is in the ledger at 1129g, with the step, the head 1b7c220b9f102088132ced998cfaaa32f1d04610, the FAIL line, the hand-back's path and the JSON's sha256. Its node is `console-measure-prime-a-describe-after-p0-at-its-fourth-run`.
+4. **The consult** (its item 4) is the architect's, by reading at 1b7c220b, with no run. Its report path is `state/consults/2026-11-29-console-stream-lane-measure-prime-p0-label-architect-consult.md`. The advisor rules its texts once.
+5. **The order** is the ruling's item 6, and the new run's deadline its item 8. PRs 360, 361, 362 and 364 merge before this piece (ADV-2026-11-29-07, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-07-prs-360-361-362-and-364-merge-before-pr-359-each-on-three-changes-nothing.md`).
+6. **Next:** the consult.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 9 — 2026-11-29 — post-result amendment (class 9, ADV-2026-11-22-28 item 4): MEASURE's P0, taken by a wait for the open's two entries (ADV-2026-11-29-05 items 4 (d) and 5; ADV-2026-11-29-12)
+
+*Appended, and recorded before the code it declares. Nothing above is edited.*
+
+1. **Authority.** ADV-2026-11-29-05 items 4 (d) and 5, ruled on the architect's consult `state/consults/2026-11-29-console-stream-lane-measure-prime-p0-label-architect-consult.md`, and ADV-2026-11-29-12, the one ruling on its texts, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-12-pr-359s-measure-prime-texts-ruled-p0-waits-for-the-opens-two-entries-groups-toggle-check-an-s3-item.md`. The texts are the architect's draft, items 1 to 4, with the New texts as ADV-2026-11-29-12 item 2 fences them, and a third Old/New by its item 2 (d). Each Old below is copied from this form at 3aa8932786ed320f829c1bdd624b3957fcc87914 and each New from the ruling's file, by the custodian's script; each sha256 is of the fenced text, its final newline included.
+
+2. **§6, One run, steps 3 and 4.** Old (verbatim, this form at 3aa89327, sha256 ded21394be02f28a8bc2215adab6ca9cc5c27eaa95555744f9fab17f00af67b1):
+
+````text
+  3. `openPath`, which must be `admitted`;
+  4. P0, the label after two frames;
+````
+
+New (ADV-2026-11-29-12 item 2 (a), sha256 d6dd91eda305eb57bc8f267c575d4e3bd607a484fab30d9e4b786777719d0469):
+
+````text
+  3. B, the label at the second animation frame after the settle (see P0's wait, below), then `openPath`, which must be `admitted`;
+  4. P0, taken by P0's wait;
+````
+
+3. **Added to §6, after One run** (ADV-2026-11-29-12 item 2 (b), sha256 4700145c313d2d84e85201d16129a7b82db97979a28bd1017e96212934e1627e):
+
+````text
+- **P0's wait.** With S > 0 at B the stream ring is full, so the label's N + O grows by one for each entry of the other kind recorded, and by nothing else (`push`, `count` and `droppedCount` in `frontends/shell/src/console/recorder.ts`). After `openPath` returns, the label is read at each animation frame, in one `page.evaluate`, until it parses and its N + O is at least B's N + O plus 2. That reading is P0. The open's first two entries of the other kind are its `open_dataset` and its `describe` (the open's own entries of the other kind). So when B was current and no other entry of the other kind came between, P0 shows both; it may show the open's `close_dataset` too. If B is behind the recorder, or an entry of the other kind that is not the open's is recorded after B and before the open's `describe`, P0 can come before that `describe`, and the reading after P1 then stops MEASURE'.
+- **Its bound:** 30000 ms from the start of the wait, the bound of the readings after P1; a harness bound and not a latency claim. A timer ends the wait and never gives a reading. A miss is S7: `MEASURE': cannot tell the open's own entries from any other: P0 not reached: within 30000ms the label did not show the open's open_dataset and describe (<k> readings; B: <text>; last: <text>)`.
+- **B** is read the same way, at the second animation frame, under the same bound, with no condition but that it parses. A miss is S7: `MEASURE': cannot tell the open's own entries from any other: B not read: no parsed label at an animation frame within 30000ms of the settle (<last text>)`. A B that shows S = 0 stops MEASURE' with the warm-up's text.
+- **The decision after P1 is unchanged.** A `describe` or an `open_dataset` among the entries recorded after P0 still stops MEASURE' (the reading after P1, its step 4). As before, an entry recorded before P0 is not read by it; the JSON's B and P0 show how many entries of the other kind came between them.
+- **The 500 ms.** B and P0 are never read on a timer. P1, the warm-up's readings and each reading after P1 still wait for two animation frames or 500 ms, whichever comes first. A reading taken at 500 ms is the label, or the open drawer, as the page shows it then: the recorder's state at an earlier instant, never ahead of it. At P1 it can only lower stream-added and other-added, or fail the check that Δtotal > 0. In the warm-up it can only add a warm-up open, or stop MEASURE' under the warm-up's S7. A reading after P1 taken at 500 ms is kept or discarded by that reading's own rules.
+````
+
+4. **Amendment 1, item 2 (a), §6, The reading after P1, its last paragraph.** Old (verbatim, this form at 3aa89327, sha256 d30151bf7a3fe028fbb702329da6c42d3e0bd36eeba0bf2f75579410357cdf86):
+
+````text
+  The JSON records, per run, a₁, a, L, the names found and the three labels. A stop ends MEASURE' at that run; it is not retried.
+````
+
+New (ADV-2026-11-29-12 item 2 (c), sha256 d74690e4fbae81bc3db7adcf0c6dbcd0b94d1606368f5ca2a678ef439c128ca2):
+
+````text
+  The JSON records, per run, how many readings P0's wait made and its milliseconds, a₁, a, L, the names found and the four labels: B, P0, P1 and the final reading's. A run that stops is recorded apart from the runs, with what it read before the stop and the stop's text, and enters no figure. A stop ends MEASURE' at that run; it is not retried.
+````
+
+5. **§11, S7, as Amendment 1 words it.** Old (verbatim, this form at 3aa89327, standing once, sha256 a85c32c88eac5a4cc58dde21d6b809a0ede6d08437e1c34665df5b25eb6e79b9):
+
+````text
+(§6, the warm-up and the reading after P1)
+````
+
+New (ADV-2026-11-29-12 item 2 (d), sha256 8abfc689b8f2fc0fe643d17eebdb9122dffb08c464fb271dcce2d166da1499d2):
+
+````text
+(§6, the warm-up, P0's wait and the reading after P1)
+````
+
+6. **Each Old** above occurs once in the form above this amendment, and no two overlap, by the custodian's script at 3aa89327.
+
+7. **The cause** (ADV-2026-11-29-12 item 1) is established by the consult's item 1 (a), clause 5: the label read as P0 was behind the recorder. Which way it was late, and why at the first run at 1024 by 640, is not established, and this amendment does not claim it.
+
+8. **Scope and class** (its item 6). In `frontends/shell/e2e/console.mjs`: `measureRun`, `stepMeasure` and one new helper in the MEASURE' section. `labelAfterFrames`, `readConsoleAfterP1`, `measureReadAfterP1`, `parseConsoleLabel` and every other step are unchanged. No file under `src/`, no hook. Class 9 on §6 and §11, recorded by this amendment before the code. If §7's count at the worker's commit passes 850, that is class 8, recorded before the commit; nothing is cut to fit.
+
+9. **The order** (its item 7) is ADV-2026-11-29-05 item 6, from its (ii): the branch takes main in at main's tip, with the narrow read; this amendment; the worker's one commit; its push runs green; the reviewer's narrow read of that commit against §6 as amended; MEASURE' whole, with `SPATIAL_E2E_DEADLINE_MS=5400000`; then commit 4. The reviewer's recompute of the JSON (§9.2) also says, for each run, how many entries of the other kind P0 shows over B.
+
+10. **GROUP's toggle check** (its item 4) is not changed in this piece. It is the second item of the node `console-measure-prime-a-describe-after-p0-at-its-fourth-run`.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 10 — 2026-11-29 — the custodian's: main taken in at d8f127a8 and the merge's narrow read (Amendment 9 item 9): references only
+
+*References only. Nothing above is edited.*
+
+1. **The merge** is d8f127a8143b32e89a539bce147015d891d24b7b on cut/console-stream-lane, its first parent the branch's 1b7c220b9f102088132ced998cfaaa32f1d04610 and its second main's 3aa8932786ed320f829c1bdd624b3957fcc87914. The worker's report is filed at `state/consults/2026-11-29-console-stream-lane-merge-of-main-at-d8f127a8-worker-report.md`: the merge was clean and the plan job's checks at it exited 0.
+2. **The narrow read** is filed at `state/consults/gates/2026-11-29-console-stream-lane-merge-of-main-at-d8f127a8-reviewer-narrow-read.md`. Of §7's fourteen files the merge changes only `KNOWN-LIMITATIONS.md`; the merge commit's tree equals the merged tree; the branch's own change is the same patch before and after. By ADV-2026-11-29-05 item 6 (ii), §9.3's e2e is not asked for again. Its note for the advisor names product files outside §7 that the merge changes.
+3. **The push runs** at d8f127a8, by gh run list as they stood at this filing (ADV-2026-11-28-10): Exposure scan 46288992092 success, Ported notices 46288991372 success, DCO sign-off 46288992115 success, Rust fmt 46288991344 success, Ported notices 46288992090 success, Product CI — Rust workspace 46288991302 in progress, Product CI — shell 46288991389 success, Product CI — shell 46288992098 success, Governance CI — plan, queue, site 46288991353 success. A run not ended here is read again before the reviewer's narrow read of the code commit.
+4. **Next,** by Amendment 9 item 9: the worker's one code commit, dispatched and logged at 2026-11-29T17:32:12Z; its push runs; the reviewer's narrow read of that commit against §6 as amended; MEASURE' whole, with `SPATIAL_E2E_DEADLINE_MS=5400000`; then commit 4.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 11 — 2026-11-29 — the custodian's: class 8 at §7's count, recorded before the code commit (Amendment 9 item 8): references only
+
+*References only. Nothing above is edited.*
+
+1. **The count.** The worker's change under Amendment 9, uncommitted in C:/dev/wt/console67 over d8f127a8143b32e89a539bce147015d891d24b7b, takes §7's count, by §7's command over 3aa8932786ed320f829c1bdd624b3957fcc87914 (the merge's second parent), to 861 lines over 13 of the fourteen files, against the ceiling of 850. Before the change the same command gives 831. `frontends/shell/e2e/console.mjs` reads 238 added and 16 deleted over 3aa89327, and 39 added and 9 deleted over d8f127a8. The worker's report is filed at `state/consults/2026-11-29-console-stream-lane-amendment-9-code-worker-stop-at-the-count.md`.
+2. **Class 8,** recorded here before the commit, as Amendment 9 item 8 says. Nothing is cut or packed to fit, and §7 is not edited.
+3. **Next:** the same worker runs the plan job's checks, commits the change as it stands, and pushes; then the order of Amendment 9 item 9 goes on.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 12 — 2026-11-29 — the custodian's: the code commit at f2788aa5 and its push runs (Amendment 9 item 9): references only
+
+*References only. Nothing above is edited.*
+
+1. **The commit** is f2788aa54b82d7ebea37cabb44084492e85ea8fb over d8f127a8143b32e89a539bce147015d891d24b7b. It changes `frontends/shell/e2e/console.mjs` alone, whose blob has sha256 9931e003006b8449d44c66e3acb0fcbde13b23580519e1db6be7cadb2a918d8d, the file Amendment 11 item 1 recorded. The worker's report is filed at `state/consults/2026-11-29-console-stream-lane-amendment-9-code-commit-f2788aa5-worker-report.md`. By it, the plan job's checks at the head exited 0.
+2. **The push runs** at f2788aa5, by gh run list as they stood at this filing (ADV-2026-11-28-10): Ported notices (pull_request) 46293387474 success, DCO sign-off (pull_request) 46293387450 success, Exposure scan (pull_request) 46293387465 success, Product CI — shell (pull_request) 46293387546 success, Ported notices (push) 46293381693 success, Product CI — shell (push) 46293381645 success.
+3. **Next,** by Amendment 9 item 9: the reviewer's narrow read of the commit against §6 as amended, dispatched and logged at 2026-11-29T18:13:21Z; then MEASURE' whole, with `SPATIAL_E2E_DEADLINE_MS=5400000`; then commit 4.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 13 — 2026-11-29 — the custodian's: the reviewer's narrow read of f2788aa5 (Amendment 9 item 9): references only
+
+*References only. Nothing above is edited.*
+
+1. **The read** is filed at `state/consults/gates/2026-11-29-console-stream-lane-code-commit-f2788aa5-reviewer-narrow-read.md`. Its first line gives §6 as amended held, the ruled texts all the same, and one finding. It recomputes §7's count at 861, as Amendment 11 recorded.
+2. **Its finding F1** is comment-only: the doc of the wait's helper. **Its observation** concerns what a run that stops after P1 records. Both go to the advisor before MEASURE' runs.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 14 — 2026-11-29 — the custodian's: ADV-2026-11-29-17 carried, before F1's commit: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-17-pr-359s-f1-goes-in-now-by-the-custodians-script-the-reviewers-reading-of-item-2-c-holds.md`. It answers Amendment 13 item 2's two questions; read its items there.
+2. **Next,** by the ruling: F1's one commit, then its push runs, then MEASURE' whole at that head with `SPATIAL_E2E_DEADLINE_MS=5400000`, at the port in its turn.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 15 — 2026-11-29 — the custodian's: MEASURE' at edb4e096 filed, 24 runs settled; the first dispatch not run: references only
+
+*References only. Nothing above is edited.*
+
+1. **MEASURE'** ran whole at edb4e0962972c5b4ffbbf89d23c4c0b09ad08d5a, at port 5180, with `SPATIAL_E2E_DEADLINE_MS=5400000`. Its report is filed at `state/consults/gates/2026-11-29-console-stream-lane-measure-prime-at-edb4e096-tester-report.md`. Its first line: 24 runs settled, the suite's exit code 0. No stop of §6 occurred. Its numbers are the suite's; the reviewer recomputes them (§9.2).
+2. **The first dispatch** stopped at the shell's build before the suite began, because `fast-check` was not installed in the worktree. It is recorded in the same report as not run, with its command, exit code, last line and cause. It was no start of MEASURE' (ADV-2026-11-29-22 item 1, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-22-pr-359s-first-dispatch-no-start-pan-anchor-under-timeout-900-zone-counts-from-the-filed-report.md`).
+3. **Next** (ADV-2026-11-29-17 item 5): the reviewer's recompute of the JSON, with the entries P0 shows over B; commit 4 by rule W; its narrow read; the body; out of draft; the advisor's merge check.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 16 — 2026-11-29 — the custodian's: the reviewer's recompute filed; ADV-2026-11-29-26 carried before commit 4: rule W's step 6 and two replacements in K1 and K2, in the advisor's words
+
+*Nothing above is edited. The fenced texts in items 3, 4 and 5 are the advisor's, under the delegation of 2026-11-13, written by script from the ruling's items 3 and 4, byte for byte. Every other word here is the custodian's.*
+
+1. **The recompute** is filed at `state/consults/gates/2026-11-29-console-stream-lane-measure-prime-at-edb4e096-reviewer-recompute.md`. Its first line: agrees; 24 of 24 settled; Y 264, `filter-zoned.parquet` at 1024×640; X 224; P0 over B 2 to 3; no stop under S7; one finding. It is no gate verdict and takes no gate-log row. Its one finding, on ruled text and with no words proposed, went to the advisor as a question at 2026-11-29T22:12:58Z.
+2. **The ruling** is ADV-2026-11-29-26, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-26-pr-359-rule-w-gets-a-step-6-the-fraction-stays-from-y-and-k1-and-k2-name-the-load-it-is-said-of.md`. The finding is right (its item 1). ⟨FRACTION⟩ is not read at X: it stays as rule W reckons it, from Y (its item 2).
+3. **Rule W, step 6** (its item 3), in the advisor's words:
+
+````text
+Rule W, step 6 (added after the result; ADV-2026-11-29-26). ⟨FRACTION⟩ comes from Y (step 5) and is said of the load that gave Y. When Y is larger than X, ⟨FIGURE⟩ gives two loads, and K1 and K2 name the one that ⟨FRACTION⟩ is said of, by the two replacements below. When Y equals X, K1 and K2 stand as filed. Steps 1 to 5 are not changed: Y, X, ⟨H⟩, ⟨FIGURE⟩ and the table of fractions stay as they are.
+````
+
+4. **The two replacements** (its item 3), in the advisor's words. At baa3b94412738136ada12de4dea9e7ca9d8f8425, each Old stands once in this form: K1's at line 199 and K2's at line 208.
+
+````text
+Old: ⟨FRACTION⟩ one load of the size given below.
+New: ⟨FRACTION⟩ the larger of the two loads given below.
+````
+
+````text
+Old: so it shows ⟨FRACTION⟩ one load of that size,
+New: so it shows ⟨FRACTION⟩ the larger of those two loads,
+````
+
+5. **What this is** (its item 4), in the advisor's words:
+
+````text
+A change of two phrases of item 67 after the result, because the result showed that they do not say which load is meant.
+````
+
+   It changes no number and no step of the reckoning, and §8's item 7 is not met by it (its item 4).
+6. **Commit 4** (its items 5 and 6) is made by the custodian's script from rule W with step 6. By the advisor's own reading of the JSON, it writes ⟨H⟩ "two hundred", ⟨FIGURE⟩ with 264 at 1024 by 640 and 224 at 1280 by 800, and ⟨FRACTION⟩ "less than half of", and "only" stays. If the script gives anything else, it stops and the matter goes to the advisor. Item 67's comment (K3) names ADV-2026-11-29-26 beside ADV-2026-11-22-30, for the two phrases.
+7. **Next** (its items 7 and 8): commit 4; its push runs green; the reviewer's narrow read of commit 4 against rule W with step 6 (⟨H⟩, ⟨FIGURE⟩ and ⟨FRACTION⟩ against the JSON by its sha256 44515e9953a89cd6ffcba7b6f5384f972c760ec5dd00a336a23606f82fbf94d6, the two replacements by byte, the cost sentence, the cancel clause whole, and K3's list); the body; out of draft; the advisor's merge check, at which the advisor reads item 67 whole at commit 4's head. Beside these, and not after them: the security posture's addendum for this piece (ADV-2026-11-29-06 item 3), the architect's, by a read of the diff at edb4e096, dispatched at 2026-11-29T22:21:21Z. It does not wait for commit 4.
+
+### Amendment 17 — 2026-11-29 — the custodian's: commit 4 at 85b60b05, item 67 written by rule W with step 6; K3's draft filed: references only
+
+*References only. Nothing above is edited.*
+
+1. **K3's draft:** the worker's draft of item 67's comment line is filed at `state/consults/2026-11-29-console-stream-lane-k3-comment-line-worker-draft.md`. It names ADV-2026-11-29-26 beside ADV-2026-11-22-30 (Amendment 16 item 6).
+2. **Commit 4** is 85b60b05e54e1f4f0923a26833b1c00cfabfb41c, on edb4e0962972c5b4ffbbf89d23c4c0b09ad08d5a, pushed. It changes KNOWN-LIMITATIONS.md only, 3 lines added and 3 removed: item 67 whole, written by the custodian's script.
+   - K1 and K2 are taken from §5's lines as filed. The script applies every replacement in force on them: Amendment 1's for K2's last sentence, and Amendment 16 item 4's two. ⟨FIGURE⟩ is rule W step 4 with Amendment 3's two phrases.
+   - From MEASURE's JSON (sha256 44515e9953a89cd6ffcba7b6f5384f972c760ec5dd00a336a23606f82fbf94d6; 24 runs, all settled, S > 0 at P0): Y is 264, at `filter-zoned.parquet` at 1024 by 640, and X is 224. ⟨H⟩ is "two hundred". r is 128/264, so ⟨FRACTION⟩ is "less than half of", and "only" stays. These are the values Amendment 16 item 6 expects.
+   - K3 is the draft's line, byte for byte.
+3. **Next** (Amendment 16 item 7): its push runs green; the reviewer's narrow read of commit 4; the body; out of draft; the advisor's merge check.
+
+### Amendment 18 — 2026-11-29 — the custodian's: commit 4's push runs green; ADV-2026-11-29-29 carried before its narrow read: references only
+
+*References only. Nothing above is edited.*
+
+1. **Commit 4's push runs** at 85b60b05e54e1f4f0923a26833b1c00cfabfb41c: Product CI — shell, Ported notices, DCO sign-off, Exposure scan, each completed with success (5 runs at that head, read by gh).
+2. **ADV-2026-11-29-29** is filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-29-pr-359-the-reviewer-says-the-posture-sentence-at-85b60b05-and-answers-the-addendums-other-reading.md`. The reviewer's narrow read of commit 4 also says the security posture's sentence for the piece at 85b60b05: for each of (a), (b) and (c) of ADV-2026-11-29-06 item 2, changes nothing, changes, or cannot say. Under (a) it answers by its own reading the reading that the posture addendum (`state/consults/gates/2026-11-29-security-posture-addendum-pr-359-at-edb4e096-architect.md`) names and does not rule. It makes no run.
+3. **Next** (Amendment 16 item 7; ADV-2026-11-29-29 item 4): that narrow read. If it says "changes nothing" for all three, the body, out of draft and the advisor's merge check follow. If it says "changes" or "cannot say" for any, it goes to the advisor at once, and nothing of PR 359 merges before the human's word.
+
+### Amendment 19 — 2026-11-30 — the custodian's: the reviewer's narrow read of commit 4 at 85b60b05, with the security posture's sentence: references only
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** of commit 4 (Amendment 16 item 7) is filed at `state/consults/gates/2026-11-30-console-stream-lane-commit-4-85b60b05-reviewer-narrow-read.md`. Commit 4 holds against rule W with step 6: ⟨H⟩, ⟨FIGURE⟩ and ⟨FRACTION⟩ agree, K1 and K2 are byte-equal, and K3 meets its list. It is no gate verdict and takes no gate-log row.
+2. **The security posture's sentence** at 85b60b05 (ADV-2026-11-29-29): (a) docs/09, changes nothing; (b) ADR-019 and ADR-020, changes nothing; (c) the page's calls, changes nothing. On the reading the addendum names and does not rule, the reviewer answers no: the Console is not the log that docs/09's Posture sentence asks for, and the read says what would refute that. These go to the advisor's merge check. The read's note for the advisor's digest goes in the daily batch.
+3. **D1,** words only, in item 67's comment line: the read's Old and New are applied by the custodian's script as commit 5, which changes no code line. The PR body lists the words (AUTONOMY §31). After it, Amendment 17's "K3 is the draft's line, byte for byte" holds of 85b60b05 only.
+4. **D2, the record:** in Amendment 17 item 2's first sub-bullet, "§5's lines" reads "§2.4's lines", as the commit message of 85b60b05 has it.
+5. **Next:** commit 5 and its push runs; the body; out of draft; the advisor's merge check.
+
+### Amendment 20 — 2026-11-30 — the closing amendment: references and hashes only
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The commits** on cut/console-stream-lane from base B, first parent only, oldest first, each by its full id: 03bb2e0e370c37167e51a453a8735037b84df4c5, 4eae8c9ce481cdd14319c1adebe20dd18dd5ec0d, 1d20b313dbd3ed625cf02575e7d24a1240a31b8a, 12251bc8850127b72a9fb2b5fce63c33ef2d7075, 8b8c38815a5fbc1e41e392366784a7c1c51a5783, 1b7c220b9f102088132ced998cfaaa32f1d04610, d8f127a8143b32e89a539bce147015d891d24b7b, f2788aa54b82d7ebea37cabb44084492e85ea8fb, edb4e0962972c5b4ffbbf89d23c4c0b09ad08d5a, 85b60b05e54e1f4f0923a26833b1c00cfabfb41c, 1e46d08ba89ffd53a9d59fa8ffda0e17e860fa65. The last two are commit 4 (Amendment 17) and commit 5.
+2. **The gates.** The gate log holds 11 rows for node console-stream-lane-limitation-67, the last dated 2026-11-27 with the verdict PASS. After it, with no row of their own: MEASURE' at edb4e0962972c5b4ffbbf89d23c4c0b09ad08d5a (`state/consults/gates/2026-11-29-console-stream-lane-measure-prime-at-edb4e096-tester-report.md`) and the reviewer's recompute (`state/consults/gates/2026-11-29-console-stream-lane-measure-prime-at-edb4e096-reviewer-recompute.md`); the architect's security posture addendum at edb4e096 (`state/consults/gates/2026-11-29-security-posture-addendum-pr-359-at-edb4e096-architect.md`); and the reviewer's narrow read of commit 4 at 85b60b05e54e1f4f0923a26833b1c00cfabfb41c (`state/consults/gates/2026-11-30-console-stream-lane-commit-4-85b60b05-reviewer-narrow-read.md`, Amendment 19).
+3. **Commit 5** is 1e46d08ba89ffd53a9d59fa8ffda0e17e860fa65. It changes one line of KNOWN-LIMITATIONS.md, line 527, by the narrow read's D1, words only, under AUTONOMY §31 (d), with no re-gate (Amendment 19 item 3). Line 527 at commit 5 has sha256 edd30c1bb8a3d813ffc9ad0e935900748d291460272d6a196f0f6da60e0c9f76 with LF. D2 is read as Amendment 19 item 4 gives it.
+4. **Its runs** at 1e46d08ba89ffd53a9d59fa8ffda0e17e860fa65 each ended success: 46328700526 (Ported notices, push), 46328707999 (Ported notices, pull_request), 46328708006 (DCO sign-off, pull_request), 46328708023 (Product CI — shell, pull_request), 46328708038 (Exposure scan, pull_request).
+5. **The body** lists the commits and commit 5's words: 4191 bytes, sha256 b7c08697478164aa2e13bc75469d2640749cdd54e48d70581e04716743056aae, equal to the live body when read by `gh pr view`. The pull request was taken out of draft at 2026-11-30T00:40:51Z.
+6. **The security posture's sentence** is Amendment 19 item 2's: (a), (b) and (c) each change nothing.
+7. **The merge** waits for the advisor's merge check. No merge waits for the tag (ADV-2026-11-27-02).
+
+### Amendment 21 — 2026-11-30 — the custodian's: the merge: references and hashes only
+
+*References only. Nothing above is edited.*
+
+1. **The merge check:** the advisor's verdict, MERGE, at 1e46d08b, is filed at `state/consults/merge-checks/PR-359-1e46d08ba89f.md`, sha256 18a9a8672df2d2ae444bc872904d08b8f212a61c39c0f3227e18cbd8d33bb426.
+2. **The merge:** PR 359 was merged by the merge commit dd62fc60477ed7b02a7dc78af4ab66654f296ac3 at 2026-11-30T01:05:36Z, read by gh. Main's runs at it all completed with success: Exposure scan 46332774989, Pages — plan, site, deploy 46332774992, Ported notices 46332775005, Product CI — shell 46332775064.
+3. **The final count** (the verdict's item 5): by the form's own command, the count at the head 1e46d08b is 731 added and 136 removed, 867 in all, against the ceiling of 850. Amendment 11's class 8 names 861, before commit 4's six lines in KNOWN-LIMITATIONS.md.
+
+Read the last amendment first.
+
+Nothing above is edited.

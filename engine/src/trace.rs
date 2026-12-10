@@ -367,8 +367,9 @@ impl Drop for TraceGuard {
 /// handed a request, it does not accept one — so this is the one event a producer cannot emit for
 /// itself.
 pub const REQUEST_ACCEPTED: &str = "request_accepted";
-/// `cancel()` returned to whoever called it — **`cancel_requested`, the first of the three
-/// cancellation instants** and the only one the canceller itself can stamp.
+/// Stamped inside `CancelToken::cancel`, before the cancelled flag is published, at most once per
+/// token — **`cancel_requested`, the first of the three cancellation instants** (ADR-018 item 1, as
+/// its note of 2026-11-22 reads it) and the only one the canceller itself can stamp.
 ///
 /// ## The other two instants live where the operations do, deliberately
 ///
@@ -410,7 +411,7 @@ pub const LEASE_ACQUIRED: &str = "lease_acquired";
 /// both would have conflated.
 pub const PRODUCER_STARTED: &str = "producer_started";
 /// The SQL statement was prepared (`conn.prepare()` returned). **This is not "planning" in the
-/// query-planner sense** — the file path is a bound parameter (`FROM read_parquet(?)`), so DuckDB
+/// query-planner sense** — the file path is a bound parameter (`FROM read_parquet(?, hive_partitioning = 0)`), so DuckDB
 /// cannot open the file, read its footer, or plan the scan at this point; it does not yet know
 /// which file. What `conn.prepare()` costs here is settled by [`SPAN_STATEMENT_PREPARE`], not
 /// assumed.
