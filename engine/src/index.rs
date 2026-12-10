@@ -323,13 +323,16 @@ impl SpatialIndex {
     ) -> Result<Self> {
         let started = std::time::Instant::now();
         let sql = format!(
-            "SELECT \"{id}\", {xmin}, {ymin}, {xmax}, {ymax} FROM read_parquet('{p}')",
+            "SELECT \"{id}\", {xmin}, {ymin}, {xmax}, {ymax} FROM {src}",
             id = id_column.replace('"', "\"\""),
             xmin = covering.xmin.to_sql(),
             ymin = covering.ymin.to_sql(),
             xmax = covering.xmax.to_sql(),
             ymax = covering.ymax.to_sql(),
-            p = crate::dataset::duckdb_literal_path(path).replace('\'', "''"),
+            src = crate::dataset::read_parquet_file_only(&format!(
+                "'{}'",
+                crate::dataset::duckdb_literal_path(path).replace('\'', "''")
+            )),
         );
 
         cancel.attach(Arc::clone(&conn.interrupt_handle()))?;
