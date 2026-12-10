@@ -391,7 +391,7 @@ impl GrantSet {
     /// [`Self::add`]** — a caller decides when the linear scan is worth it; this exists because a
     /// one-shot process like `publish-bundle` mints one grant and exits, so `MAX_GRANTS` was never
     /// reachable there, but a long-lived `GrantSet` (`frontends/shell`'s own managed state, alive
-    /// for the whole app session) has no such natural bound — without pruning, every `prepare` call
+    /// for the whole app session) has no such natural bound — without pruning or removal, every export
     /// only ever grows the set, and the 65th in a session refuses `GrantCeilingExceeded` forever
     /// (S1, found at this cut's own reviewer gate). `frontends/shell/src-tauri/src/publish.rs`
     /// calls this once in each export that reaches its grant step, directly before that export's
@@ -782,7 +782,7 @@ mod tests {
 
     /// **S1's own end-to-end shape**: many more publish attempts than `MAX_GRANTS`, each one
     /// minted then immediately consumed (mirroring `export_with_progress`'s own
-    /// `remove_matching` call after a terminal outcome) -- the set never grows past what is
+    /// `remove_matching` call directly before `boundary::execute` runs) -- the set never grows past what is
     /// momentarily live, so the 65th (or 700th) never refuses.
     #[test]
     fn a_grant_removed_the_instant_its_attempt_is_consumed_never_grows_the_set_across_many_more_than_the_ceiling(

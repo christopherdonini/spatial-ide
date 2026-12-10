@@ -141,7 +141,7 @@ impl PublishScope {
 // The approval — the Save picker's accept (ADR-024's appended note)
 // -------------------------------------------------------------------------------------------
 
-/// The declared lifetime of the grant an export mints at the act (ADR-010 rule 6): the span from the
+/// The declared lifetime of the grant an export mints in its run (ADR-010 rule 6): the span from the
 /// mint to `boundary::execute`'s second grant check, with no user wait in between. At or below the
 /// kernel's `MAX_GRANT_LIFETIME` (20 minutes); it replaces the 600 s pending attempt.
 pub const EXPORT_GRANT_LIFETIME: Duration = Duration::from_secs(60);
@@ -422,8 +422,8 @@ fn display_path(path: &std::path::Path) -> String {
 ///    into a call-local set and removes it from the shared one. `boundary::execute` runs with a
 ///    [`ShellPickerApproval`] and reads that call-local set only: with no grant found it is empty,
 ///    and the boundary refuses at its grant step with its intent and outcome records. The shared set
-///    is never handed to the boundary. Its refusal is `SummaryChanged`, or `NameRefused` when the
-///    digests were equal.
+///    is never handed to the boundary. A refused approval is `SummaryChanged`, or `NameRefused` when the
+///    digests were equal; the boundary's other refusals, an empty set's among them, are `Refused`.
 ///
 /// `publish_unguarded` is never referenced (`tests/sole_caller_scan.rs` asserts it crate-wide).
 pub fn export_with_progress(
