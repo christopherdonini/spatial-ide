@@ -314,7 +314,7 @@ export default function StudioLayout({
   };
   const attentionHasItems = ATTENTION_SLOT_IDS.some((id) => hasContent(slots[id]));
   const emptyInspectorText = !INSPECTOR_SLOT_IDS.some((id) => hasContent(slots[id])) ? (
-    <p className="inspector-empty">[P6 placeholder] Nothing to show until a dataset is on the map.</p>
+    <p className="inspector-empty">Nothing to show until a dataset is on the map.</p>
   ) : null;
 
   const cssVariables: CSSProperties & Record<`--${string}`, string> = {
@@ -371,7 +371,7 @@ export default function StudioLayout({
                 aria-keyshortcuts={ariaKeyShortcuts(entry.chord, platform)}
                 onClick={() => runAction(entry.id)}
               >
-                {`[P6 placeholder] ${entry.label} (${shortcutLabel(entry.chord, platform)})`}
+                {`${entry.label} (${shortcutLabel(entry.chord, platform)})`}
               </button>
             );
           })}
@@ -383,9 +383,9 @@ export default function StudioLayout({
         {slots["region.layers"]}
         {layersRow !== null && <LayersRow pathDisplay={layersRow.pathDisplay} onZoomToLayer={() => runAction("layer.zoomToLayer")} />}
       </aside>
-      {splitter("layers", "x", 1, sizes.layersWidth, "[P6 placeholder] Resize Layers")}
+      {splitter("layers", "x", 1, sizes.layersWidth, "Resize Layers")}
 
-      <section className="attention-strip" aria-label="[P6 placeholder] Attention" hidden={!attentionHasItems && attentionOthers === 0}>
+      <section className="attention-strip" aria-label="Attention" hidden={!attentionHasItems && attentionOthers === 0}>
         {ATTENTION_ITEMS.map((item) => (
           <Fragment key={item.id}>{slots[`attention.${item.id}`]}</Fragment>
         ))}
@@ -400,7 +400,7 @@ export default function StudioLayout({
         {slots["region.map"]}
       </main>
 
-      {splitter("inspector", "x", -1, sizes.inspectorWidth, "[P6 placeholder] Resize Inspector")}
+      {splitter("inspector", "x", -1, sizes.inspectorWidth, "Resize Inspector")}
       <aside id={REGION_ID.inspector} ref={regionRefs.inspector} className="region-inspector" aria-label={regionLabel("inspector")} hidden={!state.inspector.open}>
         <TabList
           label={regionLabel("inspector")}
@@ -445,7 +445,7 @@ export default function StudioLayout({
         ))}
       </aside>
 
-      {splitter("activity", "y", -1, sizes.activityHeight, "[P6 placeholder] Resize Activity")}
+      {splitter("activity", "y", -1, sizes.activityHeight, "Resize Activity")}
       <section id={REGION_ID.activity} ref={regionRefs.activity} className="region-activity" aria-label={regionLabel("activity")} hidden={!state.activity.open}>
         <TabList
           label={regionLabel("activity")}
