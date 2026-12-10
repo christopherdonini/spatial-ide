@@ -1696,3 +1696,18 @@ Read the last amendment first.
 7. **Then,** by item 7 of the ruling: the worker merges main in. The reviewer reads both narrowly, with the host tests and the three mutations run, the new sentences of F-1 and the three comments clause by clause, and the posture in so many words at the new head. The architect does not read again. After it the turn goes on as Amendment 21 item 2 has it, with these lines in §7's count.
 
 Read the last amendment first.
+
+## Amendment 23 — 2026-12-10 — the custodian's: a declaration before code on the findings of the reviewer's narrow read, with no class: two pairs of comment words, and a 45th file (ADV-2026-12-10-19)
+
+*Written after the narrow read of abd8fd4d6a4e9188a3bd1b7b259cd4b528591b29 and before the commit of item 2 exists. Nothing above is edited.*
+
+1. **The read.** The commit of Amendment 22 (05da6e576b0ac54541b0b137c0e5d8809d8be248) and main merged in (abd8fd4d) hold (`state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-row-s-5-and-main-merged-in-narrow-read-reviewer.md`). It is the narrow read that Amendment 22 item 7 asks for. It has two findings, F-1 and F-2, both on comment words. The advisor ruled on them (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-19-identity-route-two-comment-pairs-a-45th-file-and-the-order-to-the-merge.md`).
+2. **One worker commit,** with two pairs and nothing else. The bytes are those of the findings in the read, which items 1 and 2 of the ruling accept as given.
+   - **F-1,** `frontends/shell/src/admission/AdmissionPanel.tsx`, the comment of the condition of Amendment 22 item 3: `engine.crs_assertion_conflict` gives no form, whatever came before.
+   - **F-2,** `frontends/shell/src/admission/formatRefusal.ts`, in `refusalGuidance`, the comment at the case for `engine.identity_ordinal_partitioned_unsupported`: a form already offered stays, and when that happens.
+3. **The 45th file.** `formatRefusal.ts` was not among the piece's 44. The comment is main's. The condition of Amendment 22 adds a second way to reach what it leaves out, so its correction goes with the piece (item 2 of the ruling, which also says how the advisor reads the human's rule of 2026-11-23 on files that held branches change).
+4. **What does not change:** no code line, no test and no text that the app shows. The commit changes comment lines only: one added and one removed in the first file, six added and one removed in the second.
+5. **`KNOWN-LIMITATIONS.md` item 3 stays** (item 3 of the ruling).
+6. **Then,** by item 4 of the ruling: no read follows the commit, and the advisor compares both pairs by script at the merge check. E-1's series runs once at that head. Then come the closing amendment with §7's count at that head, the pull request and the merge request.
+
+Read the last amendment first.
