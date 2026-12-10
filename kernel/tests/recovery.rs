@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-//! **The recovery offer, Part 1** (`governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md`
+//! **The recovery offer, Parts 1 and 2** (`governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md`
 //! §4's K-C rows as Amendments 2 to 10 leave them), from the real shape: a real `SkpHost`,
 //! `StepRecorder` and `Projects` on one scratch store, a record left by a run that ended without
 //! `end_session` (its recorder is dropped, which frees the lock as a crash does), and each command

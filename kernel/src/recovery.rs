@@ -20,7 +20,8 @@
 //!   nothing. A listing at an open clears the project's record that holds nothing its project file
 //!   lacks, and the twin search, which `recover_session` and `discard_recoverable` run for a
 //!   project's record too, removes its `unsaved-` twins: that search skips no record by name, probes
-//!   each one, and so leaves any record a live run holds, this run's included.
+//!   each of the first 256 `unsaved-` records whose `locations.json` matches, and so leaves any
+//!   record a live run holds, this run's included.
 //! - **No reply carries a path, but for an engine refusal's own message.** The data's place is
 //!   read from `locations.json`, and only its last name crosses, cut and marked as
 //!   `open_project`'s `not_found` is. A refused open at Recover keeps the engine's message
@@ -69,7 +70,7 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 /// run's probes never meet one another's lock and read it as another run's. A twin search probes, so
 /// it runs under it too. `list_recoverable` takes it before the state lock and holds it until its
 /// own locks are released, a clear and its twin search among them; `discard_recoverable` takes it
-/// before its reservation and holds it through its removals. `recover_session` takes it before its
+/// before its reservation and keeps it through file removals. `recover_session` takes it before its
 /// reservation and lets it go before an open (an `unsaved-` record's) or, for a project's record,
 /// which starts no open, after step 4a's twin search and before the cut. The order is always the
 /// gate, then the state lock; it is never held across an open, and it touches no lock of another
@@ -428,8 +429,8 @@ fn clear_folder(dir: &Path) -> Option<Judged> {
 }
 
 /// A record's two files removed while `file`, its history's handle, holds the lock (H2); then the
-/// handle is dropped and the folder removed. A removal that fails stops the rest and is ignored, as
-/// `end_session`'s are, so a record is never left with its history gone and its places kept.
+/// handle is dropped and the folder removed. A removal that fails is ignored, as `end_session`'s
+/// are, and stops the rest, so a record is never left with its places gone and its history kept.
 fn remove_record(dir: &Path, file: File) {
     let gone = |name: &str| match std::fs::remove_file(dir.join(name)) {
         Ok(()) => true,
@@ -1447,9 +1448,12 @@ mod tests {
     /// gate, or when the call's thread does not reach the gate within this bound.
     const SEEN_WITHIN: Duration = Duration::from_secs(10);
 
-    /// How long K-C51 looks for the gate to be let go while the call waits at a lock the test holds:
-    /// a call that lets it go does so at once, and a call that holds it never does, so the wait runs
-    /// out only for a call that holds it.
+    /// How long K-C51 looks for the failure while the call waits at a lock the test holds. The
+    /// failure is the gate let go too early: the look finds it not taken by `gate_is_taken` and
+    /// then, in that order, finds the folder of one of the two twins still there. A correct build
+    /// lets the gate go only after `remove_twins` has returned, so it never gives those two
+    /// findings together, however the threads fall. The look ends when it finds the gate not taken,
+    /// and runs the whole of `HELD_FOR` only while the call holds the gate.
     const HELD_FOR: Duration = Duration::from_secs(2);
 
     fn gate_is_taken() -> bool {
@@ -1586,13 +1590,20 @@ mod tests {
     /// project's, its open is the reopen of that project and holds no record, and the store holds two
     /// twins of it (the copy, and the folder of the record the recorder held, whose handle the test
     /// drops). The test lets the call get past its reservation, then holds the state lock, which the
-    /// call next takes at its first check of the open, before step 4a: the call waits there. The gate
-    /// is then taken by the call, and the test looks for it free for as long as `HELD_FOR`. When the
-    /// test lets the call go on, the twins are removed and the record is adopted.
+    /// call next takes at its first check of the open, before step 4a: the call waits there. The
+    /// test then looks, for as long as `HELD_FOR`, for the gate let go too early: it finds the gate
+    /// not taken and then, in that order, finds the folder of one of the two twins still there.
+    /// When the test lets the call go on, the twins are removed and the record is adopted.
+    ///
+    /// The green does not depend on how the threads fall: a correct build lets the gate go only
+    /// after `remove_twins` has returned, and by then both twins' folders are removed, as the last
+    /// assertion requires, so the two findings never hold together. The red is not certain: under
+    /// M-K51 the test fails when its thread takes the state lock before the call's check of the
+    /// open, and the call's thread lets the gate go within `HELD_FOR`.
     ///
     /// Mutation (M-K51): the gate let go before step 4a, as at 3989179e. Expected failure: this test,
-    /// at its first assertion, at each run: the call lets the gate go before it waits, so the test
-    /// finds it free. The look is a try-lock that either finds the gate free or does not.
+    /// at its first assertion: the call lets the gate go before it waits, so the test finds it not
+    /// taken and a twin's folder still there.
     #[test]
     fn recover_runs_a_projects_twin_search_only_under_the_gate() {
         let _one = lock(&ONE_AT_A_TIME);
@@ -1616,7 +1627,7 @@ mod tests {
 
         let recorder = &r.recorder;
         let (record, dataset) = (hex.clone(), Some(r.handle.clone()));
-        let (freed, reply) = std::thread::scope(|scope| {
+        let (early, reply) = std::thread::scope(|scope| {
             let reply = scope.spawn(move || {
                 let (skp, cancel_key) = (SKP_VERSION.to_string(), "recover".to_string());
                 recorder.recover_session(RecoverSessionRequest {
@@ -1637,17 +1648,21 @@ mod tests {
                 std::thread::yield_now();
             };
             let until = Instant::now() + HELD_FOR;
-            let mut freed = GATE.try_lock().is_ok();
-            while !freed && Instant::now() < until {
+            let early = loop {
+                if !gate_is_taken() {
+                    break copy.exists() || own.exists();
+                }
+                if Instant::now() >= until {
+                    break false;
+                }
                 std::thread::yield_now();
-                freed = GATE.try_lock().is_ok();
-            }
+            };
             drop(state);
-            (freed, reply.join().expect("the call ends"))
+            (early, reply.join().expect("the call ends"))
         });
         assert!(
-            !freed,
-            "the gate is held through step 4a, so it is not free while the call waits before it"
+            !early,
+            "the gate is held through step 4a, so it is not let go while a twin's folder is there"
         );
         reply.expect("recovered");
         assert!(!gate_is_taken(), "the gate is free once Recover returned");
