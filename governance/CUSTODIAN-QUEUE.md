@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `419cead815f93a16cf447e6db993169792b6f0c7794589871ed13b367d8b85db`) at `2026-12-10T10:58:15.578Z`.
+Generated from `PLAN.yaml` (sha256 `705f9fd0ee542f5d8fd259fd9ef87f4d989279a2f5253c5b335f89213d48fc3a`) at `2026-12-10T11:18:33.375Z`.
 
 ## 1. Next
 
@@ -11,6 +11,7 @@ Generated from `PLAN.yaml` (sha256 `419cead815f93a16cf447e6db993169792b6f0c77945
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
+- **p6-marks-studio-layout** — The six P6 marks of StudioLayout.tsx go, and a test compares the six strings (ADV-2026-12-10-20) (lane `shell`, order null, budget 30 min)
 - **recentre-stall-three-observations** — The re-centring stall report's three proposed observations (a timer around the layer build, deck's attribute-update counters, the render-trace layers line against the gap's edges), as one node behind the S1 fix (S3) (lane `shell`, order null, budget 90 min)
 - **shell-migration-milestone-5** — Shell migration, milestone 5 -- conditions, Problems and Jobs: one home for failures and running work (lane `shell`, order null, budget 0 min)
 - **shell-scale-display** — The scale display in the status bar: a bar of a round length in the CRS's unit, shown only for a metre dataset (milestone 3's OPEN-7, deferred) (lane `shell`, order null, budget 0 min)
