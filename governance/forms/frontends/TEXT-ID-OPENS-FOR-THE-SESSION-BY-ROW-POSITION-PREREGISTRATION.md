@@ -1386,3 +1386,37 @@ Nothing above is edited.
    - then E-1's series once at that head, the closing amendment, the pull request and the merge request.
 
 The ruling: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-26-text-id-the-confirming-reads-pairs-stand-one-test-and-the-order-with-three-additions.md`.
+
+## Amendment 38 — 2026-12-10 — the custodian's: the closing amendment at 13ef1a77, after Amendment 36; what Amendment 36 left out
+
+*References only. Nothing above is edited.*
+
+1. **Amendment 36 was written before the steps of Amendment 37** (ADV-2026-12-10-26 item 8). What it says of the head, the count and CI is true of aac98c7a. This amendment gives them at the final head, 13ef1a778b8b496f4624cf1d09a6dbd6560ac9bb.
+2. **The commits since aac98c7a7381588874d9500be9945b487f4674fb:**
+   - 6bc36d2fa63a256caa180f2f29f3a21a54d3fe2f: the eleven pairs and the test S-T10 (Amendment 37);
+   - 515431e8d9d4586a9ad0604e65ddc12c4f51313e: main at dd201a86 merged in, with the three resolutions of ADV-2026-12-10-28;
+   - 13ef1a778b8b496f4624cf1d09a6dbd6560ac9bb: three request literals in `frontends/shell/src/admission/RefusalBlock.test.tsx`. Main holds them at skp/0.15, and this piece's wire is skp/0.16. They are a commit of their own so that the merge commit can be checked against both sides by script (ADV-2026-12-10-28 item 5).
+3. **The size: class 8, with section 7 not edited.** By section 7's rule, counted by git:
+   - the three ranges of Amendment 36 item 1: 2764 lines;
+   - aac98c7a to 6bc36d2f: 8 files, 29 lines in and 11 out, 40 lines;
+   - 515431e8 to 13ef1a77: 1 file, 3 lines in and 3 out, 6 lines;
+   - not counted: the merges fc6d4b00, 00159bd8 and 515431e8.
+   - **In all:** 2810 lines against 2,150, 660 over; 85 distinct files against 84.
+4. **What ADV-2026-11-27-22 asks of the closing amendment and Amendment 36 left out:**
+   - **Item 8, D-b.** M-24b, in `frontends/shell/src/admission/admitDataset.test.ts`, is a mutation beside T-1 that section 4 does not list.
+   - **Item 6, class 2.** No skeleton commit exists. So section 4's "How red is read" and the first half of section 5's first prediction were not carried out. The mutations' reds do not show that a test was written before its code, and this form does not say so.
+   - **Item 11.** The reviewer's three departures, accepted as disclosed in `state/consults/gates/2026-11-27-text-id-opens-for-the-session-by-row-position-build-gate-reviewer-read-part.md`, "My own departures": a stray file made and removed at once; a hold call that began with another command before its `cd`; the test log polled in place of waiting for the notice.
+   - **Item 7.** The merge fc6d4b0098a08bc554f7f3ce15a1aa89564925cb has one resolved line, the comment under item 3 of `KNOWN-LIMITATIONS.md`.
+5. **N-3 is read and left** (ADV-2026-12-10-26 item 6). The reviewer's reason: the list of `admission` records claims, a file's own `id` is not a claim, and the user learns of the change by the refusal, the summary line and the line on what differs.
+6. **N-4 is answered by PR 371** at its turn, and no node is proposed (Amendment 37 item 8).
+7. **The narrow read of 6bc36d2f, 515431e8 and 13ef1a77 holds,** and both gates' verdicts carry forward: `state/consults/gates/2026-12-10-text-id-opens-for-the-session-by-row-position-the-words-and-main-merged-in-narrow-read-reviewer.md`, sha256 d0da73f9d6a3ac0f2137cbfc42c3bd5c0b3f3f9aa087ca62a58024df9b14de89.
+8. **E-1's series at the final head:** the first start was a VOID, the app not built within the launcher's attach wait (`state/consults/gates/2026-12-10-text-id-opens-for-the-session-by-row-position-series-of-e-1-at-13ef1a77-tester-report.md`). Under ADV-2026-12-10-33 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-33-text-id-e-1-a-void-not-a-failure-a-warm-up-build-first-then-the-suites-own-start-once.md`) a warm-up build came first, and then the suite's own start once: exit 0, and each of its 13 steps printed PASS, CANCELOPEN′ among them (`state/consults/gates/2026-12-10-text-id-opens-for-the-session-by-row-position-series-of-e-1-at-13ef1a77-warm-up-and-second-start-tester-report.md`, sha256 da5d97051eea47ffaad7fcadd53aafaa9615500d506b541723833b3948784a7d). The suite's launch rebuilt the app once more although the overlay's bytes were unchanged; that is main's launcher (ADV-2026-12-10-33 item 7), and nothing of this piece changes for it.
+9. **CI at the final head,** by its push runs, read by gh at 2026-12-10T21:03:20Z:
+   - Governance CI — plan, queue, site: run 48606694148, success
+   - Ported notices: run 48606693895, success
+   - Product CI — Rust workspace: run 48606694488, success
+   - Product CI — shell: run 48606694165, success
+   - Rust fmt: run 48606694261, success
+10. **C1, ADV-2026-11-27-22 item 4:** that item has main not hold the gap unrecorded: at text-id's merge check either PR 369 is ready to merge directly behind it, or the advisor rules a sentence of `KNOWN-LIMITATIONS.md` first (paraphrase). At this amendment PR 369 is not yet ready: its worker is taking this head in and applying the 21 ruled pairs (ADV-2026-12-10-32 items 7 and 8), and its narrow read and its two runs at the port follow. The choice is the advisor's, at the merge check.
+11. **CONFLICT′ until PR 369 merges** (ADV-2026-12-10-32 item 6, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-32-pr-369-the-correction-pairs-stand-x1-in-c1-text-ids-head-merged-in-now-on-four-conditions.md`), in the ruling's words, verbatim: from text-id's merge until this piece's, CONFLICT′ reads its guidance line from the whole page while the Console is expanded, so a Console row could satisfy that one check if the panel showed no line; PR 369 closes it.
+12. **Next:** the pull request and the merge request to the advisor.
