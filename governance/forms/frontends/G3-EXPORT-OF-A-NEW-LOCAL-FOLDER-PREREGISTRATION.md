@@ -1172,3 +1172,15 @@ Row R7's test passes a digest that is not the summary's, so that under the row's
 12. Not taken (ADV-2026-12-07-16 items 3, 4, 5 and 9, paraphrase): the pairs of N-2, N-3 and N-4; the reviewer's nits on row R1's folder, row E-FILTERED′'s mutation and §9's cargo command. The worker names the folder and the mutation in the tests' recorded-mutation comments, and the build gates read them there.
 
 13. What follows (ADV-2026-12-07-16 items 10 and 11, paraphrase): the reviewer alone reads this amendment narrowly, before the code; the architect does not read again. If the reviewer's read holds, the code starts at once, on the held branch the custodian names under the human's rule of 2026-11-23 as ADV-2026-12-06-39 item 7 reads it, or on main if no held branch changes one of the piece's files. The merge, not the code, waits for the human's answer to ADV-2026-12-07-12.
+
+### Amendment 3 — 2026-12-10 — the custodian's: the commit the code starts from (ADV-2026-12-07-19 item 5; ADV-2026-12-10-02 item 5)
+
+*Appended before the first code commit of the piece. Nothing above is edited.*
+
+1. **The starting commit** is 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65, the head of PR 365 (branch `cut/colour-by-refill-keeps-the-view`) after its merge of main and its README words. ADV-2026-12-07-19 item 5 (`state/directives/2026-12-07-advisor-ruling-adv-2026-12-07-19-pr-370-part-2s-words-drafted-by-lead-data-g3s-workflow-comment-untouched-g3-after-pr-365s-merge-in-and-pr-365s-way.md`) asks that the header name it; the header is not edited, so this line names it.
+2. **The branch** is `cut/g3-export-of-a-new-local-folder`. If the branch of PR 365 gains a later commit before it merges, this branch takes it in by a merge (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-02-pr-365-the-reviewers-words-land-e-rk1-joins-the-series-and-g3-starts-from-the-words-commit.md`, item 5).
+3. **The code comes in two phases** on that branch: the kernel and the shell host first, then the page, the suites and the documents. §7 counts both together, and the gates read both together.
+
+Read the last amendment first.
+
+Nothing above is edited.

@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `7e25362822ebdb78fb91fcae48023e26e5dec524669aef7af26d382d2c5bec41`) at `2026-12-10T01:06:57.866Z`.
+Generated from `PLAN.yaml` (sha256 `73c09100e25e879276871b54936f05321b41b065ecd3c4c2e898d76352e292a1`) at `2026-12-10T01:21:45.227Z`.
 
 ## 1. Next
 
@@ -163,6 +163,8 @@ Generated from `PLAN.yaml` (sha256 `7e25362822ebdb78fb91fcae48023e26e5dec524669a
 - **kernel-save-crash-tested-at-one-moment-only** — One moment of a save is crash-tested (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
 - **main-t-d-comment-mutation-clause** — Main's T-D comment: the untrue mutation clause corrected in the reviewer's words (ADV-2026-12-06-21 item 5) (phase `prototype`) — never queued until placed
 - **g3-export-of-a-new-local-folder** — G3, the export flow: the export of a new local folder (ADV-2026-12-06-11; placed by ADV-2026-12-06-34 item 4) (phase `prototype`) — never queued until placed
+- **reopened-project-starts-from-its-saved-filter** — A reopened project starts from the filter its file holds, so that a save of it writes its saved-here mark (ADV-2026-12-10-03 item 10) (phase `prototype`) — never queued until placed
+- **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

@@ -4941,3 +4941,70 @@ New:
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 82 — 2026-12-10 — the custodian's, written after the piece's outcomes were seen: Part 2's words as the advisor's rulings of 2026-12-10 leave them (KNOWN-LIMITATIONS items 43, 70 and 76, the operator Part, Part AD's sentence, the ADR-036 note)
+
+*Written after the piece's outcomes were seen, and before the commit that lands the words. The head is 5c1ad536a71e1035434a44ab977f9ea33d491c65. Byte copies and references; nothing above is edited.*
+
+1. **The rulings.** ADV-2026-12-10-01 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-01-pr-370-part-2s-words-the-new-items-bullets-the-operator-parts-body-drafted-first-and-the-order.md`), ADV-2026-12-10-03 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-03-pr-370-the-operator-parts-eight-points-words-changed-for-two-cases-and-a-kernel-piece-after-it.md`) and ADV-2026-12-10-04 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-04-pr-370-the-operator-part-lands-with-twelve-replacements-and-a-tester-tries-its-start-lines.md`), on ADV-2026-11-23-39 (`state/directives/2026-11-23-advisor-ruling-adv-2026-11-23-39-the-recovery-offers-strings-r-s1-to-r-s12-and-known-limitations-items-43-70-and-the-new-item-worded.md`) and ADV-2026-11-23-38 item 8 (`state/directives/2026-11-23-advisor-ruling-adv-2026-11-23-38-the-recovery-offers-seven-points-after-attempt-7-as-the-gate-recommends-k-c34-a-second-mutation-the-adr-036-notes-words.md`). The words below are the advisor's under the delegation of 2026-11-13, not the human's. Each is copied by script from the filed rulings, with the number 76 and the letter AI filled in.
+
+2. **Item 43, its title** (ADV-2026-11-23-39 item 3, unchanged):
+
+````text
+**43. A crash leaves the session's filter and style changes on this machine, and the app offers them back later.**
+````
+
+3. **Item 43, its sentence on a crash** (ADV-2026-12-10-03 item 2, which replaces the one of ADV-2026-11-23-39 item 3; only `for a saved project` differs):
+
+````text
+If the app crashes or is ended from outside, the file stays. The app offers it back the next time it starts or, when the session had saved a project, when that project is next opened; items 70 and 76 say when it does not. Discard removes it, and until you answer, it stays.
+````
+
+4. **Item 70, whole** (ADV-2026-11-23-39 item 4, with the three last sentences of ADV-2026-12-10-03 item 9):
+
+````text
+70. **A project's session history that an earlier run left is offered back when the project is opened again only if it holds changes that were not saved.**
+    When a project is saved, the session history of that open is kept under the project's own identity in the `sessions` folder of item 43. If the app crashes, that folder stays. Opening the project in a later run reads it. If it holds changes that were not saved, the app offers them back, with Recover and Discard. If it holds none, the app clears it at that open, with no question: the save it records wrote its changes to the project file. While the offer is unanswered, or while another window of the app holds that history, the later run's steps go to a record of their own, and a save of the project shows the line that the session history holds no saved-here mark for the save. A history from which nothing can be recovered, or that a later version of the app made, is listed with Discard only. A project opened again in the run that saved it continues that run's history for the project, when it has one, and makes no file of its own. A project that was saved with a filter and is opened again in a later run shows the same line when it is changed and saved there, until a filter is applied or cleared in that run: that run's history holds no step that applied the project's filter. If the app crashes after such a save, the next open of the project offers the changes as not saved, although the project file holds them. Neither Recover nor Discard then changes the project file.
+````
+
+5. **The new item, 76, whole:**
+
+````text
+76. **After a crash the app offers a session's changes back, but not everything is restored and not every session is listed at once.**
+    - Recovering restores the filter the session applied and each style value it set. The filter comes back in the filter editor as one clause, not as the clauses it was made of, and the map view is not restored.
+    - At a start, a session that never saved whose data cannot be found or read can only be discarded, and no re-link is offered. The changes of a session that had saved a project are offered when that project has been opened, on the data that open found, also when the file was chosen where it is now, as item 73 says.
+    - A project that was opened in a later run of the app and then changed, with no save of it in that run, counts as a session that never saved. Its changes are offered at a start, under the data file's name. Recover there opens the data file and not the project, and brings back only the changes made after the project was opened; the filter and style the project file holds do not come with them. The project file is not changed.
+    - A project's offered changes can be recovered only right after the project is opened, before any change is made, and only when they were recorded for the data the project now opens. After a change, Recover is refused and says so, and the offer comes again when the project is next opened. If it is refused with those words right after an open, before any change is made, the changes can only be discarded.
+    - A start examines at most 64 unsaved sessions and lists those it can offer; the others are examined at a later start, as examined ones are recovered or discarded, or leave as the bullets below say.
+    - A session whose changes were moved into a saved project's session history, as after a crash during a save, is not listed at a start. It is offered as that project's when the project is next opened, and it is removed when that project's history is recovered, discarded or cleared. Until then it takes one of the 64 places.
+    - A session that never saved is not listed at a start, and the start says that more are kept, while another window of the app holds a saved project's session history made from the same data at the same place, while the app cannot read one of the saved projects' session histories that could hold it, or while more than 256 saved projects' session histories are kept on this computer. Each such session also takes one of the 64 places. A saved project's session history with no change after its last save leaves when that project is next opened. One with changes after it leaves when its offer there is answered, as item 70 says.
+    - When more than 256 sessions that never saved are kept, when another window of the app is listing its sessions at that moment, or when the session it was moved from cannot be locked or read, a saved project's session history that is recovered, discarded or cleared may leave behind that session. It is then listed at a later start, and holds only changes the project's history held.
+    - When the app cannot get the list of changes it could offer, it shows no offer and says nothing, and the changes stay on this computer. If the list was refused, the session log has one line for it; after any other failure it has none.
+    - If Recover at a start has opened a session's data and the app is then refused when it reads what that data holds, the refusal is shown and the data is closed again. The entry stays in the list, but in that run Recover and Discard on it only say that the changes can no longer be read, and a normal close of the app removes the changes with no question.
+````
+
+   Where its ten bullets come from: 1 to 3, ADV-2026-12-10-03 items 3 to 5; 4, ADV-2026-12-10-01 item 5; 5 to 8, the fourth to seventh of ADV-2026-11-23-39 item 5, unchanged; 9 and 10, ADV-2026-12-10-01 item 6. ADV-2026-12-10-03 replaces items 3, 4 and 7 of ADV-2026-12-10-01.
+
+6. **Why its first bullets differ from ADV-2026-11-23-39 item 5** (paraphrase of the rulings):
+   - The first: a recorded filter step holds the combined filter and no clause, so the filter comes back as one clause; and what comes back is what the session itself set.
+   - The second: at a project's open, an offered record is listed as found with no look at the data, so Discard alone is right only at a start, for a session that never saved.
+   - The bullet after it is new: a project opened in a later run, changed and lost to a crash before a save there is offered at a start as a session that never saved.
+   - The one after that, the third of ADV-2026-11-23-39: Recover is also refused right after an open when the changes were recorded for other data, as the words of R-S10 now say.
+
+7. **The operator Part is Part AI.** Its body is the fence of section 1 of `state/drafts/2026-12-10-b2-piece-1c-step-3-recovery-offer-operator-part-redraft-to-adv-2026-12-10-03-lead-data.md` with the replacements of ADV-2026-12-10-04 items 2 to 7, made by script, each Old found once: 14924 bytes, sha256 484d0c26e5606db9a74f9cf8d8c44a360540e1496d4d53070f0613d1859d4f48. Its rows AI1 to AI6 are OP-R1 to OP-R5 and OP6 of §9; AI7 and AI8 are added by ADV-2026-12-10-03 items 15 and 16. The row AI4 names OP-R4 by its id alone, so the label of ADV-2026-12-10-01 item 13 stands in no row; it is that OP-R4 is run at a start, for a session that never saved.
+
+8. **Part AD's sentence** `OP6 joins this Part with step 3.` becomes (ADV-2026-12-10-01 item 15):
+
+````text
+OP6 is run in Part AI, the recovery offer's Part, and not in this one.
+````
+
+9. **The ADR-036 note** lands as ADV-2026-11-23-38 item 8 and Amendment 13 item 4 give it, with the date of its commit.
+
+10. **A fault the words name and this piece does not correct:** the last three sentences of item 70. It is on main already, and the PLAN node `reopened-project-starts-from-its-saved-filter` corrects it next (ADV-2026-12-10-03 item 10). The case of the third bullet of item 76 has the node `reopened-project-lost-before-a-save-is-offered-as-that-project`.
+
+11. **The order:** this amendment; one words commit, with the comments of the three items by its worker (ADV-2026-12-10-01 items 10 and 18); then each gate reads once (its item 19). A tester tries the start, the crash line and the restart of Part AI before the human runs it; that does not hold the commit (ADV-2026-12-10-04 item 8).
+
+Read the last amendment first.
+
+Nothing above is edited.
