@@ -758,8 +758,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   });
 
   // RECORDED MUTATION for "RCV2": drop the reset of the view box at an admission (`viewBox.set(null)` in `handleAdmitted`, App.tsx). Expected failure: Current view is enabled for B.
-  // OBSERVED AT 304ba2495dc7d4792ee9e104e146dfbc84b0a4b4: FAILED -- "RCV2: a reopen empties the view box: Current view is disabled again, and a prepare is refused with no call": AssertionError: B's canvas has reported nothing: expected false to be true.
-  // The same mutation also failed RB-DRAWN. Reverted after observing.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RCV2: a reopen empties the view box: Current view is disabled again, and a summary is refused with no call": AssertionError: B's canvas has reported nothing: expected false to be true // Object.is equality. Reverted after observing.
   it("RCV2: a reopen empties the view box: Current view is disabled again, and a summary is refused with no call", async () => {
     await open("C:/data/a.parquet");
     await inAct(() => props().onViewportChanged(box(0, 0, 100, 100)));
@@ -840,8 +839,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   });
 
   // RECORDED MUTATION for "RB7": in `PublishPanel.tsx`'s `scopeRefusal` skip the check (`const check: ScopeCheck = { ok: true }`). Expected failure: the host call after the filter changed.
-  // OBSERVED AT 3dc687a11445a931a4fee46ca4ef8cb0e8ee8888: FAILED -- "RB7: an export whose filter changed since its prepare is refused and never sent; with its scope unchanged it is sent": AssertionError: the host was not called:
-  // expected [ [ 'at_1', 'bundle' ] ] to deeply equal [] (the same mutation also failed RB7-hook, below). Reverted after observing.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB7: an export whose filter changed since its summary was shown is refused and never sent; with its scope unchanged it is sent": AssertionError: the host was not called: expected [ [ …(5) ] ] to deeply equal []. Reverted after observing.
   it("RB7: an export whose filter changed since its summary was shown is refused and never sent; with its scope unchanged it is sent", async () => {
     await open("C:/data/a.parquet");
     await applyFilter("zone = 'residential'"); // the filter is active before the summary is taken, so a second predicate leaves the summary's key as it was
@@ -869,8 +867,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   });
 
   // RECORDED MUTATION for "RB7-hook" (a row beyond the table; section 2.5: the publishExportWithDestination dev hook goes through the same staged-scope check): in `runExportWithDestination` (PublishPanel.tsx) skip the check (`const refusal = null;`). Expected failure: the host call.
-  // OBSERVED AT 3dc687a11445a931a4fee46ca4ef8cb0e8ee8888: FAILED -- "RB7-hook: the publishExecute dev hook is refused by the same staged-scope path": AssertionError: the host was not called: expected [ [ 'at_1', 'bundle' ] ] to deeply equal [].
-  // RB7 alone passed with this mutation. Reverted after observing.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB7-hook: the publishExportWithDestination dev hook is refused by the same staged-scope path": AssertionError: the host was not called: expected [ [ …(6) ] ] to deeply equal []. Reverted after observing. The mutation was run with -t "RB7-hook" only.
   it("RB7-hook: the publishExportWithDestination dev hook is refused by the same staged-scope path", async () => {
     await open("C:/data/a.parquet");
     await applyFilter("zone = 'residential'");
@@ -886,8 +883,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   });
 
   // RECORDED MUTATION for "RB8": in App.tsx pass the selection to the panel (`filterActive={activeFilter !== null || selection.size > 0}`). Expected failure: the second export's arguments.
-  // OBSERVED AT 3dc687a11445a931a4fee46ca4ef8cb0e8ee8888: FAILED -- "RB8: an export is prepared with the same arguments with and without a selection, and says the selection is not used": AssertionError: the prepare with a selection equals the
-  // prepare without: the fourth argument was true where false was expected. Reverted after observing.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB8: an export is sent with the same arguments with and without a selection, and says the selection is not used": AssertionError: the export with a selection equals the export without: expected [ …(5) ] to deeply equal [ …(5) ]. Reverted after observing.
   it("RB8: an export is sent with the same arguments with and without a selection, and says the selection is not used", async () => {
     const sentence = "[P6 placeholder] The selection is not used. The export covers the row scope chosen above.";
     await open("C:/data/a.parquet");
@@ -967,10 +963,9 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     expect(q(".late-cancel-statement"), "no statement after Keep exporting").toBeNull();
   });
 
-  // RECORDED MUTATION for "RB12b": in `handleAdmitted` (App.tsx) release every standing export consumer (`dispatch({ type: "consumer.released", resource, consumer })` for each run), as releasing it when the old panel goes would.
+  // RECORDED MUTATION for "RB12b": in `handleExportRunning` (App.tsx) remove the line that acquires the export's consumer (`dispatch({ type: "consumer.acquired", resource, consumer: id });`), so nothing holds the old handle open for the run.
   // Expected failure: the old handle is closed before the run's outcome.
-  // OBSERVED AT aa25137f91bf4b35f71de5f1e42e9b646c86989a: FAILED -- "RB12b: Cancel the export and go on cancels once, opens once, and closes the old handle once, only after the run's outcome": AssertionError: the old handle stays open while the export runs: expected 1 to be +0.
-  // The same mutation also failed RB12d, at "(i) the old handle is not closed before the outcome". Reverted after observing.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB12b: Cancel the export and go on cancels once, opens once, and closes the old handle once, only after the run's outcome": AssertionError: the old handle stays open while the export runs: expected 1 to be +0 // Object.is equality. Reverted after observing.
   it("RB12b: Cancel the export and go on cancels once, opens once, and closes the old handle once, only after the run's outcome", async () => {
     await open("C:/data/a.parquet");
     const run = await startExport();
@@ -1107,17 +1102,13 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
 
   // RECORDED MUTATION for "RB12g" (a row beyond the table; the reviewer's C1, gate 1 of PR 217): in `answerOpenAsk` (App.tsx) iterate the ask's runs only (`for (const run of ask.runs)`).
   // Expected failure: the cancels list, which lacks the execute's key.
-  // OBSERVED AT b258dff0620ea5e46a6a53856b8c70d4c0ce8781: FAILED -- "RB12g: Cancel the export and go on cancels an execute that started after the ask appeared, once, and the statement follows its outcome": AssertionError: the prepare's key and the execute's key,
-  // once each: expected [ Array(1) ] to deeply equal [ …(2) ]. Reverted after observing.
-  // AT f64418bcc7eee2d0f418bd59f8c00c9554f2c04b (PR 217 gate 3) this mutation survives (28 of 28 pass): since d245975c a run reported while the ask stands is added to the ask's runs, so they hold every run the choice acts on. With that line also removed, RB12g fails as observed above.
+  // AT f64418bcc7eee2d0f418bd59f8c00c9554f2c04b (PR 217 gate 3) this mutation survives (28 of 28 pass): since d245975c a run reported while the ask stands is added to the ask's runs, so they hold every run the choice acts on. With that line also removed, RB12g fails as observed below. AT c8810488412f344d42b8afdaba216fcc8058c02e the re-pointed RB12g also passes with it (1 of 1, run by name).
   // RECORDED MUTATION for "RB12g" pass 3 (the reviewer's C1-R, gate 2 of PR 217): in `handleExportRunning` (App.tsx) remove the line that adds the run to the standing ask (`if (askRef.current !== null) askRef.current = { ...askRef.current, runs: [...askRef.current.runs, run] };`).
   // Expected failure: pass 3's statement is null, because the execute ended before the choice and is in neither the ask's runs nor the runs standing.
-  // OBSERVED AT d245975c9511a6336bea4867c3b15c4d4e833a04: FAILED -- "RB12g: Cancel the export and go on cancels an execute that started after the ask appeared, once, and the statement follows its outcome": AssertionError: pass 3: decided at the choice, the statement names the bundle
-  // the finished execute gave: expected null to be 'C:/out/g3'. The file's other 27 tests passed. Reverted after observing.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB12g: Cancel the export and go on cancels an export that started after the ask appeared, once, and the statement follows its outcome": AssertionError: pass 3: decided at the choice, the statement names the bundle the finished export gave: expected null to be 'C:/out/g3'. Reverted after observing.
   // RECORDED MUTATION for "RB12g" pass 4 (the reviewer's C1, gate 3 of PR 217): in `answerOpenAsk` (App.tsx) replace the append at the choice with a single slot (`setLateCancel((shown) => [...shown, finished]);` becomes `setLateCancel([finished]);`).
   // Expected failure: pass 4's statement paths, which hold the second bundle only.
-  // OBSERVED AT 41f270b4896642e3c6a05dd61397cb0b48409481: FAILED -- "RB12g: Cancel the export and go on cancels an execute that started after the ask appeared, once, and the statement follows its outcome": AssertionError: pass 4: one statement for each bundle,
-  // in the order decided: expected [ 'C:/out/second' ] to deeply equal [ 'C:/out/first', 'C:/out/second' ]. The file's other 27 tests passed, RB12d among them. Reverted after observing.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB12g: Cancel the export and go on cancels an export that started after the ask appeared, once, and the statement follows its outcome": AssertionError: pass 4: one statement for each bundle, in the order decided: expected [ 'C:/out/second' ] to deeply equal [ 'C:/out/first', 'C:/out/second' ]. Reverted after observing.
   it("RB12g: Cancel the export and go on cancels an export that started after the ask appeared, once, and the statement follows its outcome", async () => {
     const statement = () => text(".late-cancel-path");
     /** The ask appears over a first export run; that run ends as a dismissed picker; a second export starts, so that a run is reported while the ask stands; then the choice is made. */
@@ -1196,6 +1187,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   });
 
   // RECORDED MUTATION for "P9": in `askSummary` (PublishPanel.tsx) report the summary call as a run (`onExportRunning({ cancel: () => publishCancel(prepareCancelKey(datasetHandle)), ended: settled })`). Expected failure: the ask shows over a pending summary call.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P9: a summary call reports no run; an export call that is still pending does": AssertionError: a pending summary call is no run, so no ask: expected <div …(3)><p …(1)></p>. Reverted after observing.
   it("P9: a summary call reports no run; an export call that is still pending does", async () => {
     await open("C:/data/a.parquet");
     // A summary call is still pending when the open starts: no run stands, and nothing asks.

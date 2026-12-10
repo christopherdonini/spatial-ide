@@ -322,9 +322,8 @@ describe("App: the command bar (milestone 3, PR A), through the real App", () =>
     expect(q(".open-during-export-ask"), "the second open stands at the ask").not.toBeNull();
   });
 
-  // RECORDED MUTATION for "RC9": in PublishPanel.tsx make `reveal()` also call `handleExportClick()` (the panel's click handler). Expected failure: the export count.
-  // OBSERVED AT 6f83d5377e3592760d0286b82f45415b11c278ee: FAILED -- "RC9: /export opens the Inspector and its Layer tab, expands Export and focuses .publish-open, and publishExport is not called":
-  //   AssertionError: nothing is exported: expected 1 to be +0. Reverted after observing.
+  // RECORDED MUTATION for "RC9": in PublishPanel.tsx the effect that focuses the Export button also clicks it (`root?.querySelector<HTMLButtonElement>(".publish-open:not(:disabled)")?.click();` after the `?.focus();`). Expected failure: the export count.
+  // AT c8810488412f344d42b8afdaba216fcc8058c02e this mutation survives: "RC9: /export opens the Inspector and its Layer tab, expands Export and focuses .publish-open, and publishExport is not called" passed (1 of 1, run by name).
   it("RC9: /export opens the Inspector and its Layer tab, expands Export and focuses .publish-open, and publishExport is not called", async () => {
     await open("C:/data/a.parquet");
     press(window, "i", { ctrlKey: true });

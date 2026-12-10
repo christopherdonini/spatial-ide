@@ -498,12 +498,14 @@ describe("the rendered publish controls (MF3)", () => {
   });
 
   // RECORDED MUTATION for "P1": `disabled` loses its `summary === null` term. Expected failure: the button is enabled with no summary shown.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P1: the Export button is disabled until the summary is shown": AssertionError: expected '<button type="button" class="publish-…' to contain 'disabled'. Reverted after observing.
   it("P1: the Export button is disabled until the summary is shown", () => {
     expect(exportButton(renderControls({ kind: "idle" }))).toContain("disabled");
     expect(exportButton(renderControls({ kind: "idle" }, currentAnswer()))).not.toContain("disabled");
   });
 
   // RECORDED MUTATION for "P2": the class line is rendered above Details (outside the `details` element). Expected failure: the class line is not inside Details.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P2: the class line renders inside Details, and the plain words outside": AssertionError: expected '<details class="publish-details"><sum…' to contain 'publish-static-bundle — class 3 — irr…'. Reverted after observing.
   it("P2: the class line renders inside Details, and the plain words outside", () => {
     const html = renderControls({ kind: "idle" }, currentAnswer());
     const details = html.match(/<details[\s\S]*?<\/details>/)?.[0] ?? "";
@@ -519,6 +521,7 @@ describe("the rendered publish controls (MF3)", () => {
   });
 
   // RECORDED MUTATION for "P5": `PublishControls` renders `<input className="publish-dialog-phrase">`. Expected failure: the phrase input is found.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P5: no element publish-dialog-phrase, no typed input and no expiry sentence render in any state": AssertionError: idle: expected '<div class="publish-controls"><p clas…' not to contain 'publish-dialog-phrase'. Reverted after observing.
   it("P5: no element publish-dialog-phrase, no typed input and no expiry sentence render in any state", () => {
     const states: PublishPanelState[] = [
       { kind: "idle" },
@@ -540,6 +543,7 @@ describe("the rendered publish controls (MF3)", () => {
   });
 
   // RECORDED MUTATION for "P6": the audit path's row is omitted from the success view. Expected failure: the audit path is not found.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P6: the success view's Details carry the style hash, the grantor, the source hash, the folder and the audit path": AssertionError: expected '<details class="publish-details" open…' to contain 'C:\audit\bundle.audit.jsonl'. Reverted after observing.
   it("P6: the success view's Details carry the style hash, the grantor, the source hash, the folder and the audit path", () => {
     const html = renderControls({ kind: "succeeded", outcome: SUCCESS, summary: SUMMARY });
     const details = html.match(/<details[\s\S]*?<\/details>/)?.[0] ?? "";
@@ -553,6 +557,7 @@ describe("the rendered publish controls (MF3)", () => {
   });
 
   // RECORDED MUTATION for "P7": `summaryInputsKey` leaves out the scope's box (the key is built from `scope.kind`). Expected failure: the earlier summary is shown under a moved map.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P7: a summary of an earlier state never enables Export -- the keys differ in each input, the view box alone among them": AssertionError: the view box alone (Current view): expected '<div class="publish-controls"><p clas…' not to contain 'row scope: the whole file'. Reverted after observing.
   it("P7: a summary of an earlier state never enables Export -- the keys differ in each input, the view box alone among them", () => {
     const box = (xmax: number): SummaryInputs => ({ ...WHOLE_INPUTS, scope: { kind: "viewport-bbox", bbox: { xmin: 0, ymin: 0, xmax, ymax: 10 } } });
     const shownKey = summaryInputsKey(box(10));
@@ -645,6 +650,7 @@ describe("the mounted panel", () => {
   const notice = () => q(".publish-notice")?.textContent;
 
   // RECORDED MUTATION for "P3": the panel calls `publishExport` again when the outcome is `name-taken`. Expected failure: `publishExport` was called twice.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P3: after NameTaken, publishExport was called exactly once and S-6 is shown": AssertionError: expected "vi.fn()" to be called 1 times, but got 2 times. Reverted after observing.
   it("P3: after NameTaken, publishExport was called exactly once and S-6 is shown", async () => {
     await exportWith({ status: "name-taken" });
     expect(host.export).toHaveBeenCalledTimes(1);
@@ -652,7 +658,8 @@ describe("the mounted panel", () => {
     expect(q(".admission-refusal")).toBeNull();
   });
 
-  // RECORDED MUTATION for "P4": the `summary-changed` state is settled through `RefusalBlock` with the host's message. Expected failure: S-8 is not shown.
+  // RECORDED MUTATION for "P4": the `summary-changed` state is settled through `RefusalBlock` (`{ kind: "refused", refusal: formatPublishRefusal("not exported") }`). Expected failure: S-8 is not shown.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P4: after SummaryChanged, publishExport was called exactly once and S-8 is shown, not the generic refusal block": AssertionError: expected undefined to be '[P6 placeholder] Not exported: what w…'. Reverted after observing.
   it("P4: after SummaryChanged, publishExport was called exactly once and S-8 is shown, not the generic refusal block", async () => {
     await exportWith({ status: "summary-changed" });
     expect(host.export).toHaveBeenCalledTimes(1);
@@ -663,6 +670,7 @@ describe("the mounted panel", () => {
   });
 
   // RECORDED MUTATION for "P8": `name-refused` is settled as `summary-changed`. Expected failure: the notice reads S-8.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P8: after NameRefused, publishExport was called exactly once and S-23 is shown, not S-8": AssertionError: expected '[P6 placeholder] Not exported: what w…' to be '[P6 placeholder] Not exported: the fo…'. Reverted after observing.
   it("P8: after NameRefused, publishExport was called exactly once and S-23 is shown, not S-8", async () => {
     await exportWith({ status: "name-refused" });
     expect(host.export).toHaveBeenCalledTimes(1);

@@ -2375,6 +2375,8 @@ mod tests {
     /// sees them. An export of an unpinned dataset through `run_export` emits the pin phase carrying
     /// the host-made key and the bytes hashed, then the publish phases carrying the same key and no
     /// bytes: every event under one key, the one the page's Cancel computes.
+    // MUTATION: M-T1.
+    // Observed over 5857fa847db85ea15b1142a02f8e6d835aa5e09f, observed by the worker of part A, applied alone, this one test run by exact name: in `run_export`, `attempt_id: pin_key.clone()` replaced by `attempt_id: String::new()`. It failed by name at its assertion "every event, pin and publish phases alike, carries the export's key": the pin event showed `attempt_id: ""`. Reverted.
     #[test]
     fn the_pin_events_of_an_export_carry_the_export_key_and_the_bytes() {
         let (_guard, d, _log) = logged_workspace("pin-events-key");
@@ -2437,6 +2439,10 @@ mod tests {
     /// F8, the shown form of the two paths in `Success`: the destination and the audit log are resolved
     /// with the verbatim prefix on Windows (`\\?\C:\...`), which the page must never show
     /// (`display_path`). Both paths are the shown form and both name something that exists.
+    // MUTATION: M-T2a.
+    // Observed over 5857fa847db85ea15b1142a02f8e6d835aa5e09f, observed by the worker of part A, applied alone, this one test run by exact name: in the `Ok(outcome)` arm of `export_with_progress`, `bundle_path: display_path(&outcome.bundle_path)` replaced by `bundle_path: outcome.bundle_path.display().to_string()`. It failed by name at its check that a shown path has no verbatim prefix, with the message "bundle_path is shown with the verbatim prefix" and the path, which began with the prefix. Reverted.
+    // MUTATION: M-T2b.
+    // Observed over 5857fa847db85ea15b1142a02f8e6d835aa5e09f, observed by the worker of part A, applied alone, this one test run by exact name: `let audit_path = display_path(audit.path());` replaced by `let audit_path = audit.path().display().to_string();`. It failed by name at the same check, with the message "audit_path is shown with the verbatim prefix" and the path, which began with the prefix: the audit log's path is verbatim as the kernel gives it. Reverted.
     #[test]
     fn the_success_paths_are_in_the_shown_form() {
         let (_guard, d, _log) = logged_workspace("shown-form");
@@ -2465,6 +2471,14 @@ mod tests {
     /// byte, the class line as the kernel's three words (`OPERATION`, `OPERATION_CLASS`,
     /// `REVERSIBILITY_CLASS`), and the grantor as the principal the grant is minted for (kind, then
     /// id: here the operating-system user, set for this test), and the success repeats the grantor.
+    // MUTATION: M-T3a.
+    // Observed over 5857fa847db85ea15b1142a02f8e6d835aa5e09f, observed by the worker of part A, applied alone, this one test run by exact name: `PLAIN_CLASS_WORDS` loses the word "yourself" (`the folder yourself, but` becomes `the folder, but`). It failed by name at its `class_words` equality: left "...delete the folder, but...", right "...delete the folder yourself, but...". Reverted.
+    // MUTATION: M-T3b.
+    // Observed over 5857fa847db85ea15b1142a02f8e6d835aa5e09f, observed by the worker of part A, applied alone, this one test run by exact name: in `compose_summary`, the last two format arguments of the class line, `OPERATION_CLASS` and `REVERSIBILITY_CLASS`, swapped. It failed by name at its `class_line` equality: left "publish-static-bundle — class irreversible — 3", right "publish-static-bundle — class 3 — irreversible". Reverted.
+    // MUTATION: M-T3c.
+    // Observed over 5857fa847db85ea15b1142a02f8e6d835aa5e09f, observed by the worker of part A, applied alone, this one test run by exact name: in `compose_summary`, `grantor: format!("{} {}", principal.kind.as_str(), principal.id)` replaced by `grantor: principal.id.clone()`. It failed by name at the summary's `grantor` equality: left "tester-g3", right "os-user tester-g3". Reverted.
+    // MUTATION: M-T3d.
+    // Observed over 5857fa847db85ea15b1142a02f8e6d835aa5e09f, observed by the worker of part A, applied alone, this one test run by exact name: in the `Success` arm of `export_with_progress`, the same replacement, `grantor: principal.id.clone()`. It failed by name at the success's `grantor` equality, "the success names the same grantor": left "tester-g3", right "os-user tester-g3". Reverted.
     #[test]
     fn the_summary_and_the_success_carry_the_class_words_the_class_line_and_the_grantor() {
         let (_guard, d, _log) = logged_workspace("summary-values");

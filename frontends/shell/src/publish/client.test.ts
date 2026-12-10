@@ -29,6 +29,8 @@ import {
  */
 const BBOX_SCOPE = { kind: "viewport-bbox" as const, bbox: { xmin: 1, ymin: 2, xmax: 3, ymax: 4 } };
 
+// RECORDED MUTATION for "C1": `filterActive` is left out of the invoke arguments of `publishSummary` (client.ts). Expected failure: the toEqual on the arguments.
+// OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "publishSummary request shape (C1) > sends exactly datasetHandle/styleDoc/scope/filterActive, as camelCase invoke args": AssertionError: expected { datasetHandle: 'ds_x', …(2) } to deeply equal { datasetHandle: 'ds_x', …(3) }. Reverted after observing.
 describe("publishSummary request shape (C1)", () => {
   beforeEach(() => {
     invokeMock.mockReset().mockResolvedValue({ status: "refused", message: "m" });
@@ -45,6 +47,8 @@ describe("publishSummary request shape (C1)", () => {
   });
 });
 
+// RECORDED MUTATION for "C2": a `destination: ""` key is added to the invoke arguments of `publishExport` (client.ts). Expected failure: the toEqual on the arguments.
+// OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "publishExport request shape (C2) > sends the four inputs and the digest, and no typed value and no destination key (exact key set)": AssertionError: expected { datasetHandle: 'ds_x', …(5) } to deeply equal { datasetHandle: 'ds_x', …(4) }. Reverted after observing.
 describe("publishExport request shape (C2)", () => {
   beforeEach(() => {
     invokeMock.mockReset().mockResolvedValue({ status: "picker-cancelled" });
