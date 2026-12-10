@@ -411,7 +411,7 @@ pub const LEASE_ACQUIRED: &str = "lease_acquired";
 /// both would have conflated.
 pub const PRODUCER_STARTED: &str = "producer_started";
 /// The SQL statement was prepared (`conn.prepare()` returned). **This is not "planning" in the
-/// query-planner sense** — the file path is a bound parameter (`FROM read_parquet(?)`), so DuckDB
+/// query-planner sense** — the file path is a bound parameter (`FROM read_parquet(?, hive_partitioning = 0)`), so DuckDB
 /// cannot open the file, read its footer, or plan the scan at this point; it does not yet know
 /// which file. What `conn.prepare()` costs here is settled by [`SPAN_STATEMENT_PREPARE`], not
 /// assumed.

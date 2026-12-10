@@ -918,3 +918,44 @@ it("a_retry_after_a_question_or_a_not_found_reply_does_not_carry_the_choice", ()
   // A first call's options (nothing given yet) read as nulls.
   expect(reopenRetryOptions({}, { answer: "copy" })).toStrictEqual({ reopen: { answer: "copy", relink: null } });
 });
+
+// S-5 (Amendment 22 item 4; ADV-2026-12-10-16 item 3). `engine.query` starts no family of its own. The identity form stays after a declaration from the offer is refused with it; a plain open of the same file, and a declaration from idle, show no form.
+// RECORDED MUTATIONS for "a declaration from the offer that is refused with a code of no family keeps the identity form": M-S5a, the whole condition removed from the refused arm of `runAdmitPath`, fails at (i); M-S5b, its declaration clause removed, fails at (ii); M-S5c, its `resume` clause removed, fails at (iii).
+// OBSERVED 2026-12-10 on the uncommitted tree over 50a6b0f50830ad44d533fed6d8acec914b11f45e, M-S5a: FAILED -- "a declaration from the offer that is refused with a code of no family keeps the identity form": AssertionError: (i) family: expected null to be 'identity' // Object.is equality. Reverted after observing.
+// OBSERVED 2026-12-10 on the uncommitted tree over 50a6b0f50830ad44d533fed6d8acec914b11f45e, M-S5b: FAILED -- "a declaration from the offer that is refused with a code of no family keeps the identity form": AssertionError: (ii) family: expected 'identity' to be null. Reverted after observing.
+// OBSERVED 2026-12-10 on the uncommitted tree over 50a6b0f50830ad44d533fed6d8acec914b11f45e, M-S5c: FAILED -- "a declaration from the offer that is refused with a code of no family keeps the identity form": AssertionError: (iii) family: expected 'identity' to be null. Reverted after observing.
+it("a declaration from the offer that is refused with a code of no family keeps the identity form", async () => {
+  const assertion = { identifier: "EPSG:2056", definition_json: "{}" };
+  const identity = { column: "parcel_key" };
+  const sessionTier = { kind: "admitted", admitted: { ...admittedFixture(), describe: sessionDescribe() } };
+  const refusedQuery = { kind: "refused", refusal: refusal("engine.query") };
+
+  // (i) a declaration from the offer of a session-tier admission under a CRS assertion: the identity form, with the assertion and the declaration.
+  const declared = depsFor(vi.fn().mockResolvedValueOnce(sessionTier).mockResolvedValueOnce(refusedQuery));
+  await runAdmitPath(U1_PATH, { crsAssertion: assertion }, declared.deps);
+  const offer = identityDeclarationOffer(declared.harness.state, U1_HANDLE);
+  expect(offer, "the offer").not.toBeNull();
+  if (offer === null) return;
+  const declaration = declarationOptions(offer, identity);
+  await runAdmitPath(offer.path, declaration, declared.deps);
+  expect(declared.harness.state.kind, "(i)").toBe("refused");
+  if (declared.harness.state.kind === "refused") {
+    expect(declared.harness.state.formFamily, "(i) family").toBe("identity");
+    expect(declared.harness.state.options, "(i) options").toEqual({ crsAssertion: assertion, identity });
+  }
+
+  // (ii) a plain open of the same file from that admission holds `resume` and carries no declaration: no form.
+  const plain = depsFor(vi.fn().mockResolvedValueOnce(sessionTier).mockResolvedValueOnce(refusedQuery));
+  await runAdmitPath(U1_PATH, {}, plain.deps);
+  const reopening = runAdmitPath(U1_PATH, {}, plain.deps);
+  expect(plain.harness.state, "(ii) in flight").toMatchObject({ kind: "opening", resume: { kind: "admitted" } });
+  await reopening;
+  expect(plain.harness.state.kind, "(ii)").toBe("refused");
+  if (plain.harness.state.kind === "refused") expect(plain.harness.state.formFamily, "(ii) family").toBeNull();
+
+  // (iii) the same declaration run from idle: no admission is held, so no form.
+  const fromIdle = depsFor(vi.fn().mockResolvedValueOnce(refusedQuery));
+  await runAdmitPath(U1_PATH, declaration, fromIdle.deps);
+  expect(fromIdle.harness.state.kind, "(iii)").toBe("refused");
+  if (fromIdle.harness.state.kind === "refused") expect(fromIdle.harness.state.formFamily, "(iii) family").toBeNull();
+});

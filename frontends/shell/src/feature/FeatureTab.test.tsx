@@ -131,7 +131,7 @@ describe("FeatureTab", () => {
     expect(line({ kind: "feature", pick: PICK_B, keptPinned: PICK_A })).toBe(
       "[P6 placeholder] Last click: id 77. The pinned feature, id 42, stays inspected."
     );
-    expect(line({ kind: "nothing" })).toBe("[P6 placeholder] Last click: no feature there.");
+    expect(line({ kind: "nothing" })).toBe("Last click: no feature there.");
     expect(line({ kind: "below-pick-resolution" })).toBe(HOVER_BELOW_RESOLUTION_TEXT);
     expect(line({ kind: "session-ended", reason: "source-changed" })).toBe(sessionEndedText("source-changed"));
   });
@@ -165,8 +165,8 @@ describe("FeatureTab", () => {
     expect(q(".feature-in-view-not-drawn")).toBeNull();
     mount({ counts: COUNTS_FIVE });
     expect(text(".feature-selected")).toBe("Selected, ignoring filter: 5");
-    expect(text(".feature-outside-view")).toBe("[P6 placeholder] Outside the view: 2");
-    expect(text(".feature-in-view-not-drawn")).toBe("[P6 placeholder] In the view, not drawn: 1");
+    expect(text(".feature-outside-view")).toBe("Outside the view: 2");
+    expect(text(".feature-in-view-not-drawn")).toBe("In the view, not drawn: 1");
     expect(container.textContent).not.toMatch(/excluded|filter reason/i);
   });
 
@@ -190,7 +190,7 @@ describe("FeatureTab", () => {
   //   AssertionError: expected '[P6 placeholder] Zoom to selection ac…' to be '[P6 placeholder] Zoom to selection ac…' // Object.is equality. Reverted after observing.
   it("states Zoom to selection's scope in the plan's words", () => {
     mount({ counts: COUNTS_FIVE });
-    expect(text(".feature-scope")).toBe("[P6 placeholder] Zoom to selection acts on: Selected, ignoring filter");
+    expect(text(".feature-scope")).toBe("Zoom to selection acts on: Selected, ignoring filter");
   });
 
   // RECORDED MUTATION for "the notice": in FeatureTab.tsx swap the two reasons' words in `noticeText`. Expected failure: a source change reads as an open.
@@ -203,13 +203,13 @@ describe("FeatureTab", () => {
     };
     expect(notice(null)).toBeNull();
     expect(notice({ kind: "ended", reason: "source-changed", dropped: 5 })).toBe(
-      "[P6 placeholder] The selection ended: 5 selected features were dropped, because the source file changed."
+      "The selection ended: 5 selected features were dropped, because the source file changed."
     );
     expect(notice({ kind: "ended", reason: "reopened", dropped: 1 })).toBe(
-      "[P6 placeholder] The selection ended: 1 selected feature was dropped, because a dataset was opened."
+      "The selection ended: 1 selected feature was dropped, because a dataset was opened."
     );
     expect(notice({ kind: "refused", refusal: { code: "selection.ceiling", max: 10000, attempted: 10001 } })).toBe(
-      "[P6 placeholder] The selection holds at most 10000 features: this one was not added."
+      "The selection holds at most 10000 features: this one was not added."
     );
     mount({ notice: { kind: "ended", reason: "reopened", dropped: 1 } });
     expect(q(".feature-notice")?.getAttribute("role")).toBe("status");
@@ -221,7 +221,7 @@ describe("FeatureTab", () => {
   it("the notice and the last-click line name each end reason in their own words", () => {
     mount({ notice: { kind: "ended", reason: "coverage-lost", dropped: 2 }, lastClick: { kind: "session-ended", reason: "coverage-lost" } });
     expect(text(".feature-notice"), "the coverage-lost notice").toBe(
-      "[P6 placeholder] The selection ended: 2 selected features were dropped, because the source watch lost coverage of the file."
+      "The selection ended: 2 selected features were dropped, because the source watch lost coverage of the file."
     );
     expect(text(".feature-last-click-session-ended"), "the coverage-lost last-click line against sessionEndedText").toBe(sessionEndedText("coverage-lost"));
     expect(text(".feature-last-click-session-ended"), "the coverage-lost last-click line names the lost watch").toContain("lost coverage");

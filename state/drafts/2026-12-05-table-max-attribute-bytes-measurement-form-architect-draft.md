@@ -1,0 +1,542 @@
+*The architect's draft of the full form for the PLAN node `table-max-attribute-bytes-measurement`, drafted read only in a detached checkout at main `087fc4c675dc810e1a70dbb743b874f08df738dd` (ADV-2026-12-05-07). Filed by the custodian from the agent's final message, with the harness's two-space indent removed; the agent wrote no file. The final message was first received before 2026-12-05T04:29:06Z; the custodian asked for it again whole, because a context limit cut short the first copy saved, and saved the copy resent with nothing changed. At the custodian's request, for a record-form reason (a filed record does not carry the human's name), the agent then revised one span of its §4: the two licence header lines at the head of the code block, and the blank line after them, gave way to one sentence placed before the block; it said no other sentence becomes untrue. The revision was received before 2026-12-05T04:36:03Z (date -u, the hold note) and is applied below by script; nothing else is changed. Its run, by the facts script (ADV-2026-11-26-02): records from 2026-12-05T04:16:53.123Z to 2026-12-05T04:35:33.422Z, 70 on claude-opus-5-5; Read, Grep, Glob only, and no call naming the custodian's live checkout. The form is committed from the fenced block below, byte for byte, as `governance/forms/frontends/TABLE-MAX-ATTRIBUTE-BYTES-MEASUREMENT-PREREGISTRATION.md`.*
+
+---
+
+TMAB FORM DRAFT: governance/forms/frontends/TABLE-MAX-ATTRIBUTE-BYTES-MEASUREMENT-PREREGISTRATION.md; LINES: about 215 (test file about 207 added; tableConstants.ts 6 added, 2 removed); OPEN POINTS: none
+
+Read at main 087fc4c675dc810e1a70dbb743b874f08df738dd in D:/wt/read-1205f. Nothing was run. Every figure below is either read from the code or labelled as a prediction.
+
+**On item 5:** an instrument that needs no setting change exists. It reads, as data, the byte lengths of the buffers `TableSource` keeps. It reads them from the real private fields by bracket access, as the tile form's tests do. A heap or RSS reading would need a garbage collection first, and so `--expose-gc` or a V8 flag. That is a runner setting, so the form declares it out and takes no such reading.
+
+**One note for the advisor, not an open point:** the source comment of `KNOWN-LIMITATIONS.md` item 54 says the constant is "declared, not measured" and names this node. The ruling's item 5 leaves that file untouched. The comment words I draft for the constant keep "not measured in the app", so the two stay consistent. Whether the item 54 comment changes later is the advisor's matter.
+
+**Facts of point 1, each with its place**
+- **The constant and its derivation.** `TABLE_MAX_ATTRIBUTE_BYTES = 67_108_864` is in `frontends/shell/src/table/tableConstants.ts`. Its doc derives it: 1,000 rows (`TABLE_MAX_ROWS`) x 32 columns (`ATTRIBUTE_PROJECTION_MAX`) x about 2 KiB a value, which is 67,108,864 / 32,000 = 2,097 bytes. The file's header doc names ADR-010 rule 6.
+- **The comment that names the node.** In the same doc, the sentence "The node table-max-attribute-bytes-measurement measures it, before any performance claim."
+- **What is counted, and where.**
+  - Each batch's `attributes.bytes` (`BatchAttributes` in `canvas/decodeBatch.ts`) is `data.byteLength`. `data` is the Arrow IPC stream copy that `copyAttributes` makes with `tableToIPC(table.select([...projection]), "stream")`.
+  - `TableSource.add` (`table/tableSource.ts`) adds it to the private `held` before a batch is added. A null block counts 0.
+  - Not counted: each block's `ids` (its own `BigUint64Array(n)` in `decodeBatch`), the private `idSet`, the snapshot's copied `ids` Set, and the parse cache in `attributes/values.ts` (`tables` WeakMap, `tableOf`).
+- **What happens at the ceiling.** In `TableSource.add`, `if (this.held + bytes > TABLE_MAX_ATTRIBUTE_BYTES) {` decides; a total equal to the ceiling is within. The batch is not added, the handle is cleared, the stream is cancelled, and the phase becomes "stopped". `tableLine`'s "stopped" case shows the stopped line ("past 64 MiB"). `resultIsComplete` is false for a stopped result.
+- **Every place the ceiling is named.**
+  - `tableConstants.ts`: the doc and the export.
+  - `tableSource.ts`: the import, the class doc ("The held bytes"), the check in `add`, and the stopped line in `tableLine` (the figure "64 MiB").
+  - `tableSource.test.ts`: test "PC-U13" (the import, `k`, the stopped-line text, `toBe(64 * 1024 * 1024)`).
+  - `KNOWN-LIMITATIONS.md` item 54: its text (67,108,864 bytes (64 MiB), twice) and its source comment (the constant, "declared, not measured", the node).
+  - `style/categoryCases.ts` names only the phase "stopped". `canvas/limits.ts` and `decodeBatch.ts`'s doc name another ceiling, `RESIDENT_ATTRIBUTE_MAX_BYTES`.
+
+**The form's text**
+
+````markdown
+# shell: the table's attribute ceiling `TABLE_MAX_ATTRIBUTE_BYTES`, measured in the shell's test runner: what `TableSource` keeps on declared inputs up to the ceiling, beside the sum its check counts; full form, both gates
+
+*File: `governance/forms/frontends/TABLE-MAX-ATTRIBUTE-BYTES-MEASUREMENT-PREREGISTRATION.md`. PLAN node `table-max-attribute-bytes-measurement`.*
+*Drafted by the architect (claude-opus-5-5) on the custodian's brief, read only, in a detached checkout at main 087fc4c675dc810e1a70dbb743b874f08df738dd. The custodian commits it as its own commit, on main, before any code, and sets the node's `gate` to this path.*
+*Append-only once committed. Self-references are by section, amendment and item, never by line. An amendment made after any outcome has been seen says so in its first line.*
+
+**Authority.** The advisor's ruling ADV-2026-12-05-07 (`state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-07-the-table-ceiling-measurement-goes-next-s3-full-form-both-gates-slice-budgets-placed-behind-it-prepared-only.md`), made under the human's delegation of 2026-11-13. It is not the human's words. This form carries out its items 2 to 5 for this piece. Its item 6 is another piece. Paraphrase of items 2 to 5: S3; the full form with both gates; the question, the instrument and its limits, nothing timed, and the predictions with what a result outside them means, all settled before any run; no change to a dependency, the lockfile, a package script, a test-runner setting, the constant, the check or a shown line; no `docs/08` row and no performance claim; `KNOWN-LIMITATIONS.md` unchanged; the comment words at the constant go to the advisor before the build; every run inside a shared hold, the `scripts/plan` checks among them, each with a bound; the form says where each script check runs.
+**Origin.** The human's direction of 2026-10-24, item 2 (`state/directives/2026-10-24-sort-window-a-both-gates-pr-c-table-ceiling-approved-covering-case-open-a-to-f-kl-item-51-line-probe-branch.md`). Paraphrase: the value was approved as a declared, unmeasured ceiling, with its derivation at the constant, and a measurement is a later node, before any performance claim.
+**Class.** Full form, both gates (the ruling's item 3). No five-line form is committed for it (round 25, item 2 (e)). The piece adds no product behaviour. Its test file alone passes §21c's 150 lines (`governance/AUTONOMY.md` §21c).
+
+## §0. Disclosure
+
+- Reasoned from the code at 087fc4c6. Nothing has been run for this form. Each cite is by file and symbol. When the dispatch base differs, the tree at the dispatch base is authoritative, and I1 checks it.
+- **F1. The constant.** `TABLE_MAX_ATTRIBUTE_BYTES = 67_108_864` (`frontends/shell/src/table/tableConstants.ts`). The file's header doc names "ADR-010 rule 6: capacity ceilings are declared, not discovered" (verbatim, byte-copied, a sub-line span). The constant's doc states the derivation and names this node. Its two lines, verbatim, byte-copied at 087fc4c6, are the text §2 item 4 replaces:
+  ```ts
+   * 64 MiB, declared, not measured: 1,000 rows (TABLE_MAX_ROWS) x 32 columns (ATTRIBUTE_PROJECTION_MAX) x about 2 KiB a value
+   * (67,108,864 / 32,000 = 2,097 bytes). The node table-max-attribute-bytes-measurement measures it, before any performance claim.
+  ```
+  `ATTRIBUTE_PROJECTION_MAX` is 32 (`attributes/projection.ts`).
+- **F2. What the check counts.**
+  - `BatchAttributes.bytes` is `data.byteLength` (`canvas/decodeBatch.ts`).
+  - `data` is the copy that `copyAttributes` makes of the projected columns, as an Arrow IPC stream, with `tableToIPC(table.select([...projection]), "stream")`. So schema, framing, offsets and validity count.
+  - `TableSource.add` (`table/tableSource.ts`) decodes each batch through `decodeBatch` and adds its `bytes` to the private field `held`. A null block counts 0.
+- **F3. What the source keeps and does not count.**
+  - The private `blocks` hold, for each added batch, `ids` and `attributes`. `ids` is its own `BigUint64Array` of 8 bytes a row (`decodeBatch`'s `new BigUint64Array(n)`). The geometry is walked and dropped.
+  - Also kept: the private `idSet` (a `Set<bigint>`) and the current snapshot's `ids` (a copy of it).
+  - Once a row is read, `readRow` (`attributes/values.ts`) caches the parse `tableFromIPC(block.data)` in a module-private `WeakMap` (`tables`, `tableOf`). Its doc calls the parse a view over the copy.
+  - None of these is in `held`.
+- **F4. At the ceiling.**
+  - In `add`, `if (this.held + bytes > TABLE_MAX_ATTRIBUTE_BYTES) {` (verbatim, byte-copied, without its indentation). A total equal to the ceiling is within.
+  - Past it: the batch is not added; the handle is cleared; the stream is cancelled through `cancelHandle`; the phase becomes `"stopped"`. No later batch of that stream is added, because the handle no longer matches.
+  - `tableLine`'s `"stopped"` case returns, verbatim, byte-copied:
+    ```ts
+    `[P6 placeholder] The table stopped adding features: the next ones returned would have taken its attribute data past 64 MiB. Showing the first ${n} features returned, in no declared order; more may pass the filter.`
+    ```
+  - `resultIsComplete` is false for a stopped result.
+- **F5. Every place the ceiling is named** (a search for the constant's name, "64 MiB", "67,108,864", "67_108_864" and the node's name, under `frontends/shell/src` and in `KNOWN-LIMITATIONS.md`):
+  - `tableConstants.ts`: the doc and the export.
+  - `tableSource.ts`: the import, the class doc ("The held bytes"), the check in `add`, and the stopped line (the figure only).
+  - `tableSource.test.ts`: "PC-U13" (the import, `k`, the stopped-line text, and `expect(TABLE_MAX_ATTRIBUTE_BYTES).toBe(64 * 1024 * 1024)`).
+  - `KNOWN-LIMITATIONS.md` item 54: its text names 67,108,864 bytes (64 MiB). Its source comment names the constant as "declared, not measured" and names this node.
+  - `style/categoryCases.ts` names only the phase `"stopped"`. `canvas/limits.ts` and `decodeBatch.ts`'s doc name another ceiling, `RESIDENT_ATTRIBUTE_MAX_BYTES`.
+- **F6. The runner.**
+  - `frontends/shell/vitest.config.ts`: `environment: "jsdom"`; it includes `src/**/*.test.ts` and `src/**/*.test.tsx`. It passes no Node flag.
+  - `package.json`: `test` is `vitest run`, after a `pretest` build. No script passes `--expose-gc` or any V8 flag. `vitest` is `^5.0.1`; `apache-arrow` is `^21.2.0`.
+  - `tsconfig.json` includes `src`, with `strict` and `noUnusedLocals`, so `npm run typecheck` reads the new test file.
+  - `tableSource.test.ts` mocks only the transport (`skp/client`'s `viewportQuery` and `cancel`, `dataPlaneAttach`, `startStream`, `logSessionEvent`), and its batches are `testUtils/attributeBatchIpc.ts`'s. That helper's doc says it writes the engine's envelope shape (`engine/src/envelope.rs`, not read here).
+- **F7. CI.**
+  - `Product CI — shell` (`.github/workflows/product-ci-shell.yml`), job `shell`, on `windows-2022` with Node 24, runs `npm ci` and `npm run build` in `renderer/bundle-viewer`, then `npm ci` and `npm run verify` in `frontends/shell`. `verify` runs `test` among its steps.
+  - Governance CI (`.github/workflows/governance-ci.yml`) has path filters that name no TypeScript file under `frontends/`. It runs on main for this form's commit, because the form's file name matches `**/*PREREGISTRATION*.md`.
+- **F8. `docs/08`.** It holds the budgets and the benchmark matrix, "memory + VRAM" among the measured quantities, and the note that budget harnesses run on fixed reference hardware and not in CI. This piece adds no row and reads no budget.
+- **F9. The custodian's fact for the scope** (the custodian's, not read by the drafter). At this form's commit, the custodian records which branches with a commit main lacks change either file of §2 item 5. Any such branch is I9 before dispatch.
+
+## §1. May and may not claim
+
+- **May claim:**
+  1. In the shell's vitest runner (jsdom environment, Node 24, this machine and the CI job), on the three datasets of §3, each `TMAB-RECORD` figure as recorded: the phase, the rows and batches added, `held`, the byte lengths of the buffers `TableSource` keeps for those rows (the attribute copies' backing buffers and the id arrays), the id sets' sizes, and the bytes of a parse of each copy made by the same call `readRow` makes.
+  2. That the sum the check counts equals the kept blocks' `attributes.bytes` and is within the ceiling. TM-1 to TM-3 assert this, with M1.
+  3. Whether D1 and D2, the derivation's two readings at 100-row batches, fit under the ceiling as counted.
+- **May not claim:**
+  - any figure of the app's window, WebView2's memory, the process's heap or RSS, or a JS engine's allocator overhead: a figure read in the test runner is not a figure of the app's window;
+  - the bytes of JS objects (the `Block` objects, the two id Sets' entries, snapshots, `WeakMap` entries, strings made when a row is read);
+  - what the cached parse in `attributes/values.ts` holds: the record reads a parse by the same call on the same bytes, not the cached object;
+  - any duration or timed figure;
+  - a `docs/08` row, a performance claim, or a memory budget;
+  - that the engine's batches have the helper's shape or 100 rows, or that a real file's stop falls where D1's does;
+  - that the ceiling is right, or that it should move;
+  - anything about `RESIDENT_ATTRIBUTE_MAX_BYTES` or `CAPTURED_ROW_MAX_BYTES`;
+  - any platform beyond this machine's runner and the CI job.
+- **Posture, listed so that the gates can read it.** The three sentences are each gate's own, not this form's. Untouched:
+  - the constant's value and every other constant in `tableConstants.ts`;
+  - the check in `add`, `tableLine` and every line the table shows, `resultIsComplete`, and every member of `TableSource`;
+  - `decodeBatch.ts`, `attributes/values.ts`, `testUtils/attributeBatchIpc.ts` and `tableSource.test.ts`;
+  - the wire: `viewport_query` and `cancel`, `protocol/**`;
+  - `KNOWN-LIMITATIONS.md`, `docs/08`, `kernel/RESULTS.md` and `frontends/shell/RESULTS.md`;
+  - every dependency, `package.json` with its scripts, `package-lock.json`, `vitest.config.ts`, `tsconfig.json` and the workflows.
+  - No operation is added, and no ADR-006 class changes.
+- **Seams.** The test is written against the real `TableSource`, whose private `blocks`, `held` and `idSet` it reads by bracket access, as the tile form's tests read `issueEpoch`. It also uses the real `decodeBatch` and the real `attributeBatchIpc`, and mocks only the transport, as `tableSource.test.ts` does. No interface, option, callback, export or accessor is added.
+- **Operator-visible text:** none changes.
+
+## §2. The question, the instrument, the comment words and the scope
+
+1. **The question, sharpened** (the ruling's item 4, first point, gives the advisor's reading; paraphrase: what the table holds in fact at the ceiling of counted bytes, and how that stands to the counted figure). When a real `TableSource` is fed declared batches up to `TABLE_MAX_ATTRIBUTE_BYTES`, how many rows does it add, and how do the byte lengths of the buffers it keeps for them (the attribute copies' backing buffers, the id arrays, and a parse of each copy as `readRow` makes it), read in the shell's vitest runner, stand to the sum `held` that its check counts?
+   - **Why sharpened.** "Holds in fact" has two readings. One is the bytes of the buffers the source keeps, which this runner can read exactly. The other is the window's memory, which it cannot read. The sentence names the first, and §1 excludes the second. The derivation is stated in rows, columns and value size, so only a row count on the derivation's own input sets it against the counted figure. The sentence therefore asks for the rows added as well as the bytes.
+2. **The instrument.**
+   - **What it reads.** After a dataset is fed, the test reads, from the source's own objects:
+     - `held`, the check's sum;
+     - for each kept block: `attributes.bytes`; `attributes.data.buffer.byteLength`, each distinct buffer once; `ids.byteLength`; `ids.buffer.byteLength`, each distinct buffer once;
+     - the sizes of `idSet` and of the snapshot's `ids`;
+     - for each kept copy, `tableFromIPC(attributes.data)` walked over every column's values, offsets and validity views, each view's bytes summed as on the copy's buffer or as on another buffer (copied).
+   - **Runner and environment.** `vitest run` with the package's own config (jsdom), from `frontends/shell`, with no flag, setting or environment variable added.
+   - **Why it is true of what the table holds.** `blocks` is the storage `rowAt` reads, and `held` is the sum the check compares. A typed array's `buffer.byteLength` is the size of the backing store that the array keeps alive, whatever the engine. So the figures are the sizes of the buffers this source keeps on this input, read without sampling and without a collection.
+   - **What it cannot say.**
+     - It reads no heap and no process memory. A true heap figure needs a collection before each reading, which needs `--expose-gc` or a V8 flag, a runner setting that the ruling's item 5 excludes. So no such reading is taken.
+     - It cannot weigh JS objects, or the cached parse itself.
+     - Its batches are the helper's, at 100 rows each, not the engine's.
+     - A figure read in the test runner is not a figure of the app's window (§1).
+   - **Nothing timed.** No test reads a clock: no `performance`, `Date` or timer value is read or recorded. Vitest's own printed durations are not read. The runs' `date -u` stamps are run facts for the bound and the hold, not results, and no duration appears in the results. The per-test timeout of 120,000 ms in §4 is a bound in the test's own option, as "PC-U13" has 60,000, and is not a reading.
+3. **The comment words at the constant: to the advisor before the build** (the ruling's item 5). The two lines of F1 become:
+   ```ts
+    * 64 MiB, declared (ADR-010 rule 6), not measured in the app: 1,000 rows (TABLE_MAX_ROWS) x 32 columns (ATTRIBUTE_PROJECTION_MAX)
+    * x about 2 KiB a value (67,108,864 / 32,000 = 2,097 bytes). The node table-max-attribute-bytes-measurement recorded, in the
+    * shell's vitest runner on synthetic batches (`tableCeilingMeasurement.test.ts`), how many rows of three declared datasets are
+    * added under it and the bytes of the buffers the source keeps for those rows, beside the counted sum; the figures are in the
+    * Results amendment of governance/forms/frontends/TABLE-MAX-ATTRIBUTE-BYTES-MEASUREMENT-PREREGISTRATION.md. They are not figures
+    * of the app's window, and no performance claim rests on them.
+   ```
+   - **Each clause against the code at the head:**
+     - "declared (ADR-010 rule 6)" matches the file's header doc, and the value is untouched (§1).
+     - "not measured in the app": nothing in this piece runs the app.
+     - The derivation is unchanged in its words.
+     - "recorded, in the shell's vitest runner on synthetic batches (`tableCeilingMeasurement.test.ts`)": TM-1 to TM-3 in that file, fed by `attributeBatchIpc`.
+     - "how many rows of three declared datasets are added": `rows` in each record.
+     - "the bytes of the buffers the source keeps for those rows, beside the counted sum": `attributeBufferBytes`, `idBytes`, `idBufferBytes` and `held`.
+     - "the figures are in the Results amendment": true once the custodian has filed it on main before commit C (§6).
+     - The last sentence: §1.
+   - The words are not the human's. They are applied in commit C only after the advisor has read them, and the wrap is the worker's. The doc's following sentences, from "At the ceiling", are unchanged.
+4. **The order.** First this form on main. Then the advisor's reading of §2 item 3. Then the branch `cut/table-max-attribute-bytes-measurement`, cut from main.
+   - Commit T: the test file of §4, without its RECORDED MUTATION comments. Then §6's runs at T, and M1 observed at T.
+   - The worker's report. Then the custodian's Results amendment on main (§6).
+   - Commit C: the three RECORDED MUTATION comments, filled with T, and the comment words of item 3. Then §6's runs at C.
+   - Then the draft PR and both build gates.
+   - A result outside §5's predictions stops the work before C (§5).
+5. **Scope.**
+   - **Changed:**
+     - `frontends/shell/src/table/tableCeilingMeasurement.test.ts`, new: §4's text.
+     - `frontends/shell/src/table/tableConstants.ts`: item 3's two lines replaced, and nothing else.
+   - **Untouched, by name:** everything listed in §1's posture, and every other file.
+6. **Where the results are recorded.** In this form, in one amendment headed Results, appended by the custodian on main after T's runs.
+   - Its first line says that it is post-result.
+   - It carries the three `TMAB-RECORD` lines of T's first focused run, byte-copied by script from that run's log and marked so, with the log's sha256 and the commit id T.
+   - It carries the sha256 of the second run's log and of the CI log, if read, and whether their lines are byte-equal.
+   - It carries each prediction of §5, marked held or not held, by the figure that decides it.
+   - The logs are evidence, not Authority. It is not a `docs/08` row, nothing is written to `kernel/RESULTS.md` or `frontends/shell/RESULTS.md`, and it makes no performance claim. A finding that a row should follow goes to the advisor first (the ruling's item 5).
+
+## §3. Fixtures: the inputs, declared before any run
+
+None on disk, and no fixture is changed. Each dataset is ten batches built by `attributeBatchIpc`, which writes `id` (UInt64), a polygon geometry column and 32 attribute columns named `c00` to `c31`.
+- Each batch has 100 rows; the ids run from 1 to 1,000 in order.
+- The batches are fed in order to one `TableSource` with projection `c00` to `c31`, filter `null`, until it stops or all ten are added. A source that has not stopped is then sent `Completed`.
+- **D1, the derivation's per-value figure:** 32 utf8 columns; every value is the letter x repeated 2,097 times (2,097 ASCII bytes); no null.
+- **D2, "about 2 KiB" read as 2,048:** as D1, with values of 2,048 bytes.
+- **D3, mixed kinds:** by column index modulo 4, utf8 (the letter y repeated 64 times), int64 (the row index), float64 (the row index plus 0.5) and bool (whether the row index is even), so 8 of each. In every column, each row whose index within its batch ends in 9 is null.
+- **The batch that stops a source** is not kept by it. Its count is read from `decodeBatch` on the same bytes and recorded as `stopBatchBytes`.
+
+## §4. Tests and their mutation, declared before code
+
+- **Which is which.** Each of TM-1 to TM-3 does two things:
+  - It records: the `TMAB-RECORD` line, a pure recording. No figure in it is asserted, and it needs no mutation.
+  - It asserts the count's own behaviour: the run ended `"completed"` or `"stopped"`; `held` equals the kept blocks' summed `attributes.bytes`; and `held` is within the ceiling. These are tests of behaviour, and M1 guards them.
+- The worker may change only what `tsc` requires of the text below, and lists each such change in the PR body. A change to an assertion, a dataset or a recorded field stops the work (I2).
+- **M1**, observed at T by applying it, running the focused command once, and reverting it. In `add` (`tableSource.ts`), `this.held += bytes;` (verbatim) becomes `this.held += 0;`.
+  - Predicted: TM-1, TM-2 and TM-3 each fail at `expect(held).toBe(counted)`, receiving 0.
+  - A record line printed under M1 is not a result.
+  - A `verify-mutation` run is not an observation (round 25, item 2).
+- **The comments, written in commit C.** Each sits directly above its `it(` line, is under 400 characters, and has `<commit>` filled with T: `// RECORDED MUTATION for "TM-n" (M1), observed at <commit>: in `add` (tableSource.ts) `this.held += bytes;` became `this.held += 0;`. Failure: `expect(held).toBe(counted)` received 0; reverted.` The words are the form's; the wrap is the worker's.
+
+The test file opens with the same two licence header lines that `tableSource.test.ts` opens with, byte for byte, then one blank line. The text below follows them.
+
+```ts
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// The table ceiling's measurement (PLAN node table-max-attribute-bytes-measurement; its form,
+// governance/forms/frontends/TABLE-MAX-ATTRIBUTE-BYTES-MEASUREMENT-PREREGISTRATION.md, §4). Each test feeds one declared dataset of
+// synthetic batches to a real `TableSource` up to TABLE_MAX_ATTRIBUTE_BYTES and prints one TMAB-RECORD line: the rows added, the sum
+// the check counts, and the byte lengths of the buffers the source keeps. Only the transport is mocked, as in tableSource.test.ts;
+// the source decodes through the real `decodeBatch`, and the batches are `attributeBatchIpc`'s. The record line is a recording, and
+// no figure in it is asserted; the assertions are the count's own. Nothing is timed. The figures are byte lengths read in this
+// runner: not a heap or process reading, and not a figure of the app's window.
+const viewportQueryMock = vi.hoisted(() => vi.fn());
+const cancelMock = vi.hoisted(() => vi.fn());
+vi.mock("../skp/client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../skp/client")>();
+  return { ...actual, viewportQuery: viewportQueryMock, cancel: cancelMock };
+});
+const dataPlaneAttachMock = vi.hoisted(() => vi.fn());
+vi.mock("../streaming/dataPlaneClient", () => ({ dataPlaneAttach: dataPlaneAttachMock }));
+const startStreamMock = vi.hoisted(() => vi.fn());
+vi.mock("../streaming/adapterWs", () => ({ startStream: startStreamMock }));
+const logSessionEventMock = vi.hoisted(() => vi.fn());
+vi.mock("../diagnostics/log", () => ({ logSessionEvent: logSessionEventMock }));
+
+import { tableFromIPC } from "apache-arrow";
+import type { Table } from "apache-arrow";
+
+import { ENCODING_POLYGON, decodeBatch } from "../canvas/decodeBatch";
+import type { BatchAttributes } from "../canvas/decodeBatch";
+import type { StreamSink } from "../streaming/transport";
+import { attributeBatchIpc } from "../testUtils/attributeBatchIpc";
+import type { AttributeColumn } from "../testUtils/attributeBatchIpc";
+import { TABLE_MAX_ATTRIBUTE_BYTES } from "./tableConstants";
+import { TableSource } from "./tableSource";
+
+const ROWS_PER_BATCH = 100;
+const BATCHES = 10;
+const NAMES = Array.from({ length: 32 }, (_, c) => `c${String(c).padStart(2, "0")}`);
+const isNull = (row: number): boolean => row % 10 === 9;
+
+/** D1 and D2: every column utf8, every value `valueBytes` ASCII bytes, no null. */
+const utf8Columns = (valueBytes: number) => (): AttributeColumn[] => {
+  const value = "x".repeat(valueBytes);
+  return NAMES.map((name): AttributeColumn => ({ name, kind: "utf8", values: Array.from({ length: ROWS_PER_BATCH }, () => value) }));
+};
+
+/** D3: by column index mod 4, utf8 (64 ASCII bytes), int64, float64 and bool; in every column the rows whose index ends in 9 are null. */
+const mixedColumns = (): AttributeColumn[] =>
+  NAMES.map((name, c): AttributeColumn => {
+    const rows = Array.from({ length: ROWS_PER_BATCH }, (_, r) => r);
+    switch (c % 4) {
+      case 0:
+        return { name, kind: "utf8", values: rows.map((r) => (isNull(r) ? null : "y".repeat(64))) };
+      case 1:
+        return { name, kind: "int64", values: rows.map((r) => (isNull(r) ? null : BigInt(r))) };
+      case 2:
+        return { name, kind: "float64", values: rows.map((r) => (isNull(r) ? null : r + 0.5)) };
+      default:
+        return { name, kind: "bool", values: rows.map((r) => (isNull(r) ? null : r % 2 === 0)) };
+    }
+  });
+
+interface Dataset {
+  readonly name: string;
+  readonly columns: () => AttributeColumn[];
+}
+
+const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+/** Feeds `dataset`'s batches in order to one real `TableSource` until it stops or all are added, then completes it if it did not stop. */
+async function feed(dataset: Dataset): Promise<{ source: TableSource; offered: number; stopBatchBytes: number | null }> {
+  const source = new TableSource({ dataset: "ds_tmab", geometryColumn: "geometry", geometryEncoding: ENCODING_POLYGON, projection: NAMES, onSessionEnded: vi.fn() });
+  await source.start(null);
+  await flush();
+  const sink = startStreamMock.mock.calls[0][0].sink as StreamSink;
+  let offered = 0;
+  let stopBatchBytes: number | null = null;
+  for (let b = 0; b < BATCHES; b++) {
+    const ids = Array.from({ length: ROWS_PER_BATCH }, (_, r) => BigInt(b * ROWS_PER_BATCH + r + 1));
+    const { ipc } = attributeBatchIpc(ids, dataset.columns());
+    sink.onBatch(ipc, true);
+    offered++;
+    if (source.getSnapshot().phase === "stopped") {
+      // The batch that stopped it is not kept by the source: its count is read from a decode of the same bytes.
+      stopBatchBytes = (decodeBatch("tmab", b, ipc, "geometry", ENCODING_POLYGON, NAMES, null).attributes as BatchAttributes).bytes;
+      break;
+    }
+  }
+  if (source.getSnapshot().phase === "loading") sink.onTerminal({ kind: "Completed", detail: "" });
+  return { source, offered, stopBatchBytes };
+}
+
+type DataLike = {
+  values?: ArrayBufferView | null;
+  valueOffsets?: ArrayBufferView | null;
+  nullBitmap?: ArrayBufferView | null;
+  typeIds?: ArrayBufferView | null;
+  children: DataLike[];
+};
+
+/** Every buffer view a parse holds: each record batch's columns, their values, offsets and validity, and their children. */
+function bufferViews(table: Table): ArrayBufferView[] {
+  const views: ArrayBufferView[] = [];
+  const walk = (data: DataLike): void => {
+    for (const view of [data.values, data.valueOffsets, data.nullBitmap, data.typeIds]) if (view) views.push(view);
+    for (const child of data.children) walk(child);
+  };
+  for (const batch of table.batches) walk(batch.data as unknown as DataLike);
+  return views;
+}
+
+/** Reads what the source keeps, prints one TMAB-RECORD line (a recording: no figure in it is asserted), and returns what the assertions compare. */
+function record(dataset: Dataset, fed: Awaited<ReturnType<typeof feed>>): { held: number; counted: number; phase: string } {
+  const { source } = fed;
+  const snapshot = source.getSnapshot();
+  const blocks = source["blocks"];
+  const held = source["held"];
+  const attributeBuffers = new Set<ArrayBufferLike>();
+  const idBuffers = new Set<ArrayBufferLike>();
+  let counted = 0;
+  let idBytes = 0;
+  let parseViewBytes = 0;
+  let parseCopiedBytes = 0;
+  for (const block of blocks) {
+    idBytes += block.ids.byteLength;
+    idBuffers.add(block.ids.buffer);
+    const attributes = block.attributes;
+    if (attributes === null) continue;
+    counted += attributes.bytes;
+    attributeBuffers.add(attributes.data.buffer);
+    // The same call on the same bytes as `readRow`'s parse (attributes/values.ts, `tableOf`); its cache is not reachable from here.
+    for (const view of bufferViews(tableFromIPC(attributes.data))) {
+      if (view.buffer === attributes.data.buffer) parseViewBytes += view.byteLength;
+      else parseCopiedBytes += view.byteLength;
+    }
+  }
+  const total = (buffers: Set<ArrayBufferLike>): number => [...buffers].reduce((sum, buffer) => sum + buffer.byteLength, 0);
+  const first = blocks.length > 0 ? blocks[0].attributes : null;
+  const fields: Record<string, string | number | null> = {
+    dataset: dataset.name,
+    rowsPerBatch: ROWS_PER_BATCH,
+    offeredBatches: fed.offered,
+    phase: snapshot.phase,
+    rows: snapshot.count,
+    keptBatches: blocks.length,
+    ceiling: TABLE_MAX_ATTRIBUTE_BYTES,
+    held,
+    counted,
+    firstBatchBytes: first === null ? null : first.bytes,
+    stopBatchBytes: fed.stopBatchBytes,
+    attributeBufferBytes: total(attributeBuffers),
+    idBytes,
+    idBufferBytes: total(idBuffers),
+    parseViewBytes,
+    parseCopiedBytes,
+    idSetSize: source["idSet"].size,
+    snapshotIdsSize: snapshot.ids.size,
+  };
+  console.log(`TMAB-RECORD ${Object.entries(fields).map(([key, value]) => `${key}=${value}`).join(" ")}`);
+  return { held, counted, phase: snapshot.phase };
+}
+
+beforeEach(() => {
+  viewportQueryMock.mockReset().mockResolvedValue({ stream: "sh_1", expires_in_ms: 30_000 });
+  cancelMock.mockReset().mockResolvedValue({ state: "requested" });
+  dataPlaneAttachMock.mockReset().mockResolvedValue({ url: "ws://127.0.0.1:1/stream", subprotocols: ["spatial-dp.v0", "tok.x"] });
+  startStreamMock.mockReset().mockReturnValue({ cancel: vi.fn(), stats: { reassemblyCopies: 0, jsonFramesSeen: 0 } });
+  logSessionEventMock.mockReset();
+});
+
+describe("the table ceiling's measurement (table-max-attribute-bytes-measurement)", () => {
+  const D1: Dataset = { name: "D1", columns: utf8Columns(2_097) };
+  const D2: Dataset = { name: "D2", columns: utf8Columns(2_048) };
+  const D3: Dataset = { name: "D3", columns: mixedColumns };
+
+  it("TM-1: D1, 32 utf8 columns of 2,097-byte values in 100-row batches, fed up to the ceiling: the count equals the kept blocks' bytes and is within it", async () => {
+    const { held, counted, phase } = record(D1, await feed(D1));
+    expect(["completed", "stopped"]).toContain(phase);
+    expect(held).toBe(counted);
+    expect(held).toBeLessThanOrEqual(TABLE_MAX_ATTRIBUTE_BYTES);
+  }, 120_000);
+
+  it("TM-2: D2, 32 utf8 columns of 2,048-byte values in 100-row batches: the count equals the kept blocks' bytes and is within the ceiling", async () => {
+    const { held, counted, phase } = record(D2, await feed(D2));
+    expect(["completed", "stopped"]).toContain(phase);
+    expect(held).toBe(counted);
+    expect(held).toBeLessThanOrEqual(TABLE_MAX_ATTRIBUTE_BYTES);
+  }, 120_000);
+
+  it("TM-3: D3, 8 utf8, 8 int64, 8 float64 and 8 bool columns, 1 value in 10 null, in 100-row batches: the count equals the kept blocks' bytes and is within the ceiling", async () => {
+    const { held, counted, phase } = record(D3, await feed(D3));
+    expect(["completed", "stopped"]).toContain(phase);
+    expect(held).toBe(counted);
+    expect(held).toBeLessThanOrEqual(TABLE_MAX_ATTRIBUTE_BYTES);
+  }, 120_000);
+});
+```
+
+## §5. Predictions, declared unchanged, invalidators, falsification
+
+- **Predictions** (each a prediction; a wrong one is a result). Each figure below is the drafter's arithmetic from §3 and has not been observed.
+  - **P1.** TM-1 to TM-3 pass at T and at C; M1 fails them as §4 names.
+  - **P2.** For every dataset, `attributeBufferBytes` equals `counted`: no copy keeps a larger buffer than it counts.
+  - **P3.** For every dataset, `idBytes` equals `idBufferBytes`, and both equal 8 x `rows`.
+  - **P4.** For every dataset, `parseCopiedBytes` is 0: the parse views the copy.
+  - **P5.** D1: `firstBatchBytes` is above 6,710,400 (100 x 32 x 2,097) by less than one percent of it.
+  - **P6.** D1: `"stopped"`, `keptBatches` 9, `rows` 900, `offeredBatches` 10.
+  - **P7.** D2: `"completed"`, `rows` 1,000, `held` below the ceiling.
+  - **P8.** D3: `"completed"`, `rows` 1,000, `held` below 1,048,576.
+  - **P9.** `idSetSize` and `snapshotIdsSize` equal `rows`.
+  - **P10.** The two focused runs at T print byte-equal `TMAB-RECORD` lines; the run at C prints the same; the CI job's lines, where its log shows them, are the same.
+  - **P11.** On GitHub, the `shell` job passes at the head. §7 holds.
+- **What a result outside them means.** No result changes the constant in this piece. A finding that the ceiling should move goes to the advisor as its own matter (the ruling's item 4). Any result outside P2 to P10 stops the work before commit C; the custodian files the Results amendment and takes it to the advisor, who says whether C goes ahead.
+  - **P2 false:** the source keeps more attribute bytes than it counts, by the recorded difference.
+  - **P3 false:** the id arrays keep shared or larger buffers.
+  - **P4 false:** once rows are read, the cache in `attributes/values.ts` keeps the copied bytes again, uncounted.
+  - **P5 or P6 false:** the derivation's per-value case stands to the count otherwise than this arithmetic says. If D1 completes, the derivation's own case fits as counted. If it stops earlier, framing is larger than estimated. Either is a statement about the derivation, not about the constant.
+  - **P7 false:** "about 2 KiB" read as 2,048 does not fit 1,000 rows as counted.
+  - **P8 or P9 false:** recorded and taken to the advisor.
+  - **P10 false:** the instrument is not deterministic, and the record is void (I7).
+  - A wrong P1 is I2 or I3. A §7 overrun is class 8.
+- **Declared unchanged:** `tableSource.test.ts` and every other test file byte for byte; every product line outside §2 item 3.
+- **Invalidators** (each stops the work, and the stop goes to the advisor):
+  - **I1:** a symbol or interface of §0 differs at the dispatch base (`blocks`, `held`, `idSet`, `add`, `BatchAttributes.data` or `bytes`, `attributeBatchIpc`'s signature, the transport mocks' shapes).
+  - **I2:** a run fails for any other reason, an existing test fails, or a declared test needs a change beyond §4's allowance.
+  - **I3:** M1 does not fail as predicted.
+  - **I4:** an edit outside §2 item 5's two files, or to a line §2 item 3 does not name.
+  - **I5:** `tsc` refuses the bracket access. No accessor is added.
+  - **I6:** a run reaches its bound. It is stopped, void, and not run again under another bound.
+  - **I7:** P10 false at T.
+  - **I8:** any instrument needs a dependency, the lockfile, a package script, a test-runner setting, a per-file environment comment, an environment variable, `--expose-gc` or a V8 flag. The work stops, and the node may stay proposed with that recorded (the ruling's item 5).
+  - **I9:** F9's branch fact names a branch that changes either file.
+- **Falsification:** a repeat at the same commit that prints a different `TMAB-RECORD` line; a kept block whose `attributes.bytes` is missing from `held`.
+
+## §6. Instruments and runs
+
+1. **The instrument:** §2 item 2, inside TM-1 to TM-3. Nothing timed.
+2. **The script checks:** `verify-cites`, `verify-quotes` (a floor), `verify-test-claims` and `verify-mutation`, each named with the tool's own last-change commit at the head (round 15 (c)).
+
+**On this machine.** THE MACHINE paragraph of the human's fourth direction of 2026-10-06 (`state/directives/2026-10-06-machine-script-adopted.md`, its item 3) applies to every run below and is carried into each brief as written. Every run listed here is inside a shared hold, one call each, with a bound, its start and end by `date -u`, and its exit code logged. The `scripts/plan` checks of item 2 are among these held runs (ADV-2026-12-05-05 item 5). A run at its bound is stopped, void, goes to the advisor, and is not run again under another bound. Every run is from `frontends/shell`, except the tree's `npm ci` in `renderer/bundle-viewer` and the script checks, which run from the worktree's root.
+- **The tree,** once, under 20 minutes: `npm ci` in `renderer/bundle-viewer`, then `npm ci` and `npm run build` in `frontends/shell`.
+- **At T:**
+  - the focused run, twice, each under 10 minutes: `npx vitest run src/table/tableCeilingMeasurement.test.ts --reporter=verbose`;
+  - M1: applied, the focused run once under 10 minutes, then reverted, with `git diff --exit-code` clean after.
+- **At C:**
+  - the focused run once (the head run), under 10 minutes;
+  - `npx vitest run src/table --reporter=verbose` once, under 10 minutes ("PC-U13" among it, unchanged);
+  - `npm run typecheck` once, under 10 minutes;
+  - from the root: `node scripts/plan/verify-cites.mjs`, `node scripts/plan/verify-test-claims.mjs` and `node scripts/plan/verify-mutation.mjs`, each under 600 seconds; `node scripts/plan/verify-quotes.mjs` under 900 seconds (ADV-2026-12-05-04 item 4).
+- **The reviewer repeats** the head run at C, in a shared hold, under 10 minutes, and reads the log of each script check.
+- **Where each script check runs.** The branch changes two TypeScript files under `frontends/shell/src` and no other, so Governance CI does not run on it (F7).
+  - `verify-cites`, `verify-quotes`, `verify-test-claims` and `verify-mutation` run at C on this machine, as above. Those are the checks of record.
+  - `verify:plan`, `forms-layout` and the scripts' `node --test` suite run in Governance CI on main: at this form's commit, at the Results amendment's commit, and at the branch's base, each named as a run on main. The head cannot differ for these, because the branch changes no file that they read.
+  - This form quotes the two lines of `tableConstants.ts` that commit C replaces. Their pin is 087fc4c6, which is authoritative for them. A `verify-quotes` failure at C on those lines goes to the advisor; the form is not edited.
+- **On GitHub:** the job `typecheck · build · vitest · cargo test` of `Product CI — shell` at the head. Its log is read for the new file's three tests and for its `TMAB-RECORD` lines, which are compared with the local run (P10). A log that shows no such line is recorded as such and is not a stop.
+- **Not run:** the app, a port, an e2e suite, a local `npm run verify`, or any timed run.
+
+## §7. Declared values and ceilings
+
+- **No new constant.** `TABLE_MAX_ATTRIBUTE_BYTES` keeps 67,108,864.
+- **Size budget:** at most 300 changed lines, insertions plus deletions, over at most 2 files (`frontends/shell/src/table/tableCeilingMeasurement.test.ts` and `frontends/shell/src/table/tableConstants.ts`).
+  - Counting: `git diff --numstat <merge-base>...<head> -- . ':!governance/forms/frontends/TABLE-MAX-ATTRIBUTE-BYTES-MEASUREMENT-PREREGISTRATION.md' ':!governance/PLAN.yaml' ':!governance/CUSTODIAN-QUEUE.*' ':!site/**' ':!state/**'`, at a named commit, with the merge base read as `git merge-base origin/main <head>`.
+  - An overrun is class 8, and this line is never edited to match.
+- **Estimate:**
+  - the test file about 207 added, 0 removed;
+  - `tableConstants.ts` 6 added, 2 removed;
+  - about 215 in all;
+  - this form about 340 lines.
+- **Bounds:** the tree 20 minutes; each vitest run and the typecheck 10 minutes; `verify-quotes` 900 seconds; each other script check 600 seconds; each test 120,000 ms.
+
+## §8. Block-on-sight
+
+1. Any change to the constant's value, the check in `add`, `tableLine`, `resultIsComplete`, a shown line, or any member of `TableSource`.
+2. Any change to a dependency, `package.json`, `package-lock.json`, `vitest.config.ts`, `tsconfig.json`, a workflow, `KNOWN-LIMITATIONS.md`, `docs/08`, either `RESULTS.md`, `tableSource.test.ts`, `attributeBatchIpc.ts`, `decodeBatch.ts` or `attributes/values.ts`.
+3. A clock read in the test (`performance`, `Date`, a timer value), a recorded duration, a heap or process reading, `--expose-gc`, a V8 flag, a per-file environment comment, or an environment switch.
+4. An assertion on a recorded figure. The record stays a recording.
+5. A new export, accessor, option, callback or test-only hook in product code. The private fields are read by bracket access only.
+6. A `docs/08` row, a performance claim, or a figure stated as the app's.
+7. The comment words of §2 item 3 applied before the advisor has read them, or before the Results amendment is on main, or differing from them other than by wrap.
+8. Round 25, item 2, by name:
+   - a §7 overrun not recorded as class 8, or §7 edited;
+   - a scope addition not recorded as class 9, or any code of it before the amendment that declares it;
+   - a record that calls a `verify-mutation` run an observation;
+   - a test-text span on an unmerged branch pinned by hash at a branch commit, or named without its commit id.
+9. A mutation comment without its commit, or stating a failure that was not observed.
+10. A run past its bound reported as valid. Any run of §6, the script checks among them, outside a shared hold.
+11. Record form:
+    - a line cite into `governance/DECISIONS-PENDING.md`;
+    - a hash reference at a branch commit;
+    - a bare self-line;
+    - a pin read as current;
+    - reproduced text without its reference and hash;
+    - quotation marks around text that is not byte-identical to its named source;
+    - a correction round without its superseded index;
+    - a post-result amendment whose first line does not say so.
+12. A squash or rebase merge.
+
+## §9. Gates
+
+- **Architect:**
+  - §0's facts against the code at the head's merge base;
+  - §2 item 1's question against the record's fields;
+  - §2 item 2's instrument against the test text, and the "may not claim" list against the Results amendment;
+  - §2 item 3's words, clause by clause, against the code at the head;
+  - the caller rule: nothing added to product code;
+  - ADR-010 rule 6 as the constant's own doc names it (no constant moved);
+  - docs/01 and docs/02; ADR-006 (no operation, no class);
+  - the posture, with the gate's three sentences;
+  - §8, item by item.
+- **Reviewer:**
+  - the full diff, `origin/main...HEAD`;
+  - the head run, repeated;
+  - M1 as recorded;
+  - the record lines against the Results amendment, byte for byte;
+  - §7 recounted;
+  - the script checks' logs;
+  - the CI log at the head.
+- **Suites, green before either gate:** §6's runs, the script checks at C, and Governance CI on main at the runs §6 names.
+- **Operator:** none. Nothing an operator can see changes.
+- **Where and in what order:** §2 item 4. A worker pushes in a call of its own, and a stop pushes the branch as it stands. The merge request asks for a merge commit and names the base.
+
+## §10. Amendments (opens empty, append-only; classes 1 to 9; each correction round ends with a superseded index)
+````
+
+**Files I read**
+- `state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-07-…-prepared-only.md`: whole
+- `governance/PLAN.yaml`: the node `table-max-attribute-bytes-measurement` whole, plus the end of the node before it
+- `state/directives/2026-10-24-sort-window-a-both-gates-pr-c-table-ceiling-approved-covering-case-open-a-to-f-kl-item-51-line-probe-branch.md`: whole
+- `frontends/shell/src/table/tableConstants.ts`: whole
+- `frontends/shell/src/table/tableSource.ts`: whole
+- `frontends/shell/src/table/tableSource.test.ts`: whole
+- `frontends/shell/src/canvas/decodeBatch.ts`: the top through `decodeBatch`'s id loop
+- `frontends/shell/src/attributes/values.ts`: by search (`tableOf`, the `WeakMap`, `readRow`)
+- `frontends/shell/src/testUtils/attributeBatchIpc.ts`: whole
+- `frontends/shell/src/attributes/projection.ts` and `canvas/limits.ts`: by search (the constants)
+- `frontends/shell/src/style/categoryCases.ts`: by search ("stopped", "ceiling")
+- Search for the ceiling under `frontends/shell/src`: whole
+- `KNOWN-LIMITATIONS.md`: by search, then the item 54 lines and its comment
+- `frontends/shell/vitest.config.ts`, `frontends/shell/package.json`, `frontends/shell/tsconfig.json`: whole
+- `.github/workflows/product-ci-shell.yml`: whole
+- `.github/workflows/governance-ci.yml`: the path filters and the `plan` job
+- `docs/08_Testing.md`: whole
+- `state/directives/2026-10-06-machine-script-adopted.md` and `2026-10-06-interim-machine-rule.md`: whole
+- `state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-05-…-closing-amendment.md`: whole
+- `state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-04-…-both-build-gates.md`: whole
+- `governance/forms/frontends/TILE-ISSUE-EPOCH-GROWTH-PREREGISTRATION.md`: whole
+- `governance/forms/kernel/AUDIT-SHOW-INVALID-UTF8-WHOLE-REFUSAL-PREREGISTRATION.md`: the section headings, plus §5 to §10
+- `governance/AUTONOMY.md`: §21 to §21c
+- `scripts/plan/forms-layout.mjs`: whole
+- `scripts/plan/verify-mutation.mjs`: the header and the matching rule
+
+REPORT PATH: state/drafts/2026-12-05-table-max-attribute-bytes-measurement-form-architect-draft.md
+
+No call was refused.
