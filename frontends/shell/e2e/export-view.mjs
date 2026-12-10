@@ -3,14 +3,14 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 // E2E (EXPORT-CURRENT-VIEW-AFTER-UNREPORTED-FIT-PREREGISTRATION.md section 4): the Export panel's Current view sends the box the map shows now, on real WebView2 with the
-// real host prompt. Fixture: `filter-zoned.parquet` (2,000 polygons, `zone`); its sha256 is recorded before and after the run. Asserted, each as a named step:
+// real host summary. Fixture: `filter-zoned.parquet` (2,000 polygons, `zone`); its sha256 is recorded before and after the run. Asserted, each as a named step:
 //   E-CV-OPEN    EV0 open, first pixels; EV1 before any input, `input[value=current]` is not disabled.
-//   E-CV         EV2 a corner view through `e2eSetViewState`, then prepare Current view through `publishPrepareWithDestination`: box A is parsed from the prompt's `row_scope`
-//                (the human's sentence, matched whole) and the dialog is abandoned; A's `filter_scope` is null (no filter yet). EV3 Apply `zone = 'residential'` through the `queryWithFilter`
-//                seam (applied), then wait until the resident count is above 0 after it. EV4 prepare Current view gives F, F differs from A, and F's `filter_scope` equals publish.rs's
-//                FILTER_SCOPE_SENTENCE (read at the run's start). EV5 click Zoom to layer, prepare, Z; whether Z equals F is RECORDED, never asserted (H3).
-//   E-CV-RESIZE  EV6 Clear through the same seam and wait for the refit; prepare gives F'. Shrink the map (`page.setViewportSize`, as layout.mjs does); prepare gives R, and R differs from F'.
-// Nothing here is a measurement or a performance claim: the millisecond figures bound waiting. The prepare never executes; no bundle is written.
+//   E-CV         EV2 a corner view through `e2eSetViewState`, then take the Current view summary through `publishSummary`: box A is parsed from the summary's `row_scope`
+//                (S-24's sentence with its `[P6 placeholder] ` mark, matched whole); A's `filter_scope` is null (no filter yet). EV3 Apply `zone = 'residential'` through the `queryWithFilter`
+//                seam (applied), then wait until the resident count is above 0 after it. EV4 the Current view summary gives F, F differs from A, and F's `filter_scope` equals publish.rs's
+//                FILTER_SCOPE_SENTENCE (read at the run's start). EV5 click Zoom to layer, take the summary, Z; whether Z equals F is RECORDED, never asserted (H3).
+//   E-CV-RESIZE  EV6 Clear through the same seam and wait for the refit; the summary gives F'. Shrink the map (`page.setViewportSize`, as layout.mjs does); the summary gives R, and R differs from F'.
+// Nothing here is a measurement or a performance claim: the millisecond figures bound waiting. The summary is read-only: no export is run and no bundle is written.
 //
 // RECORDED MUTATIONS, each applied alone, the suite run, the failing step recorded by name with the commit, then reverted. The first three were observed at e3a14042 by the custodian's e2e (the record state/consults/2026-10-14-export-current-view-after-unreported-fit-e2e-custodian-run-2.md), the failing step and the opening words of its message as the record gives them; E-CV EV2 and E-CV EV4 at the commit their Observed line names, with the line the run printed in full.
 //   E-CV         src/App.tsx, the PublishPanel element: `getViewBox={() => { const b = lastViewportBboxRef.current; return b === null ? viewBox.get() : fromWireBbox(b, null); }}`.
@@ -21,18 +21,17 @@
 //   E-CV-OPEN    src/App.tsx, the PublishPanel element: availability from the old `hasSettledView` signal (a state set by `onViewportChanged` only; `getViewBox={() => (hasSettledView ? viewBox.get() : null)}`).
 //                Expected: E-CV-OPEN fails, the Current view radio disabled after the first pixels.
 //                Observed: E-CV-OPEN failed, the radio disabled after the first pixels: E-CV-OPEN: the Current view radio is disabled after the first pixels, before any input
-//   E-CV EV2     src/App.tsx, the PublishPanel element: `filterActive={activeFilter !== null}` set to `filterActive={true}`. Expected: E-CV fails at the EV2 filter_scope assertion, the prompt carrying the sentence, expected null; E-CV-OPEN and FIXTURES pass.
+//   E-CV EV2     src/App.tsx, the PublishPanel element: `filterActive={activeFilter !== null}` set to `filterActive={true}`. Expected: E-CV fails at the EV2 filter_scope assertion, the summary carrying the sentence, expected null; E-CV-OPEN and FIXTURES pass.
 //                Observed at 5b1911103884b575e05c0cb20cb48d0f8b65b075: [E-CV] FAIL (2951ms): E-CV EV2: before any filter, Current view's prompt carried filter_scope "[P6 placeholder] this bundle format cannot record a row predicate (ADR-017 §8, bundle_version 1); publishing publishes the viewport extent, not your filter", expected null
-//   E-CV EV4     src/App.tsx, the same line set to `filterActive={false}`. Expected: E-CV fails at the EV4 filter_scope assertion, the prompt carrying null, expected the sentence; E-CV-OPEN and FIXTURES pass.
+//   E-CV EV4     src/App.tsx, the same line set to `filterActive={false}`. Expected: E-CV fails at the EV4 filter_scope assertion, the summary carrying null, expected the sentence; E-CV-OPEN and FIXTURES pass.
 //                Observed at 5b1911103884b575e05c0cb20cb48d0f8b65b075: [E-CV] FAIL (5313ms): E-CV EV4: after the Apply, Current view's prompt carried filter_scope null, expected "[P6 placeholder] this bundle format cannot record a row predicate (ADR-017 §8, bundle_version 1); publishing publishes the viewport extent, not your filter"
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { attachOrLaunch, attachConsole, waitForSettle, canvasRect } from "./lib.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = join(HERE, "..", "..", "..");
 const FIXTURE = "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\filter-zoned.parquet";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -47,8 +46,8 @@ const SETTLE = { quietMs: 2000, timeoutMs: 45_000 };
 const RESIZE_SETTLE_MS = 1500; // a ResizeObserver tick and a React commit after the window changes size
 const DIFFERS_FRACTION = 1e-3; // two boxes differ when a side moves by more than this fraction of the larger extent
 const FLOOR = { width: 1024, height: 640 }; // layout/layoutConstants.ts's VIEWPORT_FLOOR, restated: the smallest window the layout keeps a usable map in
-// The human's Row scope sentence (Amendment 1 item 2 of the form), with its four numbers: xmin, ymin, xmax, ymax.
-const ROW_SCOPE = /^row scope: the map's extent when Export interactive map… was clicked \(xmin (\S+), ymin (\S+), xmax (\S+), ymax (\S+)\) — not the whole file$/u;
+// S-24's Row scope sentence (the G3 form), with its mark and its four numbers: xmin, ymin, xmax, ymax.
+const ROW_SCOPE = /^\[P6 placeholder\] row scope: the map's extent when this export's summary was taken \(xmin (\S+), ymin (\S+), xmax (\S+), ymax (\S+)\) — not the whole file$/u;
 const PUBLISH_RS = join(HERE, "..", "src-tauri", "src", "publish.rs");
 
 /** FILTER_SCOPE_SENTENCE's text from publish.rs, the Rust line continuation collapsed as PublishPanel.test.ts's pin test does; a literal it cannot read is a harness failure. */
@@ -79,19 +78,17 @@ const fmt = (b) => `[${b.xmin}, ${b.ymin}, ${b.xmax}, ${b.ymax}]`;
 const openExportSection = (page) => page.evaluate(() => { const b = document.querySelector(".publish-disclosure"); if (b?.getAttribute("aria-expanded") !== "true") b.click(); });
 const residentFeatures = (page) => page.evaluate(async () => (await window.__SPATIAL_E2E__.residentCounts())?.totalResidentFeatures ?? 0);
 
-/** Prepares Current view through the dev destination seam (the host's real prompt), parses the box from the prompt's row scope, and abandons the dialog. */
+/** Takes the Current view summary through the page's hook (the host's real summary), and parses the box from its row scope. */
 async function prepareCurrent(page, label) {
   await openExportSection(page);
-  const destination = join(REPO_ROOT, "target", "e2e-export-view-out", `${label}-${Date.now()}`, "bundle");
-  mkdirSync(dirname(destination), { recursive: true });
-  const prepared = await page.evaluate((d) => window.__SPATIAL_E2E__.publishPrepareWithDestination(d, "current"), destination);
-  expect(prepared.status === "prompt", `${label}: prepare returned ${JSON.stringify(prepared)}`);
-  const m = ROW_SCOPE.exec(prepared.prompt.row_scope);
-  expect(m !== null, `${label}: the prompt's row scope is not the human's sentence: ${JSON.stringify(prepared.prompt.row_scope)}`);
-  await page.evaluate(() => document.querySelector(".publish-dialog-cancel")?.click());
+  const taken = await page.evaluate(() => window.__SPATIAL_E2E__.publishSummary("current"));
+  expect(taken.status === "summary", `${label}: publishSummary returned ${JSON.stringify(taken)}`);
+  const { summary } = taken;
+  const m = ROW_SCOPE.exec(summary.row_scope);
+  expect(m !== null, `${label}: the summary's row scope is not S-24's sentence: ${JSON.stringify(summary.row_scope)}`);
   const [xmin, ymin, xmax, ymax] = m.slice(1).map(Number);
   expect([xmin, ymin, xmax, ymax].every(Number.isFinite) && xmax > xmin && ymax > ymin, `${label}: the box ${m[0]} is not a box`);
-  return { xmin, ymin, xmax, ymax, filterScope: prepared.prompt.filter_scope };
+  return { xmin, ymin, xmax, ymax, filterScope: summary.filter_scope };
 }
 
 /** Applies `predicate` (empty clears) through the `queryWithFilter` seam, then waits for the first batch to be resident, and for the render to settle. */
@@ -127,11 +124,11 @@ async function stepCv(page, consoleHandle, filterScopeSentence) {
   await waitForSettle(() => consoleHandle.renderTrace(), SETTLE);
   const a = await prepareCurrent(page, "ev2-corner");
   expect(differs(a, fit), `E-CV: the corner view ${fmt(a)} equals the fit ${fmt(fit)}; the seam moved the view by nothing`);
-  expect(a.filterScope === null, `E-CV EV2: before any filter, Current view's prompt carried filter_scope ${JSON.stringify(a.filterScope)}, expected null`);
+  expect(a.filterScope === null, `E-CV EV2: before any filter, Current view's summary carried filter_scope ${JSON.stringify(a.filterScope)}, expected null`);
   await applyAndRefit(page, consoleHandle, "zone = 'residential'", "E-CV EV3");
   const f = await prepareCurrent(page, "ev4-fit");
   expect(differs(f, a), `E-CV: after the Apply and its fit, Current view still sends the earlier box: F ${fmt(f)} equals A ${fmt(a)}`);
-  expect(f.filterScope === filterScopeSentence, `E-CV EV4: after the Apply, Current view's prompt carried filter_scope ${JSON.stringify(f.filterScope)}, expected ${JSON.stringify(filterScopeSentence)}`);
+  expect(f.filterScope === filterScopeSentence, `E-CV EV4: after the Apply, Current view's summary carried filter_scope ${JSON.stringify(f.filterScope)}, expected ${JSON.stringify(filterScopeSentence)}`);
   const zoomed = await page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent?.includes("Zoom to layer")); b?.click(); return b !== undefined; });
   expect(zoomed, 'E-CV: the "Zoom to layer" button was not found');
   await waitForSettle(() => consoleHandle.renderTrace(), SETTLE);

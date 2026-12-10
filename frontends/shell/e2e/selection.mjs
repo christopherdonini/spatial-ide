@@ -12,12 +12,12 @@
 // real DOM; the highlight is read from the drawing buffer (`capturePixels`: the highlight outlines are alpha 255, the data fill is not).
 //
 // EXPORT-TODAY (phase A) is SKIPPED since B3 (the body below is unused; see the SKIP line in main): it RECORDS what happens when a dataset is replaced while an export runs, and asserts nothing
-// (Amendment 1, A7). It starts a whole-file export of the 100k fixture through the real dialog (the prepare through the dev destination seam, as
-// publish.mjs does; the phrase typed and Submit clicked as an operator would), reopens another fixture at once, and prints the panel, the host outcome
+// (Amendment 1, A7). It starts a whole-file export of the 100k fixture (the summary through the page's hook and the export through the dev destination seam, as
+// publish.mjs does; the Save picker is not driven), reopens another fixture at once, and prints the panel, the host outcome
 // and any export text before, after the open and after the export settles. If the export had already settled when the open returned, the record says so
 // and the observation is inconclusive. E-ASK and E-ASK-STATEMENT (stage 7) run before it, in their own functions.
 //
-// What none of this proves: a timing, a rate or a performance figure (the millisecond numbers are bounds on waiting, and each export step's prepare-to-execute figure is a reading for triage, not a measurement). A tap from a
+// What none of this proves: a timing, a rate or a performance figure (the millisecond numbers are bounds on waiting, ). A tap from a
 // real WebView2 pointer is first exercised here: no earlier suite presses and releases without moving.
 //
 // RECORDED MUTATIONS. Each is named for the custodian to observe in a run at the stage's head; this stage applied none (port 5180 is reserved on the
@@ -44,15 +44,13 @@
 //   E-GEN          src/workspace/workspaceState.ts: in `admit` keep the selection on a rebind (`const bound = view`), and in `endGeneration` leave the views
 //                  as they are. Expected: E-GEN fails on the reopen's notice, and on the source change's notice.
 //   E-KINDS        src/canvas/pick.ts, `resolvePick`: use the part ordinal as the row. Expected: E-KINDS fails on the multipolygon (more than three ids).
-//   E-EXPORT       src/App.tsx, the PublishPanel element: `filterActive={activeFilter !== null || selection.size > 0}` (the selection reaches the prepare). Expected: E-EXPORT fails
-//                  on the run with a selection (its prompt carries a filter scope sentence, none being expected).
-//   E-SCOPE        src/publish/PublishPanel.tsx, `executeInStagedScope`: `const check: ScopeCheck = { ok: true };`. Expected: E-SCOPE fails because the execute is sent
-//                  and returns a success, where the shell's refusal is expected. Clean it up: the bundle that mutation writes is under target/e2e-selection-out.
+//   E-EXPORT       src/App.tsx, the PublishPanel element: `filterActive={activeFilter !== null || selection.size > 0}` (the selection reaches the summary's flag). Expected: E-EXPORT fails on the comparison of the two runs (the summary's digest includes the filter flag, so the run with a selection has another digest).
+//   E-SCOPE        src/publish/PublishPanel.tsx, `scopeRefusal`: `return check.ok ? null : { status: "refused", message: scopeChangedMessage(check.changed) };` replaced with `return null;`. Expected: E-SCOPE fails because the export is sent and returns `summary-changed` (the host's digest check; a success if the hook had not yet been replaced after the Apply), where the shell's refusal is expected. Clean it up: a bundle that mutation writes is under target/e2e-selection-out.
 //   E-ASK (1)      src/App.tsx, `confirmOpen`: `return Promise.resolve(true);` as its first statement. Expected: E-ASK fails on the absent ask (no run is then asked about).
 //   E-ASK (2)      is proven by RB12b at unit level (App.selection.test.tsx) and is not observable in e2e: Cancel and go on stops the export almost at once.
 //   E-ASK-STATEMENT src/App.tsx, `answerOpenAsk`: show the statement only when `cancel()` answers true (the loop body becomes `run.cancelChosen = false;
 //                  void run.cancel().then((answer) => { run.cancelChosen = answer; });`). The run has ended, so the host answers false. Expected: E-ASK-STATEMENT fails on the absent statement.
-//   Both steps are INCONCLUSIVE (class 2, never a pass) when the export had ended before the ask was read with an outcome other than `unknown-attempt`: the step then fails with that word in its message; an `unknown-attempt` there reads by exportElapsed.mjs's verdict.
+//   Both steps are INCONCLUSIVE (class 2, never a pass) when the export had ended before the ask was read: the step then fails with that word in its message, naming the outcome.
 //   E-DBLCLICK     src/canvas/WorkingCanvas.tsx, the Deck props' `onClick`: remove the `if (event.type === "dblclick") return;` line. Expected: E-DBLCLICK fails on its first assertion (the Navigate double-click inspected an id); the Select count would fail next.
 //   E-ASK-TWO      src/App.tsx, `answerOpenAsk`: `setLateCancel([finished])` in place of the append. Expected: E-ASK-TWO fails on the statements' paths (only the second bundle_path is shown). INCONCLUSIVE, as above, when the ask or the open is not standing before the choice.
 //   E-KINDS (point) src/canvas/clickPick.ts, `tapPixel`'s return line: `Math.round` in place of both `Math.trunc` calls. Expected: E-KINDS fails on the point's Navigate click (the inspected id is not the hover's), as the rounded tap did before OPEN-15; a pass means the position was not at the dot's edge in that run, and shows nothing about rounding.
@@ -77,7 +75,6 @@ import {
   MAX_ZOOM_NOTCHES,
   ZOOM_NOTCH_DELTA_Y,
 } from "./lib.mjs";
-import { beginStep, elapsedTail, ExportInconclusive, initTtl, pairEvaluate, pairRead } from "./exportElapsed.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, "..", "..", "..");
@@ -109,8 +106,8 @@ const readExportUi = (page) =>
   page.evaluate(() => ({
     panels: document.querySelectorAll(".publish-panel").length,
     panelText: document.querySelector(".publish-panel")?.innerText ?? null,
-    executing: document.querySelector(".publish-dialog-executing")?.innerText ?? null,
-    cancelShown: document.querySelector(".publish-dialog-cancel-execution") !== null,
+    executing: document.querySelector(".publish-preparing")?.innerText ?? null,
+    cancelShown: document.querySelector(".publish-preparing-cancel") !== null,
     exportLines: document.body.innerText.split("\n").filter((l) => /export|publish|bundle/i.test(l)).map((l) => l.trim()).slice(0, 12),
   }));
 
@@ -559,30 +556,18 @@ function freshDestination(tag) {
   return join(parent, "bundle");
 }
 
-/** Opens the Export section, and prepares a whole-file export through the dev destination seam; the host's outcome. */
-async function prepareExport(page, destination) {
-  const hook = await pollUntil(() => page.evaluate(() => typeof window.__SPATIAL_E2E__?.publishPrepareWithDestination === "function"), (ok) => ok === true, 20_000);
-  expect(hook.ok, "the publishPrepareWithDestination hook never appeared");
+/** Opens the Export section, if it is closed, and takes the host's summary for the whole file through the page's own hook (the summary; the section shows it too). */
+async function takeSummary(page) {
+  expect((await pollUntil(() => page.evaluate(() => typeof window.__SPATIAL_E2E__?.publishSummary === "function"), (ok) => ok === true, 20_000)).ok, "the publishSummary hook never appeared");
   await page.evaluate(() => { const b = document.querySelector(".publish-disclosure"); if (b?.getAttribute("aria-expanded") !== "true") b.click(); });
-  return pairEvaluate(page, "prepare", (d) => window.__SPATIAL_E2E__.publishPrepareWithDestination(d, "whole"), destination);
+  const taken = await page.evaluate(() => window.__SPATIAL_E2E__.publishSummary("whole"));
+  expect(taken.status === "summary", `publishSummary returned ${JSON.stringify(taken)}`);
+  return taken.summary;
 }
+/** The export through the dev destination seam (the Save picker's answer and its accept), with the digest of `summary`; the host's outcome. */
+const exportTo = (page, destination, summary) => page.evaluate(([d, g]) => window.__SPATIAL_E2E__.publishExportWithDestination(d, g, "whole"), [destination, summary.summary_digest]);
 
-/**
- * Waits for the dialog the prepare opens, and for the publishExecute hook, before an execute is sent, as colour.mjs does; publish.mjs waits for the hook alone (SELECTION-EXPORT-UNKNOWN-ATTEMPT-PREREGISTRATION.md, step 2).
- * The hook answers unknown-attempt while PublishPanel's attemptIdRef is not yet set. A passive effect sets it after the commit that mounts the dialog, so the dialog can be in the DOM a moment before the ref is set: this wait narrows that window and does not close it (a case inside one CDP round trip, the gate's check 4).
- * A person's confirm passes PublishDialog's own attemptId prop and never reads that ref, so the wait hides nothing a person can meet.
- */
-async function waitForExportDialog(page) {
-  const ready = await pollUntil(() => page.evaluate(() => typeof window.__SPATIAL_E2E__?.publishExecute === "function" && document.querySelector(".publish-dialog") !== null), (ok) => ok === true, 20_000);
-  expect(ready.ok, "the export dialog and the publishExecute hook never appeared after the prepare");
-}
-/** Executes the prepared attempt with the phrase an operator types (the destination's final path component), through the dev hook that shares the dialog's path. */
-const executeExport = async (page, prompt) => {
-  await waitForExportDialog(page);
-  return pairEvaluate(page, "execute", (p) => window.__SPATIAL_E2E__.publishExecute(p), basename(prompt.destination_display));
-};
-
-/** E-EXPORT: with a selection standing and without one, the prompt's row scope and the bundle's row count are equal, and the section says the selection is not used. */
+/** E-EXPORT: with a selection standing and without one, the summary's row scope and digest and the bundle's row count are equal, and the section says the selection is not used. */
 async function stepExport(page, consoleHandle) {
   await openFixture(page, consoleHandle, FIXTURE_FILTER, "E-EXPORT");
   const scene = await buildScene(page, consoleHandle, "E-EXPORT", { want: 1, min: 1 });
@@ -596,55 +581,53 @@ async function stepExport(page, consoleHandle) {
       await featureAction(page, "Clear selection");
       expect((await pollUntil(() => readTab(page), (t) => t.selected === 0, 5000)).last.selected === 0, "E-EXPORT: Clear selection did not give Selected 0");
     }
-    const prepared = await prepareExport(page, freshDestination(`export-selected-${selected}`));
-    expect(prepared.status === "prompt", `E-EXPORT: prepare (Selected ${selected}) returned ${JSON.stringify(prepared)}`);
-    const executed = await executeExport(page, prepared.prompt);
-    expect(executed.status === "success", `E-EXPORT: execute (Selected ${selected}) returned ${JSON.stringify(executed)}`);
+    const summary = await takeSummary(page);
+    const executed = await exportTo(page, freshDestination(`export-selected-${selected}`), summary);
+    expect(executed.status === "success", `E-EXPORT: the export (Selected ${selected}) returned ${JSON.stringify(executed)}`);
     const sentence = await page.evaluate(() => document.querySelector(".publish-selection-sentence")?.textContent ?? null);
     expect(/selection is not used/.test(sentence ?? ""), `E-EXPORT: the Export section's sentence is ${JSON.stringify(sentence)} (Selected ${selected})`);
-    expect(prepared.prompt.filter_scope === null, `E-EXPORT: with Selected ${selected} and no filter, the prompt carries the filter scope ${JSON.stringify(prepared.prompt.filter_scope)}`);
-    runs.push({ rowScope: prepared.prompt.row_scope, rows: executed.rows });
+    expect(summary.filter_scope === null, `E-EXPORT: with Selected ${selected} and no filter, the summary carries the filter scope ${JSON.stringify(summary.filter_scope)}`);
+    runs.push({ rowScope: summary.row_scope, digest: summary.summary_digest, rows: executed.rows });
   }
-  expect(runs[0].rowScope === runs[1].rowScope && runs[0].rows === runs[1].rows, `E-EXPORT: with a selection ${JSON.stringify(runs[0])}, without ${JSON.stringify(runs[1])}`);
+  expect(runs[0].rowScope === runs[1].rowScope && runs[0].digest === runs[1].digest && runs[0].rows === runs[1].rows, `E-EXPORT: with a selection ${JSON.stringify(runs[0])}, without ${JSON.stringify(runs[1])}`);
   return `row scope "${runs[0].rowScope}" and ${runs[0].rows} rows with a selection and without`;
 }
 
-/** E-SCOPE: prepare, change the filter, execute: refused in the shell's words, and no bundle written. */
+/** E-SCOPE: take the summary, close the section (so that its own effect does not take the summary again), change the filter, export: refused in the shell's words, and no bundle written. */
 async function stepScope(page, consoleHandle) {
   await openFixture(page, consoleHandle, FIXTURE_FILTER, "E-SCOPE");
-  const destination = freshDestination("scope");
-  const prepared = await prepareExport(page, destination);
-  expect(prepared.status === "prompt", `E-SCOPE: prepare returned ${JSON.stringify(prepared)}`);
+  const destination = freshDestination("scope"), summary = await takeSummary(page);
+  const toggleSection = () => page.evaluate(() => document.querySelector(".publish-disclosure").click());
+  await toggleSection();
   await page.fill(".filter-predicate", "zone = 'residential'");
   await page.click(".filter-apply");
   expect((await pollUntil(() => page.evaluate(() => document.querySelector(".filter-active") !== null), (v) => v === true, 20_000)).ok, "E-SCOPE: the Applied line never appeared");
-  const executed = await executeExport(page, prepared.prompt);
-  expect(executed.status === "refused" && /changed after it was prepared/.test(executed.message), `E-SCOPE: execute after the filter changed returned ${JSON.stringify(executed)}`);
-  const shown = await page.evaluate(() => document.querySelector(".publish-panel .admission-refusal-message")?.textContent ?? null);
-  expect(shown === executed.message, `E-SCOPE: the panel shows ${JSON.stringify(shown)}, not the refusal`);
+  const exported = await exportTo(page, destination, summary);
+  expect(exported.status === "refused" && /changed after the summary was shown/.test(exported.message), `E-SCOPE: the export after the filter changed returned ${JSON.stringify(exported)}`);
+  await toggleSection();
+  const shown = (await pollUntil(() => page.evaluate(() => document.querySelector(".publish-panel .admission-refusal-message")?.textContent ?? null), (t) => t !== null, 10_000)).last;
+  expect(shown === exported.message, `E-SCOPE: the panel shows ${JSON.stringify(shown)}, not the refusal`);
   const staging = readdirSync(dirname(destination)).filter((n) => n.includes(".staging-"));
   expect(!existsSync(destination) && staging.length === 0, `E-SCOPE: a bundle or staging debris exists under ${dirname(destination)} (${staging.join(", ")})`);
   await page.click(".filter-clear");
-  return "execute refused after the filter changed; no bundle directory, no staging debris";
+  return "export refused after the filter changed; no bundle directory, no staging debris";
 }
 
 /**
- * E-ASK's driver: opens the 100k fixture, starts a whole-file execute of it through the dev hook and, with it running, an open of filter-zoned; neither is awaited (the open waits on
- * the ask). `window.__askRun` and `window.__askOpen` hold the two promises. When the export has ended by the time the ask is read, it checks the outcome with `pairRead` (an `unknown-attempt` throws that verdict's FAIL or INCONCLUSIVE) and otherwise throws INCONCLUSIVE (class 2, never a pass).
+ * E-ASK's driver: opens the 100k fixture, starts a whole-file export of it through the dev hook and, with it running, an open of filter-zoned; neither is awaited (the open waits on
+ * the ask). `window.__askRun` and `window.__askOpen` hold the two promises. When the export has ended by the time the ask is read, it throws INCONCLUSIVE (class 2, never a pass), naming its outcome.
  */
 async function startExportThenOpen(page, consoleHandle, label) {
   await openFixture(page, consoleHandle, FIXTURE_100K, label);
-  const prepared = await prepareExport(page, freshDestination("ask"));
-  expect(prepared.status === "prompt", `${label}: prepare returned ${JSON.stringify(prepared)}`);
-  await waitForExportDialog(page);
-  await pairEvaluate(page, "send", ([phrase, path]) => {
+  const summary = await takeSummary(page);
+  await page.evaluate(([destination, digest, path]) => {
     const run = (window.__askRun = { done: false });
-    run.promise = window.__SPATIAL_E2E__.publishExecute(phrase).then((o) => ((run.done = true), o));
+    run.promise = window.__SPATIAL_E2E__.publishExportWithDestination(destination, digest, "whole").then((o) => ((run.done = true), o));
     const opened = (window.__askOpen = {});
     opened.promise = window.__SPATIAL_E2E__.openPath(path);
-  }, [basename(prepared.prompt.destination_display), FIXTURE_FILTER]);
+  }, [freshDestination("ask"), summary.summary_digest, FIXTURE_FILTER]);
   const shown = await pollUntil(() => page.evaluate(() => document.querySelector(".open-during-export-ask") !== null), (v) => v === true, 10_000, 100);
-  if (await page.evaluate(() => window.__askRun.done)) { pairRead(await page.evaluate(() => window.__askRun.promise)); throw new Error(`${label}: INCONCLUSIVE (class 2, never a pass): the export had ended when the ask was read (ask shown: ${shown.ok})`); }
+  if (await page.evaluate(() => window.__askRun.done)) throw new Error(`${label}: INCONCLUSIVE (class 2, never a pass): the export had ended when the ask was read (ask shown: ${shown.ok}; its outcome ${JSON.stringify(await page.evaluate(() => window.__askRun.promise))})`);
   expect(shown.ok, `${label}: no ask was shown while the export ran`);
 }
 
@@ -740,9 +723,7 @@ async function stepAskTwo(page, consoleHandle) {
   await startExportThenOpen(page, consoleHandle, "E-ASK-TWO");
   const first = await page.evaluate(() => window.__askRun.promise);
   expect(first.status === "success", `E-ASK-TWO: the first export's outcome is ${JSON.stringify(first)}; a finished bundle was needed`);
-  const prepared = await prepareExport(page, freshDestination("ask-two"));
-  expect(prepared.status === "prompt", `E-ASK-TWO: the second prepare returned ${JSON.stringify(prepared)}`);
-  const second = await executeExport(page, prepared.prompt);
+  const second = await exportTo(page, freshDestination("ask-two"), await takeSummary(page));
   expect(second.status === "success", `E-ASK-TWO: the second export's outcome is ${JSON.stringify(second)}; a finished bundle was needed`);
   const standing = await page.evaluate(async () => ({ ask: document.querySelector(".open-during-export-ask") !== null, open: await Promise.race([window.__askOpen.promise.then(() => "settled"), new Promise((r) => setTimeout(() => r("pending"), 100))]) }));
   if (!standing.ask || standing.open !== "pending") throw new Error(`E-ASK-TWO: INCONCLUSIVE (class 2, never a pass): before the choice the ask shown is ${standing.ask} and the open is ${standing.open}`);
@@ -840,22 +821,20 @@ async function runSelectionSteps(page, consoleHandle) {
   async function runStep(id, timeoutMs, fn) {
     const startedAt = Date.now();
     let timer;
-    beginStep();
     try {
-      const note = (await Promise.race([fn(), new Promise((_, reject) => (timer = setTimeout(() => reject(new Error(`${id}: timed out after ${timeoutMs}ms`)), timeoutMs)))])) + elapsedTail();
+      const note = await Promise.race([fn(), new Promise((_, reject) => (timer = setTimeout(() => reject(new Error(`${id}: timed out after ${timeoutMs}ms`)), timeoutMs)))]);
       results.push({ id, status: "PASS", note });
       console.log(`[${id}] PASS (${Date.now() - startedAt}ms): ${note}`);
     } catch (e) {
-      const status = e instanceof ExportInconclusive ? "INCONCLUSIVE" : "FAIL", note = (e?.message ?? String(e)) + elapsedTail();
-      results.push({ id, status, note });
-      console.error(`[${id}] ${status} (${Date.now() - startedAt}ms): ${note}`);
-      process.exitCode = status === "FAIL" ? 1 : process.exitCode || 3;
+      const note = e?.message ?? String(e);
+      results.push({ id, status: "FAIL", note });
+      console.error(`[${id}] FAIL (${Date.now() - startedAt}ms): ${note}`);
+      process.exitCode = 1;
     } finally {
       clearTimeout(timer);
       await showLayerTab(page).catch(() => {});
     }
   }
-  console.log(`[selection] PENDING_ATTEMPT_TTL ${initTtl()}ms, read from src-tauri/src/publish.rs`);
   for (const [label, path] of [["filter-zoned", FIXTURE_FILTER], ["100k", FIXTURE_100K], ["multipolygon F-1", FIXTURE_MULTIPOLYGON], ["point P-1", FIXTURE_POINT], ["line L-1", FIXTURE_LINE]]) {
     if (!existsSync(path)) throw new Error(`selection: the ${label} fixture is not at ${path}; regenerate the manual-walkthrough fixtures (kernel/tests/manual_walkthrough_fixtures.rs, --ignored)`);
   }
@@ -888,7 +867,7 @@ async function runSelectionSteps(page, consoleHandle) {
   await runStep("E-ASK-TWO", 600_000, () => stepAskTwo(page, consoleHandle));
   await runStep("E-STATUS-HEIGHT", 600_000, () => stepStatusHeight(page, consoleHandle));
   await runStep("E-DBLCLICK", 600_000, () => stepDblClick(page, consoleHandle));
-  console.log(`[selection] ${results.filter((r) => r.status === "PASS").length} PASS, ${results.filter((r) => r.status === "FAIL").length} FAIL${results.some((r) => r.status === "INCONCLUSIVE") ? `, ${results.filter((r) => r.status === "INCONCLUSIVE").length} INCONCLUSIVE` : ""}: ${results.map((r) => `${r.id}=${r.status}`).join(" ")}`);
+  console.log(`[selection] ${results.filter((r) => r.status === "PASS").length} PASS, ${results.filter((r) => r.status === "FAIL").length} FAIL: ${results.map((r) => `${r.id}=${r.status}`).join(" ")}`);
 }
 
 async function main() {
@@ -904,15 +883,12 @@ async function main() {
     if (process.env.SELECTION_EXPORT_TODAY === "1") {
     const opened = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE_100K);
     if (opened.kind !== "admitted") throw new Error(`EXPORT-TODAY: openPath(100k) returned ${JSON.stringify(opened)}`);
-    for (let i = 0; i < 100 && !(await page.evaluate(() => typeof window.__SPATIAL_E2E__?.publishPrepareWithDestination === "function")); i += 1) await sleep(200);
+    for (let i = 0; i < 100 && !(await page.evaluate(() => typeof window.__SPATIAL_E2E__?.publishSummary === "function")); i += 1) await sleep(200);
     const parent = join(REPO_ROOT, "target", "e2e-selection-out", `export-today-${Date.now()}`);
     mkdirSync(parent, { recursive: true });
     const destination = join(parent, "bundle");
-    await page.click(".publish-disclosure");
-    const prepared = await page.evaluate((d) => window.__SPATIAL_E2E__.publishPrepareWithDestination(d, "whole"), destination);
-    if (prepared.status !== "prompt") throw new Error(`EXPORT-TODAY: prepare returned ${JSON.stringify(prepared)}`);
-    await page.fill(".publish-dialog-phrase", basename(destination));
-    await page.click(".publish-dialog-submit");
+    const summary = await takeSummary(page);
+    await page.evaluate(([d, g]) => { window.__exportToday = window.__SPATIAL_E2E__.publishExportWithDestination(d, g, "whole"); }, [destination, summary.summary_digest]); // started, not awaited
     const duringExport = await readExportUi(page);
     const openCalledAt = new Date().toISOString();
     const reopened = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE_FILTER);

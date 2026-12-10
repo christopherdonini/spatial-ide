@@ -2,29 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// E2E TEST SURFACE (e2e/README.md) -- APPROVED'/REFUSED'/FILTERED' steps for NEXT-CUT.md's
-// publish cut, phase P4. Sibling to regression.mjs/filter.mjs/filter-panel.mjs/style.mjs, not
+// E2E TEST SURFACE (e2e/README.md) -- APPROVED'/TAKEN'/CHANGED'/FILTERED' steps for NEXT-CUT.md's
+// publish cut, phase P4, as the export of a new local folder (G3) has it. Sibling to regression.mjs/filter.mjs/filter-panel.mjs/style.mjs, not
 // folded into any of them: same attach-or-launch path (`lib.mjs`), same watchdog/deadline
 // discipline, same **E2E-verified** evidence class (e2e/README.md) -- driven through real IPC and
 // the real permission boundary (`kernel/src/permission/boundary.rs`), not a parallel path.
 //
-// ## The native destination picker, and why this suite does NOT exercise it
+// ## The native Save picker, and why this suite does NOT exercise it
 //
-// `binding_publish_prepare`'s own native OS save dialog has no CDP-reachable automation path at
-// all (WebView2's dialog chrome is invisible to a CDP driver, same limit `openPath` works around
-// for admission's picker) -- and unlike admission, publish's picker is fused *inside* that one
-// Tauri command, not a separate command JS could simply skip calling. So this suite drives
-// `window.__SPATIAL_E2E__.publishPrepareWithDestination` instead of `publishPrepare`: a **dev-only
-// test seam** (`commands.rs::binding_publish_prepare_e2e_destination`, `#[cfg(debug_assertions)]`,
-// compiled out of a release build) that supplies the destination directly and otherwise runs the
-// IDENTICAL `publish::prepare` code path the real command runs -- same `preflight`, and the grant
-// is still minted **host-side** from the supplied destination (never from a JS-asserted grant;
-// F-5's "the requester never mints the grant" holds through this seam exactly as it does for the
-// real command). **This suite therefore proves everything past the picker -- prompt composition,
-// grant minting, approval, execution, audit -- but does NOT prove the native picker itself renders
-// or behaves correctly. Only the operator's manual walkthrough (MANUAL-WALKTHROUGH.md Part G)
-// exercises the real dialog.** `publishExecute` (driving the real Submit button's own function) is
-// unchanged from P2/P3 and IS exercised here, same as every other suite in this tree.
+// One click opens the Save picker, and accepting it is the approval (no dialog, no typed phrase). The picker's OS dialog has no CDP-reachable automation path, so this suite drives `publishSummary`
+// (read-only) and `publishExportWithDestination` (a **dev-only seam**, `commands.rs::binding_publish_export_e2e_destination`, `#[cfg(debug_assertions)]`): it supplies the destination and the
+// summary's digest and otherwise runs the IDENTICAL `publish::export_with_progress`; the grant is minted host-side. **It proves everything past the picker, NOT that the native picker works: only MANUAL-WALKTHROUGH.md Part G does.**
 //
 // ## Audit-log determinism
 //
@@ -36,31 +24,24 @@
 //
 // ## FILTERED''s wait, a precondition
 //
-// After the Apply, FILTERED' waits until `window.__SPATIAL_E2E__.publishPrepareWithDestination` is not the function it held before the Apply.
-// PublishPanel re-registers that hook in an effect keyed on `datasetHandle`, `style`, `filterActive` and `scope`; of these an Apply changes
-// `filterActive` alone, so after the Apply the hook is replaced once the render in which `filterActive` became true has committed. That same
-// render assigned the `workspaceRef` that `stageScope` reads, so a prepare sent after the replacement holds the post-Apply closure and stages
-// the post-Apply scope. The wait checks the hook when the Apply resolves and again after each one-second sleep, while less than 20000ms have
-// passed since then; if no check sees the hook replaced, the step fails naming FILTERED', the wait and the 20000ms, so a failing wait lasts at
-// least 20000ms and ends with the one-second sleep that crosses that mark. The wait is a precondition on when the prepare is sent, not a property
-// under test: FILTERED''s assertions on the prompt, the manifest and the bundle are unchanged, and the wait's own failure says only that the hook
-// was not seen replaced within its bound.
+// After the Apply, FILTERED' waits (up to 20000ms, failing by step name) until `window.__SPATIAL_E2E__.publishSummary` is replaced: PublishPanel.tsx registers both hooks in one effect keyed on
+// `filterActive` among others, so only a summary taken after that holds the post-Apply flag (the digest includes it). A precondition on when the summary is taken, not a property under test.
 //
-// RECORDED MUTATION, applied alone, the suite run, the failing step recorded by name with the commit, then reverted.
-//   M-FLAG   src/App.tsx, the PublishPanel element: `filterActive={activeFilter !== null}` set to `filterActive={false}`.
-//             Expected: FILTERED' fails at the wait's timeout message; OPEN, APPROVED' and REFUSED' pass; EXPIRED' is skipped.
-//             Observed at d532cf7d240314e178182263bf935c86fa08acf9: [FILTERED'] FAIL (20101ms): FILTERED': the wait for the prepare hook to be replaced after the Apply did not end within 20000ms
+// RECORDED MUTATIONS, each applied alone, the suite run, the failing step recorded by name with the commit, then reverted (each exact text is in the PR's table).
+//   M-FLAG      src/App.tsx, the PublishPanel element: `filterActive={activeFilter !== null}` set to `filterActive={false}`. Expected: FILTERED' fails at the wait's timeout message; the steps before it pass.
+//   M-APPROVED  src-tauri/src/publish.rs, `ShellPickerApproval::route` returns `ApprovalRoute::ShellDialog`. Expected: APPROVED' fails on the outcome record's approval_route ("shell-dialog", "shell-picker" expected).
+//   M-TAKEN     src-tauri/src/publish.rs, `export_with_progress`: the taken-name pre-check removed. Expected: TAKEN' fails on its outcome (not "name-taken").
+//   M-CHANGED   src-tauri/src/publish.rs, `export_with_progress`: the digest comparison skipped. Expected: CHANGED' fails on its outcome (a success, not "summary-changed"), the bundle at the destination.
 //
 // `waitForMountReady`/`waitForHook`/`withTimeout` are duplicated from filter.mjs rather than
 // imported -- this workspace's own established convention for sibling test files.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { attachOrLaunch, attachConsole, CDP_PORT, resolveAuditLogPath } from "./lib.mjs";
-import { beginStep, elapsedTail, ExportInconclusive, initTtl, pairEvaluate } from "./exportElapsed.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(HERE, "out");
@@ -158,8 +139,8 @@ async function waitForMountReady(page, timeoutMs = MOUNT_READY_TIMEOUT_MS) {
 }
 
 /** Polls for a named hook to appear on `window.__SPATIAL_E2E__` -- both
- * `publishPrepareWithDestination` and `publishExecute` register only once something exists to
- * drive them (a dataset is admitted; a `PublishDialog` is actually mounted), so a caller must wait
+ * `publishSummary` and `publishExportWithDestination` register only once something exists to
+ * drive them (a dataset is admitted and the panel is mounted), so a caller must wait
  * rather than assume they are already present the instant a preceding step's promise resolves. */
 async function waitForHook(page, hookName, timeoutMs = 20_000) {
   const start = Date.now();
@@ -175,20 +156,9 @@ async function waitForHook(page, hookName, timeoutMs = 20_000) {
 }
 
 /**
- * The intent+outcome pair for one publish attempt, correlated by **destination**, not by the
- * shell's own `attempt_id`.
- *
- * **A real thing this suite's own earlier run found, not an assumption**: `spatial-audit/1`'s
- * `attempt` field is minted INSIDE `permission::boundary::execute` itself
- * (`kernel/src/publish/mod.rs::random_suffix`, a fresh 16-hex-char value per call) -- it is a
- * different identifier from the shell's own `PendingAttempts`-keyed `attempt_id` (32 hex,
- * `mint_attempt_id`, `frontends/shell/src-tauri/src/publish.rs`), which is never written to the
- * audit log and which the kernel's own boundary has no reason to know about. The two serve
- * different purposes -- the shell's is a single-use lookup key into host memory; the kernel's
- * correlates one attempt's own two records -- and nothing on either side of this seam claims they
- * are the same value. `destination` is what this suite actually controls uniquely per scenario
- * (`freshDestination`'s own timestamped, random parent directory), so it is the correlation key
- * that works from the JS side.
+ * The intent+outcome pair for one export, correlated by **destination**: `spatial-audit/1`'s `attempt` field is minted INSIDE `permission::boundary::execute` itself
+ * (`kernel/src/publish/mod.rs::random_suffix`, a fresh 16-hex-char value per call) and never crosses to JS. `destination` is what this suite controls uniquely per scenario
+ * (`freshDestination`'s own timestamped, random parent directory), so it is the correlation key that works from the JS side.
  */
 function readAuditRecordsForDestination(logPath, destinationTag) {
   if (!existsSync(logPath)) {
@@ -210,7 +180,7 @@ function readAuditRecordsForDestination(logPath, destinationTag) {
 /** A fresh, non-existent `<parent>/bundle` destination under its own freshly-created, otherwise
  * empty parent directory -- `resolve_destination` requires the PARENT to already exist (it
  * canonicalizes it) while the destination itself must NOT exist yet. A private parent per
- * scenario is also what makes REFUSED''s "no `.staging-*` debris anywhere under the destination
+ * scenario is also what makes CHANGED''s "no `.staging-*` debris anywhere under the destination
  * parent" check meaningful rather than incidentally true of a shared directory. */
 function freshDestination(label) {
   const parent = join(PUBLISH_OUT_DIR, `${label}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`);
@@ -244,125 +214,70 @@ function buildVerifyBundleExample() {
   console.log("publish: verify-bundle example built.");
 }
 
+const must = (ok, message) => { if (!ok) throw new Error(message); };
+/** Polls `read` in the page every 200ms until `ok` accepts what it returns; a failure names the step and what was waited for. */
+async function waitUntil(page, step, what, read, ok, timeoutMs = 20_000) {
+  let last;
+  for (const deadline = Date.now() + timeoutMs; !ok((last = await page.evaluate(read))); await new Promise((resolve) => setTimeout(resolve, 200))) must(Date.now() < deadline, `${step}: ${what} did not happen within ${timeoutMs}ms (last read ${JSON.stringify(last)})`);
+  return last;
+}
+/** The host's summary for the whole file, taken through the page's own hook; its digest is what the export call carries. */
+async function takeSummary(page, step) {
+  await waitForHook(page, "publishSummary");
+  const outcome = await page.evaluate(() => window.__SPATIAL_E2E__.publishSummary("whole"));
+  must(outcome.status === "summary", `${step}: publishSummary returned ${JSON.stringify(outcome)}, expected {status:"summary"}`);
+  return outcome.summary;
+}
+/** The export through the dev destination seam, with the digest of `summary`. */
+const exportTo = async (page, destination, summary) => (await waitForHook(page, "publishExportWithDestination"),
+  page.evaluate(([d, g]) => window.__SPATIAL_E2E__.publishExportWithDestination(d, g, "whole"), [destination, summary.summary_digest]));
+const auditLineCount = () => readFileSync(resolveAuditLogPath(), "utf8").split("\n").filter((l) => l.trim()).length;
 async function stepOpen(page) {
   const outcome = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE_FILTER);
-  if (outcome.kind !== "admitted") {
-    throw new Error(`OPEN: openPath(filter fixture) returned ${JSON.stringify(outcome)}, expected {kind:"admitted"}`);
-  }
-  await waitForHook(page, "publishPrepareWithDestination");
-  return "admitted; window.__SPATIAL_E2E__.publishPrepareWithDestination now registered (dataset-scoped)";
+  must(outcome.kind === "admitted", `OPEN: openPath(filter fixture) returned ${JSON.stringify(outcome)}, expected {kind:"admitted"}`);
+  await waitForHook(page, "publishSummary"); await waitForHook(page, "publishExportWithDestination");
+  await page.evaluate(() => { const b = document.querySelector(".publish-disclosure"); if (b?.getAttribute("aria-expanded") !== "true") b.click(); });
+  await waitUntil(page, "OPEN", "the Export section's summary", () => document.querySelector(".publish-export-summary") !== null, (shown) => shown);
+  return "admitted; the summary and the export seam are registered (dataset-scoped) and the open Export section shows a summary";
 }
 
 /**
- * APPROVED': prepare (test-seam destination) -> assert every prompt field NEXT-CUT.md's Approval
- * design paragraph names -> execute with the CORRECT phrase -> assert success -> verify the real
- * bundle with the conforming reader -> read back the two audit lines for this attempt and assert
- * their shape (approval_route "shell-dialog", a normalized destination, no credential-looking
- * content).
+ * APPROVED': the summary (test-seam destination follows) -> every field NEXT-CUT.md's Approval design paragraph names, as the summary carries it -> the export through the seam, with
+ * the summary's digest -> assert success -> verify the real bundle with the conforming reader -> read back the two audit lines for this export and assert their shape
+ * (approval_route "shell-picker", a normalized destination, no credential-looking content).
  */
 async function stepApproved(page) {
   const destination = freshDestination("approved");
-  // The audit log's own `attempt` correlator is minted inside `boundary::execute` itself and
-  // never crosses to JS (see `readAuditRecordsForDestination`'s own doc comment) -- this
-  // scenario's own unique parent directory name is what actually correlates its two records.
   const destinationTag = basename(dirname(destination));
-
-  const prepareOutcome = await pairEvaluate(page, "prepare",
-    (dest) => window.__SPATIAL_E2E__.publishPrepareWithDestination(dest, "whole"),
-    destination
-  );
-  if (prepareOutcome.status !== "prompt") {
-    throw new Error(`APPROVED': prepare returned ${JSON.stringify(prepareOutcome)}, expected {status:"prompt"}`);
-  }
-  const { attempt_id: attemptId, prompt } = prepareOutcome;
-
-  if (!prompt.source_content_hash || !prompt.source_content_hash.startsWith("sha256:")) {
-    throw new Error(`APPROVED': source_content_hash missing/malformed: ${JSON.stringify(prompt.source_content_hash)}`);
-  }
-  if (!prompt.style_hash || typeof prompt.style_hash !== "string" || prompt.style_hash.length === 0) {
-    throw new Error(`APPROVED': style_hash missing: ${JSON.stringify(prompt.style_hash)}`);
-  }
-  const expectedPhrase = basename(destination);
-  if (!prompt.destination_display || !prompt.destination_display.includes(expectedPhrase)) {
-    throw new Error(`APPROVED': destination_display "${prompt.destination_display}" does not name the destination`);
-  }
-  // No `confirmation_phrase` field exists on `PublishPromptData` at all -- the host never hands
-  // the expected typed phrase to JS (reviewer gate, publish cut B1: an earlier version carried
-  // one, unrendered, which made ADR-024's "never crosses into JS" claim false). The dialog's own
-  // instruction is "type the destination's final path component"; this suite, standing in for the
-  // operator, derives that same value from `destination_display`'s own basename -- the identical
-  // defence-in-depth derivation a page script could perform, proving the property is about WHO
-  // computes the phrase (never the host, on the host's own initiative) rather than about the value
-  // being secret.
-  const derivedPhrase = basename(prompt.destination_display);
-  if (derivedPhrase !== expectedPhrase) {
-    throw new Error(
-      `APPROVED': phrase derived from destination_display "${derivedPhrase}" !== destination basename "${expectedPhrase}"`
-    );
-  }
-  // ADR-017's Exposure review, 2026-08-17, condition 1 (G3) -- the plain-outcome sentence.
-  // Pattern-matched against its own STABLE SKELETON (the destination's basename, and the nouns the
-  // binding condition's own template names), never against exact numbers -- `outcome_summary` is
-  // composed at `prepare` time, before any row or partition count is known (`publish.rs`'s own
-  // `compose_outcome_summary` doc comment), so it names none.
-  if (!prompt.outcome_summary || typeof prompt.outcome_summary !== "string") {
-    throw new Error(`APPROVED': outcome_summary missing: ${JSON.stringify(prompt.outcome_summary)}`);
-  }
-  if (!prompt.outcome_summary.includes(expectedPhrase)) {
-    throw new Error(
-      `APPROVED': outcome_summary "${prompt.outcome_summary}" does not name the destination's own basename "${expectedPhrase}"`
-    );
-  }
+  const summary = await takeSummary(page, "APPROVED'");
+  // The summary never pins: its hash is null until a pin exists, and the success outcome carries the one the export took.
+  must(summary.source_content_hash === null || summary.source_content_hash.startsWith("sha256:"), `APPROVED': source_content_hash malformed: ${JSON.stringify(summary.source_content_hash)}`);
+  must(typeof summary.style_hash === "string" && summary.style_hash.length > 0, `APPROVED': style_hash missing: ${JSON.stringify(summary.style_hash)}`);
+  // ADR-017's Exposure review, 2026-08-17, condition 1 (G3): the plain-outcome sentence, matched against its stable skeleton; it names no destination and no "<N> rows"/"<N> partition(s)" figure.
+  must(typeof summary.outcome_summary === "string" && summary.outcome_summary.length > 0, `APPROVED': outcome_summary missing: ${JSON.stringify(summary.outcome_summary)}`);
   for (const word of ["folder", "data partition", "viewer", "manifest"]) {
-    if (!prompt.outcome_summary.toLowerCase().includes(word)) {
-      throw new Error(
-        `APPROVED': outcome_summary does not read as a plain-outcome sentence (missing "${word}"): ${JSON.stringify(prompt.outcome_summary)}`
-      );
-    }
+    must(summary.outcome_summary.toLowerCase().includes(word), `APPROVED': outcome_summary does not read as a plain-outcome sentence (missing "${word}"): ${JSON.stringify(summary.outcome_summary)}`);
   }
-  // **Never an invented row/partition COUNT** -- not "no digit anywhere" (the destination path
-  // itself legitimately carries digits, e.g. this suite's own timestamp-tagged directory names;
-  // asserting that was tried and is wrong). The precise claim: no "<N> rows"/"<N> partition(s)"
-  // figure, because none is known yet at `prepare` time.
-  if (/\d+\s*rows?\b/i.test(prompt.outcome_summary) || /\d+\s*partitions?\b/i.test(prompt.outcome_summary)) {
-    throw new Error(
-      `APPROVED': outcome_summary must carry no row/partition COUNT at prepare time (none is known yet): ${JSON.stringify(prompt.outcome_summary)}`
-    );
-  }
-  if (!/whole file/i.test(prompt.row_scope)) {
-    throw new Error(`APPROVED': row_scope does not read as whole-file scope: ${JSON.stringify(prompt.row_scope)}`);
-  }
-  if (prompt.filter_scope !== null) {
-    throw new Error(
-      `APPROVED': filter_scope must be null before any filter is applied this run, got ${JSON.stringify(prompt.filter_scope)}`
-    );
-  }
-  // E1: the columns line the host composed (`publish.rs::compose_published_columns`). The shell's
-  // own style on main carries no match, so no attribute column is published and the no-attributes
-  // form is the one the host sends.
+  must(!/\d+\s*rows?\b/i.test(summary.outcome_summary) && !/\d+\s*partitions?\b/i.test(summary.outcome_summary), `APPROVED': outcome_summary must carry no row/partition COUNT before the export: ${JSON.stringify(summary.outcome_summary)}`);
+  must(/whole file/i.test(summary.row_scope), `APPROVED': row_scope does not read as whole-file scope: ${JSON.stringify(summary.row_scope)}`);
+  must(summary.filter_scope === null, `APPROVED': filter_scope must be null before any filter is applied this run, got ${JSON.stringify(summary.filter_scope)}`);
+  // E1: the columns line the host composed (`publish.rs::compose_published_columns`). The shell's own style on main carries no match, so no attribute column is published and the no-attributes form is the one the host sends.
   // RECORDED MUTATION: M-E1, compose_published_columns's empty arm removed (`if attributes.is_empty()` set to `if false`) in a dev build, applied alone at 1d45189bd0e4e68dcb1416fc8e553f49bfe76b6e and observed in this e2e itself (publish run tag me1): step APPROVED' failed by name, its line reading: APPROVED': published_columns is "Columns published: id, the geometry, and .", expected the no-attributes line; reverted.
-  if (prompt.published_columns !== "Columns published: id and the geometry only.") {
-    throw new Error(`APPROVED': published_columns is ${JSON.stringify(prompt.published_columns)}, expected the no-attributes line`);
-  }
+  must(summary.published_columns === "Columns published: id and the geometry only.", `APPROVED': published_columns is ${JSON.stringify(summary.published_columns)}, expected the no-attributes line`);
 
-  await waitForHook(page, "publishExecute");
-  const executeOutcome = await pairEvaluate(page, "execute",
-    (phrase) => window.__SPATIAL_E2E__.publishExecute(phrase),
-    derivedPhrase
-  );
-  if (executeOutcome.status !== "success") {
-    throw new Error(`APPROVED': execute with the correct phrase returned ${JSON.stringify(executeOutcome)}, expected {status:"success"}`);
-  }
+  const exported = await exportTo(page, destination, summary);
+  must(exported.status === "success", `APPROVED': the export with the summary's digest returned ${JSON.stringify(exported)}, expected {status:"success"}`);
+  must(exported.source_content_hash.startsWith("sha256:") && exported.style_hash === summary.style_hash, `APPROVED': the success outcome's hashes (${exported.source_content_hash}, ${exported.style_hash}) do not follow the summary's (style ${summary.style_hash})`);
   // E1, the other half: the manifest the kernel wrote publishes exactly `id` and the geometry.
-  const approvedManifest = JSON.parse(readFileSync(join(executeOutcome.bundle_path, "manifest.json"), "utf8"));
+  const approvedManifest = JSON.parse(readFileSync(join(exported.bundle_path, "manifest.json"), "utf8"));
   if (!Array.isArray(approvedManifest.schema) || approvedManifest.schema.length !== 2 || approvedManifest.schema[0].name !== "id") {
     throw new Error(`APPROVED': manifest schema is ${JSON.stringify(approvedManifest.schema)}, expected exactly two entries, the first named "id"`);
   }
 
   const jsonOut = join(OUT_DIR, `verify-approved-${Date.now()}.json`);
-  const verify = runVerifyBundle(executeOutcome.bundle_path, jsonOut);
+  const verify = runVerifyBundle(exported.bundle_path, jsonOut);
   if (verify.status !== 0) {
-    throw new Error(`APPROVED': verify-bundle exited ${verify.status} against ${executeOutcome.bundle_path}\n${verify.stdout}\n${verify.stderr}`);
+    throw new Error(`APPROVED': verify-bundle exited ${verify.status} against ${exported.bundle_path}\n${verify.stdout}\n${verify.stderr}`);
   }
   const verifySummary = JSON.parse(readFileSync(jsonOut, "utf8"));
   if (!verifySummary.verified) {
@@ -377,8 +292,8 @@ async function stepApproved(page) {
   if (intent.phase !== "intent") throw new Error(`APPROVED': first record's phase is "${intent.phase}", expected "intent": ${JSON.stringify(intent)}`);
   if (outcomeRecord.phase !== "outcome") throw new Error(`APPROVED': second record's phase is "${outcomeRecord.phase}", expected "outcome": ${JSON.stringify(outcomeRecord)}`);
   if (outcomeRecord.outcome !== "success") throw new Error(`APPROVED': outcome record's outcome is "${outcomeRecord.outcome}", expected "success"`);
-  if (outcomeRecord.approval_route !== "shell-dialog") {
-    throw new Error(`APPROVED': outcome record's approval_route is "${outcomeRecord.approval_route}", expected "shell-dialog"`);
+  if (outcomeRecord.approval_route !== "shell-picker") {
+    throw new Error(`APPROVED': outcome record's approval_route is "${outcomeRecord.approval_route}", expected "shell-picker"`);
   }
   if (intent.destination.includes("\\") || /c:[\\/]users/i.test(intent.destination)) {
     throw new Error(`APPROVED': audit destination is not normalized (raw path leaked through): ${JSON.stringify(intent.destination)}`);
@@ -391,123 +306,80 @@ async function stepApproved(page) {
   }
 
   return (
-    `prepared+executed with attempt ${attemptId}; bundle verified (${verifySummary.rows} rows, ` +
+    `summarised+exported; bundle verified (${verifySummary.rows} rows, ` +
     `${verifySummary.partitions} partitions); 2 audit lines (intent+outcome success, ` +
-    `approval_route shell-dialog, destination "${intent.destination}", no credential needle)`
+    `approval_route shell-picker, destination "${intent.destination}", no credential needle)`
   );
 }
 
-/**
- * REFUSED': prepare -> execute with a WRONG phrase -> assert a typed refusal outcome, no bundle
- * directory, no `.staging-*` debris anywhere under the destination's parent, and an audit pair
- * (intent + outcome refused with `error_kind` `ApprovalRefused`).
- */
-async function stepRefused(page) {
-  const destination = freshDestination("refused");
-  const destinationTag = basename(dirname(destination));
+/** TAKEN': the destination folder already exists -> the export through the seam -> `name-taken`, no audit record added (the refusal comes before any grant or record), and what stood there unchanged. */
+async function stepTaken(page) {
+  const destination = freshDestination("taken"), marker = join(destination, "kept.txt"), kept = "this stood here before the export\n";
+  mkdirSync(destination); writeFileSync(marker, kept);
+  const summary = await takeSummary(page, "TAKEN'");
+  const linesBefore = auditLineCount();
+  const outcome = await exportTo(page, destination, summary);
+  must(outcome.status === "name-taken", `TAKEN': the export into a taken name returned ${JSON.stringify(outcome)}, expected {status:"name-taken"}`);
+  const added = auditLineCount() - linesBefore, tagged = readAuditRecordsForDestination(resolveAuditLogPath(), basename(dirname(destination))).length;
+  must(added === 0 && tagged === 0, `TAKEN': a taken name left ${added} audit line(s) added and ${tagged} for its tag, expected none`);
+  const names = readdirSync(destination);
+  must(names.length === 1 && names[0] === "kept.txt" && readFileSync(marker, "utf8") === kept, `TAKEN': what stood at ${destination} changed: ${JSON.stringify(names)}`);
+  return "name-taken; no audit line added; the existing folder holds its one file, byte for byte";
+}
 
-  const prepareOutcome = await pairEvaluate(page, "prepare",
-    (dest) => window.__SPATIAL_E2E__.publishPrepareWithDestination(dest, "whole"),
-    destination
-  );
-  if (prepareOutcome.status !== "prompt") {
-    throw new Error(`REFUSED': prepare returned ${JSON.stringify(prepareOutcome)}, expected {status:"prompt"}`);
-  }
-  const { attempt_id: attemptId } = prepareOutcome;
+/** The Style tab's own controls: sets the fill opacity, waits until the style document the page shows holds it, and returns to the Layer tab. */
+async function changeStyle(page, step) {
+  await page.click("#inspector-tab-style");
+  if (await page.evaluate(() => document.querySelector(".style-disclosure")?.getAttribute("aria-expanded") !== "true")) await page.click(".style-disclosure");
+  await waitUntil(page, step, "the style controls", () => document.querySelector("input.style-fill-opacity") !== null, (present) => present);
+  await page.fill("input.style-fill-opacity", "0.4");
+  await waitUntil(page, step, "the style document to show the fill opacity 0.4", () => document.querySelector("pre.style-document")?.textContent ?? "", (t) => { try { return JSON.parse(t)?.layer?.fill_opacity?.literal === 0.4; } catch { return false; } });
+  await page.click("#inspector-tab-layer");
+}
 
-  await waitForHook(page, "publishExecute");
-  const wrongPhrase = "definitely-the-wrong-phrase";
-  const executeOutcome = await pairEvaluate(page, "execute",
-    (phrase) => window.__SPATIAL_E2E__.publishExecute(phrase),
-    wrongPhrase
-  );
-  if (executeOutcome.status !== "refused") {
-    throw new Error(`REFUSED': execute with a wrong phrase returned ${JSON.stringify(executeOutcome)}, expected {status:"refused"}`);
-  }
-
-  if (existsSync(destination)) {
-    throw new Error(`REFUSED': the destination directory exists despite a refused approval: ${destination}`);
-  }
-  const parent = dirname(destination);
-  const leftovers = existsSync(parent) ? readdirSync(parent).filter((name) => name.includes(".staging-")) : [];
-  if (leftovers.length > 0) {
-    throw new Error(`REFUSED': staging debris left under the destination's own parent: ${leftovers.join(", ")}`);
-  }
-
-  const records = readAuditRecordsForDestination(resolveAuditLogPath(), destinationTag);
-  if (records.length !== 2) {
-    throw new Error(`REFUSED': expected exactly 2 audit records for destination tag ${destinationTag}, found ${records.length}: ${JSON.stringify(records)}`);
-  }
+/** CHANGED': summary, digest kept -> the style changed through the page's own controls (a change the staged-scope check does not watch) -> export with the kept digest -> `summary-changed`, no destination or staging folder, and the refused audit pair (`ApprovalRefused`, "shell-picker"). */
+async function stepChanged(page) {
+  const destination = freshDestination("changed"), parent = dirname(destination);
+  const summary = await takeSummary(page, "CHANGED'");
+  await changeStyle(page, "CHANGED'");
+  const linesBefore = auditLineCount();
+  const outcome = await exportTo(page, destination, summary);
+  must(outcome.status === "summary-changed", `CHANGED': the export with the kept digest after the style changed returned ${JSON.stringify(outcome)}, expected {status:"summary-changed"}`);
+  const leftovers = readdirSync(parent).filter((name) => name.includes(".staging-"));
+  must(!existsSync(destination) && leftovers.length === 0, `CHANGED': the destination exists (${existsSync(destination)}) or staging debris is left beside it (${leftovers.join(", ")})`);
+  const records = readAuditRecordsForDestination(resolveAuditLogPath(), basename(parent)), added = auditLineCount() - linesBefore;
+  must(records.length === 2 && added === 2, `CHANGED': expected exactly 2 audit lines added for this export, found ${added} added and ${records.length} for its tag: ${JSON.stringify(records)}`);
   const [intent, outcomeRecord] = records;
-  if (intent.phase !== "intent") throw new Error(`REFUSED': first record's phase is "${intent.phase}", expected "intent"`);
-  if (outcomeRecord.phase !== "outcome") throw new Error(`REFUSED': second record's phase is "${outcomeRecord.phase}", expected "outcome"`);
-  if (outcomeRecord.outcome !== "refused") {
-    throw new Error(`REFUSED': outcome record's outcome is "${outcomeRecord.outcome}", expected "refused"`);
-  }
-  if (outcomeRecord.error_kind !== "ApprovalRefused") {
-    throw new Error(`REFUSED': outcome record's error_kind is "${outcomeRecord.error_kind}", expected "ApprovalRefused"`);
-  }
-
-  return (
-    `prepared with attempt ${attemptId}, refused on the wrong phrase; no bundle directory, no ` +
-    `.staging-* debris under ${parent}; audit pair intent+outcome refused, error_kind ApprovalRefused`
-  );
+  must(intent.phase === "intent" && outcomeRecord.phase === "outcome", `CHANGED': the two records read ${intent.phase} then ${outcomeRecord.phase}, expected intent then outcome`);
+  must(outcomeRecord.outcome === "refused" && outcomeRecord.error_kind === "ApprovalRefused" && outcomeRecord.approval_route === "shell-picker", `CHANGED': the outcome record reads ${outcomeRecord.outcome}, ${outcomeRecord.error_kind}, ${outcomeRecord.approval_route}; expected refused, ApprovalRefused, shell-picker`);
+  return `summary-changed on the kept digest; no destination, no .staging-* debris under ${parent}; audit pair intent+outcome refused, ApprovalRefused, shell-picker`;
 }
 
 /**
- * FILTERED': apply a filter through `queryWithFilter` (the same seam the real FilterPanel's Apply
- * button calls) -> wait until the prepare hook is replaced -> prepare (whole-file scope) -> assert the prompt's `filter_scope` is `null`
- * (the sentence is carried only under the current view with a filter active; this suite never
- * prepares that case) -> execute -> assert the manifest's `operation.filter` says
- * `whole-file` AND the bundle's row count equals the FULL dataset (the filter did not leak into
- * the published stream -- P0's guarantee, exercised end to end through the real boundary).
+ * FILTERED': apply a filter through `queryWithFilter` (the same seam the real FilterPanel's Apply button calls) -> wait until the summary hook is replaced -> the summary (whole-file scope)
+ * -> assert its `filter_scope` is `null` (the sentence is carried only under the current view with a filter active; this suite never summarises that case) -> export -> assert the manifest's
+ * `operation.filter` says `whole-file` AND the bundle's row count equals the FULL dataset (the filter did not leak into the published stream -- P0's guarantee, exercised end to end through the real boundary).
  */
 async function stepFiltered(page) {
   const { filterOutcome, replaced } = await page.evaluate(async (predicate) => {
-    const before = window.__SPATIAL_E2E__.publishPrepareWithDestination;
+    const before = window.__SPATIAL_E2E__.publishSummary;
     const filterOutcome = await window.__SPATIAL_E2E__.queryWithFilter(predicate);
     let replaced = false;
     for (const deadline = Date.now() + 20_000; filterOutcome.kind === "applied" && Date.now() < deadline && !replaced; ) {
-      replaced = window.__SPATIAL_E2E__.publishPrepareWithDestination !== before;
+      replaced = window.__SPATIAL_E2E__.publishSummary !== before;
       if (!replaced) await new Promise((resolve) => setTimeout(resolve, 1_000));
     }
     return { filterOutcome, replaced };
   }, "zone = 'residential'");
-  if (filterOutcome.kind !== "applied") {
-    throw new Error(`FILTERED': queryWithFilter("zone = 'residential'") returned ${JSON.stringify(filterOutcome)}, expected {kind:"applied"}`);
-  }
-  if (!replaced) {
-    throw new Error("FILTERED': the wait for the prepare hook to be replaced after the Apply did not end within 20000ms");
-  }
+  must(filterOutcome.kind === "applied", `FILTERED': queryWithFilter("zone = 'residential'") returned ${JSON.stringify(filterOutcome)}, expected {kind:"applied"}`);
+  must(replaced, "FILTERED': the wait for the summary hook to be replaced after the Apply did not end within 20000ms");
 
-  const destination = freshDestination("filtered");
-  const prepareOutcome = await pairEvaluate(page, "prepare",
-    (dest) => window.__SPATIAL_E2E__.publishPrepareWithDestination(dest, "whole"),
-    destination
-  );
-  if (prepareOutcome.status !== "prompt") {
-    throw new Error(`FILTERED': prepare returned ${JSON.stringify(prepareOutcome)}, expected {status:"prompt"}`);
-  }
-  const { prompt } = prepareOutcome;
-  if (prompt.filter_scope !== null) {
-    throw new Error(
-      `FILTERED': filter_scope is ${JSON.stringify(prompt.filter_scope)}, expected null under the whole-file scope with the filter on`
-    );
-  }
+  const destination = freshDestination("filtered"), summary = await takeSummary(page, "FILTERED'");
+  must(summary.filter_scope === null, `FILTERED': filter_scope is ${JSON.stringify(summary.filter_scope)}, expected null under the whole-file scope with the filter on`);
+  const exported = await exportTo(page, destination, summary);
+  must(exported.status === "success", `FILTERED': the export returned ${JSON.stringify(exported)}, expected {status:"success"}`);
 
-  // Derived from `destination_display`'s own basename -- see `stepApproved`'s own comment on why
-  // (no `confirmation_phrase` field exists on `PublishPromptData` at all).
-  const derivedPhrase = basename(prompt.destination_display);
-  await waitForHook(page, "publishExecute");
-  const executeOutcome = await pairEvaluate(page, "execute",
-    (phrase) => window.__SPATIAL_E2E__.publishExecute(phrase),
-    derivedPhrase
-  );
-  if (executeOutcome.status !== "success") {
-    throw new Error(`FILTERED': execute returned ${JSON.stringify(executeOutcome)}, expected {status:"success"}`);
-  }
-
-  const manifest = JSON.parse(readFileSync(join(executeOutcome.bundle_path, "manifest.json"), "utf8"));
+  const manifest = JSON.parse(readFileSync(join(exported.bundle_path, "manifest.json"), "utf8"));
   if (manifest.operation?.filter?.kind !== "whole-file") {
     throw new Error(
       `FILTERED': manifest.operation.filter is ${JSON.stringify(manifest.operation?.filter)}, expected {"kind":"whole-file"}`
@@ -521,9 +393,9 @@ async function stepFiltered(page) {
   }
 
   const jsonOut = join(OUT_DIR, `verify-filtered-${Date.now()}.json`);
-  const verify = runVerifyBundle(executeOutcome.bundle_path, jsonOut);
+  const verify = runVerifyBundle(exported.bundle_path, jsonOut);
   if (verify.status !== 0) {
-    throw new Error(`FILTERED': verify-bundle exited ${verify.status} against ${executeOutcome.bundle_path}\n${verify.stdout}\n${verify.stderr}`);
+    throw new Error(`FILTERED': verify-bundle exited ${verify.status} against ${exported.bundle_path}\n${verify.stdout}\n${verify.stderr}`);
   }
   const verifySummary = JSON.parse(readFileSync(jsonOut, "utf8"));
   if (!verifySummary.verified || verifySummary.rows !== FIXTURE_FILTER_FEATURES) {
@@ -597,27 +469,23 @@ async function main() {
 
   const consoleHandle = attachConsole(page);
 
-  /** @type {Array<{id: string, status: "PASS"|"FAIL"|"INCONCLUSIVE"|"SKIP", note: string}>} */
+  /** @type {Array<{id: string, status: "PASS"|"FAIL", note: string}>} */
   const results = [];
 
   async function runStep(id, timeoutMs, fn) {
     const startedAt = Date.now();
-    beginStep();
     try {
-      const note = (await withTimeout(fn(), timeoutMs, id)) + elapsedTail();
+      const note = await withTimeout(fn(), timeoutMs, id);
       results.push({ id, status: "PASS", note });
       console.log(`[${id}] PASS (${Date.now() - startedAt}ms): ${note}`);
     } catch (e) {
-      const note = (e?.message ?? String(e)) + elapsedTail();
-      const status = e instanceof ExportInconclusive ? "INCONCLUSIVE" : "FAIL";
-      results.push({ id, status, note });
-      console.error(`[${id}] ${status} (${Date.now() - startedAt}ms): ${note}`);
+      const note = e?.message ?? String(e);
+      results.push({ id, status: "FAIL", note });
+      console.error(`[${id}] FAIL (${Date.now() - startedAt}ms): ${note}`);
     }
   }
 
   try {
-    const ttlMs = initTtl();
-    console.log(`publish: PENDING_ATTEMPT_TTL ${ttlMs}ms, read from src-tauri/src/publish.rs`);
     console.log(`publish: waiting for the app to mount (up to ${MOUNT_READY_TIMEOUT_MS}ms)...`);
     const mountReady = await waitForMountReady(page);
     console.log(`publish: mount-readiness gate PASSED after ${mountReady.readyAfterMs}ms`);
@@ -625,27 +493,8 @@ async function main() {
 
     await runStep("OPEN", 40_000, () => stepOpen(page));
     await runStep("APPROVED'", 180_000, () => stepApproved(page));
-    await runStep("REFUSED'", 60_000, () => stepRefused(page));
-
-    // EXPIRED' (NEXT-CUT.md P4: "cheap if the TTL seam permits shortening via env/test knob -- if
-    // not, skip with a stated reason"). `PENDING_ATTEMPT_TTL` (`publish.rs`) is a hardcoded
-    // constant with no env/test override -- adding one would touch the single-use/TTL design P1
-    // already built and reviewed, which is out of this piece's scope, and sleeping out the whole TTL
-    // for one E2E assertion is not "cheap" by this suite's own established budget discipline (every
-    // other step here completes in well under a minute). The property itself IS already covered,
-    // just not by this suite: `frontends/shell/src-tauri/src/publish.rs::tests::
-    // a_pending_attempt_past_its_ttl_is_treated_as_unknown` backdates `created_at` past the TTL with
-    // no sleep, at the Rust unit level, and passes as part of `cargo test --lib` (this piece's own
-    // required verify command).
-    const expiredNote =
-      `no TTL-shortening env/test knob exists for PENDING_ATTEMPT_TTL (${ttlMs / 1000}s, publish.rs); ` +
-      "sleeping out the TTL for one E2E assertion is not cheap (NEXT-CUT.md P4 permits skipping with a " +
-      "stated reason). The property is unit-tested instead: " +
-      "publish.rs::tests::a_pending_attempt_past_its_ttl_is_treated_as_unknown (backdated " +
-      "created_at, no sleep) -- part of this piece's own required `cargo test --lib` run.";
-    results.push({ id: "EXPIRED'", status: "SKIP", note: expiredNote });
-    console.log(`[EXPIRED'] SKIP: ${expiredNote}`);
-
+    await runStep("TAKEN'", 60_000, () => stepTaken(page));
+    await runStep("CHANGED'", 60_000, () => stepChanged(page));
     await runStep("FILTERED'", 180_000, () => stepFiltered(page));
 
     console.log("");
@@ -658,7 +507,7 @@ async function main() {
       console.log(`${r.id.padEnd(idWidth)}  ${r.status.padEnd(statusWidth)}  ${r.note}`);
     }
 
-    process.exitCode = results.some((r) => r.status === "FAIL") ? 1 : results.some((r) => r.status === "INCONCLUSIVE") ? 3 : 0;
+    process.exitCode = results.some((r) => r.status === "FAIL") ? 1 : 0;
   } catch (e) {
     console.error(`publish: harness failure: ${e.stack ?? e.message}`);
     process.exitCode = 1;
