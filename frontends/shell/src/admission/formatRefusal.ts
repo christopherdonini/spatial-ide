@@ -130,7 +130,12 @@ export function refusalGuidance(code: string): string | null {
       // and before its open runs (timing inside one open; step 3 of `partitioned_source_detail` in
       // engine/src/dataset.rs), where this text's "folder or a pattern" does not fit what was picked.
       // `AdmissionPanel` opens no form for this code (`formFamilyForCode`): the declaration form
-      // sends the same path and is refused again. A single file whose name holds `*` or `?` is
+      // sends the same path and is refused again. A form already offered stays (`fromOffer` in
+      // `runAdmitPath`, `nextFormFamily`): when a file whose name holds one of those four characters is
+      // gone, or a folder is at the file's path, by the time a declaration from the session-tier offer
+      // or a form's submit runs, this text shows with the identity form, or with the form that was
+      // submitted, and that form helps only once the file is back at its path.
+      // A single file whose name holds `*` or `?` is
       // also refused, and this text does not name that case; Windows allows no such name.
       return (
         "This app cannot open a folder or a pattern of files, and " +
