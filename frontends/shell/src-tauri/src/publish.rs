@@ -7,30 +7,22 @@
 //! `spatial_kernel::permission::boundary` in-process — the exact machinery `publish-bundle` drives,
 //! never a second policy.
 //!
-//! ## The split, and why it is the anti-theater property (`NEXT-CUT.md`, binding, near-verbatim)
+//! ## The split, and why it is the anti-theater property (ADR-024's appended note)
 //!
-//! - `binding_publish_prepare` opens the **native** OS destination picker (the destination never
-//!   crosses from JS), runs [`spatial_kernel::publish::preflight`] (pure — this is where P0's
-//!   row-filter refusal fires), mints a [`PublishGrant`] from facts the host holds (the dataset's
-//!   own `ContentPin`, never the request), composes a host-rendered prompt, and stashes a
-//!   **single-use, TTL-bounded** pending attempt keyed by a host-minted opaque id.
-//! - `binding_publish_execute` takes the pending attempt (single-use — a second call on the same id
-//!   always misses), opens a **fresh** [`AuditLog`] for this attempt alone (F-9: the shell never
-//!   holds a log across attempts), and runs `permission::boundary::execute` with a [`ShellApproval`]
-//!   that already holds the operator's typed phrase (F-6: never blocks — the wait happened in the
-//!   DOM, before this command ever runs).
+//! - `binding_publish_summary` is read-only: it composes what an export would hold and a digest of it.
+//!   It mints no grant, stashes no attempt, opens no picker, pins nothing, opens no audit log and
+//!   writes no file.
+//! - `binding_publish_export` opens the **native** Save picker (the destination never crosses from JS)
+//!   and passes its answer to [`export_with_progress`], where every later step lives. The picker's
+//!   accept is the approval ([`ShellPickerApproval`]); the host holds the export to the summary it
+//!   composed, by the digest the page passes back. Nothing is remembered between the two calls.
 //!
 //! `spatial_kernel::publish::publish_unguarded` is never referenced from this crate;
 //! `tests/sole_caller_scan.rs` asserts that with a source scan, mirroring
 //! `kernel/tests/permission_boundary.rs`'s own structural property one crate up.
 //!
-//! ## Two things this module deliberately does NOT do (later pieces, `NEXT-CUT.md`'s phase table)
-//!
-//! - **Typed-refusal structure** (`RefusalBlock`/`formatRefusal`) is P2's. A `PublishError`
-//!   refusal crosses to JS as `refusal_detail()` (`publish.<code>: <Display>`); a permission,
-//!   audit or other refusal crosses as plain `Display` text (`{ status: "refused", message: "..." }`).
-//! - **Progress and cancel events** are P2's (a Tauri event + `CancelToken`, instrument surface, not
-//!   SKP). [`execute`] runs with `None` progress on a token nothing outside the call can reach.
+//! A `PublishError` refusal crosses to JS as `refusal_detail()` (`publish.<code>: <Display>`); a
+//! permission, audit or other refusal crosses as plain `Display` text (`{ status: "refused", message }`).
 //!
 //! ## The scope parameter is not the query parameter, and the distinction is load-bearing
 //!
@@ -54,19 +46,10 @@ use spatial_kernel::permission::{
     PublishGrant, SourceScope,
 };
 use spatial_kernel::publish::{
-    self, CorrespondingSource, CorrespondingSourceKind, OperatorLicense, PublishRequest,
-    ViewerAssets, ViewerLicenseInput, OPERATION_CLASS, REVERSIBILITY_CLASS,
+    self, CorrespondingSource, CorrespondingSourceKind, PublishRequest, ViewerAssets,
+    ViewerLicenseInput, OPERATION_CLASS, REVERSIBILITY_CLASS,
 };
 use tokio::sync::watch;
-
-/// The declared bound on a **prepared** attempt's own lifecycle (ADR-010 rule 6: a ceiling with no
-/// number is not declared). **Not** the grant's own 20-minute ceiling
-/// (`spatial_kernel::permission::MAX_GRANT_LIFETIME`) — this bounds how long a pending attempt may
-/// sit waiting for the operator's DOM confirmation before the host discards it. The grant minted
-/// alongside it (see [`prepare_with_query`]) uses this same value as its own lifetime, so the two
-/// expire together rather than one silently outliving the other. 600 s is 10 minutes, under that
-/// 20-minute ceiling; the approval dialog states the expiry (`PublishDialog.tsx`).
-pub const PENDING_ATTEMPT_TTL: Duration = Duration::from_secs(600);
 
 /// The filter-scope sentence, a P6 placeholder (the human's ruling of 2026-11-05, evening, item 2):
 /// the visible `[P6 placeholder] ` prefix is the mark (the custodian's reading of the human's
@@ -138,13 +121,15 @@ impl PublishScope {
         }
     }
 
+    /// The whole-file words are today's; the current-view words are S-24, a marked P6 placeholder
+    /// (the advisor's words, ADV-2026-12-06-43 item 4, not the human's).
     fn row_scope_sentence(&self) -> String {
         match self {
             Self::WholeFile => {
                 "row scope: the whole file — every row the dataset contains".to_string()
             }
             Self::ViewportBbox { bbox } => format!(
-                "row scope: the map's extent when Export interactive map… was clicked \
+                "[P6 placeholder] row scope: the map's extent when this export's summary was taken \
                  (xmin {}, ymin {}, xmax {}, ymax {}) — not the whole file",
                 bbox.xmin, bbox.ymin, bbox.xmax, bbox.ymax
             ),
@@ -153,164 +138,514 @@ impl PublishScope {
 }
 
 // -------------------------------------------------------------------------------------------
-// ApprovalSource — F-6: never blocks, the wait happened in the DOM
+// The approval — the Save picker's accept (ADR-024's appended note)
 // -------------------------------------------------------------------------------------------
 
-/// **F-6: never blocks.** The wait for the operator's answer already happened in the DOM, before
-/// `binding_publish_execute` is ever called; this only carries the already-typed phrase into the
-/// one comparison (`permission::approval::check`), which stays in Rust so the DOM never
-/// re-implements it (`NEXT-CUT.md`'s Approval design paragraph: "never re-implement the comparison
-/// in JS").
-pub struct ShellApproval(String);
+/// The declared lifetime of the grant an export mints at the act (ADR-010 rule 6): the span from the
+/// mint to `boundary::execute`'s second grant check, with no user wait in between. At or below the
+/// kernel's `MAX_GRANT_LIFETIME` (20 minutes); it replaces the 600 s pending attempt.
+pub const EXPORT_GRANT_LIFETIME: Duration = Duration::from_secs(60);
 
-impl ShellApproval {
-    pub fn new(typed: impl Into<String>) -> Self {
-        Self(typed.into())
+/// S-7, a P6 placeholder (ADV-2026-12-06-43 item 4, not the human's words): the Save picker's title.
+pub const EXPORT_PICKER_TITLE: &str = "Name the new folder for the export";
+
+/// **The approval is the picker's accept.** Its answer is the picked destination's final component,
+/// captured when the picker answered, and **never derived from the prompt**; it is withheld (an empty
+/// string, which `approval::check` refuses) when the export no longer matches the summary whose digest
+/// the page returned. `confirmation_phrase` is never empty, so the kernel's own check does the refusing.
+pub struct ShellPickerApproval {
+    picked_phrase: String,
+    summary_unchanged: bool,
+}
+
+impl ShellPickerApproval {
+    pub fn new(picked_phrase: String, summary_unchanged: bool) -> Self {
+        Self {
+            picked_phrase,
+            summary_unchanged,
+        }
     }
 }
 
-impl ApprovalSource for ShellApproval {
+impl ApprovalSource for ShellPickerApproval {
     fn respond(&self, _prompt: &ApprovalPrompt) -> Result<Approval, PermissionError> {
-        Ok(Approval::new(self.0.clone()))
+        let answer = if self.summary_unchanged {
+            self.picked_phrase.clone()
+        } else {
+            String::new()
+        };
+        Ok(Approval::new(answer))
     }
 
     fn route(&self) -> ApprovalRoute {
-        ApprovalRoute::ShellDialog
+        ApprovalRoute::ShellPicker
     }
 }
 
 // -------------------------------------------------------------------------------------------
-// The pending-attempt store — single-use, TTL-bounded, host-keyed
+// The summary — read-only, and the digest the export is held to
 // -------------------------------------------------------------------------------------------
 
-struct PendingAttempt {
-    dataset: Arc<Dataset>,
-    dataset_name: String,
-    query: ViewportQuery,
-    /// Derived from the style document, never picked by an operator — see [`style_attributes`].
-    /// `NEXT-CUT.md`'s non-goal is "attribute-projection **publishing UI**"; this is not one, and
-    /// its absence would be a worse gap: publishing zero attributes while the active style names a
-    /// match column produces `StyleError::MatchColumnNotPublished` on **every** non-literal style,
-    /// which is not "no selection UI", it is the operation refusing to do what it was asked.
-    attributes: Vec<String>,
-    style_source: String,
-    viewer: ViewerAssets,
-    viewer_license: ViewerLicenseInput,
-    /// Always `None` in this cut — an operator-declared license is not part of the shell's publish
-    /// affordance (`NEXT-CUT.md` non-goals list attribute-projection and much else; license
-    /// declaration UI is not named as in-scope either). Kept as a field, not hardcoded at the
-    /// `PublishRequest` call site, so a later cut adding the UI is a data change, not a signature one.
-    license: Option<OperatorLicense>,
-    destination: PathBuf,
-    started_at: String,
-    principal: Principal,
-    created_at: Instant,
-}
+/// S-1, a P6 placeholder (ADV-2026-12-06-43 item 4, not the human's words): the plain class words.
+const PLAIN_CLASS_WORDS: &str =
+    "This writes a new folder. The app cannot undo that. You can delete \
+     the folder yourself, but that does not take back copies made of it. Nothing that exists is \
+     replaced, and nothing is sent anywhere.";
 
-/// The pending-attempt store (`NEXT-CUT.md` P1 item 3): **single-use, TTL-bounded, host-keyed**.
-///
-/// Lives in Tauri managed state and dies with the process — nothing here is persisted, matching the
-/// grant it sits beside.
-#[derive(Default)]
-pub struct PendingAttempts {
-    inner: Mutex<HashMap<String, PendingAttempt>>,
-}
+/// S-11, a P6 placeholder (ADV-2026-12-06-43 item 4, not the human's words): today's outcome sentence
+/// without its clause on the destination, which is not known before the picker answers. **Never a row
+/// or partition count**: `publish::preflight_pinless` reads no data, so none is known yet.
+const OUTCOME_SUMMARY: &str = "This will create a folder named in the Save picker, containing the \
+     selected rows as one or more data partitions, the interactive viewer page, and a manifest.";
 
-impl PendingAttempts {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    fn insert(&self, id: String, attempt: PendingAttempt) {
-        let mut g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-        // Opportunistic: an attempt nobody ever executes should not sit in memory for the rest of
-        // the process's life. Not a background timer — the next `prepare` call pays this cost, and
-        // it is cheap (a handful of entries, one duration comparison each).
-        g.retain(|_, a| a.created_at.elapsed() <= PENDING_ATTEMPT_TTL);
-        g.insert(id, attempt);
-    }
-
-    /// **Single-use.** Taken and removed together, so a second call with the same id always misses
-    /// — there is no way to read a pending attempt without consuming it.
-    fn take(&self, id: &str) -> Option<PendingAttempt> {
-        let mut g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-        let attempt = g.remove(id)?;
-        if attempt.created_at.elapsed() > PENDING_ATTEMPT_TTL {
-            return None; // expired: already removed above, never returned to the caller
-        }
-        Some(attempt)
-    }
-
-    #[cfg(test)]
-    fn len(&self) -> usize {
-        self.inner.lock().unwrap_or_else(|e| e.into_inner()).len()
-    }
-}
-
-/// 32 hex characters from the OS CSPRNG — the same source and the same reasoning
-/// `protocol/data-plane/src/session.rs::mint_token` uses for its session token, at half the length:
-/// this id is a **lookup key** into host-only memory, never a bearer credential presented over a
-/// network, so 16 bytes of entropy is not undersized for "unguessable, unenumerable within one
-/// process's lifetime".
-fn mint_attempt_id() -> Result<String, String> {
-    let mut bytes = [0u8; 16];
-    getrandom::fill(&mut bytes).map_err(|e| format!("could not read the OS CSPRNG: {e}"))?;
-    Ok(hex::encode(bytes))
-}
-
-// -------------------------------------------------------------------------------------------
-// The prompt data JS renders — ApprovalPrompt's field set, plus the row-scope and filter-scope
-// sentences (`NEXT-CUT.md`'s Approval design paragraph)
-// -------------------------------------------------------------------------------------------
-
+/// What an export would hold, composed by the host from facts it holds; the page renders it and
+/// passes `summary_digest` back.
 #[derive(serde::Serialize, Clone, Debug)]
-pub struct PublishPromptData {
-    pub operation: &'static str,
-    pub class: u8,
-    pub reversibility: &'static str,
+pub struct PublishSummary {
     pub source_name: String,
-    pub source_content_hash: String,
+    /// `None` while the dataset is unpinned: the summary never pins.
+    pub source_content_hash: Option<String>,
     pub style_hash: String,
-    /// The FULL resolved destination string. The dialog's own instruction tells the operator to
-    /// type "the destination's final path component" (`PublishDialog.tsx`) -- **never this
-    /// struct's own field**, because there is no such field: the confirmation phrase is computed
-    /// host-side, both here at `prepare` time (for the boundary's own record) and again,
-    /// independently, inside `boundary::execute` at approval-check time — it is never serialized
-    /// to JS at all (reviewer gate, publish cut: an earlier version carried a `confirmation_phrase`
-    /// field nothing rendered, which made the ADR-024 claim "the phrase never crosses into JS"
-    /// literally false; dropping the field is what makes that claim true rather than aspirational).
-    /// A page script -- or an E2E suite -- can still *derive* the expected phrase from this field's
-    /// own basename (`e2e/publish.mjs` does exactly that), which is why this is defence-in-depth
-    /// against operator error, never a secret the host is withholding.
-    pub destination_display: String,
     pub grantor: String,
-    pub grant_remaining_s: u64,
-    /// NEW relative to `ApprovalPrompt::render`'s field set: whole-file or viewport-bbox, in words.
     pub row_scope: String,
-    /// NEW: the [`FILTER_SCOPE_SENTENCE`] when a filter is active and the scope is the current view
-    /// (`ViewportBbox`); `None` otherwise, including under the whole file with a filter active, where
-    /// `row_scope` is what states every row. No filter is applied to the published rows under
-    /// either scope: `PublishScope::to_query` sets `filter: None` in both arms.
+    /// The [`FILTER_SCOPE_SENTENCE`] under the current view with a filter active, `None` otherwise.
     pub filter_scope: Option<String>,
-    /// **ADR-017's Exposure review, 2026-08-17, condition 1** — the human's own words, verbatim:
-    /// *"the approval dialog must state the plain outcome — what will be written, where, and
-    /// roughly what it contains ... in one human sentence alongside the provenance fields"* (G3).
-    /// Composed host-side, from facts already in hand at `prepare` time (see
-    /// [`compose_outcome_summary`]) — the same "host composes, JS only renders" discipline every
-    /// other field on this struct already follows. `PublishDialog.tsx` renders it first, before the
-    /// provenance `<dl>` — this field ADDS clarity; nothing else on this struct changes meaning or
-    /// is removed.
     pub outcome_summary: String,
-    /// One line naming `id`, the geometry and each attribute column the pending attempt publishes,
-    /// in the request's declared order. Composed in `prepare_with_query` by
-    /// [`compose_published_columns`] from the same `attributes` vector that goes into the request,
-    /// passes preflight and is sent at execute. The shipped build derives at most one attribute
-    /// name (`style_attributes`), so the many-name case is reached only by the unit test
-    /// `the_published_columns_line_keeps_the_declared_order_and_the_separator`, never by ordinary use.
     pub published_columns: String,
+    pub class_words: String,
+    pub class_line: String,
+    pub summary_digest: String,
 }
 
-/// The line [`PublishPromptData::published_columns`] carries. The two forms are the human's words,
+#[derive(serde::Serialize, Debug)]
+#[serde(tag = "status", rename_all = "kebab-case")]
+pub enum SummaryOutcome {
+    Summary {
+        summary: PublishSummary,
+    },
+    /// A pin-free preflight refusal, with its typed code (`refusal_detail`).
+    Refused {
+        message: String,
+    },
+}
+
+/// The inputs every call of the flow carries, the summary and the export alike.
+pub struct ExportInputs {
+    pub dataset: Arc<Dataset>,
+    pub dataset_name: String,
+    pub style_source: String,
+    pub scope: PublishScope,
+    pub filter_active: bool,
+    /// From `scope`, and **never** the shell's SQL filter (see [`PublishScope::to_query`]).
+    pub query: ViewportQuery,
+    pub viewer: ViewerAssets,
+    pub viewer_license: ViewerLicenseInput,
+    pub started_at: String,
+}
+
+impl ExportInputs {
+    pub fn new(
+        dataset: Arc<Dataset>,
+        style_source: String,
+        scope: PublishScope,
+        filter_active: bool,
+        viewer: ViewerAssets,
+        viewer_license: ViewerLicenseInput,
+    ) -> Self {
+        Self {
+            dataset_name: dataset_name_for(&dataset),
+            query: scope.to_query(),
+            dataset,
+            style_source,
+            scope,
+            filter_active,
+            viewer,
+            viewer_license,
+            started_at: rfc3339_utc_now(),
+        }
+    }
+
+    fn request(&self, destination: PathBuf) -> PublishRequest<'_> {
+        PublishRequest {
+            dataset: &self.dataset,
+            dataset_name: &self.dataset_name,
+            query: self.query.clone(),
+            attributes: style_attributes(&self.style_source),
+            style_source: &self.style_source,
+            viewer: &self.viewer,
+            viewer_license: self.viewer_license.clone(),
+            license: None,
+            destination,
+            started_at: self.started_at.clone(),
+            finished_at: &rfc3339_utc_now,
+        }
+    }
+}
+
+/// The destination the summary's `PublishRequest` carries: made by the host, never from the page, and
+/// never read (`preflight_pinless` does not look at the destination) or created.
+fn summary_destination(dataset_name: &str) -> PathBuf {
+    std::env::temp_dir().join(format!("spatial-ide-export-summary-{dataset_name}"))
+}
+
+/// The digest of what the page was shown: a sha256 over the source's name, the row scope, the filter
+/// flag, the columns and the style hash, each length-prefixed. **Not the source hash**: it can become
+/// known between the two calls with nothing shown having changed.
+fn digest_summary(
+    name: &str,
+    row_scope: &str,
+    filter_active: bool,
+    columns: &str,
+    style: &str,
+) -> String {
+    let mut bytes = Vec::new();
+    for field in [
+        name,
+        row_scope,
+        if filter_active { "1" } else { "0" },
+        columns,
+        style,
+    ] {
+        bytes.extend_from_slice(&(field.len() as u64).to_le_bytes());
+        bytes.extend_from_slice(field.as_bytes());
+    }
+    spatial_renderer::canonical::sha256_hex(&bytes)
+}
+
+/// Compose the summary from the inputs alone. A refusal is the pin-free preflight's own.
+fn compose_summary(inputs: &ExportInputs) -> Result<PublishSummary, String> {
+    let request = inputs.request(summary_destination(&inputs.dataset_name));
+    let facts = publish::preflight_pinless(&request).map_err(|e| e.refusal_detail())?;
+    let row_scope = inputs.scope.row_scope_sentence();
+    let published_columns = compose_published_columns(&request.attributes);
+    let digest = digest_summary(
+        &inputs.dataset_name,
+        &row_scope,
+        inputs.filter_active,
+        &published_columns,
+        &facts.style_hash,
+    );
+    let principal = Principal::from_environment();
+    Ok(PublishSummary {
+        source_name: inputs.dataset_name.clone(),
+        source_content_hash: inputs
+            .dataset
+            .content_pin()
+            .map(|p| format!("sha256:{}", p.hash())),
+        style_hash: facts.style_hash,
+        grantor: format!("{} {}", principal.kind.as_str(), principal.id),
+        filter_scope: inputs.scope.filter_scope_sentence(inputs.filter_active),
+        row_scope,
+        outcome_summary: OUTCOME_SUMMARY.to_string(),
+        published_columns,
+        class_words: PLAIN_CLASS_WORDS.to_string(),
+        class_line: format!(
+            "{} — class {} — {}",
+            publish::OPERATION,
+            OPERATION_CLASS,
+            REVERSIBILITY_CLASS
+        ),
+        summary_digest: digest,
+    })
+}
+
+/// **Read-only (H-a):** takes no `GrantSet`, no pin, no audit log and writes no file.
+pub fn summary(inputs: &ExportInputs) -> SummaryOutcome {
+    match compose_summary(inputs) {
+        Ok(summary) => SummaryOutcome::Summary { summary },
+        Err(message) => SummaryOutcome::Refused { message },
+    }
+}
+
+// -------------------------------------------------------------------------------------------
+// The export
+// -------------------------------------------------------------------------------------------
+
+#[derive(serde::Serialize, Debug)]
+#[serde(tag = "status", rename_all = "kebab-case")]
+pub enum ExportOutcome {
+    Success {
+        bundle_path: String,
+        audit_path: String,
+        rows: u64,
+        partitions: usize,
+        total_bytes: u64,
+        manifest_bytes: usize,
+        style_hash: String,
+        operation_digest: String,
+        build_millis: f64,
+        grantor: String,
+        source_content_hash: String,
+    },
+    /// The publish **succeeded** and a bundle exists, but its outcome record could not be written
+    /// (`BoundaryError::OutcomeNotAudited`): an unaudited class-3 side effect is not a success.
+    SucceededUnaudited { bundle_path: String, detail: String },
+    /// A typed refusal's text; a publish refusal keeps its code (`refusal_detail`).
+    Refused { message: String },
+    /// The picker was dismissed. **Not an error**: nothing was attempted.
+    PickerCancelled,
+    /// Cancelled during the pin phase. **Not an error**: nothing was written (ADR-006).
+    Cancelled,
+    /// The picked name exists: refused before any grant or audit record (S-6).
+    NameTaken,
+    /// Another export of this dataset is running (S-18).
+    ExportRunning,
+    /// The export no longer matches the summary whose digest the page returned (S-8).
+    SummaryChanged,
+    /// Equal digests, refused all the same: the picked name begins or ends with white space, which
+    /// `approval::check`'s trim never matches (gap D-6, S-23).
+    NameRefused,
+}
+
+/// `\\?\C:\x` as `C:\x`, `\\?\UNC\srv\share` as `\\srv\share`, any other path unchanged. For every path
+/// the page is shown; the resolved path the grant, the check and the audit record use is not changed.
+fn display_path(path: &std::path::Path) -> String {
+    let shown = path.display().to_string();
+    match shown.strip_prefix(r"\\?\") {
+        Some(unc) if unc.starts_with(r"UNC\") => format!(r"\\{}", &unc[4..]),
+        Some(disk) if disk.as_bytes().get(1) == Some(&b':') => disk.to_string(),
+        _ => shown,
+    }
+}
+
+/// The grants one `boundary::execute` reads: a call-local copy of the found grant, or the shared set
+/// under its guard (the no-grant path — see [`export_with_progress`]).
+enum Authority<'a> {
+    Local(GrantSet),
+    Shared(std::sync::MutexGuard<'a, GrantSet>),
+}
+
+impl Authority<'_> {
+    fn set(&self) -> &GrantSet {
+        match self {
+            Self::Local(set) => set,
+            Self::Shared(held) => held,
+        }
+    }
+}
+
+/// **The one inner function both `binding_publish_export` and its debug seam call (§8 item 4):**
+/// `picked` is the Save picker's answer, and everything after it is here.
+///
+/// 1. `None` is `PickerCancelled`: no grant, no audit line, no file.
+/// 2. The destination is resolved; a taken name is `NameTaken`, before any grant or audit record.
+/// 3. The summary is recomposed from this call's inputs and its digest compared with `summary_digest`;
+///    a mismatch refuses nothing here, the approval below withholds its answer.
+/// 4. The pin (cancellable, reporting through `on_pin_progress`), then `preflight`.
+/// 5. The grant, minted from facts the host holds and scoped `DestinationScope::exact` to the
+///    destination step 2 resolved, for [`EXPORT_GRANT_LIFETIME`].
+/// 6. A fresh audit log (F-9), then `boundary::execute` with a [`ShellPickerApproval`]; its refusal is
+///    `SummaryChanged`, or `NameRefused` when the digests were equal.
+///
+/// `publish_unguarded` is never referenced (`tests/sole_caller_scan.rs` asserts it crate-wide).
+pub fn export_with_progress(
+    grants: &Mutex<GrantSet>,
+    inputs: &ExportInputs,
+    summary_digest: &str,
+    picked: Option<PathBuf>,
+    cancel: &CancelToken,
+    on_pin_progress: Option<&mut dyn FnMut(u64, u64)>,
+    progress: Option<&dyn publish::PublishProgress>,
+) -> ExportOutcome {
+    let Some(picked) = picked else {
+        return ExportOutcome::PickerCancelled;
+    };
+    let refused = |message: String| ExportOutcome::Refused { message };
+    let resolved = match permission::grant::resolve_destination(&picked) {
+        Ok(d) => d,
+        Err(e) => return refused(e.to_string()),
+    };
+    if resolved.exists() {
+        return ExportOutcome::NameTaken;
+    }
+    let unchanged = match compose_summary(inputs) {
+        Ok(summary) => summary.summary_digest == summary_digest,
+        Err(message) => return refused(message),
+    };
+    match ensure_pinned_with_progress(&inputs.dataset, cancel, on_pin_progress) {
+        EnsurePinnedOutcome::Ok => {}
+        EnsurePinnedOutcome::Cancelled => return ExportOutcome::Cancelled,
+        EnsurePinnedOutcome::Failed(message) => return refused(message),
+    }
+    let request = inputs.request(picked);
+    let pre = match publish::preflight(&request) {
+        Ok(p) => p,
+        Err(e) => return refused(e.refusal_detail()),
+    };
+
+    // The grant's facts are the dataset's own `ContentPin` (read off `pre`) and the destination step 2
+    // resolved, never the request's (F-5); `dataset_name` is the one member taken from the request.
+    let principal = Principal::from_environment();
+    let facts = permission::grant::OperationFacts {
+        operation: OperationKind::Publish,
+        dataset_name: inputs.dataset_name.clone(),
+        content_hash: pre.source_content_hash(),
+        destination: resolved.clone(),
+    };
+    let source = SourceScope {
+        dataset_name: facts.dataset_name.clone(),
+        content_hash: facts.content_hash.clone(),
+    };
+    let minted = DestinationScope::exact(&resolved).and_then(|destination| {
+        PublishGrant::new(
+            OperationKind::Publish,
+            source,
+            destination,
+            principal.clone(),
+            EXPORT_GRANT_LIFETIME,
+        )
+    });
+    let grant = match minted {
+        Ok(g) => g,
+        Err(e) => return refused(e.to_string()),
+    };
+    {
+        let mut held = grants.lock().unwrap_or_else(|e| e.into_inner());
+        // The set lives for the whole app session: without pruning, every export only grows it.
+        held.prune_expired(Instant::now());
+        if let Err(e) = held.add(grant) {
+            return refused(e.to_string());
+        }
+    }
+    let consume_grant = || {
+        grants
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove_matching(&facts);
+    };
+
+    let audit = match AuditLog::open_for(&resolved) {
+        Ok(a) => a,
+        Err(e) => {
+            consume_grant();
+            return refused(e.to_string());
+        }
+    };
+    let approval = ShellPickerApproval::new(boundary::confirmation_phrase(&resolved), unchanged);
+
+    // **The shared mutex is not held while `publish_prepared` runs** (invariant I2). One critical
+    // section finds this export's grant, copies it into a call-local set and removes it from the
+    // shared one; `boundary::execute` then runs against the local copy. If no grant is found the
+    // guard stays held and the boundary runs against the shared set and refuses at its step 4.
+    let mut shared = grants.lock().unwrap_or_else(|e| e.into_inner());
+    let local = shared
+        .find(&facts, Instant::now())
+        .ok()
+        .cloned()
+        .and_then(|grant| {
+            let mut one = GrantSet::new();
+            one.add(grant).ok()?;
+            Some(one)
+        });
+    let authority = match local {
+        Some(one) => {
+            shared.remove_matching(&facts);
+            drop(shared);
+            Authority::Local(one)
+        }
+        None => Authority::Shared(shared),
+    };
+    let attempt = PublishAttempt {
+        request: &request,
+        grants: authority.set(),
+        approval: &approval,
+        principal: &principal,
+        audit: &audit,
+        clock: &rfc3339_utc_now,
+    };
+    let result = boundary::execute(&attempt, cancel, progress);
+    if let Authority::Shared(mut held) = authority {
+        held.remove_matching(&facts);
+    }
+
+    let audit_path = display_path(audit.path());
+    match result {
+        Ok(outcome) => ExportOutcome::Success {
+            bundle_path: display_path(&outcome.bundle_path),
+            audit_path,
+            rows: outcome.rows,
+            partitions: outcome.partitions,
+            total_bytes: outcome.total_bytes,
+            manifest_bytes: outcome.manifest_bytes,
+            style_hash: outcome.style_hash,
+            operation_digest: outcome.operation_digest,
+            build_millis: outcome.build_millis,
+            grantor: format!("{} {}", principal.kind.as_str(), principal.id),
+            source_content_hash: facts.content_hash.clone(),
+        },
+        Err(BoundaryError::OutcomeNotAudited {
+            outcome, detail, ..
+        }) => ExportOutcome::SucceededUnaudited {
+            bundle_path: display_path(&outcome.bundle_path),
+            detail: format!("{audit_path}: {detail}"),
+        },
+        // The host never shows the kernel's text for this refusal: it speaks of a typed phrase.
+        Err(BoundaryError::Permission(PermissionError::ApprovalRefused { .. })) => {
+            if unchanged {
+                ExportOutcome::NameRefused
+            } else {
+                ExportOutcome::SummaryChanged
+            }
+        }
+        Err(BoundaryError::Publish(e)) => refused(e.refusal_detail()),
+        Err(e) => refused(e.to_string()),
+    }
+}
+
+/// What both export commands do once the picker has answered: register one [`CancelToken`] under the
+/// host-made `key` (only if absent), run [`export_with_progress`] on `spawn_blocking` and return its
+/// outcome. A second export under a running key runs nothing, replaces nothing and answers
+/// [`ExportOutcome::ExportRunning`]. Every progress event, pin phase and publish phases alike, carries
+/// `key`.
+pub async fn run_export<E>(
+    running: Arc<RunningPublishes>,
+    grants: Arc<Mutex<GrantSet>>,
+    key: String,
+    inputs: ExportInputs,
+    summary_digest: String,
+    picked: Option<PathBuf>,
+    emit: E,
+) -> Result<ExportOutcome, String>
+where
+    E: Fn(PublishProgressEvent) + Send + Sync + 'static,
+{
+    let emit = Arc::new(emit);
+    let (pin_emit, pin_key, mut last_emitted) = (emit.clone(), key.clone(), 0u64);
+    let mut on_pin_progress = move |bytes_done: u64, bytes_total: u64| {
+        if !pin_progress_should_emit(bytes_done, bytes_total, last_emitted) {
+            return;
+        }
+        last_emitted = bytes_done;
+        (*pin_emit)(PublishProgressEvent {
+            attempt_id: pin_key.clone(),
+            phase: PIN_PHASE_LABEL,
+            bytes_done: Some(bytes_done),
+            bytes_total: Some(bytes_total),
+        });
+    };
+    let progress = EventProgress::new(key.clone(), move |event| (*emit)(event));
+    let result = run_exclusive(&running, &key, |cancel| async move {
+        tokio::task::spawn_blocking(move || {
+            export_with_progress(
+                &grants,
+                &inputs,
+                &summary_digest,
+                picked,
+                &cancel,
+                Some(&mut on_pin_progress),
+                Some(&progress),
+            )
+        })
+        .await
+    })
+    .await;
+    match result {
+        None => Ok(ExportOutcome::ExportRunning),
+        Some(joined) => joined.map_err(|e| format!("the export panicked: {e}")),
+    }
+}
+
+/// The line [`PublishSummary::published_columns`] carries. The two forms are the human's words,
 /// byte for byte, from item 4 (b) of the directive at
 /// `state/directives/2026-11-12-third-message-open-3-a-gates-now-typed-check-reading-rule-first-look-s1-publish-approval-s2-second-open-rulings-308-restore-item-47-floor-order.md:20 @ c3b4899c4c4a1cf1b0823a7b0e4a1be20f96ec5c sha256:2e05b7610c5865dc8798c45bec193cfa13b0de5bcb6cf46c913f23da802445e6`
 /// (the hash is of the whole line; the words are a span inside it). No names: the no-attributes
@@ -330,609 +665,12 @@ fn compose_published_columns(attributes: &[String]) -> String {
     }
 }
 
-/// The plain-outcome sentence [`PublishPromptData::outcome_summary`] carries — composed from facts
-/// `prepare_with_query` already holds at this point in its own body: the resolved destination's own
-/// basename and parent. **Never a row or partition count**: `publish::preflight` is "pure with
-/// respect to the filesystem's contents" (`kernel/src/publish/mod.rs`'s own doc comment on
-/// `PublishPreflight`) — it reads no data, so neither figure is known yet, and inventing one here
-/// would be exactly the kind of unmeasured claim `docs/08`/ADR-018 forbid. Said honestly instead:
-/// "the selected rows" (row scope itself is named precisely, one field below this one, by
-/// `PublishScope::row_scope_sentence`) and "one or more data partitions" (the true, if imprecise,
-/// range — this bundle format always writes at least one).
-fn compose_outcome_summary(resolved_destination: &std::path::Path) -> String {
-    let basename = resolved_destination
-        .file_name()
-        .map(|s| s.to_string_lossy().to_string())
-        .unwrap_or_else(|| resolved_destination.display().to_string());
-    let parent_display = match resolved_destination.parent() {
-        Some(p) if !p.as_os_str().is_empty() => p.display().to_string(),
-        _ => "the current directory".to_string(),
-    };
-    format!(
-        "This will create a folder named \"{basename}\" at {parent_display}, containing the \
-         selected rows as one or more data partitions, the interactive viewer page, and a manifest."
-    )
-}
-
-#[derive(serde::Serialize, Debug)]
-#[serde(tag = "status", rename_all = "kebab-case")]
-pub enum PrepareOutcome {
-    Prompt {
-        attempt_id: String,
-        prompt: PublishPromptData,
-    },
-    /// The operator dismissed the native picker. **Not an error** (`NEXT-CUT.md` P1 item 4) — no
-    /// typed refusal, no grant minted, no pending attempt stashed: nothing was attempted.
-    PickerCancelled,
-    /// The operator cancelled during the "Preparing…" pin phase — RELEASE-0.1 item 10
-    /// (DECISIONS-PENDING entry 7's ruled pre-fix; `docs/01` principle 7's progress/cancel clause).
-    /// **Not an error**, the same posture [`Self::PickerCancelled`] already takes: nothing was
-    /// written (ADR-006 — the pin is not a side effect), no grant was minted, no pending attempt was
-    /// stashed, and the approval dialog never opens.
-    Cancelled,
-    /// A typed refusal's `Display` text — `RowFilterNotRecordable` (P0) reaches JS through here,
-    /// among every other `preflight`/grant-issuance refusal. Structure (`RefusalBlock`) is P2's.
-    Refused { message: String },
-}
-
-#[derive(serde::Serialize, Debug)]
-#[serde(tag = "status", rename_all = "kebab-case")]
-pub enum ExecuteOutcome {
-    Success {
-        bundle_path: String,
-        rows: u64,
-        partitions: usize,
-        total_bytes: u64,
-        manifest_bytes: usize,
-        style_hash: String,
-        operation_digest: String,
-        build_millis: f64,
-    },
-    /// The publish **succeeded** and a bundle exists on disk, but its outcome record could not be
-    /// written (`BoundaryError::OutcomeNotAudited`). Reported distinctly from `Success` — the same
-    /// posture `publish-bundle` takes (non-zero exit, bundle on disk): an unaudited class-3 side
-    /// effect is not a success.
-    SucceededUnaudited {
-        bundle_path: String,
-        detail: String,
-    },
-    Refused {
-        message: String,
-    },
-    /// The attempt id names nothing the host still holds — already executed, expired, or never
-    /// issued. Not `Refused`: nothing was authorized or denied, there was simply no pending attempt
-    /// to act on.
-    UnknownAttempt,
-}
-
 // -------------------------------------------------------------------------------------------
-// prepare
-// -------------------------------------------------------------------------------------------
-
-/// [`prepare`]'s own real code path, generalized over the cancel token and pin-progress sink the
-/// Tauri command wrapper supplies — RELEASE-0.1 item 10 (DECISIONS-PENDING entry 7's ruled
-/// pre-fix), the same `_with_progress` pattern [`execute_with_progress`] already established for
-/// the execute phase (`commands.rs`'s own `binding_publish_prepare` calls this directly; `prepare`
-/// below is a thin wrapper kept byte-for-byte for the existing test suite, which pre-pins every
-/// fixture and so never exercises the pin phase at all).
-///
-/// **Order, and why it is this order — this is the piece that fixes it.** The predictable ADR-025
-/// checks, and every other refusal [`publish::preflight`] can make without the pin, run FIRST, via
-/// [`publish::preflight_pinless`] — so an over-ceiling (or unlicensed, or row-filtered) source is
-/// refused before a single byte is hashed. Only once that passes does the pin itself run,
-/// cancellable and progress-reporting via [`ensure_pinned_with_progress`]. [`prepare_with_query`]
-/// runs last, UNCHANGED — it re-runs the full [`publish::preflight`] internally (the pin-free parts
-/// included), which is pure, already-computed-once-more work over facts already in hand (no dataset
-/// scan, no IO — `Dataset::file_schema()` is cached) rather than threading this function's own
-/// intermediate result through as a second source of truth that could drift from it. No claim is
-/// made here about what that re-check costs: nothing in this tree has measured it.
-///
-/// **The two cases this ordering cannot help, because the scope's feature count is not
-/// predictable without reading the source.** This function calls [`publish::preflight_pinless`]
-/// first, so what that function passes un-refused at the `MAX_FEATURES` check passes here too (see
-/// its own doc comment for the same two cases).
-/// - **`DeclaredNotVerified` identity.** It carries no verified row count, so nothing is predicted
-///   for it, in either scope.
-/// - **A `ViewportBbox` scope.** `PublishScope::to_query` gives it a bbox query, and a bbox query is
-///   given no prediction whatever the file's row count, so a file above the ceiling is not refused
-///   here for it.
-///
-/// In both, the pin phase runs, and [`prepare_with_query`]'s own [`publish::preflight`] makes the
-/// same empty prediction, so neither refuses on the row count and the attempt can reach the
-/// approval prompt. The ceiling is then enforced when the attempt is executed, while the rows are
-/// written: [`execute_with_progress`] returns [`ExecuteOutcome::Refused`] with a message prefixed
-/// `publish.ceiling_exceeded: `, and not `publish.reader_ceiling_exceeded: `. A session-tier
-/// identity is not a case of its own: it also has no verified row count, but the pin-free
-/// preflight refuses it first, in either scope.
-#[allow(clippy::too_many_arguments)]
-pub fn prepare_with_progress(
-    grants: &Mutex<GrantSet>,
-    store: &PendingAttempts,
-    dataset: Arc<Dataset>,
-    dataset_name: String,
-    style_source: String,
-    scope: PublishScope,
-    filter_active: bool,
-    viewer: ViewerAssets,
-    viewer_license: ViewerLicenseInput,
-    destination: PathBuf,
-    started_at: String,
-    cancel: &CancelToken,
-    on_pin_progress: Option<&mut dyn FnMut(u64, u64)>,
-) -> PrepareOutcome {
-    let query = scope.to_query();
-    let row_scope = scope.row_scope_sentence();
-    let filter_scope = scope.filter_scope_sentence(filter_active);
-    let attributes = style_attributes(&style_source);
-
-    let request = PublishRequest {
-        dataset: &dataset,
-        dataset_name: &dataset_name,
-        query: query.clone(),
-        attributes,
-        style_source: &style_source,
-        viewer: &viewer,
-        viewer_license: viewer_license.clone(),
-        license: None,
-        destination: destination.clone(),
-        started_at: started_at.clone(),
-        finished_at: &rfc3339_utc_now,
-    };
-
-    // The predictable ADR-025 checks (and every other pin-free refusal), BEFORE any byte is
-    // hashed — the reordering this piece exists to build.
-    if let Err(e) = publish::preflight_pinless(&request) {
-        // **The typed code travels with the prose** (P3 gate attempt 1, blocking finding 5). This
-        // is the one refusal site whose codes the shell renders code-specific guidance for —
-        // `publish.geographic_crs_not_publishable` among them — and a `Display` string alone gave
-        // it nothing to match on but wording the human has not yet sighted.
-        return PrepareOutcome::Refused {
-            message: e.refusal_detail(),
-        };
-    }
-
-    // The pin phase: cancellable and progress-reporting (`docs/01` principle 7). A cancel here
-    // leaves nothing behind (ADR-006 — the pin is not a side effect): no grant minted, no pending
-    // attempt stashed, the approval dialog never opens.
-    match ensure_pinned_with_progress(&dataset, cancel, on_pin_progress) {
-        EnsurePinnedOutcome::Cancelled => return PrepareOutcome::Cancelled,
-        EnsurePinnedOutcome::Failed(message) => return PrepareOutcome::Refused { message },
-        EnsurePinnedOutcome::Ok => {}
-    }
-
-    prepare_with_query(
-        grants,
-        store,
-        dataset,
-        dataset_name,
-        style_source,
-        query,
-        row_scope,
-        filter_scope,
-        viewer,
-        viewer_license,
-        destination,
-        started_at,
-    )
-}
-
-/// A thin wrapper over [`prepare_with_progress`] with a throwaway [`CancelToken`] nothing outside
-/// this call can reach and no progress sink — exactly the relationship [`execute`] already has with
-/// [`execute_with_progress`], and for the same reason: this module's own test suite is its only
-/// caller (`#[allow(dead_code)]` below is that, disclosed, not a silenced real defect), while
-/// `commands.rs` calls the `_with_progress` form directly with the real token and sink.
-///
-/// **SF3, this batch's reviewer gate — it now delegates rather than skipping ahead to
-/// [`prepare_with_query`].** Before this batch it called `prepare_with_query` directly, so the
-/// suite's own ~dozen `prepare(...)` tests exercised a path the shipped command does not take: the
-/// ADR-025 reordering and the pin phase were both invisible to them. Delegating costs those tests
-/// one extra [`publish::preflight_pinless`] over an already-pinned fixture (a re-check over facts
-/// already in hand — no scan; `Dataset::file_schema()` is cached, `engine/src/dataset.rs:660`) and
-/// an [`ensure_pinned_with_progress`] that returns `Ok` immediately on a dataset that already holds
-/// a [`Dataset::content_pin`]. What it buys is that those tests now run the shipped code.
-///
-/// One consequence, stated rather than hidden: `prepare` on an UNPINNED dataset no longer refuses
-/// `SourceNotPinned` — it pins, like the real command does. The refusal itself is unchanged and
-/// still proven, through the pin-free path it belongs to
-/// (`tests::an_unpinned_dataset_still_refuses_through_the_pin_free_path_but_prepare_now_pins_it`).
-#[allow(dead_code)]
-#[allow(clippy::too_many_arguments)]
-pub fn prepare(
-    grants: &Mutex<GrantSet>,
-    store: &PendingAttempts,
-    dataset: Arc<Dataset>,
-    dataset_name: String,
-    style_source: String,
-    scope: PublishScope,
-    filter_active: bool,
-    viewer: ViewerAssets,
-    viewer_license: ViewerLicenseInput,
-    destination: PathBuf,
-    started_at: String,
-) -> PrepareOutcome {
-    prepare_with_progress(
-        grants,
-        store,
-        dataset,
-        dataset_name,
-        style_source,
-        scope,
-        filter_active,
-        viewer,
-        viewer_license,
-        destination,
-        started_at,
-        &CancelToken::new(),
-        None,
-    )
-}
-
-/// The grant-minting, attempt-stashing tail both [`prepare_with_progress`] and [`prepare`] end in —
-/// and the seam a test can bypass to construct a query neither of them could ever produce (see
-/// `tests::a_row_predicate_refuses_through_prepare_with_the_p0_message_and_stashes_nothing`),
-/// proving that refusal is `publish::preflight`'s own, reached through the real code path, not a
-/// second check written for the test. It takes no pin of its own: an unpinned dataset reaching here
-/// refuses `SourceNotPinned` inside `preflight`, which is exactly why the pin belongs upstream in
-/// [`prepare_with_progress`].
-#[allow(clippy::too_many_arguments)]
-fn prepare_with_query(
-    grants: &Mutex<GrantSet>,
-    store: &PendingAttempts,
-    dataset: Arc<Dataset>,
-    dataset_name: String,
-    style_source: String,
-    query: ViewportQuery,
-    row_scope: String,
-    filter_scope: Option<String>,
-    viewer: ViewerAssets,
-    viewer_license: ViewerLicenseInput,
-    destination: PathBuf,
-    started_at: String,
-) -> PrepareOutcome {
-    let attributes = style_attributes(&style_source);
-    let request = PublishRequest {
-        dataset: &dataset,
-        dataset_name: &dataset_name,
-        query: query.clone(),
-        attributes: attributes.clone(),
-        style_source: &style_source,
-        viewer: &viewer,
-        viewer_license: viewer_license.clone(),
-        license: None,
-        destination: destination.clone(),
-        started_at: started_at.clone(),
-        finished_at: &rfc3339_utc_now,
-    };
-
-    // **Pure — includes P0's row-filter refusal.** A filter-active publish refuses HERE, surfaced to
-    // JS as a typed message, before any grant is minted and before the native picker's answer is
-    // used for anything but this check.
-    let pre = match publish::preflight(&request) {
-        Ok(p) => p,
-        // The same `"<code>: <display>"` shape the pin-free preflight above already sends, so the
-        // shell's `formatPublishRefusal` parses one convention and not two. Without this, SKP-V0.md's
-        // sentence about publish refusals carrying their code would have been true of one of the two
-        // preflight sites and false of the other.
-        Err(e) => {
-            return PrepareOutcome::Refused {
-                message: e.refusal_detail(),
-            }
-        }
-    };
-
-    let resolved_destination = match permission::grant::resolve_destination(&destination) {
-        Ok(d) => d,
-        Err(e) => {
-            return PrepareOutcome::Refused {
-                message: e.to_string(),
-            }
-        }
-    };
-
-    let principal = Principal::from_environment();
-
-    // **The grant's facts, never the request's** (F-5's binding rule: the requester never mints its
-    // own authority from what it asserts). `content_hash` is the dataset's own `ContentPin`, read
-    // off `pre` — which `preflight` derived from `ds.content_pin()`, not from anything JS sent — and
-    // the destination is the native picker's own answer, resolved the same way the boundary will
-    // re-resolve it. `dataset_name` is the one member legitimately taken from the request: it
-    // *becomes* the manifest's logical URI (`kernel/src/permission/grant.rs`).
-    let destination_scope = match DestinationScope::exact(&destination) {
-        Ok(d) => d,
-        Err(e) => {
-            return PrepareOutcome::Refused {
-                message: e.to_string(),
-            }
-        }
-    };
-    let grant = match PublishGrant::new(
-        OperationKind::Publish,
-        SourceScope {
-            dataset_name: dataset_name.clone(),
-            content_hash: pre.source_content_hash(),
-        },
-        destination_scope,
-        principal.clone(),
-        // The pending attempt's own TTL, not the 20-minute ceiling: the two expire together (module
-        // docs).
-        PENDING_ATTEMPT_TTL,
-    ) {
-        Ok(g) => g,
-        Err(e) => {
-            return PrepareOutcome::Refused {
-                message: e.to_string(),
-            }
-        }
-    };
-    let grant_remaining_s = grant.remaining(Instant::now()).as_secs();
-
-    {
-        let mut held = grants.lock().unwrap_or_else(|e| e.into_inner());
-        // **S1, this cut's own reviewer gate**: unlike `publish-bundle` (one grant, one process,
-        // exits), this `GrantSet` lives for the whole app session in Tauri managed state — without
-        // pruning, every `prepare` call only grows it, and the 65th in a session refused
-        // `GrantCeilingExceeded` forever, since nothing ever removed an old, already-expired grant.
-        // Mirrors `PendingAttempts::insert`'s own prune-on-insert precedent (this file, above).
-        held.prune_expired(Instant::now());
-        if let Err(e) = held.add(grant) {
-            return PrepareOutcome::Refused {
-                message: e.to_string(),
-            };
-        }
-    }
-
-    let prompt = PublishPromptData {
-        operation: publish::OPERATION,
-        class: OPERATION_CLASS,
-        reversibility: REVERSIBILITY_CLASS,
-        source_name: dataset_name.clone(),
-        source_content_hash: pre.source_content_hash(),
-        style_hash: pre.style_hash().to_string(),
-        destination_display: resolved_destination.display().to_string(),
-        grantor: format!("{} {}", principal.kind.as_str(), principal.id),
-        grant_remaining_s,
-        row_scope,
-        filter_scope,
-        outcome_summary: compose_outcome_summary(&resolved_destination),
-        published_columns: compose_published_columns(&attributes),
-    };
-
-    let attempt_id = match mint_attempt_id() {
-        Ok(id) => id,
-        Err(message) => return PrepareOutcome::Refused { message },
-    };
-
-    store.insert(
-        attempt_id.clone(),
-        PendingAttempt {
-            dataset,
-            dataset_name,
-            query,
-            attributes,
-            style_source,
-            viewer,
-            viewer_license,
-            license: None,
-            destination,
-            started_at,
-            principal,
-            created_at: Instant::now(),
-        },
-    );
-
-    PrepareOutcome::Prompt { attempt_id, prompt }
-}
-
-// -------------------------------------------------------------------------------------------
-// execute
-// -------------------------------------------------------------------------------------------
-
-/// The grants one `boundary::execute` reads: a call-local copy of the found grant, or the shared set
-/// under its guard (the no-grant path — see [`execute_with_progress`]).
-enum Authority<'a> {
-    Local(GrantSet),
-    Shared(std::sync::MutexGuard<'a, GrantSet>),
-}
-
-impl Authority<'_> {
-    fn set(&self) -> &GrantSet {
-        match self {
-            Self::Local(set) => set,
-            Self::Shared(held) => held,
-        }
-    }
-}
-
-/// Take the pending attempt (single-use), open a **fresh** audit log for it alone (F-9), and run it
-/// through `permission::boundary::execute` with a [`ShellApproval`] carrying `typed_phrase`.
-/// `publish::publish_unguarded` is never referenced (`tests/sole_caller_scan.rs` asserts it crate-wide).
-///
-/// A thin wrapper over [`execute_with_progress`] with a throwaway token nothing outside this call
-/// can reach and no observer — P1's own original body, kept byte-for-byte so every P1 test keeps
-/// calling this exact signature unchanged. `commands.rs::binding_publish_execute` calls
-/// [`execute_with_progress`] directly instead, supplying the real cancel token and progress sink
-/// (P2, `NEXT-CUT.md` item 3) — so this function's only remaining caller is this module's own P1
-/// test suite (`#[allow(dead_code)]` below is that, disclosed, not a silenced real defect).
-#[allow(dead_code)]
-pub fn execute(
-    grants: &Mutex<GrantSet>,
-    store: &PendingAttempts,
-    attempt_id: &str,
-    typed_phrase: &str,
-) -> ExecuteOutcome {
-    execute_with_progress(
-        grants,
-        store,
-        attempt_id,
-        typed_phrase,
-        &CancelToken::new(),
-        None,
-    )
-}
-
-/// [`execute`]'s own body, generalized over the cancel token and progress observer the Tauri
-/// command wrapper supplies — P2's minimal host-side wiring for progress events and a working
-/// Cancel-publish control (`NEXT-CUT.md` P2 item 3: "listen to the Tauri publish progress events
-/// P1 wired ... if P1 did not wire events, add the minimal host-side emission now"; P1 did not —
-/// see this module's own top doc comment, "Two things this module deliberately does NOT do").
-#[allow(clippy::too_many_arguments)]
-pub fn execute_with_progress(
-    grants: &Mutex<GrantSet>,
-    store: &PendingAttempts,
-    attempt_id: &str,
-    typed_phrase: &str,
-    cancel: &CancelToken,
-    progress: Option<&dyn publish::PublishProgress>,
-) -> ExecuteOutcome {
-    let Some(pending) = store.take(attempt_id) else {
-        return ExecuteOutcome::UnknownAttempt;
-    };
-
-    let request = PublishRequest {
-        dataset: &pending.dataset,
-        dataset_name: &pending.dataset_name,
-        query: pending.query,
-        attributes: pending.attributes,
-        style_source: &pending.style_source,
-        viewer: &pending.viewer,
-        viewer_license: pending.viewer_license,
-        license: pending.license,
-        destination: pending.destination,
-        started_at: pending.started_at,
-        finished_at: &rfc3339_utc_now,
-    };
-
-    // Mirrors `publish-bundle`'s own ordering exactly: resolve, then open one audit log **for this
-    // call**. Opening it here — every time `execute` runs, never cached across calls — is what
-    // closes F-9: the shell never holds a log across attempts by construction, not by convention.
-    let resolved_destination = match permission::grant::resolve_destination(&request.destination) {
-        Ok(d) => d,
-        Err(e) => {
-            return ExecuteOutcome::Refused {
-                message: e.to_string(),
-            }
-        }
-    };
-
-    // **S1's "consumed" half, captured before anything below can early-return.** The SAME facts
-    // the grant was minted against (`prepare_with_query`'s own `SourceScope`/`DestinationScope`) —
-    // `dataset.content_pin()` is `Some` by this point (`ensure_pinned` ran during `prepare`) and is
-    // never recomputed, only read, so this matches `preflight`'s own `source_content_hash()`
-    // exactly. Used at every return path below to evict this attempt's own grant the instant its
-    // single use is spent (`GrantSet::remove_matching`'s own doc comment) — whether the attempt
-    // goes on to succeed, refuse, or fail before `boundary::execute` is even reached.
-    let facts = permission::grant::OperationFacts {
-        operation: OperationKind::Publish,
-        dataset_name: pending.dataset_name.clone(),
-        content_hash: pending
-            .dataset
-            .content_pin()
-            .map(|p| format!("sha256:{}", p.hash()))
-            .unwrap_or_default(),
-        destination: resolved_destination.clone(),
-    };
-    let consume_grant = || {
-        grants
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .remove_matching(&facts);
-    };
-
-    let audit = match AuditLog::open_for(&resolved_destination) {
-        Ok(a) => a,
-        Err(e) => {
-            consume_grant();
-            return ExecuteOutcome::Refused {
-                message: e.to_string(),
-            };
-        }
-    };
-
-    let approval = ShellApproval::new(typed_phrase);
-
-    // **The shared mutex is not held while `publish_prepared` runs** (invariant I2). One critical
-    // section finds this attempt's grant, copies it into a call-local set and removes it from the
-    // shared one; `boundary::execute` then runs against the local copy. If the shell's facts find no
-    // grant, the guard stays held and the boundary runs against the shared set, exactly as before:
-    // with equal facts it refuses at step 4, before `publish_prepared`, with the same error, audit
-    // `error_kind` and message.
-    let mut shared = grants.lock().unwrap_or_else(|e| e.into_inner());
-    let local = shared
-        .find(&facts, Instant::now())
-        .ok()
-        .cloned()
-        .and_then(|grant| {
-            let mut one = GrantSet::new();
-            // `add` refuses only at the kernel's grant ceiling, and a fresh set is below it, so
-            // the `None` here is unreachable and the `Shared` fallback below is not taken from it.
-            one.add(grant).ok()?;
-            Some(one)
-        });
-    let authority = match local {
-        Some(one) => {
-            shared.remove_matching(&facts);
-            drop(shared);
-            Authority::Local(one)
-        }
-        None => Authority::Shared(shared),
-    };
-
-    let attempt = PublishAttempt {
-        request: &request,
-        grants: authority.set(),
-        approval: &approval,
-        principal: &pending.principal,
-        audit: &audit,
-        clock: &rfc3339_utc_now,
-    };
-
-    // `publish_unguarded` is never called: this is the one path through the boundary's steps 3-8
-    // (`kernel/src/permission/boundary.rs`'s own header). `cancel`/`progress` are now the caller's
-    // own — [`execute`] above supplies a throwaway token and `None`; `binding_publish_execute`
-    // supplies the real [`RunningPublishes`]-registered token and an [`EventProgress`] sink.
-    let boundary_outcome = boundary::execute(&attempt, cancel, progress);
-    // The `Shared` path consumes the grant under the guard it already holds; the `Local` path
-    // consumed it above, in the critical section that found it.
-    if let Authority::Shared(mut held) = authority {
-        held.remove_matching(&facts);
-    }
-
-    match boundary_outcome {
-        Ok(outcome) => ExecuteOutcome::Success {
-            bundle_path: outcome.bundle_path.display().to_string(),
-            rows: outcome.rows,
-            partitions: outcome.partitions,
-            total_bytes: outcome.total_bytes,
-            manifest_bytes: outcome.manifest_bytes,
-            style_hash: outcome.style_hash,
-            operation_digest: outcome.operation_digest,
-            build_millis: outcome.build_millis,
-        },
-        Err(BoundaryError::OutcomeNotAudited {
-            outcome,
-            path,
-            detail,
-        }) => ExecuteOutcome::SucceededUnaudited {
-            bundle_path: outcome.bundle_path.display().to_string(),
-            detail: format!("{path}: {detail}"),
-        },
-        // A `PublishError` keeps its typed code, as at the preflight sites (SKP-V0's typed-refusal
-        // bullet); `Permission` and `Audit` refusals stay plain Display text below.
-        Err(BoundaryError::Publish(e)) => ExecuteOutcome::Refused {
-            message: e.refusal_detail(),
-        },
-        Err(e) => ExecuteOutcome::Refused {
-            message: e.to_string(),
-        },
-    }
-}
-
-// -------------------------------------------------------------------------------------------
-// Progress + cancel (P2, `NEXT-CUT.md` item 3) — a Tauri event during `execute_with_progress`,
+// Progress + cancel (P2, `NEXT-CUT.md` item 3) — a Tauri event during `export_with_progress`,
 // and a registry the JS Cancel-publish control can reach mid-run.
 // -------------------------------------------------------------------------------------------
 
-/// The Tauri event `execute_with_progress` emits, once per phase transition
+/// The Tauri event `export_with_progress` emits, once per phase transition
 /// (`spatial_kernel::publish::PublishPhase::as_str()` verbatim — never a percentage or ETA,
 /// `NEXT-CUT.md` P2 item 3: "phases only, no percentages beyond what PublishProgress carries").
 /// JS listens via `@tauri-apps/api/event`'s `listen(PUBLISH_PROGRESS_EVENT, ...)`
@@ -941,12 +679,9 @@ pub const PUBLISH_PROGRESS_EVENT: &str = "publish://progress";
 
 #[derive(serde::Serialize, Clone, Debug)]
 pub struct PublishProgressEvent {
-    /// The real minted attempt id for every EXECUTE-phase event; during the "Preparing…" pin phase
-    /// (RELEASE-0.1 item 10), no `attempt_id` exists yet (`mint_attempt_id` runs deep inside
-    /// `prepare_with_query`, after the pin and the grant) — this field carries
-    /// [`prepare_cancel_key`]'s own output instead, the SAME lookup string `binding_publish_cancel`
-    /// must be called with to reach that phase's `CancelToken`. Never a bearer credential either
-    /// way — see [`prepare_cancel_key`]'s own doc comment.
+    /// The host-made [`prepare_cancel_key`] for every event of an export, pin phase and publish phases
+    /// alike: the SAME lookup string `binding_publish_cancel` is called with to reach the run's
+    /// `CancelToken`. The field keeps its old name, `attempt_id`, because no attempt is minted any more.
     pub attempt_id: String,
     pub phase: &'static str,
     /// Bytes hashed so far / the source's total length — present ONLY for the pin phase
@@ -991,8 +726,8 @@ impl<F: Fn(PublishProgressEvent) + Send + Sync> publish::PublishProgress for Eve
 ///
 /// **A shell-local string constant, deliberately NOT a new kernel `PublishPhase` variant.** That
 /// enum types phases INSIDE `kernel::publish::run_inner`'s own streaming operation, reachable only
-/// from `execute_with_progress`/`boundary::execute` — the pin phase runs entirely in THIS crate,
-/// before `publish::prepare` (let alone `execute`) is ever called, so a kernel enum variant would
+/// from `export_with_progress`/`boundary::execute` — the pin phase runs entirely in THIS crate,
+/// before `boundary::execute` is ever called, so a kernel enum variant would
 /// misrepresent where the phase actually happens. Spelled in the same kebab-case style
 /// `PublishPhase::as_str()` uses, so the wire carries one consistent phase vocabulary even though
 /// the two halves are typed in different crates.
@@ -1009,7 +744,7 @@ pub const PIN_PROGRESS_EMIT_INTERVAL_BYTES: u64 = 64 << 20;
 /// the webview — **MF2, this batch's reviewer gate**.
 ///
 /// `content_hash_observed` calls its `on_progress` sink once per 1 MiB buffer, so
-/// `binding_publish_prepare`'s emitter previously put one Tauri event on the webview per MiB read —
+/// the pin's emitter previously put one Tauri event on the webview per MiB read —
 /// thousands of them, each a `setState` and a re-render, for a source at `docs/07`'s own hero-slice
 /// scale (the exact count for that fixture is arithmetic, not a measurement, and the test below
 /// carries it). This is the host-side gate that bounds it: **at most one event per
@@ -1062,38 +797,21 @@ pub fn pin_progress_should_emit(bytes_done: u64, bytes_total: u64, last_emitted:
 /// sentence.
 pub const PREPARE_CANCEL_KEY_PREFIX: &str = "prepare:";
 
-/// The [`RunningPublishes`] lookup key for the prepare phase's own `CancelToken` — RELEASE-0.1 item
-/// 10 (DECISIONS-PENDING entry 7's ruled pre-fix: "thread the `CancelToken` + a phase label into
-/// `publish-prepare`").
-///
-/// **Not a minted `attempt_id`.** None exists yet during "Preparing…" — `mint_attempt_id` runs deep
-/// inside `prepare_with_query`, after the pin and after the grant is minted — so this is derived
-/// from `dataset_handle` instead, a fact the frontend already holds before it ever calls
-/// `binding_publish_prepare`. That lets the panel compute the SAME key and register its Cancel
-/// listener before the round trip even starts, with **no new Tauri command**:
-/// `binding_publish_cancel` (`commands.rs`) already takes an arbitrary lookup string and reaches
-/// whatever [`RunningPublishes`] holds under it (that struct's own `cancel` method has no notion of
-/// "this must be a real attempt id" — it is a plain `HashMap<String, CancelToken>` keyed however a
-/// caller likes). This is simply a second class of key sharing that one registry, the same way
-/// [`PendingAttempts`] and [`RunningPublishes`] are already two distinct registries keyed by two
-/// distinct id shapes for two distinct lifetimes (that struct's own doc comment, above).
-///
-/// A collision with a real, CSPRNG-minted `attempt_id` (32 lowercase hex characters,
-/// `mint_attempt_id`) is not reachable: every key this function produces carries the
-/// `PREPARE_CANCEL_KEY_PREFIX` prefix, and `mint_attempt_id`'s alphabet never emits a `:`.
+/// The [`RunningPublishes`] lookup key of an export's `CancelToken`, made by the host from
+/// `dataset_handle`, a fact the page already holds. The page's Cancel computes the SAME key, so the
+/// export command takes no key and mints no id; `binding_publish_cancel` takes any lookup string and
+/// reaches whatever [`RunningPublishes`] holds under it. Every key this function produces carries the
+/// `PREPARE_CANCEL_KEY_PREFIX` prefix. Never a bearer credential.
 pub fn prepare_cancel_key(dataset_handle: &str) -> String {
     format!("{PREPARE_CANCEL_KEY_PREFIX}{dataset_handle}")
 }
 
-/// The registry `binding_publish_cancel` reaches into — a running operation's own [`CancelToken`],
-/// keyed by `attempt_id` for an execute and by [`prepare_cancel_key`] for the prepare phase.
-/// **Not** [`PendingAttempts`]: that store holds an attempt BEFORE it starts running (single-use,
-/// consumed by `take`); this one holds a token WHILE it runs.
+/// The registry `binding_publish_cancel` reaches into — a running export's own [`CancelToken`], keyed
+/// by [`prepare_cancel_key`], held WHILE it runs.
 ///
-/// An execute key is registered by [`run_exclusive`] only if it is absent and removed only by the
-/// call that inserted it, so a second execute under a running attempt's id can neither replace nor
-/// remove the running token. The prepare key is registered by [`with_registered_cancel`], whose
-/// insert replaces. The entry count is also published on a `watch` channel, updated under the same
+/// An export key is registered by [`run_exclusive`] only if it is absent and removed only by the call
+/// that inserted it, so a second export of the same dataset can neither replace nor remove the
+/// running token. The entry count is also published on a `watch` channel, updated under the same
 /// mutex as every change, so [`Self::wait_idle`] loses no wakeup in any order.
 pub struct RunningPublishes {
     inner: Mutex<HashMap<String, CancelToken>>,
@@ -1139,8 +857,8 @@ impl RunningPublishes {
         Self::default()
     }
 
-    /// Registers `token`, replacing whatever is under the key. Only the prepare phase uses this
-    /// (see [`with_registered_cancel`]); an execute registers through [`Self::try_insert`].
+    /// Registers `token`, replacing whatever is under the key (see [`with_registered_cancel`]); an
+    /// export registers through [`Self::try_insert`].
     pub fn insert(&self, attempt_id: String, token: CancelToken) {
         let mut g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         g.insert(attempt_id, token);
@@ -1166,8 +884,7 @@ impl RunningPublishes {
     }
 
     /// `true` iff a running publish was found and cancelled. A miss (already finished, or an
-    /// `attempt_id` this registry never held) is not an error — the same "nothing to act on"
-    /// posture [`PendingAttempts::take`] takes on an unknown id.
+    /// `attempt_id` this registry never held) is not an error — "nothing to act on".
     pub fn cancel(&self, attempt_id: &str) -> bool {
         let g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         match g.get(attempt_id) {
@@ -1226,10 +943,9 @@ impl RunningPublishes {
 /// remove the key this call inserted. `None` — the key is registered by a running call — runs
 /// nothing and removes nothing: the running token stays the one `binding_publish_cancel` reaches.
 ///
-/// An execute is single-use (`PendingAttempts::take`), so a second execute under a running attempt's
-/// id can only end as `UnknownAttempt`; refusing here leaves the frontend's Cancel, addressed by
-/// `attempt_id`, pointing at the run that exists. The check and the insert are one critical section
-/// ([`RunningPublishes::try_insert`]).
+/// A second export of the same dataset under a running key answers `ExportRunning`; refusing here
+/// leaves the page's Cancel, addressed by the same key, pointing at the run that exists. The check and
+/// the insert are one critical section ([`RunningPublishes::try_insert`]).
 pub async fn run_exclusive<T, Fut>(
     running: &RunningPublishes,
     key: &str,
@@ -1248,22 +964,21 @@ where
 }
 
 /// Register a fresh [`CancelToken`] under `key`, run `body` with it, and remove the key
-/// **unconditionally** afterwards, whatever `body` produced. **The prepare phase only** — its insert
-/// replaces; an execute registers through [`run_exclusive`], which removes only the key it inserted.
+/// **unconditionally** afterwards, whatever `body` produced. Its insert replaces; an export registers
+/// through [`run_exclusive`], which removes only the key it inserted.
 ///
-/// **M4, this batch's reviewer gate.** `binding_publish_prepare` hand-wrote this
-/// insert/await/remove sequence, and the removal — the thing that keeps a finished publish's token
+/// **No product caller remains since the prepare command went (G3); kept because the form's row R11
+/// names it as that row's mutation.** **M4, this batch's reviewer gate.** The prepare command
+/// hand-wrote this insert/await/remove sequence, and the removal — the thing that keeps a finished publish's token
 /// from lingering in the registry, where a later `binding_publish_cancel` under the same key would
 /// find and "cancel" something already over — was covered by no test at all: that command is not
 /// reachable from a unit test without a live Tauri app. Written once, here, it is
 /// (`tests::a_registered_cancel_key_is_gone_from_running_publishes_after_any_outcome`).
 ///
-/// The token stays reachable for exactly as long as `body` runs, which for the prepare phase means
-/// from just before the `spawn_blocking` call until just after it — the same window
-/// `frontends/shell/src/publish/PublishPanel.tsx`'s own `cancelControlVisible` will offer a Cancel
-/// inside, since the first pin-phase progress event is emitted from within `body` itself. A panic
-/// inside the blocking task does not skip the removal: `spawn_blocking`'s `JoinHandle` surfaces it
-/// as an `Err`, so `body` still returns normally here.
+/// The token stays reachable for exactly as long as `body` runs. A panic inside the blocking task does
+/// not skip the removal: `spawn_blocking`'s `JoinHandle` surfaces it as an `Err`, so `body` still
+/// returns normally here.
+#[allow(dead_code)]
 pub async fn with_registered_cancel<T, Fut>(
     running: &RunningPublishes,
     key: &str,
@@ -1312,9 +1027,9 @@ fn style_attributes(style_source: &str) -> Vec<String> {
 /// [`Dataset::pin_content`].** `publish::preflight`'s `SourceNotPinned` refusal exists *because*
 /// pinning is a caller responsibility by design (`kernel/src/bin/publish-bundle.rs::main` pins
 /// explicitly, itself, before building its own `PublishRequest` — the CLI's own established
-/// pattern, not something `preflight`/`prepare` does on a caller's behalf) — P1/P2/P3's own unit
-/// tests never caught this because their shared `fixture()` helper pins the dataset itself before
-/// ever calling `prepare`/`execute`, which the real `binding_publish_prepare` never did.
+/// pattern, not something `preflight` does on a caller's behalf) — P1/P2/P3's own unit tests never
+/// caught this because their shared `fixture()` helper pins the dataset itself before the export
+/// runs, which the real export command never did.
 ///
 /// Pins **once, idempotently**: a dataset [`Dataset::content_pin`] already holds is left alone —
 /// hashing is real, uncached-per-call IO/CPU work (`ContentPin::take` reads the whole file), so a
@@ -1324,14 +1039,12 @@ fn style_attributes(style_source: &str) -> Vec<String> {
 /// **The gap this doc comment used to name as owed is CLOSED, RELEASE-0.1 item 10 (DECISIONS-PENDING
 /// entry 7's ruled pre-fix).** This function is now a thin wrapper over
 /// [`ensure_pinned_with_progress`] with `on_progress: None`, kept for callers (and this module's own
-/// older tests) that do not need the pin-progress sink; `commands.rs`'s real
-/// `binding_publish_prepare` calls [`prepare_with_progress`] directly, which calls
-/// [`ensure_pinned_with_progress`] with a real cancel token — registered in [`RunningPublishes`]
-/// under [`prepare_cancel_key`] BEFORE the blocking call starts, the same `RunningPublishes`
-/// precedent [`commands.rs`]'s own `binding_publish_execute` established — and a real progress sink
-/// that emits [`PUBLISH_PROGRESS_EVENT`] with [`PIN_PHASE_LABEL`] and the bytes-hashed fraction. A
-/// Cancel during "Preparing…" now reaches this phase and aborts it with a typed
-/// [`PrepareOutcome::Cancelled`] rather than running to completion unreachably. `docs/01` principle
+/// older tests) that do not need the pin-progress sink; the export command's [`export_with_progress`]
+/// calls [`ensure_pinned_with_progress`] with a real cancel token — registered in [`RunningPublishes`]
+/// under [`prepare_cancel_key`] BEFORE the blocking call starts — and a real progress sink that emits
+/// [`PUBLISH_PROGRESS_EVENT`] with [`PIN_PHASE_LABEL`] and the bytes-hashed fraction. A Cancel during
+/// "Preparing…" reaches this phase and aborts it with a typed [`ExportOutcome::Cancelled`] rather than
+/// running to completion unreachably. `docs/01` principle
 /// 7's progress/cancel clause is met for the pin phase now, including at `docs/07`'s hero-slice
 /// scale (5 GB); see this crate's `frontends/shell/MANUAL-WALKTHROUGH.md` Part M, row M10, for the
 /// operator-facing record of what changed.
@@ -1341,10 +1054,9 @@ fn style_attributes(style_source: &str) -> Vec<String> {
 /// quoting the sentence this doc comment used to carry — and an accepted ADR is append-only, so an
 /// appended dated note is queued rather than written here (DECISIONS-PENDING entry 63).
 ///
-/// No production call site remains in this crate (`commands.rs` now calls
-/// [`ensure_pinned_with_progress`] itself, via [`prepare_with_progress`]) — this function's only
-/// remaining caller is this module's own test suite, the same disclosed situation [`prepare`]'s own
-/// doc comment states for itself, above this one (`#[allow(dead_code)]` below is that).
+/// No production call site remains in this crate ([`export_with_progress`] calls
+/// [`ensure_pinned_with_progress`] itself) — this function's only remaining caller is this module's
+/// own test suite (`#[allow(dead_code)]` below is that, disclosed).
 #[allow(dead_code)]
 pub fn ensure_pinned(dataset: &Dataset, cancel: &CancelToken) -> Result<(), String> {
     match ensure_pinned_with_progress(dataset, cancel, None) {
@@ -1355,7 +1067,7 @@ pub fn ensure_pinned(dataset: &Dataset, cancel: &CancelToken) -> Result<(), Stri
 }
 
 /// The pin phase's own typed outcome — distinguishes "the operator cancelled" from "hashing
-/// failed" so [`prepare_with_progress`] can report the former as [`PrepareOutcome::Cancelled`]
+/// failed" so [`export_with_progress`] can report the former as [`ExportOutcome::Cancelled`]
 /// rather than folding it into a plain refusal message (RELEASE-0.1 item 10).
 pub enum EnsurePinnedOutcome {
     /// Already pinned, or pinned successfully just now.
@@ -1722,14 +1434,11 @@ mod tests {
       }
     }"##;
 
-    /// PRS (`frontends/shell/EXPORT-CURRENT-VIEW-AFTER-UNREPORTED-FIT-PREREGISTRATION.md`, Amendment 1 item 2): the
-    /// Row scope sentence of a `ViewportBbox` scope is the human's typed words, byte for byte, with the four numbers
-    /// in the order the sentence names them (xmin, ymin, xmax, ymax).
-    ///
-    /// RECORDED MUTATION: restore the old words in `row_scope_sentence`'s `ViewportBbox` arm. Observed at
-    /// 304ba2495dc7d4792ee9e104e146dfbc84b0a4b4: this test FAILED by name at its `assert_eq!` (left: "row scope: the current viewport extent only (xmin 2683000.5, ...", right: the human's sentence). Reverted.
+    /// The row-scope sentence of a `ViewportBbox` scope is S-24: the advisor's words (ADV-2026-12-06-43
+    /// item 4, not the human's) as a marked P6 placeholder, with the four numbers in the order the
+    /// sentence names them (xmin, ymin, xmax, ymax). Today's words, which name the click, are gone.
     #[test]
-    fn the_viewport_bbox_row_scope_sentence_is_the_humans_words_with_the_four_numbers() {
+    fn the_viewport_bbox_row_scope_sentence_is_the_advisors_words_with_the_four_numbers() {
         let scope = PublishScope::ViewportBbox {
             bbox: JsBbox {
                 xmin: 2683000.5,
@@ -1740,7 +1449,7 @@ mod tests {
         };
         assert_eq!(
             scope.row_scope_sentence(),
-            "row scope: the map's extent when Export interactive map… was clicked (xmin 2683000.5, ymin 1248000.25, xmax 2684000.5, ymax 1249000.25) — not the whole file"
+            "[P6 placeholder] row scope: the map's extent when this export's summary was taken (xmin 2683000.5, ymin 1248000.25, xmax 2684000.5, ymax 1249000.25) — not the whole file"
         );
     }
 
@@ -1847,101 +1556,40 @@ mod tests {
         // repository URL cannot also contain either phrase.
     }
 
-    /// Runs `prepare` end to end and unwraps the prompt, panicking with the outcome otherwise — most
-    /// tests below want a granted, prompted attempt as their starting point.
-    fn prepared(d: &Path, name: &str) -> (Mutex<GrantSet>, PendingAttempts, String, String) {
-        prepared_with(d, name, fixture(d, 50), viewer(), viewer_license())
+    /// The inputs of an export of `ds` as the page sends them: `STYLE`, the whole file, no filter.
+    fn inputs_for(ds: Arc<Dataset>) -> ExportInputs {
+        let scope = PublishScope::WholeFile;
+        ExportInputs::new(ds, STYLE.into(), scope, false, viewer(), viewer_license())
     }
 
-    /// As [`prepared`], over the caller's dataset, viewer and viewer licence.
-    fn prepared_with(
-        d: &Path,
-        name: &str,
-        ds: Arc<Dataset>,
-        viewer: ViewerAssets,
-        viewer_license: ViewerLicenseInput,
-    ) -> (Mutex<GrantSet>, PendingAttempts, String, String) {
-        let dest = d.join(format!("out-{name}"));
-        let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
-        let outcome = prepare(
-            &grants,
-            &store,
-            ds,
-            "parcels".into(),
-            STYLE.into(),
-            PublishScope::WholeFile,
-            false,
-            viewer,
-            viewer_license,
-            dest,
-            "2026-08-16T10:00:00Z".into(),
-        );
-        let PrepareOutcome::Prompt { attempt_id, prompt } = outcome else {
-            panic!("expected a prompt, got {outcome:?}")
-        };
-        // `confirmation_phrase` no longer exists on `PublishPromptData` (reviewer gate: it crossed
-        // to JS unrendered, which made ADR-024's "never crosses into JS" claim false) -- derived
-        // here from `destination_display`'s own basename, the SAME defence-in-depth derivation
-        // `e2e/publish.mjs` now performs, so this test fixture exercises the identical path a real
-        // caller (or a script) would.
-        let phrase = Path::new(&prompt.destination_display)
-            .file_name()
-            .expect("destination_display names a real final component")
-            .to_string_lossy()
-            .to_string();
-        (grants, store, attempt_id, phrase)
+    /// The digest the host's summary gives `inputs`, as the page passes it back.
+    fn digest_of(inputs: &ExportInputs) -> String {
+        match summary(inputs) {
+            SummaryOutcome::Summary { summary } => summary.summary_digest,
+            SummaryOutcome::Refused { message } => panic!("the summary was refused: {message}"),
+        }
     }
 
-    #[test]
-    fn a_second_execute_on_the_same_attempt_id_is_unknown_not_a_stale_approval() {
-        let _guard = env_lock();
-        let d = workspace("single-use");
-        let log = d.join("audit.jsonl");
-        std::env::set_var(spatial_kernel::permission::AUDIT_LOG_ENV, &log);
-
-        let (grants, store, attempt_id, phrase) = prepared(&d, "single-use");
-
-        let first = execute(&grants, &store, &attempt_id, &phrase);
-        assert!(
-            matches!(first, ExecuteOutcome::Success { .. }),
-            "got {first:?}"
-        );
-
-        // The **same, correct** phrase again — this is not testing that a wrong phrase refuses (that
-        // is `approval::check`'s own suite); it is testing that the attempt itself is gone.
-        let second = execute(&grants, &store, &attempt_id, &phrase);
-        assert!(
-            matches!(second, ExecuteOutcome::UnknownAttempt),
-            "got {second:?}"
-        );
+    /// One export of `inputs` into `dest` with the digest of the same inputs: no cancel, no progress.
+    fn export(grants: &Mutex<GrantSet>, inputs: &ExportInputs, dest: &Path) -> ExportOutcome {
+        let (digest, cancel) = (digest_of(inputs), CancelToken::new());
+        export_with_progress(
+            grants,
+            inputs,
+            &digest,
+            Some(dest.into()),
+            &cancel,
+            None,
+            None,
+        )
     }
 
-    /// As [`prepared`] over the caller's style source, returning the prompt in place of the phrase.
-    fn prepared_prompt(
-        d: &Path,
-        name: &str,
-        style: &str,
-    ) -> (Mutex<GrantSet>, PendingAttempts, String, PublishPromptData) {
-        let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
-        let outcome = prepare(
-            &grants,
-            &store,
-            fixture(d, 50),
-            "parcels".into(),
-            style.into(),
-            PublishScope::WholeFile,
-            false,
-            viewer(),
-            viewer_license(),
-            d.join(format!("out-{name}")),
-            "2026-08-16T10:00:00Z".into(),
-        );
-        let PrepareOutcome::Prompt { attempt_id, prompt } = outcome else {
-            panic!("expected a prompt, got {outcome:?}")
-        };
-        (grants, store, attempt_id, prompt)
+    /// The records of the audit log at `log`, none when it was never opened.
+    fn audit_records(log: &Path) -> Vec<serde_json::Value> {
+        let raw = std::fs::read_to_string(log).unwrap_or_default();
+        raw.lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect()
     }
 
     // RECORDED MUTATION: M-U1, compose_published_columns returns the no-attributes line unconditionally (`if attributes.is_empty()` set to `if true`), applied alone at 08ac45cca949b2b321fcb5136b890549282539f7: this test failed by name (publish::tests::the_published_columns_line_names_the_request_attributes_the_bundle_publishes) at its first assert_eq!, left "Columns published: id and the geometry only.", right "Columns published: id, the geometry, and zone."; reverted.
@@ -1953,19 +1601,17 @@ mod tests {
             spatial_kernel::permission::AUDIT_LOG_ENV,
             d.join("audit.jsonl"),
         );
-        let (grants, store, attempt_id, prompt) = prepared_prompt(&d, "zone", STYLE);
+        let inputs = inputs_for(fixture(&d, 50));
+        let SummaryOutcome::Summary { summary: shown } = summary(&inputs) else {
+            panic!("no summary")
+        };
         assert_eq!(
-            prompt.published_columns,
+            shown.published_columns,
             "Columns published: id, the geometry, and zone."
         );
 
-        let phrase = Path::new(&prompt.destination_display)
-            .file_name()
-            .expect("destination_display names a real final component")
-            .to_string_lossy()
-            .to_string();
-        let outcome = execute(&grants, &store, &attempt_id, &phrase);
-        let ExecuteOutcome::Success { bundle_path, .. } = outcome else {
+        let outcome = export(&Mutex::new(GrantSet::new()), &inputs, &d.join("out-zone"));
+        let ExportOutcome::Success { bundle_path, .. } = outcome else {
             panic!("got {outcome:?}")
         };
         let raw = std::fs::read_to_string(Path::new(&bundle_path).join("manifest.json")).unwrap();
@@ -1979,7 +1625,7 @@ mod tests {
             .map(|c| c["name"].as_str().unwrap().to_string())
             .collect();
         assert_eq!(names, vec!["zone".to_string()]);
-        assert_eq!(prompt.published_columns, compose_published_columns(&names));
+        assert_eq!(shown.published_columns, compose_published_columns(&names));
     }
 
     // RECORDED MUTATION: M-U2, the empty arm of compose_published_columns removed (`if attributes.is_empty()` set to `if false`), applied alone at 08ac45cca949b2b321fcb5136b890549282539f7: this test failed by name (publish::tests::the_published_columns_line_is_the_no_attributes_form_for_a_literal_style) at its assert_eq!, left "Columns published: id, the geometry, and .", right "Columns published: id and the geometry only."; reverted.
@@ -2001,9 +1647,19 @@ mod tests {
             "outline_width": {"literal": 1.0}
           }
         }"##;
-        let (_grants, _store, _attempt_id, prompt) = prepared_prompt(&d, "literal", literal_style);
+        let inputs = ExportInputs::new(
+            fixture(&d, 50),
+            literal_style.into(),
+            PublishScope::WholeFile,
+            false,
+            viewer(),
+            viewer_license(),
+        );
+        let SummaryOutcome::Summary { summary: shown } = summary(&inputs) else {
+            panic!("no summary")
+        };
         assert_eq!(
-            prompt.published_columns,
+            shown.published_columns,
             "Columns published: id and the geometry only."
         );
     }
@@ -2018,189 +1674,435 @@ mod tests {
         );
     }
 
+    /// The env lock, a fresh workspace and its audit log, which `AUDIT_LOG_ENV` now names.
+    fn logged_workspace(name: &str) -> (StdMutexGuard<'static, ()>, PathBuf, PathBuf) {
+        let guard = env_lock();
+        let d = workspace(name);
+        let log = d.join("audit.jsonl");
+        std::env::set_var(spatial_kernel::permission::AUDIT_LOG_ENV, &log);
+        (guard, d, log)
+    }
+
+    /// Every entry under `dir`, relative and sorted: what "nothing was written" is read against.
+    fn listing(dir: &Path) -> Vec<String> {
+        fn walk(dir: &Path, root: &Path, out: &mut Vec<String>) {
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                out.push(path.strip_prefix(root).unwrap().display().to_string());
+                if path.is_dir() {
+                    walk(&path, root, out);
+                }
+            }
+        }
+        let mut out = Vec::new();
+        walk(dir, dir, &mut out);
+        out.sort();
+        out
+    }
+
+    /// A grant like the one an export mints for `inputs` and `dest`, for the tests that mint one by hand.
+    fn grant_for(inputs: &ExportInputs, dest: &Path) -> PublishGrant {
+        let resolved = permission::grant::resolve_destination(dest).unwrap();
+        let pin = inputs.dataset.content_pin().expect("a pinned dataset");
+        let source = SourceScope {
+            dataset_name: inputs.dataset_name.clone(),
+            content_hash: format!("sha256:{}", pin.hash()),
+        };
+        let exact = DestinationScope::exact(&resolved).unwrap();
+        let principal = Principal::from_environment();
+        let lifetime = EXPORT_GRANT_LIFETIME;
+        PublishGrant::new(OperationKind::Publish, source, exact, principal, lifetime).unwrap()
+    }
+
+    /// The same file as `ds`, with the page's inputs moved on to the current view: a summary of the
+    /// first inputs no longer describes this export.
+    fn moved_inputs(ds: Arc<Dataset>) -> ExportInputs {
+        let bbox = JsBbox {
+            xmin: 2_000_000.0,
+            ymin: 1_000_000.0,
+            xmax: 3_000_000.0,
+            ymax: 1_500_000.0,
+        };
+        let scope = PublishScope::ViewportBbox { bbox };
+        ExportInputs::new(ds, STYLE.into(), scope, false, viewer(), viewer_license())
+    }
+
+    /// The audit pair a refused approval leaves: an intent, then a `refused` outcome that names the
+    /// kernel's `ApprovalRefused` and the picker route.
+    fn assert_refused_picker_pair(records: &[serde_json::Value]) {
+        assert_eq!(records.len(), 2, "{records:?}");
+        assert_eq!(records[0]["phase"], "intent", "{records:?}");
+        assert_eq!(records[1]["phase"], "outcome", "{records:?}");
+        assert_eq!(records[1]["outcome"], "refused", "{records:?}");
+        assert_eq!(records[1]["error_kind"], "ApprovalRefused", "{records:?}");
+        assert_eq!(records[1]["approval_route"], "shell-picker", "{records:?}");
+    }
+
+    // MUTATION: R1.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: In `compose_summary`, `std::fs::create_dir_all(&request.destination)` after the request is built, so the summary creates its own host-made destination. It failed by name with the message "the summary created its host-made destination". The mutated run left a folder named spatial-ide-export-summary-summary-writes-nothing-<process id> under the test's TMP (23200 in the observed run); it was removed by hand afterwards. Reverted.
     #[test]
-    fn a_pending_attempt_past_its_ttl_is_treated_as_unknown() {
-        let d = workspace("ttl");
-        let ds = fixture(&d, 10);
-        let store = PendingAttempts::new();
+    fn summary_mints_no_grant_and_writes_nothing() {
+        let (_guard, d, log) = logged_workspace("summary-writes-nothing");
+        let mut inputs = inputs_for(fixture(&d, 20));
+        // A name of this test's own: the host-made destination lies in the temp folder, not in `d`.
+        inputs.dataset_name = format!("summary-writes-nothing-{}", std::process::id());
+        let before = listing(&d);
 
-        store.insert(
-            "expired-id".into(),
-            PendingAttempt {
-                dataset: ds,
-                dataset_name: "parcels".into(),
-                query: ViewportQuery::all(),
-                attributes: vec!["zone".into()],
-                style_source: STYLE.into(),
-                viewer: viewer(),
-                viewer_license: viewer_license(),
-                license: None,
-                destination: d.join("out"),
-                started_at: "2026-08-16T10:00:00Z".into(),
-                principal: Principal::from_environment(),
-                created_at: Instant::now() - (PENDING_ATTEMPT_TTL + Duration::from_secs(1)),
-            },
-        );
+        // The grant clause is structural: `summary` takes no `GrantSet`.
+        let (first, second) = (digest_of(&inputs), digest_of(&inputs));
 
+        assert_eq!(first, second);
+        assert!(!log.exists(), "the summary opened the audit log");
+        assert_eq!(listing(&d), before, "the summary wrote into the workspace");
+        let made = summary_destination(&inputs.dataset_name);
         assert!(
-            store.take("expired-id").is_none(),
-            "a pending attempt past its declared TTL must not be returned"
+            !made.exists(),
+            "the summary created its host-made destination"
         );
     }
 
-    // RECORDED MUTATION: M2, PENDING_ATTEMPT_TTL's 600 set back to 120, applied alone at 42e6fc141044: this test failed by name (publish::tests::a_pending_attempt_121s_old_is_still_taken_within_the_ttl, "must be returned"); reverted.
+    // MUTATION: R2.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: In `compose_summary`, a first line calling `ensure_pinned_with_progress` on the dataset. It failed by name with the message "the summary pinned the source". Reverted.
     #[test]
-    fn a_pending_attempt_121s_old_is_still_taken_within_the_ttl() {
-        let d = workspace("ttl-within");
-        let ds = fixture(&d, 10);
-        let store = PendingAttempts::new();
+    fn summary_never_pins_an_unpinned_source() {
+        let d = workspace("summary-never-pins");
+        let ds = Arc::new(unpinned_fixture(&d));
+        let inputs = inputs_for(ds.clone());
 
-        store.insert(
-            "within-id".into(),
-            PendingAttempt {
-                dataset: ds,
-                dataset_name: "parcels".into(),
-                query: ViewportQuery::all(),
-                attributes: vec!["zone".into()],
-                style_source: STYLE.into(),
-                viewer: viewer(),
-                viewer_license: viewer_license(),
-                license: None,
-                destination: d.join("out"),
-                started_at: "2026-08-16T10:00:00Z".into(),
-                principal: Principal::from_environment(),
-                created_at: Instant::now() - Duration::from_secs(121),
-            },
-        );
+        let SummaryOutcome::Summary { summary: unpinned } = summary(&inputs) else {
+            panic!("no summary")
+        };
+        assert!(ds.content_pin().is_none(), "the summary pinned the source");
+        assert_eq!(unpinned.source_content_hash, None);
 
-        assert!(
-            store.take("within-id").is_some(),
-            "a pending attempt 121 s old is within the 600 s TTL and must be returned"
+        ds.pin_content(&CancelToken::new()).unwrap();
+        let SummaryOutcome::Summary { summary: pinned } = summary(&inputs) else {
+            panic!("no summary")
+        };
+        assert!(pinned.source_content_hash.is_some());
+        assert_eq!(
+            pinned.summary_digest, unpinned.summary_digest,
+            "the source hash is not a field of the digest"
         );
     }
 
+    // MUTATION: R3.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: The `if resolved.exists() { return ExportOutcome::NameTaken; }` early return deleted from `export_with_progress`. It failed by name: the export went on to the kernel and the outcome was `Refused` carrying the kernel's destination_exists text instead of `NameTaken`. Reverted.
     #[test]
-    fn a_successful_publish_is_audited_with_the_shell_dialog_route_and_a_fresh_log_per_attempt() {
+    fn a_taken_name_is_refused_before_any_grant_or_audit_record() {
+        let (_guard, d, log) = logged_workspace("taken-name");
+        let inputs = inputs_for(fixture(&d, 20));
+        let taken = d.join("taken");
+        std::fs::create_dir(&taken).unwrap();
+        std::fs::write(taken.join("keep.txt"), b"mine").unwrap();
+        let grants = Mutex::new(GrantSet::new());
+
+        let outcome = export(&grants, &inputs, &taken);
+
+        assert!(
+            matches!(outcome, ExportOutcome::NameTaken),
+            "got {outcome:?}"
+        );
+        assert!(!log.exists(), "a taken name must not open the audit log");
+        assert_eq!(grants.lock().unwrap().len(), 0);
+        assert_eq!(std::fs::read(taken.join("keep.txt")).unwrap(), b"mine");
+        assert_eq!(listing(&taken), vec!["keep.txt".to_string()]);
+    }
+
+    // MUTATION: R4.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: The digest comparison `Ok(summary) => summary.summary_digest == summary_digest` replaced by `Ok(_) => true`. It failed by name: the export with a stale digest returned `Success` and wrote the bundle (out-changed) instead of `SummaryChanged`. Reverted.
+    #[test]
+    fn an_export_whose_summary_changed_is_refused_and_writes_nothing() {
+        let (_guard, d, _log) = logged_workspace("summary-changed");
+        let ds = fixture(&d, 20);
+        let digest = digest_of(&inputs_for(ds.clone()));
+        let dest = d.join("out-changed");
+
+        let grants = Mutex::new(GrantSet::new());
+        let (moved, cancel) = (moved_inputs(ds), CancelToken::new());
+        let outcome = export_with_progress(
+            &grants,
+            &moved,
+            &digest,
+            Some(dest.clone()),
+            &cancel,
+            None,
+            None,
+        );
+
+        assert!(
+            matches!(outcome, ExportOutcome::SummaryChanged),
+            "got {outcome:?}"
+        );
+        assert!(!dest.exists(), "nothing may reach the destination");
+        assert_eq!(staging_entries(&d, "out-changed"), 0);
+    }
+
+    // MUTATION: R6.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: `ShellPickerApproval::respond` answers with `prompt.confirmation_phrase` (the boundary's own phrase) instead of the picked phrase. It failed by name with the message "the answer must be the picked name, not the boundary's own: None". Reverted.
+    #[test]
+    fn the_picker_approval_holds_the_picked_destination() {
+        let (_guard, d, _log) = logged_workspace("picker-holds-destination");
+        let inputs = inputs_for(fixture(&d, 20));
+        // The picker answered `parcels`; the boundary is handed `other`, in another folder, with a
+        // grant minted `DestinationScope::exact` for it.
+        let picked = d.join("picked").join("parcels");
+        let other = d.join("elsewhere").join("other");
+        std::fs::create_dir_all(other.parent().unwrap()).unwrap();
+        let resolved = permission::grant::resolve_destination(&other).unwrap();
+        let mut set = GrantSet::new();
+        set.add(grant_for(&inputs, &other)).unwrap();
+        let audit = AuditLog::open_for(&resolved).unwrap();
+        let approval = ShellPickerApproval::new(boundary::confirmation_phrase(&picked), true);
+        let (request, principal) = (inputs.request(other), Principal::from_environment());
+        let attempt = PublishAttempt {
+            request: &request,
+            grants: &set,
+            approval: &approval,
+            principal: &principal,
+            audit: &audit,
+            clock: &rfc3339_utc_now,
+        };
+
+        let refusal = boundary::execute(&attempt, &CancelToken::new(), None).err();
+
+        assert!(
+            matches!(
+                refusal,
+                Some(BoundaryError::Permission(
+                    PermissionError::ApprovalRefused { .. }
+                ))
+            ),
+            "the answer must be the picked name, not the boundary's own: {refusal:?}"
+        );
+        assert!(!resolved.exists());
+    }
+
+    // MUTATION: R7.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: The `let Some(picked) = picked else { return ExportOutcome::PickerCancelled; }` early return replaced by `picked.unwrap_or_else(|| PathBuf::from(&inputs.dataset_name))`. The mutated run gave the outcome `SummaryChanged` (the export carried on with the dataset's name as the destination and the picked-phrase approval failed), not `PickerCancelled`; it failed by name with "got SummaryChanged". Reverted.
+    #[test]
+    fn a_dismissed_picker_exports_nothing() {
+        let (_guard, d, log) = logged_workspace("dismissed-picker");
+        let inputs = inputs_for(fixture(&d, 20));
+        let before = listing(&d);
+        let grants = Mutex::new(GrantSet::new());
+
+        // A digest that matches nothing: were a default name ever acted on, the export is refused.
+        let (digest, cancel) = ("sha256:not-a-digest", CancelToken::new());
+        let outcome = export_with_progress(&grants, &inputs, digest, None, &cancel, None, None);
+
+        assert!(
+            matches!(outcome, ExportOutcome::PickerCancelled),
+            "got {outcome:?}"
+        );
+        assert!(
+            !log.exists(),
+            "a dismissed picker must not open the audit log"
+        );
+        assert_eq!(grants.lock().unwrap().len(), 0);
+        assert_eq!(listing(&d), before);
+    }
+
+    // MUTATION: R8.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: `display_path` returns `path.display().to_string()` with no prefix handling. It failed by name: left was the verbatim form with its leading backslash-backslash-question-mark-backslash, right was the plain form "C:\\out\\parcels". Reverted.
+    #[test]
+    fn shown_paths_drop_the_verbatim_prefix() {
+        assert_eq!(
+            display_path(Path::new(r"\\?\C:\out\parcels")),
+            r"C:\out\parcels"
+        );
+        assert_eq!(
+            display_path(Path::new(r"\\?\UNC\srv\share\parcels")),
+            r"\\srv\share\parcels"
+        );
+        assert_eq!(
+            display_path(Path::new(r"C:\out\parcels")),
+            r"C:\out\parcels"
+        );
+        // A verbatim path that is neither a disk nor a UNC path is shown as it is.
+        assert_eq!(
+            display_path(Path::new(r"\\?\Volume{1234}\x")),
+            r"\\?\Volume{1234}\x"
+        );
+    }
+
+    // MUTATION: R9.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: The grant minted with `Duration::from_secs(600)` in place of `EXPORT_GRANT_LIFETIME`. It failed by name: the outcome record's grant_lifetime_s was 600 where 60 was expected. Reverted.
+    #[test]
+    fn the_grant_lifetime_is_the_declared_constant() {
+        let (_guard, d, log) = logged_workspace("grant-lifetime");
+        let inputs = inputs_for(fixture(&d, 20));
+
+        let outcome = export(
+            &Mutex::new(GrantSet::new()),
+            &inputs,
+            &d.join("out-lifetime"),
+        );
+
+        assert!(
+            matches!(outcome, ExportOutcome::Success { .. }),
+            "got {outcome:?}"
+        );
+        let records = audit_records(&log);
+        let last = records.iter().find(|r| r["phase"] == "outcome").unwrap();
+        assert_eq!(last["grant_lifetime_s"], 60, "{last}");
+        assert_eq!(EXPORT_GRANT_LIFETIME, Duration::from_secs(60));
+    }
+
+    // MUTATION: R10.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: An early `if !unchanged { return ExportOutcome::SummaryChanged; }` ahead of the pin and the boundary call. It failed by name: the audit log held 0 records where the refused pair of 2 was expected. Reverted.
+    #[test]
+    fn a_changed_summary_leaves_the_refused_pair_with_the_picker_route() {
+        let (_guard, d, log) = logged_workspace("changed-pair");
+        let ds = fixture(&d, 20);
+        let digest = digest_of(&inputs_for(ds.clone()));
+        let dest = d.join("out-pair");
+        let (grants, moved, cancel) = (
+            Mutex::new(GrantSet::new()),
+            moved_inputs(ds),
+            CancelToken::new(),
+        );
+
+        let outcome = export_with_progress(
+            &grants,
+            &moved,
+            &digest,
+            Some(dest.clone()),
+            &cancel,
+            None,
+            None,
+        );
+
+        assert!(
+            matches!(outcome, ExportOutcome::SummaryChanged),
+            "got {outcome:?}"
+        );
+        assert_refused_picker_pair(&audit_records(&log));
+        assert_eq!(grants.lock().unwrap().len(), 0, "the grant is consumed");
+        assert!(!dest.exists());
+    }
+
+    // MUTATION: R12.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: The `if unchanged { NameRefused } else { SummaryChanged }` choice collapsed to `SummaryChanged`. It failed by name with the message "got SummaryChanged" where `NameRefused` was expected. Reverted.
+    #[test]
+    fn a_picked_name_with_a_leading_space_is_refused_with_the_picker_pair() {
+        let (_guard, d, log) = logged_workspace("leading-space");
+        let inputs = inputs_for(fixture(&d, 20));
+        // The picked final component is ` parcels`: the digests are equal, and `approval::check`
+        // trims the answer but not the phrase, so no answer ever matches (gap D-6).
+        let dest = d.join(" parcels");
+
+        let outcome = export(&Mutex::new(GrantSet::new()), &inputs, &dest);
+
+        assert!(
+            matches!(outcome, ExportOutcome::NameRefused),
+            "got {outcome:?}"
+        );
+        assert_refused_picker_pair(&audit_records(&log));
+        assert!(!dest.exists(), "nothing may reach the destination");
+    }
+
+    // MUTATION: R5.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: `ShellPickerApproval::route` returns `ApprovalRoute::ShellDialog`. It failed by name: the outcome record's approval_route was "shell-dialog" where "shell-picker" was expected. Reverted.
+    #[test]
+    fn an_export_records_the_picker_route() {
         let _guard = env_lock();
-        let d = workspace("per-attempt-log");
+        let d = workspace("per-export-log");
+        let inputs = inputs_for(fixture(&d, 20));
+        let grants = Mutex::new(GrantSet::new());
 
-        // Attempt A, its own log.
+        // Export A, its own log.
         let log_a = d.join("audit-a.jsonl");
         std::env::set_var(spatial_kernel::permission::AUDIT_LOG_ENV, &log_a);
-        let (grants_a, store_a, id_a, phrase_a) = prepared(&d, "a");
-        let out_a = execute(&grants_a, &store_a, &id_a, &phrase_a);
+        let out_a = export(&grants, &inputs, &d.join("out-a"));
         assert!(
-            matches!(out_a, ExecuteOutcome::Success { .. }),
+            matches!(out_a, ExportOutcome::Success { .. }),
             "got {out_a:?}"
         );
 
-        // Attempt B, pointed at a **different** log path before it prepares or executes — proving
-        // `execute` re-resolves and re-opens `AuditLog::open_for` on *this* call rather than holding
-        // whatever attempt A opened (F-9).
+        // Export B, pointed at a **different** log path before it runs: each export re-resolves and
+        // re-opens `AuditLog::open_for` rather than holding whatever the one before opened (F-9).
         let log_b = d.join("audit-b.jsonl");
         std::env::set_var(spatial_kernel::permission::AUDIT_LOG_ENV, &log_b);
-        let (grants_b, store_b, id_b, phrase_b) = prepared(&d, "b");
-        let out_b = execute(&grants_b, &store_b, &id_b, &phrase_b);
+        let out_b = export(&grants, &inputs, &d.join("out-b"));
         assert!(
-            matches!(out_b, ExecuteOutcome::Success { .. }),
+            matches!(out_b, ExportOutcome::Success { .. }),
             "got {out_b:?}"
         );
 
-        let raw_a = std::fs::read_to_string(&log_a).unwrap();
-        let raw_b = std::fs::read_to_string(&log_b).unwrap();
-        assert_eq!(
-            raw_a.lines().count(),
-            2,
-            "attempt a's own log should hold exactly its own pair: {raw_a}"
+        let (raw_a, raw_b) = (
+            std::fs::read_to_string(&log_a).unwrap(),
+            std::fs::read_to_string(&log_b).unwrap(),
         );
-        assert_eq!(
-            raw_b.lines().count(),
-            2,
-            "attempt b's own log should hold exactly its own pair: {raw_b}"
-        );
+        assert_eq!(raw_a.lines().count(), 2, "export a's own pair: {raw_a}");
+        assert_eq!(raw_b.lines().count(), 2, "export b's own pair: {raw_b}");
         assert!(
             !raw_a.contains("out-b"),
-            "attempt b's destination leaked into attempt a's log"
+            "export b leaked into export a's log"
         );
         assert!(
             !raw_b.contains("out-a"),
-            "attempt a's destination leaked into attempt b's log"
+            "export a leaked into export b's log"
         );
 
-        for line in raw_a.lines().chain(raw_b.lines()) {
-            let v: serde_json::Value = serde_json::from_str(line).unwrap();
-            if v["phase"] == "outcome" {
-                assert_eq!(v["approval_route"], "shell-dialog", "{line}");
-            }
+        let outcomes: Vec<serde_json::Value> = raw_a
+            .lines()
+            .chain(raw_b.lines())
+            .map(|l| serde_json::from_str(l).unwrap())
+            .filter(|v: &serde_json::Value| v["phase"] == "outcome")
+            .collect();
+        assert_eq!(outcomes.len(), 2);
+        for v in outcomes {
+            assert_eq!(v["approval_route"], "shell-picker", "{v}");
         }
     }
 
     #[test]
     fn a_row_predicate_refuses_through_prepare_with_the_p0_message_and_stashes_nothing() {
-        let d = workspace("p0-through-prepare");
+        let (_guard, d, log) = logged_workspace("p0-through-export");
         let ds = fixture(&d, 30);
         let predicate = spatial_engine::AdmittedPredicate::admit("zone = 'residential'", &ds)
             .expect("a real predicate over a real fixture column admits");
-        let query = ViewportQuery::all().with_filter(predicate);
+        let mut inputs = inputs_for(ds);
+        inputs.query = ViewportQuery::all().with_filter(predicate);
 
         let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
-        let outcome = prepare_with_query(
-            &grants,
-            &store,
-            ds,
-            "parcels".into(),
-            STYLE.into(),
-            query,
-            "row scope: the whole file".into(),
-            None,
-            viewer(),
-            viewer_license(),
-            d.join("out"),
-            "2026-08-16T10:00:00Z".into(),
-        );
+        let cancel = CancelToken::new();
+        let dest = Some(d.join("out"));
+        let outcome = export_with_progress(&grants, &inputs, "sha256:x", dest, &cancel, None, None);
         match outcome {
-            PrepareOutcome::Refused { message } => {
+            ExportOutcome::Refused { message } => {
                 assert!(message.contains("ADR-017"), "{message}");
                 assert!(message.contains("bundle_version"), "{message}");
             }
             other => panic!("expected a refusal, got {other:?}"),
         }
         assert_eq!(
-            store.len(),
+            grants.lock().unwrap().len(),
             0,
-            "a refused prepare must not stash a pending attempt"
+            "a refused export mints no grant"
         );
+        assert!(!log.exists(), "a refused export opens no audit log");
     }
 
-    /// Runs `prepare` (which delegates to the shipped `prepare_with_progress`) over `ds` with the given
-    /// scope and filter flag, and returns the approval payload's `filter_scope`.
+    /// The summary's `filter_scope` for `ds` under the given scope and filter flag.
     fn filter_scope_of(
-        d: &Path,
         ds: &Arc<Dataset>,
         scope: PublishScope,
         filter_active: bool,
-        name: &str,
     ) -> Option<String> {
-        let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
-        let outcome = prepare(
-            &grants,
-            &store,
+        let inputs = ExportInputs::new(
             ds.clone(),
-            "parcels".into(),
             STYLE.into(),
             scope,
             filter_active,
             viewer(),
             viewer_license(),
-            d.join(format!("out-{name}")),
-            "2026-08-16T10:00:00Z".into(),
         );
-        let PrepareOutcome::Prompt { prompt, .. } = outcome else {
-            panic!("expected a prompt, got {outcome:?}")
-        };
-        prompt.filter_scope
+        match summary(&inputs) {
+            SummaryOutcome::Summary { summary } => summary.filter_scope,
+            SummaryOutcome::Refused { message } => panic!("expected a summary: {message}"),
+        }
     }
 
     /// RECORDED MUTATION: `filter_scope_sentence`'s condition back to the filter flag alone (`_ if filter_active`).
@@ -2211,12 +2113,12 @@ mod tests {
         let ds = fixture(&d, 20);
 
         assert_eq!(
-            filter_scope_of(&d, &ds, PublishScope::WholeFile, false, "no-filter"),
+            filter_scope_of(&ds, PublishScope::WholeFile, false),
             None,
             "no active filter must mean no sentence"
         );
         assert_eq!(
-            filter_scope_of(&d, &ds, PublishScope::WholeFile, true, "with-filter"),
+            filter_scope_of(&ds, PublishScope::WholeFile, true),
             None,
             "under Whole dataset the sentence is not carried even with a filter active"
         );
@@ -2238,12 +2140,12 @@ mod tests {
         };
 
         assert_eq!(
-            filter_scope_of(&d, &ds, current_view(), false, "no-filter"),
+            filter_scope_of(&ds, current_view(), false),
             None,
             "no active filter must mean no sentence"
         );
         assert_eq!(
-            filter_scope_of(&d, &ds, current_view(), true, "with-filter").as_deref(),
+            filter_scope_of(&ds, current_view(), true).as_deref(),
             Some(FILTER_SCOPE_SENTENCE),
             "under Current view an active filter carries the sentence"
         );
@@ -2253,64 +2155,39 @@ mod tests {
     // ADR-017's Exposure review, 2026-08-17, condition 1 -- the plain-outcome sentence
     // ---------------------------------------------------------------------------------------
 
-    /// **G3's own binding condition**, proven through `prepare`'s own real code path: the sentence
-    /// names the destination's own basename and parent, and every noun the piece's own template
-    /// names (folder, data partitions, the viewer page, a manifest) -- while never carrying a row
-    /// or partition NUMBER, because `preflight` has not read any data yet at this point and
-    /// inventing one would be exactly the unmeasured claim ADR-018/docs/08 forbid.
+    /// **The outcome sentence, ADR-017's Exposure review of 2026-08-17, condition 1**, as S-11 now
+    /// has it: it names every noun the piece's own template names (folder, data partitions, the viewer
+    /// page, a manifest) but **no destination**, which is not known until the picker answers, and
+    /// never a row or partition NUMBER, because the summary has read no data and inventing one would be
+    /// exactly the unmeasured claim ADR-018/docs/08 forbid.
     #[test]
-    fn the_outcome_summary_names_the_real_destination_and_never_invents_a_row_or_partition_count() {
+    fn the_outcome_summary_names_no_destination_and_never_invents_a_row_or_partition_count() {
         let d = workspace("outcome-summary");
-        let ds = fixture(&d, 20);
-        let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
-        let dest = d.join("my-parcels");
-
-        let outcome = prepare(
-            &grants,
-            &store,
-            ds,
-            "parcels".into(),
-            STYLE.into(),
-            PublishScope::WholeFile,
-            false,
-            viewer(),
-            viewer_license(),
-            dest.clone(),
-            "2026-08-16T10:00:00Z".into(),
-        );
-        let PrepareOutcome::Prompt { prompt, .. } = outcome else {
-            panic!("expected a prompt")
+        let SummaryOutcome::Summary { summary: shown } = summary(&inputs_for(fixture(&d, 20)))
+        else {
+            panic!("no summary")
         };
 
-        assert!(
-            prompt.outcome_summary.contains("my-parcels"),
-            "must name the destination's own basename: {}",
-            prompt.outcome_summary
-        );
-        let parent_display = dest.parent().unwrap().display().to_string();
-        assert!(
-            prompt.outcome_summary.contains(&parent_display),
-            "must name the destination's own parent: {}",
-            prompt.outcome_summary
-        );
+        assert_eq!(shown.outcome_summary, OUTCOME_SUMMARY);
         for word in ["folder", "data partition", "viewer", "manifest"] {
             assert!(
-                prompt.outcome_summary.to_lowercase().contains(word),
+                shown.outcome_summary.to_lowercase().contains(word),
                 "outcome_summary missing {word:?}: {}",
-                prompt.outcome_summary
+                shown.outcome_summary
             );
         }
-        // **Never an invented row/partition COUNT** -- not "no digit anywhere" (a real destination
-        // path may legitimately carry digits, e.g. `e2e/publish.mjs`'s own timestamp-tagged
-        // directories; asserting that in this suite's own earlier draft was wrong, caught by the
-        // E2E run against a real path). The precise claim: no "<N> rows"/"<N> partition(s)" figure,
-        // because none is known yet at `prepare` time.
-        let lower = prompt.outcome_summary.to_lowercase();
+        assert!(
+            !shown.outcome_summary.contains(['/', '\\']),
+            "no destination is known yet: {}",
+            shown.outcome_summary
+        );
+        // **Never an invented row/partition COUNT** -- not "no digit anywhere", but no
+        // "<N> rows"/"<N> partition(s)" figure, because none is known when the summary is taken.
+        let lower = shown.outcome_summary.to_lowercase();
         assert!(
             !has_counted_word(&lower, "row") && !has_counted_word(&lower, "partition"),
-            "outcome_summary must carry no row/partition COUNT at prepare time: {}",
-            prompt.outcome_summary
+            "outcome_summary must carry no row/partition COUNT: {}",
+            shown.outcome_summary
         );
     }
 
@@ -2359,30 +2236,33 @@ mod tests {
 
     #[test]
     fn execute_with_progress_emits_every_phase_reached_stamped_with_the_right_attempt_id() {
-        let _guard = env_lock();
-        let d = workspace("progress-events");
-        let log = d.join("audit.jsonl");
-        std::env::set_var(spatial_kernel::permission::AUDIT_LOG_ENV, &log);
-
-        let (grants, store, attempt_id, phrase) = prepared(&d, "progress");
+        let (_guard, d, _log) = logged_workspace("progress-events");
+        let inputs = inputs_for(fixture(&d, 50));
+        // Stamped with the host-made key (step 4), the one the page's Cancel computes.
+        let key = prepare_cancel_key("ds_progress");
         let phases: StdMutex<Vec<(String, &'static str)>> = StdMutex::new(Vec::new());
-        let progress = EventProgress::new(attempt_id.clone(), |event: PublishProgressEvent| {
+        let progress = EventProgress::new(key.clone(), |event: PublishProgressEvent| {
             phases
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
                 .push((event.attempt_id, event.phase));
         });
 
-        let outcome = execute_with_progress(
+        let digest = digest_of(&inputs);
+        let dest = Some(d.join("out-progress"));
+        let cancel = CancelToken::new();
+        let grants = Mutex::new(GrantSet::new());
+        let outcome = export_with_progress(
             &grants,
-            &store,
-            &attempt_id,
-            &phrase,
-            &CancelToken::new(),
+            &inputs,
+            &digest,
+            dest,
+            &cancel,
+            None,
             Some(&progress),
         );
         assert!(
-            matches!(outcome, ExecuteOutcome::Success { .. }),
+            matches!(outcome, ExportOutcome::Success { .. }),
             "got {outcome:?}"
         );
 
@@ -2392,8 +2272,8 @@ mod tests {
             "expected at least one phase event on a real successful publish"
         );
         assert!(
-            recorded.iter().all(|(id, _)| id == &attempt_id),
-            "every event must be stamped with THIS attempt's own id, never another's: {recorded:?}"
+            recorded.iter().all(|(id, _)| id == &key),
+            "every event must be stamped with THIS export's own key, never another's: {recorded:?}"
         );
         // Not the full fixed phase sequence (a future kernel-side phase addition/reordering is not
         // this shell test's contract to pin) — only that a real, late phase this run must reach on
@@ -2484,69 +2364,38 @@ mod tests {
         );
     }
 
-    /// The regression itself, proven the way `a_row_predicate_refuses_through_prepare_with_the_p0_message`
-    /// proves P0's refusal: through the module's own real code path, on a dataset nothing pinned --
-    /// this is what `SourceNotPinned` looked like to every real operator before that fix, and what
-    /// `binding_publish_prepare`/`binding_publish_prepare_e2e_destination` must never do again.
+    /// The regression itself, proven through the module's own real code path, on a dataset nothing
+    /// pinned -- this is what `SourceNotPinned` looked like to every real operator before that fix,
+    /// and what the export command must never do again.
     ///
-    /// **Retargeted by SF3 (this batch's reviewer gate), not weakened.** `prepare` now delegates to
-    /// `prepare_with_progress` (that function's own doc comment says why), so it PINS an unpinned
-    /// dataset instead of refusing -- exactly what the real command does. The refusal itself is
-    /// unchanged and still reached through the pin-free tail, `prepare_with_query`, which is the
-    /// function that actually carries the property: reach `publish::preflight` without a pin and it
-    /// refuses. Both halves are asserted here, so the pair cannot silently drift apart.
+    /// **Re-pointed by G3, not weakened.** The pin-free half is `publish::preflight` itself, which
+    /// refuses an unpinned request; the export is the shipped path the command takes -- it pins, then
+    /// exports. Both halves are asserted here, so the pair cannot silently drift apart.
     #[test]
     fn an_unpinned_dataset_still_refuses_through_the_pin_free_path_but_prepare_now_pins_it() {
-        let d = workspace("unpinned-refuses");
+        let (_guard, d, _log) = logged_workspace("unpinned-refuses");
         let ds = Arc::new(unpinned_fixture(&d));
-        let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
+        let inputs = inputs_for(ds.clone());
 
         // The pin-free tail, unchanged: no pin, `SourceNotPinned`.
-        let refused = prepare_with_query(
-            &grants,
-            &store,
-            ds.clone(),
-            "parcels".into(),
-            STYLE.into(),
-            PublishScope::WholeFile.to_query(),
-            PublishScope::WholeFile.row_scope_sentence(),
-            None,
-            viewer(),
-            viewer_license(),
-            d.join("out-pinless"),
-            "2026-08-16T10:00:00Z".into(),
+        let refused = publish::preflight(&inputs.request(d.join("out-pinless")))
+            .err()
+            .expect("preflight must refuse an unpinned source");
+        assert!(
+            refused.refusal_detail().contains("pin"),
+            "{}",
+            refused.refusal_detail()
         );
-        match refused {
-            PrepareOutcome::Refused { message } => {
-                assert!(message.contains("pin"), "{message}");
-            }
-            other => {
-                panic!("expected SourceNotPinned refusal on an unpinned dataset, got {other:?}")
-            }
-        }
         assert!(
             ds.content_pin().is_none(),
             "the refusing path must not have pinned anything"
         );
 
-        // `prepare`, since SF3: the same shipped path the command takes -- it pins, then prompts.
-        let prompted = prepare(
-            &grants,
-            &store,
-            ds.clone(),
-            "parcels".into(),
-            STYLE.into(),
-            PublishScope::WholeFile,
-            false,
-            viewer(),
-            viewer_license(),
-            d.join("out"),
-            "2026-08-16T10:00:00Z".into(),
-        );
+        // The export, the same shipped path the command takes -- it pins, then exports.
+        let outcome = export(&Mutex::new(GrantSet::new()), &inputs, &d.join("out"));
         assert!(
-            matches!(prompted, PrepareOutcome::Prompt { .. }),
-            "prepare must pin an unpinned dataset itself now, got {prompted:?}"
+            matches!(outcome, ExportOutcome::Success { .. }),
+            "the export must pin an unpinned dataset itself, got {outcome:?}"
         );
         assert!(
             ds.content_pin().is_some(),
@@ -2713,21 +2562,17 @@ mod tests {
     // M4 (this batch's reviewer gate): the registry entry a finished prepare must not leave behind.
     // ---------------------------------------------------------------------------------------
 
-    /// The prepare key is reachable WHILE the body runs and absent after it returns -- **whatever
-    /// the outcome**, which is why this runs the same assertion over a prompt, a refusal and a
-    /// cancellation. Delete `running.remove(key)` from `with_registered_cancel` and every case
-    /// fails.
+    /// The export key is reachable WHILE the body runs and absent after it returns -- **whatever
+    /// the outcome**, which is why this runs the same assertion over a refusal, a cancellation and a
+    /// taken name. Delete `running.remove(key)` from `with_registered_cancel` and every case fails.
     #[tokio::test]
     async fn a_registered_cancel_key_is_gone_from_running_publishes_after_any_outcome() {
         for outcome in [
-            PrepareOutcome::Prompt {
-                attempt_id: "att_1".into(),
-                prompt: prompt_stub(),
-            },
-            PrepareOutcome::Refused {
+            ExportOutcome::Refused {
                 message: "refused".into(),
             },
-            PrepareOutcome::Cancelled,
+            ExportOutcome::Cancelled,
+            ExportOutcome::NameTaken,
         ] {
             let running = RunningPublishes::new();
             let key = prepare_cancel_key("ds_abc123");
@@ -2747,16 +2592,16 @@ mod tests {
             assert!(
                 matches!(
                     returned,
-                    PrepareOutcome::Prompt { .. }
-                        | PrepareOutcome::Refused { .. }
-                        | PrepareOutcome::Cancelled
+                    ExportOutcome::Refused { .. }
+                        | ExportOutcome::Cancelled
+                        | ExportOutcome::NameTaken
                 ),
                 "the body's own value is returned unchanged"
             );
             assert_eq!(
                 running.len(),
                 0,
-                "a finished prepare must leave no entry behind -- a later cancel under the same key \
+                "a finished export must leave no entry behind -- a later cancel under the same key \
                  would otherwise 'cancel' something already over"
             );
             assert!(
@@ -2766,77 +2611,30 @@ mod tests {
         }
     }
 
-    /// A minimal `PublishPromptData` for the registry test above -- it never renders or crosses a
-    /// wire there, it only stands in for "some successful outcome".
-    fn prompt_stub() -> PublishPromptData {
-        PublishPromptData {
-            operation: "publish",
-            class: 3,
-            reversibility: "irreversible",
-            source_name: "parcels".into(),
-            source_content_hash: "sha256:abc".into(),
-            style_hash: "sha256:def".into(),
-            destination_display: "C:\\out\\bundle".into(),
-            grantor: "os-user test".into(),
-            grant_remaining_s: 120,
-            row_scope: "row scope: the whole file".into(),
-            filter_scope: None,
-            outcome_summary: "a stub".into(),
-            published_columns: "a stub".into(),
-        }
-    }
-
     // ---------------------------------------------------------------------------------------
     // Reviewer gate (S1): the 64-grant ceiling never applies to a real session
     // ---------------------------------------------------------------------------------------
 
-    /// **S1, this cut's own reviewer gate**: before `execute_with_progress` evicted a consumed
+    /// **S1, this cut's own reviewer gate**: before `export_with_progress` evicted a consumed
     /// grant (`GrantSet::remove_matching`), the SAME shared `GrantSet` this shell keeps for its
     /// whole session (unlike `publish-bundle`'s one-grant-one-process shape) only ever grew, and
-    /// the 65th `prepare` in a session refused `GrantCeilingExceeded` forever. Seventy real
-    /// prepare-then-execute cycles, all against ONE shared `grants`/`store` pair (mirroring the
-    /// shell's own managed state, which is exactly one `Mutex<GrantSet>` for the whole app), all
-    /// succeeding, is the regression test: `MAX_GRANTS` is 64, so a 65th-or-later success here is
-    /// only possible because consumed grants stopped accumulating.
+    /// the 65th export in a session refused `GrantCeilingExceeded` forever. Seventy real exports,
+    /// all against ONE shared `grants` (mirroring the shell's own managed state, which is exactly
+    /// one `Mutex<GrantSet>` for the whole app), all succeeding, is the regression test:
+    /// `MAX_GRANTS` is 64, so a 65th-or-later success here is only possible because consumed
+    /// grants stopped accumulating.
     #[test]
     fn seventy_sequential_prepare_execute_cycles_never_hit_the_grant_ceiling() {
-        let _guard = env_lock();
-        let d = workspace("seventy-cycles");
-        let log = d.join("audit.jsonl");
-        std::env::set_var(spatial_kernel::permission::AUDIT_LOG_ENV, &log);
-
+        let (_guard, d, _log) = logged_workspace("seventy-cycles");
         let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
-        let ds = fixture(&d, 10);
+        let inputs = inputs_for(fixture(&d, 10));
 
         const CYCLES: usize = 70; // > MAX_GRANTS (64, spatial_kernel::permission::MAX_GRANTS)
         for i in 0..CYCLES {
-            let dest = d.join(format!("out-{i}"));
-            let outcome = prepare(
-                &grants,
-                &store,
-                ds.clone(),
-                "parcels".into(),
-                STYLE.into(),
-                PublishScope::WholeFile,
-                false,
-                viewer(),
-                viewer_license(),
-                dest,
-                "2026-08-16T10:00:00Z".into(),
-            );
-            let PrepareOutcome::Prompt { attempt_id, prompt } = outcome else {
-                panic!("prepare #{i} refused (a GrantSet-ceiling regression?): {outcome:?}")
-            };
-            let phrase = Path::new(&prompt.destination_display)
-                .file_name()
-                .expect("destination_display names a real final component")
-                .to_string_lossy()
-                .to_string();
-            let exec = execute(&grants, &store, &attempt_id, &phrase);
+            let outcome = export(&grants, &inputs, &d.join(format!("out-{i}")));
             assert!(
-                matches!(exec, ExecuteOutcome::Success { .. }),
-                "execute #{i} did not succeed: {exec:?}"
+                matches!(outcome, ExportOutcome::Success { .. }),
+                "export #{i} did not succeed (a GrantSet-ceiling regression?): {outcome:?}"
             );
         }
     }
@@ -2852,40 +2650,32 @@ mod tests {
     /// does not matter: `content_hash_observed`'s own cancellation check runs before the first
     /// read either way.
     ///
-    /// **No audit-record assertion here, and that absence is itself the point, stated rather than
-    /// silently skipped**: `prepare_with_progress` never opens an `AuditLog` at all — only
-    /// `execute_with_progress` does, deep inside `boundary::execute` (`kernel/src/permission/
-    /// boundary.rs`'s own "what is not audited" enumeration is scoped to refusals `boundary::execute`
-    /// itself can reach; step 1 there is `preflight`, called only from `execute`). This
-    /// cancellation happens earlier still — inside the shell's own `binding_publish_prepare`,
-    /// before `publish::prepare`'s pending-attempt store or any grant is ever touched — so it is
-    /// outside that enumeration's scope by construction, not an omission from it.
+    /// **No audit record, and that absence is asserted**: the pin phase runs before the grant is
+    /// minted and before `AuditLog::open_for`, so a cancelled pin leaves no grant and no audit file
+    /// (`boundary::execute`'s own "what is not audited" enumeration is scoped to refusals the
+    /// boundary itself can reach, and this cancellation happens before the boundary is called).
     #[test]
     fn cancel_during_the_pin_phase_produces_a_typed_cancelled_outcome_with_no_side_effect() {
-        let d = workspace("cancel-during-pin");
+        let (_guard, d, log) = logged_workspace("cancel-during-pin");
         let ds = Arc::new(unpinned_fixture(&d));
+        let inputs = inputs_for(ds.clone());
+        let digest = digest_of(&inputs);
         let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
+        let dest = d.join("out");
 
         let cancel = CancelToken::new();
         cancel.cancel();
-        let outcome = prepare_with_progress(
+        let outcome = export_with_progress(
             &grants,
-            &store,
-            ds.clone(),
-            "parcels".into(),
-            STYLE.into(),
-            PublishScope::WholeFile,
-            false,
-            viewer(),
-            viewer_license(),
-            d.join("out"),
-            "2026-08-16T10:00:00Z".into(),
+            &inputs,
+            &digest,
+            Some(dest.clone()),
             &cancel,
+            None,
             None,
         );
         assert!(
-            matches!(outcome, PrepareOutcome::Cancelled),
+            matches!(outcome, ExportOutcome::Cancelled),
             "got {outcome:?}"
         );
         assert!(
@@ -2893,43 +2683,39 @@ mod tests {
             "a cancelled pin must leave content_pin() None -- nothing was written or hashed to completion"
         );
         assert_eq!(
-            store.len(),
+            grants.lock().unwrap().len(),
             0,
-            "no pending attempt may be stashed for a cancelled prepare"
+            "no grant may be minted for a cancelled pin"
         );
+        assert!(!log.exists() && !dest.exists());
     }
 
-    /// The pin phase's own progress report, wired end to end through `prepare_with_progress` (the
+    /// The pin phase's own progress report, wired end to end through `export_with_progress` (the
     /// fixture-level version of `engine/src/index.rs`'s own
     /// `a_progress_observed_hash_reports_monotone_bytes_ending_at_the_total`, one layer up, through
-    /// the function `commands.rs` actually calls) — and proof that a successful pin still reaches
-    /// the `Prompt` outcome afterward, unaffected by the new pin-free check running first.
+    /// the function the export command actually calls) — and proof that a successful pin still
+    /// reaches a finished export, unaffected by the pin-free check running first.
     #[test]
     fn prepare_with_progress_reports_the_pin_phase_and_still_reaches_a_prompt() {
-        let d = workspace("prepare-with-progress");
+        let (_guard, d, _log) = logged_workspace("prepare-with-progress");
         let ds = Arc::new(unpinned_fixture(&d));
         assert!(ds.content_pin().is_none());
+        let inputs = inputs_for(ds.clone());
+        let digest = digest_of(&inputs);
         let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
 
         let mut seen: Vec<(u64, u64)> = Vec::new();
-        let outcome = prepare_with_progress(
+        let outcome = export_with_progress(
             &grants,
-            &store,
-            ds.clone(),
-            "parcels".into(),
-            STYLE.into(),
-            PublishScope::WholeFile,
-            false,
-            viewer(),
-            viewer_license(),
-            d.join("out"),
-            "2026-08-16T10:00:00Z".into(),
+            &inputs,
+            &digest,
+            Some(d.join("out")),
             &CancelToken::new(),
             Some(&mut |done, total| seen.push((done, total))),
+            None,
         );
         assert!(
-            matches!(outcome, PrepareOutcome::Prompt { .. }),
+            matches!(outcome, ExportOutcome::Success { .. }),
             "got {outcome:?}"
         );
         assert!(
@@ -2950,7 +2736,7 @@ mod tests {
 
     /// **The reordering itself, on this suite's own 20-feature fixture.** A source that
     /// forbids redistribution is a pin-free refusal (`publish::preflight_pinless`'s own license
-    /// check, which runs before the ceiling check and needs no pin either) — `prepare_with_progress`
+    /// check, which runs before the ceiling check and needs no pin either) — `export_with_progress`
     /// must reach it WITHOUT ever pinning the dataset. `kernel/tests/publish.rs`'s own
     /// `a_dataset_whose_verified_row_count_exceeds_max_features_refuses_before_any_hash_is_taken`
     /// (`#[ignore]`d, release-mode only) proves the same property for the ADR-025 feature ceiling
@@ -2959,7 +2745,7 @@ mod tests {
     /// is built in every `cargo test`.
     #[test]
     fn a_license_refusal_reaches_prepare_with_progress_before_any_pin_is_taken() {
-        let d = workspace("license-refusal-before-pin");
+        let (_guard, d, log) = logged_workspace("license-refusal-before-pin");
         let path = d.join("forbidden.parquet");
         write_geoparquet(
             &path,
@@ -2977,24 +2763,12 @@ mod tests {
         assert!(ds.content_pin().is_none());
 
         let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
-        let outcome = prepare_with_progress(
-            &grants,
-            &store,
-            ds.clone(),
-            "parcels".into(),
-            STYLE.into(),
-            PublishScope::WholeFile,
-            false,
-            viewer(),
-            viewer_license(),
-            d.join("out"),
-            "2026-08-16T10:00:00Z".into(),
-            &CancelToken::new(),
-            None,
-        );
+        let inputs = inputs_for(ds.clone());
+        let cancel = CancelToken::new();
+        let dest = Some(d.join("out"));
+        let outcome = export_with_progress(&grants, &inputs, "sha256:x", dest, &cancel, None, None);
         match outcome {
-            PrepareOutcome::Refused { message } => {
+            ExportOutcome::Refused { message } => {
                 assert!(message.contains("forbid"), "{message}");
             }
             other => panic!("expected a license refusal, got {other:?}"),
@@ -3004,10 +2778,11 @@ mod tests {
             "the whole point: a pin-free refusal must never take a pin as a side effect"
         );
         assert_eq!(
-            store.len(),
+            grants.lock().unwrap().len(),
             0,
-            "no pending attempt may be stashed for a refused prepare"
+            "no grant for a refused export"
         );
+        assert!(!log.exists() && !d.join("out").exists());
     }
 
     /// **K-5 (`engine/MULTIPOLYGON-MP1-PREREGISTRATION.md` section 4; ADR-034 Decision 10).** F-1,
@@ -3053,24 +2828,12 @@ mod tests {
         assert!(ds.content_pin().is_none());
 
         let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
-        let outcome = prepare_with_progress(
-            &grants,
-            &store,
-            ds.clone(),
-            "buildings".into(),
-            STYLE.into(),
-            PublishScope::WholeFile,
-            false,
-            viewer(),
-            viewer_license(),
-            d.join("out"),
-            "2026-10-06T10:00:00Z".into(),
-            &CancelToken::new(),
-            None,
-        );
+        let inputs = inputs_for(ds.clone());
+        let cancel = CancelToken::new();
+        let dest = Some(d.join("out"));
+        let outcome = export_with_progress(&grants, &inputs, "sha256:x", dest, &cancel, None, None);
         match outcome {
-            PrepareOutcome::Refused { message } => {
+            ExportOutcome::Refused { message } => {
                 assert!(
                     message.starts_with("publish.geometry_encoding_not_publishable: "),
                     "{message}"
@@ -3083,13 +2846,13 @@ mod tests {
             "a pin-free refusal must never take a pin as a side effect"
         );
         assert_eq!(
-            store.len(),
+            grants.lock().unwrap().len(),
             0,
-            "no pending attempt may be stashed for a refused prepare"
+            "no grant may be minted for a refused export"
         );
         assert!(
             !d.join("out").exists(),
-            "a refused prepare leaves no destination"
+            "a refused export leaves no destination"
         );
     }
 
@@ -3156,24 +2919,20 @@ mod tests {
             assert!(ds.content_pin().is_none());
 
             let grants = Mutex::new(GrantSet::new());
-            let store = PendingAttempts::new();
-            let outcome = prepare_with_progress(
-                &grants,
-                &store,
+            let inputs = ExportInputs::new(
                 ds.clone(),
-                "parcels".into(),
                 STYLE.into(),
                 scope,
                 false,
                 viewer(),
                 viewer_license(),
-                d.join("out"),
-                "2026-11-06T10:00:00Z".into(),
-                &CancelToken::new(),
-                None,
             );
+            let cancel = CancelToken::new();
+            let dest = Some(d.join("out"));
+            let outcome =
+                export_with_progress(&grants, &inputs, "sha256:x", dest, &cancel, None, None);
             match outcome {
-                PrepareOutcome::Refused { message } => {
+                ExportOutcome::Refused { message } => {
                     assert!(
                         message.starts_with("publish.session_identity_not_publishable: "),
                         "{label}: {message}"
@@ -3186,29 +2945,29 @@ mod tests {
                 "{label}: a pin-free refusal must never take a pin as a side effect"
             );
             assert_eq!(
-                store.len(),
+                grants.lock().unwrap().len(),
                 0,
-                "{label}: no pending attempt may be stashed for a refused prepare"
+                "{label}: no grant may be minted for a refused export"
             );
             assert!(
                 !d.join("out").exists(),
-                "{label}: a refused prepare leaves no destination"
+                "{label}: a refused export leaves no destination"
             );
         }
     }
 
     #[test]
     fn an_execute_time_publish_refusal_carries_its_typed_code_and_a_permission_refusal_does_not() {
-        let _guard = env_lock();
-        let d = workspace("execute-typed-code");
-        let log = d.join("audit.jsonl");
-        std::env::set_var(spatial_kernel::permission::AUDIT_LOG_ENV, &log);
+        let (_guard, d, _log) = logged_workspace("execute-typed-code");
+        let inputs = inputs_for(fixture(&d, 20));
+        let digest = digest_of(&inputs);
+        let grants = Mutex::new(GrantSet::new());
 
-        let (grants, store, attempt_id, phrase) = prepared(&d, "cancelled");
         let cancel = CancelToken::new();
         cancel.cancel();
-        let outcome = execute_with_progress(&grants, &store, &attempt_id, &phrase, &cancel, None);
-        let ExecuteOutcome::Refused { message } = outcome else {
+        let dest = Some(d.join("out-cancelled"));
+        let outcome = export_with_progress(&grants, &inputs, &digest, dest, &cancel, None, None);
+        let ExportOutcome::Refused { message } = outcome else {
             panic!("got {outcome:?}")
         };
         assert_eq!(
@@ -3223,9 +2982,19 @@ mod tests {
             "a cancelled publish leaves no destination"
         );
 
-        let (grants, store, attempt_id, _phrase) = prepared(&d, "wrong-phrase");
-        let outcome = execute(&grants, &store, &attempt_id, "not the phrase");
-        let ExecuteOutcome::Refused { message } = outcome else {
+        // A permission refusal (the typed-phrase one went with the phrase): a picked destination
+        // whose parent cannot be resolved.
+        let lost = Some(d.join("no-such-parent").join("out"));
+        let outcome = export_with_progress(
+            &grants,
+            &inputs,
+            &digest,
+            lost,
+            &CancelToken::new(),
+            None,
+            None,
+        );
+        let ExportOutcome::Refused { message } = outcome else {
             panic!("got {outcome:?}")
         };
         assert!(
@@ -3244,23 +3013,11 @@ mod tests {
             .expect_err("the source is gone, so hashing must fail")
             .to_string();
         let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
-        let outcome = prepare_with_progress(
-            &grants,
-            &store,
-            ds.clone(),
-            "parcels".into(),
-            STYLE.into(),
-            PublishScope::WholeFile,
-            false,
-            viewer(),
-            viewer_license(),
-            d.join("out"),
-            "2026-08-16T10:00:00Z".into(),
-            &CancelToken::new(),
-            None,
-        );
-        let PrepareOutcome::Refused { message } = outcome else {
+        let inputs = inputs_for(ds.clone());
+        let cancel = CancelToken::new();
+        let dest = Some(d.join("out"));
+        let outcome = export_with_progress(&grants, &inputs, "sha256:x", dest, &cancel, None, None);
+        let ExportOutcome::Refused { message } = outcome else {
             panic!("got {outcome:?}")
         };
         let rest = message
@@ -3269,7 +3026,7 @@ mod tests {
         assert_eq!(rest, expected);
         assert!(!rest.starts_with("publish."));
         assert!(ds.content_pin().is_none());
-        assert_eq!(store.len(), 0);
+        assert_eq!(grants.lock().unwrap().len(), 0);
     }
 
     // ---------------------------------------------------------------------------------------
@@ -3328,108 +3085,102 @@ mod tests {
         }
     }
 
-    /// F1 + F2: while publish A is parked inside `publish_prepared`, the shared grants mutex is
-    /// free, and a concurrent prepare of an unrelated dataset (F2, a second fixture in a
-    /// sub-directory) completes. The barrier is released before any assertion, and `prepare` is
-    /// called only after `try_lock` has proved the mutex free, so no mutation can hang this test.
+    /// F1 + F2: while export A is parked inside `publish_prepared`, the shared grants mutex is
+    /// free, and a concurrent export of an unrelated dataset (F2, a second fixture in a
+    /// sub-directory) completes. The barrier is released before any assertion, and the second export
+    /// starts only after `try_lock` has proved the mutex free, so no mutation can hang this test.
     // RECORDED MUTATION: a_concurrent_prepare_is_not_held_behind_a_running_publishs_grant_lock, M2, observed at c92b17b: in execute_with_progress, the guard held across boundary::execute (the base shape).
     // It failed at its try_lock assertion, "try_lock found the shared grants mutex held while publish_prepared ran". Reverted.
     // P0: at the base, ff57832, it failed at the same assertion (commit 6035fe7).
     #[test]
     fn a_concurrent_prepare_is_not_held_behind_a_running_publishs_grant_lock() {
-        let _guard = env_lock();
-        let d = workspace("park-grants-lock");
-        std::env::set_var(
-            spatial_kernel::permission::AUDIT_LOG_ENV,
-            d.join("audit.jsonl"),
-        );
-        let (grants, store, attempt_id, phrase) = prepared(&d, "park");
+        let (_guard, d, _log) = logged_workspace("park-grants-lock");
+        let inputs = inputs_for(fixture(&d, 50));
+        let digest = digest_of(&inputs);
+        let key = prepare_cancel_key("ds_park");
+        let grants = Mutex::new(GrantSet::new());
         let second_dir = d.join("second");
         std::fs::create_dir_all(&second_dir).unwrap();
-        let second_ds = fixture(&second_dir, 50);
+        let second_inputs = inputs_for(fixture(&second_dir, 50));
 
         let park = Park::new();
-        let progress = park.progress(&attempt_id);
+        let progress = park.progress(&key);
         let (lock_free, second, first) = std::thread::scope(|s| {
             let a = s.spawn(|| {
                 let _settle = park.settle();
+                let dest = Some(d.join("out-park"));
                 let cancel = CancelToken::new();
-                execute_with_progress(
-                    &grants,
-                    &store,
-                    &attempt_id,
-                    &phrase,
-                    &cancel,
-                    Some(&progress),
-                )
+                let (g, i, dg, p) = (&grants, &inputs, &digest, &progress);
+                export_with_progress(g, i, dg, dest, &cancel, None, Some(p))
             });
             park.wait_parked();
             let lock_free = grants.try_lock().is_ok();
-            let second = lock_free.then(|| {
-                prepare(
-                    &grants,
-                    &store,
-                    second_ds,
-                    "parcels".into(),
-                    STYLE.into(),
-                    PublishScope::WholeFile,
-                    false,
-                    viewer(),
-                    viewer_license(),
-                    second_dir.join("out-second"),
-                    "2026-08-16T10:00:00Z".into(),
-                )
-            });
+            let second =
+                lock_free.then(|| export(&grants, &second_inputs, &second_dir.join("out-second")));
             park.release();
             (lock_free, second, a.join().unwrap())
         });
 
-        assert!(
-            park.reached(),
-            "the execute never reached its parking point"
-        );
+        assert!(park.reached(), "the export never reached its parking point");
         assert!(
             lock_free,
             "try_lock found the shared grants mutex held while publish_prepared ran"
         );
         assert!(
-            matches!(second, Some(PrepareOutcome::Prompt { .. })),
+            matches!(second, Some(ExportOutcome::Success { .. })),
             "got {second:?}"
         );
         assert!(
-            matches!(first, ExecuteOutcome::Success { .. }),
+            matches!(first, ExportOutcome::Success { .. }),
             "got {first:?}"
         );
     }
 
-    /// F4: while a call holds an attempt id, a second `run_exclusive` under it returns `None`, runs
-    /// no body and removes nothing; the registered token is still the first call's.
-    // RECORDED MUTATION: a_second_execute_under_a_running_attempt_id_is_unknown_and_leaves_the_running_token_registered, M1, observed at c92b17b: in run_exclusive, an unconditional insert (the base shape) in place of try_insert.
-    // It failed at its first assertion, "the second call must be refused". Reverted.
-    #[tokio::test]
-    async fn a_second_execute_under_a_running_attempt_id_is_unknown_and_leaves_the_running_token_registered(
-    ) {
-        let running = RunningPublishes::new();
-        let second_body_ran = AtomicBool::new(false);
-        let (registry, ran) = (&running, &second_body_ran);
-        let first = run_exclusive(&running, "att_1", |first_token| async move {
-            let second = run_exclusive(registry, "att_1", |_| async move {
-                ran.store(true, Ordering::SeqCst);
-            })
+    /// F4, R11: while a call holds an export key, a second export of the same dataset answers
+    /// `ExportRunning`, runs nothing, creates nothing and removes nothing; the registered token is
+    /// still the first call's.
+    // MUTATION: R11.
+    // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: `run_exclusive` replaced at the call in `run_export` by `with_registered_cancel` (the replacing insert), wrapped as `Some(..)`. It failed by name at its first assertion, "the second call must be refused": the second export ran in full and returned `Success`. Reverted.
+    #[test]
+    fn a_second_export_of_a_running_dataset_runs_nothing_and_leaves_the_running_token() {
+        let (_guard, d, _log) = logged_workspace("second-export");
+        let inputs = inputs_for(fixture(&d, 20));
+        let digest = digest_of(&inputs);
+        let dest = d.join("out-second");
+        let running = Arc::new(RunningPublishes::new());
+        let grants = Arc::new(Mutex::new(GrantSet::new()));
+        let key = prepare_cancel_key("ds_second");
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+
+        let (registry, shared) = (running.clone(), (grants.clone(), key.clone(), dest.clone()));
+        let first = rt.block_on(run_exclusive(&running, &key, |first_token| async move {
+            let (grants, key, dest) = shared;
+            let emit = |_event: PublishProgressEvent| {};
+            let second = run_export(
+                registry.clone(),
+                grants,
+                key.clone(),
+                inputs,
+                digest,
+                Some(dest),
+                emit,
+            )
             .await;
             let registered = registry.len();
-            let reachable = registry.cancel("att_1");
+            let reachable = registry.cancel(&key);
             (second, registered, reachable, first_token.is_cancelled())
-        })
-        .await;
+        }));
 
         let (second, registered, reachable, first_token_cancelled) =
             first.expect("the first call registers");
-        assert!(second.is_none(), "the second call must be refused");
         assert!(
-            !second_body_ran.load(Ordering::SeqCst),
-            "a refused call must not run its body"
+            matches!(second, Ok(ExportOutcome::ExportRunning)),
+            "the second call must be refused: {second:?}"
         );
+        assert!(!dest.exists(), "a refused call must run nothing");
         assert_eq!(registered, 1, "the running token must still be registered");
         assert!(
             reachable,
@@ -3440,96 +3191,69 @@ mod tests {
             "the key must still reach the FIRST call's token, not a replacement"
         );
         assert_eq!(running.len(), 0, "the first call removes its own key");
+        assert_eq!(grants.lock().unwrap().len(), 0);
     }
 
-    /// F1 + F3: attempts A and C are prepared against one destination, C while A is parked inside
-    /// `publish_prepared`. A's execute consumes A's grant in the critical section that found it, so
-    /// C's grant survives and C proceeds past the grant check to the kernel's own refusal that the
-    /// destination now exists. Same discipline as T2: the barrier is released before any assertion,
-    /// and C is prepared only after `try_lock` has proved the mutex free.
+    /// F1 + F3: export A is parked inside `publish_prepared`, and a second grant for the same facts
+    /// (C) is added to the shared set meanwhile. A's export consumed A's grant in the critical section
+    /// that found it, so C's grant survives A's finish. Same discipline as T2: the barrier is released
+    /// before any assertion, and C is added only after `try_lock` has proved the mutex free.
     // RECORDED MUTATION: a_grant_added_while_a_publish_runs_survives_that_publishs_consumption, M3, observed at c92b17b: on the Ok path, remove_matching moved to after the boundary.
     // It failed at its last assertion, "C's grant must have survived A's consumption", C being refused with "no grant authorizes". Reverted.
     #[test]
     fn a_grant_added_while_a_publish_runs_survives_that_publishs_consumption() {
-        let _guard = env_lock();
-        let d = workspace("park-grant-survives");
-        std::env::set_var(
-            spatial_kernel::permission::AUDIT_LOG_ENV,
-            d.join("audit.jsonl"),
-        );
-        let ds = fixture(&d, 50);
+        let (_guard, d, _log) = logged_workspace("park-grant-survives");
+        let inputs = inputs_for(fixture(&d, 50));
+        let digest = digest_of(&inputs);
         let dest = d.join("out-shared");
+        let key = prepare_cancel_key("ds_survives");
         let grants = Mutex::new(GrantSet::new());
-        let store = PendingAttempts::new();
-        let prepare_one = || {
-            let outcome = prepare(
-                &grants,
-                &store,
-                ds.clone(),
-                "parcels".into(),
-                STYLE.into(),
-                PublishScope::WholeFile,
-                false,
-                viewer(),
-                viewer_license(),
-                dest.clone(),
-                "2026-08-16T10:00:00Z".into(),
-            );
-            let PrepareOutcome::Prompt { attempt_id, .. } = outcome else {
-                panic!("expected a prompt, got {outcome:?}")
-            };
-            attempt_id
-        };
-        let phrase = "out-shared";
-        let id_a = prepare_one();
 
         let park = Park::new();
-        let progress = park.progress(&id_a);
-        let (lock_free, id_c, first) = std::thread::scope(|s| {
+        let progress = park.progress(&key);
+        let (lock_free, first) = std::thread::scope(|s| {
             let a = s.spawn(|| {
                 let _settle = park.settle();
                 let cancel = CancelToken::new();
-                execute_with_progress(&grants, &store, &id_a, phrase, &cancel, Some(&progress))
+                let (g, i, dg, p) = (&grants, &inputs, &digest, &progress);
+                export_with_progress(g, i, dg, Some(dest.clone()), &cancel, None, Some(p))
             });
             park.wait_parked();
             let lock_free = grants.try_lock().is_ok();
-            let id_c = lock_free.then(&prepare_one);
+            if lock_free {
+                grants
+                    .lock()
+                    .unwrap()
+                    .add(grant_for(&inputs, &dest))
+                    .unwrap();
+            }
             park.release();
-            (lock_free, id_c, a.join().unwrap())
+            (lock_free, a.join().unwrap())
         });
 
-        assert!(
-            park.reached(),
-            "the execute never reached its parking point"
-        );
+        assert!(park.reached(), "the export never reached its parking point");
         assert!(
             lock_free,
             "try_lock found the shared grants mutex held while publish_prepared ran"
         );
         assert!(
-            matches!(first, ExecuteOutcome::Success { .. }),
+            matches!(first, ExportOutcome::Success { .. }),
             "got {first:?}"
         );
-        let second = execute(&grants, &store, &id_c.expect("C was prepared"), phrase);
-        let ExecuteOutcome::Refused { message } = second else {
-            panic!("got {second:?}")
-        };
-        assert!(
-            message.starts_with("publish.destination_exists: "),
-            "C's grant must have survived A's consumption: {message}"
+        assert_eq!(
+            grants.lock().unwrap().len(),
+            1,
+            "C's grant must have survived A's consumption"
         );
     }
 
-    /// The redaction form's T1, from the real shape: `prepare`, `execute`, `boundary::execute`,
+    /// The redaction form's T1, from the real shape: `export_with_progress`, `boundary::execute`,
     /// `publish_prepared`. A path in the styled column reaches the data partition, the gate refuses,
     /// and the shell's `Refused` carries the typed code, the file and the class.
     #[test]
     fn a_publish_whose_styled_column_holds_a_path_is_refused_by_the_redaction_scan_and_nothing_reaches_the_destination(
     ) {
-        let _guard = env_lock();
-        let d = workspace("redaction-path-in-data");
-        let log = d.join("audit.jsonl");
-        std::env::set_var(spatial_kernel::permission::AUDIT_LOG_ENV, &log);
+        let (_guard, d, log) = logged_workspace("redaction-path-in-data");
         let source = d.join("parcels.parquet");
         let mut zones = vec!["residential"; 10];
         zones[3] = r"C:\Users\someone\AppData\Local\Temp\leak.parquet";
@@ -3537,10 +3261,9 @@ mod tests {
         let ds = Dataset::open(&source).unwrap();
         ds.pin_content(&CancelToken::new()).unwrap();
 
-        let (grants, store, id, phrase) =
-            prepared_with(&d, "path", Arc::new(ds), viewer(), viewer_license());
-        let outcome = execute(&grants, &store, &id, &phrase);
-        let ExecuteOutcome::Refused { message } = outcome else {
+        let inputs = inputs_for(Arc::new(ds));
+        let outcome = export(&Mutex::new(GrantSet::new()), &inputs, &d.join("out-path"));
+        let ExportOutcome::Refused { message } = outcome else {
             panic!("got {outcome:?}")
         };
         assert!(
@@ -3564,10 +3287,7 @@ mod tests {
     /// viewer is not handed over at all.
     #[test]
     fn bundled_viewer_reads_the_build_record_beside_the_viewer_directory_and_refuses_without_it() {
-        let _guard = env_lock();
-        let d = workspace("build-record");
-        let log = d.join("audit.jsonl");
-        std::env::set_var(spatial_kernel::permission::AUDIT_LOG_ENV, &log);
+        let (_guard, d, _log) = logged_workspace("build-record");
         let resources = d.join("resources");
         let viewer_dir = resources.join("bundle-viewer");
         std::fs::create_dir_all(&viewer_dir).unwrap();
@@ -3589,11 +3309,12 @@ mod tests {
         .unwrap();
 
         let (viewer, license) = bundled_viewer(Some(&resources)).unwrap();
-        let (grants, store, id, phrase) =
-            prepared_with(&d, "record", fixture(&d, 50), viewer, license);
-        let outcome = execute(&grants, &store, &id, &phrase);
+        let scope = PublishScope::WholeFile;
+        let inputs =
+            ExportInputs::new(fixture(&d, 50), STYLE.into(), scope, false, viewer, license);
+        let outcome = export(&Mutex::new(GrantSet::new()), &inputs, &d.join("out-record"));
         assert!(
-            matches!(outcome, ExecuteOutcome::Success { .. }),
+            matches!(outcome, ExportOutcome::Success { .. }),
             "got {outcome:?}"
         );
         assert!(d
@@ -3636,7 +3357,7 @@ mod tests {
             .count()
     }
 
-    /// F1, registered through `run_exclusive`: while publish A is parked inside `publish_prepared`
+    /// F1, registered through `run_exclusive`: while export A is parked inside `publish_prepared`
     /// (its staging directory exists, the positive control), `on_exit_requested` cancels it. After
     /// the release A takes the kernel's own cancelled `Err` arm: no staging entry, no destination,
     /// and the audit holds exactly the kernel's intent and a cancelled outcome. S2: cancel into
@@ -3645,14 +3366,17 @@ mod tests {
     // At d0184eb it failed at its Refused assertion. The panic message begins with got Some(Success and goes on to print the publish's summary struct, so the publish ran to completion. Reverted.
     #[test]
     fn exit_requested_cancels_a_running_publish_and_its_staging_directory_is_removed() {
-        let _guard = env_lock();
-        let d = workspace("exit-drain");
-        let log = d.join("audit.jsonl");
-        std::env::set_var(spatial_kernel::permission::AUDIT_LOG_ENV, &log);
-        let (grants, store, attempt_id, phrase) = prepared(&d, "exit");
+        let (_guard, d, log) = logged_workspace("exit-drain");
+        let inputs = inputs_for(fixture(&d, 50));
+        let digest = digest_of(&inputs);
+        let (grants, key, dest) = (
+            Mutex::new(GrantSet::new()),
+            prepare_cancel_key("ds_exit"),
+            d.join("out-exit"),
+        );
         let running = RunningPublishes::new();
         let park = Park::new();
-        let progress = park.progress(&attempt_id);
+        let progress = park.progress(&key);
         let drain_rt = tokio::runtime::Builder::new_current_thread()
             .enable_time()
             .build()
@@ -3661,12 +3385,13 @@ mod tests {
         let (while_parked, registered, action, outcome, drained) = std::thread::scope(|s| {
             let a = s.spawn(|| {
                 let _settle = park.settle();
-                let (g, st, id, ph, pr) = (&grants, &store, &attempt_id, &phrase, &progress);
+                let (g, i, dg, k, pr) = (&grants, &inputs, &digest, &key, &progress);
+                let dest = Some(dest.clone());
                 tokio::runtime::Builder::new_current_thread()
                     .build()
                     .unwrap()
-                    .block_on(run_exclusive(&running, id, |cancel| async move {
-                        execute_with_progress(g, st, id, ph, &cancel, Some(pr))
+                    .block_on(run_exclusive(&running, k, |cancel| async move {
+                        export_with_progress(g, i, dg, dest, &cancel, None, Some(pr))
                     }))
             });
             park.wait_parked();
@@ -3694,7 +3419,7 @@ mod tests {
             "the running publish is registered while parked"
         );
         assert_eq!(action, ExitAction::PreventAndDrain);
-        let Some(ExecuteOutcome::Refused { message }) = outcome else {
+        let Some(ExportOutcome::Refused { message }) = outcome else {
             panic!("got {outcome:?}")
         };
         assert!(message.starts_with("publish.cancelled: "), "{message}");
@@ -3708,18 +3433,14 @@ mod tests {
             !d.join("out-exit").exists(),
             "a cancelled publish leaves no destination"
         );
-        let raw = std::fs::read_to_string(&log).unwrap();
-        let records: Vec<serde_json::Value> = raw
-            .lines()
-            .map(|l| serde_json::from_str(l).unwrap())
-            .collect();
+        let records = audit_records(&log);
         assert_eq!(
             records.len(),
             2,
-            "only the kernel's intent and outcome: {raw}"
+            "only the kernel's intent and outcome: {records:?}"
         );
-        assert_eq!(records[1]["phase"], "outcome", "{raw}");
-        assert_eq!(records[1]["outcome"], "cancelled", "{raw}");
+        assert_eq!(records[1]["phase"], "outcome", "{records:?}");
+        assert_eq!(records[1]["outcome"], "cancelled", "{records:?}");
     }
 
     /// F4: the drain returns when the registry empties, whichever of the last removal and the wait

@@ -476,17 +476,15 @@ pub fn run() {
             // `close_dataset` can start/stop it via `AppHandle::try_state`.
             #[cfg(any(debug_assertions, feature = "measure-build"))]
             app.manage(pool_poll::PoolPollTasks::new());
-            // The publish seam's own state (NEXT-CUT.md P1): a shared, in-process grant set and a
-            // single-use pending-attempt store. Both are `Arc`-wrapped so a `spawn_blocking` closure
-            // in `commands.rs` can hold an owned clone across the `'static` boundary that requires;
-            // both die with the process (`kernel/src/permission/grant.rs`'s own non-persistence
-            // rule) -- nothing here is written to disk, and nothing is read back.
+            // The publish seam's own state: a shared, in-process grant set, `Arc`-wrapped so a
+            // `spawn_blocking` closure in `commands.rs` can hold an owned clone across the `'static`
+            // boundary that requires; it dies with the process (`kernel/src/permission/grant.rs`'s own
+            // non-persistence rule) -- nothing here is written to disk, and nothing is read back.
+            // No pending attempt is kept between the summary and the export (ADR-024's appended note).
             app.manage(Arc::new(Mutex::new(GrantSet::new())));
-            app.manage(Arc::new(publish::PendingAttempts::new()));
-            // P2's Cancel-publish seam (`NEXT-CUT.md` item 3): a running publish's own `CancelToken`,
-            // keyed by `attempt_id`, live only for the duration of one `binding_publish_execute`
-            // call (`publish::RunningPublishes`'s own doc comment). Dies with the process, same as
-            // every other publish-seam state above.
+            // The Cancel-publish seam: a running export's own `CancelToken`, keyed by the host-made
+            // `publish::prepare_cancel_key`, live only for the duration of one `binding_publish_export`
+            // call (`publish::RunningPublishes`'s own doc comment). Dies with the process.
             app.manage(Arc::new(publish::RunningPublishes::new()));
 
             // Viewport-residency cut P3r (RESIDENCY-PREREGISTRATION.md §12 Amendment 16, the "measure
@@ -561,15 +559,15 @@ pub fn run() {
             commands::binding_pick_file,
             commands::binding_pick_project_folder,
             commands::binding_crs_catalog,
-            commands::binding_publish_prepare,
-            commands::binding_publish_execute,
+            commands::binding_publish_summary,
+            commands::binding_publish_export,
             commands::binding_publish_cancel,
             // E2E TEST SEAM (`NEXT-CUT.md` P4) — `#[cfg(debug_assertions)]` on both this entry and
             // the command's own definition (`commands.rs`) removes the match arm from a release
             // build entirely (`tauri-macros`' `Handler` codegen applies each item's attributes to
             // its generated arm), not merely a runtime-disabled command that still ships.
             #[cfg(debug_assertions)]
-            commands::binding_publish_prepare_e2e_destination,
+            commands::binding_publish_export_e2e_destination,
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")
