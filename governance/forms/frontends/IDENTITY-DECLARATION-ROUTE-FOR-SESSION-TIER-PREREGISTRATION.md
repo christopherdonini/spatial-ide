@@ -1661,3 +1661,38 @@ Read the last amendment first.
 5. **At the merge check** the advisor compares, byte for byte: Amendment 9 item 5's list, with D2 as ADV-2026-11-27-15 item 1 gives it (Amendment 12 item 2), and row AG4 and the liveness line's comment as ADV-2026-11-29-20 gives them (its item 5).
 
 Read the last amendment first.
+
+## Amendment 22 — 2026-12-10 — the custodian's: a declaration before code on a finding of the reviewer's confirming read, with no class: the identity form stays after a refused declaration (ADV-2026-12-10-16)
+
+*Written after both build gates of 50a6b0f50830ad44d533fed6d8acec914b11f45e and its closing amendment (Amendment 20), and before any code, test or mutation of item 3 exists. Nothing above is edited.*
+
+1. **The read.** An independent review of 2026-12-05 had no finding on this piece and three notes. The reviewer read them at 50a6b0f5 (`state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-confirming-read-of-the-platform-reviews-notes-at-50a6b0f5-reviewer.md`), as ADV-2026-12-05-40 items 3 to 5 ask: N-1 is a fault; N-2 and N-3 are true and nothing; F-1 and F-2 are two documentation findings of its own. The advisor ruled on them (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-16-identity-route-the-form-stays-after-a-refused-declaration-one-commit-then-main-in.md`).
+2. **N-1, as it is at 50a6b0f5.** A declaration made from the offer and refused with a code outside the identity and CRS families leaves the refusal with no form and no offer. §1's clause that the form is still there after a refused declaration, and §2 item 4 (e)'s clause on the identity family, were true for `engine.identity_unusable` only, the one code that S-4 pins. The two clauses stand and the code changes. The next closing amendment records this as class 2.
+3. **One worker commit,** in three files and nothing else:
+   - **The condition,** in the refused arm of `runAdmitPath` (`frontends/shell/src/admission/AdmissionPanel.tsx`): when the state before is an `opening` that holds `resume`, and the run's options carry a declaration, the prior family is the identity family. `nextFormFamily` and the line that gives a reopen no form are not changed. The list of candidates is not carried over: after such a refusal the form shows no list, says nothing of it, and keeps the free text.
+   - **The comment of the condition** says what it does and which code is the case. It does not say that anybody has seen such a refusal.
+   - **The two pairs of F-2,** in the same file, from item 5 of the ruling, byte for byte.
+   - **The two pairs of F-1,** in `KNOWN-LIMITATIONS.md` item 3, from item 4 of the ruling, byte for byte. The behaviour stays.
+   - **The test,** row S-5, in `frontends/shell/src/admission/AdmissionPanel.test.ts`.
+4. **Row S-5,** one new test through `runAdmitPath` with stub deps, as S-4 has them: a declaration from the offer that is refused with a code of no family keeps the identity form (name proposed). Each case is refused with `engine.query`. No sleep, retry, longer timeout or skip. S-4 is not changed and passes.
+
+   | Case | The run | Asserted |
+   |---|---|---|
+   | (i) | a declaration from the offer of a session-tier admission under a CRS assertion | `refused`; the identity family; the options hold the assertion and the declaration |
+   | (ii) | a plain open of the same file from that admission: `resume` is held, no declaration is carried | `refused`; no family |
+   | (iii) | the same declaration run from `idle`: no admission is held | `refused`; no family |
+
+   | Mutation, alone, then reverted | Predicted to fail |
+   |---|---|
+   | none: the test on the code of 50a6b0f5 (red first) | (i), at the family: null for identity |
+   | M-S5a, the whole condition removed | (i), at the family: null for identity |
+   | M-S5b, the declaration clause removed | (ii), at the family: identity for null; (i) passes |
+   | M-S5c, the `resume` clause removed | (iii), at the family: identity for null; (i) and (ii) pass |
+
+   - With M-S5c the condition is left with the `opening` state and the declaration, so (ii), which carries none, passes.
+   - Each is recorded as a dated line at the test. A mutation whose case does not fail goes to the advisor, and nothing is written to match it.
+5. **The figures for this commit:** product 14 lines added and 6 removed; test 90 added and none removed; `KNOWN-LIMITATIONS.md` 2 added and 2 removed. Over one of them the worker stops.
+6. **What is not shown.** No run of the real app shows a declaration refused with another code. The clause rests on S-4 and S-5, at the level of `runAdmitPath`.
+7. **Then,** by item 7 of the ruling: the worker merges main in. The reviewer reads both narrowly, with the host tests and the three mutations run, the new sentences of F-1 and the three comments clause by clause, and the posture in so many words at the new head. The architect does not read again. After it the turn goes on as Amendment 21 item 2 has it, with these lines in §7's count.
+
+Read the last amendment first.
