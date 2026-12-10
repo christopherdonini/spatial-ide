@@ -71,7 +71,7 @@ export type State =
        * uniqueness check is a materially different wait than a plain open). */
       options: AdmitOptions;
       /** The `admitted` state this run started from, held only when it is a session-tier admission that `identityDeclarationOffer` offered the declaration for
-       * (a declaration started from that offer). A cancel of this run returns to it, so the offer is back. */
+       * (a declaration started from that offer, or the same file opened again). A cancel of this run returns to it, so the offer is back. */
       resume?: Extract<State, { kind: "admitted" }>;
     }
   | {
@@ -318,7 +318,7 @@ export async function runAdmitPath(
           // whatever the operator had typed into it survive because `kind` never left `"refused"`.
           return { ...prev, inFlight: false, cancelKey: null, pendingOptions: null };
         }
-        // A declaration from the session-tier offer was cancelled: back to the admission it started from, with its offer. The file was never closed.
+        // A declaration from the session-tier offer, or an open of the same file again, was cancelled: back to the admission it started from, with its offer. The file was never closed.
         if (prev.kind === "opening" && prev.cancelKey === cancelKey && prev.resume !== undefined) return prev.resume;
         // A plain open was cancelled (or this is a stale cancellation racing a fresher attempt for
         // the same path/refusal -- the guard above already excluded it): the pre-open state, i.e.
@@ -332,7 +332,9 @@ export async function runAdmitPath(
       // A family -- and now its accumulated `options` -- only carries forward from a refusal
       // against this SAME path: a fresh path (a new file picked, or a fresh E2E `openPath` call)
       // never inherits a stale family or option set from whatever was previously open.
-      const priorFamily = prev.kind === "refused" && prev.path === path ? prev.formFamily : null;
+      // A declaration from the session-tier offer is an `opening` that holds `resume`, with the declaration in the run's options. The offer goes with the admission, so such a run refused with a code that starts no family of its own (`engine.query` is the case) keeps the identity form: it is how the user declares again.
+      const fromOffer = prev.kind === "opening" && prev.resume !== undefined && options.identity !== undefined && options.identity !== null;
+      const priorFamily: FormFamily = prev.kind === "refused" && prev.path === path ? prev.formFamily : fromOffer ? "identity" : null;
       return {
         kind: "refused",
         path,
