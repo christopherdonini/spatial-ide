@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `448ce1c68f33659c5104fc81e62badff9cd8ff5fe4b70b9a20a4c847e79c69d1`) at `2026-12-11T01:04:36.048Z`.
+Generated from `PLAN.yaml` (sha256 `d547712feb8d0eb28e7e5bd876c6b0f2e5603401c84c1aa54e224367ea555e15`) at `2026-12-11T01:33:21.904Z`.
 
 ## 1. Next
 
@@ -17,7 +17,6 @@ Generated from `PLAN.yaml` (sha256 `448ce1c68f33659c5104fc81e62badff9cd8ff5fe4b7
 - **advisor-session-merges-under-the-humans-rule** — The advisor session merges the custodian PRs that pass their gates, under the human rule of 2026-11-13, from their message advisor live: the merge request, the advisor merge check and verdict, the verdict filed as a consult, the revert PR after a red main, the two-hour fallback to the human; AUTONOMY section 9 and ruling 25 poll changed with it (the governance lane; S3 by the custodian) (lane `governance`, order null, budget 120 min)
 - **scripts-tests-remove-their-temp-folders** — The test suites under scripts/plan and scripts/evidence remove the temp folders they make (ADV-2026-12-03-09 item 3, S3) (lane `governance`, order null, budget 60 min)
 - **site-waiting-on-you-lists-open-questions** — The site's Waiting on you also lists an in-progress node carrying an open question for the human, set by the custodian when a running piece stops for the human's ruling and cleared when the human answers (lane `governance`, order null, budget 45 min)
-- **v0-2-known-limitations-item-76-online-only-first-open** — KNOWN-LIMITATIONS on release/v0.2, item 76: the first open of an online-only file can be refused, in the advisor's words (ADV-2026-12-10-39 items 4 and 5) (lane `governance`, order null, budget 30 min)
 - **macos-normalization-roots-uncanonicalized** — On macOS the audit log normalization roots are read uncanonicalized while recorded destinations are canonicalized, so a symlinked temporary-directory root never matches (lane `platform`, order null, budget 30 min)
 - **posix-backslash-is-inside-and-redaction-label** — The audit log's is_inside and the redaction scan's file label stop treating a backslash as a separator on POSIX, the two sites entry 7b leaves (wave-3 A-1, S3) (lane `platform`, order null, budget 60 min)
 - **publish-bundle-sigterm** — SIGTERM handling in publish-bundle on unix (wave-3 W3-A observation 3) (lane `platform`, order null, budget 90 min)
@@ -64,6 +63,7 @@ Generated from `PLAN.yaml` (sha256 `448ce1c68f33659c5104fc81e62badff9cd8ff5fe4b7
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
+- **v0-2-known-limitations-item-76-online-only-first-open** — KNOWN-LIMITATIONS on release/v0.2, item 76: the first open of an online-only file can be refused, in the advisor's words (ADV-2026-12-10-39 items 4 and 5) — evidence: branch `cut/v0-2-known-limitations-item-76-online-only-first-open`
 
 ## 6. Proposed / unscheduled
 
