@@ -8890,15 +8890,15 @@ nodes:
     kind: task
     lane: governance
     phase: prototype
-    status: in-progress
+    status: done
     order: null
     depends_on: []
     needs_human: {kind: none, minutes: 0}
     gate: governance/forms/root/KNOWN-LIMITATIONS-V0-2-ITEM-76-ONLINE-ONLY-FIRST-OPEN-PREREGISTRATION.md
-    evidence: {branch: cut/v0-2-known-limitations-item-76-online-only-first-open}
+    evidence: {pr: 401}
     budget_minutes: 30
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "WORDS COMMIT 2026-12-11 74dfbda2 (ADV-2026-12-11-03), the reviewer's comment addition, checked by script; out of draft, checks green; the merge requested at 74dfbda2. Before: PR 401 GATED 2026-12-11 at 20d4d1c2, a draft against release/v0.2: the reviewer PASS WITH NOTES (row 1066), 16 of 16 clauses; D1 and D2, words for the comment, to the advisor; the merge is the advisor's. Before: READY 2026-12-11: the five-line form committed before any change. The human approved ADV-2026-12-06-37, whose item 3 asks v0.2 to say that the first open of an online-only file can be refused; ADV-2026-12-10-39 rules the words, the number and the piece: against release/v0.2, the reviewer alone, the advisor merges."
+    summary: "DONE 2026-12-11 (#401, merged by the advisor into release/v0.2 as 68e6997b on its verdict, state/consults/merge-checks/PR-401-74dfbda2c938.md); the closing amendment on the form. Before: WORDS COMMIT 2026-12-11 74dfbda2 (ADV-2026-12-11-03), the reviewer's comment addition, checked by script; out of draft, checks green; the merge requested at 74dfbda2. Before: PR 401 GATED 2026-12-11 at 20d4d1c2, a draft against release/v0.2: the reviewer PASS WITH NOTES (row 1066), 16 of 16 clauses; D1 and D2, words for the comment, to the advisor; the merge is the advisor's. Before: READY 2026-12-11: the five-line form committed before any change. The human approved ADV-2026-12-06-37, whose item 3 asks v0.2 to say that the first open of an online-only file can be refused; ADV-2026-12-10-39 rules the words, the number and the piece: against release/v0.2, the reviewer alone, the advisor merges."
     dates: {opened: 2026-12-11, done: null}

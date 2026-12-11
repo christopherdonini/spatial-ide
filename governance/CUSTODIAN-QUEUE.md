@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `14b59517ea3237b811f9df7f5b0325a790ebab2996800bd772c859b216de6299`) at `2026-12-11T01:55:05.209Z`.
+Generated from `PLAN.yaml` (sha256 `60379e97b03e6dbe04a791c9608c19e11fa6842ccc211f4b1c1aac69b66e3bc5`) at `2026-12-11T02:13:48.709Z`.
 
 ## 1. Next
 
@@ -63,7 +63,6 @@ Generated from `PLAN.yaml` (sha256 `14b59517ea3237b811f9df7f5b0325a790ebab299680
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
-- **v0-2-known-limitations-item-76-online-only-first-open** — KNOWN-LIMITATIONS on release/v0.2, item 76: the first open of an online-only file can be refused, in the advisor's words (ADV-2026-12-10-39 items 4 and 5) — evidence: branch `cut/v0-2-known-limitations-item-76-online-only-first-open`
 
 ## 6. Proposed / unscheduled
 

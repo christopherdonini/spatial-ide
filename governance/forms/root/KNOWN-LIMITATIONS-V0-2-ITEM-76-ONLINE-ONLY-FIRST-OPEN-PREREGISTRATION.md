@@ -46,3 +46,15 @@ The empty line before the item is the custodian's reading of "appended at the en
 - **May claim:** that v0.2's KNOWN-LIMITATIONS says, in the advisor's words, that the first open of an online-only file can be refused, as seen once at the sitting of 2026-12-05.
 - **May not claim:** a cause of the refusal; that a retry exists or helps; anything from the human's labs; any duration, rate or performance; anything of main.
 - **The merge** is the advisor's (ADV-2026-11-26-21 item 1), after the gate, the pull request's CI and the advisor's merge check. The merge request carries: the pull request's CI by run id and conclusion; the commit of `release/v0.2` the branch was cut from; the added lines byte-copied from the head; the reviewer's gate by its path and gate-log row.
+
+## Amendment 1 — 2026-12-11 — the custodian's: merged; the release branch's run; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 401 is merged into `release/v0.2` at its head `74dfbda2c938d8c15276a018bcad5324d932c9d4` by the merge commit `68e6997b8624cb3645a283df4820e643539afbec`, by GitHub, at 2026-12-11T02:09:44Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-401-74dfbda2c938.md` (4211 bytes, sha256 6940694d700090d5870ccd5ae6db879e49dc5e96c09688e202026f97c2522718).
+2. **Two commits.** The form declared one commit and the pull request has two; the second is the words correction of ADV-2026-12-11-03 (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-03-v0-2-item-76-the-reviewers-comment-addition-taken-one-words-only-commit-no-new-read.md`): `74dfbda2` on `20d4d1c2`, the reviewer's own pair from the gate's findings D1 and D2, applied once (`state/consults/2026-12-11-v0-2-known-limitations-item-76-online-only-first-open-comment-words-worker-report.md`).
+3. **The gate.** The reviewer's gate at `20d4d1c2b03f04e0a6f1b7dc124da4d053185de2`, gate-log row 1066, PASS WITH NOTES (`state/consults/gates/2026-12-11-v0-2-known-limitations-item-76-online-only-first-open-gate-reviewer.md`). No new read of the second commit (ADV-2026-12-11-03 item 3).
+4. **The size.** From the base `2e3cb4a09bee46c37d49ee7076c319d4ed9e994f` to the head: `KNOWN-LIMITATIONS.md` alone, 4 lines added and 0 removed, at the declared budget.
+5. **The release branch's run at the merge commit,** by gh, the only one it lists there, completed success: Ported notices 48695943400 (push).
+6. **The closing records,** by literal path, at 2026-12-11T02:12:16Z (date -u): the worktree D:/wt/v02kl76, removed, with its branch kept. It had no target. The data folder D:/wt-data/v02kl76-1211 is kept.
+7. **The node is done** in PLAN.yaml, with evidence `{pr: 401}`.

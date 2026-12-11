@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T01:55:05.209Z",
-  "plan_hash": "14b59517ea3237b811f9df7f5b0325a790ebab2996800bd772c859b216de6299",
+  "generated_at": "2026-12-11T02:13:48.709Z",
+  "plan_hash": "60379e97b03e6dbe04a791c9608c19e11fa6842ccc211f4b1c1aac69b66e3bc5",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -958,28 +958,6 @@
       },
       "summary": "MERGE VERDICT FOR 20a16104 FILED 2026-11-27 (the advisor's, written ahead of the merge, ADV-2026-11-27-04); the merge waits for the sitting's start, the app closed and the older pieces in the order. Before: READY 2026-11-27: out of draft, its body at its head. Before: CLOSING AMENDMENT FILED 2026-11-27 (Amendment 3: the gates, D1 in its words, the CI-timings commit, the Merge line checks at main); main merged in at 20a16104, narrow read PASS (row 921). Before: IN PROGRESS 2026-11-22: both code gates PASS WITH NOTES at 8fd35b28, no Correctness or Evidence finding blocking (state/consults/gates/2026-11-22-property-testing-trial-code-gate-reviewer.md; state/consults/gates/2026-11-22-property-testing-trial-code-gate-architect.md); the architect D1 goes into the closing amendment in its words; the CI-timings commit 09ce1dfe, empty, its message the record since section 6 names no timings file; the merge request after the tag. Before: IN PROGRESS 2026-11-22: built and pushed at 8fd35b28, PR 353 in draft (state/consults/2026-11-22-property-testing-trial-build-worker-report-2.md); the worker had stopped at P2 break (b), no seed line printed, by its reading of section 4 (state/consults/2026-11-22-property-testing-trial-build-worker-report-1.md), and the custodian read it as no stop, since the stop turns on each library's first break run and both printed their seeds; the code gates, the reviewer and the architect, running; the CI-timings commit owed. Before: IN PROGRESS 2026-11-22: the build dispatched on cut/property-testing-trial in its own worktree and build folder, the form Amendment 2 recording the approval, the end of the form gate (ADV-2026-11-22-08 item 5; next was the build, not a form gate) and the isolation check; the tests merge after the tag. Before: PINS APPROVED 2026-11-22 by the human, typed (state/directives/2026-11-22-the-humans-approvals-adv-2026-11-22-02-03-06-the-guardian-and-monitor-the-trial-pins-the-hooks-readme-sentences.md): the draft ADV-2026-11-22-03 is the human words, proptest 1.12.0 with the std feature alone in protocol/data-plane and fast-check 4.10.2 in frontends/shell, dev-dependencies only; the tests merge after the tag; next, the form gate. Before: PINS WAIT FOR THE HUMAN 2026-11-22: the advisor draft ADV-2026-11-22-03 (state/consults/2026-11-22-advisor-draft-adv-2026-11-22-03-the-property-testing-trials-two-dev-dependencies-and-their-pins-not-the-humans-words.md) holds the two dev-dependencies and their exact pins, reserved to the human under the grant item 4 (c); no dependency enters any branch before the human types approved and its id. Meanwhile the trial form and its architect gate go on now (ADV-2026-11-22-01 item 6): full form, both gates; the three properties, the re-centre within RECENTER_BUDGET_PX, the data-plane wire format (no panic on bounded bytes, and round-trip) and the architect choice. The month counts from the merge. Placed by ADV-2026-11-22-01 items 6 and 8.",
       "evidence_label": "branch `cut/property-testing-trial`"
-    },
-    {
-      "id": "v0-2-known-limitations-item-76-online-only-first-open",
-      "title": "KNOWN-LIMITATIONS on release/v0.2, item 76: the first open of an online-only file can be refused, in the advisor's words (ADV-2026-12-10-39 items 4 and 5)",
-      "lane": "governance",
-      "phase": "prototype",
-      "status": "in-progress",
-      "order": null,
-      "budget_minutes": 30,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": {
-        "branch": "cut/v0-2-known-limitations-item-76-online-only-first-open"
-      },
-      "dates": {
-        "opened": "2026-12-11",
-        "done": null
-      },
-      "summary": "WORDS COMMIT 2026-12-11 74dfbda2 (ADV-2026-12-11-03), the reviewer's comment addition, checked by script; out of draft, checks green; the merge requested at 74dfbda2. Before: PR 401 GATED 2026-12-11 at 20d4d1c2, a draft against release/v0.2: the reviewer PASS WITH NOTES (row 1066), 16 of 16 clauses; D1 and D2, words for the comment, to the advisor; the merge is the advisor's. Before: READY 2026-12-11: the five-line form committed before any change. The human approved ADV-2026-12-06-37, whose item 3 asks v0.2 to say that the first open of an online-only file can be refused; ADV-2026-12-10-39 rules the words, the number and the piece: against release/v0.2, the reviewer alone, the advisor merges.",
-      "evidence_label": "branch `cut/v0-2-known-limitations-item-76-online-only-first-open`"
     }
   ],
   "proposed": [
