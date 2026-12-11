@@ -86,7 +86,7 @@ vi.mock("./streaming/viewportStreamManager", () => {
   return { VIEWPORT_QUERY_MIN_INTERVAL_MS: 120, ViewportStreamManager: MockViewportStreamManager };
 });
 
-// The candidate-arm session boundary, for S-15 and S-16 alone (the file's `beforeEach` keeps the baseline arm). A stand-in on the model of `App.lateResult.test.tsx`'s: it is not the real candidate session, and what that
+// The candidate-arm session boundary, for S-15, S-16 and Amendment 85's T1, T2 and T4 (the file's `beforeEach` keeps the baseline arm). A stand-in on the model of `App.lateResult.test.tsx`'s: it is not the real candidate session, and what that
 // session does around a refused request is not under this test. Its `reissueUnrestricted` records the request's filter as the baseline manager's mock does and gives the reply `mocks.reissueReply` holds.
 vi.mock("./residency/candidateArmSession", () => ({
   startCandidateArmSession: () => ({
@@ -389,7 +389,7 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(texts(".filter-active"), "and no Applied line stands").toEqual([]);
   });
 
-  // RECORDED MUTATION for T4 (Amendment 85): the mark's write removed from the arm that opens its own data (`next !== null`). Expected failure: the refused case shows "Applied:".
+  // RECORDED MUTATION for T4 (Amendment 85): the mark's write removed from the arm that opens its own data (`next !== null`). Expected failure: no "Recovered, not applied to the map:" line (the panel shows "Applied:" in its place).
   it("a_recovery_that_opens_its_own_data_shows_a_refused_first_look_as_not_applied", async () => {
     setResidencyArm("candidate");
     mocks.lists.push(async () => ({ records: [recordOf(UNSAVED)], more: false }));

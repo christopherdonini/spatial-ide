@@ -329,7 +329,7 @@ export interface ApplyFilterDeps {
   getLastViewportBbox: () => Bbox | null;
   /** `activeFilterRef.current` AT ISSUE TIME -- the filter the refusal-recovery re-issue below sends. The ref is
    * written by `handleAdmitted` (null), `commitFilterChange` (after an issued Apply, Clear or card change, which
-   * `commitActiveFilter` below reaches) `handleReopened` (the saved filter) and `handleRecovered` (a recovered filter), so after a reopen or a Recover it can hold a filter no request has issued. */
+   * `commitActiveFilter` below reaches), `handleReopened` (the saved filter) and `handleRecovered` (a recovered filter), so after a reopen or a Recover it can hold a filter no request has issued. */
   getActiveFilter: () => Filter | null;
   /** Writes BOTH `activeFilterRef.current` (synchronously, so the very next issue site reads the
    * new value) and the `activeFilter` render state -- called ONLY when `newFilter` itself mints. */
@@ -362,7 +362,7 @@ export interface ApplyFilterDeps {
  *
  * On a refusal, the "typo-blanks-canvas fix": the refusing attempt already superseded and cleared
  * residency (`ViewportStreamManager`'s own supersede-before-mint order), so this re-issues the LAST
- * successfully-issued query (after a reopen, the saved filter, which may not have been issued yet: see the
+ * successfully-issued query (after a reopen or a Recover, the saved or recovered filter, which may not have been issued yet: see the
  * recovery predicate below) -- `getActiveFilter()` over `getLastViewportBbox()` -- through the
  * identical retry helper, recovering the canvas to what was actually showing before. **The recovery
  * keeps its EXISTING semantics, unchanged by this revision**: it restores the last real view, not a
@@ -1013,7 +1013,7 @@ export default function App() {
   const [residencyStatus, setResidencyStatus] = useState<ResidencyStatus | null>(null);
   // NEXT-CUT.md (filter-panel cut) design section: "App owns `activeFilter` (state for render + ref
   // for issue sites)." `activeFilter` is the render-facing value (the view's `filter`, read above);
-  // `activeFilterRef` is read by the issue sites that carry the ref's filter: the first look (both arms), the baseline arm's debounced pan or zoom,
+  // `activeFilterRef` is read by the issue sites that carry the ref's filter: the first look (both arms), a Recover's query for a project's record (`handleRecovered`), the baseline arm's debounced pan or zoom,
   // `applyFilter`'s refusal-recovery re-issue (also the dev-only `queryWithFilter` hooks') and Colour by's refill (both arms). The own request of an Apply, a Clear or a card
   // change carries its new filter, which reaches the ref (`commitFilterChange`) when that request is issued. The candidate session's tile requests, the fit-view plan's among
   // them, carry the session's own `currentFilter`, which `reissueUnrestricted` sets from its filter argument. The Table tab's first scope and Colour by's wait for it read the
@@ -1022,7 +1022,7 @@ export default function App() {
   // `WorkingCanvas.tsx` establish the identical "ref mirrors state, read inside a callback body" pattern
   // this file borrows.
   const activeFilterRef = useRef<Filter | null>(null);
-  /** SHELL-FILTER-PANEL-SAYS-APPLIED-AFTER-A-REFUSED-REOPEN-PREREGISTRATION.md §2.1, and for a Recover's the recovery offer's Amendment 85 item 2: the filter that a reopen's admission (`handleReopened`, origin "project") or a Recover (`handleRecovered`, origin "recovery")
+  /** SHELL-FILTER-PANEL-SAYS-APPLIED-AFTER-A-REFUSED-REOPEN-PREREGISTRATION.md §2.1, and, for a Recover's mark, the recovery offer's Amendment 85 item 2: the filter that a reopen's admission (`handleReopened`, origin "project") or a Recover (`handleRecovered`, origin "recovery")
    * left in `activeFilterRef` for this dataset, until a map request carrying it is issued, a filter change commits or another open is admitted (`handleAdmitted`). UI state of App alone: not in the workspace, not saved, no step.
    * The ref is read by the issue seams, the state by the panel (`notAppliedToMap`, and `notAppliedOrigin` for the words of its line). */
   const [notAppliedMark, setNotAppliedMark] = useState<NotAppliedMark | null>(null);

@@ -12,7 +12,7 @@ import type { Filter } from "../skp/types";
 import { predicateTextToFilter } from "./predicateInput";
 
 interface FilterPanelProps {
-  /** `activeFilter` (`App.tsx`) -- the view's filter (the last one an Apply or a card change committed, or the one a reopen restored), distinct from whatever text
+  /** `activeFilter` (`App.tsx`) -- the view's filter (the last one an Apply or a card change committed, or the one a reopen or a Recover restored), distinct from whatever text
    * currently sits in the input (which may be un-applied, or a refused typo the input still shows
    * per P4 item 4's "input keeps text"). `null` while the view holds no filter. The panel shows it as Applied unless `notAppliedToMap` says that no map request carrying it has been issued in this admission. */
   appliedFilter: Filter | null;
