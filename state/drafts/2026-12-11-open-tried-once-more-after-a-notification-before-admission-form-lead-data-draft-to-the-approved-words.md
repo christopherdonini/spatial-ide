@@ -1,0 +1,522 @@
+# The open tried once more after a notification before admission: the form's draft by lead-data, brought to the approved words; for the advisor, not committed as a form
+
+*Filed by the custodian as a draft. The draft of lead-data (Opus) of the full form for the open tried once more, the kernel half, brought to the human's approved ADV-2026-12-06-37 and to main at 38682569 under ADV-2026-12-10-36 item 3 and ADV-2026-12-10-39 item 2, by reading only, from a read checkout of main and the custodian's per-file listing of unmerged branches; by the facts script its first call was at 2026-12-11T00:20:16.944Z and its last at 2026-12-11T00:31:29.805Z, on claude-opus-5-5 alone, its calls Grep 96, Read 78, Glob 16, SubagentHandback 1. Received before 2026-12-11T00:31:46Z (date -u, the hold note) and saved by the Write tool with the harness indent removed (56009 bytes, sha256 4141443978df6b894ad17bb082dbc6373de511dad44c1adc3b04fd743281f00e). Nothing is changed. The message as the harness saved it ended without a final newline; the custodian added that one byte and nothing else. Nothing in it is in force; it goes to the advisor with its open points Q-1 to Q-8 (ADV-2026-12-10-36 item 3).*
+
+---
+
+RETRY FORM DRAFT: WAITS ON 9 BRANCHES; SHARES A FILE WITH PR 371: yes; OPEN POINTS: Q-1 (where the trace line is written, and its words), Q-2 (the KNOWN-LIMITATIONS number and place, and the number at the v0.2 merge), Q-3 (an appended note to the grandparent form, old OP-11), Q-4 (Amendment 8's class and heading, old OP-12), Q-5 (whether two branches count toward the wait), Q-6 (which branch the code is built on), Q-7 (how many times W-R1 repeats, and how K-T1 waits for its child process), Q-8 (whether AD2's walkthrough row gets a line)
+
+---
+
+# Preregistration: an open is tried once more after a change notification before admission (`open-tried-once-more-after-a-notification-before-admission`), the kernel half
+
+*Proposed path: `governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`. This is a draft for the advisor (ADV-2026-12-10-36 item 3). It is not committed.*
+
+## Header
+
+- **Title.** When a change notification arrives between arming the watch and admission, the open is tried once more from the start. A notification in the second attempt refuses the open, as today.
+- **Authority.** The human's approval and the advisor's rulings are cited by id and item and not reproduced. Each ruling is the advisor's under the delegation of 2026-11-13, not the human's words.
+  - **The human's approval.** `state/directives/2026-12-10-the-humans-message-adv-2026-12-07-12-adv-2026-12-06-37-and-adv-2026-12-10-11-approved.md`, whose text holds, verbatim, "approved ADV-2026-12-06-37".
+  - **The approved draft.** `state/consults/2026-12-06-advisor-draft-adv-2026-12-06-37-for-the-humans-approval-whether-rule-4-of-the-watcher-brief-is-narrowed-so-the-open-is-tried-once-more-not-the-humans-words.md`, items 1 to 4.
+  - **The rulings that place it:**
+    - ADV-2026-12-10-36 item 3;
+    - ADV-2026-12-10-39 items 2 and 4;
+    - ADV-2026-12-05-49 items 2 to 5;
+    - ADV-2026-12-05-50 item 1;
+    - ADV-2026-12-05-53 items 1 to 7;
+    - ADV-2026-12-06-09 item 2;
+    - ADV-2026-12-06-35 items 7 and 8.
+  - **The human's rule of 2026-11-23**, item 5, its line on a new piece that touches a file a held piece changes (`state/directives/2026-11-23-the-humans-message-never-idle-product-first-what-to-build-now-the-pauses-lifted-for-product-pieces-what-does-not-change.md`).
+  - **The architect's reads**, whose claims are the architect's:
+    - `state/consults/2026-12-05-part-ad-finding-d-online-only-open-refused-architect-read.md`;
+    - `state/consults/2026-12-06-finding-d-the-three-ways-read-again-with-the-labs-leads-architect.md`, §3, §4 and §6.
+  - **Leads, not Authority.** The human's lab results are leads (approved draft, item 4). Nothing in this form rests on them.
+- **The shell half** is a node of its own (ADV-2026-12-06-35 item 8). Its form is `governance/forms/frontends/FINDING-D-SHELL-HALF-REFUSAL-GUIDANCE-TRUE-AT-AN-OPEN-PREREGISTRATION.md`. It is done (PLAN, PR 397). This form changes nothing under `frontends/`.
+- **Drafted by** lead-data, by reading only, on the custodian's brief. It reads main at 38682569 (`D:/wt/read-1211r`). References are by path, symbol, section and test name, and none carries a line number.
+- **Committed before any code.** The draft goes to the advisor with its open points before it is committed. Nothing is built before both form gates close and the advisor names the branch the code is built on (ADV-2026-12-10-39 item 2).
+- **Append-only once committed.** An amendment written after any outcome has been seen says so in its first line, and states what work it touches or invalidates.
+- **The cause is not established** (ADV-2026-12-05-49 item 2). Every text of this piece says only that the refusal "fits the observation of the sitting of 2026-12-05" (verbatim, ADV-2026-12-05-49 item 2). No text says the refusal is caused by a download or a fetch.
+- **Not in v0.2** (approved draft, item 3; ADV-2026-12-10-39 item 2). It is a piece on main, with the full form and both gates.
+
+## §0. Disclosure
+
+1. **What the form rests on, checked at 38682569:**
+   - **`SkpHost::open_under` (`kernel/src/skp.rs`)** mints a `DatasetHandle`, a latch and a sink. It arms through `self.arm.arm` before `catalog.open_cancellable`. At admission it refuses on a recorded signal, in two arms:
+     - **the `Watching` arm** refuses when a signal is recorded or `resolves_unchanged()` is false. It removes the entry, drops the watch, reads the settled signal, and refuses by its kind. When no signal is recorded, it falls back to `SourceCoverageLost`;
+     - **the `ChecksOnly` arm** refuses on a signal recorded before the outcome.
+   - **A `Change` refuses through `engine_error_of_pre_admission_signal`.** Its detail is, verbatim: "[P6 placeholder] a notification arrived for this source before admission".
+   - **The action label is dropped there.** `WatchSignal::Change { action }` (`engine/src/watch.rs`) carries the label, and `engine_error_of_pre_admission_signal` matches `Change { .. }` and discards it.
+   - **Other refusals.** An `open_cancellable` error returns at once, after the arm outcome is dropped. A close race returns `skp.unknown_dataset`.
+   - **The project route.** `Projects::open_project` (`kernel/src/project/mod.rs`) calls `host.open_under(req, &cancel)`. It maps any error to `OpenFailure::Cancelled` once the token is cancelled, and to `OpenFailure::Open(e)` otherwise. So Open project takes the retry with no change in that file.
+   - **The shell half is on main.**
+     - `RefusalBlock` withholds guidance when `atOpen` is set and the code is in `SESSION_ENDED_GUIDANCE_CODES`, which holds `engine.source_changed` and `engine.source_coverage_lost`.
+     - `AdmissionPanel` passes `atOpen`, and `ConsolePanel` passes it for its `open_dataset` and `open_project` rows.
+     - So this half carries none of my draft's old §2b.
+   - **The session log is written by the shell alone.** It goes through `SessionLog` (`frontends/shell/src-tauri/src/state.rs`), `binding_log_session_event` and `logSessionEvent`. The open path logs only refusals: `admission-refused` in `admitDataset.ts`, and `reopen-refused` in `openProject.ts`.
+   - **What the kernel writes.** Its only always-on record is its standard error, through `eprintln!`. The precedents are the sink's line in `open_under` and the post-check line in `kernel/src/lib.rs`.
+   - **No console in a release build.** `frontends/shell/src-tauri/src/main.rs` sets `windows_subsystem = "windows"` under `not(debug_assertions)`. Nothing in `frontends/shell/src-tauri/src` redirects standard error (a search finds no match).
+2. **Rule 4, narrowed by the human's choice** (ADV-2026-12-05-53 item 1; the architect's consult of 2026-12-06, §6).
+   - The source-change watcher brief's rule 4 reads, verbatim (`state/briefs/source-change-watcher-brief.md`, rule 4, its words after the bold label): "the watcher is armed before the descriptor is read; any signal between arming and admission refuses the open."
+   - Its case (e) reads, verbatim: "(e) Signal between arm and admission → open refused."
+   - The human approved ADV-2026-12-06-37, whose item 1 narrows rule 4 in one way: the open is tried once more.
+3. **Not established, and not claimed:**
+   - whether the platform raises a notification under the parent filter when the cloud client downloads a file it holds online only;
+   - which action fired at the sitting;
+   - whether the engine's read brings the whole file to the machine, or only part of it;
+   - whether a download that goes on after admission can end a session.
+
+   No probe is made (approved draft, item 4).
+4. **Hypothesis H-W, for the Windows test only.** An in-place rewrite of the test's own file, with the same bytes, yields a `Change` on the first attempt's watch. The precedents are SOURCE-WATCHER A1 and A13. The discriminator is W-R1's own assertion that the first attempt's sink received a `Change`.
+5. **Hypothesis H-C.** Each attempt reads the file anew, and nothing read by the first attempt is held by the engine for the second. By the code, `Dataset::open_inner` builds a new `ConnectionPool` for every open. The gates check it. The discriminator is K-R1c.
+6. **Fixture-drive confound: none.** Nothing is measured.
+
+## §1. What this may and may not claim
+
+- **May claim** (approved draft, items 1 and 2):
+  - An open that records a `Change` before admission, and is not cancelled, is thrown away whole and made once more from the start, with a new watch armed before anything is read. This holds for Open GeoParquet and for Open project's data step.
+  - Nothing is admitted from an attempt that met a signal. What is admitted was read after its own watch was armed.
+  - A signal in the second attempt refuses the open, and the refusal is today's. There is no third attempt, no wait and no timer.
+  - A `CoverageLost` before admission, the coverage-lost fallback, an engine refusal, the close race and a cancelled open are not tried again.
+  - After admission, rule 5 stands: a signal ends the generation, and nothing reloads by itself.
+  - When the second attempt succeeds, the reply and the events are those of an open that succeeded at once. The kernel writes one trace line when a second attempt is made (see Q-1 for where it goes).
+- **May not claim:**
+  - that a download by the cloud client raises a notification, or caused the refusal of 2026-12-05;
+  - anything about a download after admission;
+  - that the retry was run on a real online-only file (§1a);
+  - any timing, latency, cost or `docs/08` row (ADR-018);
+  - anything from the human's lab results, which are leads;
+  - anything off Windows beyond what KNOWN-LIMITATIONS item 24 says.
+- **Wire change: none.** No SKP code, member, literal or fixture changes. `protocol/` has an empty diff. MCP is unchanged.
+- **User-visible strings: none added, none reworded.**
+  - The trace line goes to standard error and is not shown in the window. Its words are the advisor's (ADV-2026-12-05-53 item 3).
+  - The engine's message stays: a refusal on the second attempt shows as today (approved draft, item 2). It begins, verbatim (`engine/src/error.rs`, the `Self::SourceChanged` arm): "refused: the source file changed while it was open ({detail})".
+- **ADRs: none amended.** Cited: ADR-035 (Decisions 3 and 4, and "What this ADR does not decide"), ADR-006, ADR-010 rule 6, ADR-016 Amendment 1, ADR-018, ADR-019, ADR-020.
+- **Left by this piece, named:**
+  - two `Change` signals in a row, one in each attempt, refuse;
+  - a `CoverageLost` before admission refuses with no second attempt (ADV-2026-12-05-49 item 4);
+  - a record that arrives after the first attempt's admission ends the session, as today (the architect's consult of 2026-12-06, §3 (c));
+  - partial hydration by the engine's read can give a second refusal (the same consult, §3 (a));
+  - the engine's message at an open, as above;
+  - a Cancel while the cloud client downloads: KNOWN-LIMITATIONS item 75, unchanged and true for each attempt.
+
+### §1a. The gap, declared (approved draft, item 4)
+
+The human's words, byte-copied and marked verbatim. The quotation names the cloud client, as the human typed it:
+
+```
+4. **What is not shown.** My lab's results are leads. This project makes no run in a OneDrive folder, so the piece declares as a gap that the retry was not run on a real online-only file. I sight AD2 again at a sitting after it merges.
+```
+
+- The human sights AD2 again at a sitting after the merge. AD2's row is on main's `frontends/shell/MANUAL-WALKTHROUGH.md` (Q-8).
+- No probe and no run in a folder the cloud client syncs.
+
+## §2. The change
+
+### §2a. Kernel (`kernel/src/skp.rs`)
+
+1. **Shape.**
+   - Today's body of `open_under`, from `DatasetHandle::mint()` to its end, becomes a private method:
+     ```
+     fn open_attempt(&self, path: &str, assertion: Option<spatial_engine::CrsAssertion>, identity: Option<spatial_engine::IdentityDeclaration>, cancel: &CancelToken) -> Result<OpenDatasetResponse, AttemptRefusal>
+     ```
+   - `open_under` keeps its signature, its `pub(crate)` visibility and its two callers, `open_dataset` and `Projects::open_project`. It:
+     1. mints the assertion and the identity once;
+     2. calls `open_attempt`;
+     3. on `Err(AttemptRefusal::ChangeBeforeAdmission { action, .. })` with `!cancel.is_cancelled()`, writes the trace line (item 5), then calls `open_attempt` once more with clones of the same assertion and identity;
+     4. on any other refusal, maps it to its `SkpError`.
+   - The second attempt's result is returned as it is, whatever its kind. There is no loop, no sleep, no timer and no wait.
+2. **The typed internal result.** The decision never matches an error's code, message or `Display`. The type is private, with no `pub` item:
+   ```
+   enum AttemptRefusal { ChangeBeforeAdmission { action: &'static str, error: SkpError }, Other(SkpError) }
+   ```
+   - `ChangeBeforeAdmission` is built at exactly two sites, both from a `WatchSignal::Change { action }` read from the latch:
+     - the `Watching` arm's refusal, when the signal settled after the watch's drop is a `Change`;
+     - the `ChecksOnly` arm's refusal, when the recorded signal is a `Change`.
+   - Every other refusal is `Other`:
+     - a recorded `CoverageLost`;
+     - the fallback when no signal is recorded (SOURCE-WATCHER Amendment 5 item 1);
+     - an `open_cancellable` error;
+     - `skp.unknown_dataset` from the close race.
+   - Each `SkpError` is the one today's code returns, byte for byte.
+3. **What each attempt is.** Each attempt has its own `DatasetHandle`, latch, sink and watch. A refused attempt does what today's refusal does:
+   - its catalog entry is removed;
+   - its watch is dropped, which joins its threads, before `open_attempt` returns;
+   - it mints no `SessionRef` and no generation;
+   - it inserts no `OpenRecord`;
+   - it sends no event.
+
+   So the second `arm()` runs only after the first attempt's watch is dropped, and one call never holds two watches.
+4. **What the order of arming and admitting keeps** (ADV-2026-12-05-49 item 4; ADV-2026-12-05-53 item 1, in so many words). No open is admitted with a signal between that attempt's arming and its admission:
+   - The admitted attempt's own watch was armed before its own `open_cancellable` began. That watch recorded nothing, and `resolves_unchanged()` was true, up to its own admission.
+   - Nothing the refused attempt read is kept. The admitted `Dataset`, its descriptor and its admission record are read wholly by the admitted attempt (H-C).
+   - An admitted open has one watch, armed once and never re-armed.
+5. **The trace line** (approved draft, item 2; ADV-2026-12-05-53 item 3; ADV-2026-12-06-09 item 2).
+   - **Shape.** One `eprintln!` line, written when a second attempt is made and before its `arm()`. This follows the sink's line in `open_under` and the post-check line in `kernel/src/lib.rs`.
+   - **What it carries.** The first attempt's action label, and nothing else: no path, handle, session reference, user name or duration (round 21 rider (b); ADR-018).
+   - **Its words** are a placeholder, `<TRACE-LINE>`, for the advisor. The draft:
+     ```
+     an open was tried once more: a change notification ({action}) arrived for its source before admission
+     ```
+   - **What it does not reach.** A release build has no console, so the line does not reach the session log or any file there (Q-1).
+6. **What the window sees.**
+   - When the second attempt is admitted, `OpenDatasetResponse` is `{ dataset, session }` from that attempt, the same type as an open admitted at once. No event is sent, the catalog holds one entry, and nothing names the first attempt.
+   - When the second attempt is refused, its `SkpError` is today's, byte for byte.
+   - The session log holds what it holds today: nothing for an admitted open, and one `admission-refused` or `reopen-refused` line for a refused one.
+7. **Unchanged:**
+   - `engine/` and `protocol/`: empty diffs;
+   - `frontends/`: an empty diff, the shell half included;
+   - `kernel/src/project/mod.rs` and `kernel/src/session_history.rs`;
+   - the watch's filter, mapping and constants;
+   - `engine_error_of_pre_admission_signal`, and every code and detail;
+   - the descriptor's pre-check and post-check;
+   - the sink's `Admitted` arm and every route after admission;
+   - `close_dataset`;
+   - `begin_open` and the cancel key (one key per call; both attempts run under it).
+8. **Cost, stated and not measured.** On the retry path only, the open's reads before admission run twice, the identity work among them. The architect's consult of 2026-12-06 (§6) reports a lead that this path runs on every first open of an online-only file. That is a lead and is not claimed. No `docs/08` claim is made.
+9. **SOURCE-WATCHER-PREREGISTRATION §2b**, admission step 1, takes an appended amendment, read beside it. Its text is given at the end of this form.
+
+### §2b. KNOWN-LIMITATIONS (on main)
+
+- One item, appended after the file's last item, number `<KL-N>`. ADV-2026-12-05-53 item 5 ruled 86. At 38682569 the highest number is 85, in the v0.1.0 section, the last item is 79, and 86 is not used.
+- The words given at the end of this form are a draft for the advisor, who makes them theirs (ADV-2026-12-05-49 item 4). They say what is left after the retry.
+- **Its relation to the v0.2 item** (ADV-2026-12-10-39 items 2 and 4):
+  - The v0.2 item, number 76 on `release/v0.2`, is ruled and is not drafted here.
+  - When `release/v0.2` is merged into main, this item takes that item's place: the merge keeps this item and does not carry v0.2's item 76 onto main.
+  - The numbering at that merge is Q-2.
+
+### §2c. Portability (the template's conditional section)
+
+- **Owning boundary:** the kernel's admission, over the engine's `PlatformWatch`.
+- **Windows:** the second attempt applies.
+- **macOS and Linux:** `PlatformWatch::arm` returns `ChecksOnly` and records no signal (item 24), so no `Change` is recorded before admission and the second attempt never runs in the product.
+- **Tests:**
+  - The Tier-1 tests are platform-neutral. They run on the CI entries that run GS1 and GS2 (the grandparent form, §4).
+  - K-T1 is platform-neutral.
+  - W-R1 is `#[cfg(windows)]`.
+- No deferral, and no new user-visible reduction.
+
+## §3. Fixtures, with outcomes predicted before any run
+
+| Fixture | Use | Predicted |
+|---|---|---|
+| `write_geoparquet` output in `target/fixtures/source-watch-ordering/` (that file's `fixture` helper) | K6, GS1, GS2, K-R1, K-R1b, K-R1c, K-R2, K-R2b, K-R2c, K-R3 | as §4 |
+| K-R1c's second fixture, written with another `features` value to the same path inside the second `arm()` | K-R1c | `describe.row_count` is the second fixture's |
+| `write_geoparquet` output in a per-test folder under the tests' own temporary folder, as `watcher_first_read_windows.rs` does; never a folder the cloud client syncs | W-R1, K-T1, K-R4 | W-R1 writes the file's own bytes back, so sha256 is equal before and after |
+
+Every fixture is hash-verified before and after. No corpus file is edited.
+
+## §4. Tests and their mutations
+
+**Test support, `kernel/tests/injected_watch/mod.rs`.**
+- `fire_on_next_arms(path, signal, n)` queues `signal` for each of the next `n` `arm()` calls for `path`, in both the `Watching` and the `ChecksOnly` branch.
+- `fire_on_next_arm` becomes `n = 1`, with the same behaviour.
+- `arm_count(path)` counts every `arm()` call for `path`.
+- These are test-module functions, not crate items.
+
+**Kernel, Tier 1, `kernel/tests/source_watch_ordering.rs`.** Each row is a claim (C1 to C8).
+
+| Test | Claim | Asserts | Mutation, and the failure expected |
+|---|---|---|---|
+| K6 `a_signal_between_arming_and_admission_refuses_the_open` (changed) | C3 no third attempt; C8 a second refusal shows as today | A `Change` is queued on 2 arms. Refused with `engine.source_changed`, and `fields.detail` byte-equal to today's literal; `arm_count` is 2; no event within 100 ms; no catalog entry; a later signal-free open admits. | (a) Retry while a `ChangeBeforeAdmission` comes back, in a loop or up to 3 attempts: fails at `expect_err`, because the third attempt admits. (b) A second refusal returned with another detail: fails at the detail assertion. Today's two recorded mutations stand. |
+| GS1 `a_signal_recorded_before_a_checks_only_outcome_refuses_the_open` (its helper changed for the `Change` case only) | C3 on the `ChecksOnly` path | A `Change` is queued on 2 arms. Refused with `engine.source_changed`; `arm_count` is 2; no entry; no event. | Its recorded mutation stands. |
+| K-R1 `one_change_before_admission_is_tried_once_more_and_the_second_attempt_is_admitted` (new) | C1 one more attempt; C2 nothing admitted from the met attempt; C7 the window says nothing of the first | A `Change` is queued on 1 arm. `open_dataset` is `Ok`; `arm_count` is 2; `catalog().names()` is exactly the returned handle; no event within 100 ms; `describe.coverage.state` is `Watching`; `viewport_query` is `Ok`. | (1) `open_under` returns the first attempt's refusal: fails at `expect("admitted on the second attempt")`. (2) On a `ChangeBeforeAdmission`, the first attempt's catalog entry is not removed: fails at the one-entry assertion. |
+| K-R1b `one_change_before_a_checks_only_outcome_is_tried_once_more_and_admitted_checks_only` (new) | C1 on `ChecksOnly` | The same on a `ChecksOnly` path. `Ok`; 2 arms; one entry; no event; `coverage.state` is `ChecksOnly`. | The `ChecksOnly` arm's `Change` refusal is built as `Other`: fails at the `expect`. |
+| K-R1c `the_admitted_open_holds_what_its_own_attempt_read_after_its_own_arming` (new) | C2 everything admitted was read after its own watch was armed | A local arm wraps `InjectedArm`. Arm 1 has a `Change` queued. Inside arm 2, after delegating, it rewrites the file with the second fixture. Asserts `Ok`, and `describe.row_count` is the second fixture's. | The second attempt reuses the first attempt's `Dataset` instead of calling `open_cancellable`: fails at the `row_count` assertion. |
+| K-R2 `a_coverage_loss_before_admission_is_not_tried_again` (new) | C4 | A `CoverageLost` is queued on 1 arm. Refused with `engine.source_coverage_lost`; `arm_count` is 1; no entry; no event. | The second attempt is taken on any recorded signal: fails at `expect_err`, because the second attempt admits. |
+| K-R2b `the_coverage_lost_fallback_is_not_tried_again` (new) | C4 | A local `ArmedWatch` returns `false` from `resolves_unchanged()` and delivers nothing. This is the fallback of Amendment 5 item 1, and the double breaks `ArmedWatch`'s contract on purpose; the architect's gate judges it under the seam rule. Refused with `engine.source_coverage_lost` and the fallback detail; `arm_count` is 1. | The fallback is built as `ChangeBeforeAdmission`: fails at the arm count. |
+| K-R2c `an_open_the_engine_refuses_is_not_tried_again_even_with_a_change_recorded` (new) | C4 | A `Change` is queued on 1 arm for a path that is a directory. Refused with the engine's own code for it (`EngineError::IdentityOrdinalPartitionedUnsupported` by `Dataset::open_inner`); `arm_count` is 1. | Any refusal is retried once a `Change` is recorded: fails at the arm count. |
+| K-R3 `a_change_before_admission_of_a_cancelled_open_is_not_tried_again` (new) | C4, an open the user cancelled | A local arm delivers a `Change` inside `arm()`. Its watch's `resolves_unchanged()` cancels the open's key through `SkpHost::cancel`, with a `CancelRequest` naming the open's cancel key, then returns `false`. The host is reached through a `OnceLock<Weak<SkpHost>>` set after construction. Refused with `engine.source_changed`; `arm_count` is 1. | The `!cancel.is_cancelled()` condition is dropped: fails at the arm count, because the second attempt runs and refuses with `engine.cancelled`. |
+
+**Rule 5 (C5)** is unchanged and pinned by K1, K3, K9 and K10, and by the sink's `Admitted` arm (§2a item 7). The mutation that would break it is K10's recorded one. No new test is needed.
+
+**C3's "no wait and no timer"** has no test that can observe it. The gates read `open_under` and `open_attempt`, and §8 item 3 blocks on sight.
+
+**Kernel, the project route: new file `kernel/tests/open_project_retry.rs`.**
+
+| Test | Claim | Asserts | Mutation |
+|---|---|---|---|
+| K-R4 `an_open_project_whose_data_step_meets_one_change_before_admission_opens_on_the_second_attempt` | C1 and C7 through Open project, the AD2 route | Built on `project_reopen_skp.rs`'s rig, with `InjectedArm` in place of `watch_support::no_watch_arm()`. After a save and a close, a `Change` is queued on 1 arm, then `open_project_command` runs. The reply is the opened project; `arm_count` for the data file is 2; no event. | `open_under` returns the first attempt's refusal: fails at the reply's `expect`, with `engine.source_changed`. |
+
+**Kernel, the trace: new file `kernel/tests/open_retry_trace.rs`.**
+
+| Test | Claim | Asserts | Mutation |
+|---|---|---|---|
+| K-T1 `a_second_attempt_writes_one_trace_line_carrying_the_first_attempts_action` | C6, the trace's record of two attempts | The test runs again as a child process with `--exact`, `--nocapture`, `--test-threads=1` and an environment variable, as `session_history_crash.rs::an_aborted_process_keeps_every_step_it_was_told_was_recorded` does. The child makes four opens: one clean; one with `Change { action: "added" }` on 1 arm (admitted); one with `Change { action: "removed" }` on 2 arms (refused); one with `CoverageLost` on 1 arm (refused). It prints each returned handle on standard output. The parent reads the child's standard error to its end on a reader thread, and waits for it on a channel within `CHILD_WAIT`, killing the child at the ceiling. It asserts exactly two `<TRACE-LINE>` lines, in order, carrying `added` then `removed`, and that no line holds the fixture's path or a returned handle. | (a) The line is deleted: fails at the count (0). (b) The line is written at every open: fails at the count. (c) A fixed action label: fails at the action assertion. |
+
+**Kernel, the real watch on Windows: new file `kernel/tests/pre_admission_retry_windows.rs`, `#![cfg(windows)]`.** This is the engine-to-kernel seam from the real shape (ADV-2026-12-05-49 item 4).
+
+| Test | Claim | Asserts | Mutation |
+|---|---|---|---|
+| W-R1 `a_file_rewritten_between_arming_and_admission_is_opened_on_the_second_attempt` | C1 and C2 through `PlatformWatch` | The test's `SourceWatchArm` delegates to `PlatformWatch`. On its first `arm()` only, it: wraps the sink so that each signal is forwarded and also reported on a channel; once `PlatformWatch::arm` has returned, rewrites the file in place with its own bytes; and waits on the channel within `REWRITE_SIGNAL_WAIT`, panicking at the ceiling. Asserts: the first attempt's sink received a `Change` (H-W); `open_dataset` is `Ok`; 2 arms; one catalog entry; `coverage.state` is `Watching`; no event within `BOUNDED_WAIT`; the file's sha256 is unchanged. The sequence repeats `<W-R1 repeats>` times on fresh files (Q-7). No probe, no sleep or poll, and no folder the cloud client syncs. | `open_under` returns the first attempt's refusal: fails at `expect("admitted on the second attempt")`, with `engine.source_changed`. |
+
+**Unchanged, expected green:**
+- GS2;
+- K15 (in-crate, `CoverageLost`, no second attempt);
+- K1 to K5 and K7 to K14;
+- the close-race tests in `kernel/src/skp.rs`;
+- `watcher_first_read_windows.rs`;
+- the shell half's tests;
+- `e2e/source-changed.mjs` and `e2e/source-watch-idle.mjs`.
+
+**Caller grep for the PR body:** `AttemptRefusal`, `ChangeBeforeAdmission`, `open_attempt`, `fire_on_next_arms`, `arm_count`.
+
+## §5. Predictions, what is declared unchanged, invalidators and falsification
+
+- **Predictions** (a wrong one is a result):
+  - P-1: every §4 test passes at the head, and each fails by name under its mutation.
+  - P-2: at the base, with only §4's tests applied:
+    - K-R1, K-R1b, K-R1c, K-R4 and W-R1 fail at their `expect`, because the open is refused;
+    - K6 and GS1 fail at their arm count (1 where 2 is asserted);
+    - K-T1 fails at its count (0);
+    - K-R2, K-R2b, K-R2c and K-R3 pass.
+
+    This shows that the second attempt is what admits.
+  - P-3: W-R1's first attempt receives a `Change` within `REWRITE_SIGNAL_WAIT` (H-W).
+- **Declared unchanged:**
+  - §2a item 7;
+  - `engine/`, `protocol/` and `frontends/` have empty diffs;
+  - both lockfiles and the Tauri capabilities.
+- **Invalidators** (any one stops the piece):
+  - a `pub` item, a test-only `pub` item, a wire member, an SKP code or a user-visible string is needed. For the trace this goes to the advisor before the form gates close (ADV-2026-12-05-53 item 3);
+  - the decision needs a match on an error's code or text;
+  - a second attempt needs the latch held across attempts, or two watches standing at once;
+  - the descriptor checks need a change;
+  - W-R1 cannot get its `Change` without a probe, a sleep, a poll or a cloud-synced folder;
+  - W-R1's second watch receives a record from the test's own rewrite, refusing the second attempt or ending the session (the architect's consult of 2026-12-06, §4). This is recorded as class 2 with the run named, and no assertion is weakened.
+- **Falsification:** an admitted open can be shown to hold a read made before its own watch was armed, or made by a refused attempt.
+
+## §6. Instruments
+
+Assertions only: codes, details, arm counts, catalog names, events, `describe` values, a child process's standard-error lines. No measurement, no duration, no `docs/08` row.
+
+## §7. Declared values and ceilings (ADR-010 rule 6)
+
+| Value | Declared | Bounds |
+|---|---|---|
+| Attempts per open call | at most 2: one second attempt, only after a `Change` recorded before admission, on an open not cancelled | fixed by `open_under`'s shape; no named constant |
+| Watches standing per open call | at most 1 at a time | the first is dropped before the second arm |
+| Trace lines per open call | at most 1 | written only when a second attempt is made |
+| `REWRITE_SIGNAL_WAIT` | 10 s, tests only, after `WATCH_TEST_WAIT` (SOURCE-WATCHER §7) | a harness ceiling, not a claim |
+| `BOUNDED_WAIT` in W-R1 | 5 s, as in `watcher_first_read_windows.rs` | a harness ceiling, not a claim |
+| `CHILD_WAIT` in K-T1 | 60 s, the ceiling of `session_history_crash.rs`, held as a channel wait with no poll | a harness ceiling, not a claim |
+| `<W-R1 repeats>` | the architect's form gate proposes it (Q-7) | — |
+
+**Budget, by §21c's counting (insertions plus deletions over non-generated code and tests). Every figure is an estimate:**
+
+| File | Lines (estimate) |
+|---|---|
+| `kernel/src/skp.rs` | 70 to 110 |
+| `kernel/tests/injected_watch/mod.rs` | 25 to 40 |
+| `kernel/tests/source_watch_ordering.rs` | 170 to 240 |
+| `kernel/tests/open_project_retry.rs` (new) | 120 to 170 |
+| `kernel/tests/open_retry_trace.rs` (new) | 90 to 130 |
+| `kernel/tests/pre_admission_retry_windows.rs` (new) | 110 to 150 |
+| **Total** | **about 585 to 840 across 6 code and test files**; final figure `<final §21c figure>` |
+
+- **Against §21c:** the bound is 150 lines across 8 files, so the piece is over the line bound.
+- **Full form either way:** it alters a stated guarantee, rule 4 and case (e), so §21a's full form applies whatever its size.
+- **Outside the count:** this form, SOURCE-WATCHER's amendment, `KNOWN-LIMITATIONS.md` and `kernel/README.md`'s owner's index.
+- **An overrun** is recorded as class 8. This section is never edited.
+
+## §8. Block-on-sight
+
+1. A second attempt after anything other than a `Change` recorded before admission: a `CoverageLost`, the fallback, an `open_cancellable` error, `skp.unknown_dataset`, or a cancelled open.
+2. More than one second attempt per open call, or a loop.
+3. A wait, a sleep, a timer, an `Instant` or a poll in `open_under` or `open_attempt`.
+4. The decision made by matching an `SkpError`'s code or message, or an `EngineError`'s `Display`.
+5. Anything kept from a refused attempt: its catalog entry, handle, latch, watch or `Dataset`.
+6. A `SessionRef` or a generation minted, or an event sent, for a refused attempt.
+7. A second `arm()` before the first attempt's watch is dropped.
+8. A trace line holding a path, handle, session reference, user name or duration; more than one per open call; one on an open admitted at once; any text of it naming a download or a cause.
+9. A user-visible string added or changed.
+10. Any diff in `engine/`, `protocol/`, `frontends/`, or the descriptor checks.
+11. A `pub` item, or a test-only `pub` item.
+12. A sleep or poll in a test in place of a signal or an order, a probe, or any file in a folder the cloud client syncs.
+13. Any text saying the refusal is caused by a download, or that the cause is established.
+14. Any timing or `docs/08` claim.
+15. SOURCE-WATCHER's form changed other than by an appended amendment.
+
+## §9. Gates
+
+- **Architect form gate:**
+  - It reads ADR-035 whole and says whether it constrains the second attempt. Lead-data's finding is that it does not:
+    - Decision 4 mints one reference per successful open, and only the admitted attempt mints;
+    - Decision 3's rule of no live generation, no end, holds for a refused attempt;
+    - its "What this ADR does not decide" lists, verbatim, "re-arm, reload or a restored generation".
+  - The constraint lies in rule 4 and case (e), which the human narrowed, and in SOURCE-WATCHER §7 and §8 item 6 (Amendment 8).
+  - It proposes where the trace line is written (ADV-2026-12-05-53 item 3; Q-1).
+  - It answers Q-3, Q-4 and Q-7.
+  - It checks §8 one by one, and: docs/01 (both attempts stay cancellable, no blocking wait); docs/02 and docs/10 (no wire change); ADR-006 (the open's class is unchanged); ADR-018; the seam rule (W-R1 and K-R4 from the real shape).
+- **Reviewer form gate:** the form against the code at the base the advisor names, every test name and mutation, the amendment's text, and the item's comment, symbol by symbol.
+- **Build gates, both:** the full diff, and each §4 mutation applied, run, recorded by name at a named commit, and reverted.
+- **Posture, each gate** (ADV-2026-11-29-06 item 2). Each gate says "changes nothing", "changes" (with what) or "cannot say" for:
+  - (a) what docs/09 covers, read whole;
+  - (b) how the data plane admits a consumer (ADR-019, ADR-020);
+  - (c) what the page may call: the app's commands and the files under `capabilities/`.
+
+  This draft expects "changes nothing" for all three. The gates decide.
+- **Suites, green first:** `cargo test` for `spatial-kernel` (W-R1 on Windows); `verify-mutation` over §4; CI's `node --test` scripts suite.
+- **Operator:** the human sights AD2 again at a sitting after the merge (approved draft, item 4). No walkthrough row is added by this draft (Q-8).
+- **Order** (the human's rule of 2026-11-23, item 5; ADV-2026-12-10-39 item 2):
+  - The form gates go out when a gate slot is free behind PR 369, G3, the reload piece and PR B of milestone 5.
+  - The code starts after PR 369 is on main, and after PR 371, because the two share files.
+  - The advisor names the base.
+  - The piece merges after every held branch that changes one of its files (see "What it waits for").
+- **After the merge:** `kernel/README.md`'s owner's index, pointers only, drafted by lead-data, in the piece's PR:
+  - the watcher-arming row gains this form and K-R1 and W-R1;
+  - this form joins the list of preregistrations in this module;
+  - `<KL-N>` joins the declared limits.
+
+## §10. Amendments
+
+*(opens empty; append-only)*
+
+---
+
+## The appended amendment to `governance/forms/engine/SOURCE-WATCHER-PREREGISTRATION.md` (draft text)
+
+The form ends with Amendment 7 at 38682569, so this is Amendment 8.
+
+```
+### Amendment 8 — <date>, written after this piece's results were seen and after its merge (PR #127, merge commit 9a42af2): §2b's admission step 1 for a `Change`, narrowed by the human's approval of ADV-2026-12-06-37 and read with `governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
+
+<Class, by the architect's form gate: the draft proposes class 5, a scope narrowed on a ruling, with class 1's first line.> It changes no code of this piece and reopens none of its gates. The approval is `state/directives/2026-12-10-the-humans-message-adv-2026-12-07-12-adv-2026-12-06-37-and-adv-2026-12-10-11-approved.md`, of the draft `state/consults/2026-12-06-advisor-draft-adv-2026-12-06-37-for-the-humans-approval-whether-rule-4-of-the-watcher-brief-is-narrowed-so-the-open-is-tried-once-more-not-the-humans-words.md`, items 1 and 2, cited and not reproduced; the piece is PLAN node `open-tried-once-more-after-a-notification-before-admission`.
+
+1. §2b, "Open and admission", step 1, for a `Change` only, is read with that form's §2a. On an open that is not cancelled, a `Change` recorded before admission refuses the attempt as step 1 says: the catalog entry is removed, the watch is dropped, nothing is minted and nothing is emitted. The open is then made once more from the start, under a new `DatasetHandle`, a new latch and a new watch, armed before anything is read. A signal recorded in that second attempt refuses the open as step 1 says. There is no third attempt, no wait and no timer. A `CoverageLost`, the fallback of Amendment 5 item 1, an engine refusal, the close race and a cancelled open refuse as step 1 says, with no second attempt.
+2. Kept: no open is admitted with a signal between that attempt's arming and its admission. Everything admitted was read after its own watch was armed, and nothing a refused attempt read is kept.
+3. Rule 5 of the brief stands: after admission a signal ends the generation, and nothing reloads by itself.
+4. The brief's case (e), §7's row on re-arms per open and §8 item 6 hold for the second attempt: a signal in it refuses the open, and an admitted open has one watch, armed once and never re-armed. A second attempt arms a new watch for an open not yet admitted, after the first attempt's watch has been dropped.
+5. K6 keeps its refusal with a signal on both attempts. The tests of the second attempt are that form's §4.
+6. Not changed: §2a; every code and detail; the descriptor's checks; the sink's admitted arm and every route after admission.
+```
+
+## The KNOWN-LIMITATIONS item on main (draft words, for the advisor to make theirs)
+
+```
+<KL-N>. **On Windows, an open is refused as changed when the watch reports a change to the file in each of two tries.**
+    The app starts watching a file before it reads it. When the watch reports a change to the file before the open is complete, the app sets that try aside, keeps nothing it read, and opens the file once more from the start, with a new watch. If the watch reports a change during the second try too, the open is refused with the code `engine.source_changed`, as an open was refused before the second try was added, and its message still says that the source file changed while it was open. There is no third try. When the watch reports instead that it lost coverage of the file before the open is complete, or when the open was cancelled, the open is not tried again. When the second try opens the file, the window shows nothing of the first, and the file was read twice before it was shown; how long that takes is not measured. A refused Open project at the human's sitting of 2026-12-05, for a project whose data file the cloud client held online-only, fits the observation of the sitting of 2026-12-05; whether the file's download made the watch report a change is not established, and the second try has not been run on a real online-only file. A change the watch reports after the file has opened ends the session, and nothing reloads by itself; whether a download that goes on after the file has opened makes the watch report one is not established.
+    <!-- The advisor's wording under the human's delegation of 2026-11-13, not the human's words, ruled in <ADV id> on lead-data's draft under ADV-2026-12-05-49 item 4 and ADV-2026-12-10-39 item 2, on the human's approval of ADV-2026-12-06-37 (state/directives/2026-12-10-the-humans-message-adv-2026-12-07-12-adv-2026-12-06-37-and-adv-2026-12-10-11-approved.md). It takes the place of the v0.2 item of ADV-2026-12-10-39 item 4 when release/v0.2 is merged into main. The number is the last, so that no other number moves. Where the code does each clause, by symbol: SkpHost::open_under and open_attempt in kernel/src/skp.rs (arming before catalog.open_cancellable; the second try on AttemptRefusal::ChangeBeforeAdmission when the token is not cancelled; a refusal from the second try returned as it is; every other refusal not tried again); engine_error_of_pre_admission_signal (the code and detail of a change before admission); the SourceChanged arm of the engine's message in engine/src/error.rs; the sink's Admitted arm in open_under (an end after admission, no reload). Pinned by, in kernel/tests/source_watch_ordering.rs: a_signal_between_arming_and_admission_refuses_the_open, one_change_before_admission_is_tried_once_more_and_the_second_attempt_is_admitted, the_admitted_open_holds_what_its_own_attempt_read_after_its_own_arming, a_coverage_loss_before_admission_is_not_tried_again, a_change_before_admission_of_a_cancelled_open_is_not_tried_again; in kernel/tests/open_project_retry.rs: an_open_project_whose_data_step_meets_one_change_before_admission_opens_on_the_second_attempt; in kernel/tests/pre_admission_retry_windows.rs: a_file_rewritten_between_arming_and_admission_is_opened_on_the_second_attempt. Not covered: no test downloads an online-only file, and no record observes whether a download raises the watch's notification (approved draft ADV-2026-12-06-37 item 4); a download after the open was not run; the time of the second read is not measured. -->
+```
+
+## Files, and the held branches that change them (from `own-commit-branches-per-file.txt`, main at 38682569, `release/v0.2` left out)
+
+| File the piece changes | Held branches with their own commits on it |
+|---|---|
+| `kernel/src/skp.rs` | b1-close-nul-names (15078450, does not count), b2-piece-1c-step-3-recovery-offer (e42bb55a), identity-scan-refuses-a-null-by-name (73f95dd8), kernel-ticket-drop-followups-p1-base (7ba142da, does not count), text-id-opens-for-the-session-by-row-position (13ef1a77), text-id-reopen-with-a-recorded-declaration (8fc701bd) |
+| `kernel/tests/source_watch_ordering.rs` | b2-piece-1c-step-3-recovery-offer, identity-scan-refuses-a-null-by-name, text-id-opens-for-the-session-by-row-position, text-id-reopen-with-a-recorded-declaration |
+| `KNOWN-LIMITATIONS.md` | b2-piece-1c-step-3-recovery-offer, g3-export-of-a-new-local-folder (95b5f2b3), identity-scan-refuses-a-null-by-name, reload-asking-first-or-off-in-the-installed-build (bed1709a), shell-migration-milestone-5-pr-b (c903e6b3), shell-scale-display (56897cb4), text-id-opens-for-the-session-by-row-position, text-id-reopen-with-a-recorded-declaration, v0-2-open-path-hive-key-and-footer-column-fix (774bdb32) |
+| `kernel/tests/injected_watch/mod.rs`, `kernel/README.md`, `governance/forms/engine/SOURCE-WATCHER-PREREGISTRATION.md` | none (each is under the listing's scopes and not listed) |
+| the three new test files and this form | none |
+
+All branch names above carry the `cut/` prefix.
+
+- **What the code waits for: 9 branches.**
+  - The two old branches do not count (ADV-2026-12-05-50 item 1).
+  - `KNOWN-LIMITATIONS.md` counts (ADV-2026-12-05-53 item 4).
+  - The four that change the code files are b2-piece-1c-step-3-recovery-offer, identity-scan-refuses-a-null-by-name (PR 371), text-id-opens-for-the-session-by-row-position and text-id-reopen-with-a-recorded-declaration.
+  - That 8fc701bd is PR 369's head comes from the brief and main's commit subjects, not from a file I read. Whether 13ef1a77 is an ancestor of 8fc701bd is not established.
+  - If g3-export-of-a-new-local-folder and v0-2-open-path-hive-key-and-footer-column-fix are not held pieces on main, the count is 7 (Q-5).
+- **Shares a file with PR 371 (`cut/identity-scan-refuses-a-null-by-name`, 73f95dd8): yes.** The shared files are `kernel/src/skp.rs`, `kernel/tests/source_watch_ordering.rs` and `KNOWN-LIMITATIONS.md`. So the code starts after PR 369 and PR 371 are on main, and the advisor names the base (ADV-2026-12-10-39 item 2).
+- **Not in the listing's scopes:** `governance/forms/kernel/WATCH-GRANDPARENT-SPAWN-SIGNAL-PREREGISTRATION.md`, in case Q-3 brings it in. Its held branches are not read.
+
+---
+
+## What changed from my draft of 2026-12-05, and why
+
+1. **Authority.** It adds the human's approval, the approved draft, ADV-2026-12-10-36 item 3, ADV-2026-12-10-39 items 2 and 4, ADV-2026-12-05-53, ADV-2026-12-06-09 item 2, ADV-2026-12-06-35 items 7 and 8, and the architect's consult of 2026-12-06. The architect's read of 2026-12-05 is now cited by its filed path (the consult, §6).
+2. **Read at main 38682569, not 4c949646** (ADV-2026-12-10-36 item 3; the consult, §6, on §0 item 1).
+3. **The shell half is dropped.** The title's second sentence, §2b, S-R1, S-R2, the shell rows of §7, the shell items of §8, OP-6 and OP-10 all go. The authority is ADV-2026-12-06-35 item 8, and ADV-2026-12-06-42 item 6 as the shell form quotes it. The shell half is done as PR 397, and the code on main confirms it.
+4. **The claims are items 1 to 4 of the approved draft,** each with its test and mutation. The new tests are K-R1c, K-R2b, K-R2c, K-R4 and K-T1. K6 now queues 2 arms and asserts the arm count and today's detail (ADV-2026-12-10-36 item 3).
+5. **The trace line** replaces "adds no line anywhere" (ADV-2026-12-05-53 item 3; ADV-2026-12-06-09 item 2; approved draft, item 2). `ChangeBeforeAdmission` carries the action label (the consult, §6).
+6. **The arm counts move into `kernel/tests/injected_watch/mod.rs`** (`fire_on_next_arms`, `arm_count`), in place of a local `QueueOnArms`, so that three test files share them. That file has no held branch.
+7. **§1's list of what is left** adds a record after the first admission and partial hydration (the consult, §6). It drops the owner line, the engine's sentence, the Console row and the coverage-lost guidance, which are answered below.
+8. **The gap is declared in the human's words** of item 4, with AD2 sighted after the merge and no probe (approved draft, item 4).
+9. **Not in v0.2** (approved draft, item 3). My old `release/v0.2` section is removed, since v0.2's item is ruled (ADV-2026-12-10-39 item 4).
+10. **The KNOWN-LIMITATIONS item now says what is left after the retry,** says how it relates to v0.2's item 76 (ADV-2026-12-10-39 item 2), proposes number 86 (ADV-2026-12-05-53 item 5), and names the cloud client only as "the cloud client".
+11. **Amendment 8's authority is the human's approval.** Case (e) and §8 item 6 are read as approved item 1 has them. The proposed class changes from 1 to 5, the gate's call (Q-4).
+12. **The wait is recounted from the new listing:** 9 branches, where there were 11. Branches since merged have dropped out, and new ones are listed. The order follows ADV-2026-12-10-39 item 2.
+13. **The cost sentence names the lead** as a lead, not a claim (the consult, §6).
+14. **W-R1** gains late records against the second watch as the class-2 invalidator, and a repetition count (the consult, §4 and §6; Q-7).
+15. **The posture sentences** and "Not in v0.2" are stated in §9 and the Header (ADV-2026-12-10-36 item 3).
+
+## My old open points OP-1 to OP-12
+
+- **OP-1, an owner line of its own: answered for this piece.** Approved item 2 says the second refusal "shows as today" (verbatim), and no string is added (ADV-2026-12-05-49 item 4). The owner line's words are not this piece's.
+- **OP-2, the engine's sentence: answered.** It stays, because the refusal "shows as today" (approved item 2). The KNOWN-LIMITATIONS item says so.
+- **OP-3, AD2 or a probe: answered.** There is no probe and no run in a folder the cloud client syncs. The human sights AD2 after the merge (approved item 4).
+- **OP-4, v0.2: answered.** The piece is not in v0.2 (approved item 3). v0.2's item is ruled in ADV-2026-12-10-39 item 4.
+- **OP-5, rule 4: answered.** The human approved the narrowing (approved item 1). This was ruled the human's in ADV-2026-12-06-35 item 7.
+- **OP-6, the Console row: answered.** It went to the shell half (ADV-2026-12-05-53 item 2; ADV-2026-12-06-35 item 8). On main, `ConsolePanel` passes `atOpen`.
+- **OP-7, the trace: answered in principle.** A line is written, carrying the action, with no wire member, and its words are the advisor's (ADV-2026-12-05-53 item 3; ADV-2026-12-06-09 item 2; approved item 2). Where it is written stays open as Q-1.
+- **OP-8, the wait count: answered.** `KNOWN-LIMITATIONS.md` counts (ADV-2026-12-05-53 item 4), which gives 9 now. Q-5 stays on two branches.
+- **OP-9, the item's number: partly answered.** It is 86 (ADV-2026-12-05-53 item 5). Its place, its words and the number at the v0.2 merge stay open as Q-2.
+- **OP-10, the coverage-lost guidance at an open: answered** by the shell half, which withholds both codes (ADV-2026-12-05-53 item 6; `SESSION_ENDED_GUIDANCE_CODES` on main).
+- **OP-11, the grandparent form's GS1: stays open** as Q-3, for the architect's form gate (ADV-2026-12-05-53 item 7).
+- **OP-12, Amendment 8's class: stays open** as Q-4, for the architect's form gate (ADV-2026-12-05-53 item 7).
+
+## Open points, one line each
+
+- **Q-1** (architect's form gate, then the advisor; ADV-2026-12-05-53 item 3; approved item 2): a release build has no console (`main.rs`, `windows_subsystem` under `not(debug_assertions)`), so the kernel's standard-error line is not kept there, and AD2 sat on such a build would not show it. A session-log line would need a kernel `pub` seam with a product caller in `frontends/shell/src-tauri` (a contract change, the custodian's question), though no wire member. The line's words are also the advisor's.
+- **Q-2** (advisor; ADV-2026-12-05-53 item 5; ADV-2026-12-10-39 items 2 and 4): the item's number (86, free on main at 38682569, though held branches may take it), its place after item 79, and its words. Also the numbering when `release/v0.2`'s item 76 is replaced at the merge into main, while 76 on main is held for an unmerged piece (ADV-2026-12-05-53 item 5).
+- **Q-3** (architect's form gate; ADV-2026-12-05-53 item 7): whether `governance/forms/kernel/WATCH-GRANDPARENT-SPAWN-SIGNAL-PREREGISTRATION.md`, §2 (i) and GS1, takes an appended note, or Amendment 8 is enough.
+- **Q-4** (architect's form gate; ADV-2026-12-05-53 item 7; `docs/PREREGISTRATION-TEMPLATE.md` §10): Amendment 8's class (class 5 proposed, with class 1's first line) and its heading.
+- **Q-5** (custodian, then the advisor; the human's rule of 2026-11-23 item 5): whether `cut/g3-export-of-a-new-local-folder` and `cut/v0-2-open-path-hive-key-and-footer-column-fix` are held pieces on main. Their bases are not established by my reads. The count is 9 if they are and 7 if they are not.
+- **Q-6** (advisor; ADV-2026-12-10-39 item 2): the branch the code is built on, after PR 369 and PR 371.
+- **Q-7** (architect's form gate; the consult of 2026-12-06, §4): `<W-R1 repeats>`, and whether K-T1's channel wait on its child, with a 60 s ceiling, meets the no-poll item of §8.
+- **Q-8** (advisor; approved item 4): whether AD2's row in `frontends/shell/MANUAL-WALKTHROUGH.md` gets a line for the sitting after the merge. That file has 8 held branches.
+
+## Files read
+
+- `D:/wt/read-1211r` (main at 38682569):
+  - `kernel/README.md`: the Owner's index section;
+  - `engine/README.md`: the Owner's index section;
+  - `state/drafts/2026-12-05-open-tried-once-more-after-a-notification-before-admission-form-lead-data-draft.md`: whole;
+  - `state/consults/2026-12-06-advisor-draft-adv-2026-12-06-37-for-the-humans-approval-whether-rule-4-of-the-watcher-brief-is-narrowed-so-the-open-is-tried-once-more-not-the-humans-words.md`: whole;
+  - `state/directives/2026-12-10-the-humans-message-adv-2026-12-07-12-adv-2026-12-06-37-and-adv-2026-12-10-11-approved.md`: whole;
+  - the directives of ADV-2026-12-10-36, ADV-2026-12-10-39, ADV-2026-12-05-49, ADV-2026-12-05-50, ADV-2026-12-06-35 and ADV-2026-12-05-53: whole;
+  - the directive of ADV-2026-12-06-09: a search for its numbered items;
+  - `state/directives/2026-11-23-the-humans-message-never-idle-product-first-what-to-build-now-the-pauses-lifted-for-product-pieces-what-does-not-change.md`: whole;
+  - `state/directives/2026-12-05-the-humans-answers-at-the-sitting-of-2026-12-05-part-ad.md`: whole;
+  - `state/consults/2026-12-06-finding-d-the-three-ways-read-again-with-the-labs-leads-architect.md`: from §2's end through §6, and a search for "trace";
+  - `state/consults/2026-12-05-part-ad-finding-d-online-only-open-refused-architect-read.md`: found by a file search only, not read;
+  - `docs/PREREGISTRATION-TEMPLATE.md`: whole;
+  - `.claude/agents/architect.md`: whole;
+  - `governance/forms/engine/SOURCE-WATCHER-PREREGISTRATION.md`: whole, Amendments 1 to 7 included;
+  - `state/briefs/source-change-watcher-brief.md`: whole;
+  - `governance/forms/frontends/FINDING-D-SHELL-HALF-REFUSAL-GUIDANCE-TRUE-AT-AN-OPEN-PREREGISTRATION.md`: its §0 item 6 through §2e, and searches;
+  - `governance/forms/kernel/WATCH-GRANDPARENT-SPAWN-SIGNAL-PREREGISTRATION.md`: a search;
+  - `governance/PLAN.yaml`: searches for this node and the shell half's node;
+  - `kernel/src/skp.rs`: `CoverageOutcome` through `open_under`'s end (`OpenRecord`, `LatchState`, `reason_of_signal`, `engine_error_of_pre_admission_signal`, `SkpHost::new`, `open_dataset`, `begin_open`, `open_under`), and searches for `eprintln!`, `cancel`, test-module names and `WatchSignal::Change`;
+  - `kernel/src/project/mod.rs`: `open_project` around its `open_under` call;
+  - `kernel/src/session_history.rs`: a search for opens;
+  - `kernel/src/lib.rs`: the post-check `eprintln!` and `Catalog::names`;
+  - `kernel/tests/source_watch_ordering.rs`: the head, K4, K5, K6, GS1, GS2, and a search for test names;
+  - `kernel/tests/injected_watch/mod.rs`: whole;
+  - `kernel/tests/session_history_crash.rs`: its test body;
+  - `kernel/tests/project_reopen_skp.rs`: the head and its rig;
+  - `kernel/tests/watcher_first_read_windows.rs`: a search;
+  - `engine/src/watch.rs`: searches for `WatchSignal`, `ArmedWatch` and the derives;
+  - `engine/src/error.rs`: searches for `SourceChanged` and `SourceCoverageLost`;
+  - `engine/src/dataset.rs`: `open_cancellable` and the head of `open_inner`;
+  - `engine/src` (all files): a search for cache settings, with no match;
+  - `protocol/skp/src/v0/commands.rs`: `DescribeResponse`'s head;
+  - `frontends/shell/src/admission/RefusalBlock.tsx`: from the doc comment to the end;
+  - `frontends/shell/src/admission` (the other files): searches for `refusalGuidance`, `engine.source_changed` and `atOpen`;
+  - `frontends/shell/src/console/ConsolePanel.tsx`: a search for `atOpen`;
+  - `frontends/shell/src/diagnostics/log.ts`: whole;
+  - `frontends/shell/src` (all files) and `frontends/shell/src/App.tsx`: searches for `logSessionEvent`;
+  - `frontends/shell/src-tauri/src/lib.rs`: the head through `setup`'s session log;
+  - `frontends/shell/src-tauri/src/commands.rs` and `state.rs`: searches;
+  - `frontends/shell/src-tauri/src/main.rs`: a search;
+  - `frontends/shell/MANUAL-WALKTHROUGH.md`: a search for AD2;
+  - `KNOWN-LIMITATIONS.md`: items 23 to 26, 75, 77, 78 and 79, the section headings, and the item numbering by search;
+  - `governance/AUTONOMY.md`: §21a's end through §21c;
+  - `docs/09_Security_and_Privacy.md`: its headings and a search for "log";
+  - `docs/adr/ADR-035-dataset-session-ended-control-plane-event.md`: Decision 3 through "What this ADR does not decide".
+- `D:/wt-data/retry-form-1211/ref`: `SIZES.txt` and `own-commit-branches-per-file.txt`, both whole.
+
+REPORT PATH: state/drafts/2026-12-11-open-tried-once-more-after-a-notification-before-admission-form-lead-data-draft-to-the-approved-words.md
+
+sha256: not taken. The brief said to write no file, so the custodian hashes this message when filing it.
+
+No call was refused.
