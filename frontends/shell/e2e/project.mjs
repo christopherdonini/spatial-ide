@@ -54,6 +54,11 @@
 //   Expected: a non-zero exit, failing at E-1, the reopen after the reload refused.
 //   Observed (run bs-11 at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645, exit 1):
 //   [E-1] FAIL (7369ms): E-1: the reopen of the fourth folder after the reload answered "skp.project_open_elsewhere", expected "admitted"
+//
+// M-E1b: the name of an opened project not noted on its page. In `src-tauri/src/commands.rs`'s `open_project`, the arm of an `opened` reply gives `None::<String>` in place of the name.
+//   Expected: a non-zero exit, failing at E-1, the reopen after the first reload admitted and the reopen after the second reload refused.
+//   Observed (run e1b2-t07 at c166343bb69dabb5d0f4f9686a6ebeadb2882539, exit 1):
+//   [E-1] FAIL (6661ms): E-1: the reopen of the fourth folder after the second reload answered "skp.project_open_elsewhere", expected "admitted"
 
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
