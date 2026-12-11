@@ -62,6 +62,12 @@ pub const FILTER_SCOPE_SENTENCE: &str =
     "[P6 placeholder] this bundle format cannot record a row predicate (ADR-017 \
      §8, bundle_version 1); publishing publishes the viewport extent, not your filter";
 
+/// S-26, a marked placeholder until the human's sitting (the `[P6 placeholder] ` prefix is the
+/// mark): carried in `filter_scope` for the whole file with a filter active, by
+/// [`PublishScope::filter_scope_sentence`].
+pub const WHOLE_FILE_FILTER_SENTENCE: &str =
+    "[P6 placeholder] your filter is not applied to this export: the rows it hides on the map are exported too";
+
 // -------------------------------------------------------------------------------------------
 // The scope parameter — the two §8 shapes, and nothing else
 // -------------------------------------------------------------------------------------------
@@ -110,13 +116,15 @@ impl PublishScope {
         }
     }
 
-    /// The payload's `filter_scope`: the sentence for the current view with a filter active, and
-    /// `None` for every other case. Decided here, beside [`Self::row_scope_sentence`], so one payload's
+    /// The payload's `filter_scope`: [`FILTER_SCOPE_SENTENCE`] for the current view with a filter
+    /// active, [`WHOLE_FILE_FILTER_SENTENCE`] for the whole file with a filter active, and `None`
+    /// without a filter. Decided here, beside [`Self::row_scope_sentence`], so one payload's
     /// two scope sentences come from one `PublishScope`. It changes what is shown, not what is
     /// published: [`Self::to_query`] sends no filter under either scope.
     fn filter_scope_sentence(&self, filter_active: bool) -> Option<String> {
         match self {
             Self::ViewportBbox { .. } if filter_active => Some(FILTER_SCOPE_SENTENCE.to_string()),
+            Self::WholeFile if filter_active => Some(WHOLE_FILE_FILTER_SENTENCE.to_string()),
             _ => None,
         }
     }
@@ -203,7 +211,8 @@ pub struct PublishSummary {
     pub style_hash: String,
     pub grantor: String,
     pub row_scope: String,
-    /// The [`FILTER_SCOPE_SENTENCE`] under the current view with a filter active, `None` otherwise.
+    /// [`FILTER_SCOPE_SENTENCE`] under the current view and [`WHOLE_FILE_FILTER_SENTENCE`] under the
+    /// whole file, each with a filter active; `None` without a filter.
     pub filter_scope: Option<String>,
     pub outcome_summary: String,
     pub published_columns: String,
@@ -2327,10 +2336,9 @@ mod tests {
         }
     }
 
-    /// RECORDED MUTATION: `filter_scope_sentence`'s condition back to the filter flag alone (`_ if filter_active`).
-    /// Observed at ec847095ccbebcfc7ebdec78b23a572e00b219de: this test FAILED by name at its filter-on `assert_eq!` (left: Some("[P6 placeholder] this bundle format ..."), right: None). Reverted.
+    /// RECORDED MUTATION M-WF: the whole-file arm gives nothing. Predicted: this test fails by name at its filter-on assertion.
     #[test]
-    fn the_whole_dataset_scope_carries_no_filter_scope_sentence_with_or_without_a_filter() {
+    fn the_whole_dataset_scope_carries_the_whole_file_filter_sentence_only_with_a_filter_active() {
         let d = workspace("filter-scope-whole-dataset");
         let ds = fixture(&d, 20);
 
@@ -2340,9 +2348,9 @@ mod tests {
             "no active filter must mean no sentence"
         );
         assert_eq!(
-            filter_scope_of(&ds, PublishScope::WholeFile, true),
-            None,
-            "under Whole dataset the sentence is not carried even with a filter active"
+            filter_scope_of(&ds, PublishScope::WholeFile, true).as_deref(),
+            Some(WHOLE_FILE_FILTER_SENTENCE),
+            "under Whole dataset an active filter carries the whole-file sentence"
         );
     }
 
@@ -2926,7 +2934,7 @@ mod tests {
     }
 
     // ---------------------------------------------------------------------------------------
-    // M4 (this batch's reviewer gate): the registry entry a finished prepare must not leave behind.
+    // M4 (this batch's reviewer gate): the registry entry a finished export must not leave behind.
     // ---------------------------------------------------------------------------------------
 
     /// The export key is reachable WHILE the body runs and absent after it returns -- **whatever

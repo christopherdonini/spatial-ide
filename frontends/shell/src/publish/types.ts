@@ -20,7 +20,7 @@ export interface PublishSummary {
   style_hash: string;
   grantor: string;
   row_scope: string;
-  /** The host's `FILTER_SCOPE_SENTENCE` under Current view with a filter active, `null` otherwise. */
+  /** The host's `FILTER_SCOPE_SENTENCE` under Current view and its `WHOLE_FILE_FILTER_SENTENCE` under Whole dataset, each with a filter active; `null` without a filter. */
   filter_scope: string | null;
   outcome_summary: string;
   published_columns: string;
@@ -94,7 +94,7 @@ export interface PublishProgressEvent {
  * unchanged. Restated here for `PublishPanel.tsx`'s own echo, shown while no summary is shown, only
  * when a filter is active and the scope choice is "current" (the host's own copy,
  * `publish.rs::FILTER_SCOPE_SENTENCE`, reaches `PublishSummary.filter_scope` under the same
- * condition and is what the shown summary renders; under Whole dataset neither shows it).
+ * condition and is what the shown summary renders; under Whole dataset the panel shows no echo, and the shown summary carries the host's `WHOLE_FILE_FILTER_SENTENCE` instead).
  * Duplicated by necessity -- the panel has no host answer to source it from before the summary arrives. The two copies are pinned equal by `PublishPanel.test.ts` reading `publish.rs`'s own
  * source text, so a future edit to either side cannot drift silently.
  */

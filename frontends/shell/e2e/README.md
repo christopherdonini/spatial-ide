@@ -199,9 +199,8 @@ style through the Style tab's own controls, and exports with the kept digest: `s
 `.staging-*` debris, and an audit pair `refused`/`ApprovalRefused`/`shell-picker`. The old `REFUSED'` (wrong phrase) and
 `EXPIRED'` (the pending attempt's TTL) steps are gone with the phrase and the waiting attempt.
 `FILTERED'` applies `zone = 'residential'` through `queryWithFilter` (the same seam a real
-`FilterPanel` Apply click uses), asserts the summary's `filter_scope` is `null` under the whole-file
-scope with the filter on (the sentence is carried only under the current view with a filter active; no step of this suite
-summarises that case), then exports whole-file and asserts the manifest's `operation.filter` says
+`FilterPanel` Apply click uses), asserts the summary's `filter_scope` equals `WHOLE_FILE_FILTER_SENTENCE`, read from `publish.rs` at the run's start, under the whole-file
+scope with the filter on (the host carries that sentence under the whole file with a filter active), then exports whole-file and asserts the manifest's `operation.filter` says
 `{"kind":"whole-file"}` and the bundle's row count is the FULL fixture's 2 000 rows -- both by the
 manifest's own claim and by the reader's independent decode -- proving the active filter never
 leaked into the published stream (P0's own guarantee, exercised end to end through the real

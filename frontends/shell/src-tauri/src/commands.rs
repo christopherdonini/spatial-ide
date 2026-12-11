@@ -402,7 +402,7 @@ pub async fn binding_publish_summary(
         .map_err(|e| format!("binding_publish_summary panicked: {e}"))
 }
 
-/// Opens the **native** Save picker on the host (no destination or path crosses from JS) and passes its
+/// Opens the **native** Save picker on the host, given the calling window as its parent (no destination or path crosses from JS) and passes its
 /// answer, and only that, to `publish::run_export`, where every later step lives: the taken-name
 /// pre-check, the digest comparison, the pin, the grant minted for exactly the picked destination, and
 /// the boundary with the picker's approval. The accept of the picker is the approval; nothing is
@@ -415,6 +415,7 @@ pub async fn binding_publish_summary(
 #[allow(clippy::too_many_arguments)]
 pub async fn binding_publish_export(
     app: tauri::AppHandle,
+    window: tauri::Window,
     host: State<'_, Arc<SkpHost>>,
     grants: State<'_, Arc<Mutex<GrantSet>>>,
     running: State<'_, Arc<RunningPublishes>>,
@@ -440,6 +441,7 @@ pub async fn binding_publish_export(
         .file()
         .set_file_name(&inputs.dataset_name)
         .set_title(publish::EXPORT_PICKER_TITLE)
+        .set_parent(&window)
         .save_file(move |picked| {
             let _ = tx.send(picked);
         });
@@ -671,6 +673,32 @@ mod tests {
         let expected = format!("lv{r}{r}{r}{r}\\nend msg{r}{r}{r}{r}\\ntok.{REDACTED}\n");
         assert_eq!(after_stamp(lines[0]), expected);
         assert_eq!(after_stamp(lines[1]), "info a plain line, as before\n");
+    }
+
+    /// RECORDED MUTATION M-PARENT: the set_parent call removed. Predicted: this test fails by name.
+    #[test]
+    fn the_publish_export_save_picker_is_given_the_calling_window_as_its_parent() {
+        let text = include_str!("commands.rs");
+        let lines: Vec<&str> = text.lines().collect();
+        let tests_at = lines
+            .windows(2)
+            .position(|w| w[0].trim() == "#[cfg(test)]" && w[1].trim() == "mod tests {")
+            .expect("commands.rs has no `#[cfg(test)]` and `mod tests {` pair");
+        let product = &lines[..tests_at];
+        let start = product
+            .iter()
+            .position(|l| l.starts_with("pub async fn binding_publish_export("))
+            .expect("commands.rs no longer defines binding_publish_export");
+        let end = start
+            + 1
+            + product[start + 1..]
+                .iter()
+                .position(|l| l.starts_with("pub "))
+                .unwrap_or(product.len() - start - 1);
+        assert!(
+            product[start..end].iter().any(|l| l.contains(".set_parent(")),
+            "binding_publish_export's body no longer calls .set_parent( on the Save picker"
+        );
     }
 
     /// K-4: a presence scan of this file, after `tests/sole_caller_scan.rs`. It reads

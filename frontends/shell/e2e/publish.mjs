@@ -50,6 +50,14 @@ import { attachOrLaunch, attachConsole, CDP_PORT, resolveAuditLogPath } from "./
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(HERE, "out");
 const REPO_ROOT = join(HERE, "..", "..", "..");
+const PUBLISH_RS = join(HERE, "..", "src-tauri", "src", "publish.rs");
+
+/** WHOLE_FILE_FILTER_SENTENCE's text from publish.rs, the Rust line continuation collapsed as export-view.mjs's reader does for FILTER_SCOPE_SENTENCE; a literal it cannot read is a harness failure. */
+function readWholeFileFilterSentence() {
+  const m = /WHOLE_FILE_FILTER_SENTENCE\s*:\s*&str\s*=\s*"([\s\S]*?)"\s*;/.exec(readFileSync(PUBLISH_RS, "utf8"));
+  if (m === null) throw new Error("publish: harness failure: the WHOLE_FILE_FILTER_SENTENCE literal of src-tauri/src/publish.rs cannot be read");
+  return m[1].replace(/\\\r?\n[ \t]*/g, "");
+}
 const PUBLISH_OUT_DIR = join(REPO_ROOT, "target", "e2e-publish-out");
 
 const FIXTURE_FILTER = "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\filter-zoned.parquet";
@@ -361,10 +369,10 @@ async function stepChanged(page) {
 
 /**
  * FILTERED': apply a filter through `queryWithFilter` (the same seam the real FilterPanel's Apply button calls) -> wait until the summary hook is replaced -> the summary (whole-file scope)
- * -> assert its `filter_scope` is `null` (the sentence is carried only under the current view with a filter active; this suite never summarises that case) -> export -> assert the manifest's
+ * -> assert its `filter_scope` equals `WHOLE_FILE_FILTER_SENTENCE`, read from publish.rs at the run's start (the sentence the host carries under the whole file with a filter active) -> export -> assert the manifest's
  * `operation.filter` says `whole-file` AND the bundle's row count equals the FULL dataset (the filter did not leak into the published stream -- P0's guarantee, exercised end to end through the real boundary).
  */
-async function stepFiltered(page) {
+async function stepFiltered(page, wholeFileFilterSentence) {
   const { filterOutcome, replaced } = await page.evaluate(async (predicate) => {
     const before = window.__SPATIAL_E2E__.publishSummary;
     const filterOutcome = await window.__SPATIAL_E2E__.queryWithFilter(predicate);
@@ -379,7 +387,7 @@ async function stepFiltered(page) {
   must(replaced, "FILTERED': the wait for the summary hook to be replaced after the Apply did not end within 20000ms");
 
   const destination = freshDestination("filtered"), summary = await takeSummary(page, "FILTERED'");
-  must(summary.filter_scope === null, `FILTERED': filter_scope is ${JSON.stringify(summary.filter_scope)}, expected null under the whole-file scope with the filter on`);
+  must(summary.filter_scope === wholeFileFilterSentence, `FILTERED': filter_scope is ${JSON.stringify(summary.filter_scope)}, expected ${JSON.stringify(wholeFileFilterSentence)} under the whole-file scope with the filter on`);
   const exported = await exportTo(page, destination, summary);
   must(exported.status === "success", `FILTERED': the export returned ${JSON.stringify(exported)}, expected {status:"success"}`);
 
@@ -410,7 +418,7 @@ async function stepFiltered(page) {
   }
 
   return (
-    `filter_scope null under whole-file with the filter on; manifest.operation.filter={"kind":"whole-file"}; ` +
+    `filter_scope equals WHOLE_FILE_FILTER_SENTENCE under whole-file with the filter on; manifest.operation.filter={"kind":"whole-file"}; ` +
     `bundle rows=${manifest.data.rows} == full dataset (${FIXTURE_FILTER_FEATURES}) both by the ` +
     `manifest's own claim and the reader's independent decode -- the filter did not leak`
   );
@@ -427,6 +435,15 @@ async function main() {
   if (!existsSync(FIXTURE_FILTER)) {
     console.error(`publish: fixture not found: ${FIXTURE_FILTER}`);
     console.error(`Regenerate with:\n  ${REGEN_COMMAND}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  let wholeFileFilterSentence;
+  try {
+    wholeFileFilterSentence = readWholeFileFilterSentence();
+  } catch (e) {
+    console.error(e.message);
     process.exitCode = 1;
     return;
   }
@@ -499,7 +516,7 @@ async function main() {
     await runStep("APPROVED'", 180_000, () => stepApproved(page));
     await runStep("TAKEN'", 60_000, () => stepTaken(page));
     await runStep("CHANGED'", 60_000, () => stepChanged(page));
-    await runStep("FILTERED'", 180_000, () => stepFiltered(page));
+    await runStep("FILTERED'", 180_000, () => stepFiltered(page, wholeFileFilterSentence));
 
     console.log("");
     console.log("== Summary ==");
