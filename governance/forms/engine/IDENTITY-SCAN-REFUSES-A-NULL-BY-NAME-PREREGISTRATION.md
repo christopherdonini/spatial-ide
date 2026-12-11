@@ -541,3 +541,14 @@ Read the last amendment first.
 4. **Next:** PR 371's body (Amendment 8 item 4), then the merge after C1 (369).
 
 Read the last amendment first.
+
+## Amendment 10 — 2026-12-11 — the custodian's: scope addition, class 9, before the words commit: one comment of `frontends/shell/src/admission/IdentityDeclarationForm.tsx` (ADV-2026-12-11-16)
+
+*Written before the words commit. References only. Nothing above is edited.*
+
+1. **Authority.** The advisor's ruling ADV-2026-12-11-16 (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-16-pr-371-a-second-reviewer-from-the-repository-alone-and-the-comment-fixed-before-the-read.md`), item 4, under the human's delegation of 2026-11-13. It follows ADV-2026-12-11-14 (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-14-pr-371-takes-main-in-the-four-steps-the-fence-the-run-and-a-narrow-read.md`), under which main came into this branch by the merge 2bcd3d1f8fd6bc6673cecec6d56b978303e6c5a1 (the worker's report: `state/consults/gates/2026-12-11-identity-scan-refuses-a-null-by-name-main-in-with-one-resolution-worker-report.md`).
+2. **Added to §7's Scope:** `frontends/shell/src/admission/IdentityDeclarationForm.tsx`, for one source comment alone: the comment above the `identity-declaration-cost-notice` paragraph. No other line of the file is in Scope. §7's ceilings stand: against 1b335dee, main as taken in, the merge changes 6 files, 545 lines; the words commit adds one file and one changed line each way.
+3. **Why.** This piece's null check made the comment untrue: it says a column empty in some row is refused by the repeat check. The finding is the first narrow read's (`state/consults/gates/2026-12-11-identity-scan-refuses-a-null-by-name-main-in-narrow-read-reviewer.md`), which stopped on a refusal before its verdict.
+4. **The words commit.** On 2bcd3d1f, by script, one pair and no other line: Old and New are the ruling's item 4 fences, each span from its first column with no line break. Old: 41 bytes, sha256 152ffa97fbd50d943548c045be718b9c70159608012306b7000428a0d11db372, once in the file at 2bcd3d1f, on its line 50. New: 101 bytes, sha256 40244c5c2f91a6c349ec1c4691e2c8dc802c9d3ba92bf5e4c2acdefddd70151b.
+5. **The run.** The merge worker's run at 2bcd3d1f stands for the new head (the ruling's item 4): the commit changes a comment in a file of the shell, which neither the engine's nor the kernel's tests build. CI runs at the new head.
+6. **Then** a second reviewer reads once at that head, on every point of ADV-2026-12-11-14 item 4, from the repository and the two reports above (the merge worker's and the first read's), with a verdict and a row in the gate log (ADV-2026-12-11-16 item 3).
