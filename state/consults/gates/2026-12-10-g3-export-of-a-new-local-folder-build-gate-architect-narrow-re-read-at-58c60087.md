@@ -152,3 +152,7 @@ All under D:/wt-data/g3-arch-add-1210/ref:
 REPORT PATH: state/consults/gates/2026-12-10-g3-export-of-a-new-local-folder-build-gate-architect-narrow-re-read-at-58c60087.md
 
 No call was refused.
+
+---
+
+2026-12-11, the custodian, under ADV-2026-12-10-36 item 2: docs/09 and the word export (finding 6, for the human) are answered by the human's approval of ADV-2026-12-07-12, typed on 2026-12-10 and filed at state/directives/2026-12-10-the-humans-message-adv-2026-12-07-12-adv-2026-12-06-37-and-adv-2026-12-10-11-approved.md; the architect confirms this line in its close of finding 7 at 481703f8.
