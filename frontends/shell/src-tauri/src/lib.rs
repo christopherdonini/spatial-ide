@@ -230,6 +230,27 @@ fn start_page_end(webview: &tauri::Webview) {
     let _ = pages.inner().page_started(parts);
 }
 
+/// Appends the open-retry trace line to the session log when there is one, and does nothing otherwise
+/// (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
+/// Amendment 2 item 1). The line is `SkpHost::open_under`'s: fixed words and the engine's fixed
+/// action label, with no path, handle, session reference or duration. It calls `SessionLog::append`
+/// itself, and does not go through `write_host_line`, which takes a literal alone.
+fn append_open_retry_trace(log: Option<&SessionLog>, line: &str) {
+    if let Some(log) = log {
+        log.append("info", line);
+    }
+}
+
+/// Writes one line to the session log, as the page-end line is written (`start_page_end`). Both texts are `&'static str` on purpose: a text a page holds (a record name, a
+/// path, a message) is a `String` and cannot be passed without being leaked, and the one caller, the `discard_recoverable` handler's closure, passes `"info"` and a
+/// `discarded_line` literal from `discard_and_log`. The type does not stop a leaked `String` or another crate's literal; a caller with a text that is not a literal of this
+/// crate is a stop, not a change of these types (the recovery offer's form, I12 and section 8 item 18).
+pub(crate) fn write_host_line(app: &tauri::AppHandle, level: &'static str, message: &'static str) {
+    if let Some(session_log) = app.try_state::<SessionLog>() {
+        session_log.append(level, message);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -351,12 +372,17 @@ pub fn run() {
             let watch_arm: Arc<dyn spatial_engine::SourceWatchArm> =
                 Arc::new(spatial_engine::PlatformWatch::new());
             let (session_end_tx, session_end_rx) = spatial_kernel::skp::session_end_channel();
-            let host = Arc::new(SkpHost::new(
-                catalog.clone(),
-                tickets.clone(),
-                watch_arm,
-                session_end_tx,
-            ));
+            // The open-retry trace (Amendment 1 item 1): the line `SkpHost::open_under` writes when it
+            // makes a second attempt also reaches the managed session log, the only place a release
+            // build with no console keeps it. The closure holds a clone of the app's handle inside a
+            // host that the app manages, so the host is not dropped before the process ends.
+            let handle = app.handle().clone();
+            let host = Arc::new(
+                SkpHost::new(catalog.clone(), tickets.clone(), watch_arm, session_end_tx)
+                    .with_open_retry_trace(Arc::new(move |line: &str| {
+                        append_open_retry_trace(handle.try_state::<SessionLog>().as_deref(), line)
+                    })),
+            );
 
             // §2b: one emitter thread, draining the bounded receiver and calling the Tauri emit for
             // each ended dataset-session generation. **Never logs a payload** (rider (b)) — the
@@ -622,6 +648,9 @@ pub fn run() {
             commands::record_step,
             commands::save_project,
             commands::open_project,
+            commands::list_recoverable,
+            commands::recover_session,
+            commands::discard_recoverable,
             commands::binding_data_plane_attach,
             commands::binding_log_session_event,
             commands::binding_pick_file,
@@ -673,4 +702,154 @@ pub fn run() {
                 }
             }
         });
+}
+
+// -------------------------------------------------------------------------------------------
+// Tests: the open-retry trace reaches the session log, and `setup` passes it
+// (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`,
+// Amendment 1 items 4 and 5, Amendment 2 items 1 to 4, Amendment 3 items 1 and 5)
+// -------------------------------------------------------------------------------------------
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    use spatial_engine::fixture::{write_geoparquet, FixtureSpec};
+    use spatial_engine::{ArmOutcome, ArmedWatch, SourceWatchArm, WatchSignal, WatchSink};
+    use spatial_kernel::skp::{session_end_channel, SkpHost, StreamRegistry};
+    use spatial_kernel::Catalog;
+    use spatial_renderer::canonical::sha256_hex;
+    use spatial_skp::v0::{OpenDatasetRequest, SKP_VERSION};
+
+    use super::append_open_retry_trace;
+    use crate::state::SessionLog;
+
+    /// A watch that has delivered a signal exactly when `0` is true.
+    struct Delivered(bool);
+
+    impl ArmedWatch for Delivered {
+        fn resolves_unchanged(&self) -> bool {
+            !self.0
+        }
+    }
+
+    /// Delivers one `Change { action: "added" }` to the sink inside its first `arm()`, and none after.
+    struct ChangesInItsFirstArm {
+        calls: AtomicUsize,
+    }
+
+    impl SourceWatchArm for ChangesInItsFirstArm {
+        fn arm(&self, _path: &Path, sink: WatchSink) -> ArmOutcome {
+            let first = self.calls.fetch_add(1, Ordering::SeqCst) == 0;
+            if first {
+                sink(WatchSignal::Change { action: "added" });
+            }
+            ArmOutcome::Watching(Box::new(Delivered(first)))
+        }
+    }
+
+    /// C6 at the place: a real `SkpHost`, built with the builder over a closure that appends to a real
+    /// `SessionLog` through `append_open_retry_trace`, as `setup`'s closure does, makes one open that
+    /// is tried a second time. The log holds exactly one line, with the words and the action, and
+    /// nothing of the fixture's path or the returned handle.
+    // RECORDED MUTATION: a_second_attempt_appends_one_trace_line_to_the_session_log: the builder's call in `SkpHost::open_under` (`kernel/src/skp.rs`) removed; expected failure: the count of lines in the log (0).
+    #[test]
+    fn a_second_attempt_appends_one_trace_line_to_the_session_log() {
+        let dir = std::env::temp_dir()
+            .join("spatial-ide-shell-open-retry-trace-tests")
+            .join(std::process::id().to_string());
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("scratch folder");
+        let fixture = dir.join("f.parquet");
+        let spec = FixtureSpec {
+            features: 40,
+            avg_vertices: 6,
+            hole_every: 0,
+            ..Default::default()
+        };
+        write_geoparquet(&fixture, &spec).expect("fixture");
+        let before = sha256_hex(&std::fs::read(&fixture).expect("the fixture"));
+
+        let log = Arc::new(SessionLog::open(&dir.join("log")).expect("a session log"));
+        let for_trace = log.clone();
+        let arm = Arc::new(ChangesInItsFirstArm {
+            calls: AtomicUsize::new(0),
+        });
+        let host = SkpHost::new(
+            Arc::new(Catalog::new()),
+            StreamRegistry::new(),
+            arm,
+            session_end_channel().0,
+        )
+        .with_open_retry_trace(Arc::new(move |line: &str| {
+            append_open_retry_trace(Some(&for_trace), line)
+        }));
+        let req = OpenDatasetRequest {
+            skp: SKP_VERSION.to_string(),
+            path: fixture.display().to_string(),
+            cancel_key: "trace".to_string(),
+            crs_assertion: None,
+            identity: None,
+            set_aside_file_id: false,
+        };
+        let open = host
+            .open_dataset(req)
+            .expect("admitted on the second attempt");
+
+        let text = std::fs::read_to_string(&log.path).expect("the log");
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(lines.len(), 1, "one line in the session log: {text:?}");
+        let words = "info an open was tried once more: a change notification (added) arrived for \
+                     its source before admission";
+        assert!(lines[0].ends_with(words), "the line's words: {}", lines[0]);
+        assert!(
+            !text.contains(&fixture.display().to_string()),
+            "the fixture's path"
+        );
+        assert!(!text.contains(open.dataset.as_str()), "the returned handle");
+        let after = sha256_hex(&std::fs::read(&fixture).expect("the fixture after"));
+        assert_eq!(before, after, "the fixture's bytes are unchanged");
+    }
+
+    /// The wiring's pin (Amendment 2 item 2), a line-oriented text scan of `src/lib.rs`, as
+    /// `tests/sole_caller_scan.rs::the_shell_crates_own_publish_seam_calls_the_permission_boundary`
+    /// reads `src/publish.rs`: it looks only at the lines above this module's `#[cfg(test)]` and
+    /// `mod tests {` pair, and among them only at the lines that do not start with `//` after leading
+    /// spaces. It pins the text of `setup`, not a run of it: none of the piece's tests runs `setup`,
+    /// and the crate does not enable tauri's `test` feature. A call split across lines or written
+    /// unusually defeats it, and a call inside a `/* */` block or a string literal is a false pass.
+    // RECORDED MUTATION: setup_passes_the_open_retry_trace_over_the_managed_session_log: the `.with_open_retry_trace(..)` call removed from `setup`; expected failure: the first count (0).
+    #[test]
+    fn setup_passes_the_open_retry_trace_over_the_managed_session_log() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/lib.rs");
+        let text = std::fs::read_to_string(&path).expect("lib.rs");
+        let lines: Vec<&str> = text.lines().collect();
+        let tests_at = lines
+            .windows(2)
+            .position(|w| w[0].trim() == "#[cfg(test)]" && w[1].trim() == "mod tests {")
+            .expect("lib.rs has no `#[cfg(test)]` and `mod tests {` pair");
+        let code: Vec<&str> = lines[..tests_at]
+            .iter()
+            .copied()
+            .filter(|l| !l.trim_start().starts_with("//"))
+            .collect();
+
+        let passes = code
+            .iter()
+            .filter(|l| l.contains(".with_open_retry_trace("))
+            .count();
+        assert_eq!(passes, 1, "setup builds the host with the builder once");
+        let looks_up = code
+            .iter()
+            .filter(|l| {
+                l.contains("append_open_retry_trace(") && l.contains("try_state::<SessionLog>()")
+            })
+            .count();
+        assert_eq!(
+            looks_up, 1,
+            "the closure looks up the managed log and appends through the function"
+        );
+    }
 }
