@@ -5262,3 +5262,83 @@ Nothing above is edited.
 7. **The place in the merge order** (ADV-2026-12-10-07 item 4). PR 370 is in the order again, behind every piece its branch holds that main does not. At its turn: main merged in; the narrow read of that merge by the reviewer; one e2e series of every suite at that head, which is the final candidate; the closing amendment; the merge request. A red suite blocks. A void run goes to the advisor. The move of the `unsaved-` folders stays where ADV-2026-12-01-07, approved by the human, puts it.
 
 Read the last amendment first.
+
+## Amendment 85 — 2026-12-11 — the custodian's, class 9, with class 8 declared before the code, under ADV-2026-12-11-27: the merge at d6e35f56 did not hold; a Recover's own mark and its line; four tests with their mutations; the reviewer's F2 to F5; the order to the retry
+
+Made after the reviewer's narrow read of the main-in merge `d6e35f569fc3c55dc1b07b9e003d3e6ba6407ab2`, DOES NOT HOLD (`state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-merge-d6e35f56-reviewer-narrow-read.md`, its findings F1 to F5), and before any change to the branch after it. The suites that start no app at that head are `state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-suites-that-start-no-app-at-d6e35f56-tester-report.md`, 7 of 8 green, with clippy red in `publish.rs` alone, as on main. The ruling is `state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-27-pr-370s-main-in-the-five-findings-taken-in-one-round-a-recover-gets-a-mark-of-its-own.md`, items 1 to 10. The words below are the custodian's on the ruling's substance, not the advisor's and not the human's.
+
+1. **The merge at d6e35f56 was read and did not hold** (the ruling's item 1). It is git's merge of `2d67f8a944bd6adf2f8f97caac89aabc3a657d3e` into the branch, with the README as ADV-2026-12-11-26 rules. What it composes is new: main's not-applied mark in `App.tsx` does not know the branch's `handleRecovered`, so after a reopen whose saved filter was refused, a Recover's filter is shown under "Saved with the project, not applied to the map". The reviewer's row is the gate log's 1081st (reviewer, attempt 8, FAIL).
+2. **A Recover's own mark (class 9; the ruling's item 2).**
+   - The mark carries where its filter came from: the project, at a reopen, or a recovery.
+   - Where `handleRecovered` writes a filter step's filter into the view's filter, it writes the mark for that filter and the dataset the steps apply to, with the origin "recovery". A step whose filter is null, or no dataset, ends the mark. This holds in both arms: the record that opens its own data (`next !== null`, after `handleAdmitted`) and a project's record (`next === null`).
+   - The mark ends as the reopen's does, by the same code: an issued map request that carries that filter, a committed filter change, another admitted open. Nothing new ends it.
+   - For a mark of a recovery, the Filter section shows this line in place of the "Applied:" line, in the element and with the class the reopen's line uses:
+
+````text
+Recovered, not applied to the map: {predicate}
+````
+
+   - The reopen's line and the "Applied:" line do not change by a byte.
+   - **R-S14** joins §2.8's strings by this amendment; §2.8 is not edited. It is the line above, in `frontends/shell/src/filter/FilterPanel.tsx`, the Filter section's line for a recovery's mark. Its words are the advisor's under the delegation (the ruling's item 2), not the human's. It comes before the human's sight with the piece's other strings.
+   - **Part AI** of `frontends/shell/MANUAL-WALKTHROUGH.md` gains one row for that line, after its last, in the worker's draft. Both gates read it.
+   - The code, its comments and the row are the worker's. If a word of KNOWN-LIMITATIONS item 76, or of the e2e README's Recovery offer section, is made untrue by this item, the worker stops and reports. No such word changes in this round.
+3. **The four tests (class 9; the ruling's item 3).** Each has one recorded mutation and a predicted red before the code, observed once by the worker. Their names and text are the worker's, to these descriptions.
+   - **T1, the reviewer's case.** A reopen whose saved filter's first look is refused; then Recover of the project's record, whose filter step holds another filter; that filter's request is issued. The test asserts no "Saved with the project" line, and "Applied:" with the recovered filter.
+     - **Predicted red at the tests' commit:** at the absence of the "Saved with the project" line, which the code at d6e35f56 shows with the recovered predicate.
+     - **Mutation:** the mark's write for a recovered filter removed from the project's-record arm. Expected failure: the "Saved with the project" line is there.
+   - **T2.** The same, with the recovered filter's request refused. The test asserts the "Recovered, not applied to the map:" line with the recovered filter, and no "Saved with the project" line.
+     - **Predicted red:** at the absence of the new line.
+     - **Mutation:** the panel shows the "Applied:" line for a recovery's mark, as for no mark. Expected failure: no "Recovered, not applied to the map:" line.
+   - **T3, the branch's test** `a_refused_recovered_filter_of_a_projects_record_is_shown_and_stays_the_views_filter` in `frontends/shell/src/App.recover.test.tsx`. Its last display assertion becomes the new line, and no "Applied:" line. Its name does not change. Its other assertions do not change.
+     - **Predicted red:** at the absence of the new line, where the code at d6e35f56 shows "Applied:".
+     - **Mutation:** the mark for a recovered filter written with the origin of a reopen. Expected failure: the "Saved with the project" words in place of the new line.
+   - **T4, the arm that opens its own data.** Two cases. A first look refused shows the new line, and an issued one shows "Applied:".
+     - **Predicted:** the refused case red at the absence of the new line; the issued case green before the code and after it.
+     - **Mutation:** the mark's write removed from that arm. Expected failure: the refused case shows "Applied:".
+   - **Where they go.** T1, T2 and T4 are in `App.recover.test.tsx`, or T1 and T2 in `frontends/shell/src/App.reopenNotApplied.test.tsx` if its harness is the one that gives a reopen a refused first look. The worker names which file and why. No other test that stands changes, in its assertions or its arm; if one must, the worker stops and reports.
+4. **F2 and F3 (class 9; the ruling's item 4).** The reviewer's pairs as its report gives them.
+   - F2: `protocol/skp/tests/conformance/fixtures/refusals-any-layer.json`, its one Old.
+   - F3: `frontends/shell/src/admission/RefusalBlock.test.tsx`, its Old three times.
+5. **F4 (class 9; the ruling's item 5).** The reviewer's three pairs in `App.tsx`, as its report gives them.
+   - The comments that call the mark the reopen's, or say what writes and what ends it, are made true of item 2 in the same commit.
+   - The worker drafts those words. Each gate reads each clause against the code.
+6. **F5 (class 9; the ruling's item 6).** The reviewer's pair in the doc of `recover_session` in `frontends/shell/src-tauri/src/commands.rs`, as its report gives it. No further note is added.
+7. **Files and ceilings (class 8, declared before the code).**
+   - **Files the round may change:**
+     - `frontends/shell/src/App.tsx`;
+     - `frontends/shell/src/filter/FilterPanel.tsx` (new to the piece's scope, by the ruling's item 2);
+     - `frontends/shell/src/App.recover.test.tsx`;
+     - `frontends/shell/src/App.reopenNotApplied.test.tsx` (new to the scope, only as item 3 says);
+     - `frontends/shell/src/admission/RefusalBlock.test.tsx`;
+     - `protocol/skp/tests/conformance/fixtures/refusals-any-layer.json`;
+     - `frontends/shell/src-tauri/src/commands.rs`;
+     - `frontends/shell/MANUAL-WALKTHROUGH.md` (Part AI's row).
+
+     Any other path stops the worker.
+   - **How they are counted.** After the main-in, `97e2156d...<head>` takes in main's lines. So the command is Amendment 74 item 6's, with the main-in's second parent in place of `97e2156d`: `git diff --numstat 2d67f8a9...<head>`, insertions plus deletions. The rest of item 6 stands. "Before" is that count at d6e35f56, by the filing script.
+
+| Group | Figure | Before | The round (estimate) | After | Class 8 |
+|---|---|---|---|---|---|
+| shell product | 528 | 403 | item 2's code, with the panel's line and its prop's doc, +30 (+16 to +48); item 5's comments +14 (+6 to +24); total +44 (+22 to +72) | 403 + 44 = 447 (425 to 475) | within |
+| shell tests | 550 | 628 on §2.11's list | T1 +35 (+25 to +50); T2 +30 (+20 to +45); T3 +2 (0 to +6); T4 +40 (+25 to +60); total +107 (+70 to +161) | 628 + 107 = 735 (698 to 789) | passed, Amendment 74 item 5 |
+
+   - **Small changes, each counted by the reviewer at the round's head:** F2 +2 (0 to +2), in conformance and fixtures; F3 +6 (0 to +6), with the literal; F5 +1 (+1 to +5), in src-tauri; the Part AI row +2 (+1 to +4), in records.
+   - **Whole of the piece.** By `git diff --shortstat 2d67f8a9...d6e35f56` (the reviewer's section 8) the piece is 50 files, 5,953 insertions and 210 deletions. The whole's figure is 6,060 lines and 50 files (Amendment 21 item 2). The round adds `FilterPanel.tsx`, and `App.reopenNotApplied.test.tsx` if item 3 takes it. That passes the 50 files. It is declared here before the code, and no figure is moved. The reviewer records the form's own count at the round's head.
+   - A count above the top of its range stops the worker, and the count goes to the advisor.
+8. **The order (the ruling's item 7).**
+   1. This amendment, on main.
+   2. One worker round on the branch, from `d6e35f569fc3c55dc1b07b9e003d3e6ba6407ab2`, with no main taken in:
+      - first the four tests, committed alone and run at that commit. Each red is as item 3 predicts. If one is not red by behaviour, or fails at another assertion, the worker stops and reports what it showed.
+      - Then one commit with items 2, 4, 5 and 6 and Part AI's row. At the head, the four tests are green, and each mutation is run red once and restored, not committed.
+   3. The suites that start no app run again at the round's head, by the tester's steps of `state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-suites-that-start-no-app-at-d6e35f56-tester-report.md`. Those steps do not run the protocol, kernel and engine crates' tests. For those, the push run of Product CI's Rust workspace at the round's head is read job by job, as it passed at d6e35f56 on the three systems.
+   4. Then both gates, each with a verdict and a row (ADV-2026-12-10-23 item 5).
+      - **The reviewer** reads the merge and the round together. Its verdict closes its own row of the merge, the 1081st.
+      - **The architect** reads the round.
+      - Each gives the three posture sentences in so many words (docs/09; ADR-019 and ADR-020; the page calls).
+   5. No suite that starts an app runs for this round. The port series is Amendment 84 item 7's, at the piece's own turn.
+9. **What stands.**
+   - **Amendment 84 item 7's final candidate** is not settled now (the ruling's item 8). At PR 370's turn, if main has changed no path of the piece since `2d67f8a944bd6adf2f8f97caac89aabc3a657d3e`, the series runs at the round's head; otherwise item 7 runs as written.
+   - **The retry** is cut from the round's head after both gates pass it, not from d6e35f56 (the ruling's item 9). Until then its worker is not dispatched.
+   - **The two red runs at d6e35f56** (the ruling's item 10) go to the advisor with their causes read from their logs. Neither is run again before that.
+   - The pull request's body gains one line naming this amendment and the round. The custodian makes that edit after the worker's push.
+   - The closing amendment records this amendment's counts and both gates' references.
