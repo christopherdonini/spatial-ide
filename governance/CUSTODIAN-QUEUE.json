@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T15:57:07.417Z",
-  "plan_hash": "2fcd6f6dc497c7c80ec0aa6335542050d173a67ff62d31c305d7764ebfe827d2",
+  "generated_at": "2026-12-11T16:14:16.345Z",
+  "plan_hash": "91c402a56ad3aef7db165992dd3a77749d78584d1054bff5f0986d85ded08301",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -97,25 +97,6 @@
         "done": null
       },
       "summary": "BUILT RECORD 2026-11-18, by ADV-2026-11-16-20 item 2: item 2 was built by PR A (#246, merge 1b6b04a6) as the Feature tab's Attributes section, every projected column of the inspected feature in declared order (milestone 4's form, section 2.2 (f)), under OPEN-3 (a) of the human's rulings of 2026-10-21: the Feature tab only, with the hover readout unchanged, entry 79 (2) being read as the inspection surface (that form's Amendment 30 item 5). Before: CONDITION 2026-11-16 by the advisor's ruling ADV-2026-11-16-20 item 2 (state/directives/2026-11-16-advisor-ruling-adv-2026-11-16-20-the-humans-five-approvals-s1-joins-v0-2-entry-79-at-the-sitting-on-a-condition-what-follows-from-each.md): it stays at the v0.2 sitting as needing nothing but the human's acceptance if b1-shell-half builds its item 2, the hover showing every projected column; at PR B's merge this record says where that was built, and if it was not, this node waits until after v0.2 and the advisor is told. Before: NOTE 2026-11-05 (the cloud ADR audit's A-S4, confirmed in state/consults/2026-11-05-docs-audit-tasks-a-b-triage-architect.md): the last sentence below conflicts with the human's ruling of 2026-09-29 (state/directives/2026-09-29-a2-1-and-b-1-sightings.md: the ADR-021 Note is accepted as drafted); its together wording came from Fable's relayed item, not from the human's ruling. The custodian reads the Note as accepted on 2026-09-29: what stays for B1's close is ADR-023's Amendment 2026-09-29, and nothing returns to the human for the Note. Before: Entry 79's three items were RULED on 2026-09-11 (the wider named set with projection_empty_list mandatory; hover shows every projected column with the bound at admission; describe carries per-column projectable) and apply at B1's close -- no ruling remains; this node follows the B1 half Items 1 and 3 were delivered by #134 (the named projection refusals with projection_empty_list; describe's per-column projectable). Item 2 (the hover showing every projected column) is B1's shell half, held by the 2026-09-27 session order until the human's shell migration plan, so this node waits on b1-shell-half (2026-09-27). It also depends on b1-close-nul-column-names: A2-1 belongs to B1's contract and lands before B1 closes (the 2026-09-29 A2-1 clarification, state/directives/2026-09-29-a2-1-clarification.md), and this node is the one that closes B1. At B1's close the human accepts ADR-023's Amendment 2026-09-29 and ADR-021's Note 2026-09-29 together, because the Note relies on the amendment's definition of not addressable (Fable, 2026-09-29, item 1, from #142's architect note 4; state/directives/2026-09-29-fable-amendment-12-sighted-and-ruled-backfill.md)."
-    },
-    {
-      "id": "project-suite-start-line-names-the-fourth-folder",
-      "title": "The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "ready",
-      "order": null,
-      "budget_minutes": 30,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-12-11",
-        "done": null
-      },
-      "summary": "RULED 2026-12-11 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-08-the-reload-pieces-o-1-to-the-docs-lane-after-its-merge-o-2-stays-the-m4-banner-placed.md, item 1): after the reload piece is on main, one pair, the reviewer of the reload piece fenced in the ruling item 1, cut from main; the five-line form and the reviewer, class (b); node --check on the suite file is its own check; no run of the suite. The two held branches that carry the file change nothing of their own in it."
     },
     {
       "id": "recentre-stall-three-observations",
@@ -906,6 +887,28 @@
       },
       "summary": "CORRECTION PUSHED 2026-12-01 at d59ac680 (the recovery form's Amendment 57): one gate for the process in the three entry points, its proofs red then green, the four mutations red; two departures to the advisor; next the reviewer's narrow read. Before: CAUSE NAMED 2026-12-01 by the deciding run (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-deciding-run-tester-high-report.md) under ADV-2026-12-01-09 item 4: two start listings of one run, in a development build, read each other's lock as another run's, in the product. The correction's route is the recovery form's Amendment 54 (class 9): the architect's consult, then one worker with K-C44 and S-12 red first. Before: OPENED 2026-12-01 by the advisor's ruling ADV-2026-12-01-08 item 1 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-08-recover-red-on-its-first-run-a-finding-the-reviewers-diagnosis-the-removal-after-one-check-the-sweep-starts.md), under the human's message of 2026-11-22, as the finding of the red in the series from suite 3 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-from-suite-3-at-2b18cdad-tester-report-recover-red.md). The failing assertion is the step RECOVER of frontends/shell/e2e/recover.mjs at 2b18cdad. The reviewer reads only, and first says which store the listing read at the second start; then the cause as product, suite or set-up, with the named candidates ruled in or out (item 2). Then the advisor rules the correction and what runs (item 3). recover is not started again until its cause is named; no retry, sleep, longer bound or skip is a correction.",
       "evidence_label": "branch `cut/b2-piece-1c-step-3-recovery-offer`"
+    },
+    {
+      "id": "project-suite-start-line-names-the-fourth-folder",
+      "title": "The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "in-progress",
+      "order": null,
+      "budget_minutes": 30,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": {
+        "branch": "cut/project-suite-start-line-names-the-fourth-folder"
+      },
+      "dates": {
+        "opened": "2026-12-11",
+        "done": null
+      },
+      "summary": "FORM 2026-12-11: the five-line form committed at main before any change, governance/forms/frontends/PROJECT-SUITE-START-LINE-NAMES-THE-FOURTH-FOLDER-PREREGISTRATION.md; the reload piece merged as 06fd9313 (#403); next the worker on a branch from main, then the reviewer alone. Before: RULED 2026-12-11 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-08-the-reload-pieces-o-1-to-the-docs-lane-after-its-merge-o-2-stays-the-m4-banner-placed.md, item 1): after the reload piece is on main, one pair, the reviewer of the reload piece fenced in the ruling item 1, cut from main; the five-line form and the reviewer, class (b); node --check on the suite file is its own check; no run of the suite. The two held branches that carry the file change nothing of their own in it.",
+      "evidence_label": "branch `cut/project-suite-start-line-names-the-fourth-folder`"
     },
     {
       "id": "property-testing-trial-proptest-and-fast-check",

@@ -8907,15 +8907,15 @@ nodes:
     kind: task
     lane: shell
     phase: prototype
-    status: ready
+    status: in-progress
     order: null
     depends_on: [reload-ends-the-old-pages-opens]
     needs_human: {kind: none, minutes: 0}
-    gate: none
-    evidence: null
+    gate: governance/forms/frontends/PROJECT-SUITE-START-LINE-NAMES-THE-FOURTH-FOLDER-PREREGISTRATION.md
+    evidence: {branch: cut/project-suite-start-line-names-the-fourth-folder}
     budget_minutes: 30
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "RULED 2026-12-11 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-08-the-reload-pieces-o-1-to-the-docs-lane-after-its-merge-o-2-stays-the-m4-banner-placed.md, item 1): after the reload piece is on main, one pair, the reviewer of the reload piece fenced in the ruling item 1, cut from main; the five-line form and the reviewer, class (b); node --check on the suite file is its own check; no run of the suite. The two held branches that carry the file change nothing of their own in it."
+    summary: "FORM 2026-12-11: the five-line form committed at main before any change, governance/forms/frontends/PROJECT-SUITE-START-LINE-NAMES-THE-FOURTH-FOLDER-PREREGISTRATION.md; the reload piece merged as 06fd9313 (#403); next the worker on a branch from main, then the reviewer alone. Before: RULED 2026-12-11 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-08-the-reload-pieces-o-1-to-the-docs-lane-after-its-merge-o-2-stays-the-m4-banner-placed.md, item 1): after the reload piece is on main, one pair, the reviewer of the reload piece fenced in the ruling item 1, cut from main; the five-line form and the reviewer, class (b); node --check on the suite file is its own check; no run of the suite. The two held branches that carry the file change nothing of their own in it."
     dates: {opened: 2026-12-11, done: null}
