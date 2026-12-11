@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `87318c87c92c00b2331900234803f0e911d6322b49b1860c42b18f64b2fe5291`) at `2026-12-11T05:11:12.926Z`.
+Generated from `PLAN.yaml` (sha256 `c34f88a3d045d1d6a1186716951fc99dce5172e5094805b79ade1b95bb3ea485`) at `2026-12-11T05:31:46.449Z`.
 
 ## 1. Next
 
@@ -38,6 +38,7 @@ Generated from `PLAN.yaml` (sha256 `87318c87c92c00b2331900234803f0e911d6322b49b1
 - **fixture-determinism-off-windows-record** — kernel/FIXTURES.md on determinism (byte-identical on one machine, different across platforms, with the Linux sizes and hashes), and the G5 entry point gains the hash check the S entry point has — blocked by: posix-backslash-is-inside-and-redaction-label
 - **module-docs-drift-sweep-area-d** — Kernel and engine module docs: the never-refuses and unreachable claims the Table, record_step and publish have overtaken, the withdrawn cancellation bound, and smaller statements (drift sweep area D, findings 1 to 6) — blocked by: b2-piece-1c-save-and-reopen
 - **slice-budgets-owners-index** — The kernel owner index names the slice-budgets form in its measurement passes list, with the commit its pointer was checked at — blocked by: text-id-opens-for-the-session-by-row-position, text-id-reopen-with-a-recorded-declaration, identity-scan-refuses-a-null-by-name
+- **project-suite-start-line-names-the-fourth-folder** — The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1) — blocked by: reload-ends-the-old-pages-opens
 - **briefb-b2-save-reopen** — B2 — Save project, Snapshot data, session history, lineage and preferences, in five stages, each with its own form — blocked by: decision-adr-029-scan-progress-route
 - **entry-77-code-signing** — Entry 77 — code signing for the Windows installer — blocked by: signpath-application-draft
 - **m13-bracketed-values** — Part M row M13's two bracketed values — blocked by: release-v0-2-0
