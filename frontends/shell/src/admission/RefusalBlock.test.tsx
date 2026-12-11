@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import type { SkpError } from "../skp/types";
-import { REAL_SOURCE_CHANGED_TERMINAL_DETAIL } from "../testUtils/terminalShapes";
+import { REAL_SOURCE_CHANGED_TERMINAL_DETAIL, REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL } from "../testUtils/terminalShapes";
 import { formatRefusal } from "./formatRefusal";
 import RefusalBlock from "./RefusalBlock";
 
@@ -128,6 +128,63 @@ describe("RefusalBlock at a reopen (Amendment 54 item 5 (g); Amendment 56 item 4
     expect(row("open_project")?.querySelector(".admission-refusal-code")?.textContent).toBe(conflict.code);
     expect(row("open_project")?.querySelector(".admission-refusal-guidance"), "withheld on the reopen's row").toBeNull();
     expect(row("open_dataset")?.querySelector(".admission-refusal-guidance"), "kept on a dataset open's row").not.toBeNull();
+    act(() => root.unmount());
+    container.remove();
+  });
+});
+
+describe("RefusalBlock at an open (finding D's shell half; S-1, S-1b, S-4)", () => {
+  /** An `engine.source_coverage_lost` refusal: the code and message from the kernel's pinned bytes of the refusal a `viewport_query` gets after admission, split at the first ": "; no fields. The decision reads the code alone. */
+  const coverageLost = (): SkpError => {
+    const at = REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL.indexOf(": ");
+    return { code: REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL.slice(0, at), message: REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL.slice(at + 2), fields: {} };
+  };
+  const markup = (error: SkpError, props: Record<string, unknown> = {}) => renderToStaticMarkup(<RefusalBlock refusal={formatRefusal(error)} {...props} />);
+  const keptCodes = ["engine.axis_order_unestablished", "engine.crs_assertion_conflict", "engine.identity_ordinal_partitioned_unsupported", "engine.internal_inconsistency"];
+
+  // RECORDED MUTATION for S-1: in `RefusalBlock.tsx` the set holds `engine.source_changed` alone. Expected failure: the coverage-lost assertion.
+  it("at an open the session-ended guidance of engine.source_changed and engine.source_coverage_lost is withheld", () => {
+    expect(coverageLost().code).toBe("engine.source_coverage_lost");
+    expect(markup(realSourceChangedRefusal(), { atOpen: true }), "engine.source_changed at an open").not.toContain("admission-refusal-guidance");
+    expect(markup(coverageLost(), { atOpen: true }), "engine.source_coverage_lost at an open").not.toContain("admission-refusal-guidance");
+  });
+
+  // RECORDED MUTATION for S-1b: in `RefusalBlock.tsx` the guidance is withheld at an open for every code. Expected failure: the axis-order assertion.
+  it("at an open every other code keeps its guidance, and without atOpen the block is as before", () => {
+    for (const code of keptCodes) {
+      const error: SkpError = { code, message: `refused: ${code}`, fields: {} };
+      expect(markup(error, { atOpen: true }), `${code} keeps its guidance at an open`).toContain("admission-refusal-guidance");
+      expect(markup(error, { atOpen: false }), `${code}: atOpen false is as without it`).toBe(markup(error));
+    }
+    expect(markup(realSourceChangedRefusal()), "without atOpen the session-ended block keeps it").toContain("admission-refusal-guidance");
+    expect(markup(coverageLost()), "without atOpen the coverage-lost block keeps it").toContain("admission-refusal-guidance");
+    expect(markup(realSourceChangedRefusal(), { atOpen: false })).toBe(markup(realSourceChangedRefusal()));
+  });
+
+  // RECORDED MUTATION for S-4: in `ConsolePanel.tsx` the row passes `atOpen` for `open_project` only. Expected failure: the `open_dataset` row's assertion.
+  it("the Console's open_dataset and open_project rows withhold the session-ended guidance, and keep another code's", async () => {
+    const { act } = await import("react");
+    const { createRoot } = await import("react-dom/client");
+    const { consoleRecorder } = await import("../console/recorder");
+    const { default: ConsolePanel } = await import("../console/ConsolePanel");
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const changed = realSourceChangedRefusal();
+    const axis: SkpError = { code: "engine.axis_order_unestablished", message: "no axis order", fields: {} };
+    consoleRecorder.record({ skp: "skp/0.17", path: "C:/d.parquet", cancel_key: "s4a", crs_assertion: null, identity: null }, "open_dataset").resolveRefused(changed);
+    consoleRecorder.record({ skp: "skp/0.17", folder: "C:/p", cancel_key: "s4b", answer: null, relink: null }, "open_project").resolveRefused(changed);
+    consoleRecorder.record({ skp: "skp/0.17", path: "C:/e.parquet", cancel_key: "s4c", crs_assertion: null, identity: null }, "open_dataset").resolveRefused(axis);
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => root.render(<ConsolePanel />));
+    act(() => container.querySelector<HTMLButtonElement>(".console-disclosure")!.click());
+    const row = (command: string, code: string) =>
+      [...container.querySelectorAll(".console-entry-class-a")].find((el) => el.querySelector(".console-entry-header")?.textContent === command && el.querySelector(".admission-refusal-code")?.textContent === code);
+    expect(row("open_dataset", changed.code), "the open_dataset row exists").toBeDefined();
+    expect(row("open_dataset", changed.code)?.querySelector(".admission-refusal-guidance"), "withheld on an open_dataset row").toBeNull();
+    expect(row("open_project", changed.code), "the open_project row exists").toBeDefined();
+    expect(row("open_project", changed.code)?.querySelector(".admission-refusal-guidance"), "withheld on an open_project row").toBeNull();
+    expect(row("open_dataset", axis.code)?.querySelector(".admission-refusal-guidance"), "another code keeps its guidance on an open_dataset row").not.toBeNull();
     act(() => root.unmount());
     container.remove();
   });

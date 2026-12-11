@@ -491,6 +491,31 @@ mod tests {
         assert!(clone.is_cancelled(), "clones share one state");
     }
 
+    /// The in-flight cancel, on the guarded path every product caller takes. The statement is
+    /// prepared before any canceller exists, and the canceller cancels only once the guarded closure
+    /// that runs the query has signalled that it began, so no cancel can reach prepare or the guard's
+    /// step 2, and no sleep orders the two threads.
+    ///
+    /// Mutations this test is held against, each applied once, run and reverted, as observed:
+    /// - M1: `t.cancel()` just before `execute_guarded`. Red at the join: the guard returned
+    ///   `Cancelled` without running the closure, the unrun closure was dropped with its sender,
+    ///   and `await_signal` panicked at once, well inside `TEST_LIVENESS_DEADLINE`.
+    /// - M2: the closure signals only after `query_arrow` returns. Red at its first assertion, the
+    ///   `INTERRUPT` predicate, after the full scan (one module run, 55.83 s); the rest green.
+    /// - M3: the re-interrupter's spawn in `cancel_inner` deleted. This test stayed green; it turns
+    ///   red only when its one interrupt lands before DuckDB's clear at execution's start, which no
+    ///   run can force. `a_cancel_landing_before_execution_begins_is_re_raised_once_it_has` turned
+    ///   red at its `fired` assertion once its watchdog ended the query;
+    ///   `the_re_interrupter_exits_when_the_execute_window_closes` now ends by its own watchdog and
+    ///   is red at its `fired` assertion, so M3 runs as a module: 15 green, 2 red, 60.11 s.
+    /// - M4: `cancel_inner`'s first interrupt deleted. The first interrupt is pinned by
+    ///   `a_cancel_outside_the_execute_window_is_reached_by_the_first_interrupt_alone`,
+    ///   which is red under M4; this test and the other 15 stayed green: the re-interrupter ends
+    ///   its query.
+    /// - M5: the closure calls `query_begun()` and returns
+    ///   `Err(duckdb::Error::QueryReturnedNoRows)` without running the query. Red at the first
+    ///   assertion, whatever the cancel's timing; the earlier any-`Err` predicate passes it. The
+    ///   other 16 tests stayed green.
     #[test]
     fn an_in_flight_query_is_interrupted_not_merely_flagged() {
         // The case ADR-004 amendment 2 disqualified a transport over: work that keeps running after
@@ -499,28 +524,105 @@ mod tests {
         let conn = duckdb::Connection::open_in_memory().unwrap();
         let t = CancelToken::new();
         t.attach(conn.interrupt_handle()).unwrap();
+        let mut stmt = conn
+            .prepare("SELECT count(*) FROM range(0, 4000000000) t(i) WHERE i % 7 = 0")
+            .unwrap();
 
+        let (query_begun, begun_rx) = signal();
         let canceller = {
             let t = t.clone();
             std::thread::spawn(move || {
-                std::thread::sleep(std::time::Duration::from_millis(120));
+                await_signal(&begun_rx, "the guarded closure to begin the query");
                 t.cancel();
             })
         };
 
         let start = std::time::Instant::now();
-        let mut stmt = conn
-            .prepare("SELECT count(*) FROM range(0, 4000000000) t(i) WHERE i % 7 = 0")
-            .unwrap();
-        let outcome = stmt.query_arrow([]);
+        let outcome = t.execute_guarded(|| {
+            query_begun();
+            stmt.query_arrow([])
+        });
         let elapsed = start.elapsed();
         canceller.join().unwrap();
 
-        assert!(outcome.is_err(), "an interrupt must fail the running query");
+        assert!(
+            matches!(&outcome, Guarded::Err(e) if e.to_string().contains("INTERRUPT")),
+            "an interrupt must fail the running query"
+        );
         assert!(
             elapsed < std::time::Duration::from_secs(10),
             "the query must stop when interrupted, not run to completion (took {elapsed:?})"
         );
+    }
+
+    /// The cancel's first interrupt, alone: a cancel after `execute_guarded` has returned, as one
+    /// lands in `stream::produce`'s fetch loop. `in_execute` is false, so no re-interrupter is
+    /// spawned, and `attach` raised nothing. One thread, no clock and no sleep: the stream opens
+    /// inside the guard and is shown live, the cancel leaves the strong count unchanged, and one of
+    /// at most 1024 fetches must then fail with DuckDB's "Interrupted". The bound absorbs chunks
+    /// DuckDB had already buffered; the fetch count is printed and never asserted.
+    ///
+    /// What this test does not pin, by reading only: a cancel that lands while a fetch is already
+    /// in flight is reached by the same flag, through DuckDB's per-chunk check (the reviewer's
+    /// diagnosis of 2026-12-03, item 2); a cancel inside the execute window without the first
+    /// interrupt is still ended by the re-interrupter, from its first turn, a latency difference
+    /// only; and an OS that refuses the re-interrupter's thread leaves the first interrupt alone
+    /// inside the window, which no test can force without a hook in the product.
+    ///
+    /// Mutations, each applied once, run as the module and reverted:
+    /// - M4: `cancel_inner`'s first interrupt deleted. Red at its drain bound by name, all 1024
+    ///   fetches returning `Some`; the module's other 16 tests stayed green.
+    /// - M3: the re-interrupter's spawn deleted. Green: this test never needs the re-interrupter.
+    #[test]
+    fn a_cancel_outside_the_execute_window_is_reached_by_the_first_interrupt_alone() {
+        use std::panic::{catch_unwind, AssertUnwindSafe};
+        let conn = duckdb::Connection::open_in_memory().unwrap();
+        let t = CancelToken::new();
+        t.attach(conn.interrupt_handle()).unwrap();
+        let mut stmt = conn
+            .prepare("SELECT i FROM range(0, 4000000000) t(i)")
+            .unwrap();
+        let mut arrow = match t.execute_guarded(|| stmt.stream_arrow([])) {
+            Guarded::Ok(arrow) => arrow,
+            Guarded::Err(e) => panic!("the stream must open: {e}"),
+            Guarded::Cancelled => panic!("the stream must open, not be cancelled"),
+        };
+        assert!(
+            matches!(catch_unwind(AssertUnwindSafe(|| arrow.next())), Ok(Some(_))),
+            "the stream must be live before the cancel"
+        );
+
+        let holders = Arc::strong_count(&t.inner);
+        t.cancel();
+        assert_eq!(
+            Arc::strong_count(&t.inner),
+            holders,
+            "a cancel outside the window must spawn no re-interrupter"
+        );
+
+        for fetches in 1..=1024 {
+            match catch_unwind(AssertUnwindSafe(|| arrow.next())) {
+                Ok(Some(_)) => {}
+                Ok(None) => panic!("the stream ended at fetch {fetches} with none failed"),
+                Err(payload) => {
+                    let detail = payload
+                        .downcast_ref::<&str>()
+                        .map(|s| (*s).to_string())
+                        .or_else(|| payload.downcast_ref::<String>().cloned())
+                        .unwrap_or_else(|| "no panic message".to_string());
+                    assert!(
+                        detail.contains("Interrupted"),
+                        "fetch {fetches} failed, but not with DuckDB's interrupt: {detail}"
+                    );
+                    println!(
+                        "a_cancel_outside_the_execute_window_is_reached_by_the_first_interrupt_alone: \
+                         fetch {fetches} failed with the interrupt"
+                    );
+                    return;
+                }
+            }
+        }
+        panic!("no fetch of 1024 failed after the cancel: the first interrupt reached nothing");
     }
 
     #[test]
@@ -597,6 +699,9 @@ mod tests {
         );
     }
 
+    /// Ends by a deadline: a watchdog on a second handle interrupts the query after
+    /// `TEST_LIVENESS_DEADLINE`, and the test then fails at `fired` by name. M3 (the
+    /// re-interrupter's spawn in `cancel_inner` deleted): red at `fired`, in a 60.11 s module run.
     #[test]
     fn the_re_interrupter_exits_when_the_execute_window_closes() {
         // T3 (F2 then F1): once the guard has returned, the thread `cancel_inner` spawned must
@@ -611,12 +716,34 @@ mod tests {
             .prepare("SELECT count(*) FROM range(0, 9223372036854775807) t(i) WHERE i % 7 = 0")
             .unwrap();
 
+        // The deadline, as `held()` waits: it fires only on a timeout and exits on a send or when
+        // the sender is dropped, so a green run leaves no thread waiting.
+        let (done_tx, done_rx) = channel::<()>();
+        let fired = Arc::new(AtomicBool::new(false));
+        let watchdog = {
+            let handle = conn.interrupt_handle();
+            let fired = Arc::clone(&fired);
+            std::thread::spawn(move || {
+                let waited = done_rx.recv_timeout(TEST_LIVENESS_DEADLINE);
+                if matches!(waited, Err(std::sync::mpsc::RecvTimeoutError::Timeout)) {
+                    fired.store(true, Ordering::SeqCst);
+                    handle.interrupt();
+                }
+            })
+        };
+
         let before = Arc::strong_count(&t.inner);
         let start = std::time::Instant::now();
         let outcome = t.execute_guarded(|| {
             t.cancel();
             stmt.query_arrow([])
         });
+        drop(done_tx);
+        watchdog.join().unwrap();
+        assert!(
+            !fired.load(Ordering::SeqCst),
+            "the re-interrupter must end the query before the liveness watchdog does"
+        );
         assert!(matches!(outcome, Guarded::Err(_)), "the query must end");
 
         until_live("the re-interrupter thread to exit", || {

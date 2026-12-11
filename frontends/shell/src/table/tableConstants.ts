@@ -23,8 +23,13 @@ export const TABLE_OVERSCAN_ROWS = 10;
  * columns, an Arrow IPC stream, so offsets, validity and framing count) over the batches tableSource has added. Milestone 4's
  * form, Amendment 7 item 5; ADR-010 rule 6; approved by the human on 2026-10-24
  * (state/directives/2026-10-24-sort-window-a-both-gates-pr-c-table-ceiling-approved-covering-case-open-a-to-f-kl-item-51-line-probe-branch.md, item 2).
- * 64 MiB, declared, not measured: 1,000 rows (TABLE_MAX_ROWS) x 32 columns (ATTRIBUTE_PROJECTION_MAX) x about 2 KiB a value
- * (67,108,864 / 32,000 = 2,097 bytes). The node table-max-attribute-bytes-measurement measures it, before any performance claim.
+ * 64 MiB, declared, not measured in the app: 1,000 rows (TABLE_MAX_ROWS) x 32 columns (ATTRIBUTE_PROJECTION_MAX) x about 2 KiB a value
+ * (67,108,864 / 32,000 = 2,097 bytes). That arithmetic is of the values alone; offsets, validity and framing count as well.
+ * The node table-max-attribute-bytes-measurement recorded, in the shell's vitest runner on synthetic batches
+ * (`tableCeilingMeasurement.test.ts`), how many rows of three declared datasets are added under the ceiling and the byte lengths
+ * of the buffers tableSource keeps for those rows, beside the counted sum; the figures are in the Results amendment of
+ * governance/forms/frontends/TABLE-MAX-ATTRIBUTE-BYTES-MEASUREMENT-PREREGISTRATION.md. They are not figures of the app's window, and
+ * no performance claim rests on them. A measurement in the app is a later node, before any performance claim.
  * At the ceiling the table stops adding rows and says so: a batch that would pass it is not added, the stream is cancelled, and
  * the stopped line shows the rows already added; no row is left out without that line.
  */

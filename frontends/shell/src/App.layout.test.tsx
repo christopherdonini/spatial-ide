@@ -11,7 +11,11 @@
  * Mocked at the boundaries `App` does not own, the same set `App.lateResult.test.tsx` mocks: the SKP
  * transport (`./skp/client`, `./skp/events`), the baseline stream manager, and the WebGL boundary
  * (`./canvas/WorkingCanvas`: deck.gl's real `Deck` needs a WebGL context jsdom does not provide). The
- * canvas stand-in counts its mounts and unmounts per dataset handle, which is what R1 and R6 read.
+ * canvas stand-in lists a dataset handle in `mounted` when its effect on the handle runs and in `unmounted`
+ * when that effect is cleaned up, so a new handle on a kept instance lists as a remount does; R1 reads both
+ * lists and R8 reads `unmounted`. It also records each instance's mount and unmount under a number taken
+ * by an effect that runs once per instance, which a new handle does not change; "the reopen remounts the
+ * canvas" reads that record.
  */
 
 import { act, forwardRef, useEffect, useImperativeHandle } from "react";
@@ -27,6 +31,8 @@ const mocks = vi.hoisted(() => ({
   canvas: {
     mounted: [] as string[],
     unmounted: [] as string[],
+    /** Each stand-in instance's mount and unmount, under the number its once-per-instance effect took ("the reopen remounts the canvas"). */
+    instances: [] as { instance: number; event: "mounted" | "unmounted" }[],
     fitCalls: 0,
     /** The stand-in's latest props, kept so a test can call the callbacks `App` passed (RF8, RF9). */
     props: null as import("./canvas/WorkingCanvas").WorkingCanvasProps | null,
@@ -139,6 +145,14 @@ vi.mock("./canvas/WorkingCanvas", () => {
         mocks.canvas.unmounted.push(props.dataset);
       };
     }, [props.dataset]);
+    // Once per instance: `[]` does not run again when a kept instance is handed a new `dataset`.
+    useEffect(() => {
+      const instance = mocks.canvas.instances.filter((entry) => entry.event === "mounted").length + 1;
+      mocks.canvas.instances.push({ instance, event: "mounted" });
+      return () => {
+        mocks.canvas.instances.push({ instance, event: "unmounted" });
+      };
+    }, []);
     useImperativeHandle(
       ref,
       () => ({
@@ -189,6 +203,7 @@ describe("App: the Map Studio frame, through the real App (milestone 1)", () => 
     mocks.refuseNextOpen = false;
     mocks.canvas.mounted = [];
     mocks.canvas.unmounted = [];
+    mocks.canvas.instances = [];
     mocks.canvas.fitCalls = 0;
     mocks.canvas.props = null;
     mocks.viewportRequests = 0;
@@ -319,6 +334,23 @@ describe("App: the Map Studio frame, through the real App (milestone 1)", () => 
     expect(handleB).not.toBe(handleA);
     expect(mocks.canvas.mounted).toEqual([handleA, handleB]);
     expect(mocks.canvas.unmounted).toEqual([handleA]);
+  });
+
+  // RECORDED MUTATION for "the reopen remounts the canvas": drop App's key on the canvas (App.tsx's
+  // `<WorkingCanvas>` element loses its `key={admitted.dataset}` line). Expected failure: the reopen
+  // hands the kept instance the new handle, so the record holds the first instance's mount alone.
+  // OBSERVED AT 18cda73ee21de390ad160d71e26191f3755c599b: FAILED -- "the first instance unmounts and a second mounts":
+  // AssertionError: the first instance unmounts and a second mounts: expected [ { instance: 1, event: 'mounted' } ]
+  // to deeply equal [ …(3) ].
+  // Reverted after observing; R1 passed under the same mutation.
+  it("the reopen remounts the canvas: a second open on another path unmounts the first instance and mounts a second one", async () => {
+    await open(PATH_A);
+    await open(PATH_B);
+    expect(mocks.canvas.instances, "the first instance unmounts and a second mounts").toEqual([
+      { instance: 1, event: "mounted" },
+      { instance: 1, event: "unmounted" },
+      { instance: 2, event: "mounted" },
+    ]);
   });
 
   // RECORDED MUTATION for "R2": render closed content as null (StudioLayout.tsx's section content div
