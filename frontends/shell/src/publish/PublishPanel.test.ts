@@ -426,6 +426,7 @@ describe("the rendered publish controls (MF3)", () => {
   });
 
   // RECORDED MUTATION: the panel's condition back to `filterActive` alone. Observed at ec847095ccbebcfc7ebdec78b23a572e00b219de: this test FAILED by name at its first `expect` (`expected ... not to contain 'publish-filter-scope-sentence'`). Reverted.
+  // This test renders no summary (`answer` is null), so it is about the panel's own echo, which shows under Current view alone. A summary shown under Whole dataset with a filter on carries the host's `WHOLE_FILE_FILTER_SENTENCE` (`publish.rs`), and the panel shows it.
   it("Whole dataset with a filter on shows no filter sentence (U12)", () => {
     const html = renderControls({ kind: "idle" }, { scope: "whole", filterActive: true });
     expect(html).not.toContain("publish-filter-scope-sentence");

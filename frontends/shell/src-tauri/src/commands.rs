@@ -402,7 +402,7 @@ pub async fn binding_publish_summary(
         .map_err(|e| format!("binding_publish_summary panicked: {e}"))
 }
 
-/// Opens the **native** Save picker on the host, given the calling window as its parent (no destination or path crosses from JS) and passes its
+/// Opens the **native** Save picker on the host, given the calling window as its parent (no destination or path crosses from JS; if a handle of the window cannot be had, as when the window has closed during this call, the plugin's `set_parent` keeps no parent and says nothing, and the picker opens unowned) and passes its
 /// answer, and only that, to `publish::run_export`, where every later step lives: the taken-name
 /// pre-check, the digest comparison, the pin, the grant minted for exactly the picked destination, and
 /// the boundary with the picker's approval. The accept of the picker is the approval; nothing is
@@ -675,7 +675,9 @@ mod tests {
         assert_eq!(after_stamp(lines[1]), "info a plain line, as before\n");
     }
 
+    /// A line-oriented text scan of this file's lines above its test module, as K-4 below: from the line that opens `binding_publish_export` to the next line that starts with `pub `, at least one line that does not start with `//` holds `.set_parent(`. It shows that the call is written. It does not show that the argument is the calling window, nor that the dialog gets an owner. The call's text inside a `/* */` block, in a string literal, or in a comment that follows code on its line still meets it.
     /// RECORDED MUTATION M-PARENT: the set_parent call removed. Predicted: this test fails by name.
+    /// RECORDED MUTATION M-PARENT-C: the set_parent call commented out with `//`. Predicted: this test fails by name.
     #[test]
     fn the_publish_export_save_picker_is_given_the_calling_window_as_its_parent() {
         let text = include_str!("commands.rs");
@@ -696,7 +698,9 @@ mod tests {
                 .position(|l| l.starts_with("pub "))
                 .unwrap_or(product.len() - start - 1);
         assert!(
-            product[start..end].iter().any(|l| l.contains(".set_parent(")),
+            product[start..end]
+                .iter()
+                .any(|l| !l.trim_start().starts_with("//") && l.contains(".set_parent(")),
             "binding_publish_export's body no longer calls .set_parent( on the Save picker"
         );
     }
