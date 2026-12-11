@@ -176,3 +176,9 @@ Assertions only: typed refusal codes, catalog names, event absence and coverage 
 6. **§7:** 95 of 160 lines over 4 files.
 7. **Gates:** gate-log 396 (architect, gate 1, PASS) and 397 (reviewer, gate 1, PASS). The reports are `state/consults/gates/2026-10-04-watch-grandparent-spawn-signal-gate1-architect.md` and `state/consults/gates/2026-10-04-watch-grandparent-spawn-signal-gate1-reviewer.md`.
 8. **PLAN:** done, with evidence `{pr: 173}` set in this commit.
+
+### Amendment 2 — 2026-12-11, a note read with `governance/forms/engine/SOURCE-WATCHER-PREREGISTRATION.md` Amendment 8 and `governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` (Amendment 1 item 14)
+
+Class 5, a scope narrowed on a ruling.
+
+1. §1 (i), for a `Change` only, is read with `governance/forms/engine/SOURCE-WATCHER-PREREGISTRATION.md` Amendment 8: the open is tried once more, and a `Change` in the second attempt refuses it. GS1 queues its `Change` on two arms. Nothing else changes.
