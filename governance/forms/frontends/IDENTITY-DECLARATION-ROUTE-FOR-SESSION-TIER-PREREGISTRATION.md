@@ -1661,3 +1661,97 @@ Read the last amendment first.
 5. **At the merge check** the advisor compares, byte for byte: Amendment 9 item 5's list, with D2 as ADV-2026-11-27-15 item 1 gives it (Amendment 12 item 2), and row AG4 and the liveness line's comment as ADV-2026-11-29-20 gives them (its item 5).
 
 Read the last amendment first.
+
+## Amendment 22 — 2026-12-10 — the custodian's: a declaration before code on a finding of the reviewer's confirming read, with no class: the identity form stays after a refused declaration (ADV-2026-12-10-16)
+
+*Written after both build gates of 50a6b0f50830ad44d533fed6d8acec914b11f45e and its closing amendment (Amendment 20), and before any code, test or mutation of item 3 exists. Nothing above is edited.*
+
+1. **The read.** An independent review of 2026-12-05 had no finding on this piece and three notes. The reviewer read them at 50a6b0f5 (`state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-confirming-read-of-the-platform-reviews-notes-at-50a6b0f5-reviewer.md`), as ADV-2026-12-05-40 items 3 to 5 ask: N-1 is a fault; N-2 and N-3 are true and nothing; F-1 and F-2 are two documentation findings of its own. The advisor ruled on them (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-16-identity-route-the-form-stays-after-a-refused-declaration-one-commit-then-main-in.md`).
+2. **N-1, as it is at 50a6b0f5.** A declaration made from the offer and refused with a code outside the identity and CRS families leaves the refusal with no form and no offer. §1's clause that the form is still there after a refused declaration, and §2 item 4 (e)'s clause on the identity family, were true for `engine.identity_unusable` only, the one code that S-4 pins. The two clauses stand and the code changes. The next closing amendment records this as class 2.
+3. **One worker commit,** in three files and nothing else:
+   - **The condition,** in the refused arm of `runAdmitPath` (`frontends/shell/src/admission/AdmissionPanel.tsx`): when the state before is an `opening` that holds `resume`, and the run's options carry a declaration, the prior family is the identity family. `nextFormFamily` and the line that gives a reopen no form are not changed. The list of candidates is not carried over: after such a refusal the form shows no list, says nothing of it, and keeps the free text.
+   - **The comment of the condition** says what it does and which code is the case. It does not say that anybody has seen such a refusal.
+   - **The two pairs of F-2,** in the same file, from item 5 of the ruling, byte for byte.
+   - **The two pairs of F-1,** in `KNOWN-LIMITATIONS.md` item 3, from item 4 of the ruling, byte for byte. The behaviour stays.
+   - **The test,** row S-5, in `frontends/shell/src/admission/AdmissionPanel.test.ts`.
+4. **Row S-5,** one new test through `runAdmitPath` with stub deps, as S-4 has them: a declaration from the offer that is refused with a code of no family keeps the identity form (name proposed). Each case is refused with `engine.query`. No sleep, retry, longer timeout or skip. S-4 is not changed and passes.
+
+   | Case | The run | Asserted |
+   |---|---|---|
+   | (i) | a declaration from the offer of a session-tier admission under a CRS assertion | `refused`; the identity family; the options hold the assertion and the declaration |
+   | (ii) | a plain open of the same file from that admission: `resume` is held, no declaration is carried | `refused`; no family |
+   | (iii) | the same declaration run from `idle`: no admission is held | `refused`; no family |
+
+   | Mutation, alone, then reverted | Predicted to fail |
+   |---|---|
+   | none: the test on the code of 50a6b0f5 (red first) | (i), at the family: null for identity |
+   | M-S5a, the whole condition removed | (i), at the family: null for identity |
+   | M-S5b, the declaration clause removed | (ii), at the family: identity for null; (i) passes |
+   | M-S5c, the `resume` clause removed | (iii), at the family: identity for null; (i) and (ii) pass |
+
+   - With M-S5c the condition is left with the `opening` state and the declaration, so (ii), which carries none, passes.
+   - Each is recorded as a dated line at the test. A mutation whose case does not fail goes to the advisor, and nothing is written to match it.
+5. **The figures for this commit:** product 14 lines added and 6 removed; test 90 added and none removed; `KNOWN-LIMITATIONS.md` 2 added and 2 removed. Over one of them the worker stops.
+6. **What is not shown.** No run of the real app shows a declaration refused with another code. The clause rests on S-4 and S-5, at the level of `runAdmitPath`.
+7. **Then,** by item 7 of the ruling: the worker merges main in. The reviewer reads both narrowly, with the host tests and the three mutations run, the new sentences of F-1 and the three comments clause by clause, and the posture in so many words at the new head. The architect does not read again. After it the turn goes on as Amendment 21 item 2 has it, with these lines in §7's count.
+
+Read the last amendment first.
+
+## Amendment 23 — 2026-12-10 — the custodian's: a declaration before code on the findings of the reviewer's narrow read, with no class: two pairs of comment words, and a 45th file (ADV-2026-12-10-19)
+
+*Written after the narrow read of abd8fd4d6a4e9188a3bd1b7b259cd4b528591b29 and before the commit of item 2 exists. Nothing above is edited.*
+
+1. **The read.** The commit of Amendment 22 (05da6e576b0ac54541b0b137c0e5d8809d8be248) and main merged in (abd8fd4d) hold (`state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-row-s-5-and-main-merged-in-narrow-read-reviewer.md`). It is the narrow read that Amendment 22 item 7 asks for. It has two findings, F-1 and F-2, both on comment words. The advisor ruled on them (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-19-identity-route-two-comment-pairs-a-45th-file-and-the-order-to-the-merge.md`).
+2. **One worker commit,** with two pairs and nothing else. The bytes are those of the findings in the read, which items 1 and 2 of the ruling accept as given.
+   - **F-1,** `frontends/shell/src/admission/AdmissionPanel.tsx`, the comment of the condition of Amendment 22 item 3: `engine.crs_assertion_conflict` gives no form, whatever came before.
+   - **F-2,** `frontends/shell/src/admission/formatRefusal.ts`, in `refusalGuidance`, the comment at the case for `engine.identity_ordinal_partitioned_unsupported`: a form already offered stays, and when that happens.
+3. **The 45th file.** `formatRefusal.ts` was not among the piece's 44. The comment is main's. The condition of Amendment 22 adds a second way to reach what it leaves out, so its correction goes with the piece (item 2 of the ruling, which also says how the advisor reads the human's rule of 2026-11-23 on files that held branches change).
+4. **What does not change:** no code line, no test and no text that the app shows. The commit changes comment lines only: one added and one removed in the first file, six added and one removed in the second.
+5. **`KNOWN-LIMITATIONS.md` item 3 stays** (item 3 of the ruling).
+6. **Then,** by item 4 of the ruling: no read follows the commit, and the advisor compares both pairs by script at the merge check. E-1's series runs once at that head. Then come the closing amendment with §7's count at that head, the pull request and the merge request.
+
+Read the last amendment first.
+
+## Amendment 24 — 2026-12-10 — the custodian's closing amendment at the branch's turn (ADV-2026-11-30-12 item 2; ADV-2026-12-10-19 item 4): references and hashes only
+
+*It adds to Amendment 20, the closing amendment of the build at 50a6b0f5, what came after it. Nothing above is edited.*
+
+1. **The head** is 2c8463b125036cf73cdcfac3a11926c904f81a57, on origin. Its first-parent commits after 50a6b0f5: 05da6e57 (Amendment 22); abd8fd4d, the merge of main at 7214196d941ade8e09ee20a83d48757ef88f271c, with no conflict and with the tree that git's own merge of its two parents gives; 2c8463b1, the words commit (Amendment 23).
+2. **The evidence** after Amendment 20's, each by path, the commit that filed it and its sha256:
+   1. `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-confirming-read-of-the-platform-reviews-notes-at-50a6b0f5-reviewer.md`, filed at 7214196d941ade8e09ee20a83d48757ef88f271c, sha256 88520e4ed594e48ca7a09e5ef621d935feb7ec7e20d5681afa440891d43228ea.
+   2. `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-row-s-5-and-main-merged-in-worker-report.md`, filed at c87c860a8310168ba8c56c6800840d1a5bede16b, sha256 07dd3e26f454ec6732bb6437ee7e6916bc7ccfbe4cef9ba13909bc7536c26b5a.
+   3. `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-row-s-5-and-main-merged-in-narrow-read-reviewer.md`, filed at c64200f3d894d24f0d3473fff6b22ad6e34e00d0, sha256 05ab6238f783297e279c8af29dcde77fce7e74021487331df903d3e1ce636b98.
+   4. `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-two-comment-pairs-worker-report.md`, filed at d05e51dd4809f3932bbbd119a6b2a4f40949359e, sha256 66cb0ae82e90af69bced064759e9e700f22bf5de74faf2081b6c9dad8c4fdee3.
+   5. `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-series-of-e-1-at-2c8463b1-tester-report.md`, filed at the commit that appends this amendment, sha256 fd52cc72878ab58dfc76b23fe02c64f5303bdc935f843e44b9a80166a1fb97d2.
+3. **The reads.** The narrow read of abd8fd4d (evidence 3) held and takes no row. No read follows the words commit, which changes comment lines only (ADV-2026-12-10-19 item 4).
+4. **E-1's series at 2c8463b1:** green. It ran once, with no warm-up, and exited 0: 12 of 12 steps passed, `DECLARE-SESSION'` among them (evidence 5).
+   - **Class 3.** Amendment 14 item 1 and Amendment 20 item 4 say that 13 steps passed at 7fa66a68. The suite has 12 steps, at 7fa66a68 and at 2c8463b1 alike, and the report that both cite lists 12 step lines, each PASS. The 13 is that report's miscount, copied into both. The result stands.
+5. **M-E1 was not run again.** Its observation was made at 7fa66a68 (Amendment 14) and stands: the suite's file, `frontends/shell/e2e/admission-remediation.mjs`, has the same bytes at 7fa66a68 and at 2c8463b1. From 7fa66a68 to 50a6b0f5 the change to `AdmissionPanel.tsx` is in comments only, and from 50a6b0f5 the narrow read finds the offer's code unchanged (evidence 3, section 5). `frontends/shell/e2e/lib.mjs`, which the suite imports from main, has changed since then, so item 4 is the suite's first run with it.
+6. **§7's count,** by its command at 2c8463b1 from main, with no subtraction: 1100 lines (918 added, 182 deleted) over 45 files. It is not 1048, because row S-5, the condition of Amendment 22 and the words of Amendment 23 came after that figure. §7's line is not edited; the excess is class 8, as in Amendment 20 item 8.
+7. **The line owed** (Amendment 21 item 3). Amendment 5 item 12 bounds its own share at 240 lines over its 12 files. By Amendment 20's table those files hold 488 lines. The count cannot part that amendment's lines from the earlier ones, so it is not known whether the bound held.
+8. **Class 2** (Amendment 22 item 2). At 50a6b0f5 two clauses, §1's on the form after a refused declaration and §2 item 4 (e)'s on the identity family, were true for `engine.identity_unusable` only. The code changed at 05da6e57, and the clauses stand. Besides that condition, the test row S-5, comments and `KNOWN-LIMITATIONS.md` item 3, nothing of the piece changed after Amendment 20.
+9. **Not shown:** no run of the real app shows a declaration refused with another code (Amendment 22 item 6). Part AG of `MANUAL-WALKTHROUGH.md` and rows I4 and I8 wait for a sitting.
+10. **The posture at abd8fd4d:** the narrow read says "changes nothing" for (a), (b) and (c) (evidence 3, section 7). The words commit changes comments only.
+11. **The push runs at 2c8463b1:** Ported notices, run 48533370964; Product CI — shell, run 48533371054; both success.
+12. **Next:** the pull request, then the merge request. The advisor compares, byte for byte, Amendment 21 item 5's list and the two pairs of Amendment 23.
+
+Read the last amendment first.
+
+## Amendment 25 — 2026-12-10 — the custodian's: both build gates' addenda, and three version literals in a test (ADV-2026-12-10-23 item 3; ADV-2026-12-10-24): references only
+
+*Written after both addenda were filed and after the commit below. Nothing above is edited.*
+
+1. **Why the addenda.** Commit 05da6e57 changes what the code does and came after the last gate verdicts, rows 933 and 934 at 7fa66a68. Each build gate therefore gave a verdict at 2c8463b125036cf73cdcfac3a11926c904f81a57 on the piece's own change since then (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-23-identity-route-both-build-gates-give-a-verdict-at-the-head-before-the-merge-request.md`).
+2. **The architect:** PASS WITH NOTES, gate-log row 1056, `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-build-gate-addendum-at-2c8463b1-architect.md`, sha256 6dac9c5a68f7e162083a0c6dfd8c514556b0a65d1e2e7dfab737547424496b1c.
+3. **The reviewer:** PASS WITH NOTES, gate-log row 1057, `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-build-gate-addendum-at-2c8463b1-reviewer.md`, sha256 cf01feb0cb4dc0eef4a136a7f24cb03b9452981fe7f15442b0ddc08fb7cc8afd.
+4. **The posture.** Each says for the piece at 2c8463b1 against main that it changes nothing in (a) the security model of `docs/09_Security_and_Privacy.md`, (b) how the data plane admits a consumer, and (c) what the page may call.
+5. **The finding.** The reviewer's report has one, Documentation: three request literals in `frontends/shell/src/admission/RefusalBlock.test.tsx` named the old protocol version. It is fixed before the merge (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-24-identity-route-the-three-version-literals-in-a-test-are-fixed-before-the-merge.md`, item 1).
+6. **The commit:** 38beb7b38c9065d3fb2779a403226c7610a15858, the pair of that ruling's item 2 three times in that one file, checked by script.
+7. **The worker's runs:** the typecheck and the whole of that test file, each exit 0, before the commit; the test's recorded mutation once at the new head, which failed at the assertion on the `open_dataset` row, as recorded, and was reverted. The report: `state/consults/gates/2026-12-10-identity-declaration-route-for-session-tier-three-version-literals-worker-report.md`, sha256 5dbf12ea8ead182f341f5e3bc47c129a5ef808bc98a40bd5befd5a86b077fe76.
+8. **CI at 38beb7b3:** all 14 checks ended in success.
+9. **What stands from 2c8463b1:** the two addendum verdicts and the series of E-1, under section 22 of `governance/AUTONOMY.md`, on the check of ADV-2026-12-10-24 item 3. The advisor makes that check at the merge check.
+10. **§7's count at 38beb7b3,** by its command from main, with no subtraction: 1106 lines (921 added, 185 deleted) over 45 files. The excess over §7 is class 8, as in Amendment 24 item 6.
+11. **Amendment 24 items 3 and 12** were written before these steps. The narrow read of abd8fd4d stays as filed, with no row.
+12. **Next:** the pull request out of draft, then the merge request at 38beb7b3.
+
+Read the last amendment first.

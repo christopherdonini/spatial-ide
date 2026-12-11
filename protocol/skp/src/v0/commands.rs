@@ -235,8 +235,8 @@ pub struct IdentityInfo {
     ///
     /// It is the engine's list, from the same function and in the same order as
     /// `engine.identity_unusable`'s `candidate_columns` field: schema order, unranked,
-    /// unpreselected. It names what may be declared and is never a declaration or a
-    /// recommendation.
+    /// unpreselected. On an open made by `set_aside_file_id` the file's own `id` column is left
+    /// out of it. It names what may be declared and is never a declaration or a recommendation.
     pub candidate_columns: Option<Vec<String>>,
     /// **`skp/0.16`** (ADR-016, Amendment 3): the column the caller chose to set aside, `Some("id")`
     /// exactly on a session-tier open made by that choice (`open_dataset`'s `set_aside_file_id`) and

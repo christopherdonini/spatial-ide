@@ -75,7 +75,8 @@ fn projects_of(app: &tauri::AppHandle) -> Option<Arc<Projects>> {
 /// runtime, before the kernel's `begin_open`; a `cancel` of its key ends that wait with the
 /// kernel's cancelled refusal. After the host's open, `Pages::settle` notes the returned name on the
 /// page the open began under: a name returned after its page ended is closed by a late close, and
-/// the pool poll starts only for a name of the current page.
+/// the pool poll starts only for a name noted on the current page. If that page's end has already
+/// run when the poll starts, the poll ends at its first tick, which finds no such dataset.
 #[cfg_attr(
     not(any(debug_assertions, feature = "measure-build")),
     allow(unused_variables)
@@ -230,9 +231,11 @@ pub async fn save_project(
 
 /// **Runs on `spawn_blocking`**, as `save_project` does: the reopen reads and writes files, opens
 /// the data, and can wait on the mutex in [`Projects`] that a save or a release holds. On `opened`
-/// it starts the pool-lease poll as `open_dataset` does, under the same `cfg`, and for a name of
-/// the current page only. It passes the page gate after the `Projects` check and before the
-/// reopen, and notes the open on its page, as `open_dataset` does (ADR-037).
+/// it starts the pool-lease poll as `open_dataset` does, under the same `cfg`, when `Pages::settle`
+/// has noted the name on the current page. If that page's end has already run when the poll starts,
+/// the poll ends at its first tick, which finds no such dataset. The command passes the page gate
+/// after the `Projects` check and before the reopen, and notes the open on its page, as
+/// `open_dataset` does (ADR-037).
 #[cfg_attr(
     not(any(debug_assertions, feature = "measure-build")),
     allow(unused_variables)

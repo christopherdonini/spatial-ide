@@ -614,3 +614,29 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 8 — 2026-12-10 — the custodian's, post-result: main with PR 365 merged in, its narrow read, the route that §0 (Reach) missed, and the checks at the head
+
+*Written after the piece's outcomes were seen. Nothing above is edited.*
+
+1. **The merge of main** (Amendment 4 item 4; Amendment 6 item 2). PR 365 is in main as 8d9a91634e0df6961277854239663838f47fc20b. That commit came into the branch by the merge commit 8cc3f984febb7d562eca5c1a1f108da5f0ad1b63, with no conflict (`state/consults/2026-12-10-partitioned-ordinal-refusal-opens-the-identity-form-main-in-at-8d9a9163-worker-report.md`).
+2. **Its narrow read:** the reviewer, HOLDS WITH NOTES (`state/consults/gates/2026-12-10-partitioned-ordinal-refusal-opens-the-identity-form-main-in-at-8cc3f984-narrow-read-reviewer.md`, gate-log row 1051). The tree is the one git makes, the changed lines of the piece are the gated ones, and item 20 of `KNOWN-LIMITATIONS.md` is unchanged by the merge. Its posture sentences are each: changes nothing.
+3. **§0 (Reach) is not true for one kind of project** (M-1 and M-2 of that read; ADV-2026-12-10-06, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-06-pr-366-an-ordinary-route-reaches-the-refusal-the-comment-changed-open-3-stands-on-its-second-reason.md`). It says that a reopen refuses a data path that is not a regular file before any open, and that the shell reaches this refusal only through the dev-only hook or from another client. For a project whose data is found by the path this machine recorded, neither holds. The route:
+   1. A project is saved with its data outside the project folder, so its file carries no relative path and this machine records the path of the data.
+   2. Later a folder stands at that path, for example because a tool rewrote the file as a folder of parts.
+   3. The user opens the project. `data_at` in `kernel/src/project/mod.rs` answers not-found only for a missing path; anything else goes to the open.
+   4. `partitioned_source_detail` in `engine/src/dataset.rs` refuses the folder with the code of this piece.
+
+   The route rests on reading. Nobody has run it.
+4. **What rested on that sentence:**
+   - **The source comment of §2.2:** changed at 1176766f94b84bc626a70da8d66c970b801a6fe4 to the words of the reviewer (ADV-2026-12-10-06 item 2), a comment-only commit (`state/consults/2026-12-10-partitioned-ordinal-refusal-opens-the-identity-form-the-comment-of-m-1-worker-report.md`). By script it is the pair of the filed read and nothing else, so it needs no further read.
+   - **OPEN-3 (a), and no sight step for D2:** both stand, on the second reason alone (ADV-2026-12-10-06 item 3): K1 tests the seam from the real shape. ADV-2026-12-10-06 item 1 corrects the first reason in items 3 and 7 of ADV-2026-11-23-27 (`state/directives/2026-11-23-advisor-ruling-adv-2026-11-23-27-the-partitioned-refusal-open-1-to-3-a-the-adr-016-note-in-the-identity-pr-d1-to-d3-worded.md`).
+   - **The last clause of "May not claim" in §1:** the piece still claims no ordinary use beyond this one route, which the comment names.
+5. **Not in this piece** (ADV-2026-12-10-06 item 5): on this route the app offers no choice of the file, and the line beside the refusal speaks of claims. Both predate the piece. The proposed node `reopen-at-a-recorded-path-that-is-a-folder-offers-the-file` holds them, with a kernel test and an operator row.
+6. **The size:** against main 8d9a9163, 5 files, 167 lines added and 27 removed, 194 of the ceiling of 200.
+7. **The checks at the head 1176766f94b84bc626a70da8d66c970b801a6fe4** (gh, read by script): 14 checks with success, in 9 runs: Product CI — shell 48463739236; Ported notices 48463739315; Product CI — Rust workspace 48463746658; DCO sign-off 48463746674; Governance CI — plan, queue, site 48463746687; Rust fmt 48463746726; Product CI — shell 48463746751; Ported notices 48463746761; Exposure scan 48463746844.
+8. **The merge** is by a merge commit, not a squash (Amendment 3 item 8).
+
+Read the last amendment first.
+
+Nothing above is edited.

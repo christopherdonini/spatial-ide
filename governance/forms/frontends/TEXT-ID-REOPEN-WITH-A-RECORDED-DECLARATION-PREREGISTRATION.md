@@ -751,3 +751,74 @@ New:
    - The shared fixtures were unchanged. The fixture `text-id-no-integer-refused.parquet` is the one text-id's series placed there (text-id Amendment 21), and this piece's generator is unchanged from text-id's head.
 2. **Departures,** by the report: an early in-progress hand-back, and waits of its own in a loop. Neither ran anything heavy.
 3. **Next:** each gate's run part, reading the merge, the correction (Amendment 10) and this run. The piece stays a draft until text-id is on main.
+
+## Amendment 12 — 2026-12-03 — the custodian's: the architect's run part at f7770e1a, PASS WITH NOTES
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** at f7770e1aa225b7902ea56a77c0d0dbd8321fb942 gave PASS WITH NOTES, the gate log's row for this node, architect, attempt 2. Its report is filed at `state/consults/gates/2026-12-03-text-id-reopen-with-a-recorded-declaration-build-gate-architect-run-part.md`.
+   - The correction settles, and the merge changes nothing the run shows.
+   - E-R1 bears out §4 and §5, and M-RD8 fails at step (5) as the step's comment and §4 say (Amendment 11).
+   - The posture (ADV-2026-11-29-06): (a) docs/09, (b) ADR-019 and ADR-020 and (c) what the page may call change nothing, for the piece and for the merge and the correction.
+2. **D1 and D2** (Documentation; test text in `admission-remediation.mjs`; the report's section 6) are the worker's words, applied with no re-gate. They are held for the reviewer's run part, so that one correction commit carries both gates' words. The pull request's body lists them.
+3. **N1,** a harness timing case in the wait (the report's section 3), is named and not blocking. Nothing is owed.
+4. **A later merge of text-id's head** is read for what the report's section 4 lists. If a line E-R1 executes, or a product file it crosses, changes, E-R1 runs again at the port.
+5. **The gate log.** No gate of this node had a row before this one, the two form gates (Amendments 2 and 3) among them. The row is attempt 2 because the architect's form gate was attempt 1. Nothing is added for the earlier gates here; it goes to the advisor in the daily batch.
+6. **Next:** the reviewer's run part, dispatched as logged at 2026-12-03T06:13:56Z. Then one correction commit with both gates' words. The piece stays a draft until text-id is on main.
+
+## Amendment 13 — 2026-12-03 — the custodian's: the gate log's rows for the two form gates, entered late (ADV-2026-12-03-03 item 4)
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-12-03-03 item 4, filed at `state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-03-the-recovery-offers-three-things-no-draft-for-the-human-c1s-two-form-gate-rows-entered-late.md`.
+2. **The two rows,** appended at the gate log's end in this commit, each with the gate's own date (2026-11-27), its verdict, its report's path and the words that it was entered late:
+   - row 959: the architect's form gate (Amendment 2), attempt 1;
+   - row 960: the reviewer's form gate (Amendment 3), attempt 1.
+3. **The rows that stand.** Row 958, the architect's run part, keeps its attempt 2 as filed (Amendment 12 item 5). The reviewer's run part, when it is filed, is the reviewer's attempt 2.
+4. **The gap.** The two rows were missing from the form gates' filing on 2026-11-27 (f39536be and e324ba36) to this commit.
+5. **Next:** the reviewer's run part (Amendment 12 item 6).
+
+## Amendment 14 — 2026-12-03 — the custodian's: the reviewer's run part at f7770e1a, PASS WITH NOTES
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's run part** at f7770e1aa225b7902ea56a77c0d0dbd8321fb942 gave PASS WITH NOTES, the gate log's row 961, reviewer, attempt 2 (Amendment 13 item 3). Its report is filed at `state/consults/gates/2026-12-03-text-id-reopen-with-a-recorded-declaration-build-gate-reviewer-run-part.md`.
+   - The correction and the merge hold against ADV-2026-11-27-31. The read parts' findings are settled or routed by ruling.
+   - M-RD1 to M-RD7 stand, and M-RD8 is red at its assertion. E-R1 bears out §4 and §5.
+   - The count equals Amendment 10 item 4's. CI at the head is green.
+   - The posture (ADV-2026-11-29-06): (a) docs/09, (b) ADR-019 and ADR-020 and (c) what the page may call change nothing.
+2. **O-1, outside this piece.** The engine's unchanged test `an_in_flight_query_is_interrupted_not_merely_flagged` failed once (the report's section 9) and passed on the next run and in CI. It is the finding of the node engine-cancel-test-interrupt-reaches-prepare (ADV-2026-11-30-05 item 2), and this commit adds the case to that node's summary. No new node.
+3. **The timing case at step (4).** Both gates name it, not blocking: the architect's N1 (Amendment 12 item 3), and the reviewer's, named for the step's source comment with no words (its Documentation: none). No words are applied for it.
+4. **D1 and D2** (Amendment 12 item 2) are the only words for the branch. D1 changes the step's return string, a code line. In place of Amendment 12 item 6's correction commit now, one worker commit applies them with the later merge of text-id's head, so that the narrow read of that merge reads them too (Amendment 12 item 4). The pull request's body lists them.
+5. **Next:** the piece stays a draft until text-id is on main. Then the merge of text-id's head with D1 and D2, the reviewer's narrow read, the closing amendment and the merge request.
+
+## Amendment 15 — 2026-12-10 — the custodian's: text-id's head merged in before text-id's merge, and the correction pairs, before their code (ADV-2026-12-10-32)
+
+*References only. Nothing above is edited. The ruling is filed at `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-32-pr-369-the-correction-pairs-stand-x1-in-c1-text-ids-head-merged-in-now-on-four-conditions.md`; the confirming read at `state/consults/gates/2026-12-10-text-id-reopen-with-a-recorded-declaration-confirming-read-of-the-platform-review-at-f7770e1a-reviewer.md`.*
+
+1. **A departure from Amendment 14 item 5, with its reason.** Item 5 says that text-id's head is merged in once text-id is on main. By the ruling's item 7, text-id's head 13ef1a778b8b496f4624cf1d09a6dbd6560ac9bb is merged in now, before text-id's merge. The reason: this piece is to be ready to merge directly behind text-id (ADV-2026-11-27-22 item 4). The four conditions of the ruling's item 7 hold for this piece.
+2. **Two commits.**
+   - The merge commit holds git's merge and one resolution, and nothing else. `frontends/shell/e2e/README.md` is text-id's file byte for byte, then this piece's section as f7770e1aa225b7902ea56a77c0d0dbd8321fb942 has it.
+   - The correction commit follows and holds these pairs, and nothing else: D1 and D2 (Amendment 12 item 2); S1 to S5, R1 to R3, V1, V2, W1 and W3, as the read's section 6 gives them; W2 with the New of the ruling's item 5; W4, W5 and W6, the ruling's item 5; X1, the ruling's item 6. S1 to S5 go in with R1 to R3, or none of them does. The pairs are in `ref/pairs2.json` in the worker's folder, 8784 bytes, sha256 ad62030373df7f15aac29ff40a8d8d471e380539960bfc6a1c28ebf5fbbe6f25, checked against the read and the ruling by script.
+   - X1 is a line outside the read's leads, in a step that is not this piece's (`CONFLICT′`), in a file of this piece's list (`frontends/shell/e2e/admission-remediation.mjs`).
+3. **If text-id's head moves** after this merge, this piece takes the new head in, and which reads and runs are made again goes to the advisor first. After text-id is on main, this piece takes main in by git alone. The custodian shows by script that the tree then differs from the head of the runs in record files alone.
+4. **Before the push** the worker runs the typecheck, the whole vitest suite, and the engine's, the kernel's and the protocol's tests, the conformance rows among them. For V2 it runs the whole of `frontends/shell/src/admission/RefusalBlock.test.tsx` and its recorded mutation once (ADV-2026-12-10-24 item 3). A red run stops the worker and goes to the advisor.
+5. **Declared before the run** (the ruling's item 10). At the corrected head, by a tester at the port:
+   - E-R1, the whole admission suite once: every step green.
+   - M-RD8, the suite under the step's own mutation: `TEXTID-C1` fails at its step (5), with the choice offered, and the steps before it pass.
+   A step that fails or passes otherwise stops the tester and goes to the advisor.
+6. **After the run:** the reviewer's narrow read of both commits on the seven points of the ruling's item 9; then the reviewer's addendum on the changed step, with the tester's report, and one row in the gate log (item 11). No new full gate. The architect gives an addendum only in the case of the ruling's item 9, last bullet, and that goes to the advisor first.
+7. **The closing amendment** names L-1 (settled by the merge), L-2, L-3 and L-4 as read and left, with the read's reasons; step (3)'s wait as read and left; X1; and both commits. F-3 stays a lead for the docs lane.
+
+## Amendment 16 — 2026-12-10 — the custodian's: the closing amendment (ADV-2026-12-10-32 item 12, ADV-2026-12-10-38, ADV-2026-12-10-40 item 5)
+
+*References only. Nothing above is edited. Written after the outcomes.*
+
+1. **Both commits** (Amendment 15 item 2). The merge commit dd365f325658a76f31d68ed5b8685746dd820501, with parents f7770e1aa225b7902ea56a77c0d0dbd8321fb942 and 13ef1a778b8b496f4624cf1d09a6dbd6560ac9bb: git's merge and the one resolution of `frontends/shell/e2e/README.md`. The correction commit 8fc701bda6c60594a32f3ae8de563b89635d6185, on it: D1, D2, S1 to S5, R1 to R3, V1, V2, W1 to W6 and X1. The reviewer's narrow read of both holds: `state/consults/gates/2026-12-10-text-id-reopen-with-a-recorded-declaration-text-id-in-and-the-corrections-narrow-read-reviewer.md`, gate-log row 1060.
+2. **X1** stands in `stepConflict`: a line outside the confirming read's leads, in a step that is not this piece's, in a file of its list (ADV-2026-12-10-32 item 6).
+3. **The confirming read's leads** (`state/consults/gates/2026-12-10-text-id-reopen-with-a-recorded-declaration-confirming-read-of-the-platform-review-at-f7770e1a-reviewer.md`), each with the read's reason. L-1: a fault of words in a source comment, settled by the merge. L-2, read and left: a gap already declared (Amendment 12 item 4, Amendment 14 items 4 and 5, ADV-2026-12-05-40 item 6). L-3, read and left: a gap already declared (S-R2's comment, Amendment 9 item 5); its fixture text is not changed (ADV-2026-12-10-32 item 13). L-4, read and left: Amendment 2 item 2 replaced that line of §4 before the code. F-3 stays a lead for the docs lane.
+4. **Step (3)'s wait** is read and left (ADV-2026-12-10-32 item 1). The timing case of step (4) (Amendment 14 item 3) closes at the merge of text-id's head, as ADV-2026-12-05-40 item 6 has it: at 8fc701bd step (4) waits for the close of the control's own open, and E-R1 ran at that head.
+5. **The runs at 8fc701bd,** as item 5 of Amendment 15 declared them. E-R1: every step green, 14 of 14 (`state/consults/gates/2026-12-10-text-id-reopen-with-a-recorded-declaration-e-r1-and-m-rd8-at-8fc701bd-tester-report.md`). M-RD8: `TEXTID-C1` failed at its step (5) with the declared line, and the other 13 steps passed (`state/consults/gates/2026-12-10-text-id-reopen-with-a-recorded-declaration-m-rd8-at-8fc701bd-tester-report.md`, under `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-40-pr-369-m-rd8-run-alone-once-at-8fc701bd-the-process-check-narrowed.md`). The departure (ADV-2026-12-10-40 item 5): in the first part, after E-R1's log was final, the mutation was applied for about eight seconds in the same call as a re-check and reverted, with no launch.
+6. **The exe,** in the words of the reviewer's addendum, its finding 1, verbatim: The suite's launch did not rebuild the exe: its sha256 fd730e9b…7f78e, size and time were the same at 22:46:33Z, 22:48:45Z and 22:50:48Z (the custodian's ref file, er-03-recheck.txt, er-09-after.txt). The suite log holds no app output, which the launch writes to e2e/out/app.log.
+7. **The narrow read's Documentation finding** (ADV-2026-12-10-38), in the reviewer's words, verbatim: Amendment 15 item 6, corrected: the narrow read of both commits came before the run, as the ruling's items 9 and 10 order it; the addendum of item 11 follows the run.
+8. **The reviewer's addendum:** `state/consults/gates/2026-12-11-text-id-reopen-with-a-recorded-declaration-changed-step-addendum-at-8fc701bd-reviewer.md`, gate-log row 1062, PASS WITH NOTES. The tree it read is the head's; the step as corrected asserts all that the step of f7770e1a asserted; E-R1 and M-RD8 bear out §4 and §5.

@@ -1198,3 +1198,236 @@ Nothing above is edited.
    - The closing amendment's §7 record: both ask the file overrun as class 8. The reviewer adds the line count and the merge's 11 lines; the architect adds D2's two ranges.
 3. **A record correction.** The gate log's row for this node, architect, attempt 4, names this piece "(PR 364)", and so do the ledger's entries 1201h to 1201j. That is wrong. PR 364 is `cut/large-utf8-and-utf8-view-attribute-columns`, one of the bases §8 names. This piece has no PR of its own, and both run parts read its CI from the branch's push runs (ADV-2026-11-28-10 item 1).
 4. **Next:** both run parts' findings go to the advisor together, as a question needing a ruling, before any correction.
+
+---
+## Amendment 25 — 2026-12-01 — the custodian's: ADV-2026-12-01-02: `TEXTID'` is corrected; the two corrected reads, (b)'s wait as class 9, and the route
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-12-01-02, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-02-text-id-step-corrected-with-the-reviewers-words-each-check-red-under-a-mutation-the-closing-count.md`. The step is corrected, and its claims are not reduced (item 2).
+2. **The two corrected reads** (item 3). They are the advisor's approval of the changed assertions under ADV-2026-11-27-31 item 2:
+   - (a): once the refusal's form is on the page, no `.identity-declaration-candidate` under `.admission-panel`, and a `.identity-declaration-form` under `.admission-panel`. The wait for the form has a harness bound and fails the step by name.
+   - (d): once the reopen's refusal is rendered with the choice's button present, no `.identity-declaration-form` under `.admission-panel`.
+3. **(b)'s wait, class 9 on this ruling** (item 4; the reviewer's E-2): after the click, the step waits for the close of (d)'s open, a new `close_dataset` row at `ok`, read as (d)'s wait reads it. Only then does it read the summary.
+4. **The route** (items 4 to 7):
+   - One correction commit on 00159bd8: the step, its doc comment in the worker's words, and D-R1 in the architect's words. `node --check` and the suites that start no app are green at the new head.
+   - Then the reviewer's narrow read, alone. It names one mutation of one line under which the new (a) check is red at its own line.
+   - Then one series at the port, four runs of `admission-remediation`: E-1 whole; M-25; the architect's mutation for (d); the narrow read's for (a). A mutation run in which the named check is not red comes to the advisor before anything further runs.
+   - Then each gate's short second run part. D-R2 goes in after the series, in a words-only commit.
+   - The closing amendment carries D-R3 and D-1: 2,715 lines against 2,150 and 85 files against 84, class 8, with the route's merge's 11 lines not counted and this ruling's commits counted.
+5. **The port** (item 8): text-id's four runs come ahead of the recovery offer's series. C1 (PR 369) takes the corrected head in at its turn (item 9).
+6. **Next:** the correction worker.
+
+---
+## Amendment 26 — 2026-12-01 — the custodian's: the correction commit at 8acd4015; the reviewer's narrow read next, alone
+
+*References only. Nothing above is edited.*
+
+1. **The correction commit** is 8acd4015624bd32d2c58f652795d22e09039427e, over 00159bd8, under ADV-2026-12-01-02 items 3, 4 and 7. It changes one file, `frontends/shell/e2e/admission-remediation.mjs`, 27 lines in and 10 out, by git. The worker's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-correction-at-8acd4015-worker-report.md`.
+2. **Its checks,** by the worker: `node --check` of the file, `npm run verify` and `verify-cites` each exited 0. CI at the head, by its push runs: Ported notices (push) 46582392523, Product CI — shell (push) 46582392350, all successful.
+3. **D-R1,** by the custodian's byte check: the architect's New text is in the file once, and its Old text is not.
+4. **The worker's departures,** from its report: it made the edits with one node script, not Edit calls; one wait command was refused by a hook and did not run; and its report leaves out the whole diff that its brief asked for. Its line numbers and its Old and New sentences are in the report.
+5. **Next:** the reviewer's narrow read of the commit, alone (item 4). It names the mutation for (a) and the exact line for the architect's (d). Then the four runs at the port (item 5).
+
+---
+## Amendment 27 — 2026-12-01 — the custodian's: the narrow read of 8acd4015 held; the four runs started; E-N1 asked
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** (ADV-2026-12-01-02 item 4) is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-correction-at-8acd4015-reviewer-narrow-read.md`. It held. (a), (d) and (b) each meet item 3, no assertion is removed or loosened, and D-R1 is byte-equal. Its posture answers are `changes nothing` for all three.
+2. **The mutations it names,** each one line of `AdmissionPanel.tsx`: for (a), its line 712, showing the form-present half; for (d), the architect's, its line 393. The other half is shown live by `MAP'` and `DECLARE-SESSION'`. The custodian copied each Old and New from the read by bytes into D:/wt-data/textid/mut-1201, with M-25's, and checked each Old once and each New absent at 8acd4015:
+   - Ma-old.txt 47 bytes, sha256 3f70c5a0c81454ae964585b5ef1b86ecb00b31476c0146123398ceada6b97c31;
+   - Ma-new.txt 131 bytes, sha256 189f7164a3cab85266c817636c8e1d54f53b183f0f586ff4254229a18272be8c;
+   - Md-old.txt 108 bytes, sha256 d49d8f5116c105df1b437dc9976053afc72bfb6652fdf117b70d987ff1e465ff;
+   - Md-new.txt 70 bytes, sha256 4d175830310903a47d07a155bb026b0bbb5d7a691ee1819f03fc7523a72184a8;
+   - M25-old.txt 23 bytes, sha256 fa8f2e63facabab660a69103aca6edacaaebe9217bfc9d4c0191445837f1fbc2;
+   - M25-new.txt 32 bytes, sha256 8c0167c212663bf4b6fae6928697df824744a7de724376c1b1563f7f43c4540d;
+3. **The four runs** (item 5) started at the port at 2026-12-01T05:44:16Z (the hold note): E-1, M-25, M-d and M-a, at 8acd4015. A run that ends otherwise than named stops the series and goes to the advisor.
+4. **E-N1** (Evidence, not blocking): (b) reads its known close rows without the helper's wait for the Console to expand. It went to the advisor as a question, with the custodian's recommendation to close it after the series, since the mutation runs fail before (b).
+5. **Next:** the series' report; then each gate's short second run part (item 6).
+
+---
+## Amendment 28 — 2026-12-01 — the custodian's: the four runs ended as named; ADV-2026-12-01-03: E-N1 closed by one commit, and the route
+
+*References only. Nothing above is edited.*
+
+1. **The four runs** at 8acd4015 (ADV-2026-12-01-02 item 5): the tester's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-series-2-at-8acd4015-tester-report.md`, and its first line is the series' line. Each run ended as named. E-1 was green, with `TEXTID'` passing. In M-25, M-d and M-a, `TEXTID'` failed at its own line, and no step before it failed. The worktree was clean after each.
+2. **The ruling** is ADV-2026-12-01-03, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-03-text-id-e-n1-closed-after-the-four-runs-b-waits-for-the-console-recovery-f3-to-the-s3-node.md`. E-N1 holds, and it is closed after the four runs (items 2 and 3). The changed assertion it approves is in its item 4. The commit changes only lines that run when `choose` waits for a close.
+3. **The route** (item 5): one commit, test code only, with one line of the custodian's in the next amendment. Then the reviewer's narrow read of it, alone, and E-1 once more, whole, at the new head, at the port. Then each gate's second run part, naming the head of each run, and D-R2's words commit.
+4. **Next:** the correction worker.
+
+---
+## Amendment 29 — 2026-12-01 — the custodian's: E-N1's commit 4fa563aa
+
+*References only. Nothing above is edited.*
+
+1. **The commit** (ADV-2026-12-01-03 item 5, the custodian's line): 4fa563aa4d3131813de5146d8e8a784a05f151c1, over 8acd4015, test code only, one file, 10 lines in and none out. Its worker's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-e-n1-commit-4fa563aa-worker-report.md`, with the push runs at the head as they stood when it was filed.
+2. **Next:** the reviewer's narrow read of it, alone, dispatched as logged at 2026-12-01T06:21:59Z (the hold note). Then E-1 once more at the new head, at the port, at the next boundary between two suites of the recovery offer's series.
+
+---
+## Amendment 30 — 2026-12-01 — the custodian's: the narrow read of 4fa563aa held; E-1 at the new head waits for the port
+
+*References only. Nothing above is edited.*
+
+1. **The narrow read** (ADV-2026-12-01-03 item 5) is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-e-n1-commit-4fa563aa-reviewer-narrow-read.md`. It held. It says the commit keeps within item 4, and that the three mutation runs at 8acd4015 stand for the new head. Its posture answers are `changes nothing` for all three. It names no finding. On the guard line, the read's item 1 is the record: (a) and (d) evaluate it, to false, with no effect.
+2. **E-1 at 4fa563aa4d3131813de5146d8e8a784a05f151c1** (item 5): the custodian made the port's pause file as logged at 2026-12-01T06:42:43Z, and a tester was dispatched as logged at 2026-12-01T06:44:08Z (the hold note). It starts once the recovery offer's tester has paused at a boundary between two suites.
+3. **Next:** each gate's second run part (ADV-2026-12-01-02 item 6), reading the four runs at 8acd4015 and the new one, each with its head; then D-R2's words commit.
+
+---
+## Amendment 31 — 2026-12-01 — the custodian's: E-1 at 4fa563aa ended as named
+
+*References only. Nothing above is edited.*
+
+1. **E-1 at 4fa563aa4d3131813de5146d8e8a784a05f151c1** (ADV-2026-12-01-03 item 5) ended as named: `admission-remediation` 12 of 12 green, `TEXTID'` passing, no warm-up, the worktree clean. Its tester's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-e-1-at-4fa563aa-tester-report.md`. It ran at the port while the recovery offer's tester waited at a boundary; the custodian removed the pause file as logged at 2026-12-01T06:55:17Z (the hold note).
+2. **Next:** each gate's second run part (ADV-2026-12-01-02 item 6), reading the four runs at 8acd4015 and this run, each with its head; then D-R2's words commit, its cite naming the report of the run that M-25 was in.
+
+---
+## Amendment 32 — 2026-12-01 — the custodian's: ADV-2026-12-01-04's order and count; the architect's second run part at 4fa563aa, PASS WITH NOTES; D-R2's words commit dispatched
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-12-01-04 is filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-04-recovery-debug-build-before-suite-1-text-id-architect-words-commit-reviewer-the-count-thirteen.md`. Its item 5 sets the order: the architect's second run part, then D-R2's words-only commit, then the reviewer's second run part, which reads that commit with the rest. ADV-2026-12-01-03 item 5 is read as item 5 has it. Item 7 notes the four runs at 8acd4015 and E-1 at 4fa563aa.
+2. **The count of steps** (item 6). Each run of the step's suite has thirteen steps: `TEXTID'` and the twelve others. Amendment 31 item 1's "12 of 12" is read as thirteen. The filed reports are not changed.
+3. **The architect's second run part** at 4fa563aa4d3131813de5146d8e8a784a05f151c1 gave PASS WITH NOTES, the gate log's row for this node, architect, attempt 5. Its report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-build-gate-architect-run-part-2.md`.
+   - E-R1 and D-R1 are settled. Neither narrow read changes its verdict. The five runs bear out §4 and §5, and the three mutation runs at 8acd4015 stand for 4fa563aa. The posture changes nothing for (a), (b) and (c).
+   - D-R2 (Documentation, unruled words, no code): its Old and New are in the report's section 4. The New names the report of the series at 8acd4015, `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-series-2-at-8acd4015-tester-report.md`.
+   - D-R3 (Documentation, record): carried by the closing amendment with the reviewer's D-1 (ADV-2026-12-01-02 item 7). The report's section 4 lists what it owes.
+   - D-N1 (Documentation, record): the closing amendment carries one row on the count, by item 2 above.
+4. **D-R2's words commit** is dispatched to a worker, as logged at 2026-12-01T07:36:53Z (the hold note). It changes one sentence of the e2e README, the architect's Old and New byte for byte.
+5. **Next:** the words commit; then the reviewer's second run part (ADV-2026-12-01-02 item 6), which reads the correction, both narrow reads, the five runs with their heads, the words commit and its first part's findings; then the closing amendment.
+
+---
+## Amendment 33 — 2026-12-01 — the custodian's: D-R2's words commit aac98c7a
+
+*References only. Nothing above is edited.*
+
+1. **The commit** (ADV-2026-12-01-02 item 7; ADV-2026-12-01-04 item 5): aac98c7a7381588874d9500be9945b487f4674fb, over 4fa563aa. It is words only: one line of the e2e README, 1 line in and 1 out. Its worker's report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-d-r2-words-commit-aac98c7a-worker-report.md`, with the push runs at the head as they stood when it was filed.
+   - The custodian's check: the README at the head holds the architect's New text once, and its Old text nowhere.
+   - Item 7's condition held before the commit: M-25 failed at (a), with the choice not offered (Amendment 32 item 3).
+2. **Next:** the reviewer's second run part at aac98c7a, dispatched as logged at 2026-12-01T07:56:44Z (the hold note); then the closing amendment.
+
+---
+## Amendment 34 — 2026-12-01 — the custodian's: the reviewer's second run part at aac98c7a, PASS WITH NOTES; both gates pass; the closing amendment next
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's second run part** at aac98c7a7381588874d9500be9945b487f4674fb gave PASS WITH NOTES, the gate log's row for this node, reviewer, attempt 2. Its report is filed at `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-build-gate-reviewer-run-part-2.md`.
+   - E-1 and E-2 are settled. Neither narrow read changes its verdict. The five runs bear out §4 and §5 and stand for aac98c7a.
+   - The words commit lands as ruled, so D-R2 is settled. Both push runs at aac98c7a succeeded. The posture changes nothing for (a), (b) and (c).
+   - D-1 (Documentation, record) is carried by the closing amendment, with the architect's D-R3 and D-N1. The report's section 5 gives the figure at aac98c7a, as locators.
+   - The 4fa563aa narrow read and the tester reports count 7 steps after `TEXTID'`, where each log has 6. D-N1's row covers this.
+2. **Both gates now stand at PASS WITH NOTES:** the architect's at 4fa563aa (Amendment 32) and the reviewer's at aac98c7a. The architect read before the words commit; that commit carries the words its D-R2 gave.
+3. **Next:** the closing amendment (D-R3, D-1 and D-N1; ADV-2026-12-01-02 item 7; ADV-2026-12-01-04 item 6), then the merge request to the advisor.
+
+---
+## Amendment 35 — 2026-12-01 — the custodian's: ADV-2026-12-01-05 items 8 and 9; the merge request at its turn
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** ADV-2026-12-01-05 (`state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-05-recovery-c-floor-two-webview-caches-may-go-series-from-suite-3-text-id-merge-request-at-its-turn.md`), items 8 and 9:
+   - Both second run parts are noted. The advisor reckons the count at the merge check.
+   - The merge request comes at its turn. The branch holds the identity route, and through it milestone 5's PR A and the heads of PR 365 and PR 366, and a head of PR 364. None of these is on main.
+   - The closing amendment is written now. What the final candidate needs is ruled when its bases are on main.
+2. **Next:** the closing amendment (Amendment 34 item 3); the merge request when its bases are on main.
+
+---
+## Amendment 36 — 2026-12-01 — the custodian's: the closing amendment (D-R3, D-1 and D-N1)
+
+*References only. Nothing above is edited.*
+
+1. **The size: class 8, with §7 not edited** (ADV-2026-12-01-02 item 7; the architect's D-R3 in `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-build-gate-architect-run-part-2.md`; the reviewer's D-1 in `state/consults/gates/2026-12-01-text-id-opens-for-the-session-by-row-position-build-gate-reviewer-run-part-2.md`). Counted by git at 2026-12-01T08:49:12Z, by section 7's rule (Amendment 9 item 6), at the final head aac98c7a7381588874d9500be9945b487f4674fb:
+   - 83812fd5 to ebf961d3: 84 files, 2313 lines in and 221 out, 2534 lines;
+   - fc6d4b00 to b7a3dae6: 13 files, 164 lines in and 17 out, 181 lines;
+   - the piece's own commits after the route's merge, 00159bd8 to aac98c7a (8acd4015, 4fa563aa, aac98c7a): 2 files, 38 lines in and 11 out, 49 lines. 4fa563aa, made under ADV-2026-12-01-03, is counted by the same rule;
+   - not counted: the route's merge 00159bd8, b7a3dae6 to 00159bd8: 3 files, 8 lines in and 3 out, 11 lines.
+   - **In all:** 2764 lines against 2,150 (Amendment 6 item 4), 614 over; 85 distinct files against 84.
+   - ADV-2026-12-01-02 item 7's 2,715 was the figure at the head of its day. Amendment 9's 384 is superseded.
+   - Section 7 is not edited.
+2. **CI at the final head,** by its push runs (ADV-2026-11-28-10 item 1), read by gh at 2026-12-01T08:49:12Z: Ported notices (push) 46600506056, success; Product CI — shell (push) 46600506063, success.
+3. **D-N1: the count of steps** (ADV-2026-12-01-04 item 6; the architect's D-N1). Each log of the five runs has thirteen step lines, `TEXTID'` and the twelve others, at lines 9 to 21: `TEXTID'` is at line 15, with six steps after it at lines 16 to 21. The logs are the E-1 run at 4fa563aa (e1n-07 in D:/wt-data/textid/e1n-1201, every step PASS) and the four runs at 8acd4015 (ts2-15, ts2-20, ts2-24 and ts2-28 in D:/wt-data/textid/ts2-1201). Where Amendment 31, the tester reports and the narrow read of 4fa563aa say 12 steps, or 7 after `TEXTID'`, they are read as thirteen and six.
+4. **Both gates' findings are now met:**
+   - D-R1 is in 8acd4015;
+   - D-R2 is in aac98c7a (Amendment 33);
+   - D-R3, D-1 and D-N1 are met here.
+   No finding of either gate is open.
+5. **Next:** the merge request to the advisor at its turn, once the identity route, milestone 5's PR A, the heads of PR 365 and PR 366, and PR 364's head are on main (ADV-2026-12-01-05 item 9).
+
+---
+## Amendment 37 — 2026-12-10 — the custodian's: outcomes were seen before this was written (both gates' verdicts and the confirming read at aac98c7a); a declaration before the commit, with no class: eleven pairs of words and one test (ADV-2026-12-10-26)
+
+*Nothing above is edited. No line of the commit below exists yet.*
+
+1. **What was seen.** Both build gates passed at aac98c7a7381588874d9500be9945b487f4674fb (Amendment 36). The reviewer's confirming read of the platform review at that head found six leads true. None is in what the piece does. The report: `state/consults/gates/2026-12-10-text-id-opens-for-the-session-by-row-position-confirming-read-of-the-platform-review-at-aac98c7a-reviewer.md`, sha256 d122853c7933c12adaee62326dc9acb1a531f4f50bb881a2b4a9d5c3821ae6f0.
+2. **The words,** each by its label in that report and its file. The fences are the report's, byte for byte, but for D-1 and F-2:
+   - 1a, `protocol/skp/SKP-V0.md`: the list of what may be declared, section 1;
+   - 1b, `protocol/skp/SKP-V0.md`: where the refusal carries the list, section 1;
+   - 1c, `frontends/shell/src/skp/types.ts`: the list in the page's types;
+   - 1d, `engine/src/identity.rs`: the doc of the list;
+   - 1e, `engine/src/identity.rs`: the doc of the list on the session tier;
+   - 1f, `protocol/skp/src/v0/commands.rs`: the doc of the wire field;
+   - 1g, `protocol/skp/SKP-V0.md`: the skp/0.16 entry of section 8;
+   - D-1, `KNOWN-LIMITATIONS.md`: the comment of item 3;
+   - N-2, `frontends/shell/e2e/README.md`: the suite's store;
+   - F-1, `frontends/shell/e2e/admission-remediation.mjs`: the comment on an attached app's store;
+   - F-2, `engine/src/identity.rs`: the doc's list of callers.
+   - D-1's Old is taken from the head, because the filed report writes its two cites in another form. Its New and the pair of F-2 are the fences of items 2 and 5 of the ruling.
+   - ADR-016 and the skp/0.15 entry of section 8 do not change.
+3. **The test,** S-T10, in `frontends/shell/src/admission/AdmissionPanel.test.ts`: `a_plain_open_of_the_same_file_after_the_choice_does_not_carry_it`. It starts from an admitted state whose describe carries `set_aside_column: "id"` and whose options carry the choice. It calls `runAdmitPath` on the same path with empty options, where the admit refuses `engine.identity_unusable` with the column `id`. It asserts that the options the admit received equal the empty options, and that `rowPositionOffer` of the resulting state is not null.
+4. **Its mutation, M-28,** applied alone and reverted: `runAdmitPath` merges the prior state's options when the path is the same. **Predicted:** S-T10 fails at the assertion on the options the admit received. The test carries one line that names the mutation, and one dated line that says what was observed and at which commit.
+5. **What refutes it:** S-T10 red without the mutation, or the mutation not failing at that assertion. The worker then stops, and it goes to the advisor.
+6. **One commit on aac98c7a** holds items 2 and 3 and nothing else. No product code changes but in comments. The suite's behaviour stays as it is.
+7. **N-3 is read and left.** The closing amendment names it with the reviewer's reason (item 6 of the ruling).
+8. **N-4 is answered by PR 371** (item 7 of the ruling), read by the custodian at its head 73f95dd82070c6f50ecf4c3831e0b4a02b49de37. There the scan counts the values that are not null, and a null is refused before the check for repeats. One null among 100 otherwise unique integers in a file's own `id` gives the detail that the column is null in 1 of 100 rows. Its test `a_single_null_in_an_otherwise_unique_integer_id_is_refused_by_name_as_a_null`, in `engine/tests/identity_null_refusal.rs`, asserts that detail, the column `id`, and that the words on a shared identity are absent. No part of the case is left over, so no node is proposed. The closing amendment of this form says so.
+9. **After the commit** (item 8 of the ruling):
+   - main is merged in once, after PR 399 is on main if that is a matter of hours;
+   - every conflict goes to the advisor before the merge commit, with both sides and the proposed resolution;
+   - one narrow read by the reviewer covers the commit and the merge, with the points that item 8 names, among them `runAdmitPath` as merged, the sentence for section 22 of `governance/AUTONOMY.md` and the three posture sentences;
+   - if a resolution writes or drops a line of code that neither side holds, or the merged code does something neither piece does alone, both build gates give an addendum, and that goes to the advisor first;
+   - then E-1's series once at that head, the closing amendment, the pull request and the merge request.
+
+The ruling: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-26-text-id-the-confirming-reads-pairs-stand-one-test-and-the-order-with-three-additions.md`.
+
+## Amendment 38 — 2026-12-10 — the custodian's: the closing amendment at 13ef1a77, after Amendment 36; what Amendment 36 left out
+
+*References only. Nothing above is edited.*
+
+1. **Amendment 36 was written before the steps of Amendment 37** (ADV-2026-12-10-26 item 8). What it says of the head, the count and CI is true of aac98c7a. This amendment gives them at the final head, 13ef1a778b8b496f4624cf1d09a6dbd6560ac9bb.
+2. **The commits since aac98c7a7381588874d9500be9945b487f4674fb:**
+   - 6bc36d2fa63a256caa180f2f29f3a21a54d3fe2f: the eleven pairs and the test S-T10 (Amendment 37);
+   - 515431e8d9d4586a9ad0604e65ddc12c4f51313e: main at dd201a86 merged in, with the three resolutions of ADV-2026-12-10-28;
+   - 13ef1a778b8b496f4624cf1d09a6dbd6560ac9bb: three request literals in `frontends/shell/src/admission/RefusalBlock.test.tsx`. Main holds them at skp/0.15, and this piece's wire is skp/0.16. They are a commit of their own so that the merge commit can be checked against both sides by script (ADV-2026-12-10-28 item 5).
+3. **The size: class 8, with section 7 not edited.** By section 7's rule, counted by git:
+   - the three ranges of Amendment 36 item 1: 2764 lines;
+   - aac98c7a to 6bc36d2f: 8 files, 29 lines in and 11 out, 40 lines;
+   - 515431e8 to 13ef1a77: 1 file, 3 lines in and 3 out, 6 lines;
+   - not counted: the merges fc6d4b00, 00159bd8 and 515431e8.
+   - **In all:** 2810 lines against 2,150, 660 over; 85 distinct files against 84.
+4. **What ADV-2026-11-27-22 asks of the closing amendment and Amendment 36 left out:**
+   - **Item 8, D-b.** M-24b, in `frontends/shell/src/admission/admitDataset.test.ts`, is a mutation beside T-1 that section 4 does not list.
+   - **Item 6, class 2.** No skeleton commit exists. So section 4's "How red is read" and the first half of section 5's first prediction were not carried out. The mutations' reds do not show that a test was written before its code, and this form does not say so.
+   - **Item 11.** The reviewer's three departures, accepted as disclosed in `state/consults/gates/2026-11-27-text-id-opens-for-the-session-by-row-position-build-gate-reviewer-read-part.md`, "My own departures": a stray file made and removed at once; a hold call that began with another command before its `cd`; the test log polled in place of waiting for the notice.
+   - **Item 7.** The merge fc6d4b0098a08bc554f7f3ce15a1aa89564925cb has one resolved line, the comment under item 3 of `KNOWN-LIMITATIONS.md`.
+5. **N-3 is read and left** (ADV-2026-12-10-26 item 6). The reviewer's reason: the list of `admission` records claims, a file's own `id` is not a claim, and the user learns of the change by the refusal, the summary line and the line on what differs.
+6. **N-4 is answered by PR 371** at its turn, and no node is proposed (Amendment 37 item 8).
+7. **The narrow read of 6bc36d2f, 515431e8 and 13ef1a77 holds,** and both gates' verdicts carry forward: `state/consults/gates/2026-12-10-text-id-opens-for-the-session-by-row-position-the-words-and-main-merged-in-narrow-read-reviewer.md`, sha256 d0da73f9d6a3ac0f2137cbfc42c3bd5c0b3f3f9aa087ca62a58024df9b14de89.
+8. **E-1's series at the final head:** the first start was a VOID, the app not built within the launcher's attach wait (`state/consults/gates/2026-12-10-text-id-opens-for-the-session-by-row-position-series-of-e-1-at-13ef1a77-tester-report.md`). Under ADV-2026-12-10-33 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-33-text-id-e-1-a-void-not-a-failure-a-warm-up-build-first-then-the-suites-own-start-once.md`) a warm-up build came first, and then the suite's own start once: exit 0, and each of its 13 steps printed PASS, CANCELOPEN′ among them (`state/consults/gates/2026-12-10-text-id-opens-for-the-session-by-row-position-series-of-e-1-at-13ef1a77-warm-up-and-second-start-tester-report.md`, sha256 da5d97051eea47ffaad7fcadd53aafaa9615500d506b541723833b3948784a7d). The suite's launch rebuilt the app once more although the overlay's bytes were unchanged; that is main's launcher (ADV-2026-12-10-33 item 7), and nothing of this piece changes for it.
+9. **CI at the final head,** by its push runs, read by gh at 2026-12-10T21:03:20Z:
+   - Governance CI — plan, queue, site: run 48606694148, success
+   - Ported notices: run 48606693895, success
+   - Product CI — Rust workspace: run 48606694488, success
+   - Product CI — shell: run 48606694165, success
+   - Rust fmt: run 48606694261, success
+10. **C1, ADV-2026-11-27-22 item 4:** that item has main not hold the gap unrecorded: at text-id's merge check either PR 369 is ready to merge directly behind it, or the advisor rules a sentence of `KNOWN-LIMITATIONS.md` first (paraphrase). At this amendment PR 369 is not yet ready: its worker is taking this head in and applying the 21 ruled pairs (ADV-2026-12-10-32 items 7 and 8), and its narrow read and its two runs at the port follow. The choice is the advisor's, at the merge check.
+11. **CONFLICT′ until PR 369 merges** (ADV-2026-12-10-32 item 6, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-32-pr-369-the-correction-pairs-stand-x1-in-c1-text-ids-head-merged-in-now-on-four-conditions.md`), in the ruling's words, verbatim: from text-id's merge until this piece's, CONFLICT′ reads its guidance line from the whole page while the Console is expanded, so a Console row could satisfy that one check if the panel showed no line; PR 369 closes it.
+12. **Next:** the pull request and the merge request to the advisor.
+
+## Amendment 39 — 2026-12-11 — the custodian's, under ADV-2026-12-11-12 and ADV-2026-12-11-13: four claimed test names pinned by the superseded path; line 1380 left to PR 371
+
+*Written after text-id merged as d2ddf04c, when the turn of its node to done found five claimed test names that are not on main. References only. Nothing above is edited.*
+
+1. **Authority.** The advisor's rulings ADV-2026-12-11-12 (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-12-text-ids-five-claimed-tests-four-pinned-in-amendment-39-the-fifth-waits-for-pr-371.md`) and ADV-2026-12-11-13 (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-13-the-three-choices-not-taken-pinned-by-the-superseded-path-no-withdrawn-row.md`), which replaces item 2 of the first; the human's delegation of 2026-11-13.
+2. **Line 176, N-9, is superseded:** `governance/forms/frontends/TEXT-ID-OPENS-FOR-THE-SESSION-BY-ROW-POSITION-PREREGISTRATION.md:176` @ 47f489d57a9ddae6c0ce6377814aa52a04db9fb5 sha256:8546b53241c1680c8972e5ecffbb917ddebfd25e58b01c9ed65f3dcfa69b9b98. Its test is `a_set_aside_passes_cancelled_and_query_through_unchanged` in `engine/src/dataset.rs`'s own test module, named in the replacement words of row 889's report (`state/consults/gates/2026-11-23-text-id-opens-for-the-session-by-row-position-form-gate-architect.md`, its line 38), which Amendment 3 item 2 (E1) holds in place of §4's row N-9.
+3. **Line 369 is superseded:** `governance/forms/frontends/TEXT-ID-OPENS-FOR-THE-SESSION-BY-ROW-POSITION-PREREGISTRATION.md:369` @ 47f489d57a9ddae6c0ce6377814aa52a04db9fb5 sha256:c001976c274f1ae6caa0cc5732204881d3efb6f0946b5c8b932f3322011966b8. The line states what a choice not taken would have added: the narrow reading of OPEN-H1. The choice taken is the other one, by the human's approval of ADV-2026-11-23-34 on 2026-11-26, as ADR-016 Amendment 3's acceptance line cites it (`state/directives/2026-11-26-the-humans-message-adv-2026-11-23-34-and-adv-2026-11-26-01-approved-two-additions-release-v0-2-into-main-once-the-architect-reads-what-assumes-main-two-text-id-lab-facts.md`), broad; its tests are on main by name: N-3 `a_repeating_integer_id_is_scanned_again_then_set_aside` and N-4 `a_negative_integer_id_is_set_aside_after_its_scan`.
+4. **Line 370 is superseded:** `governance/forms/frontends/TEXT-ID-OPENS-FOR-THE-SESSION-BY-ROW-POSITION-PREREGISTRATION.md:370` @ 47f489d57a9ddae6c0ce6377814aa52a04db9fb5 sha256:6130e7a3b6e4926efa0f0817607329e0cf2c051beb1f31ccafd7232871b289ee. The line states what a choice not taken would have added: N-3′ of the narrow reading of OPEN-H1. The choice taken is the other one, by the human's approval of ADV-2026-11-23-34 on 2026-11-26, as ADR-016 Amendment 3's acceptance line cites it (`state/directives/2026-11-26-the-humans-message-adv-2026-11-23-34-and-adv-2026-11-26-01-approved-two-additions-release-v0-2-into-main-once-the-architect-reads-what-assumes-main-two-text-id-lab-facts.md`), broad; its tests are on main by name: N-3 `a_repeating_integer_id_is_scanned_again_then_set_aside` and N-4 `a_negative_integer_id_is_set_aside_after_its_scan`.
+5. **Line 383 is superseded:** `governance/forms/frontends/TEXT-ID-OPENS-FOR-THE-SESSION-BY-ROW-POSITION-PREREGISTRATION.md:383` @ 47f489d57a9ddae6c0ce6377814aa52a04db9fb5 sha256:98c0551460f30fddd03d59c59fbebe136258e448b5c420e0da8b2719fef7a6c2. The line states what a choice not taken would have added: K-7′ of C4 under OPEN-H2. The choice taken is the other one, by the human's approval of ADV-2026-11-23-34 on 2026-11-26, as ADR-016 Amendment 3's acceptance line cites it (`state/directives/2026-11-26-the-humans-message-adv-2026-11-23-34-and-adv-2026-11-26-01-approved-two-additions-release-v0-2-into-main-once-the-architect-reads-what-assumes-main-two-text-id-lab-facts.md`), C2; its test is on main by name: K-7 (C2) `a_project_saved_after_a_set_aside_open_refuses_on_reopen_and_opens_only_when_asked_again`.
+6. **Line 1380 takes no pin** (ADV-2026-12-11-12): its test is PR 371's, on that branch. The node stays in progress and goes done in the records commit after PR 371's merge, if the checker then passes.

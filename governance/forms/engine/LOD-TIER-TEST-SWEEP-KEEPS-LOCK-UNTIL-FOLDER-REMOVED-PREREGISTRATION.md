@@ -21,3 +21,33 @@ Change: the sweep handles each lock file that it can open, which is a finished r
 Tests+mutation: one new test file, Windows-only like the sweep (#[cfg(windows)]), run by cargo test in the engine crate. Its tests are named for the rule, for example a_folder_that_cannot_be_removed_keeps_its_lock, a_later_sweep_removes_it_once_released and an_absent_folder_loses_its_lock. They work in a runs folder of their own under CARGO_TARGET_TMPDIR, never in lod-tier-runs. A finished run is made as a folder with a lock file beside it that nobody holds, plus one file inside the folder that the test holds open with no sharing (share_mode(0)). So the folder cannot be removed while its lock can be opened, with no timing window. A first sweep leaves both the folder and its lock file. After the test drops its handle, a second sweep removes both. A finished run whose folder is already absent loses its lock file. Red then green: the tests run first against the sweep unchanged, and the first test fails because the lock file is gone; they pass with the change. Mutations: removing the lock file whatever the folder's state turns the first test red; never removing it turns the second test red. If a folder cannot be held unremovable this way, the worker stops, and the question goes to the advisor as an OPEN item (ADV-2026-11-16-02 item 3 (b)).
 Out-of-scope: ADR none; security none -- test code only, the standard library, no dependency, no workflow; wire none; guarantee none touched -- no product line changes; the lock race at a reused process id, which the two gates' reports record (item 3 (c)); every platform other than Windows, where the sweep does not exist.
 ```
+
+## Amendment 1 — 2026-12-01 — the custodian's: the gate's PASS WITH NOTES at 264f11c5; the size; CI at the head; to the merge check
+
+*References only. Nothing above is edited.*
+
+1. **The gate.** The reviewer's build gate, the reviewer alone, at 264f11c58d607bb8d0e8cde15c73d8d63bf9fc22 gave PASS WITH NOTES, the gate log's row 955, attempt 1. Its report is filed at `state/consults/gates/2026-12-01-lod-tier-test-sweep-keeps-lock-until-folder-removed-build-gate-at-264f11c5-reviewer.md` (sha256 of the file as filed 47e0386c514fdd7146a4847677cc1821343f14e46daac9cd55824cfc4b32ab58).
+   - There is no Correctness and no Documentation finding, so there is no correction round.
+   - The tests were red first at b756b3f1, with only the visibility changed. The reviewer's own runs were green, and both mutations were red at the assertions this form names.
+   - The posture changes nothing for (a), (b) and (c) (ADV-2026-11-29-06).
+   - The gate leaves open, unruled: whether the caller rule reaches the new visibility of a test helper; and two processes of the one test binary on one build folder.
+2. **The size.** By the numstat from the merge base f3c7ed02 to 264f11c5: 82 lines in the two files the Scope names (`engine/tests/common/mod.rs` 11 and 5; `engine/tests/lod_tier_sweep_keeps_lock.rs` 66 and 0), under its 90.
+3. **CI at 264f11c5.**
+   - The push run 46622772190 is green on Windows, macOS and Ubuntu.
+   - The pull request run 46623363704: its first attempt's macOS job was cancelled with no step run; the custodian re-ran it at 2026-12-01T10:56:35Z (date -u, the hold note), and its attempt 2 is green on all three.
+   - Every check on the pull request passes at the head: 20 checks over 12 runs (46622772059, 46622772091, 46622772169, 46622772190, 46622772198, 46623363697, 46623363704, 46623363728, 46623363754, 46623363819, 46623363988, 46623364025), each read at this head with conclusion success.
+4. **Next:** the pull request's body, the pull request out of draft, and the merge request to the advisor, naming the two open points of item 1.
+
+## Amendment 2 — 2026-12-01 — the custodian's: merged; the open points ruled; main's runs; the closing records
+
+*References only. Nothing above is edited.*
+
+1. **Merged.** PR 376 is merged at its head 264f11c58d607bb8d0e8cde15c73d8d63bf9fc22 by the merge commit 1efdcaf88fe9b56e0c2679090407dbbf6b18caba, by GitHub, at 2026-12-01T11:43:58Z, on the advisor's MERGE verdict, filed at `state/consults/merge-checks/PR-376-264f11c58d60.md`, and ruling ADV-2026-12-01-13, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-13-pr-376-merged-the-caller-rule-and-tests-folders-two-runs-on-one-build-folder-stand.md`.
+2. **The gate's two open points are ruled** by ADV-2026-12-01-13 items 1 and 2. The caller rule does not reach the new visibility of a function under a crate's `tests/` folder, and that holds for nothing else. Two processes of the one test binary on one build folder stand as they are; that would be the first candidate cause if one of the three tests is ever red in that case.
+3. **Main's runs** (its item 3).
+   - At the merge commit, success: Product CI — Rust workspace 46639271482, Ported notices 46639271581, Product CI — shell 46639271628, Rust fmt 46639271801, Exposure scan 46639271921.
+   - At the merge commit, failure: Governance CI — plan, queue, site 46639271771 and Pages — plan, site, deploy 46639271566. Each failed on one verify:plan issue, by its failed log: this node's status was still in-progress after the merge.
+   - The node was set done at cd0da6fc9dab28557881e74a064712c448e26744, a records commit, where each run ended in success: Exposure scan 46643552818, Governance CI — plan, queue, site 46643552879, Pages — plan, site, deploy 46643552921, Ported notices 46643553236.
+   - Reported to the advisor as logged at 2026-12-01T12:15:30Z (date -u, the hold note), with no revert proposed: the red was the record, not the merged code. ADV-2026-12-01-14, filed at `state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-14-main-red-after-pr-376-on-a-plan-record-no-revert-open-nodes-and-merge-requests-from-now.md`, rules no revert; the finding's node, main-red-at-1efdcaf8-verify-plan-sweep-node-in-progress-after-its-merge, is opened and closed in this filing.
+4. **The closing records** (its item 4), by literal paths, as logged at 2026-12-01T12:16:03Z: the worktree D:/wt/sweep, with its branch kept; its target D:/wt-targets/sweep; the reader D:/wt/read-1201f and its target D:/wt-targets/read-1201f. The logs under D:/wt-data/sweep are kept.
+5. **The node is done** in PLAN.yaml, with evidence `{pr: 376}`.

@@ -121,14 +121,21 @@ export function refusalGuidance(code: string): string | null {
         "cleared, and features here can no longer be identified; reopen the dataset to continue."
       );
     case "engine.identity_ordinal_partitioned_unsupported":
-      // The gap the operator can see: in the shell on Windows this refusal is reached only through
-      // the dev-only `openPath` hook, from another client (section 0, Reach, of
+      // The gap the operator can see: in the shell on Windows this refusal is reached when a project is
+      // opened whose data is found by the path this machine recorded and a folder is now at that path
+      // (`data_at` in kernel/src/project/mod.rs does not ask what is there; this text fits), through the
+      // dev-only `openPath` and `e2eRelinkFile` hooks, from another client (section 0, Reach, of
       // governance/forms/frontends/PARTITIONED-ORDINAL-REFUSAL-OPENS-THE-IDENTITY-FORM-PREREGISTRATION.md),
       // or when a file whose name holds `[`, `]`, `{` or `}` is removed after it was picked or checked
       // and before its open runs (timing inside one open; step 3 of `partitioned_source_detail` in
       // engine/src/dataset.rs), where this text's "folder or a pattern" does not fit what was picked.
       // `AdmissionPanel` opens no form for this code (`formFamilyForCode`): the declaration form
-      // sends the same path and is refused again. A single file whose name holds `*` or `?` is
+      // sends the same path and is refused again. A form already offered stays (`fromOffer` in
+      // `runAdmitPath`, `nextFormFamily`): when a file whose name holds one of those four characters is
+      // gone, or a folder is at the file's path, by the time a declaration from the session-tier offer
+      // or a form's submit runs, this text shows with the identity form, or with the form that was
+      // submitted, and that form helps only once the file is back at its path.
+      // A single file whose name holds `*` or `?` is
       // also refused, and this text does not name that case; Windows allows no such name.
       return (
         "This app cannot open a folder or a pattern of files, and " +

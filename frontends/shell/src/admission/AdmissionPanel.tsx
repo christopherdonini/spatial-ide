@@ -72,7 +72,7 @@ export type State =
        * uniqueness check is a materially different wait than a plain open). */
       options: AdmitOptions;
       /** The `admitted` state this run started from, held only when it is a session-tier admission that `identityDeclarationOffer` offered the declaration for
-       * (a declaration started from that offer). A cancel of this run returns to it, so the offer is back. */
+       * (a declaration started from that offer, or the same file opened again). A cancel of this run returns to it, so the offer is back. */
       resume?: Extract<State, { kind: "admitted" }>;
     }
   | {
@@ -271,6 +271,11 @@ export function openLivenessTextShouldShow(state: State, msSinceIssued: number):
  * - an in-flight open carrying an identity declaration is paying ADR-016's whole-file uniqueness
  *   scan RIGHT NOW (I11: refusal-cost honesty extends to a submit that has not yet failed) --
  *   named plainly rather than left to read as an ordinary, cheap re-open.
+ *   One case is named here and blocks nothing (AUTONOMY section 31 (c)): the engine refuses a
+ *   declared name that the file does not have, a name that nothing can address and a column that
+ *   is not an integer, each before any scan (`engine/src/dataset.rs`, `admit_identity`). When such
+ *   an open is still in flight after `OPEN_LIVENESS_DELAY_MS`, the line shows for an open that
+ *   scans nothing. It shows only while that one open is in flight.
  * - anything else in flight (a plain first open, or a CRS-assertion-only resubmit) gets the plain
  *   line: there is nothing more specific and honest to say about what it is paying.
  * `null` when nothing is in flight, matching `scanLivenessText`'s own `null` convention. */
@@ -367,7 +372,7 @@ export async function runAdmitPath(
           // whatever the operator had typed into it survive because `kind` never left `"refused"`.
           return { ...prev, inFlight: false, cancelKey: null, pendingOptions: null };
         }
-        // A declaration from the session-tier offer was cancelled: back to the admission it started from, with its offer. The file was never closed.
+        // A declaration from the session-tier offer, or an open of the same file again, was cancelled: back to the admission it started from, with its offer. The file was never closed.
         if (prev.kind === "opening" && prev.cancelKey === cancelKey && prev.resume !== undefined) return prev.resume;
         // A plain open was cancelled (or this is a stale cancellation racing a fresher attempt for
         // the same path/refusal -- the guard above already excluded it): the pre-open state, i.e.
@@ -381,7 +386,9 @@ export async function runAdmitPath(
       // A family -- and now its accumulated `options` -- only carries forward from a refusal
       // against this SAME path: a fresh path (a new file picked, or a fresh E2E `openPath` call)
       // never inherits a stale family or option set from whatever was previously open.
-      const priorFamily = prev.kind === "refused" && prev.path === path ? prev.formFamily : null;
+      // A declaration from the session-tier offer is an `opening` that holds `resume`, with the declaration in the run's options. The offer goes with the admission, so such a run refused with a code that starts no family of its own (`engine.query` is the case) keeps the identity form: it is how the user declares again. One such code does not: `engine.crs_assertion_conflict` gives no form, whatever came before (`nextFormFamily`).
+      const fromOffer = prev.kind === "opening" && prev.resume !== undefined && options.identity !== undefined && options.identity !== null;
+      const priorFamily: FormFamily = prev.kind === "refused" && prev.path === path ? prev.formFamily : fromOffer ? "identity" : null;
       return {
         kind: "refused",
         path,
@@ -420,7 +427,7 @@ const OPEN_PROJECT_IDLE = "Open project…";
 const OPEN_PROJECT_OPENING = "Opening project…";
 
 /** D1 and D2 (identity-declaration-route-for-session-tier): the offer's label and its first line. The advisor's words under the human's delegation of 2026-11-13 (ADV-2026-11-23-26 item 2), not
- * the human's; each is shown as the words commit set it. D2's present words are the advisor's ADV-2026-11-27-15 item 1, which replaces the D2 of ADV-2026-11-23-26 item 2. D2 is true of the code as follows: "opens this file again" is `runAdmitPath` called with the same path; "the filter and the selection are cleared and Colour by ends; the rest of the style is kept" is what an admission of
+ * the human's; D1 is shown as the words commit set it. D2's present words are the advisor's ADV-2026-11-27-15 item 1, which replaces the D2 of ADV-2026-11-23-26 item 2. D2 is true of the code as follows: "opens this file again" is `runAdmitPath` called with the same path; "the filter and the selection are cleared and Colour by ends; the rest of the style is kept" is what an admission of
  * another dataset does to the workspace (`workspaceState.ts`); "stays open as it is now" is that a refusal leaves App's `admitted` as it was. */
 const DECLARE_IDENTITY_LABEL = "Declare an identity column…";
 const DECLARE_IDENTITY_FIRST_LINE = "Declaring opens this file again with the column you choose. The filter and the selection are cleared and Colour by ends; the rest of the style is kept. If the column is refused, the file stays open as it is now.";
@@ -682,7 +689,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
 
       {state.kind === "refused" && (
         <>
-          <RefusalBlock refusal={state.refusal} reopen={state.options.reopen !== undefined} owner={state.owner ?? null} />
+          <RefusalBlock refusal={state.refusal} reopen={state.options.reopen !== undefined} owner={state.owner ?? null} atOpen />
           {/* Item 73: the refusal at the recorded place offers the same choice S11 does; `handleRelink` and the run's own options are unchanged. */}
           {offer !== null && (
             <button type="button" className="admission-reopen-relink" onClick={() => void handleRelink(offer.folder, offer.options)}>
