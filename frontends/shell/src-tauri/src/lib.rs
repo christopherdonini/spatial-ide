@@ -230,6 +230,17 @@ fn start_page_end(webview: &tauri::Webview) {
     let _ = pages.inner().page_started(parts);
 }
 
+/// Appends the open-retry trace line to the session log when there is one, and does nothing otherwise
+/// (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
+/// Amendment 2 item 1). The line is `SkpHost::open_under`'s: fixed words and the engine's fixed
+/// action label, with no path, handle, session reference or duration. It calls `SessionLog::append`
+/// itself, and does not go through `write_host_line`, which takes a literal alone.
+fn append_open_retry_trace(log: Option<&SessionLog>, line: &str) {
+    if let Some(log) = log {
+        log.append("info", line);
+    }
+}
+
 /// Writes one line to the session log, as the page-end line is written (`start_page_end`). Both texts are `&'static str` on purpose: a text a page holds (a record name, a
 /// path, a message) is a `String` and cannot be passed without being leaked, and the one caller, the `discard_recoverable` handler's closure, passes `"info"` and a
 /// `discarded_line` literal from `discard_and_log`. The type does not stop a leaked `String` or another crate's literal; a caller with a text that is not a literal of this
@@ -361,12 +372,17 @@ pub fn run() {
             let watch_arm: Arc<dyn spatial_engine::SourceWatchArm> =
                 Arc::new(spatial_engine::PlatformWatch::new());
             let (session_end_tx, session_end_rx) = spatial_kernel::skp::session_end_channel();
-            let host = Arc::new(SkpHost::new(
-                catalog.clone(),
-                tickets.clone(),
-                watch_arm,
-                session_end_tx,
-            ));
+            // The open-retry trace (Amendment 1 item 1): the line `SkpHost::open_under` writes when it
+            // makes a second attempt also reaches the managed session log, the only place a release
+            // build with no console keeps it. The closure holds a clone of the app's handle inside a
+            // host that the app manages, so the host is not dropped before the process ends.
+            let handle = app.handle().clone();
+            let host = Arc::new(
+                SkpHost::new(catalog.clone(), tickets.clone(), watch_arm, session_end_tx)
+                    .with_open_retry_trace(Arc::new(move |line: &str| {
+                        append_open_retry_trace(handle.try_state::<SessionLog>().as_deref(), line)
+                    })),
+            );
 
             // §2b: one emitter thread, draining the bounded receiver and calling the Tauri emit for
             // each ended dataset-session generation. **Never logs a payload** (rider (b)) — the

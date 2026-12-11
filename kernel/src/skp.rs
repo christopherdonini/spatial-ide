@@ -1037,6 +1037,29 @@ fn engine_error_of_pre_admission_signal(signal: WatchSignal) -> EngineError {
     }
 }
 
+/// Why one attempt of an open refused (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` §2a item 2).
+/// [`SkpHost::open_under`] decides on the variant and never on an error's code or text.
+enum AttemptRefusal {
+    /// A `WatchSignal::Change` recorded before admission, read from the attempt's latch: the one
+    /// refusal after which [`SkpHost::open_under`] makes a second attempt. `action` is the engine's
+    /// fixed label for the change; `error` is the refusal the open returns if it is not tried again.
+    ChangeBeforeAdmission {
+        action: &'static str,
+        error: SkpError,
+    },
+    /// Every other refusal: a recorded `CoverageLost`, the fallback when no signal is recorded, an
+    /// `open_cancellable` error, and `skp.unknown_dataset` from the close race.
+    Other(SkpError),
+}
+
+impl AttemptRefusal {
+    fn into_error(self) -> SkpError {
+        match self {
+            Self::ChangeBeforeAdmission { error, .. } | Self::Other(error) => error,
+        }
+    }
+}
+
 /// The composition SKP v0 needs: a shared catalog, a shared ticket registry, and an open-call
 /// registry local to this host. One `SkpHost` per running shell process.
 pub struct SkpHost {
@@ -1057,6 +1080,9 @@ pub struct SkpHost {
     /// One [`OpenRecord`] per currently-open dataset — the watch itself (dropped, which disarms and
     /// joins, on `close_dataset`) and the coverage fact `describe` reads.
     watches: Mutex<HashMap<String, OpenRecord>>,
+    /// Handed the line `open_under` writes when it makes a second attempt, besides the standard
+    /// error. `None` unless [`Self::with_open_retry_trace`] set it.
+    open_retry_trace: Option<Arc<dyn Fn(&str) + Send + Sync>>,
 }
 
 impl SkpHost {
@@ -1076,7 +1102,19 @@ impl SkpHost {
             invalidator,
             arm,
             watches: Mutex::new(HashMap::new()),
+            open_retry_trace: None,
         }
+    }
+
+    /// Hands `trace` the line `open_under` writes when it makes a second attempt, once, as well as
+    /// writing it to standard error (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` Amendment 1 item 1). The line holds
+    /// the first attempt's fixed action label and nothing else.
+    ///
+    /// **Its one product caller** is `setup` in `frontends/shell/src-tauri/src/lib.rs`: a closure that
+    /// appends the line to the managed session log, the only place a build with no console keeps it.
+    pub fn with_open_retry_trace(mut self, trace: Arc<dyn Fn(&str) + Send + Sync>) -> Self {
+        self.open_retry_trace = Some(trace);
+        self
     }
 
     /// The catalog this host mutates. `frontends/shell/src-tauri`'s app setup gives the identical
@@ -1136,18 +1174,67 @@ impl SkpHost {
 
     /// The second half of [`Self::open_dataset`], under a token [`Self::begin_open`] registered:
     /// the open, its watch and its admission. `req.skp` and `req.cancel_key` are not read here.
+    ///
+    /// **A change recorded before admission is tried once more**
+    /// (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` §2a):
+    /// when the first attempt is refused by a `WatchSignal::Change` recorded before its admission and
+    /// the open was not cancelled, the open is made once more from the start, with a new handle, latch
+    /// and watch, and the second attempt's result is returned as it is. No loop, no wait, no timer; a
+    /// `CoverageLost`, the fallback, an engine refusal, the close race and a cancelled open are not
+    /// tried again.
     pub(crate) fn open_under(
         &self,
         req: OpenDatasetRequest,
         cancel: &CancelToken,
     ) -> Result<OpenDatasetResponse, SkpError> {
-        let handle = DatasetHandle::mint();
         // `NEXT-CUT.md` P1: the wire carries the caller's *claim* (identifier/definition_json,
         // column) and nothing else — `by`/`at` are never read from the request (I4, ADR-004
         // Amendment 4, ADR-024 F-5). `host_minted_crs_assertion`/`host_minted_identity_declaration`
         // are the one place either attribution is supplied, and both mint it identically.
         let assertion = req.crs_assertion.map(host_minted_crs_assertion);
         let identity = req.identity.map(host_minted_identity_declaration);
+        let (path, set_aside) = (req.path, req.set_aside_file_id);
+        let first = self.open_attempt(
+            &path,
+            assertion.clone(),
+            identity.clone(),
+            set_aside,
+            cancel,
+        );
+        let action = match first {
+            Err(AttemptRefusal::ChangeBeforeAdmission { action, .. }) if !cancel.is_cancelled() => {
+                action
+            }
+            other => return other.map_err(AttemptRefusal::into_error),
+        };
+        // One line, built once, written to standard error and handed to the host's trace closure:
+        // the first attempt's action label and nothing else (round 21 rider (b); ADR-018).
+        let line = format!(
+            "an open was tried once more: a change notification ({action}) arrived for its source \
+             before admission"
+        );
+        eprintln!("{line}");
+        if let Some(trace) = &self.open_retry_trace {
+            trace(&line);
+        }
+        self.open_attempt(&path, assertion, identity, set_aside, cancel)
+            .map_err(AttemptRefusal::into_error)
+    }
+
+    /// One attempt of an open: its own handle, latch, sink and watch, armed before
+    /// `open_cancellable` reads anything. A refused attempt removes its catalog entry and drops its
+    /// watch, which joins its threads, before it returns; it mints no `SessionRef` and no generation,
+    /// inserts no `OpenRecord` and sends no event, so the second attempt's `arm()` runs with no watch
+    /// of this call standing.
+    fn open_attempt(
+        &self,
+        path: &str,
+        assertion: Option<spatial_engine::CrsAssertion>,
+        identity: Option<spatial_engine::IdentityDeclaration>,
+        set_aside_file_id: bool,
+        cancel: &CancelToken,
+    ) -> Result<OpenDatasetResponse, AttemptRefusal> {
+        let handle = DatasetHandle::mint();
         // The handle IS the catalog name — never user-controlled text (`kernel/src/lib.rs`'s own
         // "names, never paths" rule, one level up: now also "names, never chosen by the caller").
         // `SOURCE-WATCHER-PREREGISTRATION.md` §2b: arm before `open_cancellable`, and so before the
@@ -1200,27 +1287,27 @@ impl SkpHost {
                 }
             })
         };
-        let arm_outcome = self.arm.arm(Path::new(&req.path), sink);
+        let arm_outcome = self.arm.arm(Path::new(path), sink);
 
         // ADR-016 Amendment 3: the caller's choice to set aside the file's own `id` column, carried
         // from the request and nowhere else. It is never inferred here and never recorded.
-        let outcome = if req.set_aside_file_id {
+        let outcome = if set_aside_file_id {
             self.catalog.open_cancellable_setting_aside_file_id(
                 handle.as_str(),
-                &req.path,
+                path,
                 assertion,
                 identity,
                 cancel,
             )
         } else {
             self.catalog
-                .open_cancellable(handle.as_str(), &req.path, assertion, identity, cancel)
+                .open_cancellable(handle.as_str(), path, assertion, identity, cancel)
         };
         if let Err(e) = outcome {
             // The open itself refused before admission was ever reached: disarm, nothing else to
             // clean up (the catalog entry was never inserted).
             drop(arm_outcome);
-            return Err(error_of(&e));
+            return Err(AttemptRefusal::Other(error_of(&e)));
         }
 
         // Admission, under the latch — the whole decision, including `mint_for_open` on the
@@ -1271,20 +1358,29 @@ impl SkpHost {
                         }
                     };
                     drop(guard);
-                    return Err(error_of(&match recorded {
-                        Some(signal) => engine_error_of_pre_admission_signal(signal),
+                    return Err(match recorded {
+                        Some(signal) => {
+                            let error =
+                                error_of(&engine_error_of_pre_admission_signal(signal.clone()));
+                            match signal {
+                                WatchSignal::Change { action } => {
+                                    AttemptRefusal::ChangeBeforeAdmission { action, error }
+                                }
+                                WatchSignal::CoverageLost { .. } => AttemptRefusal::Other(error),
+                            }
+                        }
                         // The conservative fallback (Amendment 5 item 1): `resolves_unchanged()`
                         // was false, so the contract above promises a signal, but none is
                         // recorded even after the watch's `Drop` returned. Refusing as a
                         // coverage loss here never breaks §8 item 3; refusing a real coverage
-                        // loss as `SourceChanged` would.
-                        None => EngineError::SourceCoverageLost {
+                        // loss as `SourceChanged` would. Not tried again.
+                        None => AttemptRefusal::Other(error_of(&EngineError::SourceCoverageLost {
                             detail: "[P6 placeholder] a notification arrived for this source \
                                      before admission, but its kind could not be recovered \
                                      after disarming"
                                 .to_string(),
-                        },
-                    }));
+                        })),
+                    });
                 }
                 // `kernel/OPEN-DATASET-REFUSES-A-NAME-CLOSED-DURING-ADMISSION-PREREGISTRATION.md`
                 // and `kernel/OPEN-DATASET-CLOSE-SERIALISED-UNDER-THE-CATALOG-LOCK-PREREGISTRATION.md`:
@@ -1299,7 +1395,9 @@ impl SkpHost {
                     drop(catalog);
                     drop(guard);
                     drop(watch);
-                    return Err(SkpError::unknown_dataset(handle.as_str()));
+                    return Err(AttemptRefusal::Other(SkpError::unknown_dataset(
+                        handle.as_str(),
+                    )));
                 }
                 // Step 3: mint, still under the latch, before it flips to `Admitted`.
                 let session = SessionRef::mint();
@@ -1334,7 +1432,13 @@ impl SkpHost {
                     let signal = signal.clone();
                     drop(guard);
                     self.catalog.remove(handle.as_str());
-                    return Err(error_of(&engine_error_of_pre_admission_signal(signal)));
+                    let error = error_of(&engine_error_of_pre_admission_signal(signal.clone()));
+                    return Err(match signal {
+                        WatchSignal::Change { action } => {
+                            AttemptRefusal::ChangeBeforeAdmission { action, error }
+                        }
+                        WatchSignal::CoverageLost { .. } => AttemptRefusal::Other(error),
+                    });
                 }
                 // The same check as the Watching arm's, under the same read guard held through the
                 // mint and the record's insert; there is no watch to drop on the refusal.
@@ -1342,7 +1446,9 @@ impl SkpHost {
                 if !catalog.contains_key(handle.as_str()) {
                     drop(catalog);
                     drop(guard);
-                    return Err(SkpError::unknown_dataset(handle.as_str()));
+                    return Err(AttemptRefusal::Other(SkpError::unknown_dataset(
+                        handle.as_str(),
+                    )));
                 }
                 let session = SessionRef::mint();
                 self.generations
