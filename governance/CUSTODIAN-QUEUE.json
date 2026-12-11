@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T16:14:16.345Z",
-  "plan_hash": "91c402a56ad3aef7db165992dd3a77749d78584d1054bff5f0986d85ded08301",
+  "generated_at": "2026-12-11T18:00:26.125Z",
+  "plan_hash": "db397a67f0cdda5e152bfe14b22b35a907e986d30a8b31359c0232e3ee150025",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -887,28 +887,6 @@
       },
       "summary": "CORRECTION PUSHED 2026-12-01 at d59ac680 (the recovery form's Amendment 57): one gate for the process in the three entry points, its proofs red then green, the four mutations red; two departures to the advisor; next the reviewer's narrow read. Before: CAUSE NAMED 2026-12-01 by the deciding run (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-deciding-run-tester-high-report.md) under ADV-2026-12-01-09 item 4: two start listings of one run, in a development build, read each other's lock as another run's, in the product. The correction's route is the recovery form's Amendment 54 (class 9): the architect's consult, then one worker with K-C44 and S-12 red first. Before: OPENED 2026-12-01 by the advisor's ruling ADV-2026-12-01-08 item 1 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-08-recover-red-on-its-first-run-a-finding-the-reviewers-diagnosis-the-removal-after-one-check-the-sweep-starts.md), under the human's message of 2026-11-22, as the finding of the red in the series from suite 3 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-from-suite-3-at-2b18cdad-tester-report-recover-red.md). The failing assertion is the step RECOVER of frontends/shell/e2e/recover.mjs at 2b18cdad. The reviewer reads only, and first says which store the listing read at the second start; then the cause as product, suite or set-up, with the named candidates ruled in or out (item 2). Then the advisor rules the correction and what runs (item 3). recover is not started again until its cause is named; no retry, sleep, longer bound or skip is a correction.",
       "evidence_label": "branch `cut/b2-piece-1c-step-3-recovery-offer`"
-    },
-    {
-      "id": "project-suite-start-line-names-the-fourth-folder",
-      "title": "The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "in-progress",
-      "order": null,
-      "budget_minutes": 30,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": {
-        "branch": "cut/project-suite-start-line-names-the-fourth-folder"
-      },
-      "dates": {
-        "opened": "2026-12-11",
-        "done": null
-      },
-      "summary": "FORM 2026-12-11: the five-line form committed at main before any change, governance/forms/frontends/PROJECT-SUITE-START-LINE-NAMES-THE-FOURTH-FOLDER-PREREGISTRATION.md; the reload piece merged as 06fd9313 (#403); next the worker on a branch from main, then the reviewer alone. Before: RULED 2026-12-11 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-08-the-reload-pieces-o-1-to-the-docs-lane-after-its-merge-o-2-stays-the-m4-banner-placed.md, item 1): after the reload piece is on main, one pair, the reviewer of the reload piece fenced in the ruling item 1, cut from main; the five-line form and the reviewer, class (b); node --check on the suite file is its own check; no run of the suite. The two held branches that carry the file change nothing of their own in it.",
-      "evidence_label": "branch `cut/project-suite-start-line-names-the-fourth-folder`"
     },
     {
       "id": "property-testing-trial-proptest-and-fast-check",

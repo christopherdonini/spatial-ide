@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T16:14:16.551Z",
-  "plan_hash": "91c402a56ad3aef7db165992dd3a77749d78584d1054bff5f0986d85ded08301",
+  "generated_at": "2026-12-11T18:00:26.328Z",
+  "plan_hash": "db397a67f0cdda5e152bfe14b22b35a907e986d30a8b31359c0232e3ee150025",
   "priorities_approved": true,
   "lanes": [
     {
@@ -14443,7 +14443,7 @@
       "kind": "task",
       "lane": "shell",
       "phase": "prototype",
-      "status": "in-progress",
+      "status": "done",
       "order": null,
       "depends_on": [
         "reload-ends-the-old-pages-opens"
@@ -14454,16 +14454,16 @@
       },
       "gate": "governance/forms/frontends/PROJECT-SUITE-START-LINE-NAMES-THE-FOURTH-FOLDER-PREREGISTRATION.md",
       "evidence": {
-        "branch": "cut/project-suite-start-line-names-the-fourth-folder"
+        "pr": 404
       },
       "budget_minutes": 30,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "FORM 2026-12-11: the five-line form committed at main before any change, governance/forms/frontends/PROJECT-SUITE-START-LINE-NAMES-THE-FOURTH-FOLDER-PREREGISTRATION.md; the reload piece merged as 06fd9313 (#403); next the worker on a branch from main, then the reviewer alone. Before: RULED 2026-12-11 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-08-the-reload-pieces-o-1-to-the-docs-lane-after-its-merge-o-2-stays-the-m4-banner-placed.md, item 1): after the reload piece is on main, one pair, the reviewer of the reload piece fenced in the ruling item 1, cut from main; the five-line form and the reviewer, class (b); node --check on the suite file is its own check; no run of the suite. The two held branches that carry the file change nothing of their own in it.",
+      "summary": "DONE 2026-12-11 (#404, merged by the advisor as d8fefed7 on its verdict, state/consults/merge-checks/PR-404-a7befd0cd921.md, MERGE); the reviewer PASS at a7befd0c, gate-log row 1080; main CI green at the merge, 4 runs; the worktree removed. Before: FORM 2026-12-11: the five-line form committed at main before any change, governance/forms/frontends/PROJECT-SUITE-START-LINE-NAMES-THE-FOURTH-FOLDER-PREREGISTRATION.md; the reload piece merged as 06fd9313 (#403); next the worker on a branch from main, then the reviewer alone. Before: RULED 2026-12-11 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-08-the-reload-pieces-o-1-to-the-docs-lane-after-its-merge-o-2-stays-the-m4-banner-placed.md, item 1): after the reload piece is on main, one pair, the reviewer of the reload piece fenced in the ruling item 1, cut from main; the five-line form and the reviewer, class (b); node --check on the suite file is its own check; no run of the suite. The two held branches that carry the file change nothing of their own in it.",
       "dates": {
         "opened": "2026-12-11",
-        "done": null
+        "done": "2026-12-11"
       }
     }
   ]

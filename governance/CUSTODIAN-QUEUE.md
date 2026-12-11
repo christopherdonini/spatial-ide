@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `91c402a56ad3aef7db165992dd3a77749d78584d1054bff5f0986d85ded08301`) at `2026-12-11T16:14:16.345Z`.
+Generated from `PLAN.yaml` (sha256 `db397a67f0cdda5e152bfe14b22b35a907e986d30a8b31359c0232e3ee150025`) at `2026-12-11T18:00:26.125Z`.
 
 ## 1. Next
 
@@ -60,7 +60,6 @@ Generated from `PLAN.yaml` (sha256 `91c402a56ad3aef7db165992dd3a77749d78584d1054
 - **a-second-save-is-announced** — A second save of the project is announced: its notice is a new element and carries the save time, and something true on the screen differs from the last save (finding A of Part AD) — evidence: branch `cut/a-second-save-is-announced`
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
-- **project-suite-start-line-names-the-fourth-folder** — The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1) — evidence: branch `cut/project-suite-start-line-names-the-fourth-folder`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
 ## 6. Proposed / unscheduled
