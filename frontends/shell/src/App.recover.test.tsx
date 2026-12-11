@@ -141,7 +141,7 @@ import { CHANGED_TEXT, PROJECT_OFFER_TEXT } from "./project/RecoveryOffer";
 import { __resetResidencyArmForTests, setResidencyArm } from "./residency/residencyArm";
 import { SkpCallError } from "./skp/client";
 import { encodeHexF64 } from "./skp/codec";
-import type { RecoverableRecord, RecoverSessionResponse, ReopenCheck } from "./skp/types";
+import type { Filter, RecoverableRecord, RecoverSessionResponse, ReopenCheck } from "./skp/types";
 import { DEFAULT_STYLE_STATE, toStyleDocument } from "./style/document";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -159,6 +159,30 @@ const recovered = (check: ReopenCheck): (() => Promise<RecoverSessionResponse>) 
   ],
 });
 const none: ReopenCheck = { observed: [], admission: [] };
+const filterOf = (predicate: string): Filter => ({ dialect: "duckdb-expr/0", predicate });
+/** A reopen of a project whose saved filter is `saved`, on the dataset a project's record binds to. */
+const reopenedWith = (saved: Filter): (() => Promise<import("./skp/types").OpenProjectResponse>) => async () => ({
+  opened: {
+    project: "spatial://project/0000000000000000000000000000000a",
+    dataset: "ds_00000000000000000000000000000002",
+    session: "sr_00000000000000000000000000000002",
+    workspace: { filter: saved, clauses: [], style: { ...toStyleDocument(DEFAULT_STYLE_STATE) }, view: { centre: [encodeHexF64(2_600_000.5), encodeHexF64(1_200_000.25)], zoom: encodeHexF64(6.5) } },
+    view: { state: "applies" },
+    check: { observed: [], admission: [] },
+    lineage: { folder_file: "absent", previous_file: null },
+  },
+});
+/** A project's record (`opened: null`) whose one step applies `filter`. */
+const projectRecordWith = (filter: Filter): (() => Promise<RecoverSessionResponse>) => async () => ({
+  dataset: "ds_00000000000000000000000000000002",
+  opened: null,
+  steps: [{ action: "filter.apply", params: { filter } }],
+});
+/** A request that is refused, as the candidate-arm stand-in's `reissueReply` gives it. */
+const refusedRequest = async (): Promise<never> => {
+  throw new SkpCallError({ code: "skp.filter_unknown_column", message: "no such column", fields: { column: "zone" } });
+};
+const RECOVERED_NOT_APPLIED = "Recovered, not applied to the map: zone = 'a'";
 
 describe("App: the recovery offer (the recovery offer's Part 1), through the real App", () => {
   let container: HTMLDivElement;
@@ -263,6 +287,7 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(mocks.recorded, "no step is recorded for a recovery").toEqual([]);
   });
 
+  // RECORDED MUTATION for T3 (Amendment 85): the mark for a recovered filter is written with the origin of a reopen. Expected failure: the "Saved with the project" words in place of the new line.
   // RECORDED MUTATION for S-15: in `handleRecovered`, the `next === null` arm issues its query and does not report the outcome (`reportViewportOutcome(` replaced by `void (`). Expected failure: no `viewport-refusal` condition stands.
   it("a_refused_recovered_filter_of_a_projects_record_is_shown_and_stays_the_views_filter", async () => {
     setResidencyArm("candidate");
@@ -290,7 +315,8 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     };
     await click(".recovery-recover");
     expect(container.querySelector(".canvas-refusal .admission-refusal-code")?.textContent, "the refusal stands as a viewport-refusal condition").toBe("skp.filter_unknown_column");
-    expect(texts(".filter-active"), "the recovered filter stays the view's filter").toEqual(["Applied: zone = 'a'"]);
+    expect(texts(".filter-not-applied"), "the recovered filter stays the view's filter, shown as not applied").toEqual([RECOVERED_NOT_APPLIED]);
+    expect(texts(".filter-active"), "and no Applied line stands").toEqual([]);
     expect(mocks.recorded, "no step is recorded for a recovery").toEqual([]);
   });
 
@@ -328,5 +354,61 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(after, "one request is made after Recover, not one for each filter step").toHaveLength(1);
     expect(after[0], "the request is under the last step's filter").toEqual({ dialect: "duckdb-expr/0", predicate: "zone = 'b'" });
     expect(container.querySelector(".canvas-refusal .admission-refusal-code")?.textContent, "the refusal stands as a viewport-refusal condition").toBe("skp.filter_unknown_column");
+  });
+
+  // RECORDED MUTATION for T1 (Amendment 85): the mark's write for a recovered filter removed from `handleRecovered`'s project's-record arm. Expected failure: the "Saved with the project" line is there.
+  it("a_recovered_filter_issued_after_a_reopen_whose_saved_filter_was_refused_is_applied_and_not_called_saved_with_the_project", async () => {
+    setResidencyArm("candidate");
+    mocks.reopenReply = reopenedWith(filterOf("zone = 'x'"));
+    mocks.recoverReply = projectRecordWith(filterOf("zone = 'a'"));
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    mocks.reissueReply = refusedRequest;
+    await click(".admission-open-project");
+    expect(texts(".filter-not-applied"), "the reopen's first look was refused: the saved filter is shown as not applied").toEqual(["Saved with the project, not applied to the map: zone = 'x'"]);
+    mocks.reissueReply = null;
+    await click(".recovery-recover");
+    expect(mocks.requests.at(-1), "the recovered filter's request is issued").toEqual(filterOf("zone = 'a'"));
+    expect(texts(".filter-not-applied"), "no \"Saved with the project\" line stands").toEqual([]);
+    expect(texts(".filter-active"), "the recovered filter is applied").toEqual(["Applied: zone = 'a'"]);
+  });
+
+  // RECORDED MUTATION for T2 (Amendment 85): the panel shows the "Applied:" line for a recovery's mark, as for no mark. Expected failure: no "Recovered, not applied to the map:" line.
+  it("a_refused_recovered_filter_after_a_refused_reopen_is_shown_as_recovered_and_not_as_saved_with_the_project", async () => {
+    setResidencyArm("candidate");
+    mocks.reopenReply = reopenedWith(filterOf("zone = 'x'"));
+    mocks.recoverReply = projectRecordWith(filterOf("zone = 'a'"));
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    mocks.reissueReply = refusedRequest;
+    await click(".admission-open-project");
+    await click(".recovery-recover");
+    expect(mocks.requests.at(-1), "the recovered filter's request is issued, and refused").toEqual(filterOf("zone = 'a'"));
+    expect(texts(".filter-not-applied"), "the recovered filter is shown under the recovery's line").toEqual([RECOVERED_NOT_APPLIED]);
+    expect(container.textContent, "no \"Saved with the project\" line stands").not.toContain("Saved with the project");
+    expect(texts(".filter-active"), "and no Applied line stands").toEqual([]);
+  });
+
+  // RECORDED MUTATION for T4 (Amendment 85): the mark's write removed from the arm that opens its own data (`next !== null`). Expected failure: the refused case shows "Applied:".
+  it("a_recovery_that_opens_its_own_data_shows_a_refused_first_look_as_not_applied", async () => {
+    setResidencyArm("candidate");
+    mocks.lists.push(async () => ({ records: [recordOf(UNSAVED)], more: false }));
+    mocks.recoverReply = recovered(none);
+    mocks.reissueReply = refusedRequest;
+    await mount();
+    await click(".recovery-recover");
+    expect(texts(".filter-not-applied"), "the refused first look is shown under the recovery's line").toEqual([RECOVERED_NOT_APPLIED]);
+    expect(texts(".filter-active"), "and no Applied line stands").toEqual([]);
+  });
+
+  it("a_recovery_that_opens_its_own_data_shows_an_issued_first_look_as_applied", async () => {
+    setResidencyArm("candidate");
+    mocks.lists.push(async () => ({ records: [recordOf(UNSAVED)], more: false }));
+    mocks.recoverReply = recovered(none);
+    await mount();
+    await click(".recovery-recover");
+    expect(mocks.requests.at(-1), "the first look runs under the recovered filter").toEqual(filterOf("zone = 'a'"));
+    expect(texts(".filter-active"), "the issued first look is shown as applied").toEqual(["Applied: zone = 'a'"]);
+    expect(texts(".filter-not-applied"), "and no not-applied line stands").toEqual([]);
   });
 });
