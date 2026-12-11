@@ -47,7 +47,7 @@ export default function IdentityDeclarationForm({ candidateColumns, disabled, on
       {/* D3 (identity-declaration-route-for-session-tier), the advisor's words under the human's delegation of 2026-11-13 (ADV-2026-11-23-26 item 2), not the human's; shown as the words commit set it, and shown on both routes. It replaces the cost notice an agent wrote, which said that nothing is saved and that a reopen asks again.
           What the notice does not say, for this comment and not for ordinary use: an integer column whose name holds U+0000 is refused before any scan, as is a column that is not
           there, one nothing can address and one that is not an integer (`engine/src/dataset.rs`, the identity block of `admit_identity`); a column that is empty in some row is refused
-          only after the scan, by the repeat check; and a Cancel during the scan ends as a cancelled open, not as a refusal. */}
+          only after the scan, by the null check, or by the negative check when it also holds a negative value; and a Cancel during the scan ends as a cancelled open, not as a refusal. */}
       <p className="identity-declaration-cost-notice">
         Declaring an integer column checks it across the whole file for uniqueness when the file is opened. A column whose values repeat, or that holds a negative value, is refused only after that scan, so a retry is not free. The declaration lasts while the file is open; a project saved afterwards records it, and opening that project checks the column again.
       </p>
