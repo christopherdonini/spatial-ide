@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `85fe10812447eb87b35766eb6c6c8a94bf2b582ab3c07b88fcdffb3398f6fa09`) at `2026-12-10T15:49:59.217Z`.
+Generated from `PLAN.yaml` (sha256 `3c9ab88da9fc56409d2525f297b076e905ee06fd22cd7c441c75605f194bcbb7`) at `2026-12-11T06:40:54.461Z`.
 
 ## 1. Next
 
@@ -38,6 +38,7 @@ Generated from `PLAN.yaml` (sha256 `85fe10812447eb87b35766eb6c6c8a94bf2b582ab3c0
 - **fixture-determinism-off-windows-record** — kernel/FIXTURES.md on determinism (byte-identical on one machine, different across platforms, with the Linux sizes and hashes), and the G5 entry point gains the hash check the S entry point has — blocked by: posix-backslash-is-inside-and-redaction-label
 - **module-docs-drift-sweep-area-d** — Kernel and engine module docs: the never-refuses and unreachable claims the Table, record_step and publish have overtaken, the withdrawn cancellation bound, and smaller statements (drift sweep area D, findings 1 to 6) — blocked by: b2-piece-1c-save-and-reopen
 - **slice-budgets-owners-index** — The kernel owner index names the slice-budgets form in its measurement passes list, with the commit its pointer was checked at — blocked by: text-id-opens-for-the-session-by-row-position, text-id-reopen-with-a-recorded-declaration, identity-scan-refuses-a-null-by-name
+- **project-suite-start-line-names-the-fourth-folder** — The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1) — blocked by: reload-ends-the-old-pages-opens
 - **briefb-b2-save-reopen** — B2 — Save project, Snapshot data, session history, lineage and preferences, in five stages, each with its own form — blocked by: decision-adr-029-scan-progress-route
 - **entry-77-code-signing** — Entry 77 — code signing for the Windows installer — blocked by: signpath-application-draft
 - **m13-bracketed-values** — Part M row M13's two bracketed values — blocked by: release-v0-2-0
@@ -163,6 +164,7 @@ Generated from `PLAN.yaml` (sha256 `85fe10812447eb87b35766eb6c6c8a94bf2b582ab3c0
 - **reopened-project-starts-from-its-saved-filter** — A reopened project starts from the filter its file holds, so that a save of it writes its saved-here mark (ADV-2026-12-10-03 item 10) (phase `prototype`) — never queued until placed
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
+- **open-tried-once-more-after-a-notification-before-admission** — An open is tried once more when a change signal arrives between arming the watch and admission; a signal in the second attempt refuses as today (the human approved ADV-2026-12-06-37) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

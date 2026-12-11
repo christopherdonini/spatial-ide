@@ -1057,3 +1057,37 @@ Read the last amendment first.
 12. **Next:** B takes main in once the pieces before it in the merge order are on main (Amendments 9, 10 and 12): the merge commit; the two literals' commit; the note on ADR-020; the doc commit of the two hooks' caller lines; the reviewer's narrow read; the suites that start no app; the architect's posture check at the final head. Then the advisor's merge check.
 
 Read the last amendment first.
+
+
+## Amendment 18 — 2026-12-10 — the custodian's: scope addition (class 9), on ADV-2026-12-06-12 items 2 to 4 and ADV-2026-12-10-31: E-1 goes on through a second reload, with its mutation; the suite's header and the comments of both open commands made true; one residual named
+
+*Written before any of the code below, and after both build gates and the closing amendment 17 were seen. The cause is the reviewer's confirming read of 2026-12-06 (`state/consults/gates/2026-12-06-reload-ends-the-old-pages-opens-confirming-read-of-the-platform-review-at-5ce0525a-reviewer.md`), which found the three leads true. Nothing above is edited.*
+
+1. **What was not tested.** No test runs the step of the `open_project` command that takes the name out of an `opened` reply and notes it on the page. E-1 reloads only after an `open_dataset` open. If that name were lost, every test would stay green, and a project reopened, then reloaded, then reopened would be refused `skp.project_open_elsewhere`.
+2. **The row, beside section 4's E-1 row.** After its admitted reopen, E-1 reloads the page once more, waits for the same hooks, and calls `e2eOpenProjectFolder(FOLDER_FOUR)` again. The answer must be `admitted`. No close in the page comes between the first reopen and the second reload.
+3. **Its mutation, M-E1b:** in `open_project` of `frontends/shell/src-tauri/src/commands.rs`, the arm of an `opened` reply gives `None` in place of the name. **Predicted:** steps OPEN to NOTICE-S18 pass; in E-1 the reopen after the reload is admitted, and the reopen after the second reload answers `skp.project_open_elsewhere`. E-1 fails with that line.
+4. **What refutes it:** without the mutation, either reopen not admitted; with it, E-1 green, or red at the first reopen, or with another answer. The tester then stops, and it goes to the advisor.
+5. **Residual of both open commands, `open_dataset` and `open_project`, named and not fixed (N-3).** Each starts the pool-lease poll after `Pages::settle` has noted the name, and nothing ties the two steps together. If the page's end runs whole between them, a poll starts for a dataset already closed. It is reached only by the timing of threads inside one command, in a development or measure build only. By the read, the poll ends at its first tick, with one line in the session log.
+6. **The edits,** nine pairs in one file, sha256 cb9efcad73bc55d1ee0e19e8f0b6cadd243eb64c50c54b91667a44166f0467fd, each Old found once at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 by script:
+   - E1-a, `frontends/shell/e2e/project.mjs`: the step E-1 reloads and reopens twice;
+   - E1-b, `frontends/shell/e2e/project.mjs`: the doc of the step;
+   - H-1, `frontends/shell/e2e/project.mjs`: the header on the folders;
+   - H-2, `frontends/shell/e2e/project.mjs`: the header on what is not proved;
+   - H-3, `frontends/shell/e2e/project.mjs`: the header gains M-E1;
+   - R-1, `frontends/shell/e2e/README.md`: the README on the number of reopens;
+   - R-2, `frontends/shell/e2e/README.md`: the README on the second reload;
+   - C-1, `frontends/shell/src-tauri/src/commands.rs`: the doc of open_project on the poll;
+   - C-2, `frontends/shell/src-tauri/src/commands.rs`: the doc of open_dataset on the poll.
+7. **M-E1 enters the header** with its commit and run (pair H-3). It was observed in the head series, run bs-11 (Amendment 13 item 1). M-E1b enters it after its run, in a commit of its own, as the header's rule asks.
+8. **Declared unchanged:** every line of code outside `project.mjs` (in `commands.rs` comment lines alone change, pairs C-1 and C-2); the first part of E-1 and its messages; every other step. The bound of E-1 stays 300 seconds.
+9. **The size.** No file is new to the scope. The piece stands at 1698 changed lines against the declared 1250 (Amendment 3, class 8). The round adds about 51 changed lines and the entry of M-E1b; the count at the new head goes into the next closing amendment.
+10. **The order:**
+    - one commit with the nine pairs;
+    - the project suite once at that head, then once under M-E1b, at the port;
+    - the commit of M-E1b's entry;
+    - the reviewer's narrow read of items 2 to 7 and of the run (ADV-2026-12-06-12 items 2 and 3), and by name (ADV-2026-12-10-31 item 4): each New clause of C-1 and C-2 against the code; comment lines alone changed in `commands.rs`; the three posture sentences for the whole diff of the round;
+    - then Amendment 17 item 12.
+
+The rulings: `state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-12-the-marks-pieces-d-1-and-what-each-of-the-five-confirming-reads-becomes.md` and `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-31-the-reload-piece-the-round-also-corrects-the-comment-of-open-dataset.md`.
+
+Read the last amendment first.
