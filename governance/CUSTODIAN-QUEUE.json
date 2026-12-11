@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T14:05:04.231Z",
-  "plan_hash": "10de0ce89c2cd3eb07950a982c0daaaac6374523da22377aef25c929e31e8b00",
+  "generated_at": "2026-12-11T15:57:07.417Z",
+  "plan_hash": "2fcd6f6dc497c7c80ec0aa6335542050d173a67ff62d31c305d7764ebfe827d2",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -97,6 +97,25 @@
         "done": null
       },
       "summary": "BUILT RECORD 2026-11-18, by ADV-2026-11-16-20 item 2: item 2 was built by PR A (#246, merge 1b6b04a6) as the Feature tab's Attributes section, every projected column of the inspected feature in declared order (milestone 4's form, section 2.2 (f)), under OPEN-3 (a) of the human's rulings of 2026-10-21: the Feature tab only, with the hover readout unchanged, entry 79 (2) being read as the inspection surface (that form's Amendment 30 item 5). Before: CONDITION 2026-11-16 by the advisor's ruling ADV-2026-11-16-20 item 2 (state/directives/2026-11-16-advisor-ruling-adv-2026-11-16-20-the-humans-five-approvals-s1-joins-v0-2-entry-79-at-the-sitting-on-a-condition-what-follows-from-each.md): it stays at the v0.2 sitting as needing nothing but the human's acceptance if b1-shell-half builds its item 2, the hover showing every projected column; at PR B's merge this record says where that was built, and if it was not, this node waits until after v0.2 and the advisor is told. Before: NOTE 2026-11-05 (the cloud ADR audit's A-S4, confirmed in state/consults/2026-11-05-docs-audit-tasks-a-b-triage-architect.md): the last sentence below conflicts with the human's ruling of 2026-09-29 (state/directives/2026-09-29-a2-1-and-b-1-sightings.md: the ADR-021 Note is accepted as drafted); its together wording came from Fable's relayed item, not from the human's ruling. The custodian reads the Note as accepted on 2026-09-29: what stays for B1's close is ADR-023's Amendment 2026-09-29, and nothing returns to the human for the Note. Before: Entry 79's three items were RULED on 2026-09-11 (the wider named set with projection_empty_list mandatory; hover shows every projected column with the bound at admission; describe carries per-column projectable) and apply at B1's close -- no ruling remains; this node follows the B1 half Items 1 and 3 were delivered by #134 (the named projection refusals with projection_empty_list; describe's per-column projectable). Item 2 (the hover showing every projected column) is B1's shell half, held by the 2026-09-27 session order until the human's shell migration plan, so this node waits on b1-shell-half (2026-09-27). It also depends on b1-close-nul-column-names: A2-1 belongs to B1's contract and lands before B1 closes (the 2026-09-29 A2-1 clarification, state/directives/2026-09-29-a2-1-clarification.md), and this node is the one that closes B1. At B1's close the human accepts ADR-023's Amendment 2026-09-29 and ADR-021's Note 2026-09-29 together, because the Note relies on the amendment's definition of not addressable (Fable, 2026-09-29, item 1, from #142's architect note 4; state/directives/2026-09-29-fable-amendment-12-sighted-and-ruled-backfill.md)."
+    },
+    {
+      "id": "project-suite-start-line-names-the-fourth-folder",
+      "title": "The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "ready",
+      "order": null,
+      "budget_minutes": 30,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-11",
+        "done": null
+      },
+      "summary": "RULED 2026-12-11 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-08-the-reload-pieces-o-1-to-the-docs-lane-after-its-merge-o-2-stays-the-m4-banner-placed.md, item 1): after the reload piece is on main, one pair, the reviewer of the reload piece fenced in the ruling item 1, cut from main; the five-line form and the reviewer, class (b); node --check on the suite file is its own check; no run of the suite. The two held branches that carry the file change nothing of their own in it."
     },
     {
       "id": "recentre-stall-three-observations",
@@ -469,28 +488,6 @@
       ]
     },
     {
-      "id": "project-suite-start-line-names-the-fourth-folder",
-      "title": "The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "blocked",
-      "order": null,
-      "budget_minutes": 30,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-12-11",
-        "done": null
-      },
-      "summary": "RULED 2026-12-11 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-08-the-reload-pieces-o-1-to-the-docs-lane-after-its-merge-o-2-stays-the-m4-banner-placed.md, item 1): after the reload piece is on main, one pair, the reviewer of the reload piece fenced in the ruling item 1, cut from main; the five-line form and the reviewer, class (b); node --check on the suite file is its own check; no run of the suite. The two held branches that carry the file change nothing of their own in it.",
-      "blocked_by": [
-        "reload-ends-the-old-pages-opens"
-      ]
-    },
-    {
       "id": "briefb-b2-save-reopen",
       "title": "B2 — Save project, Snapshot data, session history, lineage and preferences, in five stages, each with its own form",
       "lane": "shell",
@@ -843,28 +840,6 @@
       },
       "summary": "MERGE VERDICT FOR 43f31bb2 FILED 2026-11-27 (the advisor's, written ahead of the merge, ADV-2026-11-27-04); the merge waits for the sitting's start, the app closed and the older pieces in the order. Before: READY 2026-11-27: out of draft, its body at its head. Before: CLOSING AMENDMENT FILED 2026-11-27 (row 861, D1 at 3469e439, N1 to the docs-only piece of item 68 after the sitting); main merged in at 43f31bb2, narrow read PASS (row 927). Before: BUILT 2026-11-23 (35 lines, 2 files); the reviewer alone PASS WITH NOTES (gate-log 861); D1 words applied with no re-gate; N1 to the closing amendment and item 68; merge after the tag.",
       "evidence_label": "branch `cut/command-bar-enter-after-applied`"
-    },
-    {
-      "id": "reload-ends-the-old-pages-opens",
-      "title": "A reload of the main window ends the old page opens, so the project the old page saved or reopened opens again with no lock refusal (finding B of Part AD; ADR-037)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "in-progress",
-      "order": null,
-      "budget_minutes": 120,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": {
-        "branch": "cut/reload-ends-the-old-pages-opens"
-      },
-      "dates": {
-        "opened": "2026-11-26",
-        "done": null
-      },
-      "summary": "POSTURE 2026-12-11: at c1ca904b the suites that start no app 8 of 9 green, clippy red only at the base error; the architect posture check PASS WITH NOTES (gate-log row 1079), the posture unchanged; next the closing amendment, then the merge check. Before: MAIN IN 2026-12-11: head c1ca904b, main in and the three given commits; the narrow read HOLDS (gate-log row 1076); next the suites that start no app, the posture check, the closing amendment. Before: ADV-2026-12-11-08 2026-12-11: O-1 not in this piece, a node of its own after the merge (project-suite-start-line-names-the-fourth-folder); O-2 stays; 1722 changed lines to the next closing amendment. Before: ROUND READ HOLDS 2026-12-11 at 4ee64b5c (gate-log row 1072): M-E1b entry pushed; no finding; two notes outside the round to the advisor. Next Amendment 17 item 12 when text-id and PR 369 are on main. Before: M-E1b AS PREDICTED 2026-12-11 at c166343b: twelve steps pass, E-1 fails at the reopen after the second reload with skp.project_open_elsewhere. Next its entry in the suite header, in a commit of its own, then the narrow read. Before: PORT SERIES STOPPED 2026-12-11 at c166343b: run A green, the second reload seen; M-E1b not run, the first patch most likely did not compile. ADV-2026-12-11-07: the patch corrected in one token, M-E1b alone once, no amendment now. Before: AMENDMENT 18 IN 2026-12-10 at c166343b, equal to the nine pairs by script, its four GitHub runs success; NEXT the project suite once and once under M-E1b at the port, the entry of M-E1b, the narrow read; main is taken in after text-id and PR 369. Before: AMENDMENT 18 2026-12-10 (ADV-2026-12-06-12 items 2 to 4, ADV-2026-12-10-31): E-1 goes on through a second reload and reopen, with the mutation M-E1b; the header of the suite and the comments of both open commands made true; NEXT the commit, its run at the port, the narrow read; then main is taken in after text-id. Before: ADV-2026-11-27-32 RULED 2026-11-27 (Amendment 9: class 9, B alone brings the two hooks' caller lines current, in one doc commit after it takes main in, with the reviewer's narrow read); NEXT: as before, the series at the port. Before: CORRECTED 2026-11-27 at 5ce0525a (Amendment 7: ADV-2026-11-27-16's four places, 15/4 over 3 files; 1698 at the head for the closing amendment); NEXT: B red at f73dfed3 and green at the head in the port order, then the run parts. Before: REVIEWER READ PART FILED 2026-11-27 (Amendment 6; ADV-2026-11-27-16: ADR-037 at ae4b673f, hash 459ad462; F3, F-4, F-6 whole, F-5 the architect's; no publish.rs line); NEXT: the correction worker, then B red and green at the port, then the run parts. Before: ARCHITECT READ PART FILED 2026-11-27 (Amendment 5; ADV-2026-11-27-14: the handle inside §2 item 3, no publish.rs fix where the base fails alike, three ADR-037 clauses reworded after the reviewer read part); the reviewer read part running. Before: BUILD GATES IN TWO PARTS 2026-11-27 (ADV-2026-11-27-08 item 3, Amendment 4): the read parts at 7bd3bf22 after the identity route's; the run part reads the series, red at f73dfed3 and green at the head, and only then the verdict. Before: CODE AT 7bd3bf22 2026-11-27, 1687 changed lines against §7's 1250: class 8, Amendment 3 (ADV-2026-11-27-06, -07), the gates go on; its two gates next; E-1's red run, at f73dfed3, is the port's second run. Before: CODE UNDER WAY 2026-11-27 on base ca576852 (Amendment 2: main e9b61547 into PR 356 head 44fe6e78), the red commit first (ADV-2026-11-26-24); no e2e run while port 5180 is the human's. FORM GATES CLOSED 2026-11-26: architect BLOCK then PASS WITH NOTES (gate-log 911, 912), reviewer BLOCK, BLOCK, then PASS (915 to 917); round 5 sha256 71a7cd3f is the form as it will be filed; the form and its Amendment 1 (span hashes) come in the next records commit. ADR-037 accepted by ADV-2026-11-26-16; its final text at B base, with ADV-2026-11-26-26 applied (the five clauses the architect found untrue), is filed at state/drafts/ADR-037-main-window-page-lifecycle-and-kernel-held-opens.final.md for the advisor to compare with the draft before B documents commit (item 8). NEXT: the form commit; the code in its turn, after the identity route and text-id (ADV-2026-11-26-20; ADV-2026-11-26-24 items 1 to 5, the red commit first); no e2e run while port 5180 is the human (ADV-2026-11-26-19). Placed by ADV-2026-11-26-08 items 1, 2 and 6.",
-      "evidence_label": "branch `cut/reload-ends-the-old-pages-opens`"
     },
     {
       "id": "a-second-save-is-announced",
