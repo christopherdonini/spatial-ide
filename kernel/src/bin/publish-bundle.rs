@@ -193,10 +193,12 @@ fn audit_show_lines(path_arg: Option<PathBuf>) -> Result<Vec<String>, String> {
         Some(p) => p,
         None => spatial_kernel::permission::audit::resolve_log_path().map_err(|e| e.to_string())?,
     };
-    match std::fs::read_to_string(&path) {
-        Ok(text) => {
+    // Bytes, not a string: a line that is not valid UTF-8 is the reader's to report as one CORRUPT
+    // line (`render_audit_log`), where a read into a string would refuse the whole log for it.
+    match std::fs::read(&path) {
+        Ok(bytes) => {
             let mut lines = vec![format!("[audit log: {}]", path.display())];
-            lines.extend(spatial_kernel::permission::audit::render_audit_log(&text));
+            lines.extend(spatial_kernel::permission::audit::render_audit_log(&bytes));
             if lines.len() == 1 {
                 lines.push("(empty -- nothing has been published on this machine yet)".to_string());
             }
@@ -821,5 +823,131 @@ mod audit_show_tests {
         assert_eq!(lines.len(), 2, "{lines:?}");
         assert!(lines[1].starts_with("2026-08-17T08:4\u{e9}"), "{lines:?}");
         assert!(lines[1].contains("interrupted?"), "{lines:?}");
+    }
+
+    /// One byte that is not valid UTF-8, in the middle line of five, costs that line alone: the
+    /// sound pairs on either side read as they do today, and the middle line is one CORRUPT line
+    /// under its own number that prints none of its bytes.
+    ///
+    /// Mutation M1 observed at 1e68d3426c38e970129cdcf8397e80bd0a9d4f71:
+    /// with the read restored to `std::fs::read_to_string` (the argument `bytes.as_bytes()`), this
+    /// test panics at its `expect` with the refusal ("could not read the audit log at …"); the
+    /// change was reverted.
+    #[test]
+    fn an_invalid_utf8_byte_in_a_middle_line_is_one_corrupt_line_among_the_sound_records() {
+        let d = workspace("audit-show-invalid-utf8-middle-line");
+        let log = d.join("publish.jsonl");
+        let parts: &[&[u8]] = &[
+            br#"{"schema":"spatial-audit/1","attempt":"a1","phase":"intent","at":"2026-08-17T08:44:08Z","destination":"out/x"}"#,
+            b"\n",
+            br#"{"schema":"spatial-audit/1","attempt":"a1","phase":"outcome","at":"2026-08-17T08:44:09Z","outcome":"success","approval_route":"shell-dialog","rows":10,"partitions":1}"#,
+            b"\n",
+            br#"{"schema":"spatial-audit/1","attempt":"b2","phase":"intent","at":"2026-08-17T09:00:00Z","destination":"out/hidden-"#,
+            b"\xff",
+            br#"-name"}"#,
+            b"\n",
+            br#"{"schema":"spatial-audit/1","attempt":"c3","phase":"intent","at":"2026-08-17T09:15:00Z","destination":"out/y"}"#,
+            b"\n",
+            br#"{"schema":"spatial-audit/1","attempt":"c3","phase":"outcome","at":"2026-08-17T09:15:01Z","outcome":"success","approval_route":"flag","rows":5,"partitions":2}"#,
+            b"\n",
+        ];
+        std::fs::write(&log, parts.concat()).unwrap();
+
+        let lines = audit_show_lines(Some(log.clone()))
+            .expect("one line that is not valid UTF-8 is not a refusal of the log");
+        assert_eq!(lines[0], format!("[audit log: {}]", log.display()));
+        assert_eq!(
+            lines[1..],
+            [
+                "2026-08-17 08:44 — publish to out/x — APPROVED via shell dialog and SUCCEEDED (10 rows, 1 partition)",
+                "line 3: CORRUPT — not valid UTF-8; reported, not skipped",
+                "2026-08-17 09:15 — publish to out/y — APPROVED via the --approve flag and SUCCEEDED (5 rows, 2 partitions)",
+            ]
+        );
+        assert!(!lines.iter().any(|l| l.contains("out/hidden")), "{lines:?}");
+    }
+
+    /// The last line of a log, cut inside a two-byte character with no line feed after it (the
+    /// shape a write cut short inside a character would leave), is one CORRUPT line under its own
+    /// number; the pair above it reads as it does today.
+    ///
+    /// Mutation M1 observed at 1e68d3426c38e970129cdcf8397e80bd0a9d4f71:
+    /// with the read restored to `std::fs::read_to_string` (the argument `bytes.as_bytes()`), this
+    /// test panics at its `expect` with the refusal ("could not read the audit log at …"); the
+    /// change was reverted.
+    #[test]
+    fn an_invalid_utf8_last_line_with_no_line_feed_is_one_corrupt_line() {
+        let d = workspace("audit-show-invalid-utf8-last-line");
+        let log = d.join("publish.jsonl");
+        let parts: &[&[u8]] = &[
+            br#"{"schema":"spatial-audit/1","attempt":"a1","phase":"intent","at":"2026-08-17T08:44:08Z","destination":"out/x"}"#,
+            b"\n",
+            br#"{"schema":"spatial-audit/1","attempt":"a1","phase":"outcome","at":"2026-08-17T08:44:09Z","outcome":"success","approval_route":"shell-dialog","rows":10,"partitions":1}"#,
+            b"\n",
+            br#"{"schema":"spatial-audit/1","attempt":"b2","phase":"intent","at":"2026-08-17T09:00:00Z","destination":"out/caf"#,
+            b"\xc3",
+        ];
+        std::fs::write(&log, parts.concat()).unwrap();
+
+        let lines = audit_show_lines(Some(log.clone()))
+            .expect("a last line that is not valid UTF-8 is not a refusal of the log");
+        assert_eq!(lines[0], format!("[audit log: {}]", log.display()));
+        assert_eq!(
+            lines[1..],
+            [
+                "2026-08-17 08:44 — publish to out/x — APPROVED via shell dialog and SUCCEEDED (10 rows, 1 partition)",
+                "line 3: CORRUPT — not valid UTF-8; reported, not skipped",
+            ]
+        );
+        assert!(!lines.iter().any(|l| l.contains("out/caf")), "{lines:?}");
+    }
+
+    /// A log that is valid UTF-8 reads as it did when the log was read into a string, line for line
+    /// and number for number: lines ended by `\r\n`, a blank line, a non-ASCII character, a line
+    /// that does not parse, and a last line ending in `\r` with no line feed after it. The expected
+    /// lines are the base's output for these bytes, run at the base before the change.
+    ///
+    /// Mutation M4 observed at 1e68d3426c38e970129cdcf8397e80bd0a9d4f71:
+    /// with `split_lines` also ending a line at a `\r`, this test fails at its `line 5` assertion
+    /// (the line that does not parse is numbered 8); the change was reverted.
+    #[test]
+    fn a_valid_log_reads_line_for_line_and_number_for_number_as_it_did_read_as_a_string() {
+        let d = workspace("audit-show-valid-log-crlf");
+        let log = d.join("publish.jsonl");
+        let parts: &[&[u8]] = &[
+            br#"{"schema":"spatial-audit/1","attempt":"a1","phase":"intent","at":"2026-08-17T08:44:08Z","destination":"out/x"}"#,
+            b"\r\n",
+            br#"{"schema":"spatial-audit/1","attempt":"a1","phase":"outcome","at":"2026-08-17T08:44:09Z","outcome":"success","approval_route":"shell-dialog","rows":10,"partitions":1}"#,
+            b"\r\n",
+            b"\r\n",
+            "{\"schema\":\"spatial-audit/1\",\"attempt\":\"b2\",\"phase\":\"intent\",\"at\":\"2026-08-17T09:00:00Z\",\"destination\":\"out/caf\u{e9}\"}".as_bytes(),
+            b"\n",
+            b"not json",
+            b"\r\n",
+            br#"{"schema":"spatial-audit/1","attempt":"c3","phase":"intent","at":"2026-08-17T09:15:00Z","destination":"out/last"}"#,
+            b"\r",
+        ];
+        std::fs::write(&log, parts.concat()).unwrap();
+
+        let lines = audit_show_lines(Some(log.clone())).expect("reads");
+        assert_eq!(lines.len(), 5, "{lines:?}");
+        assert_eq!(lines[0], format!("[audit log: {}]", log.display()));
+        assert_eq!(
+            lines[1],
+            "2026-08-17 08:44 — publish to out/x — APPROVED via shell dialog and SUCCEEDED (10 rows, 1 partition)"
+        );
+        assert!(
+            lines[2].starts_with("line 5: CORRUPT — does not parse as JSON ("),
+            "{lines:?}"
+        );
+        assert!(lines[2].ends_with("); reported, not skipped"), "{lines:?}");
+        assert_eq!(
+            lines[3],
+            "2026-08-17 09:00 — publish to out/caf\u{e9} — intent recorded, no outcome (interrupted?)"
+        );
+        assert_eq!(
+            lines[4],
+            "2026-08-17 09:15 — publish to out/last — intent recorded, no outcome (interrupted?)"
+        );
     }
 }

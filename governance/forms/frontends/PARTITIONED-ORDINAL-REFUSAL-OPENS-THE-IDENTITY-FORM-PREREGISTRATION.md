@@ -558,3 +558,85 @@ Nothing above is edited.
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 4 — 2026-11-27 — the merge no longer waits for the tag (ADV-2026-11-27-04 item 4), and the merge-in: references only
+
+*Written by the custodian. References and hashes only. Nothing above is edited.*
+
+1. **The rulings.** The human's message of 2026-11-26 approved ADV-2026-11-26-01 (`state/directives/2026-11-26-the-humans-message-adv-2026-11-23-34-and-adv-2026-11-26-01-approved-two-additions-release-v0-2-into-main-once-the-architect-reads-what-assumes-main-two-text-id-lab-facts.md`). Read with ADV-2026-11-27-02 item 1, no merge into main waits for the v0.2 tag. ADV-2026-11-27-04 item 4 asks this form to record it. The closing amendment came before that ruling, so it is recorded here.
+2. **What changes, with no line edited:** the opening Merge line, §9a's Merge line and Amendment 3's Order line no longer wait for the tag. The merge still follows PRs 353, 358 and 359, the re-link (PR 363) and colour-by-refill (PR 365).
+3. **The merge-in.**
+   - Main 4b9fd558d0437b3249e1bba58334a6d55074c199 was merged in at 79f4380badd71679a0d28318b2f8514c7ab59bae (ADV-2026-11-26-15 item 4), over e4116cadbedcd6916dd38bab2681592909a85e4a.
+   - Its narrow read passed (`state/consults/gates/2026-11-27-held-prs-preparation-merge-in-narrow-read-reviewer-363-364-366.md`, row 930). 14 checks pass at 79f4380b, after a rerun of the checks that had failed on the rate limit (ADV-2026-11-27-03 item 4).
+4. **PR 365's head has moved.**
+   - This branch holds colour-by-refill at 2095a7ac471d2441fd8e054a448d334c7bcde455. PR 365's head is now 639a96cc25873c99d606b4d75541bd8f3de37543, four commits past it, one of them the fix c60660bd.
+   - By the custodian's reading of the rule this piece's base follows (ADV-2026-11-23-15 item 4), a held head that moves comes in by a merge commit, with the reviewer's narrow read.
+   - PR 365's series on the port may move that head again. So this branch takes it in once that series has settled it, and leaves draft after that read. This is sent to the advisor with this amendment.
+5. **The merge.**
+   - It waits for the advisor's merge check, the sitting's checkout with its filed start, and the human's app to be closed (ADV-2026-11-27-02 item 1).
+   - It also waits for PR 365 and for the pieces before it in the merge order (ADV-2026-11-27-04 item 6).
+   - It does not go into `release/v0.2`.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 5 — 2026-11-27 — out of draft for the advisor's reading (ADV-2026-11-27-10 item 4): references only
+
+*Written by the custodian. References and hashes only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-27-10 item 4 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-10-pr-364-merge-pr-363-hold-the-words-of-e4e6493d-stand-two-gates-different-words-come-to-the-advisor.md`) lets a piece built on held branches leave draft for the advisor's reading once its gates are closed. Its verdict is MERGE only when every base has its final head. The item names this PR.
+2. **What changes, with no line edited.** Amendment 4 item 4 kept this PR in draft until PR 365's settled head was merged in and read. It now leaves draft at 79f4380badd71679a0d28318b2f8514c7ab59bae, with its gates closed: rows 888, 890 and 891 (Amendment 3), and the merge-in's narrow read at row 930 (Amendment 4 item 3).
+3. **What stays.** PR 365's settled head comes in by a merge commit, with the reviewer's narrow read (Amendment 4 item 4). The verdict waits for that head, and the merge waits as Amendment 4 item 5 says.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 6 — 2026-11-27 — the advisor's merge check at 79f4380b: HOLD, nothing in the piece wrong; references only
+
+*Written by the custodian. References and hashes only. Nothing above is edited.*
+
+1. **The verdict.** HOLD at 79f4380badd71679a0d28318b2f8514c7ab59bae (`state/consults/merge-checks/PR-366-79f4380badd7.md`, sha256 7d950142631ab7d07869f55c3ed556bc2bcb93610b85154616c64878c830483d of the advisor's file). It is written ahead of the merge.
+2. **Its one cause** (its item 1). The branch holds PR 365 at 2095a7ac471d2441fd8e054a448d334c7bcde455. PR 365's head is 639a96cc25873c99d606b4d75541bd8f3de37543, and it may move at its series.
+   - It settles as Amendment 5 item 3 says: PR 365's settled head comes in by a merge commit, with the reviewer's narrow read and green checks.
+   - That merge meets `KNOWN-LIMITATIONS.md`, which both pieces change in separate items. The narrow read says whether item 20 is unchanged by it.
+   - The advisor then reads only the merge, the checks and the amendment that records them, and writes the verdict for the new head.
+3. **What the verdict read** is its item 2. Nothing in the piece is wrong.
+
+## Amendment 7 — 2026-11-30 — the custodian's: the security posture's sentence: references only
+
+*References only. Nothing above is edited.*
+
+1. **The security posture's sentence** (ADV-2026-11-30-02 item 6), by the architect's read of this piece's own diff to 79f4380b, is filed at `state/consults/gates/2026-11-30-security-posture-addenda-prs-363-365-366-architect.md` under PR 366: (a) docs/09, changes nothing; (b) ADR-019 and ADR-020, changes nothing; (c) the page's calls, changes nothing. It is no gate verdict and takes no gate-log row.
+2. **The order** (ADV-2026-11-30-02 item 5): this piece comes behind PR 365.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 8 — 2026-12-10 — the custodian's, post-result: main with PR 365 merged in, its narrow read, the route that §0 (Reach) missed, and the checks at the head
+
+*Written after the piece's outcomes were seen. Nothing above is edited.*
+
+1. **The merge of main** (Amendment 4 item 4; Amendment 6 item 2). PR 365 is in main as 8d9a91634e0df6961277854239663838f47fc20b. That commit came into the branch by the merge commit 8cc3f984febb7d562eca5c1a1f108da5f0ad1b63, with no conflict (`state/consults/2026-12-10-partitioned-ordinal-refusal-opens-the-identity-form-main-in-at-8d9a9163-worker-report.md`).
+2. **Its narrow read:** the reviewer, HOLDS WITH NOTES (`state/consults/gates/2026-12-10-partitioned-ordinal-refusal-opens-the-identity-form-main-in-at-8cc3f984-narrow-read-reviewer.md`, gate-log row 1051). The tree is the one git makes, the changed lines of the piece are the gated ones, and item 20 of `KNOWN-LIMITATIONS.md` is unchanged by the merge. Its posture sentences are each: changes nothing.
+3. **§0 (Reach) is not true for one kind of project** (M-1 and M-2 of that read; ADV-2026-12-10-06, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-06-pr-366-an-ordinary-route-reaches-the-refusal-the-comment-changed-open-3-stands-on-its-second-reason.md`). It says that a reopen refuses a data path that is not a regular file before any open, and that the shell reaches this refusal only through the dev-only hook or from another client. For a project whose data is found by the path this machine recorded, neither holds. The route:
+   1. A project is saved with its data outside the project folder, so its file carries no relative path and this machine records the path of the data.
+   2. Later a folder stands at that path, for example because a tool rewrote the file as a folder of parts.
+   3. The user opens the project. `data_at` in `kernel/src/project/mod.rs` answers not-found only for a missing path; anything else goes to the open.
+   4. `partitioned_source_detail` in `engine/src/dataset.rs` refuses the folder with the code of this piece.
+
+   The route rests on reading. Nobody has run it.
+4. **What rested on that sentence:**
+   - **The source comment of §2.2:** changed at 1176766f94b84bc626a70da8d66c970b801a6fe4 to the words of the reviewer (ADV-2026-12-10-06 item 2), a comment-only commit (`state/consults/2026-12-10-partitioned-ordinal-refusal-opens-the-identity-form-the-comment-of-m-1-worker-report.md`). By script it is the pair of the filed read and nothing else, so it needs no further read.
+   - **OPEN-3 (a), and no sight step for D2:** both stand, on the second reason alone (ADV-2026-12-10-06 item 3): K1 tests the seam from the real shape. ADV-2026-12-10-06 item 1 corrects the first reason in items 3 and 7 of ADV-2026-11-23-27 (`state/directives/2026-11-23-advisor-ruling-adv-2026-11-23-27-the-partitioned-refusal-open-1-to-3-a-the-adr-016-note-in-the-identity-pr-d1-to-d3-worded.md`).
+   - **The last clause of "May not claim" in §1:** the piece still claims no ordinary use beyond this one route, which the comment names.
+5. **Not in this piece** (ADV-2026-12-10-06 item 5): on this route the app offers no choice of the file, and the line beside the refusal speaks of claims. Both predate the piece. The proposed node `reopen-at-a-recorded-path-that-is-a-folder-offers-the-file` holds them, with a kernel test and an operator row.
+6. **The size:** against main 8d9a9163, 5 files, 167 lines added and 27 removed, 194 of the ceiling of 200.
+7. **The checks at the head 1176766f94b84bc626a70da8d66c970b801a6fe4** (gh, read by script): 14 checks with success, in 9 runs: Product CI — shell 48463739236; Ported notices 48463739315; Product CI — Rust workspace 48463746658; DCO sign-off 48463746674; Governance CI — plan, queue, site 48463746687; Rust fmt 48463746726; Product CI — shell 48463746751; Ported notices 48463746761; Exposure scan 48463746844.
+8. **The merge** is by a merge commit, not a squash (Amendment 3 item 8).
+
+Read the last amendment first.
+
+Nothing above is edited.

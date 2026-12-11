@@ -341,10 +341,11 @@ fn rewrite(
         ClusterOrder::Shuffled => format!("hash(s.{id}), s.{id} ASC"),
     };
     let copy = format!(
-        "COPY (SELECT s.* FROM read_parquet('{s}') s JOIN __clustered_order o ON s.{id} = o.id \
+        "COPY (SELECT s.* FROM {from} s JOIN __clustered_order o ON s.{id} = o.id \
          ORDER BY {order_by}) TO '{d}' \
          (FORMAT PARQUET, COMPRESSION SNAPPY, ROW_GROUP_SIZE {rg}, KV_METADATA {{{kv_clause}}})",
         rg = spec.row_group_rows,
+        from = crate::dataset::read_parquet_file_only(&format!("'{s}'")),
     );
     cancel.attach(std::sync::Arc::clone(&conn.interrupt_handle()))?;
     let copied = cancel
@@ -439,8 +440,9 @@ fn curve_keys(
     use arrow::array::{Array, Float64Array, UInt64Array};
 
     let sql = format!(
-        "SELECT {id}, {xmin}, {ymin}, {xmax}, {ymax} FROM read_parquet('{src_sql}')",
+        "SELECT {id}, {xmin}, {ymin}, {xmax}, {ymax} FROM {from}",
         id = quote_ident(id_column),
+        from = crate::dataset::read_parquet_file_only(&format!("'{src_sql}'")),
         xmin = covering.xmin.to_sql(),
         ymin = covering.ymin.to_sql(),
         xmax = covering.xmax.to_sql(),

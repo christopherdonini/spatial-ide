@@ -729,3 +729,365 @@ The check covers each of ADV-2026-11-26-18 item 2's six things, with its proof:
 - form line 105: `:150-158` (bare; file `dirs-sys-0.5.0/src/lib.rs`)
 - form line 107: `tauri-2.11.5/src/manager/webview.rs:534-545`
 - form line 492: `tauri-2.11.5/src/app.rs:1781-1789`
+
+## Amendment 2 — 2026-11-27 — the base the code is built on (ADV-2026-11-26-14; ADV-2026-11-27-02 item 3 (d)), before any code
+
+*Written by the custodian before any code of this piece. References and hashes only. Nothing above is edited.*
+
+1. **The base** is ca57685263df8628e1b6d452e1423319a30b6596, the first commit of `cut/reload-ends-the-old-pages-opens` on origin. It is a merge made by the custodian: main e9b61547b64f42fd957f710bdce01bfa6f448e1d merged into PR 356's head 44fe6e789347d7a1cc583620706b78ae52642cf8. That head is PR 356's preparation merge of main 4b9fd558d0437b3249e1bba58334a6d55074c199 (ADV-2026-11-26-15 item 4), whose narrow read is filed at `state/consults/gates/2026-11-27-held-prs-preparation-merge-in-narrow-read-reviewer.md`.
+2. **The spans hold.** By git, `git diff --name-only 77662d1ac837c56d4691b6821ffd1ece049f9da4 ca57685263df8628e1b6d452e1423319a30b6596 -- . ':!state/' ':!governance/' ':!site/'` prints nothing. Outside those three folders, the base's tree equals that of Amendment 1's base, so the spans of Amendment 1 item 5 read the same at this base.
+3. **§7's count** is read against this base: `<merge-base>` in §7's command is ca57685263df8628e1b6d452e1423319a30b6596, so that PR 356's own lines are not counted. Once PR 356 is on main, the two readings agree. This is a reading, class 1, and §7 is not edited.
+4. **ADV-2026-11-26-24 item 2 applies from this base.** The red commit is the branch's first commit after ca57685263df8628e1b6d452e1423319a30b6596. The code worker (worker-high) was dispatched on this base on 2026-11-27, with no e2e run.
+
+Read the last amendment first.
+
+## Amendment 3 — 2026-11-27 — class 8: the size at the code's head (ADV-2026-11-27-06; ADV-2026-11-27-07), before the gates
+
+*Written by the custodian after the code and before its gates are dispatched. References and counts only. §7 is not edited, and nothing above is edited.*
+
+1. **The figures.**
+   - Declared in §7: at most 1250 changed lines over at most 8 files.
+   - Final, by §7's own command at 7bd3bf2269d058bf454d936ae06d4a8e08d88ec4, with `<merge-base>` ca57685263df8628e1b6d452e1423319a30b6596 (Amendment 2 item 3): 1670 insertions and 17 deletions, 1687 changed lines over 8 files.
+   - The file count is within the ceiling. The lines run 437 over it.
+   - This is class 8, and the gates go on (ADV-2026-11-27-06 item 1). No line is cut to meet the ceiling.
+
+2. **§7's estimate, with the count beside each row.** The counts are insertions plus deletions, from the same command.
+
+   | Part | Estimated (about) | Counted |
+   |---|---|---|
+   | `page.rs` code | 240 | 509: lines 1 to 509, before the test module |
+   | `page.rs` tests | 560 | 809: lines 510 to 1318, the test module |
+   | `lib.rs` | 35 | 70 (66 + 4) |
+   | `commands.rs` | 45 | 58 (51 + 7) |
+   | `project.mjs` | 90 | 39 (37 + 2) |
+   | `e2e/README.md` | 12 | 4 (2 + 2) |
+   | `e2e-test-surface.ts` | 4 | 4 (2 + 2) |
+   | ADR-037 | 200 | 193 |
+   | `docs/README.md` | 1 | 1 |
+   | the ADR-020 note, if it lands | 7 | 0: not added, since ADV-2026-11-26-21 is not approved (§2 item 11) |
+   | total | 1187, or 1194 with the note | 1687 |
+
+3. **`page.rs`, where the lines beyond the estimate sit.**
+   - **The worker's own account,** in the code worker's report at the head: 509 lines of code and 808 of tests, against the form's 240 and 560. The custodian's script counts the test module at 809. The worker's figure leaves out one line of the module.
+   - **By item.** The custodian counted by a script over `page.rs` at 7bd3bf22. Each item runs from its first doc or attribute line to the line before the next item's first line.
+   - **The product part,** lines 1 to 509: 509 lines, of which 132 are comment, 35 blank and 342 code. The estimate was 240.
+
+     | Item | Lines |
+     |---|---|
+     | the module's doc comment (1 to 30) | 30, of which 28 comment |
+     | the `use` lines (31 to 46) | 16 |
+     | `InFlight`, `Waiting`, `State`, `Pages` and `impl Default for Pages` (47 to 91) | 45, of which 8 comment |
+     | `StopFn`, `LogFn`, `EndParts` and `Settled` (92 to 121) | 30, of which 12 comment |
+     | the four guards `Ticket`, `WaitGuard`, `EndGuard` and `LateGuard`, each with its `Drop` (122 to 185) | 64, of which 9 comment |
+     | `fn cancelled` (186 to 191) | 6, of which 2 comment |
+     | `impl Pages` (192 to 442), below | 251, of which 56 comment |
+     | `fn close_one` (443 to 455) | 13, of which 2 comment |
+     | `fn run_end` (456 to 509) | 54, of which 15 comment |
+
+     Inside `impl Pages`:
+
+     | Method | Lines |
+     |---|---|
+     | the opening line, `new`, `lock`, `bump` and `change` (192 to 212) | 21 |
+     | `admit` (213 to 257) | 45 |
+     | `try_admit` (258 to 284) | 27 |
+     | `settle` (285 to 351) | 67 |
+     | `forget` (352 to 359) | 8 |
+     | `page_started` (360 to 397) | 38 |
+     | `cancel`, with the closing brace (398 to 442) | 45 |
+
+   - **The test module,** lines 510 to 1318: 809 lines. The estimate was 560.
+     - **The rig:** 377 lines, of which 18 are comment.
+
+       | Item | Lines |
+       |---|---|
+       | the `use` lines (512 to 533) | 22 |
+       | `HARNESS_BOUND` and `STYLE` (534 to 539) | 6 |
+       | `Latch` and its `impl` (540 to 569) | 30 |
+       | `Mode` (570 to 584) | 15 |
+       | `TestArm`, `HeldWatch` and their four `impl`s (585 to 633) | 49 |
+       | `Seen` and its `impl` (634 to 653) | 20 |
+       | `Rig`, `fn rig` and `impl Rig` (654 to 709 and 730 to 872) | 199 |
+       | `poll`, `ready` and `assert_pending` (710 to 729) | 20 |
+       | `held_open` (873 to 888) | 16 |
+
+     - **The tests:** 429 lines in 14 test functions, of which 12 lines are comment.
+
+       | Test | Lines |
+       |---|---|
+       | `a_page_end_closes_its_opens_and_frees_the_lock` | 21 |
+       | `a_page_end_frees_the_lock_after_the_close` | 15 |
+       | `an_open_settled_after_its_page_ended_is_closed` | 35 |
+       | `the_gate_waits_for_ends_earlier_opens_and_late_closes` | 63 |
+       | `a_name_the_page_closed_is_not_closed_again` | 19 |
+       | `a_page_end_cancels_registered_publishes` | 16 |
+       | `the_gate_cancel_is_the_kernels_cancelled_refusal` | 34 |
+       | `a_cancel_at_the_gate_and_the_kernels_other_answers` | 82 |
+       | `a_second_reload_ends_the_ending_pages_gate_waiters` | 20 |
+       | `a_panic_in_the_end_still_opens_the_gate` | 15 |
+       | `page_started_returns_and_starts_the_end_on_a_poisoned_lock` | 27 |
+       | `a_ticket_dropped_unsettled_does_not_hold_the_gate` | 12 |
+       | `a_gate_waiting_future_dropped_leaves_no_entry_to_cancel` | 17 |
+       | `a_reopen_behind_an_earlier_pages_reopen_waits_then_opens` | 53 |
+
+     - **The module's frame:** 3 lines (510, 511 and 1318).
+
+4. **The reason.** `page.rs` runs 518 lines past its two estimates: 269 in the product part and 249 in the test module.
+   - The product part's 269 are 167 comment and blank lines, and 102 code lines beyond the 240.
+   - In the test module, the 14 tests take 429 lines, 131 under the 560. The rig's 377 lines and the module's 3 frame lines make up the rest.
+
+   Whether the 342 code lines are the design §2 states is the question of ADV-2026-11-27-06 item 3, which both gates answer.
+
+5. **Three means that the words of §2 do not name** (ADV-2026-11-27-07 items 1 and 2). By that ruling they are read as inside §2 items 3, 4, 7 and 8. They are not class 9.
+   - `projects_of` in `commands.rs`;
+   - the `host` parameter of `open_project`;
+   - `start_page_end` in `lib.rs`.
+
+6. **The gates.**
+   - Both gates answer ADV-2026-11-27-06 item 3's question in so many words.
+   - Both read ADV-2026-11-27-07 item 3 (a) to (d).
+   - Both give their words on the security posture (ADV-2026-11-26-18).
+   - What still stands is ADV-2026-11-27-06 item 5.
+
+Read the last amendment first.
+
+## Amendment 4 — 2026-11-27 — the custodian's: the build gates in two parts (ADV-2026-11-27-08 item 3), before either gate
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The ruling.** ADV-2026-11-27-08 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-08-readings-on-363-and-366-right-the-build-gates-of-the-identity-route-and-b-in-two-parts-a-starts-on-pr-as-head-the-order-for-the-places.md`), item 3: this piece's two build gates are held in two parts, as PR 361's narrow read was (ADV-2026-11-23-12 item 2). Its item 5 places their read parts after the identity route's.
+2. **What changes, with no line edited.** §10's list headed "Suites, green before either build gate" changes in time only, and for its tester's series alone: `project.mjs` at the red commit and at the head, and the other e2e suites the same series runs at the head. Every other item on that list stays green before the read part.
+3. **The read part.** Each gate reads or runs everything that starts no app: the diff against this form; the unit tests and their mutations, observed again inside the machine's holds; the clause checks of every ruled string and document; the questions of ADV-2026-11-27-06 item 3 and ADV-2026-11-27-07 item 3 (Amendment 3); and its words on the security posture. Its report is filed as the read part, with its findings.
+4. **The run part.** When the port has served it, each gate reads the tester's series, red at f73dfed342bb504949c3d8172c3339bef1ae8b46 and green at the head, and gives its verdict. Before that the gate is not complete and has no gate-log verdict.
+5. **Findings of the read part** are corrected before the series runs, so that the series runs once, at the head the gates will pass. A correction that changes code is read by the same gate in its run part.
+6. **What stands.** ADV-2026-11-26-24 item 2: if the red run ends green, or red for another reason, the piece stops and goes to the advisor, the read part with it.
+7. **The head** the read parts read is 7bd3bf2269d058bf454d936ae06d4a8e08d88ec4 (Amendment 3), or a later head recorded by amendment.
+
+Read the last amendment first.
+
+## Amendment 5 — 2026-11-27 — the custodian's: the architect's read part and ADV-2026-11-27-14, before any correction
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The read part** is filed at `state/consults/gates/2026-11-27-reload-ends-the-old-pages-opens-build-gate-architect-read-part.md`, and the ruling at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-14-bs-architect-read-part-the-thread-handle-inside-2-item-3-no-publish-rs-fix-adr-037-three-clauses-reworded.md`.
+2. **F-1** (item 1 of the ruling). The thread handle in `Settled::Ended` is inside §2 item 3, the same means §2 item 4 grants `page_started`. No code changes. Amendment 3's account of the means §2 does not name gains this one. F-6's doc words come with F-3 to F-5.
+3. **F-2** (item 2). The reviewer's read part runs clippy at the base ca576852 and at the head. If the head fails only where the base fails, B adds no fix in `publish.rs`, and the closing amendment says so. A failure in B's own files is corrected in B.
+4. **ADR-037** (items 3 and 4). The ruling's three Old/New pairs wait for the reviewer's read part; a further clause goes to the advisor first. Then one script applies the pairs to the text of ADV-2026-11-26-27 item 1, and one commit replaces the ADR on the branch. The corrected text is filed under state/drafts/ with how it was made, and the advisor gives the hash that replaces ADV-2026-11-26-27 item 1's.
+5. **Next:** the reviewer's read part; then the words and the ADR commit, in one correction before the series.
+
+## Amendment 6 — 2026-11-27 — the custodian's: the reviewer's read part and ADV-2026-11-27-16, before the correction
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The reviewer's read part** at 7bd3bf2269d058bf454d936ae06d4a8e08d88ec4 is filed at `state/consults/gates/2026-11-27-reload-ends-the-old-pages-opens-build-gate-reviewer-read-part.md`, with no gate-log row. The ruling is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-16-b-after-its-reviewers-read-part-adr-037s-hash-stands-the-reviewers-f3-the-architects-f-4-and-f-6-whole-f-5-the-architects-no-publish-rs-line.md`.
+2. **ADR-037** (its item 1). The commit ae4b673fc3d783514b13a4e823f5a432e43aeb91 replaces the ADR on the branch with the text filed at `state/drafts/ADR-037-main-window-page-lifecycle-and-kernel-held-opens.corrected.md`.
+   - That text is 193 lines, 22141 bytes, sha256 459ad46285647b105a2537ecd8d229741f980c1a411d5cababebe82a7ab58be4.
+   - At the merge check, that hash replaces ADV-2026-11-26-27 item 1's. No further clause changes.
+3. **Whose words each place takes** (its items 2 to 5):
+   - (b), `settle`'s doc on the case with no `Projects`: the reviewer's F3, whole. Its one line is broken into doc lines, with no word changed. The architect's F-3 is not applied.
+   - (c), `start_page_end`'s doc on its early return: the architect's F-4, whole. The reviewer's F4 is not applied. ADV-2026-11-27-07 item 3 (c) is settled: the return is not reachable.
+   - (h), the handle's doc: the architect's F-6, whole. The reviewer's F5 is not applied.
+   - F-5: the architect's words.
+4. **The correction commit** holds those four and nothing else (its item 6).
+5. **Clippy** (its item 7). The head fails where the base fails and nowhere else, so B adds no failure, and no line of `publish.rs` changes. The reviewer's copy of two build outputs into its base checkout is accepted.
+6. **For the closing amendment** (its items 3, 6, 7 and 8):
+   - one line saying that F-4's clause rests on the hook running on the event loop's thread;
+   - the count at the corrected head, under the class 8 already recorded;
+   - the reviewer's copy of the two build outputs, as it disclosed it;
+   - the reviewer's two notes on cases outside ordinary use, and its statement on the security posture, in its own words;
+   - both gates' posture statements, which stand with their verdicts after the run part.
+7. **Next:** the correction worker; then B red at f73dfed3 and green at the head in the port order; then the run parts.
+
+## Amendment 7 — 2026-11-27 — the custodian's: the correction, at 5ce0525a
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The correction** is one commit, 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645, over ae4b673fc3d783514b13a4e823f5a432e43aeb91.
+   - It holds Amendment 6 item 3's four places and nothing else: 15 lines added and 4 deleted, in `page.rs`, `lib.rs` and `commands.rs` under `frontends/shell/src-tauri/src/`. No line of `publish.rs` changes.
+   - The worker's report is filed at `state/consults/2026-11-27-reload-ends-the-old-pages-opens-correction-worker-report.md`.
+2. **The worker's account,** for the run part to read:
+   - Each Old and New was read from the two filed read parts on main, and each Old stood once in its file.
+   - Place (b)'s new doc lines hold the words of the reviewer's F3 and no others, by the worker's word check.
+   - cargo fmt, verify-cites and verify-quotes passed. verify-quotes' exit is read from the end of the worker's chain, as its report says.
+   - No cargo build, test or clippy ran. They are the run part's.
+3. **The count at the corrected head,** for the closing amendment (Amendment 6 item 6): `git diff --numstat ca57685263df8628e1b6d452e1423319a30b6596...5ce0525aa0c5a1bb5e3c240aadf4456764e9c645` gives 1681 added and 17 deleted, 1698 changed lines over 8 files, by the custodian's git.
+4. **Next:** B red at f73dfed3 and green at 5ce0525a, in the port order; then the run parts.
+
+## Amendment 8 — 2026-11-27 — the custodian's: a shared path with shell-scale-display, under ADV-2026-11-27-29 item 2 (rule (00))
+
+*References only. Nothing above is edited.*
+
+1. **The shared file.** ADV-2026-11-27-29, filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-29-shell-scale-displays-five-questions-scale-bar-max-px-to-its-test-a-form-amendment-then-one-correction-commit.md`, puts `frontends/shell/src/e2e-test-surface.ts` into `shell-scale-display` (PR 368) for one comment, the doc of `e2eReadWorkspace`. This piece's commit 2962d546 changes two other caller lines of that file.
+2. **The rule.** It counts under rule (00), and it is met as ADV-2026-11-27-27 item 2 has it: nothing is held. Whichever of the two pieces merges second takes main in by a merge commit, with the reviewer's narrow read of that file and the suites that start no app green, before the advisor's merge check.
+3. **The other record.** Shell-scale-display's form records the same row, in its Amendment 17. Nothing of this piece changes.
+
+## Amendment 9 — 2026-11-27 — the custodian's: ADV-2026-11-27-32, before the doc commit it names
+
+*References only. Nothing above is edited. Written before the commit.*
+
+1. **The ruling** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-32-the-two-hooks-caller-lines-b-alone-brings-both-current-after-it-takes-main-in.md`.
+2. **Class 9, on the ruling's items 2 to 4.** This piece alone brings the caller lines of `e2eSaveProjectToFolder` and `e2eOpenProjectFolder` in `frontends/shell/src/e2e-test-surface.ts` current. Those are the two lines its commit 2962d546 already rewrites.
+   - The piece takes main in by a merge commit once the pieces before it in the merge order are on main.
+   - Then one doc commit changes the two lists and nothing else. Each list then equals the search the ruling's item 3 defines, at that head.
+   - In the ruled order, the two spans are the ruling's item 4 Old/New pairs, read in place. If the search gives other files, the lists follow it, and the advisor is told before the commit.
+3. **The reads:** the reviewer's narrow read of that file covers the merge and this commit. The suites that start no app are green at the new head, before the advisor's merge check.
+4. **At the merge check** (the ruling's item 8), the advisor runs the search at this piece's head.
+
+## Amendment 10 — 2026-11-28 — the custodian's: class 9 on ADV-2026-11-27-43 item 2, the two literals B carries on main
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-27-43 (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-43-the-recovery-base-corrected-by-one-commit-outside-part-1s-count-b-carries-the-two-lines-on-main-a-required-protocol-member-named.md`), item 2. Text-id and the C1 piece merge before B. Text-id's commit 8e4247d8 adds the required member `set_aside_file_id` to `OpenDatasetRequest` and `OpenProjectRequest` in protocol/, and two literals in page.rs's tests (`open_request` and `reopen_request`) lack it. Once B takes main in, those literals no longer compile.
+2. **The order of B's commits after its merge of main** (Amendment 9; ADV-2026-11-27-32 item 4, `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-32-the-two-hooks-caller-lines-b-alone-brings-both-current-after-it-takes-main-in.md`):
+   1. the merge commit, as git makes it;
+   2. one commit that gives the two literals `set_aside_file_id: false`, the value that means no choice was made, and nothing else;
+   3. then the doc commit of ADV-2026-11-27-32 item 4, a commit of its own.
+3. **The reviewer's narrow read** covers the merge and both commits. The suites that start no app and B's checks are green at the new head before the advisor's merge check. The two lines are counted by §7's command as they fall.
+4. The same two lines were made on the recovery offer's base as 97e2156d (ADV-2026-11-27-43 item 1). When B's new head comes into that branch and git does not take them as one change, that file gets the reviewer's narrow read.
+
+Read the last amendment first.
+
+## Amendment 11 — 2026-11-29 — the custodian's: B's base run at f73dfed3, red as predicted (§6; ADV-2026-11-26-24 item 2)
+
+*References only. Nothing above is edited.*
+
+1. **The base run** is the tester's, at the red commit f73dfed342bb504949c3d8172c3339bef1ae8b46, in B's worktree, with B's own target, at port 5180. Its hand-back is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-base-run-at-the-red-commit-tester-report.md` (7526 bytes, sha256 2e9f0e0ad62b652980ecd1b7b7413268c7860db68b403c0380e17b2c0a2fbaf4). Its verdict is RED AS PREDICTED.
+2. **The custodian's check of its log** (`br-08-project.log` in B's log folder on D:, 4313 bytes, sha256 a513e08fa8834235bf19da1f39b119c89f79c1c73589ad7b1741486dadf33f32): each of the twelve steps from OPEN to NOTICE-S18 has its PASS line once, no other step fails, and E-1's line is, verbatim: `[E-1] FAIL (7397ms): E-1: the reopen of the fourth folder after the reload answered "skp.project_open_elsewhere", expected "admitted"`. That is §3's prediction for the base and the E-1 row's red, with `skp.project_open_elsewhere`. The base run's session log ends with the kernel's `reopen-refused skp.project_open_elsewhere` line, by the tester's copy.
+3. **One base run.** The suite's first launch (`br-04-project.log`) ended at its 300 s attach wait before any step line, which the brief names a warm-up and not the base run. One warm start followed and ended `WARM PASS` (`br-06-warm.log`). The suite then ran once more, and that run is the base run. No run was repeated after it.
+4. **Departures, the tester's, none changing a result:** it set the warm start's launch line itself, within the brief's shape; it wrote an exit-code file after each suite's release, in the same call.
+5. **After:** the worktree is back on its branch at 5ce0525a with an empty porcelain, and nothing of the run was left running.
+6. **Next:** the head series (§10), at the port in its turn. The pull request leaves draft only once both runs are filed (§0).
+
+Read the last amendment first.
+
+## Amendment 12 — 2026-11-29 — the custodian's: class 9 on §2 item 11 (ADV-2026-11-29-03): the human's dated note on ADR-020 lands in this pull request
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-03, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-03-the-humans-dated-note-on-adr-020-lands-in-bs-pull-request-by-a-commit-of-its-own.md`. It is class 9 on §2 item 11 and on ADV-2026-11-26-23 item 3, recorded here before the note's commit. §2 item 11's "Otherwise" arm no longer holds; its first arm holds whole.
+2. **The note** is the fenced block of the human's approved ADV-2026-11-26-21 item 5, written by script from the filed draft, byte for byte, its heading's date kept. It is appended after the last line of ADR-020, in one commit of its own on this branch, after this branch has taken main in, and not in the commit of the two hooks' caller lines (the ruling's item 2). `verify:adr-index --check` runs again, and any change it needs stays in `docs/README.md`'s row. §7's row for the note stands.
+3. **Its readers:** the architect, in its posture check before the advisor's merge check; the reviewer, by hash against the approved block; the advisor, at the merge check (the ruling's item 3). §9 items 3 and 14 are read with the ruling's item 4.
+
+Read the last amendment first.
+
+## Amendment 13 — 2026-11-29 — the custodian's: the head series at 5ce0525a is not complete; ADV-2026-11-29-21 filed: one second series of three suites: references only
+
+*References only. Nothing above is edited.*
+
+1. **The head series' first part** ran at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645, at port 5180, in B's worktree with B's own target on D:. Green: `project.mjs` with E-1 PASS, and M-E1 failing E-1 as predicted, reverted with its sha256 equal; `reopen.mjs`; `second-open.mjs`; `admission-remediation.mjs`; `table.mjs` PC-E2 to PC-E4. `table.mjs` PC-E1 failed at the suite's check of its own input, with `SPATIAL_E2E_FILTER_ZONE_COUNTS` not set. `pan-anchor.mjs` and `recentre-crossing.mjs` did not run: the brief gave no command they could use. The cause is the brief.
+2. **The ruling** is ADV-2026-11-29-21, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-21-b-one-second-series-of-the-three-suites-and-a-rule-for-every-series-brief.md`. The four green suites stand and are not run again (its item 1). PC-E1 is recorded as not run and as what it printed, in one ledger line, with no investigation node (its item 2).
+3. **The second series** at 5ce0525a: `table.mjs` whole, `pan-anchor.mjs` and `recentre-crossing.mjs`, as the ruling's item 3 sets them. A warm start comes first. The zone counts are taken as that item allows. `pan-anchor.mjs` runs by its header's command, under a hard timeout from the last filed series of that suite. `recentre-crossing.mjs` runs on a measure build of 5ce0525a in B's own target on D:.
+4. **One report** (its item 5): the custodian holds the first part's hand-back and files it with the second part's, as one report, once the last suite has run. B's build gates wait for it (§10).
+5. **The series brief** holds one line for each suite §10 names: its command, where the command comes from, and what the run needs (its item 7).
+6. **Next:** the second series at the port after PR 359's measurement, in its turn with PR A's rows (its item 4); and a docs-lane node for the e2e README's missing entries, whose words go to the advisor before they are committed (its item 6).
+
+Read the last amendment first.
+
+## Amendment 14 — 2026-11-29 — the custodian's: ADV-2026-11-29-22 filed; the second series dispatched: references only
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-29-22, filed at `state/directives/2026-11-29-advisor-ruling-adv-2026-11-29-22-pr-359s-first-dispatch-no-start-pan-anchor-under-timeout-900-zone-counts-from-the-filed-report.md`. Its item 2: `pan-anchor.mjs` runs as `timeout 900 node e2e/pan-anchor.mjs` from frontends/shell, after the warm start; an end by the timeout is recorded as not run, with exit code 124, and goes to the advisor before a second start. Its item 3: the zone counts come from the filed report it names, once the shared fixture's sha256 is read again.
+2. **The second series** of Amendment 13 item 3 was dispatched at 2026-11-29T20:47:02Z, at 5ce0525a, with one line for each of its three suites (ADV-2026-11-29-21 item 7).
+3. **Next:** its report, filed with the first part's as one report (Amendment 13 item 4).
+
+Read the last amendment first.
+
+## Amendment 15 — 2026-11-29 — the custodian's: the head series at 5ce0525a filed as one report; its second part green: references only
+
+*References only. Nothing above is edited.*
+
+1. **The report** is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-head-series-at-5ce0525a-tester-report.md`, its two parts as one report (Amendment 13 item 4). Part two ran green at 5ce0525a: `table.mjs` whole, 4 PASS; `pan-anchor.mjs` under `timeout 900`, 16/16 PASS with exit code 0; `recentre-crossing.mjs` on a measure build of 5ce0525a, 6/6 PASS. With part one's four green suites, each of the series' seven suites has run green once at 5ce0525a.
+2. **Two notes, no finding.** The tester reports that the warm start's scratch `LOCALAPPDATA` was not taken by the app, whose session log went to the profile's log folder. It also reports that `recentre-crossing.mjs`'s start and end images were byte-identical at this head, unlike a note in the e2e README. That note goes to the docs-lane node of ADV-2026-11-29-21 item 6, whose words go to the advisor first.
+3. **The temp folders** (ADV-2026-11-29-23 item 7): the tester reports that none of the three suites made one, and it removed nothing.
+4. **Next:** B's build gates at 5ce0525a, the architect's and the reviewer's (§10), as the Opus slots free.
+
+## Amendment 16 — 2026-11-29 — the custodian's: both run parts at 5ce0525a filed, each PASS WITH NOTES with no finding, with their gate-log rows: references only
+
+*References only. Nothing above is edited.*
+
+1. **The architect's run part** is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-architect-run-part.md`: PASS WITH NOTES, no finding, and the posture changes nothing for (a), (b) and (c) (ADV-2026-11-29-06). Its N-1 asks that the branch's CI at 5ce0525a be confirmed before the row. The custodian read the push runs at 5ce0525a by gh (ADV-2026-11-28-10): Product CI — shell 45960162267, Ported notices 45960162157, Rust fmt 45960162161 and Governance CI — plan, queue, site 45960162228, each completed with success. Its N-2, N-3 and N-4 go to the closing amendment.
+2. **The reviewer's run part** is filed at `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-reviewer-run-part.md`: PASS WITH NOTES, no finding, and the posture changes nothing for (a), (b) and (c). Every check that starts no app ended 0, but clippy, which is red only where the base is red (ADV-2026-11-27-14 item 2). Its N1, N2 and N3 go to the closing amendment.
+3. **The rows:** one gate-log row for each run part, attempt 1, each PASS WITH NOTES.
+4. **Next:** the closing amendment, with the architect's N-2 to N-4 and the reviewer's N1 to N3; then the advisor's merge check.
+
+## Amendment 17 — 2026-11-30 — the custodian's closing amendment, written after both build gates' run parts were seen: references and hashes only, with the reviewer's words that ADV-2026-11-27-16 items 7 and 8 place here
+
+*References and hashes only, except the reviewer's lines in items 5 and 6, byte-copied as ADV-2026-11-27-16 items 7 and 8 ask. Nothing above is edited.*
+
+1. **The head** is 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 on cut/reload-ends-the-old-pages-opens, over the base ca57685263df8628e1b6d452e1423319a30b6596 (Amendment 2). No pull request is open for it. Its commits, in order, none a merge:
+   - f73dfed342bb504949c3d8172c3339bef1ae8b46: E-1 in `project.mjs`, the red commit;
+   - 5e1849acc9c87c682ea197924f7c49798eddcaf0: ADR-037, by script copy;
+   - c888f37adf334b4db4b95670ae8a9d1fb0699132: the code;
+   - 2962d546644aa992c23aea2b5c842a4f36df929d: the e2e README's Project entry and the two hooks' caller lines;
+   - 7bd3bf2269d058bf454d936ae06d4a8e08d88ec4: `page.rs`'s two boxed closure types named (clippy), the read parts' head;
+   - ae4b673fc3d783514b13a4e823f5a432e43aeb91: ADR-037's three clauses reworded (Amendment 6 item 2);
+   - 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645: the correction (Amendment 7).
+2. **The gates.** The two read parts at 7bd3bf2269d058bf454d936ae06d4a8e08d88ec4 took no gate-log row (Amendment 4 item 4). The two run parts at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 are each PASS WITH NOTES with no finding, the architect's at row 935 and the reviewer's at row 936, each with the posture "changes nothing" for (a), (b) and (c) (Amendment 16).
+3. **The evidence,** each by its path, the commit that filed it, and the sha256 of its bytes as filed:
+   - the architect's read part: `state/consults/gates/2026-11-27-reload-ends-the-old-pages-opens-build-gate-architect-read-part.md`, filed at a9abee36edeeca9f766d890c65733305b8a5ca29, sha256 aebfde84996aa3432970c3c498ca492281da5f7db193bdaa4115905c33d58eeb;
+   - the reviewer's read part: `state/consults/gates/2026-11-27-reload-ends-the-old-pages-opens-build-gate-reviewer-read-part.md`, filed at 7d27fa7674449a440170c83cc31cb602006c11de, sha256 5b0104ea232350734eefa8cf84e5235bf5f1dc0e79b5a42c42b71b7c0969bd01;
+   - the correction worker: `state/consults/2026-11-27-reload-ends-the-old-pages-opens-correction-worker-report.md`, filed at 1705262d553ca065e48930074695c8bed2d4f1fe, sha256 7f7fead9d5b2ce6f0242fda865cb30ca1e2ce2fca1323fc3c6f8ad29088621f3;
+   - ADR-037 as corrected: `state/drafts/ADR-037-main-window-page-lifecycle-and-kernel-held-opens.corrected.md`, filed at 7d27fa7674449a440170c83cc31cb602006c11de, sha256 fecf6ce0fa48827763fb2a046ec2252ad64d50b137a9e5fba12b0bb0fc487dca;
+   - the base run at the red commit: `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-base-run-at-the-red-commit-tester-report.md`, filed at a86062520e98a83af1c28c0105b3fa11e83df6ed, sha256 f4939c553da153f3023238494274109f9b62acc7abb524ad96e60d296c0ee865;
+   - the head series, as one report: `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-head-series-at-5ce0525a-tester-report.md`, filed at 3d8951d895cc413327f7de7472d375802dbdfafe, sha256 199394475cb51b9c833b3b15f97dc5b99fd0c5af0abae31f47effd7c19536fd0;
+   - the architect's run part: `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-architect-run-part.md`, filed at dbd115b1e26b039e8fa60fb89d6a2607f8a5f6e2, sha256 1dbe04f392b6e5e6f7b8497fab793a209acc791fe96c6ebf03e26a7d36475afe;
+   - the reviewer's run part: `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-reviewer-run-part.md`, filed at dbd115b1e26b039e8fa60fb89d6a2607f8a5f6e2, sha256 e8ab1db4e76567e7c8a67cba56d00762ac619a8631263eead87249b216b130dd.
+4. **The count at the corrected head,** under the class 8 of Amendment 3: by §7's command at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645, with `<merge-base>` ca576852, 1681 added and 17 deleted, 1698 changed lines over 8 files, against the declared 1250 lines over 8 files. It equals Amendment 7 item 3, as the reviewer's run part's N2 also finds. §7 is not edited.
+5. **The reviewer's copy of two build outputs** (ADV-2026-11-27-16 item 7; accepted there), as its read part discloses it, line 96 of `state/consults/gates/2026-11-27-reload-ends-the-old-pages-opens-build-gate-reviewer-read-part.md` at 7d27fa7674449a440170c83cc31cb602006c11de, sha256 of that line 766e9d64163d297bb8b2a44ca5a8046e9c489329f1d0ae3230e19b9c40acb796, verbatim:
+   ```text
+     - **Disclosure:** between attempts I copied two gitignored build outputs from D:/wt/reload into D:/wt/b-base: `renderer/bundle-viewer/dist/` and `viewer-asset-hashes.json`. `check-ignore` names .gitignore:6 and :9. `git diff --quiet B H -- renderer` gives rc 0, so both checkouts build them from the same tree. `git -C D:/wt/b-base status --porcelain` printed nothing afterwards. It is a copy, not a build write, and it goes beyond the instruction.
+   ```
+6. **The reviewer's words** (ADV-2026-11-27-16 item 8), from the same file at 7d27fa7674449a440170c83cc31cb602006c11de:
+   - its statement on the security posture, line 135, which heads its section 8 (lines 134 to 152, sha256 70884613efdfbd11383807f5f5d41a23c2b16fe51e83aacd662a5cee1e9b7803), verbatim:
+   ```text
+   **My words: the diff does not change the security posture.** That rests on these lines, over ADV-2026-11-26-18 item 2's six things:
+   ```
+   - its two notes on cases outside ordinary use, lines 191 to 193, sha256 2bed3d04df8e7eb7bcc28ed57be4ba5dfe34cd054003da2f25de379660dad57e, verbatim:
+   ```text
+   **Noted only; ordinary use cannot reach either:**
+   - (i) `close_dataset` calls `forget` even when the host's close fails. Only a version refusal would leave the dataset open, and the page always sends `SKP_VERSION`.
+   - (ii) `open_dataset`'s version check now comes after the gate (`host.open_dataset` runs after `admit`), so a bad-version open waits at the gate first.
+   ```
+7. **Both gates' posture statements stand with their verdicts** (ADV-2026-11-27-16 item 8): the architect's read part's, line 29 of `state/consults/gates/2026-11-27-reload-ends-the-old-pages-opens-build-gate-architect-read-part.md` at a9abee36edeeca9f766d890c65733305b8a5ca29, heading its section 1 (lines 27 to 55, sha256 401e775a7c7a6aa3632125902d9a1e0e3ae97100fbbfbb599d173391c5fa30b4); the reviewer's, item 6 above; and both run parts' "changes nothing" for (a), (b) and (c).
+8. **F-4's one clause** (ADV-2026-11-27-16 item 3): the clause of the architect's F-4 that no call between `PinnedOrigin` and `Pages` can run the hook rests on more than the repository. It holds because the hook runs on the event loop's thread, which is the framework's behaviour.
+9. **Clippy** (Amendment 5 item 3; Amendment 6 item 5). The head fails only where the base fails, with the single error in `publish.rs` and exit code 101 at each (the reviewer's run part, N1), so B adds no fix in `publish.rs`.
+10. **The notes of the run parts.** The architect's N-2: the posture check of §3 is owed at the final head, before the merge check (ADV-2026-11-29-03 item 3). Its N-3: F-6's ruled words say the three tests join the handle, and U-12 joins it only when one exists; the clause holds in every case that has a handle, and as it is ruled text, no words are proposed. Its N-4 is this amendment. The reviewer's N3: ADV-2026-11-27-16 item 1's hash, 459ad46285647b105a2537ecd8d229741f980c1a411d5cababebe82a7ab58be4 over 22141 bytes, is of the text below the drafts file's rule, from its line 5 to its end; the whole file's sha256 is fecf6ce0fa48827763fb2a046ec2252ad64d50b137a9e5fba12b0bb0fc487dca. The byte comparison of §9 item 14 at the merge check is made on that span.
+11. **CI at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645,** the push runs: Product CI — shell 45960162267, Ported notices 45960162157, Rust fmt 45960162161, Governance CI — plan, queue, site 45960162228, each completed with success, read again by gh before filing (ADV-2026-11-28-10).
+12. **Next:** B takes main in once the pieces before it in the merge order are on main (Amendments 9, 10 and 12): the merge commit; the two literals' commit; the note on ADR-020; the doc commit of the two hooks' caller lines; the reviewer's narrow read; the suites that start no app; the architect's posture check at the final head. Then the advisor's merge check.
+
+Read the last amendment first.
+
+
+## Amendment 18 — 2026-12-10 — the custodian's: scope addition (class 9), on ADV-2026-12-06-12 items 2 to 4 and ADV-2026-12-10-31: E-1 goes on through a second reload, with its mutation; the suite's header and the comments of both open commands made true; one residual named
+
+*Written before any of the code below, and after both build gates and the closing amendment 17 were seen. The cause is the reviewer's confirming read of 2026-12-06 (`state/consults/gates/2026-12-06-reload-ends-the-old-pages-opens-confirming-read-of-the-platform-review-at-5ce0525a-reviewer.md`), which found the three leads true. Nothing above is edited.*
+
+1. **What was not tested.** No test runs the step of the `open_project` command that takes the name out of an `opened` reply and notes it on the page. E-1 reloads only after an `open_dataset` open. If that name were lost, every test would stay green, and a project reopened, then reloaded, then reopened would be refused `skp.project_open_elsewhere`.
+2. **The row, beside section 4's E-1 row.** After its admitted reopen, E-1 reloads the page once more, waits for the same hooks, and calls `e2eOpenProjectFolder(FOLDER_FOUR)` again. The answer must be `admitted`. No close in the page comes between the first reopen and the second reload.
+3. **Its mutation, M-E1b:** in `open_project` of `frontends/shell/src-tauri/src/commands.rs`, the arm of an `opened` reply gives `None` in place of the name. **Predicted:** steps OPEN to NOTICE-S18 pass; in E-1 the reopen after the reload is admitted, and the reopen after the second reload answers `skp.project_open_elsewhere`. E-1 fails with that line.
+4. **What refutes it:** without the mutation, either reopen not admitted; with it, E-1 green, or red at the first reopen, or with another answer. The tester then stops, and it goes to the advisor.
+5. **Residual of both open commands, `open_dataset` and `open_project`, named and not fixed (N-3).** Each starts the pool-lease poll after `Pages::settle` has noted the name, and nothing ties the two steps together. If the page's end runs whole between them, a poll starts for a dataset already closed. It is reached only by the timing of threads inside one command, in a development or measure build only. By the read, the poll ends at its first tick, with one line in the session log.
+6. **The edits,** nine pairs in one file, sha256 cb9efcad73bc55d1ee0e19e8f0b6cadd243eb64c50c54b91667a44166f0467fd, each Old found once at 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645 by script:
+   - E1-a, `frontends/shell/e2e/project.mjs`: the step E-1 reloads and reopens twice;
+   - E1-b, `frontends/shell/e2e/project.mjs`: the doc of the step;
+   - H-1, `frontends/shell/e2e/project.mjs`: the header on the folders;
+   - H-2, `frontends/shell/e2e/project.mjs`: the header on what is not proved;
+   - H-3, `frontends/shell/e2e/project.mjs`: the header gains M-E1;
+   - R-1, `frontends/shell/e2e/README.md`: the README on the number of reopens;
+   - R-2, `frontends/shell/e2e/README.md`: the README on the second reload;
+   - C-1, `frontends/shell/src-tauri/src/commands.rs`: the doc of open_project on the poll;
+   - C-2, `frontends/shell/src-tauri/src/commands.rs`: the doc of open_dataset on the poll.
+7. **M-E1 enters the header** with its commit and run (pair H-3). It was observed in the head series, run bs-11 (Amendment 13 item 1). M-E1b enters it after its run, in a commit of its own, as the header's rule asks.
+8. **Declared unchanged:** every line of code outside `project.mjs` (in `commands.rs` comment lines alone change, pairs C-1 and C-2); the first part of E-1 and its messages; every other step. The bound of E-1 stays 300 seconds.
+9. **The size.** No file is new to the scope. The piece stands at 1698 changed lines against the declared 1250 (Amendment 3, class 8). The round adds about 51 changed lines and the entry of M-E1b; the count at the new head goes into the next closing amendment.
+10. **The order:**
+    - one commit with the nine pairs;
+    - the project suite once at that head, then once under M-E1b, at the port;
+    - the commit of M-E1b's entry;
+    - the reviewer's narrow read of items 2 to 7 and of the run (ADV-2026-12-06-12 items 2 and 3), and by name (ADV-2026-12-10-31 item 4): each New clause of C-1 and C-2 against the code; comment lines alone changed in `commands.rs`; the three posture sentences for the whole diff of the round;
+    - then Amendment 17 item 12.
+
+The rulings: `state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-12-the-marks-pieces-d-1-and-what-each-of-the-five-confirming-reads-becomes.md` and `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-31-the-reload-piece-the-round-also-corrects-the-comment-of-open-dataset.md`.
+
+Read the last amendment first.

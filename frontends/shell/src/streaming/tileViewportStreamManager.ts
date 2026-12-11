@@ -106,8 +106,8 @@ export interface TileViewportStreamManagerOptions {
   /**
    * **A tracked tile was dropped without a stream** (the stream-refusal piece S1, §2.1): its mint was
    * refused and the bounded requeue declined, or its `dataPlaneAttach` failed. Called after the
-   * queue is re-drained, only while the tile's epoch still matches and the manager is not stopped.
-   * Its one product caller is `candidateArmSession.ts`, which re-syncs its scan and, when no tile is still tracked, recomputes its status.
+   * queue is re-drained, only when the tile's issue was still current at its comparison and the
+   * manager is not stopped. Its one product caller is `candidateArmSession.ts`, which re-syncs its scan and, when no tile is still tracked, recomputes its status.
    */
   onTileDropped?: (tileKey: string) => void;
 }
@@ -354,7 +354,7 @@ export class TileViewportStreamManager {
    * dataset-session* means: a change to the source does not end one tile, it ends the session.
    *
    * Deliberately not named `generation`: `issueEpoch` beside it is this manager's own per-tile
-   * supersede counter and an unrelated fact.
+   * supersede record and an unrelated fact.
    */
   private readonly liveTickets = new LiveTicketSet();
   private frame: TileGridFrame | null = null;
@@ -387,11 +387,21 @@ export class TileViewportStreamManager {
   private tileState = new Map<string, TileRequestState>();
   private inFlightStreams = new Map<string, { streamHandle: string }>();
   private queue: TileKey[] = [];
-  /** Bumped every time a tile's own issuance is (re)started or the tile is dropped while its ticket
-   * is still minting -- the per-tile analogue of `ViewportStreamManager`'s single `generation`
-   * counter, needed because `viewportQuery`/`dataPlaneAttach` cross real awaits a camera change can
-   * race ahead of. */
+  /** The number of each tile's current issue, held only while that issue is still minting -- the
+   * per-tile analogue of `ViewportStreamManager`'s single `generation` counter, needed because
+   * `viewportQuery`/`dataPlaneAttach` cross real awaits a camera change can race ahead of.
+   * `beginIssue` sets the entry to a number drawn from `issueEpochCounter`; dropping the tile
+   * deletes it; `mintAndStart` deletes it through `releaseIssueEpoch` once its issue makes no
+   * further comparison. An issue is current while its tile's entry holds its number: at all four
+   * comparisons in `mintAndStart` a missing entry reads as superseded, exactly as an entry holding
+   * another number does. So the map holds only issues still minting -- at most
+   * `MAX_IN_FLIGHT_TILE_STREAMS` entries while the manager is not stopped, and after `stop()` only
+   * those whose mints have not yet resolved -- never one entry per tile key a session visits. */
   private issueEpoch = new Map<string, number>();
+  /** The manager-wide source of issue numbers: incremented once per `beginIssue`, never reset, so
+   * no number is given to two issues -- which is why deleting an entry can never let a later
+   * issue of a tile take the number a still-pending issue of that tile holds. */
+  private issueEpochCounter = 0;
   private nextBatchSeqByStream = new Map<string, number>();
   private readonly selfCancelledHandles = new Set<string>();
   private currentFilter: Filter | null = null;
@@ -552,7 +562,7 @@ export class TileViewportStreamManager {
     // Entry 66 (b): keep a tracked tile that the materialised cover names OR that the predicate says
     // the viewport covers. Past `MAX_COVERING_TILES` those differ: `coveringKeys` is the centred
     // window, the predicate is the whole cover. A queued, issuing or in-flight tile that is
-    // geometrically in view is therefore no longer dropped, epoch-bumped, cancelled, or routed to
+    // geometrically in view is therefore no longer dropped, epoch-cleared, cancelled, or routed to
     // the caller's own `clearTile` -- ADR-028 Amendment 3's rule, *"A tile intersecting the viewport
     // is protected whether it is complete or partial, tracked this round or a prior one, or never
     // requested at all"* (ADR-028:461-462), again holds here at every zoom.
@@ -563,7 +573,7 @@ export class TileViewportStreamManager {
     // ONLY IF STILL IN VIEW AT DRAIN, and OTHERWISE DROPPED AT DRAIN. `drainQueueIfRoom` (below)
     // re-tests each queued tile at mint time against `latestMembership` -- the same predicate over
     // the same triple, never a second one -- and a tile no longer in view is dropped there exactly as
-    // an out-of-view tracked tile is dropped here (epoch bumped, `onTileSuperseded`/`clearTile`),
+    // an out-of-view tracked tile is dropped here (no epoch entry left, `onTileSuperseded`/`clearTile`),
     // never issued. A tile still in view IS issued, as an ordinary `viewport_query` for a cell this
     // round never enumerated: the retention's whole point. Bounds are the ones every other tile
     // request already has and no new ones: at most `MAX_IN_FLIGHT_TILE_STREAMS` concurrent, at most
@@ -580,17 +590,17 @@ export class TileViewportStreamManager {
       if (state === "queued") {
         this.queue = this.queue.filter((k) => tileKeyToString(k) !== tileKey);
         this.tileState.delete(tileKey);
-        this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1);
+        this.issueEpoch.delete(tileKey);
         continue;
       }
       if (state === "issuing") {
-        // A ticket is still minting for a tile no longer covered -- bump the epoch so the eventual
+        // A ticket is still minting for a tile no longer covered -- delete its epoch entry so the eventual
         // resolve abandons its ticket (`mintAndStart`'s own epoch check), and free the slot NOW
         // rather than waiting on that mint, so a still-covered queued tile can use it immediately
         // (`drainQueueIfRoom` below). No stream ever started, so nothing was ever resident -- dropped
         // silently, same as a never-issued "queued" tile, never `onTileSuperseded`.
         this.tileState.delete(tileKey);
-        this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1);
+        this.issueEpoch.delete(tileKey);
         continue;
       }
       const inFlight = this.inFlightStreams.get(tileKey);
@@ -692,8 +702,8 @@ export class TileViewportStreamManager {
    * this clear, `mintAndStart`'s own epoch check found nothing had bumped its epoch, and it started a
    * real stream into the NEW generation carrying a filter/residency state from the OLD one -- and
    * because `tileState` still (wrongly) named it tracked, planning never re-requested it either.
-   * Swept here exactly like `onCameraChange`'s own `"issuing"` branch does (`:199-207` above): epoch
-   * bumped (so `mintAndStart`'s eventual resolve abandons its ticket) and the `tileState` entry
+   * Swept here exactly like `onCameraChange`'s own `"issuing"` branch does (`:199-207` above): epoch entry
+   * deleted (so `mintAndStart`'s eventual resolve abandons its ticket) and the `tileState` entry
    * dropped (so the tile is `NOT tracked` and therefore genuinely re-queryable on the very next
    * `onCameraChange`). Runs AFTER the two loops above, which already emptied `tileState` of every
    * `"queued"`/`"in-flight"` entry -- what remains is exactly the `"issuing"` set.
@@ -705,7 +715,7 @@ export class TileViewportStreamManager {
     for (const key of this.queue) {
       const tileKey = tileKeyToString(key);
       this.tileState.delete(tileKey);
-      this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1);
+      this.issueEpoch.delete(tileKey);
     }
     this.queue = [];
     for (const [tileKey, state] of [...this.tileState.entries()]) {
@@ -715,7 +725,7 @@ export class TileViewportStreamManager {
       // here instead of silently leaving a non-`"issuing"` entry behind uncleared.
       if (state !== "issuing") continue;
       this.tileState.delete(tileKey);
-      this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1);
+      this.issueEpoch.delete(tileKey);
     }
     for (const tileKey of residentTileKeysHint) {
       this.opts.onTileSuperseded(tileKey, null);
@@ -788,7 +798,7 @@ export class TileViewportStreamManager {
     if (this.tileState.get(tileKey) === "queued") {
       this.queue = this.queue.filter((k) => tileKeyToString(k) !== tileKey);
       this.tileState.delete(tileKey);
-      this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1);
+      this.issueEpoch.delete(tileKey);
     }
   }
 
@@ -824,7 +834,7 @@ export class TileViewportStreamManager {
     for (const [tileKey, entry] of [...this.inFlightStreams.entries()]) {
       this.inFlightStreams.delete(tileKey);
       this.tileState.delete(tileKey);
-      this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1);
+      this.issueEpoch.delete(tileKey);
       this.selfCancelledHandles.add(entry.streamHandle);
       void skpCancel(entry.streamHandle).catch((err) => logRejectedCancel("relinquishOutstanding", entry.streamHandle, err));
       logRelinquishCancelled(tileKey, entry.streamHandle);
@@ -835,7 +845,7 @@ export class TileViewportStreamManager {
     for (const key of this.queue) {
       const tileKey = tileKeyToString(key);
       this.tileState.delete(tileKey);
-      this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1);
+      this.issueEpoch.delete(tileKey);
       logRelinquishDropped(tileKey);
       droppedQueued.push(tileKey);
     }
@@ -848,7 +858,7 @@ export class TileViewportStreamManager {
     for (const [tileKey, state] of [...this.tileState.entries()]) {
       if (state !== "issuing") continue;
       this.tileState.delete(tileKey);
-      this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1);
+      this.issueEpoch.delete(tileKey);
       logRelinquishDropped(tileKey);
       droppedQueued.push(tileKey);
     }
@@ -866,7 +876,7 @@ export class TileViewportStreamManager {
     }
     this.inFlightStreams.clear();
     for (const key of this.queue) {
-      this.issueEpoch.set(tileKeyToString(key), (this.issueEpoch.get(tileKeyToString(key)) ?? 0) + 1);
+      this.issueEpoch.delete(tileKeyToString(key));
     }
     this.queue = [];
     this.tileState.clear();
@@ -881,9 +891,19 @@ export class TileViewportStreamManager {
    * caller can forget it. */
   private beginIssue(key: TileKey, tileKey: string): void {
     this.tileState.set(tileKey, "issuing");
-    const epoch = (this.issueEpoch.get(tileKey) ?? 0) + 1;
+    const epoch = ++this.issueEpochCounter;
     this.issueEpoch.set(tileKey, epoch);
     void this.mintAndStart(key, tileKey, epoch);
+  }
+
+  /** Deletes `tileKey`'s entry only while it still holds `epoch`, this issue's own number: called
+   * by `mintAndStart` once its issue makes no further comparison: in the session-ended return,
+   * inside each of the four comparisons' blocks, and before the in-flight transition. An exit that
+   * skips the requeue-or-drop block of the `viewportQuery` or `dataPlaneAttach` catch calls
+   * nothing: its entry already holds another number or none. An entry holding another number
+   * belongs to a later issue of the tile and is left as it is. */
+  private releaseIssueEpoch(tileKey: string, epoch: number): void {
+    if (this.issueEpoch.get(tileKey) === epoch) this.issueEpoch.delete(tileKey);
   }
 
   /**
@@ -902,7 +922,7 @@ export class TileViewportStreamManager {
    * against `latestMembership` -- the SAME `coverMembershipFor` predicate over the manager's most
    * recent `(frame, level, bbox)` triple, never a second predicate and never a closed-bbox test
    * (`ENTRY-66B-PREREGISTRATION.md` §14 Amendment 4, block-on-sight 8). Still in view: issued exactly
-   * as before. No longer in view: DROPPED here -- epoch bumped and routed as the supersede path
+   * as before. No longer in view: DROPPED here -- left with no epoch entry and routed as the supersede path
    * routes an out-of-view tile (`onTileSuperseded`, whose candidate-arm handler clears the tile) --
    * and never issued, so no `viewport_query` is minted for a cell the viewport has already left.
    *
@@ -912,7 +932,8 @@ export class TileViewportStreamManager {
    * off the queue after `latestMembership` has already been replaced. Without the re-check that tile
    * mints a query for a cell that is no longer in view (the loop then abandons the mint one iteration
    * later, after the request has gone out). The prune's own later visit to that key is harmless: it
-   * finds nothing left in `tileState`/`queue` and bumps the epoch a second time, which is idempotent.
+   * finds nothing left in `tileState`/`queue` and deletes an epoch entry that is not there, which is
+   * idempotent.
    */
   private drainQueueIfRoom(): void {
     // Brief A boundary 4: once the session has ended, nothing is issued — including from this
@@ -927,7 +948,7 @@ export class TileViewportStreamManager {
       const membership = this.latestMembership;
       if (membership !== null && !membership.has(tileKey)) {
         this.tileState.delete(tileKey);
-        this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1);
+        this.issueEpoch.delete(tileKey);
         // `null` stream handle: nothing was ever minted for this tile, exactly as `clearAll` reports
         // a tile it drops without a stream of its own.
         this.opts.onTileSuperseded(tileKey, null);
@@ -967,10 +988,12 @@ export class TileViewportStreamManager {
       // own mint resolved still learned a fact about the whole session, and discarding it because
       // the tile is stale would lose the only notice this arm may get.
       if (isSessionEndedRefusal(err)) {
+        this.releaseIssueEpoch(tileKey, epoch);
         this.endSession(refusalDetailOf(err as SkpCallError));
         return;
       }
       if (this.issueEpoch.get(tileKey) === epoch) {
+        this.releaseIssueEpoch(tileKey, epoch);
         // Entry 87 §2.3(iii): the bounded requeue. Six conditions, all required: not stopped, not
         // over budget (S1, OPEN-1 (a)), a declared-retryable code (`isRetryableRefusal`), this
         // tile has not already spent its one
@@ -982,7 +1005,7 @@ export class TileViewportStreamManager {
         // room: the requeue is an ordinary `queue` entry, not a bypass of the declared queue
         // ceiling, so a queue already at capacity keeps today's drop for this tile too (logged
         // above either way). In practice `onCameraChange`'s own cover-drop loop would already have
-        // bumped this tile's epoch and routed it away from this branch entirely once
+        // deleted this tile's epoch entry and routed it away from this branch entirely once
         // `latestMembership` no longer covers it either, so that particular check is normally
         // redundant with the epoch guard above; kept explicit rather than assumed, the same
         // discipline `clearAll`'s own "should never actually skip anything" guard above uses.
@@ -1010,6 +1033,7 @@ export class TileViewportStreamManager {
     }
 
     if (this.stopped || this.issueEpoch.get(tileKey) !== epoch) {
+      this.releaseIssueEpoch(tileKey, epoch);
       logMintAbandoned("mintAndStart(abandoned-pre-attach)", tileKey, ticket.stream);
       await skpCancel(ticket.stream).catch((err) => logRejectedCancel("mintAndStart(abandoned-pre-attach)", ticket.stream, err));
       return;
@@ -1030,6 +1054,7 @@ export class TileViewportStreamManager {
       // declared set (it never even reaches an `SkpCallError` to check).
       logMintRefused(tileKey, err);
       if (this.issueEpoch.get(tileKey) === epoch) {
+        this.releaseIssueEpoch(tileKey, epoch);
         this.requeuedTiles.delete(tileKey);
         this.tileState.delete(tileKey);
         this.drainQueueIfRoom();
@@ -1041,11 +1066,13 @@ export class TileViewportStreamManager {
       return;
     }
     if (this.stopped || this.issueEpoch.get(tileKey) !== epoch) {
+      this.releaseIssueEpoch(tileKey, epoch);
       logMintAbandoned("mintAndStart(abandoned-post-attach)", tileKey, ticket.stream);
       await skpCancel(ticket.stream).catch((err) => logRejectedCancel("mintAndStart(abandoned-post-attach)", ticket.stream, err));
       return;
     }
 
+    this.releaseIssueEpoch(tileKey, epoch);
     this.tileState.set(tileKey, "in-flight");
     this.inFlightStreams.set(tileKey, { streamHandle: ticket.stream });
     // Minted under the dataset's live generation (the kernel refuses otherwise), so admitted to the
@@ -1120,7 +1147,7 @@ export class TileViewportStreamManager {
   private cancelTileStream(tileKey: string, streamHandle: string, reportSuperseded: boolean): void {
     this.inFlightStreams.delete(tileKey);
     this.tileState.delete(tileKey);
-    this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1);
+    this.issueEpoch.delete(tileKey);
     this.selfCancelledHandles.add(streamHandle);
     void skpCancel(streamHandle).catch((err) => logRejectedCancel("cancelTileStream", streamHandle, err));
     if (reportSuperseded) {

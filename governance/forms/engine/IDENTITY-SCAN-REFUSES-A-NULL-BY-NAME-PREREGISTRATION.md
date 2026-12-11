@@ -446,3 +446,119 @@ The advisor ruled every item below in ADV-2026-11-26-05, and the custodian folde
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 2 — 2026-11-27 — the custodian's: ADV-2026-11-27-24 item 7, this piece after text-id's C1 follow-up piece
+
+*References only. Nothing above is edited.*
+
+1. **The ruling** is ADV-2026-11-27-24, filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-24-text-ids-c1-follow-up-way-a-identity-source-carried-by-the-engine-skp-0-17-on-one-protocol-line-the-recovery-offer-behind-it.md`. By its item 7, this piece merges after `text-id-reopen-with-a-recorded-declaration`, and its code is built on that piece's head.
+2. **If this piece's code starts earlier,** that piece's head comes in by a merge commit before this piece's gates.
+3. **The form gates of `text-id-reopen-with-a-recorded-declaration`** read this form's §2 against item 2 of that form's §2. Both edit `admit_identity`'s scan arms.
+4. **The PLAN node** gains `text-id-reopen-with-a-recorded-declaration` in its `depends_on`.
+
+## Amendment 3 — 2026-11-27 — the custodian's: the C1 piece's field on this form's sixth site (class 9), from that piece's architect form gate
+
+*References only. Nothing above is edited. Written before any code. This piece's code is built on the head of `text-id-reopen-with-a-recorded-declaration` (Amendment 2).*
+
+1. **The source** is finding A1 of that piece's architect form gate, filed at `state/consults/gates/2026-11-27-text-id-reopen-with-a-recorded-declaration-form-gate-architect.md`, in its section 4.
+   - On that piece's head the variant carries `identity_source`.
+   - This form's new null refusal builds the variant a sixth time. The compiler forces the field, but nothing forces its value.
+2. **Class 9**, the custodian's choice as the report recommends: this amendment adds a §2 value and §4 assertions.
+3. **The report's four pairs for this form are read in place**, each New for its Old. Each Old was found exactly once here, by script at this commit. The third pair's New is its Old followed by one new line, as the report gives it.
+4. **Added to §4**, in the report's terms:
+   - T1 also asserts `identity_source` is `file:id`;
+   - T3 at F-3d also asserts `mapped:parcel_key`;
+   - one more recorded mutation values the null site's field as for a file's own `id` whatever the declaration. It is observed failing T3 at F-3d, and it takes the next unused name in this form's series.
+5. **The build gates** read §2 and §4 as amended here.
+
+## Amendment 4 — 2026-11-27 — the custodian's: ADV-2026-11-27-33 item 2, the code on the C1 piece's head, and the list under rule (00)
+
+*References only. Nothing above is edited. Written before any code.*
+
+1. **The ruling** is filed at `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-33-three-free-places-the-null-refusal-builds-on-the-c1-head-the-recovery-offers-k-c34-row-and-a-narrow-read-now-the-fixture-node-s3.md`. By its item 2, this piece's code is built on the C1 piece's head f7770e1aa225b7902ea56a77c0d0dbd8321fb942 (PR 369, a draft, its branch's CI green). That head holds text-id's corrected head, as Amendment 2 asks.
+2. **The list under rule (00)**, made by the custodian at origin/main cf42f02a. It takes, for every open pull request's head and every branch in progress, the files changed over main (three-dot), against §7's seven paths:
+   - `engine/src/fixture.rs`: no unmerged head touches it.
+   - `engine/src/error.rs`: PR 366's commits 2b90ed51, 26cb8745 and 8d1fe83a, which PR 368 carries too.
+   - `engine/README.md`: PR 350's 3f3820c9 and PR 364's a15a240d.
+   - Every other overlap is text-id, the C1 piece, the identity route or PR 365. This piece has no `protocol/` place.
+3. **The two shared paths are held by the base** (`state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-34-the-null-refusal-builds-now-on-f7770e1a-both-shared-paths-held-by-the-base-the-ancestor-test.md`). The custodian sent them to the advisor, counting a head outside the base as not held. Each of those five commits is an ancestor of the base. The heads 79f4380b, a30f5fe8 and f7da1738 have no commit outside the base that touches §7's paths. No merge commit is owed.
+   - The test from that ruling on: a shared path is held by the base when every commit of the other head that touches it is an ancestor of the base.
+   - PR 368's head has one such commit outside the base: its merge 530d7b0e, which takes in the identity route's head 7fa66a68. The merge resolves nothing of its own in those paths, and its first parent's side has no commit outside the base that touches them. This went to the advisor with the build's dispatch.
+4. **Before code,** the worker makes §8's re-read at the base. A moved line is a class-3 row.
+5. **The gates** run in one part each, since §10 names no run through the app.
+6. **If the C1 piece's head moves,** it comes in by a merge commit: before this piece's gates if they have not run, and with the reviewer's narrow read if they have.
+7. **The pull request** stays a draft until its base is on main (§8).
+8. **The verify scripts** run in the same hold as the suites (the ruling's item 7).
+
+## Amendment 5 — 2026-11-27 — the custodian's: one line under ADV-2026-11-27-36
+
+*References only. Nothing above is edited.*
+
+1. Amendment 4 item 3 states the test of ADV-2026-11-27-34 item 5. That item is replaced by `state/directives/2026-11-27-advisor-ruling-adv-2026-11-27-36-the-merge-530d7b0e-read-right-the-dispatch-stands-the-test-for-a-shared-path-held-by-the-base-with-merges.md`, which reads the merge 530d7b0e as Amendment 4 records it, and the dispatch stands.
+
+## Amendment 6 — 2026-11-27 — the custodian's: the build at f6614e15, its report, and the gates next
+
+*References only. Nothing above is edited.*
+
+1. **The build** is pushed at f6614e15043056e058c18c422aa5282f18b0c8c0 on `cut/identity-scan-refuses-a-null-by-name`, on the base f7770e1aa225b7902ea56a77c0d0dbd8321fb942 (Amendment 4 item 1), in three commits: d48e3235 (the fixture mode and the tests, red before the fix), 69e36325 (the fix) and f6614e15 (mutations M-1 to M-9 recorded). The worker's report is filed at `state/consults/gates/2026-11-27-identity-scan-refuses-a-null-by-name-build-worker-report.md`; its hand-back's sha256 is 7e6eaf3f5b8a8a06e07211de723e3904c07b2184d17e43dc5ab16940ce0870df.
+2. **§8's re-read** is in that report. The moved lines are class-3 rows, listed there. The scan's shape is unchanged, so §5's invalidator did not fire.
+3. **§7's count,** by the worker at f6614e15, is 541 changed lines over 6 files, under the ceilings of 650 and 7. `engine/README.md` is untouched, since §2.7 gives its pointers to lead-data at the merge. The gates recompute the count.
+4. **Named by the build where the form left it open:** §2.6's two new enums are `NullBearingWidth` and `NullBearingValues`.
+5. **The pull request** is PR 371, opened as a draft at f6614e15 (§8, Amendment 4 item 7).
+6. **The gates** come next, the architect and the reviewer, one part each (Amendment 4 item 5), as places are free.
+
+## Amendment 7 — 2026-11-28 — the custodian's: the architect's build gate, D1 applied at 6e5a0b83, the reviewer's gate next
+
+*References only. Nothing above is edited.*
+
+1. **The architect's build gate** at f6614e15: PASS WITH NOTES, filed at `state/consults/gates/2026-11-27-identity-scan-refuses-a-null-by-name-build-gate-architect.md` (its hand-back's sha256 08e6ad3dee524559c476247452d3cc03b24b5963a338b0e81c66aa32be4c521b). It has no Correctness, Evidence or Architecture finding, and two Documentation findings.
+2. **D1** is applied at 6e5a0b834ca37a2bb9ad20073fe20511b760558e: the gate's two pairs in engine/src/error.rs, 2 insertions and 2 deletions, with no re-gate. The worker's report is filed at `state/consults/gates/2026-11-28-identity-scan-refuses-a-null-by-name-d1-words-worker-report.md` (sha256 511ac5ec7b1770192cd91f5bab65313c8d7449222d297a42bfc450b5d064ea82).
+3. **D2**, a reading, in the gate's words and not the human's: §10's 'docs/01's engine-facts rule for messages' is read as the human's round-7 ruling on operator-visible text; docs/01 carries no such sentence.
+4. **§10's suites line:** at f6614e15, Product CI (Rust workspace) passed on push (run 46082315194) and on pull_request (run 46083500431), as did every other workflow. CI at 6e5a0b83 is read by the reviewer's gate.
+5. **The reviewer's build gate** is dispatched at 6e5a0b83, one part with a verdict (Amendment 4 item 5).
+
+Read the last amendment first.
+
+## Amendment 8 — 2026-11-28 — the custodian's: the reviewer's build gate, 6e5a0b83 recorded, D3 and D1 next
+
+*References only. Nothing above is edited.*
+
+1. **The reviewer's build gate** at 6e5a0b83: PASS WITH NOTES, filed at `state/consults/gates/2026-11-28-identity-scan-refuses-a-null-by-name-build-gate-reviewer.md` (its hand-back's sha256 8777996582f0f443cd51029b9770b1d2f9aecd91c04d66b983d8b56f7e951fad). It has no Correctness or Evidence finding, and three Documentation findings, D1 to D3, each fixed before the merge. M-1 to M-9 were observed again at the head, each failing its own test at an assertion. CI at 6e5a0b83 is green on every workflow, on push and pull_request, as that report lists.
+2. **6e5a0b83** (its D2): the `LodRefused` doc edit in engine/src/error.rs is a consequence of §2.2, since the piece made that doc's count untrue. §7's count at 6e5a0b83 is 545 lines over 6 files, against 650 and 7, by the reviewer's command.
+3. **D3** is the reviewer's words for one comment in engine/src/dataset.rs, Old and New as that report writes them. They apply with no re-gate, and the reviewer's narrow read of that line follows, since it is a line of a .rs file.
+4. **D1:** PR 371's body is brought up to date after D3, naming its commits, its gates and the words applied with no re-gate.
+5. **Next:** the D3 commit, the narrow read, then the body. The merge comes after C1 (369).
+
+Read the last amendment first.
+
+## Amendment 9 — 2026-11-28 — the custodian's: D3 at 73f95dd8, its narrow read (PASS), the target removed
+
+*References only. Nothing above is edited.*
+
+1. **D3** (Amendment 8 item 3) is committed at 73f95dd82070c6f50ecf4c3831e0b4a02b49de37, one comment line of engine/src/dataset.rs in the reviewer's words. The worker's report is filed at `state/consults/gates/2026-11-28-identity-scan-refuses-a-null-by-name-d3-words-worker-report.md` (its hand-back's sha256 47c19a333abec332655b35049c176655e0efcfccbfa7ab35223862b6d92e595d).
+2. **The reviewer's narrow read** of that line: PASS, filed at `state/consults/gates/2026-11-28-identity-scan-refuses-a-null-by-name-d3-narrow-read-reviewer.md` (its hand-back's sha256 6453ce5ddccc91f68fc906ea54148ad4b9ba21de04f754f4275966b0d5d709e0). It has no finding. CI at 73f95dd8 is green on every workflow, on push and pull_request, the push run 46093509154 read after the report.
+3. **The target** D:/wt/nullname-target, 21391 MB by du, was removed after the piece's gates. D: went from 16004 MB to 37387 MB free. The worktree D:/wt/nullname stays.
+4. **Next:** PR 371's body (Amendment 8 item 4), then the merge after C1 (369).
+
+Read the last amendment first.
+
+## Amendment 10 — 2026-12-11 — the custodian's: scope addition, class 9, before the words commit: one comment of `frontends/shell/src/admission/IdentityDeclarationForm.tsx` (ADV-2026-12-11-16)
+
+*Written before the words commit. References only. Nothing above is edited.*
+
+1. **Authority.** The advisor's ruling ADV-2026-12-11-16 (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-16-pr-371-a-second-reviewer-from-the-repository-alone-and-the-comment-fixed-before-the-read.md`), item 4, under the human's delegation of 2026-11-13. It follows ADV-2026-12-11-14 (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-14-pr-371-takes-main-in-the-four-steps-the-fence-the-run-and-a-narrow-read.md`), under which main came into this branch by the merge 2bcd3d1f8fd6bc6673cecec6d56b978303e6c5a1 (the worker's report: `state/consults/gates/2026-12-11-identity-scan-refuses-a-null-by-name-main-in-with-one-resolution-worker-report.md`).
+2. **Added to §7's Scope:** `frontends/shell/src/admission/IdentityDeclarationForm.tsx`, for one source comment alone: the comment above the `identity-declaration-cost-notice` paragraph. No other line of the file is in Scope. §7's ceilings stand: against 1b335dee, main as taken in, the merge changes 6 files, 545 lines; the words commit adds one file and one changed line each way.
+3. **Why.** This piece's null check made the comment untrue: it says a column empty in some row is refused by the repeat check. The finding is the first narrow read's (`state/consults/gates/2026-12-11-identity-scan-refuses-a-null-by-name-main-in-narrow-read-reviewer.md`), which stopped on a refusal before its verdict.
+4. **The words commit.** On 2bcd3d1f, by script, one pair and no other line: Old and New are the ruling's item 4 fences, each span from its first column with no line break. Old: 41 bytes, sha256 152ffa97fbd50d943548c045be718b9c70159608012306b7000428a0d11db372, once in the file at 2bcd3d1f, on its line 50. New: 101 bytes, sha256 40244c5c2f91a6c349ec1c4691e2c8dc802c9d3ba92bf5e4c2acdefddd70151b.
+5. **The run.** The merge worker's run at 2bcd3d1f stands for the new head (the ruling's item 4): the commit changes a comment in a file of the shell, which neither the engine's nor the kernel's tests build. CI runs at the new head.
+6. **Then** a second reviewer reads once at that head, on every point of ADV-2026-12-11-14 item 4, from the repository and the two reports above (the merge worker's and the first read's), with a verdict and a row in the gate log (ADV-2026-12-11-16 item 3).
+
+## Amendment 11 — 2026-12-11 — the custodian's: closing: the words commit, the second narrow read, §7's count against main as taken in, CI at 0553e573
+
+*References and hashes only. Nothing above is edited.*
+
+1. **The words commit** is 0553e573694fb34e153b168285eb4b5a34402a47, on the merge 2bcd3d1f, one comment of `frontends/shell/src/admission/IdentityDeclarationForm.tsx` (Amendment 10 item 4). The worker's report: `state/consults/gates/2026-12-11-identity-scan-refuses-a-null-by-name-comment-words-worker-report.md` (its hand-back's sha256 f280b59454cdc4260199d52631122cf4dcb2fa308706bae4bd274136b8ca0f6d).
+2. **The second narrow read** at 0553e573: PASS WITH NOTES, `state/consults/gates/2026-12-11-identity-scan-refuses-a-null-by-name-main-in-narrow-read-second-reviewer.md` (its hand-back's sha256 29a041d7cd74a81efcb09a7a5909c3d723922c8a61e157572cf25978c0b583d1), gate-log row 1073. By its report, the merged code does nothing that neither piece does alone, so no architect addendum is owed (ADV-2026-12-11-14 item 4); no mutation is to be observed again; the merge worker's run at 2bcd3d1f stands for 0553e573. The first read, stopped on a refusal, is filed at `state/consults/gates/2026-12-11-identity-scan-refuses-a-null-by-name-main-in-narrow-read-reviewer.md` with no row.
+3. **Its finding 1, closed here** (the reviewer's words, not the human's): §7's count after main came in: `<base>` in §7's counting command is read as 1b335deeb71f55e5c57131a1624f26378223c86d, the merge 2bcd3d1f's second parent; at 0553e573 it gives 7 files, 547 lines (526 insertions, 21 deletions), under 650 and 7. §2.7's `engine/README.md` pointers are written on main after the merge, not on this branch.
+4. **CI at 0553e573** is green on every workflow, 9 runs on pull_request and push, the push runs 48761493689, 48761493749, read after the report.
+5. **Next:** the pull request out of draft and the merge request (ADV-2026-12-11-14 item 5). After the merge: text-id's node done if the checker passes (ADV-2026-12-11-12 item 4), the pointers of item 3, and the worktree removed.
