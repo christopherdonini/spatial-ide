@@ -1091,3 +1091,78 @@ Read the last amendment first.
 The rulings: `state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-12-the-marks-pieces-d-1-and-what-each-of-the-five-confirming-reads-becomes.md` and `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-31-the-reload-piece-the-round-also-corrects-the-comment-of-open-dataset.md`.
 
 Read the last amendment first.
+
+## Amendment 19 — 2026-12-11 — the custodian's closing amendment, written after the main-in, its narrow read, the suites that start no app and the posture check at c1ca904b: references and hashes only, with the lines the rulings place here
+
+*References and hashes only, except the lines byte-copied in items 4, 5, 7 and 8, as ADV-2026-12-11-07 item 7 and the posture check's findings ask. Every figure is counted and every line copied by script. Nothing above is edited.*
+
+1. **The head** is c1ca904bc3bd7a55002f689ccbf0c37ccd0821e8 on cut/reload-ends-the-old-pages-opens (C4). Its commits after Amendment 17's head 5ce0525aa0c5a1bb5e3c240aadf4456764e9c645, in order, by first parent:
+   - c166343bb69dabb5d0f4f9686a6ebeadb2882539: the nine pairs of Amendment 18 (its item 6);
+   - 4ee64b5cf7737f1526d8c1fd6849f0686af73325: M-E1b's entry in the suite's header (Amendment 18 item 7), the round's head;
+   - 496d31493dcbfd2cb723579171f08cfc26f4a216: C1, the merge of main at 9d4f9da6298f02106ee3d059a3c8503c8fa1f809, which adds no bytes of its own by the narrow read of row 1076;
+   - 461697197c07834b2ef0e11df2a1a15bef0a75f6: C2, the two request literals of `page.rs`'s tests;
+   - 84bdc1cde6841cc7512b26160811fe3f73953eaa: C3, the note on ADR-020 (ADV-2026-11-29-03 item 3);
+   - c1ca904bc3bd7a55002f689ccbf0c37ccd0821e8: C4, the two E2E hooks' caller lines.
+   No pull request is open for it yet.
+2. **The gates after Amendment 17,** each PASS WITH NOTES:
+   - row 1072: the reviewer's narrow read of Amendment 18's round at 4ee64b5c, HOLDS;
+   - row 1076: the reviewer's narrow read of C1 to C4 (Amendment 17 item 12, step 5), HOLDS, with its posture sentences (a), (b) and (c) each changes nothing;
+   - row 1079: the architect's posture check at C4 (Amendment 17 item 10, N-2; ADV-2026-11-29-03 item 3): ADV-2026-11-26-18 item 2's six things hold; the security posture is not changed; with the note, nothing of the human's item 4 is changed; the main-in changes nothing of B's posture; docs/09, ADR-019, ADR-020 and the page's calls to the host change nothing; its verdicts at 5ce0525a carry to C4.
+3. **The evidence,** each by its path, the commit that filed it, and the sha256 of its bytes as filed:
+   - the round's worker: `state/consults/gates/2026-12-10-reload-ends-the-old-pages-opens-e-1-second-reload-worker-report.md`, filed at 410d613279c260e08cc81781fafd9f8dfcdc56f5, sha256 7cbfb6f6329cb8ea86d76fd999e15aa0f1dd3e098e8eb3200d23d8623a46445b;
+   - the tester's runs at c166343b: run A, and the two starts under the first patch: `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-e-1-second-reload-at-c166343b-tester-report.md`, filed at d883498f83b5ece7028daa3b0074359a81f2e5f3, sha256 40a6975cd3dee0aa7c08192228be31a897b1d8113574bda1591392abe42c1dd4;
+   - M-E1b alone at c166343b: `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-m-e1b-alone-at-c166343b-tester-report.md`, filed at 40976336d6ebbffa05916b40263168340e0f704d, sha256 cb9df83a63d21c8d39eb782de2a888bff32b6de4b314067f4b33a87906b8ee80;
+   - the worker of M-E1b's entry: `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-m-e1b-entry-worker-report.md`, filed at a7059d0c068bc8d1ce58af14c965140cb129a54e, sha256 7986d229a5aaff40c9442bed44c9979d3a9e8243b1789f1f8c51a885b90b8d66;
+   - the reviewer's narrow read of the round, row 1072: `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-amendment-18-round-narrow-read-reviewer.md`, filed at a7059d0c068bc8d1ce58af14c965140cb129a54e, sha256 4ca6d45be4636349e54f41f5372bcdb222efdf9270ec3c5afa2e63df113afdc0;
+   - the worker of the main-in and the three commits, two hand-backs: `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-main-in-and-three-commits-worker-report.md`, filed at e304e4abebb642f190e4c48aba4ce47613a72808, sha256 e145959174a14fdf6ad6ced1113df40dda918f1bec6e13488750f71d59f48b00;
+   - the reviewer's narrow read of the main-in and the three commits, row 1076: `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-main-in-narrow-read-reviewer.md`, filed at e304e4abebb642f190e4c48aba4ce47613a72808, sha256 5e5faf06a0db30055b4fbde19bd134fa1249c67b24229d948ba7e0bb7cadc6e1;
+   - the suites that start no app at C4: `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-suites-that-start-no-app-at-c1ca904b-tester-report.md`, filed at 0a383ea759f4fdc762e4dd5cedea6b0d61c59edd, sha256 2c25750c184b1e492bffeb9a84980fc4d7c4d1a4fa05915dbc5373263d08154e;
+   - the architect's posture check at C4, row 1079: `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-posture-check-at-c1ca904b-architect.md`, filed at 0a383ea759f4fdc762e4dd5cedea6b0d61c59edd, sha256 ca53c777f1ee35093bae7fd58bf59e0e298d3f4238a14e29b53ecdec1c33dfe4.
+4. **ADV-2026-12-11-07 item 7, in one item.**
+   - **The first patch file** of M-E1b could not, by reading, compile: both arms gave a bare `None`, so nothing fixed the type of the name (that ruling's item 2). The slip was the custodian's, in a patch file, not in the form.
+   - **The two starts under it** ended at the attach wait, line 9 of `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-e-1-second-reload-at-c166343b-tester-report.md` at d883498f83b5ece7028daa3b0074359a81f2e5f3, sha256 of that line 8814a9509f32519b71938381608993dd29151f54cbfb7676098b1923cb9d5a66, verbatim:
+   ```text
+   STOP: run B (M-E1b) ended twice at the attach wait with no step line, which is the stop rule for a second end in the same run; run A green; M-E1b not run (no step ran under the patch).
+   ```
+   - **That ruling's line,** its item 3's New, line 27 of `state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-07-the-reload-pieces-m-e1b-the-patch-corrected-in-one-token-alone-once-no-cargo-check-no-amendment-now.md`, sha256 of that line 2e2c65b5a419b2cfd55a770102c4f4d9c6b547e15f9acf34611c0412220733c3, verbatim:
+   ```text
+           Ok(OpenProjectResponse::Opened(_)) => None::<String>,
+   ```
+   - **M-E1b's run,** line 9 of `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-m-e1b-alone-at-c166343b-tester-report.md` at 40976336d6ebbffa05916b40263168340e0f704d, sha256 of that line eff932bda3f9e2b0a6bbbd70d6c906f98d680e68c7b36f91c9499bebeac5e792, verbatim:
+   ```text
+   RELOAD M-E1b AT c166343b: as predicted
+   ```
+     The narrow read of row 1072 reads the patch as run as item 3's mutation.
+5. **The size** (Amendment 18 item 9; ADV-2026-12-11-08 item 3), under the class 8 of Amendment 3, against the declared 1250 lines over 8 files. §7 is not edited.
+   - At 4ee64b5cf7737f1526d8c1fd6849f0686af73325, by §7's command at the merge base ca57685263df8628e1b6d452e1423319a30b6596: 8 files, 1702 added and 20 deleted, 1722 changed lines, as the narrow read of row 1072 has it, line 128 of `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-amendment-18-round-narrow-read-reviewer.md` at a7059d0c068bc8d1ce58af14c965140cb129a54e, sha256 of that line fea1e9842a682efc6a94e0dd47dd270541ee040c0ddf15d00c3f8c5301eb8d6d.
+   - At C4, by §7's command at the merge base 9d4f9da6298f02106ee3d059a3c8503c8fa1f809 (main came in by C1): 9 files, 1710 added and 20 deleted, 1730 changed lines. The file past the round's eight: `docs/adr/ADR-020-data-plane-origin-admission-for-an-embedded-consumer.md`, the note of C3.
+6. **Clippy at C4** fails only where the base fails, with the single error in `publish.rs` (the suites that start no app, step 5), so Amendment 17 item 9 stands: B adds no fix in `publish.rs`.
+7. **The posture check's two findings,** words only, as correction rows; the filed reports are not edited. Each Old and New is copied by script from the posture check:
+   - **F-1,** in the architect's run part, `state/consults/gates/2026-11-29-reload-ends-the-old-pages-opens-build-gate-architect-run-part.md`, its section 2 item 4:
+     Old:
+   ```text
+   it is the same 23 entries, shifted +4.
+   ```
+     New:
+   ```text
+   it is the same 17 entries, shifted +4.
+   ```
+   - **F-2,** in the first line of the report of the suites that start no app at C4, `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-suites-that-start-no-app-at-c1ca904b-tester-report.md`:
+     Old:
+   ```text
+   7 of 9 green
+   ```
+     New:
+   ```text
+   8 of 9 green (clippy red only on publish.rs, as at the base)
+   ```
+8. **The reviewer's F-1 at C4,** advisory, for the advisor's merge check, line 136 of `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-main-in-narrow-read-reviewer.md` at e304e4abebb642f190e4c48aba4ce47613a72808, sha256 of that line d8fdbf969a366e83b0dbc24fed07d4863403a08d7af10ab9e0875bd7bfa30083, verbatim:
+   ```text
+   - **F-1. The port runs of P do not show that E-1 passes at C4.**
+   ```
+9. **The posture check's three inputs not given** are named in its report, under its paths needed and not given, each with what it leaves unsaid. They are for the advisor's merge check.
+10. **Amendment 18 item 5's residual** stays named and not fixed.
+11. **CI at C4,** the push runs: Governance CI — plan, queue, site 48784647072, Ported notices 48784647081, Product CI — Rust workspace 48784647273, Product CI — shell 48784647074, Rust fmt 48784647280, each completed with success, read again by gh before filing (ADV-2026-11-28-10).
+12. **Next:** the pull request from cut/reload-ends-the-old-pages-opens to main, then the advisor's merge check (Amendment 17 item 12, step 8).
+
+Read the last amendment first.
