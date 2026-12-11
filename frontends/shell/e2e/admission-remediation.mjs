@@ -5,6 +5,7 @@
 // E2E TEST SURFACE (e2e/README.md) -- ASSERT'/PASTED'/AXISTRAP'/NODEF'/MAP'/DUPKEY'/BOTHNEEDED'/
 // CONFLICT'/CANCELOPEN'/NOPERSIST'/OVERBOUND' for NEXT-CUT.md's admission-remediation cut, phase P5, and
 // DECLARE-SESSION' for the identity-declaration-route-for-session-tier piece (E-1).
+// TEXTID' for the text-id-opens-for-the-session-by-row-position piece (E-1): the choice to open a file whose own `id` column cannot serve by row position.
 // Sibling to regression.mjs/filter-panel.mjs/style.mjs/publish.mjs -- same attach-or-launch path
 // (lib.mjs's attachOrLaunch), same in-page hooks (src/e2e-test-surface.ts: openPath, crsCatalog,
 // capturePixels), same E2E-verified evidence-class limit (e2e/README.md). Every step below drives
@@ -42,11 +43,18 @@
 // (`kernel/tests/skp_admission_remediation.rs`'s own P1 test: "declaring `id` explicitly still runs
 // the mapped path rather than silently reusing the native one").
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { attachOrLaunch, attachConsole, waitForSettle, CDP_PORT } from "./lib.mjs";
+// TEXTID' saves a project, so, as `project.mjs` does, the app's store is a scratch folder: `LOCALAPPDATA` must be in place before `lib.mjs` reads the environment for the spawn it makes.
+// A run that attaches to a running app uses that app's own store, and TEXTID' (d) adds a project to it.
+const TEMP_BASE = realpathSync.native(tmpdir());
+const SCRATCH_STORE = mkdtempSync(join(TEMP_BASE, "spatial-textid-store-"));
+process.env.LOCALAPPDATA = SCRATCH_STORE;
+
+const { attachOrLaunch, attachConsole, waitForSettle, CDP_PORT } = await import("./lib.mjs");
 
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), "out");
 
@@ -58,6 +66,8 @@ const FIXTURE_NO_CRS_NO_ID =
   "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\no-crs-no-id-refused.parquet";
 const FIXTURE_NO_CRS_STRING_ID =
   "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\no-crs-string-id-refused.parquet";
+const FIXTURE_TEXT_ID_NO_INTEGER =
+  "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\text-id-no-integer-refused.parquet";
 const FIXTURE_SLOW = "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\slow-filter-scan.parquet";
 
 const REGEN_DUPKEY =
@@ -66,6 +76,8 @@ const REGEN_BOTHNEEDED =
   "cargo test -p spatial-kernel --test manual_walkthrough_fixtures -- --ignored --nocapture generate_the_no_crs_no_id_refusing_fixture generate_the_no_crs_string_id_refusing_fixture";
 const REGEN_MANUAL_WALKTHROUGH =
   "cargo test -p spatial-kernel --test manual_walkthrough_fixtures -- --ignored --nocapture";
+const REGEN_TEXTID =
+  "cargo test -p spatial-kernel --test manual_walkthrough_fixtures generate_the_text_id_no_integer_refusing_fixture -- --ignored --nocapture";
 const REGEN_SLOW =
   "cargo test -p spatial-kernel --test manual_walkthrough_fixtures generate_the_slow_filter_fixture -- --ignored --nocapture";
 
@@ -80,10 +92,13 @@ const CRS_UNDECLARED_MESSAGE =
   "conversion)";
 // Read back from a real run of openPath(string-id-refused.parquet), inserted by script (the same
 // text `regression.mjs`'s C2'/C3' (b) asserts -- duplicated here per the sibling-file convention).
-const STRING_ID_MESSAGE = "refused: `id` cannot serve as stable feature identity — type is Utf8; identity must be an integer that widens into u64 without transformation. A hash, a dictionary index or a row ordinal is not a mapping — it is a synthesized identity, which ADR-016 refuses. Synthesizing a row ordinal instead is the hazard ADR-010 rule 2 exists to prevent";
+const STRING_ID_MESSAGE = "refused: `id` cannot serve as stable feature identity — type is Utf8; identity must be an integer that widens into u64 without transformation. A hash, a dictionary index or a row ordinal is not a mapping: it gives no stable identity";
 // Byte-copied by script from `protocol/skp/tests/data/v0-describe-response-session-ordinal.json`
 // (`identity.session_statement`; the Identity line is `identity.source` + " — " + `identity.uniqueness`).
 const SESSION_IDENTITY_STATEMENT = "this dataset has no admissible identity column, so features are identified for this session only, by their position in the file. The identity does not survive this open, a reopen, or a change to the source, and it is never saved or published. Declare an identity column to get an identity that does.";
+// Byte-copied by script from the words commit's `describeSummaryText.ts` (S-3) and `RowPositionChoice.tsx` (S-1), which copied them from ADV-2026-11-23-36 item 3.
+const SET_ASIDE_CHOICE_LINE = "You chose to open this file by row position: its own id column is not its identity.";
+const ROW_POSITION_LABEL = "Open for this session by row position";
 const SESSION_IDENTITY_LINE = "session-ordinal:file_row_number — by-construction-within-generation";
 // `dupkey-refused.parquet`'s own `features: 100` (kernel/tests/manual_walkthrough_fixtures.rs) --
 // literal, not computed, per regression.mjs's OVERCEIL' "literal, not variable" convention.
@@ -93,8 +108,7 @@ const DUPKEY_MESSAGE =
   "refused: `id` cannot serve as stable feature identity — " +
   `${DUPKEY_FEATURES} rows carry only 1 distinct values, so at least two features share an ` +
   "identity. ADR-010 rule 2 resolves a pick through this id, and a shared id returns a " +
-  "wrong-but-plausible feature with nothing raised. Synthesizing a row ordinal instead is the " +
-  "hazard ADR-010 rule 2 exists to prevent";
+  "wrong-but-plausible feature with nothing raised";
 // Mirrors `crsAssertionState.ts`'s own `MAX_CRS_DEFINITION_BYTES` (engine::crs::MAX_CRS_DEFINITION_BYTES,
 // checked client- AND host-side, SF4) -- duplicated per this suite's own convention above.
 const MAX_CRS_DEFINITION_BYTES = 65_536;
@@ -179,6 +193,70 @@ async function waitForMountReady(page, timeoutMs = MOUNT_READY_TIMEOUT_MS) {
     `mount-readiness gate: timed out after ${timeoutMs}ms waiting for ${missing.join(" and ")}. page url=${page.url()}` +
       (lastEvalError ? `, last evaluate error=${lastEvalError}` : "")
   );
+}
+
+/** Harness bound on `openAnotherAndWaitForClose`'s poll for the close's row -- a deadline on a real signal, never a duration claim (ADR-018) and never a retry. */
+const CLOSE_ROW_TIMEOUT_MS = 30_000;
+
+/**
+ * The app's Console as the page shows it: every row, in order, with its header, request text and outcome. Expands the Console and its
+ * groups first, as `reopen.mjs`'s `readConsole` does. A reading with no row for a close is a harness finding, not a pass.
+ */
+async function readConsoleRows(page) {
+  await page.evaluate(() => {
+    const panel = document.querySelector(".console-disclosure");
+    if (panel && panel.getAttribute("aria-expanded") !== "true") panel.click();
+  });
+  await page.evaluate(() => document.querySelectorAll('.console-group-header[aria-expanded="false"]').forEach((el) => el.click()));
+  return page.evaluate(() =>
+    [...document.querySelectorAll(".console-entry")].map((el) => ({
+      header: el.querySelector(".console-entry-header")?.textContent ?? el.querySelector(".console-entry-prose")?.textContent ?? null,
+      request: el.querySelector(".console-request-text")?.textContent ?? null,
+      outcome: el.querySelector(".console-outcome")?.textContent ?? null,
+    }))
+  );
+}
+
+/**
+ * Opens `path` -- a file that admits -- to replace the dataset in the window, and waits for the close of the dataset it replaced.
+ * The shell closes a replaced open from an effect and does not wait for it, and a project a first save wrote stays held by the kernel
+ * until that close, so a reopen of the saved folder made before it is refused as `skp.project_open_elsewhere`. The signal is the one
+ * `reopen.mjs` waits for at its R5: a new `close_dataset` row at `ok` in the Console, whose request text is not among those read before the
+ * open (each close names its own handle, so the texts differ). The poll runs to `CLOSE_ROW_TIMEOUT_MS` and then fails the step by name; the
+ * caller's own call that needed the close is never retried. The Console is left as it was found: expanded only for the reads.
+ * Callers: `TEXTID'` (d), and the C1 piece's `TEXTID-C1` (3) and (4) once that branch has this function.
+ */
+async function openAnotherAndWaitForClose(page, stepId, path) {
+  const wasExpanded = await page.evaluate(() => document.querySelector(".console-disclosure")?.getAttribute("aria-expanded") === "true");
+  try {
+    await readConsoleRows(page); // expands the Console; the rows are read again once it has
+    const expanded = await waitForCondition(
+      () => page.evaluate(() => document.querySelector(".console-disclosure")?.getAttribute("aria-expanded") ?? null),
+      (v) => v === "true",
+      10_000
+    );
+    if (!expanded.ok) throw new Error(`${stepId}: the Console never expanded within 10s, so the closes before the open could not be read (last aria-expanded: ${JSON.stringify(expanded.last)})`);
+    const known = (await readConsoleRows(page)).filter((row) => row.header === "close_dataset").map((row) => row.request);
+    const opened = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), path);
+    if (opened.kind !== "admitted") throw new Error(`${stepId}: openPath(${path}) returned ${JSON.stringify(opened)}, expected {kind:"admitted"}`);
+    const closed = await waitForCondition(
+      async () => (await readConsoleRows(page)).find((row) => row.header === "close_dataset" && row.outcome === "ok" && !known.includes(row.request)),
+      (row) => row !== undefined,
+      CLOSE_ROW_TIMEOUT_MS,
+      250
+    );
+    if (!closed.ok) {
+      throw new Error(`${stepId}: no new close_dataset row at ok appeared in the Console within ${CLOSE_ROW_TIMEOUT_MS}ms of opening ${path}, its request not among the ${known.length} read before the open`);
+    }
+    return closed.last;
+  } finally {
+    if (!wasExpanded) {
+      await page.evaluate(() => {
+        const panel = document.querySelector(".console-disclosure");
+        if (panel && panel.getAttribute("aria-expanded") === "true") panel.click();
+      });
+    }
+  }
 }
 
 function fractionOf(summary) {
@@ -547,6 +625,124 @@ async function stepDeclareSession(page, consoleHandle) {
 }
 
 /**
+ * `TEXTID'` (E-1 of `text-id-opens-for-the-session-by-row-position`): the choice to open a file whose own `id` column cannot serve by row position, through the real DOM.
+ * (a) `text-id-no-integer-refused.parquet` (a text `id` and no other integer column) refuses as `engine.identity_unusable` with the declaration form on the page and no candidate under the panel; the choice (S-1)
+ * is offered; a click opens the file on the session tier, the summary shows S-3 beside the engine's statement, features draw, and the filter `id = 'key-1'` is refused as
+ * `skp.filter_identity_alias_ambiguous`. (d) The project is saved to a scratch folder: `project.spatial` on disk holds `"identity": null` and no `set_aside` member. The saved
+ * open of (a) is still in the window and the kernel holds the project it wrote, so before the reopen the step opens `no-id-column.parquet` (it admits) and waits, through
+ * `openAnotherAndWaitForClose`, for the close of (a)'s open; the reopen is made once and is not retried. It is then refused for the same `id`; once the choice's button is present no declaration form is under the panel, and a click opens it with S-3. (b) `dupkey-refused.parquet` (a repeated `id`) is offered the choice and,
+ * chosen, opens; after the click the step waits for the new `close_dataset` row at `ok` (the close of (d)'s open) before it reads the summary, once and with no retry. (c) `no-id-column.parquet` opens with no choice offered and no S-3. Every button is the page's own and is clicked, never `openPath` with an option, so the
+ * click that sets the choice is the one the user makes. The suite launches the app through `tauri dev` unless it attaches to a running one, so the step runs on a dev build; the packaged build is the operator's Part. Its bounds are harness bounds, not durations.
+ */
+async function stepTextid(page, consoleHandle) {
+  const readSummary = () =>
+    page.evaluate(() => ({
+      text: document.querySelector(".describe-summary")?.textContent ?? null,
+      rows: Object.fromEntries(
+        Array.from(document.querySelectorAll(".describe-summary dt")).map((dt) => [dt.textContent, dt.nextElementSibling?.textContent ?? null])
+      ),
+    }));
+  const offered = () =>
+    page.evaluate(() => {
+      const button = document.querySelector(".admission-row-position-choose");
+      return button === null ? null : { label: button.textContent?.trim() ?? null, disabled: button.disabled };
+    });
+  /** The choice is offered with S-1's words; a click on it is the user's act. Waits for the summary to carry S-3 and for the canvas to draw. */
+  async function choose(stepId, waitForClose = false) {
+    const shown = await waitForCondition(offered, (v) => v !== null && !v.disabled, 10_000);
+    if (!shown.ok) throw new Error(`TEXTID' ${stepId}: the choice was not offered within 10s (last: ${JSON.stringify(shown.last)})`);
+    if (shown.last.label !== ROW_POSITION_LABEL) {
+      throw new Error(`TEXTID' ${stepId}: the choice's label was ${JSON.stringify(shown.last.label)}, expected ${JSON.stringify(ROW_POSITION_LABEL)}`);
+    }
+    // E-2: the page still shows the summary of the open before this one until that open's close; the close is waited for before the summary is read.
+    if (waitForClose) {
+      // E-N1: the closes known before the click are read only once the Console is expanded, as `openAnotherAndWaitForClose` reads them.
+      await readConsoleRows(page); // expands the Console; the rows are read again once it has
+      const expanded = await waitForCondition(
+        () => page.evaluate(() => document.querySelector(".console-disclosure")?.getAttribute("aria-expanded") ?? null),
+        (v) => v === "true",
+        10_000
+      );
+      if (!expanded.ok) throw new Error(`TEXTID' ${stepId}: the Console never expanded within 10s, so the closes before the click could not be read (last aria-expanded: ${JSON.stringify(expanded.last)})`);
+    }
+    const known = waitForClose ? (await readConsoleRows(page)).filter((row) => row.header === "close_dataset").map((row) => row.request) : [];
+    await page.evaluate(() => document.querySelector(".admission-row-position-choose").click());
+    if (waitForClose) {
+      const closed = await waitForCondition(
+        async () => (await readConsoleRows(page)).find((row) => row.header === "close_dataset" && row.outcome === "ok" && !known.includes(row.request)),
+        (row) => row !== undefined,
+        CLOSE_ROW_TIMEOUT_MS,
+        250
+      );
+      if (!closed.ok) {
+        throw new Error(`TEXTID' ${stepId}: no new close_dataset row at ok appeared in the Console within ${CLOSE_ROW_TIMEOUT_MS}ms of the click, its request not among the ${known.length} read before it`);
+      }
+    }
+    const opened = await waitForCondition(readSummary, (v) => v.text !== null && v.text.includes(SET_ASIDE_CHOICE_LINE), 120_000);
+    if (!opened.ok) throw new Error(`TEXTID' ${stepId}: the summary never carried the line "${SET_ASIDE_CHOICE_LINE}" within 120s (last: ${JSON.stringify(opened.last)})`);
+    if (opened.last.rows["Session identity"] !== SESSION_IDENTITY_STATEMENT) {
+      throw new Error(`TEXTID' ${stepId}: no "Session identity" row equal to the engine's statement. Rows: ${JSON.stringify(opened.last.rows)}`);
+    }
+    await waitForSettle(() => consoleHandle.renderTrace(), { quietMs: 3000, timeoutMs: 45_000 });
+    const frac = fractionOf(await page.evaluate(() => window.__SPATIAL_E2E__.capturePixels()));
+    if (frac <= 0.02) throw new Error(`TEXTID' ${stepId}: canvas non-background fraction ${(frac * 100).toFixed(2)}% <= 2% after the choice`);
+  }
+  const underPanel = (selector) => page.evaluate((s) => document.querySelectorAll(`.admission-panel ${s}`).length, selector);
+
+  // (a) the refusal, the choice, the open, and the filter naming `id`.
+  const refusal = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE_TEXT_ID_NO_INTEGER);
+  if (refusal.kind !== "refused" || refusal.code !== "engine.identity_unusable") {
+    throw new Error(`TEXTID' (a): expected {kind:"refused", code:"engine.identity_unusable"}, got ${JSON.stringify(refusal)}`);
+  }
+  const formShown = await waitForCondition(() => underPanel(".identity-declaration-form"), (n) => n > 0, 10_000);
+  if (!formShown.ok) throw new Error(`TEXTID' (a): the refusal's declaration form was not on the page within 10s (last count: ${JSON.stringify(formShown.last)})`);
+  if ((await underPanel(".identity-declaration-candidate")) !== 0) throw new Error("TEXTID' (a): the refusal listed a candidate column; the file has no other integer column");
+  await choose("(a)");
+  const filtered = await page.evaluate(() => window.__SPATIAL_E2E__.queryWithFilter("id = 'key-1'"));
+  if (filtered.kind !== "refused" || filtered.refusal.code !== "skp.filter_identity_alias_ambiguous") {
+    throw new Error(`TEXTID' (a): the filter naming id was expected refused as skp.filter_identity_alias_ambiguous, got ${JSON.stringify(filtered)}`);
+  }
+
+  // (d) nothing of the choice is saved; the reopen asks again.
+  const folder = mkdtempSync(join(TEMP_BASE, "spatial-textid-"));
+  try {
+    const answer = await withTimeout(page.evaluate((f) => window.__SPATIAL_E2E__.e2eSaveProjectToFolder(f), folder), 60_000, "e2eSaveProjectToFolder");
+    if (answer !== "asked") throw new Error(`TEXTID' (d): e2eSaveProjectToFolder answered ${JSON.stringify(answer)}, expected "asked"`);
+    const file = join(folder, "project.spatial");
+    if (!existsSync(file)) throw new Error(`TEXTID' (d): the folder lists ${JSON.stringify(readdirSync(folder))}, with no project.spatial`);
+    const text = readFileSync(file, "utf8");
+    if (!/"identity":\s*null/.test(text)) throw new Error(`TEXTID' (d): project.spatial holds no "identity": null`);
+    if (text.includes("set_aside")) throw new Error("TEXTID' (d): project.spatial holds a set_aside member");
+    // The saved open of (a) is still in the window and holds the project; another file replaces it, and the reopen waits for the close of (a)'s open.
+    await openAnotherAndWaitForClose(page, "TEXTID' (d)", FIXTURE_NO_ID_COLUMN);
+    const reopened = await withTimeout(page.evaluate((f) => window.__SPATIAL_E2E__.e2eOpenProjectFolder(f), folder), 120_000, "e2eOpenProjectFolder");
+    if (reopened !== "engine.identity_unusable") throw new Error(`TEXTID' (d): the reopen answered ${JSON.stringify(reopened)}, expected "engine.identity_unusable"`);
+    const choiceShown = await waitForCondition(offered, (v) => v !== null, 10_000);
+    if (!choiceShown.ok) throw new Error(`TEXTID' (d): the reopen's refusal did not render the choice's button within 10s (last: ${JSON.stringify(choiceShown.last)})`);
+    if ((await underPanel(".identity-declaration-form")) !== 0) throw new Error("TEXTID' (d): the reopen's refusal opened a declaration form; only the choice is offered");
+    await choose("(d)");
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+
+  // (b) a repeated `id`: the choice is offered, and chosen it opens.
+  const dup = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE_DUPKEY);
+  if (dup.kind !== "refused" || dup.code !== "engine.identity_unusable") {
+    throw new Error(`TEXTID' (b): expected {kind:"refused", code:"engine.identity_unusable"}, got ${JSON.stringify(dup)}`);
+  }
+  await choose("(b)", true);
+
+  // (c) a file with no `id` column is on the session tier with no choice offered and no S-3.
+  const plain = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE_NO_ID_COLUMN);
+  if (plain.kind !== "admitted") throw new Error(`TEXTID' (c): openPath(${FIXTURE_NO_ID_COLUMN}) returned ${JSON.stringify(plain)}, expected {kind:"admitted"}`);
+  const summary = await waitForCondition(readSummary, (v) => v.rows["Session identity"] === SESSION_IDENTITY_STATEMENT, 60_000);
+  if (!summary.ok) throw new Error(`TEXTID' (c): no "Session identity" row equal to the engine's statement (last: ${JSON.stringify(summary.last)})`);
+  if (summary.last.text.includes(SET_ASIDE_CHOICE_LINE)) throw new Error("TEXTID' (c): the summary shows S-3 for a file whose choice was never made");
+  if ((await offered()) !== null) throw new Error("TEXTID' (c): the choice was offered beside an admission");
+  return `(a) text-id-no-integer-refused.parquet: refused with the declaration form on the page and no candidate under the panel, the choice offered and clicked, opened with S-3, drawn, the filter naming id refused as skp.filter_identity_alias_ambiguous; (d) project.spatial holds "identity": null and no set_aside, another file opened and the close of (a)'s open seen, the reopen refused with the choice's button present and no declaration form under the panel, opened with S-3 on a click; (b) dupkey-refused.parquet opened by the choice after the close of (d)'s open was seen; (c) no-id-column.parquet opened with no choice and no S-3`;
+}
+
+/**
  * `DUPKEY'`: `dupkey-refused.parquet` has a native `id` column holding a constant value -- ADR-016's
  * own uniqueness scan runs for a native column too, so a PLAIN open already refuses (a genuine
  * uniqueness refusal, not a missing-column one). Declaring the SAME `id` column again re-runs the
@@ -874,12 +1070,14 @@ async function main() {
   if (![FIXTURE_NO_CRS_NO_ID, FIXTURE_NO_CRS_STRING_ID].every((f) => existsSync(f))) {
     missingFixtures.push([`${FIXTURE_NO_CRS_NO_ID} / ${FIXTURE_NO_CRS_STRING_ID}`, REGEN_BOTHNEEDED]);
   }
+  if (!existsSync(FIXTURE_TEXT_ID_NO_INTEGER)) missingFixtures.push([FIXTURE_TEXT_ID_NO_INTEGER, REGEN_TEXTID]);
   if (!existsSync(FIXTURE_SLOW)) missingFixtures.push([FIXTURE_SLOW, REGEN_SLOW]);
   if (missingFixtures.length > 0) {
     for (const [path, cmd] of missingFixtures) {
       console.error(`admission-remediation: fixture(s) not found: ${path}`);
       console.error(`Regenerate with:\n  ${cmd}`);
     }
+    rmSync(SCRATCH_STORE, { recursive: true, force: true });
     process.exitCode = 1;
     return;
   }
@@ -889,6 +1087,7 @@ async function main() {
     session = await attachOrLaunch();
   } catch (e) {
     console.error(`admission-remediation: could not attach to or launch the app: ${e.message}`);
+    rmSync(SCRATCH_STORE, { recursive: true, force: true });
     process.exitCode = 1;
     return;
   }
@@ -935,6 +1134,8 @@ async function main() {
     await runStep("MAP'", 120_000, () => stepMap(page, consoleHandle));
     // DECLARE-SESSION': the declaration route through the real DOM (E-1); its poll bound is 120s, a bound and not a duration.
     await runStep("DECLARE-SESSION'", 180_000, () => stepDeclareSession(page, consoleHandle));
+    // TEXTID': the choice to open by row position, a save and a reopen, through the real DOM (E-1); its bounds are harness bounds, not durations.
+    await runStep("TEXTID'", 480_000, () => stepTextid(page, consoleHandle));
     await runStep("DUPKEY'", 30_000, () => stepDupkey(page));
     await runStep("BOTHNEEDED'", 120_000, () => stepBothNeeded(page, consoleHandle));
     await runStep("CONFLICT'", 30_000, () => stepConflict(page));
@@ -973,6 +1174,11 @@ async function main() {
     }
     consoleHandle.dispose();
     await browser.close().catch(() => {});
+    try {
+      rmSync(SCRATCH_STORE, { recursive: true, force: true });
+    } catch (e) {
+      console.error(`admission-remediation: the scratch store ${SCRATCH_STORE} was not removed: ${e.message}`);
+    }
     console.log(
       launched
         ? `This run launched the app; it stays RUNNING on CDP port ${CDP_PORT} for further interactive use.`

@@ -201,8 +201,15 @@ pub struct DatasetIdentity {
     /// The file's integer columns of every width [`admit_column_type`] takes, reported on the
     /// **session tier** so an operator can still declare a mapping (R-I3's own sentence). Empty on
     /// the native and mapped paths, where the list is carried by the refusal instead. Unranked and
-    /// unpreselected, as it is there.
+    /// unpreselected, as it is there. Left out: a name that holds a comma, a name nothing can
+    /// address and, on an open made by the caller's choice (ADR-016, Amendment 3), the file's own
+    /// `id` column.
     candidate_columns: Vec<String>,
+    /// Whether this identity is the session tier **by the caller's choice** to set aside the file's
+    /// own `id` column (ADR-016 Amendment 3), rather than because the file has no such column.
+    /// Private: [`Self::set_aside_column`] is the only reader, and only
+    /// [`Self::new_session_ordinal_set_aside`] sets it.
+    set_aside_file_id: bool,
 }
 
 /// Values at or above this cannot survive a round trip through a JS `Number` (ADR-016 §7).
@@ -221,6 +228,7 @@ impl DatasetIdentity {
             verified_rows,
             max_value,
             candidate_columns: Vec::new(),
+            set_aside_file_id: false,
         }
     }
 
@@ -237,7 +245,33 @@ impl DatasetIdentity {
             verified_rows: None,
             max_value: None,
             candidate_columns,
+            set_aside_file_id: false,
         }
+    }
+
+    /// The session tier's identity **by the caller's choice** to set aside the file's own `id`
+    /// column — ADR-016 Amendment 3.
+    ///
+    /// Everything [`Self::new_session_ordinal`] says holds unchanged (the same source, the same
+    /// uniqueness basis, no count and no extreme value, the same statement: Decision 3), and the
+    /// set-aside is recorded beside it so that `describe` can say the user chose row position.
+    /// The one caller is `dataset::set_aside_outcome`.
+    pub(crate) fn new_session_ordinal_set_aside(candidate_columns: Vec<String>) -> Self {
+        Self {
+            set_aside_file_id: true,
+            ..Self::new_session_ordinal(candidate_columns)
+        }
+    }
+
+    /// The column the caller chose to set aside, which is always the file's own `id`: `Some("id")`
+    /// on a session-tier open made by that choice, and `None` on every other open — a file with no
+    /// `id` column included.
+    ///
+    /// **Its product callers**: the kernel's `describe_dataset`, which carries it as
+    /// `describe.identity.set_aside_column`, and `predicate::identity_alias_ambiguity`, which
+    /// refuses a predicate naming `id` on such an open as ambiguous.
+    pub fn set_aside_column(&self) -> Option<&'static str> {
+        self.set_aside_file_id.then_some(crate::envelope::ID_COLUMN)
     }
 
     /// Columns an operator could declare a mapping to, on the session tier. Empty elsewhere.
@@ -247,12 +281,15 @@ impl DatasetIdentity {
     /// `cfg(test)`-gated. Since `skp/0.15` it has a product caller: the kernel's
     /// `describe_dataset` carries it as `describe.identity.candidate_columns` on the session tier
     /// (ADR-016, Amendment 2), from this accessor and no other function, in the order recorded
-    /// here. The refusal carries the same list on the native and mapped paths.
+    /// here. The refusal carries the same list on the native and mapped paths; on an open made by
+    /// the caller's choice (ADR-016, Amendment 3) this list leaves out the file's own `id` column,
+    /// which the refusal's list may hold.
     ///
     /// **Its other callers**, named so the caller-grep can verify them:
     /// `engine/tests/session_identity.rs::a_single_file_keyless_source_admits_on_the_session_tier_and_records_its_basis`,
     /// `engine/tests/identity.rs::a_file_whose_key_is_not_called_id_admits_on_the_session_tier_until_a_mapping_is_declared`,
-    /// and `engine/tests/b1_projection_hostile_names.rs::a_native_id_with_u0000_opens_on_the_session_tier_with_no_nul_candidate`.
+    /// `engine/tests/b1_projection_hostile_names.rs::a_native_id_with_u0000_opens_on_the_session_tier_with_no_nul_candidate`,
+    /// and tests of `engine/tests/text_id_set_aside_session_tier.rs`.
     pub fn candidate_columns(&self) -> &[String] {
         &self.candidate_columns
     }
@@ -351,8 +388,8 @@ pub(crate) fn admit_column_type(
             column: column.to_string(),
             detail: format!(
                 "type is {other}; identity must be an integer that widens into u64 without \
-                 transformation. A hash, a dictionary index or a row ordinal is not a mapping — it \
-                 is a synthesized identity, which ADR-016 refuses"
+                 transformation. A hash, a dictionary index or a row ordinal is not a mapping: it \
+                 gives no stable identity"
             ),
             candidate_columns: candidate_identity_columns(schema),
         }),
