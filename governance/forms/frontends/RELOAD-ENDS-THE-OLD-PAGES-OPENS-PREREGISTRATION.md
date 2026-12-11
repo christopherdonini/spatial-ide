@@ -1166,3 +1166,17 @@ Read the last amendment first.
 12. **Next:** the pull request from cut/reload-ends-the-old-pages-opens to main, then the advisor's merge check (Amendment 17 item 12, step 8).
 
 Read the last amendment first.
+
+## Amendment 20 — 2026-12-11 — the custodian's: the project suite once at c1ca904b before the merge check's verdict (ADV-2026-12-11-24 item 3): references only
+
+*References only. Nothing above is edited, and the head does not move.*
+
+1. **The ruling:** `state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-24-the-reload-piece-pr-403-the-project-suite-runs-once-at-c1ca904b-before-the-verdict.md`.
+2. **The run's report:** `state/consults/gates/2026-12-11-reload-ends-the-old-pages-opens-project-suite-at-c1ca904b-tester-report.md`, sha256 49a15c18516d09119aace73467ed399050d031a82748ca6cac43bc1ec3db0131.
+3. **Its first line,** byte-copied:
+   ```
+   RELOAD PROJECT SUITE AT c1ca904b: as predicted
+   ```
+4. **The head** stays c1ca904bc3bd7a55002f689ccbf0c37ccd0821e8.
+
+Read the last amendment first.
