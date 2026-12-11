@@ -454,7 +454,7 @@ async function main() {
     return;
   }
   const hashBefore = sha256(FIXTURE);
-  console.log(`project: fixture sha256 ${hashBefore}; the store for this run is ${SCRATCH}; the folders are ${FOLDER_ONE}, ${FOLDER_TWO} and ${FOLDER_THREE}`);
+  console.log(`project: fixture sha256 ${hashBefore}; the store for this run is ${SCRATCH}; the folders are ${FOLDER_ONE}, ${FOLDER_TWO}, ${FOLDER_THREE} and ${FOLDER_FOUR}`);
   let session;
   try {
     session = await attachOrLaunch();
