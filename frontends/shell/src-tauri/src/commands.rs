@@ -314,8 +314,9 @@ pub async fn list_recoverable(
 }
 
 /// **Runs on `spawn_blocking`**, through [`recover_on_page`]. With a null `dataset` it is an open
-/// command of its page (ADR-037, Amendment 1), and the pool poll starts only for a name of the
-/// current page. With a handle it opens nothing and takes no part in the gate.
+/// command of its page (ADR-037, Amendment 1), and the pool poll starts only for a name noted on the current
+/// page. If that page's end has already run when the poll starts, the poll ends at its first tick,
+/// which finds no such dataset. With a handle it opens nothing and takes no part in the gate.
 #[cfg_attr(
     not(any(debug_assertions, feature = "measure-build")),
     allow(unused_variables)

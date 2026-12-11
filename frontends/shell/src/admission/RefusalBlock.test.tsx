@@ -170,9 +170,9 @@ describe("RefusalBlock at an open (finding D's shell half; S-1, S-1b, S-4)", () 
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const changed = realSourceChangedRefusal();
     const axis: SkpError = { code: "engine.axis_order_unestablished", message: "no axis order", fields: {} };
-    consoleRecorder.record({ skp: "skp/0.17", path: "C:/d.parquet", cancel_key: "s4a", crs_assertion: null, identity: null }, "open_dataset").resolveRefused(changed);
-    consoleRecorder.record({ skp: "skp/0.17", folder: "C:/p", cancel_key: "s4b", answer: null, relink: null }, "open_project").resolveRefused(changed);
-    consoleRecorder.record({ skp: "skp/0.17", path: "C:/e.parquet", cancel_key: "s4c", crs_assertion: null, identity: null }, "open_dataset").resolveRefused(axis);
+    consoleRecorder.record({ skp: "skp/0.18", path: "C:/d.parquet", cancel_key: "s4a", crs_assertion: null, identity: null }, "open_dataset").resolveRefused(changed);
+    consoleRecorder.record({ skp: "skp/0.18", folder: "C:/p", cancel_key: "s4b", answer: null, relink: null }, "open_project").resolveRefused(changed);
+    consoleRecorder.record({ skp: "skp/0.18", path: "C:/e.parquet", cancel_key: "s4c", crs_assertion: null, identity: null }, "open_dataset").resolveRefused(axis);
     const container = document.createElement("div");
     document.body.appendChild(container);
     const root = createRoot(container);
