@@ -1466,3 +1466,40 @@ Read the last amendment first.
 8. **The order and the reads** (the ruling, items 7 to 9): the worker builds on 95b5f2b3; the tester runs the publish suite once at the final head and once under M-WF, a warm-up build first, which is also the run on the app built without the two crates; then the architect and the reviewer each read once at the final head, a verdict and a row each, and each says in so many words what item 8 of the ruling asks; then the advisor's merge check. The surface is in no release until the human has passed it at a sitting, and it is not in v0.2.
 
 Read the last amendment first.
+
+### Amendment 12 — 2026-12-11 — the custodian's closing amendment, written after round 11's runs and both gates' reads at 1d096648 and 3b53a1b5; all of it but the case with no handle (ADV-2026-12-11-21 item 3)
+
+*Written after the outcomes. References, figures and the quotations the rulings ask for; every figure is counted by script, and every quotation is copied by script. The case with no handle takes its own item in the next amendment, on the human's answer (ADV-2026-12-11-21 items 2 and 3, `state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-21-g3-the-pins-doc-words-stay-the-case-with-no-handle-before-the-human-in-two-drafts-the-pull-request-opened-now-as-a-draft.md`).*
+
+1. **The head and the gates.** The head is 3b53a1b518a77c335199c3743eee6821e6529a46, and it stays the head (ADV-2026-12-11-21 item 1). Pull request 402 is open as a draft (its item 4). Round 11's gates:
+   - at 1d096648: the architect, PASS WITH NOTES, gate-log row 1074, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-gate-at-1d096648-architect.md`; the second reviewer, PASS WITH NOTES, row 1075, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-gate-at-1d096648-second-reviewer.md`; the first reviewer's read stopped on a refusal and has no row, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-gate-at-1d096648-reviewer.md`;
+   - at 3b53a1b5: the reviewer's narrow read, PASS, row 1077, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-narrow-read-at-3b53a1b5-reviewer.md`; the architect's addendum, PASS WITH NOTES, row 1078, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-addendum-at-3b53a1b5-architect.md`.
+2. **Item 5 of ADV-2026-12-11-19** (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-19-g3-round-11-the-pins-predicate-four-sets-of-words-one-commit-then-one-read-by-each-gate.md`), its sentence as it stands, verbatim:
+   ```text
+   Amendment 11 item 2's "line 1314" is the line its last bullet pins at 107d4674afddc44fbca4d346511968388e90f48e, sha256 11c16406373e622c84c7c68c0ab8f080b0668d0f82b771d72108785d7fc9b0b1.
+   ```
+3. **M-PARENT-C,** the architect's sentence as it stands in its addendum's finding 1, verbatim:
+   ```text
+   M-PARENT-C (ADV-2026-12-11-19 item 6): observed at 3b53a1b518a77c335199c3743eee6821e6529a46, the pin failed by name, reverted; state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-pin-and-words-worker-report.md, Step 7.
+   ```
+4. **The human's items 2 and 3** (Amendment 11 item 6). No code was built for them. Their words are ADV-2026-12-10-42's items 2 and 3 (`state/consults/2026-12-10-advisor-draft-adv-2026-12-10-42-for-the-humans-approval-g3-four-things-found-by-both-build-gates-not-the-humans-words.md`), approved with no word added by the human's message of 2026-12-11 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-01-and-adv-2026-12-10-42-approved.md`). Copied by script, 985 bytes, sha256 ef7a769f2c9018a3dad6b93cc1fb27f00555962528f59437ff44899236b13ba5, verbatim:
+
+   ```text
+   2. **Three effects that my eleven items did not name. I accept them as part of this change.**
+      - While an export runs, a script in the page can cancel it, for the whole export and no longer for its preparation alone. Cancelling is all that it can do.
+      - A second export of the same dataset, started while one runs, does nothing.
+      - Before any click, a script in the page can read what the summary holds under Details, the grantor and the source hash among them. That is new with the summary command that my item 6 allowed. That a script in the page can call the page's commands is not new (ADR-020).
+
+   3. **The time between my click and the grant.** My click approves the export. The app then prepares the source file, which has no time limit and can take long on a large file. Only after that does it make the grant, which lives 60 seconds. I can cancel during the preparation. I accept this for the merge, and I look at it at my sitting on the large file (walkthrough row G15).
+   ```
+
+5. **The size against §7** (Amendment 11 item 7): **class 8.** §7 is not edited.
+   - **The rule of the count** (a script of the custodian's, read only): product is a code file under frontends/, kernel/, engine/, protocol/ or renderer/ outside tests; test is a `*.test.*` file, a file under `e2e/` or `tests/`, and the lines of a `.rs` file from its `#[cfg(test)]` and `mod tests` pair on; docs, records, manifests and the lockfile are neither.
+   - **The whole piece,** from the merge base 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65 to the head: 50 files (ceiling 40); product +1214 (ceiling 450) and −2097 (ceiling 700); tests +2304 (ceiling 600) and −1975 (ceiling 500). Every ceiling is over. Phase 1's overrun is Amendment 4 item 1, and phase 2's figures are ADV-2026-12-10-10 item 1.
+   - **Round 11 alone,** from 95b5f2b3a7523e45ffbc44fbbaabe6ec8df12620 to the head: 8 files; product +17 and −6; tests +59 and −12.
+6. **The README** (ADV-2026-12-11-15 item 3): round 11 changes `frontends/shell/e2e/README.md` by +2 and −3 lines. The null of the `APPROVED′` text stays, as that item has it.
+7. **The two new tests,** both added in a386b6e391234e5eb0ccf837cd01e06025182fa7: `the_whole_dataset_scope_carries_the_whole_file_filter_sentence_only_with_a_filter_active` in `frontends/shell/src-tauri/src/publish.rs`, and `the_publish_export_save_picker_is_given_the_calling_window_as_its_parent` in `frontends/shell/src-tauri/src/commands.rs`.
+8. **The mutation observations,** by reference: M-WF on the host test and M-PARENT, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-sentence-and-picker-parent-worker-report.md`; the publish suite at 1d096648 and under M-WF, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-publish-at-1d096648-and-m-wf-tester-report.md`; M-PARENT-C, item 3 above.
+9. **Amendment 11 item 4's declared gap stands:** no run of this project shows that the window takes no input while the picker is open. The case with no handle (the second reviewer's finding 5 at 1d096648; section 4 of the narrow read at 3b53a1b5) is before the human in two drafts, of which they approve one: `state/consults/2026-12-11-advisor-draft-adv-2026-12-11-22-for-the-humans-approval-g3-the-case-with-no-handle-accepted-for-the-merge-not-the-humans-words.md` and `state/consults/2026-12-11-advisor-draft-adv-2026-12-11-23-for-the-humans-approval-g3-the-export-refused-when-the-picker-cannot-be-tied-to-the-window-not-the-humans-words.md`. Its own item is the next amendment.
+
+Read the last amendment first.
