@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `5fd764aa1030d88fa31de55bb483f6de99ed1cda250b7b352207ba0041ae24ce`) at `2026-12-11T07:32:30.857Z`.
+Generated from `PLAN.yaml` (sha256 `b75b977e5115b184091809a41920a457946293865ce4aaaa6a01d4d9e684d5ca`) at `2026-12-11T08:01:25.096Z`.
 
 ## 1. Next
 
@@ -37,7 +37,7 @@ Generated from `PLAN.yaml` (sha256 `5fd764aa1030d88fa31de55bb483f6de99ed1cda250b
 - **docs-02-adr-017-entry-current** — docs/02's ADR-017 entry brought current with every appended section (the ADR-017 note's OPEN-4 (c), S4, the docs lane last) — blocked by: sitting-wording-n1-to-n7, adr-029-stale-line-cites
 - **fixture-determinism-off-windows-record** — kernel/FIXTURES.md on determinism (byte-identical on one machine, different across platforms, with the Linux sizes and hashes), and the G5 entry point gains the hash check the S entry point has — blocked by: posix-backslash-is-inside-and-redaction-label
 - **module-docs-drift-sweep-area-d** — Kernel and engine module docs: the never-refuses and unreachable claims the Table, record_step and publish have overtaken, the withdrawn cancellation bound, and smaller statements (drift sweep area D, findings 1 to 6) — blocked by: b2-piece-1c-save-and-reopen
-- **slice-budgets-owners-index** — The kernel owner index names the slice-budgets form in its measurement passes list, with the commit its pointer was checked at — blocked by: text-id-opens-for-the-session-by-row-position, text-id-reopen-with-a-recorded-declaration, identity-scan-refuses-a-null-by-name
+- **slice-budgets-owners-index** — The kernel owner index names the slice-budgets form in its measurement passes list, with the commit its pointer was checked at — blocked by: text-id-opens-for-the-session-by-row-position, identity-scan-refuses-a-null-by-name
 - **project-suite-start-line-names-the-fourth-folder** — The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1) — blocked by: reload-ends-the-old-pages-opens
 - **briefb-b2-save-reopen** — B2 — Save project, Snapshot data, session history, lineage and preferences, in five stages, each with its own form — blocked by: decision-adr-029-scan-progress-route
 - **entry-77-code-signing** — Entry 77 — code signing for the Windows installer — blocked by: signpath-application-draft
@@ -105,7 +105,6 @@ Generated from `PLAN.yaml` (sha256 `5fd764aa1030d88fa31de55bb483f6de99ed1cda250b
 - **engine-open-neighbour-reads-unbound-to-cancel** — At a dataset open, read_kv_metadata and probe_schema's two statements are not bound to the open's cancel token (phase `prototype`) — never queued until placed
 - **stale-lines-outside-the-four-files** — Same-class stale lines outside the docs-lane piece's four files: residencyStatus.test.ts's titles and comments calling ruled strings drafts, residencyArm.test.ts's App-cannot-be-rendered comment, WorkingCanvas.test.ts's no-mount line, and engine/src/identity.rs's two stale line cites into session_identity.rs (phase `prototype`) — never queued until placed
 - **filter-identity-alias-ambiguous-guidance-line-and-note** — A guidance line in the app for skp.filter_identity_alias_ambiguous, in the human's wording at P6, and a KNOWN-LIMITATIONS note: a declared identity beside the file's own id column refuses the first filter on id, and the message does not say what to do (phase `prototype`) — never queued until placed
-- **text-id-reopen-with-a-recorded-declaration** — At a reopen whose project file records a declaration of the column id, the shell offers the row-position choice although the attempt declared a column (text-id's C1; ADR-016's draft Amendment 3, Decision 1): its own full form chooses between not offering it there and opening without the recorded declaration (phase `prototype`) — never queued until placed
 - **identity-scan-refuses-a-null-by-name** — A null in the identity column is refused as a null, for every type admission takes, in the same scan, in place of a detail that says two features share an identity (R6 of the text-id consult) (phase `prototype`) — never queued until placed
 - **docs-14-corpus-attribution-vs-docs-08** — docs/14 asks corpus attribution in demos and published bundles, which docs/08 line 40 now says are never redistributed (phase `prototype`) — never queued until placed
 - **e2e-first-poll-readout-elsewhere** — Two more e2e suites take a hover id from the readout's first poll after a pointer move: source-changed.mjs hoverAt and residency-harness.mjs tryHoverCandidate (phase `prototype`) — never queued until placed
