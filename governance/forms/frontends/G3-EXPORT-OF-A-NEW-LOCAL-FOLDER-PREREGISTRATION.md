@@ -1503,3 +1503,9 @@ Read the last amendment first.
 9. **Amendment 11 item 4's declared gap stands:** no run of this project shows that the window takes no input while the picker is open. The case with no handle (the second reviewer's finding 5 at 1d096648; section 4 of the narrow read at 3b53a1b5) is before the human in two drafts, of which they approve one: `state/consults/2026-12-11-advisor-draft-adv-2026-12-11-22-for-the-humans-approval-g3-the-case-with-no-handle-accepted-for-the-merge-not-the-humans-words.md` and `state/consults/2026-12-11-advisor-draft-adv-2026-12-11-23-for-the-humans-approval-g3-the-export-refused-when-the-picker-cannot-be-tied-to-the-window-not-the-humans-words.md`. Its own item is the next amendment.
 
 Read the last amendment first.
+
+**Amendment 12, its last item,** written after the human approved ADV-2026-12-11-22 by their message of 2026-12-11 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-22-approved.md`), as ADV-2026-12-11-21 item 3 orders:
+
+10. **The case with no handle** (ADV-2026-12-11-21 item 3). The human approved ADV-2026-12-11-22 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-22-approved.md`). By it, items 1 and 2 of that message are accepted for the merge, and nothing is built for them: the case in which the picker comes up tied to no window, the second reviewer's finding 5 at 1d096648 (`state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-gate-at-1d096648-second-reviewer.md`), and the one way the reviewer could not read to the end, section 4 of the narrow read at 3b53a1b5 (`state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-narrow-read-at-3b53a1b5-reviewer.md`). The message's words are the draft's (`state/consults/2026-12-11-advisor-draft-adv-2026-12-11-22-for-the-humans-approval-g3-the-case-with-no-handle-accepted-for-the-merge-not-the-humans-words.md`). Nothing more is read by a gate.
+
+Read the last amendment first.

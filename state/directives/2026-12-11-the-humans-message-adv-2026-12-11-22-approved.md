@@ -1,0 +1,7 @@
+# The human's message: ADV-2026-12-11-22 approved
+
+*Filed by the custodian through a script from the message as it reached this session. It is not byte-copied from a user record or a queue record: that would mean opening the session's transcript, which ADV-2026-11-26-02 item 2 and the human's message at this session's start forbid, so it carries no receive time from one. It was received before 2026-12-11T22:42:13Z (date -u, taken after it was read). It was read for a personal matter before filing (ADV-2026-11-26-07), and none was found. Its text is the copy the custodian saved by the Write tool when it was read (26 bytes, sha256 59c904faacca2eb36a6ac699375b207ee64a628032a3d70cdb4d0c0160f17aaf), with no final newline. The draft it approves is filed at `state/consults/2026-12-11-advisor-draft-adv-2026-12-11-22-for-the-humans-approval-g3-the-case-with-no-handle-accepted-for-the-merge-not-the-humans-words.md`. Of the two drafts on G3's case with no handle, ADV-2026-12-11-22 and ADV-2026-12-11-23, it approves the first (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-21-g3-the-pins-doc-words-stay-the-case-with-no-handle-before-the-human-in-two-drafts-the-pull-request-opened-now-as-a-draft.md`, item 2).*
+
+---
+
+approved ADV-2026-12-11-22
