@@ -1918,7 +1918,7 @@ export default function App() {
         // session has already cleared its own tile residency by the time this fires; what is added
         // here is the status and the pick latch, which are the App's surfaces.
         onSessionEnded: (detail) => endSession(detail, admitted.dataset), // N8: bound to this generation
-        // A tile request the kernel admitted ends the mark of the filter it carried, as `reissue` below does for an untiled one (same guard as the callbacks above).
+        // A tile request the kernel admitted ends the mark of the filter it carried when the session reports it (its stream's first batch or its terminal; one cancelled before either ends nothing), as `reissue` below does for an untiled one (same guard as the callbacks above).
         onTileRequestIssued: (filter) => {
           if (admitted.dataset === admittedDatasetRef.current) endMarkIssued(filter, admitted.dataset);
         },
