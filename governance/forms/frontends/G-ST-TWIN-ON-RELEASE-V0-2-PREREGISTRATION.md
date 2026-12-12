@@ -292,3 +292,21 @@ As G-ST's 1 to 12, with these differences:
 14. **Point 9: yes** (item 12). The custodian names in the worker's brief the runs that start on a pull request into release/v0.2. Where the governance job does not start, the worker's own run of the cite check before the build gates stands for it (ADV-2026-12-12-27 item 6). One series: `open-fills-fit-view.mjs` on a measure build of the twin's head, under the series' standing rules.
 15. **The gates** (item 13). Both full, each reading the range from release/v0.2, each with the three posture sentences in so many words. §8 and §9 stand, with §8's items 13 and 14. Row M16's two references are in this form from its start and are no departure.
 16. **Base.** At this commit release/v0.2 is at 68e6997b8624cb3645a283df4820e643539afbec (git rev-parse, after a fetch).
+
+## Amendment 2 — 2026-12-12 — the custodian's, under ADV-2026-12-12-33: line 356 of `residencyStatus.ts` in the reviewer's words, by one worker commit before the twin's series; the authority for C-1 and C-2 in v0.2
+
+*Records only. Nothing above is edited.*
+
+1. **The line** (ADV-2026-12-12-33 items 2 and 3). Line 356 of `frontends/shell/src/residency/residencyStatus.ts` reads at 7f1c4312d2801fbab55f53c33bdb9fff9e642bdf, verbatim:
+   ` * Declared gaps of C-1 and C-2, each with its clause check in the form of strings-g-st-status-line-words (section 2.2), but for the timing sentence after the first, whose check is in the form of strings-g-st-twin-on-release-v0-2 (section 2.2):`
+   At 6442c3ad0f1ec13f63def480344295d015ed71c6 it read, verbatim:
+   ` * Declared gaps of C-1 and C-2, each with its clause check in the form of strings-g-st-status-line-words (section 2.2):`
+   - The commit is 7f1c4312d2801fbab55f53c33bdb9fff9e642bdf, one line changed, its parent 6442c3ad0f1ec13f63def480344295d015ed71c6; the file keeps its 507 lines. The worker copied the line by script from the reviewer's filed report. Its report is `state/consults/gates/2026-12-13-strings-g-st-twin-on-release-v0-2-line-356-worker-report.md`.
+   - No re-gate and no narrow read: a comment line, in a gate's own words (ADV-2026-12-12-33 item 3).
+2. **The gates' findings.** Both full gates found line 356 not true at 6442c3ad, and gave different words for it:
+   - the architect's F1, in `state/consults/gates/2026-12-12-strings-g-st-twin-on-release-v0-2-build-architect.md` (gate-log row 1102);
+   - the reviewer's finding 2, in `state/consults/gates/2026-12-12-strings-g-st-twin-on-release-v0-2-build-reviewer.md` (gate-log row 1103).
+   - The ruling takes the reviewer's words (ADV-2026-12-12-33 items 1 and 2; `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-33-g-st-twin-line-356-in-the-reviewers-words-one-worker-commit-before-the-series-the-authority-for-v0-2-confirmed.md`).
+3. **The lines that will differ** (ADV-2026-12-12-30 item 8). Line 356 of `residencyStatus.ts` joins the lines that Amendment 1 item 10 declares will differ from main's at the final merge of release/v0.2 into main. That is settled then, not now.
+4. **The architect's F4, the authority** (ADV-2026-12-12-33 item 4). The twin carries C-1 and C-2 into v0.2 under the human's approved ADV-2026-12-06-14, items 5 and 7 (`state/consults/2026-12-06-advisor-draft-adv-2026-12-06-14-for-the-humans-approval-on-all-the-strings-of-the-sitting-so-far-not-the-humans-words.md`, approved in `state/directives/2026-12-06-the-humans-message-adv-2026-12-06-32-14-and-11-approved-the-toolchain-stays-the-results-of-labs-10-and-11-as-leads-for-the-advisor.md`). ADV-2026-12-06-40 item 5 makes the twins under that item 7 (`state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-40-the-strings-pieces-the-seven-groups-and-their-order-span-checks-before-each-form-and-the-twins-after-each-merge.md`).
+5. **The order** (ADV-2026-12-12-33 items 3 and 6). The twin's one series runs at 7f1c4312, the head that merges, after CI at that head. The merge stays held for the human's answer to ADV-2026-12-12-31.
