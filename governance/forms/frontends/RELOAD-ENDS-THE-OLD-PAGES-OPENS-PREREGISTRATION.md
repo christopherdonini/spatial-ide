@@ -1180,3 +1180,10 @@ Read the last amendment first.
 4. **The head** stays c1ca904bc3bd7a55002f689ccbf0c37ccd0821e8.
 
 Read the last amendment first.
+
+## Amendment 21 — 2026-12-12 — the custodian's, under ADV-2026-12-12-07 item 8: line 291's short cite of `commands.rs` read at 88ce3c65; records only
+
+1. **Line 291's short cite** of lines 733 to 741 of `commands.rs` is read at 88ce3c6575a81f248bcc0a203355c3a49a86ca30, with the pin that line 666 carries: `frontends/shell/src-tauri/src/commands.rs:733-741` @ 88ce3c6575a81f248bcc0a203355c3a49a86ca30 sha256:9aa9558733847ee8e2fa46a1bc6d4d4d81ad6cf10677fc53c3ac5d6e509d5343. Those nine lines at that commit hash to that pin, and their first line is `#[test]`; the commit is on main. On main the same line numbers hold other code, as line 707 lists and as G3's closing amendment records (`governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md`, Amendment 14 item 3).
+2. Nothing above this amendment is edited. The ruling: `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md`.
+
+Read the last amendment first.
