@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T06:17:13.748Z",
-  "plan_hash": "b1e030b5a39ad2fd0286fe195cc328096cee778a2c02b87f95a085261c866822",
+  "generated_at": "2026-12-12T09:24:12.354Z",
+  "plan_hash": "da7d050a09ec9389daebbd9393ba1e726d9342a17c8a49542d0024babb42a297",
   "priorities_approved": true,
   "lanes": [
     {
@@ -14514,7 +14514,34 @@
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; first of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, drafted by the architect (state/drafts/2026-12-06-the-status-line-words-c-1-c-2-w1-and-w2-full-form-architect-draft.md); it is brought up to the rulings of its day and committed, then both gates (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): run by the custodian's script at main 232edca2 on 2026-12-06 (state/consults/2026-12-06-the-strings-pieces-g-st-and-g-n1-the-span-check-by-the-custodians-script.md); whether it is complete at the main the form is cut from is read before the form is committed. The KNOWN-LIMITATIONS item that quotes the status line comes to the advisor as Old and New in the form's draft (ADV-2026-12-06-40 item 3). Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md.",
+      "summary": "2026-12-12: the architect refreshed the draft to main at d8e9420c (state/drafts/2026-12-12-the-status-line-words-g-st-refreshed-architect-draft.md); ADV-2026-12-12-13 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-13-g-st-the-refreshed-draft-taken-its-nine-open-points-answered-the-four-strings-stand-the-form-may-be-committed.md) took it and answered its nine open points: the four strings as ruled and as typed, the form may be committed (full form, both gates, ceiling 320 lines over 11 files); the project's sentence is the node strings-g-st-project-sentence-after-a-reopen, after this one. Before: Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; first of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, drafted by the architect (state/drafts/2026-12-06-the-status-line-words-c-1-c-2-w1-and-w2-full-form-architect-draft.md); it is brought up to the rulings of its day and committed, then both gates (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): run by the custodian's script at main 232edca2 on 2026-12-06 (state/consults/2026-12-06-the-strings-pieces-g-st-and-g-n1-the-span-check-by-the-custodians-script.md); whether it is complete at the main the form is cut from is read before the form is committed. The KNOWN-LIMITATIONS item that quotes the status line comes to the advisor as Old and New in the form's draft (ADV-2026-12-06-40 item 3). Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md.",
+      "dates": {
+        "opened": "2026-12-12",
+        "done": null
+      }
+    },
+    {
+      "id": "strings-g-st-project-sentence-after-a-reopen",
+      "title": "Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "strings-g-st-status-line-words"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "Placed by ADV-2026-12-12-13 item 11 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-13-g-st-the-refreshed-draft-taken-its-nine-open-points-answered-the-four-strings-stand-the-form-may-be-committed.md), records only; no form until G-ST has merged. The sentence of ADV-2026-12-06-19 item 2 shows in the first-look failure with no frame in a session opened from a project, in place of W1, whose second clause is untrue there (ADV-2026-12-06-19; G-ST declares it until this piece merges). The signal is a fact set only by a reopen and cleared by any other admission (ADV-2026-12-12-13 item 9); the form also says, for each way an open is admitted at its base, whether W1's second clause is true there. The test of ADV-2026-12-06-19 item 3 is this piece's. Its needs are in the refreshed G-ST draft, section 1 (state/drafts/2026-12-12-the-status-line-words-g-st-refreshed-architect-draft.md): a rendered fact in App.tsx, a third constant in residencyStatus.ts, the kernel test, an App-level test. Full form, both gates (ADV-2026-12-06-40 item 2).",
       "dates": {
         "opened": "2026-12-12",
         "done": null

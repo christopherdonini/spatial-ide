@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b1e030b5a39ad2fd0286fe195cc328096cee778a2c02b87f95a085261c866822`) at `2026-12-12T06:17:13.230Z`.
+Generated from `PLAN.yaml` (sha256 `da7d050a09ec9389daebbd9393ba1e726d9342a17c8a49542d0024babb42a297`) at `2026-12-12T09:24:12.153Z`.
 
 ## 1. Next
 
@@ -160,6 +160,7 @@ Generated from `PLAN.yaml` (sha256 `b1e030b5a39ad2fd0286fe195cc328096cee778a2c02
 - **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-status-line-words** — Strings piece G-ST: the status line's words C-1, C-2, W1 and W2, the advisor's two status sentences and the project's sentence, in the words the human approved (ADV-2026-12-06-14; ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
+- **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
 - **strings-g-n1-filter-scope-sentence** — Strings piece G-N1: N1, the filter scope sentence, without the word current, with KNOWN-LIMITATIONS item 8 (ADV-2026-12-06-14 item 2; ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ad-part-ad-seventeen-strings** — Strings piece G-AD: Part AD's seventeen strings, string 15 in the human's new words (ADV-2026-12-06-34 item 2; ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-y4-current-view-reason** — Strings piece G-Y4: Y4, the reason Current view cannot be chosen yet, in the publish panel (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
