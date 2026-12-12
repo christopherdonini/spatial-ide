@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `8187a39b0fe68936b23a2f690906b8cc7018e792d00d128ae9b9ab2ddbeabc75`) at `2026-12-12T15:54:13.299Z`.
+Generated from `PLAN.yaml` (sha256 `3d7b5cd15f044fabde4f5a0036c2e313683d86a207e7e80ffa3700b04a2dc501`) at `2026-12-12T16:16:09.347Z`.
 
 ## 1. Next
 
@@ -166,7 +166,6 @@ Generated from `PLAN.yaml` (sha256 `8187a39b0fe68936b23a2f690906b8cc7018e792d00d
 - **strings-g-y4-current-view-reason** — Strings piece G-Y4: Y4, the reason Current view cannot be chosen yet, in the publish panel (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-n2-n2-to-n6-and-the-extent-row** — Strings piece G-N2: N2 to N6 and the Extent row at A3, across the engine and the shell (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
-- **console-nested-admission-textid-c1-save-before-camera** — Console's nested admission run went red once at TEXTID-C1 (1) at PR 370's head b6681e74 (the save hook answered not-asked); the reviewer's read names a race in the step, the save before the new open's canvas has a camera (ADV-2026-12-12-18 item 3) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
