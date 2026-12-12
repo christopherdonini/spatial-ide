@@ -729,3 +729,14 @@ New:
 5. **A piece that takes main in** meets the changed lines ADV-2026-12-04-18 item 6 names; its narrow read compares the regions.
 6. **The closing records,** by literal paths, as logged at 2026-12-04T07:50:59Z and 2026-12-04T07:51:20Z (date -u, the hold note): the worktree D:/wt/fpanel, with its branch kept at its head; the read worktree D:/wt/read-1204b; the build folder D:/wt-targets/fpanel-target; the data folder D:/wt-data/fpanel.
 7. **The node is done** in PLAN.yaml, with evidence `{pr: 382}`. Main's runs at this records commit go to the advisor before its next merge (ADV-2026-12-04-18 item 4).
+
+## Amendment 15 — 2026-12-12 — the custodian's, records only, by ADV-2026-12-12-12 item 3: rows C5 and C6 and §2.5's last line, from PR 370's merge commit on
+
+*Records only, no gate, by ADV-2026-12-12-12 item 3 (`state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-12-pr-370s-e1-by-amendment-87-the-reviewers-comment-words-f4-after-the-merge-f3-in-the-round-the-reviewer-reads-alone.md`). Nothing above is edited. Row C5, row C6 and §2.5's line "Nothing else clears it." stay as written.*
+
+1. **From PR 370's merge commit on,** b4f743140be51980dbf969d78416aca59d536c25 (the node `b2-piece-1c-step-3-recovery-offer`), these hold:
+   - the candidate session's tile requests, the fit-view plan's among them, are hooked;
+   - an issued one that carries the marked filter ends the mark;
+   - the site can carry a Recover's mark on a project's record.
+2. **Sources:** Amendment 86 of the recovery offer's form (`governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md`), items 2 and 3; the architect's F4 at the gate log's 1094th row (`state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-amendment-86-round-architect.md`).
+3. **No words node** (the ruling's item 3).

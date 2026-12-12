@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `a3bf8f79fa47db0503049bec681a4affb5a6e696f1f4c58d2abf78a5e83ac6a7`) at `2026-12-12T18:13:48.232Z`.
+Generated from `PLAN.yaml` (sha256 `c5b53ca31f24508d1d676cf3759a9bb8980a9c8c71a2a0b6a86a9c922ff209bc`) at `2026-12-12T18:28:25.988Z`.
 
 ## 1. Next
 
@@ -33,7 +33,6 @@ Generated from `PLAN.yaml` (sha256 `a3bf8f79fa47db0503049bec681a4affb5a6e696f1f4
 ## 4. Blocked on dependencies
 
 - **adr-029-stale-line-cites** — ADR-029 (Proposed, unbuilt): its line cites into the code and the admission form land on other text, so an implementer of the scan-progress route would follow them to the wrong places (the docs audits, Task C rows 56 to 73 and Task B) — blocked by: module-docs-drift-sweep-area-d
-- **b2-piece-1c-step-3-recovery-offer** — B2 piece 1c step 3 -- the recovery offer after a crash, split from b2-piece-1c-save-and-reopen; not in v0.2 — blocked by: b2-piece-1c-save-and-reopen
 - **docs-02-adr-017-entry-current** — docs/02's ADR-017 entry brought current with every appended section (the ADR-017 note's OPEN-4 (c), S4, the docs lane last) — blocked by: sitting-wording-n1-to-n7, adr-029-stale-line-cites
 - **fixture-determinism-off-windows-record** — kernel/FIXTURES.md on determinism (byte-identical on one machine, different across platforms, with the Linux sizes and hashes), and the G5 entry point gains the hash check the S entry point has — blocked by: posix-backslash-is-inside-and-redaction-label
 - **module-docs-drift-sweep-area-d** — Kernel and engine module docs: the never-refuses and unreachable claims the Table, record_step and publish have overtaken, the withdrawn cancellation bound, and smaller statements (drift sweep area D, findings 1 to 6) — blocked by: b2-piece-1c-save-and-reopen
