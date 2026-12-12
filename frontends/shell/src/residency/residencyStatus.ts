@@ -445,7 +445,7 @@ const SETTLED_PARTIAL_WITHIN_BUDGET_TEXT =
  * Clause check (that form's section 2.1, in short): its first clause
  * holds because `candidateArmSession.ts` emits `frame: false` only from a current, not self-cancelled,
  * not session-ended, not `Completed` first-look terminal after `establishFrameFromExtent` left no
- * frame, so nothing is drawn; its second holds because opening the file again stops the old session
+ * frame, so nothing is drawn; its second holds for a file opened directly, because opening the file again stops the old session
  * and starts a new first look. It does not say a pan retries, which is false without a frame.
  * Not covered (AUTONOMY §31): no e2e reaches this sentence without a fault injector, a dev-only switch.
  * In a session opened from a project, W1's second clause, "Reopen the file to try again", is not true until the piece that shows ADV-2026-12-06-19's sentence in that session merges: opening the same project again is refused while this session holds it (`skp.project_open_elsewhere`), and opening the data file directly starts a new first look in a window that no longer holds the project. */
