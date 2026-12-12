@@ -691,3 +691,9 @@ Entry 54's sentence, verbatim, byte-copied by script from the entry (archived in
 `state/cut-archive/DECISIONS-PENDING-2026-10-20.md`) and marked so:
 
 *"the accepted mechanism is unchanged; this replaces a selector the acceptance never covered"*
+
+## Note 2026-11-26 — the page-load closure has a second arm (ADR-037)
+
+*The human's words, by their approval of ADV-2026-11-26-21. Nothing above this heading is changed.*
+
+From the piece that lands ADR-037, the closure registered on `on_page_load` has a second arm, for `PageLoadEvent::Started`, which ADR-037 decides. The self-check of Amendment 1 is unchanged and still runs only on `Finished`. Where Amendment 1 says that the hook runs only on `Finished`, that is said of the self-check.

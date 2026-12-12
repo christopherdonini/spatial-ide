@@ -4941,3 +4941,404 @@ New:
 Read the last amendment first.
 
 Nothing above is edited.
+
+## Amendment 82 — 2026-12-10 — the custodian's, written after the piece's outcomes were seen: Part 2's words as the advisor's rulings of 2026-12-10 leave them (KNOWN-LIMITATIONS items 43, 70 and 76, the operator Part, Part AD's sentence, the ADR-036 note)
+
+*Written after the piece's outcomes were seen, and before the commit that lands the words. The head is 5c1ad536a71e1035434a44ab977f9ea33d491c65. Byte copies and references; nothing above is edited.*
+
+1. **The rulings.** ADV-2026-12-10-01 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-01-pr-370-part-2s-words-the-new-items-bullets-the-operator-parts-body-drafted-first-and-the-order.md`), ADV-2026-12-10-03 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-03-pr-370-the-operator-parts-eight-points-words-changed-for-two-cases-and-a-kernel-piece-after-it.md`) and ADV-2026-12-10-04 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-04-pr-370-the-operator-part-lands-with-twelve-replacements-and-a-tester-tries-its-start-lines.md`), on ADV-2026-11-23-39 (`state/directives/2026-11-23-advisor-ruling-adv-2026-11-23-39-the-recovery-offers-strings-r-s1-to-r-s12-and-known-limitations-items-43-70-and-the-new-item-worded.md`) and ADV-2026-11-23-38 item 8 (`state/directives/2026-11-23-advisor-ruling-adv-2026-11-23-38-the-recovery-offers-seven-points-after-attempt-7-as-the-gate-recommends-k-c34-a-second-mutation-the-adr-036-notes-words.md`). The words below are the advisor's under the delegation of 2026-11-13, not the human's. Each is copied by script from the filed rulings, with the number 76 and the letter AI filled in.
+
+2. **Item 43, its title** (ADV-2026-11-23-39 item 3, unchanged):
+
+````text
+**43. A crash leaves the session's filter and style changes on this machine, and the app offers them back later.**
+````
+
+3. **Item 43, its sentence on a crash** (ADV-2026-12-10-03 item 2, which replaces the one of ADV-2026-11-23-39 item 3; only `for a saved project` differs):
+
+````text
+If the app crashes or is ended from outside, the file stays. The app offers it back the next time it starts or, when the session had saved a project, when that project is next opened; items 70 and 76 say when it does not. Discard removes it, and until you answer, it stays.
+````
+
+4. **Item 70, whole** (ADV-2026-11-23-39 item 4, with the three last sentences of ADV-2026-12-10-03 item 9):
+
+````text
+70. **A project's session history that an earlier run left is offered back when the project is opened again only if it holds changes that were not saved.**
+    When a project is saved, the session history of that open is kept under the project's own identity in the `sessions` folder of item 43. If the app crashes, that folder stays. Opening the project in a later run reads it. If it holds changes that were not saved, the app offers them back, with Recover and Discard. If it holds none, the app clears it at that open, with no question: the save it records wrote its changes to the project file. While the offer is unanswered, or while another window of the app holds that history, the later run's steps go to a record of their own, and a save of the project shows the line that the session history holds no saved-here mark for the save. A history from which nothing can be recovered, or that a later version of the app made, is listed with Discard only. A project opened again in the run that saved it continues that run's history for the project, when it has one, and makes no file of its own. A project that was saved with a filter and is opened again in a later run shows the same line when it is changed and saved there, until a filter is applied or cleared in that run: that run's history holds no step that applied the project's filter. If the app crashes after such a save, the next open of the project offers the changes as not saved, although the project file holds them. Neither Recover nor Discard then changes the project file.
+````
+
+5. **The new item, 76, whole:**
+
+````text
+76. **After a crash the app offers a session's changes back, but not everything is restored and not every session is listed at once.**
+    - Recovering restores the filter the session applied and each style value it set. The filter comes back in the filter editor as one clause, not as the clauses it was made of, and the map view is not restored.
+    - At a start, a session that never saved whose data cannot be found or read can only be discarded, and no re-link is offered. The changes of a session that had saved a project are offered when that project has been opened, on the data that open found, also when the file was chosen where it is now, as item 73 says.
+    - A project that was opened in a later run of the app and then changed, with no save of it in that run, counts as a session that never saved. Its changes are offered at a start, under the data file's name. Recover there opens the data file and not the project, and brings back only the changes made after the project was opened; the filter and style the project file holds do not come with them. The project file is not changed.
+    - A project's offered changes can be recovered only right after the project is opened, before any change is made, and only when they were recorded for the data the project now opens. After a change, Recover is refused and says so, and the offer comes again when the project is next opened. If it is refused with those words right after an open, before any change is made, the changes can only be discarded.
+    - A start examines at most 64 unsaved sessions and lists those it can offer; the others are examined at a later start, as examined ones are recovered or discarded, or leave as the bullets below say.
+    - A session whose changes were moved into a saved project's session history, as after a crash during a save, is not listed at a start. It is offered as that project's when the project is next opened, and it is removed when that project's history is recovered, discarded or cleared. Until then it takes one of the 64 places.
+    - A session that never saved is not listed at a start, and the start says that more are kept, while another window of the app holds a saved project's session history made from the same data at the same place, while the app cannot read one of the saved projects' session histories that could hold it, or while more than 256 saved projects' session histories are kept on this computer. Each such session also takes one of the 64 places. A saved project's session history with no change after its last save leaves when that project is next opened. One with changes after it leaves when its offer there is answered, as item 70 says.
+    - When more than 256 sessions that never saved are kept, when another window of the app is listing its sessions at that moment, or when the session it was moved from cannot be locked or read, a saved project's session history that is recovered, discarded or cleared may leave behind that session. It is then listed at a later start, and holds only changes the project's history held.
+    - When the app cannot get the list of changes it could offer, it shows no offer and says nothing, and the changes stay on this computer. If the list was refused, the session log has one line for it; after any other failure it has none.
+    - If Recover at a start has opened a session's data and the app is then refused when it reads what that data holds, the refusal is shown and the data is closed again. The entry stays in the list, but in that run Recover and Discard on it only say that the changes can no longer be read, and a normal close of the app removes the changes with no question.
+````
+
+   Where its ten bullets come from: 1 to 3, ADV-2026-12-10-03 items 3 to 5; 4, ADV-2026-12-10-01 item 5; 5 to 8, the fourth to seventh of ADV-2026-11-23-39 item 5, unchanged; 9 and 10, ADV-2026-12-10-01 item 6. ADV-2026-12-10-03 replaces items 3, 4 and 7 of ADV-2026-12-10-01.
+
+6. **Why its first bullets differ from ADV-2026-11-23-39 item 5** (paraphrase of the rulings):
+   - The first: a recorded filter step holds the combined filter and no clause, so the filter comes back as one clause; and what comes back is what the session itself set.
+   - The second: at a project's open, an offered record is listed as found with no look at the data, so Discard alone is right only at a start, for a session that never saved.
+   - The bullet after it is new: a project opened in a later run, changed and lost to a crash before a save there is offered at a start as a session that never saved.
+   - The one after that, the third of ADV-2026-11-23-39: Recover is also refused right after an open when the changes were recorded for other data, as the words of R-S10 now say.
+
+7. **The operator Part is Part AI.** Its body is the fence of section 1 of `state/drafts/2026-12-10-b2-piece-1c-step-3-recovery-offer-operator-part-redraft-to-adv-2026-12-10-03-lead-data.md` with the replacements of ADV-2026-12-10-04 items 2 to 7, made by script, each Old found once: 14924 bytes, sha256 484d0c26e5606db9a74f9cf8d8c44a360540e1496d4d53070f0613d1859d4f48. Its rows AI1 to AI6 are OP-R1 to OP-R5 and OP6 of §9; AI7 and AI8 are added by ADV-2026-12-10-03 items 15 and 16. The row AI4 names OP-R4 by its id alone, so the label of ADV-2026-12-10-01 item 13 stands in no row; it is that OP-R4 is run at a start, for a session that never saved.
+
+8. **Part AD's sentence** `OP6 joins this Part with step 3.` becomes (ADV-2026-12-10-01 item 15):
+
+````text
+OP6 is run in Part AI, the recovery offer's Part, and not in this one.
+````
+
+9. **The ADR-036 note** lands as ADV-2026-11-23-38 item 8 and Amendment 13 item 4 give it, with the date of its commit.
+
+10. **A fault the words name and this piece does not correct:** the last three sentences of item 70. It is on main already, and the PLAN node `reopened-project-starts-from-its-saved-filter` corrects it next (ADV-2026-12-10-03 item 10). The case of the third bullet of item 76 has the node `reopened-project-lost-before-a-save-is-offered-as-that-project`.
+
+11. **The order:** this amendment; one words commit, with the comments of the three items by its worker (ADV-2026-12-10-01 items 10 and 18); then each gate reads once (its item 19). A tester tries the start, the crash line and the restart of Part AI before the human runs it; that does not hold the commit (ADV-2026-12-10-04 item 8).
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 83 — 2026-12-10 — the custodian's, written after the piece's outcomes were seen: the words of ADV-2026-12-10-05 as they land (KNOWN-LIMITATIONS items 4, 10, 70 and 76, row AI7, two source comments), and the removal of K-C51
+
+*Written after the piece's outcomes were seen, and before the commit that lands the words. The head is fa063c1cde8f73f5befb3f7fa26fe49d0fe2dfe8. The texts are byte copies made by script; nothing above is edited.*
+
+1. **The ruling** is ADV-2026-12-10-05 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-05-pr-370-the-words-after-both-narrow-gates-item-76-bullets-2-3-and-7-items-4-and-10-and-the-order.md`), on the two narrow gates: the architect at 093668a59e17226615bef1a67ffcc774b88ee9e2 (`state/consults/gates/2026-12-10-b2-piece-1c-step-3-recovery-offer-narrow-gate-at-093668a5-architect.md`, row 1049) and the reviewer at the head (`state/consults/gates/2026-12-10-b2-piece-1c-step-3-recovery-offer-narrow-gate-at-fa063c1c-reviewer.md`, row 1050). The words are the advisor's or a gate's, not the human's. Each Old stands once in its file at the head.
+
+2. **What this replaces in Amendment 82:** in the fence of its item 5, bullets 2 and 3 whole and the first condition of bullet 7; in its item 7, the size and the sha256 of Part AI. The rest of Amendment 82 stands.
+
+3. **Item 76, bullet 2, whole** (ADV-2026-12-10-05 item 1):
+
+````text
+    - At a start, a session that never saved whose data file cannot be found can only be discarded, and no re-link is offered. One whose file is found is listed with Recover, and Recover is refused if the file cannot then be opened. That is always so for a file that was opened by row position because its id column cannot serve (item 3): Recover does not offer that choice, so those changes can only be discarded. The changes of a session that had saved a project are offered when that project has been opened, on the data that open found, also when the file was chosen where it is now, as item 73 says.
+````
+
+   That Recover is refused at a start for a file opened by row position rests on reading. No test shows it.
+
+4. **Item 76, bullet 3, whole** (ADV-2026-12-10-05 item 2):
+
+````text
+    - A project that was opened in a later run of the app and then changed counts as a session that never saved, as long as the project is not saved in that run. It also counts as one after a save there, while the project's earlier offer is unanswered or another window of the app holds its history (item 70). Its changes are offered at a start, under the data file's name. Recover there opens the data file and not the project, and brings back only the changes made after the project was opened. A filter or a style value that the project file holds and that was not changed after the open does not come with them; a filter that was changed comes back whole, with any condition of the project's filter it still held. The project file is not changed. Once changes offered when the project was opened have been recovered there, the project no longer counts as such a session: later changes in that run are kept with the recovered ones, a start does not list them after a crash, and they are offered when the project is next opened.
+````
+
+5. **Item 76, bullet 7, its first condition** (ADV-2026-12-10-05 item 3, the reviewer's sentence):
+
+   Old:
+
+````text
+while another window of the app holds a saved project's session history made from the same data at the same place,
+````
+
+   New:
+
+````text
+while another window of the app holds the session history of the project that session had open, or of a copy of that project, with the data at the same place,
+````
+
+6. **Item 76, its comment** (ADV-2026-12-10-05 item 4): four changes.
+
+   The rulings it names; the custodian words this clause, in the form the comment uses:
+
+   Old:
+
+````text
+and ADV-2026-11-23-39 item 5 (bullets 5 to 8); bullet 9 is the sentence
+````
+
+   New:
+
+````text
+and ADV-2026-11-23-39 item 5 (bullets 5 to 8), and changed in ADV-2026-12-10-05 items 1 to 3 (bullets 2, 3 and 7); bullet 9 is the sentence
+````
+
+   For bullet 2, the architect's W-5:
+
+   Old:
+
+````text
+whichever place the open found the data at).
+````
+
+   New:
+
+````text
+whichever place the open found the data at); StepRecorder::adopt_new in recovery.rs (opens with set_aside_file_id false, so a file opened by the row position choice is refused) and RecoveryOffer (shows the refusal and no choice).
+````
+
+   For bullet 3:
+
+   Old:
+
+````text
+(give such an open a record of its own, an unsaved- one);
+````
+
+   New:
+
+````text
+(give such an open a record of its own, an unsaved- one), which StepRecorder::adopt_project there cannot move at a save while the project's folder of an earlier run is there; StepRecorder::adopt_bound and StepRecorder::push in recovery.rs (a Recover at the project's open binds that open to the project, so record_step continues the project's record, which walk does not take at a start and at_open offers at the next open); changeClauses and commitFilterChange in App.tsx (a change to the cards records the whole combined filter as one filter.apply step);
+````
+
+   For bullet 7, the architect's W-4:
+
+   Old:
+
+````text
+Verdict::Locked when probe finds the project record's history locked by another handle,
+````
+
+   New:
+
+````text
+only for a project record whose locations file, which holds the dataset's identity and its path, equals the session's byte for byte, as a copy of the project can also have: Verdict::Locked when probe finds the project record's history locked by another handle,
+````
+
+7. **Item 4** (ADV-2026-12-10-05 item 5; the comment is the architect's W-1):
+
+   Old:
+
+````text
+Nothing restores them from the session record.
+````
+
+   New:
+
+````text
+After a crash, Recover brings back from the session record the filter, as one card, and the style values that were set, but not the view (item 76).
+````
+
+   The comment:
+
+   Old:
+
+````text
+The session record is unchanged. -->
+````
+
+   New:
+
+````text
+The paragraph's last sentence is replaced since b2-piece-1c-step-3-recovery-offer, the advisor's wording and not the human's; where the code does it: read_kept_intents in kernel/src/recovery.rs and handleRecovered in frontends/shell/src/App.tsx. -->
+````
+
+8. **Item 10** (ADV-2026-12-10-05 item 6, the architect's W-2):
+
+   Old:
+
+````text
+Nothing reads them back.
+````
+
+   New:
+
+````text
+After a crash, Recover at a start of the app (item 76) opens the file at that path with that assertion and that declaration, without asking.
+````
+
+   The comment:
+
+   Old:
+
+````text
+which replaces the admitted dataset as every open does). -->
+````
+
+   New:
+
+````text
+which replaces the admitted dataset as every open does). The sentence on Recover is the advisor's wording since b2-piece-1c-step-3-recovery-offer, not the human's; where the code does it: StepRecorder::adopt_new in kernel/src/recovery.rs. -->
+````
+
+9. **Item 70's comment, its part (7)** (ADV-2026-12-10-05 item 8, the reviewer's finding 5):
+
+   Old:
+
+````text
+judge in recovery.rs gives Say::Only for a record with no kept step, one a later version wrote and one with no recorded place,
+````
+
+   New:
+
+````text
+judge in recovery.rs gives Say::Only for a record that cannot be read, one with no kept step, one a later version wrote, one with no recorded place and, at a project's open, one with no step kept after its last saved-here mark that clearable did not clear,
+````
+
+10. **One blank line fewer** between the comment of item 76 and item 77 (the reviewer's finding 6).
+
+11. **Row AI7 of Part AI** (ADV-2026-12-10-05 item 7, the architect's W-6):
+
+   Old:
+
+````text
+In the Inspector's Style tab, move **Fill opacity** to a value you can tell from the one shown, and do not save.
+````
+
+   New:
+
+````text
+In the Inspector's Style tab, open **▸ Style** if it is closed, move **Fill opacity** to a value you can tell from the one shown, and do not save.
+````
+
+   Part AI, cut as in Amendment 82 item 7, is then 14960 bytes, sha256 8d32cb2daadf77cd873f87e894552b0d1223c8e42b5de8eb9fe6fe74bf5e9977.
+
+12. **Two source comments, with no ruling** (ADV-2026-12-10-05 item 9; the architect's S-1 and S-2). In `kernel/src/session_history.rs`:
+
+   Old:
+
+````text
+//! [`recover`] and `locations.json` are a producer ahead of its consumer,
+//! `b2-piece-1c-save-and-reopen`'s recovery offer (the human's round 8 exemption).
+````
+
+   New:
+
+````text
+//! The recovery offer (`crate::recovery`) reads `locations.json`, and reads a history through its
+//! locked handle with `recover_bytes`. [`recover`] reads a history by its folder; only tests call
+//! it, for example `an_aborted_process_keeps_every_step_it_was_told_was_recorded` in
+//! `kernel/tests/session_history_crash.rs`, which must read what the shipped writer left on disk.
+````
+
+   In `frontends/shell/src/style/document.ts`:
+
+   Old:
+
+````text
+ * and no `localStorage` or session-recoverable copy of it exists.
+````
+
+   New:
+
+````text
+ * and no `localStorage` copy of it exists. The style values a session sets are recorded as steps in the
+ * kernel's session history, and Recover brings them back after a crash (`App.tsx`'s `handleRecovered`).
+````
+
+13. **K-C51 and `HELD_FOR` are gone,** removed at the head by one commit that only deletes, as item 4 of ADV-2026-12-07-18 ruled beforehand (ADV-2026-12-10-05 item 10).
+    - The architect showed that the green could fail on a correct build: the test could miss the moment it waits for.
+    - The order inside `adopt_bound`, the twin search before the gate is let go, now rests on review and on the guard that `adopt_bound` takes by value. No row tests it. M-K51 has no row to fail and is not run.
+    - Amendment 79's K-C51 and M-K51, and Amendment 81's copy of items 2, 3 and 5 of ADV-2026-12-07-18, describe a row that no longer exists.
+
+14. **The order** (ADV-2026-12-10-05 items 11 to 13): this amendment; one words commit with items 3 to 12 and nothing else; then each gate reads that commit once, narrowly and with no run, and gives a verdict. The architect also reads the removal, and reads bullets 2, 3 and 7 and the sentences of items 4 and 10 against the code. The reviewer reads for its findings 1 to 6. A finding on a word of the advisor goes back to the advisor.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+## Amendment 84 — 2026-12-10 — the custodian's, written after the piece's outcomes were seen: both narrow gates at d30a1681, the words commit of ADV-2026-12-10-07, what the closing amendment owes, and the place of PR 370 in the merge order
+
+*Post-result. Written after the piece's outcomes were seen. The head is e42bb55abf397f0db12152130d338f3185483201. Nothing above is edited.*
+
+1. **The gates at d30a168175eda789547da835f7547c7a45507477** (Amendment 83 item 14) both end PASS WITH NOTES: the architect (`state/consults/gates/2026-12-10-b2-piece-1c-step-3-recovery-offer-narrow-gate-at-d30a1681-architect.md`, row 1052) and the reviewer (`state/consults/gates/2026-12-10-b2-piece-1c-step-3-recovery-offer-narrow-gate-at-d30a1681-reviewer.md`, row 1053). The report on the commit they read is `state/consults/2026-12-10-b2-piece-1c-step-3-recovery-offer-words-after-the-narrow-gates-worker-report.md`.
+
+2. **The ruling** on their notes is ADV-2026-12-10-07 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-07-pr-370-one-sentence-of-item-76-one-clause-of-its-comment-and-its-place-in-the-merge-order.md`). Its item 2 replaces the second sentence of bullet 3 of KNOWN-LIMITATIONS item 76, which Amendment 83 item 4 gives; the new sentence is the one in the report of the architect, byte for byte, by script. Its item 3 takes N-2 of that report, one clause of the comment under item 76, as given there.
+
+3. **The words commit** is e42bb55abf397f0db12152130d338f3185483201: the two replacements in KNOWN-LIMITATIONS.md and nothing else (`state/consults/2026-12-10-b2-piece-1c-step-3-recovery-offer-words-after-the-second-narrow-gates-worker-report.md`). No further read follows it. The branch is not touched again until its turn.
+
+4. **Known and not said in item 76** (ADV-2026-12-10-07 item 2): another window of the app held the history of the project and then crashed. Its folder stays, so a later save in this session is refused as well, and the session goes on counting as one that never saved.
+
+5. **Known in the comment under item 76:** it names ADV-2026-12-10-05 items 1 to 3 as the last ruling on bullets 2, 3 and 7. The second sentence of bullet 3 is now that of ADV-2026-12-10-07 item 2. The commit was held to the two replacements, so the comment does not say so.
+
+6. **What the closing amendment owes:**
+   - by ADV-2026-12-07-18 item 12 (`state/directives/2026-12-07-advisor-ruling-adv-2026-12-07-18-pr-370-part-2-k-c51-a-timed-row-in-another-shape-the-words-class-8-the-route-note-the-trailers-and-g3-on-pr-365.md`): M-K41 also fails K-C24; `known` has no row; the edit applied for K-C40; the fixture of K-C9, with the answer of the reviewer that no gate of Part 1 rested on it; K-C11 observed red by the reviewer; M-K36 named in its Part 2 form; the red of K-C34 on macOS and Linux, still owed; the stop of item 1 that the worker missed;
+   - by item 11 of the same ruling: the class 8 counts, read again at the final head;
+   - by ADV-2026-12-10-01 item 13 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-01-pr-370-part-2s-words-the-new-items-bullets-the-operator-parts-body-drafted-first-and-the-order.md`): the label of the row for OP-R4 differs from the one in §9;
+   - by ADV-2026-12-10-03 item 15 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-03-pr-370-the-operator-parts-eight-points-words-changed-for-two-cases-and-a-kernel-piece-after-it.md`): row AI7 was added by that item and is not one of §9;
+   - by ADV-2026-12-10-04 item 9 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-04-pr-370-the-operator-part-lands-with-twelve-replacements-and-a-tester-tries-its-start-lines.md`): the filter half of ADV-2026-12-10-03 item 5 is shown by no row;
+   - by ADV-2026-12-10-05 item 1 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-05-pr-370-the-words-after-both-narrow-gates-item-76-bullets-2-3-and-7-items-4-and-10-and-the-order.md`): that Recover is refused at a start for a file opened by row position rests on reading, with no test;
+   - by ADV-2026-12-10-05 item 10: the removal of K-C51, what the order inside `adopt_bound` rests on since, and M-K51 not run (Amendment 83 item 13);
+   - by ADV-2026-12-10-07 item 2: the case of item 4 above.
+
+7. **The place in the merge order** (ADV-2026-12-10-07 item 4). PR 370 is in the order again, behind every piece its branch holds that main does not. At its turn: main merged in; the narrow read of that merge by the reviewer; one e2e series of every suite at that head, which is the final candidate; the closing amendment; the merge request. A red suite blocks. A void run goes to the advisor. The move of the `unsaved-` folders stays where ADV-2026-12-01-07, approved by the human, puts it.
+
+Read the last amendment first.
+
+## Amendment 85 — 2026-12-11 — the custodian's, class 9, with class 8 declared before the code, under ADV-2026-12-11-27: the merge at d6e35f56 did not hold; a Recover's own mark and its line; four tests with their mutations; the reviewer's F2 to F5; the order to the retry
+
+Made after the reviewer's narrow read of the main-in merge `d6e35f569fc3c55dc1b07b9e003d3e6ba6407ab2`, DOES NOT HOLD (`state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-merge-d6e35f56-reviewer-narrow-read.md`, its findings F1 to F5), and before any change to the branch after it. The suites that start no app at that head are `state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-suites-that-start-no-app-at-d6e35f56-tester-report.md`, 7 of 8 green, with clippy red in `publish.rs` alone, as on main. The ruling is `state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-27-pr-370s-main-in-the-five-findings-taken-in-one-round-a-recover-gets-a-mark-of-its-own.md`, items 1 to 10. The words below are the custodian's on the ruling's substance, not the advisor's and not the human's.
+
+1. **The merge at d6e35f56 was read and did not hold** (the ruling's item 1). It is git's merge of `2d67f8a944bd6adf2f8f97caac89aabc3a657d3e` into the branch, with the README as ADV-2026-12-11-26 rules. What it composes is new: main's not-applied mark in `App.tsx` does not know the branch's `handleRecovered`, so after a reopen whose saved filter was refused, a Recover's filter is shown under "Saved with the project, not applied to the map". The reviewer's row is the gate log's 1081st (reviewer, attempt 8, FAIL).
+2. **A Recover's own mark (class 9; the ruling's item 2).**
+   - The mark carries where its filter came from: the project, at a reopen, or a recovery.
+   - Where `handleRecovered` writes a filter step's filter into the view's filter, it writes the mark for that filter and the dataset the steps apply to, with the origin "recovery". A step whose filter is null, or no dataset, ends the mark. This holds in both arms: the record that opens its own data (`next !== null`, after `handleAdmitted`) and a project's record (`next === null`).
+   - The mark ends as the reopen's does, by the same code: an issued map request that carries that filter, a committed filter change, another admitted open. Nothing new ends it.
+   - For a mark of a recovery, the Filter section shows this line in place of the "Applied:" line, in the element and with the class the reopen's line uses:
+
+````text
+Recovered, not applied to the map: {predicate}
+````
+
+   - The reopen's line and the "Applied:" line do not change by a byte.
+   - **R-S14** joins §2.8's strings by this amendment; §2.8 is not edited. It is the line above, in `frontends/shell/src/filter/FilterPanel.tsx`, the Filter section's line for a recovery's mark. Its words are the advisor's under the delegation (the ruling's item 2), not the human's. It comes before the human's sight with the piece's other strings.
+   - **Part AI** of `frontends/shell/MANUAL-WALKTHROUGH.md` gains one row for that line, after its last, in the worker's draft. Both gates read it.
+   - The code, its comments and the row are the worker's. If a word of KNOWN-LIMITATIONS item 76, or of the e2e README's Recovery offer section, is made untrue by this item, the worker stops and reports. No such word changes in this round.
+3. **The four tests (class 9; the ruling's item 3).** Each has one recorded mutation and a predicted red before the code, observed once by the worker. Their names and text are the worker's, to these descriptions.
+   - **T1, the reviewer's case.** A reopen whose saved filter's first look is refused; then Recover of the project's record, whose filter step holds another filter; that filter's request is issued. The test asserts no "Saved with the project" line, and "Applied:" with the recovered filter.
+     - **Predicted red at the tests' commit:** at the absence of the "Saved with the project" line, which the code at d6e35f56 shows with the recovered predicate.
+     - **Mutation:** the mark's write for a recovered filter removed from the project's-record arm. Expected failure: the "Saved with the project" line is there.
+   - **T2.** The same, with the recovered filter's request refused. The test asserts the "Recovered, not applied to the map:" line with the recovered filter, and no "Saved with the project" line.
+     - **Predicted red:** at the absence of the new line.
+     - **Mutation:** the panel shows the "Applied:" line for a recovery's mark, as for no mark. Expected failure: no "Recovered, not applied to the map:" line.
+   - **T3, the branch's test** `a_refused_recovered_filter_of_a_projects_record_is_shown_and_stays_the_views_filter` in `frontends/shell/src/App.recover.test.tsx`. Its last display assertion becomes the new line, and no "Applied:" line. Its name does not change. Its other assertions do not change.
+     - **Predicted red:** at the absence of the new line, where the code at d6e35f56 shows "Applied:".
+     - **Mutation:** the mark for a recovered filter written with the origin of a reopen. Expected failure: the "Saved with the project" words in place of the new line.
+   - **T4, the arm that opens its own data.** Two cases. A first look refused shows the new line, and an issued one shows "Applied:".
+     - **Predicted:** the refused case red at the absence of the new line; the issued case green before the code and after it.
+     - **Mutation:** the mark's write removed from that arm. Expected failure: the refused case shows "Applied:".
+   - **Where they go.** T1, T2 and T4 are in `App.recover.test.tsx`, or T1 and T2 in `frontends/shell/src/App.reopenNotApplied.test.tsx` if its harness is the one that gives a reopen a refused first look. The worker names which file and why. No other test that stands changes, in its assertions or its arm; if one must, the worker stops and reports.
+4. **F2 and F3 (class 9; the ruling's item 4).** The reviewer's pairs as its report gives them.
+   - F2: `protocol/skp/tests/conformance/fixtures/refusals-any-layer.json`, its one Old.
+   - F3: `frontends/shell/src/admission/RefusalBlock.test.tsx`, its Old three times.
+5. **F4 (class 9; the ruling's item 5).** The reviewer's three pairs in `App.tsx`, as its report gives them.
+   - The comments that call the mark the reopen's, or say what writes and what ends it, are made true of item 2 in the same commit.
+   - The worker drafts those words. Each gate reads each clause against the code.
+6. **F5 (class 9; the ruling's item 6).** The reviewer's pair in the doc of `recover_session` in `frontends/shell/src-tauri/src/commands.rs`, as its report gives it. No further note is added.
+7. **Files and ceilings (class 8, declared before the code).**
+   - **Files the round may change:**
+     - `frontends/shell/src/App.tsx`;
+     - `frontends/shell/src/filter/FilterPanel.tsx` (new to the piece's scope, by the ruling's item 2);
+     - `frontends/shell/src/App.recover.test.tsx`;
+     - `frontends/shell/src/App.reopenNotApplied.test.tsx` (new to the scope, only as item 3 says);
+     - `frontends/shell/src/admission/RefusalBlock.test.tsx`;
+     - `protocol/skp/tests/conformance/fixtures/refusals-any-layer.json`;
+     - `frontends/shell/src-tauri/src/commands.rs`;
+     - `frontends/shell/MANUAL-WALKTHROUGH.md` (Part AI's row).
+
+     Any other path stops the worker.
+   - **How they are counted.** After the main-in, `97e2156d...<head>` takes in main's lines. So the command is Amendment 74 item 6's, with the main-in's second parent in place of `97e2156d`: `git diff --numstat 2d67f8a9...<head>`, insertions plus deletions. The rest of item 6 stands. "Before" is that count at d6e35f56, by the filing script.
+
+| Group | Figure | Before | The round (estimate) | After | Class 8 |
+|---|---|---|---|---|---|
+| shell product | 528 | 403 | item 2's code, with the panel's line and its prop's doc, +30 (+16 to +48); item 5's comments +14 (+6 to +24); total +44 (+22 to +72) | 403 + 44 = 447 (425 to 475) | within |
+| shell tests | 550 | 628 on §2.11's list | T1 +35 (+25 to +50); T2 +30 (+20 to +45); T3 +2 (0 to +6); T4 +40 (+25 to +60); total +107 (+70 to +161) | 628 + 107 = 735 (698 to 789) | passed, Amendment 74 item 5 |
+
+   - **Small changes, each counted by the reviewer at the round's head:** F2 +2 (0 to +2), in conformance and fixtures; F3 +6 (0 to +6), with the literal; F5 +1 (+1 to +5), in src-tauri; the Part AI row +2 (+1 to +4), in records.
+   - **Whole of the piece.** By `git diff --shortstat 2d67f8a9...d6e35f56` (the reviewer's section 8) the piece is 50 files, 5,953 insertions and 210 deletions. The whole's figure is 6,060 lines and 50 files (Amendment 21 item 2). The round adds `FilterPanel.tsx`, and `App.reopenNotApplied.test.tsx` if item 3 takes it. That passes the 50 files. It is declared here before the code, and no figure is moved. The reviewer records the form's own count at the round's head.
+   - A count above the top of its range stops the worker, and the count goes to the advisor.
+8. **The order (the ruling's item 7).**
+   1. This amendment, on main.
+   2. One worker round on the branch, from `d6e35f569fc3c55dc1b07b9e003d3e6ba6407ab2`, with no main taken in:
+      - first the four tests, committed alone and run at that commit. Each red is as item 3 predicts. If one is not red by behaviour, or fails at another assertion, the worker stops and reports what it showed.
+      - Then one commit with items 2, 4, 5 and 6 and Part AI's row. At the head, the four tests are green, and each mutation is run red once and restored, not committed.
+   3. The suites that start no app run again at the round's head, by the tester's steps of `state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-suites-that-start-no-app-at-d6e35f56-tester-report.md`. Those steps do not run the protocol, kernel and engine crates' tests. For those, the push run of Product CI's Rust workspace at the round's head is read job by job, as it passed at d6e35f56 on the three systems.
+   4. Then both gates, each with a verdict and a row (ADV-2026-12-10-23 item 5).
+      - **The reviewer** reads the merge and the round together. Its verdict closes its own row of the merge, the 1081st.
+      - **The architect** reads the round.
+      - Each gives the three posture sentences in so many words (docs/09; ADR-019 and ADR-020; the page calls).
+   5. No suite that starts an app runs for this round. The port series is Amendment 84 item 7's, at the piece's own turn.
+9. **What stands.**
+   - **Amendment 84 item 7's final candidate** is not settled now (the ruling's item 8). At PR 370's turn, if main has changed no path of the piece since `2d67f8a944bd6adf2f8f97caac89aabc3a657d3e`, the series runs at the round's head; otherwise item 7 runs as written.
+   - **The retry** is cut from the round's head after both gates pass it, not from d6e35f56 (the ruling's item 9). Until then its worker is not dispatched.
+   - **The two red runs at d6e35f56** (the ruling's item 10) go to the advisor with their causes read from their logs. Neither is run again before that.
+   - The pull request's body gains one line naming this amendment and the round. The custodian makes that edit after the worker's push.
+   - The closing amendment records this amendment's counts and both gates' references.

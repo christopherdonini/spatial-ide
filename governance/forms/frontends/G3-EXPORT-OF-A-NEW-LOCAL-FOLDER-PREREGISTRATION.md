@@ -1172,3 +1172,340 @@ Row R7's test passes a digest that is not the summary's, so that under the row's
 12. Not taken (ADV-2026-12-07-16 items 3, 4, 5 and 9, paraphrase): the pairs of N-2, N-3 and N-4; the reviewer's nits on row R1's folder, row E-FILTERED′'s mutation and §9's cargo command. The worker names the folder and the mutation in the tests' recorded-mutation comments, and the build gates read them there.
 
 13. What follows (ADV-2026-12-07-16 items 10 and 11, paraphrase): the reviewer alone reads this amendment narrowly, before the code; the architect does not read again. If the reviewer's read holds, the code starts at once, on the held branch the custodian names under the human's rule of 2026-11-23 as ADV-2026-12-06-39 item 7 reads it, or on main if no held branch changes one of the piece's files. The merge, not the code, waits for the human's answer to ADV-2026-12-07-12.
+
+### Amendment 3 — 2026-12-10 — the custodian's: the commit the code starts from (ADV-2026-12-07-19 item 5; ADV-2026-12-10-02 item 5)
+
+*Appended before the first code commit of the piece. Nothing above is edited.*
+
+1. **The starting commit** is 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65, the head of PR 365 (branch `cut/colour-by-refill-keeps-the-view`) after its merge of main and its README words. ADV-2026-12-07-19 item 5 (`state/directives/2026-12-07-advisor-ruling-adv-2026-12-07-19-pr-370-part-2s-words-drafted-by-lead-data-g3s-workflow-comment-untouched-g3-after-pr-365s-merge-in-and-pr-365s-way.md`) asks that the header name it; the header is not edited, so this line names it.
+2. **The branch** is `cut/g3-export-of-a-new-local-folder`. If the branch of PR 365 gains a later commit before it merges, this branch takes it in by a merge (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-02-pr-365-the-reviewers-words-land-e-rk1-joins-the-series-and-g3-starts-from-the-words-commit.md`, item 5).
+3. **The code comes in two phases** on that branch: the kernel and the shell host first, then the page, the suites and the documents. §7 counts both together, and the gates read both together.
+
+Read the last amendment first.
+
+Nothing above is edited.
+
+### Amendment 4 — 2026-12-10 — the custodian's: post-result amendment, class 8: phase 1 over its figures, the figures of phase 2, and the one commit before phase 2 declared before its tests are run (ADV-2026-12-10-09; ADV-2026-12-10-10)
+
+*Outcomes of the piece were seen before this was written: phase 1 at 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31, its tests and its recorded mutations. Items 5 and 6 are written before any of their tests or mutations is run. §7 and everything above are not edited.*
+
+1. **The overrun of phase 1** (class 8). The reviewer read phase 1 alone (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-phase-1-read-at-71b7c7e3-reviewer.md`): product 652 added and 1030 removed, tests 866 added and 712 removed, 11 files. Over §7: product added (450), tests added (850), tests removed (500). Its part 3 gives what was not foreseen. Amendment 2 item 10 carries the note that doubted two of these ceilings before any code.
+2. **The figures of phase 2 alone** (ADV-2026-12-10-10 item 1, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-10-g3-phase-2s-figures-53-files-one-commit-before-phase-2-the-marks-and-the-five-effects.md`), each a ceiling:
+
+   | | Added | Removed |
+   |---|---|---|
+   | Product | 700 | 1200 |
+   | Tests, e2e included | 1250 | 1400 |
+   | Documents, counted apart | 220 | 170 |
+
+   - Documents are the Markdown files in the piece's diff. Phase 1 has none.
+   - The count is by the reviewer's script r-02-count.mjs (2779 bytes, sha256 bc99f4a3ffcf11a68811552be9e2cf8f56bc3b5065de48498ccc4e973324859f), by the rule of the split in part 2 of its report. Documents are taken out of it by name.
+   - Phase 2 is counted from the head of the commit of item 4. Phase 1 is counted again at that head, and the next amendment records both counts and their sum.
+   - The worker stops before any figure is passed, and a stop goes to the advisor.
+   - **Files: 53 for the piece.** The five above 48 are only files that findings 4 and 5 of the read name. The two Cargo files are among them only if the human approves the draft ADV-2026-12-10-11 (`state/consults/2026-12-10-advisor-draft-adv-2026-12-10-11-for-the-humans-approval-g3-removes-two-unused-crates-from-the-shell-not-the-humans-words.md`). Until then the piece changes no Cargo file.
+3. **The worker's departure** in phase 1: it went on after a refused read. Its report is filed with its two answers (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-phase-1-kernel-and-host-worker-report.md`).
+4. **One commit before phase 2** (ADV-2026-12-10-10 item 3; ADV-2026-12-10-09 item 4, `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-09-pr-372-one-words-commit-of-four-pairs-g3-phase-1-read-alone-before-phase-2.md`). It holds:
+   - the removals A, B and C of the read's part 3: `with_registered_cancel`, `RunningPublishes::insert` and `ShellPickerApproval::new`;
+   - finding 1, removal D: `Authority` and the shared-set fallback go, and the boundary reads a call-local set only;
+   - finding 2: the taken-name check also looks at the picked path, `picked.exists()`;
+   - findings 6 and 7;
+   - the tests and mutations of items 5 and 6.
+5. **Two new rows,** in `frontends/shell/src-tauri/src/publish.rs`, each on `export_with_progress`, with no sleep and no retry:
+
+   | Row | Test (name proposed) | What it does | Mutation | Predicted to fail at |
+   |---|---|---|---|---|
+   | R13, finding 1 | a destination whose folder is replaced during the pin is refused | The source is unpinned. The pin's own progress callback, at its first call, renames the picked folder's parent and puts a link to another folder in its place (a junction on Windows, a symlink elsewhere). Asserted: the outcome is `Refused`; nothing is written in either folder; the audit log holds an intent and an outcome `refused` with the kind `NoGrant` | the fallback put back: with the call-local set empty, the boundary is handed the shared set under its lock | its first assertion, the outcome: the export returns `Success` |
+   | R14, finding 2, Windows alone | a taken name picked with a trailing dot is refused before any grant or audit record | A folder `parcels` exists, and the picked name is `parcels.`. Asserted: the outcome is `NameTaken`; no audit log; no grant in the shared set; the folder is as it was | `picked.exists()` deleted from the check | its first assertion, the outcome: `Refused`, with the kernel's text for a destination that exists |
+
+6. **Three mutations of tests that stand,** each applied alone and reverted:
+   - **R11,** in the reviewer's words (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-phase-1-read-at-71b7c7e3-reviewer.md`, under the findings): in `run_exclusive`, the three lines that return `None` when `try_insert` fails are replaced by `running.remove(key); let _ = running.try_insert(key.to_string(), cancel.clone());`. Predicted: its first assertion, that the second call must be refused, with the second export returning `Success`. It takes the place of the recorded mutation, which named `with_registered_cancel`.
+   - **The older test of the key that is gone after any outcome** moves to `run_exclusive` and keeps its three outcomes and its assertions. Mutation: `running.remove(key)` deleted from `run_exclusive`. Predicted: the assertion that a finished export leaves no entry behind, 1 against 0.
+   - **M3, the test of a grant added while a publish runs** (finding 7). Mutation: the removal from the shared set moved to after the boundary. Predicted: its last assertion, that C's grant survived, 0 against 1.
+   - A mutation that fails anywhere else, or does not fail, is recorded as it happened and goes to the advisor before phase 2.
+7. **A deviation of phase 1:** under its mutation, R3 fails at the outcome. Its row predicted the audit line count.
+8. **The marks** (ADV-2026-12-10-10 item 5).
+   - A string that the page shows, and whose words the piece adds or changes, carries the visible prefix: S-1 and S-11 now, and S-6, S-8, S-9 and the new labels of S-2 and S-12 in phase 2, beside S-18, S-22, S-23 and S-24.
+   - A string that reads on screen byte for byte as main shows it carries none: S-3, S-4, S-10 and S-15, if that is so. The narrow read of item 9 says it for S-3.
+   - S-7, S-13 and S-17 carry a code comment alone, because the page shows none of them.
+   - With §8 item 9 and the strings section, "marked" reads so: by the visible prefix where the page shows the piece's own words, and by the code comment for those three. The Console's effect texts stay as Amendment 1 has them.
+   - S-1 and S-11 take their prefix in the commit of item 4. The sitting's rows name S-7, S-13 and S-17, and the PR body lists every marked string and these three.
+9. **Then the reviewer reads that commit narrowly,** with the host's and the kernel's tests run at it, and gives its early word on the posture again. Phase 2 starts when that read holds.
+10. **The five effects** of part 6 of the read go to both build gates one by one, as ADV-2026-12-10-10 item 7 has it.
+11. **Findings 3 and 10** change nothing. **Findings 5 and 8** go into phase 2.
+
+Read the last amendment first.
+
+### Amendment 5 — 2026-12-10 — the custodian's: a declaration before code on a gate's finding, with no class: one host commit after the page, and phase 1 counted again (ADV-2026-12-10-14)
+
+*Outcomes of the piece were seen before this was written: phase 1, the commit before phase 2 at 66b0a9fb22efe948a275b4c81d51d8f8438c7b2c with its tests and mutations, and the page's part of phase 2. Items 3 and 4 are written before any of their code, tests or mutations exists. Everything above is not edited.*
+
+1. **The commit of Amendment 4 item 4** is 66b0a9fb22efe948a275b4c81d51d8f8438c7b2c (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-the-commit-before-phase-2-worker-report.md`). The reviewer read it narrowly: it holds, with six findings, none of them before phase 2 (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-the-commit-before-phase-2-narrow-read-reviewer.md`). Findings 1, 2 and 4 are taken up here (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-14-g3-the-leftover-grant-and-the-dangling-link-in-one-host-commit-amendment-5-first.md`). Findings 3, 5 and 6 change nothing.
+2. **Phase 1 counted again** at that commit, from 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65, by the script of Amendment 4 item 2 (the read's part 8): product 650 added and 1089 removed, tests 1005 added and 699 removed, 11 files.
+   - Phase 2's count and the sum of both are recorded when phase 2 has its last code commit. The commit of item 3 counts in phase 2.
+   - The script splits Rust files only. For the page, a file is test by its name, `*.test.ts` or `*.test.tsx`, and an e2e file by its folder. The script's count for such a file, whole, goes under tests.
+3. **One host commit, after the page's part** (ADV-2026-12-10-14 items 1 and 2), in `frontends/shell/src-tauri/src/publish.rs` alone:
+   - **Finding 1.** In `export_with_progress` the grant is added to the shared set only if its scope equals the destination that step 2 resolved. Otherwise the call-local set stays empty, and the boundary refuses at its grant step with its two records, as now. R13's present assertions stay as they are.
+   - **Finding 2.** The comment above the critical section takes the reviewer's New. The worker checks each clause of it against the code after the fix. A clause that no longer holds goes to the advisor, and the worker rewords nothing alone.
+   - **Finding 4.** The taken-name check looks at the resolved path and at the picked one by a call that does not follow a link, `symlink_metadata().is_ok()` in place of `exists()`.
+4. **The tests and mutations,** each mutation applied alone and reverted, with no sleep, no retry and no skip:
+
+   | Row | Test | What is asserted | Mutation | Predicted to fail at |
+   |---|---|---|---|---|
+   | R13, one more assertion | `a_destination_whose_folder_is_replaced_during_the_pin_is_refused` | after its present assertions on the records: the shared set is empty | the condition of finding 1 removed, so that the grant is always added | the new assertion, 1 against 0; every assertion before it passes |
+   | R15, new | a name held by a link whose target is gone is refused before any grant or audit record (name proposed) | The link is made at the picked name with `make_link`, and its target is then removed. First, that the case is what it claims: the link is there, and the name does not exist when the link is followed. Then: the outcome is `NameTaken`; no audit log; the shared set is empty; the link is still there | the check put back as it is at 66b0a9fb22efe948a275b4c81d51d8f8438c7b2c, `resolved.exists() \|\| picked.exists()` | the outcome, the first assertion after the two on the case: `Refused` |
+   | R14, again, because its line changes | `a_taken_name_picked_with_a_trailing_dot_is_refused_before_any_grant_or_audit_record` | as it stands | the picked path's half deleted from the new check | its first assertion, the outcome: `Refused`, with the kernel's text for a destination that exists |
+
+   - If the link cannot be made on the machine as `make_link` makes it, the worker stops, and it goes to the advisor.
+   - A mutation that fails anywhere else, or does not fail, is recorded as it happened and goes to the advisor before the build gates.
+5. **§8 item 15, as it happened.** Phase 1's worker, and the worker of the commit before phase 2, answered it as met. Finding 1 shows that it was not met in one case: when the folder is replaced during the pin, the grant names the other folder, and it stays in the shared set after the call. That is also the grant remembered across calls that §2 H-b forbids.
+6. **The reviewer then reads the commit narrowly,** with the host's tests run at it. The read lists every return of `export_with_progress` that comes after the grant is added, and says for each whether the shared set still holds a grant of that call (ADV-2026-12-10-14 item 3).
+7. **Each build gate** takes §8 item 15 and that sentence of §2 H-b with this case by name, beside the five effects of Amendment 4 item 10.
+
+Read the last amendment first.
+
+### Amendment 6 — 2026-12-10 — the custodian's: a declaration before code on a gate's finding, with no class: no grant is built for another folder, the test R16, and the words (ADV-2026-12-10-17)
+
+*Outcomes of the piece were seen before this was written: phase 1, the page's part of phase 2, and the host commit of Amendment 5 at d6f3ba6c0bf42aebe23a9ff215b40cb86fbb35c5 with its tests and mutations. Items 2 to 4 are written before any of their code, tests or mutations exists, but for the two mutations that the reviewer ran at that commit and that items 3 and 5 name. Everything above is not edited.*
+
+1. **The host commit of Amendment 5** is d6f3ba6c0bf42aebe23a9ff215b40cb86fbb35c5 (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-phase-2-the-host-commit-of-amendment-5-worker-report.md`). The reviewer read it narrowly: it holds, with seven findings (`state/consults/2026-12-10-g3-export-of-a-new-local-folder-phase-2-the-host-commit-of-amendment-5-narrow-read-reviewer.md`). All seven are taken up here (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-17-g3-no-grant-is-built-for-another-folder-test-r16-the-words-no-separate-narrow-read.md`).
+   - **§8 item 15, as it happened.** When the folder is replaced during the pin, that commit still built a grant with the other folder's scope, and dropped it. Its worker said so in its report, as an open point. The reviewer's finding 1 holds item 15 not met as written there. The sentence of §2 H-b on a grant remembered across calls is met.
+2. **The code, in `export_with_progress`** (`frontends/shell/src-tauri/src/publish.rs`), ADV-2026-12-10-17 item 1:
+   - The scope of where the path leads now is computed first and compared with `DestinationScope::Exact` of the destination step 2 resolved. `PublishGrant::new` is called only when the two are equal.
+   - When they differ, no grant is built. Everything else stays as it is at d6f3ba6c: the audit log is opened, the critical section finds nothing, the call-local set is empty, and the boundary refuses at its grant step with its intent and outcome records.
+3. **The tests and mutations,** each mutation applied alone and reverted, the one test run by its exact name, with no sleep, no retry and no skip. Each observation is a dated line at its test.
+
+   | Row | Test | What is asserted | Mutation | Predicted to fail at |
+   |---|---|---|---|---|
+   | R13, again | `a_destination_whose_folder_is_replaced_during_the_pin_is_refused` | as it stands at d6f3ba6c. Its doc, the comment at its last assertion on the call and its mutation line are written for the new code. | the comparison removed, so that the grant is always built and added | the assertion that the shared set is empty, 1 against 0; every assertion before it passes |
+   | R16, new | the case of R13 with a grant for the other folder already in the shared set (the worker names it) | One grant is put into the shared set before the call, for the export's own dataset name and content hash, at the destination in the other folder where the picked path leads after the swap. Then, in this order: R13's three assertions that the swap happened; the outcome is `Refused`; nothing is written in the folder that was picked, and nothing in the other folder; two records, intent and outcome, the outcome refused with the error kind that R13 asserts; the shared set holds one grant, the one put in. | the fallback put back: with the call-local set empty, the boundary is handed the shared set | the outcome: `Success`, with the bundle in the other folder |
+
+   - **Why R16:** the reviewer put that fallback back at d6f3ba6c, and all 61 tests under `publish::` passed. R13 caught it before that commit. Now the shared set is empty in R13's case, and the fallback has nothing to hand over.
+   - If either mutation does not fail where predicted, the worker stops before part B, and it goes to the advisor.
+4. **The words,** in the same commit, each an Old and a New of the read:
+   - pair B and its companion (its part 3): step 5 of the doc of `export_with_progress`, and the comment above the critical section;
+   - finding 5 (RB12g) and finding 6 (P9), both in `frontends/shell/src/App.selection.test.tsx`;
+   - finding 7, the doc of `remove_matching` in `kernel/src/permission/grant.rs`;
+   - finding 7, the doc of `prune_expired` there, with other words than the read's, because an export with no grant puts none in the set. New: "calls this once in each export that reaches its grant step, directly before that export's grant, if it has one, is put in the set.";
+   - finding 3 (RC9), in `frontends/shell/src/App.command.test.tsx`: the read's New, with the words "by the reviewer's run of 2026-12-10" after the commit it names.
+
+   The worker checks each clause of each New against the code and the logs as its commit leaves them. A clause that does not hold goes to the advisor, and the worker rewords nothing alone.
+5. **RC9, as it happened.**
+   - The line of the first worker said that its mutation failed. That worker's own log of the run shows a pass.
+   - The second worker changed the line to say that the mutation survives, from that log.
+   - The reviewer ran the recorded mutation at d6f3ba6c, and it failed with the message of the first line.
+   - The reviewer infers from file times that the logged pass belongs to an earlier form of the mutation.
+   - The custodian's note on the first worker's report, and ledger 1210o, say that the claim does not hold. Ledger 1210p corrects both.
+6. **The order.** One commit with items 2 to 4 and nothing else in it, then part B in its own commits. There is no separate narrow read of the commit (ADV-2026-12-10-17 item 5). Its lines count in phase 2, whose ceilings stay.
+7. **The reviewer's build gate,** by name: repeats the mutations of R13 and R16 at the head it gates; lists again every return of `export_with_progress` after the comparison, and says for each whether the shared set holds a grant of that call; says in so many words whether any call can build an export grant with a scope other than the exact scope of the destination step 2 resolved; and reads the words of item 4 clause by clause.
+8. **The architect's build gate,** by name: §8 item 15, the sentence of §2 H-b, this commit and R16, beside the five effects of Amendment 4 item 10.
+
+Read the last amendment first.
+
+### Amendment 7 — 2026-12-10 — the custodian's: post-result amendment, class 3: the prediction for FILTERED′ in §3 is corrected before any suite has run in the app (ADV-2026-12-10-21 items 5 to 7)
+
+*Outcomes seen before this was written: the unit tests of the piece and their mutations, up to 92647defb5f57a9480f3b825c8e688e70f4e7fb8. The standing step FILTERED′ has asserted on main, since before the piece, what item 1 says. No e2e suite has run in the app on this piece. Everything above is not edited.*
+
+1. **The prediction.** The table of §3 says for FILTERED′, verbatim: "the filter sentence is in the summary and the manifest." That is wrong, and the error is the draft's. The step exports under the whole-file scope with a filter on. What it asserts, on main and at 92647def alike, and what is now predicted:
+   - the summary's `filter_scope` is null: it carries no sentence about the filter;
+   - the manifest's `operation.filter` is whole-file;
+   - the bundle holds all 2000 rows.
+
+   The suite does not change.
+2. **Where the sentence is carried:** under the current view with a filter on, and in no other case (`filter_scope_sentence` in `frontends/shell/src-tauri/src/publish.rs`). It is tested there by `the_whole_dataset_scope_carries_no_filter_scope_sentence_with_or_without_a_filter` and `the_current_view_scope_carries_the_filter_scope_sentence_only_with_a_filter_active`, and in the app by EV2 and EV4 of the step E-CV in `frontends/shell/e2e/export-view.mjs`.
+3. **For both build gates, by name.** The first condition of the human's item 1 (ADV-2026-12-06-11) is that what will be exported is shown before the click, and it names "whether my filter is included". Under the whole-file scope with a filter on, the summary shows the row-scope line for the whole file and no sentence about the filter. Each gate says in so many words whether the condition is met in this case, and where. If a gate cannot say that it is met, it goes to the human under their item 11.
+4. **Two test names in `publish.rs` that say prepare stay:** `a_multipolygon_encoded_dataset_reaches_prepare_refused_with_its_typed_code_before_any_pin_is_taken` and `a_session_tier_dataset_reaches_prepare_refused_with_its_typed_code_before_any_pin_is_taken_in_both_scopes`. The lines of their recorded mutations and filed reports name them. The closing amendment names them with this reason. If a build gate asks for the rename, it is made then, with the gate's words.
+5. **The comment in `.github/workflows/product-ci-shell.yml`** above the step that runs `npm run verify` names `test:export-elapsed`, which this piece removes as Amendment 2 allows. The comment stays out of the piece: a workflow file changes only with the human's word, and the advisor's draft for it is ADV-2026-12-10-22. The closing amendment says that the comment names a step that no longer exists. The PR body says in plain words that CI runs one check fewer, and why.
+
+The ruling: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-21-the-six-marks-d-2-in-other-words-and-row-u10-g3-the-prediction-for-filtered-corrected-before-the-run.md`.
+
+Read the last amendment first.
+
+### Amendment 8 — 2026-12-10 — the custodian's: outcomes were seen before this was written (the six suites at 92647def); a declaration before the correcting code, with no class: the two red steps of the first runs in the app (ADV-2026-12-10-25)
+
+*Written after the first run of the six re-pointed suites in the real app and before any of the code below. Nothing above is edited.*
+
+1. **What was seen,** at 92647defb5f57a9480f3b825c8e688e70f4e7fb8, each suite once: publish, selection, export-view and command-bar green; colour red at PB-E2 (ii) and console red at CLASSB′, every other step of those two green or skipped by design. No mutation was run. The report: `state/consults/gates/2026-12-10-g3-export-of-a-new-local-folder-phase-2-e2e-suites-and-mutations-at-92647def-tester-report.md`, sha256 aa7ef60d92a95db2c8d059ab2c24f69f2ffcbdccc3d5b1115715a1bc4a95be99.
+2. **The causes are read from the code and not shown by a run.**
+   - CLASSB′: the step calls `publishSummary` and `publishExportWithDestination` inside one call into the page. `answerRef` is set by an effect after the next render, so the dev seam finds no staged scope, and the staged-scope check refuses. The click reads the state `answer` and never the reference.
+   - PB-E2 (ii): the step asks the hook for the whole file while the section's own choice is Current view. The section draws a summary only for its own choice, as it is meant to.
+3. **The correction of CLASSB′** is in `frontends/shell/src/publish/PublishPanel.tsx`, because a wait in the suite would hide a fault of the seam. Two pairs.
+
+Pair 1, Old:
+
+```
+  // The latest answer, readable outside a render (the e2e hook below reads it), and the sequence number of the latest ask.
+  const answerRef = useRef<SummaryAnswer | null>(null);
+  useEffect(() => {
+    answerRef.current = answer;
+  }, [answer]);
+```
+
+Pair 1, New:
+
+```
+  // The latest answer, set together with the state and so readable before the next render (the e2e hook below reads it), and the sequence number of the latest ask.
+  const answerRef = useRef<SummaryAnswer | null>(null);
+```
+
+Pair 2, Old:
+
+```
+    if (seq === askSeq.current) setAnswer({ key: summaryInputsKey(inputs), inputs, staged, outcome });
+```
+
+Pair 2, New:
+
+```
+    if (seq === askSeq.current) {
+      answerRef.current = { key: summaryInputsKey(inputs), inputs, staged, outcome };
+      setAnswer(answerRef.current);
+    }
+```
+
+4. **The correction of PB-E2** is in `frontends/shell/e2e/colour.mjs`: one line before the line that makes the folder `spatial-colour-bundle-`. The suite chooses Whole dataset in the open section, as a user would.
+
+```
+  await waitFor("the open section's Whole dataset choice", () => page.evaluate(() => { const r = document.querySelector('input[name="publish-scope"][value="whole"]'); if (r && !r.checked) r.click(); return r?.checked === true; }), (on) => on === true, 20_000);
+```
+
+5. **No assertion of either step changes.** Items 3 and 4 are one commit, and nothing else is in it.
+6. **The prediction,** at the new head: CLASSB′ passes; PB-E2 passes in (i) to (v); the four other suites pass as before.
+7. **What refutes it:** either step red again. The tester then stops, and it goes to the advisor.
+8. **No unit test is added for item 3.** CLASSB′ is red without the change, by the report of item 1, and is its test.
+9. **The runs at the new head:** all six suites again, then the 11 recorded mutations and the closing run of publish.
+10. **For both build gates, by name** (ADV-2026-12-10-25 item 4), beside the items of Amendments 6 and 7: each says whether, after item 3, the dev seam still goes through the same run and the same staged-scope check as the click, and that nothing in a release build reads the reference. The reviewer also says whether CLASSB′ at the new head is a test of item 3. No separate narrow read follows the commit.
+11. **The size:** the ceilings of phase 2 stay as Amendment 4 item 2 has them. What would pass one goes to the advisor before its commit.
+12. **KNOWN-LIMITATIONS, class 3.** The documentation rows of this form name items 5, 8, 42, 58 and 66. The text of item 58 names no dialog; the comment of item 59 does. They are read as 5, 8, 42, 59 and 66. The five pairs for items 5, 8 and 66, and the dated clause for their comments, are items 7 and 8 of the ruling. The worker of the documents reads items 5, 8 and 66 whole, item 42's paragraph on main and item 59, clause by clause, and writes no words of its own.
+13. **The store of the colour run** (the ruling's item 10): the suite removes it itself at its end, by `dropFolders` in `colour.mjs`. The word `kept` in its log is the launcher's, which does not remove it. Nothing of it stands.
+
+The ruling: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-25-g3-the-two-red-steps-are-corrected-and-five-pairs-for-known-limitations.md`.
+
+Read the last amendment first.
+
+### Amendment 9 — 2026-12-10 — the custodian's: outcomes were seen before this was written (the six suites and mutation rows 1, 2, 5, 6, 8, 9, 10 and 11 at 1b9f03c9); class 2, deviation recorded after results, with the reason: the predictions of rows 2 and 9, and the runs still to make (ADV-2026-12-10-29; ADV-2026-12-10-30)
+
+*Written after those runs and before any further run. Nothing above is edited.*
+
+1. **What was seen,** at 1b9f03c98f543c156b047b97f5d0198ed5e341d8. The report: `state/consults/gates/2026-12-10-g3-export-of-a-new-local-folder-phase-2-e2e-suites-and-mutations-at-1b9f03c9-tester-report.md`, sha256 c8b4cfab01b6083227b3a764b4020c45a9c94004476c9fe45e711685c3687bcb.
+   - The six suites are green, each in one run. This is what Amendment 8 item 6 predicted.
+   - Rows 1, 5, 6, 8, 10 and 11 failed at the step each names and at no other.
+   - Rows 2 and 9 differed from their predictions (items 2 and 3). Rows 3, 4 and 7 and the closing run of publish were not run.
+   - The predictions of rows 2 and 9 stand in the headers of `publish.mjs` and `command-bar.mjs` at 1b9f03c9 and in the worker's list of the mutations. No row of this form holds them.
+2. **Row 2, M-APPROVED: the prediction was short by one step.** It named APPROVED′ alone, and CHANGED′ failed too.
+   - The reason: the last assertion of CHANGED′ reads `approval_route` in its own outcome record, so the mutation must fail it. TAKEN′ leaves no record, and OPEN and FILTERED′ assert no route.
+   - The prediction as it now stands: APPROVED′ and CHANGED′ fail, each on that field; OPEN, TAKEN′ and FILTERED′ pass.
+   - The row counts as observed. It is not a VOID and is not run again. The value `shell-dialog` in the records shows that the mutation was in the app: outside one comment, no line of the shell host names it at this head.
+3. **Row 9, M-REVEAL: half of the prediction is refuted at this head.** E-REVEAL failed with the first of its two messages, as predicted. E-SLASH was predicted to fail and passed.
+   - The row counts for E-REVEAL. Why E-SLASH passed is not shown.
+   - By the code, the click that the mutation makes opens the host's Save picker, and the host does not answer until the picker is answered. Either the picker stood while E-SLASH passed, or the click opened no picker. No suite reaches the picker (gap D-2). So the row is run once more, with a watch of the app's own windows (item 6).
+   - Why E-SLASH failed on 2026-10-19 is not looked into, whatever that run shows.
+4. **A departure of the tester.** It ran rows 10, 11 and 2 after row 9 had differed from its prediction. The three rows count as observed. From here on a difference stops the tester at that row, and no later row runs before the advisor's word.
+5. **Rows 3, 4 and 7, step by step, before they are run.** Each is one change in `frontends/shell/src-tauri/src/publish.rs`.
+   - **Row 3, M-TAKEN** (publish): the check for a taken name before the export is removed. The export goes on to the kernel, which refuses the taken name. TAKEN′ fails at its first assertion: the outcome's status is refused, where name-taken is expected. OPEN, APPROVED′, CHANGED′ and FILTERED′ pass.
+   - **Row 4, M-CHANGED** (publish): the comparison of the two digests is skipped. CHANGED′ fails at its first assertion: the outcome's status is success, where summary-changed is expected. OPEN, APPROVED′, TAKEN′ and FILTERED′ pass.
+   - **Row 7, M-PB-E2c** (colour): the summary names no attribute column. PB-E2 fails at (i) alone. Its (ii) to (v) pass, because the section shows the same changed line that the hook returns, and the export composes the summary again by the same changed function, so the digests agree. PB-E1, PB-E5, PB-E3 and PB-E4 pass.
+6. **Row 9 again, once,** under the same patch, applied alone.
+   - **The watch.** Once a second, from the launch to the end of the run, it writes the clock time and the title of every top-level window that belongs to the process of the app this run launched. It reads the title of no window of any other process. It is the tester's own script, kept out of the repository, and its text goes into the report. Nobody clicks in the picker.
+   - **Declared:** E-REVEAL fails with one of its two written messages; E-SLASH passes; the other 13 steps pass; and a window titled `Name the new folder for the export` is on the watch's lines from E-REVEAL's failure to the end of E-SLASH.
+   - **How that is read.** The suite's step lines carry no clock time, so a second script of the tester's writes the time before each line as it comes. The title must be in every sample from the time of E-REVEAL's failure line to that of E-SLASH's line, and in the first sample after it.
+   - **The watch is tried first** on a Save dialog with that title, opened and closed by a process of the tester's own. If it does not show that dialog, row 9 is not run.
+   - Any difference from what is declared, and above all no such window, stops the tester, and it goes to the advisor with the watch's lines.
+   - Afterwards the tester stops the app it launched, and says that no window of that title is left and that no folder was made by it.
+7. **The order:** rows 3, 4 and 7, then row 9 again, then the closing run of publish last, on the committed host and the committed page. The closing run is predicted green in its five steps.
+8. **The rule that shows which host ran.** The custodian's brief made a host row a VOID without a compile line of the shell host. The launcher's log holds 0 bytes, so no run could have met that rule, and it goes. In its place (ADV-2026-12-10-30 items 1 to 5):
+   - **Rows 3, 4 and 7:** the sha256 and the time of the exe, before the launch and after the run. They must differ, and the new time must be after the launch began. If not, the run is a VOID.
+   - **Row 9:** the same. Also, the diff of the whole worktree against 1b9f03c9, saved before its launch, names `frontends/shell/src/publish/PublishPanel.tsx` and no other file. If either does not hold, the run is a VOID.
+   - **The closing run:** the exe before the launch and after the run. Either it is the same file, by sha256 and time, as after row 9, or it was built again, with a time after the closing run's launch began. Anything else is a VOID.
+   - **After the closing run:** the worktree differs from 1b9f03c9 in no file, shown by a command's output, and the exe on disk is named by its sha256 and time. The report says which launch built it from the committed host sources, row 9's or the closing run's.
+   - **A VOID** is run once more. A second VOID goes to the advisor. This holds for all five runs.
+9. **The words,** in the commit that adds the observed lines, after the runs: the three pairs of ADV-2026-12-10-29 item 6. Pair 1 is for `publish.mjs`. Pairs 2 and 3 are for `command-bar.mjs` and go in only if row 9's second run shows all that item 6 declares. If E-REVEAL fails there with its second message, pair 3 goes to the advisor before the commit. The ceilings of phase 2 stay (Amendment 8 item 11).
+10. **For the gates, by name,** beside the items of Amendments 6, 7 and 8. The reviewer says whether, by the code, each of the eleven rows' predictions as it now stands names every step its mutation must fail. Both build gates read this amendment with the tester's reports.
+
+The rulings: `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-29-g3-the-mutations-rows-2-and-9-and-row-9-once-more-with-a-window-watch.md` and `state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-30-g3-the-exe-rule-for-row-9-and-for-the-closing-run.md`.
+
+Read the last amendment first.
+
+### Amendment 10 — 2026-12-10 — the custodian's: outcomes were seen before this was written (the architect's narrow re-read at 58c60087, its finding 7); class 1, post-result amendment: §9 point 8 is read in new words (ADV-2026-12-10-37 item 3)
+
+Written after the outcomes. The architect's narrow re-read at 58c60087 (`state/consults/gates/2026-12-10-g3-export-of-a-new-local-folder-build-gate-architect-narrow-re-read-at-58c60087.md`, gate-log row 1059) found, as its finding 7, that the ADR-024 note's clause on when the grant is minted is untrue on its plain reading, and that the same words stand in §9's posture point 8. The ruling is ADV-2026-12-10-37 (`state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-37-g3-the-words-for-when-the-grant-is-minted-the-forms-point-8-and-a-comment.md`). §9 is not rewritten.
+
+1. **§9 point 8 is read from now on in these words,** byte-copied from the fence of ADV-2026-12-10-37 item 3:
+
+````text
+8. The approval's lifetime: the 600 s pending attempt goes. A 60 s grant takes its place; the export's run mints it after the taken-name check, the pin and the preflight, not at the click.
+````
+
+   - **What it supersedes:** point 8 as filed, line 395 of this file at 71d290c4, sha256 23ac907e2d6842aa4f9146e655e41bef01b2440ad96a44eef816edf1170a3b28 of the line with its LF. Nothing else of §9 changes.
+   - **What it does not say:** that the time between the click and the grant, which has no bound, is accepted. That is the human's, as the architect's effect 4, in the advisor's draft (ADV-2026-12-10-37 items 2 and 8).
+   - **The code and the ADR:** this amendment changes neither. The note's pair (item 2) and the pair in the comment above `EXPORT_GRANT_LIFETIME` in `frontends/shell/src-tauri/src/publish.rs` (item 4) go in one words commit on the piece's branch, after the reviewer's build gate hands back and before the commit of the two crates (item 5). The architect closes finding 7 at that commit (item 6).
+
+Read the last amendment first.
+
+### Amendment 11 — 2026-12-11 — the custodian's: scope addition, class 9, written before any code of this round, under the human's message of 2026-12-11 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-01-and-adv-2026-12-10-42-approved.md`) and ADV-2026-12-11-10
+
+*Written before any code of this round. The round's commits start from 95b5f2b3a7523e45ffbc44fbbaabe6ec8df12620. The words of the rulings are not copied here except the string's; the build takes them from their files. No form gate reads this amendment alone (ADV-2026-12-11-10 item 7).*
+
+1. **Authority.** The human's message of 2026-12-11 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-01-and-adv-2026-12-10-42-approved.md`), approving ADV-2026-12-10-42 (`state/consults/2026-12-10-advisor-draft-adv-2026-12-10-42-for-the-humans-approval-g3-four-things-found-by-both-build-gates-not-the-humans-words.md`) with no word added; the advisor's ruling ADV-2026-12-11-10 (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-10-g3-the-humans-approval-placed-the-sentence-under-whole-dataset-the-pickers-parent-one-amendment-one-read-each.md`), which places it, under the human's delegation of 2026-11-13.
+2. **The sentence under Whole dataset** (the ruling, item 2).
+   - **S-26,** a marked placeholder until the human's sitting: the fence of the ruling's item 2, byte for byte, its line with its LF of sha256 89372b57b91a76437718ecb0988727fde2c1b52297dfc2978278d90a0a3b5a40.
+   - **The shape:** a new constant `WHOLE_FILE_FILTER_SENTENCE` in `frontends/shell/src-tauri/src/publish.rs`, whose name does not contain the older constant's name. `filter_scope_sentence` gives S-26 for the whole file with a filter active, the present sentence for the current view with a filter active, and nothing without a filter. It travels in `filter_scope`. No page code changes, and the digest does not change.
+   - **Declared:** under Whole dataset no sentence shows while no summary is shown; the page's echo stays for Current view alone. The gates say from the code whether an export can start while no summary is shown.
+   - **The host test:** the test that line 1314 names first is replaced by `the_whole_dataset_scope_carries_the_whole_file_filter_sentence_only_with_a_filter_active`, which asserts S-26 with a filter and nothing without one. **M-WF:** the whole-file arm gives nothing. Predicted: that test fails by name at its filter-on assertion.
+   - **The suite:** in `frontends/shell/e2e/publish.mjs` the step FILTERED′ asserts S-26, read from `publish.rs` by its constant as `export-view.mjs` reads the other. Predicted under M-WF: that assertion fails, and every other step passes.
+   - **Words made true in the same commit:** the docs in `publish.rs` and `frontends/shell/src/publish/types.ts` that say the field is null in every other case or that Whole dataset shows no sentence; the step doc of `publish.mjs` and any other comment of the suites that says so; the two places in `frontends/shell/e2e/README.md`.
+   - **Line 1314 is superseded** for its first test name: `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1314` @ 107d4674afddc44fbca4d346511968388e90f48e sha256:11c16406373e622c84c7c68c0ab8f080b0668d0f82b771d72108785d7fc9b0b1. Its second name stands.
+3. **KNOWN-LIMITATIONS item 8 and rows G8 and G16** (the ruling, item 3): the three pairs of its fences, byte for byte, in `KNOWN-LIMITATIONS.md` and `frontends/shell/MANUAL-WALKTHROUGH.md`. Each Old stands once at 95b5f2b3.
+4. **The Save picker's parent** (the ruling, item 4).
+   - In `binding_publish_export` (`frontends/shell/src-tauri/src/commands.rs`) the Save picker gets the plugin's own `set_parent` with the window that called the command, injected by Tauri. No argument the page supplies is added. No dependency, manifest or lockfile changes. If it cannot be built so with the locked versions, nothing is built in its place and it goes back to the human.
+   - **The text pin:** `the_publish_export_save_picker_is_given_the_calling_window_as_its_parent`, in that file's test module, asserts that in the lines above its test module the picker chain of `binding_publish_export` holds `set_parent`. **M-PARENT:** the call removed. Predicted: the pin fails by name.
+   - **Declared gap:** no run of this project shows that the window takes no input while the picker is open. The reviewer reads in the locked versions that a parent given so reaches the system's dialog as its owner. The other two pickers of that file are named, not changed.
+   - **Row G20** after G19 in `frontends/shell/MANUAL-WALKTHROUGH.md`: the fence of the ruling's item 4, byte for byte.
+5. **The banner above the M4 test** in `publish.rs`: the pair of the ruling's item 6 (ADV-2026-12-11-08 item 6).
+6. **The human's items 2 and 3 need no code** (the ruling, item 5). The closing amendment names the three effects and the open time in the human's words, with the message's path.
+7. **The size.** §7 is not edited. The count against its declared ceilings goes into the closing amendment, class 8 if over.
+8. **The order and the reads** (the ruling, items 7 to 9): the worker builds on 95b5f2b3; the tester runs the publish suite once at the final head and once under M-WF, a warm-up build first, which is also the run on the app built without the two crates; then the architect and the reviewer each read once at the final head, a verdict and a row each, and each says in so many words what item 8 of the ruling asks; then the advisor's merge check. The surface is in no release until the human has passed it at a sitting, and it is not in v0.2.
+
+Read the last amendment first.
+
+### Amendment 12 — 2026-12-11 — the custodian's closing amendment, written after round 11's runs and both gates' reads at 1d096648 and 3b53a1b5; all of it but the case with no handle (ADV-2026-12-11-21 item 3)
+
+*Written after the outcomes. References, figures and the quotations the rulings ask for; every figure is counted by script, and every quotation is copied by script. The case with no handle takes its own item in the next amendment, on the human's answer (ADV-2026-12-11-21 items 2 and 3, `state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-21-g3-the-pins-doc-words-stay-the-case-with-no-handle-before-the-human-in-two-drafts-the-pull-request-opened-now-as-a-draft.md`).*
+
+1. **The head and the gates.** The head is 3b53a1b518a77c335199c3743eee6821e6529a46, and it stays the head (ADV-2026-12-11-21 item 1). Pull request 402 is open as a draft (its item 4). Round 11's gates:
+   - at 1d096648: the architect, PASS WITH NOTES, gate-log row 1074, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-gate-at-1d096648-architect.md`; the second reviewer, PASS WITH NOTES, row 1075, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-gate-at-1d096648-second-reviewer.md`; the first reviewer's read stopped on a refusal and has no row, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-gate-at-1d096648-reviewer.md`;
+   - at 3b53a1b5: the reviewer's narrow read, PASS, row 1077, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-narrow-read-at-3b53a1b5-reviewer.md`; the architect's addendum, PASS WITH NOTES, row 1078, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-addendum-at-3b53a1b5-architect.md`.
+2. **Item 5 of ADV-2026-12-11-19** (`state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-19-g3-round-11-the-pins-predicate-four-sets-of-words-one-commit-then-one-read-by-each-gate.md`), its sentence as it stands, verbatim:
+   ```text
+   Amendment 11 item 2's "line 1314" is the line its last bullet pins at 107d4674afddc44fbca4d346511968388e90f48e, sha256 11c16406373e622c84c7c68c0ab8f080b0668d0f82b771d72108785d7fc9b0b1.
+   ```
+3. **M-PARENT-C,** the architect's sentence as it stands in its addendum's finding 1, verbatim:
+   ```text
+   M-PARENT-C (ADV-2026-12-11-19 item 6): observed at 3b53a1b518a77c335199c3743eee6821e6529a46, the pin failed by name, reverted; state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-pin-and-words-worker-report.md, Step 7.
+   ```
+4. **The human's items 2 and 3** (Amendment 11 item 6). No code was built for them. Their words are ADV-2026-12-10-42's items 2 and 3 (`state/consults/2026-12-10-advisor-draft-adv-2026-12-10-42-for-the-humans-approval-g3-four-things-found-by-both-build-gates-not-the-humans-words.md`), approved with no word added by the human's message of 2026-12-11 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-01-and-adv-2026-12-10-42-approved.md`). Copied by script, 985 bytes, sha256 ef7a769f2c9018a3dad6b93cc1fb27f00555962528f59437ff44899236b13ba5, verbatim:
+
+   ```text
+   2. **Three effects that my eleven items did not name. I accept them as part of this change.**
+      - While an export runs, a script in the page can cancel it, for the whole export and no longer for its preparation alone. Cancelling is all that it can do.
+      - A second export of the same dataset, started while one runs, does nothing.
+      - Before any click, a script in the page can read what the summary holds under Details, the grantor and the source hash among them. That is new with the summary command that my item 6 allowed. That a script in the page can call the page's commands is not new (ADR-020).
+
+   3. **The time between my click and the grant.** My click approves the export. The app then prepares the source file, which has no time limit and can take long on a large file. Only after that does it make the grant, which lives 60 seconds. I can cancel during the preparation. I accept this for the merge, and I look at it at my sitting on the large file (walkthrough row G15).
+   ```
+
+5. **The size against §7** (Amendment 11 item 7): **class 8.** §7 is not edited.
+   - **The rule of the count** (a script of the custodian's, read only): product is a code file under frontends/, kernel/, engine/, protocol/ or renderer/ outside tests; test is a `*.test.*` file, a file under `e2e/` or `tests/`, and the lines of a `.rs` file from its `#[cfg(test)]` and `mod tests` pair on; docs, records, manifests and the lockfile are neither.
+   - **The whole piece,** from the merge base 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65 to the head: 50 files (ceiling 40); product +1214 (ceiling 450) and −2097 (ceiling 700); tests +2304 (ceiling 600) and −1975 (ceiling 500). Every ceiling is over. Phase 1's overrun is Amendment 4 item 1, and phase 2's figures are ADV-2026-12-10-10 item 1.
+   - **Round 11 alone,** from 95b5f2b3a7523e45ffbc44fbbaabe6ec8df12620 to the head: 8 files; product +17 and −6; tests +59 and −12.
+6. **The README** (ADV-2026-12-11-15 item 3): round 11 changes `frontends/shell/e2e/README.md` by +2 and −3 lines. The null of the `APPROVED′` text stays, as that item has it.
+7. **The two new tests,** both added in a386b6e391234e5eb0ccf837cd01e06025182fa7: `the_whole_dataset_scope_carries_the_whole_file_filter_sentence_only_with_a_filter_active` in `frontends/shell/src-tauri/src/publish.rs`, and `the_publish_export_save_picker_is_given_the_calling_window_as_its_parent` in `frontends/shell/src-tauri/src/commands.rs`.
+8. **The mutation observations,** by reference: M-WF on the host test and M-PARENT, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-sentence-and-picker-parent-worker-report.md`; the publish suite at 1d096648 and under M-WF, `state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-publish-at-1d096648-and-m-wf-tester-report.md`; M-PARENT-C, item 3 above.
+9. **Amendment 11 item 4's declared gap stands:** no run of this project shows that the window takes no input while the picker is open. The case with no handle (the second reviewer's finding 5 at 1d096648; section 4 of the narrow read at 3b53a1b5) is before the human in two drafts, of which they approve one: `state/consults/2026-12-11-advisor-draft-adv-2026-12-11-22-for-the-humans-approval-g3-the-case-with-no-handle-accepted-for-the-merge-not-the-humans-words.md` and `state/consults/2026-12-11-advisor-draft-adv-2026-12-11-23-for-the-humans-approval-g3-the-export-refused-when-the-picker-cannot-be-tied-to-the-window-not-the-humans-words.md`. Its own item is the next amendment.
+
+Read the last amendment first.
+
+**Amendment 12, its last item,** written after the human approved ADV-2026-12-11-22 by their message of 2026-12-11 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-22-approved.md`), as ADV-2026-12-11-21 item 3 orders:
+
+10. **The case with no handle** (ADV-2026-12-11-21 item 3). The human approved ADV-2026-12-11-22 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-22-approved.md`). By it, items 1 and 2 of that message are accepted for the merge, and nothing is built for them: the case in which the picker comes up tied to no window, the second reviewer's finding 5 at 1d096648 (`state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-gate-at-1d096648-second-reviewer.md`), and the one way the reviewer could not read to the end, section 4 of the narrow read at 3b53a1b5 (`state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-narrow-read-at-3b53a1b5-reviewer.md`). The message's words are the draft's (`state/consults/2026-12-11-advisor-draft-adv-2026-12-11-22-for-the-humans-approval-g3-the-case-with-no-handle-accepted-for-the-merge-not-the-humans-words.md`). Nothing more is read by a gate.
+
+Read the last amendment first.
