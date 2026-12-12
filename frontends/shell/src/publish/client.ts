@@ -5,7 +5,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import { recordNamed } from "../console/recorder";
-import type { ExecuteOutcome, PrepareOutcome, PublishProgressEvent, PublishScopeInput } from "./types";
+import type { ExportOutcome, PublishProgressEvent, PublishScopeInput, SummaryOutcome } from "./types";
 
 /**
  * NEXT-CUT.md P3 item B: recorded name-only, pre-invoke; resolved post-invoke, rethrown unchanged
@@ -19,24 +19,22 @@ import type { ExecuteOutcome, PrepareOutcome, PublishProgressEvent, PublishScope
  */
 
 
-/** `binding_publish_prepare`'s own JS-visible key spelling: Tauri's `#[tauri::command]` macro
+/** `binding_publish_summary`'s own JS-visible key spelling: Tauri's `#[tauri::command]` macro
  * converts snake_case Rust parameter names to camelCase by default (`ArgumentCase::Camel`, the
  * macro's own default, unmodified anywhere in this crate) -- this is NOT the same discipline
  * `skp/client.ts` uses (whose commands take one already-snake_case request struct, unaffected by
- * this conversion since it is a single argument, not per-field). Opens the **native** OS
- * destination picker host-side (`publish.rs`'s own module docs: "the destination never crosses
- * from JS") -- `filter_active` is a disclosed P1 deviation (`CUT-STATE.md`), not this shell's own
- * choice to omit or default.
+ * this conversion since it is a single argument, not per-field). Read-only: no picker, no pin, no grant, no audit
+ * log and no file (`publish.rs`'s `summary`); exactly the four inputs of the flow, and no destination.
  */
-export async function publishPrepare(
+export async function publishSummary(
   datasetHandle: string,
   styleDoc: string,
   scope: PublishScopeInput,
   filterActive: boolean
-): Promise<PrepareOutcome> {
-  const entry = recordNamed("binding-command", "binding_publish_prepare");
+): Promise<SummaryOutcome> {
+  const entry = recordNamed("binding-command", "binding_publish_summary");
   try {
-    const result = await invoke<PrepareOutcome>("binding_publish_prepare", {
+    const result = await invoke<SummaryOutcome>("binding_publish_summary", {
       datasetHandle,
       styleDoc,
       scope,
@@ -53,34 +51,43 @@ export async function publishPrepare(
   }
 }
 
-/** `binding_publish_execute` -- carries the operator's ALREADY-TYPED phrase. **No comparison
- * happens in this function or anywhere else in this file**: the phrase crosses verbatim, whatever
- * it is; the one comparison lives in Rust (`permission::approval::check`, `NEXT-CUT.md`'s binding
- * "Approval: DOM, one comparison, in Rust" rule) and a mismatch comes back as `{status:"refused"}`,
- * never a JS-side short-circuit. */
-export async function publishExecute(attemptId: string, typedPhrase: string): Promise<ExecuteOutcome> {
-  const entry = recordNamed("binding-command", "binding_publish_execute");
+/** `binding_publish_export` -- the four inputs of the flow and the digest of the summary the page shows. It opens
+ * the **native** Save picker host-side, and the picker's accept is the approval (`publish.rs`'s module docs): the
+ * destination never crosses from JS, and no typed value does either. **No comparison happens in this function or
+ * anywhere else in this file**: the digest crosses unchanged, and the host's one comparison decides. */
+export async function publishExport(
+  datasetHandle: string,
+  styleDoc: string,
+  scope: PublishScopeInput,
+  filterActive: boolean,
+  summaryDigest: string
+): Promise<ExportOutcome> {
+  const entry = recordNamed("binding-command", "binding_publish_export");
   try {
-    const result = await invoke<ExecuteOutcome>("binding_publish_execute", { attemptId, typedPhrase });
+    const result = await invoke<ExportOutcome>("binding_publish_export", {
+      datasetHandle,
+      styleDoc,
+      scope,
+      filterActive,
+      summaryDigest,
+    });
     entry.resolveOk();
     return result;
   } catch (e) {
-    // S4 (reviewer gate, action-console P7 fixes): resolveThrew takes no message -- `e` is still
-    // rethrown below unchanged, so the real text is not lost, only kept out of the console
-    // (BindingCommandHandle's own doc comment has where it still goes).
+    // S4: see `publishSummary` above.
     entry.resolveThrew();
     throw e;
   }
 }
 
-/** The `RunningPublishes` lookup key for the "Preparing…" pin phase's own `CancelToken`
- * (RELEASE-0.1 item 10) -- mirrors `frontends/shell/src-tauri/src/publish.rs::prepare_cancel_key`
+/** The `RunningPublishes` lookup key of an export's `CancelToken`, and the `attempt_id` of every progress event it
+ * emits (the pin phase of RELEASE-0.1 item 10 and the publish phases alike) -- mirrors `frontends/shell/src-tauri/src/publish.rs::prepare_cancel_key`
  * EXACTLY (the two copies are pinned equal by `PublishPanel.test.ts` reading that file's own
  * source text, the same discipline `FILTER_SCOPE_SENTENCE` already established, above this file).
  * Computed client-side from `datasetHandle` alone -- a fact this shell already holds before it ever
- * calls `binding_publish_prepare` -- so the panel can register a `subscribePublishProgress`
- * listener AND a `publishCancel` call for the pin phase before the round trip even starts, with
- * **no new Tauri command**: `binding_publish_cancel` already takes an arbitrary lookup string
+ * calls `binding_publish_export` -- so the panel can register a `subscribePublishProgress`
+ * listener AND a `publishCancel` call before the round trip even starts, with
+ * **no new Tauri command**: `binding_publish_cancel` takes an arbitrary lookup string
  * (`publish.rs::prepare_cancel_key`'s own doc comment has the full reasoning for why this needs no
  * host-minted id and no new command). */
 export const PREPARE_CANCEL_KEY_PREFIX = "prepare:";
@@ -89,10 +96,8 @@ export function prepareCancelKey(datasetHandle: string): string {
   return `${PREPARE_CANCEL_KEY_PREFIX}${datasetHandle}`;
 }
 
-/** `binding_publish_cancel` (P2's own addition -- `commands.rs`'s doc comment). `true` iff a
- * running publish for this attempt was found and cancelled; `false` is not an error. Since
- * RELEASE-0.1 item 10, `attemptId` may also be a [`prepareCancelKey`] -- the same command reaches
- * the "Preparing…" pin phase's own token, registered under that key instead of a real attempt id. */
+/** `binding_publish_cancel` (`commands.rs`'s doc comment). `true` iff a running export under this key was found and
+ * cancelled; `false` is not an error. Every export runs under the host-made [`prepareCancelKey`]; no attempt id exists. */
 export async function publishCancel(attemptId: string): Promise<boolean> {
   const entry = recordNamed("binding-command", "binding_publish_cancel");
   try {
@@ -109,48 +114,42 @@ export async function publishCancel(attemptId: string): Promise<boolean> {
 }
 
 /**
- * **DEV-ONLY E2E TEST SEAM.** `binding_publish_prepare_e2e_destination` (`commands.rs`,
+ * **DEV-ONLY E2E TEST SEAM.** `binding_publish_export_e2e_destination` (`commands.rs`,
  * `#[cfg(debug_assertions)]` -- compiled out of a release build entirely, not merely
  * runtime-gated; see that command's own doc comment for the full design note). Mirrors
- * `publishPrepare` exactly except it supplies `destination` directly instead of opening the
- * native OS save dialog, which no CDP-driven E2E suite can reach (`e2e/README.md`'s "Evidence
- * class" paragraph) -- unlike the admission flow's `openPath` (whose picker and downstream call
- * were already two separate commands `AdmissionPanel.tsx` could split apart in JS alone),
- * publish's native picker is fused inside `binding_publish_prepare` itself, so bypassing it needs
- * a host-side seam rather than a JS-only one.
+ * `publishExport` exactly except it supplies `destination` directly instead of opening the
+ * native Save picker, standing in for the picker and the approving click, which no CDP-driven E2E suite can reach
+ * (`e2e/README.md`'s "Evidence class" paragraph).
  *
- * The grant `publish::prepare` mints is still minted **host-side** from this supplied
- * destination, never from a JS-asserted grant (F-5 holds through this seam exactly as it does for
- * the real command). **`e2e/publish.mjs` therefore does not exercise the native picker itself --
- * only the operator's manual walkthrough does.**
+ * Everything after the picked name is the host's one inner function, the export command's too: the taken-name
+ * check, the digest comparison and the withheld answer run as they do for the real command. **`e2e/publish.mjs`
+ * therefore does not exercise the native picker itself -- only the operator's manual walkthrough does.**
  *
  * NEXT-CUT.md P3 item B: recorded exactly like every other binding command here, including in dev
- * sessions where this seam actually runs -- it exists in those sessions (compiled in whenever
- * `debug_assertions` holds), and hiding it from the console would be a display lie, the same
- * standard the rest of this cut holds every other action to.
+ * sessions where this seam actually runs -- hiding it from the console would be a display lie.
  */
-export async function publishPrepareWithDestination(
+export async function publishExportWithDestination(
   datasetHandle: string,
   styleDoc: string,
   scope: PublishScopeInput,
   filterActive: boolean,
+  summaryDigest: string,
   destination: string
-): Promise<PrepareOutcome> {
-  const entry = recordNamed("binding-command", "binding_publish_prepare_e2e_destination");
+): Promise<ExportOutcome> {
+  const entry = recordNamed("binding-command", "binding_publish_export_e2e_destination");
   try {
-    const result = await invoke<PrepareOutcome>("binding_publish_prepare_e2e_destination", {
+    const result = await invoke<ExportOutcome>("binding_publish_export_e2e_destination", {
       datasetHandle,
       styleDoc,
       scope,
       filterActive,
+      summaryDigest,
       destination,
     });
     entry.resolveOk();
     return result;
   } catch (e) {
-    // S4 (reviewer gate, action-console P7 fixes): resolveThrew takes no message -- `e` is still
-    // rethrown below unchanged, so the real text is not lost, only kept out of the console
-    // (BindingCommandHandle's own doc comment has where it still goes).
+    // S4: see `publishSummary` above.
     entry.resolveThrew();
     throw e;
   }
@@ -167,8 +166,7 @@ export const PUBLISH_PROGRESS_EVENT = "publish://progress";
  * so a caller that unsubscribes before that promise settles must not leak a live listener --
  * `cancelled` below covers exactly that race.
  *
- * `attemptId` may be a real minted attempt id (the execute phase) OR a [`prepareCancelKey`] (the
- * "Preparing…" pin phase, RELEASE-0.1 item 10) -- the filter is a plain string match either way.
+ * `attemptId` is the [`prepareCancelKey`] of the export -- the filter is a plain string match.
  * `onPhase`'s two extra arguments are passed ONLY when the event itself carries them (the pin
  * phase's own `bytes_done`/`bytes_total`, non-null); every other phase still calls `onPhase` with
  * one argument, exactly as before this piece.

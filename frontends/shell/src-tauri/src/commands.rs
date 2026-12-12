@@ -24,7 +24,6 @@
 
 use std::sync::{Arc, Mutex};
 
-use spatial_engine::CancelToken;
 use spatial_kernel::permission::GrantSet;
 use spatial_kernel::project::Projects;
 use spatial_kernel::session_history::StepRecorder;
@@ -40,15 +39,14 @@ use tauri::{Emitter, Manager, State};
 // `Manager` trait method, and used to be reached only under `#[cfg(any(debug_assertions, feature
 // = "measure-build"))]` (this import was gated the same way, so a plain release build — which
 // never called it — did not warn on an unused import). RELEASE-0.1 item 3: `Manager::path()` (used
-// by `binding_publish_prepare`'s own resource-directory resolution, below) is now called
+// by `export_inputs`'s own resource-directory resolution, below) is now called
 // UNCONDITIONALLY, in every profile, so the import is unconditional too — removing the gate does
 // not reintroduce an unused-import warning anywhere, because `Manager` is always used now.
 use tauri_plugin_dialog::DialogExt;
 
 use crate::page::Pages;
 use crate::publish::{
-    self, EventProgress, ExecuteOutcome, PendingAttempts, PrepareOutcome, PublishScope,
-    RunningPublishes,
+    self, ExportInputs, ExportOutcome, PublishScope, RunningPublishes, SummaryOutcome,
 };
 use crate::state::{DataPlaneHandle, SessionLog};
 
@@ -402,227 +400,132 @@ pub async fn binding_pick_project_folder(app: tauri::AppHandle) -> Result<Option
 }
 
 // -------------------------------------------------------------------------------------------
-// The publish seam (`NEXT-CUT.md` P1) — binding-local, never SKP; see `crate::publish`'s module
-// docs for the design this pair implements.
+// The publish seam — binding-local, never SKP; see `crate::publish`'s module docs for the design.
 // -------------------------------------------------------------------------------------------
 
-/// Opens the **native** destination picker (the destination never crosses from JS), runs the
-/// predictable ADR-025 checks before any byte is hashed, pins the dataset's content if it is not
-/// already pinned (cancellable and progress-reporting — RELEASE-0.1 item 10, DECISIONS-PENDING
-/// entry 7's ruled pre-fix), mints a grant from host-held facts, and stashes a single-use pending
-/// attempt. Returns plain prompt data plus its `attempt_id`.
-///
-/// `filter_active` is a **disclosed deviation** from `NEXT-CUT.md`'s three-parameter shorthand
-/// (`dataset_handle, style_doc, scope`): composing the filter-scope sentence needs to know whether
-/// the shell's *own* active SQL filter (tracked in JS, `App.tsx`'s `activeFilter` — a piece this
-/// binding-local seam has no other way to see) would have applied, and that is not expressible
-/// inside `scope`'s two ADR-017 §8 shapes without a third shape existing. P3 ("Publish affordance and
-/// scope") is what actually threads the live UI state through this parameter; P1 wires the mechanism
-/// and defaults nothing silently — a caller must pass the fact.
-///
-/// **RELEASE-0.1 item 10's own wiring.** A fresh [`CancelToken`] is minted and registered in
-/// [`RunningPublishes`] under [`publish::prepare_cancel_key`] BEFORE the blocking call starts and
-/// removed unconditionally after, whatever the outcome, written once as
-/// [`publish::with_registered_cancel`]. The execute phase does not share that shape:
-/// `binding_publish_execute` below registers only when the key is absent and removes only the key
-/// it inserted ([`publish::run_exclusive`]). Pin progress crosses as the SAME
-/// [`publish::PUBLISH_PROGRESS_EVENT`] via a [`publish::PublishProgressEvent`] carrying
-/// [`publish::PIN_PHASE_LABEL`] and the bytes-hashed fraction, `attempt_id` set to the prepare key
-/// (no real `attempt_id` exists yet at this point — `publish::prepare_cancel_key`'s own doc
-/// comment), bounded by [`publish::pin_progress_should_emit`] (MF2).
-///
-/// **What "cancellable" does and does not cover here (MF1).** The token's life starts after the
-/// native picker below has settled, because nothing this command can do would close an open OS save
-/// dialog — during that window the picker's own Cancel is the operator's cancel, and it arrives as
-/// [`PrepareOutcome::PickerCancelled`]. The pin phase that follows is the cancellable part, and the
-/// frontend now offers a Cancel button only once its first progress event has proven the token is
-/// registered (`PublishPanel.tsx::cancelControlVisible`).
+/// The inputs the three export-flow commands share. The outer `Err` is an unknown dataset, a command
+/// error; the inner `Err` is the viewer's own refusal, which the caller returns as its outcome's
+/// `Refused` (RELEASE-0.1 item 3: the packaged resource directory first, the dev tree as a fallback).
+fn export_inputs(
+    app: &tauri::AppHandle,
+    host: &SkpHost,
+    dataset_handle: &str,
+    style_doc: String,
+    scope: PublishScope,
+    filter_active: bool,
+) -> Result<Result<ExportInputs, String>, String> {
+    let dataset = host
+        .catalog()
+        .get(dataset_handle)
+        .ok_or_else(|| format!("unknown dataset `{dataset_handle}`"))?;
+    let viewer = publish::bundled_viewer(app.path().resource_dir().ok().as_deref());
+    Ok(viewer.map(|(v, l)| ExportInputs::new(dataset, style_doc, scope, filter_active, v, l)))
+}
+
+/// **Read-only.** Composes what an export would hold and a digest of it; the page passes the digest back
+/// to `binding_publish_export`. Runs on `spawn_blocking`. It mints no grant, stashes no attempt, opens
+/// no picker, pins nothing, opens no audit log and writes no file (H-a; ADR-024's appended note).
 #[tauri::command]
-#[allow(clippy::too_many_arguments)]
-pub async fn binding_publish_prepare(
+pub async fn binding_publish_summary(
     app: tauri::AppHandle,
     host: State<'_, Arc<SkpHost>>,
-    grants: State<'_, Arc<Mutex<GrantSet>>>,
-    attempts: State<'_, Arc<PendingAttempts>>,
-    running: State<'_, Arc<RunningPublishes>>,
     dataset_handle: String,
     style_doc: String,
     scope: PublishScope,
     filter_active: bool,
-) -> Result<PrepareOutcome, String> {
-    let dataset = host
-        .catalog()
-        .get(&dataset_handle)
-        .ok_or_else(|| format!("unknown dataset `{dataset_handle}`"))?;
-    let dataset_name = publish::dataset_name_for(&dataset);
+) -> Result<SummaryOutcome, String> {
+    let inputs = match export_inputs(
+        &app,
+        &host,
+        &dataset_handle,
+        style_doc,
+        scope,
+        filter_active,
+    )? {
+        Ok(inputs) => inputs,
+        Err(message) => return Ok(SummaryOutcome::Refused { message }),
+    };
+    tokio::task::spawn_blocking(move || publish::summary(&inputs))
+        .await
+        .map_err(|e| format!("binding_publish_summary panicked: {e}"))
+}
 
-    let default_name = dataset_name.clone();
+/// Opens the **native** Save picker on the host, given the calling window as its parent (no destination or path crosses from JS; if a handle of the window cannot be had, as when the window has closed during this call, the plugin's `set_parent` keeps no parent and says nothing, and the picker opens unowned) and passes its
+/// answer, and only that, to `publish::run_export`, where every later step lives: the taken-name
+/// pre-check, the digest comparison, the pin, the grant minted for exactly the picked destination, and
+/// the boundary with the picker's approval. The accept of the picker is the approval; nothing is
+/// remembered between the summary and this call. Every progress event carries the host-made
+/// `publish::prepare_cancel_key`, which the page's Cancel passes to `binding_publish_cancel`.
+///
+/// `filter_active` is carried as the summary command carries it: the filter-scope sentence and the
+/// digest depend on it, and the shell's own SQL filter is tracked in JS only.
+///
+/// The current page's number is taken first, before the inputs and the picker, and `run_export` gets a
+/// check of it and the one fixed session-log line it may write (G3 Amendment 13; ADV-2026-12-12-02).
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+pub async fn binding_publish_export(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+    host: State<'_, Arc<SkpHost>>,
+    grants: State<'_, Arc<Mutex<GrantSet>>>,
+    running: State<'_, Arc<RunningPublishes>>,
+    pages: State<'_, Arc<Pages>>,
+    dataset_handle: String,
+    style_doc: String,
+    scope: PublishScope,
+    filter_active: bool,
+    summary_digest: String,
+) -> Result<ExportOutcome, String> {
+    let page = pages.current_page();
+    let inputs = match export_inputs(
+        &app,
+        &host,
+        &dataset_handle,
+        style_doc,
+        scope,
+        filter_active,
+    )? {
+        Ok(inputs) => inputs,
+        Err(message) => return Ok(ExportOutcome::Refused { message }),
+    };
     let (tx, rx) = tokio::sync::oneshot::channel();
     app.dialog()
         .file()
-        .set_file_name(&default_name)
+        .set_file_name(&inputs.dataset_name)
+        .set_title(publish::EXPORT_PICKER_TITLE)
+        .set_parent(&window)
         .save_file(move |picked| {
             let _ = tx.send(picked);
         });
     let picked = rx
         .await
-        .map_err(|e| format!("destination picker channel closed: {e}"))?;
-    let Some(destination) = picked.and_then(|p| p.into_path().ok()) else {
-        return Ok(PrepareOutcome::PickerCancelled);
-    };
-
-    // RELEASE-0.1 item 3: the packaged resource directory first, the dev-tree checkout path as a
-    // fallback — `resolve_viewer_dir`'s own doc comment has the order and why an `AppHandle`
-    // itself never crosses into `publish.rs`. `.ok()` rather than `?`: a `resource_dir()` failure
-    // is not this command's own error — it just means `bundled_viewer` gets `None` and tries the
-    // dev-tree path only.
-    let (viewer, viewer_license) =
-        match publish::bundled_viewer(app.path().resource_dir().ok().as_deref()) {
-            Ok(v) => v,
-            Err(message) => return Ok(PrepareOutcome::Refused { message }),
-        };
-
-    let started_at = spatial_kernel::permission::audit::rfc3339_utc_now();
-    let grants = grants.inner().clone();
-    let attempts = attempts.inner().clone();
-    let running = running.inner().clone();
-
-    let prepare_key = publish::prepare_cancel_key(&dataset_handle);
-    let progress_app = app.clone();
-    let progress_key = prepare_key.clone();
-    // MF2 (this batch's reviewer gate): `content_hash_observed` calls its sink once per 1 MiB read,
-    // so an ungated emitter put one Tauri event on the webview per MiB — thousands of them, each a
-    // `setState` and a render, at `docs/07`'s own 5 GB scale. `pin_progress_should_emit` bounds
-    // that to one event per 64 MiB read plus two that always cross: the FIRST observation (so the
-    // panel's Cancel control — gated on a pin-phase event having arrived, `cancelControlVisible` —
-    // is up after the first chunk rather than after 64 MiB) and the final one (so the readout ends
-    // at `total / total`, and exactly once even if the source grew past the total read at open
-    // time). `last_emitted` is this closure's own state, `0` until something has crossed, which is
-    // why it is `FnMut` and why the first-observation rule can read it (see that function's own doc
-    // comment — a bound, not a claim about what the events cost).
-    let mut last_emitted = 0u64;
-    let mut on_pin_progress = move |bytes_done: u64, bytes_total: u64| {
-        if !publish::pin_progress_should_emit(bytes_done, bytes_total, last_emitted) {
-            return;
-        }
-        last_emitted = bytes_done;
-        // Best-effort, same posture `binding_publish_execute`'s own progress sink takes: an
-        // instrument stream, never a side effect the pin's own success/cancellation depends on.
-        let _ = progress_app.emit(
-            publish::PUBLISH_PROGRESS_EVENT,
-            publish::PublishProgressEvent {
-                attempt_id: progress_key.clone(),
-                phase: publish::PIN_PHASE_LABEL,
-                bytes_done: Some(bytes_done),
-                bytes_total: Some(bytes_total),
-            },
-        );
-    };
-
-    // RELEASE-0.1 item 10: the token is registered BEFORE the blocking call and removed
-    // unconditionally after — whether prepare refused, cancelled, produced a prompt, or the blocking
-    // task itself panicked. `publish::with_registered_cancel` is that sequence, written once and
-    // unit-tested (M4, this batch's reviewer gate: the removal had no test, since this command needs
-    // a live Tauri app to reach).
-    //
-    // **The registration happens AFTER the native picker above, deliberately** (MF1): a
-    // `#[tauri::command]` cannot dismiss an open OS save dialog, so registering a token earlier would
-    // buy nothing an operator could use — the picker's own Cancel button is the affordance during
-    // that window (`PrepareOutcome::PickerCancelled`). What was wrong before this batch was the
-    // FRONTEND offering a Cancel across the picker window regardless; it now renders one only once
-    // the first pin-phase progress event proves this token is registered
-    // (`PublishPanel.tsx::cancelControlVisible`).
-    //
-    // Real IO/CPU (a whole-file hash, when the pin is not already taken) — `spawn_blocking`, never
-    // the async runtime's own worker thread, the same discipline `open_dataset`/`viewport_query`
-    // already apply above.
-    let result = publish::with_registered_cancel(&running, &prepare_key, |cancel| async move {
-        tokio::task::spawn_blocking(move || {
-            publish::prepare_with_progress(
-                &grants,
-                &attempts,
-                dataset,
-                dataset_name,
-                style_doc,
-                scope,
-                filter_active,
-                viewer,
-                viewer_license,
-                destination,
-                started_at,
-                &cancel,
-                Some(&mut on_pin_progress),
-            )
-        })
-        .await
-    })
-    .await;
-
-    result.map_err(|e| format!("binding_publish_prepare panicked: {e}"))
-}
-
-/// Takes the pending attempt (single-use), opens a fresh audit log for it alone (F-9), and runs it
-/// through the permission boundary with a `ShellApproval` carrying `typed_phrase`. Runs on
-/// `spawn_blocking`: real IO, exactly the class of work `docs/01` principle 7 requires stay off the
-/// async runtime's own worker thread.
-///
-/// **P2's progress + cancel wiring** (`NEXT-CUT.md` item 3 — P1 left this at `None` progress on a
-/// token nothing outside the call could reach, `publish.rs`'s own module docs). A fresh
-/// [`CancelToken`] is minted by [`publish::run_exclusive`] and registered in [`RunningPublishes`]
-/// BEFORE the blocking call starts (so `binding_publish_cancel` can reach it for the whole run) and
-/// removed after it, by the call that inserted it and by no other. If a call under this `attempt_id`
-/// is already running, nothing is registered, replaced or removed and the answer is
-/// [`ExecuteOutcome::UnknownAttempt`] — the attempt is single-use, so a second execute can only end
-/// there. Progress crosses as [`publish::PUBLISH_PROGRESS_EVENT`] via [`EventProgress`], phases
-/// only (no percentage/ETA).
-#[tauri::command]
-pub async fn binding_publish_execute(
-    app: tauri::AppHandle,
-    grants: State<'_, Arc<Mutex<GrantSet>>>,
-    attempts: State<'_, Arc<PendingAttempts>>,
-    running: State<'_, Arc<RunningPublishes>>,
-    attempt_id: String,
-    typed_phrase: String,
-) -> Result<ExecuteOutcome, String> {
-    let grants = grants.inner().clone();
-    let attempts = attempts.inner().clone();
-    let running = running.inner().clone();
-
-    let progress_app = app.clone();
-    let progress = EventProgress::new(attempt_id.clone(), move |event| {
-        // Best-effort: this is an instrument stream (module docs, "phases only"), never a side
-        // effect the publish's own success/refusal depends on — a webview with no listener attached
-        // yet must not fail or stall the operation itself.
-        let _ = progress_app.emit(publish::PUBLISH_PROGRESS_EVENT, event);
-    });
-
-    let exec_attempt_id = attempt_id.clone();
-    let result = publish::run_exclusive(&running, &attempt_id, |cancel: CancelToken| async move {
-        tokio::task::spawn_blocking(move || {
-            publish::execute_with_progress(
-                &grants,
-                &attempts,
-                &exec_attempt_id,
-                &typed_phrase,
-                &cancel,
-                Some(&progress),
-            )
-        })
-        .await
-    })
-    .await;
-
-    // `None`: this id is already running under another call, which keeps its own token.
-    match result {
-        None => Ok(ExecuteOutcome::UnknownAttempt),
-        Some(joined) => joined.map_err(|e| format!("binding_publish_execute panicked: {e}")),
-    }
+        .map_err(|e| format!("destination picker channel closed: {e}"))?
+        .and_then(|p| p.into_path().ok());
+    let key = publish::prepare_cancel_key(&dataset_handle);
+    let (grants, running) = (grants.inner().clone(), running.inner().clone());
+    let (pages, log_app) = (pages.inner().clone(), app.clone());
+    publish::run_export(
+        running,
+        grants,
+        key,
+        inputs,
+        summary_digest,
+        picked,
+        move || pages.current_page() == page,
+        move |level, message| crate::log_fixed_line(&log_app, level, message),
+        move |event| {
+            // Best-effort: an instrument stream, never a side effect the export's own outcome depends on.
+            let _ = app.emit(publish::PUBLISH_PROGRESS_EVENT, event);
+        },
+    )
+    .await
 }
 
 /// The Cancel-publish control's own seam (`NEXT-CUT.md` P2 item 3: "wires to the CancelToken seam
 /// if present; if absent host-side, add the minimal token" — P1 left none; this piece adds it,
-/// [`RunningPublishes`]). `true` iff a running publish for this `attempt_id` was found and
-/// cancelled; `false` is not an error (already finished, or an id this registry never held —
+/// [`RunningPublishes`]). `true` iff a running publish for this `attempt_id` (the key the page computes for a dataset, `prepare_cancel_key`: no attempt is minted) was found and
+/// cancelled; `false` is not an error (already finished, or a key this registry never held —
 /// `RunningPublishes::cancel`'s own doc comment).
 #[tauri::command]
 pub fn binding_publish_cancel(
@@ -633,31 +536,17 @@ pub fn binding_publish_cancel(
 }
 
 // -------------------------------------------------------------------------------------------
-// E2E TEST SEAM (`NEXT-CUT.md` P4, `frontends/shell/e2e/publish.mjs`) — dev builds only,
-// compiled out of a release build entirely, not merely runtime-gated.
+// E2E TEST SEAM (`frontends/shell/e2e/publish.mjs`) — dev builds only, compiled out of a release build
+// entirely, not merely runtime-gated.
 // -------------------------------------------------------------------------------------------
 
-/// **Bypasses EXACTLY the native destination picker [`binding_publish_prepare`] opens above,
-/// nothing else** — the same "bypass exactly the native dialog" discipline `openPath`
-/// (`e2e-test-surface.ts`) already establishes for `binding_pick_file`/`admitPath`. WebView2's own
-/// save-dialog chrome has no CDP-reachable automation path at all (`e2e/README.md`'s "Evidence
-/// class" paragraph), so unlike admission — where the picker and the downstream call were already
-/// two separate commands an E2E hook could split apart in JS alone — publish's picker is fused
-/// inside [`binding_publish_prepare`] itself, and there is no way to reach
-/// [`publish::prepare_with_progress`] from JS without a new host-side seam.
-///
-/// This command supplies `destination` directly and otherwise calls the **identical**
-/// [`publish::prepare_with_progress`] the real command calls (SF1, this batch's reviewer gate: this
-/// sentence used to name `publish::prepare`, which neither command has called since RELEASE-0.1
-/// item 10 — a stale link, and a false claim about which code the E2E seam shares) — same
-/// `preflight`, same ADR-025 ordering, same grant minted **host-side**
-/// from this supplied path (never from a JS-asserted grant; F-5's "the requester never mints the
-/// grant" holds exactly as it does for the real command — see `docs/adr/ADR-024-…md`'s own
-/// Decision section for why the test seam does not weaken that property, only which *fact source*
-/// supplied the destination), same single-use pending-attempt stash. **An E2E run through this
-/// seam therefore does not exercise the native picker itself — only the operator's manual
-/// walkthrough does** (`frontends/shell/e2e/publish.mjs`'s own top comment says so again, for a
-/// reader who only ever sees the test file).
+/// **Stands in for both the native Save picker and the approving click, and nothing else.** WebView2's
+/// own save-dialog chrome has no CDP-reachable automation path (`e2e/README.md`'s "Evidence class"
+/// paragraph), so this takes `destination` as the picker's answer and passes it, as
+/// `Some(PathBuf)`, to the **identical** `publish::run_export` the real command calls: every later step
+/// runs there, so the seam cannot skip the taken-name pre-check, the digest comparison or the withheld
+/// answer (§8 item 4), and the grant is still minted host-side from that destination (F-5). **An E2E
+/// run through this seam does not exercise the native picker** — only the operator's walkthrough does.
 ///
 /// **Compiled out of a release build, not merely runtime-gated**: `#[cfg(debug_assertions)]` here
 /// AND on this command's own entry in `lib.rs`'s `generate_handler!` list means `tauri build`'s
@@ -692,62 +581,49 @@ pub fn binding_publish_cancel(
 #[cfg(debug_assertions)]
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub async fn binding_publish_prepare_e2e_destination(
+pub async fn binding_publish_export_e2e_destination(
     app: tauri::AppHandle,
     host: State<'_, Arc<SkpHost>>,
     grants: State<'_, Arc<Mutex<GrantSet>>>,
-    attempts: State<'_, Arc<PendingAttempts>>,
+    running: State<'_, Arc<RunningPublishes>>,
+    pages: State<'_, Arc<Pages>>,
     dataset_handle: String,
     style_doc: String,
     scope: PublishScope,
     filter_active: bool,
+    summary_digest: String,
     destination: String,
-) -> Result<PrepareOutcome, String> {
-    let dataset = host
-        .catalog()
-        .get(&dataset_handle)
-        .ok_or_else(|| format!("unknown dataset `{dataset_handle}`"))?;
-    let dataset_name = publish::dataset_name_for(&dataset);
-
-    // Same resolution order as the real `binding_publish_prepare`, above.
-    let (viewer, viewer_license) =
-        match publish::bundled_viewer(app.path().resource_dir().ok().as_deref()) {
-            Ok(v) => v,
-            Err(message) => return Ok(PrepareOutcome::Refused { message }),
-        };
-
-    let started_at = spatial_kernel::permission::audit::rfc3339_utc_now();
-    let grants = grants.inner().clone();
-    let attempts = attempts.inner().clone();
-    // Same ordering, same `spawn_blocking` discipline as the real `binding_publish_prepare` above
-    // — this seam calls `prepare_with_progress` (the identical function that command now calls),
-    // so it must not diverge on the one precondition that command satisfies: the ADR-025 checks
-    // run before the pin. The cancel token here is a throwaway nothing outside this call can reach
-    // (RELEASE-0.1 item 10 wires a real, `RunningPublishes`-registered one only for the real
-    // command above — this dev-only seam has no manual-walkthrough row that exercises a
-    // prepare-phase cancel, so a second registration is not added here). Since it also passes `None`
-    // for the pin-progress sink, no phase event ever reaches the panel through this path, so the
-    // panel renders no Cancel button on it at all (MF1) — before that fix it rendered one that could
-    // not cancel anything, since nothing is registered under this call's key.
-    tokio::task::spawn_blocking(move || {
-        publish::prepare_with_progress(
-            &grants,
-            &attempts,
-            dataset,
-            dataset_name,
-            style_doc,
-            scope,
-            filter_active,
-            viewer,
-            viewer_license,
-            std::path::PathBuf::from(destination),
-            started_at,
-            &CancelToken::new(),
-            None,
-        )
-    })
+) -> Result<ExportOutcome, String> {
+    let page = pages.current_page();
+    let inputs = match export_inputs(
+        &app,
+        &host,
+        &dataset_handle,
+        style_doc,
+        scope,
+        filter_active,
+    )? {
+        Ok(inputs) => inputs,
+        Err(message) => return Ok(ExportOutcome::Refused { message }),
+    };
+    let key = publish::prepare_cancel_key(&dataset_handle);
+    let (grants, running) = (grants.inner().clone(), running.inner().clone());
+    let picked = Some(std::path::PathBuf::from(destination));
+    let (pages, log_app) = (pages.inner().clone(), app.clone());
+    publish::run_export(
+        running,
+        grants,
+        key,
+        inputs,
+        summary_digest,
+        picked,
+        move || pages.current_page() == page,
+        move |level, message| crate::log_fixed_line(&log_app, level, message),
+        move |event| {
+            let _ = app.emit(publish::PUBLISH_PROGRESS_EVENT, event);
+        },
+    )
     .await
-    .map_err(|e| format!("binding_publish_prepare_e2e_destination panicked: {e}"))
 }
 
 // -------------------------------------------------------------------------------------------
@@ -858,6 +734,36 @@ mod tests {
         let expected = format!("lv{r}{r}{r}{r}\\nend msg{r}{r}{r}{r}\\ntok.{REDACTED}\n");
         assert_eq!(after_stamp(lines[0]), expected);
         assert_eq!(after_stamp(lines[1]), "info a plain line, as before\n");
+    }
+
+    /// A line-oriented text scan of this file's lines above its test module, as K-4 below: from the line that opens `binding_publish_export` to the next line that starts with `pub `, at least one line that does not start with `//` holds `.set_parent(`. It shows that the call is written. It does not show that the argument is the calling window, nor that the dialog gets an owner. The call's text inside a `/* */` block, in a string literal, or in a comment that follows code on its line still meets it.
+    /// RECORDED MUTATION M-PARENT: the set_parent call removed. Predicted: this test fails by name.
+    /// RECORDED MUTATION M-PARENT-C: the set_parent call commented out with `//`. Predicted: this test fails by name.
+    #[test]
+    fn the_publish_export_save_picker_is_given_the_calling_window_as_its_parent() {
+        let text = include_str!("commands.rs");
+        let lines: Vec<&str> = text.lines().collect();
+        let tests_at = lines
+            .windows(2)
+            .position(|w| w[0].trim() == "#[cfg(test)]" && w[1].trim() == "mod tests {")
+            .expect("commands.rs has no `#[cfg(test)]` and `mod tests {` pair");
+        let product = &lines[..tests_at];
+        let start = product
+            .iter()
+            .position(|l| l.starts_with("pub async fn binding_publish_export("))
+            .expect("commands.rs no longer defines binding_publish_export");
+        let end = start
+            + 1
+            + product[start + 1..]
+                .iter()
+                .position(|l| l.starts_with("pub "))
+                .unwrap_or(product.len() - start - 1);
+        assert!(
+            product[start..end]
+                .iter()
+                .any(|l| !l.trim_start().starts_with("//") && l.contains(".set_parent(")),
+            "binding_publish_export's body no longer calls .set_parent( on the Save picker"
+        );
     }
 
     /// K-4: a presence scan of this file, after `tests/sole_caller_scan.rs`. It reads

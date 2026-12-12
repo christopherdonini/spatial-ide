@@ -65,8 +65,8 @@ describe("formatPublishRefusal", () => {
 
   /**
    * Messages this seam carries that the kernel never produced keep the pre-existing label and are
-   * passed through untouched — `PublishPanel`'s unknown-attempt sentence and
-   * `settlePrepareOutcome`'s IPC-rejection string among them.
+   * passed through untouched — `PublishPanel`'s no-settled-view sentence and
+   * `settleExportOutcome`'s IPC-rejection string among them.
    *
    * Mutation: drop the `head` shape test so any `"x: y"` message is split. Expected failure: "a
    * message with no typed code keeps the fixed label and is passed through untouched" fails on the
@@ -79,14 +79,12 @@ describe("formatPublishRefusal", () => {
     expect(f.message).toBe(plain);
     expect(f.fields).toEqual([]);
 
-    // The real unknown-attempt string `PublishPanel.tsx` builds, which has no code and must not be
-    // mangled by the parser.
-    const unknownAttempt =
-      "this publish attempt is no longer known to the host (already used, expired, or never " +
-      "issued) — start over";
-    expect(formatPublishRefusal(unknownAttempt)).toEqual({
+    // The real no-settled-view string `PublishPanel.tsx` builds (`NO_VIEW_YET_MESSAGE`), which has no
+    // code and must not be mangled by the parser.
+    const noView = "no settled view yet -- pan or zoom the canvas once first";
+    expect(formatPublishRefusal(noView)).toEqual({
       code: "publish-refused",
-      message: unknownAttempt,
+      message: noView,
       fields: [],
     });
   });

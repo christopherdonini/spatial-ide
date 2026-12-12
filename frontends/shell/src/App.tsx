@@ -1310,7 +1310,7 @@ export default function App() {
   const askRef = useRef<{ answer: (go: boolean) => void; runs: readonly ExportRun[] } | null>(null);
   const [asking, setAsking] = useState(false);
   /**
-   * The late-cancel statements' outcomes, one for each run decided to have one (an execute the choice was made for that ended in a bundle), in the order they were decided. They stand until the next `confirmOpen` call or the next export report, and have no timer.
+   * The late-cancel statements' outcomes, one for each run decided to have one (an export the choice was made for that ended in a bundle), in the order they were decided. They stand until the next `confirmOpen` call or the next export report, and have no timer.
    * A run marked at an earlier choice that ends in a bundle while a later ask stands shows its statement, and an export report during that ask ends the statements shown before the next choice; that bundle needs the earlier cancel to land after the kernel's last cancel check, a window OpenDuringExportAsk.tsx's constants comment names as shorter than one request round trip.
    */
   const [lateCancel, setLateCancel] = useState<readonly FinishedOutcome[]>([]);
@@ -2188,7 +2188,7 @@ export default function App() {
   }
 
   /**
-   * The export's scope (section 2.5): resolved when a prepare starts, compared when the execute is sent. Both read the workspace as it is then, through the ref. The
+   * The export's scope (section 2.5): resolved with each summary the panel asks for, compared at the Export click, before the export is sent. Both read the workspace as it is then, through the ref. The
    * selection is not part of it (`selection: false`; ADR-024's scope is the whole file or the current view, and section 8 item 9 keeps the selection out of an export).
    */
   function stageExportScope(): ResolvedScope | null {

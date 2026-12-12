@@ -928,3 +928,7 @@ Nothing above is edited.
 3. **Next:** R2, the human's publish through the native dialog with that installer, on Monday 2026-10-26, after #244's click (F7's §2.3); then the click.
 
 Nothing above is edited.
+
+## Amendment 14 — 2026-12-12 — superseded pins: tests removed by G3 (PR 402), under ADV-2026-12-12-01 item 1
+
+- `governance/forms/kernel/BUNDLE-REDACTION-SCAN-PREREGISTRATION.md:222` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:450eac289d1fcad9f04e1ca425e696628524fa366c3767f75c2ff49204ea8525 — superseded: the test this line claims is removed by G3 (PR 402).

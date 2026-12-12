@@ -318,7 +318,7 @@ fn publish_refuses_a_set_aside_open_as_session_tier() {
     let req = publish_request(&ds, &v, destination.clone());
     match publish::preflight_pinless(&req) {
         Err(e) => assert_eq!(e.code(), "publish.session_identity_not_publishable", "{e}"),
-        Ok(()) => panic!("preflight_pinless admitted a set-aside open"),
+        Ok(_) => panic!("preflight_pinless admitted a set-aside open"),
     }
     assert!(ds.content_pin().is_none(), "no pin was taken");
     assert!(!destination.exists(), "nothing is created");

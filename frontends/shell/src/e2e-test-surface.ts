@@ -31,7 +31,7 @@ import type { ResidentCounts } from "./canvas/WorkingCanvas";
 import type { TileGridLevel } from "./canvas/tileGridConstants";
 import { isInstrumentedBuild } from "./isInstrumentedBuild";
 import type { ResidencyStepResult } from "./instrument/residencyInstrument";
-import type { ExecuteOutcome, PrepareOutcome } from "./publish/types";
+import type { ExportOutcome, SummaryOutcome } from "./publish/types";
 import type { ResidencyArm, SetResidencyArmResult } from "./residency/residencyArm";
 import type { SetResidencyTileSizeLevelResult } from "./residency/residencyTileSizeLevel";
 import type { CrsCatalogEntry } from "./skp/crsCatalog";
@@ -136,43 +136,25 @@ export interface E2eTestSurface {
    * admitted (mirrors `capturePixels`, which only exists once `WorkingCanvas` mounts). Resolves to
    * `applyFilter`'s own `ApplyFilterOutcome` -- see `FilterQueryOutcome`'s own doc comment. */
   queryWithFilter?: (predicate: string) => Promise<FilterQueryOutcome>;
-  /** Drives `PublishPanel.tsx`'s own `runPrepare` -- the SAME function the real "Publish…" button
-   * calls (`NEXT-CUT.md` P3 item 1: "export it via the established registerE2eHook pattern NOW as
-   * publishPrepare/publishExecute hooks, dev-only"). `scope` overrides the panel's own currently
-   * selected radio choice when given; omitted uses whatever is selected. Registered only once a
-   * dataset is admitted and `PublishPanel` is mounted, mirroring `queryWithFilter`. P4 (this cut's
-   * evidence phase) is expected to be the first real driver of this hook -- P2/P3's own job is only
-   * to expose the seam, per the piece text. */
-  publishPrepare?: (scope?: "whole" | "current") => Promise<PrepareOutcome>;
-  /** Drives the SAME `client.ts::publishExecute` function `PublishDialog`'s own Submit button
-   * calls (`execute={publishExecute}`, `PublishPanel.tsx`), against the current attempt
-   * (`attemptIdRef.current`, kept in sync with `PublishPanelState`). **Registered dataset-scoped
-   * in `PublishPanel.tsx`, alongside `publishPrepare`/`publishPrepareWithDestination` -- NOT
-   * inside `PublishDialog.tsx`, and this is a real fix, not a stylistic choice**:
-   * `PublishDialog` only mounts when this panel's own `expanded` disclosure is ALSO open, which
-   * `e2e/publish.mjs`'s headless flow (drives every publish hook without ever clicking the
-   * disclosure toggle) never triggers -- an earlier version registered this hook inside
-   * `PublishDialog` and the hook could never be reached by that suite, a real finding from running
-   * it. `{status:"unknown-attempt"}` when called with no attempt currently pending, mirroring what
-   * the host itself returns for an unknown `attempt_id`. */
-  publishExecute?: (typedPhrase: string) => Promise<ExecuteOutcome>;
-  /** **DEV-ONLY E2E TEST SEAM** (`NEXT-CUT.md` P4). Drives `PublishPanel.tsx`'s own
-   * `runPrepareWithDestination` -- the SAME `publish::prepare` code path `publishPrepare` above
-   * drives, except it supplies `destination` directly instead of letting the native OS save
-   * dialog answer it. WebView2's save-dialog chrome has no CDP-reachable automation path at all
-   * (unlike `openPath`'s picker, which is a *separate* Tauri command JS can simply not call), so
-   * this hook exists precisely because `publishPrepare` alone leaves no way for `e2e/publish.mjs`
-   * to reach anything past the picker. Backed by `binding_publish_prepare_e2e_destination`
-   * (`commands.rs`, `#[cfg(debug_assertions)]`) -- compiled out of a release build entirely, and
-   * the grant it produces is still minted host-side from the supplied destination, never from a
-   * JS-asserted grant. **An E2E run through this hook therefore does not exercise the native
-   * picker -- only the operator's manual walkthrough does.** `scope` defaults to whatever
-   * `PublishPanel`'s own radio choice currently is, mirroring `publishPrepare`'s own override
-   * parameter. */
-  publishPrepareWithDestination?: (
+  /** Drives `PublishPanel.tsx`'s own `askSummary` -- the SAME function the panel's effects call to take the host's summary
+   * (`publishSummary`, `binding_publish_summary`): read-only, and never a run reported to `onExportRunning`. It stages the scope with the
+   * summary, as the panel does. `scope` overrides the panel's own currently selected radio choice when given. Registered only once a
+   * dataset is admitted and `PublishPanel` is mounted, mirroring `queryWithFilter`, and for as long as the panel is, whether or not
+   * its disclosure is open. Its answer carries `summary_digest`, which a driver keeps for the next hook. */
+  publishSummary?: (scope?: "whole" | "current") => Promise<SummaryOutcome>;
+  /** **DEV-ONLY E2E TEST SEAM.** Drives `PublishPanel.tsx`'s own `runExportWithDestination` -- the SAME run the Export click starts,
+   * except it supplies `destination` directly instead of letting the native Save picker answer it, and `summaryDigest` is the digest
+   * the driver gives (so a driver can keep the digest of a summary, change the style, and call this: the hook sends the page's CURRENT
+   * inputs with the digest it is given). WebView2's save-dialog chrome has no CDP-reachable automation path at all, so
+   * `e2e/publish.mjs` has no way past the picker without this seam. Backed by `binding_publish_export_e2e_destination`
+   * (`commands.rs`, `#[cfg(debug_assertions)]`) -- compiled out of a release build entirely; the grant it produces is still minted
+   * host-side from the supplied destination. **An E2E run through this hook does not exercise the native picker -- only the
+   * operator's manual walkthrough does.** `scope` defaults to whatever `PublishPanel`'s own radio choice currently is. */
+  publishExportWithDestination?: (
     destination: string,
+    summaryDigest: string,
     scope?: "whole" | "current"
-  ) => Promise<PrepareOutcome>;
+  ) => Promise<ExportOutcome>;
   /** **DEV-ONLY E2E TEST SEAM** (B2 piece 1c, `B2-1C-SAVE-AND-REOPEN-PREREGISTRATION.md` Amendment 14).
    * Supplies one folder, in place of the native folder picker's answer, to the save that App's own
    * `handleSaveProject` runs: the SAME function the Save control and the command bar's entry call. It

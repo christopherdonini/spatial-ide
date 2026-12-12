@@ -728,3 +728,7 @@ Budget overrun, §7 not edited. *Written by the custodian after the build's resu
 4. **Effect:** Part S is §9's Operator gate. Its result log is unfilled, so no recorded run is affected. §9 is otherwise unchanged, and no claim of this form changes.
 5. **Generation:** the node `geometry-types-beyond-polygons` is done. Its generation goes from 7 to 8 in the piece's done commit on main.
 6. Nothing above is edited.
+
+### Amendment 8 — 2026-12-12 — superseded pins: tests removed by G3 (PR 402), under ADV-2026-12-12-01 item 1
+
+- `governance/forms/engine/MULTIPOLYGON-MP1-PREREGISTRATION.md:329` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:c80bab8c5f95c0989c3f92167219f6d5d7a50ed1421149140aa8d2d877656e18 — superseded: the test this line claims is removed by G3 (PR 402).

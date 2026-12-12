@@ -12,14 +12,14 @@ vi.mock("@tauri-apps/api/event", () => ({ listen: listenMock }));
 import { consoleRecorder, isBindingCommandEntry } from "../console/recorder";
 import {
   publishCancel,
-  publishExecute,
-  publishPrepare,
-  publishPrepareWithDestination,
+  publishExport,
+  publishExportWithDestination,
+  publishSummary,
   subscribePublishProgress,
 } from "./client";
 
 /**
- * `publishPrepare`/`publishExecute`/`publishCancel`'s own request shape -- the Rust side already
+ * `publishSummary`/`publishExport`/`publishCancel`'s own request shape -- the Rust side already
  * validates the wire contract (`publish.rs`'s own tests); this asserts only that this TS client
  * actually SENDS the right invoke args (`skp/client.test.ts`'s own established precedent, same
  * reasoning). Argument NAMES are camelCase (Tauri's `#[tauri::command]` macro default,
@@ -27,59 +27,47 @@ import {
  * `{request: {...snake_case}}` shape, since these commands take several loose parameters, not one
  * pre-shaped request struct.
  */
-describe("publishPrepare request shape", () => {
+const BBOX_SCOPE = { kind: "viewport-bbox" as const, bbox: { xmin: 1, ymin: 2, xmax: 3, ymax: 4 } };
+
+// RECORDED MUTATION for "C1": `filterActive` is left out of the invoke arguments of `publishSummary` (client.ts). Expected failure: the toEqual on the arguments.
+// OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "publishSummary request shape (C1) > sends exactly datasetHandle/styleDoc/scope/filterActive, as camelCase invoke args": AssertionError: expected { datasetHandle: 'ds_x', …(2) } to deeply equal { datasetHandle: 'ds_x', …(3) }. Reverted after observing.
+describe("publishSummary request shape (C1)", () => {
+  beforeEach(() => {
+    invokeMock.mockReset().mockResolvedValue({ status: "refused", message: "m" });
+  });
+
+  it("sends exactly datasetHandle/styleDoc/scope/filterActive, as camelCase invoke args", async () => {
+    await publishSummary("ds_x", '{"style_version":1}', BBOX_SCOPE, true);
+
+    expect(invokeMock).toHaveBeenCalledTimes(1);
+    const [command, args] = invokeMock.mock.calls[0]!;
+    expect(command).toBe("binding_publish_summary");
+    expect(args).toEqual({ datasetHandle: "ds_x", styleDoc: '{"style_version":1}', scope: BBOX_SCOPE, filterActive: true });
+    expect(Object.keys(args).sort()).toEqual(["datasetHandle", "filterActive", "scope", "styleDoc"]);
+  });
+});
+
+// RECORDED MUTATION for "C2": a `destination: ""` key is added to the invoke arguments of `publishExport` (client.ts). Expected failure: the toEqual on the arguments.
+// OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "publishExport request shape (C2) > sends the four inputs and the digest, and no typed value and no destination key (exact key set)": AssertionError: expected { datasetHandle: 'ds_x', …(5) } to deeply equal { datasetHandle: 'ds_x', …(4) }. Reverted after observing.
+describe("publishExport request shape (C2)", () => {
   beforeEach(() => {
     invokeMock.mockReset().mockResolvedValue({ status: "picker-cancelled" });
   });
 
-  it("sends datasetHandle/styleDoc/scope/filterActive as camelCase invoke args", async () => {
-    await publishPrepare("ds_x", '{"style_version":1}', { kind: "whole-file" }, false);
+  it("sends the four inputs and the digest, and no typed value and no destination key (exact key set)", async () => {
+    await publishExport("ds_x", "{}", { kind: "whole-file" }, false, "sha256:digest");
 
-    expect(invokeMock).toHaveBeenCalledWith("binding_publish_prepare", {
-      datasetHandle: "ds_x",
-      styleDoc: '{"style_version":1}',
-      scope: { kind: "whole-file" },
-      filterActive: false,
-    });
-  });
-
-  it("carries filterActive through UNCHANGED when true -- the disclosed P1 deviation this shell must not silently drop", async () => {
-    await publishPrepare("ds_x", "{}", { kind: "viewport-bbox", bbox: { xmin: 0, ymin: 0, xmax: 1, ymax: 1 } }, true);
-
-    expect(invokeMock).toHaveBeenCalledWith(
-      "binding_publish_prepare",
-      expect.objectContaining({ filterActive: true })
-    );
-  });
-
-  it("sends the viewport-bbox scope shape verbatim (plain f64, not SKP's HexF64)", async () => {
-    const scope = { kind: "viewport-bbox" as const, bbox: { xmin: 1, ymin: 2, xmax: 3, ymax: 4 } };
-    await publishPrepare("ds_x", "{}", scope, false);
-
-    expect(invokeMock).toHaveBeenCalledWith(
-      "binding_publish_prepare",
-      expect.objectContaining({ scope })
-    );
-  });
-});
-
-describe("publishExecute / publishCancel request shape", () => {
-  beforeEach(() => {
-    invokeMock.mockReset().mockResolvedValue({ status: "unknown-attempt" });
-  });
-
-  it("publishExecute sends attemptId/typedPhrase verbatim -- no comparison happens in this function", async () => {
-    await publishExecute("att_1", "whatever-the-operator-typed");
-    expect(invokeMock).toHaveBeenCalledWith("binding_publish_execute", {
-      attemptId: "att_1",
-      typedPhrase: "whatever-the-operator-typed",
-    });
+    expect(invokeMock).toHaveBeenCalledTimes(1);
+    const [command, args] = invokeMock.mock.calls[0]!;
+    expect(command).toBe("binding_publish_export");
+    expect(args).toEqual({ datasetHandle: "ds_x", styleDoc: "{}", scope: { kind: "whole-file" }, filterActive: false, summaryDigest: "sha256:digest" });
+    expect(Object.keys(args).sort()).toEqual(["datasetHandle", "filterActive", "scope", "styleDoc", "summaryDigest"]);
   });
 
   it("publishCancel sends attemptId", async () => {
     invokeMock.mockResolvedValue(true);
-    const result = await publishCancel("att_1");
-    expect(invokeMock).toHaveBeenCalledWith("binding_publish_cancel", { attemptId: "att_1" });
+    const result = await publishCancel("prepare:ds_x");
+    expect(invokeMock).toHaveBeenCalledWith("binding_publish_cancel", { attemptId: "prepare:ds_x" });
     expect(result).toBe(true);
   });
 });
@@ -94,60 +82,31 @@ describe("publish/client.ts records every binding command name-only (NEXT-CUT.md
     invokeMock.mockReset();
   });
 
-  it("publishPrepare records binding_publish_prepare, outcome ok", async () => {
-    invokeMock.mockResolvedValueOnce({ status: "picker-cancelled" });
+  async function recorded(call: () => Promise<unknown>): Promise<{ command: string; outcome: string }> {
     const before = consoleRecorder.entries().length;
-
-    await publishPrepare("ds_x", "{}", { kind: "whole-file" }, false);
-
+    await call();
     const entry = consoleRecorder.entries()[before]!;
     if (!isBindingCommandEntry(entry)) throw new Error("expected binding-command entry");
-    expect(entry.command).toBe("binding_publish_prepare");
-    expect(entry.outcome).toBe("ok");
+    return { command: entry.command, outcome: entry.outcome };
+  }
+
+  it("each command records its own name, outcome ok -- the dev-only E2E seam too: it is never hidden from the console", async () => {
+    invokeMock.mockResolvedValue({ status: "picker-cancelled" });
+    expect(await recorded(() => publishSummary("ds_x", "{}", { kind: "whole-file" }, false))).toEqual({ command: "binding_publish_summary", outcome: "ok" });
+    expect(await recorded(() => publishExport("ds_x", "{}", { kind: "whole-file" }, false, "d"))).toEqual({ command: "binding_publish_export", outcome: "ok" });
+    expect(await recorded(() => publishCancel("prepare:ds_x"))).toEqual({ command: "binding_publish_cancel", outcome: "ok" });
+    expect(await recorded(() => publishExportWithDestination("ds_x", "{}", { kind: "whole-file" }, false, "d", "/tmp/out"))).toEqual({
+      command: "binding_publish_export_e2e_destination",
+      outcome: "ok",
+    });
   });
 
-  it("publishExecute records binding_publish_execute, outcome ok", async () => {
-    invokeMock.mockResolvedValueOnce({ status: "unknown-attempt" });
-    const before = consoleRecorder.entries().length;
-
-    await publishExecute("att_1", "phrase");
-
-    const entry = consoleRecorder.entries()[before]!;
-    if (!isBindingCommandEntry(entry)) throw new Error("expected binding-command entry");
-    expect(entry.command).toBe("binding_publish_execute");
-    expect(entry.outcome).toBe("ok");
-  });
-
-  it("publishCancel records binding_publish_cancel, outcome ok", async () => {
-    invokeMock.mockResolvedValueOnce(true);
-    const before = consoleRecorder.entries().length;
-
-    await publishCancel("att_1");
-
-    const entry = consoleRecorder.entries()[before]!;
-    if (!isBindingCommandEntry(entry)) throw new Error("expected binding-command entry");
-    expect(entry.command).toBe("binding_publish_cancel");
-    expect(entry.outcome).toBe("ok");
-  });
-
-  it("publishPrepareWithDestination (the dev-only E2E seam) records too -- it is never hidden from the console", async () => {
-    invokeMock.mockResolvedValueOnce({ status: "picker-cancelled" });
-    const before = consoleRecorder.entries().length;
-
-    await publishPrepareWithDestination("ds_x", "{}", { kind: "whole-file" }, false, "/tmp/out");
-
-    const entry = consoleRecorder.entries()[before]!;
-    if (!isBindingCommandEntry(entry)) throw new Error("expected binding-command entry");
-    expect(entry.command).toBe("binding_publish_prepare_e2e_destination");
-    expect(entry.outcome).toBe("ok");
-  });
-
-  it("a rejected invoke records outcome threw and rethrows unchanged, for every command in this file", async () => {
+  it("a rejected invoke records outcome threw and rethrows unchanged", async () => {
     const transportError = new Error("ipc failure");
     invokeMock.mockRejectedValueOnce(transportError);
     const before = consoleRecorder.entries().length;
 
-    await expect(publishPrepare("ds_x", "{}", { kind: "whole-file" }, false)).rejects.toBe(transportError);
+    await expect(publishExport("ds_x", "{}", { kind: "whole-file" }, false, "d")).rejects.toBe(transportError);
 
     const entry = consoleRecorder.entries()[before]!;
     if (!isBindingCommandEntry(entry)) throw new Error("expected binding-command entry");

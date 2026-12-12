@@ -243,6 +243,9 @@ fn plain_date(at: &str) -> String {
 fn plain_route(route: &str) -> String {
     match route {
         "shell-dialog" => "shell dialog".to_string(),
+        // G3 (preregistration §2, K-c; string S-13): an advisor-ruled P6 placeholder, not the
+        // human's words, until the sitting.
+        "shell-picker" => "the app's Save picker".to_string(),
         "interactive" => "an interactive prompt".to_string(),
         "flag" => "the --approve flag".to_string(),
         other => other.to_string(),
@@ -343,11 +346,24 @@ fn render_pair(intent: &Intent, outcome: &Outcome) -> String {
             format!("{head} APPROVED via {route} and SUCCEEDED ({rows} rows, {partitions} {noun})")
         }
         "refused" => {
-            let reason = outcome
-                .error_kind
-                .as_deref()
-                .map(plain_reason)
-                .unwrap_or_else(|| "no reason was recorded".to_string());
+            let reason = match (
+                outcome.error_kind.as_deref(),
+                outcome.approval_route.as_deref(),
+            ) {
+                // G3 (preregistration §2, K-c; string S-17, a P6 placeholder, not the human's
+                // words, until the sitting): a refused approval on the Save picker's route is not a
+                // typed confirmation, so `plain_reason`'s words for `ApprovalRefused` (a phrase) do
+                // not describe it. Every other route keeps those words. The reader alone changes:
+                // no record field and no check.
+                (Some("ApprovalRefused"), Some("shell-picker")) => "the approval from the app's \
+                     Save picker did not hold for this export (it no longer matched what was \
+                     shown, its destination was not the one picked, or the folder's name began or \
+                     ended with a space)"
+                    .to_string(),
+                (kind, _) => kind
+                    .map(plain_reason)
+                    .unwrap_or_else(|| "no reason was recorded".to_string()),
+            };
             format!("{head} REFUSED: {reason}")
         }
         "cancelled" => format!(
@@ -655,6 +671,57 @@ mod tests {
                 "2026-08-17 09:00 — attempt b2 — outcome recorded with no matching intent (destination unknown) — outcome: success",
                 "2026-08-17 08:44 — publish to out/kept — intent recorded, no outcome (interrupted?)",
             ]
+        );
+    }
+
+    /// The rendered lines of one intent and one outcome (`outcome`, `error_kind`, `approval_route`)
+    /// as the writer produces them for G3's picker route (`record.rs`'s fixed key sets).
+    fn rendered(outcome: &str, kind: Option<&str>, route: &str) -> Vec<String> {
+        let kind = kind.map_or("null".to_string(), |k| format!("\"{k}\""));
+        let text = [
+            r#"{"schema":"spatial-audit/1","attempt":"p1","phase":"intent","at":"2026-12-10T10:00:00Z","destination":"C:/dev/out/picked"}"#.to_string(),
+            format!(r#"{{"schema":"spatial-audit/1","attempt":"p1","phase":"outcome","at":"2026-12-10T10:00:01Z","outcome":"{outcome}","error_kind":{kind},"approval_route":"{route}","rows":null,"partitions":null}}"#),
+        ]
+        .join("\n");
+        render_audit_log(text.as_bytes())
+    }
+
+    /// **G3, K-c, test K2.** A success on the picker route reads as "APPROVED via" S-13 and not as
+    /// the raw value through `plain_route`'s catch-all arm.
+    // RECORDED MUTATION: K2, the new `"shell-picker"` arm of `plain_route` deleted. Observed over 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65 on the uncommitted tree of the kernel commit, applied alone, then reverted with its own reverse patch.
+    // This test FAILED by name at its `contains` assertion; the rendered line read "APPROVED via shell-picker and SUCCEEDED" (the raw value through the catch-all arm). Reverted.
+    #[test]
+    fn plain_route_names_the_picker_route() {
+        let lines = rendered("success", None, "shell-picker");
+        assert_eq!(lines.len(), 1, "{lines:#?}");
+        assert!(
+            lines[0].contains("APPROVED via the app's Save picker and SUCCEEDED"),
+            "{}",
+            lines[0]
+        );
+        assert!(!lines[0].contains("shell-picker"), "{}", lines[0]);
+    }
+
+    /// **G3, K-c, test K5.** A refused approval on a `"shell-picker"` record with `ApprovalRefused`
+    /// reads in S-17's words; the same pair on `"shell-dialog"` keeps `plain_reason`'s words as
+    /// they were, and a `"shell-picker"` refusal of another kind keeps its own kind's words.
+    // RECORDED MUTATION: K5, the new `(Some("ApprovalRefused"), Some("shell-picker"))` arm of `render_pair` deleted. Observed over 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65 on the uncommitted tree of the kernel commit, applied alone, then reverted with its own reverse patch.
+    // This test FAILED by name at its first `ends_with` assertion; the rendered line ended "REFUSED: the confirmation did not match the destination (wrong phrase, or none given)". Reverted.
+    #[test]
+    fn a_refused_picker_approval_reads_in_its_own_words() {
+        // S-17, byte-copied from the preregistration's strings list (a P6 placeholder).
+        const S17: &str = "the approval from the app's Save picker did not hold for this export (it no longer matched what was shown, its destination was not the one picked, or the folder's name began or ended with a space)";
+        const OLD: &str =
+            "the confirmation did not match the destination (wrong phrase, or none given)";
+        let refused = |kind, route| rendered("refused", Some(kind), route).remove(0);
+        let picker = refused("ApprovalRefused", "shell-picker");
+        assert!(picker.ends_with(&format!("REFUSED: {S17}")), "{picker}");
+        let dialog = refused("ApprovalRefused", "shell-dialog");
+        assert!(dialog.ends_with(&format!("REFUSED: {OLD}")), "{dialog}");
+        let other = refused("DestinationExists", "shell-picker");
+        assert!(
+            other.ends_with("REFUSED: the destination already exists"),
+            "{other}"
         );
     }
 }

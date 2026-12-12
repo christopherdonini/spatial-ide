@@ -19,11 +19,10 @@ const mocks = vi.hoisted(() => ({
   holdOpen: null as Promise<void> | null,
   picks: 0,
   pickPath: null as string | null,
-  prepares: 0,
-  /** PR B: when set, `publishPrepare` answers with an approval prompt (RC12), and `publishExecute` counts the calls the host would get. */
-  promptOnPrepare: false,
-  executes: 0,
-  pendingPrepare: null as Promise<import("./publish/types").PrepareOutcome> | null,
+  /** The calls the host would get: `publishSummary` and `publishExport`. `pendingExport`: an export call that waits (RC8b). */
+  summaries: 0,
+  exports: 0,
+  pendingExport: null as Promise<import("./publish/types").ExportOutcome> | null,
   recorded: [] as { dataset: string; intent: unknown }[],
   refuseRecordWith: null as string | null,
   /** `refuseContaining`: a request whose filter holds this text is refused `skp.filter_unknown_column`, as the kernel refuses an unknown column. `hold`: a request waits for it (RC-BUSY). */
@@ -87,14 +86,13 @@ vi.mock("./skp/dialog", () => ({
 vi.mock("./publish/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./publish/client")>()),
   subscribePublishProgress: () => () => {},
-  publishPrepare: async (): Promise<import("./publish/types").PrepareOutcome> => {
-    mocks.prepares += 1;
-    if (mocks.promptOnPrepare) return { status: "prompt", attempt_id: "at_1", prompt: { operation: "publish", class: 3, reversibility: "irreversible", source_name: "parcels.parquet", source_content_hash: "sha256:abc", style_hash: "sha256:def", destination_display: "C:/out/bundle", grantor: "operator", grant_remaining_s: 300, row_scope: "the whole file", filter_scope: null, outcome_summary: "a folder", published_columns: "Columns published: id and the geometry only." } };
-    return mocks.pendingPrepare ?? { status: "picker-cancelled" };
+  publishSummary: async (): Promise<import("./publish/types").SummaryOutcome> => {
+    mocks.summaries += 1;
+    return { status: "summary", summary: { source_name: "parcels.parquet", source_content_hash: "sha256:abc", style_hash: "sha256:def", grantor: "operator", row_scope: "the whole file", filter_scope: null, outcome_summary: "a folder", published_columns: "Columns published: id and the geometry only.", class_words: "words", class_line: "publish-static-bundle — class 3 — irreversible", summary_digest: "sha256:digest" } };
   },
-  publishExecute: async (): Promise<import("./publish/types").ExecuteOutcome> => {
-    mocks.executes += 1;
-    return { status: "success", bundle_path: "C:/out/bundle", rows: 2000, partitions: 1, total_bytes: 1, manifest_bytes: 1, style_hash: "sha256:def", operation_digest: "sha256:ghi", build_millis: 0 };
+  publishExport: async (): Promise<import("./publish/types").ExportOutcome> => {
+    mocks.exports += 1;
+    return mocks.pendingExport ?? { status: "picker-cancelled" };
   },
   publishCancel: async (): Promise<boolean> => true,
 }));
@@ -177,7 +175,7 @@ describe("App: the command bar (milestone 3, PR A), through the real App", () =>
   let root: Root;
 
   beforeEach(() => {
-    Object.assign(mocks, { opens: 0, holdOpen: null, picks: 0, pickPath: null, prepares: 0, promptOnPrepare: false, executes: 0, pendingPrepare: null, recorded: [], refuseRecordWith: null });
+    Object.assign(mocks, { opens: 0, holdOpen: null, picks: 0, pickPath: null, summaries: 0, exports: 0, pendingExport: null, recorded: [], refuseRecordWith: null });
     Object.assign(mocks.manager, { requests: [], refuseContaining: null, hold: null });
     Object.assign(mocks.canvas, { mounted: [], resets: 0, fitToBounds: 0, fitToBbox: [], props: null });
     setResidencyArm("baseline");
@@ -309,9 +307,10 @@ describe("App: the command bar (milestone 3, PR A), through the real App", () =>
   //   AssertionError: the picker is called once more, as a second click would: expected 1 to be 2. Reverted after observing.
   it("RC8 case b: with the ask showing, /open calls the picker once more and the first open does not proceed", async () => {
     await open("C:/data/a.parquet");
-    mocks.pendingPrepare = new Promise(() => {});
+    mocks.pendingExport = new Promise(() => {});
     click(q(".publish-disclosure"));
     click(q('input[name="publish-scope"][value="whole"]'));
+    await inAct(() => {}); // the summary arrives, and the button is enabled
     await inAct(() => q<HTMLButtonElement>(".publish-open")!.click());
     mocks.pickPath = "C:/data/b.parquet";
     await runBar("/open");
@@ -323,10 +322,9 @@ describe("App: the command bar (milestone 3, PR A), through the real App", () =>
     expect(q(".open-during-export-ask"), "the second open stands at the ask").not.toBeNull();
   });
 
-  // RECORDED MUTATION for "RC9": in PublishPanel.tsx make `reveal()` also call `handlePublishClick()` (the panel's click handler). Expected failure: the prepare count.
-  // OBSERVED AT 6f83d5377e3592760d0286b82f45415b11c278ee: FAILED -- "RC9: /export opens the Inspector and its Layer tab, expands Export and focuses .publish-open, and publishPrepare is not called":
-  //   AssertionError: nothing is exported: expected 1 to be +0. Reverted after observing.
-  it("RC9: /export opens the Inspector and its Layer tab, expands Export and focuses .publish-open, and publishPrepare is not called", async () => {
+  // RECORDED MUTATION for "RC9": in PublishPanel.tsx the effect that focuses the Export button also clicks it (`root?.querySelector<HTMLButtonElement>(".publish-open:not(:disabled)")?.click();` after the `?.focus();`). Expected failure: the export count.
+  // OBSERVED AT d6f3ba6c0bf42aebe23a9ff215b40cb86fbb35c5 by the reviewer's run of 2026-12-10: FAILED -- "RC9: /export opens the Inspector and its Layer tab, expands Export and focuses .publish-open, and publishExport is not called": AssertionError: nothing is exported: expected 1 to be +0 // Object.is equality. Reverted after observing.
+  it("RC9: /export opens the Inspector and its Layer tab, expands Export and focuses .publish-open, and publishExport is not called", async () => {
     await open("C:/data/a.parquet");
     press(window, "i", { ctrlKey: true });
     click(q("#inspector-tab-style"));
@@ -338,9 +336,10 @@ describe("App: the command bar (milestone 3, PR A), through the real App", () =>
     expect(document.activeElement, "the button is disabled until the map reports a view: focus is on the disclosure").toBe(q(".publish-disclosure"));
     expect(rowsSince(from)).toEqual(["layout.toggleInspector", "layout.selectInspectorTab", "publish.togglePanelExpanded"]);
     await inAct(() => mocks.canvas.props!.onViewShown!({ xmin: 0, ymin: 0, xmax: 100, ymax: 100 }));
+    await act(async () => void (await new Promise((r) => setTimeout(r, 300)))); // the trailing wait ends and the summary for the shown view arrives: the button is enabled
     await runBar("/export");
     expect(document.activeElement, "focus is on the Export button").toBe(q(".publish-open"));
-    expect(mocks.prepares, "nothing is exported").toBe(0);
+    expect(mocks.exports, "nothing is exported").toBe(0);
   });
 
   // RECORDED MUTATION for "RC10": in StudioLayout.tsx's `leaveBar` do not restore focus (delete `back?.focus();`). Expected failure: the focus is not on the filter input.
@@ -601,21 +600,19 @@ describe("App: the command bar (milestone 3, PR A), through the real App", () =>
 
   // RECORDED MUTATION for "RC12": in viewTransitions.ts's `filter.clauses.set` case leave the filter as it was (`filter: view.filter`). Expected failure: the host call after the toggle.
   // OBSERVED AT 174dfced0f1fcaa62a0cadde36201f13593d0d91: FAILED -- "RC12: ...": AssertionError: the host was not called: expected 1 to be +0 // Object.is equality. Reverted after observing.
-  it("RC12: an export staged before a card toggle is refused at execute, and publishExecute is not called", async () => {
+  it("RC12: an export whose summary was taken before a card toggle is refused at the click, and publishExport is not called", async () => {
     await open("C:/data/a.parquet");
     await addClause(A);
     await addClause(B);
-    mocks.promptOnPrepare = true;
     await inAct(() => mocks.canvas.props!.onViewShown!({ xmin: 0, ymin: 0, xmax: 100, ymax: 100 }));
     click(q(".publish-disclosure"));
     click(q('input[name="publish-scope"][value="whole"]'));
-    await inAct(() => q<HTMLButtonElement>(".publish-open")!.click());
-    expect(q(".publish-dialog"), "the approval prompt stands").not.toBeNull();
+    await inAct(() => {}); // the summary arrives
+    expect(q(".publish-export-summary"), "the summary stands").not.toBeNull();
     await flip(1);
-    setValue(q<HTMLInputElement>(".publish-dialog-phrase")!, "bundle");
-    await inAct(() => q<HTMLButtonElement>(".publish-dialog-submit")!.click());
-    expect(mocks.executes, "the host was not called").toBe(0);
-    expect(text(".publish-panel .admission-refusal-message")).toBe("[P6 placeholder] The export was not run, because the filter changed after it was prepared. Nothing was written. Prepare it again.");
+    await inAct(() => q<HTMLButtonElement>(".publish-open")!.click());
+    expect(mocks.exports, "the host was not called").toBe(0);
+    expect(text(".publish-panel .admission-refusal-message")).toBe("[P6 placeholder] The export was not run, because the filter changed after the summary was shown. Nothing was written. Check the summary, then choose Export interactive map… again.");
   });
 
   // RECORDED MUTATION for "RC14": in App.tsx's `applyFilterWith` make the reset a no-op (delete `canvasRef.current?.resetFitForNewGeneration();`). Expected failure: the reset count after an issued card change.
