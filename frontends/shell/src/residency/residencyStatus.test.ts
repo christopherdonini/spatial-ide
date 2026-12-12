@@ -7,7 +7,7 @@ import { fillActivity, nextResidencyStatus, residencyStatusText, settledState, R
 
 // Viewport-residency cut P4 (decisions 24(a)/(b), resolved by the human): the over-budget render
 // contract's UI. `residencyStatusText`'s own strings are asserted VERBATIM below -- these are the
-// exact strings the human reads at the PR (drafted in the piece, shipped here unamended).
+// exact strings the human reads at the PR (the arm with a total as drafted in the piece; C-1 and C-2 as ruled in ADV-2026-12-06-08 items 2 and 3).
 describe("residencyStatusText (decisions 24(a)/(b): the declared partial-view status wording)", () => {
   it("baseline-ceiling: byte-identical to the pre-P4 wording -- 'Baseline arm's wording is UNTOUCHED'", () => {
     const status: ResidencyStatus = { kind: "baseline-ceiling", residentFeatureCount: 97_500, datasetRowCount: "100000" };
@@ -16,9 +16,9 @@ describe("residencyStatusText (decisions 24(a)/(b): the declared partial-view st
     );
   });
 
-  it("candidate, within budget: 'Showing all {N} features in view'", () => {
+  it("candidate, within budget: the sentence says all features in view are shown and counts those loaded", () => {
     const status: ResidencyStatus = { kind: "candidate-within-budget", residentFeatureCount: 42 };
-    expect(residencyStatusText(status)).toBe("Showing all 42 features in view");
+    expect(residencyStatusText(status)).toBe("Showing all features in view. 42 features loaded, including any outside the view.");
   });
 
   it("candidate, over budget, an honest viewport total known: the ~{M} wording", () => {
@@ -31,7 +31,7 @@ describe("residencyStatusText (decisions 24(a)/(b): the declared partial-view st
   it("candidate, over budget, NO honest total known (the ordinary case -- viewportTotal: null): the degraded wording, never a guessed figure", () => {
     const status: ResidencyStatus = { kind: "candidate-over-budget", residentFeatureCount: 900, viewportTotal: null };
     expect(residencyStatusText(status)).toBe(
-      "Showing 900 features — the farthest areas of this view are not drawn, to stay within the render budget. Zoom in to see more detail."
+      "Showing 900 features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail."
     );
   });
 
@@ -73,17 +73,17 @@ describe("residencyStatusText (decisions 24(a)/(b): the declared partial-view st
   // Item A (residency-debt cut 1b, decisions 32a/33b): the two new DRAFT strings this piece adds --
   // asserted verbatim, same discipline as every other string in this describe block.
   describe("Item A's two new strings (drafts for the human's 24(b) sight)", () => {
-    it("candidate-over-budget, NOT stalled: byte-identical to the pre-existing wording -- the ordinary over-budget sentence is unamended", () => {
+    it("candidate-over-budget, NOT stalled: the ordinary over-budget sentence alone, with no suffix", () => {
       const status: ResidencyStatus = { kind: "candidate-over-budget", residentFeatureCount: 900, viewportTotal: null };
       expect(residencyStatusText(status)).toBe(
-        "Showing 900 features — the farthest areas of this view are not drawn, to stay within the render budget. Zoom in to see more detail."
+        "Showing 900 features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail."
       );
     });
 
     it("candidate-over-budget, stalled: the ordinary sentence PLUS a named freeze, never a duration", () => {
       const status: ResidencyStatus = { kind: "candidate-over-budget", residentFeatureCount: 900, viewportTotal: null, stalled: true };
       expect(residencyStatusText(status)).toBe(
-        "Showing 900 features — the farthest areas of this view are not drawn, to stay within the render budget. Zoom in to see more detail. Filling is paused until the next pan or zoom."
+        "Showing 900 features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail. Filling is paused until the next pan or zoom."
       );
     });
 
@@ -132,7 +132,7 @@ describe("residencyStatusText (decisions 24(a)/(b): the declared partial-view st
       };
       const text = residencyStatusText(status);
       expect(text).toBe(
-        "Showing 900 features — the farthest areas of this view are not drawn, to stay within the render budget. Zoom in to see more detail. Filling has finished for this view — the render budget is full; pan or zoom to see other areas."
+        "Showing 900 features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail. Filling has finished for this view — the render budget is full; pan or zoom to see other areas."
       );
       expect(text.toLowerCase()).not.toContain("complete");
       expect(text.toLowerCase()).not.toContain("all ");
@@ -150,9 +150,9 @@ describe("residencyStatusText (decisions 24(a)/(b): the declared partial-view st
       );
     });
 
-    it("candidate-within-budget, settled: 'complete': byte-identical to the pre-existing 'Showing all N' wording -- no new string needed for this classification", () => {
+    it("candidate-within-budget, settled: 'complete': the same within-budget sentence as an unsettled one, with no suffix", () => {
       const status: ResidencyStatus = { kind: "candidate-within-budget", residentFeatureCount: 42, settled: "complete" };
-      expect(residencyStatusText(status)).toBe("Showing all 42 features in view");
+      expect(residencyStatusText(status)).toBe("Showing all features in view. 42 features loaded, including any outside the view.");
     });
 
     // `stalled`/`settled: "partial"` are structurally mutually exclusive at the session level
@@ -168,7 +168,7 @@ describe("residencyStatusText (decisions 24(a)/(b): the declared partial-view st
         settled: "partial",
       };
       expect(residencyStatusText(status)).toBe(
-        "Showing 900 features — the farthest areas of this view are not drawn, to stay within the render budget. Zoom in to see more detail. Filling is paused until the next pan or zoom."
+        "Showing 900 features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail. Filling is paused until the next pan or zoom."
       );
     });
   });
@@ -580,11 +580,11 @@ describe("settledState (Item B, BS5: a pure function of hasPlanned/pendingViewpo
 });
 
 // The stream-refusal piece S1 (`governance/forms/frontends/SHELL-TILED-ARM-STREAM-REFUSAL-SHOWN-TO-THE-USER-PREREGISTRATION.md`
-// §2.3, §4 RS-F1): a first look that failed before any plan, with no frame or with no row of its own. W1 and W2 are the advisor's wording under the delegation (§9),
-// copied byte for byte from the form by script.
+// §2.3, §4 RS-F1): a first look that failed before any plan, with no frame or with no row of its own. W1 and W2 are the human's lines of the block (iii) filing, approved by ADV-2026-12-06-14 item 4,
+// copied byte for byte from the form of strings-g-st-status-line-words by script.
 describe("RS-F1: candidate-first-look-failed", () => {
-  const W1 = "The data for the map failed to load. Open the file again to retry.";
-  const W2 = "The data for this view failed to load. Pan or zoom to retry.";
+  const W1 = "The map couldn’t load data from this file. Reopen the file to try again.";
+  const W2 = "The map couldn’t load data for this view. Pan or zoom to try again.";
 
   it("reduces to its status; reads W1 without a frame and W2 with one; query-issued and candidate-fill-progress each clear it", () => {
     for (const frame of [false, true]) {
