@@ -191,3 +191,24 @@ ADR-036's rules are unchanged. The end ends no session-history record. The recor
 ## Open
 
 1. A mark for steps discarded by a reload, with the `version` step it needs (ADR-036 §3).
+
+## Note 2026-12-12 — the export of a new local folder (G3) replaces the publish prepare, and an export runs only for the page that asked for it
+
+*Appended under the advisor's rulings ADV-2026-12-12-02 and ADV-2026-12-12-03, under the human's delegation of 2026-11-13. The words are the advisor's, on the architect's draft in its addendum at e42549bd; none is the human's. Nothing above this heading is edited: §4's row "A publish prepare" stays as it was accepted and is read with this note in its place. This note carries no `path:line`; for the code, the tree is authoritative. Implementation: `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md`, Amendment 13.*
+
+1. **The row describes a flow that no longer exists.** From the merge of G3 there is no prepare command, no pending attempt and no 600 s limit. An export is one command: it opens its own native Save picker and, when the picker has answered, does the export.
+
+2. **An export runs only for the page that asked for it.**
+   - The export command notes the current page's number when it enters, before it reads its inputs and before the picker opens.
+   - While the picker is open the export has registered nothing, so a page end does not reach it: no command can dismiss that dialog.
+   - When the picker has answered, the export registers its token and then, before any of its work, compares the number it noted with the current page's. If they differ, the export ends there. It answers `ExportOutcome::Cancelled`, the answer of an export cancelled while it pins, whatever the picker answered. There is no taken-name check, no pin, no grant, no audit record and no write, and no destination is made.
+   - It writes one session-log line of fixed words, which carries no handle, path or project identity. An export that runs writes no such line.
+   - The new page shows nothing of it.
+
+3. **The order.** The end of a page raises the page's number before it cancels the registered publishes (§3 (i)). An end that lands before the comparison is therefore seen by it. An end that lands after the comparison finds the token registered and cancels it, as the row "A publish, running" has it. No test shows this order; it is read in the code.
+
+4. **How a page ends while the picker is open.** A dev full reload, a suite's `page.reload()` and a navigation by a script in the page end it. The picker is given the calling window as its parent, so that the window takes no input while the picker is open; no run of this project shows that it takes none. If it takes none, Ctrl+R, F5 and the context menu do not end the page then.
+
+5. **The residual named under Consequences holds for an export as for an open.** An export command of the old page that the host begins handling after `Started` has been handled notes the new page's number, so that end is not seen by the comparison.
+
+6. **The debug build's export command**, which the suites call with a destination in place of the picker, notes the number and makes the same comparison.
