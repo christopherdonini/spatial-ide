@@ -212,3 +212,5 @@ ADR-036's rules are unchanged. The end ends no session-history record. The recor
 5. **The residual named under Consequences holds for an export as for an open.** An export command of the old page that the host begins handling after `Started` has been handled notes the new page's number, so that end is not seen by the comparison.
 
 6. **The debug build's export command**, which the suites call with a destination in place of the picker, notes the number and makes the same comparison.
+
+7. **Where the registration fails.** An export whose key another export of the same open dataset still holds registers nothing and answers `ExportOutcome::ExportRunning`, on an ended page as on a live one. It makes no comparison, writes no session-log line and does none of the export's work. Item 2's third and fourth points are read with this. The page's Export section starts no such export: its button is off from the click until that export has answered.
