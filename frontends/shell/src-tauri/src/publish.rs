@@ -590,11 +590,22 @@ pub fn export_with_progress(
     }
 }
 
+/// The one session-log line of an export that did not run because its page ended (fixed words: no
+/// path, name, handle, key or number).
+const PAGE_ENDED_BEFORE_PICKER_LINE: &str =
+    "an export did not run: its page ended before its Save picker answered";
+
 /// What both export commands do once the picker has answered: register one [`CancelToken`] under the
 /// host-made `key` (only if absent), run [`export_with_progress`] on `spawn_blocking` and return its
 /// outcome. A second export under a running key runs nothing, replaces nothing and answers
 /// [`ExportOutcome::ExportRunning`]. Every progress event, pin phase and publish phases alike, carries
 /// `key`.
+///
+/// `page_current` answers whether the page that began the export is still the current page. It is
+/// called first inside the registered body, before `export_with_progress`: when it answers `false`,
+/// `log` writes the one fixed line at level `info` and the export answers [`ExportOutcome::Cancelled`]
+/// with no name check, pin, grant, audit record, write or destination. A page end that lands before
+/// the call is seen by it; one that lands after finds the token registered and cancels it.
 #[allow(clippy::too_many_arguments)]
 pub async fn run_export<E, C, L>(
     running: Arc<RunningPublishes>,
@@ -612,7 +623,6 @@ where
     C: FnOnce() -> bool + Send + 'static,
     L: FnOnce(&'static str, &'static str) + Send + 'static,
 {
-    let _ = (&page_current, &log); // RED STATE: removed by the commit that adds the comparison.
     let emit = Arc::new(emit);
     let (pin_emit, pin_key, mut last_emitted) = (emit.clone(), key.clone(), 0u64);
     let mut on_pin_progress = move |bytes_done: u64, bytes_total: u64| {
@@ -629,6 +639,12 @@ where
     };
     let progress = EventProgress::new(key.clone(), move |event| (*emit)(event));
     let result = run_exclusive(&running, &key, |cancel| async move {
+        // The first thing the body does, after the registration and before any work: an export runs
+        // only for the page that asked for it (G3 Amendment 13; ADV-2026-12-12-02).
+        if !page_current() {
+            log("info", PAGE_ENDED_BEFORE_PICKER_LINE);
+            return Ok(ExportOutcome::Cancelled);
+        }
         tokio::task::spawn_blocking(move || {
             export_with_progress(
                 &grants,
