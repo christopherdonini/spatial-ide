@@ -1509,3 +1509,86 @@ Read the last amendment first.
 10. **The case with no handle** (ADV-2026-12-11-21 item 3). The human approved ADV-2026-12-11-22 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-22-approved.md`). By it, items 1 and 2 of that message are accepted for the merge, and nothing is built for them: the case in which the picker comes up tied to no window, the second reviewer's finding 5 at 1d096648 (`state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-gate-at-1d096648-second-reviewer.md`), and the one way the reviewer could not read to the end, section 4 of the narrow read at 3b53a1b5 (`state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-narrow-read-at-3b53a1b5-reviewer.md`). The message's words are the draft's (`state/consults/2026-12-11-advisor-draft-adv-2026-12-11-22-for-the-humans-approval-g3-the-case-with-no-handle-accepted-for-the-merge-not-the-humans-words.md`). Nothing more is read by a gate.
 
 Read the last amendment first.
+
+### Amendment 13 — 2026-12-12 — the custodian's: scope addition, class 9, written before any code of this round, under ADV-2026-12-12-02 (an export runs only for the page that asked for it)
+
+*Written before any code of this round. The round's commits start from e42549bd056d4179c0435b47256a460435ec203f, the head after the main-in and the cites commit. No form gate reads this amendment alone: both gates read it with the round (ADV-2026-12-12-02 item 7). The further amendment that records the main-in, the cites commit and the claims commit (ADV-2026-12-11-30 item 5) comes after this one and is the closing amendment.*
+
+1. **Authority.**
+   - The advisor's ruling ADV-2026-12-12-02 (`state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-02-g3-an-export-that-outlives-its-page-route-b-the-architects-shape-after-the-registration.md`). It was made on the two reads at e42549bd: `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-addendum-at-e42549bd-architect.md` (its F1) and `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-narrow-read-at-e42549bd-reviewer.md` (its findings 1 and 2).
+   - ADR-037 (`docs/adr/ADR-037-main-window-page-lifecycle-and-kernel-held-opens.md`) is accepted and is cited as it stands. Its note is ruled at the round's head (the ruling, item 7).
+
+2. **The case** (the ruling, item 1). An export whose page ends before its Save picker answers is reached by nothing. If the picker is then accepted, the export writes the bundle and its audit record for a page that is gone. On main the like case wrote nothing. The case is fixed by code, not accepted.
+
+3. **The shape** (the ruling, item 3): the architect's, placed after the registration.
+   - **The page's number.** `Pages` (`frontends/shell/src-tauri/src/page.rs`) gains one read: the current page's number, read under its mutex. Nothing else of `Pages` changes.
+   - **At entry.** `binding_publish_export` (`frontends/shell/src-tauri/src/commands.rs`) takes the managed `Arc<Pages>` as a `State` that Tauri injects. It reads the current page's number when it enters, before `export_inputs` and before the picker. The page's arguments do not change.
+   - **The comparison.** `run_export` (`frontends/shell/src-tauri/src/publish.rs`) takes a check of that number, which it runs first inside `run_exclusive`'s body. That is after `RunningPublishes::try_insert` has registered the export's token, and before `export_with_progress`: before the taken-name check, the digest comparison, the pin, the grant, the audit record and the write. The check compares the number taken at entry with the current page's number. If they differ, the export ends there: no name check, no pin, no grant, no audit record, no write and no destination. The body returns, and `run_exclusive` removes the key it inserted.
+   - **The outcome it answers:** `ExportOutcome::Cancelled`, the outcome that a page end's cancel of a running export already gives. No outcome, string or text the window shows is added or changed.
+   - **The session log:** one line, through the managed `SessionLog`'s `append`, at the level of `run_end`'s own line. It is written only when the check ends an export. Its words are fixed, with no path, name, handle, key or number: `an export did not run: its page ended before its Save picker answered`. An export that runs writes no such line.
+   - **Where the line is written.** No call to `.append(` is written in `commands.rs`: that file's test `the_session_log_binding_calls_append_redacted_and_no_other_line_here_calls_append` forbids one there, and it stands unchanged.
+     - `frontends/shell/src-tauri/src/lib.rs` gains one function that writes one line through the managed `SessionLog`'s `append`, as the page end's closure in that file does.
+     - It takes the level and the message as `&'static str`, so no text the page supplies can reach it.
+     - The commands pass it to `run_export` as a closure. Nothing else of `lib.rs` changes.
+   - **The debug command.** `binding_publish_export_e2e_destination` (debug builds only) takes the page's number at entry and passes the same check, so the suites' exports run the shipped order.
+   - **Unchanged:** no dependency, manifest, lockfile, capability, command, conf or CSP line. The registry and the exit path (`on_exit_requested`, `EXIT_DRAIN_CEILING`, `RunningPublishes::cancel_all`) and the page end (`page_started`, `run_end`) are not changed (the ruling, item 4).
+
+4. **The order is the point of the shape** (the ruling, item 3, its third point).
+   - `page_started` raises the page's number under the mutex before the end's thread calls `RunningPublishes::cancel_all`.
+   - An end that lands before the comparison is seen by the comparison. An end that lands after it finds the token registered and cancels it, as ADR-037 §3 (i) has it.
+   - No test can show this order. Both gates read it in the code.
+
+5. **Declared gap** (the ruling, item 5). The host may receive a call of the old page only after the page's number was raised. Such a call counts as the new page's, for an export as for an open. The gates say whether ADR-037 already carries this for opens.
+
+6. **Tests and mutations** (the ruling, item 6). They are host tests in the test module of `frontends/shell/src-tauri/src/publish.rs`, or of `page.rs` if the build needs its rig there.
+   - **PE-1, `an_export_whose_page_ended_before_its_picker_answered_runs_nothing`.**
+     - The shape:
+       - a real `Pages` is used, and its number is taken by the new read;
+       - the page ends by `Pages::page_started`, its end's thread joined;
+       - the export then runs with an accepted destination and a check that reads that same `Pages`.
+     - The test sits in whichever of the two test modules needs fewer lines; the round's report says which, and why.
+     - It asserts, the destination first:
+       - the destination does not exist;
+       - the outcome is `ExportOutcome::Cancelled`;
+       - no audit log is opened;
+       - no grant is held afterwards;
+       - the source is not pinned;
+       - the session-log line is written once, with the fixed words;
+       - the key is not left registered.
+     - **M-PE:** the comparison removed. Predicted: PE-1 fails by name at its assertion that the destination does not exist.
+     - Red before the code: the round's first commit holds PE-1, PE-2, the page's read and the check's parameter, with the comparison absent, which is M-PE's state. PE-1 is red there at that assertion, and the run is recorded. The comparison and the line come in the round's second commit, where PE-1 is green.
+     - M-PE is also run once at the round's final head: applied by script, run, reverted by script, and the tree checked clean.
+   - **PE-2, `an_export_of_the_current_page_runs_and_writes_no_page_line`.** An export whose page has not ended reaches `ExportOutcome::Success`, and no such session-log line is written.
+     - **M-PE2:** the line written on every export. Predicted: PE-2 fails by name at its assertion that no line is written.
+   - **The existing tests stand:**
+     - `a_page_end_cancels_registered_publishes` (`page.rs`);
+     - `exit_requested_cancels_a_running_publish_and_its_staging_directory_is_removed`;
+     - the export tests of `publish.rs`.
+     A test is re-pointed only where `run_export`'s new parameter needs it, and it keeps every assertion.
+
+7. **Block-on-sight**, added to §8:
+   - (a) the comparison placed before the token's registration (before `try_insert`), anywhere;
+   - (b) the comparison placed after any of the export's work has begun (the taken-name check or later);
+   - (c) a token registered before the picker answers;
+   - (d) any change to `on_exit_requested`, `EXIT_DRAIN_CEILING`, `RunningPublishes::cancel_all`, `page_started` or `run_end`;
+   - (e) a new or changed string the window shows;
+   - (f) a path, name, handle, key or number in the new session-log line;
+   - (g) a call to `.append(` in `commands.rs`, a change to its scan test, or a session-log function that takes anything but `&'static str`.
+
+8. **Invalidators.** If one of the following holds, the round is void and goes to the advisor before any further commit:
+   - PE-1 is not red under M-PE at its destination assertion;
+   - an existing test needs an assertion changed, not only a call re-pointed;
+   - the build needs a dependency, a command, or a change to the page's arguments.
+
+9. **Files and counts.**
+   - Code and tests touch only `page.rs`, `commands.rs`, `publish.rs` and `lib.rs` (the one function of item 3 alone), under `frontends/shell/src-tauri/src/`.
+   - The ADR-037 note and the KNOWN-LIMITATIONS sentence on a picker left from before a reload come later, in the words commit, as ruled at the round's head (the ruling, item 7).
+   - The ceiling for this round is 200 lines inserted and deleted in all, tests included, counted by `git diff --numstat` from e42549bd. A count over it is class 8 in the closing amendment.
+
+10. **The order** (the ruling, item 7).
+    1. One worker round from e42549bd. The head and the worker's report go to the advisor, who rules the two texts against the code.
+    2. One words commit with those two texts, and the claims commit of ADV-2026-12-12-01 items 1 and 2.
+    3. Both gates at that head, each with a verdict and a row. The reviewer also reads there the table of ADV-2026-12-12-01 item 3. Each gate says the posture sentence with the change in view.
+    4. Then: the suites that start no app; the e2e series once; the push runs, read; the closing amendment; PR 402 out of draft; the merge request.
+
+11. **The 60 and the 61** (the ruling, item 8) go into the closing amendment, as the custodian's script shows them. It also says whether the reload form's two rows, which cite `commands.rs`, still point at the lines they meant.
