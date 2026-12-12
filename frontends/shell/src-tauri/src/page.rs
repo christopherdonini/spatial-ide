@@ -13,13 +13,13 @@
 //! `RunningPublishes::cancel_all`.
 //!
 //! **The page's opens** are what the commands return to it: each dataset name `open_dataset` and
-//! `open_project` returned to the current page, and the cancel key of each such command still in
+//! `open_project` returned to the current page, and each name `recover_session` returned for a null `dataset` (ADR-037, Amendment 1), and the cancel key of each such command still in
 //! flight (ADR-037 section 2). A name the page closes itself leaves them ([`Pages::forget`]).
 //!
 //! **The end** ([`Pages::page_started`], [`run_end`]) runs on a thread of its own, started from the
 //! page-load hook without waiting. **A late close** ([`Pages::settle`]) is the same close for an open
 //! that returned after its page ended. **The gate** ([`Pages::admit`]) holds the new page's
-//! `open_dataset` and `open_project` until every earlier end, every earlier page's in-flight open and
+//! `open_dataset`, `open_project` and `recover_session` with a null `dataset` until every earlier end, every earlier page's in-flight open and
 //! every late close has finished (ADR-037 section 5). It lives here, in the binding, before the
 //! kernel's `begin_open`; no wait is added inside the kernel.
 //!
@@ -116,7 +116,7 @@ pub enum Settled {
     /// The open's page had ended. A returned name is closed by a late close on a thread of its own;
     /// its handle is `None` when there was no name, or when the thread did not start. Only the
     /// tests read the handle: `an_open_settled_after_its_page_ended_is_closed`,
-    /// `the_gate_waits_for_ends_earlier_opens_and_late_closes` and
+    /// `the_gate_waits_for_ends_earlier_opens_and_late_closes`, `a_recover_whose_reply_arrives_after_its_page_ended_is_closed` and
     /// `a_reopen_behind_an_earlier_pages_reopen_waits_then_opens` join it, so that they assert after
     /// the late close has run; the commands discard it.
     Ended(Option<JoinHandle<()>>),
@@ -219,7 +219,7 @@ impl Pages {
         self.lock().page
     }
 
-    /// The gate (ADR-037 section 5), for the new page's `open_dataset` and `open_project`. It enters
+    /// The gate (ADR-037 section 5), for the new page's `open_dataset`, `open_project` and null-`dataset` `recover_session`. It enters
     /// a gate-waiting entry under the current page, then waits until one of these:
     ///
     /// - its page is the current page, no end is running, no earlier page's open is in flight and
@@ -538,7 +538,9 @@ mod tests {
     use spatial_kernel::skp::{session_end_channel, StreamRegistry};
     use spatial_kernel::Catalog;
     use spatial_skp::v0::{
-        HexF64, OpenDatasetRequest, OpenProjectRequest, OpenProjectResponse, SaveProjectRequest,
+        DiscardRecoverableRequest, HexF64, OpenDatasetRequest, OpenProjectRequest,
+        OpenProjectResponse, RecordStepRequest, RecoverSessionRequest, SaveProjectRequest,
+        StepIntent, StyleSetParams,
     };
 
     use super::*;
@@ -676,6 +678,8 @@ mod tests {
         pages: Arc<Pages>,
         publishes: Arc<RunningPublishes>,
         seen: Arc<Seen>,
+        /// The recorder `projects` was built over (the recovery commands' tests call it).
+        recorder: Arc<StepRecorder>,
     }
 
     fn rig(name: &str) -> Rig {
@@ -705,7 +709,7 @@ mod tests {
         ));
         let machine = dir.join("machine");
         let recorder = Arc::new(StepRecorder::new(dir.join("sessions"), host.clone()));
-        let projects = Arc::new(Projects::new(machine.clone(), recorder));
+        let projects = Arc::new(Projects::new(machine.clone(), recorder.clone()));
         Rig {
             machine,
             folder,
@@ -716,6 +720,7 @@ mod tests {
             pages: Arc::new(Pages::new()),
             publishes: Arc::new(RunningPublishes::new()),
             seen: Arc::new(Seen::default()),
+            recorder,
         }
     }
 
@@ -882,6 +887,102 @@ mod tests {
                 },
             )
         }
+    }
+
+    impl Rig {
+        fn sessions(&self) -> PathBuf {
+            self.machine
+                .parent()
+                .expect("the rig's folder")
+                .join("sessions")
+        }
+
+        /// A record a crashed run left: a second recorder on a host of its own records one step and is
+        /// dropped without `end_session`. Returns its name, the one `unsaved-` entry of the folder.
+        fn crashed_record(&self) -> String {
+            let arm = Arc::new(TestArm(Mutex::new(Mode::Plain)));
+            let host = Arc::new(SkpHost::new(
+                Arc::new(Catalog::new()),
+                StreamRegistry::new(),
+                arm,
+                session_end_channel().0,
+            ));
+            let recorder = StepRecorder::new(self.sessions(), host.clone());
+            let dataset = host
+                .open_dataset(self.open_request("crashed"))
+                .expect("the crashed run's open")
+                .dataset;
+            let step = RecordStepRequest {
+                skp: SKP_VERSION.to_string(),
+                dataset,
+                intent: StepIntent::StyleSet(StyleSetParams::FillOpacity { value: 0.5 }),
+            };
+            recorder.record_step(step).expect("the step");
+            drop(recorder);
+            let mut names: Vec<String> = std::fs::read_dir(self.sessions())
+                .expect("the sessions folder")
+                .map(|e| {
+                    e.expect("an entry")
+                        .file_name()
+                        .to_string_lossy()
+                        .into_owned()
+                })
+                .filter(|n| n.starts_with("unsaved-"))
+                .collect();
+            assert_eq!(names.len(), 1, "one crashed record: {names:?}");
+            names.remove(0)
+        }
+
+        fn recover_request(&self, record: &str, key: &str) -> RecoverSessionRequest {
+            RecoverSessionRequest {
+                skp: SKP_VERSION.to_string(),
+                record: record.to_string(),
+                cancel_key: key.to_string(),
+                dataset: None,
+            }
+        }
+
+        fn history(&self, record: &str) -> Vec<u8> {
+            std::fs::read(self.sessions().join(record).join("history.jsonl")).expect("the history")
+        }
+    }
+
+    fn runtime() -> tokio::runtime::Runtime {
+        tokio::runtime::Builder::new_multi_thread()
+            .enable_all()
+            .build()
+            .expect("a runtime")
+    }
+
+    /// A `recover_on_page` with a null `dataset` running on its own thread, held in the watch arm.
+    fn held_recover(
+        rig: &Rig,
+        record: &str,
+        key: &str,
+    ) -> (Arc<Latch>, std::thread::JoinHandle<bool>) {
+        let (entered, release) = (Latch::new(), Latch::new());
+        rig.arm.set(Mode::Block {
+            entered: entered.clone(),
+            release: release.clone(),
+        });
+        let (pages, recorder, host) = (rig.pages.clone(), rig.recorder.clone(), rig.host.clone());
+        let (projects, request) = (rig.projects.clone(), rig.recover_request(record, key));
+        let thread = std::thread::spawn(move || {
+            let (result, settled) = runtime().block_on(crate::commands::recover_on_page(
+                &pages,
+                recorder,
+                &host,
+                Some(projects),
+                request,
+            ));
+            assert!(
+                matches!(settled, Some(Settled::Ended(None))),
+                "an ended page, no name"
+            );
+            result.expect_err("the recover was refused").code == "engine.cancelled"
+        });
+        assert!(entered.wait(), "the recover reached the watch arm");
+        (release, thread)
     }
 
     /// An open running on its own thread, held inside `arm`.
@@ -1330,5 +1431,99 @@ mod tests {
             &rig.host,
             Some(rig.projects.clone()),
         );
+    }
+
+    // RECORDED MUTATION for T-2: `settle` given `None` in place of the returned name. Expected failure: T-2.
+    #[test]
+    fn a_recover_whose_reply_arrives_after_its_page_ended_is_closed() {
+        let rig = rig("t2");
+        let record = rig.crashed_record();
+        rig.page();
+        let ticket = rig.admit_now("t2");
+        rig.page();
+        assert_eq!(
+            rig.last_line(),
+            "info page-end opens_closed=0 opens_cancelled=0 publishes_cancelled=0"
+        );
+        let (reply, settled) = runtime().block_on(crate::commands::recover_admitted(
+            &rig.pages,
+            ticket,
+            rig.recorder.clone(),
+            &rig.host,
+            Some(rig.projects.clone()),
+            rig.recover_request(&record, "t2"),
+        ));
+        let reply = reply.expect("the recover");
+        assert!(reply.opened.is_some(), "the premise: the recover opened");
+        let name = reply.dataset.as_str().to_string();
+        let Settled::Ended(Some(late)) = settled else {
+            panic!("the recover's page had ended, so a late close was expected");
+        };
+        late.join().expect("the late close ran");
+        assert!(!rig.is_open(&name), "the late close closed the open");
+        assert!(rig.host.catalog().names().is_empty());
+        assert!(
+            rig.pages.lock().names.is_empty(),
+            "the name did not enter the current set"
+        );
+    }
+
+    // RECORDED MUTATION for T-3: `admit` given the empty string in place of the request's `cancel_key`. Expected failure: T-3.
+    #[test]
+    fn a_page_end_cancels_a_recover_in_flight_and_leaves_its_record() {
+        let rig = rig("t3");
+        let record = rig.crashed_record();
+        let before = rig.history(&record);
+        rig.page();
+        let (release, recover) = held_recover(&rig, &record, "t3");
+        rig.page();
+        release.set();
+        assert!(
+            recover.join().expect("the recover's thread"),
+            "engine.cancelled"
+        );
+        assert!(rig.host.catalog().names().is_empty(), "nothing is open");
+        assert_eq!(rig.history(&record), before, "the history is byte for byte");
+        assert_eq!(
+            rig.last_line(),
+            "info page-end opens_closed=0 opens_cancelled=1 publishes_cancelled=0"
+        );
+    }
+
+    // RECORDED MUTATION for T-4: the null arm takes the handle arm's path, with no `admit` and no `settle`. Expected failure: T-4, T-3.
+    #[test]
+    fn a_new_pages_open_waits_for_an_earlier_pages_recover() {
+        let rig = rig("t4");
+        let record = rig.crashed_record();
+        rig.page();
+        let (release, recover) = held_recover(&rig, &record, "t4");
+        rig.page();
+        let mut next = Box::pin(rig.pages.admit("next"));
+        assert_pending(poll(&mut next), "the earlier page's recover is in flight");
+        release.set();
+        recover.join().expect("the recover's thread");
+        let ticket = ready(poll(&mut next), "the recover has returned").expect("admitted");
+        rig.pages.settle(ticket, None, &rig.host, None);
+    }
+
+    // RECORDED MUTATION for T-6: in `discard_and_log`, Old `if reply.is_ok() {`, New `if reply.is_err() {`. Expected failure: T-6, at its line-equality assertion.
+    #[test]
+    fn a_discard_that_removed_a_record_writes_one_session_log_line_naming_only_its_kind() {
+        let rig = rig("t6");
+        let record = rig.crashed_record();
+        let request = || DiscardRecoverableRequest {
+            skp: SKP_VERSION.to_string(),
+            record: record.clone(),
+        };
+        let log = rig.recording_log();
+        crate::commands::discard_and_log(&rig.recorder, request(), &*log).expect("the discard");
+        assert!(!rig.sessions().join(&record).exists(), "the folder is gone");
+        assert_eq!(rig.seen.lines(), ["info recovery-discarded kind=unsaved"]);
+        let line = &rig.seen.lines()[0];
+        let sessions = rig.sessions().display().to_string();
+        let hex = record.trim_start_matches("unsaved-");
+        assert!(!line.contains(&record) && !line.contains(hex) && !line.contains(&sessions));
+        crate::commands::discard_and_log(&rig.recorder, request(), &*log).expect_err("a second");
+        assert_eq!(rig.seen.lines().len(), 1, "a refused discard writes none");
     }
 }
