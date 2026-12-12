@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T10:17:23.271Z",
-  "plan_hash": "939f7bcc81f6e760743088556edc40530579a38d284002c831b60342cec6aa91",
+  "generated_at": "2026-12-12T12:59:30.137Z",
+  "plan_hash": "5484c4a833b2c2e0c03e3689e480232bbd9594c6b43101fbb7fba9a45919d555",
   "priorities_approved": true,
   "lanes": [
     {
@@ -14667,6 +14667,31 @@
       "felt_verdict": false,
       "entries": [],
       "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; sixth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). It changes messages on the wire with their fixtures (ADV-2026-12-06-40 item 2); its twin changes what the kernel sends on release/v0.2, and its gates give their posture sentences as for any piece (item 5). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md.",
+      "dates": {
+        "opened": "2026-12-12",
+        "done": null
+      }
+    },
+    {
+      "id": "console-nested-admission-textid-c1-save-before-camera",
+      "title": "Console's nested admission run went red once at TEXTID-C1 (1) at PR 370's head b6681e74 (the save hook answered not-asked); the reviewer's read names a race in the step, the save before the new open's canvas has a camera (ADV-2026-12-12-18 item 3)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "Opened by ADV-2026-12-12-18 item 3 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-18-pr-370s-series-the-void-at-suite-14-the-briefs-a-third-start-consoles-red-a-finding.md), records only; the finding is in the ledger at 1212y. In the second part of PR 370's series at b6681e74 (state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-e2e-series-at-b6681e74-second-part-tester-report.md), console's step REGRESS' went red: the admission run it starts on console's own app failed at one step, TEXTID-C1 (1), its save hook answering not-asked. The same step passed when admission ran alone at that head, and nested at G3's head 4f1eb71a. It stands red in that series: no rerun at that head, and no retry, sleep, longer timeout or skip anywhere (item 3). The reviewer's diagnosis read, made without a run (state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-console-textid-c1-not-asked-reviewer-diagnosis.md), names the saver's no-view answer: the step waits only for the summary line, then saves, before the new open's canvas has its first camera; the cause in the suite, not in the piece; the one observation that would confirm it is the save notice after the hook answers. One comparison run of console at G-ST's head 6046716c, a tree without the piece, evidence for this node only (state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-console-comparison-run-at-6046716c-tester-report.md), went red at the same step with the same line. The cause goes to the advisor with the read (item 3); the advisor rules console's row in PR 370's series and this node's next step.",
       "dates": {
         "opened": "2026-12-12",
         "done": null
