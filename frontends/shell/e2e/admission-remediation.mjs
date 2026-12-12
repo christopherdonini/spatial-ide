@@ -761,7 +761,7 @@ async function stepTextid(page, consoleHandle) {
  * `identity_source` reading `mapped:id`, the owner line R-ENG, and no button of the choice. The suite launches the app through `tauri dev` unless it attaches to a running one, so the step runs on a dev build; the packaged build is the operator's Part. Its bounds are harness bounds, not durations.
  * Mutation M-RD8: as M-RD5, `rowPositionOffer` no longer checks `identity_source`. Expected failure: step (5) fails at "the choice to open by row position was offered". Observed at the port by the tester, not by the build.
  */
-async function stepTextidC1(page) {
+async function stepTextidC1(page, consoleHandle) {
   const readSummary = () =>
     page.evaluate(() => ({
       text: document.querySelector(".describe-summary")?.textContent ?? null,
@@ -795,6 +795,10 @@ async function stepTextidC1(page) {
     await page.evaluate(() => document.querySelector(".admission-row-position-choose").click());
     const opened = await waitForCondition(readSummary, (v) => v.text !== null && v.text.includes(SET_ASIDE_CHOICE_LINE), 120_000);
     if (!opened.ok) throw new Error(`TEXTID-C1 ${stepId}: the summary never carried the line "${SET_ASIDE_CHOICE_LINE}" within 120s (last: ${JSON.stringify(opened.last)})`);
+    // the choice's open is drawn, and so has a camera, before anything saves, as in TEXTID'.
+    await waitForSettle(() => consoleHandle.renderTrace(), { quietMs: 3000, timeoutMs: 45_000 });
+    const frac = fractionOf(await page.evaluate(() => window.__SPATIAL_E2E__.capturePixels()));
+    if (frac <= 0.02) throw new Error(`TEXTID-C1 ${stepId}: canvas non-background fraction ${(frac * 100).toFixed(2)}% <= 2% after the choice`);
   }
 
   // (1) the refusal, the choice, and a save: P0's shape.
@@ -807,7 +811,10 @@ async function stepTextidC1(page) {
   const second = mkdtempSync(join(TEMP_BASE, "spatial-textid-c1-p2-"));
   try {
     const answer = await withTimeout(page.evaluate((f) => window.__SPATIAL_E2E__.e2eSaveProjectToFolder(f), first), 60_000, "e2eSaveProjectToFolder");
-    if (answer !== "asked") throw new Error(`TEXTID-C1 (1): e2eSaveProjectToFolder answered ${JSON.stringify(answer)}, expected "asked"`);
+    if (answer !== "asked") {
+      const strip = await page.evaluate(() => Array.from(document.querySelectorAll(".save-notice"), (e) => e.textContent));
+      throw new Error(`TEXTID-C1 (1): e2eSaveProjectToFolder answered ${JSON.stringify(answer)}, expected "asked"; the save-notice strip read ${JSON.stringify(strip)}`);
+    }
 
     // (2) P2: a copy of the saved folder, its identity recorded as a declaration of `id`, in the reader's own spelling.
     const saved = readFileSync(join(first, "project.spatial"), "utf8");
@@ -1259,7 +1266,7 @@ async function main() {
     // TEXTID': the choice to open by row position, a save and a reopen, through the real DOM (E-1); its bounds are harness bounds, not durations.
     await runStep("TEXTID'", 480_000, () => stepTextid(page, consoleHandle));
     // TEXTID-C1: a reopen whose project file records a declaration of `id` is refused with no choice (E-R1); the same harness bounds.
-    await runStep("TEXTID-C1", 600_000, () => stepTextidC1(page));
+    await runStep("TEXTID-C1", 600_000, () => stepTextidC1(page, consoleHandle));
     await runStep("DUPKEY'", 30_000, () => stepDupkey(page));
     await runStep("BOTHNEEDED'", 120_000, () => stepBothNeeded(page, consoleHandle));
     await runStep("CONFLICT'", 30_000, () => stepConflict(page));

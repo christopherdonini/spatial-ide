@@ -6,7 +6,7 @@
 // GROUP'/UNCLASS'/COPYTRUNC'/REGRESS' for NEXT-CUT.md's action-console cut, phase P5. Sibling to
 // regression.mjs/admission-remediation.mjs/filter-panel.mjs/style.mjs/publish.mjs -- same
 // attach-or-launch path (lib.mjs's attachOrLaunch), same in-page hooks (src/e2e-test-surface.ts:
-// openPath, crsCatalog, queryWithFilter, publishPrepareWithDestination), same **E2E-verified**
+// openPath, crsCatalog, queryWithFilter, publishSummary, publishExportWithDestination), same **E2E-verified**
 // evidence-class limit (e2e/README.md).
 //
 // **What this suite proves, and how**: NEXT-CUT.md's own spine -- "the console composes no
@@ -536,8 +536,8 @@ function freshDestination(label) {
 }
 
 /**
- * `CLASSB'`: `publishPrepareWithDestination` (the dev seam) -> a class-B entry appears naming
- * `binding_publish_prepare_e2e_destination`. No `.console-copy-button` inside it; no `{` anywhere in
+ * `CLASSB'`: `publishSummary`, then `publishExportWithDestination` (the dev seam) into a destination folder that already exists (the host answers `name-taken` and writes nothing)
+ * -> a class-B entry appears naming `binding_publish_export_e2e_destination`. No `.console-copy-button` inside it; no `{` anywhere in
  * its rendered row text (I6: no JSON block, ADR-024's fence); its citation contains "not callable".
  * The destination path string itself appears NOWHERE in the console DOM (`.console-panel`'s own
  * `textContent`) -- the fence, proven at the UI, not merely asserted about the registry table.
@@ -552,13 +552,12 @@ function freshDestination(label) {
 async function stepClassB(page) {
   const destination = freshDestination("console-classb");
   const destinationEscaped = JSON.stringify(destination).slice(1, -1);
-  const outcome = await page.evaluate(
-    ({ d }) => window.__SPATIAL_E2E__.publishPrepareWithDestination(d, "whole"),
-    { d: destination }
-  );
-  if (outcome.status !== "prompt") {
-    throw new Error(`CLASSB': publishPrepareWithDestination returned ${JSON.stringify(outcome)}, expected {status:"prompt"}`);
-  }
+  mkdirSync(destination);
+  const outcome = await page.evaluate(async ({ d }) => {
+    const taken = await window.__SPATIAL_E2E__.publishSummary("whole");
+    return taken.status === "summary" ? window.__SPATIAL_E2E__.publishExportWithDestination(d, taken.summary.summary_digest, "whole") : taken;
+  }, { d: destination });
+  if (outcome.status !== "name-taken") throw new Error(`CLASSB': publishSummary then publishExportWithDestination returned ${JSON.stringify(outcome)}, expected {status:"name-taken"}`);
 
   await expandAllGroups(page);
   const result = await page.evaluate(
@@ -577,9 +576,9 @@ async function stepClassB(page) {
         destinationLeakedEscaped: panelText.includes(destinationPathEscaped),
       };
     },
-    { command: "binding_publish_prepare_e2e_destination", destinationPath: destination, destinationPathEscaped: destinationEscaped }
+    { command: "binding_publish_export_e2e_destination", destinationPath: destination, destinationPathEscaped: destinationEscaped }
   );
-  if (!result.found) throw new Error("CLASSB': no .console-entry-class-b entry naming binding_publish_prepare_e2e_destination found");
+  if (!result.found) throw new Error("CLASSB': no .console-entry-class-b entry naming binding_publish_export_e2e_destination found");
   if (result.hasCopyButton) throw new Error("CLASSB': a .console-copy-button was present inside the class-B entry");
   if (result.entryHasBrace) throw new Error(`CLASSB': the class-B entry row's rendered text contained "{". Full result: ${JSON.stringify(result)}`);
   if (result.citation === null || !result.citation.includes("not callable")) {
@@ -591,7 +590,7 @@ async function stepClassB(page) {
       `(raw: ${result.destinationLeakedRaw}, JSON-escaped: ${result.destinationLeakedEscaped})`
     );
   }
-  return `publishPrepareWithDestination -> class-B entry names binding_publish_prepare_e2e_destination ("${result.prose}"); no copy button; no "{" anywhere in the row; citation contains "not callable"; destination path absent from the whole .console-panel DOM (checked raw and JSON-escaped)`;
+  return `publishExportWithDestination -> class-B entry names binding_publish_export_e2e_destination ("${result.prose}"); no copy button; no "{" anywhere in the row; citation contains "not callable"; destination path absent from the whole .console-panel DOM (checked raw and JSON-escaped)`;
 }
 
 /**

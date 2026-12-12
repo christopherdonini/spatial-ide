@@ -5262,3 +5262,258 @@ Nothing above is edited.
 7. **The place in the merge order** (ADV-2026-12-10-07 item 4). PR 370 is in the order again, behind every piece its branch holds that main does not. At its turn: main merged in; the narrow read of that merge by the reviewer; one e2e series of every suite at that head, which is the final candidate; the closing amendment; the merge request. A red suite blocks. A void run goes to the advisor. The move of the `unsaved-` folders stays where ADV-2026-12-01-07, approved by the human, puts it.
 
 Read the last amendment first.
+
+## Amendment 85 — 2026-12-11 — the custodian's, class 9, with class 8 declared before the code, under ADV-2026-12-11-27: the merge at d6e35f56 did not hold; a Recover's own mark and its line; four tests with their mutations; the reviewer's F2 to F5; the order to the retry
+
+Made after the reviewer's narrow read of the main-in merge `d6e35f569fc3c55dc1b07b9e003d3e6ba6407ab2`, DOES NOT HOLD (`state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-merge-d6e35f56-reviewer-narrow-read.md`, its findings F1 to F5), and before any change to the branch after it. The suites that start no app at that head are `state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-suites-that-start-no-app-at-d6e35f56-tester-report.md`, 7 of 8 green, with clippy red in `publish.rs` alone, as on main. The ruling is `state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-27-pr-370s-main-in-the-five-findings-taken-in-one-round-a-recover-gets-a-mark-of-its-own.md`, items 1 to 10. The words below are the custodian's on the ruling's substance, not the advisor's and not the human's.
+
+1. **The merge at d6e35f56 was read and did not hold** (the ruling's item 1). It is git's merge of `2d67f8a944bd6adf2f8f97caac89aabc3a657d3e` into the branch, with the README as ADV-2026-12-11-26 rules. What it composes is new: main's not-applied mark in `App.tsx` does not know the branch's `handleRecovered`, so after a reopen whose saved filter was refused, a Recover's filter is shown under "Saved with the project, not applied to the map". The reviewer's row is the gate log's 1081st (reviewer, attempt 8, FAIL).
+2. **A Recover's own mark (class 9; the ruling's item 2).**
+   - The mark carries where its filter came from: the project, at a reopen, or a recovery.
+   - Where `handleRecovered` writes a filter step's filter into the view's filter, it writes the mark for that filter and the dataset the steps apply to, with the origin "recovery". A step whose filter is null, or no dataset, ends the mark. This holds in both arms: the record that opens its own data (`next !== null`, after `handleAdmitted`) and a project's record (`next === null`).
+   - The mark ends as the reopen's does, by the same code: an issued map request that carries that filter, a committed filter change, another admitted open. Nothing new ends it.
+   - For a mark of a recovery, the Filter section shows this line in place of the "Applied:" line, in the element and with the class the reopen's line uses:
+
+````text
+Recovered, not applied to the map: {predicate}
+````
+
+   - The reopen's line and the "Applied:" line do not change by a byte.
+   - **R-S14** joins §2.8's strings by this amendment; §2.8 is not edited. It is the line above, in `frontends/shell/src/filter/FilterPanel.tsx`, the Filter section's line for a recovery's mark. Its words are the advisor's under the delegation (the ruling's item 2), not the human's. It comes before the human's sight with the piece's other strings.
+   - **Part AI** of `frontends/shell/MANUAL-WALKTHROUGH.md` gains one row for that line, after its last, in the worker's draft. Both gates read it.
+   - The code, its comments and the row are the worker's. If a word of KNOWN-LIMITATIONS item 76, or of the e2e README's Recovery offer section, is made untrue by this item, the worker stops and reports. No such word changes in this round.
+3. **The four tests (class 9; the ruling's item 3).** Each has one recorded mutation and a predicted red before the code, observed once by the worker. Their names and text are the worker's, to these descriptions.
+   - **T1, the reviewer's case.** A reopen whose saved filter's first look is refused; then Recover of the project's record, whose filter step holds another filter; that filter's request is issued. The test asserts no "Saved with the project" line, and "Applied:" with the recovered filter.
+     - **Predicted red at the tests' commit:** at the absence of the "Saved with the project" line, which the code at d6e35f56 shows with the recovered predicate.
+     - **Mutation:** the mark's write for a recovered filter removed from the project's-record arm. Expected failure: the "Saved with the project" line is there.
+   - **T2.** The same, with the recovered filter's request refused. The test asserts the "Recovered, not applied to the map:" line with the recovered filter, and no "Saved with the project" line.
+     - **Predicted red:** at the absence of the new line.
+     - **Mutation:** the panel shows the "Applied:" line for a recovery's mark, as for no mark. Expected failure: no "Recovered, not applied to the map:" line.
+   - **T3, the branch's test** `a_refused_recovered_filter_of_a_projects_record_is_shown_and_stays_the_views_filter` in `frontends/shell/src/App.recover.test.tsx`. Its last display assertion becomes the new line, and no "Applied:" line. Its name does not change. Its other assertions do not change.
+     - **Predicted red:** at the absence of the new line, where the code at d6e35f56 shows "Applied:".
+     - **Mutation:** the mark for a recovered filter written with the origin of a reopen. Expected failure: the "Saved with the project" words in place of the new line.
+   - **T4, the arm that opens its own data.** Two cases. A first look refused shows the new line, and an issued one shows "Applied:".
+     - **Predicted:** the refused case red at the absence of the new line; the issued case green before the code and after it.
+     - **Mutation:** the mark's write removed from that arm. Expected failure: the refused case shows "Applied:".
+   - **Where they go.** T1, T2 and T4 are in `App.recover.test.tsx`, or T1 and T2 in `frontends/shell/src/App.reopenNotApplied.test.tsx` if its harness is the one that gives a reopen a refused first look. The worker names which file and why. No other test that stands changes, in its assertions or its arm; if one must, the worker stops and reports.
+4. **F2 and F3 (class 9; the ruling's item 4).** The reviewer's pairs as its report gives them.
+   - F2: `protocol/skp/tests/conformance/fixtures/refusals-any-layer.json`, its one Old.
+   - F3: `frontends/shell/src/admission/RefusalBlock.test.tsx`, its Old three times.
+5. **F4 (class 9; the ruling's item 5).** The reviewer's three pairs in `App.tsx`, as its report gives them.
+   - The comments that call the mark the reopen's, or say what writes and what ends it, are made true of item 2 in the same commit.
+   - The worker drafts those words. Each gate reads each clause against the code.
+6. **F5 (class 9; the ruling's item 6).** The reviewer's pair in the doc of `recover_session` in `frontends/shell/src-tauri/src/commands.rs`, as its report gives it. No further note is added.
+7. **Files and ceilings (class 8, declared before the code).**
+   - **Files the round may change:**
+     - `frontends/shell/src/App.tsx`;
+     - `frontends/shell/src/filter/FilterPanel.tsx` (new to the piece's scope, by the ruling's item 2);
+     - `frontends/shell/src/App.recover.test.tsx`;
+     - `frontends/shell/src/App.reopenNotApplied.test.tsx` (new to the scope, only as item 3 says);
+     - `frontends/shell/src/admission/RefusalBlock.test.tsx`;
+     - `protocol/skp/tests/conformance/fixtures/refusals-any-layer.json`;
+     - `frontends/shell/src-tauri/src/commands.rs`;
+     - `frontends/shell/MANUAL-WALKTHROUGH.md` (Part AI's row).
+
+     Any other path stops the worker.
+   - **How they are counted.** After the main-in, `97e2156d...<head>` takes in main's lines. So the command is Amendment 74 item 6's, with the main-in's second parent in place of `97e2156d`: `git diff --numstat 2d67f8a9...<head>`, insertions plus deletions. The rest of item 6 stands. "Before" is that count at d6e35f56, by the filing script.
+
+| Group | Figure | Before | The round (estimate) | After | Class 8 |
+|---|---|---|---|---|---|
+| shell product | 528 | 403 | item 2's code, with the panel's line and its prop's doc, +30 (+16 to +48); item 5's comments +14 (+6 to +24); total +44 (+22 to +72) | 403 + 44 = 447 (425 to 475) | within |
+| shell tests | 550 | 628 on §2.11's list | T1 +35 (+25 to +50); T2 +30 (+20 to +45); T3 +2 (0 to +6); T4 +40 (+25 to +60); total +107 (+70 to +161) | 628 + 107 = 735 (698 to 789) | passed, Amendment 74 item 5 |
+
+   - **Small changes, each counted by the reviewer at the round's head:** F2 +2 (0 to +2), in conformance and fixtures; F3 +6 (0 to +6), with the literal; F5 +1 (+1 to +5), in src-tauri; the Part AI row +2 (+1 to +4), in records.
+   - **Whole of the piece.** By `git diff --shortstat 2d67f8a9...d6e35f56` (the reviewer's section 8) the piece is 50 files, 5,953 insertions and 210 deletions. The whole's figure is 6,060 lines and 50 files (Amendment 21 item 2). The round adds `FilterPanel.tsx`, and `App.reopenNotApplied.test.tsx` if item 3 takes it. That passes the 50 files. It is declared here before the code, and no figure is moved. The reviewer records the form's own count at the round's head.
+   - A count above the top of its range stops the worker, and the count goes to the advisor.
+8. **The order (the ruling's item 7).**
+   1. This amendment, on main.
+   2. One worker round on the branch, from `d6e35f569fc3c55dc1b07b9e003d3e6ba6407ab2`, with no main taken in:
+      - first the four tests, committed alone and run at that commit. Each red is as item 3 predicts. If one is not red by behaviour, or fails at another assertion, the worker stops and reports what it showed.
+      - Then one commit with items 2, 4, 5 and 6 and Part AI's row. At the head, the four tests are green, and each mutation is run red once and restored, not committed.
+   3. The suites that start no app run again at the round's head, by the tester's steps of `state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-suites-that-start-no-app-at-d6e35f56-tester-report.md`. Those steps do not run the protocol, kernel and engine crates' tests. For those, the push run of Product CI's Rust workspace at the round's head is read job by job, as it passed at d6e35f56 on the three systems.
+   4. Then both gates, each with a verdict and a row (ADV-2026-12-10-23 item 5).
+      - **The reviewer** reads the merge and the round together. Its verdict closes its own row of the merge, the 1081st.
+      - **The architect** reads the round.
+      - Each gives the three posture sentences in so many words (docs/09; ADR-019 and ADR-020; the page calls).
+   5. No suite that starts an app runs for this round. The port series is Amendment 84 item 7's, at the piece's own turn.
+9. **What stands.**
+   - **Amendment 84 item 7's final candidate** is not settled now (the ruling's item 8). At PR 370's turn, if main has changed no path of the piece since `2d67f8a944bd6adf2f8f97caac89aabc3a657d3e`, the series runs at the round's head; otherwise item 7 runs as written.
+   - **The retry** is cut from the round's head after both gates pass it, not from d6e35f56 (the ruling's item 9). Until then its worker is not dispatched.
+   - **The two red runs at d6e35f56** (the ruling's item 10) go to the advisor with their causes read from their logs. Neither is run again before that.
+   - The pull request's body gains one line naming this amendment and the round. The custodian makes that edit after the worker's push.
+   - The closing amendment records this amendment's counts and both gates' references.
+
+## Amendment 86 — 2026-12-12 — the custodian's, class 9, with class 8 declared before the code, under ADV-2026-12-12-11: the reviewer's F1 at 16e91a5f, the mark's end rule at the tile requests; three tests with their mutations; F2; the gates and the series
+
+Made after both gates' reads of the main-in merge `16e91a5f885a354e3dc1f233d30b633d4196a44f`, and before any change to the branch after it. The architect's addendum is `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-main-in-addendum-at-16e91a5f-architect.md`, PASS, the gate log's 1092th row. The reviewer's narrow read is `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-main-in-narrow-read-at-16e91a5f-reviewer.md`, BLOCK on its F1, with F2, the gate log's 1093th row. The ruling is `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-11-pr-370s-f1-fixed-now-the-marks-end-rule-at-the-tile-requests-f2-rides-the-gates-and-the-series.md`, items 1 to 11. The words below are the custodian's on the ruling's substance, not the advisor's and not the human's.
+
+1. **F1 (the ruling's item 1).**
+   - **Places:** `frontends/shell/src/App.tsx`, `handleRecovered`'s arm for a project's record (`next === null`), and `endMarkIssued`; `frontends/shell/src/residency/candidateArmSession.ts`, `reissueUnrestricted` and `handleViewportChange`; `frontends/shell/src/streaming/tileViewportStreamManager.ts`, `clearAll` and `onCameraChange`.
+   - `reissueUnrestricted` records its filter before the untiled request, and a refusal does not take it back. `clearAll` keeps the grid frame. On a project's record the session and its frame are the open's own. So after a refused request for the recovered filter, a later camera change plans and issues tile requests under that filter while the line of Amendment 85 item 2 stands, and nothing ends the line.
+   - After `engine.connections_exhausted`, a later tile request can be admitted and draw that filter, and the line is then untrue.
+   - The finding is this piece's, not the merge's and not main's. The behaviour is the same at `b4d174974c1c4641a182c85e053d4ae7c4538046`.
+2. **Row C5 of the reopen line's form** (`governance/forms/frontends/SHELL-FILTER-PANEL-SAYS-APPLIED-AFTER-A-REFUSED-REOPEN-PREREGISTRATION.md`, §2.4, row C5).
+   - Its premise, verbatim: "A frame follows an issued first look, which has already cleared the mark".
+   - Its decision for the tile site, verbatim: "not hooked: this site never carries a marked filter".
+   - The premise holds for a reopen, which starts with no frame. It does not hold for the project's-record arm this piece adds.
+   - That form is not amended. From this round's code on, the tile site is hooked, as item 3 says.
+3. **The change (class 9; the ruling's item 2).**
+   - Amendment 85 item 2's end rule, verbatim "an issued map request that carries that filter", holds at the tile requests. An issued tile request that carries the marked filter ends the mark by `endMarkIssued`, with the two tests it has at the untiled site: the filter is the marked object, and the dataset is the mark's and the admitted one.
+   - "Issued" means what it means at the untiled site: the kernel admitted the request. A tile that is planned or queued, or whose request is refused, ends nothing.
+   - The session tells `App.tsx` of an issued tile request at least once for each generation, with the filter that request carried. The seam is the worker's to choose, in `candidateArmSession.ts`, and both gates read it.
+   - **Nothing else changes.** Which requests go out, when, and under which filter stay as they are at 16e91a5f, and the line's words stay. If the change cannot be built without changing a request, the worker stops, and that goes to the advisor (the ruling's item 3).
+   - **Comments (the ruling's item 5).** The doc comments on the mark in `App.tsx`, and any comment in the changed places that says the tile site is not hooked or that only an untiled outcome ends the mark, are brought to the code in the same commit. The worker drafts the words. Each gate reads each clause against the code.
+4. **Not taken (the ruling's item 3):** restoring the session's filter on a refusal, and planning no tiles after a refused look or under a marked filter.
+5. **The three tests (class 9; the ruling's item 4).**
+   - Each is committed before the code and run at that commit. Each mutation is run red once at the round's head and restored, not committed.
+   - Their names and text are the worker's, to these descriptions. They go in `frontends/shell/src/App.recover.test.tsx`.
+   - **T5.** A project's record recovered onto an open that has a frame; the recovered filter's request refused with `engine.connections_exhausted`; then a camera change whose tile request is issued. The test asserts no "Recovered, not applied to the map:" line, and the "Applied:" line with that filter.
+     - **Predicted at the tests' commit:** red, at the presence of the not-applied line.
+     - **Mutation:** the tile site's report removed. Expected failure: the not-applied line still stands.
+   - **T6.** The same, with every tile request refused. The test asserts that the not-applied line stands.
+     - **Predicted:** green before the code and after it.
+     - **Mutation:** the report moved from the issue to the plan. Expected failure: the line is gone.
+   - **T7.** Two cases: an issued tile request that carries another filter object, and one that comes for a dataset no longer admitted. Each ends nothing.
+     - **Predicted:** green before the code and after it.
+     - **Mutation:** the tile site's report gives the mark's own filter in place of the filter its request carried. Expected failure: in the other-filter case the line is gone.
+   - No other test that stands changes in its assertions or its arm. If one must, the worker stops and reports.
+6. **F2 (the ruling's item 6).** The reviewer's pair in `frontends/shell/src/console/surfaceRegistry.ts`, the doc of `ClassARow.command`, as its report gives it. It is a words commit of its own, checked against the report by the custodian's script, with no re-gate (the human's rule of 2026-10-11 item 2).
+7. **Files and ceilings (class 8, declared before the code).**
+   - **Files the round may change:**
+     - `frontends/shell/src/App.tsx`;
+     - `frontends/shell/src/residency/candidateArmSession.ts` (new to the piece's scope, by the ruling's item 2; it joins the shell product group);
+     - `frontends/shell/src/App.recover.test.tsx`;
+     - `frontends/shell/src/console/surfaceRegistry.ts` (F2).
+
+     Any other path stops the worker.
+   - **How they are counted.** Amendment 85 item 7's command, with this main-in's second parent: `git diff --numstat f2156722...<head>`, insertions plus deletions. "Before" is that count at 16e91a5f, by the filing script.
+
+| Group | Figure | Before | The round (estimate) | After | Class 8 |
+|---|---|---|---|---|---|
+| shell product | 528 | 458 | item 3's seam in `candidateArmSession.ts` with its doc +12 (+6 to +20); `App.tsx`'s report and comments +10 (+5 to +18); F2 0 (one line for one); total +22 (+11 to +38) | 458 + 22 = 480 (469 to 496) | within |
+| shell tests | 550 | 710 by §2.11's list | T5 +45 (+30 to +65); T6 +30 (+20 to +45); T7 +45 (+30 to +65); total +120 (+80 to +175) | 710 + 120 = 830 (790 to 885) | passed, Amendment 74 item 5 |
+
+   - **Whole of the piece.** By `git diff --shortstat f2156722...16e91a5f` the piece is 51 files, 6,078 insertions and 233 deletions. The round adds `candidateArmSession.ts`, one file more. That is declared here before the code, and no figure is moved. The reviewer records the form's own count at the round's head.
+   - A count above the top of its range stops the worker, and the count goes to the advisor.
+8. **The order (the ruling's items 7, 8 and 10).**
+   1. This amendment, on main.
+   2. One worker round on the branch from 16e91a5f, with no main taken in:
+      - first T5 to T7, committed alone and run at that commit, each as item 5 predicts. If one is not as predicted, the worker stops and reports what it showed;
+      - then one commit with item 3's code and comments. At its head T5 to T7 are green, and each mutation is run red once and restored;
+      - then F2's words commit.
+   3. Both gates, each with a verdict and a row on the round alone (ADV-2026-12-10-23 item 5), and each with the three posture sentences at the round's head (docs/09; ADR-019 and ADR-020; the page calls).
+      - **The reviewer** says in so many words whether F1 is closed, and answers the question of ADV-2026-12-11-28 item 5 again.
+      - **The architect** says whether a reopen can ever reach the tile site with a frame. If it can, the fix covers that case too.
+   4. Then the series of Amendment 84 item 7, at the head the gates passed, as the reviewer's item 6 has it: every suite, the shell's vitest and type check, and the host crate's tests run. Clippy is run and what it gives is recorded; it is not a check of this piece, and an error on a line this piece adds goes to the advisor as a finding (ADV-2026-12-12-05 item 3).
+   5. The retry (PR 405) stays behind, and takes the round when it takes main in.
+9. **What stands.**
+   - The walkthrough's row P1 standing twice is main's, and goes to the daily batch.
+   - The pull request's body gains one line naming this amendment and the round. The custodian makes that edit after the worker's push.
+   - The closing amendment records this amendment's counts and both gates' references.
+
+## Amendment 87 — 2026-12-12 — the custodian's, class 8 only, under ADV-2026-12-12-12: T8 for the terminal report; T7 typed; the comment's words; the reviewer's read alone
+
+Made after both gates' reads of Amendment 86's round at `771bc2791d95d81fea1895df8da452a4fa964335`, and before any change to the branch after it. The architect's read is `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-amendment-86-round-architect.md`, PASS WITH NOTES, the gate log's 1094th row. The reviewer's read is `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-amendment-86-round-reviewer.md`, FAIL on its E1, with D1, the gate log's 1095th row. The ruling is `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-12-pr-370s-e1-by-amendment-87-the-reviewers-comment-words-f4-after-the-merge-f3-in-the-round-the-reviewer-reads-alone.md`, items 1 to 9. The words below are the custodian's on the ruling's substance, not the advisor's and not the human's. No product behaviour changes under this amendment.
+
+1. **T8 (the ruling's item 1; the reviewer's E1 and the architect's F2, one finding).**
+   - **Place:** `frontends/shell/src/App.recover.test.tsx`, beside T5.
+   - T5's arrangement, but the tile request's stream ends with a Completed terminal and no batch. The test asserts no "Recovered, not applied to the map:" line, and the "Applied:" line with that filter.
+   - **Predicted at its commit:** green, since the code is already there at 771bc279.
+   - **Mutation:** the call in the stream manager's terminal callback that reports the issued tile request, removed. Expected failure: the not-applied line still stands. It is run red once at the round's head and restored, not committed.
+   - Its name and text are the worker's, to this description.
+2. **T7 typed (the ruling's item 4; the architect's F3).**
+   - In the same test file, the stand-in's recorded deps are typed by the session's own parameter type, as the architect's F3 gives it, and T7 calls the seam through that type.
+   - T7's mutation of Amendment 86 item 5 is then run red once more at the round's head and restored, since T7's text changed.
+   - If the typing needs a change outside the test file, or does not pass the type check as the note gives it, T7 stays as it is at 771bc279. The worker says so in its report and goes on; that is not a stop. The closing amendment then records F3 as left, not before the merge, in the architect's own class.
+3. **The comment (the ruling's item 2; the reviewer's D1).** In `frontends/shell/src/App.tsx`, the comment above the candidate session's `onTileRequestIssued`, in the `[admitted]` effect.
+   - Old, verbatim from the reviewer's D1:
+````text
+        // A tile request the kernel admitted ends the mark of the filter it carried, as `reissue` below does for an untiled one (same guard as the callbacks above).
+````
+   - New, verbatim from the reviewer's D1, whole:
+````text
+        // A tile request the kernel admitted ends the mark of the filter it carried when the session reports it (its stream's first batch or its terminal; one cancelled before either ends nothing), as `reissue` below does for an untiled one (same guard as the callbacks above).
+````
+   - The words are the reviewer's, by the ruling's item 2, and not the human's. They go in as a words commit of their own in the same round, checked against the reviewer's report by the custodian's script. The architect's F1 is closed by them.
+4. **Files and ceilings (class 8, declared before the code).**
+   - **Files the round may change:** `frontends/shell/src/App.recover.test.tsx`; `frontends/shell/src/App.tsx`, by that comment alone. Any other path stops the worker.
+   - **How they are counted.** As Amendment 86 item 7: `git diff --numstat f2156722...<head>`, insertions plus deletions. "Before" is that count at 771bc279, by the filing script.
+
+| Group | Before | The round (estimate) | After |
+|---|---|---|---|
+| shell product | 474 | the comment, one line for one: 0 (0 to +2) | 474 + 0 = 474 (474 to 476) |
+| shell tests | 829 | T8 +30 (+20 to +45); T7's typing +4 (+2 to +10); total +34 (+22 to +55) | 829 + 34 = 863 (851 to 884) |
+
+   - A count above the top of its range stops the worker, and the count goes to the advisor.
+5. **The order (the ruling's items 6 to 8).**
+   1. This amendment, on main.
+   2. One worker round on the branch from 771bc279, with no main taken in:
+      - first T8 and T7's typing, in one commit, run at that commit: T8 and T7 green. If one is not, the worker stops and reports what it showed;
+      - T8's mutation, and T7's if T7 changed, each run red once at the round's head and restored;
+      - then the comment's words commit.
+      - Each check runs in the foreground, its output goes to a file in the worker's own folder, and its exit code is printed in the same call. The exit code is read from the run, never inferred from a PASS line (ADV-2026-12-12-10 item 5; the ruling's item 6).
+   3. The reviewer alone, with a verdict and a row at the new head. Its report says in so many words: that E1 is closed; T8's mutation by its own run, red at the expected assertion, and restored; that the product files at the new head equal 771bc279's but for the one comment, by its script, and that the comment equals D1's New byte for byte; and the three posture sentences at the new head (docs/09; ADR-019 and ADR-020; the page calls). The architect does not read again: its PASS WITH NOTES at 771bc279 carries to the new head on the reviewer's statement that the product code is unchanged but for the comment.
+   4. Then the series of Amendment 86 item 8 step 4, at the head the reviewer passes.
+   5. Then the closing amendment, and the merge request with the strings table of ADV-2026-12-06-40 item 4. The retry (PR 405) stays behind.
+6. **What stands.**
+   - This piece does not amend the reopen line's form. After the merge, with the piece's closing records, the custodian appends one amendment to that form, records only, under the ruling's item 3.
+   - The pull request's body gains one line naming this amendment and the round. The custodian makes that edit after the worker publishes.
+   - The closing amendment records this amendment's counts, the reviewer's reference, and that the comment's words are the reviewer's, by the ruling's item 2.
+
+## Amendment 88 — 2026-12-12 — the custodian's closing amendment: PR 370 at b6681e74, for the merge request
+
+*References only, and the words the rulings place here. Nothing above is edited. The custodian wrote it from a Sonnet worker's draft (`state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-closing-amendment-draft-worker-report.md`), each claim checked against its source, and completed it (ADV-2026-11-18-02 item 2 (b)).*
+
+1. **The final head** is b6681e744ce399ac940a127c3373c61be1d95024 (Amendment 87 item 5).
+   - **The reviewer's gate** of Amendment 87's round: PASS WITH NOTES, the gate log's 1096th row (`state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-amendment-87-round-reviewer.md`).
+   - **The architect's gate** of Amendment 86's round at 771bc2791d95d81fea1895df8da452a4fa964335: PASS WITH NOTES, the 1094th row (`state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-amendment-86-round-architect.md`). It carries to the final head by Amendment 87 item 5 step 3, on the reviewer's statement, in its section 3, that the product files equal those at 771bc279 but for the one comment.
+   - **The piece's rows** since Part 1's closing amendment (Amendment 71): 1029 to 1033, 1045 and 1046, 1049 and 1050, 1052 and 1053, 1081 to 1083 and 1092 to 1096.
+2. **The series at the final head** (Amendment 84 item 7; Amendment 86 item 8 step 4; Amendment 87 item 5 step 4) is one series in five parts (ADV-2026-12-12-16 item 6): `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-e2e-series-at-b6681e74-tester-report.md`, `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-e2e-series-at-b6681e74-second-part-tester-report.md`, `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-e2e-series-at-b6681e74-third-part-tester-report.md`, `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-e2e-series-at-b6681e74-fourth-part-tester-report.md`, `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-e2e-series-at-b6681e74-fifth-part-table-tester-report.md`. The suites that start no app are in `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-suites-that-start-no-app-at-b6681e74-tester-report.md`.
+   - **The exes** (ADV-2026-12-12-20 item 5). Suites 1 to 3 (the first part, whose start of suite 4 ended VOID) and the second part's nine suites from suite 4 and the debug instrument, ran on the debug exe 626408bb5b0d3b588b485f42c8da2e7caca479c7f8ff444c7029a25d896b55ed, which the first part's warm-up built. Suite 14, open-fills-fit-view (the third part), and suite 18 (the fourth part) ran on the measure exe 664bee3a351c851b9a1e5368ab88c2a6e425cca3e24b331492b53a3892711e73, which the third part's measure build made. Suite 15, pan-anchor (the third part), suites 16, 17 and 19 to 30 (the fourth part) and table's run of the fifth part ran on the debug exe d5d21b64fa2a97c8cc6532ead9e436d6a258cd0bfb551bb7b075dcab6f2c61d4, which suite 15's own dev launch built. Every one of them was built from the tree at b6681e74 with an empty porcelain.
+   - **Console** (ADV-2026-12-12-19 item 1). Console went red at REGRESS', at one step of the nested admission run, TEXTID-C1 (1); the cause is in the suite's step and not in the piece; the finding is the node console-nested-admission-textid-c1-save-before-camera. Its row stays red, and it does not hold back the merge request (the ruling's item 2). That node is done with `{pr: 407}`, merged as 4d0863c64fbed830a6d80518b64d9443da998157.
+   - **Table** (ADV-2026-12-12-21 item 4). Table's row in the series is the fifth part's: it ran once more, alone and whole, and it was green. The fourth part's row for table stays as it ended, at PC-E1's check of its own input, with its cause in that part's brief.
+   - **The rest.** Every other suite of the series ended green, and the two instruments at exit 0, as the five reports give them.
+   - **The suites that start no app,** by that report's first line: 7 of 8 green. The one step not at exit 0 is clippy, at exit 101, with its two errors in `frontends/shell/src-tauri/src/publish.rs`, a file the piece does not change. Clippy is not a check of the piece (ADV-2026-12-12-05 item 3, as Amendment 86 item 8 step 4 takes it).
+3. **The counts at the final head** (ADV-2026-12-07-18 item 11; Amendment 74 item 5; Amendments 85 to 87), by `git diff --numstat f21567224223d8616399c9b3a2d0548c1e33b6f6...b6681e744ce399ac940a127c3373c61be1d95024`, insertions plus deletions; f2156722 is the second parent of the last main-in, 16e91a5f.
+   - Kernel product (4 files) 1,810; kernel tests 1,712; protocol 332; shell product (8 files) 474; shell tests (4 files) 841; src-tauri (`commands.rs`, `lib.rs`) 246; e2e (`recover.mjs` and the e2e README) 316.
+   - **The whole,** by `git diff --shortstat` over the same range: 52 files, 6,223 insertions and 235 deletions, 6,458 lines.
+   - **Shell tests** stand below the bottom of Amendment 87 item 4's range, which stops only above its top. The reason is the reviewer's D-1 (row 1096, section 6).
+   - **Part 2's kernel product** past its figure is class 8, recorded in Amendment 81 (ADV-2026-12-07-18 item 11). No figure of §7 is moved.
+   - **Each round's counts at its own head** are in its gate's report: Amendments 74 to 76 at d8bde50c (row 1029, section 2, Part 1 as a whole among them); Amendment 78 at 377173e7 (row 1033, section 4); Amendment 85 at 0f55de41 (row 1082, section 6); Amendment 86 at 771bc279 (row 1095, section 8); Amendment 87 at the final head (row 1096, section 6).
+   - **Amendment 77's commit,** 2088f08a5eb07b00b6d5b3648a88ef1dcf6c56e5, changes `frontends/shell/src/App.tsx` alone, 1 insertion and 1 deletion by numstat.
+   - **The form's own count beside the reviewer's** (ADV-2026-12-11-28 item 6): by `git diff --shortstat 2d67f8a9...0f55de41`, 51 files and 6,305 lines, the reviewer's figure (row 1082, section 6).
+4. **Amendment 77 and S-15** (ADV-2026-12-06-36 items 1 and 3; Amendment 77 item 4).
+   - **L5 and L8,** the reviewer's two references, from its D-1 at row 1029 (`state/consults/gates/2026-12-06-b2-piece-1c-step-3-recovery-offer-amendment-76-round-gate-reviewer.md`), byte for byte: L8, "New stands at d8bde50c up to whitespace (rustfmt); whitespace-free match once"; L5, "mutation words the worker's under item 3; the rest byte for byte".
+   - **What stands of S-15** is as ADV-2026-12-06-36 item 3 gives it. S-16, on the candidate arm, came after it by Amendment 78.
+5. **Class 2's fit** (the same report's D-2) is answered by ADV-2026-12-06-36 item 4: class 9.
+6. **The S-16 comment** (ADV-2026-12-06-43 item 7; the architect's report at row 1032) landed at 3989179e03b4406460f4de1bf0fc33467f19ca7e, which changes `frontends/shell/src/App.recover.test.tsx` alone.
+7. **Part 2's closing list** (ADV-2026-12-07-18 item 12, as Amendment 81 item 12 gives it; the architect's D-5 at row 1045 and the reviewer's items 6 and 9 at row 1046), in that item's words: M-K41 also fails K-C24; `known` has no row; the edit applied for K-C40; K-C9's fixture, with the reviewer's answer that no Part 1 gate rested on it; K-C11 observed red by the reviewer; M-K36 named in its Part 2 form; K-C34's red on macOS and Linux still owed; the worker's missed stop of item 1.
+   - **K-C9's fixture** (Amendment 80 item 4): Part 1's fixture at 3989179e had no torn line; commit R, a9f17b6a71c3c9186b46b2323a4b8411c73f96a8, added it. The reviewer's answer is its section 4 (row 1046).
+   - **The re-observed Part 1 rows** are the worker's K-C5, K-C6, K-C24, K-C36 and K-C41, and K-C11, observed red by the reviewer (row 1046, its item 6).
+   - **The words not at C** (the architect's D-5, last bullet) were read at the narrow gates after Part 2's words, rows 1049, 1050, 1052 and 1053.
+8. **Amendment 84 item 6's other entries,** by ADV-2026-12-10-01 item 13, ADV-2026-12-10-03 item 15, ADV-2026-12-10-04 item 9, ADV-2026-12-10-05 items 1 and 10 and ADV-2026-12-10-07 item 2, are recorded here in that item's words. The order inside `adopt_bound` is not counted as tested (the reviewer's report at row 1050).
+9. **ADV-2026-12-11-28 item 6.** The nine pairs landed at b4d174974c1c4641a182c85e053d4ae7c4538046 alone (`state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-words-round-adv-28-worker-report.md`). The reviewer's observation of M4 for D2 is its M4 line at row 1082 (`state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-amendment-85-round-reviewer.md`). The form's own count beside the reviewer's is in item 3 above. The architect's missing path label is as that item names it, in the report at row 1083 (`state/consults/gates/2026-12-11-b2-piece-1c-step-3-recovery-offer-amendment-85-round-architect.md`).
+10. **Amendments 85 to 87.** Amendment 85's round: rows 1082 and 1083, above. Amendment 86's round: rows 1094 and 1095 (`state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-amendment-86-round-architect.md`, `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-amendment-86-round-reviewer.md`). Amendment 87's round: the reviewer alone, row 1096. The comment above the candidate session's `onTileRequestIssued` is in the reviewer's words (its D1 at row 1095), by ADV-2026-12-12-12 item 2, at the final head. T7 was typed at b62b0ed4cef35a486b8998efc031d64e99dfa217 (row 1096, section 4), so the architect's F3 is not left (Amendment 87 item 2).
+11. **CI at the final head,** read by gh before this amendment (ADV-2026-11-28-10): every run completed with success: pull_request DCO sign-off 48958410148; pull_request Exposure scan 48958410153; pull_request Governance CI — plan, queue, site 48958410112; pull_request Ported notices 48958410147; pull_request Product CI — Rust workspace 48958410144; pull_request Product CI — shell 48958410140; pull_request Rust fmt 48958410128; push Ported notices 48958405666; push Product CI — shell 48958405669.
+12. **The posture.** For the piece, Amendment 71 item 9. For each round since, each gate gives its three sentences (docs/09; ADR-019 and ADR-020; the page calls) in its report. At the final head they are the reviewer's section 8 (row 1096), and the architect's at 771bc279 (row 1094) carried to it.
+13. **Next:** the merge request to the advisor at the final head, with the strings table of ADV-2026-12-06-40 item 4 (Amendment 87 item 5 step 5). The retry (PR 405) stays behind. After the merge, the closing records: this node done with `{pr}`; one records-only amendment to the reopen line's form (ADV-2026-12-12-12 item 3; Amendment 87 item 6); the worktree and its build folder removed (ADV-2026-11-14-11).
+
+## Amendment 89 — 2026-12-12 — the custodian's, records only: the reviewer's addendum on the five things of the human's approved ADV-2026-11-27-39 item 3, by ADV-2026-12-12-23
+
+*References only, by ADV-2026-12-12-23 item 4 (`state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-23-pr-370s-merge-check-the-reviewers-words-on-the-five-things-of-adv-2026-11-27-39-item-3-one-addendum.md`). Nothing above is edited.*
+
+1. **The addendum** is `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-five-things-of-adv-2026-11-27-39-item-3-reviewer-addendum.md`, sha256 51da3fd35904393b1438c52316e0b9094a7b22aa05f6e45a52fc8a9ab2a5e902. It is the reviewer's, reading only, over `f2156722...b6681e74`, beside its report at the gate log's 1096th row, with no verdict and no row. Each of the five things holds, in its words.
+2. **It completes item 12 of Amendment 88** for the human's condition (ADV-2026-11-27-39 item 3), for Part 2 and every round since. Part 1's is Amendment 71 item 8 (i), with the reviewer's addendum of 2026-12-03.
+3. **The head stays b6681e74;** the series, the gates and Amendment 88 stand (ADV-2026-12-12-23 item 6).
+
+## Amendment 90 — 2026-12-12 — the custodian's, records only: seven test names the node's done flip made binding, pinned as superseded
+
+With the node done ({pr: 370}), verify-test-claims read seven lines of this form that name a test by a name that no longer stands. Each is pinned below at main 597d0a32, with its own line's sha256, and the name its test carries is given. No line above changes, and no test, code or claim changes.
+
+1. **Line 277 is superseded:** `governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md:277` @ 597d0a32f690703bd33b929b49122e7c2591529c sha256:7ce1ab673f65c8b680d0c49ae4e49d1f88dd986af0c720b5dcc149130f5143e9. Its test is K-C5, renamed by the form (its line 707; the row at line 661): `the_offer_states_found_or_not_found_data` in `kernel/tests/recovery.rs`.
+2. **Line 281 is superseded:** `governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md:281` @ 597d0a32f690703bd33b929b49122e7c2591529c sha256:d73ed6c294a68fdcc5250731996546979985988448e64dd244b10412c49b404f. Its test is K-C9, as the form's row at line 1192 names it: `a_project_record_with_nothing_after_its_saved_mark_is_cleared_at_its_open_with_no_offer` in `kernel/tests/recovery.rs`.
+3. **Line 658 is superseded:** `governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md:658` @ 597d0a32f690703bd33b929b49122e7c2591529c sha256:718c445dbfd87c9727682b37366a657bd15be7e85a3ec59ec180556b599c0197. Its test is K-C5, renamed by the form (its line 707; the row at line 661): `the_offer_states_found_or_not_found_data` in `kernel/tests/recovery.rs`.
+4. **Line 679 is superseded:** `governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md:679` @ 597d0a32f690703bd33b929b49122e7c2591529c sha256:75371764a60f7cd9afeba0b1646e1dc553947fd1611242361a5f3d0b938be8f0. Its test is K-C17, as the form's row at line 1169 names it: `the_listing_states_found_from_metadata_alone` in `kernel/tests/recovery.rs`.
+5. **Line 1166 is superseded:** `governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md:1166` @ 597d0a32f690703bd33b929b49122e7c2591529c sha256:3aa4e2dfe038771d31b3d3eb668188d35df39161e2214e50fdad46639cb6d2c0. Its test is K-C17, as the form's row at line 1169 names it: `the_listing_states_found_from_metadata_alone` in `kernel/tests/recovery.rs`.
+6. **Line 1189 is superseded:** `governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md:1189` @ 597d0a32f690703bd33b929b49122e7c2591529c sha256:d73ed6c294a68fdcc5250731996546979985988448e64dd244b10412c49b404f. Its test is K-C9, as the form's row at line 1192 names it: `a_project_record_with_nothing_after_its_saved_mark_is_cleared_at_its_open_with_no_offer` in `kernel/tests/recovery.rs`.
+7. **Line 2905 is superseded:** `governance/forms/kernel/B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md:2905` @ 597d0a32f690703bd33b929b49122e7c2591529c sha256:f67e8d0ddc6ce0419fa94eb63315f3ce29d5ce395c58da92f803645c94074016. Its test is S-9, by the name its test carries at b6681e744ce3: `a_refused_recover_or_a_describe_refused_after_it_logs_one_line_with_its_code_and_bounded_message_and_a_success_logs_none` in `frontends/shell/src/project/RecoveryOffer.test.tsx`.

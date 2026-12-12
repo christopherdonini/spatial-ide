@@ -1023,7 +1023,7 @@ export default function App() {
   // this file borrows.
   const activeFilterRef = useRef<Filter | null>(null);
   /** SHELL-FILTER-PANEL-SAYS-APPLIED-AFTER-A-REFUSED-REOPEN-PREREGISTRATION.md §2.1, and, for a Recover's mark, the recovery offer's Amendment 85 item 2: the filter that a reopen's admission (`handleReopened`, origin "project") or a Recover (`handleRecovered`, origin "recovery")
-   * left in `activeFilterRef` for this dataset, until a map request carrying it is issued, a filter change commits or another open is admitted (`handleAdmitted`). UI state of App alone: not in the workspace, not saved, no step.
+   * left in `activeFilterRef` for this dataset, until a map request carrying it is issued (an untiled request's outcome, or a tile request the candidate session reports, `endMarkIssued`), a filter change commits or another open is admitted (`handleAdmitted`). UI state of App alone: not in the workspace, not saved, no step.
    * The ref is read by the issue seams, the state by the panel (`notAppliedToMap`, and `notAppliedOrigin` for the words of its line). */
   const [notAppliedMark, setNotAppliedMark] = useState<NotAppliedMark | null>(null);
   const notAppliedMarkRef = useRef<NotAppliedMark | null>(null);
@@ -1031,7 +1031,7 @@ export default function App() {
     notAppliedMarkRef.current = next;
     setNotAppliedMark(next);
   }, []);
-  /** An issued outcome of a request carrying `filter` for `dataset` ends the mark, when `filter` is the marked object (`===`) and `dataset` is the mark's. */
+  /** An issued outcome of a request carrying `filter` for `dataset` ends the mark, when `filter` is the marked object (`===`) and `dataset` is the mark's. Its callers are the untiled requests' outcomes (`reissue`, the baseline's `issueViewportQuery`) and, for the candidate arm's tile requests, the session's `onTileRequestIssued`. */
   const endMarkIssued = useCallback((filter: Filter | null, dataset: string): void => {
     const mark = notAppliedMarkRef.current;
     if (mark !== null && mark.filter === filter && mark.dataset === dataset) writeMark(null);
@@ -1367,7 +1367,7 @@ export default function App() {
   const askRef = useRef<{ answer: (go: boolean) => void; runs: readonly ExportRun[] } | null>(null);
   const [asking, setAsking] = useState(false);
   /**
-   * The late-cancel statements' outcomes, one for each run decided to have one (an execute the choice was made for that ended in a bundle), in the order they were decided. They stand until the next `confirmOpen` call or the next export report, and have no timer.
+   * The late-cancel statements' outcomes, one for each run decided to have one (an export the choice was made for that ended in a bundle), in the order they were decided. They stand until the next `confirmOpen` call or the next export report, and have no timer.
    * A run marked at an earlier choice that ends in a bundle while a later ask stands shows its statement, and an export report during that ask ends the statements shown before the next choice; that bundle needs the earlier cancel to land after the kernel's last cancel check, a window OpenDuringExportAsk.tsx's constants comment names as shorter than one request round trip.
    */
   const [lateCancel, setLateCancel] = useState<readonly FinishedOutcome[]>([]);
@@ -1918,6 +1918,10 @@ export default function App() {
         // session has already cleared its own tile residency by the time this fires; what is added
         // here is the status and the pick latch, which are the App's surfaces.
         onSessionEnded: (detail) => endSession(detail, admitted.dataset), // N8: bound to this generation
+        // A tile request the kernel admitted ends the mark of the filter it carried when the session reports it (its stream's first batch or its terminal; one cancelled before either ends nothing), as `reissue` below does for an untiled one (same guard as the callbacks above).
+        onTileRequestIssued: (filter) => {
+          if (admitted.dataset === admittedDatasetRef.current) endMarkIssued(filter, admitted.dataset);
+        },
       });
       managerRef.current = null; // no baseline ViewportStreamManager exists for this arm
       candidateManagerRef.current = session.manager;
@@ -2245,7 +2249,7 @@ export default function App() {
   }
 
   /**
-   * The export's scope (section 2.5): resolved when a prepare starts, compared when the execute is sent. Both read the workspace as it is then, through the ref. The
+   * The export's scope (section 2.5): resolved with each summary the panel asks for, compared at the Export click, before the export is sent. Both read the workspace as it is then, through the ref. The
    * selection is not part of it (`selection: false`; ADR-024's scope is the whole file or the current view, and section 8 item 9 keeps the selection out of an export).
    */
   function stageExportScope(): ResolvedScope | null {

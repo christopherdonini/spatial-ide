@@ -240,7 +240,7 @@ describe("App: the Table tab in Activity (milestone 4 PR C), through the real Ap
     expect(mocks.queries).toHaveLength(1);
     expect(q(".table-note")?.textContent).toContain("not loading while an export runs");
 
-    await act(async () => first.end({ phase: "execute", outcome: { status: "unknown-attempt" } }));
+    await act(async () => first.end({ outcome: { status: "picker-cancelled" } }));
     await flush();
     expect(mocks.queries).toHaveLength(2);
     expect(q(".table-note")).toBeNull();

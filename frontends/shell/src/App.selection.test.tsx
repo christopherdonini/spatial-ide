@@ -24,15 +24,16 @@ const mocks = vi.hoisted(() => ({
   viewportRequests: 0,
   /** The listener `App` registered with `listenDatasetSessionEnded`. */
   sessionEnded: null as ((event: import("./skp/types").DatasetSessionEnded) => void) | null,
-  /** The arguments of every `publishPrepare` and `publishExecute` the real panel made (`publish/client` is mocked to client.ts's real signatures), the keys of every
-   * `publishCancel` with the answer it gives, and the outcomes a test holds back (`pendingPrepare`, `pendingExecute`) to end a run when it chooses. */
+  /** The arguments of every `publishSummary` and `publishExport` the real panel made (`publish/client` is mocked to client.ts's real signatures), the same for the dev seam's
+   * `publishExportWithDestination`, the keys of every `publishCancel` with the answer it gives, and the outcomes a test holds back (`pendingSummary`, `pendingExport`) to end a call when it chooses. */
   publish: {
-    prepares: [] as unknown[][],
-    executes: [] as unknown[][],
+    summaries: [] as unknown[][],
+    exports: [] as unknown[][],
+    destExports: [] as unknown[][],
     cancels: [] as string[],
     cancelAnswer: true,
-    pendingPrepare: null as Promise<import("./publish/types").PrepareOutcome> | null,
-    pendingExecute: null as Promise<import("./publish/types").ExecuteOutcome> | null,
+    pendingSummary: null as Promise<import("./publish/types").SummaryOutcome> | null,
+    pendingExport: null as Promise<import("./publish/types").ExportOutcome> | null,
   },
   canvas: {
     mounted: [] as string[],
@@ -99,28 +100,38 @@ vi.mock("./skp/client", () => {
   };
 });
 
-/** A `success` outcome whose bundle is at `path`: client.ts's real `ExecuteOutcome`. */
-function success(path: string): import("./publish/types").ExecuteOutcome {
-  return { status: "success", bundle_path: path, rows: 2000, partitions: 1, total_bytes: 1, manifest_bytes: 1, style_hash: "sha256:def", operation_digest: "sha256:ghi", build_millis: 0 };
+/** A `success` outcome whose bundle is at `path`: client.ts's real `ExportOutcome`. */
+function success(path: string): import("./publish/types").ExportOutcome {
+  return {
+    status: "success", bundle_path: path, audit_path: "C:/out/audit.jsonl", rows: 2000, partitions: 1, total_bytes: 1, manifest_bytes: 1, style_hash: "sha256:def", operation_digest: "sha256:ghi", build_millis: 0,
+    grantor: "operator", source_content_hash: "sha256:abc",
+  };
 }
 
-function promptFixture(): import("./publish/types").PublishPromptData {
+function summaryFixture(digest: string): import("./publish/types").SummaryOutcome {
   return {
-    operation: "publish", class: 3, reversibility: "irreversible", source_name: "parcels.parquet", source_content_hash: "sha256:abc", style_hash: "sha256:def",
-    destination_display: "C:/out/bundle", grantor: "operator", grant_remaining_s: 300, row_scope: "the whole file", filter_scope: null, outcome_summary: "a folder", published_columns: "Columns published: id and the geometry only.",
+    status: "summary",
+    summary: {
+      source_name: "parcels.parquet", source_content_hash: "sha256:abc", style_hash: "sha256:def", grantor: "operator", row_scope: "the whole file", filter_scope: null, outcome_summary: "a folder",
+      published_columns: "Columns published: id and the geometry only.", class_words: "words", class_line: "publish-static-bundle — class 3 — irreversible", summary_digest: digest,
+    },
   };
 }
 
 vi.mock("./publish/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./publish/client")>()),
   subscribePublishProgress: () => () => {},
-  publishPrepare: async (...args: Parameters<typeof import("./publish/client").publishPrepare>): Promise<import("./publish/types").PrepareOutcome> => {
-    mocks.publish.prepares.push(args);
-    return mocks.publish.pendingPrepare ?? { status: "prompt", attempt_id: `at_${mocks.publish.prepares.length}`, prompt: promptFixture() };
+  publishSummary: async (...args: Parameters<typeof import("./publish/client").publishSummary>): Promise<import("./publish/types").SummaryOutcome> => {
+    mocks.publish.summaries.push(args);
+    return mocks.publish.pendingSummary ?? summaryFixture(`sha256:d${mocks.publish.summaries.length}`);
   },
-  publishExecute: async (...args: Parameters<typeof import("./publish/client").publishExecute>): Promise<import("./publish/types").ExecuteOutcome> => {
-    mocks.publish.executes.push(args);
-    return mocks.publish.pendingExecute ?? success("C:/out/bundle");
+  publishExport: async (...args: Parameters<typeof import("./publish/client").publishExport>): Promise<import("./publish/types").ExportOutcome> => {
+    mocks.publish.exports.push(args);
+    return mocks.publish.pendingExport ?? success("C:/out/bundle");
+  },
+  publishExportWithDestination: async (...args: Parameters<typeof import("./publish/client").publishExportWithDestination>): Promise<import("./publish/types").ExportOutcome> => {
+    mocks.publish.destExports.push(args);
+    return success("C:/out/dest");
   },
   publishCancel: async (key: string): Promise<boolean> => {
     mocks.publish.cancels.push(key);
@@ -237,12 +248,13 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     mocks.mintCounter = 0;
     mocks.viewportRequests = 0;
     mocks.sessionEnded = null;
-    mocks.publish.prepares = [];
-    mocks.publish.executes = [];
+    mocks.publish.summaries = [];
+    mocks.publish.exports = [];
+    mocks.publish.destExports = [];
     mocks.publish.cancels = [];
     mocks.publish.cancelAnswer = true;
-    mocks.publish.pendingPrepare = null;
-    mocks.publish.pendingExecute = null;
+    mocks.publish.pendingSummary = null;
+    mocks.publish.pendingExport = null;
     mocks.canvas.mounted = [];
     mocks.canvas.unmounted = [];
     mocks.canvas.fits = [];
@@ -316,11 +328,15 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     consoleRecorder.entries().slice(mark).filter(isGuiActionEntry).map((e) => e.action).filter((a) => MILESTONE_ROWS.has(a));
   const mark = () => consoleRecorder.count();
 
-  /** The Export section's Whole dataset scope, then its Publish button: the real panel's prepare, which the mocked host answers with a prompt. */
-  async function prepareExport(): Promise<void> {
+  /** The Export section's Whole dataset scope: the real panel asks for the summary, which the mocked host answers; the Export button is then enabled. */
+  async function showSummary(): Promise<void> {
     click(q('input[name="publish-scope"][value="whole"]'));
-    await inAct(() => q<HTMLButtonElement>(".publish-open")!.click());
+    await inAct(() => {});
   }
+  /** The Export button, as the user clicks it: the real panel's `publishExport`. */
+  const clickExport = () => inAct(() => q<HTMLButtonElement>(".publish-open")!.click());
+  /** Past the trailing wait the panel arms on a move of the map (the viewport requests' own interval, 120 ms), in real time. */
+  const settleSummary = () => act(async () => void (await new Promise((r) => setTimeout(r, 300))));
   const currentView = () => q<HTMLInputElement>('input[name="publish-scope"][value="current"]')!;
   /** An Apply of `predicate` through the real FilterPanel. With `refuse`, the manager stand-in refuses it, so the refusal recovery re-issues the last query. */
   async function applyFilter(predicate: string, refuse = false): Promise<void> {
@@ -330,11 +346,6 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   }
   const lastRequest = () => mocks.manager.requests[mocks.manager.requests.length - 1];
   const wire = (b: ReturnType<typeof box>) => ({ xmin: encodeHexF64(b.xmin), ymin: encodeHexF64(b.ymin), xmax: encodeHexF64(b.xmax), ymax: encodeHexF64(b.ymax) });
-  /** The dialog's typed phrase and Submit, as an operator would. */
-  async function submitExport(): Promise<void> {
-    setValue(q<HTMLInputElement>(".publish-dialog-phrase")!, "bundle");
-    await inAct(() => q<HTMLButtonElement>(".publish-dialog-submit")!.click());
-  }
 
   // RECORDED MUTATION for "RB1": in `feature/clickEffect.ts` invert the Select branch's condition (`if (!navigate)` becomes `if (navigate)`), so a Navigate click is routed to the selection and a Select click to the inspection.
   // Expected failure: the selection assertion before or after the Navigate click.
@@ -740,15 +751,15 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     expect(text(".filter-active")).toBe("Applied: zone = 'residential'");
     expect(mocks.canvas.resets, "an issued Apply re-arms the fit once").toBe(1);
     await inAct(() => props().onViewShown!(b2));
-    await inAct(() => q<HTMLButtonElement>(".publish-open")!.click());
-    expect(mocks.publish.prepares, "one prepare").toHaveLength(1);
-    expect(mocks.publish.prepares[0][2], "the box of the fit, not of the last pan").toEqual({ kind: "viewport-bbox", bbox: b2 });
+    await settleSummary();
+    await clickExport();
+    expect(mocks.publish.exports, "one export").toHaveLength(1);
+    expect(mocks.publish.exports[0][2], "the box of the fit, not of the last pan").toEqual({ kind: "viewport-bbox", bbox: b2 });
   });
 
   // RECORDED MUTATION for "RCV2": drop the reset of the view box at an admission (`viewBox.set(null)` in `handleAdmitted`, App.tsx). Expected failure: Current view is enabled for B.
-  // OBSERVED AT 304ba2495dc7d4792ee9e104e146dfbc84b0a4b4: FAILED -- "RCV2: a reopen empties the view box: Current view is disabled again, and a prepare is refused with no call": AssertionError: B's canvas has reported nothing: expected false to be true.
-  // The same mutation also failed RB-DRAWN. Reverted after observing.
-  it("RCV2: a reopen empties the view box: Current view is disabled again, and a prepare is refused with no call", async () => {
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RCV2: a reopen empties the view box: Current view is disabled again, and a summary is refused with no call": AssertionError: B's canvas has reported nothing: expected false to be true // Object.is equality. Reverted after observing.
+  it("RCV2: a reopen empties the view box: Current view is disabled again, and a summary is refused with no call", async () => {
     await open("C:/data/a.parquet");
     await inAct(() => props().onViewportChanged(box(0, 0, 100, 100)));
     click(q(".publish-disclosure"));
@@ -756,9 +767,10 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     await open("C:/data/b.parquet");
     click(q(".publish-disclosure"));
     expect(currentView().disabled, "B's canvas has reported nothing").toBe(true);
-    const outcome = await act(async () => window.__SPATIAL_E2E__!.publishPrepare!("current"));
+    const asked = mocks.publish.summaries.length;
+    const outcome = await act(async () => window.__SPATIAL_E2E__!.publishSummary!("current"));
     expect(outcome.status, "the dev hook is refused").toBe("refused");
-    expect(mocks.publish.prepares, "A's box is not sent for B").toEqual([]);
+    expect(mocks.publish.summaries.length, "A's box is not sent for B").toBe(asked);
   });
 
   // RECORDED MUTATION for "RCV3": availability from the old signal (a `hasSettledView` state set by `onViewportChanged` only; App passes `getViewBox={() => (hasSettledView ? viewBox.get() : null)}`).
@@ -774,8 +786,9 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     await inAct(() => props().onViewShown!(b0));
     expect(currentView().disabled, "a view was shown").toBe(false);
     expect(q(".publish-scope-disabled-reason"), "no reason").toBeNull();
-    await inAct(() => q<HTMLButtonElement>(".publish-open")!.click());
-    expect(mocks.publish.prepares[0][2]).toEqual({ kind: "viewport-bbox", bbox: b0 });
+    await settleSummary();
+    await clickExport();
+    expect(mocks.publish.exports[0][2]).toEqual({ kind: "viewport-bbox", bbox: b0 });
   });
 
   // RECORDED MUTATION for "RCV4": `handleApplyFilter`'s `getLastViewportBbox` reads the view box (encoded) in place of `lastViewportBboxRef`. Expected failure: the recovery's bbox, receiving b2's.
@@ -825,73 +838,70 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     expect(shown(".feature-in-view-not-drawn"), "the old canvas's drawn set is not the new one's").toContain(": 1");
   });
 
-  // RECORDED MUTATION for "RB7": in `PublishPanel.tsx`'s `executeInStagedScope` skip the check (`const check: ScopeCheck = { ok: true }`). Expected failure: the host call after the filter changed.
-  // OBSERVED AT 3dc687a11445a931a4fee46ca4ef8cb0e8ee8888: FAILED -- "RB7: an export whose filter changed since its prepare is refused and never sent; with its scope unchanged it is sent": AssertionError: the host was not called:
-  // expected [ [ 'at_1', 'bundle' ] ] to deeply equal [] (the same mutation also failed RB7-hook, below). Reverted after observing.
-  it("RB7: an export whose filter changed since its prepare is refused and never sent; with its scope unchanged it is sent", async () => {
+  // RECORDED MUTATION for "RB7": in `PublishPanel.tsx`'s `scopeRefusal` skip the check (`const check: ScopeCheck = { ok: true }`). Expected failure: the host call after the filter changed.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB7: an export whose filter changed since its summary was shown is refused and never sent; with its scope unchanged it is sent": AssertionError: the host was not called: expected [ [ …(5) ] ] to deeply equal []. Reverted after observing.
+  it("RB7: an export whose filter changed since its summary was shown is refused and never sent; with its scope unchanged it is sent", async () => {
     await open("C:/data/a.parquet");
+    await applyFilter("zone = 'residential'"); // the filter is active before the summary is taken, so a second predicate leaves the summary's key as it was
     click(q(".publish-disclosure"));
-    await prepareExport();
-    expect(mocks.publish.prepares, "one prepare, which staged the scope").toHaveLength(1);
+    await showSummary();
+    expect(mocks.publish.summaries, "one summary, which staged the scope").toHaveLength(1);
 
-    // The filter changes while the approval prompt stands.
-    setValue(q<HTMLInputElement>(".filter-predicate")!, "zone = 'residential'");
-    await inAct(() => q<HTMLButtonElement>(".filter-apply")!.click());
-    expect(text(".filter-active")).toBe("Applied: zone = 'residential'");
-    await submitExport();
-    expect(mocks.publish.executes, "the host was not called").toEqual([]);
+    // The filter changes while the summary stands.
+    await applyFilter("zone = 'industrial'");
+    expect(text(".filter-active")).toBe("Applied: zone = 'industrial'");
+    expect(mocks.publish.summaries, "the inputs' key is unchanged: no new summary").toHaveLength(1);
+    await clickExport();
+    expect(mocks.publish.exports, "the host was not called").toEqual([]);
     expect(shown(".publish-panel .admission-refusal-message")).toBe(
-      "[P6 placeholder] The export was not run, because the filter changed after it was prepared. Nothing was written. Prepare it again."
+      "[P6 placeholder] The export was not run, because the filter changed after the summary was shown. Nothing was written. Check the summary, then choose Export interactive map… again."
     );
-    expect(q(".publish-dialog"), "the dialog is closed").toBeNull();
+    expect(mocks.publish.summaries, "the summary is taken again, staging the scope as it is now").toHaveLength(2);
 
-    // Prepared again under the filter, the scope is the same at execute. The selection changes meanwhile, and an export's scope has no selection.
-    await prepareExport();
-    expect(mocks.publish.prepares).toHaveLength(2);
+    // Shown again under the filter, the scope is the same at the click. The selection changes meanwhile, and an export's scope has no selection.
     useTool("Select");
     await clickFeature(1n);
-    await submitExport();
-    expect(mocks.publish.executes, "the host was called once, for the second attempt").toEqual([["at_2", "bundle"]]);
+    await clickExport();
+    expect(mocks.publish.exports, "the host was called once, for the second summary").toEqual([[handleOf(1), expect.any(String), { kind: "whole-file" }, true, "sha256:d2"]]);
     expect(shown(".publish-summary-headline")).toBe("Exported.");
   });
 
-  // RECORDED MUTATION for "RB7-hook" (a row beyond the table; section 2.5: the publishExecute dev hook goes through the same wrapper): in `runExecute` (PublishPanel.tsx) call `publishExecute` directly. Expected failure: the host call.
-  // OBSERVED AT 3dc687a11445a931a4fee46ca4ef8cb0e8ee8888: FAILED -- "RB7-hook: the publishExecute dev hook is refused by the same staged-scope path": AssertionError: the host was not called: expected [ [ 'at_1', 'bundle' ] ] to deeply equal [].
-  // RB7 alone passed with this mutation. Reverted after observing.
-  it("RB7-hook: the publishExecute dev hook is refused by the same staged-scope path", async () => {
+  // RECORDED MUTATION for "RB7-hook" (a row beyond the table; section 2.5: the publishExportWithDestination dev hook goes through the same staged-scope check): in `runExportWithDestination` (PublishPanel.tsx) skip the check (`const refusal = null;`). Expected failure: the host call.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB7-hook: the publishExportWithDestination dev hook is refused by the same staged-scope path": AssertionError: the host was not called: expected [ [ …(6) ] ] to deeply equal []. Reverted after observing. The mutation was run with -t "RB7-hook" only.
+  it("RB7-hook: the publishExportWithDestination dev hook is refused by the same staged-scope path", async () => {
     await open("C:/data/a.parquet");
+    await applyFilter("zone = 'residential'");
     click(q(".publish-disclosure"));
-    await prepareExport();
-    setValue(q<HTMLInputElement>(".filter-predicate")!, "zone = 'residential'");
-    await inAct(() => q<HTMLButtonElement>(".filter-apply")!.click());
+    await showSummary();
+    await applyFilter("zone = 'industrial'");
 
-    const refusal = "[P6 placeholder] The export was not run, because the filter changed after it was prepared. Nothing was written. Prepare it again.";
-    const outcome = await act(async () => window.__SPATIAL_E2E__!.publishExecute!("bundle"));
-    expect(mocks.publish.executes, "the host was not called").toEqual([]);
+    const refusal = "[P6 placeholder] The export was not run, because the filter changed after the summary was shown. Nothing was written. Check the summary, then choose Export interactive map… again.";
+    const outcome = await act(async () => window.__SPATIAL_E2E__!.publishExportWithDestination!("C:/out/x", "sha256:d1", "whole"));
+    expect(mocks.publish.destExports, "the host was not called").toEqual([]);
     expect(outcome).toEqual({ status: "refused", message: refusal });
-    expect(shown(".publish-panel .admission-refusal-message"), "the panel renders it as it renders the dialog's").toBe(refusal);
+    expect(shown(".publish-panel .admission-refusal-message"), "the panel renders it as it renders the click's").toBe(refusal);
   });
 
-  // RECORDED MUTATION for "RB8": in App.tsx pass the selection to the panel (`filterActive={activeFilter !== null || selection.size > 0}`). Expected failure: the second prepare's arguments.
-  // OBSERVED AT 3dc687a11445a931a4fee46ca4ef8cb0e8ee8888: FAILED -- "RB8: an export is prepared with the same arguments with and without a selection, and says the selection is not used": AssertionError: the prepare with a selection equals the
-  // prepare without: the fourth argument was true where false was expected. Reverted after observing.
-  it("RB8: an export is prepared with the same arguments with and without a selection, and says the selection is not used", async () => {
+  // RECORDED MUTATION for "RB8": in App.tsx pass the selection to the panel (`filterActive={activeFilter !== null || selection.size > 0}`). Expected failure: the second export's arguments.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB8: an export is sent with the same arguments with and without a selection, and says the selection is not used": AssertionError: the export with a selection equals the export without: expected [ …(5) ] to deeply equal [ …(5) ]. Reverted after observing.
+  it("RB8: an export is sent with the same arguments with and without a selection, and says the selection is not used", async () => {
     const sentence = "[P6 placeholder] The selection is not used. The export covers the row scope chosen above.";
     await open("C:/data/a.parquet");
     click(q(".publish-disclosure"));
     expect(text(".publish-selection-sentence"), "shown with no selection").toBe(sentence);
-    await prepareExport();
-    click(q(".publish-dialog-cancel"));
+    await showSummary();
+    await clickExport();
 
     useTool("Select");
     await clickFeature(1n);
     await clickFeature(2n);
     expect(selected()).toEqual([1n, 2n]);
     expect(text(".publish-selection-sentence"), "shown with a selection").toBe(sentence);
-    await prepareExport();
-    expect(mocks.publish.prepares).toHaveLength(2);
-    expect(mocks.publish.prepares[1], "the prepare with a selection equals the prepare without").toEqual(mocks.publish.prepares[0]);
-    expect(mocks.publish.prepares[0]).toEqual([handleOf(1), expect.any(String), { kind: "whole-file" }, false]);
+    await clickExport();
+    expect(mocks.publish.exports).toHaveLength(2);
+    expect(mocks.publish.exports[1], "the export with a selection equals the export without").toEqual(mocks.publish.exports[0]);
+    expect(mocks.publish.exports[0]).toEqual([handleOf(1), expect.any(String), { kind: "whole-file" }, false, "sha256:d1"]);
+    for (const asked of mocks.publish.summaries) expect(asked, "every summary asked the same").toEqual([handleOf(1), expect.any(String), { kind: "whole-file" }, false]);
   });
 
   // The ask and the statement (Amendment 1 B3, Amendment 7). A run is held open by a deferred outcome, which a test resolves to end it.
@@ -900,13 +910,13 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     const promise = new Promise<T>((r) => (resolve = r));
     return { promise, resolve };
   }
-  /** Expands the Export section of the current panel, prepares (the mocked host answers with a prompt) and submits: an execute run that stands until its outcome is resolved. */
-  async function startExecute() {
-    const outcome = deferred<import("./publish/types").ExecuteOutcome>();
-    mocks.publish.pendingExecute = outcome.promise;
+  /** Expands the Export section of the current panel, shows its summary (the mocked host answers it) and clicks Export: an export run that stands until its outcome is resolved. */
+  async function startExport() {
+    const outcome = deferred<import("./publish/types").ExportOutcome>();
+    mocks.publish.pendingExport = outcome.promise;
     click(q(".publish-disclosure"));
-    await prepareExport();
-    await submitExport();
+    await showSummary();
+    await clickExport();
     return outcome;
   }
   /** Ends a run with its outcome, as the host's answer arriving would. */
@@ -931,7 +941,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   // OBSERVED AT aa25137f91bf4b35f71de5f1e42e9b646c86989a: FAILED -- "RB12a: Keep exporting opens nothing, leaves the handle unchanged, closes nothing and queues nothing, and the export reaches its outcome": AssertionError: no openDataset: expected 2 to be 1. Reverted after observing.
   it("RB12a: Keep exporting opens nothing, leaves the handle unchanged, closes nothing and queues nothing, and the export reaches its outcome", async () => {
     await open("C:/data/a.parquet");
-    const run = await startExecute();
+    const run = await startExport();
     const before = mark();
     await startOpen("C:/data/b.parquet");
     expect(q(ASK), "the ask shows while the export runs").not.toBeNull();
@@ -953,18 +963,17 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     expect(q(".late-cancel-statement"), "no statement after Keep exporting").toBeNull();
   });
 
-  // RECORDED MUTATION for "RB12b": in `handleAdmitted` (App.tsx) release every standing export consumer (`dispatch({ type: "consumer.released", resource, consumer })` for each run), as releasing it when the old panel goes would.
+  // RECORDED MUTATION for "RB12b": in `handleExportRunning` (App.tsx) remove the line that acquires the export's consumer (`dispatch({ type: "consumer.acquired", resource, consumer: id });`), so nothing holds the old handle open for the run.
   // Expected failure: the old handle is closed before the run's outcome.
-  // OBSERVED AT aa25137f91bf4b35f71de5f1e42e9b646c86989a: FAILED -- "RB12b: Cancel the export and go on cancels once, opens once, and closes the old handle once, only after the run's outcome": AssertionError: the old handle stays open while the export runs: expected 1 to be +0.
-  // The same mutation also failed RB12d, at "(i) the old handle is not closed before the outcome". Reverted after observing.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB12b: Cancel the export and go on cancels once, opens once, and closes the old handle once, only after the run's outcome": AssertionError: the old handle stays open while the export runs: expected 1 to be +0 // Object.is equality. Reverted after observing.
   it("RB12b: Cancel the export and go on cancels once, opens once, and closes the old handle once, only after the run's outcome", async () => {
     await open("C:/data/a.parquet");
-    const run = await startExecute();
+    const run = await startExport();
     await startOpen("C:/data/b.parquet");
     const before = mark();
     click(q(".open-during-export-cancel"));
     expect(await finishOpen()).toEqual({ kind: "admitted" });
-    expect(mocks.publish.cancels, "one cancel, with the executing attempt").toEqual(["at_1"]);
+    expect(mocks.publish.cancels, "one cancel, with the export's key").toEqual([prepareCancelKey(handleOf(1))]);
     expect(opens(), "one more openDataset").toBe(2);
     expect(props().dataset).toBe(handleOf(2));
     expect(closes(handleOf(1)), "the old handle stays open while the export runs").toBe(0);
@@ -984,7 +993,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     expect(q(ASK), "no run, no ask").toBeNull();
     expect(await finishOpen()).toEqual({ kind: "admitted" });
 
-    const run = await startExecute();
+    const run = await startExport();
     await endRun(run, success("C:/out/done"));
     await startOpen("C:/data/c.parquet");
     expect(q(ASK), "an ended run, no ask").toBeNull();
@@ -1005,7 +1014,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     };
     await open("C:/data/a.parquet");
 
-    const first = await startExecute();
+    const first = await startExport();
     mocks.publish.cancelAnswer = true;
     await cancelAndGo("C:/data/b.parquet");
     expect(q(".late-cancel-statement"), "(i) none before the outcome").toBeNull();
@@ -1014,30 +1023,26 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     expect(statement(), "(i) the answer is true and the outcome is success").toEqual({ text: LATE_CANCEL_FINISHED, path: "C:/out/p1", detail: null });
     expect(closes(handleOf(1)), "(i) closed once, after the outcome").toBe(1);
 
-    const second = await startExecute();
+    const second = await startExport();
     expect(q(".late-cancel-statement"), "the next export report ends the statement").toBeNull();
     mocks.publish.cancelAnswer = false;
     await cancelAndGo("C:/data/c.parquet");
     await endRun(second, success("C:/out/p2"));
     expect(statement(), "(ii) the answer is false and the outcome is success: the same").toEqual({ text: LATE_CANCEL_FINISHED, path: "C:/out/p2", detail: null });
 
-    const third = await startExecute();
+    const third = await startExport();
     mocks.publish.cancelAnswer = true;
     await cancelAndGo("C:/data/d.parquet");
     await endRun(third, { status: "refused", message: "cancelled" });
     expect(q(".late-cancel-statement"), "(iii) the answer is true and the outcome is refused").toBeNull();
 
-    const prepare = deferred<import("./publish/types").PrepareOutcome>();
-    mocks.publish.pendingPrepare = prepare.promise;
-    click(q(".publish-disclosure"));
-    await prepareExport();
+    const fourth = await startExport();
     await cancelAndGo("C:/data/e.parquet");
-    await endRun(prepare, { status: "prompt", attempt_id: "at_late", prompt: promptFixture() });
-    expect(q(".late-cancel-statement"), "(iv) a prepare run ends as a prompt after the choice").toBeNull();
-    expect(closes(handleOf(4)), "(iv) the old handle closes after the prepare run").toBe(1);
+    await endRun(fourth, { status: "picker-cancelled" });
+    expect(q(".late-cancel-statement"), "(iv) a run ends as a dismissed picker after the choice").toBeNull();
+    expect(closes(handleOf(4)), "(iv) the old handle closes after the run").toBe(1);
 
-    mocks.publish.pendingPrepare = null;
-    const fifth = await startExecute();
+    const fifth = await startExport();
     await cancelAndGo("C:/data/f.parquet");
     await endRun(fifth, { status: "succeeded-unaudited", bundle_path: "C:/out/p5", detail: "the outcome record could not be written" });
     expect(statement(), "(v) succeeded-unaudited").toEqual({ text: LATE_CANCEL_FINISHED_UNAUDITED, path: "C:/out/p5", detail: "the outcome record could not be written" });
@@ -1048,7 +1053,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   // OBSERVED AT aa25137f91bf4b35f71de5f1e42e9b646c86989a: FAILED -- "RB12e: a run that ended while the ask stood is decided at the choice, and the choice still calls cancel once": AssertionError: decided at the choice: expected null to be 'C:/out/early'. Reverted after observing.
   it("RB12e: a run that ended while the ask stood is decided at the choice, and the choice still calls cancel once", async () => {
     await open("C:/data/a.parquet");
-    const run = await startExecute();
+    const run = await startExport();
     await startOpen("C:/data/b.parquet");
     await endRun(run, success("C:/out/early"));
     expect(q(ASK), "the ask stands until a choice").not.toBeNull();
@@ -1056,7 +1061,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
 
     click(q(".open-during-export-cancel"));
     await finishOpen();
-    expect(mocks.publish.cancels).toEqual(["at_1"]);
+    expect(mocks.publish.cancels).toEqual([prepareCancelKey(handleOf(1))]);
     expect(text(".late-cancel-path"), "decided at the choice").toBe("C:/out/early");
     expect(closes(handleOf(1))).toBe(1);
   });
@@ -1067,7 +1072,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   // object { kind: 'refused', …(1) }. Reverted after observing.
   it("RB12f: a second open while the ask stands drops the first as Keep, records one row for the choice, and asks again", async () => {
     await open("C:/data/a.parquet");
-    const run = await startExecute();
+    const run = await startExport();
     await startOpen("C:/data/b.parquet");
     const first = pendingOpen!;
     const before = mark();
@@ -1097,98 +1102,78 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
 
   // RECORDED MUTATION for "RB12g" (a row beyond the table; the reviewer's C1, gate 1 of PR 217): in `answerOpenAsk` (App.tsx) iterate the ask's runs only (`for (const run of ask.runs)`).
   // Expected failure: the cancels list, which lacks the execute's key.
-  // OBSERVED AT b258dff0620ea5e46a6a53856b8c70d4c0ce8781: FAILED -- "RB12g: Cancel the export and go on cancels an execute that started after the ask appeared, once, and the statement follows its outcome": AssertionError: the prepare's key and the execute's key,
-  // once each: expected [ Array(1) ] to deeply equal [ …(2) ]. Reverted after observing.
-  // AT f64418bcc7eee2d0f418bd59f8c00c9554f2c04b (PR 217 gate 3) this mutation survives (28 of 28 pass): since d245975c a run reported while the ask stands is added to the ask's runs, so they hold every run the choice acts on. With that line also removed, RB12g fails as observed above.
+  // AT f64418bcc7eee2d0f418bd59f8c00c9554f2c04b (PR 217 gate 3) this mutation survives (28 of 28 pass): since d245975c a run reported while the ask stands is added to the ask's runs, so they hold every run the choice acts on. With that line also removed, RB12g failed there at the cancels list, as first observed at b258dff0620ea5e46a6a53856b8c70d4c0ce8781 (expected [ Array(1) ] to deeply equal [ …(2) ]). AT c8810488412f344d42b8afdaba216fcc8058c02e the re-pointed RB12g also passes with it (1 of 1, run by name).
   // RECORDED MUTATION for "RB12g" pass 3 (the reviewer's C1-R, gate 2 of PR 217): in `handleExportRunning` (App.tsx) remove the line that adds the run to the standing ask (`if (askRef.current !== null) askRef.current = { ...askRef.current, runs: [...askRef.current.runs, run] };`).
   // Expected failure: pass 3's statement is null, because the execute ended before the choice and is in neither the ask's runs nor the runs standing.
-  // OBSERVED AT d245975c9511a6336bea4867c3b15c4d4e833a04: FAILED -- "RB12g: Cancel the export and go on cancels an execute that started after the ask appeared, once, and the statement follows its outcome": AssertionError: pass 3: decided at the choice, the statement names the bundle
-  // the finished execute gave: expected null to be 'C:/out/g3'. The file's other 27 tests passed. Reverted after observing.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB12g: Cancel the export and go on cancels an export that started after the ask appeared, once, and the statement follows its outcome": AssertionError: pass 3: decided at the choice, the statement names the bundle the finished export gave: expected null to be 'C:/out/g3'. Reverted after observing.
   // RECORDED MUTATION for "RB12g" pass 4 (the reviewer's C1, gate 3 of PR 217): in `answerOpenAsk` (App.tsx) replace the append at the choice with a single slot (`setLateCancel((shown) => [...shown, finished]);` becomes `setLateCancel([finished]);`).
   // Expected failure: pass 4's statement paths, which hold the second bundle only.
-  // OBSERVED AT 41f270b4896642e3c6a05dd61397cb0b48409481: FAILED -- "RB12g: Cancel the export and go on cancels an execute that started after the ask appeared, once, and the statement follows its outcome": AssertionError: pass 4: one statement for each bundle,
-  // in the order decided: expected [ 'C:/out/second' ] to deeply equal [ 'C:/out/first', 'C:/out/second' ]. The file's other 27 tests passed, RB12d among them. Reverted after observing.
-  it("RB12g: Cancel the export and go on cancels an execute that started after the ask appeared, once, and the statement follows its outcome", async () => {
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "RB12g: Cancel the export and go on cancels an export that started after the ask appeared, once, and the statement follows its outcome": AssertionError: pass 4: one statement for each bundle, in the order decided: expected [ 'C:/out/second' ] to deeply equal [ 'C:/out/first', 'C:/out/second' ]. Reverted after observing.
+  it("RB12g: Cancel the export and go on cancels an export that started after the ask appeared, once, and the statement follows its outcome", async () => {
     const statement = () => text(".late-cancel-path");
-    /** The ask appears over a prepare run; the prepare ends into the approval prompt; the phrase is submitted, so that an execute starts; then the choice is made. */
-    async function lateExecute(openPath: string, attemptId: string, handle: string, outcome: import("./publish/types").ExecuteOutcome) {
-      const prepare = deferred<import("./publish/types").PrepareOutcome>();
-      mocks.publish.pendingPrepare = prepare.promise;
-      click(q(".publish-disclosure"));
-      await prepareExport();
+    /** The ask appears over a first export run; that run ends as a dismissed picker; a second export starts, so that a run is reported while the ask stands; then the choice is made. */
+    async function lateExport(openPath: string, handle: string, outcome: import("./publish/types").ExportOutcome) {
+      const first = await startExport();
       await startOpen(openPath);
-      expect(q(ASK), "the ask shows over the prepare run").not.toBeNull();
-      await endRun(prepare, { status: "prompt", attempt_id: attemptId, prompt: promptFixture() });
-      const execute = deferred<import("./publish/types").ExecuteOutcome>();
-      mocks.publish.pendingExecute = execute.promise;
-      mocks.publish.pendingPrepare = null;
-      await submitExport();
-      expect(mocks.publish.executes.at(-1)?.[0], "the execute started while the ask stood").toBe(attemptId);
+      expect(q(ASK), "the ask shows over the first run").not.toBeNull();
+      await endRun(first, { status: "picker-cancelled" });
+      const second = deferred<import("./publish/types").ExportOutcome>();
+      mocks.publish.pendingExport = second.promise;
+      const started = mocks.publish.exports.length;
+      await clickExport();
+      expect(mocks.publish.exports.length - started, "the second export started while the ask stood").toBe(1);
       expect(q(ASK), "the ask still stands").not.toBeNull();
 
       const cancelsBefore = mocks.publish.cancels.length;
       click(q(".open-during-export-cancel"));
       await finishOpen();
-      expect(mocks.publish.cancels.slice(cancelsBefore), "the prepare's key and the execute's key, once each").toEqual([prepareCancelKey(handle), attemptId]);
-      expect(closes(handle), "the old handle stays open while the execute runs").toBe(0);
-      await endRun(execute, outcome);
-      expect(closes(handle), "closed once, after the execute's outcome").toBe(1);
+      expect(mocks.publish.cancels.slice(cancelsBefore), "each run's key, once each (the two runs share the handle's key)").toEqual([prepareCancelKey(handle), prepareCancelKey(handle)]);
+      expect(closes(handle), "the old handle stays open while the second export runs").toBe(0);
+      await endRun(second, outcome);
+      expect(closes(handle), "closed once, after the second export's outcome").toBe(1);
     }
 
     await open("C:/data/a.parquet");
-    await lateExecute("C:/data/b.parquet", "at_g1", handleOf(1), success("C:/out/g1"));
-    expect(statement(), "the execute finished: the statement names its bundle").toBe("C:/out/g1");
+    await lateExport("C:/data/b.parquet", handleOf(1), success("C:/out/g1"));
+    expect(statement(), "the export finished: the statement names its bundle").toBe("C:/out/g1");
 
-    await lateExecute("C:/data/c.parquet", "at_g2", handleOf(2), { status: "refused", message: "cancelled" });
-    expect(q(".late-cancel-statement"), "the execute was stopped: no statement").toBeNull();
+    await lateExport("C:/data/c.parquet", handleOf(2), { status: "refused", message: "cancelled" });
+    expect(q(".late-cancel-statement"), "the export was stopped: no statement").toBeNull();
 
-    // Pass 3 (the reviewer's C1-R, gate 2 of PR 217): the execute is reported after the ask appeared and has ended before the choice, so it is in neither the ask's runs at the time of asking
+    // Pass 3 (the reviewer's C1-R, gate 2 of PR 217): the second export is reported after the ask appeared and has ended before the choice, so it is in neither the ask's runs at the time of asking
     // nor the runs standing at the choice. The statement is decided at the choice, from the run it was added to.
     const handle = handleOf(3);
-    const prepare = deferred<import("./publish/types").PrepareOutcome>();
-    mocks.publish.pendingPrepare = prepare.promise;
-    click(q(".publish-disclosure"));
-    await prepareExport();
+    const first3 = await startExport();
     await startOpen("C:/data/d.parquet");
-    expect(q(ASK), "pass 3: the ask shows over the prepare run").not.toBeNull();
-    await endRun(prepare, { status: "prompt", attempt_id: "at_g3", prompt: promptFixture() });
-    mocks.publish.pendingPrepare = null;
-    mocks.publish.pendingExecute = Promise.resolve(success("C:/out/g3"));
-    await submitExport();
-    expect(mocks.publish.executes.at(-1)?.[0], "pass 3: the execute started while the ask stood").toBe("at_g3");
+    expect(q(ASK), "pass 3: the ask shows over the first run").not.toBeNull();
+    await endRun(first3, { status: "picker-cancelled" });
+    mocks.publish.pendingExport = Promise.resolve(success("C:/out/g3"));
+    await clickExport();
     expect(q(ASK), "pass 3: the ask still stands").not.toBeNull();
-    expect(shown(".publish-summary-headline"), "pass 3: the execute finished while the ask stands").toBe("Exported.");
+    expect(shown(".publish-summary-headline"), "pass 3: the second export finished while the ask stands").toBe("Exported.");
     expect(q(".late-cancel-statement"), "pass 3: no choice, no statement").toBeNull();
 
     const cancelsBefore = mocks.publish.cancels.length;
     click(q(".open-during-export-cancel"));
     expect(await finishOpen()).toEqual({ kind: "admitted" });
-    expect(statement(), "pass 3: decided at the choice, the statement names the bundle the finished execute gave").toBe("C:/out/g3");
-    expect(mocks.publish.cancels.slice(cancelsBefore), "pass 3: the prepare's key and the execute's key, once each").toEqual([prepareCancelKey(handle), "at_g3"]);
+    expect(statement(), "pass 3: decided at the choice, the statement names the bundle the finished export gave").toBe("C:/out/g3");
+    expect(mocks.publish.cancels.slice(cancelsBefore), "pass 3: each run's key, once each").toEqual([prepareCancelKey(handle), prepareCancelKey(handle)]);
     expect(closes(handle), "pass 3: the old handle is closed once").toBe(1);
 
-    // Pass 4 (the reviewer's C1, gate 3 of PR 217): two executes finish while one ask stands, and the choice is made after both. Each is decided at the choice, and each gets its statement.
+    // Pass 4 (the reviewer's C1, gate 3 of PR 217): two exports finish while one ask stands, and the choice is made after both. Each is decided at the choice, and each gets its statement.
     const handle4 = handleOf(4);
-    const executesBefore = mocks.publish.executes.length;
-    const prepare4 = deferred<import("./publish/types").PrepareOutcome>();
-    mocks.publish.pendingPrepare = prepare4.promise;
-    click(q(".publish-disclosure"));
-    await prepareExport();
+    const exportsBefore = mocks.publish.exports.length;
+    const first4 = await startExport();
     await startOpen("C:/data/e.parquet");
-    expect(q(ASK), "pass 4: the ask shows over the prepare run").not.toBeNull();
-    await endRun(prepare4, { status: "prompt", attempt_id: "at_g4a", prompt: promptFixture() });
-    mocks.publish.pendingPrepare = null;
-    mocks.publish.pendingExecute = Promise.resolve(success("C:/out/first"));
-    await submitExport();
-    expect(shown(".publish-summary-headline"), "pass 4: the first execute finished while the ask stands").toBe("Exported.");
+    expect(q(ASK), "pass 4: the ask shows over the first run").not.toBeNull();
+    await endRun(first4, success("C:/out/first"));
+    expect(shown(".publish-summary-headline"), "pass 4: the first export finished while the ask stands").toBe("Exported.");
     expect(q(ASK), "pass 4: the ask still stands").not.toBeNull();
-    mocks.publish.pendingExecute = Promise.resolve(success("C:/out/second"));
-    await prepareExport();
-    await submitExport();
-    expect(q(ASK), "pass 4: the ask still stands after the second execute").not.toBeNull();
+    mocks.publish.pendingExport = Promise.resolve(success("C:/out/second"));
+    await clickExport();
+    expect(q(ASK), "pass 4: the ask still stands after the second export").not.toBeNull();
     expect(q(".late-cancel-statement"), "pass 4: no choice, no statement").toBeNull();
-    const executeKeys = mocks.publish.executes.slice(executesBefore).map((args) => args[0]);
-    expect(executeKeys, "pass 4: two executes started while the ask stood").toEqual(["at_g4a", `at_${mocks.publish.prepares.length}`]);
+    expect(mocks.publish.exports.length - exportsBefore, "pass 4: two exports started while the ask stood").toBe(2);
 
     const cancelsBefore4 = mocks.publish.cancels.length;
     click(q(".open-during-export-cancel"));
@@ -1197,12 +1182,38 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
       "C:/out/first",
       "C:/out/second",
     ]);
-    expect(mocks.publish.cancels.slice(cancelsBefore4), "pass 4: each run's key, once each (the two prepare runs share the handle's key)").toEqual([
-      prepareCancelKey(handle4),
-      "at_g4a",
-      prepareCancelKey(handle4),
-      executeKeys[1],
-    ]);
+    expect(mocks.publish.cancels.slice(cancelsBefore4), "pass 4: each run's key, once each").toEqual([prepareCancelKey(handle4), prepareCancelKey(handle4)]);
     expect(closes(handle4), "pass 4: the old handle is closed once").toBe(1);
+  });
+
+  // RECORDED MUTATION for "P9": in `askSummary` (PublishPanel.tsx) report the summary call as a run (`onExportRunning` is called with the export's cancel, and with the summary call's promise mapped to `picker-cancelled` as `ended`). Expected failure: the ask shows over a pending summary call.
+  // OBSERVED AT c8810488412f344d42b8afdaba216fcc8058c02e: FAILED -- "P9: a summary call reports no run; an export call that is still pending does": AssertionError: a pending summary call is no run, so no ask: expected <div …(3)><p …(1)></p>. Reverted after observing.
+  it("P9: a summary call reports no run; an export call that is still pending does", async () => {
+    await open("C:/data/a.parquet");
+    // A summary call is still pending when the open starts: no run stands, and nothing asks.
+    const pending = deferred<import("./publish/types").SummaryOutcome>();
+    mocks.publish.pendingSummary = pending.promise;
+    click(q(".publish-disclosure"));
+    await showSummary();
+    expect(mocks.publish.summaries, "the summary call is pending").toHaveLength(1);
+    await startOpen("C:/data/b.parquet");
+    expect(q(ASK), "a pending summary call is no run, so no ask").toBeNull();
+    expect(await finishOpen()).toEqual({ kind: "admitted" });
+    await act(async () => pending.resolve(summaryFixture("sha256:late")));
+
+    // The summary is answered: still no run.
+    mocks.publish.pendingSummary = null;
+    click(q(".publish-disclosure"));
+    await showSummary();
+    expect(q(".publish-export-summary"), "the summary is answered and shown").not.toBeNull();
+    await startOpen("C:/data/c.parquet");
+    expect(q(ASK), "an answered summary call is no run, so no ask").toBeNull();
+    expect(await finishOpen()).toEqual({ kind: "admitted" });
+
+    // An export call that is still pending after the click is a run, and the same open shows the ask.
+    await startExport();
+    expect(mocks.publish.exports, "the export call is pending").toHaveLength(1);
+    await startOpen("C:/data/d.parquet");
+    expect(q(ASK), "a pending export call is a run: the ask shows").not.toBeNull();
   });
 });
