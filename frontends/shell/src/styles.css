@@ -940,106 +940,51 @@ body,
   padding: 0.35rem 0.75rem;
 }
 
-/* The approval surface (NEXT-CUT.md P2) -- in normal document flow inside `.publish-controls`,
-   never an absolute/fixed overlay (the S1 lesson applied consistently across every panel in this
-   tree). Visually set off from the panel's own controls with a border, since it is a genuinely
-   distinct, higher-stakes surface, not another form field. */
-.publish-dialog {
-  margin-top: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid rgba(128, 128, 128, 0.4);
-  border-radius: 4px;
+/* The export summary the host composed (the form's section 2, "Shell page") -- in normal document flow inside
+   `.publish-controls`, never an absolute/fixed overlay (the S1 lesson applied consistently across every panel in this
+   tree). The plain outcome sentence stays set apart, as the exposure review's condition 1 asked of it. */
+.publish-export-summary {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.35rem;
+  font-size: 0.85rem;
 }
 
-.publish-dialog-header {
-  font-weight: 600;
-}
-
-/* ADR-017's Exposure review, 2026-08-17, condition 1: the plain-outcome sentence, rendered first
-   (before the provenance <dl> below) and set apart visually so "prominent" is true of the
-   rendering, not only of the JSX order. */
-.publish-dialog-outcome-summary {
+.publish-export-summary p {
   margin: 0;
+}
+
+.publish-outcome-summary {
   padding: 0.5rem 0.75rem;
   background: rgba(128, 128, 128, 0.15);
   border-radius: 4px;
-  font-size: 0.9rem;
 }
 
-.publish-dialog-fields dt {
-  font-weight: 600;
-  margin-top: 0.35rem;
-}
-.publish-dialog-fields dd {
-  margin-left: 0;
-  overflow-wrap: anywhere;
-}
-
-.publish-dialog-destination {
-  font-family: ui-monospace, monospace;
-  font-size: 0.85rem;
-}
-
-/* The filter-scope warning block (NEXT-CUT.md P2 item 1: "in a visually distinct warning block
-   when present") -- same colour family `.canvas-refusal`/`.publish-filter-scope-sentence` already
-   use for an attention-worthy, non-error notice. */
-.publish-dialog-filter-scope {
-  padding: 0.5rem 0.75rem;
-  background: #4a0f0f;
-  color: #fff;
-  border-radius: 4px;
-  font-size: 0.85rem;
-}
-
-/* Reviewer gate, publish cut ("take that nit"): the CLI's own `ApprovalPrompt::render`
-   (`kernel/src/permission/approval.rs`) already judges this sentence necessary for an irreversible
-   class-3 side effect (ADR-006). Always visible while the dialog is open, not only while
-   confirming -- a standing fact about the operation, not a conditional warning like the
-   filter-scope block above, so a lighter weight than that block's own dark-red is deliberate. */
-.publish-dialog-irreversible-warning {
-  margin: 0.5rem 0;
-  font-size: 0.85rem;
+.publish-class-words {
   font-weight: 600;
   color: #b34700;
 }
 
-.publish-dialog-instruction {
+.publish-details-fields dt {
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+.publish-details-fields dd {
+  margin-left: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The host's outcomes that write nothing and are not errors (name taken, summary changed, export running, name refused). */
+.publish-notice {
   margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: rgba(74, 15, 15, 0.15);
+  border-radius: 4px;
   font-size: 0.85rem;
 }
 
-.publish-dialog-phrase {
-  width: 100%;
-  box-sizing: border-box;
-  font-family: ui-monospace, monospace;
-  font-size: 0.85rem;
-  padding: 0.35rem 0.5rem;
-}
-
-.publish-dialog-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.publish-dialog-executing {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.publish-dialog-phase {
-  margin: 0;
-  font-size: 0.85rem;
-  font-style: italic;
-  opacity: 0.85;
-}
-
-/* RELEASE-0.1 item 10: the "Preparing…" pin phase's own progress + Cancel block -- same visual
-   family `.publish-dialog-executing`/`.publish-dialog-phase` already establish for the execute
-   phase's own phase-label-plus-Cancel row, so the two waits read as the same kind of thing. */
+/* RELEASE-0.1 item 10: the export's own progress + Cancel block (the pin phase's bytes readout, then the publish phases'
+   labels): one block for the whole wait, a phase-label-plus-Cancel row. */
 .publish-preparing {
   display: flex;
   align-items: center;

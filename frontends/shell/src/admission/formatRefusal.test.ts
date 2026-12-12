@@ -126,7 +126,7 @@ describe("refusalGuidance", () => {
  * at all, which is what P3 gate attempt 1 got wrong.
  *
  * The publish case was unreachable then: a publish refusal crossed the Tauri boundary as
- * `PrepareOutcome::Refused { message }`, a `Display` string with no code in it. It now crosses as
+ * `ExportOutcome::Refused { message }`, a `Display` string with no code in it. It now crosses as
  * `"<code>: <display>"` (`PublishError::refusal_detail`), and **the product parses it** --
  * `publish/formatPublishRefusal.ts`, whose own test drives that parser from the kernel's real
  * output. A test-local parser used to stand in for it here; it is gone, because a test that

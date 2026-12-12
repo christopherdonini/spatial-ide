@@ -213,6 +213,12 @@ impl Pages {
         out
     }
 
+    /// The current page's number, read under the mutex. An export command takes it when it enters, so
+    /// that `run_export` can tell, once the Save picker has answered, whether that page has ended.
+    pub fn current_page(&self) -> u64 {
+        self.lock().page
+    }
+
     /// The gate (ADR-037 section 5), for the new page's `open_dataset`, `open_project` and null-`dataset` `recover_session`. It enters
     /// a gate-waiting entry under the current page, then waits until one of these:
     ///
@@ -1152,7 +1158,9 @@ mod tests {
     fn a_page_end_cancels_registered_publishes() {
         let rig = rig("u5");
         let token = CancelToken::new();
-        rig.publishes.insert("attempt-1".to_string(), token.clone());
+        assert!(rig
+            .publishes
+            .try_insert("attempt-1".to_string(), token.clone()));
         rig.page();
         assert!(
             token.is_cancelled(),

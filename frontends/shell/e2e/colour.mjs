@@ -7,8 +7,8 @@
 //   PB-E1  Colour by `zone` through the Style tab's own controls, at fill opacity 1. The legend lists the zone cases, then No value, then Other. Under one filter per zone (`zone = '<case>'`) and under
 //          `zone IS NULL`, the frame's dominant non-background colour is that entry's legend swatch (a per-channel tolerance of 3). `capturePixels` reads frame-wide bins, so one zone is shown at a time.
 //   PB-E5  A project saved after the colour by (`e2eSaveProjectToFolder`) holds the match, equal to the style document the page shows, in `workspace.style.layer.fill_color`.
-//   PB-E2  Export through the dev seam `publishPrepareWithDestination`, then the bundle. (i) the prompt's `published_columns` is the composer's attributes line; (ii) the open dialog's `.publish-dialog-columns`
-//          shows the prompt's value; (iii) the manifest schema's names after `id` and the geometry are `["zone"]`; (iv) `style.json` carries the match the page shows; (v) the viewer's own resolver
+//   PB-E2  Take the summary through the hook `publishSummary`, export through the dev seam `publishExportWithDestination` with its digest, then the bundle. (i) the summary's `published_columns` is the composer's attributes line; (ii) the open
+//          section's `.publish-columns` shows the summary's value; (iii) the manifest schema's names after `id` and the geometry are `["zone"]`; (iv) `style.json` carries the match the page shows; (v) the viewer's own resolver
 //          (`renderer/style-ts`, bundled for node) draws each case in the legend's swatch colour and a NULL in the No value colour. The sub-checks run independently; the failure names the ones that failed.
 //   PB-E3  One colour: the style document returns to a literal fill, the legend is gone, and, once a `[render-trace] layers` line has followed the click, the frame's dominant colour is the default fill.
 //   PB-E4  Last, because it ends the app: the session history, read after the process tree is stopped, holds a `style.set` of `fillColor` whose value is the match (column, cases, on_null, on_unmatched as
@@ -21,7 +21,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // `LOCALAPPDATA` must be in place before `lib.mjs` reads the environment for the spawn it makes.
@@ -226,17 +226,18 @@ async function loadViewerStyle() {
 async function stepExportBundle(page, consoleHandle, ctx) {
   expect(ctx.match !== undefined && ctx.swatches !== undefined, "no colour by was applied (PB-E1 did not reach its apply)");
   await settle(consoleHandle, "before the export");
-  await waitFor("the publishPrepareWithDestination hook", () => page.evaluate(() => typeof window.__SPATIAL_E2E__?.publishPrepareWithDestination), (t) => t === "function", 20_000);
+  await waitFor("the publishSummary hook", () => page.evaluate(() => typeof window.__SPATIAL_E2E__?.publishSummary), (t) => t === "function", 20_000);
   await page.evaluate(() => {
     const button = document.querySelector(".publish-disclosure");
     if (button && button.getAttribute("aria-expanded") !== "true") button.click();
   });
+  await waitFor("the open section's Whole dataset choice", () => page.evaluate(() => { const r = document.querySelector('input[name="publish-scope"][value="whole"]'); if (r && !r.checked) r.click(); return r?.checked === true; }), (on) => on === true, 20_000);
   const parent = mkdtempSync(join(TEMP_BASE, "spatial-colour-bundle-"));
   ctx.folders.push(parent);
   const destination = join(parent, "bundle");
-  const prepared = await page.evaluate((d) => window.__SPATIAL_E2E__.publishPrepareWithDestination(d, "whole"), destination);
-  expect(prepared.status === "prompt", `prepare returned ${JSON.stringify(prepared)}, expected {status:"prompt"}`);
-  const { prompt } = prepared;
+  const taken = await page.evaluate(() => window.__SPATIAL_E2E__.publishSummary("whole"));
+  expect(taken.status === "summary", `publishSummary returned ${JSON.stringify(taken)}, expected {status:"summary"}`);
+  const { summary } = taken;
   const checks = [];
   const check = async (id, run) => {
     try {
@@ -245,22 +246,19 @@ async function stepExportBundle(page, consoleHandle, ctx) {
       checks.push({ id, ok: false, detail: e.message });
     }
   };
-  // RECORDED MUTATION M-PB-E2c, applied alone: in `prepare_with_query` (src-tauri/src/publish.rs) `published_columns` is composed from `&[]` in place of `&attributes`; the shell exe is rebuilt with it and rebuilt again after the revert.
-  // Expected failure: (i) alone: the prompt's line names the id and the geometry only; (ii) to (v) pass.
-  // OBSERVED AT dfb96279f7531b27a29827be0e6bd0bf630bc9b5: FAILED -- "PB-E2: (i) FAILED: published_columns is "Columns published: id and the geometry only.", expected "Columns published: id, the geometry, and zone." ; passed: (ii) (iii) (iv) (v)". Reverted after observing.
+  // RECORDED MUTATION M-PB-E2c, applied alone: in `compose_summary` (src-tauri/src/publish.rs) `published_columns` is composed from `&[]` in place of `&request.attributes`; the shell exe is rebuilt with it and rebuilt again after the revert.  Expected failure: (i) alone: the summary's line names the id and the geometry only; (ii) to (v) pass.
+  // OBSERVED AT 1b9f03c98f543c156b047b97f5d0198ed5e341d8: FAILED -- "PB-E2: (i) FAILED: published_columns is "Columns published: id and the geometry only.", expected "Columns published: id, the geometry, and zone." ; passed: (ii) (iii) (iv) (v)". Reverted after observing.
   await check("(i)", () => {
-    expect(prompt.published_columns === COLUMNS_LINE, `published_columns is ${JSON.stringify(prompt.published_columns)}, expected ${JSON.stringify(COLUMNS_LINE)}`);
-    return "the prompt names zone";
+    expect(summary.published_columns === COLUMNS_LINE, `published_columns is ${JSON.stringify(summary.published_columns)}, expected ${JSON.stringify(COLUMNS_LINE)}`);
+    return "the summary names zone";
   });
   await check("(ii)", async () => {
-    const shown = await waitFor("the open dialog's .publish-dialog-columns", () => page.evaluate(() => document.querySelector(".publish-dialog-columns")?.textContent ?? null), (t) => t !== null, 20_000);
-    expect(shown === prompt.published_columns, `.publish-dialog-columns reads ${JSON.stringify(shown)}, the prompt carried ${JSON.stringify(prompt.published_columns)}`);
-    return "the dialog shows the prompt's line";
+    const shown = await waitFor("the open section's .publish-columns", () => page.evaluate(() => document.querySelector(".publish-columns")?.textContent ?? null), (t) => t === summary.published_columns, 20_000);
+    expect(shown === summary.published_columns, `.publish-columns reads ${JSON.stringify(shown)}, the summary carried ${JSON.stringify(summary.published_columns)}`);
+    return "the section shows the summary's line";
   });
-  const phrase = basename(prompt.destination_display);
-  await waitFor("the publishExecute hook", () => page.evaluate(() => typeof window.__SPATIAL_E2E__?.publishExecute), (t) => t === "function", 20_000);
-  const executed = await page.evaluate((p) => window.__SPATIAL_E2E__.publishExecute(p), phrase);
-  expect(executed.status === "success", `execute returned ${JSON.stringify(executed)}, expected {status:"success"}`);
+  const executed = await page.evaluate(([d, g]) => window.__SPATIAL_E2E__.publishExportWithDestination(d, g, "whole"), [destination, summary.summary_digest]);
+  expect(executed.status === "success", `the export returned ${JSON.stringify(executed)}, expected {status:"success"}`);
   const bundle = executed.bundle_path;
   await check("(iii)", () => {
     const schema = JSON.parse(readFileSync(join(bundle, "manifest.json"), "utf8")).schema;
@@ -270,9 +268,8 @@ async function stepExportBundle(page, consoleHandle, ctx) {
     return "the manifest publishes zone";
   });
   const styleText = readFileSync(join(bundle, "style.json"), "utf8");
-  // RECORDED MUTATION M-PB-E2, applied alone: in `runPrepareWithDestination` (src/publish/PublishPanel.tsx) the style document sent to the prepare is `toStyleDocument({ ...style, fillMatch: null })`.
-  // Expected failure: (iv) fails: style.json holds the literal; the published columns follow the document, so (i), (iii) and (v) fail with it and (ii) passes.
-  // OBSERVED AT dfb96279f7531b27a29827be0e6bd0bf630bc9b5: FAILED -- "PB-E2: (i) FAILED: published_columns is "Columns published: id and the geometry only.", expected "Columns published: id, the geometry, and zone." | (iii) FAILED: manifest schema names after the first two read [], expected ["zone"] | (iv) FAILED: style.json fill_color reads {"literal":"#4285f4"}, expected the match | (v) FAILED: the viewer draws ["#4285f4","#4285f4","#4285f4","#4285f4","#4285f4"], the legend's swatches are ["#a6cee3","#1f78b4","#b2df8a","#33a02c","#9e9e9e"] ; passed: (ii)". Reverted after observing.
+  // RECORDED MUTATION M-PB-E2, applied alone: in `PublishPanel` (src/publish/PublishPanel.tsx) the style document the panel sends is `JSON.stringify(toStyleDocument({ ...style, fillMatch: null }))` in place of `JSON.stringify(toStyleDocument(style))` (the `styleDoc` memo).  Expected failure: (iv) fails: style.json holds the literal; the published columns follow the document, so (i), (iii) and (v) fail with it and (ii) passes.
+  // OBSERVED AT 1b9f03c98f543c156b047b97f5d0198ed5e341d8: FAILED -- "PB-E2: (i) FAILED: published_columns is "Columns published: id and the geometry only.", expected "Columns published: id, the geometry, and zone." | (iii) FAILED: manifest schema names after the first two read [], expected ["zone"] | (iv) FAILED: style.json fill_color reads {"literal":"#4285f4"}, expected the match | (v) FAILED: the viewer draws ["#4285f4","#4285f4","#4285f4","#4285f4","#4285f4"], the legend's swatches are ["#a6cee3","#1f78b4","#b2df8a","#33a02c","#9e9e9e"] ; passed: (ii)". Reverted after observing.
   await check("(iv)", () => {
     const match = JSON.parse(styleText).layer?.fill_color?.match;
     expect(match !== undefined, `style.json fill_color reads ${JSON.stringify(JSON.parse(styleText).layer?.fill_color)}, expected the match`);

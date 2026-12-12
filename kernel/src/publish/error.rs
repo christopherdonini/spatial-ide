@@ -264,7 +264,7 @@ impl PublishError {
     ///
     /// **The same shape `skp::error_of` mints for engine errors** (`engine.` + variant name,
     /// SKP-V0.md `:266`), applied to the publish surface. It exists because a publish refusal
-    /// reaches the shell as `PrepareOutcome::Refused { message }` — a `Display` string — so a
+    /// reaches the shell as `ExportOutcome::Refused { message }` — a `Display` string — so a
     /// client that must render code-specific guidance had nothing structural to match on, and the
     /// wording is the human's at P6 (P3 gate attempt 1, blocking finding 5).
     ///

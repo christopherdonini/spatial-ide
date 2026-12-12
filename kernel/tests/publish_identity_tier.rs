@@ -263,7 +263,7 @@ fn a_session_tier_dataset_is_refused_before_the_pin_and_at_the_boundary_in_both_
                 SESSION_REFUSAL_CODE,
                 "R1 {label}: expected the session-tier refusal, got {e}"
             ),
-            Ok(()) => panic!("R1 {label}: preflight_pinless admitted a session-tier dataset"),
+            Ok(_) => panic!("R1 {label}: preflight_pinless admitted a session-tier dataset"),
         }
         assert!(
             ds.content_pin().is_none(),
@@ -343,7 +343,7 @@ fn a_set_aside_open_is_refused_in_the_current_view_scope_and_at_the_boundary_in_
     let req = request(&ds, &v, query, d.join(format!("r1-{label}")));
     match publish::preflight_pinless(&req) {
         Err(e) => assert_eq!(e.code(), SESSION_REFUSAL_CODE, "R1 {label}: {e}"),
-        Ok(()) => panic!("R1 {label}: preflight_pinless admitted a set-aside open"),
+        Ok(_) => panic!("R1 {label}: preflight_pinless admitted a set-aside open"),
     }
     assert!(ds.content_pin().is_none(), "R1 {label}: no pin is taken");
     assert!(!req.destination.exists(), "R1 {label}: nothing is created");

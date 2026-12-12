@@ -1503,3 +1503,220 @@ Read the last amendment first.
 9. **Amendment 11 item 4's declared gap stands:** no run of this project shows that the window takes no input while the picker is open. The case with no handle (the second reviewer's finding 5 at 1d096648; section 4 of the narrow read at 3b53a1b5) is before the human in two drafts, of which they approve one: `state/consults/2026-12-11-advisor-draft-adv-2026-12-11-22-for-the-humans-approval-g3-the-case-with-no-handle-accepted-for-the-merge-not-the-humans-words.md` and `state/consults/2026-12-11-advisor-draft-adv-2026-12-11-23-for-the-humans-approval-g3-the-export-refused-when-the-picker-cannot-be-tied-to-the-window-not-the-humans-words.md`. Its own item is the next amendment.
 
 Read the last amendment first.
+
+**Amendment 12, its last item,** written after the human approved ADV-2026-12-11-22 by their message of 2026-12-11 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-22-approved.md`), as ADV-2026-12-11-21 item 3 orders:
+
+10. **The case with no handle** (ADV-2026-12-11-21 item 3). The human approved ADV-2026-12-11-22 (`state/directives/2026-12-11-the-humans-message-adv-2026-12-11-22-approved.md`). By it, items 1 and 2 of that message are accepted for the merge, and nothing is built for them: the case in which the picker comes up tied to no window, the second reviewer's finding 5 at 1d096648 (`state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-gate-at-1d096648-second-reviewer.md`), and the one way the reviewer could not read to the end, section 4 of the narrow read at 3b53a1b5 (`state/consults/gates/2026-12-11-g3-export-of-a-new-local-folder-round-11-narrow-read-at-3b53a1b5-reviewer.md`). The message's words are the draft's (`state/consults/2026-12-11-advisor-draft-adv-2026-12-11-22-for-the-humans-approval-g3-the-case-with-no-handle-accepted-for-the-merge-not-the-humans-words.md`). Nothing more is read by a gate.
+
+Read the last amendment first.
+
+### Amendment 13 — 2026-12-12 — the custodian's: scope addition, class 9, written before any code of this round, under ADV-2026-12-12-02 (an export runs only for the page that asked for it)
+
+*Written before any code of this round. The round's commits start from e42549bd056d4179c0435b47256a460435ec203f, the head after the main-in and the cites commit. No form gate reads this amendment alone: both gates read it with the round (ADV-2026-12-12-02 item 7). The further amendment that records the main-in, the cites commit and the claims commit (ADV-2026-12-11-30 item 5) comes after this one and is the closing amendment.*
+
+1. **Authority.**
+   - The advisor's ruling ADV-2026-12-12-02 (`state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-02-g3-an-export-that-outlives-its-page-route-b-the-architects-shape-after-the-registration.md`). It was made on the two reads at e42549bd: `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-addendum-at-e42549bd-architect.md` (its F1) and `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-narrow-read-at-e42549bd-reviewer.md` (its findings 1 and 2).
+   - ADR-037 (`docs/adr/ADR-037-main-window-page-lifecycle-and-kernel-held-opens.md`) is accepted and is cited as it stands. Its note is ruled at the round's head (the ruling, item 7).
+
+2. **The case** (the ruling, item 1). An export whose page ends before its Save picker answers is reached by nothing. If the picker is then accepted, the export writes the bundle and its audit record for a page that is gone. On main the like case wrote nothing. The case is fixed by code, not accepted.
+
+3. **The shape** (the ruling, item 3): the architect's, placed after the registration.
+   - **The page's number.** `Pages` (`frontends/shell/src-tauri/src/page.rs`) gains one read: the current page's number, read under its mutex. Nothing else of `Pages` changes.
+   - **At entry.** `binding_publish_export` (`frontends/shell/src-tauri/src/commands.rs`) takes the managed `Arc<Pages>` as a `State` that Tauri injects. It reads the current page's number when it enters, before `export_inputs` and before the picker. The page's arguments do not change.
+   - **The comparison.** `run_export` (`frontends/shell/src-tauri/src/publish.rs`) takes a check of that number, which it runs first inside `run_exclusive`'s body. That is after `RunningPublishes::try_insert` has registered the export's token, and before `export_with_progress`: before the taken-name check, the digest comparison, the pin, the grant, the audit record and the write. The check compares the number taken at entry with the current page's number. If they differ, the export ends there: no name check, no pin, no grant, no audit record, no write and no destination. The body returns, and `run_exclusive` removes the key it inserted.
+   - **The outcome it answers:** `ExportOutcome::Cancelled`, the outcome that a page end's cancel of a running export already gives. No outcome, string or text the window shows is added or changed.
+   - **The session log:** one line, through the managed `SessionLog`'s `append`, at the level of `run_end`'s own line. It is written only when the check ends an export. Its words are fixed, with no path, name, handle, key or number: `an export did not run: its page ended before its Save picker answered`. An export that runs writes no such line.
+   - **Where the line is written.** No call to `.append(` is written in `commands.rs`: that file's test `the_session_log_binding_calls_append_redacted_and_no_other_line_here_calls_append` forbids one there, and it stands unchanged.
+     - `frontends/shell/src-tauri/src/lib.rs` gains one function that writes one line through the managed `SessionLog`'s `append`, as the page end's closure in that file does.
+     - It takes the level and the message as `&'static str`, so no text the page supplies can reach it.
+     - The commands pass it to `run_export` as a closure. Nothing else of `lib.rs` changes.
+   - **The debug command.** `binding_publish_export_e2e_destination` (debug builds only) takes the page's number at entry and passes the same check, so the suites' exports run the shipped order.
+   - **Unchanged:** no dependency, manifest, lockfile, capability, command, conf or CSP line. The registry and the exit path (`on_exit_requested`, `EXIT_DRAIN_CEILING`, `RunningPublishes::cancel_all`) and the page end (`page_started`, `run_end`) are not changed (the ruling, item 4).
+
+4. **The order is the point of the shape** (the ruling, item 3, its third point).
+   - `page_started` raises the page's number under the mutex before the end's thread calls `RunningPublishes::cancel_all`.
+   - An end that lands before the comparison is seen by the comparison. An end that lands after it finds the token registered and cancels it, as ADR-037 §3 (i) has it.
+   - No test can show this order. Both gates read it in the code.
+
+5. **Declared gap** (the ruling, item 5). The host may receive a call of the old page only after the page's number was raised. Such a call counts as the new page's, for an export as for an open. The gates say whether ADR-037 already carries this for opens.
+
+6. **Tests and mutations** (the ruling, item 6). They are host tests in the test module of `frontends/shell/src-tauri/src/publish.rs`, or of `page.rs` if the build needs its rig there.
+   - **PE-1, `an_export_whose_page_ended_before_its_picker_answered_runs_nothing`.**
+     - The shape:
+       - a real `Pages` is used, and its number is taken by the new read;
+       - the page ends by `Pages::page_started`, its end's thread joined;
+       - the export then runs with an accepted destination and a check that reads that same `Pages`.
+     - The test sits in whichever of the two test modules needs fewer lines; the round's report says which, and why.
+     - It asserts, the destination first:
+       - the destination does not exist;
+       - the outcome is `ExportOutcome::Cancelled`;
+       - no audit log is opened;
+       - no grant is held afterwards;
+       - the source is not pinned;
+       - the session-log line is written once, with the fixed words;
+       - the key is not left registered.
+     - **M-PE:** the comparison removed. Predicted: PE-1 fails by name at its assertion that the destination does not exist.
+     - Red before the code: the round's first commit holds PE-1, PE-2, the page's read and the check's parameter, with the comparison absent, which is M-PE's state. PE-1 is red there at that assertion, and the run is recorded. The comparison and the line come in the round's second commit, where PE-1 is green.
+     - M-PE is also run once at the round's final head: applied by script, run, reverted by script, and the tree checked clean.
+   - **PE-2, `an_export_of_the_current_page_runs_and_writes_no_page_line`.** An export whose page has not ended reaches `ExportOutcome::Success`, and no such session-log line is written.
+     - **M-PE2:** the line written on every export. Predicted: PE-2 fails by name at its assertion that no line is written.
+   - **The existing tests stand:**
+     - `a_page_end_cancels_registered_publishes` (`page.rs`);
+     - `exit_requested_cancels_a_running_publish_and_its_staging_directory_is_removed`;
+     - the export tests of `publish.rs`.
+     A test is re-pointed only where `run_export`'s new parameter needs it, and it keeps every assertion.
+
+7. **Block-on-sight**, added to §8:
+   - (a) the comparison placed before the token's registration (before `try_insert`), anywhere;
+   - (b) the comparison placed after any of the export's work has begun (the taken-name check or later);
+   - (c) a token registered before the picker answers;
+   - (d) any change to `on_exit_requested`, `EXIT_DRAIN_CEILING`, `RunningPublishes::cancel_all`, `page_started` or `run_end`;
+   - (e) a new or changed string the window shows;
+   - (f) a path, name, handle, key or number in the new session-log line;
+   - (g) a call to `.append(` in `commands.rs`, a change to its scan test, or a session-log function that takes anything but `&'static str`.
+
+8. **Invalidators.** If one of the following holds, the round is void and goes to the advisor before any further commit:
+   - PE-1 is not red under M-PE at its destination assertion;
+   - an existing test needs an assertion changed, not only a call re-pointed;
+   - the build needs a dependency, a command, or a change to the page's arguments.
+
+9. **Files and counts.**
+   - Code and tests touch only `page.rs`, `commands.rs`, `publish.rs` and `lib.rs` (the one function of item 3 alone), under `frontends/shell/src-tauri/src/`.
+   - The ADR-037 note and the KNOWN-LIMITATIONS sentence on a picker left from before a reload come later, in the words commit, as ruled at the round's head (the ruling, item 7).
+   - The ceiling for this round is 200 lines inserted and deleted in all, tests included, counted by `git diff --numstat` from e42549bd. A count over it is class 8 in the closing amendment.
+
+10. **The order** (the ruling, item 7).
+    1. One worker round from e42549bd. The head and the worker's report go to the advisor, who rules the two texts against the code.
+    2. One words commit with those two texts, and the claims commit of ADV-2026-12-12-01 items 1 and 2.
+    3. Both gates at that head, each with a verdict and a row. The reviewer also reads there the table of ADV-2026-12-12-01 item 3. Each gate says the posture sentence with the change in view.
+    4. Then: the suites that start no app; the e2e series once; the push runs, read; the closing amendment; PR 402 out of draft; the merge request.
+
+11. **The 60 and the 61** (the ruling, item 8) go into the closing amendment, as the custodian's script shows them. It also says whether the reload form's two rows, which cite `commands.rs`, still point at the lines they meant.
+
+Read the last amendment first.
+
+### Amendment 14 — 2026-12-12 — the custodian's closing amendment, written after both reads at 4f1eb71a, the suites that start no app, the e2e series and the push runs (ADV-2026-12-11-30 item 5; ADV-2026-12-12-05)
+
+*Written after the outcomes. References, figures and the texts the rulings ask for. Every figure was counted by script, and every quotation was copied by script. Amendments 12 and 13 are not edited.*
+
+1. **The head and the gates.** The final head is 4f1eb71ae3e0dd6b5bc45eed688ad6fb70ae06c6 (ADV-2026-12-12-05 item 4, `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-05-g3-the-architects-f1-in-the-closing-amendment-nothing-carried-clippy-not-a-check-of-this-piece.md`). The first-parent chain from the main-in:
+   - cc93270f592eab151203c6ccf207c097c8f35964 (the merge);
+   - e42549bd056d4179c0435b47256a460435ec203f (the cites commit);
+   - d49be29245acb0d1a4e05b22078798c4f07b5231 (PE-1 and PE-2, red);
+   - fb0be2f84e100c2f6e529fd4c83f36738b909976 (the page check, green);
+   - 0b9c370984e3d02e462611345475c89a3f181f04 (the two texts of ADV-2026-12-12-03);
+   - 8312a5973e98448761d2c795fcc897dba4a2c36e (the claims commit: superseded pins for the 17 test claims in eight documents);
+   - 4f1eb71ae3e0dd6b5bc45eed688ad6fb70ae06c6 (the two additions of ADV-2026-12-12-04).
+
+   The gates:
+   - **At e42549bd:** the architect, BLOCK, gate-log row 1086, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-addendum-at-e42549bd-architect.md`; the reviewer, BLOCK, row 1087, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-narrow-read-at-e42549bd-reviewer.md`. Both were closed by Amendment 13's round, under ADV-2026-12-12-02.
+   - **At 8312a597:** the architect, PASS WITH NOTES, row 1088, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-page-check-addendum-at-8312a597-architect.md`; the reviewer, PASS WITH NOTES, row 1089, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-page-check-read-at-8312a597-reviewer.md`.
+   - **At 4f1eb71a:** the architect, PASS WITH NOTES, row 1090, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-narrow-read-of-the-two-additions-at-4f1eb71a-architect.md`; the reviewer, PASS WITH NOTES, row 1091, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-narrow-read-of-the-two-additions-at-4f1eb71a-reviewer.md`. Each says the posture sentence of the human's item 6 (ADV-2026-12-10-42) at that head.
+
+2. **The main-in** (ADV-2026-12-11-30 item 5).
+   - **The merge.** cc93270f has two parents: G3's 3b53a1b518a77c335199c3743eee6821e6529a46 and main's 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a.
+   - **Its three lines beyond the two sides.** The two `Ok(())` arms on `preflight_pinless` become `Ok(_)`. The page registry's insert in `page.rs` becomes an asserted `try_insert`, in rustfmt's layout (ADV-2026-12-11-33 item 2).
+   - **The worker reports:**
+     - `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-adv-30-worker-report.md`;
+     - `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-continued-adv-31-worker-report.md`;
+     - `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-completed-adv-33-worker-report.md`.
+   - **The cites commit.** e42549bd adds 56 entries to `scripts/plan/verify-cites-shortened-target.json`, taking it from 10 entries to 66. The 56 entries cover the 60 cites that the cite check gated at the merge. The commit also moves KNOWN-LIMITATIONS item 5's comment cite to the Display's lines. Its worker report is `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-cites-commit-worker-report.md`. The reads at e42549bd are in item 1.
+
+3. **The 60 and the 61** (ADV-2026-12-12-02 item 8; Amendment 13 item 11).
+   - **The 61st is not identified.** The custodian's trace of 2026-12-10 named a cite of the reload form, whose target grew with G3. The script confirms only the lines: G3's `commands.rs` had 735 lines at 917d158e00620d6bff6895718ae87e574569e18c, and the cite is to lines 733 to 741. No output of the cite check at that commit was kept, so the trace cannot be checked.
+   - **The check's own count at cc93270f is 60.** Its output there reads `verify:cites FAIL — 60 unresolved in-tree reference(s)` (D:/wt-data/g3-nr-mainin-1212/ref/verify-cites-at-cc93270f.txt). All 60 are covered by the 56 entries: entries 10, 17, 19 and 45 each cover two rows. This was shown in the reviewer's read at e42549bd: 56 of 56 entries pass, with 60 citing-line rows. At e42549bd the check passes (verify-cites-at-e42549bd.txt, in the same folder).
+   - **The reload form's two rows** (`governance/forms/frontends/RELOAD-ENDS-THE-OLD-PAGES-OPENS-PREREGISTRATION.md`):
+     - Its line 666 is a pinned cite of lines 733 to 741 of `frontends/shell/src-tauri/src/commands.rs`, at 88ce3c6575a81f248bcc0a203355c3a49a86ca30, sha256 9aa9558733847ee8e2fa46a1bc6d4d4d81ad6cf10677fc53c3ac5d6e509d5343. Those lines at that commit hash to the pin; they are PR 356's test pattern, and their first line is `#[test]`. **It still points at the lines it meant.**
+     - Its line 707 lists the form's line 291, whose cite of the same lines of `commands.rs` carries no pin. Lines 733 to 741 of `commands.rs` are other code at main 6ae28e78 (922 lines), at 3b53a1b5 (767), at cc93270f (815) and at the final head (828). **That cite does not point at the lines it meant,** on main before G3 as at the final head. A cite that resolves only because its target grew is not thereby true. The cite is the reload form's, and G3 does not change it. It goes to the daily batch.
+
+4. **The table of the nine removed tests** (ADV-2026-12-12-01 item 2), copied from `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-nine-removed-tests-table-worker-report.md` with its two slips corrected (ADV-2026-12-12-04 item 6). "At e42549bd" names the test that pins each property there, or the removal.
+   1. `a_license_refusal_reaches_prepare_with_progress_before_any_pin_is_taken`, renamed by a68e08ed: at e42549bd it is `a_license_refusal_reaches_export_with_progress_before_any_pin_is_taken`. Whole.
+   2. `a_pending_attempt_121s_old_is_still_taken_within_the_ttl`, removed by 71b7c7e3 with its behaviour. `PENDING_ATTEMPT_TTL` goes, and the 60 s grant takes its place. That grant is pinned by `the_grant_lifetime_is_the_declared_constant`, a different property.
+   3. `a_pending_attempt_past_its_ttl_is_treated_as_unknown`, removed by 71b7c7e3 with its behaviour.
+   4. `a_second_execute_under_a_running_attempt_id_is_unknown_and_leaves_the_running_token_registered`, removed by 71b7c7e3: at e42549bd it is `a_second_export_of_a_running_dataset_runs_nothing_and_leaves_the_running_token` (R11), with the outcome `ExportRunning`. Whole.
+   5. `a_second_execute_on_the_same_attempt_id_is_unknown_not_a_stale_approval`, removed by 71b7c7e3 with its behaviour. The form names it at e42549bd in its line 153 (`PendingAttempt` and `PendingAttempts`) and **its line 159** (`ExecuteOutcome::UnknownAttempt`); the report's "160" was a slip.
+   6. `a_successful_publish_is_audited_with_the_shell_dialog_route_and_a_fresh_log_per_attempt`, removed by 71b7c7e3: at e42549bd it is `an_export_records_the_picker_route` (R5), with the route `shell-picker`. Whole. This is the test of ADR-024's audited export.
+   7. `the_whole_dataset_scope_carries_no_filter_scope_sentence_with_or_without_a_filter`, removed by a386b6e3. At e42549bd it is replaced by `the_whole_dataset_scope_carries_the_whole_file_filter_sentence_only_with_a_filter_active` (Amendment 11 item 2). The no-filter half is carried. The half that showed no sentence under a filter is removed with its behaviour.
+   8. `a_row_predicate_refuses_through_prepare_with_the_p0_message_and_stashes_nothing`, renamed by a68e08ed: at e42549bd it is `a_row_predicate_refuses_through_the_export_with_the_p0_message_and_stashes_nothing`. Whole.
+   9. `an_unpinned_dataset_still_refuses_through_the_pin_free_path_but_prepare_now_pins_it`, renamed by a68e08ed: at e42549bd it is `an_unpinned_dataset_still_refuses_through_the_pin_free_path_but_the_export_now_pins_it`. Whole.
+
+   **The 17 claims,** each with the commit that wrote its line, by blame at e42549bd. All 17 are on G3's branch before the merge, so none came in only with the merge.
+   - ADR-024 line 99: 4091022d3c4e6dc7dafed29ebddcbd291f7b5354.
+   - MULTIPOLYGON-MP1 line 329: 1bf49b25196531ecc44175dfb6abdf52e0e83b21.
+   - PUBLISH-APPROVAL-TTL lines 9 and 107: f2052681230089450643c35a38f86de0eb82103f.
+   - PUBLISH-APPROVAL-TTL line 218: bf2d2d508d0883ea785016bbe48e32c57116c3e5.
+   - PUBLISH-ATTEMPT-LIFECYCLE lines 203, 219 and 220: ff5783296af7fb79d408fd05d7e754a9bded8b1f.
+   - PUBLISH-FILTER-SENTENCE line 187: 2869813b10df65d4c6280a69c613af6c8a098dbf.
+   - PUBLISH-FILTER-SENTENCE line 198: b005d5556e4d2e7908a756d9463691d1b3d58938.
+   - PUBLISH-REFUSAL-CODE lines 97, 98, 99, 102 and 105: 4a2bb003ec9de50780270154d523bcc7b6182484.
+   - BUNDLE-REDACTION-SCAN line 222: ed2024c2401500c26d7a2bf2944f995dd43f04e8.
+   - MODULE-DOCS-STALE-STATEMENTS line 271: **4fd7aa64f92c13b025dfd45df712092caceb4532**. The report's "4fd7aa64f092" names no commit.
+
+5. **The record that ADV-2026-12-12-05 item 1 orders, in its words, verbatim:**
+
+   ```text
+   **The provenance of the two additions (the architect's F1 at 4f1eb71a).** ADR-037's Note 2026-12-12, item 7, and the sentences of KNOWN-LIMITATIONS item 87's comment from "One case writes no session-log line" to "says the same." are the advisor's words in ADV-2026-12-12-04, items 2 and 3, ruled on the code at 8312a5973e98448761d2c795fcc897dba4a2c36e. They are not on the architect's draft, and none is the human's. The note's header and the comment's first sentence name the earlier rulings alone. They were not edited: ADV-2026-12-12-04 item 2 leaves everything above item 7 unedited, and ADV-2026-12-12-05 item 1 places this record here.
+   ```
+
+6. **The suites at the final head** (ADV-2026-12-12-05 item 2). No carry is claimed anywhere: every suite below ran at 4f1eb71a itself.
+   - **The suites that start no app** (`state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-suites-that-start-no-app-at-4f1eb71a-tester-report.md`). HEAD was 4f1eb71a at the start and at the end, and the porcelain was empty at both. The folder is `frontends/shell/src-tauri` unless named:
+     - `cargo test --locked`: exit 0. The library has 113 passed and 0 failed; `tests/sole_caller_scan.rs` has 2 passed. Both page-check tests ran and passed: `an_export_whose_page_ended_before_its_picker_answered_runs_nothing` and `an_export_of_the_current_page_runs_and_writes_no_page_line`.
+     - `cargo fmt -- --check`: exit 0.
+     - `cargo clippy --locked --all-targets -- -D warnings`: exit 101, with 2 errors (item 7).
+     - `npm run verify` (`frontends/shell`): exit 0.
+     - `npx vitest run` (`frontends/shell`): exit 0, with 134 files passed (134) and 1711 tests passed (1711).
+     - `node --test` over `scripts/plan`, `scripts/hooks` and `scripts/evidence` (the repository's root): exit 0, with 623 tests, 623 pass and 0 fail.
+     - `node scripts/plan/verify.mjs` and `node scripts/plan/queue.mjs --check`: exit 0 each.
+   - **The readers search went by name** (the custodian's, at 8312a597). It missed the test that reads the ADR folder: `frontends/shell/src/docs/adrIndex.test.ts` ("the real docs/adr"), which reads ADR-037 with every ADR through `readAdrStatuses`. That was the reviewer's finding 1 at 4f1eb71a. The shell vitest suite that holds that test ran at 4f1eb71a, as above. In `npm run verify` the index check printed `adrIndex: PASS -- 35 ADRs, index in docs/README.md matches every Status line`.
+   - **The e2e series** (`state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-e2e-series-at-4f1eb71a-tester-report.md`). HEAD was 4f1eb71a at the start and at the end. The porcelain was empty at both, and the fixtures' hashes were the same before and after. One warm-up launch built the app, and the six suites reused that build. Each suite ran once, by `npm run <suite>` in `frontends/shell`, and exited 0:
+     - `e2e:publish`: 5 steps pass (OPEN, APPROVED', TAKEN', CHANGED' and FILTERED').
+     - `e2e:selection`: 18 pass, 0 fail. Its EXPORT-TODAY line is skipped as a recorded observation.
+     - `e2e:colour`: PB-E1 to PB-E5 pass.
+     - `e2e:console`: 12 steps pass. REGRESS' ran `e2e:regression` and `e2e:admission` on the same app, each exiting 0. MEASURE' is skipped because it is opt-in.
+     - `e2e:export-view`: 4 pass, 0 fail.
+     - `e2e:command-bar`: 15 steps pass, none skipped.
+
+7. **Clippy** (ADV-2026-12-12-05 item 3). It is not a check of this piece: G3's form does not name it, and CI does not run it. It was observed at 4f1eb71a with exit 101 and two errors:
+   - `clippy::large_enum_variant` at `frontends/shell/src-tauri/src/publish.rs` line 226, `pub enum SummaryOutcome`. Blame at the final head gives the line's commit as 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31 (G3 phase 1, the shell host).
+   - `clippy::needless_borrows_for_generic_args` at line 2145 of the same file, in its test module. Blame gives 359d42346d558f8c93d4af05b1ed98adf32423ec (a G3 fix).
+   - Neither commit is an ancestor of main's 6ae28e78, and `SummaryOutcome` is not in main's publish module there. By blame, both lines are G3's.
+   - Nothing is changed for them on this branch. They go to the daily batch as a proposed node, with main's own clippy state.
+
+8. **The push runs at the final head:**
+   - **Push:** Ported notices, run 48922419263; Governance CI — plan, queue, site, run 48922419269. Each completed with success.
+   - **The pull request's runs at the same head:** Product CI — Rust workspace, run 48922423571; DCO sign-off, run 48922423638; Ported notices, run 48922423557; Rust fmt, run 48922423528; Exposure scan, run 48922423527; Governance CI — plan, queue, site, run 48922423523; Product CI — shell, run 48922423558. Each completed with success.
+
+9. **The size against Amendment 13 item 9,** by `git diff --numstat` from e42549bd:
+   - **The worker round of item 10.1,** to fb0be2f8: 4 files, the four that item 9 names, with +180 and −1, **181** lines. The ceiling is 200.
+   - **To the final head:** 14 files, with +248 and −1, 249 lines. This takes in the words and claims commits of item 10.2. The ten further files are documents: `KNOWN-LIMITATIONS.md`, ADR-024, ADR-037 and seven forms.
+   - The custodian reads item 9's "this round" as item 10.1's worker round, whose code and tests item 9's first bullet names.
+
+10. **The page check** (ADV-2026-12-12-02 items 4 to 6; Amendment 13), by reference to `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-page-check-round-worker-report.md`.
+    - PE-1 was red at d49be292, at its destination assertion, and green at fb0be2f8.
+    - M-PE and M-PE2 were each red at their named assertions and reverted by script.
+    - The export of an ended page answers `ExportOutcome::Cancelled`. No string the window shows is added or changed.
+    - The declared gap of Amendment 13 item 5 stands, as does the block-on-sight item of its item 7.
+
+11. **The strings of the human's sitting** (ADV-2026-12-12-06 item 3, `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-06-g3-changes-none-of-the-strings-of-the-humans-sitting-nothing-goes-to-the-human.md`). `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-strings-table-for-pr-402-worker-report.md` finds four places changed in two strings, N1 and Y4. The words of both are unchanged. Its one departure: the old-words spans for Y4 and AC10 come from the evidence-reader's part 2 table, which none of the four sources names.
+
+### Amendment 15 — 2026-12-12 — the custodian's, under ADV-2026-12-12-07: the 16 claims that no test file holds, on fifteen lines, pinned superseded at 5d3957d4; records only
+
+The first run of the closing records' commit gate had the node done, and verify-test-claims failed on 16 claims, naming 11 tests, on the fifteen lines below. The closing records went to main at 2723ebcc67f21bec1accb284ed191f05920d12da with the node not done (ledger 1212i). Each line is pinned at 5d3957d41e89f5e14b211319bd4d0c5f138eb72f, the commit that put Amendment 14 on main; the file is the same at 2723ebcc. Each clause says where the test went. No removed or old name is written in this amendment (ADV-2026-12-12-07 items 1 and 2). Nothing above it is edited. The ruling: `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md`.
+
+1. **Line 242 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:242` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:b8484ec451056d0e5c23fa47a989174d472cf816abc3bc44eee13c298f1035cd. It is row R7's first name. The form's own correction of that row replaced it: its Old is line 804, and its New, at line 808, names `a_dismissed_picker_exports_nothing`, which stands in the shell's `publish.rs`.
+2. **Line 581 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:581` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:80386afa398048bef5a4902d38cfa653ba61afc0ed5f5efcfe1bdb5d2388efc4. The line itself says that the test is re-pointed to S-24 and renamed. It stands in the shell's `publish.rs` as `the_viewport_bbox_row_scope_sentence_is_the_advisors_words_with_the_four_numbers`, and its doc comment names S-24 and the advisor's words.
+3. **Line 804 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:804` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:b8484ec451056d0e5c23fa47a989174d472cf816abc3bc44eee13c298f1035cd. It is the Old of the form's own correction of row R7. Its New, at line 808, names `a_dismissed_picker_exports_nothing`, which stands in the shell's `publish.rs`.
+4. **Line 878 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:878` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:478cdffd54c141cf9b69dc2ba33f0498e2f799888e59e24339075edca257329b. Its two names are rows 6 and 4 of Amendment 14 item 4. They stand in the shell's `publish.rs` as `an_export_records_the_picker_route` (R5) and `a_second_export_of_a_running_dataset_runs_nothing_and_leaves_the_running_token` (R11).
+5. **Line 1091 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1091` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:c1c30870e7d41ce3b4904195b828f9c0a44d595c1163ae00e2291cbe74797a58. Its name is row 4 of Amendment 14 item 4. It stands in the shell's `publish.rs` as `a_second_export_of_a_running_dataset_runs_nothing_and_leaves_the_running_token` (R11).
+6. **Line 1095 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1095` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:5cde72fd535ad252bb4c6219b500e7111e5591bd047bb77754ed2cad65820d74. Its name is row 4 of Amendment 14 item 4. It stands in the shell's `publish.rs` as `a_second_export_of_a_running_dataset_runs_nothing_and_leaves_the_running_token` (R11).
+7. **Line 1633 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1633` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:3a47cd712ba988702f891a854d44b3f68b7091d1311cd3c064e44405860224eb. It is row 1 of Amendment 14 item 4. It stands under the name the row gives, `a_license_refusal_reaches_export_with_progress_before_any_pin_is_taken`.
+8. **Line 1634 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1634` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:0e730041f6154670f73450a1dbabdb054428697924d210f0684469cd646acf0b. It is row 2 of Amendment 14 item 4. The test was removed with its behaviour.
+9. **Line 1635 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1635` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:35668206f5a7e58258358a3287d65256e78280443e9ffed7efcfccdfd7b6e89b. It is row 3 of Amendment 14 item 4. The test was removed with its behaviour.
+10. **Line 1636 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1636` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:e796fa8345b2430e768334d9363a0ac5c3e6dfc3aa790bcc2b4379047f6810d3. It is row 4 of Amendment 14 item 4. It stands under the name the row gives, `a_second_export_of_a_running_dataset_runs_nothing_and_leaves_the_running_token` (R11).
+11. **Line 1637 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1637` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:24904e2cb2bceb49f92a2e449e38c47cacbaaffafc417e1e89081eab326c02f8. It is row 5 of Amendment 14 item 4. The test was removed with its behaviour.
+12. **Line 1638 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1638` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:7cbc6647cbd1db900b505106ee3c12afa63fe5ddd85003dd2426d0be6ecfd911. It is row 6 of Amendment 14 item 4. It stands under the name the row gives, `an_export_records_the_picker_route` (R5).
+13. **Line 1639 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1639` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:7c39eda1da2341fa6e2aa3a544e4879058b59ecfe9a1cb0bf0417b6aac808029. It is row 7 of Amendment 14 item 4. Its replacement stands, `the_whole_dataset_scope_carries_the_whole_file_filter_sentence_only_with_a_filter_active`. The no-filter half is carried; the half that showed no sentence under a filter went with its behaviour.
+14. **Line 1640 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1640` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:40245f2108d67f6866e300465a9d5371f6d24d82753faa7a2fb5a09c3a00e931. It is row 8 of Amendment 14 item 4. It stands under the name the row gives, `a_row_predicate_refuses_through_the_export_with_the_p0_message_and_stashes_nothing`.
+15. **Line 1641 is superseded:** `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md:1641` @ 5d3957d41e89f5e14b211319bd4d0c5f138eb72f sha256:a980a378a663e2f96c300a1c2a8bd5557e381143c80b717cd0d40c3aace7b67e. It is row 9 of Amendment 14 item 4. It stands under the name the row gives, `an_unpinned_dataset_still_refuses_through_the_pin_free_path_but_the_export_now_pins_it`.
+
+Read the last amendment first.

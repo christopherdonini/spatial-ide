@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `91c402a56ad3aef7db165992dd3a77749d78584d1054bff5f0986d85ded08301`) at `2026-12-11T16:14:16.345Z`.
+Generated from `PLAN.yaml` (sha256 `9b67262e69301d5da91e5efa736c9861c02e927a46c17b2c8bed2627d9a82c0c`) at `2026-12-12T05:40:22.661Z`.
 
 ## 1. Next
 
@@ -54,13 +54,13 @@ Generated from `PLAN.yaml` (sha256 `91c402a56ad3aef7db165992dd3a77749d78584d1054
 - **b2-piece-1c-save-and-reopen** — B2 piece 1c -- Save project (linked) and reopen: the project's identity, the project file, the changed-file notice and the saved-here mark (step 3, the recovery offer after a crash, split to b2-piece-1c-step-3-recovery-offer on 2026-11-16) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **record-step-style-match-widening** — record_step admits a style.set match value on fillColor, with the step's dependencies naming the match column and its type (milestone 4's OPEN-4 (A′)), carried in piece 1c's step 1 by class 9 (the 1c form's Amendment 7) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **recovery-candidate-check-reads-this-runs-record-as-locked** — The candidate check, in a start's dedupe and in Recover's twin check, does not look at this run's names, and reads a project's record that this run holds as locked: which sequences of ordinary use reach it, what Recover should answer, and where it is corrected (ADV-2026-12-01-11 item 8) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
+- **open-tried-once-more-after-a-notification-before-admission** — An open is tried once more when a change signal arrives between arming the watch and admission; a signal in the second attempt refuses as today (the human approved ADV-2026-12-06-37) — evidence: branch `cut/open-tried-once-more-after-a-notification-before-admission`
 - **shell-tests-temp-folder-of-the-runs-own** — The shell crate session-log and publish tests make their folders under one fixed folder in the system temporary folder, so two test runs at once on one TMP could collide (the architect N4 on PR 343) — evidence: branch `cut/shell-tests-temp-folder`
 - **console-stream-lane-limitation-67** — The Console keeps data requests, cancels and session-log lines in a ring of 128 of their own and every other entry in a ring of 128, its label showing both drop counts (known limitation 67; ADV-2026-11-22-17, ADV-2026-11-22-22) — evidence: branch `cut/console-stream-lane`
 - **command-bar-enter-after-an-applied-result** — An Enter that lands after an applied filter result and before its render puts the applied text back in the command bar, can show the busy line with nothing pending, and leaves later presses refused (the held-Enter finding, ADV-2026-11-23-11 item 5) — evidence: branch `cut/command-bar-enter-after-applied`
 - **a-second-save-is-announced** — A second save of the project is announced: its notice is a new element and carries the save time, and something true on the screen differs from the last save (finding A of Part AD) — evidence: branch `cut/a-second-save-is-announced`
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
-- **project-suite-start-line-names-the-fourth-folder** — The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1) — evidence: branch `cut/project-suite-start-line-names-the-fourth-folder`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
 ## 6. Proposed / unscheduled
@@ -156,11 +156,16 @@ Generated from `PLAN.yaml` (sha256 `91c402a56ad3aef7db165992dd3a77749d78584d1054
 - **engine-open-first-part-takes-no-cancel-token** — The first part of an open takes no cancel token (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
 - **kernel-save-crash-tested-at-one-moment-only** — One moment of a save is crash-tested (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
 - **main-t-d-comment-mutation-clause** — Main's T-D comment: the untrue mutation clause corrected in the reviewer's words (ADV-2026-12-06-21 item 5) (phase `prototype`) — never queued until placed
-- **g3-export-of-a-new-local-folder** — G3, the export flow: the export of a new local folder (ADV-2026-12-06-11; placed by ADV-2026-12-06-34 item 4) (phase `prototype`) — never queued until placed
 - **reopened-project-starts-from-its-saved-filter** — A reopened project starts from the filter its file holds, so that a save of it writes its saved-here mark (ADV-2026-12-10-03 item 10) (phase `prototype`) — never queued until placed
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
-- **open-tried-once-more-after-a-notification-before-admission** — An open is tried once more when a change signal arrives between arming the watch and admission; a signal in the second attempt refuses as today (the human approved ADV-2026-12-06-37) (phase `prototype`) — never queued until placed
+- **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
+- **strings-g-st-status-line-words** — Strings piece G-ST: the status line's words C-1, C-2, W1 and W2, the advisor's two status sentences and the project's sentence, in the words the human approved (ADV-2026-12-06-14; ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
+- **strings-g-n1-filter-scope-sentence** — Strings piece G-N1: N1, the filter scope sentence, without the word current, with KNOWN-LIMITATIONS item 8 (ADV-2026-12-06-14 item 2; ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
+- **strings-g-ad-part-ad-seventeen-strings** — Strings piece G-AD: Part AD's seventeen strings, string 15 in the human's new words (ADV-2026-12-06-34 item 2; ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
+- **strings-g-y4-current-view-reason** — Strings piece G-Y4: Y4, the reason Current view cannot be chosen yet, in the publish panel (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
+- **strings-g-n2-n2-to-n6-and-the-extent-row** — Strings piece G-N2: N2 to N6 and the Extent row at A3, across the engine and the shell (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
+- **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T16:14:16.345Z",
-  "plan_hash": "91c402a56ad3aef7db165992dd3a77749d78584d1054bff5f0986d85ded08301",
+  "generated_at": "2026-12-12T05:40:22.661Z",
+  "plan_hash": "9b67262e69301d5da91e5efa736c9861c02e927a46c17b2c8bed2627d9a82c0c",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -757,6 +757,28 @@
       "evidence_label": "branch `cut/b2-piece-1c-step-3-recovery-offer`"
     },
     {
+      "id": "open-tried-once-more-after-a-notification-before-admission",
+      "title": "An open is tried once more when a change signal arrives between arming the watch and admission; a signal in the second attempt refuses as today (the human approved ADV-2026-12-06-37)",
+      "lane": "kernel-protocol",
+      "phase": "prototype",
+      "status": "in-progress",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": {
+        "branch": "cut/open-tried-once-more-after-a-notification-before-admission"
+      },
+      "dates": {
+        "opened": "2026-12-10",
+        "done": null
+      },
+      "summary": "CODE PUSHED 2026-12-11, DRAFT PR 405 against main (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-29-the-retry-item-86s-words-by-four-pairs-amendment-4-class-8-the-recorded-mutations-built-a-draft-pr-against-main.md, item 6): tests 84fd35c0, code 0ac36ccb, documents b4ba7257, item 86's four pairs f98fcdbb, cut from PR 370's words head b4d17497; Amendment 4 (class 8, 1195 against 663 to 981; the advisor's reading for item 86; three mutations the gates build as recorded); both build gates next; it merges after PR 370 and the held branches the form names. Before: FORM GATES CLOSED 2026-12-11 (rows 1070 and 1071); AMENDMENT 3 COMMITTED (ADV-2026-12-11-06): the three corrections in the gates' words; piece B counts, nine branches; the code waits for PR 369 and PR 371 on main and the advisor's line on the base. Before: LISTING FILED 2026-12-11 at b3889c6b (Amendment 2 item 14): state.rs and the grandparent form none; lib.rs four, one outside the eight, B (c166343b), to the advisor before code; no code. Before: FORM GATES PASS WITH NOTES 2026-12-11 at 6820c83e: the architect, attempt 3 (row 1070), and the reviewer, attempt 2 (row 1071); three Documentation findings, before the merge, their words to the advisor; the listing consult before code; no code. Before: AMENDMENT 2 COMMITTED 2026-12-11 (ADV-2026-12-11-05): one Amendment 2 from both gates; A1 Reading A, the advisor's reading named to the human; the architect, attempt 3, and the reviewer, attempt 2, re-read it; the listing again as a consult; no code. Before: FORM GATES FAIL 2026-12-11 at 685bdbe9: the architect re-read (row 1068) and the reviewer (row 1069), words only, no Correctness; A1, the two Amendment 2 drafts and the findings to the advisor; no code. Before: AMENDMENT 1 COMMITTED 2026-12-11 (ADV-2026-12-11-04, class 9): the trace also in the shell's session log; Amendment 8 and the grandparent note go in with the code; the architect re-reads Amendment 1, the reviewer's form gate reads the same commit. Before: FORM GATE FAIL 2026-12-11 (the architect, row 1067), words only: the trace's place, the tests' words and Amendment 8's; Amendment 1 and the other words go to the advisor before any commit; the reviewer's form gate after. Before: FORM COMMITTED 2026-12-11 (governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md) under ADV-2026-12-11-02: lead-data draft with items 2 to 5 put in; the architect form gate next, then the reviewer form gate; no code before both close and the advisor confirms the base. Before: DRAFTED AGAIN 2026-12-11 (state/drafts/2026-12-11-open-tried-once-more-after-a-notification-before-admission-form-lead-data-draft-to-the-approved-words.md): brought to the approved ADV-2026-12-06-37 and to main at 38682569; waits on 9 branches, shares a file with PR 371; open points Q-1 to Q-8 to the advisor. Before: PROPOSED 2026-12-10 by the custodian under ADV-2026-12-10-36 item 3, not placed: the advisor rules its grade and its place. Proposed grade: a full form and both gates, since it narrows rule 4 of the human's brief for the source watcher, works between arming and admission, crosses the kernel and the shell, and lead-data's draft estimates about 390 to 480 lines. Proposed dependencies: the shell half of finding D (done, PR 397), and by the human's rule of 2026-11-23 the held branches that change one of its files, which lead-data's draft lists again. Not in v0.2 unless the human names it (ADV-2026-12-06-37 item 3); the human sights AD2 again at a sitting after it merges (item 4). Lead-data brings its draft (state/drafts/2026-12-05-open-tried-once-more-after-a-notification-before-admission-form-lead-data-draft.md) up to the approved words, reading only; no code before its form gates and the advisor's word on the branch. The approval: state/directives/2026-12-10-the-humans-message-adv-2026-12-07-12-adv-2026-12-06-37-and-adv-2026-12-10-11-approved.md; the placing: state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-36-the-humans-three-approvals-placed-once-filed-the-crates-docs-09-and-the-retry.md.",
+      "evidence_label": "branch `cut/open-tried-once-more-after-a-notification-before-admission`"
+    },
+    {
       "id": "shell-tests-temp-folder-of-the-runs-own",
       "title": "The shell crate session-log and publish tests make their folders under one fixed folder in the system temporary folder, so two test runs at once on one TMP could collide (the architect N4 on PR 343)",
       "lane": "shell",
@@ -887,28 +909,6 @@
       },
       "summary": "CORRECTION PUSHED 2026-12-01 at d59ac680 (the recovery form's Amendment 57): one gate for the process in the three entry points, its proofs red then green, the four mutations red; two departures to the advisor; next the reviewer's narrow read. Before: CAUSE NAMED 2026-12-01 by the deciding run (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-deciding-run-tester-high-report.md) under ADV-2026-12-01-09 item 4: two start listings of one run, in a development build, read each other's lock as another run's, in the product. The correction's route is the recovery form's Amendment 54 (class 9): the architect's consult, then one worker with K-C44 and S-12 red first. Before: OPENED 2026-12-01 by the advisor's ruling ADV-2026-12-01-08 item 1 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-08-recover-red-on-its-first-run-a-finding-the-reviewers-diagnosis-the-removal-after-one-check-the-sweep-starts.md), under the human's message of 2026-11-22, as the finding of the red in the series from suite 3 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-from-suite-3-at-2b18cdad-tester-report-recover-red.md). The failing assertion is the step RECOVER of frontends/shell/e2e/recover.mjs at 2b18cdad. The reviewer reads only, and first says which store the listing read at the second start; then the cause as product, suite or set-up, with the named candidates ruled in or out (item 2). Then the advisor rules the correction and what runs (item 3). recover is not started again until its cause is named; no retry, sleep, longer bound or skip is a correction.",
       "evidence_label": "branch `cut/b2-piece-1c-step-3-recovery-offer`"
-    },
-    {
-      "id": "project-suite-start-line-names-the-fourth-folder",
-      "title": "The project suite start-of-run line names all four of its folders (the reload piece O-1; ADV-2026-12-11-08 item 1)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "in-progress",
-      "order": null,
-      "budget_minutes": 30,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": {
-        "branch": "cut/project-suite-start-line-names-the-fourth-folder"
-      },
-      "dates": {
-        "opened": "2026-12-11",
-        "done": null
-      },
-      "summary": "FORM 2026-12-11: the five-line form committed at main before any change, governance/forms/frontends/PROJECT-SUITE-START-LINE-NAMES-THE-FOURTH-FOLDER-PREREGISTRATION.md; the reload piece merged as 06fd9313 (#403); next the worker on a branch from main, then the reviewer alone. Before: RULED 2026-12-11 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-08-the-reload-pieces-o-1-to-the-docs-lane-after-its-merge-o-2-stays-the-m4-banner-placed.md, item 1): after the reload piece is on main, one pair, the reviewer of the reload piece fenced in the ruling item 1, cut from main; the five-line form and the reviewer, class (b); node --check on the suite file is its own check; no run of the suite. The two held branches that carry the file change nothing of their own in it.",
-      "evidence_label": "branch `cut/project-suite-start-line-names-the-fourth-folder`"
     },
     {
       "id": "property-testing-trial-proptest-and-fast-check",
@@ -2626,25 +2626,6 @@
       "summary": "PROPOSED 2026-12-06 by ADV-2026-12-06-21 item 5 (state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-21-v0-2-fix-form-one-amendment-with-words-from-both-gates-a-new-item-85-sentence-the-listing-is-the-proof-both-gates-read-it.md): no slot, not placed. On main, the comment of T-D in engine/tests/lod_tier_builder.rs says that under its mutation the open succeeds; by both form gates of the v0.2 fix, check_names_align refuses the open InternalInconsistency before admit_identity runs, and T-D fails at its Err(other) arm. The comment is corrected in the reviewer's words (its item 2 in state/consults/gates/2026-12-06-v0-2-open-path-hive-key-and-footer-column-fix-form-gate-reviewer.md); the architect found the same (its D-1 in state/consults/gates/2026-12-06-v0-2-open-path-hive-key-and-footer-column-fix-form-gate-architect.md)."
     },
     {
-      "id": "g3-export-of-a-new-local-folder",
-      "title": "G3, the export flow: the export of a new local folder (ADV-2026-12-06-11; placed by ADV-2026-12-06-34 item 4)",
-      "lane": "publish-viewer",
-      "phase": "prototype",
-      "status": "proposed",
-      "order": null,
-      "budget_minutes": 0,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-12-06",
-        "done": null
-      },
-      "summary": "ROUND 11 PIN AND WORDS 2026-12-11: head 3b53a1b5 (ADV-2026-12-11-19 items 1 to 4); the reviewer PASS and the architect PASS WITH NOTES there (gate-log rows 1077 and 1078); next the case with no handle to the human, the closing amendment. Before: ROUND 11 GATES 2026-12-11: the architect and the second reviewer PASS WITH NOTES at 1d096648 (gate-log rows 1074 and 1075); the first reviewer stopped on a refusal; ADV-2026-12-11-18: the pin fixed before the merge, the words ruling next, the case with no handle to the human. Before: ROUND 11 2026-12-11: built at a386b6e3; the walkthrough row made true at 1d096648 (ADV-2026-12-11-15); the publish suite green there and failing under M-WF as predicted; each gate reads once next. Before: AMENDMENT 11 2026-12-11: the class 9 scope addition before code (ADV-2026-12-11-10): S-26 under Whole dataset, the picker parent, the words, G20; the worker next on 95b5f2b3. Before: ADV-2026-12-11-10 2026-12-11: the human approval placed: one class 9 amendment by the custodian before code; the worker builds on 95b5f2b3; the publish suite at the final head and under M-WF; each gate reads once. Before: HUMAN APPROVED ADV-2026-12-10-42 2026-12-11, without no sentence, bound or leave the picker; the advisor places it. Before: ADV-2026-12-11-08 item 6 2026-12-11: the M4 banner in publish.rs into the next words commit if one comes before the merge, else the docs lane after the merge; its words ruled at that commit. Before: F1 AND CRATES 2026-12-11: a7121c21 and 95b5f2b3, the narrow read holds (row 1065); the docs/09 line appended; the publish suite at the merge-request head; the merge waits for the human on ADV-2026-12-10-42. Before: F7 CLOSED 2026-12-10 at 481703f8 (the architect, PASS WITH NOTES, row 1063; the docs/09 line confirmed, appended once the row is on main); the words commit holds (row 1064); F1 a words commit of its own, then the crates commit, one worker under way (ADV-2026-12-10-43). Before: WORDS COMMIT 481703f8 2026-12-10 (ADV-2026-12-10-37 and -41, five pairs, the format check clean); the advisor's draft ADV-2026-12-10-42 for the human filed; NEXT the narrow read and the architect's close of finding 7, then the crates commit. Before: BUILD GATE REVIEWER PASS WITH NOTES 2026-12-10 at 58c60087 (gate-log row 1061), none blocking, D1 to D3 words before the merge; its answer contradicts none of the architect's findings; NEXT the words commit as the advisor rules, the reviewer's narrow read, the architect's close of finding 7, the crates commit. Before: ARCHITECT RE-READ 2026-12-10 at 58c60087: BLOCK held (gate-log row 1059) on the note's clause on when the grant is minted; ADV-2026-12-10-37 gives its words, Amendment 10 reads point 8 in them; NEXT the reviewer's verdict, then one words commit (the note and one comment), the architect's close of finding 7, then the two crates (the human approved ADV-2026-12-10-11; ADV-2026-12-10-36). Before: BUILD GATE 2026-12-10: the architect BLOCK at 917d158e (gate-log row 1058), the ADR-024 note lacked two ruled changes, applied with row G13 at 58c60087; ADV-2026-12-10-35: its narrow re-read lifts it, the reviewer gives its gate at 58c60087 now; NEXT both verdicts, then one draft for the human. Before: PART C CORRECTED 2026-12-10 at 3eca3854: the ten points done, checked by script; one question to the advisor on G16; NEXT the ADR-024 note, both build gates. Before: PART C 2026-12-10: observed lines in at 4c3e4f73; the walkthrough at 40fe4412 misses three ruled exposure rows and has seven other faults; a correction commit is on its way; NEXT the ADR-024 note, both build gates. Before: MUTATIONS DONE 2026-12-10 at 1b9f03c9: rows 3, 4, 7 and 9 as Amendment 9 declares, the Save picker seen by its window, the closing run of publish green; a worker writes the observed lines, then the walkthrough and KNOWN-LIMITATIONS; NEXT the ADR-024 note, both build gates. Before: AMENDMENT 9 2026-12-10 (ADV-2026-12-10-29, -30): rows 2 and 9 count as observed, their predictions recorded as short and as half refuted; NEXT at 1b9f03c9 rows 3, 4 and 7, row 9 again with a watch of the windows of the app, and the closing run of publish; then the observed lines, the documents, both build gates. Before: SUITES GREEN 2026-12-10 at 1b9f03c9, six of six; the mutations stopped at row 2 (a second step failed, which its prediction does not name), row 9 differs in its second half, rows 3, 4, 7 and the closing run not started; with the advisor. Before: CORRECTED 2026-12-10 at 1b9f03c9 (Amendment 8), by script the ruled text and nothing else; NEXT all six suites in the app at that head, then the 11 mutations. Before: AMENDMENT 8 2026-12-10 (ADV-2026-12-10-25): the two red steps of the first runs in the app are corrected in one commit, declared before its code; NEXT that commit, all six suites again, the 11 mutations, then the documents with five ruled pairs for KNOWN-LIMITATIONS, the note of ADR-024 and both build gates. Before: E2E 2026-12-10 at 92647def: publish, selection, export-view and command-bar green; colour and console red at one step each, by reading both in the test rig; no mutation run; NEXT the ruling on the two corrections, then the two suites again and the mutations. Before: TESTER RUN STARTED 2026-12-10 at 92647def: six suites in the app, then 11 mutations; NEXT its report, part C, both build gates. Before: AMENDMENT 7 2026-12-10 (ADV-2026-12-10-21): the prediction for FILTERED is corrected before any run; NEXT the tester run in the app with 11 mutations, part C, both build gates, each of which says whether the human condition on the filter is met under the whole-file scope. Before: PHASE 2, PART B 2026-12-10: the commit of Amendment 6 (359d4234), the old names (a68e08ed) and the e2e suites (92647def) are pushed; NEXT the ruling on the prediction for FILTERED in section 3, then the tester run in the app with 11 mutations, part C, both build gates. Before: AMENDMENT 6 2026-12-10 (ADV-2026-12-10-17): the narrow read of d6f3ba6c holds with seven findings; NEXT one worker commit (no grant is built for another folder, test R16, the words), then part B by the same worker, a tester run, part C, both build gates. Before: PHASE 2 2026-12-10: the page is built and the host commit of Amendment 5 is pushed at d6f3ba6c; NEXT the narrow read of it, part B (the e2e suites) with a tester run and its mutations, part C (the documents), both build gates. Before: AMENDMENT 5 2026-12-10 (ADV-2026-12-10-14): the commit before phase 2 at 66b0a9fb was read and holds; the page is built (5857fa84); declared before its code, one host commit for a leftover grant and a name held by a link that leads nowhere; NEXT the observation comments, that commit with its narrow read, then the e2e suites and the documents. Before: AMENDMENT 4 2026-12-10 (ADV-2026-12-10-10): the figures of phase 2 set, 53 files; one commit before phase 2 declared (two faults of the destination check, the leftovers, the marks of S-1 and S-11); the removal of two unused crates waits for the human (draft ADV-2026-12-10-11); NEXT that commit, its narrow read, phase 2. Before: PHASE 1 READ 2026-12-10 at 71b7c7e3 by the reviewer: no posture change seen outside the eight points; 652 product and 866 test lines added; 17 lines can go; ten findings, two of them Correctness, low; NEXT the figures of phase 2 and the open questions from the advisor. Before: PHASE 1 PUSHED AND STOPPED 2026-12-10 at 71b7c7e3, over its ceilings (class 8; ADV-2026-12-10-09); the reviewer reads phase 1 alone; NEXT the figures of phase 2 from the advisor, one commit that removes what can go, the post-result amendment; no code of phase 2 before that. Before: PHASE 1 DISPATCHED 2026-12-10 (the kernel and the shell host) on cut/g3-export-of-a-new-local-folder; Amendment 3 names the starting commit; its builds wait for the series of PR 365. THE CODE STARTS FROM 5cf18082, the head of PR 365 (ADV-2026-12-10-02 item 5, 2026-12-10); NEXT the code brief. ADV-2026-12-07-19 2026-12-07: the code starts from the head of PR 365 after its merge of main, once that narrow read holds; the workflow file is not touched (A2-2). AMENDMENT 2 NARROW READ HOLDS WITH NOTES 2026-12-07 (gate-log row 1047; A2-1 to A2-3 notes); the code starts on the branch of PR 365 (ADV-2026-12-07-18 item 20), or on the next held branch if PR 365 merges first; NEXT the code brief. AMENDMENT 2 APPENDED 2026-12-07 under ADV-2026-12-07-16 (a declaration before code: R-1 to R-5, the 850 with N-1 Source words, N-5, the two ceilings left with a sentence, row R7); NEXT the reviewer alone reads Amendment 2 narrowly, then the code on the held branch named at its dispatch. NARROW READS OF AMENDMENT 1 2026-12-07: the architect HOLDS WITH NOTES (gate-log row 1042), the reviewer DOES NOT HOLD (row 1043; R-1 and R-2, words before the code); the two gates differ for three places; NEXT the advisor, then words before the code. AMENDMENT 1 APPENDED 2026-12-07 (45 items, a declaration before code, from the final draft); NEXT both narrow reads of it, then the code; the merge waits for the human on ADV-2026-12-07-12. ADV-2026-12-07-14 AND -15 RULED 2026-12-07 (one trailing wait in the panel; a map of size 0 stays the declared limit, way (A)); THE REVISED DRAFT (43 items) AND THE FINAL STOP FILED; NEXT the final amendment from the architect, its commit and both narrow reads. ADV-2026-12-07-11 AND -13 RULED 2026-12-07 (one Amendment 1 from both gates; strings S-18 to S-25 worded; ten points answered); THE MERGED DRAFT FILED (37 items); ADV-2026-12-07-12 FILED AS A DRAFT for the human; NEXT the architect revised draft, the commit, both narrow reads, the code; the merge waits for the human on ADV-2026-12-07-12. BOTH FORM GATES 2026-12-07 FAIL (gate-log rows 1038 and 1039): words before code; the two proposed Amendment 1 texts to the advisor together. FORM COMMITTED 2026-12-07 (ADV-2026-12-07-06 items 6 to 10) at governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md; NEXT both form gates. ADV-2026-12-06-43 2026-12-06: open point 1 yes (the reader arm, S-17, test K5), 2 confirmed (D-5), 3 the note fence with one replacement; the strings as proposed but S-8, S-11 and S-17; NEXT: the architect writes the rulings into the form text, then the form commit and both form gates; no code before. Before: REVISED DRAFT FILED 2026-12-06 (strings list S-1 to S-17 and open points 1 to 3 to the advisor; item 6 needs no new field value and no kernel check change, by the architect reading); NEXT: the ruling, the form commit, both form gates. ADV-2026-12-06-41 2026-12-06: the fourteen open points ruled (the ADR-024 note in the ruling fence; shell-picker; a changed summary leaves an audit record; the digest without the source hash; the picker title, the path accessor and the grant lifetime yes); NEXT: the revised draft and the strings list to the advisor, the commit, both form gates; no code before. Before: DRAFT BACK 2026-12-06 (the architect's, filed under state/drafts with the held branches by file; fourteen open points, the new route value proposed as shell-picker); NEXT: the advisor rules open points 1 to 3 and the rest; then the form commits and both form gates; no code before that. Before: PLACED 2026-12-06 by ADV-2026-12-06-34 item 4 (state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-34-what-the-humans-three-approvals-string-15-the-toolchain-and-the-two-lab-results-start-now.md): one node, the product slot, full form, both gates, not in v0.2; graded S2, it takes its turn after the pieces in a round now. The human approved ADV-2026-12-06-11 (state/directives/2026-12-06-the-humans-message-adv-2026-12-06-32-14-and-11-approved-the-toolchain-stays-the-results-of-labs-10-and-11-as-leads-for-the-advisor.md); its eleven items are the draft at state/consults/2026-12-06-advisor-draft-adv-2026-12-06-11-for-the-humans-approval-on-g3-the-export-of-a-new-local-folder-not-the-humans-words.md. The architect drafts the form, reading only, from those items and its design consult (state/consults/2026-12-06-g3-a-design-for-the-export-of-a-new-local-folder-architect-consult.md): the files, the two commands, the one new value of the approval route with a proposed name, and what of the dialog goes. The custodian adds which held branches change each of its files; it is not a strings piece, so the human's rule of 2026-11-23 holds. The words of ADR-024's appended amendment, the value's name and question 14 are the advisor's, ruled when the draft is back; no code before that. NEXT: the architect drafts the form."
-    },
-    {
       "id": "reopened-project-starts-from-its-saved-filter",
       "title": "A reopened project starts from the filter its file holds, so that a save of it writes its saved-here mark (ADV-2026-12-10-03 item 10)",
       "lane": "kernel-protocol",
@@ -2702,8 +2683,122 @@
       "summary": "PROPOSED 2026-12-10 by ADV-2026-12-10-06 item 5 (state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-06-pr-366-an-ordinary-route-reaches-the-refusal-the-comment-changed-open-3-stands-on-its-second-reason.md): no slot, not placed; the advisor grades it in the batch. Read in the code and not run: a project whose data is found by the path this machine recorded, with a folder now at that path, is refused as a partitioned source. The app offers no choice of the file there, and the line beside the refusal speaks of claims, though this refusal names none. Both predate PR 366. The node holds both, with a kernel test that opens a project whose recorded path is a folder, and an operator row for it."
     },
     {
-      "id": "open-tried-once-more-after-a-notification-before-admission",
-      "title": "An open is tried once more when a change signal arrives between arming the watch and admission; a signal in the second attempt refuses as today (the human approved ADV-2026-12-06-37)",
+      "id": "shell-crate-clippy-deny-warnings",
+      "title": "The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-12",
+        "done": null
+      },
+      "summary": "Accepted by ADV-2026-12-12-07 item 5 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md): the five-line form, the reviewer alone, after the tag; clippy is held until the tag (ADV-2026-11-23-03 item 2), and this node with it. It changes no CI file: what CI runs and installs is the human's. Its first two, both from G3 and on main since 4f36985c (G3's form, Amendment 14 item 7): clippy::large_enum_variant at line 226 of frontends/shell/src-tauri/src/publish.rs (SummaryOutcome, from 71b7c7e3), and clippy::needless_borrows_for_generic_args at line 2145 of the same file, in its test module (from 359d4234). If a held piece changes publish.rs when its turn comes, this is built on that branch and merges after it. If clearing line 226 changes anything the export answers, writes or records, it is not a five-line piece and goes to the advisor first. The root workspace's diagnostics are clippy-deny-warnings-workspace's; the shell crate is not a member of that workspace."
+    },
+    {
+      "id": "strings-g-st-status-line-words",
+      "title": "Strings piece G-ST: the status line's words C-1, C-2, W1 and W2, the advisor's two status sentences and the project's sentence, in the words the human approved (ADV-2026-12-06-14; ADV-2026-12-06-40)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-12",
+        "done": null
+      },
+      "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; first of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, drafted by the architect (state/drafts/2026-12-06-the-status-line-words-c-1-c-2-w1-and-w2-full-form-architect-draft.md); it is brought up to the rulings of its day and committed, then both gates (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): run by the custodian's script at main 232edca2 on 2026-12-06 (state/consults/2026-12-06-the-strings-pieces-g-st-and-g-n1-the-span-check-by-the-custodians-script.md); whether it is complete at the main the form is cut from is read before the form is committed. The KNOWN-LIMITATIONS item that quotes the status line comes to the advisor as Old and New in the form's draft (ADV-2026-12-06-40 item 3). Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
+    },
+    {
+      "id": "strings-g-n1-filter-scope-sentence",
+      "title": "Strings piece G-N1: N1, the filter scope sentence, without the word current, with KNOWN-LIMITATIONS item 8 (ADV-2026-12-06-14 item 2; ADV-2026-12-06-40)",
+      "lane": "publish-viewer",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-12",
+        "done": null
+      },
+      "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; second of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, drafted by the architect (state/drafts/2026-12-05-n1-filter-scope-sentence-with-known-limitations-item-8-full-form-architect-draft.md); it is brought up to the rulings of its day and committed, then both gates (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): run by the custodian's script at main 232edca2 on 2026-12-06 (state/consults/2026-12-06-the-strings-pieces-g-st-and-g-n1-the-span-check-by-the-custodians-script.md); whether it is complete at the main the form is cut from is read before the form is committed. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
+    },
+    {
+      "id": "strings-g-ad-part-ad-seventeen-strings",
+      "title": "Strings piece G-AD: Part AD's seventeen strings, string 15 in the human's new words (ADV-2026-12-06-34 item 2; ADV-2026-12-06-40)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-12",
+        "done": null
+      },
+      "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; third of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, drafted by the architect (state/drafts/2026-12-05-part-ad-seventeen-strings-full-form-architect-draft.md); it is brought up to the rulings of its day and committed, then both gates (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not complete; the table searched one string of the seventeen and not the twins. String 15's line on main holds text-id's words until this piece puts the human's words there (ADV-2026-12-11-01; ADV-2026-12-12-07 item 6). Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
+    },
+    {
+      "id": "strings-g-y4-current-view-reason",
+      "title": "Strings piece G-Y4: Y4, the reason Current view cannot be chosen yet, in the publish panel (ADV-2026-12-06-40)",
+      "lane": "publish-viewer",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-12",
+        "done": null
+      },
+      "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; fourth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). Y4 tells the user about the state of their data (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
+    },
+    {
+      "id": "strings-g-n2-n2-to-n6-and-the-extent-row",
+      "title": "Strings piece G-N2: N2 to N6 and the Extent row at A3, across the engine and the shell (ADV-2026-12-06-40)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-12",
+        "done": null
+      },
+      "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; fifth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
+    },
+    {
+      "id": "strings-g-ac10-wordings-and-kernel-refusals",
+      "title": "Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40)",
       "lane": "kernel-protocol",
       "phase": "prototype",
       "status": "proposed",
@@ -2715,10 +2810,10 @@
       },
       "evidence": null,
       "dates": {
-        "opened": "2026-12-10",
+        "opened": "2026-12-12",
         "done": null
       },
-      "summary": "FORM GATES CLOSED 2026-12-11 (rows 1070 and 1071); AMENDMENT 3 COMMITTED (ADV-2026-12-11-06): the three corrections in the gates' words; piece B counts, nine branches; the code waits for PR 369 and PR 371 on main and the advisor's line on the base. Before: LISTING FILED 2026-12-11 at b3889c6b (Amendment 2 item 14): state.rs and the grandparent form none; lib.rs four, one outside the eight, B (c166343b), to the advisor before code; no code. Before: FORM GATES PASS WITH NOTES 2026-12-11 at 6820c83e: the architect, attempt 3 (row 1070), and the reviewer, attempt 2 (row 1071); three Documentation findings, before the merge, their words to the advisor; the listing consult before code; no code. Before: AMENDMENT 2 COMMITTED 2026-12-11 (ADV-2026-12-11-05): one Amendment 2 from both gates; A1 Reading A, the advisor's reading named to the human; the architect, attempt 3, and the reviewer, attempt 2, re-read it; the listing again as a consult; no code. Before: FORM GATES FAIL 2026-12-11 at 685bdbe9: the architect re-read (row 1068) and the reviewer (row 1069), words only, no Correctness; A1, the two Amendment 2 drafts and the findings to the advisor; no code. Before: AMENDMENT 1 COMMITTED 2026-12-11 (ADV-2026-12-11-04, class 9): the trace also in the shell's session log; Amendment 8 and the grandparent note go in with the code; the architect re-reads Amendment 1, the reviewer's form gate reads the same commit. Before: FORM GATE FAIL 2026-12-11 (the architect, row 1067), words only: the trace's place, the tests' words and Amendment 8's; Amendment 1 and the other words go to the advisor before any commit; the reviewer's form gate after. Before: FORM COMMITTED 2026-12-11 (governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md) under ADV-2026-12-11-02: lead-data draft with items 2 to 5 put in; the architect form gate next, then the reviewer form gate; no code before both close and the advisor confirms the base. Before: DRAFTED AGAIN 2026-12-11 (state/drafts/2026-12-11-open-tried-once-more-after-a-notification-before-admission-form-lead-data-draft-to-the-approved-words.md): brought to the approved ADV-2026-12-06-37 and to main at 38682569; waits on 9 branches, shares a file with PR 371; open points Q-1 to Q-8 to the advisor. Before: PROPOSED 2026-12-10 by the custodian under ADV-2026-12-10-36 item 3, not placed: the advisor rules its grade and its place. Proposed grade: a full form and both gates, since it narrows rule 4 of the human's brief for the source watcher, works between arming and admission, crosses the kernel and the shell, and lead-data's draft estimates about 390 to 480 lines. Proposed dependencies: the shell half of finding D (done, PR 397), and by the human's rule of 2026-11-23 the held branches that change one of its files, which lead-data's draft lists again. Not in v0.2 unless the human names it (ADV-2026-12-06-37 item 3); the human sights AD2 again at a sitting after it merges (item 4). Lead-data brings its draft (state/drafts/2026-12-05-open-tried-once-more-after-a-notification-before-admission-form-lead-data-draft.md) up to the approved words, reading only; no code before its form gates and the advisor's word on the branch. The approval: state/directives/2026-12-10-the-humans-message-adv-2026-12-07-12-adv-2026-12-06-37-and-adv-2026-12-10-11-approved.md; the placing: state/directives/2026-12-10-advisor-ruling-adv-2026-12-10-36-the-humans-three-approvals-placed-once-filed-the-crates-docs-09-and-the-retry.md."
+      "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; sixth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). It changes messages on the wire with their fixtures (ADV-2026-12-06-40 item 2); its twin changes what the kernel sends on release/v0.2, and its gates give their posture sentences as for any piece (item 5). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
     }
   ],
   "unscheduled": [

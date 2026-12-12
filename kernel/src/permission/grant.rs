@@ -391,11 +391,11 @@ impl GrantSet {
     /// [`Self::add`]** — a caller decides when the linear scan is worth it; this exists because a
     /// one-shot process like `publish-bundle` mints one grant and exits, so `MAX_GRANTS` was never
     /// reachable there, but a long-lived `GrantSet` (`frontends/shell`'s own managed state, alive
-    /// for the whole app session) has no such natural bound — without pruning, every `prepare` call
+    /// for the whole app session) has no such natural bound — without pruning or removal, every export
     /// only ever grows the set, and the 65th in a session refuses `GrantCeilingExceeded` forever
     /// (S1, found at this cut's own reviewer gate). `frontends/shell/src-tauri/src/publish.rs`
-    /// calls this once per `binding_publish_prepare`, mirroring `PendingAttempts::insert`'s own
-    /// prune-on-insert precedent in the same file. Every grant this crate mints declares a bounded
+    /// calls this once in each export that reaches its grant step, directly before that export's
+    /// grant, if it has one, is put in the set. Every grant this crate mints declares a bounded
     /// `lifetime` (`PublishGrant::new`), so an expired grant is dead weight, never a live
     /// authorization anything could still need: removing it changes nothing [`Self::find`] could
     /// have located (an expired grant already refuses there with `GrantExpired`), only how long the
@@ -412,11 +412,11 @@ impl GrantSet {
     /// it would also have expired naturally at the end of its own lifetime. Matches on the SAME
     /// predicate `find` uses (`operation` and `scope_mismatch`), **ignoring expiry** — consumed is
     /// consumed either way — so a caller that just successfully (or unsuccessfully) executed an
-    /// attempt can evict its grant immediately rather than waiting on a future `prune_expired` to
-    /// notice it has gone stale. `frontends/shell/src-tauri/src/publish.rs` calls this once
-    /// `execute_with_progress` reaches a terminal outcome. Returns whether anything was removed —
-    /// `false` is not an error, only "nothing here matched" (e.g. the attempt's own grant issuance
-    /// itself had already refused, so nothing was ever added).
+    /// export can evict its grant immediately rather than waiting on a future `prune_expired` to
+    /// notice it has gone stale. `frontends/shell/src-tauri/src/publish.rs` calls this directly
+    /// before `boundary::execute` runs, and when the audit log cannot be opened. Returns whether
+    /// anything was removed — `false` is not an error, only "nothing here matched" (e.g. the export's
+    /// own grant issuance itself had already refused, so nothing was ever added).
     pub fn remove_matching(&mut self, facts: &OperationFacts) -> bool {
         let before = self.grants.len();
         self.grants
@@ -673,9 +673,9 @@ mod tests {
     }
 
     /// **S1, this cut's own reviewer gate**: a long-lived `GrantSet` (`frontends/shell`'s own
-    /// managed state) that never prunes hits `MAX_GRANTS` forever after 64 `prepare` calls in one
+    /// managed state) that never prunes hits `MAX_GRANTS` forever after 64 grants added in one
     /// session, since nothing ever removed an old, already-expired grant. `prune_expired` is the
-    /// fix, called before `add` on every prepare (`publish.rs`) -- this proves the UNDERLYING
+    /// fix, called before `add` in each export that reaches its grant step (`publish.rs`) -- this proves the UNDERLYING
     /// property directly: many more than `MAX_GRANTS` short-lived grants, pruned between each add,
     /// never hit the ceiling.
     #[test]
@@ -781,8 +781,8 @@ mod tests {
     }
 
     /// **S1's own end-to-end shape**: many more publish attempts than `MAX_GRANTS`, each one
-    /// minted then immediately consumed (mirroring `execute_with_progress`'s own
-    /// `remove_matching` call after a terminal outcome) -- the set never grows past what is
+    /// minted then immediately consumed (mirroring `export_with_progress`'s own
+    /// `remove_matching` call directly before `boundary::execute` runs) -- the set never grows past what is
     /// momentarily live, so the 65th (or 700th) never refuses.
     #[test]
     fn a_grant_removed_the_instant_its_attempt_is_consumed_never_grows_the_set_across_many_more_than_the_ceiling(

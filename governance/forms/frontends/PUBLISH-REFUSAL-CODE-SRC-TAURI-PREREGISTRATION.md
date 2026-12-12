@@ -170,3 +170,11 @@ Written after the piece merged (class 1).
 - **Readings the gate made:** committing this form as its branch's first commit is accepted (the gate-1 architect, item 1). The architect's N1 is answered by the reviewer's checks 4 and 7.
 - **Size:** 120 against §7's 170, over 2 files. No overrun.
 - **The node** closes with its first piece, PR #148 (`kernel/RAW-PATH-CREATE-REFUSAL-CODE-PREREGISTRATION.md`, the node's PLAN `gate`).
+
+### Amendment 2 — 2026-12-12 — superseded pins: tests removed by G3 (PR 402), under ADV-2026-12-12-01 item 1
+
+- `governance/forms/frontends/PUBLISH-REFUSAL-CODE-SRC-TAURI-PREREGISTRATION.md:97` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:a3a334b5cef9322aa7ecd3843f27c501229a4fb9021af316e0048d4753078871 — superseded: the test this line claims is removed by G3 (PR 402).
+- `governance/forms/frontends/PUBLISH-REFUSAL-CODE-SRC-TAURI-PREREGISTRATION.md:98` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:c705a770acb3025c71a3d70cd814efea3066d65b6afcdb1d6236c663299fd9c1 — superseded: the test this line claims is removed by G3 (PR 402).
+- `governance/forms/frontends/PUBLISH-REFUSAL-CODE-SRC-TAURI-PREREGISTRATION.md:99` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:9c53f22e50f66752438ee7f069542d361c447b903a5ea70ee12357eb71ff8445 — superseded: the test this line claims is removed by G3 (PR 402).
+- `governance/forms/frontends/PUBLISH-REFUSAL-CODE-SRC-TAURI-PREREGISTRATION.md:102` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:2538b0c8e730a1a690ab33dfc5e2d290aa216682011d383601b0ccf3ff7e8c54 — superseded: the test this line claims is removed by G3 (PR 402).
+- `governance/forms/frontends/PUBLISH-REFUSAL-CODE-SRC-TAURI-PREREGISTRATION.md:105` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:1ecf525b291e2475867faf2586a066571e5b71c36f3e2e4eea8bd2ca53efa090 — superseded: the test this line claims is removed by G3 (PR 402).
