@@ -1592,3 +1592,109 @@ Read the last amendment first.
     4. Then: the suites that start no app; the e2e series once; the push runs, read; the closing amendment; PR 402 out of draft; the merge request.
 
 11. **The 60 and the 61** (the ruling, item 8) go into the closing amendment, as the custodian's script shows them. It also says whether the reload form's two rows, which cite `commands.rs`, still point at the lines they meant.
+
+Read the last amendment first.
+
+### Amendment 14 — 2026-12-12 — the custodian's closing amendment, written after both reads at 4f1eb71a, the suites that start no app, the e2e series and the push runs (ADV-2026-12-11-30 item 5; ADV-2026-12-12-05)
+
+*Written after the outcomes. References, figures and the texts the rulings ask for. Every figure was counted by script, and every quotation was copied by script. Amendments 12 and 13 are not edited.*
+
+1. **The head and the gates.** The final head is 4f1eb71ae3e0dd6b5bc45eed688ad6fb70ae06c6 (ADV-2026-12-12-05 item 4, `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-05-g3-the-architects-f1-in-the-closing-amendment-nothing-carried-clippy-not-a-check-of-this-piece.md`). The first-parent chain from the main-in:
+   - cc93270f592eab151203c6ccf207c097c8f35964 (the merge);
+   - e42549bd056d4179c0435b47256a460435ec203f (the cites commit);
+   - d49be29245acb0d1a4e05b22078798c4f07b5231 (PE-1 and PE-2, red);
+   - fb0be2f84e100c2f6e529fd4c83f36738b909976 (the page check, green);
+   - 0b9c370984e3d02e462611345475c89a3f181f04 (the two texts of ADV-2026-12-12-03);
+   - 8312a5973e98448761d2c795fcc897dba4a2c36e (the claims commit: superseded pins for the 17 test claims in eight documents);
+   - 4f1eb71ae3e0dd6b5bc45eed688ad6fb70ae06c6 (the two additions of ADV-2026-12-12-04).
+
+   The gates:
+   - **At e42549bd:** the architect, BLOCK, gate-log row 1086, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-addendum-at-e42549bd-architect.md`; the reviewer, BLOCK, row 1087, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-narrow-read-at-e42549bd-reviewer.md`. Both were closed by Amendment 13's round, under ADV-2026-12-12-02.
+   - **At 8312a597:** the architect, PASS WITH NOTES, row 1088, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-page-check-addendum-at-8312a597-architect.md`; the reviewer, PASS WITH NOTES, row 1089, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-page-check-read-at-8312a597-reviewer.md`.
+   - **At 4f1eb71a:** the architect, PASS WITH NOTES, row 1090, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-narrow-read-of-the-two-additions-at-4f1eb71a-architect.md`; the reviewer, PASS WITH NOTES, row 1091, `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-narrow-read-of-the-two-additions-at-4f1eb71a-reviewer.md`. Each says the posture sentence of the human's item 6 (ADV-2026-12-10-42) at that head.
+
+2. **The main-in** (ADV-2026-12-11-30 item 5).
+   - **The merge.** cc93270f has two parents: G3's 3b53a1b518a77c335199c3743eee6821e6529a46 and main's 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a.
+   - **Its three lines beyond the two sides.** The two `Ok(())` arms on `preflight_pinless` become `Ok(_)`. The page registry's insert in `page.rs` becomes an asserted `try_insert`, in rustfmt's layout (ADV-2026-12-11-33 item 2).
+   - **The worker reports:**
+     - `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-adv-30-worker-report.md`;
+     - `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-continued-adv-31-worker-report.md`;
+     - `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-main-in-completed-adv-33-worker-report.md`.
+   - **The cites commit.** e42549bd adds 56 entries to `scripts/plan/verify-cites-shortened-target.json`, taking it from 10 entries to 66. The 56 entries cover the 60 cites that the cite check gated at the merge. The commit also moves KNOWN-LIMITATIONS item 5's comment cite to the Display's lines. Its worker report is `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-cites-commit-worker-report.md`. The reads at e42549bd are in item 1.
+
+3. **The 60 and the 61** (ADV-2026-12-12-02 item 8; Amendment 13 item 11).
+   - **The 61st is not identified.** The custodian's trace of 2026-12-10 named a cite of the reload form, whose target grew with G3. The script confirms only the lines: G3's `commands.rs` had 735 lines at 917d158e00620d6bff6895718ae87e574569e18c, and the cite is to lines 733 to 741. No output of the cite check at that commit was kept, so the trace cannot be checked.
+   - **The check's own count at cc93270f is 60.** Its output there reads `verify:cites FAIL — 60 unresolved in-tree reference(s)` (D:/wt-data/g3-nr-mainin-1212/ref/verify-cites-at-cc93270f.txt). All 60 are covered by the 56 entries: entries 10, 17, 19 and 45 each cover two rows. This was shown in the reviewer's read at e42549bd: 56 of 56 entries pass, with 60 citing-line rows. At e42549bd the check passes (verify-cites-at-e42549bd.txt, in the same folder).
+   - **The reload form's two rows** (`governance/forms/frontends/RELOAD-ENDS-THE-OLD-PAGES-OPENS-PREREGISTRATION.md`):
+     - Its line 666 is a pinned cite of lines 733 to 741 of `frontends/shell/src-tauri/src/commands.rs`, at 88ce3c6575a81f248bcc0a203355c3a49a86ca30, sha256 9aa9558733847ee8e2fa46a1bc6d4d4d81ad6cf10677fc53c3ac5d6e509d5343. Those lines at that commit hash to the pin; they are PR 356's test pattern, and their first line is `#[test]`. **It still points at the lines it meant.**
+     - Its line 707 lists the form's line 291, whose cite of the same lines of `commands.rs` carries no pin. Lines 733 to 741 of `commands.rs` are other code at main 6ae28e78 (922 lines), at 3b53a1b5 (767), at cc93270f (815) and at the final head (828). **That cite does not point at the lines it meant,** on main before G3 as at the final head. A cite that resolves only because its target grew is not thereby true. The cite is the reload form's, and G3 does not change it. It goes to the daily batch.
+
+4. **The table of the nine removed tests** (ADV-2026-12-12-01 item 2), copied from `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-nine-removed-tests-table-worker-report.md` with its two slips corrected (ADV-2026-12-12-04 item 6). "At e42549bd" names the test that pins each property there, or the removal.
+   1. `a_license_refusal_reaches_prepare_with_progress_before_any_pin_is_taken`, renamed by a68e08ed: at e42549bd it is `a_license_refusal_reaches_export_with_progress_before_any_pin_is_taken`. Whole.
+   2. `a_pending_attempt_121s_old_is_still_taken_within_the_ttl`, removed by 71b7c7e3 with its behaviour. `PENDING_ATTEMPT_TTL` goes, and the 60 s grant takes its place. That grant is pinned by `the_grant_lifetime_is_the_declared_constant`, a different property.
+   3. `a_pending_attempt_past_its_ttl_is_treated_as_unknown`, removed by 71b7c7e3 with its behaviour.
+   4. `a_second_execute_under_a_running_attempt_id_is_unknown_and_leaves_the_running_token_registered`, removed by 71b7c7e3: at e42549bd it is `a_second_export_of_a_running_dataset_runs_nothing_and_leaves_the_running_token` (R11), with the outcome `ExportRunning`. Whole.
+   5. `a_second_execute_on_the_same_attempt_id_is_unknown_not_a_stale_approval`, removed by 71b7c7e3 with its behaviour. The form names it at e42549bd in its line 153 (`PendingAttempt` and `PendingAttempts`) and **its line 159** (`ExecuteOutcome::UnknownAttempt`); the report's "160" was a slip.
+   6. `a_successful_publish_is_audited_with_the_shell_dialog_route_and_a_fresh_log_per_attempt`, removed by 71b7c7e3: at e42549bd it is `an_export_records_the_picker_route` (R5), with the route `shell-picker`. Whole. This is the test of ADR-024's audited export.
+   7. `the_whole_dataset_scope_carries_no_filter_scope_sentence_with_or_without_a_filter`, removed by a386b6e3. At e42549bd it is replaced by `the_whole_dataset_scope_carries_the_whole_file_filter_sentence_only_with_a_filter_active` (Amendment 11 item 2). The no-filter half is carried. The half that showed no sentence under a filter is removed with its behaviour.
+   8. `a_row_predicate_refuses_through_prepare_with_the_p0_message_and_stashes_nothing`, renamed by a68e08ed: at e42549bd it is `a_row_predicate_refuses_through_the_export_with_the_p0_message_and_stashes_nothing`. Whole.
+   9. `an_unpinned_dataset_still_refuses_through_the_pin_free_path_but_prepare_now_pins_it`, renamed by a68e08ed: at e42549bd it is `an_unpinned_dataset_still_refuses_through_the_pin_free_path_but_the_export_now_pins_it`. Whole.
+
+   **The 17 claims,** each with the commit that wrote its line, by blame at e42549bd. All 17 are on G3's branch before the merge, so none came in only with the merge.
+   - ADR-024 line 99: 4091022d3c4e6dc7dafed29ebddcbd291f7b5354.
+   - MULTIPOLYGON-MP1 line 329: 1bf49b25196531ecc44175dfb6abdf52e0e83b21.
+   - PUBLISH-APPROVAL-TTL lines 9 and 107: f2052681230089450643c35a38f86de0eb82103f.
+   - PUBLISH-APPROVAL-TTL line 218: bf2d2d508d0883ea785016bbe48e32c57116c3e5.
+   - PUBLISH-ATTEMPT-LIFECYCLE lines 203, 219 and 220: ff5783296af7fb79d408fd05d7e754a9bded8b1f.
+   - PUBLISH-FILTER-SENTENCE line 187: 2869813b10df65d4c6280a69c613af6c8a098dbf.
+   - PUBLISH-FILTER-SENTENCE line 198: b005d5556e4d2e7908a756d9463691d1b3d58938.
+   - PUBLISH-REFUSAL-CODE lines 97, 98, 99, 102 and 105: 4a2bb003ec9de50780270154d523bcc7b6182484.
+   - BUNDLE-REDACTION-SCAN line 222: ed2024c2401500c26d7a2bf2944f995dd43f04e8.
+   - MODULE-DOCS-STALE-STATEMENTS line 271: **4fd7aa64f92c13b025dfd45df712092caceb4532**. The report's "4fd7aa64f092" names no commit.
+
+5. **The record that ADV-2026-12-12-05 item 1 orders, in its words, verbatim:**
+
+   ```text
+   **The provenance of the two additions (the architect's F1 at 4f1eb71a).** ADR-037's Note 2026-12-12, item 7, and the sentences of KNOWN-LIMITATIONS item 87's comment from "One case writes no session-log line" to "says the same." are the advisor's words in ADV-2026-12-12-04, items 2 and 3, ruled on the code at 8312a5973e98448761d2c795fcc897dba4a2c36e. They are not on the architect's draft, and none is the human's. The note's header and the comment's first sentence name the earlier rulings alone. They were not edited: ADV-2026-12-12-04 item 2 leaves everything above item 7 unedited, and ADV-2026-12-12-05 item 1 places this record here.
+   ```
+
+6. **The suites at the final head** (ADV-2026-12-12-05 item 2). No carry is claimed anywhere: every suite below ran at 4f1eb71a itself.
+   - **The suites that start no app** (`state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-suites-that-start-no-app-at-4f1eb71a-tester-report.md`). HEAD was 4f1eb71a at the start and at the end, and the porcelain was empty at both. The folder is `frontends/shell/src-tauri` unless named:
+     - `cargo test --locked`: exit 0. The library has 113 passed and 0 failed; `tests/sole_caller_scan.rs` has 2 passed. Both page-check tests ran and passed: `an_export_whose_page_ended_before_its_picker_answered_runs_nothing` and `an_export_of_the_current_page_runs_and_writes_no_page_line`.
+     - `cargo fmt -- --check`: exit 0.
+     - `cargo clippy --locked --all-targets -- -D warnings`: exit 101, with 2 errors (item 7).
+     - `npm run verify` (`frontends/shell`): exit 0.
+     - `npx vitest run` (`frontends/shell`): exit 0, with 134 files passed (134) and 1711 tests passed (1711).
+     - `node --test` over `scripts/plan`, `scripts/hooks` and `scripts/evidence` (the repository's root): exit 0, with 623 tests, 623 pass and 0 fail.
+     - `node scripts/plan/verify.mjs` and `node scripts/plan/queue.mjs --check`: exit 0 each.
+   - **The readers search went by name** (the custodian's, at 8312a597). It missed the test that reads the ADR folder: `frontends/shell/src/docs/adrIndex.test.ts` ("the real docs/adr"), which reads ADR-037 with every ADR through `readAdrStatuses`. That was the reviewer's finding 1 at 4f1eb71a. The shell vitest suite that holds that test ran at 4f1eb71a, as above. In `npm run verify` the index check printed `adrIndex: PASS -- 35 ADRs, index in docs/README.md matches every Status line`.
+   - **The e2e series** (`state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-e2e-series-at-4f1eb71a-tester-report.md`). HEAD was 4f1eb71a at the start and at the end. The porcelain was empty at both, and the fixtures' hashes were the same before and after. One warm-up launch built the app, and the six suites reused that build. Each suite ran once, by `npm run <suite>` in `frontends/shell`, and exited 0:
+     - `e2e:publish`: 5 steps pass (OPEN, APPROVED', TAKEN', CHANGED' and FILTERED').
+     - `e2e:selection`: 18 pass, 0 fail. Its EXPORT-TODAY line is skipped as a recorded observation.
+     - `e2e:colour`: PB-E1 to PB-E5 pass.
+     - `e2e:console`: 12 steps pass. REGRESS' ran `e2e:regression` and `e2e:admission` on the same app, each exiting 0. MEASURE' is skipped because it is opt-in.
+     - `e2e:export-view`: 4 pass, 0 fail.
+     - `e2e:command-bar`: 15 steps pass, none skipped.
+
+7. **Clippy** (ADV-2026-12-12-05 item 3). It is not a check of this piece: G3's form does not name it, and CI does not run it. It was observed at 4f1eb71a with exit 101 and two errors:
+   - `clippy::large_enum_variant` at `frontends/shell/src-tauri/src/publish.rs` line 226, `pub enum SummaryOutcome`. Blame at the final head gives the line's commit as 71b7c7e301e54b9c33ebf92e1ae8614b10c63c31 (G3 phase 1, the shell host).
+   - `clippy::needless_borrows_for_generic_args` at line 2145 of the same file, in its test module. Blame gives 359d42346d558f8c93d4af05b1ed98adf32423ec (a G3 fix).
+   - Neither commit is an ancestor of main's 6ae28e78, and `SummaryOutcome` is not in main's publish module there. By blame, both lines are G3's.
+   - Nothing is changed for them on this branch. They go to the daily batch as a proposed node, with main's own clippy state.
+
+8. **The push runs at the final head:**
+   - **Push:** Ported notices, run 48922419263; Governance CI — plan, queue, site, run 48922419269. Each completed with success.
+   - **The pull request's runs at the same head:** Product CI — Rust workspace, run 48922423571; DCO sign-off, run 48922423638; Ported notices, run 48922423557; Rust fmt, run 48922423528; Exposure scan, run 48922423527; Governance CI — plan, queue, site, run 48922423523; Product CI — shell, run 48922423558. Each completed with success.
+
+9. **The size against Amendment 13 item 9,** by `git diff --numstat` from e42549bd:
+   - **The worker round of item 10.1,** to fb0be2f8: 4 files, the four that item 9 names, with +180 and −1, **181** lines. The ceiling is 200.
+   - **To the final head:** 14 files, with +248 and −1, 249 lines. This takes in the words and claims commits of item 10.2. The ten further files are documents: `KNOWN-LIMITATIONS.md`, ADR-024, ADR-037 and seven forms.
+   - The custodian reads item 9's "this round" as item 10.1's worker round, whose code and tests item 9's first bullet names.
+
+10. **The page check** (ADV-2026-12-12-02 items 4 to 6; Amendment 13), by reference to `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-page-check-round-worker-report.md`.
+    - PE-1 was red at d49be292, at its destination assertion, and green at fb0be2f8.
+    - M-PE and M-PE2 were each red at their named assertions and reverted by script.
+    - The export of an ended page answers `ExportOutcome::Cancelled`. No string the window shows is added or changed.
+    - The declared gap of Amendment 13 item 5 stands, as does the block-on-sight item of its item 7.
+
+11. **The strings of the human's sitting** (ADV-2026-12-12-06 item 3, `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-06-g3-changes-none-of-the-strings-of-the-humans-sitting-nothing-goes-to-the-human.md`). `state/consults/gates/2026-12-12-g3-export-of-a-new-local-folder-strings-table-for-pr-402-worker-report.md` finds four places changed in two strings, N1 and Y4. The words of both are unchanged. Its one departure: the old-words spans for Y4 and AC10 come from the evidence-reader's part 2 table, which none of the four sources names.
