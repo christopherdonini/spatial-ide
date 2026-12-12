@@ -34,3 +34,12 @@ Out-of-scope: every other step and suite, the shell's source, the saver, the can
 - **The class:** the five-line form and the reviewer alone (ADV-2026-12-12-19 item 3).
 - **The reviewer** says in so many words whether, once the wait has returned, the new open's canvas holds a camera, with the lines it rests on; that the wait is TEXTID''s, with a deadline and on a real signal; that the failing line carries the strip's text; that nothing else changes; and the posture.
 - **The finding** stays open in the ledger until this piece merges (the ruling, item 3).
+
+## Amendment 1 (closing), 2026-12-12, the custodian: references and hashes only
+
+- **The head:** d44ae680fc6b10774b085ad5a179e5bf42cf8736, PR 407, one commit over 70db3d01c55f64e3f0d2d981c1a2217b8cb9bbab; by git, +10/-3 in `frontends/shell/e2e/admission-remediation.mjs` alone.
+- **The worker's report:** `state/consults/gates/2026-12-12-console-nested-admission-textid-c1-save-before-camera-worker-report.md`, sha256 ad3e636f2c73a9bd21a4211a210da75294eaf7e294c3c2f623d6c327f669e198.
+- **The reviewer's gate,** PASS WITH NOTES, gate-log row 1099: `state/consults/gates/2026-12-12-console-nested-admission-textid-c1-save-before-camera-reviewer.md`, sha256 b1d3592679cade1a7f1275cd947ac6e9855696e58da053b724770fb569c394eb.
+- **The two runs** (ADV-2026-12-12-19 item 4), after PR 370's series: `state/consults/gates/2026-12-12-console-nested-admission-textid-c1-save-before-camera-two-runs-tester-report.md`, sha256 ff17132cac95bf7349dcabb0b8af693e28c31acb6bdbbfd1a0da3f8aaaed17e7. Admission green, its TEXTID-C1 step passed; console green, its REGRESS' step saying the nested admission run exited 0.
+- **CI at the head:** the pull request's 8 checks, each completed with success (gh, read at 2026-12-12T15:53:56Z).
+- **The finding** stays open until this piece merges (ADV-2026-12-12-19 item 3).
