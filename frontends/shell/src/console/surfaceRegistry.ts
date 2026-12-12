@@ -29,7 +29,7 @@ export type SurfaceClass = "A" | "B" | "C";
  * `console/render.ts` own the actual rendered text, sourced from the captured request itself. */
 export interface ClassARow {
   readonly class: "A";
-  /** One of the eight SKP command names, e.g. `"open_dataset"` -- the same string
+  /** One of the eleven SKP command names, e.g. `"open_dataset"` -- the same string
    * `skp/client.ts`'s `call()` passes to `invoke` as its first argument. */
   readonly command: string;
   /** `"stream"` marks the rows whose entries the Console keeps in the ring of its own (known limitation 67): a data request or a cancel. Absent on every other row. `isStreamLaneName` below reads the marks. */
