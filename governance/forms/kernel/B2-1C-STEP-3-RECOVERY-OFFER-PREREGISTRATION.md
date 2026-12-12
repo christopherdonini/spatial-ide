@@ -5342,3 +5342,71 @@ Recovered, not applied to the map: {predicate}
    - **The two red runs at d6e35f56** (the ruling's item 10) go to the advisor with their causes read from their logs. Neither is run again before that.
    - The pull request's body gains one line naming this amendment and the round. The custodian makes that edit after the worker's push.
    - The closing amendment records this amendment's counts and both gates' references.
+
+## Amendment 86 — 2026-12-12 — the custodian's, class 9, with class 8 declared before the code, under ADV-2026-12-12-11: the reviewer's F1 at 16e91a5f, the mark's end rule at the tile requests; three tests with their mutations; F2; the gates and the series
+
+Made after both gates' reads of the main-in merge `16e91a5f885a354e3dc1f233d30b633d4196a44f`, and before any change to the branch after it. The architect's addendum is `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-main-in-addendum-at-16e91a5f-architect.md`, PASS, the gate log's 1092th row. The reviewer's narrow read is `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-main-in-narrow-read-at-16e91a5f-reviewer.md`, BLOCK on its F1, with F2, the gate log's 1093th row. The ruling is `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-11-pr-370s-f1-fixed-now-the-marks-end-rule-at-the-tile-requests-f2-rides-the-gates-and-the-series.md`, items 1 to 11. The words below are the custodian's on the ruling's substance, not the advisor's and not the human's.
+
+1. **F1 (the ruling's item 1).**
+   - **Places:** `frontends/shell/src/App.tsx`, `handleRecovered`'s arm for a project's record (`next === null`), and `endMarkIssued`; `frontends/shell/src/residency/candidateArmSession.ts`, `reissueUnrestricted` and `handleViewportChange`; `frontends/shell/src/streaming/tileViewportStreamManager.ts`, `clearAll` and `onCameraChange`.
+   - `reissueUnrestricted` records its filter before the untiled request, and a refusal does not take it back. `clearAll` keeps the grid frame. On a project's record the session and its frame are the open's own. So after a refused request for the recovered filter, a later camera change plans and issues tile requests under that filter while the line of Amendment 85 item 2 stands, and nothing ends the line.
+   - After `engine.connections_exhausted`, a later tile request can be admitted and draw that filter, and the line is then untrue.
+   - The finding is this piece's, not the merge's and not main's. The behaviour is the same at `b4d174974c1c4641a182c85e053d4ae7c4538046`.
+2. **Row C5 of the reopen line's form** (`governance/forms/frontends/SHELL-FILTER-PANEL-SAYS-APPLIED-AFTER-A-REFUSED-REOPEN-PREREGISTRATION.md`, §2.4, row C5).
+   - Its premise, verbatim: "A frame follows an issued first look, which has already cleared the mark".
+   - Its decision for the tile site, verbatim: "not hooked: this site never carries a marked filter".
+   - The premise holds for a reopen, which starts with no frame. It does not hold for the project's-record arm this piece adds.
+   - That form is not amended. From this round's code on, the tile site is hooked, as item 3 says.
+3. **The change (class 9; the ruling's item 2).**
+   - Amendment 85 item 2's end rule, verbatim "an issued map request that carries that filter", holds at the tile requests. An issued tile request that carries the marked filter ends the mark by `endMarkIssued`, with the two tests it has at the untiled site: the filter is the marked object, and the dataset is the mark's and the admitted one.
+   - "Issued" means what it means at the untiled site: the kernel admitted the request. A tile that is planned or queued, or whose request is refused, ends nothing.
+   - The session tells `App.tsx` of an issued tile request at least once for each generation, with the filter that request carried. The seam is the worker's to choose, in `candidateArmSession.ts`, and both gates read it.
+   - **Nothing else changes.** Which requests go out, when, and under which filter stay as they are at 16e91a5f, and the line's words stay. If the change cannot be built without changing a request, the worker stops, and that goes to the advisor (the ruling's item 3).
+   - **Comments (the ruling's item 5).** The doc comments on the mark in `App.tsx`, and any comment in the changed places that says the tile site is not hooked or that only an untiled outcome ends the mark, are brought to the code in the same commit. The worker drafts the words. Each gate reads each clause against the code.
+4. **Not taken (the ruling's item 3):** restoring the session's filter on a refusal, and planning no tiles after a refused look or under a marked filter.
+5. **The three tests (class 9; the ruling's item 4).**
+   - Each is committed before the code and run at that commit. Each mutation is run red once at the round's head and restored, not committed.
+   - Their names and text are the worker's, to these descriptions. They go in `frontends/shell/src/App.recover.test.tsx`.
+   - **T5.** A project's record recovered onto an open that has a frame; the recovered filter's request refused with `engine.connections_exhausted`; then a camera change whose tile request is issued. The test asserts no "Recovered, not applied to the map:" line, and the "Applied:" line with that filter.
+     - **Predicted at the tests' commit:** red, at the presence of the not-applied line.
+     - **Mutation:** the tile site's report removed. Expected failure: the not-applied line still stands.
+   - **T6.** The same, with every tile request refused. The test asserts that the not-applied line stands.
+     - **Predicted:** green before the code and after it.
+     - **Mutation:** the report moved from the issue to the plan. Expected failure: the line is gone.
+   - **T7.** Two cases: an issued tile request that carries another filter object, and one that comes for a dataset no longer admitted. Each ends nothing.
+     - **Predicted:** green before the code and after it.
+     - **Mutation:** the tile site's report gives the mark's own filter in place of the filter its request carried. Expected failure: in the other-filter case the line is gone.
+   - No other test that stands changes in its assertions or its arm. If one must, the worker stops and reports.
+6. **F2 (the ruling's item 6).** The reviewer's pair in `frontends/shell/src/console/surfaceRegistry.ts`, the doc of `ClassARow.command`, as its report gives it. It is a words commit of its own, checked against the report by the custodian's script, with no re-gate (the human's rule of 2026-10-11 item 2).
+7. **Files and ceilings (class 8, declared before the code).**
+   - **Files the round may change:**
+     - `frontends/shell/src/App.tsx`;
+     - `frontends/shell/src/residency/candidateArmSession.ts` (new to the piece's scope, by the ruling's item 2; it joins the shell product group);
+     - `frontends/shell/src/App.recover.test.tsx`;
+     - `frontends/shell/src/console/surfaceRegistry.ts` (F2).
+
+     Any other path stops the worker.
+   - **How they are counted.** Amendment 85 item 7's command, with this main-in's second parent: `git diff --numstat f2156722...<head>`, insertions plus deletions. "Before" is that count at 16e91a5f, by the filing script.
+
+| Group | Figure | Before | The round (estimate) | After | Class 8 |
+|---|---|---|---|---|---|
+| shell product | 528 | 458 | item 3's seam in `candidateArmSession.ts` with its doc +12 (+6 to +20); `App.tsx`'s report and comments +10 (+5 to +18); F2 0 (one line for one); total +22 (+11 to +38) | 458 + 22 = 480 (469 to 496) | within |
+| shell tests | 550 | 710 by §2.11's list | T5 +45 (+30 to +65); T6 +30 (+20 to +45); T7 +45 (+30 to +65); total +120 (+80 to +175) | 710 + 120 = 830 (790 to 885) | passed, Amendment 74 item 5 |
+
+   - **Whole of the piece.** By `git diff --shortstat f2156722...16e91a5f` the piece is 51 files, 6,078 insertions and 233 deletions. The round adds `candidateArmSession.ts`, one file more. That is declared here before the code, and no figure is moved. The reviewer records the form's own count at the round's head.
+   - A count above the top of its range stops the worker, and the count goes to the advisor.
+8. **The order (the ruling's items 7, 8 and 10).**
+   1. This amendment, on main.
+   2. One worker round on the branch from 16e91a5f, with no main taken in:
+      - first T5 to T7, committed alone and run at that commit, each as item 5 predicts. If one is not as predicted, the worker stops and reports what it showed;
+      - then one commit with item 3's code and comments. At its head T5 to T7 are green, and each mutation is run red once and restored;
+      - then F2's words commit.
+   3. Both gates, each with a verdict and a row on the round alone (ADV-2026-12-10-23 item 5), and each with the three posture sentences at the round's head (docs/09; ADR-019 and ADR-020; the page calls).
+      - **The reviewer** says in so many words whether F1 is closed, and answers the question of ADV-2026-12-11-28 item 5 again.
+      - **The architect** says whether a reopen can ever reach the tile site with a frame. If it can, the fix covers that case too.
+   4. Then the series of Amendment 84 item 7, at the head the gates passed, as the reviewer's item 6 has it: every suite, the shell's vitest and type check, and the host crate's tests run. Clippy is run and what it gives is recorded; it is not a check of this piece, and an error on a line this piece adds goes to the advisor as a finding (ADV-2026-12-12-05 item 3).
+   5. The retry (PR 405) stays behind, and takes the round when it takes main in.
+9. **What stands.**
+   - The walkthrough's row P1 standing twice is main's, and goes to the daily batch.
+   - The pull request's body gains one line naming this amendment and the round. The custodian makes that edit after the worker's push.
+   - The closing amendment records this amendment's counts and both gates' references.
