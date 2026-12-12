@@ -459,6 +459,9 @@ pub async fn binding_publish_summary(
 ///
 /// `filter_active` is carried as the summary command carries it: the filter-scope sentence and the
 /// digest depend on it, and the shell's own SQL filter is tracked in JS only.
+///
+/// The current page's number is taken first, before the inputs and the picker, and `run_export` gets a
+/// check of it and the one fixed session-log line it may write (G3 Amendment 13; ADV-2026-12-12-02).
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn binding_publish_export(
@@ -467,12 +470,14 @@ pub async fn binding_publish_export(
     host: State<'_, Arc<SkpHost>>,
     grants: State<'_, Arc<Mutex<GrantSet>>>,
     running: State<'_, Arc<RunningPublishes>>,
+    pages: State<'_, Arc<Pages>>,
     dataset_handle: String,
     style_doc: String,
     scope: PublishScope,
     filter_active: bool,
     summary_digest: String,
 ) -> Result<ExportOutcome, String> {
+    let page = pages.current_page();
     let inputs = match export_inputs(
         &app,
         &host,
@@ -499,6 +504,7 @@ pub async fn binding_publish_export(
         .and_then(|p| p.into_path().ok());
     let key = publish::prepare_cancel_key(&dataset_handle);
     let (grants, running) = (grants.inner().clone(), running.inner().clone());
+    let (pages, log_app) = (pages.inner().clone(), app.clone());
     publish::run_export(
         running,
         grants,
@@ -506,6 +512,8 @@ pub async fn binding_publish_export(
         inputs,
         summary_digest,
         picked,
+        move || pages.current_page() == page,
+        move |level, message| crate::log_fixed_line(&log_app, level, message),
         move |event| {
             // Best-effort: an instrument stream, never a side effect the export's own outcome depends on.
             let _ = app.emit(publish::PUBLISH_PROGRESS_EVENT, event);
@@ -578,6 +586,7 @@ pub async fn binding_publish_export_e2e_destination(
     host: State<'_, Arc<SkpHost>>,
     grants: State<'_, Arc<Mutex<GrantSet>>>,
     running: State<'_, Arc<RunningPublishes>>,
+    pages: State<'_, Arc<Pages>>,
     dataset_handle: String,
     style_doc: String,
     scope: PublishScope,
@@ -585,6 +594,7 @@ pub async fn binding_publish_export_e2e_destination(
     summary_digest: String,
     destination: String,
 ) -> Result<ExportOutcome, String> {
+    let page = pages.current_page();
     let inputs = match export_inputs(
         &app,
         &host,
@@ -599,6 +609,7 @@ pub async fn binding_publish_export_e2e_destination(
     let key = publish::prepare_cancel_key(&dataset_handle);
     let (grants, running) = (grants.inner().clone(), running.inner().clone());
     let picked = Some(std::path::PathBuf::from(destination));
+    let (pages, log_app) = (pages.inner().clone(), app.clone());
     publish::run_export(
         running,
         grants,
@@ -606,6 +617,8 @@ pub async fn binding_publish_export_e2e_destination(
         inputs,
         summary_digest,
         picked,
+        move || pages.current_page() == page,
+        move |level, message| crate::log_fixed_line(&log_app, level, message),
         move |event| {
             let _ = app.emit(publish::PUBLISH_PROGRESS_EVENT, event);
         },

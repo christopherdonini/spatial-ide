@@ -672,3 +672,12 @@ pub fn run() {
             }
         });
 }
+
+/// One session-log line through the managed [`SessionLog`], for the export commands: `commands.rs`
+/// writes no `.append(` of its own. Both arguments are `&'static str`, so no text the page supplies
+/// can reach it. With no log managed it writes nothing, as the page end's closure does.
+fn log_fixed_line(app: &tauri::AppHandle, level: &'static str, message: &'static str) {
+    if let Some(session_log) = app.try_state::<SessionLog>() {
+        session_log.append(level, message);
+    }
+}

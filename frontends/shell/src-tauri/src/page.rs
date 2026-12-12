@@ -213,6 +213,12 @@ impl Pages {
         out
     }
 
+    /// The current page's number, read under the mutex. An export command takes it when it enters, so
+    /// that `run_export` can tell, once the Save picker has answered, whether that page has ended.
+    pub fn current_page(&self) -> u64 {
+        self.lock().page
+    }
+
     /// The gate (ADR-037 section 5), for the new page's `open_dataset` and `open_project`. It enters
     /// a gate-waiting entry under the current page, then waits until one of these:
     ///

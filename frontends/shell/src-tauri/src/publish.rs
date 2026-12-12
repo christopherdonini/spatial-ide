@@ -595,18 +595,24 @@ pub fn export_with_progress(
 /// outcome. A second export under a running key runs nothing, replaces nothing and answers
 /// [`ExportOutcome::ExportRunning`]. Every progress event, pin phase and publish phases alike, carries
 /// `key`.
-pub async fn run_export<E>(
+#[allow(clippy::too_many_arguments)]
+pub async fn run_export<E, C, L>(
     running: Arc<RunningPublishes>,
     grants: Arc<Mutex<GrantSet>>,
     key: String,
     inputs: ExportInputs,
     summary_digest: String,
     picked: Option<PathBuf>,
+    page_current: C,
+    log: L,
     emit: E,
 ) -> Result<ExportOutcome, String>
 where
     E: Fn(PublishProgressEvent) + Send + Sync + 'static,
+    C: FnOnce() -> bool + Send + 'static,
+    L: FnOnce(&'static str, &'static str) + Send + 'static,
 {
+    let _ = (&page_current, &log); // RED STATE: removed by the commit that adds the comparison.
     let emit = Arc::new(emit);
     let (pin_emit, pin_key, mut last_emitted) = (emit.clone(), key.clone(), 0u64);
     let mut on_pin_progress = move |bytes_done: u64, bytes_total: u64| {
@@ -1371,10 +1377,14 @@ pub fn bundled_viewer_license() -> ViewerLicenseInput {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::page::{EndParts, Pages};
     use spatial_engine::fixture::{
         write_geoparquet, AttributeMode, CrsMode, FixtureSpec, IdentityMode,
     };
+    use spatial_engine::PlatformWatch;
     use spatial_kernel::publish::ViewerAsset;
+    use spatial_kernel::skp::{session_end_channel, SkpHost, StreamRegistry};
+    use spatial_kernel::Catalog;
     use std::path::Path;
     use std::sync::{Mutex as StdMutex, MutexGuard as StdMutexGuard, OnceLock};
 
@@ -2542,6 +2552,8 @@ mod tests {
                 inputs,
                 digest,
                 Some(d.join("out-pin-events")),
+                || true,
+                recording_log().0,
                 move |event| sink.lock().unwrap_or_else(|e| e.into_inner()).push(event),
             ))
             .expect("the export ran");
@@ -3544,6 +3556,8 @@ mod tests {
                 inputs,
                 digest,
                 Some(dest),
+                || true,
+                recording_log().0,
                 emit,
             )
             .await;
@@ -3570,6 +3584,127 @@ mod tests {
         );
         assert_eq!(running.len(), 0, "the first call removes its own key");
         assert_eq!(grants.lock().unwrap().len(), 0);
+    }
+
+    /// The lines a page-line log was given, as `level message`.
+    type Lines = Arc<StdMutex<Vec<String>>>;
+
+    /// A log for `run_export` that records what it is given, and the lines it recorded.
+    fn recording_log() -> (
+        impl FnOnce(&'static str, &'static str) + Send + 'static,
+        Lines,
+    ) {
+        let lines = Lines::default();
+        let sink = lines.clone();
+        let log = move |level: &'static str, message: &'static str| {
+            let line = format!("{level} {message}");
+            sink.lock().unwrap_or_else(|e| e.into_inner()).push(line);
+        };
+        (log, lines)
+    }
+
+    /// The end of the current page of `pages`, as the shell runs it, its thread joined: no project,
+    /// nothing to close, and `publishes` cancelled as `run_end` does.
+    fn end_page(pages: &Arc<Pages>, publishes: &Arc<RunningPublishes>) {
+        let host = Arc::new(SkpHost::new(
+            Arc::new(Catalog::new()),
+            StreamRegistry::new(),
+            Arc::new(PlatformWatch::new()),
+            session_end_channel().0,
+        ));
+        let parts = EndParts {
+            host,
+            projects: None,
+            publishes: publishes.clone(),
+            stop_poll: Box::new(|_| {}),
+            log: Box::new(|_, _| {}),
+        };
+        let ended = pages.page_started(parts).expect("the end's thread started");
+        ended.join().expect("the end ran");
+    }
+
+    /// `run_export` of `inputs` into `dest`, as the command for the page whose number was `taken` runs
+    /// it: the check reads `pages`. The outcome, and the lines the export logged.
+    fn run_for_page(
+        pages: &Arc<Pages>,
+        taken: u64,
+        running: &Arc<RunningPublishes>,
+        grants: &Arc<Mutex<GrantSet>>,
+        inputs: ExportInputs,
+        dest: &Path,
+    ) -> (ExportOutcome, Lines) {
+        let digest = digest_of(&inputs);
+        let (log, lines) = recording_log();
+        let current = pages.clone();
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        let outcome = rt.block_on(run_export(
+            running.clone(),
+            grants.clone(),
+            prepare_cancel_key("ds_page"),
+            inputs,
+            digest,
+            Some(dest.into()),
+            move || current.current_page() == taken,
+            log,
+            |_| {},
+        ));
+        (outcome.expect("the export ran"), lines)
+    }
+
+    /// G3 Amendment 13 (ADV-2026-12-12-02): the page ended while its Save picker was open, and the
+    /// picker was then accepted. The export runs nothing: no destination, no audit log, no grant, no
+    /// pin; it answers `Cancelled` and writes the one fixed session-log line.
+    #[test]
+    fn an_export_whose_page_ended_before_its_picker_answered_runs_nothing() {
+        let (_guard, d, log) = logged_workspace("page-ended-before-picker");
+        let ds = Arc::new(unpinned_fixture(&d));
+        let (pages, running) = (Arc::new(Pages::new()), Arc::new(RunningPublishes::new()));
+        let grants = Arc::new(Mutex::new(GrantSet::new()));
+        let dest = d.join("out-page-ended");
+        let taken = pages.current_page();
+        end_page(&pages, &running);
+        assert_ne!(pages.current_page(), taken, "the page did not end");
+
+        let inputs = inputs_for(ds.clone());
+        let (outcome, lines) = run_for_page(&pages, taken, &running, &grants, inputs, &dest);
+        assert!(
+            !dest.exists(),
+            "an export wrote its destination for a page that had ended"
+        );
+        assert!(
+            matches!(outcome, ExportOutcome::Cancelled),
+            "got {outcome:?}"
+        );
+        assert!(!log.exists(), "an audit log was opened");
+        assert_eq!(grants.lock().unwrap().len(), 0, "a grant is held");
+        assert!(ds.content_pin().is_none(), "the source was pinned");
+        assert_eq!(
+            *lines.lock().unwrap(),
+            ["info an export did not run: its page ended before its Save picker answered"]
+        );
+        assert_eq!(running.len(), 0, "the key is left registered");
+    }
+
+    /// The same export for a page that has not ended runs as it always did, and writes no page line.
+    #[test]
+    fn an_export_of_the_current_page_runs_and_writes_no_page_line() {
+        let (_guard, d, _log) = logged_workspace("page-current");
+        let (pages, running) = (Arc::new(Pages::new()), Arc::new(RunningPublishes::new()));
+        let grants = Arc::new(Mutex::new(GrantSet::new()));
+        let taken = pages.current_page();
+
+        let inputs = inputs_for(fixture(&d, 20));
+        let dest = d.join("out-page-current");
+        let (outcome, lines) = run_for_page(&pages, taken, &running, &grants, inputs, &dest);
+        assert!(
+            matches!(outcome, ExportOutcome::Success { .. }),
+            "got {outcome:?}"
+        );
+        let written = lines.lock().unwrap().clone();
+        assert!(written.is_empty(), "a page line was written: {written:?}");
     }
 
     /// F1 + F3: export A is parked inside `publish_prepared`, and a second grant for the same facts
