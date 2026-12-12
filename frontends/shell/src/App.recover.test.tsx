@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => ({
   reissueReply: null as null | (() => Promise<unknown>),
   /** T5 to T7 (Amendment 86): `true` gives App the real candidate session, over the kernel boundary below; `deps` is each session App constructed was given, `session` the real one. */
   realSession: false,
-  deps: [] as unknown[],
+  deps: [] as Parameters<typeof import("./residency/candidateArmSession").startCandidateArmSession>[0][],
   session: null as null | import("./residency/candidateArmSession").CandidateArmSession,
   /** The real session's requests (a tile's has a null row limit) and the answer each gets; `sinks` are the streams it started, `viewChanged` the canvas's report of a camera change. */
   queries: [] as { tile: boolean; filter: { predicate: string } | null }[],
@@ -494,6 +494,19 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(texts(".filter-active"), "and the Applied line shows the filter").toEqual(["Applied: zone = 'a'"]);
   });
 
+  // RECORDED MUTATION for T8 (Amendment 87): the call in the stream manager's terminal callback that reports the issued tile request, removed. Expected failure: the not-applied line still stands.
+  it("a_tile_stream_that_completes_with_no_batch_under_a_recovered_filter_ends_the_not_applied_line", async () => {
+    await openWithFrame();
+    answerQueries("refused", "issued");
+    await click(".recovery-recover");
+    expect(texts(".filter-not-applied"), "the refused request leaves the recovered filter shown as not applied").toEqual([RECOVERED_NOT_APPLIED]);
+    await panWithinATile();
+    expect(mocks.queries.filter((q) => q.tile).at(-1)?.filter, "the camera change issues a tile request under the recovered filter").toEqual(filterOf("zone = 'a'"));
+    await act(async () => sinkOf(`sh_${streams}`).onTerminal({ kind: "Completed", detail: "" }));
+    expect(texts(".filter-not-applied"), "the tile stream's terminal, with no batch, ends the not-applied line").toEqual([]);
+    expect(texts(".filter-active"), "and the Applied line shows the filter").toEqual(["Applied: zone = 'a'"]);
+  });
+
   // RECORDED MUTATION for T6 (Amendment 86): the report moved from the issue (the manager's batch and terminal callbacks) to the plan (the loop over the plan's issued tiles). Expected failure: the not-applied line is gone.
   it("tile_requests_that_are_all_refused_leave_the_not_applied_line_standing", async () => {
     await openWithFrame();
@@ -507,7 +520,6 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
 
   // RECORDED MUTATION for T7 (Amendment 86): the tile site's report gives the mark's own filter in place of the filter its request carried. Expected failure: in the other-filter case the not-applied line is gone.
   it("a_tile_request_under_another_filter_object_or_for_a_dataset_no_longer_admitted_ends_nothing", async () => {
-    type Seam = { onTileRequestIssued?: (filter: Filter | null) => void };
     setResidencyArm("candidate");
     mocks.reissueReply = refusedRequest;
     mocks.reopenReply = reopenedWith(null);
@@ -515,10 +527,10 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     await mount();
     mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
     await click(".admission-open-project");
-    const first = mocks.deps.at(-1) as Seam;
+    const first = mocks.deps.at(-1)!;
     await click(".recovery-recover");
     expect(texts(".filter-not-applied"), "the recovered filter is shown as not applied").toEqual([RECOVERED_NOT_APPLIED]);
-    await act(async () => first.onTileRequestIssued?.(filterOf("zone = 'a'")));
+    await act(async () => first.onTileRequestIssued!(filterOf("zone = 'a'")));
     expect(texts(".filter-not-applied"), "a tile request carrying another filter object, equal in value, ends nothing").toEqual([RECOVERED_NOT_APPLIED]);
 
     mocks.reopenReply = reopenedWith(null, "ds_00000000000000000000000000000003");
@@ -526,7 +538,7 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     await click(".admission-open-project");
     await click(".recovery-recover");
     expect(texts(".filter-not-applied"), "the second open's recovered filter is shown as not applied").toEqual([RECOVERED_NOT_APPLIED]);
-    await act(async () => first.onTileRequestIssued?.(mocks.requests.at(-1)! as Filter));
+    await act(async () => first.onTileRequestIssued!(mocks.requests.at(-1)! as Filter));
     expect(texts(".filter-not-applied"), "the marked filter object, reported by the first open's session, ends nothing").toEqual([RECOVERED_NOT_APPLIED]);
     expect(texts(".filter-active"), "and no Applied line stands").toEqual([]);
   });
