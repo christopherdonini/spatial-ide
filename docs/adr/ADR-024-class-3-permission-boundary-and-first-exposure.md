@@ -324,3 +324,7 @@ The approval holds on four conditions. What will be exported is shown before the
 The operation stays declared irreversible, in ADR-017 and in the audit record. `approval_route` gains a fourth value, `"shell-picker"`, within `spatial-audit/1`; the tag and the outcome record's 16 keys are unchanged. The human approved this widening on the term of the Decision's expiry clause: it holds only as long as nothing outside this log's own writer and its own reader reads it.
 
 Unchanged: `publish-bundle` keeps its typed phrase. Overwriting and sharing outside this computer are not built; if either is designed, its confirmation is at least as strong as the typed phrase. This surface is in no release until the human has passed it as an exposure review at a sitting. This ADR stays Proposed.
+
+## Appended note, 2026-12-12
+
+- `docs/adr/ADR-024-class-3-permission-boundary-and-first-exposure.md:99` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:5eb376206e836866b8050f388769a079249bd2cdc9d03b0c7f97de365d7c310c — superseded: the test this line claims is removed by G3 (PR 402). At G3's head the test that pins that a successful export is audited is `an_export_records_the_picker_route`, in `frontends/shell/src-tauri/src/publish.rs` (ADV-2026-12-12-01 item 2).
