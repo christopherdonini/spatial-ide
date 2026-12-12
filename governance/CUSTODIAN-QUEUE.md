@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9b67262e69301d5da91e5efa736c9861c02e927a46c17b2c8bed2627d9a82c0c`) at `2026-12-12T05:40:22.661Z`.
+Generated from `PLAN.yaml` (sha256 `b1e030b5a39ad2fd0286fe195cc328096cee778a2c02b87f95a085261c866822`) at `2026-12-12T06:17:13.230Z`.
 
 ## 1. Next
 
@@ -23,12 +23,11 @@ Generated from `PLAN.yaml` (sha256 `9b67262e69301d5da91e5efa736c9861c02e927a46c1
 - **publish-bundle-sigterm** — SIGTERM handling in publish-bundle on unix (wave-3 W3-A observation 3) (lane `platform`, order null, budget 90 min)
 - **publish-unix-quota-perm-errors** — EDQUOT and EPERM in publish error classification on unix (wave-3 W3-A observation 1) (lane `platform`, order null, budget 90 min)
 
-## 3. Waiting on the human (total: 20 min)
+## 3. Waiting on the human (total: 10 min)
 
 ### sitting
 
 - **operator-sitting-queue** — The operator sitting queue -- the walkthrough Parts, P6 sights and felt verdicts owed to the human's sitting, in one list (no slot) (0 min)
-- **sitting-wording-n1-to-n7** — The sitting script's seven wording findings, N1 to N7: each string's clause untrue at main replaced in the architect's words, prepared as pieces for the human's yes at the sitting (10 min)
 - **governance-e-readings** — Piece E readings before E1's form: context loaded in a custodian session; this project's own transcript tally; the installed Claude Code facts; the bytes one worker and one reviewer dispatch receive (10 min)
 
 ## 4. Blocked on dependencies
@@ -191,5 +190,6 @@ Generated from `PLAN.yaml` (sha256 `9b67262e69301d5da91e5efa736c9861c02e927a46c1
 - **mod-worktree-resource-protection** — Worktree and resource protection -- a mod (deferred by the 2026-10-03 mods-roadmap ruling) (phase `prototype`) — ambition, never queued
 - **recorder-write-latency-measure** — Evidence Recorder: a declared write-latency measure with its own sample, so the brief overhead acceptance can be established before the Recorder evaluation ends (Amendment 2 C2-d keeps E5 a lower bound) (phase `prototype`) — ambition, never queued
 - **reuse-round-1-bundle** — Reuse archaeology round 1, the advisor bundle, filed as one docs-and-data piece (not under docs/) (phase `prototype`) — ambition, never queued
+- **sitting-wording-n1-to-n7** — The sitting script's seven wording findings, N1 to N7: each string's clause untrue at main replaced in the architect's words, prepared as pieces for the human's yes at the sitting (phase `prototype`) — ambition, never queued
 - **shell-test-executables-carry-the-common-controls-manifest** — The shell crate test executables carry the Common Controls v6 manifest, so that the tauri mock runtime can be used in its tests (ADV-2026-11-20-22 item 4) (phase `prototype`) — ambition, never queued
 - **e2e-launched-app-webview-data-folder** — Where a launched app's webview data lives for each kind of store in the e2e harness, when it is removed, and what a series then costs on C: (ADV-2026-12-01-06 item 5) (phase `prototype`) — ambition, never queued
