@@ -5410,3 +5410,52 @@ Made after both gates' reads of the main-in merge `16e91a5f885a354e3dc1f233d30b6
    - The walkthrough's row P1 standing twice is main's, and goes to the daily batch.
    - The pull request's body gains one line naming this amendment and the round. The custodian makes that edit after the worker's push.
    - The closing amendment records this amendment's counts and both gates' references.
+
+## Amendment 87 — 2026-12-12 — the custodian's, class 8 only, under ADV-2026-12-12-12: T8 for the terminal report; T7 typed; the comment's words; the reviewer's read alone
+
+Made after both gates' reads of Amendment 86's round at `771bc2791d95d81fea1895df8da452a4fa964335`, and before any change to the branch after it. The architect's read is `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-amendment-86-round-architect.md`, PASS WITH NOTES, the gate log's 1094th row. The reviewer's read is `state/consults/gates/2026-12-12-b2-piece-1c-step-3-recovery-offer-amendment-86-round-reviewer.md`, FAIL on its E1, with D1, the gate log's 1095th row. The ruling is `state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-12-pr-370s-e1-by-amendment-87-the-reviewers-comment-words-f4-after-the-merge-f3-in-the-round-the-reviewer-reads-alone.md`, items 1 to 9. The words below are the custodian's on the ruling's substance, not the advisor's and not the human's. No product behaviour changes under this amendment.
+
+1. **T8 (the ruling's item 1; the reviewer's E1 and the architect's F2, one finding).**
+   - **Place:** `frontends/shell/src/App.recover.test.tsx`, beside T5.
+   - T5's arrangement, but the tile request's stream ends with a Completed terminal and no batch. The test asserts no "Recovered, not applied to the map:" line, and the "Applied:" line with that filter.
+   - **Predicted at its commit:** green, since the code is already there at 771bc279.
+   - **Mutation:** the call in the stream manager's terminal callback that reports the issued tile request, removed. Expected failure: the not-applied line still stands. It is run red once at the round's head and restored, not committed.
+   - Its name and text are the worker's, to this description.
+2. **T7 typed (the ruling's item 4; the architect's F3).**
+   - In the same test file, the stand-in's recorded deps are typed by the session's own parameter type, as the architect's F3 gives it, and T7 calls the seam through that type.
+   - T7's mutation of Amendment 86 item 5 is then run red once more at the round's head and restored, since T7's text changed.
+   - If the typing needs a change outside the test file, or does not pass the type check as the note gives it, T7 stays as it is at 771bc279. The worker says so in its report and goes on; that is not a stop. The closing amendment then records F3 as left, not before the merge, in the architect's own class.
+3. **The comment (the ruling's item 2; the reviewer's D1).** In `frontends/shell/src/App.tsx`, the comment above the candidate session's `onTileRequestIssued`, in the `[admitted]` effect.
+   - Old, verbatim from the reviewer's D1:
+````text
+        // A tile request the kernel admitted ends the mark of the filter it carried, as `reissue` below does for an untiled one (same guard as the callbacks above).
+````
+   - New, verbatim from the reviewer's D1, whole:
+````text
+        // A tile request the kernel admitted ends the mark of the filter it carried when the session reports it (its stream's first batch or its terminal; one cancelled before either ends nothing), as `reissue` below does for an untiled one (same guard as the callbacks above).
+````
+   - The words are the reviewer's, by the ruling's item 2, and not the human's. They go in as a words commit of their own in the same round, checked against the reviewer's report by the custodian's script. The architect's F1 is closed by them.
+4. **Files and ceilings (class 8, declared before the code).**
+   - **Files the round may change:** `frontends/shell/src/App.recover.test.tsx`; `frontends/shell/src/App.tsx`, by that comment alone. Any other path stops the worker.
+   - **How they are counted.** As Amendment 86 item 7: `git diff --numstat f2156722...<head>`, insertions plus deletions. "Before" is that count at 771bc279, by the filing script.
+
+| Group | Before | The round (estimate) | After |
+|---|---|---|---|
+| shell product | 474 | the comment, one line for one: 0 (0 to +2) | 474 + 0 = 474 (474 to 476) |
+| shell tests | 829 | T8 +30 (+20 to +45); T7's typing +4 (+2 to +10); total +34 (+22 to +55) | 829 + 34 = 863 (851 to 884) |
+
+   - A count above the top of its range stops the worker, and the count goes to the advisor.
+5. **The order (the ruling's items 6 to 8).**
+   1. This amendment, on main.
+   2. One worker round on the branch from 771bc279, with no main taken in:
+      - first T8 and T7's typing, in one commit, run at that commit: T8 and T7 green. If one is not, the worker stops and reports what it showed;
+      - T8's mutation, and T7's if T7 changed, each run red once at the round's head and restored;
+      - then the comment's words commit.
+      - Each check runs in the foreground, its output goes to a file in the worker's own folder, and its exit code is printed in the same call. The exit code is read from the run, never inferred from a PASS line (ADV-2026-12-12-10 item 5; the ruling's item 6).
+   3. The reviewer alone, with a verdict and a row at the new head. Its report says in so many words: that E1 is closed; T8's mutation by its own run, red at the expected assertion, and restored; that the product files at the new head equal 771bc279's but for the one comment, by its script, and that the comment equals D1's New byte for byte; and the three posture sentences at the new head (docs/09; ADR-019 and ADR-020; the page calls). The architect does not read again: its PASS WITH NOTES at 771bc279 carries to the new head on the reviewer's statement that the product code is unchanged but for the comment.
+   4. Then the series of Amendment 86 item 8 step 4, at the head the reviewer passes.
+   5. Then the closing amendment, and the merge request with the strings table of ADV-2026-12-06-40 item 4. The retry (PR 405) stays behind.
+6. **What stands.**
+   - This piece does not amend the reopen line's form. After the merge, with the piece's closing records, the custodian appends one amendment to that form, records only, under the ruling's item 3.
+   - The pull request's body gains one line naming this amendment and the round. The custodian makes that edit after the worker publishes.
+   - The closing amendment records this amendment's counts, the reviewer's reference, and that the comment's words are the reviewer's, by the ruling's item 2.
