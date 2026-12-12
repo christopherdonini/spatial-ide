@@ -128,8 +128,8 @@ export type ResidencyStatusEvent =
   | { kind: "dataset-changed" }
   | { kind: "query-issued" }
   /** Piece 2(i) (residency-debt cut 1b, entry 36 rule (i)): a clearing-class event the candidate arm
-   * emits whenever it has just learned that a prior complete-looking reading ("Showing all N features
-   * in view") no longer holds, so that reading is never left standing by inertia (the twice-convicted
+   * emits whenever it has just learned that a prior complete-looking reading (C-1, "Showing all features
+   * in view. N features loaded, including any outside the view.") no longer holds, so that reading is never left standing by inertia (the twice-convicted
    * "Showing all N" class, BS6) -- `candidateArmSession.ts`'s own `emitResidencyStatus` fires this
    * exactly once, right before falling silent, whenever the covering set just stopped reading
    * complete after having read complete before. Also fired once by `handleViewportChange` when a
@@ -348,14 +348,14 @@ export function settledState(input: SettledStateInputs): SettledState {
  * (not inline JSX) so the exact strings are directly unit-testable without a DOM -- the same seam
  * `scanLivenessText` (`App.tsx`) already establishes for its own persistent status text.
  *
- * The two candidate-arm strings are decisions 24(a)/(b)'s own verbatim wording (drafted for, and
- * shipped for, the human's sight at the PR):
- *  - within budget: "Showing all {N} features in view"
+ * C-1 and C-2 are now ADV-2026-12-06-08 items 2 and 3, the advisor's words, which go in by item 5 of the
+ * human's approved ADV-2026-12-06-14; they are the within-budget and the no-total over-budget returns below.
+ * The arm with a total keeps decisions 24(a)/(b)'s own verbatim wording (drafted for, and shipped for, the human's sight at the PR):
  *  - over budget, an honest viewport total known: "Showing {N} of ~{M} features — areas farthest
  *    from view are not drawn, to stay within the render budget. Pan or zoom in to see them."
- *  - over budget, no honest total known (`viewportTotal === null` -- the ordinary case today):
- *    "Showing {N} features — the farthest areas of this view are not drawn, to stay within the
- *    render budget. Zoom in to see more detail."
+ * Declared gaps of C-1 and C-2, each with its clause check in the form of strings-g-st-status-line-words (section 2.2):
+ * Declared gap (ADV-2026-12-12-13 items 2 and 3): the first clause, "Showing all features in view", stays up through a drag and for the 120 ms debounce after its last camera change, over ground that change newly exposed: `onViewportChanged` only marks the change pending and restarts the debounce, and at a complete settle no stream is outstanding to send another status before the debounced plan runs. The old words had the same gap; a behaviour node is proposed for it.
+ * Declared gap (ADV-2026-12-12-13 items 2 and 4): after a camera change that brings the view back within the render budget, the over-budget sentence, its clause "to stay within the render budget" among the rest, stays up through the fill that change starts: `handleViewportChange` clears the budget flag, and `emitResidencyStatus` sends nothing until that fill settles. The old words had the same gap; its behaviour goes to the node that SR-A3's comment names.
  * Baseline's own string is byte-identical to what it was before this piece.
  *
  * Item A (residency-debt cut 1b) adds two more, strings 1 and 2, drafted for the human's 24(b) sight
@@ -386,7 +386,7 @@ export function settledState(input: SettledStateInputs): SettledState {
  * queue that COULD resume the moment headroom frees up) and from `candidate-relinquished` (the
  * operator stopped it). States the fill's own quiescence plainly, never a completeness/total claim over
  * the partial set (BS6) -- `settled: "complete"` on the within-budget event, by contrast, needs no new
- * string at all: it renders the SAME pre-existing "Showing all N" text (see that function's own doc
+ * string at all: it renders the C-1 sentence, the "Showing all N" class (see that function's own doc
  * comment on `emitResidencyStatus`, `candidateArmSession.ts`, for the new gate that guards it).
  * **RULED 2026-09-05 (24(b) string sight):** the human's own wording, applied verbatim below;
  * confirmed as shipped in the 2026-09-06 block.
@@ -441,22 +441,22 @@ const SETTLED_PARTIAL_FAILURE_TEXT = "Filling has finished for this view, but pa
  * `SETTLED_PARTIAL_SUFFIX`'s). */
 const SETTLED_PARTIAL_WITHIN_BUDGET_TEXT =
   "Filling has finished for this view — some areas were not loaded; pan or zoom to load them.";
-/** W1, the stream-refusal piece S1 (the form's §9): the advisor's wording under the delegation
- * (ADV-2026-11-16-13), copied from the form by script. Clause check (§9, in short): its first clause
+/** W1, the human's line W1 of the block (iii) filing, approved by ADV-2026-12-06-14 item 4, copied from the form of strings-g-st-status-line-words by script.
+ * Clause check (that form's section 2.1, in short): its first clause
  * holds because `candidateArmSession.ts` emits `frame: false` only from a current, not self-cancelled,
  * not session-ended, not `Completed` first-look terminal after `establishFrameFromExtent` left no
  * frame, so nothing is drawn; its second holds because opening the file again stops the old session
  * and starts a new first look. It does not say a pan retries, which is false without a frame.
  * Not covered (AUTONOMY §31): no e2e reaches this sentence without a fault injector, a dev-only switch.
- * Not covered (AUTONOMY §31), timing inside one request round trip: an earlier first look that fails after a reissue (an Apply, a Clear or a Colour by refill) has started a new one, but before the new one's ticket is minted, is read as current, so this sentence can stand over the new look until the session next emits a status. */
-const FIRST_LOOK_FAILED_NO_FRAME_TEXT = "The data for the map failed to load. Open the file again to retry.";
-/** W2, the stream-refusal piece S1 (the form's §9), copied from the form by script. Clause check
- * (§9, in short): its first clause holds for the same terminal with a frame and no row of this look
+ * In a session opened from a project, W1's second clause, "Reopen the file to try again", is not true until the piece that shows ADV-2026-12-06-19's sentence in that session merges: opening the same project again is refused while this session holds it (`skp.project_open_elsewhere`), and opening the data file directly starts a new first look in a window that no longer holds the project. */
+const FIRST_LOOK_FAILED_NO_FRAME_TEXT = "The map couldn’t load data from this file. Reopen the file to try again.";
+/** W2, the human's line W2 of the block (iii) filing, approved by ADV-2026-12-06-14 item 4, copied from the form of strings-g-st-status-line-words by script. Clause check
+ * (that form's section 2.1, in short): its first clause holds for the same terminal with a frame and no row of this look
  * (`untiledRowsSeen === 0`); its second holds because with a frame `onCameraChange` plans tiles. It
  * does not stand through that fill: `handleViewportChange`'s fresh plan clears it.
  * Not covered (AUTONOMY §31): no e2e reaches this sentence without a fault injector, a dev-only switch.
- * Not covered (AUTONOMY §31), timing inside one request round trip: an earlier first look that fails after a reissue (an Apply, a Clear or a Colour by refill) has started a new one, but before the new one's ticket is minted, is read as current, so this sentence can stand over the new look until the session next emits a status. */
-const FIRST_LOOK_FAILED_TEXT = "The data for this view failed to load. Pan or zoom to retry.";
+ * An earlier first look is never read as current after a reissue: the untiled sink's `wasCurrent` also compares the look's `lookGeneration` with `untiledLookGeneration`, which `reissueUnrestricted` raises before any await, so its terminal emits no status over the new look. */
+const FIRST_LOOK_FAILED_TEXT = "The map couldn’t load data for this view. Pan or zoom to try again.";
 /** Item A draft (24(b) sight), RULED 2026-09-05 (24(b) string sight, "not fetched" -> "not loaded",
  * rest verbatim): 32a's own rider -- never "complete", never silent. */
 function relinquishedText(residentFeatureCount: number): string {
@@ -484,12 +484,12 @@ export function residencyStatusText(status: ResidencyStatus): string {
       // own complete sentence, never the "Showing all N" claim below (which would be false over a
       // truncated or never-completed covering set).
       if (status.settled === "partial") return SETTLED_PARTIAL_WITHIN_BUDGET_TEXT;
-      return `Showing all ${status.residentFeatureCount} features in view`;
+      return `Showing all features in view. ${status.residentFeatureCount} features loaded, including any outside the view.`;
     case "candidate-over-budget": {
       const base =
         status.viewportTotal !== null
           ? `Showing ${status.residentFeatureCount} of ~${status.viewportTotal} features — areas farthest from view are not drawn, to stay within the render budget. Pan or zoom in to see them.`
-          : `Showing ${status.residentFeatureCount} features — the farthest areas of this view are not drawn, to stay within the render budget. Zoom in to see more detail.`;
+          : `Showing ${status.residentFeatureCount} features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail.`;
       // Item B: mutually exclusive by construction (this type's own doc comment) -- `stalled` checked
       // first only because it was written first; either order is equivalent since both can never be
       // true on the same event.

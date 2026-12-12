@@ -421,7 +421,7 @@ async function stepReopen(page) {
 // around its parcel's centre (engine/src/fixture.rs:1273), so a grid cell lying wholly inside the area holds parcel centres.
 const PARCEL_AREA = { xmin: 2_600_000, ymin: 1_200_000, xmax: 2_612_680, ymax: 1_212_600 };
 // regression.mjs's FIND_WITHIN_BUDGET_PATTERN, restated (an e2e module imports no sibling suite): the status shown only when every cell of the last plan is complete.
-const WITHIN_BUDGET_PATTERN = /^Showing all \d+ features in view$/;
+const WITHIN_BUDGET_PATTERN = /^Showing all features in view\. \d+ features loaded, including any outside the view\.$/;
 
 async function stepFill(page, consoleHandle) {
   const frame = await waitForGridFrame(page, "FILL");

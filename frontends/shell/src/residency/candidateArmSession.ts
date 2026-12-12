@@ -539,7 +539,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let firstLookFailureStanding = false;
   /** Piece 2(i) (residency-debt cut 1b, entry 36 rule (i)): `true` exactly when the LAST thing
    * `emitResidencyStatus` actually dispatched was `candidate-within-budget` with `settled: "complete"`
-   * ("Showing all N features in view") -- read by that same function to decide whether a later silent
+   * (C-1, "Showing all features in view. N features loaded, including any outside the view.") -- read by that same function to decide whether a later silent
    * "not settled-complete" hit needs to actively CLEAR that claim (`"candidate-fill-progress"`) rather
    * than simply staying silent, so a stale "Showing all N" is never left standing by inertia once the
    * covering set genuinely stops reading complete (BS6, the twice-convicted class). Set `false` by

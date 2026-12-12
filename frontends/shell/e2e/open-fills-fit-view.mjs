@@ -65,9 +65,9 @@ function record(name, ok, detail) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}  ::  ${detail}`);
 }
 
-// The residencyStatusText `candidate-within-budget` case (src/residency/residencyStatus.ts) returns `Showing all ${n} features in view` when not settled
+// The residencyStatusText `candidate-within-budget` case (src/residency/residencyStatus.ts) returns `Showing all features in view. ${n} features loaded, including any outside the view.` when not settled
 // partial; this pattern is that template with its count replaced by digits.
-const WITHIN_BUDGET_TEMPLATE = (n) => `Showing all ${n} features in view`;
+const WITHIN_BUDGET_TEMPLATE = (n) => `Showing all features in view. ${n} features loaded, including any outside the view.`;
 const WITHIN_BUDGET_PATTERN = new RegExp(`^${WITHIN_BUDGET_TEMPLATE("@@N@@").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("@@N@@", "\\d+")}$`);
 
 const decodeHexF64 = (hex) => Buffer.from(hex, "hex").readDoubleBE(0);
