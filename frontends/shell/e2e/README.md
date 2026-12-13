@@ -1003,3 +1003,17 @@ node e2e/jobs.mjs [--slow <path>] [--fixture <path>]
 `e2e/source-watch-idle.mjs` carries one step for this piece, `E1-webview-chrome-line` (the suite has no other entry here; there is no npm script for it, so it is run as `node e2e/source-watch-idle.mjs` from `frontends/shell`). The step runs straight after the mount-readiness gate, before `W1-open`, asserts `launched: true`, and reads the newest `session-*.log` in the folder `newestSessionLog` resolves. Asserted: exactly one line there holds `webview-chrome`, it is written at `info`, and its text is exactly `webview-chrome context_menus=on accelerator_keys=on`. In the dev build the decision is on for both settings, and both read back on. The expected text is one fixed string in the suite's source, `unread` in the commit that lands Part A alone and `on` in the commit that adds Part B; the step never accepts both. It waits for nothing and retries nothing, and, as the rest of the suite does, it returns early when the 100k fixture is missing.
 
 **What it proves not.** It runs on the dev build only: the installed build's off arm (`context_menus=off accelerator_keys=off`) has no automated test, and the step says nothing about whether a key or a menu item still reloads that build, which is owed to the human's press. It reads the log file, not the webview's settings.
+
+## Webview chrome line, the off arm (the reload keys, Amendment 22 item 1)
+
+`node e2e/webview-chrome-off.mjs --measure-build <path>`, run from `frontends/shell`. It takes its launch second before it launches the measure exe it is given, refuses an app already on the CDP port, waits for `.app-header`, and then reads three things. O-1: the newest `session-*.log` in the folder `newestSessionLog` resolves, and fails unless the stamp in that file's name is at or after the launch second, checked from the name before the file is opened. O-2: exactly one line there holds `webview-chrome`, it is written at `info`, and its text is exactly `webview-chrome context_menus=off accelerator_keys=off`; it waits for nothing and retries nothing. O-3: with the focus on `#region-map`, Control+KeyK sent by `page.keyboard.press` leaves the focus on `.command-input`, and the step records where the focus is. It stops the app it launched, prints one PASS or FAIL line per step, and exits non-zero on any FAIL. It writes into the installed app's own session-log folder (the identifier `dev.spatialide.shell`), so it runs only while the human's app is closed; list the folder before and after each launch, and remove nothing from it.
+
+**What it proves.** That the measure build it was given wrote the off line once, at `info`, in a log opened at or after the launch second, and that the app's own chord moves the focus to the command bar in that build.
+
+**What it proves not.**
+- what any key or a right-click does;
+- the first-document question: O-3's press lands on the first document;
+- anything of the installed build itself: the measure build carries the CDP port and the instrumented page, is built `--no-bundle` and is not installed;
+- that a key sent through the harness passes the same handling as a key pressed by hand (the repository's own record is `e2e/command-bar.mjs`, its header).
+
+The human's press stays owed.
