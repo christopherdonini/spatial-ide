@@ -2911,3 +2911,36 @@ Read the last amendment first.
       - one series, with `jobs` in it. The tester's report of the series says whether the Console's rows were in the page while Jobs was shown. A FAIL of E-3's count that comes from that is a finding for the advisor (ADV-2026-12-13-12 item 8).
 
 Read the last amendment first.
+
+## Amendment 53 — 2026-12-13 — the custodian's: PR B's closing amendment at 36ab9aed (PR 409; ADV-2026-12-13-10 item 6, step 7)
+
+*The reviewer's words in item 1 are copied by script, byte for byte, from the filed narrow read. The rest is references and hashes only. Nothing above is edited.*
+
+1. **D-1, the narrow read's words for the closing amendment** (ADV-2026-12-13-10 items 3 and 4), from its finding D-1 in `state/consults/gates/2026-12-13-shell-migration-milestone-5-pr-b-round-narrow-read-reviewer.md`:
+
+````text
+§7 at 7639ca19, by §7's command with <base> e2777980: 1,257. App.lateResult.test.tsx 2 and StudioLayout.words.test.tsx 1, paths of the piece under ADV-2026-12-13-10 items 3 and 4, have no ceiling: class 8 against 0, as Amendment 20 item 3 reads Amendment 15 item 5's files. Amendment 16 item 3's three files at 69, C-U2c's 8 and D-4's 2 among them, are read under Amendment 17 D-2, against 1,950: not class 8.
+````
+
+2. **D-3:** the filing note of `state/consults/gates/2026-12-13-shell-migration-milestone-5-pr-b-prebuild-and-e2e-mutations-tester-report.md` carries the narrow read's suggested words. ADV-2026-12-13-12 item 8 is answered by the series' report (item 6 below).
+3. **ADV-2026-12-13-12 item 7:** J-E1's click catch keeps its FAIL branch with no recorded mutation, as Amendment 52 declares. The series recorded no FAIL of `jobs`.
+4. **ADV-2026-12-13-14 item 4:** Amendment 52's item 13 (b) and the last bullet of its item 15 on `KNOWN-LIMITATIONS.md` are read with that item.
+5. **The head and its CI.** PR 409's head is 36ab9aed12bf526c1aaebdef6a38f0e72cf6b523: 7639ca19 and the D-2 words commit, which changes one line of `frontends/shell/e2e/jobs.mjs`. Each run below is at that head and concluded success, so ADV-2026-12-13-10 item 8 has no red to record:
+   - 49104764707, Product CI — shell, on the pull request;
+   - 49103701130, Product CI — shell, on the publish;
+   - 49104764696, DCO sign-off;
+   - 49104764730, Exposure scan;
+   - 49104764749, Ported notices, on the pull request;
+   - 49103701210, Ported notices, on the publish;
+   - The prebuild and the six e2e mutation runs (ADV-2026-12-13-16 items 2 to 4) ran at 7639ca19: `state/consults/gates/2026-12-13-shell-migration-milestone-5-pr-b-prebuild-and-e2e-mutations-tester-report.md`.
+6. **The series, one report in two parts** (ADV-2026-12-13-17 item 2):
+   - Part one, by the first tester: suites 1 to 5 green: `state/consults/gates/2026-12-13-shell-migration-milestone-5-pr-b-e2e-series-at-36ab9aed-tester-report.md`. Its start of suite 6 is a harness VOID (ADV-2026-12-13-17 item 1).
+   - Part two, by the second tester: suites 6 to 31, 24 of 24 green, the debug and residency-harness instruments exit 0: `state/consults/gates/2026-12-13-shell-migration-milestone-5-pr-b-e2e-series-at-36ab9aed-part-two-tester-report.md`.
+   - The ties: the head, the release exe at sha256 06d4c18a24e194cf1ff922935ad1b7f0c7a31b02b93470a0c1b8f20ab7cb18c1, and `tauri.measure.conf.json` at 2bf555393821945dc6ecd4b3c603bfbbab4a24131cd7436551df7ef1955f8970 are in both parts. `tauri.e2e.conf.json` is at 71f983bb5c50758ced7a233b2532ff98c426a55a9f506e933ca5d51300a73094 at part two's start and end.
+   - The Console while Jobs was shown (ADV-2026-12-13-12 item 8): part two's section of that name. No E-3 FAIL, so no finding.
+7. **The stops** (ADV-2026-12-13-18): part one's kill script, its three kill logs and the parent-chain check are filed in part one's report. Part two's 15 stops are listed in its report, each by id with its tree and kill file, and checked by the custodian's script as its filing note says.
+8. **The records:** the narrow read at 7639ca19, gate-log row 1106, filed at 15926def; the six reports of 2026-12-13 at 2436b078; ADV-2026-12-13-17 and ADV-2026-12-13-18 at 3b96d4bf; part two with this amendment. The departures: the round worker's stray folder in the main checkout (ADV-2026-12-13-16 item 5, ledger 1213x); part two's departure 1.
+9. **The paths check** (ADV-2026-12-12-25 item 8): the branch's 21 paths against main's 31 since the merge base e2777980: none shared.
+10. **Next:** the merge request to the advisor.
+
+Read the last amendment first.
