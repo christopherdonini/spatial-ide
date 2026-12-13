@@ -531,7 +531,7 @@ describe("App: conditions, the strip and the Problems tab (milestone 5 PR A), on
     });
     await flush();
     expect(mocks.saves.map((entry) => entry.folder)).toEqual([null]);
-    expect(h.strip()!.firstElementChild!.textContent, "the save's first line is the top").toBe(SAVED_NOTICE);
+    expect(h.strip()!.firstElementChild!.textContent?.slice(0, SAVED_NOTICE.length + 2), "the save's first line is the top").toBe(`${SAVED_NOTICE} (`);
     expect(h.qa(".attention-strip .reopen-notice")).toHaveLength(0);
     expect(h.stripOthers()?.textContent).toBe(moreInProblemsText(1));
     h.click(h.stripOthers());
