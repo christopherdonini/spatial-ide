@@ -646,3 +646,53 @@ Read the last amendment first.
 3. **After their word,** the order of ADV-2026-11-29-16 runs; read it there.
 
 Read the last amendment first.
+
+## Amendment 22 — 2026-12-13 — the custodian's: class 9, declared before its code: the one read of the off line from a measure build, with its app-chord step; KE-2, a correction of E-1; KE-1 declared; ADR-037's numbers on main
+
+*Class 9 on §3, §4, §7 and §10, declared before any code of it (§7; §9 item 8). The words are the architect's draft as the advisor rules them; none is the human's. Rulings are cited by id and item; where this amendment summarises one, the ruling's bytes govern. Every line number below is at bed1709a720b611903a833a60728b52905778d05, an unmerged commit, named in words with no hash. Nothing above is edited.*
+
+1. **The read of the off line** (ADV-2026-11-29-16 item 6; ADV-2026-12-06-09 item 4; ADV-2026-12-06-12 item 6).
+   - **The scope it adds.** One new operator-run script, `frontends/shell/e2e/webview-chrome-off.mjs`, and its own entry in `frontends/shell/e2e/README.md` beside E-1's. Both are added to §7's Scope. The piece then touches 10 files, at the ceiling of Amendment 8 item 3. No product file changes.
+   - **What the script does.** It takes its launch second, the current time in whole seconds, before it calls `attachOrLaunchExe` (`frontends/shell/e2e/lib.mjs`, lines 254 to 303 at bed1709a) on the exe it is given as `--measure-build <path>`. It refuses an app already on the CDP port, as `frontends/shell/e2e/recentre-crossing.mjs` lines 62 to 67 at bed1709a do. It waits for `.app-header` (`frontends/shell/src/layout/StudioLayout.tsx` line 348 at bed1709a). Then:
+     - O-1: it takes the newest `session-*.log` in the session-log folder, and fails unless the stamp in its name is at or after the launch second (item 2's rule);
+     - O-2: exactly one line there holds `webview-chrome`, it is written at `info`, and its text is the one fixed string `webview-chrome context_menus=off accelerator_keys=off`. There is no wait or retry, on the same basis as E-1's (`frontends/shell/e2e/source-watch-idle.mjs` line 346 at bed1709a);
+     - O-3, the app chord: with the focus on `#region-map` (`StudioLayout.tsx` line 385 at bed1709a), it sends Control+KeyK by `page.keyboard.press`. It asserts that the command bar's input, `.command-input` (`frontends/shell/src/command/CommandBar.tsx` line 197 at bed1709a), then holds the focus.
+     - It stops the app it launched.
+   - **Mutations.** Each is a patch file outside the repository, applied alone, run, recorded by name with its commit, and reverted (§4). A `verify-mutation` run is recorded as a run, never as an observation. The second measure build is made in a hold with D: above its floor, and no mutated build is kept.
+     - M-OFF: `frontends/shell/src-tauri/src/lib.rs` line 616 at bed1709a, `webview_chrome::chrome_for(cfg!(debug_assertions))` becomes `webview_chrome::chrome_for(true)`. This needs a second measure build. Predicted: O-2 fails, with the line reading `webview-chrome context_menus=on accelerator_keys=on`; O-1 passes. O-3 is predicted to pass as at the head, and the report records that O-3 cannot tell the settings apart.
+     - M-STAMP: the script's launch-second comparison is inverted. Predicted: O-1 fails on the run's own log.
+     - M-CHORD: the script sends Control+KeyQ, which is no chord of the app (`frontends/shell/src/layout/actionRegistry.ts` lines 72 to 90 at bed1709a). Predicted: O-3 fails, with the focus still on `#region-map`.
+   - **Where the session log is written.** `setup()` opens it in `app_log_dir()`, with the `temp_dir` fallback only if that call fails (`lib.rs` lines 390 to 399 at bed1709a). No environment variable moves it: `lib.rs` reads only `SPATIAL_E2E_CDP_PORT` (line 597 at bed1709a), and `SPATIAL_IDE_AUDIT_LOG` is the audit log's. The folder resolves through the known-folder call for the local application data folder and the identifier `dev.spatialide.shell`. The measure overlay does not change that identifier. So the run writes into the installed app's own log folder. It is made only while the human's app is closed, and never while they sit a part. The tester lists the folder before and after each launch and names each run's log by its stamp. There are four launches (the head, M-OFF, M-STAMP, M-CHORD), so four logs are left there. Before each launch the tester lists the running processes by the app's exe name, launches only when none runs, and stops none. The script reads a log's name before it opens the log, and opens no log whose stamp is before its launch second. Nobody removes a log from that folder.
+   - **What the read does not give, and the script's header, its README entry and its report say so** (ADV-2026-11-29-16 item 6, second bullet; ADV-2026-12-06-12 item 6):
+     - what any key or a right-click does;
+     - the first-document question. O-3's press lands on the first document;
+     - anything of the installed build itself. The measure build carries the CDP port and the instrumented page, is built `--no-bundle` and is not installed;
+     - that a key sent through the harness passes the same handling as a key pressed by hand. The repository's own record is `frontends/shell/e2e/command-bar.mjs` lines 10 and 11 at bed1709a.
+     The human's press stays owed (§0 item 2).
+   - **Where it runs** (ADV-2026-11-29-16 item 6, last bullet). It runs with E-1's series, at the piece's final head, at the end of the port's order. It uses CDP port 9223 (`lib.mjs` line 33 at bed1709a) and no dev server, and no other suite runs beside it on that port. The measure build is made by `npm run build:measure` on the keys' own target, in a hold, with D: above its floor.
+   - **Posture** (ADV-2026-12-05-34 item 8): each gate gives its three sentences for this code. A "changes" or a "cannot say" goes to the human.
+   - **A ruled text this read makes untrue.** In ADV-2026-12-05-34's fence for ADR-037, item 6, fifth bullet, "The one automated proof from the real shape" stops being true once the read lands. Its new text is ruled in ADV-2026-12-13-15 item 3, with FB-1.
+
+2. **KE-2, a correction of E-1** (ADV-2026-12-06-12 item 5).
+   - **Untrue until it lands:** the words "since launch" in §3 and in §4's E-1 row, and the step's own words (`frontends/shell/e2e/source-watch-idle.mjs` lines 348 and 356 at bed1709a). The step (lines 350 to 364 at bed1709a) takes the newest `session-*.log` by modification time (lines 131 to 155 at bed1709a), with no bound on its stamp. Its only guard is `launched` (line 351 at bed1709a).
+   - **The correction.** The suite takes its launch second before `attachOrLaunch()` (line 302 at bed1709a). The step fails unless the stamp in the chosen log's name is at or after that second. The name is `session-<seconds>.log`, from `frontends/shell/src-tauri/src/state.rs` lines 43 to 47 at bed1709a. Once the correction lands, "since launch" in §3, §4 and the step is read as "in a log opened at or after the suite's launch". §3's "as `source-watch-idle.mjs` already does" stays untrue of `newestSessionLog`, which has no launch filter. The step reads the chosen log's name before it opens the log, and opens no log whose stamp is before that second.
+   - **Residual, declared.** A log that another process opens in the same folder after the launch is not told apart from this run's. The run rules cover it (the human's app closed, the folder listed before and after); the step does not.
+   - **Words.** Old, verbatim, line 348 at bed1709a:
+     `    // step fails with no line. The run must have launched the app, or "since launch" has no meaning.`
+     New, two lines:
+     `    // step fails with no line. The run must have launched the app, and the log must be stamped at or after the`
+     `    // second the suite took before that launch, or "since launch" has no meaning.`
+     Old, verbatim, a sub-line span of `frontends/shell/e2e/README.md` line 912 at bed1709a:
+     `asserts `launched: true`, and reads the newest `session-*.log` in the folder `newestSessionLog` resolves.`
+     New:
+     `asserts `launched: true`, reads the newest `session-*.log` in the folder `newestSessionLog` resolves, and fails unless the stamp in that file's name is at or after the second the suite took before its launch; a log another process opens there after the launch is not told apart.`
+     The text of line 356 is unchanged, because it is true once the correction lands.
+   - **M-KE2:** the step's new comparison is inverted. Predicted: E-1 fails at the head on the run's own log. It is observed with E-1's series.
+
+3. **KE-1, declared** (ADV-2026-12-06-12 item 6). Until the read of item 1 has run, no automated test fails if a build without `debug_assertions` keeps both settings on. KE-1 closes with that read and with M-OFF's observed failure. It does not close for CI: the read is operator-run, and no CI job runs it. The step with the app chord stays (O-3), and its report says that a key sent through the harness is not shown to pass the same handling as a key pressed by hand.
+
+4. **The number** (ADV-2026-12-13-13 item 3, last bullet): on main, this piece's ADR-037 amendment is Amendment 2, and the pending one is Amendment 3 (the same item, its first and fourth bullets). This form, its gates' reports, PLAN and the earlier rulings keep the old numbers (the same item, its fifth bullet).
+
+5. **Class 8 at the count.** Item 1's script and entry, and item 2's lines, take the piece further past §7's 330. The worker counts by §7's command at its head, and the closing amendment records the count. §7 is not edited.
+
+Read the last amendment first.
