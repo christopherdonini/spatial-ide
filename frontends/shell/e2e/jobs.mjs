@@ -8,7 +8,7 @@
 // `--slow <path>` and `--fixture <path>` name others. Neither is written. The app's store is a scratch LOCALAPPDATA. The arm is the shipped one: `getResidencyArm()` is read back as
 // "candidate" before the first `openPath`, and `setResidencyArm` is never called. The words are read by name from `src/jobs/jobs.ts`, never typed here.
 //
-// Before J-E1, and again before J-E2, a check that Activity lists the Jobs tab (FAIL, and the run ends with exit 1, when it does not; VOID when Activity does not open).
+// In J-E1 after its Apply, and in J-E2 after its export starts, before any other check of that test: a check that Activity lists the Jobs tab (FAIL, and the run ends with exit 1, when it does not; VOID when Activity does not open).
 //   J-E1  open the slow fixture, wait for the first look's settle, and apply the slow predicate through the Filter panel as `filter-panel.mjs`'s FIND' does (Amendment 4's N-2, in place of
 //         the pan of H6, which this run neither confirms nor refutes): on the reading where `button.filter-cancel` first stands (VOID if it never does), the Jobs scan row shows S-8 and its
 //         Cancel; click Cancel in Jobs (a click that fails is a FAIL while `button.filter-cancel` still stands and a VOID when it is gone; that FAIL branch is unmutated: it has no recorded
