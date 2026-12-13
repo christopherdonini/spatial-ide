@@ -1,0 +1,44 @@
+Merge check: PR #368 at fe0bfeed171815437cdf604fdc140b5bb767a9f5
+Verdict: MERGE
+
+The advisor's merge check under the human's delegation of 2026-11-13. The piece is `shell-scale-display`: for a dataset whose CRS names the metre on both axes, the status bar shows a bar and the length it spans on the map at the current zoom, in the CRS's own metres; for any other unit it says that there is no scale bar. The authority is the human's message of 2026-11-23, item 3 (d). Checked on 2026-12-13, from 06:57Z to 07:02Z.
+
+What I read whole: the form's sections 0 to 9 and its Amendments 7 to 21; both run parts of the build gate; the reviewer's narrow read of the main-in; the tester's report of the run of ADV-2026-12-06-12 item 15; the tester's report of the series; the main-in worker's two hand-backs; the custodian's resolution, check and strings outputs; the pull request's body; the two ledger entries and the PLAN node of the Windows finding; my rulings ADV-2026-11-27-21, -28 and -29. The two read parts of the build gate I read whole on 2026-11-27, for ADV-2026-11-27-29. Of the confirming read of 2026-12-06 I read the first lines and the headings again; I read it to the end of its findings for ADV-2026-12-06-12. By git at the head I read the piece's hunks in `App.tsx`, `regionParts.tsx`, `contributions.ts` and `WorkingCanvas.tsx`, and the code lines of `scaleBar.ts`. Not read: the form's Amendments 1 to 6, which are the form gate's rounds; the logs of the runs.
+
+1. The pull request. It is the custodian's own, from the branch `cut/shell-scale-display` of this repository, based on main, out of draft, CLEAN and MERGEABLE by gh.
+
+2. The head. Both run parts of the build gate read 56897cb4. After it the branch holds, in this order:
+   - 49e424d5, the merge of main at 8e5dbb73, with the two resolutions of ADV-2026-12-13-07;
+   - e0c1f5ea, two lines in which the scale's walkthrough Part is named AJ (the same ruling, item 3);
+   - fe0bfeed, one line added to the empty slots of `StudioLayout.words.test.tsx`, a file main gained after the branch was cut (ADV-2026-12-13-08).
+   The reviewer's narrow read at fe0bfeed covers all three, PASS WITH NOTES (gate-log row 1105).
+   By my own script, for each of the fourteen paths the piece had at 56897cb4: the lines the head adds to and removes from main's file are the lines 56897cb4 added to and removed from its base 530d7b0e, with the letter AI changed to AJ in the walkthrough, in one line of `scaleBar.ts` and in one line of the suites' README, and with nothing else changed. The fifteenth path differs from main's by the one added line.
+
+3. The gates.
+   - The form gate: the architect's three attempts ended FAIL (rows 864, 872, 877). The third gave its own replacement words; they were carried byte for byte and the form counts as passed by ADV-2026-11-23-24, with no fourth attempt and with row 877 left as it is (Amendments 6 and 7).
+   - The build gate, in two parts each: the read parts at cbea7d4e gave no verdict, and their findings were ruled in ADV-2026-11-27-29 and made in 56897cb4. The run parts at 56897cb4 ended PASS WITH NOTES for the architect and for the reviewer (rows 941 and 942). The reviewer's one finding, the pull request's body, is made. The architect's one note changes no code: the recorded device pixel ratio of 1 may be the ratio the suite's own viewport calls set, and no record calls it the display's scaling.
+   - The narrow read's one finding, D1, is recorded in Amendment 21 item 3, as ADV-2026-12-13-09 item 5 has it.
+   - The run of ADV-2026-12-06-12 item 15, at fe0bfeed, with corpus file 8: at 1024 by 640, 1280 by 800 and 1366 by 768 the scale's line lies inside the status bar's content box, and the bar's scroll height equals its height. The busier case, a dataset in degrees that raises the other status items, was not run: no fixture exists for it. It stays declared as not run, and row AJ3 is the human's own look at the bar.
+   - The one series, at fe0bfeed: 28 of 28 suites exit 0, E-SCALE in the layout suite among them with its eight rows as the form predicts; both instruments exit 0; the tree held at every boundary.
+   - The main-in worker's runs at fe0bfeed: the cite check, `npm run verify` with 138 files and 1741 tests passed, and the shell's build, each exit 0.
+
+4. Rulings and wording. Nothing on the piece waits for a ruling.
+   - By my own script against the fences of ADV-2026-11-27-28 and ADV-2026-11-27-29, at the head: the four strings S-1 to S-4 stand once each in `scaleBar.ts`, with no draft mark; KNOWN-LIMITATIONS item 80, its title and paragraph, equals the fence byte for byte, and the item's block equals the one at 56897cb4; the Part below its heading equals the fence with the one span of row AI1 that the later ruling replaces and with AJ for AI, byte for byte, and the walkthrough ends with it; each of the eleven replaced texts of ADV-2026-11-27-29 stands nowhere, and each new text and each of the three added lines stands once.
+   - The piece changes no string of the strings table of ADV-2026-12-06-40 item 4, and no line that holds one: the reviewer's narrow read says so from its own search, and so does the custodian's. So nothing goes to the human under their approved ADV-2026-12-06-14 item 6.
+   - ADV-2026-11-27-21, -28, -29, ADV-2026-12-06-12 and ADV-2026-12-13-06 to -09 are filed on main with my bytes.
+   - No message of the human's holds the piece. The newest two are their approvals of 2026-12-13.
+
+5. Files. Fifteen paths: `KNOWN-LIMITATIONS.md`; the walkthrough; the suites' README and `layout.mjs`; and eleven files under the shell's `src`. Thirteen are the form's list. `e2e-test-surface.ts` joined for one comment, recorded as classes 9 and 8 in Amendment 17 before its code. `StudioLayout.words.test.tsx` joined at the main-in, recorded in Amendment 21 item 4. No dependency, lockfile, CI workflow, licence or mod file. By the reviewer's count the form's counted files hold 496 changed lines of a declared 760.
+
+6. The piece does what was ruled. A bar is shown only for the unit metre; the zoom is read only while the view-box store holds a box, so a length is never shown with another dataset's unit; the item subscribes in a child, and a pan renders nothing in the app's root; outside 0.001 to 50,000,000 metres no bar is shown. The only edit under `canvas/` is one comment. Declared and not shown: a distance on the ground; the bar's length at a display scaling other than 100%, which row AJ5 leaves to the human; the busier status bar.
+
+7. CI and main. By `gh pr checks`: 14 checks, all pass. The merge base with main is 8e5dbb73; none of the piece's fifteen paths is among the paths main changed since.
+   - In run 49059192556 the Windows job failed in attempt 1 on one engine test, `dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled`. The piece changes no path under `engine/`. By ADV-2026-12-13-09 it was recorded as a finding under the human's rule of 2026-11-22 before anything else, in the ledger at 1213k and with the PLAN node `identity-scan-execute-window-cancel-test-failed-on-windows`, which stays open. The one rerun allowed, attempt 2, ended in success, and is recorded at 1213m. Both attempts are named in Amendment 21 and in the pull request's body, the red one first. No test was changed, and no retry, sleep, timeout or skip was added.
+
+Security posture (the human's ADV-2026-11-26-21 item 4). Both run parts of the build gate, and the reviewer's narrow read at the head, say in so many words for (a) what `docs/09` covers, (b) how the data plane admits a consumer (ADR-019, ADR-020) and (c) what the page may call, that the piece changes nothing.
+
+The order. By ADV-2026-11-27-21 item 6 the piece merges never before the heads its base holds, and its place among the later pieces is ruled here. The heads its base holds are on main: 639a96cc, d6c2daf6 and 7fa66a68. It was built on 2026-11-27 on none of the branches still open, and none of them is in its base; it is the oldest of the held pieces, and ADV-2026-12-13-06 item 5 gives the free places to them oldest first. So it merges now. PR 373, the second part of milestone 5 and the reload keys change files this piece changes; each takes main in at its turn, with the reviewer's narrow read of that merge.
+
+Not in v0.2: the piece is on main alone (Amendment 8 item 8). The four strings, item 80 and the Part are the advisor's words, not the human's; row AJ4 is where the human sees the strings, at a sitting on a build of main.
+
+Read again at 2026-12-13T07:03Z, before the merge: the head is still fe0bfeed171815437cdf604fdc140b5bb767a9f5, out of draft, CLEAN, 14 checks pass; main is at 028f442d, where its push runs have ended in success, as did all seven runs at 8e5dbb73, the last merge to main; none of the piece's fifteen paths is among the paths main changed since the merge base; no directive filed since holds the piece.

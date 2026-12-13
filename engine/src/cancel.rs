@@ -55,6 +55,48 @@ struct Inner {
     /// Set for exactly the duration of one `execute_guarded` closure. Read by the re-interrupter
     /// thread and by the `is_executing` instrument accessor.
     in_execute: AtomicBool,
+    /// Held while `cancel_inner` decides who cancels first, stamps the request and publishes the
+    /// flag. Every writer of `cancelled` holds it, so one call per token sees the flag unset.
+    transition: Mutex<()>,
+    /// The test build's seams in `cancel_inner` (form §2.3). Absent from the shipped build.
+    #[cfg(test)]
+    seams: Seams,
+}
+
+/// One point in `cancel_inner` where a test can hold, observe or panic. Test build only.
+#[cfg(test)]
+#[derive(Clone, Copy)]
+pub(crate) enum Seam {
+    /// `transition.try_lock()` fails before the call takes the lock.
+    OnContended,
+    /// In the stamping step, whether or not the call stamps, before the mark.
+    BeforeStamp,
+    /// Right after the mark.
+    OnStamp,
+    /// Right after the flag is published.
+    AfterPublish,
+}
+
+/// A seam's action. It runs on the first call that reaches its seam and passes every later call.
+#[cfg(test)]
+#[derive(Default)]
+struct Seams {
+    on_contended: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+    before_stamp: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+    on_stamp: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+    after_publish: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+    /// How many times this token's own stamp decision reached the mark.
+    stamps: std::sync::atomic::AtomicUsize,
+}
+
+/// Publishes `Inner::cancelled` when dropped, so an unwind out of the request's stamp cannot leave
+/// the token uncancelled.
+struct PublishOnDrop<'a>(&'a AtomicBool);
+
+impl Drop for PublishOnDrop<'_> {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::SeqCst);
+    }
 }
 
 /// Clears `Inner::in_execute` when dropped, so an unwind out of the guarded closure cannot leave the
@@ -100,11 +142,14 @@ impl CancelToken {
     /// Request cancellation. Sets the flag **before** interrupting, so any thread that observes the
     /// interrupt's error can already tell why it happened.
     ///
-    /// Stamps [`trace::CANCELLATION_REQUESTED`](crate::trace::CANCELLATION_REQUESTED) — the **first
-    /// of the three cancellation instants**, and the only one the canceller itself can stamp. The
-    /// other two belong to whoever owns the operation: `cancel_observed` (the worker stopped
-    /// advancing — what `docs/08` budgets) and `cancel_acknowledged` (the operation quiescent).
-    /// A latency quoted without naming which pair of instants it spans is not a latency.
+    /// Stamps [`trace::CANCELLATION_REQUESTED`](crate::trace::CANCELLATION_REQUESTED), when a trace
+    /// is running, at most once per token, under the token's `transition` lock and **before the
+    /// flag is published**, so the stamp happens before every load of the flag that finds it set.
+    /// It is the **first of the three cancellation instants**, and the only one the canceller
+    /// itself can stamp. The other two belong to whoever owns the operation: `cancel_observed` (the
+    /// worker stopped advancing — what `docs/08` budgets) and `cancel_acknowledged` (the operation
+    /// quiescent). A latency quoted without naming which pair of instants it spans is not a
+    /// latency.
     pub fn cancel(&self) {
         self.cancel_inner(true);
     }
@@ -126,14 +171,47 @@ impl CancelToken {
         self.cancel_inner(false);
     }
 
-    /// **Stamps at most once, on the false→true transition.** A token cancelled twice is one
-    /// cancellation request; two stamps would give a summarizer two candidate origins for the same
-    /// interval, and `Trace::first` would pick whichever was pushed first rather than the earliest.
+    /// **Stamps at most once, on the false→true transition, under `transition` and before the flag
+    /// is published.** A token cancelled twice is one cancellation request; two stamps would give a
+    /// summarizer two candidate origins for the same interval, and `Trace::first` would pick
+    /// whichever was pushed first rather than the earliest. A caller that finds the flag already set
+    /// stamps nothing and returns once the winner has published, so `is_cancelled()` is true when
+    /// any `cancel()` returns.
     fn cancel_inner(&self, stamp: bool) {
-        let already = self.inner.cancelled.swap(true, Ordering::SeqCst);
-        if stamp && !already {
-            crate::trace::mark(crate::trace::CANCELLATION_REQUESTED, 0, 0);
+        #[cfg(test)]
+        if matches!(
+            self.inner.transition.try_lock(),
+            Err(std::sync::TryLockError::WouldBlock)
+        ) {
+            self.fire(Seam::OnContended);
         }
+        let first = {
+            let _transition = self
+                .inner
+                .transition
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            if self.inner.cancelled.load(Ordering::SeqCst) {
+                false
+            } else {
+                // Publishes when dropped, an unwind out of the stamp included.
+                let publish = PublishOnDrop(&self.inner.cancelled);
+                #[cfg(test)]
+                self.fire(Seam::BeforeStamp);
+                if stamp {
+                    crate::trace::mark(crate::trace::CANCELLATION_REQUESTED, 0, 0);
+                    #[cfg(test)]
+                    {
+                        self.inner.seams.stamps.fetch_add(1, Ordering::SeqCst);
+                        self.fire(Seam::OnStamp);
+                    }
+                }
+                drop(publish);
+                #[cfg(test)]
+                self.fire(Seam::AfterPublish);
+                true
+            }
+        };
         if let Some(h) = self
             .inner
             .interrupt
@@ -149,7 +227,7 @@ impl CancelToken {
         // header) — if that happens, nothing raised here reaches the query, so this thread keeps
         // re-raising on a timer for as long as `execute_guarded`'s closure is still running and a
         // connection is still bound, and stops the moment either is no longer true.
-        if !already && self.inner.in_execute.load(Ordering::SeqCst) {
+        if first && self.inner.in_execute.load(Ordering::SeqCst) {
             let inner = Arc::clone(&self.inner);
             // `Builder::spawn`, not `thread::spawn`: this runs from `BatchStream`'s `Drop` too, and
             // `thread::spawn` panics when the OS refuses a thread. A refusal is discarded: stopping
@@ -178,6 +256,46 @@ impl CancelToken {
 
     pub fn is_cancelled(&self) -> bool {
         self.inner.cancelled.load(Ordering::SeqCst)
+    }
+
+    /// Test build only: set this token's action for one seam of `cancel_inner`.
+    #[cfg(test)]
+    pub(crate) fn set_seam(&self, seam: Seam, action: impl FnOnce() + Send + 'static) {
+        *self
+            .seam_slot(seam)
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = Some(Box::new(action));
+    }
+
+    /// Test build only: how many times this token's own stamp decision reached the mark.
+    #[cfg(test)]
+    pub(crate) fn stamp_count(&self) -> usize {
+        self.inner.seams.stamps.load(Ordering::SeqCst)
+    }
+
+    #[cfg(test)]
+    fn seam_slot(&self, seam: Seam) -> &Mutex<Option<Box<dyn FnOnce() + Send>>> {
+        let s = &self.inner.seams;
+        match seam {
+            Seam::OnContended => &s.on_contended,
+            Seam::BeforeStamp => &s.before_stamp,
+            Seam::OnStamp => &s.on_stamp,
+            Seam::AfterPublish => &s.after_publish,
+        }
+    }
+
+    /// Test build only. Takes the action out before it runs, so it runs once and never under the
+    /// slot's own mutex.
+    #[cfg(test)]
+    fn fire(&self, seam: Seam) {
+        let action = self
+            .seam_slot(seam)
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take();
+        if let Some(action) = action {
+            action();
+        }
     }
 
     /// Run `f` — the call that actually executes a prepared statement — inside the window a bare
@@ -373,6 +491,31 @@ mod tests {
         assert!(clone.is_cancelled(), "clones share one state");
     }
 
+    /// The in-flight cancel, on the guarded path every product caller takes. The statement is
+    /// prepared before any canceller exists, and the canceller cancels only once the guarded closure
+    /// that runs the query has signalled that it began, so no cancel can reach prepare or the guard's
+    /// step 2, and no sleep orders the two threads.
+    ///
+    /// Mutations this test is held against, each applied once, run and reverted, as observed:
+    /// - M1: `t.cancel()` just before `execute_guarded`. Red at the join: the guard returned
+    ///   `Cancelled` without running the closure, the unrun closure was dropped with its sender,
+    ///   and `await_signal` panicked at once, well inside `TEST_LIVENESS_DEADLINE`.
+    /// - M2: the closure signals only after `query_arrow` returns. Red at its first assertion, the
+    ///   `INTERRUPT` predicate, after the full scan (one module run, 55.83 s); the rest green.
+    /// - M3: the re-interrupter's spawn in `cancel_inner` deleted. This test stayed green; it turns
+    ///   red only when its one interrupt lands before DuckDB's clear at execution's start, which no
+    ///   run can force. `a_cancel_landing_before_execution_begins_is_re_raised_once_it_has` turned
+    ///   red at its `fired` assertion once its watchdog ended the query;
+    ///   `the_re_interrupter_exits_when_the_execute_window_closes` now ends by its own watchdog and
+    ///   is red at its `fired` assertion, so M3 runs as a module: 15 green, 2 red, 60.11 s.
+    /// - M4: `cancel_inner`'s first interrupt deleted. The first interrupt is pinned by
+    ///   `a_cancel_outside_the_execute_window_is_reached_by_the_first_interrupt_alone`,
+    ///   which is red under M4; this test and the other 15 stayed green: the re-interrupter ends
+    ///   its query.
+    /// - M5: the closure calls `query_begun()` and returns
+    ///   `Err(duckdb::Error::QueryReturnedNoRows)` without running the query. Red at the first
+    ///   assertion, whatever the cancel's timing; the earlier any-`Err` predicate passes it. The
+    ///   other 16 tests stayed green.
     #[test]
     fn an_in_flight_query_is_interrupted_not_merely_flagged() {
         // The case ADR-004 amendment 2 disqualified a transport over: work that keeps running after
@@ -381,28 +524,105 @@ mod tests {
         let conn = duckdb::Connection::open_in_memory().unwrap();
         let t = CancelToken::new();
         t.attach(conn.interrupt_handle()).unwrap();
+        let mut stmt = conn
+            .prepare("SELECT count(*) FROM range(0, 4000000000) t(i) WHERE i % 7 = 0")
+            .unwrap();
 
+        let (query_begun, begun_rx) = signal();
         let canceller = {
             let t = t.clone();
             std::thread::spawn(move || {
-                std::thread::sleep(std::time::Duration::from_millis(120));
+                await_signal(&begun_rx, "the guarded closure to begin the query");
                 t.cancel();
             })
         };
 
         let start = std::time::Instant::now();
-        let mut stmt = conn
-            .prepare("SELECT count(*) FROM range(0, 4000000000) t(i) WHERE i % 7 = 0")
-            .unwrap();
-        let outcome = stmt.query_arrow([]);
+        let outcome = t.execute_guarded(|| {
+            query_begun();
+            stmt.query_arrow([])
+        });
         let elapsed = start.elapsed();
         canceller.join().unwrap();
 
-        assert!(outcome.is_err(), "an interrupt must fail the running query");
+        assert!(
+            matches!(&outcome, Guarded::Err(e) if e.to_string().contains("INTERRUPT")),
+            "an interrupt must fail the running query"
+        );
         assert!(
             elapsed < std::time::Duration::from_secs(10),
             "the query must stop when interrupted, not run to completion (took {elapsed:?})"
         );
+    }
+
+    /// The cancel's first interrupt, alone: a cancel after `execute_guarded` has returned, as one
+    /// lands in `stream::produce`'s fetch loop. `in_execute` is false, so no re-interrupter is
+    /// spawned, and `attach` raised nothing. One thread, no clock and no sleep: the stream opens
+    /// inside the guard and is shown live, the cancel leaves the strong count unchanged, and one of
+    /// at most 1024 fetches must then fail with DuckDB's "Interrupted". The bound absorbs chunks
+    /// DuckDB had already buffered; the fetch count is printed and never asserted.
+    ///
+    /// What this test does not pin, by reading only: a cancel that lands while a fetch is already
+    /// in flight is reached by the same flag, through DuckDB's per-chunk check (the reviewer's
+    /// diagnosis of 2026-12-03, item 2); a cancel inside the execute window without the first
+    /// interrupt is still ended by the re-interrupter, from its first turn, a latency difference
+    /// only; and an OS that refuses the re-interrupter's thread leaves the first interrupt alone
+    /// inside the window, which no test can force without a hook in the product.
+    ///
+    /// Mutations, each applied once, run as the module and reverted:
+    /// - M4: `cancel_inner`'s first interrupt deleted. Red at its drain bound by name, all 1024
+    ///   fetches returning `Some`; the module's other 16 tests stayed green.
+    /// - M3: the re-interrupter's spawn deleted. Green: this test never needs the re-interrupter.
+    #[test]
+    fn a_cancel_outside_the_execute_window_is_reached_by_the_first_interrupt_alone() {
+        use std::panic::{catch_unwind, AssertUnwindSafe};
+        let conn = duckdb::Connection::open_in_memory().unwrap();
+        let t = CancelToken::new();
+        t.attach(conn.interrupt_handle()).unwrap();
+        let mut stmt = conn
+            .prepare("SELECT i FROM range(0, 4000000000) t(i)")
+            .unwrap();
+        let mut arrow = match t.execute_guarded(|| stmt.stream_arrow([])) {
+            Guarded::Ok(arrow) => arrow,
+            Guarded::Err(e) => panic!("the stream must open: {e}"),
+            Guarded::Cancelled => panic!("the stream must open, not be cancelled"),
+        };
+        assert!(
+            matches!(catch_unwind(AssertUnwindSafe(|| arrow.next())), Ok(Some(_))),
+            "the stream must be live before the cancel"
+        );
+
+        let holders = Arc::strong_count(&t.inner);
+        t.cancel();
+        assert_eq!(
+            Arc::strong_count(&t.inner),
+            holders,
+            "a cancel outside the window must spawn no re-interrupter"
+        );
+
+        for fetches in 1..=1024 {
+            match catch_unwind(AssertUnwindSafe(|| arrow.next())) {
+                Ok(Some(_)) => {}
+                Ok(None) => panic!("the stream ended at fetch {fetches} with none failed"),
+                Err(payload) => {
+                    let detail = payload
+                        .downcast_ref::<&str>()
+                        .map(|s| (*s).to_string())
+                        .or_else(|| payload.downcast_ref::<String>().cloned())
+                        .unwrap_or_else(|| "no panic message".to_string());
+                    assert!(
+                        detail.contains("Interrupted"),
+                        "fetch {fetches} failed, but not with DuckDB's interrupt: {detail}"
+                    );
+                    println!(
+                        "a_cancel_outside_the_execute_window_is_reached_by_the_first_interrupt_alone: \
+                         fetch {fetches} failed with the interrupt"
+                    );
+                    return;
+                }
+            }
+        }
+        panic!("no fetch of 1024 failed after the cancel: the first interrupt reached nothing");
     }
 
     #[test]
@@ -479,6 +699,9 @@ mod tests {
         );
     }
 
+    /// Ends by a deadline: a watchdog on a second handle interrupts the query after
+    /// `TEST_LIVENESS_DEADLINE`, and the test then fails at `fired` by name. M3 (the
+    /// re-interrupter's spawn in `cancel_inner` deleted): red at `fired`, in a 60.11 s module run.
     #[test]
     fn the_re_interrupter_exits_when_the_execute_window_closes() {
         // T3 (F2 then F1): once the guard has returned, the thread `cancel_inner` spawned must
@@ -493,12 +716,34 @@ mod tests {
             .prepare("SELECT count(*) FROM range(0, 9223372036854775807) t(i) WHERE i % 7 = 0")
             .unwrap();
 
+        // The deadline, as `held()` waits: it fires only on a timeout and exits on a send or when
+        // the sender is dropped, so a green run leaves no thread waiting.
+        let (done_tx, done_rx) = channel::<()>();
+        let fired = Arc::new(AtomicBool::new(false));
+        let watchdog = {
+            let handle = conn.interrupt_handle();
+            let fired = Arc::clone(&fired);
+            std::thread::spawn(move || {
+                let waited = done_rx.recv_timeout(TEST_LIVENESS_DEADLINE);
+                if matches!(waited, Err(std::sync::mpsc::RecvTimeoutError::Timeout)) {
+                    fired.store(true, Ordering::SeqCst);
+                    handle.interrupt();
+                }
+            })
+        };
+
         let before = Arc::strong_count(&t.inner);
         let start = std::time::Instant::now();
         let outcome = t.execute_guarded(|| {
             t.cancel();
             stmt.query_arrow([])
         });
+        drop(done_tx);
+        watchdog.join().unwrap();
+        assert!(
+            !fired.load(Ordering::SeqCst),
+            "the re-interrupter must end the query before the liveness watchdog does"
+        );
         assert!(matches!(outcome, Guarded::Err(_)), "the query must end");
 
         until_live("the re-interrupter thread to exit", || {
@@ -559,5 +804,225 @@ mod tests {
             stmt.query_arrow([]).is_ok(),
             "an interrupt raised while idle does not carry over to the next query"
         );
+    }
+
+    // ---- The request stamp's order and its promises (form §4.1, §4.2). Deterministic: each test
+    // ---- drives the seams of `cancel_inner`, and none reads a trace. ----
+
+    use std::sync::mpsc::{channel, Receiver, Sender};
+
+    /// A seam action that reports it was reached and then holds until released. The wait is bounded
+    /// by `TEST_LIVENESS_DEADLINE` and ends early if the test drops the sender, so a failing test
+    /// never leaves a held thread behind for the full deadline.
+    fn held() -> (impl FnOnce() + Send + 'static, Receiver<()>, Sender<()>) {
+        let (reached_tx, reached_rx) = channel();
+        let (release_tx, release_rx) = channel::<()>();
+        let action = move || {
+            let _ = reached_tx.send(());
+            let _ = release_rx.recv_timeout(TEST_LIVENESS_DEADLINE);
+        };
+        (action, reached_rx, release_tx)
+    }
+
+    /// Wait for a real completion signal; fail by name when the deadline passes.
+    fn await_signal(rx: &Receiver<()>, what: &str) {
+        rx.recv_timeout(TEST_LIVENESS_DEADLINE)
+            .unwrap_or_else(|_| panic!("timed out waiting for: {what}"));
+    }
+
+    /// A seam action that only reports it was reached.
+    fn signal() -> (impl FnOnce() + Send + 'static, Receiver<()>) {
+        let (tx, rx) = channel();
+        (
+            move || {
+                let _ = tx.send(());
+            },
+            rx,
+        )
+    }
+
+    #[test]
+    fn the_request_is_stamped_before_the_flag_is_published() {
+        let t = CancelToken::new();
+        // 0: the stamp seam never ran; 1: the flag was unset at the stamp; 2: it was already set.
+        let seen = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        {
+            let (probe, seen) = (t.clone(), Arc::clone(&seen));
+            t.set_seam(Seam::OnStamp, move || {
+                let state = if probe.is_cancelled() { 2 } else { 1 };
+                seen.store(state, Ordering::SeqCst);
+            });
+        }
+        t.cancel();
+        assert_ne!(seen.load(Ordering::SeqCst), 0, "the stamp seam never ran");
+        assert_eq!(
+            seen.load(Ordering::SeqCst),
+            1,
+            "the cancelled flag was already published when the request was stamped"
+        );
+    }
+
+    #[test]
+    fn an_observer_that_sees_the_flag_finds_the_request_already_stamped() {
+        let t = CancelToken::new();
+        let (go_tx, go_rx) = channel::<()>();
+        let (done_tx, done_rx) = channel::<()>();
+        let observer = {
+            let t = t.clone();
+            std::thread::spawn(move || {
+                await_signal(&go_rx, "the canceller to publish the flag");
+                let seen = (t.is_cancelled(), t.stamp_count());
+                let _ = done_tx.send(());
+                seen
+            })
+        };
+        t.set_seam(Seam::AfterPublish, move || {
+            let _ = go_tx.send(());
+            let _ = done_rx.recv_timeout(TEST_LIVENESS_DEADLINE);
+        });
+        t.cancel();
+        let (flag, stamps) = observer.join().expect("the observer thread");
+        assert!(
+            flag,
+            "the observer ran after the publication and found the flag unset"
+        );
+        assert_eq!(
+            stamps, 1,
+            "an observer that saw the flag found {stamps} request stamps, not 1"
+        );
+    }
+
+    #[test]
+    fn two_concurrent_cancels_stamp_once_and_the_loser_returns_after_the_stamp() {
+        let t = CancelToken::new();
+        let (hold, a_reached, release_a) = held();
+        t.set_seam(Seam::BeforeStamp, hold);
+        let (contended, b_contended) = signal();
+        t.set_seam(Seam::OnContended, contended);
+
+        let a = {
+            let t = t.clone();
+            std::thread::spawn(move || t.cancel())
+        };
+        await_signal(&a_reached, "A to reach before_stamp");
+        let b = {
+            let t = t.clone();
+            std::thread::spawn(move || {
+                t.cancel();
+                (t.is_cancelled(), t.stamp_count())
+            })
+        };
+        await_signal(&b_contended, "B to find the transition lock held");
+        release_a.send(()).expect("release A");
+        a.join().expect("A");
+        let (flag, stamps) = b.join().expect("B");
+        assert!(flag, "B returned before the flag was published");
+        assert_eq!(stamps, 1, "B returned when {stamps} request stamps existed");
+        assert_eq!(t.stamp_count(), 1, "the two cancels stamped more than once");
+    }
+
+    #[test]
+    fn a_cancel_entering_before_a_drop_stamps_once() {
+        let t = CancelToken::new();
+        let (hold, a_reached, release_a) = held();
+        t.set_seam(Seam::BeforeStamp, hold);
+        let (contended, d_contended) = signal();
+        t.set_seam(Seam::OnContended, contended);
+
+        let a = {
+            let t = t.clone();
+            std::thread::spawn(move || t.cancel())
+        };
+        await_signal(&a_reached, "the cancel to reach before_stamp");
+        let d = {
+            let t = t.clone();
+            std::thread::spawn(move || {
+                t.cancel_for_drop();
+                t.is_cancelled()
+            })
+        };
+        await_signal(&d_contended, "the drop to find the transition lock held");
+        release_a.send(()).expect("release the cancel");
+        a.join().expect("the cancel");
+        assert!(
+            d.join().expect("the drop"),
+            "the drop returned before the flag was set"
+        );
+        assert_eq!(
+            t.stamp_count(),
+            1,
+            "a cancel then a drop stamped other than once"
+        );
+    }
+
+    #[test]
+    fn a_drop_entering_before_a_cancel_stamps_nothing() {
+        let t = CancelToken::new();
+        let (hold, d_reached, release_d) = held();
+        t.set_seam(Seam::BeforeStamp, hold);
+        let (contended, c_contended) = signal();
+        t.set_seam(Seam::OnContended, contended);
+
+        let d = {
+            let t = t.clone();
+            std::thread::spawn(move || t.cancel_for_drop())
+        };
+        await_signal(&d_reached, "the drop to reach before_stamp");
+        let c = {
+            let t = t.clone();
+            std::thread::spawn(move || {
+                t.cancel();
+                t.is_cancelled()
+            })
+        };
+        await_signal(&c_contended, "the cancel to find the transition lock held");
+        release_d.send(()).expect("release the drop");
+        d.join().expect("the drop");
+        assert!(
+            c.join().expect("the cancel"),
+            "the cancel returned before the flag was set"
+        );
+        assert_eq!(t.stamp_count(), 0, "a drop then a cancel stamped a request");
+    }
+
+    #[test]
+    fn a_repeated_cancellation_stamps_once() {
+        let t = CancelToken::new();
+        t.cancel();
+        t.cancel();
+        t.clone().cancel();
+        assert!(t.is_cancelled());
+        assert_eq!(t.stamp_count(), 1, "three cancels stamped other than once");
+    }
+
+    #[test]
+    fn cancel_for_drop_stamps_nothing_and_a_later_cancel_adds_none() {
+        let t = CancelToken::new();
+        t.cancel_for_drop();
+        assert!(t.is_cancelled());
+        assert_eq!(t.stamp_count(), 0, "a drop stamped a request");
+        t.cancel();
+        assert_eq!(
+            t.stamp_count(),
+            0,
+            "a cancel after a drop stamped a request"
+        );
+    }
+
+    #[test]
+    fn a_stamp_that_panics_still_publishes_the_flag() {
+        let t = CancelToken::new();
+        t.set_seam(Seam::OnStamp, || panic!("the stamp panicked"));
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| t.cancel()));
+        assert!(
+            outcome.is_err(),
+            "the seam's panic did not reach the caller"
+        );
+        assert!(
+            t.is_cancelled(),
+            "a stamp that panicked left the token uncancelled"
+        );
+        t.cancel();
+        assert!(t.is_cancelled());
     }
 }

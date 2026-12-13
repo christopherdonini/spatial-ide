@@ -26,8 +26,11 @@ pub struct DataPlaneHandle {
 /// `binding_log_session_event` (`commands.rs`) writes them through `append_redacted`, which passes
 /// the page's `level` and `message` through the data plane's `Session::redact`, replacing every
 /// occurrence of the token's exact text with `<redacted>`, and then calls `append`. The host's own
-/// lines are composed in this crate and take
-/// no token, with one exception that ordinary use does not reach: the origin self-check (`lib.rs`,
+/// lines are composed in this crate, but for the open-retry trace, which `SkpHost::open_under`
+/// (`kernel/src/skp.rs`) composes from fixed words and the engine's fixed action label and hands to
+/// the closure that `setup` (`lib.rs`) gives `SkpHost::with_open_retry_trace`. Those lines, that
+/// trace among them, take no token, with one exception that ordinary use does not reach: the origin
+/// self-check (`lib.rs`,
 /// `on_page_load`) writes the main window's actual origin, or its whole URL when that URL has no
 /// host, unredacted, so a page script that navigates the main window to an address holding the
 /// token puts it here. Text holding the token in any other form (another case, another encoding,

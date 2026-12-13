@@ -23,8 +23,8 @@ describe("SurfaceRow types structurally reject an argument-object field (I6, com
   it("a class-B row with an extra args field fails tsc's excess-property check", () => {
     const withArgs: ClassBRow = {
       class: "B",
-      command: "binding_publish_prepare",
-      effect: "opens the native OS destination picker host-side",
+      command: "binding_publish_export",
+      effect: "opens the native OS Save picker host-side",
       citation: "host-local, not part of the API (SKP-V0 §4; ADR-024)",
       // @ts-expect-error -- ClassBRow has no field an argument object could occupy
       // (command/effect/citation are all `string`); adding one here must fail tsc, not merely a
@@ -38,8 +38,8 @@ describe("SurfaceRow types structurally reject an argument-object field (I6, com
   it("a class-B row's citation field is typed string -- an object value fails tsc", () => {
     const objectCitation: ClassBRow = {
       class: "B",
-      command: "binding_publish_prepare",
-      effect: "opens the native OS destination picker host-side",
+      command: "binding_publish_export",
+      effect: "opens the native OS Save picker host-side",
       // @ts-expect-error -- `citation` is `string`; a caller may not smuggle an argument object
       // in through an existing field either.
       citation: { note: "not a string" },
@@ -50,8 +50,8 @@ describe("SurfaceRow types structurally reject an argument-object field (I6, com
   it("(sanity) a well-formed class-B row compiles with no error", () => {
     const ok: ClassBRow = {
       class: "B",
-      command: "binding_publish_prepare",
-      effect: "opens the native OS destination picker host-side",
+      command: "binding_publish_export",
+      effect: "opens the native OS Save picker host-side",
       citation: "host-local, not part of the API (SKP-V0 §4; ADR-024)",
     };
     expect(ok.class).toBe("B");

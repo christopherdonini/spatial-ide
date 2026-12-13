@@ -42,8 +42,11 @@ pub struct InjectedArm {
     /// Paths that arm as `ChecksOnly` instead of `Watching` — K8's case.
     checks_only: Mutex<HashMap<PathBuf, String>>,
     /// A signal queued to fire synchronously, *inside* `arm()`, before it returns — lands in the
-    /// caller's pre-admission latch (K6: "a signal between arming and admission").
-    fire_on_next_arm: Mutex<HashMap<PathBuf, WatchSignal>>,
+    /// caller's pre-admission latch (K6: "a signal between arming and admission"). The count is how
+    /// many of the next `arm()` calls for the path fire it.
+    fire_on_next_arm: Mutex<HashMap<PathBuf, (WatchSignal, usize)>>,
+    /// Every `arm()` call, per path, whatever it returned.
+    arms: Mutex<HashMap<PathBuf, usize>>,
 }
 
 impl InjectedArm {
@@ -63,10 +66,33 @@ impl InjectedArm {
     /// Queue `signal` to fire synchronously inside the *next* `arm()` call for `path`, before that
     /// call returns — simulating a signal that arrived between arming and admission.
     pub fn fire_on_next_arm(&self, path: &Path, signal: WatchSignal) {
+        self.fire_on_next_arms(path, signal, 1);
+    }
+
+    /// Queue `signal` to fire synchronously inside each of the next `n` `arm()` calls for `path`,
+    /// in both the `Watching` and the `ChecksOnly` branch.
+    pub fn fire_on_next_arms(&self, path: &Path, signal: WatchSignal, n: usize) {
         self.fire_on_next_arm
             .lock()
             .unwrap()
-            .insert(path.to_path_buf(), signal);
+            .insert(path.to_path_buf(), (signal, n));
+    }
+
+    /// How many `arm()` calls `path` has had, every one counted.
+    pub fn arm_count(&self, path: &Path) -> usize {
+        self.arms.lock().unwrap().get(path).copied().unwrap_or(0)
+    }
+
+    /// The next queued signal for `path`, if any, with its count lowered by one.
+    fn take_queued(&self, path: &Path) -> Option<WatchSignal> {
+        let mut queued = self.fire_on_next_arm.lock().unwrap();
+        let (signal, left) = queued.get_mut(path)?;
+        let signal = signal.clone();
+        *left -= 1;
+        if *left == 0 {
+            queued.remove(path);
+        }
+        Some(signal)
     }
 
     /// Fire `signal` for `path` now — `path` must already be armed (a prior `arm()` call for it
@@ -83,11 +109,17 @@ impl InjectedArm {
 
 impl SourceWatchArm for InjectedArm {
     fn arm(&self, path: &Path, sink: WatchSink) -> ArmOutcome {
+        *self
+            .arms
+            .lock()
+            .unwrap()
+            .entry(path.to_path_buf())
+            .or_insert(0) += 1;
         if let Some(reason) = self.checks_only.lock().unwrap().get(path) {
             // The product's ordering (`kernel/WATCH-GRANDPARENT-SPAWN-SIGNAL-PREREGISTRATION.md`
             // §0 item 2): a watch thread started before a later arming step failed may already
             // have called the sink, and that call returns before `arm` does.
-            if let Some(signal) = self.fire_on_next_arm.lock().unwrap().remove(path) {
+            if let Some(signal) = self.take_queued(path) {
                 sink(signal);
             }
             return ArmOutcome::ChecksOnly {
@@ -95,7 +127,7 @@ impl SourceWatchArm for InjectedArm {
             };
         }
         let fired = Arc::new(AtomicBool::new(false));
-        if let Some(signal) = self.fire_on_next_arm.lock().unwrap().remove(path) {
+        if let Some(signal) = self.take_queued(path) {
             fired.store(true, Ordering::SeqCst);
             sink(signal);
         }

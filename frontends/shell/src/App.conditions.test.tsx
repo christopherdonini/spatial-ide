@@ -518,6 +518,29 @@ describe("App: conditions, the strip and the Problems tab (milestone 5 PR A), on
     expect(h.qa(".condition-occurrences"), "and counts no occurrence").toHaveLength(0);
   });
 
+  // RECORDED MUTATION for C-A8: in `ordered` (conditions.ts) order urgency 3 by `seq` alone. Expected failure: the strip's top stays the reopen notice after the save. Also fails C-U2b.
+  // OBSERVED AT 12f326aa0004fc112a0ecfb37c10d710653f2a9c (2026-11-28): FAILED -- "C-A8: after an open of a project that raised a notice, a save's first line is the strip's top, and the reopen notice is listed in Problems after the top row": AssertionError: the save's first line is the top: expected 'The saved view was not applied: it wa…' to be 'The project was saved.'. Also failed: C-U2b. Reverted after observing.
+  it("C-A8: after an open of a project that raised a notice, a save's first line is the strip's top, and the reopen notice is listed in Problems after the top row", async () => {
+    expect(await h.reopen(openedWithNotice())).toBe("admitted");
+    expect(h.qa(".reopen-notice")).toHaveLength(1);
+    expect(h.strip()!.firstElementChild!.matches(".reopen-notice"), "before the save the reopen notice is the top").toBe(true);
+    const save = window.__SPATIAL_E2E__?.e2eSaveProjectToFolder;
+    if (!save) throw new Error("e2eSaveProjectToFolder E2E hook is not registered");
+    await act(async () => {
+      expect(await save("C:/projects/out"), "a reopened open's folder is held by the kernel: the picker is not asked (O-11)").toBe("not-asked");
+    });
+    await flush();
+    expect(mocks.saves.map((entry) => entry.folder)).toEqual([null]);
+    expect(h.strip()!.firstElementChild!.textContent, "the save's first line is the top").toBe(SAVED_NOTICE);
+    expect(h.qa(".attention-strip .reopen-notice")).toHaveLength(0);
+    expect(h.stripOthers()?.textContent).toBe(moreInProblemsText(1));
+    h.click(h.stripOthers());
+    expect(h.problemRows()).toHaveLength(2);
+    expect(h.problemRows()[0].classList.contains("problem-row-top")).toBe(true);
+    expect(h.problemRows()[1].querySelector(".reopen-notice"), "the reopen notice is the row after the top").not.toBeNull();
+    expect(h.qa(".reopen-notice")).toHaveLength(1);
+  });
+
   // RECORDED MUTATION for "A-A1: a second save's saved line is a new element in the strip with the alert role, its text differs from the first save's, and no S-5 line stands" (M-A1): in `ConditionView.tsx` remove the key from the `canvas-refusal` root. Expected failure: the held element is still connected.
   // OBSERVED AT 65981cb71d28694c04d260ab7ff912595185edac: FAILED -- "A-A1: a second save's saved line is a new element in the strip with the alert role, its text differs from the first save's, and no S-5 line stands": AssertionError: the held element is gone from the document: expected true to be false // Object.is equality. Also failed: CV-K1. Reverted after observing.
   // RECORDED MUTATION for "A-A1: a second save's saved line is a new element in the strip with the alert role, its text differs from the first save's, and no S-5 line stands" (M-A3): in `saveProject.ts` read the clock once, when the saver is created. Expected failure: the second save's text is the first save's.

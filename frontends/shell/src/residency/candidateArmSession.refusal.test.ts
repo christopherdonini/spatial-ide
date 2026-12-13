@@ -48,14 +48,14 @@ import { startCandidateArmSession } from "./candidateArmSession";
 import { nextResidencyStatus, residencyStatusText } from "./residencyStatus";
 import type { ResidencyStatus, ResidencyStatusEvent } from "./residencyStatus";
 
-/** W1 and W2, the advisor's wording under the delegation (the form's §9), copied byte for byte from the form by script. */
-const W1 = "The data for the map failed to load. Open the file again to retry.";
-const W2 = "The data for this view failed to load. Pan or zoom to retry.";
-/** The app's existing sentences, unchanged (`residencyStatus.ts`). */
+/** W1 and W2, the human's lines of the block (iii) filing, approved by ADV-2026-12-06-14 item 4, copied byte for byte from the form of strings-g-st-status-line-words by script. */
+const W1 = "The map couldn’t load data from this file. Reopen the file to try again.";
+const W2 = "The map couldn’t load data for this view. Pan or zoom to try again.";
+/** The app's existing sentences, unchanged (`residencyStatus.ts`), but for OVER_BUDGET, which is C-2 as ruled in ADV-2026-12-06-08 item 3. */
 const PARTIAL = "Filling has finished for this view — some areas were not loaded; pan or zoom to load them.";
 const PARTIAL_FAILURE = "Filling has finished for this view, but part of this view failed to load; pan or zoom to retry.";
 const OVER_BUDGET =
-  "Showing 3 features — the farthest areas of this view are not drawn, to stay within the render budget. Zoom in to see more detail.";
+  "Showing 3 features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail.";
 const SETTLED_SUFFIX = " Filling has finished for this view — the render budget is full; pan or zoom to see other areas.";
 
 const DEGENERATE = { xmin: 0, ymin: 0, xmax: 0, ymax: 0 };
@@ -275,7 +275,7 @@ describe("case A: the last tracked tile dropped after its second refusal", () =>
     tileQueries("sh_t00");
     await pan(p, inner(tile(p, 0, 0)));
     complete("sh_t00");
-    expect(p.text()).toBe("Showing all 3 features in view");
+    expect(p.text()).toBe("Showing all features in view. 3 features loaded, including any outside the view.");
     const [first, second] = [deferred<{ stream: string }>(), deferred<{ stream: string }>()];
     tileQueries(first, second);
     await pan(p, inner(tile(p, 0, 5)));
@@ -512,7 +512,7 @@ describe("case A-apply: the tile ends while an Apply's first look runs, then the
     await lookCompletes();
 
     expect(p.statusEvents.slice(mark.s).at(-1)).toEqual({ kind: "candidate-within-budget", residentFeatureCount: 3, settled: "complete" });
-    expect(p.text()).toBe("Showing all 3 features in view");
+    expect(p.text()).toBe("Showing all features in view. 3 features loaded, including any outside the view.");
     expect(p.scanEvents.slice(mark.sc).at(-1)).toEqual({ kind: "reset" });
     expect(p.scanKind()).toBe("idle");
   });

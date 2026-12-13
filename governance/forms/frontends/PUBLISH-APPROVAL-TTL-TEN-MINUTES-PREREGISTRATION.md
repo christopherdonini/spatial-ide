@@ -230,3 +230,9 @@ Nothing above is edited.
 4. **PLAN:** the node is done, with `{pr: 236}`.
 
 Nothing above is edited.
+
+### Amendment 7 — 2026-12-12 — superseded pins: tests removed by G3 (PR 402), under ADV-2026-12-12-01 item 1
+
+- `governance/forms/frontends/PUBLISH-APPROVAL-TTL-TEN-MINUTES-PREREGISTRATION.md:9` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:e39ab6ec13864378609d07639eae49ad404c1b92359bd12e5ea7804d8f5fc625 — superseded: the test this line claims is removed by G3 (PR 402).
+- `governance/forms/frontends/PUBLISH-APPROVAL-TTL-TEN-MINUTES-PREREGISTRATION.md:107` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:c3c252c129b7ff5071d0278aa52ac2bc3d548a69ace011aa3280f0be84e33967 — superseded: the test this line claims is removed by G3 (PR 402).
+- `governance/forms/frontends/PUBLISH-APPROVAL-TTL-TEN-MINUTES-PREREGISTRATION.md:218` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:835419ca3763bd8af51acffa4015a5f09e90bc942295513d66534dadb46fac38 — superseded: the test this line claims is removed by G3 (PR 402).

@@ -11,12 +11,17 @@
 //! `Arc<StreamRegistry>` via `SkpHost::catalog()`/`SkpHost::tickets()`.
 //!
 //! **Contains no logic of its own.** `commands.rs` is decode → call `SkpHost` → serialize;
-//! everything semantic lives in `kernel::skp` and below it. See `docs/02`'s "frontends: clients
-//! only, no logic" and this crate's exclusion from the Cargo workspace (root `Cargo.toml`), which is
-//! the structural enforcement of that rule.
+//! everything semantic lives in `kernel::skp` and below it. The one exception is lifecycle
+//! bookkeeping (ADR-037, `page.rs`): the page-load hook below ends a replaced page's opens through
+//! calls the kernel already has, and the open commands wait at the page gate, so that a reload does
+//! not leave the old page's opens, and their project locks, held. It maps a fact only the host sees
+//! and decides nothing about data. See `docs/02`'s "frontends: clients only, no logic" and this
+//! crate's exclusion from the Cargo workspace (root `Cargo.toml`), which is the structural
+//! enforcement of that rule.
 
 mod commands;
 mod origin;
+mod page;
 mod publish;
 // Entry-40 empirical producer pass instrument (`pool_poll.rs`'s own module doc has the full
 // account): compiled in under EITHER a plain dev/test build OR the measure-build feature -- the
@@ -182,6 +187,70 @@ enum OriginSelfCheckOutcome {
     Unverifiable { pinned: String, error: String },
 }
 
+/// The `Started` arm's work (ADR-037; `page.rs`), for the main window's `Started`: it gathers the
+/// parts `Pages::page_started` takes and calls it, which starts the old page's end on a thread of
+/// its own and returns. It does no wait and no kernel call, and has no panic path: no `unwrap`,
+/// `expect`, indexing, `eprintln!` or unchecked arithmetic. The two closures are called on the end's
+/// thread, with a clone of the `AppHandle`: the pool stop (under its `cfg`; a no-op otherwise) and
+/// the session log's `SessionLog::append`. The handle `page_started` returns is read only by the
+/// tests of `page.rs`. When one of the four managed values it reads is missing, it returns without
+/// starting an end, and the old page's opens stay held with nothing logged. No path reaches that
+/// return: `setup()` manages all four with no condition, `Projects` and `SkpHost` before
+/// `PinnedOrigin` and `RunningPublishes` and `Pages` after it, with no call between them that can
+/// run this hook, and the arm calls this function only once `PinnedOrigin` is managed.
+fn start_page_end(webview: &tauri::Webview) {
+    let (Some(pages), Some(host), Some(projects), Some(publishes)) = (
+        webview.try_state::<Arc<page::Pages>>(),
+        webview.try_state::<Arc<SkpHost>>(),
+        webview.try_state::<Option<Arc<Projects>>>(),
+        webview.try_state::<Arc<publish::RunningPublishes>>(),
+    ) else {
+        return;
+    };
+    let for_poll = webview.app_handle().clone();
+    let for_log = for_poll.clone();
+    let parts = page::EndParts {
+        host: host.inner().clone(),
+        projects: projects.inner().clone(),
+        publishes: publishes.inner().clone(),
+        stop_poll: Box::new(move |name| {
+            #[cfg(any(debug_assertions, feature = "measure-build"))]
+            if let Some(tasks) = for_poll.try_state::<pool_poll::PoolPollTasks>() {
+                tasks.stop(name);
+            }
+            #[cfg(not(any(debug_assertions, feature = "measure-build")))]
+            let _ = (&for_poll, name);
+        }),
+        log: Box::new(move |level, message| {
+            if let Some(session_log) = for_log.try_state::<SessionLog>() {
+                session_log.append(level, message);
+            }
+        }),
+    };
+    let _ = pages.inner().page_started(parts);
+}
+
+/// Appends the open-retry trace line to the session log when there is one, and does nothing otherwise
+/// (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
+/// Amendment 2 item 1). The line is `SkpHost::open_under`'s: fixed words and the engine's fixed
+/// action label, with no path, handle, session reference or duration. It calls `SessionLog::append`
+/// itself, and does not go through `write_host_line`, which takes a literal alone.
+fn append_open_retry_trace(log: Option<&SessionLog>, line: &str) {
+    if let Some(log) = log {
+        log.append("info", line);
+    }
+}
+
+/// Writes one line to the session log, as the page-end line is written (`start_page_end`). Both texts are `&'static str` on purpose: a text a page holds (a record name, a
+/// path, a message) is a `String` and cannot be passed without being leaked, and the one caller, the `discard_recoverable` handler's closure, passes `"info"` and a
+/// `discarded_line` literal from `discard_and_log`. The type does not stop a leaked `String` or another crate's literal; a caller with a text that is not a literal of this
+/// crate is a stop, not a change of these types (the recovery offer's form, I12 and section 8 item 18).
+pub(crate) fn write_host_line(app: &tauri::AppHandle, level: &'static str, message: &'static str) {
+    if let Some(session_log) = app.try_state::<SessionLog>() {
+        session_log.append(level, message);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -194,7 +263,14 @@ pub fn run() {
         // page-load event, per webview (`tauri::Builder::on_page_load`,
         // `tauri-2.11.5/src/app.rs:1781-1789`: `Fn(&Webview<R>, &PageLoadPayload<'_>)`), for every
         // webview this process ever creates -- filtered below to `PageLoadEvent::Finished` and this
-        // process's one main window.
+        // process's one main window, after one arm for `PageLoadEvent::Started` that returns first.
+        //
+        // **The `Started` arm (ADR-037, `page.rs`).** At a `Started` of the main window the page has
+        // been replaced, and the arm hands the old page's end to `Pages::page_started`, which starts
+        // it on a thread of its own and returns: no wait, no kernel call and no panic path on this
+        // thread. The arm reads `PinnedOrigin.window_label` and nothing else from it, writes neither
+        // `PinnedOrigin` nor `DataPlaneConfig`, selects no origin and calls nothing in `origin.rs`.
+        // The self-check below is unchanged and still runs on `Finished` only.
         //
         // **This can only ever fire after `setup()` has returned.** Page-load events are dispatched
         // by the app's own event loop, which does not begin pumping until `setup()`'s synchronous
@@ -213,6 +289,14 @@ pub fn run() {
         // decision 4 untouched: no new Tauri command exists here for its unclassified-command scan
         // to see).
         .on_page_load(|webview, payload| {
+            if payload.event() == tauri::webview::PageLoadEvent::Started {
+                if let Some(pinned) = webview.try_state::<PinnedOrigin>() {
+                    if webview.label() == pinned.window_label {
+                        start_page_end(webview);
+                    }
+                }
+                return;
+            }
             if payload.event() != tauri::webview::PageLoadEvent::Finished {
                 return;
             }
@@ -288,12 +372,17 @@ pub fn run() {
             let watch_arm: Arc<dyn spatial_engine::SourceWatchArm> =
                 Arc::new(spatial_engine::PlatformWatch::new());
             let (session_end_tx, session_end_rx) = spatial_kernel::skp::session_end_channel();
-            let host = Arc::new(SkpHost::new(
-                catalog.clone(),
-                tickets.clone(),
-                watch_arm,
-                session_end_tx,
-            ));
+            // The open-retry trace (Amendment 1 item 1): the line `SkpHost::open_under` writes when it
+            // makes a second attempt also reaches the managed session log, the only place a release
+            // build with no console keeps it. The closure holds a clone of the app's handle inside a
+            // host that the app manages, so the host is not dropped before the process ends.
+            let handle = app.handle().clone();
+            let host = Arc::new(
+                SkpHost::new(catalog.clone(), tickets.clone(), watch_arm, session_end_tx)
+                    .with_open_retry_trace(Arc::new(move |line: &str| {
+                        append_open_retry_trace(handle.try_state::<SessionLog>().as_deref(), line)
+                    })),
+            );
 
             // §2b: one emitter thread, draining the bounded receiver and calling the Tauri emit for
             // each ended dataset-session generation. **Never logs a payload** (rider (b)) — the
@@ -476,18 +565,19 @@ pub fn run() {
             // `close_dataset` can start/stop it via `AppHandle::try_state`.
             #[cfg(any(debug_assertions, feature = "measure-build"))]
             app.manage(pool_poll::PoolPollTasks::new());
-            // The publish seam's own state (NEXT-CUT.md P1): a shared, in-process grant set and a
-            // single-use pending-attempt store. Both are `Arc`-wrapped so a `spawn_blocking` closure
-            // in `commands.rs` can hold an owned clone across the `'static` boundary that requires;
-            // both die with the process (`kernel/src/permission/grant.rs`'s own non-persistence
-            // rule) -- nothing here is written to disk, and nothing is read back.
+            // The publish seam's own state: a shared, in-process grant set, `Arc`-wrapped so a
+            // `spawn_blocking` closure in `commands.rs` can hold an owned clone across the `'static`
+            // boundary that requires; it dies with the process (`kernel/src/permission/grant.rs`'s own
+            // non-persistence rule) -- nothing here is written to disk, and nothing is read back.
+            // No pending attempt is kept between the summary and the export (ADR-024's appended note).
             app.manage(Arc::new(Mutex::new(GrantSet::new())));
-            app.manage(Arc::new(publish::PendingAttempts::new()));
-            // P2's Cancel-publish seam (`NEXT-CUT.md` item 3): a running publish's own `CancelToken`,
-            // keyed by `attempt_id`, live only for the duration of one `binding_publish_execute`
-            // call (`publish::RunningPublishes`'s own doc comment). Dies with the process, same as
-            // every other publish-seam state above.
+            // The Cancel-publish seam: a running export's own `CancelToken`, keyed by the host-made
+            // `publish::prepare_cancel_key`, live only for the duration of one `binding_publish_export`
+            // call (`publish::RunningPublishes`'s own doc comment). Dies with the process.
             app.manage(Arc::new(publish::RunningPublishes::new()));
+            // ADR-037: the main window's page bookkeeping. Managed here, with the state the
+            // `on_page_load` hook's `Started` arm and the commands read, before either can run.
+            app.manage(Arc::new(page::Pages::new()));
 
             // Viewport-residency cut P3r (RESIDENCY-PREREGISTRATION.md §12 Amendment 16, the "measure
             // build") -- the debug-gated CDP port, compiled in via this NAMED cargo feature, never a
@@ -556,20 +646,23 @@ pub fn run() {
             commands::record_step,
             commands::save_project,
             commands::open_project,
+            commands::list_recoverable,
+            commands::recover_session,
+            commands::discard_recoverable,
             commands::binding_data_plane_attach,
             commands::binding_log_session_event,
             commands::binding_pick_file,
             commands::binding_pick_project_folder,
             commands::binding_crs_catalog,
-            commands::binding_publish_prepare,
-            commands::binding_publish_execute,
+            commands::binding_publish_summary,
+            commands::binding_publish_export,
             commands::binding_publish_cancel,
             // E2E TEST SEAM (`NEXT-CUT.md` P4) — `#[cfg(debug_assertions)]` on both this entry and
             // the command's own definition (`commands.rs`) removes the match arm from a release
             // build entirely (`tauri-macros`' `Handler` codegen applies each item's attributes to
             // its generated arm), not merely a runtime-disabled command that still ships.
             #[cfg(debug_assertions)]
-            commands::binding_publish_prepare_e2e_destination,
+            commands::binding_publish_export_e2e_destination,
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")
@@ -607,4 +700,163 @@ pub fn run() {
                 }
             }
         });
+}
+
+/// One session-log line through the managed [`SessionLog`], for the export commands: `commands.rs`
+/// writes no `.append(` of its own. Both arguments are `&'static str`, so no text the page supplies
+/// can reach it. With no log managed it writes nothing, as the page end's closure does.
+fn log_fixed_line(app: &tauri::AppHandle, level: &'static str, message: &'static str) {
+    if let Some(session_log) = app.try_state::<SessionLog>() {
+        session_log.append(level, message);
+    }
+}
+
+// -------------------------------------------------------------------------------------------
+// Tests: the open-retry trace reaches the session log, and `setup` passes it
+// (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`,
+// Amendment 1 items 4 and 5, Amendment 2 items 1 to 4, Amendment 3 items 1 and 5)
+// -------------------------------------------------------------------------------------------
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    use spatial_engine::fixture::{write_geoparquet, FixtureSpec};
+    use spatial_engine::{ArmOutcome, ArmedWatch, SourceWatchArm, WatchSignal, WatchSink};
+    use spatial_kernel::skp::{session_end_channel, SkpHost, StreamRegistry};
+    use spatial_kernel::Catalog;
+    use spatial_renderer::canonical::sha256_hex;
+    use spatial_skp::v0::{OpenDatasetRequest, SKP_VERSION};
+
+    use super::append_open_retry_trace;
+    use crate::state::SessionLog;
+
+    /// A watch that has delivered a signal exactly when `0` is true.
+    struct Delivered(bool);
+
+    impl ArmedWatch for Delivered {
+        fn resolves_unchanged(&self) -> bool {
+            !self.0
+        }
+    }
+
+    /// Delivers one `Change { action: "added" }` to the sink inside its first `arm()`, and none after.
+    struct ChangesInItsFirstArm {
+        calls: AtomicUsize,
+    }
+
+    impl SourceWatchArm for ChangesInItsFirstArm {
+        fn arm(&self, _path: &Path, sink: WatchSink) -> ArmOutcome {
+            let first = self.calls.fetch_add(1, Ordering::SeqCst) == 0;
+            if first {
+                sink(WatchSignal::Change { action: "added" });
+            }
+            ArmOutcome::Watching(Box::new(Delivered(first)))
+        }
+    }
+
+    /// C6 at the place: a real `SkpHost`, built with the builder over a closure that appends to a real
+    /// `SessionLog` through `append_open_retry_trace`, as `setup`'s closure does, makes one open that
+    /// is tried a second time. The log holds exactly one line, with the words and the action, and
+    /// nothing of the fixture's path or the returned handle.
+    // RECORDED MUTATION: a_second_attempt_appends_one_trace_line_to_the_session_log: the builder's call in `SkpHost::open_under` (`kernel/src/skp.rs`) removed; expected failure: the count of lines in the log (0).
+    #[test]
+    fn a_second_attempt_appends_one_trace_line_to_the_session_log() {
+        let dir = std::env::temp_dir()
+            .join("spatial-ide-shell-open-retry-trace-tests")
+            .join(std::process::id().to_string());
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("scratch folder");
+        let fixture = dir.join("f.parquet");
+        let spec = FixtureSpec {
+            features: 40,
+            avg_vertices: 6,
+            hole_every: 0,
+            ..Default::default()
+        };
+        write_geoparquet(&fixture, &spec).expect("fixture");
+        let before = sha256_hex(&std::fs::read(&fixture).expect("the fixture"));
+
+        let log = Arc::new(SessionLog::open(&dir.join("log")).expect("a session log"));
+        let for_trace = log.clone();
+        let arm = Arc::new(ChangesInItsFirstArm {
+            calls: AtomicUsize::new(0),
+        });
+        let host = SkpHost::new(
+            Arc::new(Catalog::new()),
+            StreamRegistry::new(),
+            arm,
+            session_end_channel().0,
+        )
+        .with_open_retry_trace(Arc::new(move |line: &str| {
+            append_open_retry_trace(Some(&for_trace), line)
+        }));
+        let req = OpenDatasetRequest {
+            skp: SKP_VERSION.to_string(),
+            path: fixture.display().to_string(),
+            cancel_key: "trace".to_string(),
+            crs_assertion: None,
+            identity: None,
+            set_aside_file_id: false,
+        };
+        let open = host
+            .open_dataset(req)
+            .expect("admitted on the second attempt");
+
+        let text = std::fs::read_to_string(&log.path).expect("the log");
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(lines.len(), 1, "one line in the session log: {text:?}");
+        let words = "info an open was tried once more: a change notification (added) arrived for \
+                     its source before admission";
+        assert!(lines[0].ends_with(words), "the line's words: {}", lines[0]);
+        assert!(
+            !text.contains(&fixture.display().to_string()),
+            "the fixture's path"
+        );
+        assert!(!text.contains(open.dataset.as_str()), "the returned handle");
+        let after = sha256_hex(&std::fs::read(&fixture).expect("the fixture after"));
+        assert_eq!(before, after, "the fixture's bytes are unchanged");
+    }
+
+    /// The wiring's pin (Amendment 2 item 2), a line-oriented text scan of `src/lib.rs`, as
+    /// `tests/sole_caller_scan.rs::the_shell_crates_own_publish_seam_calls_the_permission_boundary`
+    /// reads `src/publish.rs`: it looks only at the lines above this module's `#[cfg(test)]` and
+    /// `mod tests {` pair, and among them only at the lines that do not start with `//` after leading
+    /// spaces. It pins the text of `setup`, not a run of it: none of the piece's tests runs `setup`,
+    /// and the crate does not enable tauri's `test` feature. A call split across lines or written
+    /// unusually defeats it, and a call inside a `/* */` block or a string literal is a false pass.
+    // RECORDED MUTATION: setup_passes_the_open_retry_trace_over_the_managed_session_log: the `.with_open_retry_trace(..)` call removed from `setup`; expected failure: the first count (0).
+    #[test]
+    fn setup_passes_the_open_retry_trace_over_the_managed_session_log() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/lib.rs");
+        let text = std::fs::read_to_string(&path).expect("lib.rs");
+        let lines: Vec<&str> = text.lines().collect();
+        let tests_at = lines
+            .windows(2)
+            .position(|w| w[0].trim() == "#[cfg(test)]" && w[1].trim() == "mod tests {")
+            .expect("lib.rs has no `#[cfg(test)]` and `mod tests {` pair");
+        let code: Vec<&str> = lines[..tests_at]
+            .iter()
+            .copied()
+            .filter(|l| !l.trim_start().starts_with("//"))
+            .collect();
+
+        let passes = code
+            .iter()
+            .filter(|l| l.contains(".with_open_retry_trace("))
+            .count();
+        assert_eq!(passes, 1, "setup builds the host with the builder once");
+        let looks_up = code
+            .iter()
+            .filter(|l| {
+                l.contains("append_open_retry_trace(") && l.contains("try_state::<SessionLog>()")
+            })
+            .count();
+        assert_eq!(
+            looks_up, 1,
+            "the closure looks up the managed log and appends through the function"
+        );
+    }
 }
