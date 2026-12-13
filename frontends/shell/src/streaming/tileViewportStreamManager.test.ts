@@ -1066,8 +1066,8 @@ describe("TileViewportStreamManager", () => {
       const bbox = { xmin: frame.originX, ymin: frame.originY, xmax: frame.originX + cellSize, ymax: frame.originY + cellSize };
       const farBbox = { xmin: 10_000, ymin: 10_000, xmax: 10_000 + cellSize, ymax: 10_000 + cellSize };
 
-      // Pre-attach: the ticket resolves AFTER "0:0" has already been superseded (its own epoch
-      // bumped by the cover-drop loop's "issuing" branch) -- `mintAndStart` resumes past its own
+      // Pre-attach: the ticket resolves AFTER "0:0" has already been superseded (its own epoch entry
+      // deleted by the cover-drop loop's "issuing" branch) -- `mintAndStart` resumes past its own
       // `try` with a real ticket nobody wants any more.
       let resolveTicket: ((v: { stream: string; expires_in_ms: number }) => void) | null = null;
       viewportQueryMock.mockImplementationOnce(() => new Promise((resolve) => { resolveTicket = resolve; }));
@@ -1383,13 +1383,210 @@ describe("TileViewportStreamManager", () => {
       expect(manager.queuedCount).toBe(0);
       expect(manager.trackedTileCount).toBe(outcome3.issued.length); // nothing of plan 1 survived
 
-      // The drop leaves the tile genuinely re-queryable (its epoch was bumped and its tracking
+      // The drop leaves the tile genuinely re-queryable (its epoch entry absent and its tracking
       // entry removed, exactly as the supersede path leaves an out-of-view tile): a later plan that
       // covers (1, 1) again plans it afresh (issued or queued -- the concurrency cap decides which,
       // and this plan's other three cells take the three slots first, exactly as plan 1 did).
       const outcome4 = manager.onCameraChange(plan1Bbox);
       if (outcome4.kind !== "planned") throw new Error("unreachable");
       expect([...outcome4.issued, ...outcome4.queued]).toContain("1:1");
+    });
+  });
+
+  // -------------------------------------------------------------------------------------
+  // tile-issue-epoch-growth (`governance/forms/frontends/TILE-ISSUE-EPOCH-GROWTH-PREREGISTRATION.md`
+  // §4): `issueEpoch` holds an entry only while its tile's issue is still minting, a missing entry
+  // reads as superseded at each of `mintAndStart`'s four comparisons, and no issue number is given
+  // twice. The tests read the private map by bracket access: the real field, through no accessor.
+  // -------------------------------------------------------------------------------------
+  describe("issueEpoch holds only issues still minting (tile-issue-epoch-growth)", () => {
+    const EXHAUSTED = new SkpCallError({ code: "engine.connections_exhausted", message: "no admission lease was available", fields: {} });
+    const cell = (manager: TileViewportStreamManager, col = 0) => {
+      const frame = manager.gridFrame!;
+      const cellSize = frame.baseSpan / 16;
+      return { xmin: frame.originX + col * cellSize, ymin: frame.originY, xmax: frame.originX + (col + 1) * cellSize, ymax: frame.originY + cellSize };
+    };
+    const away = (manager: TileViewportStreamManager) => {
+      const cellSize = manager.gridFrame!.baseSpan / 16;
+      return { xmin: 10_000, ymin: 10_000, xmax: 10_000 + cellSize, ymax: 10_000 + cellSize };
+    };
+    const issuedKey = (outcome: ReturnType<TileViewportStreamManager["onCameraChange"]>) => (outcome.kind === "planned" ? outcome.issued[0] : "none");
+    const epochs = (manager: TileViewportStreamManager) => manager["issueEpoch"];
+    const setUp = () => {
+      const onTileDropped = vi.fn();
+      const { manager } = makeManager({ onTileDropped });
+      manager.establishGridFrame(ANCHOR, "metre");
+      return { manager, onTileDropped };
+    };
+
+    // RECORDED MUTATION for "IE-1" (M1), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: C1 becomes
+    // `(this.issueEpoch.get(tileKey) ?? epoch) === epoch`. Failure: `expect(onTileDropped).not.toHaveBeenCalled()`,
+    // AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times; reverted.
+    it("IE-1: a refused mint whose tile was dropped meets no entry, and is neither requeued nor reported dropped", async () => {
+      const { manager, onTileDropped } = setUp();
+      let reject!: (e: unknown) => void;
+      viewportQueryMock.mockImplementationOnce(() => new Promise((_, r) => (reject = r)));
+      const key = issuedKey(manager.onCameraChange(cell(manager)));
+      manager.onCameraChange(away(manager)); // the tile leaves the view while its ticket is minting
+      const entryAtComparison = epochs(manager).has(key);
+      reject(EXHAUSTED);
+      await flushMicrotasks();
+      expect(viewportQueryMock).toHaveBeenCalledTimes(2); // the tile's mint and the away tile's: no retry
+      expect(manager.queuedCount).toBe(0);
+      expect(onTileDropped).not.toHaveBeenCalled();
+      expect(logSessionEventMock).toHaveBeenCalledWith("tile-stream-mint-refused", expect.stringContaining(`${key}: engine.connections_exhausted`));
+      expect(entryAtComparison).toBe(false);
+    });
+
+    // RECORDED MUTATION for "IE-2" (M2), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: C2's operand
+    // becomes `(this.issueEpoch.get(tileKey) ?? epoch) !== epoch`. Failure: `expect(dataPlaneAttachMock).not.toHaveBeenCalled()`,
+    // AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times; reverted.
+    it("IE-2: a ticket minted for a tile dropped while it minted meets no entry and is abandoned before attach", async () => {
+      const { manager } = setUp();
+      let resolve!: (v: { stream: string; expires_in_ms: number }) => void;
+      viewportQueryMock.mockImplementationOnce(() => new Promise((r) => (resolve = r)));
+      const key = issuedKey(manager.onCameraChange(cell(manager)));
+      manager.onCameraChange(away(manager));
+      const entryAtComparison = epochs(manager).has(key);
+      resolve({ stream: "sh_left", expires_in_ms: 30_000 });
+      await flushMicrotasks();
+      expect(dataPlaneAttachMock).not.toHaveBeenCalled();
+      expect(cancelMock).toHaveBeenCalledWith("sh_left");
+      expect(logSessionEventMock).toHaveBeenCalledWith("tile-stream-mint-abandoned", expect.stringContaining(`mintAndStart(abandoned-pre-attach) ${key} sh_left`));
+      expect(entryAtComparison).toBe(false);
+    });
+
+    // RECORDED MUTATION for "IE-3" (M3), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: C3 becomes
+    // `(this.issueEpoch.get(tileKey) ?? epoch) === epoch`. Failure: `expect(onTileDropped).not.toHaveBeenCalled()`,
+    // AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times; reverted.
+    it("IE-3: a failed attach for a tile dropped while it attached meets no entry: the ticket is cancelled and no drop is reported", async () => {
+      const { manager, onTileDropped } = setUp();
+      viewportQueryMock.mockResolvedValueOnce({ stream: "sh_left", expires_in_ms: 30_000 });
+      let rejectAttach!: (e: unknown) => void;
+      dataPlaneAttachMock.mockImplementationOnce(() => new Promise((_, r) => (rejectAttach = r)));
+      const key = issuedKey(manager.onCameraChange(cell(manager)));
+      await flushMicrotasks(); // the ticket is minted; the attach is pending
+      manager.onCameraChange(away(manager));
+      const entryAtComparison = epochs(manager).has(key);
+      rejectAttach(new Error("data-plane attach failed"));
+      await flushMicrotasks();
+      expect(onTileDropped).not.toHaveBeenCalled();
+      expect(cancelMock).toHaveBeenCalledWith("sh_left");
+      expect(logSessionEventMock).toHaveBeenCalledWith("tile-stream-mint-refused", expect.stringContaining(`${key}: unknown`));
+      expect(entryAtComparison).toBe(false);
+    });
+
+    // RECORDED MUTATION for "IE-4" (M4), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: C4's operand
+    // becomes `(this.issueEpoch.get(tileKey) ?? epoch) !== epoch`. Failure: `expect(startStreamMock).not.toHaveBeenCalled()`,
+    // AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times; reverted.
+    it("IE-4: an attach that resolves for a tile dropped while it attached meets no entry, and no stream is started", async () => {
+      const { manager } = setUp();
+      viewportQueryMock.mockResolvedValueOnce({ stream: "sh_left", expires_in_ms: 30_000 });
+      let resolveAttach!: (v: { url: string; subprotocols: [string, string] }) => void;
+      dataPlaneAttachMock.mockImplementationOnce(() => new Promise((r) => (resolveAttach = r)));
+      const key = issuedKey(manager.onCameraChange(cell(manager)));
+      await flushMicrotasks(); // the ticket is minted; the attach is pending
+      manager.onCameraChange(away(manager));
+      const entryAtComparison = epochs(manager).has(key);
+      resolveAttach({ url: "ws://127.0.0.1:1/stream", subprotocols: ["spatial-dp.v0", "tok.x"] });
+      await flushMicrotasks();
+      expect(startStreamMock).not.toHaveBeenCalled();
+      expect(cancelMock).toHaveBeenCalledWith("sh_left");
+      expect(logSessionEventMock).toHaveBeenCalledWith("tile-stream-mint-abandoned", expect.stringContaining(`mintAndStart(abandoned-post-attach) ${key} sh_left`));
+      expect(entryAtComparison).toBe(false);
+    });
+
+    // RECORDED MUTATION for "IE-5" (M5), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: `beginIssue`'s
+    // `++this.issueEpochCounter` becomes `(this.issueEpoch.get(tileKey) ?? 0) + 1`. Failure: the first
+    // `expect(startStreamMock).not.toHaveBeenCalled()`, AssertionError: expected "vi.fn()" to not be called
+    // at all, but actually been called 1 times; reverted.
+    // RECORDED MUTATION for "IE-5" (M8), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: `releaseIssueEpoch`'s
+    // body becomes `this.issueEpoch.delete(tileKey);`. Failure: `expect(startStreamMock).toHaveBeenCalledTimes(1)`,
+    // AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times; reverted.
+    it("IE-5: a tile that leaves and re-enters the view while its first mint is pending gets a new number: that mint is abandoned even when it resolves first", async () => {
+      const { manager } = setUp();
+      let resolveFirst!: (v: { stream: string; expires_in_ms: number }) => void;
+      let resolveSecond!: (v: { stream: string; expires_in_ms: number }) => void;
+      viewportQueryMock
+        .mockImplementationOnce(() => new Promise((r) => (resolveFirst = r)))
+        .mockImplementationOnce(() => new Promise(() => {})) // the away tile's mint: never resolves
+        .mockImplementationOnce(() => new Promise((r) => (resolveSecond = r)));
+      const key = issuedKey(manager.onCameraChange(cell(manager)));
+      const firstNumber = epochs(manager).get(key);
+      manager.onCameraChange(away(manager)); // dropped while minting
+      expect(issuedKey(manager.onCameraChange(cell(manager)))).toBe(key); // back in view: a second issue
+      const secondNumber = epochs(manager).get(key);
+      resolveFirst({ stream: "sh_first", expires_in_ms: 30_000 });
+      await flushMicrotasks();
+      expect(startStreamMock).not.toHaveBeenCalled();
+      expect(cancelMock).toHaveBeenCalledWith("sh_first");
+      resolveSecond({ stream: "sh_second", expires_in_ms: 30_000 });
+      await flushMicrotasks();
+      expect(startStreamMock).toHaveBeenCalledTimes(1);
+      expect(startStreamMock).toHaveBeenCalledWith(expect.objectContaining({ ticketHandle: "sh_second" }));
+      expect(manager.inFlightCount).toBe(1);
+      expect(secondNumber).not.toBe(firstNumber);
+    });
+
+    // RECORDED MUTATION for "IE-6" (M6), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: the prune's "issuing"
+    // branch delete becomes `this.issueEpoch.set(tileKey, (this.issueEpoch.get(tileKey) ?? 0) + 1)`. Failure:
+    // `expect([...epochs(manager).keys()]).toEqual([last])`, AssertionError: expected [ '0:0', '0:1', '0:2', '0:3', …(6) ]
+    // to deeply equal [ '0:9' ]; reverted.
+    it("IE-6: tiles dropped while minting leave no entry: ten cells visited in turn leave one entry, the mint still pending, and clearAll leaves none", () => {
+      const { manager } = setUp();
+      let last = "";
+      for (let col = 0; col < 10; col++) last = issuedKey(manager.onCameraChange(cell(manager, col)));
+      expect(manager.trackedTileCount).toBe(1);
+      expect([...epochs(manager).keys()]).toEqual([last]);
+      manager.clearAll();
+      expect(epochs(manager).size).toBe(0);
+    });
+
+    // RECORDED MUTATION for "IE-7" (M7), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: the release before
+    // `this.tileState.set(tileKey, "in-flight")` is removed. Failure: (a)'s `expect(epochs(a.manager).size).toBe(0)`,
+    // AssertionError: expected 1 to be +0 // Object.is equality; reverted.
+    // RECORDED MUTATION for "IE-7" (M9), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: the release in C1's
+    // block is removed. Failure: (b)'s `expect(epochs(b.manager).size).toBe(0)`,
+    // AssertionError: expected 1 to be +0 // Object.is equality; reverted.
+    // RECORDED MUTATION for "IE-7" (M10), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: the release in C3's
+    // block is removed. Failure: (c)'s `expect(epochs(c.manager).size).toBe(0)`,
+    // AssertionError: expected 1 to be +0 // Object.is equality; reverted.
+    // RECORDED MUTATION for "IE-7" (M11), observed at 0ecab0a00e584a48b3a8f07285c6fe521b024d72: the release in C2's
+    // block is removed. Failure: (d)'s `expect(epochs(d.manager).size).toBe(0)`,
+    // AssertionError: expected 1 to be +0 // Object.is equality; reverted.
+    it("IE-7: an issue leaves no entry once it settles: minted after its one requeue, refused, its attach failed, or abandoned after stop()", async () => {
+      // (a) a retryable refusal, then the requeued mint goes into a stream
+      const a = setUp();
+      viewportQueryMock.mockRejectedValueOnce(EXHAUSTED).mockResolvedValueOnce({ stream: "sh_retry", expires_in_ms: 30_000 });
+      a.manager.onCameraChange(cell(a.manager));
+      await flushMicrotasks();
+      expect(a.manager.inFlightCount).toBe(1);
+      expect(epochs(a.manager).size).toBe(0);
+      // (b) a refusal that is not retried
+      const b = setUp();
+      viewportQueryMock.mockRejectedValueOnce(new SkpCallError({ code: "skp.filter_too_long", message: "predicate too long", fields: {} }));
+      b.manager.onCameraChange(cell(b.manager));
+      await flushMicrotasks();
+      expect(b.manager.trackedTileCount).toBe(0);
+      expect(epochs(b.manager).size).toBe(0);
+      // (c) the attach fails
+      const c = setUp();
+      viewportQueryMock.mockResolvedValueOnce({ stream: "sh_c", expires_in_ms: 30_000 });
+      dataPlaneAttachMock.mockRejectedValueOnce(new Error("data-plane attach failed"));
+      c.manager.onCameraChange(cell(c.manager));
+      await flushMicrotasks();
+      expect(c.manager.trackedTileCount).toBe(0);
+      expect(epochs(c.manager).size).toBe(0);
+      // (d) the manager is stopped while the mint is pending; the ticket resolves after
+      const d = setUp();
+      let resolve!: (v: { stream: string; expires_in_ms: number }) => void;
+      viewportQueryMock.mockImplementationOnce(() => new Promise((r) => (resolve = r)));
+      d.manager.onCameraChange(cell(d.manager));
+      await d.manager.stop();
+      resolve({ stream: "sh_d", expires_in_ms: 30_000 });
+      await flushMicrotasks();
+      expect(cancelMock).toHaveBeenCalledWith("sh_d");
+      expect(epochs(d.manager).size).toBe(0);
     });
   });
 });

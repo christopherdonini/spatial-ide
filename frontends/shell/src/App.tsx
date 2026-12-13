@@ -34,7 +34,7 @@ import type { FinishedOutcome } from "./feature/OpenDuringExportAsk";
 import { ToolSwitch } from "./feature/ToolSwitch";
 import ClauseCards from "./filter/ClauseCards";
 import FilterPanel from "./filter/FilterPanel";
-import { ScanLivenessMirror, WatcherStatusItem } from "./layout/regionParts";
+import { ScaleItem, ScanLivenessMirror, WatcherStatusItem } from "./layout/regionParts";
 import StudioLayout from "./layout/StudioLayout";
 import {
   beginResidencyStep,
@@ -93,6 +93,7 @@ import { decodeHexF64, encodeHexF64 } from "./skp/codec";
 import { actionEntry } from "./layout/actionRegistry";
 import { closeDataset, recordStep, saveProject, SkpCallError } from "./skp/client";
 import { reopenApply, type Reopened } from "./project/openProject";
+import RecoveryOffer, { CHANGED_TEXT, type Recovery } from "./project/RecoveryOffer";
 import { createProjectSaver, pickProjectFolder } from "./project/saveProject";
 import { listenDatasetSessionEnded } from "./skp/events";
 import type { Bbox, DatasetSessionEnded, EndReason, Filter } from "./skp/types";
@@ -107,6 +108,7 @@ import { NO_MEMBERS, unionOfBounds } from "./workspace/selection";
 import type { SelectionMode } from "./workspace/selection";
 import { DEFAULT_SELECTION_MODE, DEFAULT_TOOL } from "./workspace/selectionConstants";
 import {
+  applyViewTransition,
   styleTransitions,
   viewClauses,
   viewInspected,
@@ -127,6 +129,7 @@ import {
   type ExportConsumerId,
   type Tool,
   type ViewId,
+  type ViewState,
 } from "./workspace/workspaceState";
 import {
   RequestOutcome,
@@ -291,6 +294,14 @@ export async function requestViewportWithSingleRetry(
   return attempt();
 }
 
+/** Where the filter of a not-applied mark came from: the project, at a reopen (`handleReopened`), or a recovery (`handleRecovered`). The Filter section words the two differently. */
+export type MarkOrigin = "project" | "recovery";
+interface NotAppliedMark {
+  dataset: string;
+  filter: Filter;
+  origin: MarkOrigin;
+}
+
 /**
  * `applyFilter`'s own outcome -- deliberately NOT `RequestOutcome` itself: `"applied"` is a
  * narrower claim (an issued mint whose filter this call itself supplied, now committed as
@@ -319,9 +330,9 @@ export interface ApplyFilterDeps {
    * which case the recovery applies over the whole dataset (`bbox: null`), the same shape the
    * initial unfiltered load already uses. */
   getLastViewportBbox: () => Bbox | null;
-  /** `activeFilterRef.current` AT ISSUE TIME -- also doubles as "the last successfully-issued
-   * filter" for the refusal-recovery re-issue below, since this ref is only ever written by
-   * `commitActiveFilter`, which nothing in this function calls before a mint actually succeeds. */
+  /** `activeFilterRef.current` AT ISSUE TIME -- the filter the refusal-recovery re-issue below sends. The ref is
+   * written by `handleAdmitted` (null), `commitFilterChange` (after an issued Apply, Clear or card change, which
+   * `commitActiveFilter` below reaches), `handleReopened` (the saved filter) and `handleRecovered` (a recovered filter), so after a reopen or a Recover it can hold a filter no request has issued. */
   getActiveFilter: () => Filter | null;
   /** Writes BOTH `activeFilterRef.current` (synchronously, so the very next issue site reads the
    * new value) and the `activeFilter` render state -- called ONLY when `newFilter` itself mints. */
@@ -354,12 +365,16 @@ export interface ApplyFilterDeps {
  *
  * On a refusal, the "typo-blanks-canvas fix": the refusing attempt already superseded and cleared
  * residency (`ViewportStreamManager`'s own supersede-before-mint order), so this re-issues the LAST
- * successfully-issued query -- `getActiveFilter()` over `getLastViewportBbox()` -- through the
+ * successfully-issued query (after a reopen or a Recover, the saved or recovered filter, which may not have been issued yet: see the
+ * recovery predicate below) -- `getActiveFilter()` over `getLastViewportBbox()` -- through the
  * identical retry helper, recovering the canvas to what was actually showing before. **The recovery
  * keeps its EXISTING semantics, unchanged by this revision**: it restores the last real view, not a
  * fresh unrestricted look, so it deliberately still reads `getLastViewportBbox()`. That recovery
  * predicate is already-admitted (it minted once before), so it cannot itself be refused on filter
- * grounds (design item 3's own claim) -- its outcome is not otherwise reported here, since this
+ * grounds (design item 3's own claim), except after a reopen or a Recover: `handleReopened` writes the saved filter, and `handleRecovered` a recovered filter, into the
+ * ref before any request carries it, so until a request carrying that filter is issued or a filter change
+ * commits, the recovery sends a filter that was not issued before and can be refused, which the `catch` below
+ * logs as `filter-recovery-failed` -- its outcome is not otherwise reported here, since this
  * function's own `ApplyFilterOutcome` is about `newFilter`'s fate, not the recovery's.
  */
 export async function applyFilter(newFilter: Filter | null, deps: ApplyFilterDeps): Promise<ApplyFilterOutcome> {
@@ -906,6 +921,8 @@ export default function App() {
   // are for the dataset they were made on and end with it, as `recordNotice` does.
   /** The project identity this window holds and the open it is for (Amendment 54 item 5 (f)), from `SaveProjectResponse.project` and `opened.project`. */
   const heldProjectRef = useRef<{ dataset: string; project: string } | null>(null);
+  /** The open a reopen returned, while the recovery offer for that project's record stands (`project/RecoveryOffer.tsx`); it shows only while that open is the one on the map. */
+  const [projectOffer, setProjectOffer] = useState<string | null>(null);
   /** A reopen's saved view (O-17), held for its open's `[admitted]` effect, which writes it to the canvas once. */
   const reopenViewRef = useRef<{ dataset: string; view: { centre: [number, number]; zoom: number } } | null>(null);
   /** The one-shot slot of the DEV-only `e2eSaveProjectToFolder` hook (`e2e-test-surface.ts`): a folder it supplies for the save it starts. Always `null` in a plain build. */
@@ -999,16 +1016,36 @@ export default function App() {
   const [residencyStatus, setResidencyStatus] = useState<ResidencyStatus | null>(null);
   // NEXT-CUT.md (filter-panel cut) design section: "App owns `activeFilter` (state for render + ref
   // for issue sites)." `activeFilter` is the render-facing value (the view's `filter`, read above);
-  // `activeFilterRef` is what every issue site actually reads, kept in sync by `commitActiveFilter` below --
+  // `activeFilterRef` is read by the issue sites that carry the ref's filter: the first look (both arms), a Recover's query for a project's record (`handleRecovered`), the baseline arm's debounced pan or zoom,
+  // `applyFilter`'s refusal-recovery re-issue (also the dev-only `queryWithFilter` hooks') and Colour by's refill (both arms). The own request of an Apply, a Clear or a card
+  // change carries its new filter, which reaches the ref (`commitFilterChange`) when that request is issued. The candidate session's tile requests, the fit-view plan's among
+  // them, carry the session's own `currentFilter`, which `reissueUnrestricted` sets from its filter argument. The Table tab's first scope and Colour by's wait for it read the
+  // view's filter (`activeFilter`). The ref's writers are four: `commitFilterChange`, `handleAdmitted` (null), `handleReopened` (the saved filter, before any request carries it) and `handleRecovered` (a recovered filter, before any request carries it) --
   // the same split `canvasRef`/nothing-else already has no analogue for, but `onHoverRef` et al. in
   // `WorkingCanvas.tsx` establish the identical "ref mirrors state, read inside a callback body" pattern
   // this file borrows.
   const activeFilterRef = useRef<Filter | null>(null);
+  /** SHELL-FILTER-PANEL-SAYS-APPLIED-AFTER-A-REFUSED-REOPEN-PREREGISTRATION.md §2.1, and, for a Recover's mark, the recovery offer's Amendment 85 item 2: the filter that a reopen's admission (`handleReopened`, origin "project") or a Recover (`handleRecovered`, origin "recovery")
+   * left in `activeFilterRef` for this dataset, until a map request carrying it is issued (an untiled request's outcome, or a tile request the candidate session reports, `endMarkIssued`), a filter change commits or another open is admitted (`handleAdmitted`). UI state of App alone: not in the workspace, not saved, no step.
+   * The ref is read by the issue seams, the state by the panel (`notAppliedToMap`, and `notAppliedOrigin` for the words of its line). */
+  const [notAppliedMark, setNotAppliedMark] = useState<NotAppliedMark | null>(null);
+  const notAppliedMarkRef = useRef<NotAppliedMark | null>(null);
+  const writeMark = useCallback((next: NotAppliedMark | null): void => {
+    notAppliedMarkRef.current = next;
+    setNotAppliedMark(next);
+  }, []);
+  /** An issued outcome of a request carrying `filter` for `dataset` ends the mark, when `filter` is the marked object (`===`) and `dataset` is the mark's. Its callers are the untiled requests' outcomes (`reissue`, the baseline's `issueViewportQuery`) and, for the candidate arm's tile requests, the session's `onTileRequestIssued`. */
+  const endMarkIssued = useCallback((filter: Filter | null, dataset: string): void => {
+    const mark = notAppliedMarkRef.current;
+    if (mark !== null && mark.filter === filter && mark.dataset === dataset) writeMark(null);
+  }, [writeMark]);
   // "a new `lastViewportBboxRef` written by onViewportChanged (null until first settled view)" --
   // Apply's own re-issue target (design section (b)): the current viewport, not just the last one a
   // debounced query happened to fire for.
   const lastViewportBboxRef = useRef<Bbox | null>(null);
   const canvasRef = useRef<WorkingCanvasHandle>(null);
+  /** The zoom the canvas holds, for the status bar's scale item (`layout/regionParts.tsx`); `null` before the canvas's first camera write. */
+  const readZoom = useCallback(() => canvasRef.current?.currentView?.()?.zoom ?? null, []);
   /** Milestone 4 PR C (section 2.4): the table's first scope for this open (`table/tableSource.ts`), one per admitted dataset; the ref is for the export handler, which cancels its stream. */
   const [tableSource, setTableSource] = useState<TableSource | null>(null);
   const tableSourceRef = useRef<TableSource | null>(null);
@@ -1085,7 +1122,7 @@ export default function App() {
 
   /** Writes `activeFilterRef.current` (synchronously), dispatches `transition` on the view and records the filter -- the one
    * function every successful filter change's commit goes through, an Apply's (`commitActiveFilter`) and a card change's (`filter.clauses.set`, milestone 3 section 2.5, Amendment 3 item 4).
-   * A dataset-change reset writes the ref in `handleAdmitted` and the view's filter in the workspace's `resource.admitted`, and records nothing.
+   * A dataset-change reset writes the ref in `handleAdmitted` and the view's filter in the workspace's `resource.admitted`, and records nothing. It also ends the not-applied mark (`notAppliedMark`), a reopen's or a Recover's.
    * It is also where the filter is recorded (section 2.5): after an issued outcome, never before it, as one `filter.apply` step holding the combined filter and no clause.
    * `useCallback([stepQueue])`: `dispatch` is React's own identity-stable function, the view's id is read from
    * `viewIdRef` and `stepQueue` is created once, so this never needs to change either -- see `handleAdmitted`'s
@@ -1093,12 +1130,13 @@ export default function App() {
   const commitFilterChange = useCallback(
     (filter: Filter | null, transition: ViewTransition) => {
       activeFilterRef.current = filter;
+      writeMark(null);
       const viewId = viewIdRef.current;
       if (viewId !== null) dispatch({ type: "view.transition", view: viewId, transition });
       const dataset = admittedDatasetRef.current;
       if (dataset !== null) stepQueue.enqueue(dataset, { action: "filter.apply", params: { filter } });
     },
-    [stepQueue]
+    [stepQueue, writeMark]
   );
   const commitActiveFilter = useCallback(
     (filter: Filter | null) => commitFilterChange(filter, { action: "filter.apply", params: { filter } }),
@@ -1200,6 +1238,7 @@ export default function App() {
       admittedDatasetRef.current = next.dataset;
       // §2d (D5): the session reference for this same open, written beside it.
       admittedSessionRef.current = next.session;
+      writeMark(null);
       // The new canvas has reported no view box yet, and the last click named the old dataset.
       viewBox.set(null);
       setLastClick(null);
@@ -1233,13 +1272,13 @@ export default function App() {
     // actually changes across renders -- `handleAdmitted` stays as identity-stable as it was before this piece,
     // for the same reason its own doc comment already states (`AdmissionPanel`'s `admitPath`/E2E-hook
     // `useEffect` chain). `viewBox` is a `useState` initialiser's value, so it is as stable.
-    [commitScanState, viewBox]
+    [commitScanState, viewBox, writeMark]
   );
 
   /**
    * B2 piece 1c (O-15; Amendment 54 item 5 (h), (i)): a reopen's admission, beside `handleAdmitted`, which runs first as for any open. In the
    * same turn the saved clauses and filter (O-16) and the style (O-18, W-STYLE) go through the reducer's own transitions, from the view as the
-   * admission leaves it, so the first look runs under the saved filter. The saved view is held for the `[admitted]` effect (O-17), the saver
+   * admission leaves it, so the first look runs under the saved filter, which is marked (`notAppliedMark`, origin "project") until a map request carrying it is issued, a filter change commits or another open is admitted. The saved view is held for the `[admitted]` effect (O-17), the saver
    * adopts the open (O-11), the identity is held (item 5 (f)), and the places are shown. No step is recorded for any of it, as none is for an open.
    * When the file holds clauses, the filter is the one they combine to, as the reducer derives it; with none, the saved filter is applied.
    */
@@ -1260,6 +1299,7 @@ export default function App() {
         activeFilterRef.current = reopened.workspace.filter;
         transitions.push({ action: "filter.apply", params: { filter: reopened.workspace.filter } });
       }
+      if (activeFilterRef.current !== null) writeMark({ dataset: next.dataset, filter: activeFilterRef.current, origin: "project" });
       transitions.push(...styleTransitions(prior === undefined ? DEFAULT_STYLE_STATE : { ...prior.style, fillMatch: null }, applied.style));
       for (const transition of transitions) dispatch({ type: "view.transition", view: viewId, transition });
       lastCommittedStyle.current = applied.style;
@@ -1269,8 +1309,51 @@ export default function App() {
       applied.notices.forEach((text, ordinal) =>
         dispatchConditions({ type: "raise", route: "reopen-notice", code: "project.reopen_notice", ordinal, target: { kind: "resource" }, generation: next.dataset, display: { kind: "text", text } })
       );
+      setProjectOffer(next.dataset);
     },
-    [handleAdmitted, projectSaver]
+    [handleAdmitted, projectSaver, writeMark]
+  );
+
+  /**
+   * The recovery offer's Recover (the recovery offer's preregistration, section 2.7): what a recover returns goes through the same transitions `handleReopened` uses, and **no step is recorded** for any of
+   * it (the record already holds them). `next` is the open `recover_session` made, which `handleAdmitted` adopts as for any open and the first look then runs under the recovered filter; `null` is a
+   * project's record, whose steps apply to the open on the map (the filter becomes the view's active filter as in the other arm, and its query is issued through `issueQueryRef` and reported by `reportViewportOutcome`, the route the open's first look takes, so a refused filter stands as the `viewport-refusal` condition; nothing is recorded. Not covered, AUTONOMY section 31: an open admitted while Recover's call is in flight can get these steps in place of the record's open, and the open's first look answered after the refusal can clear it; nor the baseline arm, a dev-only switch, whose 120 ms throttle can leave this query unissued). In both arms each filter step also writes the not-applied mark (`notAppliedMark`, origin "recovery") for its filter and the dataset the steps apply to, or ends it when the step's filter is null or no dataset is open; the mark ends as a reopen's does (a map request carrying that filter is issued, a filter change commits, another open is admitted), so a recovered filter whose request is refused is shown as not applied. The style goes as `styleTransitions` from the style the view has to the one
+   * the steps give, and becomes the baseline the next committed edit diffs from. When the check names a difference, R-S4 is shown where the reopen's notices show, its components the check's `observed` words and then its
+   * `admission` words, joined by a comma and a space.
+   */
+  const handleRecovered = useCallback(
+    (next: Admitted | null, recovery: Recovery, fileName: string): void => {
+      const before = workspaceRef.current;
+      const prior = before.drawOrder[0] === undefined ? undefined : before.views[before.drawOrder[0]];
+      const viewId: ViewId = prior === undefined ? `view-${before.nextViewNumber}` : prior.id;
+      const current = next === null ? prior?.style ?? DEFAULT_STYLE_STATE : prior === undefined ? DEFAULT_STYLE_STATE : { ...prior.style, fillMatch: null };
+      const probe: ViewState = { ...(prior ?? { id: viewId, resource: next?.dataset ?? "", filter: null }), style: current };
+      const target = recovery.steps.reduce((style, step) => (step.action === "style.set" ? applyViewTransition({ ...probe, style }, step as ViewTransition).style : style), current);
+      if (next !== null) handleAdmitted(next);
+      const resource = next === null ? admittedDatasetRef.current : next.dataset;
+      const apply = (transition: ViewTransition) => dispatch({ type: "view.transition", view: viewId, transition });
+      let filtered = false;
+      for (const step of recovery.steps) {
+        if (step.action !== "filter.apply") continue;
+        const commit = (filter: Filter | null) => {
+          activeFilterRef.current = filter;
+          writeMark(filter === null || resource === null ? null : { dataset: resource, filter, origin: "recovery" });
+          apply({ action: "filter.apply", params: { filter } });
+        };
+        commit(step.params.filter);
+        filtered = true;
+      }
+      // A project's record has no first look to come: the recovered filter's query is issued here once, after the last filter step, as that look is, and its outcome reported as that look's is.
+      const issue = issueQueryRef.current;
+      if (next === null && filtered && resource !== null && issue !== null) reportViewportOutcome(issue(null, null, activeFilterRef.current), resource);
+      for (const transition of styleTransitions(current, target)) apply(transition);
+      lastCommittedStyle.current = target;
+      const components = [...(recovery.check?.observed ?? []), ...(recovery.check?.admission ?? [])];
+      if (components.length === 0 || resource === null) return;
+      const text = CHANGED_TEXT.replace("{file}", () => fileName).replace("{components}", () => components.join(", "));
+      dispatchConditions({ type: "raise", route: "reopen-notice", code: "project.reopen_notice", ordinal: 0, target: { kind: "resource" }, generation: resource, display: { kind: "text", text } });
+    },
+    [handleAdmitted, reportViewportOutcome, writeMark]
   );
 
   /** The identity this window holds for its current open, or `null` (S9's own-window place, Amendment 54 item 5 (f)). */
@@ -1291,7 +1374,7 @@ export default function App() {
   const askRef = useRef<{ answer: (go: boolean) => void; runs: readonly ExportRun[] } | null>(null);
   const [asking, setAsking] = useState(false);
   /**
-   * The late-cancel statements' outcomes, one for each run decided to have one (an execute the choice was made for that ended in a bundle), in the order they were decided. They stand until the next `confirmOpen` call or the next export report, and have no timer.
+   * The late-cancel statements' outcomes, one for each run decided to have one (an export the choice was made for that ended in a bundle), in the order they were decided. They stand until the next `confirmOpen` call or the next export report, and have no timer.
    * A run marked at an earlier choice that ends in a bundle while a later ask stands shows its statement, and an export report during that ask ends the statements shown before the next choice; that bundle needs the earlier cancel to land after the kernel's last cancel check, a window OpenDuringExportAsk.tsx's constants comment names as shorter than one request round trip.
    */
   const [lateCancel, setLateCancel] = useState<readonly FinishedOutcome[]>([]);
@@ -1844,12 +1927,24 @@ export default function App() {
         // session has already cleared its own tile residency by the time this fires; what is added
         // here is the status and the pick latch, which are the App's surfaces.
         onSessionEnded: (detail) => endSession(detail, admitted.dataset), // N8: bound to this generation
+        // A tile request the kernel admitted ends the mark of the filter it carried when the session reports it (its stream's first batch or its terminal; one cancelled before either ends nothing), as `reissue` below does for an untiled one (same guard as the callbacks above).
+        onTileRequestIssued: (filter) => {
+          if (admitted.dataset === admittedDatasetRef.current) endMarkIssued(filter, admitted.dataset);
+        },
       });
       managerRef.current = null; // no baseline ViewportStreamManager exists for this arm
       candidateManagerRef.current = session.manager;
       candidateSessionRef.current = session;
       viewportDebounceRef.current = makeCandidateViewportDispatcher(session);
-      issueQueryRef.current = (bbox, _bboxCrs, filter, options) => session.reissueUnrestricted(bbox, filter, options);
+      // The session's own promise, returned as `issueViewportQuery` returns the manager's; the mark's end rides beside it (the no-op rejection handler keeps a rejection reaching the caller alone).
+      const reissue = (bbox: Bbox | null, filter: Filter | null, options?: { keepCamera: true }): Promise<RequestOutcome> => {
+        const issuing = session.reissueUnrestricted(bbox, filter, options);
+        issuing.then((outcome) => {
+          if (outcome.kind === "issued" && admitted.dataset === admittedDatasetRef.current) endMarkIssued(filter, admitted.dataset);
+        }, () => {});
+        return issuing;
+      };
+      issueQueryRef.current = (bbox, _bboxCrs, filter, options) => reissue(bbox, filter, options);
 
       if (isInstrumentedBuild()) {
         registerE2eHook("queryWithFilter", (predicate: string) =>
@@ -1882,7 +1977,7 @@ export default function App() {
       // The dataset's own "first look" -- the SAME unrestricted (`bbox: null`) shape baseline's own
       // initial issue uses, immediately, not debounced (see this module's own doc comment for why
       // this is what establishes the tile grid's own anchor).
-      reportViewportOutcome(session.reissueUnrestricted(null, activeFilterRef.current), admitted.dataset);
+      reportViewportOutcome(reissue(null, activeFilterRef.current), admitted.dataset);
       // O-17: after the call, in this turn: its reset of the fit has run, and none of its data can be drawn before this write.
       if (savedView !== null) canvas?.applyView?.(savedView);
 
@@ -2011,6 +2106,7 @@ export default function App() {
         // `handleAdmitted`'s own doc comment) and this effect's cleanup calling `manager.stop()`.
         if (forThisEffect !== admittedDatasetRef.current) return;
         if (outcome.kind === "issued") {
+          endMarkIssued(filter, forThisEffect);
           scanRowsAccumulator = { streamHandle: outcome.streamHandle, rows: 0 };
           applyScanEvent({ kind: "issued", streamHandle: outcome.streamHandle });
           setResidencyStatus(nextResidencyStatus({ kind: "query-issued" }));
@@ -2162,7 +2258,7 @@ export default function App() {
   }
 
   /**
-   * The export's scope (section 2.5): resolved when a prepare starts, compared when the execute is sent. Both read the workspace as it is then, through the ref. The
+   * The export's scope (section 2.5): resolved with each summary the panel asks for, compared at the Export click, before the export is sent. Both read the workspace as it is then, through the ref. The
    * selection is not part of it (`selection: false`; ADR-024's scope is the whole file or the current view, and section 8 item 9 keeps the selection out of an export).
    */
   function stageExportScope(): ResolvedScope | null {
@@ -2197,7 +2293,7 @@ export default function App() {
     for (const transition of transitions) stepQueue.enqueue(dataset, transition);
   }
 
-  // Milestone 4 PR B (OPEN-20 (a), the form's Amendment 16): when Colour by changes to a column other than the one the previous render coloured by (when no match is set, as after One colour or an open, that is none), while the status bar says attributes were not held, the first look is issued again under the active filter; `withinAttributeCeiling` then keeps that column. The camera is kept (`{ keepCamera: true }`): the map is cleared and filled again for the view shown, unless the canvas was still waiting to fit the first batch of an open, an Apply or a Clear, which it then does. No step is recorded: the filter did not change. Not covered: a Colour by issued inside the mint round trip of an Apply (timing inside one request, AUTONOMY section 31).
+  // Milestone 4 PR B (OPEN-20 (a), the form's Amendment 16): when Colour by changes to a column other than the one the previous render coloured by (when no match is set, as after One colour or an open, that is none), while the status bar says attributes were not held, the first look is issued again under the active filter; `withinAttributeCeiling` then keeps that column. The camera is kept (`{ keepCamera: true }`): the map is cleared and filled again for the view shown, unless the canvas was still waiting to fit the first batch of an open or of a change of the filter (an Apply, a Clear, a card change or a refused Apply's re-issue), which it then does. This is the candidate arm's: the dev-only baseline arm's binding ignores the option (issueViewportQuery), and nothing here is claimed of its fill. No step is recorded: the filter did not change. Not covered: a Colour by issued inside the mint round trip of an Apply (timing inside one request, AUTONOMY section 31).
   const previousColourColumn = useRef<string | null>(null);
   const colourColumn = view?.style.fillMatch?.column ?? null;
   useEffect(() => {
@@ -2366,13 +2462,15 @@ export default function App() {
       slots={{
         "region.layers": (
           <>
-            <AdmissionPanel ref={admissionRef} onAdmitted={handleAdmitted} confirmOpen={confirmOpen} onReopened={handleReopened} heldProject={heldProject} />
+            <AdmissionPanel ref={admissionRef} onAdmitted={handleAdmitted} confirmOpen={confirmOpen} onReopened={handleReopened} heldProject={heldProject} datasetOnMap={admitted === null ? null : admitted.dataset} />
             {/* B2 piece 1c: App's own control for the one save, with the entry's label; shown only while a dataset is admitted. */}
             {admitted && (
               <button type="button" className="save-project" onClick={() => void handleSaveProject()}>
                 {actionEntry("project.save").label}
               </button>
             )}
+            <RecoveryOffer projectDataset={null} confirmOpen={confirmOpen} onRecovered={handleRecovered} />
+            {admitted && projectOffer === admitted.dataset && <RecoveryOffer key={projectOffer} projectDataset={projectOffer} confirmOpen={confirmOpen} onRecovered={handleRecovered} />}
             {asking && <OpenDuringExportAsk onKeep={() => answerOpenAsk(false)} onCancelAndGo={() => answerOpenAsk(true)} />}
             {lateCancel.map((outcome, index) => (
               <LateCancelStatement key={index} outcome={outcome} />
@@ -2404,6 +2502,8 @@ export default function App() {
             // they are simply no longer IDENTICAL strings.
             key={`filter-${admitted.dataset}`}
             appliedFilter={activeFilter}
+            notAppliedToMap={notAppliedMark !== null && notAppliedMark.dataset === admitted.dataset}
+            notAppliedOrigin={notAppliedMark === null ? "project" : notAppliedMark.origin}
             onApply={handleApplyFilter}
             scanState={scanState}
             onCancel={handleCancelScan}
@@ -2644,6 +2744,9 @@ export default function App() {
             {noticeText(notice)}
           </div>
         ),
+        /* The scale (SHELL-SCALE-DISPLAY-PREREGISTRATION.md §2 item 3): the unit is the dataset on the map's own, and the item reads a zoom only while the view box
+         * the canvas reported for that dataset stands, so a length is never shown with another dataset's unit. It subscribes itself: App renders nothing on a pan. */
+        "status.scale": admitted && <ScaleItem unit={admitted.describe.crs.unit} subscribe={viewBox.subscribe} getBox={viewBox.get} readZoom={readZoom} />,
         /* NEXT-CUT.md (publish cut) P3: "in .app-main's flex column below StylePanel" -- same
           * reasoning as `StylePanel`'s own placement below `.canvas-container` (S4): this panel
           * comes AFTER the canvas in both visual and flex order, so its own collapsed/expanded state

@@ -6,7 +6,7 @@
 // GROUP'/UNCLASS'/COPYTRUNC'/REGRESS' for NEXT-CUT.md's action-console cut, phase P5. Sibling to
 // regression.mjs/admission-remediation.mjs/filter-panel.mjs/style.mjs/publish.mjs -- same
 // attach-or-launch path (lib.mjs's attachOrLaunch), same in-page hooks (src/e2e-test-surface.ts:
-// openPath, crsCatalog, queryWithFilter, publishPrepareWithDestination), same **E2E-verified**
+// openPath, crsCatalog, queryWithFilter, publishSummary, publishExportWithDestination), same **E2E-verified**
 // evidence-class limit (e2e/README.md).
 //
 // **What this suite proves, and how**: NEXT-CUT.md's own spine -- "the console composes no
@@ -49,7 +49,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-import { attachOrLaunch, attachConsole, waitForSettle, CDP_PORT } from "./lib.mjs";
+import { attachOrLaunch, attachConsole, waitForSettle, CDP_PORT, startedSuiteEnv } from "./lib.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SHELL_DIR = join(HERE, "..");
@@ -350,8 +350,8 @@ async function stepHeader(page) {
 /**
  * `ECHO'`: openPath(filter-zoned.parquet, no opts) -> the console gains class-A entries. The
  * open_dataset entry's `.console-request-text` parses as JSON; deep-key-check against exactly
- * {skp, path, cancel_key, crs_assertion, identity} (the fixture-derived key set: `OpenDatasetRequest`,
- * `skp/types.ts`); `crs_assertion`/`identity` are explicit `null` for a plain open (never omitted --
+ * {skp, path, cancel_key, crs_assertion, identity, set_aside_file_id} (the fixture-derived key set: `OpenDatasetRequest`,
+ * `skp/types.ts`); `crs_assertion`/`identity` are explicit `null` and `set_aside_file_id` is explicit `false` for a plain open (never omitted --
  * `skp/client.ts::openDataset`'s own discipline). Self-consistency, no hard-coded version: the
  * entry's OWN label version token must equal the parsed request's OWN `skp` field.
  */
@@ -376,12 +376,13 @@ async function stepEcho(page, ctx) {
     throw new Error(`ECHO': .console-request-text did not parse as JSON: ${e.message}\nText: ${last.requestText}`);
   }
   const actualKeys = Object.keys(parsed).sort();
-  const expectedKeys = ["cancel_key", "crs_assertion", "identity", "path", "skp"].sort();
+  const expectedKeys = ["cancel_key", "crs_assertion", "identity", "path", "set_aside_file_id", "skp"].sort();
   if (JSON.stringify(actualKeys) !== JSON.stringify(expectedKeys)) {
     throw new Error(`ECHO': key set mismatch. Expected ${JSON.stringify(expectedKeys)}, got ${JSON.stringify(actualKeys)}`);
   }
   if (parsed.crs_assertion !== null) throw new Error(`ECHO': crs_assertion was not explicit null: ${JSON.stringify(parsed.crs_assertion)}`);
   if (parsed.identity !== null) throw new Error(`ECHO': identity was not explicit null: ${JSON.stringify(parsed.identity)}`);
+  if (parsed.set_aside_file_id !== false) throw new Error(`ECHO': set_aside_file_id was not explicit false: ${JSON.stringify(parsed.set_aside_file_id)}`);
 
   const labelMatch = /^SKP (\S+) · control plane$/.exec(last.label ?? "");
   if (!labelMatch) throw new Error(`ECHO': .console-entry-label did not match the expected shape. Actual: ${JSON.stringify(last.label)}`);
@@ -535,8 +536,8 @@ function freshDestination(label) {
 }
 
 /**
- * `CLASSB'`: `publishPrepareWithDestination` (the dev seam) -> a class-B entry appears naming
- * `binding_publish_prepare_e2e_destination`. No `.console-copy-button` inside it; no `{` anywhere in
+ * `CLASSB'`: `publishSummary`, then `publishExportWithDestination` (the dev seam) into a destination folder that already exists (the host answers `name-taken` and writes nothing)
+ * -> a class-B entry appears naming `binding_publish_export_e2e_destination`. No `.console-copy-button` inside it; no `{` anywhere in
  * its rendered row text (I6: no JSON block, ADR-024's fence); its citation contains "not callable".
  * The destination path string itself appears NOWHERE in the console DOM (`.console-panel`'s own
  * `textContent`) -- the fence, proven at the UI, not merely asserted about the registry table.
@@ -551,13 +552,12 @@ function freshDestination(label) {
 async function stepClassB(page) {
   const destination = freshDestination("console-classb");
   const destinationEscaped = JSON.stringify(destination).slice(1, -1);
-  const outcome = await page.evaluate(
-    ({ d }) => window.__SPATIAL_E2E__.publishPrepareWithDestination(d, "whole"),
-    { d: destination }
-  );
-  if (outcome.status !== "prompt") {
-    throw new Error(`CLASSB': publishPrepareWithDestination returned ${JSON.stringify(outcome)}, expected {status:"prompt"}`);
-  }
+  mkdirSync(destination);
+  const outcome = await page.evaluate(async ({ d }) => {
+    const taken = await window.__SPATIAL_E2E__.publishSummary("whole");
+    return taken.status === "summary" ? window.__SPATIAL_E2E__.publishExportWithDestination(d, taken.summary.summary_digest, "whole") : taken;
+  }, { d: destination });
+  if (outcome.status !== "name-taken") throw new Error(`CLASSB': publishSummary then publishExportWithDestination returned ${JSON.stringify(outcome)}, expected {status:"name-taken"}`);
 
   await expandAllGroups(page);
   const result = await page.evaluate(
@@ -576,9 +576,9 @@ async function stepClassB(page) {
         destinationLeakedEscaped: panelText.includes(destinationPathEscaped),
       };
     },
-    { command: "binding_publish_prepare_e2e_destination", destinationPath: destination, destinationPathEscaped: destinationEscaped }
+    { command: "binding_publish_export_e2e_destination", destinationPath: destination, destinationPathEscaped: destinationEscaped }
   );
-  if (!result.found) throw new Error("CLASSB': no .console-entry-class-b entry naming binding_publish_prepare_e2e_destination found");
+  if (!result.found) throw new Error("CLASSB': no .console-entry-class-b entry naming binding_publish_export_e2e_destination found");
   if (result.hasCopyButton) throw new Error("CLASSB': a .console-copy-button was present inside the class-B entry");
   if (result.entryHasBrace) throw new Error(`CLASSB': the class-B entry row's rendered text contained "{". Full result: ${JSON.stringify(result)}`);
   if (result.citation === null || !result.citation.includes("not callable")) {
@@ -590,7 +590,7 @@ async function stepClassB(page) {
       `(raw: ${result.destinationLeakedRaw}, JSON-escaped: ${result.destinationLeakedEscaped})`
     );
   }
-  return `publishPrepareWithDestination -> class-B entry names binding_publish_prepare_e2e_destination ("${result.prose}"); no copy button; no "{" anywhere in the row; citation contains "not callable"; destination path absent from the whole .console-panel DOM (checked raw and JSON-escaped)`;
+  return `publishExportWithDestination -> class-B entry names binding_publish_export_e2e_destination ("${result.prose}"); no copy button; no "{" anywhere in the row; citation contains "not callable"; destination path absent from the whole .console-panel DOM (checked raw and JSON-escaped)`;
 }
 
 /**
@@ -882,6 +882,25 @@ const labelAfterFrames = (page) =>
     return document.querySelector(".console-disclosure")?.textContent ?? "";
   });
 
+/** B and P0 (the form's Amendment 9, section 6's "P0's wait"): in one `page.evaluate`, reads the label at each animation frame, from the `minFrames`-th frame on, until it parses and, when `atLeast` is not null, its N + O is at least `atLeast`; returns `{ text, readings, ms }`. After `MEASURE_READ_BOUND_MS` from the start of the wait a timer ends the wait with `{ miss: true, text, readings, ms }`, `text` being the last reading, or empty when no frame was read; the timer reads nothing and never gives a reading. The bound is a harness bound, not a latency claim. */
+const labelAtFrames = (page, { minFrames, atLeast }) => page.evaluate(({ minFrames, atLeast, boundMs }) => new Promise((resolve) => {
+  const t0 = performance.now(), re = /Console — (\d+) actions?(?: \((\d+) dropped: (\d+) of data requests, cancels and log lines; (\d+) of other entries\))?$/;
+  let frames = 0, readings = 0, text = "", done = false;
+  const end = (miss) => { if (done) return; done = true; clearTimeout(timer); resolve({ ...(miss ? { miss: true } : {}), text, readings, ms: Math.round(performance.now() - t0) }); };
+  const timer = setTimeout(() => end(true), boundMs);
+  const tick = () => {
+    if (done) return;
+    if (++frames >= minFrames) {
+      text = document.querySelector(".console-disclosure")?.textContent ?? "";
+      readings++;
+      const m = re.exec(text), [d, s, o] = m ? [m[2], m[3], m[4]].map((x) => Number(x ?? 0)) : [0, 0, 0];
+      if (m && d === s + o && (atLeast === null || Number(m[1]) + o >= atLeast)) return end(false);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}), { minFrames, atLeast, boundMs: MEASURE_READ_BOUND_MS });
+
 async function setConsoleExpanded(page, want) {
   await page.evaluate((w) => {
     const t = document.querySelector(".console-disclosure");
@@ -943,8 +962,8 @@ async function measureReadAfterP1(page, p0, p1, a1) {
   throw new Error(`MEASURE': within ${MEASURE_READ_BOUND_MS}ms of P1 no reading had every group open among the newest ${last?.L ?? "?"} entries (${JSON.stringify(last?.text ?? null)})`);
 }
 
-/** One run: set the window (S8 if it fails or the inner size differs), settle, open, P0, settle, P1, then the reading after P1. A run that does not settle is recorded and excluded (it enters no figure). */
-async function measureRun(page, consoleHandle, dataset, [w, h], run) {
+/** One run: set the window (S8 if it fails or the inner size differs), settle, B, open, P0 (by P0's wait, the form's Amendment 9), settle, P1, then the reading after P1. A run that does not settle is recorded and excluded (it enters no figure). What each wait read goes into `read`, so that a stop can record it. */
+async function measureRun(page, consoleHandle, dataset, [w, h], run, read) {
   await setConsoleExpanded(page, false);
   try {
     await page.setViewportSize({ width: w, height: h });
@@ -955,20 +974,26 @@ async function measureRun(page, consoleHandle, dataset, [w, h], run) {
   const inner = await page.evaluate(() => `${window.innerWidth}x${window.innerHeight}`);
   if (inner !== `${w}x${h}`) throw new Error(`MEASURE': inner size is ${inner} after setViewportSize(${w}x${h}): STOP and report (S8)`);
   await waitForSettle(() => consoleHandle.renderTrace(), MEASURE_SETTLE);
+  const bWait = read.bWait = await labelAtFrames(page, { minFrames: 2, atLeast: null });
+  if (bWait.miss) throw new Error(`MEASURE': cannot tell the open's own entries from any other: B not read: no parsed label at an animation frame within ${MEASURE_READ_BOUND_MS}ms of the settle (${JSON.stringify(bWait.text)})`);
+  const b = parseConsoleLabel(bWait.text);
+  if (!(b.droppedS > 0)) throw new Error(`MEASURE': cannot tell the open's own entries from any other: no data request, cancel or log line was dropped after the warm-up (${JSON.stringify(b.text)})`);
   const outcome = await callOpenPath(page, dataset);
   if (outcome.kind !== "admitted") throw new Error(`MEASURE': openPath(${dataset}) returned ${JSON.stringify(outcome)}, expected {kind:"admitted"}`);
-  const p0 = parseConsoleLabel(await labelAfterFrames(page));
-  if (p0.count === null) throw new Error(`MEASURE': the Console's label could not be read at P0 (${JSON.stringify(p0.text)})`);
+  const p0Wait = read.p0Wait = await labelAtFrames(page, { minFrames: 1, atLeast: b.count + b.droppedO + 2 });
+  if (p0Wait.miss) throw new Error(`MEASURE': cannot tell the open's own entries from any other: P0 not reached: within ${MEASURE_READ_BOUND_MS}ms the label did not show the open's open_dataset and describe (${p0Wait.readings} readings; B: ${JSON.stringify(b.text)}; last: ${JSON.stringify(p0Wait.text)})`);
+  const p0 = parseConsoleLabel(p0Wait.text);
   if (!(p0.droppedS > 0)) throw new Error(`MEASURE': cannot tell the open's own entries from any other: no data request, cancel or log line was dropped after the warm-up (${JSON.stringify(p0.text)})`);
   const settle = await waitForSettle(() => consoleHandle.renderTrace(), MEASURE_SETTLE);
   const p1 = parseConsoleLabel(await labelAfterFrames(page));
-  if (!settle.settled) return { ...run, settled: false, p0: p0.text, p1: p1.text };
+  read.p1 = p1.text;
+  if (!settle.settled) return { ...run, settled: false, b: b.text, p0Readings: p0Wait.readings, p0Ms: p0Wait.ms, p0: p0.text, p1: p1.text };
   if (p1.count === null) throw new Error(`MEASURE': the Console's label could not be read at P1 (${JSON.stringify(p1.text)})`);
   if (!(p1.total - p0.total > 0)) throw new Error(`MEASURE': a settled run added no entry between P0 and P1 (P0: ${JSON.stringify(p0.text)}; P1: ${JSON.stringify(p1.text)})`);
   const streamAdded = p1.droppedS - p0.droppedS, otherAdded = p1.total - p0.total - streamAdded;
   const after = await measureReadAfterP1(page, p0, p1, otherAdded);
   await setConsoleExpanded(page, false);
-  return { ...run, settled: true, streamAdded, otherAdded, a: after.a, L: after.L, names: after.names, p0: p0.text, p1: p1.text, final: after.label };
+  return { ...run, settled: true, streamAdded, otherAdded, p0Readings: p0Wait.readings, p0Ms: p0Wait.ms, a1: otherAdded, a: after.a, L: after.L, names: after.names, b: b.text, p0: p0.text, p1: p1.text, final: after.label };
 }
 
 function fixtureHashes() {
@@ -979,8 +1004,8 @@ async function stepMeasure(page, consoleHandle) {
   if (process.env.CONSOLE_MEASURE !== "1") return { skip: "CONSOLE_MEASURE=1 is not set: MEASURE' is opt-in (section 6 of the Console form, governance/forms/frontends/CONSOLE-STREAM-LANE-PREREGISTRATION.md) and runs after the human's sitting" };
   for (const f of [FIXTURE_SMALL, FIXTURE_100K]) if (!existsSync(f)) throw new Error(`MEASURE': fixture not found: ${f} (S9)`);
   const before = fixtureHashes();
-  const out = { startedAt: new Date().toISOString(), fixtures: before, runs: [], stopped: null };
-  let failure = null;
+  const out = { startedAt: new Date().toISOString(), fixtures: before, runs: [], stopped: null, stoppedRun: null };
+  let failure = null, current = null;
   try {
     // Warm-up: up to three opens of the small file until S > 0 (once S > 0 it stays above 0).
     let warm = parseConsoleLabel(await labelAfterFrames(page));
@@ -994,13 +1019,18 @@ async function stepMeasure(page, consoleHandle) {
     for (const dataset of [FIXTURE_SMALL, FIXTURE_100K]) {
       for (const win of MEASURE_WINDOWS) {
         for (let n = 1; n <= MEASURE_RUNS_PER_CELL; n++) {
-          out.runs.push(await measureRun(page, consoleHandle, dataset, win, { dataset: dataset.split(/[\\/]/).at(-1), window: `${win[0]}x${win[1]}`, n }));
+          const run = { dataset: dataset.split(/[\\/]/).at(-1), window: `${win[0]}x${win[1]}`, n };
+          current = { run, read: {} };
+          out.runs.push(await measureRun(page, consoleHandle, dataset, win, run, current.read));
+          current = null;
         }
       }
     }
   } catch (e) {
     failure = e;
     out.stopped = e.message;
+    // A run that stops is recorded apart from `runs`, with what it read before the stop and the stop's text, and enters no figure (the form's Amendment 9).
+    if (current) out.stoppedRun = { ...current.run, read: current.read, stopped: e.message };
   } finally {
     await (async () => { const cdp = await page.context().newCDPSession(page); await cdp.send("Emulation.clearDeviceMetricsOverride"); })().catch(() => {});
     mkdirSync(OUT_DIR, { recursive: true });
@@ -1118,13 +1148,15 @@ async function stepCopytrunc(page) {
  * genuinely "the same fresh session" the piece asks for, not three separate app instances. Both
  * must exit 0.
  */
-function runSuite(npmScript, label) {
+function runSuite(npmScript, label, session) {
   const started = Date.now();
   const result = spawnSync("npm", ["run", npmScript], {
     cwd: SHELL_DIR,
     shell: process.platform === "win32",
     encoding: "utf8",
+    env: startedSuiteEnv(process.env, session.store), // names this run's own app's store, so the suite attaches (lib.mjs)
   });
+  for (const line of (result.stdout ?? "").split(/\r?\n/)) if (line.startsWith("e2e: ")) console.log(`[${label}] ${line}`);
   return {
     label,
     exitCode: result.status,
@@ -1140,14 +1172,14 @@ function tail(text, n = 2000) {
   return text.length > n ? `…${text.slice(-n)}` : text;
 }
 
-async function stepRegress() {
-  const regression = runSuite("e2e:regression", "e2e:regression");
+async function stepRegress(session) {
+  const regression = runSuite("e2e:regression", "e2e:regression", session);
   if (regression.exitCode !== 0) {
     throw new Error(
       `REGRESS': npm run e2e:regression exited ${regression.exitCode} (${regression.ms}ms). Tail:\n${tail(regression.stdout)}\n${tail(regression.stderr)}`
     );
   }
-  const admission = runSuite("e2e:admission", "e2e:admission");
+  const admission = runSuite("e2e:admission", "e2e:admission", session);
   if (admission.exitCode !== 0) {
     throw new Error(
       `REGRESS': npm run e2e:admission exited ${admission.exitCode} (${admission.ms}ms). Tail:\n${tail(admission.stdout)}\n${tail(admission.stderr)}`
@@ -1245,7 +1277,7 @@ async function main() {
     await runStep("LABEL'", 60_000, () => stepLabel(page, consoleHandle));
     // MEASURE': opt-in (CONSOLE_MEASURE=1); a SKIP line without it. 24 runs: a step bound of 45 min, and the run's own deadline set by whoever runs it.
     await runStep("MEASURE'", 45 * 60_000, () => stepMeasure(page, consoleHandle));
-    await runStep("REGRESS'", 30 * 60_000, () => stepRegress());
+    await runStep("REGRESS'", 30 * 60_000, () => stepRegress(session));
 
     console.log("");
     console.log("== Summary ==");

@@ -112,7 +112,7 @@ const FORMAT_DEFAULT_CONTRADICTED_MESSAGE =
   "coordinate outside ±180/±90 is not longitude/latitude on WGS84. Assert the CRS this file is " +
   "actually in to open it";
 // C2'/C3' (b): read back from a real run of openPath(string-id-refused.parquet), inserted by script.
-const STRING_ID_MESSAGE = "refused: `id` cannot serve as stable feature identity — type is Utf8; identity must be an integer that widens into u64 without transformation. A hash, a dictionary index or a row ordinal is not a mapping — it is a synthesized identity, which ADR-016 refuses. Synthesizing a row ordinal instead is the hazard ADR-010 rule 2 exists to prevent";
+const STRING_ID_MESSAGE = "refused: `id` cannot serve as stable feature identity — type is Utf8; identity must be an integer that widens into u64 without transformation. A hash, a dictionary index or a row ordinal is not a mapping: it gives no stable identity";
 // C2'/C3' (a): byte-copied by script from `protocol/skp/tests/data/v0-describe-response-session-ordinal.json`
 // (`identity.session_statement`; the Identity line is `identity.source` + " — " + `identity.uniqueness`).
 const SESSION_IDENTITY_STATEMENT = "this dataset has no admissible identity column, so features are identified for this session only, by their position in the file. The identity does not survive this open, a reopen, or a change to the source, and it is never saved or published. Declare an identity column to get an identity that does.";
@@ -2004,11 +2004,11 @@ const FIND_ZOOM_OUT_NOTCHES = 3;
 const FIND_FIT_FRACTION_FLOOR = 0.5;
 
 /** The within-budget sentence, matched against `residencyStatus.ts`'s own
- * `residencyStatusText` ("candidate-within-budget", `settled: "complete"`): `Showing all ${count}
- * features in view`. The count is whatever the filter admitted and is not asserted here -- the
+ * `residencyStatusText` ("candidate-within-budget", `settled: "complete"`): `Showing all features in view. ${count}
+ * features loaded, including any outside the view.`. The count is whatever the filter admitted and is not asserted here -- the
  * claim under test is WHICH sentence the view settles to, not the number it carries.
  * `K7_SETTLED_PARTIAL_TEXT` above is the other one, already carried verbatim in this file. */
-const FIND_WITHIN_BUDGET_PATTERN = /^Showing all \d+ features in view$/;
+const FIND_WITHIN_BUDGET_PATTERN = /^Showing all features in view\. \d+ features loaded, including any outside the view\.$/;
 
 /** The `view-state` render-trace line's own fields (`renderTrace.ts`'s `traceViewState`), parsed
  * back out of the console text CDP delivers (`{targetX: 0, targetY: 0, zoom: -2.75, originX: ...,

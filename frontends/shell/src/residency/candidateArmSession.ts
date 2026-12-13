@@ -185,6 +185,12 @@ export interface CandidateArmSessionDeps {
    * The status line and the pick latch are the App's, because the App owns both surfaces.
    */
   onSessionEnded?: (detail: string) => void;
+  /**
+   * **A tile request of this session was issued: the kernel admitted it.** The session sees that as the first batch of the tile's stream or its terminal (a request that is only planned, queued or refused delivers neither), so it is called for each batch and each terminal, with the filter
+   * the request carried: the batch's own, or, for a terminal, `currentFilter`, which is that of every stream that can still reach one (`reissueUnrestricted` sets it and cancels the earlier streams, whose terminals are not passed on). Subscribed by `App.tsx`, which ends the not-applied mark
+   * of that filter, as an issued untiled outcome does. Optional, so every pre-existing test/call site of this function keeps compiling and behaving unchanged.
+   */
+  onTileRequestIssued?: (filter: Filter | null) => void;
 }
 
 /** The single, session-lifetime sentinel `streamHandle` this session's own `{kind:"issued"}` dispatch
@@ -251,7 +257,7 @@ export interface CandidateArmSession {
    * `session-ended` as before (the latches are read before the generation): a cancel is requested
    * for that ticket through `cancel`, and no stream is started for it.
    *
-   * `options` (colour-by-refill-keeps-the-view): `{ keepCamera: true }` is passed to the canvas's `resetFitForNewGeneration`, so the camera is not refitted by the first batch of this look; the
+   * `options` (colour-by-refill-keeps-the-view): `{ keepCamera: true }` is passed to the canvas's `resetFitForNewGeneration`, so the first batch of this look refits the camera only when the canvas was still waiting to fit (after an open or a change of the filter whose first batch with an extent has not arrived); the
    * clear, the fit anchor, the frame bookkeeping, the plan flag and the `query-issued` line are as without it. Its one product caller is the Colour-by effect (`App.tsx`). Not covered: a Colour-by
    * issued inside the mint round trip of an Apply (timing inside one request, AUTONOMY section 31).
    */
@@ -539,7 +545,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let firstLookFailureStanding = false;
   /** Piece 2(i) (residency-debt cut 1b, entry 36 rule (i)): `true` exactly when the LAST thing
    * `emitResidencyStatus` actually dispatched was `candidate-within-budget` with `settled: "complete"`
-   * ("Showing all N features in view") -- read by that same function to decide whether a later silent
+   * (C-1, "Showing all features in view. N features loaded, including any outside the view.") -- read by that same function to decide whether a later silent
    * "not settled-complete" hit needs to actively CLEAR that claim (`"candidate-fill-progress"`) rather
    * than simply staying silent, so a stale "Showing all N" is never left standing by inertia once the
    * covering set genuinely stops reading complete (BS6, the twice-convicted class). Set `false` by
@@ -979,6 +985,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     },
     onBatch: (tileKey, streamHandle, batchSeq, payload, filter) => {
       countTileStreamIssuedOnce(tileKey); // catches a queued-then-issued tile never seen in `issued`
+      deps.onTileRequestIssued?.(filter);
       ingestAndMaybeEstablishFrame(tileKey, streamHandle, batchSeq, payload, filter);
     },
     onTileSuperseded: (tileKey) => {
@@ -1022,6 +1029,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     },
     onTerminal: (tileKey, streamHandle, terminal) => {
       countTileStreamIssuedOnce(tileKey); // a stream that terminated without ever delivering a batch
+      deps.onTileRequestIssued?.(currentFilter);
       countTileStreamEndedOnce(tileKey);
       // Item B's own scope: the candidate arm's over-budget state is maintained elsewhere in this
       // module; a genuine stream FAILURE (as opposed to a declared-ceiling condition, which this arm
