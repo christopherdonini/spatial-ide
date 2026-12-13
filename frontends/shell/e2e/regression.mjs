@@ -2004,11 +2004,11 @@ const FIND_ZOOM_OUT_NOTCHES = 3;
 const FIND_FIT_FRACTION_FLOOR = 0.5;
 
 /** The within-budget sentence, matched against `residencyStatus.ts`'s own
- * `residencyStatusText` ("candidate-within-budget", `settled: "complete"`): `Showing all ${count}
- * features in view`. The count is whatever the filter admitted and is not asserted here -- the
+ * `residencyStatusText` ("candidate-within-budget", `settled: "complete"`): `Showing all features in view. ${count}
+ * features loaded, including any outside the view.`. The count is whatever the filter admitted and is not asserted here -- the
  * claim under test is WHICH sentence the view settles to, not the number it carries.
  * `K7_SETTLED_PARTIAL_TEXT` above is the other one, already carried verbatim in this file. */
-const FIND_WITHIN_BUDGET_PATTERN = /^Showing all \d+ features in view$/;
+const FIND_WITHIN_BUDGET_PATTERN = /^Showing all features in view\. \d+ features loaded, including any outside the view\.$/;
 
 /** The `view-state` render-trace line's own fields (`renderTrace.ts`'s `traceViewState`), parsed
  * back out of the console text CDP delivers (`{targetX: 0, targetY: 0, zoom: -2.75, originX: ...,
