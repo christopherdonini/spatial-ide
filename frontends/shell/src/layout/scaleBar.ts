@@ -26,7 +26,7 @@ export type ScaleReading =
 
 /**
  * The strings the item shows (§2 item 7). All four are the advisor's wording under the human's delegation of 2026-11-13
- * (ADV-2026-11-27-28), not the human's; the human sees them in row AI4 of the walkthrough's Part AI.
+ * (ADV-2026-11-27-28), not the human's; the human sees them in row AJ4 of the walkthrough's Part AJ.
  * SHELL-SCALE-DISPLAY S-1 and SHELL-SCALE-DISPLAY S-2 take the length's decimal from `scaleLabel`.
  */
 /** SHELL-SCALE-DISPLAY S-1: the label beside the bar. */
