@@ -797,3 +797,87 @@ Ordinary use reaches a state this piece leaves: while an older notice holds the 
 3. **In place of the early word** (the ruling), two reads that are not the checks: the advisor's read by git that no non-merge commit of either branch lacks a sign-off line; and the custodian's run of `profile-path-scan.mjs --range` from main's head 2719d985 to each head, clean for both: PR A's range read 38 commits, 5585 added lines and 19 path names, and A's read 48 commits, 5815 added lines and 19 path names. The checks run on each pull request when its branch takes main in at its turn.
 
 Read the last amendment first.
+
+## Amendment 18 — 2026-12-13 — the custodian's: E1's pair on the session-ended route, and "older", under ADV-2026-12-06-12 items 12 and 13 and ADV-2026-12-13-20 item 5 step 2; before any code of the round
+
+*The architect's draft, ruled by the advisor in ADV-2026-12-13-23, beside ADV-2026-12-06-12 items 12 and 13 and ADV-2026-12-13-20 item 5 step 2, before any code of the round; the number and date are set at filing. Written after the run at P, both run parts and the confirming read at 478d2222 were seen. Nothing above is edited. Branch code is cited in words at 478d2222b947a9d73a23de238bc3d785ec96ce89, which is not on main, so no hash. Main's code is cited by name at c6265fe00ac7d95a17ec4a4289ef30a60585d642. Rulings are cited by id and item, and this form by section, amendment and item. Two Old texts are byte-copied and marked verbatim. Everything else is paraphrase.*
+
+1. **E1. Class 9 (scope addition) on ADV-2026-12-06-12 item 12, declared before its code.**
+   (a) **Where.** In `frontends/shell/src/conditions/ConditionView.test.tsx`, inside CV-K1's `it`: after the new-element half's last assertion (line 214 at 478d2222) and before the `it`'s closing line (line 215). The `it`'s name and its two halves are unchanged. The pair runs after them, kept half first.
+   (b) **Kept half, session-ended route.**
+       - It takes `conditionOn("session-ended", 1)` and `conditionOn("session-ended", 2)`, both through the real reducer.
+       - It asserts that the second has the first's id and `occurrences` 2.
+       - It renders each in the strip in turn and asserts that the element is the same node: "session ended: the same id raised again keeps its element".
+       - The refusal root's S-5 assertion has no counterpart here, because the session-ended root renders no S-5 line.
+   (c) **New-element half, session-ended route.**
+       - Through the real reducer: `opened` of the file's generation `R`, then one `raise` on route `session-ended`, target resource, under `R`. Then `opened` of a second generation, and the same `raise` with the same display under it. Next-open is the only end this route has, and App raises the route with that shape.
+       - It asserts that the second condition's id differs from the first's, and that its first display equals the first's.
+       - It renders the first in the strip, holds the element, renders the second, and asserts:
+         - the held element is not connected ("session ended: the held element is gone from the document");
+         - the strip holds another element ("session ended: the strip holds another element");
+         - that element holds a `[role="alert"]`, the owner's block, as C-R1's session-ended role test reads it, since the session-ended root carries no role of its own.
+   (d) **M-A8: the key removed from the session-ended root alone.**
+       - Old, line 60 of `frontends/shell/src/conditions/ConditionView.tsx` at 478d2222, verbatim:
+         ```
+             return <div key={condition.id} className="canvas-session-ended">{shown.kind === "refusal" ? <RefusalBlock refusal={shown.refusal} /> : shown.text}</div>;
+         ```
+       - New:
+         ```
+             return <div className="canvas-session-ended">{shown.kind === "refusal" ? <RefusalBlock refusal={shown.refusal} /> : shown.text}</div>;
+         ```
+       - Predicted by reading, not from a run: CV-K1 fails at "session ended: the held element is gone from the document", `expected true to be false`. With no key, the second render keeps the first's `div`.
+       - The existing halves pass under M-A8, because the `canvas-refusal` root keeps its key.
+       - The records of M-A1 and M-A2 stay true: each fails at an assertion that comes before the pair.
+   (e) **M-A9: the kept half's own mutation** (ADV-2026-12-13-23 item 1).
+       - The key ``${condition.id}:${condition.occurrences}`` on the session-ended root alone. Its Old is (d)'s Old. Its New is that line with `key={condition.id}` replaced by that key. Predicted by reading: CV-K1 fails at "session ended: the same id raised again keeps its element".
+       - ADV-2026-12-06-12 item 12 names one mutation. This one is added so that each half of the pair is seen to fail.
+   (f) **Records.**
+       - Above the `it`, after M-A2's OBSERVED AT line (line 182 at 478d2222), each mutation gets a RECORDED MUTATION line and an OBSERVED AT line, in the form of lines 179 to 182: the `it`'s name, the mutation's id in brackets, the change and the expected failure; then the full commit id, FAILED, the name, the AssertionError's text as run, and "Reverted after observing."
+       - The commit observed is the round's commit that holds the pair. The record lines come in the next commit.
+   (g) **No red commit is owed.** The key stands at 478d2222, so the pair is green when it lands, and M-A8 shows that it can fail.
+   (h) **H1.** Before this round, H1 was discriminated for one root, the `canvas-refusal` root (the confirming read at 478d2222, its section "E1: the key on the session-ended root has no test").
+       - After the round, both of H1's clauses are discriminated for both roots (M-A8 and M-A9).
+
+2. **"older"** (ADV-2026-12-06-12 item 13).
+   (a) The exact rule is §0.1's (Order, its first sub-bullet). §1's May-not-claim line on an older condition, and OPEN-A6's title, are read with it: a refusal (urgency 2) or session ended (urgency 1) holds the strip's top over a save's line whatever its age, and "older" is exact only of urgency 3. Nothing shipped changes, and no line of the form above §10 is edited.
+   (b) **At the round's head** (ADV-2026-12-13-23 item 2).
+       - §0.1's rule is the rule of `ordered` at 478d2222. That is a historical pin.
+       - At the round's head, main's `ordered` stands (milestone 5's Amendment 16 item 3, OPEN-B1 (b)), and the tree is authoritative. There, a save's first line is the strip's top when:
+         - the list's limit kept it;
+         - no condition of urgency 1 or 2 stands for the open; and
+         - no condition of another urgency-3 route was first raised after that save's lines.
+       - So a refusal or an ended session still holds the top over a save's line whatever its age, and an older notice of urgency 3 does not.
+       - §1's May-not-claim line and OPEN-A6's title stand as written, as the record of 478d2222. This piece still claims nothing of the order: the order at the round's head is milestone 5's, and its test is main's C-A8.
+       - §9c stands as written. Its first question is answered by that ruling of milestone 5's.
+
+3. **C-A8** (ADV-2026-12-13-20 item 2).
+   - **The observation.** At the round's commit that holds the pair, C-A8's recorded mutation is applied once more: in `ordered` (`frontends/shell/src/conditions/conditions.ts`), urgency 3 is ordered by `seq` alone. C-A8 runs, and the mutation is reverted before any commit. `conditions.ts` is unchanged at every commit (§8 item 2).
+   - **The record line.** One line goes in `frontends/shell/src/App.conditions.test.tsx`, directly under C-A8's OBSERVED AT 12f326aa line, in that line's form: OBSERVED AT, the full commit id, the date, FAILED, the test's name, the failing assertion's text, "Also failed" where any, and "Reverted after observing." It adds no check.
+   - **Predicted by reading.** C-A8 fails at "the save's first line is the top", and what it received is the reopen notice's first 24 characters.
+   - **If it does not fail.** If the mutation does not fail C-A8 at that commit, that is a finding: the worker stops, commits none of the round's records, and it goes to the advisor.
+
+4. **§7.**
+   - **No file joins.** `ConditionView.test.tsx` and `App.conditions.test.tsx` are already among §7's seven paths, so item 1's class 9 adds no path.
+   - **The count at the round's head** is §7's second command: `git log --first-parent --no-merges --numstat f64fac32f3c75da5b4ea57e5b38eee89b92ec22a..<round head> --` over the seven paths. It counts no merge commit: neither 478d2222 nor the main-in's merge, as long as that merge's first parent is 478d2222.
+   - **The main-in's hand commit** (ADV-2026-12-13-20 item 5 step 1):
+     - item 2's line is on a §7 path and counts, named apart as Amendment 15 item 7 names the merge's hand lines;
+     - item 3's two texts are in the walkthrough, a record outside the count.
+   - **Class 8 (budget overrun, §7 not edited), declared now, before the round's code.** The count was 283 of 280 at 478d2222 (Amendment 15 item 7). Each line that the hand commit and the round add on §7's paths adds to that overrun. §7 is not edited, and nothing is cut or packed to fit. The figure is the custodian's, by git, at the head where the run at P is made, in the amendment of ADV-2026-12-13-20 item 5 step 6.
+
+5. **Product code.**
+   - No line of product code changes in the round.
+   - M-A8, M-A9 and C-A8's mutation are each applied alone, observed, and reverted before the round's commits.
+   - The round changes `ConditionView.test.tsx`, `App.conditions.test.tsx` and this form, and nothing else.
+
+6. **What follows the ruling.**
+   - Commit 1, `ConditionView.test.tsx`: item 1's pair.
+   - At commit 1: M-A8, M-A9 and C-A8's mutation are each observed alone and reverted.
+   - Commit 2:
+     - `ConditionView.test.tsx`: item 1 (f)'s record lines;
+     - `App.conditions.test.tsx`: item 3's one line.
+   - At the round's head: the cite check and the shell's `npm run verify`, green.
+   - Then, in this order:
+     - ADV-2026-12-13-20 item 5 step 4, with ADV-2026-12-06-12 item 14, at the time set by ADV-2026-12-13-21 item 3;
+     - the second main-in and its read (ADV-2026-12-13-21 item 3);
+     - step 5;
+     - step 6.
