@@ -231,7 +231,7 @@ fn start_page_end(webview: &tauri::Webview) {
 }
 
 /// Appends the open-retry trace line to the session log when there is one, and does nothing otherwise
-/// (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
+/// (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
 /// Amendment 2 item 1). The line is `SkpHost::open_under`'s: fixed words and the engine's fixed
 /// action label, with no path, handle, session reference or duration. It calls `SessionLog::append`
 /// itself, and does not go through `write_host_line`, which takes a literal alone.
@@ -713,7 +713,7 @@ fn log_fixed_line(app: &tauri::AppHandle, level: &'static str, message: &'static
 
 // -------------------------------------------------------------------------------------------
 // Tests: the open-retry trace reaches the session log, and `setup` passes it
-// (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`,
+// (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`,
 // Amendment 1 items 4 and 5, Amendment 2 items 1 to 4, Amendment 3 items 1 and 5)
 // -------------------------------------------------------------------------------------------
 

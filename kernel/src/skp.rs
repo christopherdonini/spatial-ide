@@ -1037,7 +1037,7 @@ fn engine_error_of_pre_admission_signal(signal: WatchSignal) -> EngineError {
     }
 }
 
-/// Why one attempt of an open refused (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` §2a item 2).
+/// Why one attempt of an open refused (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` §2a item 2).
 /// [`SkpHost::open_under`] decides on the variant and never on an error's code or text.
 enum AttemptRefusal {
     /// A `WatchSignal::Change` recorded before admission, read from the attempt's latch: the one
@@ -1107,7 +1107,7 @@ impl SkpHost {
     }
 
     /// Hands `trace` the line `open_under` writes when it makes a second attempt, once, as well as
-    /// writing it to standard error (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` Amendment 1 item 1). The line holds
+    /// writing it to standard error (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` Amendment 1 item 1). The line holds
     /// the first attempt's fixed action label and nothing else.
     ///
     /// **Its one product caller** is `setup` in `frontends/shell/src-tauri/src/lib.rs`: a closure that
@@ -1176,7 +1176,7 @@ impl SkpHost {
     /// the open, its watch and its admission. `req.skp` and `req.cancel_key` are not read here.
     ///
     /// **A change recorded before admission is tried once more**
-    /// (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` §2a):
+    /// (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` §2a):
     /// when the first attempt is refused by a `WatchSignal::Change` recorded before its admission and
     /// the open was not cancelled, the open is made once more from the start, with a new handle, latch
     /// and watch, and the second attempt's result is returned as it is. No loop, no wait, no timer; a

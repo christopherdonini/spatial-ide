@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-//! **W-R1** (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
+//! **W-R1** (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
 //! §4, Amendment 1 item 11): the engine-to-kernel seam from the real shape. The product's
 //! `PlatformWatch` is armed through a real `SkpHost::open_dataset`; a file rewritten in place with its
 //! own bytes, once the first attempt's watch is armed, makes that watch report a `Change` before

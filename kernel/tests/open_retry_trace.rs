@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-//! **K-T1** (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
+//! **K-T1** (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
 //! §4, Amendment 1 item 10, Amendment 2 item 10): a second attempt writes one trace line to standard
 //! error, carrying the first attempt's action label and nothing else. The test runs a child copy of
 //! its own binary, as `session_history_crash.rs`'s does, which makes four opens and prints each

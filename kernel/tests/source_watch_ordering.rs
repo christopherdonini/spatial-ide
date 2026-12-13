@@ -706,7 +706,7 @@ fn two_opens_of_one_file_return_distinct_session_references() {
 
 // -------------------------------------------------------------------------------------------
 // K-R1 to K-R3 — a change before admission is tried once more
-// (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` §4)
+// (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md` §4)
 // -------------------------------------------------------------------------------------------
 
 /// A host whose session-end events go to the returned receiver.

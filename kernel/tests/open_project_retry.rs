@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-//! **K-R4** (`kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
+//! **K-R4** (`governance/forms/kernel/OPEN-TRIED-ONCE-MORE-AFTER-A-NOTIFICATION-BEFORE-ADMISSION-PREREGISTRATION.md`
 //! §4, Amendment 1 item 8, Amendment 2 item 11): the data step of `open_project` is tried once more
 //! after a `Change` recorded before admission, from the real shape: a real `SkpHost`, `StepRecorder`
 //! and `Projects`, built as `project_reopen_skp.rs` builds them but over an
