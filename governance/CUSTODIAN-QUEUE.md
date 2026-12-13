@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ab2664e1e4de59391eb12e7cab0218104b9360c065f4d14e94ebbec276cade39`) at `2026-12-12T21:06:34.227Z`.
+Generated from `PLAN.yaml` (sha256 `5535d6d97b4b659153f021550f27d777886e3374cd3c3219fb2e213e32ff9bb7`) at `2026-12-13T01:56:52.978Z`.
 
 ## 1. Next
 
@@ -158,7 +158,6 @@ Generated from `PLAN.yaml` (sha256 `ab2664e1e4de59391eb12e7cab0218104b9360c065f4
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
-- **strings-g-st-twin-on-release-v0-2** — Strings piece G-ST's twin against release/v0.2: the status line's words C-1, C-2, W1 and W2 as they apply on that branch (ADV-2026-12-06-40 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
 - **strings-g-n1-filter-scope-sentence** — Strings piece G-N1: N1, the filter scope sentence, without the word current, with KNOWN-LIMITATIONS item 8 (ADV-2026-12-06-14 item 2; ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ad-part-ad-seventeen-strings** — Strings piece G-AD: Part AD's seventeen strings, string 15 in the human's new words (ADV-2026-12-06-34 item 2; ADV-2026-12-06-40) (phase `prototype`) — never queued until placed

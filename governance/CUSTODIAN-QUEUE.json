@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-12T21:06:34.227Z",
-  "plan_hash": "ab2664e1e4de59391eb12e7cab0218104b9360c065f4d14e94ebbec276cade39",
+  "generated_at": "2026-12-13T01:56:52.978Z",
+  "plan_hash": "5535d6d97b4b659153f021550f27d777886e3374cd3c3219fb2e213e32ff9bb7",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2659,25 +2659,6 @@
         "done": null
       },
       "summary": "Accepted by ADV-2026-12-12-07 item 5 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md): the five-line form, the reviewer alone, after the tag; clippy is held until the tag (ADV-2026-11-23-03 item 2), and this node with it. It changes no CI file: what CI runs and installs is the human's. Its first two, both from G3 and on main since 4f36985c (G3's form, Amendment 14 item 7): clippy::large_enum_variant at line 226 of frontends/shell/src-tauri/src/publish.rs (SummaryOutcome, from 71b7c7e3), and clippy::needless_borrows_for_generic_args at line 2145 of the same file, in its test module (from 359d4234). If a held piece changes publish.rs when its turn comes, this is built on that branch and merges after it. If clearing line 226 changes anything the export answers, writes or records, it is not a five-line piece and goes to the advisor first. The root workspace's diagnostics are clippy-deny-warnings-workspace's; the shell crate is not a member of that workspace."
-    },
-    {
-      "id": "strings-g-st-twin-on-release-v0-2",
-      "title": "Strings piece G-ST's twin against release/v0.2: the status line's words C-1, C-2, W1 and W2 as they apply on that branch (ADV-2026-12-06-40 item 5)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "proposed",
-      "order": null,
-      "budget_minutes": 0,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-12-12",
-        "done": null
-      },
-      "summary": "FORM COMMITTED 2026-12-12 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-30-g-st-twin-the-draft-taken-nine-open-points-answered-the-form-may-be-committed-its-merge-waits-for-the-human.md) at governance/forms/frontends/G-ST-TWIN-ON-RELEASE-V0-2-PREREGISTRATION.md: the architect's draft (state/drafts/2026-12-12-the-status-line-words-g-st-twin-on-release-v0-2-architect-draft.md) with the custodian's Amendment 1, the nine open points answered: points 1, 2 and 5 (a); point 3 (b), no twin of the project's sentence; points 4 and 6 to 9 yes. NEXT: the span check for release/v0.2 at the form's commit, with the open pull requests into release/v0.2; then the build and both gates. The advisor does not merge it before the human's answer to the advisor's draft ADV-2026-12-12-31 is filed (ADV-2026-12-12-30 item 3). Before: Made 2026-12-12 after PR 406 merged on main (state/directives/2026-12-06-advisor-ruling-adv-2026-12-06-40-the-strings-pieces-the-seven-groups-and-their-order-span-checks-before-each-form-and-the-twins-after-each-merge.md, item 5): G-ST's four strings C-1, C-2, W1 and W2 as they apply on release/v0.2, with that branch's KNOWN-LIMITATIONS lines that hold C-1's old words (G-ST's form, D-11). Its own full form, of G-ST's class; both gates read the range from release/v0.2; no merge of main, no record path; the advisor checks and merges it (ADV-2026-11-26-21 item 1). From its start it carries line 448's doc comment in the reviewer's words (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-17-g-st-the-comment-line-448-the-reviewers-line-one-worker-commit-no-narrow-read-for-it.md, item 6), and its form names row M16's two references at the moved path of the POLISH-87-88-89 form, which is on that branch (ADV-2026-12-12-27 item 6). The sitting folder is not touched; when the twins have merged, the advisor asks the human once whether it is built again. Not placed: its form is not drafted."
     },
     {
       "id": "strings-g-st-project-sentence-after-a-reopen",
