@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T23:04:33.525Z",
-  "plan_hash": "9c88efdb7c65756a2501422480190650dbe577e0bbdad7759d816175546c8c4a",
+  "generated_at": "2026-12-13T23:22:44.370Z",
+  "plan_hash": "c76447cd9f2b36630dfff669cac04388777554a7a67a4ac3b7a0ed738dfe6ff1",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2713,6 +2713,44 @@
         "done": null
       },
       "summary": "RERUN 2026-12-13, ledger 1213m (-09 item 3): run 49059192556's attempt 2 ran the Windows job alone (job 150919167087, 03:45:24Z to 04:03:17Z), success; the test's line reads ok, and no test failed in that job. The macOS and Ubuntu jobs carried over from attempt 1. A second observation of the same tree; it closes nothing (the human's message of 2026-11-22, item 1). Before: Proposed by ADV-2026-12-13-09 item 1 (state/directives/2026-12-13-advisor-ruling-adv-2026-12-13-09-the-scales-red-windows-run-is-a-finding-recorded-first-one-investigation-node-then-one-rerun-item-15-goes-ahead.md): one investigation node for one distinct failure, under the human's message of 2026-11-22, item 1 (state/directives/2026-11-22-the-humans-message-the-idle-time-work-flaky-tests-are-findings-the-cancel-node-subagent-compaction-guardian-and-monitor-a-property-testing-trial.md); a tests piece in the engine, class (b): a five-line form, and the reviewer when it is built; in place (c) of the human's order of 2026-11-23, item 2 (state/directives/2026-11-23-the-humans-message-never-idle-product-first-what-to-build-now-the-pauses-lifted-for-product-pieces-what-does-not-change.md); no merge waits for it. The finding, ledger 1213k: the test, at revision fe0bfeed (the scale display's head, PR 368; it changes no path under engine/, so the engine tree there is main's at 8e5dbb73); the first assertion, on saw_window; run 49059192556, job 150906503572 (windows-latest), 226 passed and 1 failed in the spatial-engine lib binary; the macOS and Ubuntu jobs green. Recurrences, read once by gh: main's red Rust workspace runs 47356465348 (2026-12-04) and 48575496145 (2026-12-10) failed no test (in each the macOS job was cancelled, the Windows and Ubuntu jobs succeeded), so neither is this test. A lead from the advisor's read, not a cause (-09 item 2): whether the scan of the four million rows can end before the cancelling thread looks. The fix names the cause and shows why it addresses it; not a retry, a sleep, a longer timeout or a skip. The one rerun of the failed job (-09 item 3) goes onto this node either way."
+    },
+    {
+      "id": "e2e-launched-app-audit-log-under-the-fresh-store",
+      "title": "The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-13",
+        "done": null
+      },
+      "summary": "PROPOSED 2026-12-13 by ADV-2026-12-13-28 item 1 (state/directives/2026-12-13-advisor-ruling-adv-2026-12-13-28-the-daily-batch-the-audit-file-under-the-runs-folder-the-two-leads-the-log-folder-brief-the-departures.md): an e2e harness fix, the five-line form and the reviewer. Its author first names the form or amendment that left the log under the inherited store, and why; if that reason still holds, it goes to the advisor before code. It waits its turn behind the pieces in work. Meanwhile every brief that launches the app sets SPATIAL_IDE_AUDIT_LOG for the whole run to an absolute path under the run's own data folder on D:. The file under the profile is not touched by anyone; what happens to its entries is the human's (the advisor's digest). The finding is in the ledger at 1213aq."
+    },
+    {
+      "id": "e2e-second-open-scratch-folder-eperm-at-cleanup",
+      "title": "The second-open suite's EPERM on its scratch folder at cleanup, seen on main alone: what still holds the folder when the suite removes it, and whether an app process is alive at that moment, by reading first (ADV-2026-12-13-28 item 2)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-13",
+        "done": null
+      },
+      "summary": "PROPOSED 2026-12-13 by ADV-2026-12-13-28 item 2 (state/directives/2026-12-13-advisor-ruling-adv-2026-12-13-28-the-daily-batch-the-audit-file-under-the-runs-folder-the-two-leads-the-log-folder-brief-the-departures.md): the run on main at b7926b92 of 2026-11-20 printed the could-not-remove EPERM line for its WebView2 data folder, exit 0 (state/consults/2026-11-20-b2-piece-1c-save-and-reopen-p4b-on-main-tester-report.md). It is a line at cleanup, not a failure of a test that ran, so the human's rule of 2026-11-22 does not name it. By reading first; no run is made for it alone. A process found left alive after a suite's end goes to the advisor at once. If the next debug-session run's instrument output does not give the address of its one 404, printing that address joins this node."
     }
   ],
   "unscheduled": [

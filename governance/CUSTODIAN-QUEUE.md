@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9c88efdb7c65756a2501422480190650dbe577e0bbdad7759d816175546c8c4a`) at `2026-12-13T23:04:33.525Z`.
+Generated from `PLAN.yaml` (sha256 `c76447cd9f2b36630dfff669cac04388777554a7a67a4ac3b7a0ed738dfe6ff1`) at `2026-12-13T23:22:44.370Z`.
 
 ## 1. Next
 
@@ -161,6 +161,8 @@ Generated from `PLAN.yaml` (sha256 `9c88efdb7c65756a2501422480190650dbe577e0bbda
 - **strings-g-n2-n2-to-n6-and-the-extent-row** — Strings piece G-N2: N2 to N6 and the Extent row at A3, across the engine and the shell (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **identity-scan-execute-window-cancel-test-failed-on-windows** — Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1) (phase `prototype`) — never queued until placed
+- **e2e-launched-app-audit-log-under-the-fresh-store** — The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1) (phase `prototype`) — never queued until placed
+- **e2e-second-open-scratch-folder-eperm-at-cleanup** — The second-open suite's EPERM on its scratch folder at cleanup, seen on main alone: what still holds the folder when the suite removes it, and whether an app process is alive at that moment, by reading first (ADV-2026-12-13-28 item 2) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
