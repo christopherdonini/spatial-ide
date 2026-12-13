@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T02:40:31.445Z",
-  "plan_hash": "843dc9786a1d0317a47669db53809e1ec70206a2807db28c19391270a6a7e440",
+  "generated_at": "2026-12-13T03:17:19.565Z",
+  "plan_hash": "ec0a21c6e69b34d9c2c6a261e7b49c08dcd66eb6131776f7f4f64f700dd21e19",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2751,6 +2751,25 @@
         "done": null
       },
       "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; sixth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). It changes messages on the wire with their fixtures (ADV-2026-12-06-40 item 2); its twin changes what the kernel sends on release/v0.2, and its gates give their posture sentences as for any piece (item 5). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
+    },
+    {
+      "id": "identity-scan-execute-window-cancel-test-failed-on-windows",
+      "title": "Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1)",
+      "lane": "engine",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-13",
+        "done": null
+      },
+      "summary": "Proposed by ADV-2026-12-13-09 item 1 (state/directives/2026-12-13-advisor-ruling-adv-2026-12-13-09-the-scales-red-windows-run-is-a-finding-recorded-first-one-investigation-node-then-one-rerun-item-15-goes-ahead.md): one investigation node for one distinct failure, under the human's message of 2026-11-22, item 1 (state/directives/2026-11-22-the-humans-message-the-idle-time-work-flaky-tests-are-findings-the-cancel-node-subagent-compaction-guardian-and-monitor-a-property-testing-trial.md); a tests piece in the engine, class (b): a five-line form, and the reviewer when it is built; in place (c) of the human's order of 2026-11-23, item 2 (state/directives/2026-11-23-the-humans-message-never-idle-product-first-what-to-build-now-the-pauses-lifted-for-product-pieces-what-does-not-change.md); no merge waits for it. The finding, ledger 1213k: the test, at revision fe0bfeed (the scale display's head, PR 368; it changes no path under engine/, so the engine tree there is main's at 8e5dbb73); the first assertion, on saw_window; run 49059192556, job 150906503572 (windows-latest), 226 passed and 1 failed in the spatial-engine lib binary; the macOS and Ubuntu jobs green. Recurrences, read once by gh: main's red Rust workspace runs 47356465348 (2026-12-04) and 48575496145 (2026-12-10) failed no test (in each the macOS job was cancelled, the Windows and Ubuntu jobs succeeded), so neither is this test. A lead from the advisor's read, not a cause (-09 item 2): whether the scan of the four million rows can end before the cancelling thread looks. The fix names the cause and shows why it addresses it; not a retry, a sleep, a longer timeout or a skip. The one rerun of the failed job (-09 item 3) goes onto this node either way."
     }
   ],
   "unscheduled": [

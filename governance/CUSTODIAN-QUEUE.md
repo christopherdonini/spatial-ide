@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `843dc9786a1d0317a47669db53809e1ec70206a2807db28c19391270a6a7e440`) at `2026-12-13T02:40:31.445Z`.
+Generated from `PLAN.yaml` (sha256 `ec0a21c6e69b34d9c2c6a261e7b49c08dcd66eb6131776f7f4f64f700dd21e19`) at `2026-12-13T03:17:19.565Z`.
 
 ## 1. Next
 
@@ -163,6 +163,7 @@ Generated from `PLAN.yaml` (sha256 `843dc9786a1d0317a47669db53809e1ec70206a2807d
 - **strings-g-y4-current-view-reason** — Strings piece G-Y4: Y4, the reason Current view cannot be chosen yet, in the publish panel (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-n2-n2-to-n6-and-the-extent-row** — Strings piece G-N2: N2 to N6 and the Extent row at A3, across the engine and the shell (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
+- **identity-scan-execute-window-cancel-test-failed-on-windows** — Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
