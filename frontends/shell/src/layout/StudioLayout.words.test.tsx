@@ -29,6 +29,7 @@ const NO_SLOTS: Slots = {
   "activity.notices": null,
   "activity.problems": null,
   "activity.table": null,
+  "activity.jobs": null,
   "attention.top": null,
   "status.residency": null,
   "status.scanLiveness": null,

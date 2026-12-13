@@ -77,6 +77,37 @@ describe("conditions: the strip's top, and the count of the others (C-U2)", () =
     expect(attentionOf(refusals)?.others).toBe(1);
     expect(attentionOf([])).toBeNull();
   });
+
+  // RECORDED MUTATION for C-U2b: in `ordered` (conditions.ts) order urgency 3 by `seq` alone, as C-U2 does for every urgency. Expected failure: the reopen notices come first, before the save's two lines. Also fails C-A8.
+  // OBSERVED AT 12f326aa0004fc112a0ecfb37c10d710653f2a9c (2026-11-28): FAILED -- "C-U2b: within urgency 3 the route raised most recently comes first, and each route keeps its own raise order; urgency 2 is unchanged": AssertionError: expected [ 'stream-terminal#null', …(4) ] to deeply equal [ 'stream-terminal#null', …(4) ]. Also failed: C-A8 (App.conditions.test.tsx). Reverted after observing.
+  // RECORDED MUTATION for C-U2b, the second (Amendment 17 item 5): in `ordered` sort the seq descending (newest first) for every urgency. Expected failure: the order within each route flips. Also fails C-U2.
+  // OBSERVED AT 12f326aa0004fc112a0ecfb37c10d710653f2a9c (2026-11-28): FAILED -- "C-U2b: within urgency 3 the route raised most recently comes first, and each route keeps its own raise order; urgency 2 is unchanged": AssertionError: expected [ 'stream-terminal#null', …(4) ] to deeply equal [ 'stream-terminal#null', …(4) ]. Also failed: C-U2, C-U3, C-U7. Reverted after observing.
+  it("C-U2b: within urgency 3 the route raised most recently comes first, and each route keeps its own raise order; urgency 2 is unchanged", () => {
+    const state = fold([
+      opened(R),
+      raise("reopen-notice", "project.reopen_notice", { ordinal: 0 }),
+      raise("reopen-notice", "project.reopen_notice", { ordinal: 1 }),
+      raise("stream-terminal", "a"),
+      { type: "replaceBatch", route: "save-notice", code: "project.save_notice", target: RESOURCE, generation: R, displays: [text("save 0"), text("save 1")] },
+    ]);
+    const place = (condition: Condition): string => `${condition.reason.route}#${condition.reason.ordinal}`;
+    expect(shown(state).map(place)).toEqual(["stream-terminal#null", "save-notice#0", "save-notice#1", "reopen-notice#0", "reopen-notice#1"]);
+    // A route raised again goes first: a second save's batch replaces the first, and a refused step's notice is raised after it.
+    const later = fold([
+      { type: "replaceBatch", route: "save-notice", code: "project.save_notice", target: RESOURCE, generation: R, displays: [text("save 0 again")] },
+      { type: "replaceBatch", route: "record-notice", code: "step-record-style", target: VIEW_1, generation: R, displays: [text("not recorded")] },
+    ], state);
+    expect(shown(later).map(place)).toEqual(["stream-terminal#null", "record-notice#null", "save-notice#0", "reopen-notice#0", "reopen-notice#1"]);
+    expect(attentionOf(shown(later))?.top.reason.code).toBe("a");
+  });
+
+  // RECORDED MUTATION for C-U2c (Amendment 52 item 6), M-E5, which changes TWO conditions, not one: in `ordered` (conditions.ts) remove both `urgency === 3` guards, the one that fills `newestOfRoute` and the one in the sort. Expected failure: only this test, with the order a, b, v. Line 223's guard alone is equivalent (the second guard reads the map only for urgency 3); line 226's guard alone already fails C-U2.
+  // OBSERVED AT 4e10e64d0b94a9249e67c5415cec7976129eb554 with this round's uncommitted tests (2026-12-13): FAILED -- "C-U2c: within urgency 2 the first raise comes first across routes: two stream-terminal refusals and a viewport refusal between them keep the order a, v, b": AssertionError: expected [ 'a', 'b', 'v' ] to deeply equal [ 'a', 'v', 'b' ]. Run over conditions.test.ts, App.conditions.test.tsx and ProblemsTab.test.tsx: only this test failed (1 failed, 35 passed). Reverted after observing.
+  it("C-U2c: within urgency 2 the first raise comes first across routes: two stream-terminal refusals and a viewport refusal between them keep the order a, v, b", () => {
+    const state = fold([opened(R), raise("stream-terminal", "a"), raise("viewport-refusal", "v"), raise("stream-terminal", "b")]);
+    expect(all(state).map((condition) => condition.target)).toEqual([VIEW_1, VIEW_1, VIEW_1]);
+    expect(codesOf(shown(state))).toEqual(["a", "v", "b"]);
+  });
 });
 
 describe("conditions: a newer raise never ends an older blocker or refusal (C-U3)", () => {

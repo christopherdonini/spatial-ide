@@ -690,6 +690,8 @@ describe("App: a late old-generation viewport outcome, after a reopen, through t
   //   AssertionError: expected 'Filtering — 0 rows so far' to contain 'scanning, no matching rows yet'
   // OBSERVED 2026-09-23: FAILED, `onDeliveryCompleted` -- vitest's printed bytes (first line):
   //   AssertionError: expected null not to be null
+  // OBSERVED 2026-12-10 AT 3f4cbcff5d051a543b6e463878a1f9a8236f5103: FAILED, `onDeliveryCompleted` -- its guard alone removed (App.tsx line 1990 at that head), at this test's assertion that Cancel is shown (line 739 at that head); vitest's printed bytes (first line):
+  //   AssertionError: expected null not to be null
   // Each reverted after observing.
   it("A's late onBatchRows/onDeliveryCompleted, delivered well after A's own effect cleanup has run, do not overwrite B's own in-flight scan state (baseline arm, item 7 probe)", async () => {
     const handleA = await openPathAndCaptureHandle();
