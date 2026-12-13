@@ -421,8 +421,25 @@ struct PreflightPinless {
 /// `CeilingExceeded` after the pin and the staging directory, and not at preflight. Named here
 /// again because this is the function whose whole point is "refuse before the pin", and these are
 /// the cases where it structurally cannot.
-pub fn preflight_pinless(req: &PublishRequest<'_>) -> Result<(), PublishError> {
-    preflight_pinless_parts(req).map(|_| ())
+///
+/// **What it returns** (G3, K-a): the facts that need no pin, as [`PinlessFacts`] — today the style
+/// hash alone. The shell's summary command (it must never pin) and its export command are the
+/// product callers. `preflight_pinless_parts` never reads `req.destination`, so the facts do not
+/// depend on it (test K3, `kernel/tests/publish.rs`).
+pub fn preflight_pinless(req: &PublishRequest<'_>) -> Result<PinlessFacts, PublishError> {
+    let parts = preflight_pinless_parts(req)?;
+    Ok(PinlessFacts {
+        style_hash: parts.style.style_hash().to_string(),
+    })
+}
+
+/// What [`preflight_pinless`] can state without the source's pin (G3, K-a). The struct name and the
+/// single field are a proposal of the preregistration; it carries at least the style hash.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PinlessFacts {
+    /// `style.style_hash()` of the compiled style, the same value [`PublishPreflight::style_hash`]
+    /// returns for the same request once the pin exists (test K4).
+    pub style_hash: String,
 }
 
 /// **The bundle format's own restriction — never the gate** (round 17 item 3; ADR-017 §4, byte

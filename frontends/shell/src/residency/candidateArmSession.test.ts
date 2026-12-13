@@ -4022,7 +4022,7 @@ describe("the first look plans its shown view at its Completed terminal (open-fi
 
       const events = onResidencyStatusChange.mock.calls.map((c) => c[0]);
       expect(events.at(-1)).toEqual({ kind: "candidate-within-budget", residentFeatureCount: FEATURES, settled: "complete" });
-      expect(residencyStatusText(reduceEvents(events)!)).toBe(`Showing all ${FEATURES} features in view`);
+      expect(residencyStatusText(reduceEvents(events)!)).toBe(`Showing all features in view. ${FEATURES} features loaded, including any outside the view.`);
     }));
 
   // M-U1 (§4) fails this test too.

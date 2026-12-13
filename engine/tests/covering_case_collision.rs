@@ -11,18 +11,22 @@
 //! hash-verified before and after the test that writes it. Every refusal asserts its whole
 //! Display, the texts of Amendment 1, item 5.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use arrow::array::{
-    ArrayRef, BinaryBuilder, Float64Array, StringBuilder, StructArray, UInt64Builder,
+    Array, ArrayRef, BinaryArray, BinaryBuilder, FixedSizeListArray, Float64Array, ListArray,
+    StringBuilder, StructArray, UInt64Array, UInt64Builder,
 };
 use arrow::datatypes::{DataType, Field, Fields, Schema};
 use arrow::record_batch::RecordBatch;
+use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use parquet::arrow::ArrowWriter;
 use parquet::file::metadata::KeyValue;
 use parquet::file::properties::WriterProperties;
 
+use spatial_engine::identity::IdUniqueness;
 use spatial_engine::{Bbox, CancelToken, Dataset, EngineError, PoolConfig, ViewportQuery};
 
 const N: u64 = 10;
@@ -264,6 +268,133 @@ fn resident_names(ds: &Dataset) -> Vec<String> {
         .collect()
 }
 
+/// A fixture written at `rel` under this suite's folder; `rel` may hold `<name>=<value>` folders.
+fn kv_fixture(rel: &str, sp: &Spec) -> Fixture {
+    let path = std::env::temp_dir()
+        .join("spatial-engine-covering-case-collision")
+        .join(rel);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    Fixture::at(path, sp)
+}
+
+/// Every open of a key-folder fixture goes through `Dataset::open_cancellable`.
+fn opened_under_a_key_folder(path: &Path) -> Dataset {
+    Dataset::open_cancellable(path, None, None, &CancelToken::new(), PoolConfig::default())
+        .expect("the open succeeds")
+}
+
+/// The O2 tripwire: the resident names are the footer's, position by position, and the key-named
+/// column's Arrow type is the footer's, without nullability (a Struct by its children's names and
+/// types); a key the file does not hold is held by neither.
+fn footer_tripwire(ds: &Dataset, path: &Path, key: &str) {
+    let footer = ParquetRecordBatchReaderBuilder::try_new(std::fs::File::open(path).unwrap())
+        .expect("the footer reads")
+        .schema()
+        .clone();
+    let names: Vec<_> = footer.fields().iter().map(|f| f.name().clone()).collect();
+    assert_eq!(resident_names(ds), names, "resident names");
+    let type_in = |schema: &Schema| {
+        schema
+            .field_with_name(key)
+            .ok()
+            .map(|f| f.data_type().clone())
+    };
+    match (type_in(ds.file_schema()), type_in(&footer)) {
+        (Some(DataType::Struct(a)), Some(DataType::Struct(b))) => {
+            assert_eq!(a.len(), b.len(), "the struct's children");
+            for (x, y) in a.iter().zip(b.iter()) {
+                assert_eq!((x.name(), x.data_type()), (y.name(), y.data_type()));
+            }
+        }
+        (resident, in_footer) => assert_eq!(resident, in_footer, "the type of `{key}`"),
+    }
+}
+
+fn column<'a, T: 'static>(batch: &'a RecordBatch, name: &str) -> &'a T {
+    let array = batch.column_by_name(name).expect("the column");
+    array.as_any().downcast_ref::<T>().expect("its array type")
+}
+
+/// The canvas's projected read and the publish read, over one admitted projection (no attribute) and
+/// one query: the batches each emits.
+fn both_reads(ds: &Dataset, q: &ViewportQuery) -> [Vec<RecordBatch>; 2] {
+    let none = ds.resolve_projection(&[]).expect("the empty projection");
+    [
+        ds.stream_projected_with_cancel(q, &none, CancelToken::new())
+            .expect("the canvas read opens"),
+        ds.stream_for_publish(q, &none, CancelToken::new())
+            .expect("the publish read opens"),
+    ]
+    .map(|mut stream| {
+        let (mut out, mut buf) = (Vec::new(), Vec::new());
+        while let Some(info) = stream.next_into(&mut buf) {
+            info.expect("a batch");
+            let ipc = arrow::ipc::reader::StreamReader::try_new(std::io::Cursor::new(&buf), None);
+            out.extend(ipc.unwrap().map(|b| b.unwrap()));
+            buf.clear();
+        }
+        out
+    })
+}
+
+fn ids_of(batches: &[RecordBatch]) -> Vec<u64> {
+    let mut ids: Vec<u64> = (batches.iter())
+        .flat_map(|b| column::<UInt64Array>(b, "id").values().to_vec())
+        .collect();
+    ids.sort();
+    ids
+}
+
+/// Each row's geometry as WKB, by id: the rings a streamed batch carries, encoded again.
+fn wkb_by_id(batches: &[RecordBatch]) -> BTreeMap<u64, Vec<u8>> {
+    let mut out = BTreeMap::new();
+    for b in batches {
+        let (ids, polygons) = (
+            column::<UInt64Array>(b, "id"),
+            column::<ListArray>(b, "geometry"),
+        );
+        for row in 0..b.num_rows() {
+            let rings = polygons.value(row);
+            let rings = rings.as_any().downcast_ref::<ListArray>().expect("rings");
+            let rings: Vec<Vec<[f64; 2]>> = (0..rings.len())
+                .map(|r| {
+                    let xy = rings.value(r);
+                    let xy = xy
+                        .as_any()
+                        .downcast_ref::<FixedSizeListArray>()
+                        .expect("vertices");
+                    let xy = xy
+                        .values()
+                        .as_any()
+                        .downcast_ref::<Float64Array>()
+                        .expect("xy");
+                    xy.values().chunks(2).map(|c| [c[0], c[1]]).collect()
+                })
+                .collect();
+            out.insert(ids.value(row), spatial_engine::wkb::encode_polygon(&rings));
+        }
+    }
+    out
+}
+
+/// The file's own WKB by id, read from the file by arrow-rs.
+fn own_wkb_by_id(path: &Path) -> BTreeMap<u64, Vec<u8>> {
+    let file = std::fs::File::open(path).unwrap();
+    let reader = ParquetRecordBatchReaderBuilder::try_new(file)
+        .unwrap()
+        .build()
+        .unwrap();
+    let mut out = BTreeMap::new();
+    for b in reader.map(|b| b.unwrap()) {
+        let (ids, geoms) = (
+            column::<UInt64Array>(&b, "id"),
+            column::<BinaryArray>(&b, "geometry"),
+        );
+        out.extend((0..b.num_rows()).map(|r| (ids.value(r), geoms.value(r).to_vec())));
+    }
+    out
+}
+
 const MORE_THAN_ONE: &str = "which matches more than one name in the file's schema when ASCII \
                              letter case is ignored";
 
@@ -393,25 +524,74 @@ fn a_covering_naming_a_generated_name_the_file_lacks_is_dropped_as_absent() {
     fx.done();
 }
 
-/// CC-6 (P0 row k1, K2): a file under a `year=2024` folder. DuckDB adds `year` after the file's own
-/// columns, so the resident schema is longer than the file's; the file's columns keep their
-/// positions and the covering is kept.
-/// Mutation MKV: exact equality of the root count (gives `InternalInconsistency`).
+/// CC-6 (P0 row k1, K2): a file under a `year=2024` folder holds no `year` column, and the key adds
+/// none: the resident names are the file's own, the covering is kept, and both reads return N rows.
+/// Mutation M1 or M2 (one of `probe_schema`'s two statements reads the key): `InternalInconsistency`.
 #[test]
 fn a_file_under_a_key_value_folder_opens_with_its_covering_kept() {
     let mut sp = spec(&[("geometry", 0.0)], "geometry");
     sp.structs = vec![std_struct("bbox")];
     sp.covering = Some(bbox_paths("bbox", "xmin"));
-    let dir = std::env::temp_dir()
-        .join("spatial-engine-covering-case-collision")
-        .join("kv")
-        .join("year=2024");
-    std::fs::create_dir_all(&dir).unwrap();
-    let fx = Fixture::at(dir.join("f.parquet"), &sp);
-    let ds = opened(&fx.path);
+    let fx = kv_fixture("kv/year=2024/f.parquet", &sp);
+    let ds = opened_under_a_key_folder(&fx.path);
     assert!(ds.covering().is_some(), "the covering is kept");
-    assert_eq!(resident_names(&ds), ["id", "geometry", "bbox", "year"]);
+    assert_eq!(resident_names(&ds), ["id", "geometry", "bbox"]);
+    footer_tripwire(&ds, &fx.path, "year");
     assert_eq!(rows_over_true_extent(&ds), N as usize);
+    for batches in both_reads(&ds, &true_extent_query()) {
+        assert_eq!(ids_of(&batches).len(), N as usize);
+    }
+    fx.done();
+}
+
+/// T3: an `id` column under an `id=7` folder is verified over its N distinct values; both reads
+/// return them. Mutation M4 (the identity scan reads the key): refused, 1 distinct value.
+#[test]
+fn an_id_column_named_like_a_folders_key_is_verified_over_the_files_own_ids() {
+    let sp = spec(&[("geometry", 0.0)], "geometry");
+    let fx = kv_fixture("kv-id/id=7/f.parquet", &sp);
+    let ds = opened_under_a_key_folder(&fx.path);
+    footer_tripwire(&ds, &fx.path, "id");
+    let identity = ds.identity();
+    assert_eq!(identity.uniqueness(), IdUniqueness::VerifiedAtOpenFullFile);
+    assert_eq!(identity.verified_rows(), Some(N));
+    for batches in both_reads(&ds, &ViewportQuery::all()) {
+        assert_eq!(ids_of(&batches), (0..N).collect::<Vec<u64>>());
+    }
+    fx.done();
+}
+
+/// T4: a `geometry` column under a `geometry=a` folder is the file's Binary column; both reads
+/// return its WKB, row by row. Mutation M1 (the Arrow export reads the key): Utf8, refused.
+#[test]
+fn a_geometry_column_named_like_a_folders_key_reads_the_files_own_wkb() {
+    let sp = spec(&[("geometry", 0.0)], "geometry");
+    let fx = kv_fixture("kv-geom/geometry=a/f.parquet", &sp);
+    let ds = opened_under_a_key_folder(&fx.path);
+    footer_tripwire(&ds, &fx.path, "geometry");
+    let own = own_wkb_by_id(&fx.path);
+    assert_eq!(own.len(), N as usize);
+    for batches in both_reads(&ds, &ViewportQuery::all()) {
+        assert_eq!(wkb_by_id(&batches), own);
+    }
+    fx.done();
+}
+
+/// T5: CC-6's file under a `bbox=a` folder keeps its covering; a bbox query over the true extent
+/// returns N rows by the extent walk and by both reads. Mutation M6: the covering is dropped.
+#[test]
+fn a_bbox_column_named_like_a_folders_key_keeps_the_covering_and_reads_the_files_own_rows() {
+    let mut sp = spec(&[("geometry", 0.0)], "geometry");
+    sp.structs = vec![std_struct("bbox")];
+    sp.covering = Some(bbox_paths("bbox", "xmin"));
+    let fx = kv_fixture("kv-bbox/bbox=a/f.parquet", &sp);
+    let ds = opened_under_a_key_folder(&fx.path);
+    assert!(ds.covering().is_some(), "the covering is kept");
+    footer_tripwire(&ds, &fx.path, "bbox");
+    assert_eq!(rows_over_true_extent(&ds), N as usize);
+    for batches in both_reads(&ds, &true_extent_query()) {
+        assert_eq!(ids_of(&batches).len(), N as usize);
+    }
     fx.done();
 }
 

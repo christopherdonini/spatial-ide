@@ -8,6 +8,9 @@
  * stand-in counting `applyView` and recording it beside `resetFitForNewGeneration` in order, and the session log captured.
  */
 
+import fs from "node:fs";
+import path from "node:path";
+
 import { act, forwardRef, useImperativeHandle } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,6 +29,8 @@ const mocks = vi.hoisted(() => ({
   folderPicks: 0,
   /** What the next `pickFile` answers. */
   files: [] as (string | null)[],
+  /** What the next `openDataset` refuses with, in order (S-3). */
+  openRefusals: [] as import("./skp/types").SkpError[],
   filePicks: 0,
   /** The filter of each `requestViewport`, in order. */
   requests: [] as ({ predicate: string } | null)[],
@@ -49,6 +54,8 @@ vi.mock("./skp/client", () => {
   return {
     SkpCallError,
     openDataset: async (): Promise<import("./skp/types").OpenDatasetResponse> => {
+      const refusal = mocks.openRefusals.shift();
+      if (refusal !== undefined) throw new SkpCallError(refusal);
       mocks.opens += 1;
       const hex = mocks.opens.toString(16).padStart(32, "0");
       return { dataset: `ds_${hex}`, session: `sr_${hex}` };
@@ -176,6 +183,7 @@ import { SkpCallError } from "./skp/client";
 import { encodeHexF64 } from "./skp/codec";
 import type { OpenedProject, ProjectWorkspace, SkpError } from "./skp/types";
 import { DEFAULT_STYLE_STATE, toStyleDocument } from "./style/document";
+import { REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL } from "./testUtils/terminalShapes";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -226,7 +234,7 @@ describe("App: the reopen (B2 piece 1c, Amendment 54), through the real App", ()
   let root: Root;
 
   beforeEach(() => {
-    Object.assign(mocks, { opens: 0, datasets: 0, reopens: [], replies: [], cancels: [], saves: [], folderPicks: 0, files: [], filePicks: 0, requests: [], applied: [], fitCalls: [], holdUntiled: false, logs: [] });
+    Object.assign(mocks, { opens: 0, datasets: 0, reopens: [], replies: [], cancels: [], saves: [], folderPicks: 0, files: [], openRefusals: [], filePicks: 0, requests: [], applied: [], fitCalls: [], holdUntiled: false, logs: [] });
     setResidencyArm("baseline");
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -464,5 +472,37 @@ describe("App: the reopen (B2 piece 1c, Amendment 54), through the real App", ()
     await reopen(refusedWith({ code: "skp.project_open_elsewhere", message: "held", fields: { project: OTHER_PROJECT } }));
     expect(texts(".admission-panel .admission-refusal-owner")).toEqual([OPEN_ELSEWHERE_OTHER_NOTICE]);
     expect(shownDataset()).toBe(before);
+  });
+
+  /** The wire fixture's refusal, and the coverage-lost refusal from the kernel's pinned bytes split at the first ": " (no fields). */
+  const wireChanged = (): SkpError => JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../protocol/skp/tests/data/v0-error-source_changed.json"), "utf-8")) as SkpError;
+  const wireCoverageLost = (): SkpError => {
+    const at = REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL.indexOf(": ");
+    return { code: REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL.slice(0, at), message: REAL_SOURCE_COVERAGE_LOST_PRE_CHECK_REFUSAL_DETAIL.slice(at + 2), fields: {} };
+  };
+
+  // RECORDED MUTATION for S-2: in `AdmissionPanel.tsx` the `RefusalBlock` render passes no `atOpen`. Expected failure: the absent-guidance assertion (the guidance shows).
+  it("S-2: an Open project refused as engine.source_changed or engine.source_coverage_lost shows no guidance and keeps the owner's line", async () => {
+    for (const error of [wireChanged(), wireCoverageLost()]) {
+      await reopen(refusedWith(error));
+      expect(q(".admission-refusal-code")?.textContent).toBe(error.code);
+      expect(q(".admission-refusal-guidance"), `${error.code}: no guidance at an open`).toBeNull();
+      expect(texts(".admission-panel .admission-refusal-owner"), `${error.code}: the owner's line`).toEqual([ENGINE_REFUSAL_NOTICE]);
+    }
+  });
+
+  // RECORDED MUTATION for S-3: in `AdmissionPanel.tsx` the render passes `atOpen={state.options.reopen !== undefined}`. Expected failure: the dataset open's absent-guidance assertion.
+  it("S-3: an Open GeoParquet refused as engine.source_changed shows no guidance, and one refused as engine.axis_order_unestablished keeps its own", async () => {
+    const openGeoParquet = () => click(".admission-panel > button:first-child");
+    mocks.files.push("C:/data/parcels.parquet");
+    mocks.openRefusals.push(wireChanged());
+    await openGeoParquet();
+    expect(q(".admission-refusal-code")?.textContent).toBe("engine.source_changed");
+    expect(q(".admission-refusal-guidance"), "no guidance at a dataset open").toBeNull();
+    expect(q(".admission-refusal-owner"), "no owner line at a dataset open").toBeNull();
+    mocks.files.push("C:/data/parcels.parquet");
+    mocks.openRefusals.push({ code: "engine.axis_order_unestablished", message: "refused", fields: {} });
+    await openGeoParquet();
+    expect(texts(".admission-refusal-guidance"), "another code keeps its guidance").toEqual([refusalGuidance("engine.axis_order_unestablished")]);
   });
 });

@@ -334,17 +334,19 @@ describe("nextResidencyStatus (rider 1's persistent ceiling-refusal status indic
 
   // Rider 1, point 3: ".canvas-refusal keeps its Dismiss button; Dismiss hides the banner ONLY,
   // never the status indicator." There is deliberately no dismiss-banner event in this function's
-  // own event union (TypeScript itself refuses one) -- App.tsx's Dismiss button calls
-  // `setCanvasRefusal(null)` directly and never reaches `nextResidencyStatus`/`setResidencyStatus`
-  // at all, which is the actual mechanism proving survival: see `App.tsx`'s own Dismiss `onClick`.
+  // own event union (TypeScript itself refuses one). Since milestone 5, App.tsx's Dismiss calls
+  // `dismissCondition`, which dispatches the condition store's `dismiss` and, by reading, reaches no
+  // setter of the residency status; the proof in the app is `e2e/refusal-contract-baseline.mjs`'s read
+  // of `.residency-status` after the Dismiss.
 });
 
-// Survival-through-dismiss, proven the way App.tsx actually wires it: `canvasRefusal` and
-// `residencyStatus` are two independent `useState` cells, and only the `.canvas-refusal` Dismiss
-// button's `onClick` (`() => setCanvasRefusal(null)`) exists in the component -- there is no code
-// path from that click to `setResidencyStatus` at all. Modelled here with two independent state
-// cells (no DOM) driven by the same setter functions `admitAndResetStaleUiState`/`App.tsx` use, so
-// this is an assertion about the actual wiring, not a restatement of `nextResidencyStatus`'s type.
+// Survival-through-dismiss, as App.tsx held it before milestone 5: `canvasRefusal` and
+// `residencyStatus` were two independent `useState` cells, and the `.canvas-refusal` Dismiss
+// button's `onClick` recorded the action and called `setCanvasRefusal(null)`. Modelled here with two
+// independent state cells (no DOM): a model of that earlier wiring, not of the app at this head. Since
+// milestone 5 the Dismiss goes to the condition store (`dismissCondition` in App.tsx dispatches `dismiss`) and, by
+// reading, reaches no setter of the residency status; the proof in the app is the assertion of
+// `e2e/refusal-contract-baseline.mjs` that reads `.residency-status` after the Dismiss.
 describe("banner-dismissal semantics (rider 1, point 3): dismissing .canvas-refusal never touches residencyStatus", () => {
   it("a ceiling refusal sets both canvasRefusal and residencyStatus; dismissing canvasRefusal clears only it", () => {
     const state: { canvasRefusal: string | null; residencyStatus: ResidencyStatus | null } = {
@@ -363,7 +365,7 @@ describe("banner-dismissal semantics (rider 1, point 3): dismissing .canvas-refu
     expect(state.canvasRefusal).not.toBeNull();
     expect(state.residencyStatus).not.toBeNull();
 
-    // Dismiss: App.tsx's button onClick is `() => setCanvasRefusal(null)` -- nothing else.
+    // Dismiss, as App.tsx's button was before milestone 5: it recorded the action and called `setCanvasRefusal(null)` -- nothing else.
     setCanvasRefusal(null);
 
     expect(state.canvasRefusal).toBeNull();
@@ -1268,12 +1270,12 @@ describe("handleSessionEnded (boundary 4's owner-side consequence)", () => {
       join(dirname(fileURLToPath(import.meta.url)), "App.tsx"),
       "utf8"
     );
-    expect(appSource).toMatch(/setViewportRefusal\(formatRefusal\(e\.skpError\)\);/);
+    expect(appSource).toMatch(/display: \{ kind: "refusal", refusal: formatRefusal\(e\.skpError\) \},/);
     // §2d: `isSourceChangedRefusal` renamed `isSessionEndedRefusal` -- it now also matches a
     // coverage-lost pre-check refusal, never only a source-changed one.
     expect(appSource).toMatch(/if \(isSessionEndedRefusal\(e\)\) endSession\(refusalDetailOf\(e\), forDataset\);/);
     // P3a architect note 6: a resolved outcome no longer clears a standing refusal.
-    expect(appSource).toMatch(/if \(sessionEndedRef\.current\) return;\s*\n\s*setViewportRefusal\(null\);/);
+    expect(appSource).toMatch(/if \(sessionEndedRef\.current\) return;\s*\n\s*const target = viewTargetNow\(\);\s*\n\s*if \(target !== null\) dispatchConditions\(\{ type: "ownerClear", route: "viewport-refusal"/);
     // N8 correction round 1 (reviewer B1): a late arrival from a superseded generation must not
     // write viewportRefusal on EITHER arm -- the same drop-not-act-on guard `endSessionForDataset`
     // already applies to ending the session, atop both the resolved and the rejected arm.

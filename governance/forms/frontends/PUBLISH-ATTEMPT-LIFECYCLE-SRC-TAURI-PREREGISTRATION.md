@@ -400,3 +400,9 @@ Written after the piece's results were seen and after its last merge (a post-res
     - Amendment 1 item 7's T4 entry is read through item 6 above.
     - Amendment 1 item 7's M4 entry is pinned by item 5 above.
     - Nothing else is superseded.
+
+### Amendment 5 — 2026-12-12 — superseded pins: tests removed by G3 (PR 402), under ADV-2026-12-12-01 item 1
+
+- `governance/forms/frontends/PUBLISH-ATTEMPT-LIFECYCLE-SRC-TAURI-PREREGISTRATION.md:203` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:f5fc7ba24a174687c9f155fee5d53df513dfe27c7b78592c17a6a3a41abd8d71 — superseded: the test this line claims is removed by G3 (PR 402).
+- `governance/forms/frontends/PUBLISH-ATTEMPT-LIFECYCLE-SRC-TAURI-PREREGISTRATION.md:219` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:9594a8b7cd4730b3c32d040dc4b9721c8ba3f784b4af900d094f3a6dd7e72c5f — superseded: the test this line claims is removed by G3 (PR 402).
+- `governance/forms/frontends/PUBLISH-ATTEMPT-LIFECYCLE-SRC-TAURI-PREREGISTRATION.md:220` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:d1f143ab9021fbbad4369a2a70d32656f9798589a4790425c1aa0308f7c3bbcb — superseded: the test this line claims is removed by G3 (PR 402).

@@ -192,9 +192,57 @@ ADR-036's rules are unchanged. The end ends no session-history record. The recor
 
 1. A mark for steps discarded by a reload, with the `version` step it needs (ADR-036 §3).
 
-## Amendment 1 — 2026-11-28 — the first not-decided bullet, in part: the installed build sets WebView2's default context menu to off; its browser keys wait on the human; nothing asks first (node `reload-asking-first-or-off-in-the-installed-build`)
+## Note 2026-12-12 — the export of a new local folder (G3) replaces the publish prepare, and an export runs only for the page that asked for it
+
+*Appended under the advisor's rulings ADV-2026-12-12-02 and ADV-2026-12-12-03, under the human's delegation of 2026-11-13. The words are the advisor's, on the architect's draft in its addendum at e42549bd; none is the human's. Nothing above this heading is edited: §4's row "A publish prepare" stays as it was accepted and is read with this note in its place. This note carries no `path:line`; for the code, the tree is authoritative. Implementation: `governance/forms/frontends/G3-EXPORT-OF-A-NEW-LOCAL-FOLDER-PREREGISTRATION.md`, Amendment 13.*
+
+1. **The row describes a flow that no longer exists.** From the merge of G3 there is no prepare command, no pending attempt and no 600 s limit. An export is one command: it opens its own native Save picker and, when the picker has answered, does the export.
+
+2. **An export runs only for the page that asked for it.**
+   - The export command notes the current page's number when it enters, before it reads its inputs and before the picker opens.
+   - While the picker is open the export has registered nothing, so a page end does not reach it: no command can dismiss that dialog.
+   - When the picker has answered, the export registers its token and then, before any of its work, compares the number it noted with the current page's. If they differ, the export ends there. It answers `ExportOutcome::Cancelled`, the answer of an export cancelled while it pins, whatever the picker answered. There is no taken-name check, no pin, no grant, no audit record and no write, and no destination is made.
+   - It writes one session-log line of fixed words, which carries no handle, path or project identity. An export that runs writes no such line.
+   - The new page shows nothing of it.
+
+3. **The order.** The end of a page raises the page's number before it cancels the registered publishes (§3 (i)). An end that lands before the comparison is therefore seen by it. An end that lands after the comparison finds the token registered and cancels it, as the row "A publish, running" has it. No test shows this order; it is read in the code.
+
+4. **How a page ends while the picker is open.** A dev full reload, a suite's `page.reload()` and a navigation by a script in the page end it. The picker is given the calling window as its parent, so that the window takes no input while the picker is open; no run of this project shows that it takes none. If it takes none, Ctrl+R, F5 and the context menu do not end the page then.
+
+5. **The residual named under Consequences holds for an export as for an open.** An export command of the old page that the host begins handling after `Started` has been handled notes the new page's number, so that end is not seen by the comparison.
+
+6. **The debug build's export command**, which the suites call with a destination in place of the picker, notes the number and makes the same comparison.
+
+7. **Where the registration fails.** An export whose key another export of the same open dataset still holds registers nothing and answers `ExportOutcome::ExportRunning`, on an ended page as on a live one. It makes no comparison, writes no session-log line and does none of the export's work. Item 2's third and fourth points are read with this. The page's Export section starts no such export: its button is off from the click until that export has answered.
+
+## Amendment 1 — 2026-11-28 — the open that `recover_session` starts is among the page's opens (node `b2-piece-1c-step-3-recovery-offer`)
+
+*Appended under the advisor's rulings ADV-2026-11-27-37, item 2, ADV-2026-11-27-41, item 1, and ADV-2026-11-28-02, item 1, under the human's delegation of 2026-11-13, and accepted in the text the last of them gives. The words are the architect's, except these, which are the advisor's: this paragraph; in item 2's row, the sentence on a refusal after the open, the sentence on a refusal of the truncation and the three sentences on the listing; and item 6. None of them is the human's. It lands in the part of the recovery offer that lands `recover_session`'s handler. Nothing above this heading is edited: each item names a passage above by its section, and that passage is read with the item's words in its place, or with them added where the item says so. This amendment carries no `path:line`; for the code, the tree is authoritative.*
+
+1. **§2, "What they are."** The list is read as:
+   - each dataset name its `open_dataset` and `open_project` commands returned to that page, and each dataset name its `recover_session` command returned to that page for a request whose `dataset` was null;
+   - the cancel key of each such command still in flight;
+   - nothing else.
+
+   `recover_session` with a null `dataset` is an open command wherever §3 to §5 and the Consequences name `open_dataset` and `open_project`. Its reply is `Opened` in §4's sense when the reply's `opened` is present. `recover_session` with a handle, `list_recoverable` and `discard_recoverable` start no open. They are not open commands, and nothing in this ADR applies to them.
+
+2. **§4, the table.** A row is read after the `open_project` row:
+
+   | `recover_session`, `dataset` null | Cancelled through its key (§3 (i)), or at the gate (§5), or completed and then closed (this section). Before its open it locks and reads the record and writes nothing. A refusal or a cancel before the record is truncated leaves the history byte for byte (the recovery offer's preregistration, Amendment 4 item 5). A refusal after its open closes that open in the kernel before it answers (the same preregistration, Amendment 17 item 5). A refusal of the truncation itself leaves the history byte for byte or truncated to its kept lines, and a later listing reads the same steps either way (the same item). A completed recover has truncated the record to its kept lines and adopted it into this run. After the late close the record stays with this run, as an unsaved open's record does after a close (Consequences (e)), and a normal end clears it. The listing does not wait at the gate (§5). It skips a record this run holds and a record whose history is locked, so it lists neither a record that a recover has adopted nor one that a recover in flight has locked. When a recover in flight is then cancelled or refused, a later listing lists its record again. No open is left that no page can reach. |
+
+3. **§5, "Which commands wait."** Read as: The new page's `open_dataset`, `open_project`, and `recover_session` with a null `dataset`, await the open gate on the async runtime before they start. No other command waits: `recover_session` with a handle, `list_recoverable` and `discard_recoverable` do not.
+
+4. **Consequences (e), last bullet, the sentence on the offer's product caller.** Read as: At c28c8cf1, ADR-036 §9's offer had no product caller: `session_history::recover` was called from `kernel/src/session_history.rs` and kernel tests only, and no command in the shell's handler list reached it. From the piece that lands this amendment, the offer's product callers are `list_recoverable`, `recover_session` and `discard_recoverable`, in the shell's handler list. A record that a crash left is offered as ADR-036 §9 says. In the run that made it, the record of an unsaved open that a reload closed is still never offered: the listing skips the records this run holds, and a normal end clears it.
+
+5. **What this ADR does not decide, "The recovery offer's product caller."** Read as removed. Item 1 decides it, for the open that `recover_session` starts. Nothing else of the recovery offer is decided here.
+
+6. **§2, "What a page's end touches", its first sub-bullet.** Read with this added after it: From the piece that lands this amendment, `SkpHost::open_under` is reached by a third route, `recover_session` with a null `dataset`, and that route too is reached only through its Tauri command. So every open in the catalog is still one that a page of the main window made.
+
+## Amendment 2 — 2026-11-28 — the first not-decided bullet, in part: the installed build sets WebView2's default context menu to off; its browser keys wait on the human; nothing asks first (node `reload-asking-first-or-off-in-the-installed-build`)
 
 *Appended under the advisor's rulings ADV-2026-11-27-44, item 3, and ADV-2026-11-28-16, item 1, under the human's delegation of 2026-11-13, and accepted in the text the second of them gives. The words are the architect's, drafted at the build gate of the node, as the advisor changed them for a build that carries the context menu's part alone. None of them is the human's. Nothing above this heading is edited: each item names a passage above, and that passage is read with the item's words beside it. Code is named by symbol, and for the code the tree is authoritative. Crate sources are named by crate and version, as the architect read them at the build gate. Microsoft's pages are named as they were read on 2026-11-28; the reading is filed at `state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-webview2-settings-pages-reading.md`. Text not marked verbatim is paraphrase.*
+
+*This amendment is numbered 2 on main: the recovery offer's amendment, appended to main first, holds the number 1. On its own branch, and in the records of its piece written before 2026-12-13, it is named Amendment 1 (ADV-2026-12-13-13 item 3).*
 
 1. **Decided, of the four options of the first bullet of "What this ADR does not decide".**
    - Option (iv), switching off the default context menu, is taken and built.

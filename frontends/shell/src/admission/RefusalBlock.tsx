@@ -25,9 +25,15 @@ import { FormattedRefusal, refusalGuidance } from "./formatRefusal";
  * whose guidance names the user's own assertion, since a reopen's claims are the project file's (`engine.crs_assertion_conflict` alone; every
  * other code keeps its guidance), and `owner` is the owner's place for the code, shown inside the block after the fields. With neither given,
  * the block renders as it did before them.
+ *
+ * **At an open** (finding D's shell half), the optional `atOpen` prop is set by the two surfaces that show an open's refusal
+ * (`AdmissionPanel`; the Console's `open_dataset` and `open_project` rows) and withholds the guidance of the codes in
+ * `SESSION_ENDED_GUIDANCE_CODES`: an open refused with one of these codes is refused before its session is minted, so a line that speaks of an admitted session that has ended is untrue there.
+ * Absent or false, the block renders as before; App's session-ended block and every other surface leave it unset.
  */
-export default function RefusalBlock({ refusal, reopen = false, owner = null }: { refusal: FormattedRefusal; reopen?: boolean; owner?: string | null }) {
-  const guidance = reopen && ASSERTION_GUIDANCE_CODES.has(refusal.code) ? null : refusalGuidance(refusal.code);
+export default function RefusalBlock({ refusal, reopen = false, owner = null, atOpen = false }: { refusal: FormattedRefusal; reopen?: boolean; owner?: string | null; atOpen?: boolean }) {
+  const withheld = (reopen && ASSERTION_GUIDANCE_CODES.has(refusal.code)) || (atOpen && SESSION_ENDED_GUIDANCE_CODES.has(refusal.code));
+  const guidance = withheld ? null : refusalGuidance(refusal.code);
   return (
     <div className="admission-refusal" role="alert">
       <div className="admission-refusal-code">{refusal.code}</div>
@@ -50,3 +56,6 @@ export default function RefusalBlock({ refusal, reopen = false, owner = null }: 
 
 /** The codes whose guidance names the user's own assertion: withheld at a reopen. */
 const ASSERTION_GUIDANCE_CODES: ReadonlySet<string> = new Set(["engine.crs_assertion_conflict"]);
+
+/** The codes whose guidance speaks of an admitted session that has ended: withheld at an open, which refuses with these codes before a session is minted. */
+const SESSION_ENDED_GUIDANCE_CODES: ReadonlySet<string> = new Set(["engine.source_changed", "engine.source_coverage_lost"]);
