@@ -160,13 +160,28 @@ const WEBVIEW_CHROME_EXPECTED = "webview-chrome context_menus=on accelerator_key
 
 /** Every line holding `webview-chrome` in the newest `session-*.log` of the folder `newestSessionLog`
  * resolves. That helper has no launch filter and returns only its last 40 lines and its own pattern's
- * matches, so this reads the file itself. */
-function webviewChromeLines() {
-  const log = newestSessionLog();
-  if (log.error) return { error: log.error };
+ * matches, so this reads the file itself, and only after the stamp in the chosen name is read and found at or
+ * after `launchSecond`, the second the suite took before its launch. */
+function webviewChromeLines(launchSecond) {
+  const local = process.env.LOCALAPPDATA;
+  if (!local) return { error: "LOCALAPPDATA is not set" };
+  const dir = join(local, "dev.spatialide.shell", "logs");
+  if (!existsSync(dir)) return { error: `no session-log directory at ${dir}` };
+  const candidates = readdirSync(dir)
+    .filter((n) => /^session-.*\.log$/.test(n))
+    .map((n) => ({ name: n, path: join(dir, n), mtimeMs: statSync(join(dir, n)).mtimeMs }))
+    .sort((a, b) => b.mtimeMs - a.mtimeMs);
+  if (candidates.length === 0) return { error: `no session-*.log in ${dir}` };
+  const chosen = candidates[0];
+  const stampMatch = /^session-(\d+)\.log$/.exec(chosen.name);
+  if (stampMatch === null) return { error: `the newest log's name carries no stamp: ${chosen.name}` };
+  const stamp = Number(stampMatch[1]);
+  if (!(stamp >= launchSecond)) {
+    return { error: `the newest log ${chosen.name} is stamped ${stamp}, before the suite's launch second ${launchSecond}; it is not opened` };
+  }
   try {
-    const lines = readFileSync(log.path, "utf8").split(/\r?\n/).filter((l) => l.includes("webview-chrome"));
-    return { path: log.path, lines };
+    const lines = readFileSync(chosen.path, "utf8").split(/\r?\n/).filter((l) => l.includes("webview-chrome"));
+    return { path: chosen.path, lines };
   } catch (e) {
     return { error: `could not read the session log: ${e.message}` };
   }
@@ -298,6 +313,7 @@ async function main() {
   const hashBefore = sha256(SCRATCH_COPY);
 
   let session;
+  const launchSecond = Math.floor(Date.now() / 1000);
   try {
     session = await attachOrLaunch();
   } catch (e) {
@@ -345,11 +361,12 @@ async function main() {
     // E-1: `setup()` wrote exactly one `webview-chrome` line, at info, with the dev build's values
     // (the reload keys' form, section 4). The line is written before the page mounts, so there is no
     // wait and no retry here. Recorded mutation: remove the `with_webview` call from `setup()`; the
-    // step fails with no line. The run must have launched the app, or "since launch" has no meaning.
+    // step fails with no line. The run must have launched the app, and the log must be stamped at or after the
+    // second the suite took before that launch, or "since launch" has no meaning.
     // ------------------------------------------------------------------------------------
     await runStep("E1-webview-chrome-line", async () => {
       if (!launched) throw new Error("E1: launched:false -- the newest session log cannot be tied to this run's launch");
-      const found = webviewChromeLines();
+      const found = webviewChromeLines(launchSecond);
       if (found.error) throw new Error(`E1: ${found.error}`);
       observation.webviewChromeLines = found.lines;
       if (found.lines.length !== 1) {
