@@ -8,7 +8,7 @@
 // Run from `frontends/shell`:  node e2e/webview-chrome-off.mjs --measure-build <path to the exe>
 //
 // The script takes its launch second (whole seconds) before it calls `attachOrLaunchExe` on the exe it is
-// given, refuses an app already on the CDP port (it stops what it attached to and exits), and waits for
+// given, refuses an app already on the CDP port (it leaves that app running, closes its own connection and exits 2), and waits for
 // `.app-header`. Then:
 //   O-1: the newest `session-*.log` in the session-log folder, chosen by modification time. The stamp in its
 //        name (`session-<seconds>.log`, state.rs) must be at or after the launch second, and that is checked
@@ -17,8 +17,9 @@
 //        string `webview-chrome context_menus=off accelerator_keys=off`. No wait, no retry.
 //   O-3: with the focus on `#region-map`, Control+KeyK is sent by `page.keyboard.press`; the step asserts that
 //        the command bar's input, `.command-input`, then holds the focus, and records where the focus is.
-// Each step prints one PASS or FAIL line with its id. Any FAIL exits non-zero. The app it launched is always
-// stopped.
+// Each step that runs prints one PASS or FAIL line with its id; O-2 runs only when O-1 passes. Any FAIL exits
+// non-zero. The app it launched is stopped once the launch has returned; a launch that fails after the exe has
+// started (connecting, or finding its page) leaves it running.
 //
 // WHAT THE READ DOES NOT GIVE:
 //   - what any key or a right-click does;
