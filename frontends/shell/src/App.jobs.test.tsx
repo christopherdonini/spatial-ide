@@ -152,7 +152,7 @@ vi.mock("./canvas/WorkingCanvas", () => {
 
 import App from "./App";
 import { tileBbox } from "./canvas/tileGrid";
-import { EXPORT_JOB_TEXT, NOT_CANCELLED_TEXT, SCAN_JOB_TEXT } from "./jobs/jobs";
+import { EXPORT_JOB_TEXT, NO_JOBS_TEXT, NOT_CANCELLED_TEXT, SCAN_JOB_TEXT } from "./jobs/jobs";
 import { __resetResidencyArmForTests, getResidencyArm } from "./residency/residencyArm";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -276,6 +276,7 @@ describe("App: the Jobs tab, through the real App on the shipped candidate arm (
   // RECORDED MUTATION for J-A2: in `handleExportRunning`'s `ended` handler (App.tsx) do not remove the run from `exportJobs`. Expected failure: the row stands after `ended`.
   // J-E2 is the real-app test of the same row; it is written and not run.
   // OBSERVED AT 12f326aa0004fc112a0ecfb37c10d710653f2a9c (2026-11-28): FAILED -- "J-A2: a run's report adds a row; its Cancel calls report.cancel once; ended removes the row and releases the consumer (the Table issues again)": AssertionError: ended removes the row: expected [ <div …(1)>…(3)</div> ] to have a length of +0 but got 1. Also failed: J-A2's second test ("two runs are two rows …"). Reverted after observing.
+  // OBSERVED AGAIN, the same mutation (Amendment 52 item 4), applied over 4e10e64d0b94a9249e67c5415cec7976129eb554 with this round's uncommitted tests (2026-12-13): FAILED -- this test, at "ended removes the row": AssertionError: expected [ <div …(1)>…(3)</div> ] to have a length of +0 but got 1. Also failed: J-A2's second test, at "the first run's row went; the second stands" (a length of 1, got 2), and J-A2's third test, at "both runs ended: no row" (a length of +0, got 2). Reverted after observing.
   it("J-A2: a run's report adds a row; its Cancel calls report.cancel once; ended removes the row and releases the consumer (the Table issues again)", async () => {
     await open("C:/data/a.parquet");
     activity();
@@ -311,6 +312,10 @@ describe("App: the Jobs tab, through the real App on the shipped candidate arm (
     expect(tableQueries(), "and releases the consumer: the Table issues again").toHaveLength(2);
   });
 
+  // RECORDED MUTATION for J-A2's second case, E-4 (Amendment 52 item 5), M-E4a: in `handleExportRunning` (App.tsx) append the run's job by prepending it (`[{ id, cancel: report.cancel }, ...jobs]`). Expected failure: the first press of the first row's Cancel asks the second run.
+  // OBSERVED AT 4e10e64d0b94a9249e67c5415cec7976129eb554 with this round's uncommitted tests (2026-12-13): FAILED -- "J-A2: two runs are two rows, in report order, and each leaves when its own run ends": AssertionError: the first row's Cancel is the first run's: expected +0 to be 1 // Object.is equality. Only this test failed. Reverted after observing.
+  // RECORDED MUTATION for J-A2's second case, M-E4b: in the same handler's `ended` handler invert `job.id !== id` to `job.id === id`. Expected failure: the first case at "ended removes the row", and this case at the surviving row's Cancel.
+  // OBSERVED AT 4e10e64d0b94a9249e67c5415cec7976129eb554 with this round's uncommitted tests (2026-12-13): FAILED -- "J-A2: a run's report adds a row; its Cancel calls report.cancel once; ended removes the row and releases the consumer (the Table issues again)": AssertionError: ended removes the row: expected [ <div …(1)>…(3)</div> ] to have a length of +0 but got 1. Also failed: "J-A2: two runs are two rows, in report order, and each leaves when its own run ends": AssertionError: the surviving row's Cancel is the second run's: expected +0 to be 1 // Object.is equality. Reverted after observing.
   it("J-A2: two runs are two rows, in report order, and each leaves when its own run ends", async () => {
     await open("C:/data/a.parquet");
     const one = exportRun();
@@ -319,11 +324,49 @@ describe("App: the Jobs tab, through the real App on the shipped candidate arm (
     await act(async () => mocks.exportRunning!(two.report));
     await flush();
     expect(qa("#activity-panel-jobs .jobs-row-export")).toHaveLength(2);
+    // E-4 (Amendment 52 item 5): while both rows stand, the first row's Cancel is the first run's. This pins the report order.
+    click(qa("#activity-panel-jobs .jobs-row-export .jobs-cancel")[0]);
+    await flush();
+    expect(one.cancels(), "the first row's Cancel is the first run's").toBe(1);
+    expect(two.cancels(), "the second run was not asked").toBe(0);
     await act(async () => one.end({ outcome: { status: "picker-cancelled" } }));
     await flush();
     expect(qa("#activity-panel-jobs .jobs-row-export"), "the first run's row went; the second stands").toHaveLength(1);
+    // The surviving row is the second run's: its Cancel asks the second run, and the first is not asked again.
+    click(q("#activity-panel-jobs .jobs-row-export .jobs-cancel"));
+    await flush();
+    expect(two.cancels(), "the surviving row's Cancel is the second run's").toBe(1);
+    expect(one.cancels(), "the first run was not asked again").toBe(1);
     await act(async () => two.end({ outcome: { status: "refused", message: "the run ended" } }));
     await flush();
     expect(qa("#activity-panel-jobs .jobs-row-export")).toHaveLength(0);
+  });
+
+  // RECORDED MUTATION for J-A2's third case (Amendment 52 item 3), M-S7: delete line 31 of `JobsTab.tsx` (the S-7 line). Expected failure: the third case fails at its S-7 expectation. Also fails J-R1.
+  // OBSERVED AT 4e10e64d0b94a9249e67c5415cec7976129eb554 with this round's uncommitted tests (2026-12-13): FAILED -- this test, at "and S-7 shows": AssertionError: expected undefined to be 'No map loading or export is running.' // Object.is equality. Also failed: JobsTab.test.tsx's J-R1 "S-7 shows when nothing is listed, and then no row" (the same assertion) and J-R1 "an export row shows S-9; Cancel asks once and is disabled and reads Cancelling while the run stands; the row goes when the run does" (the same assertion). Reverted after observing.
+  // RECORDED MUTATION for J-A2's third case, M-S7b: give `jobsFrom` the predicate `() => true` at the `JobsTab` element in `App.tsx` (the line that reads `jobsFrom(scanState, exportJobs, isScanInFlight)`). Expected failure: the third case fails at "no scan row". Also fails J-A1 at "the row is gone".
+  // OBSERVED AT 4e10e64d0b94a9249e67c5415cec7976129eb554 with this round's uncommitted tests (2026-12-13): FAILED -- this test, at "no scan row: the first look has ended and no tile is pending": AssertionError: expected [ <div …(1)>…(2)</div> ] to have a length of +0 but got 1. Also failed: J-A1, at "the row is gone": AssertionError: expected [ <div …(1)>…(2)</div> ] to have a length of +0 but got 1. Reverted after observing.
+  it("J-A2: once the first look has ended, the Jobs tab lists no scan; two runs are two rows; with both ended S-7 shows", async () => {
+    await open("C:/data/a.parquet");
+    act(() => {
+      sinkOf("st_t1").onBatch(new Uint8Array([1]), true);
+      sinkOf("st_t1").onTerminal({ kind: "Completed", detail: "" });
+    });
+    await flush();
+    activity();
+    tab("jobs");
+    expect(qa("#activity-panel-jobs .jobs-row-scan"), "no scan row: the first look has ended and no tile is pending").toHaveLength(0);
+    const one = exportRun();
+    const two = exportRun();
+    await act(async () => mocks.exportRunning!(one.report));
+    await act(async () => mocks.exportRunning!(two.report));
+    await flush();
+    expect(qa("#activity-panel-jobs .jobs-row-scan"), "still no scan row").toHaveLength(0);
+    expect(qa("#activity-panel-jobs .jobs-row-export"), "two runs are two rows").toHaveLength(2);
+    await act(async () => one.end({ outcome: { status: "picker-cancelled" } }));
+    await act(async () => two.end({ outcome: { status: "refused", message: "the run ended" } }));
+    await flush();
+    expect(qa("#activity-panel-jobs .jobs-row"), "both runs ended: no row").toHaveLength(0);
+    expect(q("#activity-panel-jobs .jobs-empty")?.textContent, "and S-7 shows").toBe(NO_JOBS_TEXT);
   });
 });

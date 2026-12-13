@@ -100,6 +100,14 @@ describe("conditions: the strip's top, and the count of the others (C-U2)", () =
     expect(shown(later).map(place)).toEqual(["stream-terminal#null", "record-notice#null", "save-notice#0", "reopen-notice#0", "reopen-notice#1"]);
     expect(attentionOf(shown(later))?.top.reason.code).toBe("a");
   });
+
+  // RECORDED MUTATION for C-U2c (Amendment 52 item 6), M-E5, which changes TWO conditions, not one: in `ordered` (conditions.ts) remove both `urgency === 3` guards, the one that fills `newestOfRoute` and the one in the sort. Expected failure: only this test, with the order a, b, v. Line 223's guard alone is equivalent (the second guard reads the map only for urgency 3); line 226's guard alone already fails C-U2.
+  // OBSERVED AT 4e10e64d0b94a9249e67c5415cec7976129eb554 with this round's uncommitted tests (2026-12-13): FAILED -- "C-U2c: within urgency 2 the first raise comes first across routes: two stream-terminal refusals and a viewport refusal between them keep the order a, v, b": AssertionError: expected [ 'a', 'b', 'v' ] to deeply equal [ 'a', 'v', 'b' ]. Run over conditions.test.ts, App.conditions.test.tsx and ProblemsTab.test.tsx: only this test failed (1 failed, 35 passed). Reverted after observing.
+  it("C-U2c: within urgency 2 the first raise comes first across routes: two stream-terminal refusals and a viewport refusal between them keep the order a, v, b", () => {
+    const state = fold([opened(R), raise("stream-terminal", "a"), raise("viewport-refusal", "v"), raise("stream-terminal", "b")]);
+    expect(all(state).map((condition) => condition.target)).toEqual([VIEW_1, VIEW_1, VIEW_1]);
+    expect(codesOf(shown(state))).toEqual(["a", "v", "b"]);
+  });
 });
 
 describe("conditions: a newer raise never ends an older blocker or refusal (C-U3)", () => {
