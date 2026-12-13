@@ -2116,7 +2116,7 @@ Fill in after running the rows above (the relink-after-refusal-at-the-recorded-p
 - **AE1 (the refusal block and its code; the line beside it; the button and its label; what choosing `moved.parquet` did; felt):**
 - **AE2 (whether the first open was refused again; the choice; the saved line; whether the last open asked anything; the locator's `at`; felt):**
 
-## Part AF — one place for what needs attention: the strip shows the most urgent, the Problems tab lists the rest, Dismiss ends one, and a new open ends them all (shell-migration-milestone-5, PR A)
+## Part AF — one place for what needs attention: the strip shows the most urgent, the Problems tab lists the rest, Dismiss ends one, and a new open ends them all (shell-migration-milestone-5, PR A and PR B)
 
 This Part is the Operator gate of `governance/forms/frontends/SHELL-MIGRATION-MILESTONE-5-PREREGISTRATION.md` §9, for PR A and PR B, with a blank result log. Its rows are §9's steps 0, 0a, 1, 2, 3, 3a, 4 and 5, and step 6 for both PRs' strings. AF0 to AF3a need a build with PR A merged; AF4, AF5 and PR B's strings in AF6 need one with PR B merged. **No duration appears in any row or expected outcome** (`docs/08_Testing.md`; ADR-018). Every sentence in it is a draft for the human's sight (P6) and none is the human's wording. This Part is run on Windows.
 
@@ -2136,7 +2136,7 @@ This Part is the Operator gate of `governance/forms/frontends/SHELL-MIGRATION-MI
 
 ## Result log
 
-Fill in after running the rows above (the shell-migration-milestone-5 Part AF, PR A). The lines for AF4 and AF5 (PR B) come before AF6's.
+Fill in after running the rows above (the shell-migration-milestone-5 Part AF, PR A and PR B). The lines for AF4 and AF5 (PR B) come before AF6's.
 
 - **Date run:**
 - **Run by:**

@@ -214,7 +214,7 @@ export function visibleFor(state: ConditionsState, context: { readonly view: Vie
 
 /**
  * Urgency first. Within urgency 1 and 2 the first raise comes first (oldest first). Within urgency 3 the route raised most recently comes first (the newest `seq` among that route's
- * conditions in the list), and inside a route the first raise comes first, so a save's lines keep their order and come before the reopen notices of an earlier open (Amendment 17
+ * conditions in the list), and inside a route the first raise comes first, so a save's lines keep their order and come before the reopen notices whenever each of those was first raised before the save's lines (Amendment 17
  * item 6, OPEN-B1 (b)). This is the one order: the strip's top and the Problems tab both read it.
  */
 export function ordered(list: readonly Condition[]): Condition[] {

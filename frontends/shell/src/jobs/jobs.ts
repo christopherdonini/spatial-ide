@@ -47,7 +47,7 @@ export function jobsFrom(scanState: ScanState, exportJobs: readonly ExportJob[],
 export type ExportCancelState = "idle" | "cancelling" | "not-cancelled";
 
 /**
- * One press of an export row's Cancel. It latches before it asks, so a second press while the first is out asks nothing (the pattern of PublishPanel's `requestPrepareCancel`).
+ * One press of an export row's Cancel. It latches before it asks, so a second press while the first is out asks nothing (the latch-then-ask pattern of PublishPanel's own `requestExportCancel`).
  * A `true` answer means only that a token was found, so the latch stays until the run ends and the row goes. A `false` answer, or a rejection, clears the latch and shows S-11,
  * and the next press asks again. The un-latch applies only to the latch it made: a state that has moved on is left as it is.
  */
