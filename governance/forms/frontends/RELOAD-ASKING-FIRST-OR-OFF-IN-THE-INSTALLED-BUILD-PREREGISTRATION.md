@@ -696,3 +696,94 @@ Read the last amendment first.
 5. **Class 8 at the count.** Item 1's script and entry, and item 2's lines, take the piece further past §7's 330. The worker counts by §7's command at its head, and the closing amendment records the count. §7 is not edited.
 
 Read the last amendment first.
+
+## Amendment 23 — 2026-12-13 — the custodian's: the closing amendment: every run at cec23ae5, the merge head one comment line later, the count, and what the rulings ask of it: references and hashes only
+
+*The closing amendment (§9; ADV-2026-12-13-25 item 7; ADV-2026-12-13-26 item 4). References and hashes only. Rulings are cited by id and item, and records by path. Where this amendment summarises a record or a ruling, its bytes govern. The run parts read every record named here except the DOC-b worker's report, which is filed beside this amendment. Nothing above is edited.*
+
+1. **The two heads** (ADV-2026-12-13-26 item 4).
+   - **Every run and both run parts read cec23ae57b273419b2700da8782b880a4a651f6e.** That covers the series, the off read with its four mutations, M-E1, E-1 at the base, clippy, the architect's run part and the reviewer's run part.
+   - **The merge head is 0edfe03540af0a415583744aa8aa300e743bca3e, one comment line later.** It is the words commit of ADV-2026-12-13-26 items 2 and 3. It adds one line to `frontends/shell/e2e/README.md` and changes no other byte: from cec23ae5 its numstat is 1 added and 0 deleted.
+   - **The commit's record.** Its worker's report is `state/consults/gates/2026-12-13-reload-asking-first-or-off-in-the-installed-build-doc-b-words-worker-report.md`. The line is the reviewer's, byte for byte: 234 bytes, sha256 fb93aa19b6b06a5001c5a68024de4410f43dd5fc414e74e5589e16ff46d881b6.
+   - **What no run reads.** No run and no run part reads that line. The advisor compares it with the reviewer's run part at the merge check (ADV-2026-12-13-26 item 3).
+   - **The branch's CI at 0edfe03540af0a415583744aa8aa300e743bca3e:** DCO sign-off (pull_request) run 49160487918 success; Exposure scan (pull_request) run 49160487934 success; Governance CI — plan, queue, site (pull_request) run 49160487943 success; Ported notices (push) run 49160482151 success; Ported notices (pull_request) run 49160487903 success; Product CI — shell (push) run 49160482105 success; Product CI — shell (pull_request) run 49160487944 success; Rust fmt (pull_request) run 49160487909 success, each run completed.
+
+2. **F1's last line and DOC-b** (ADV-2026-12-13-26 items 1 and 4).
+   - Row 1107's F1 asked that the entry's source comment record that its case arises only under the measure build. That is item 2 c of the human's direction of 2026-10-11 (`governance/AUTONOMY.md` §31).
+   - The words commit cec23ae5 left that line out. The reviewer's run part found it (DOC-b, row 1111), and the commit at 0edfe03540af0a415583744aa8aa300e743bca3e closed it.
+
+3. **The count** (§7; ADV-2026-11-29-04 item 8; ADV-2026-12-13-25 item 7).
+   - **The command** is the Counting line of `governance/forms/frontends/RELOAD-ENDS-THE-OLD-PAGES-OPENS-PREREGISTRATION.md` §7, at 80e2c801, run from the merge base 68cb82c0.
+   - **At cec23ae5:** 755 added and 4 deleted, 759 over 11 files, as the reviewer's run part gives it and ADV-2026-12-13-25 item 7 reads it.
+   - **At the merge head 0edfe03540af0a415583744aa8aa300e743bca3e:** 756 added and 4 deleted, 760 over 11 files. The one difference is the README's added line.
+   - **Class 8.** The count is past §7's ceiling, as Amendments 7, 9, 15, 18 and 22 item 5 record it. The counts at f5b29d89 and at 24c8d76b are in Amendments 15 and 18. §7 is not edited.
+   - **The files.** They are the ten of Amendment 22 item 1 (ADV-2026-12-13-15 item 1). The eleventh, `scripts/plan/verify-cites-shortened-target.json`, is a line the main-in forced. It is recorded here against the ceiling as class 8 (ADV-2026-12-13-19 item 3).
+
+4. **The series** (§10; ADV-2026-12-13-22 item 4).
+   - At cec23ae5, 29 of 29 suites and both instruments exited 0, and E-1 was green.
+   - The record is `state/consults/gates/2026-12-13-reload-asking-first-or-off-in-the-installed-build-e2e-series-at-cec23ae5-tester-report.md`.
+   - F7's line was in its brief: the reviewer's run part finds cec23ae5 on line 2 of each of the 31 logs.
+
+5. **The off read, KE-1 and the four mutations** (Amendment 22 items 1 to 3; ADV-2026-12-06-12 item 6).
+   - **The record** is `state/consults/gates/2026-12-13-reload-asking-first-or-off-in-the-installed-build-off-read-and-mutations-at-cec23ae5-tester-report.md`. R-0 is green. M-OFF, M-STAMP, M-CHORD and M-KE2 each failed as predicted; the reviewer's run part, section 2, quotes each failing line.
+   - **The four patches** (EV-a), by bytes and sha256 as the run's before-file records them:
+     - `M-OFF.patch`, 776 bytes, sha256 c1c6738cc94970dc3919135c846f2a260a27dface4fcedeb6e958da954ab7c88;
+     - `M-STAMP.patch`, 774 bytes, sha256 961da305c2f40ee551b72e63e70faf275f8fd717c0a60adecb5d2e5817fa5b60;
+     - `M-CHORD.patch`, 592 bytes, sha256 2f45c44f100e8853e25895f6da743c0d913e08d9ab2157e7e8d575700169d691;
+     - `M-KE2.patch`, 724 bytes, sha256 8b69ea0f27bd6750f1df25175cda0b16238d0044adbeb588716cd7dc05e596a0.
+   - **Where M-STAMP and M-CHORD applied.** Both patches carry the script's blob at 1726a584. At cec23ae5 they apply one line lower, to the same code (EV-a).
+   - **KE-1 closes** with this read and M-OFF's observed failure. It does not close for CI (Amendment 22 item 3).
+   - **EV-c, a departure from the last line of Amendment 22 item 2.** That line has M-KE2 observed with E-1's series. It was observed in the off read's session instead, at the same head (ADV-2026-12-13-26 item 4).
+
+6. **M-E1 and E-1 at the base** (ADV-2026-12-13-25 items 2 to 4; ADV-2026-11-29-04 item 6).
+   - **The record** is `state/consults/gates/2026-12-13-reload-asking-first-or-off-in-the-installed-build-m-e1-base-run-and-clippy-at-cec23ae5-tester-report.md`.
+   - **M-E1** ran at cec23ae5 with patch `M-E1.patch`, 979 bytes, sha256 19b3b453fa3d46c6bf2e430b8b192ee3a08b78d45f9940530d5822b7906baf2a. It failed with rc 1, every other step passing. The failing text, verbatim: `E1: expected exactly one webview-chrome line since launch, found 0: []`.
+   - **E-1 at the base** (DOC-a, the reviewer's words, verbatim): "E-1 at the base was run as the base's ten paths under the head's suite, by a patch on the head's tree (t-04-base10.patch, 73365 B, sha256 f6467cdaf7e42d39a650ff5640790b8a4f38b843b906c1ac97faf44bae2b7f73, equal to `git diff cec23ae5 68cb82c0` over the ten paths), not a checkout of the base." It failed with the same text and rc 1, every other step passing.
+   - **EV-b.** The run folder holds no porcelain line after the reverts. The reviewer's own read, at its own time, found the worktree at cec23ae5 with an empty porcelain.
+
+7. **Clippy** (ADV-2026-12-13-25 item 5).
+   - It ran once, at cec23ae5, in `src-tauri` with `--locked --all-targets`, in a hold. That was after the read parts of both build gates and after rows 1107 and 1108, not before them. It exited 0. The record is item 6's.
+   - It gave two warnings, both on lines outside the piece, in `src/publish.rs`: `clippy::large_enum_variant` at line 226 and `clippy::needless_borrows_for_generic_args` at line 2145. They are recorded as Amendment 7 did. No warning is on a piece line.
+
+8. **The build gates' run parts** (ADV-2026-12-13-25 item 6; Amendment 8 item 4). Each gate's verdict is its run part's.
+   - **The architect's:** PASS, gate-log row 1110, `state/consults/gates/2026-12-13-reload-asking-first-or-off-in-the-installed-build-build-gate-architect-run-part.md`.
+   - **The reviewer's:** PASS WITH NOTES, row 1111, `state/consults/gates/2026-12-13-reload-asking-first-or-off-in-the-installed-build-build-gate-reviewer-run-part.md`. Its notes are EV-a to EV-d and DOC-a to DOC-c. DOC-a is in item 6, DOC-b in item 2, and DOC-c is met by the filing of item 6's record.
+   - **Posture** (ADV-2026-12-05-34 item 8; ADV-2026-11-29-06):
+     - the architect's run part says "changes nothing" for docs/09, for how the data plane admits a consumer, and for what the page may call;
+     - the reviewer's run part says its three sentences and its lockfile sentence of row 1107 stand at cec23ae5.
+
+9. **Rows 1107 and 1108.**
+   - **Row 1107** is the one narrow read at 1726a584 of the main-in and the round (ADV-2026-12-13-13 item 6), PASS WITH NOTES: `state/consults/gates/2026-12-13-reload-asking-first-or-off-in-the-installed-build-round-narrow-read-reviewer.md`.
+   - **Row 1108** is its follow-up read, PASS: `state/consults/gates/2026-12-13-reload-asking-first-or-off-in-the-installed-build-round-follow-up-read-reviewer.md`. It closed the three clauses of ADV-2026-12-13-22 item 1 that row 1107 could not say, and found each true.
+   - **Neither row stands in place of a run part** (ADV-2026-12-13-25 item 6).
+   - **F1 to F3** were applied at cec23ae5 and stand there (the reviewer's run part, section 4), with F1's last line as item 2 records.
+
+10. **F4 and F7, as the reviewer gives them** (ADV-2026-12-13-22 item 4). Both are Evidence and not blocking; row 1107's report gives them in full.
+    - **F4** is on Amendment 22's words "It stops the app it launched" and "No environment variable moves it". EV-d bears on its "cannot say": the dev launches of M-E1, the base run and M-KE2 wrote their logs to the app's own log folder, although each launch reported a fresh store.
+    - **F7:** the round's run logs r-11 to r-13 name no commit, and r-11 holds no exit code.
+
+11. **The logs left in the app's own log folder** (ADV-2026-12-13-25 item 7; EV-d). There are 42 in all:
+    - 35 whose stamps fall inside the series' window. This is the reviewer's count from a listing, not tied to launches;
+    - 5 from the off read: Amendment 22's four, plus M-KE2's dev launch;
+    - 2 from M-E1 and the base run.
+
+12. **Launches that failed after the exe had started:** none. That is by the series' report, the off read's report and item 6's report.
+
+13. **RD-1** (ADV-2026-11-28-16 item 8).
+    - The `verify-mutation --base 5ce0525a --head HEAD` output in `state/consults/gates/2026-11-28-reload-asking-first-or-off-in-the-installed-build-build-gate-reviewer-read-part.md` (exit 1, 6 of 6 MISS) is a run, never an observation.
+    - The observation of record of M-U1 to M-U6 is that read part's check 4 at 5174676a.
+    - The reviewer's run part, section 6, names an observation with its commit for every mutation of §4 and of the amendments.
+
+14. **KD-2 with EV-1** (ADV-2026-12-05-34 item 9; ADV-2026-12-06-12 item 7). This is the record KD-2 found missing (`state/consults/gates/2026-12-06-reload-asking-first-or-off-in-the-installed-build-confirming-read-of-the-platform-review-at-bed1709a-reviewer.md`).
+    - The human approved ADV-2026-11-29-15 (`state/directives/2026-12-05-the-humans-message-adv-2026-11-30-07-adv-2026-11-29-09-adv-2026-11-29-15-and-adv-2026-12-01-07-approved.md`).
+    - The two dependency lines, `webview2-com` and `windows-core`, stood in the table for every target at 24c8d76b. They were moved to the Windows-only table at bed1709a.
+    - The narrow read of that move is `state/consults/gates/2026-12-05-reload-asking-first-or-off-in-the-installed-build-windows-only-table-narrow-read-at-bed1709a-reviewer.md`, and ADV-2026-12-05-34 ruled on it.
+    - The form's sentences on the graph, §0 item 3 and F-7, are read with that move.
+
+15. **Amendment 18 item 3** is met as written. The Part B reviewer read part at 24c8d76b observes M-U7, M-U8 and M-U2 in its Part B form (`state/consults/gates/2026-11-29-reload-asking-first-or-off-in-the-installed-build-part-b-reviewer-read-part.md`, check 6, rb-11 to rb-13).
+
+16. **F6** goes to the docs lane after the merge (ADV-2026-12-13-22 item 5). It is not this piece's line.
+
+17. **The human's press stays owed** (§0 item 2; Amendment 22 item 1). No suite and no read shows what a key or a right-click does in the installed build. Whether the piece goes into v0.2, and the press in an installed candidate, stay with the human (ADV-2026-12-13-25 item 9).
+
+Read the last amendment first.
