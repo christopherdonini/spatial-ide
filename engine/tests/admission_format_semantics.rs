@@ -17,9 +17,12 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
+use arrow::datatypes::{DataType, Schema};
+use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use spatial_engine::fixture::{
     write_geoparquet, CoordinateDomain, CrsMode, FixtureSpec, StatisticsMode,
 };
+use spatial_engine::{Bbox, CancelToken, PoolConfig, ViewportQuery};
 use spatial_engine::{CrsAssertion, CrsSource, Dataset, EngineError};
 
 fn fixture_dir() -> PathBuf {
@@ -867,4 +870,69 @@ fn the_display_convention_sentence_is_carried_verbatim_and_no_surface_here_consu
         "the surfaces that carry the statement are P3's and the cut's, not this envelope's"
     );
     assert_eq!(md.get("axis_normalization").unwrap(), "none-performed");
+}
+
+/// T5s: the F-6 shape under a `bbox=a` folder. The file's own `bbox` is the covering, so the sample
+/// level reads it, the resident schema is the footer's (the O2 tripwire), and both reads (the canvas's
+/// projected read, the publish read) return the file's rows over its true extent.
+/// Mutation M3 (`covering_sample` reads the key, a Utf8 `bbox`): the open gives `Err(Query)`.
+#[test]
+fn a_key_folder_named_like_the_covering_leaves_the_sample_level_reading_the_files_own_bbox() {
+    let spec = FixtureSpec {
+        crs_mode: CrsMode::AbsentKey,
+        statistics: StatisticsMode::Disabled,
+        row_group_rows: 64,
+        ..degrees()
+    };
+    let path = fixture_dir().join("kv-sample/bbox=a/f.parquet");
+    let facts = write_geoparquet(&path, &spec).expect("write fixture");
+    let token = CancelToken::new();
+    let ds =
+        Dataset::open_cancellable(&path, None, None, &token, PoolConfig::default()).expect("opens");
+    assert_eq!(
+        envelope_metadata(&ds).get("sanity_level").unwrap(),
+        "sample"
+    );
+
+    fn names_and_bbox(s: &Schema) -> (Vec<String>, Vec<(String, DataType)>) {
+        let names = s.fields().iter().map(|f| f.name().clone()).collect();
+        let DataType::Struct(kids) = s.field_with_name("bbox").unwrap().data_type() else {
+            panic!("`bbox` is not a Struct")
+        };
+        (
+            names,
+            kids.iter()
+                .map(|f| (f.name().clone(), f.data_type().clone()))
+                .collect(),
+        )
+    }
+    let footer = ParquetRecordBatchReaderBuilder::try_new(std::fs::File::open(&path).unwrap());
+    assert_eq!(
+        names_and_bbox(ds.file_schema()),
+        names_and_bbox(footer.unwrap().schema())
+    );
+
+    let [xmin, ymin, xmax, ymax] = facts.extent;
+    let bbox = Bbox {
+        xmin: xmin - 1.0,
+        ymin: ymin - 1.0,
+        xmax: xmax + 1.0,
+        ymax: ymax + 1.0,
+    };
+    let q = ViewportQuery {
+        bbox: Some(bbox),
+        ..ViewportQuery::all()
+    };
+    let none = ds.resolve_projection(&[]).expect("the empty projection");
+    for stream in [
+        ds.stream_projected_with_cancel(&q, &none, CancelToken::new()),
+        ds.stream_for_publish(&q, &none, CancelToken::new()),
+    ] {
+        let (mut stream, mut buf, mut rows) = (stream.expect("a read opens"), Vec::new(), 0);
+        while let Some(info) = stream.next_into(&mut buf) {
+            rows += info.expect("a batch").rows;
+            buf.clear();
+        }
+        assert_eq!(rows, facts.features);
+    }
 }

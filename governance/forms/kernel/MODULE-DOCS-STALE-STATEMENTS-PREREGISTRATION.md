@@ -492,3 +492,7 @@ Nothing above is edited.
 7. **Superseded index:** row D4's Says, "the stream path writes nothing" → item 1; row DX's Says, the bullet on the other exposure reviews → item 2.
 
 Nothing above is edited.
+
+### Amendment 3 — 2026-12-12 — superseded pins: tests removed by G3 (PR 402), under ADV-2026-12-12-01 item 1
+
+- `governance/forms/kernel/MODULE-DOCS-STALE-STATEMENTS-PREREGISTRATION.md:271` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:04425c0db623f8f83f672d11232f90f4bfef8b65f6905f301b03ab34d7dbcd40 — superseded: the test this line claims is removed by G3 (PR 402).

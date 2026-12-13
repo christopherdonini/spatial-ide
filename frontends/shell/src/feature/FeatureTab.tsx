@@ -30,7 +30,7 @@ import type { InspectedFeature, InspectedPick } from "../workspace/workspaceStat
  *
  * Labels: Feature, Pin, Zoom to selection and Clear selection are the human's (Amendment 1 A11), as are the words
  * `Selected, ignoring filter` (the plan's section 3 label; only that count is shown, A9). The two refusals' texts are
- * HoverReadoutView's own constants. Everything else is a P6 placeholder.
+ * HoverReadoutView's own constants. Every string here still marked `[P6 placeholder]` is a P6 placeholder; the twelve unmarked under ADV-2026-12-06-10 item 1 are read as the human's yes to each as it stands (ADV-2026-12-06-06 item 3).
  */
 
 /** Whether the inspected feature is drawn. Decided by App from a current view box only (Amendment 2 item 2 (c)): with
@@ -49,9 +49,9 @@ export type LastClick =
 const SELECTED_LABEL = "Selected, ignoring filter";
 
 const STATUS_TEXT: Record<InspectedStatus, string> = {
-  drawn: "[P6 placeholder] Drawn in the view.",
-  "outside-view": "[P6 placeholder] Not drawn: outside the view.",
-  "in-view-not-drawn": "[P6 placeholder] Not drawn: in the view.",
+  drawn: "Drawn in the view.",
+  "outside-view": "Not drawn: outside the view.",
+  "in-view-not-drawn": "Not drawn: in the view.",
 };
 
 const NO_COLUMN_PROJECTED_TEXT = "[P6 placeholder] No attribute column is projected for this dataset.";
@@ -98,7 +98,7 @@ function lastClickLine(click: LastClick): JSX.Element {
         </p>
       );
     case "nothing":
-      return <p className="feature-last-click">[P6 placeholder] Last click: no feature there.</p>;
+      return <p className="feature-last-click">Last click: no feature there.</p>;
     case "below-pick-resolution":
       return <p className="feature-last-click feature-last-click-below-resolution">{HOVER_BELOW_RESOLUTION_TEXT}</p>;
     case "session-ended":
@@ -115,11 +115,11 @@ const ENDED_BECAUSE: Record<SelectionEndReason, string> = {
 /** The notice's words: the Feature tab shows them, and so does the status bar item for an ended selection (App). */
 export function noticeText(notice: SelectionNotice): string {
   if (notice.kind === "refused") {
-    return `[P6 placeholder] The selection holds at most ${notice.refusal.max} features: this one was not added.`;
+    return `The selection holds at most ${notice.refusal.max} features: this one was not added.`;
   }
   const because = ENDED_BECAUSE[notice.reason];
   const dropped = `${notice.dropped} selected ${notice.dropped === 1 ? "feature was" : "features were"} dropped`;
-  return `[P6 placeholder] The selection ended: ${dropped}, because ${because}.`;
+  return `The selection ended: ${dropped}, because ${because}.`;
 }
 
 export interface FeatureTabProps {
@@ -153,9 +153,9 @@ export function FeatureTab({
   const nothingSelected = counts.selected === 0;
   return (
     <div className="feature-tab">
-      <section className="feature-inspected" aria-label="[P6 placeholder] Inspected feature">
+      <section className="feature-inspected" aria-label="Inspected feature">
         {inspected === null ? (
-          <p className="feature-empty">[P6 placeholder] No feature is inspected.</p>
+          <p className="feature-empty">No feature is inspected.</p>
         ) : (
           <>
             <div className="feature-id">{idLine(inspected.pick)}</div>
@@ -168,13 +168,13 @@ export function FeatureTab({
         )}
         {lastClick !== null && lastClickLine(lastClick)}
       </section>
-      <section className="feature-selection" aria-label="[P6 placeholder] Selection">
+      <section className="feature-selection" aria-label="Selection">
         <p className="feature-selected">{`${SELECTED_LABEL}: ${counts.selected}`}</p>
         {counts.outsideView !== null && (
-          <p className="feature-outside-view">{`[P6 placeholder] Outside the view: ${counts.outsideView}`}</p>
+          <p className="feature-outside-view">{`Outside the view: ${counts.outsideView}`}</p>
         )}
         {counts.inViewNotDrawn !== null && (
-          <p className="feature-in-view-not-drawn">{`[P6 placeholder] In the view, not drawn: ${counts.inViewNotDrawn}`}</p>
+          <p className="feature-in-view-not-drawn">{`In the view, not drawn: ${counts.inViewNotDrawn}`}</p>
         )}
         {notice !== null && (
           <p className="feature-notice" role="status">
@@ -189,7 +189,7 @@ export function FeatureTab({
             {clear.label}
           </button>
         </div>
-        <p className="feature-scope">{`[P6 placeholder] ${zoom.label} acts on: ${zoom.scopeWords}`}</p>
+        <p className="feature-scope">{`${zoom.label} acts on: ${zoom.scopeWords}`}</p>
       </section>
     </div>
   );

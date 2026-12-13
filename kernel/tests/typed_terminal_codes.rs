@@ -9,7 +9,7 @@
 //! - the **data-plane terminal** (`BatchSource::next_into` is typed `Result<_, String>`), so the
 //!   shell's `liveTicketSet.ts` matched `"engine.source_changed"` against prose that never
 //!   contained it and the invalidation path could not fire at all;
-//! - the **publish surface** (`PrepareOutcome::Refused { message }`), so the shell's
+//! - the **publish surface** (`ExportOutcome::Refused { message }`), so the shell's
 //!   `formatPublishRefusal` had no code to parse.
 //!
 //! **The first test here drives the real product path end to end** — `SkpHost::viewport_query`
@@ -336,6 +336,7 @@ fn a_coverage_lost_pre_check_refusal_carries_its_typed_code_and_exact_text() {
             cancel_key: "coverage-lost-pre-check".to_string(),
             crs_assertion: None,
             identity: None,
+            set_aside_file_id: false,
         })
         .expect("open");
 

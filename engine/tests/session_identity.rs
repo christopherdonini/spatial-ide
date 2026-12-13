@@ -11,8 +11,13 @@
 //! **What this module does not do.** It builds no gate test: G-A1 (fast admission asserted on read
 //! accounting), G-A2 (detected-change invalidation end to end), G-A3 (late-generation rejection)
 //! and G-A4 (no generation persisted) are **P5**'s and are not approximated here. It runs no corpus
-//! file — that is **P4**. And nothing in it times anything: there is no duration, no rate and no
-//! performance word anywhere in this file (ADR-018; block-on-sight A6).
+//! file — that is **P4**. And nothing in it times anything: no test asserts a duration, a rate or
+//! a performance figure, and no assertion's message carries a performance word (ADR-018;
+//! block-on-sight A6). The path `std::time` stands in one place: `touch_modification_time` sets a
+//! file's modification time 120 seconds past the present, so that the source reads as changed. No
+//! test measures that span or waits for it. Outside that helper,
+//! `a_change_the_descriptor_cannot_see_is_not_reported_and_is_not_a_check_that_passed` reads a
+//! file's modification time and writes the same value back after its change; it reads no clock.
 
 use std::path::PathBuf;
 

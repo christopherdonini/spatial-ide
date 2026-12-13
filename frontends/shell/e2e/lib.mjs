@@ -26,8 +26,9 @@
 
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, posix, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const CDP_PORT = Number(process.env.SPATIAL_E2E_CDP_PORT ?? 9223);
@@ -42,6 +43,100 @@ const APP_URL_PREFIX = "http://localhost:5180"; // vite.config.ts's fixed dev-se
 // for autoplay) as an unrelated side effect of turning on a debug port.
 const WRY_DEFAULT_BROWSER_ARGS =
   "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required";
+
+// The app's store (e2e/README.md, "The store of a launched app"): a launch gets a fresh LOCALAPPDATA of its own unless the word names the own store.
+export const OWN_STORE_WORD = "SPATIAL_E2E_OWN_STORE";
+// The starting suite names to a suite it starts the store its own app was given; the word keeps its one meaning (the user's own store).
+export const STARTER_STORE_WORD = "SPATIAL_E2E_STARTER_STORE";
+export function startedSuiteEnv(env, store) {
+  return store ? { ...env, [STARTER_STORE_WORD]: store } : env;
+}
+export function storeForLaunch(env, { tmp = tmpdir() } = {}) {
+  if (env[OWN_STORE_WORD] === "1" && !env[STARTER_STORE_WORD]) return { dir: env.LOCALAPPDATA, kind: "own" };
+  const set = env.LOCALAPPDATA;
+  if (set && basename(set).startsWith("spatial-")) return { dir: set, kind: "kept" }; // a folder a suite or a tester set
+  return { dir: mkdtempSync(join(tmp, "spatial-store-")), kind: "fresh" };
+}
+export function attachRefusal(env) {
+  return env[OWN_STORE_WORD] === "1" || env[STARTER_STORE_WORD] ? null : `an app is already listening on CDP port ${CDP_PORT}, and its store cannot be known; stop it, or set ${OWN_STORE_WORD}=1 to attach to it on its own store`;
+}
+/** Whether `value` is an absolute path on `platform`. `win32`: a drive letter and colon followed by `\` or `/`, or two backslashes followed by a character that is not a separator (a UNC path, the long-path prefix included); not an empty value, not a root without a drive (`\x`, `/x`), not a drive without a root (`C:x`). Any other platform: a non-empty value that `path.posix.isAbsolute` takes. */
+export function isAbsoluteFor(platform, value) {
+  if (typeof value !== "string" || value === "") return false;
+  if (platform === "win32") return /^[A-Za-z]:[\\/]/.test(value) || /^\\\\[^\\/]/.test(value);
+  return posix.isAbsolute(value);
+}
+const AUDIT_EMPTY = "spatial-e2e-inherited-SPATIAL_IDE_AUDIT_LOG-empty"; // fixed relative values: the app refuses a publish on them, by name
+const AUDIT_NOT_USABLE = "spatial-e2e-inherited-LOCALAPPDATA-not-usable";
+let launchedStore = null;
+let launched = null; // what the last launch gave the child: its store and its SPATIAL_IDE_AUDIT_LOG (undefined when absent)
+/** The environment a launcher gives the app: `env` with LOCALAPPDATA the chosen folder (`env` itself is not changed, so the suites' reads of the session log, which Tauri puts under the user's own folder, stay where the app writes it). `opts.platform` (default `process.platform`) decides SPATIAL_IDE_AUDIT_LOG, on `win32` alone: an inherited override that is empty becomes `spatial-e2e-inherited-SPATIAL_IDE_AUDIT_LOG-empty`, on each kind of store; on a fresh store with none inherited, it is spatial-ide/audit/publish.jsonl under the inherited LOCALAPPDATA when `isAbsoluteFor` takes that as absolute (the file main's app would use, for each form of path scratchStore.test.mjs tests), else `spatial-e2e-inherited-LOCALAPPDATA-not-usable`; a non-empty inherited override is passed through. Both fixed values are relative, so the app refuses a publish on them. Off `win32` no override is set and the child carries the inherited one. Records the store and the override given, for `secondAppEnv`. */
+export function launchEnv(env = process.env, opts = {}) {
+  const { platform = process.platform, ...storeOpts } = opts;
+  const { dir, kind } = storeForLaunch(env, storeOpts);
+  launchedStore = dir ?? null;
+  console.log(`e2e: the launched app's store is ${dir} (${kind})`);
+  const child = { ...env };
+  if (dir !== undefined) child.LOCALAPPDATA = dir; // never the string "undefined"
+  if (platform === "win32") {
+    const inherited = env.SPATIAL_IDE_AUDIT_LOG;
+    const fresh = kind === "fresh" && inherited === undefined;
+    if (inherited === "") child.SPATIAL_IDE_AUDIT_LOG = AUDIT_EMPTY;
+    else if (fresh && isAbsoluteFor(platform, env.LOCALAPPDATA)) child.SPATIAL_IDE_AUDIT_LOG = win32.join(env.LOCALAPPDATA, "spatial-ide", "audit", "publish.jsonl");
+    else if (fresh) child.SPATIAL_IDE_AUDIT_LOG = AUDIT_NOT_USABLE;
+  }
+  launched = { store: dir, audit: child.SPATIAL_IDE_AUDIT_LOG };
+  return child;
+}
+/** Where the audit log of a run is. SPATIAL_IDE_AUDIT_LOG, when present: returned as it is if `isAbsoluteFor` takes it, else this throws naming the variable (an empty one included). Otherwise the data directory by the table of `engine/src/app_dirs.rs` (`win32`: LOCALAPPDATA; `darwin`: HOME with Library/Application Support; any other platform: XDG_DATA_HOME, else HOME with .local/share), a value counting only when `isAbsoluteFor` takes it, a variable the table does not name for the platform never read, joined with spatial-ide/audit/publish.jsonl as `kernel/src/permission/audit/log.rs` joins it, by `path.win32` for `win32` and `path.posix` otherwise, so every row is testable on Windows. When no row resolves it throws, naming the platform and the variables it read, and gives no fallback path. */
+export function resolveAuditLogPath(platform = process.platform, env = process.env) {
+  const override = env.SPATIAL_IDE_AUDIT_LOG;
+  if (override !== undefined) {
+    if (isAbsoluteFor(platform, override)) return override;
+    throw new Error(`resolveAuditLogPath: SPATIAL_IDE_AUDIT_LOG is set to ${JSON.stringify(override)}, which is not an absolute path on ${platform}`);
+  }
+  const p = platform === "win32" ? win32 : posix;
+  const usable = (name) => (isAbsoluteFor(platform, env[name]) ? env[name] : null);
+  let dir = null;
+  let read;
+  if (platform === "win32") {
+    read = ["LOCALAPPDATA"];
+    dir = usable("LOCALAPPDATA");
+  } else if (platform === "darwin") {
+    read = ["HOME"];
+    if (usable("HOME")) dir = p.join(usable("HOME"), "Library", "Application Support");
+  } else {
+    read = ["XDG_DATA_HOME", "HOME"];
+    dir = usable("XDG_DATA_HOME") ?? (usable("HOME") ? p.join(usable("HOME"), ".local", "share") : null);
+  }
+  if (dir === null) throw new Error(`resolveAuditLogPath: no absolute value for ${read.join(", ")} on ${platform}, and SPATIAL_IDE_AUDIT_LOG is unset`);
+  return p.join(dir, "spatial-ide", "audit", "publish.jsonl");
+}
+/** App B's environment: `env`; when `launched` (what `launchEnv` last gave app A: `{ store, audit }`) is not null, A's store as LOCALAPPDATA (when A had one) and A's SPATIAL_IDE_AUDIT_LOG exactly, removed when A had none; then WEBVIEW2_USER_DATA_FOLDER, and no WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS. With `launched` null (an attach, no launch) `env` is unchanged but for those two. `env` is not changed. */
+export function secondAppEnv(env, dataFolder, launched) {
+  const b = { ...env };
+  if (launched !== null) {
+    if (launched.store !== undefined) b.LOCALAPPDATA = launched.store;
+    if (launched.audit === undefined) delete b.SPATIAL_IDE_AUDIT_LOG;
+    else b.SPATIAL_IDE_AUDIT_LOG = launched.audit;
+  }
+  b.WEBVIEW2_USER_DATA_FOLDER = dataFolder;
+  delete b.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
+  return b;
+}
+export function attachNote(env) {
+  return env[STARTER_STORE_WORD] ? `e2e: attached to the starting suite's app on CDP port ${CDP_PORT}, its store is ${env[STARTER_STORE_WORD]}` : null;
+}
+async function refuseAttach(browser) {
+  const why = attachRefusal(process.env);
+  if (why === null) {
+    const note = attachNote(process.env);
+    if (note) console.log(note);
+    return;
+  }
+  await browser.close().catch(() => {});
+  throw new Error(why);
+}
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -162,10 +257,12 @@ export async function attachOrLaunch({ timeoutMs = 300_000 } = {}) {
   }
 
   if (browser) {
+    await refuseAttach(browser);
     const page = await findAppPage(browser);
     return { browser, page, launched: false, stop: () => stopSession(browser, false, null) };
   }
 
+  const appEnv = launchEnv();
   const overlayPath = writeConfigOverlay();
   // `detached: true` + `child.unref()` exist for one reason: a 2026-08-12 run left node.exe hung
   // ~16h after printing its final line, because this spawn was neither detached nor unref'd -- the
@@ -193,7 +290,7 @@ export async function attachOrLaunch({ timeoutMs = 300_000 } = {}) {
   const child = spawn("npx", ["tauri", "dev", "--config", overlayPath], {
     cwd: SHELL_DIR,
     shell: process.platform === "win32",
-    env: process.env,
+    env: appEnv,
     detached: true,
     windowsHide: true,
     stdio: ["ignore", logFd, logFd],
@@ -223,7 +320,7 @@ export async function attachOrLaunch({ timeoutMs = 300_000 } = {}) {
 
   browser = await chromium.connectOverCDP(cdpUrl);
   const page = await findAppPage(browser);
-  return { browser, page, launched: true, stop: () => stopSession(browser, true, child) };
+  return { browser, page, launched: true, store: launchedStore, stop: () => stopSession(browser, true, child) };
 }
 
 // Tauri's packaged custom-protocol origin (`ADR-020`, `lib.rs`'s own `webview_origin` selector,
@@ -239,7 +336,7 @@ const MEASURE_APP_URL_PREFIX = "http://tauri.localhost";
  * never `tauri dev`, never a config overlay. The CDP port is compiled in via the `measure-build`
  * cargo feature (`lib.rs`'s own `#[cfg(feature = "measure-build")]` block) and reads it from
  * `SPATIAL_E2E_CDP_PORT` at the child's own startup -- this function only needs to WAIT for the port
- * to come up, not open it, and passes the SAME env var through via `env: process.env` (this file's
+ * to come up, not open it, and passes the SAME env var through in the env it spawns with (`launchEnv()`'s copy of `process.env`, with `LOCALAPPDATA` set to the chosen store when there is one, and `SPATIAL_IDE_AUDIT_LOG` as `launchEnv` sets it) (this file's
  * own `CDP_PORT` already reads it too, so one flag governs both the harness's own attach target and
  * the spawned process's own open port).
  *
@@ -262,6 +359,7 @@ export async function attachOrLaunchExe(exePath, { timeoutMs = 300_000 } = {}) {
   }
 
   if (browser) {
+    await refuseAttach(browser);
     const page = await findAppPage(browser, MEASURE_APP_URL_PREFIX);
     return { browser, page, launched: false, stop: () => stopSession(browser, false, null) };
   }
@@ -270,12 +368,13 @@ export async function attachOrLaunchExe(exePath, { timeoutMs = 300_000 } = {}) {
     throw new Error(`attachOrLaunchExe: exe not found at ${exePath} -- run "npm run build:measure" first`);
   }
 
+  const appEnv = launchEnv();
   mkdirSync(OUT_DIR, { recursive: true });
   const logFd = openSync(join(OUT_DIR, "measure-app.log"), "a");
   const child = spawn(exePath, [], {
     cwd: dirname(exePath),
     shell: false,
-    env: process.env,
+    env: appEnv,
     detached: true,
     windowsHide: true,
     stdio: ["ignore", logFd, logFd],
@@ -330,8 +429,7 @@ export async function attachSecondApp(dataFolder, { exePath, timeoutMs = 120_000
 
   mkdirSync(OUT_DIR, { recursive: true });
   const logFd = openSync(join(OUT_DIR, "second-app.log"), "a");
-  const env = { ...process.env, WEBVIEW2_USER_DATA_FOLDER: dataFolder };
-  delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
+  const env = secondAppEnv(process.env, dataFolder, launched);
   const child = spawn(exe, [], { cwd: join(SHELL_DIR, "src-tauri"), shell: false, env, detached: true, windowsHide: true, stdio: ["ignore", logFd, logFd] });
   const spawnErrorPromise = new Promise((_resolve, reject) => {
     child.on("error", (err) => reject(new Error(`attachSecondApp: launcher failure: failed to spawn "${exe}": ${err.message} -- see e2e/out/second-app.log`)));

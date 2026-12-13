@@ -1,0 +1,76 @@
+# frontends/shell/e2e: the e2e suites run on a scratch store by their own code — five-line short form (`AUTONOMY.md` §21d)
+
+Committed before any code, per the short-form discipline; append-only once committed.
+- **The node:** the PLAN node e2e-suites-run-on-a-scratch-store-by-their-own-code, opened by the advisor's ruling ADV-2026-11-30-19 item 5, under the human's delegation of 2026-11-13 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-19-on-a-tree-that-holds-the-recovery-offer-no-e2e-suite-runs-against-the-apps-own-store-one-node-opened.md`). Item 5 asks, verbatim, that "no suite launches the app on the user's own store unless its command says so in so many words."
+- **Why now:** that item places the piece on main before the recovery offer (PR 370) merges, and it does not wait for PR 363. Its item 3 is the rule: on a tree that holds the recovery offer, no e2e suite runs against the app's own store.
+- **Its class:** the five-line form and the reviewer alone, with the standard worker (ADV-2026-11-16-06). It is test code only, with no product line, so it has no wire, ADR, CRS, product concurrency, security, persistence or seam; it is under 150 lines and 8 files (§21c). The gate says the posture's three sentences (ADV-2026-11-29-06; ADV-2026-11-30-19 item 5).
+- **No retry, sleep, longer timeout or skip** is added, and none is used to make a test green (ADV-2026-11-22-01 item 2).
+- **Merge:** test code only, on main as its base. It merges before the recovery offer does, by the advisor's merge check. Until it lands, the testers' briefs for the recovery offer's runs carry the store line of ADV-2026-11-30-19 item 4.
+- **The records:** the custodian keeps the PLAN node on main. The branch carries no PLAN file and no generated file.
+
+```
+Authority: PLAN node e2e-suites-run-on-a-scratch-store-by-their-own-code; the advisor's ruling ADV-2026-11-30-19 items 3 and 5, under the human's delegation of 2026-11-13; reuse index: no prior art recorded for "scratch localappdata store for e2e launch" (tools/reuse.mjs in the read-only reuse clone at 89bbac37, exit 1, run by the custodian on 2026-11-30).
+Scope: at most 8 files: frontends/shell/e2e/lib.mjs; frontends/shell/e2e/README.md; those of the 21 suite files on the own store (ADV-2026-11-30-19 item 1) that need a line so that their own reads of LOCALAPPDATA follow the scratch store; one new node test file under frontends/shell/e2e/; and frontends/shell/package.json's scripts block, at most two lines, only to run that test in npm run verify. Declared line budget <= 150 changed lines in the merged diff by §21c's counting (insertions plus deletions, comments and tests counted), this form excluded. Block on sight: any line under frontends/shell/src or frontends/shell/src-tauri; a lockfile; a CI workflow; any change to a suite's steps, checks, waits or verdicts beyond which store it runs on.
+Change: an app that a suite launches gets a store of the run's own unless the command says otherwise in so many words. (1) When lib.mjs launches the app (attachOrLaunch and attachOrLaunchExe) and LOCALAPPDATA is still the user's own, the launch gets a fresh, empty folder of its own as LOCALAPPDATA, made under the run's own temporary folder with a name that begins spatial- (so that a series' closing removal, ADV-2026-11-29-23 item 7, finds it), and the suite's own reads of LOCALAPPDATA (the app's session log, the publish audit log) follow that folder. (2) The own store is used only when the command names it, by one flag or environment variable that the README names. (3) A suite does not attach to an app already listening on the CDP port, whose store it cannot know, unless the same word is given; it stops with a line that names the word. (4) The five suites that set their own folder keep it. (5) The README states the rule, the word and where the folder is made. How, in lib.mjs or in the suites, is the worker's.
+Tests+mutation: one new node test file, run by node --test and by npm run verify, with tests named for the rule (for example the_launch_gets_a_store_of_its_own, the_own_store_only_by_the_word, a_suites_own_folder_is_kept). Each calls the code that chooses the launch's environment, with no app launched, and checks: the user's own LOCALAPPDATA gives a fresh, empty folder that is not it; a folder the suite set is kept; the word gives the own store; an app already listening is not attached without the word. Red then green: the tests are run against lib.mjs unchanged first and fail, then pass with the change. Mutation: the scratch choice removed turns the first red. At the port, in its order, a tester runs one suite of the 21, filter, with no store line in its command, and its report gives the folder the launch used and one file the run wrote under it.
+Out-of-scope: ADR none; security none -- test code only, the standard library, no dependency, no workflow; wire none; guarantee none touched -- no product line changes; the records in the user's own store, which are the human's (ADV-2026-11-30-19 items 7 and 8); the series of pieces whose tree does not hold the recovery offer (its item 6); the testers' store line for the recovery offer's runs before this lands (its item 4).
+```
+
+## Amendment 1 — 2026-11-30 — Change (1) corrected after the gate's C1, and six suites at the port (class 9), under ADV-2026-11-30-21 item 3
+
+*Written by the custodian before the correction's commit, under the advisor's ruling ADV-2026-11-30-21 item 3 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-21-the-store-nodes-c1-and-the-recovery-offers-series-it-waits-for-the-node-item-4-of-adv-30-19-withdrawn.md`), which asks, verbatim: "An amendment of yours records the corrected sentence before the worker's commit: the folder goes into the launched app's environment alone, the suites read the session log in the real folder, and the readers of the audit log read the scratch folder." The gate's report is `state/consults/gates/2026-11-30-e2e-suites-scratch-store-build-gate-at-1b6be719-reviewer.md`, its finding C1. Nothing above is edited.*
+
+1. **Change (1), corrected.** Its clause on the suite's own reads is read as follows, and the rest of Change (1) to (5) stands. When lib.mjs launches the app and LOCALAPPDATA is still the user's own, the launched app alone gets a fresh, empty folder of its own as LOCALAPPDATA, in its own environment, made under the run's own temporary folder with a name that begins spatial-. The suites read the app's session log in the real local application-data folder, where the app writes it, since the app resolves that folder without the variable. The suites that read the publish audit log read it in the folder the app was given.
+2. **The runs at the port (class 9),** in place of the one suite, filter, of the Tests+mutation line. Six suites run, each with no store line in its command: filter, source-changed, source-watch-idle, regression, residency-harness and publish.
+   - For each, the tester's report gives the folder the launch used and one file the run wrote under it.
+   - For source-changed, source-watch-idle, regression and residency-harness, it also gives the path of the session log that the suite read.
+   - In regression, a mint diagnostic that reads "not evaluated" counts as a failure of the run.
+   - They take the port at the next boundary between two suites of the series then on it.
+3. **The merge request** goes to the advisor after the reviewer's gate has passed, with the posture's three sentences.
+
+## Amendment 2 — 2026-11-30 — The gate's close, attempt 2
+
+*Written by the custodian. References and hashes only. Nothing above is edited.*
+
+1. **Correction round 1** is at 1e9beb7d20e9ae24bc47073fa0502ef51ed944b8, committed after Amendment 1 was on main. Its worker's report is `state/consults/gates/2026-11-30-e2e-suites-run-on-a-scratch-store-by-their-own-code-worker-report-at-1e9beb7d.md`.
+2. **The six suites at the port** (Amendment 1 item 2) ran at 1e9beb7d20e9ae24bc47073fa0502ef51ed944b8. The tester's report is `state/consults/gates/2026-11-30-e2e-suites-scratch-store-port-runs-at-1e9beb7d-tester.md`.
+3. **The gate, attempt 2,** is the reviewer's, at `state/consults/gates/2026-11-30-e2e-suites-scratch-store-build-gate-at-1e9beb7d-reviewer.md`: PASS WITH NOTES. The posture changes nothing for (a), (b) and (c).
+4. **The words D1 to D4** of the gate's Part 1 are at 9e6704ccf28cc5fae1ba4084c801750b9dd31c05, with no re-gate, as the gate gives. The worker's report is `state/consults/gates/2026-11-30-e2e-suites-run-on-a-scratch-store-by-their-own-code-words-worker-report-at-9e6704cc.md`.
+5. **The budget:** 137 changed lines in 6 files over d05b5fa3c5ec92077b80b56f833772151bba0766, against 150 and 8.
+6. **CI at 9e6704ccf28cc5fae1ba4084c801750b9dd31c05:** DCO sign-off 46499521648; Exposure scan 46499521605; Ported notices 46499508167; Ported notices 46499521558; Product CI — shell 46499508285; Product CI — shell 46499521505, all success.
+7. **Open, for the advisor's reading** (the gate's Part 2, Open 1 to 3): whether Amendment 1 item 2 is discharged where a store holds no file of the app's (residency-harness, source-changed, source-watch-idle); the shared session-log folder; and selection's audit-log read, which no test or run observes.
+
+## Amendment 3 — 2026-11-30 — Correction round 2: the audit log stays where main has it (ADV-2026-11-30-22 items 4 to 8)
+
+*Written by the custodian before the correction's commit, under the advisor's ruling ADV-2026-11-30-22 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-22-pr-374-hold-for-its-security-posture-a-launched-apps-audit-log-stays-in-the-users-own-store-correction-round-2.md`). Its item 4 asks for this amendment "before the worker's commit: Amendment 1 item 1's sentence on the audit log is replaced by this item, by reference." The advisor's merge check at 9e6704cc, HOLD, is filed at `state/consults/merge-checks/PR-374-9e6704ccf28c.md`. Nothing above is edited.*
+
+1. **Amendment 1 item 1's sentence on the audit log is replaced** by ADV-2026-11-30-22 item 4, by reference. The clause of ADV-2026-11-30-21 item 3 that asked for it is taken back by ADV-2026-11-30-22 item 3. The rest of Amendment 1 item 1 stands.
+2. **Amendment 1 item 2 is met** for residency-harness, source-changed and source-watch-idle, by the reading of ADV-2026-11-30-22 item 6, for the reasons that item gives.
+3. **The gate and the run** follow ADV-2026-11-30-22 item 5. The reviewer reads the diff from 9e6704ccf28cc5fae1ba4084c801750b9dd31c05 to the new head, with the tests and the mutation, and says the posture's three sentences anew, with what would refute each. publish runs once at the port at the new head, with no store line, at the next boundary between two suites of a series then on the port, as Amendment 1 item 2's runs did.
+4. **The budget stands:** 150 lines and 8 files over d05b5fa3c5ec92077b80b56f833772151bba0766. An overrun is class 8 at the count.
+5. **The six store folders** of the port runs are removed by literal paths (ADV-2026-11-30-22 item 8). Before that, publish's audit log there was copied to the local evidence folder on D: (3168 bytes, sha256 7c440cc5d5844d907b3bbbddd3a98c7543b000c2d8206ca135d93f23cf7e4b0b, equal on both sides), as logged at 2026-11-30T20:20:18Z.
+
+## Amendment 4 — 2026-11-30 — The gate's close, attempt 3: correction round 2
+
+*Written by the custodian under the advisor's ruling ADV-2026-11-30-22 (`state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-22-pr-374-hold-for-its-security-posture-a-launched-apps-audit-log-stays-in-the-users-own-store-correction-round-2.md`), item 5. References and hashes only. Nothing above is edited.*
+
+1. **The gate** at dbe28c41ccd5a16f07190eaadcad7402385d621a is PASS WITH NOTES, filed at `state/consults/gates/2026-11-30-e2e-suites-scratch-store-correction-2-gate-at-dbe28c41-reviewer.md`, with gate-log row 945. The posture's three sentences each read changes nothing. There is no Correctness or Evidence finding.
+2. **The words D1 to D3** are in at 15e321acee7e95e51b0808a0206b19c8da69bf5c, comments and README lines only, filed at `state/consults/gates/2026-11-30-e2e-suites-run-on-a-scratch-store-by-their-own-code-words-worker-report-at-15e321ac.md`.
+3. **publish ran green** at the port at 15e321acee7e95e51b0808a0206b19c8da69bf5c, filed at `state/consults/gates/2026-11-30-e2e-suites-scratch-store-publish-run-at-15e321ac-tester.md`. The report gives item 5's three facts: the store folder, the audit log's path that the suite read (in the user's own store), and APPROVED''s record count, 2.
+4. **The five runs at 1e9beb7d stand** for the head. The reviewer found that the correction changes nothing on their path but one variable in the launched app's environment, and that none of the five reads it.
+5. **The correction worker's report** is filed at `state/consults/gates/2026-11-30-e2e-suites-run-on-a-scratch-store-by-their-own-code-worker-report-at-dbe28c41.md`. **Open 3** falls away, because selection.mjs is main's again (item 7). Open 2 is not ruled.
+6. **The count** is 136 lines in 4 files over d05b5fa3c5ec92077b80b56f833772151bba0766, against 150 and 8.
+7. **CI at 15e321acee7e95e51b0808a0206b19c8da69bf5c:** DCO sign-off (pull_request) 46511323445, Exposure scan (pull_request) 46511323281, Ported notices (pull_request) 46511323244, Ported notices (push) 46511313170, Product CI — shell (pull_request) 46511323317, Product CI — shell (push) 46511313206, all success. The shell pull_request run failed once, in its NSIS bundle job, on a hash mismatch of a downloaded file. It was re-run once, as logged at 2026-11-30T21:16:12Z.
+8. **For the merge request,** the gate names two things for the advisor.
+   - An edge where the harness differs from main: a command that clears LOCALAPPDATA, or that sets SPATIAL_IDE_AUDIT_LOG empty. There, main's app refuses the publish, and the harness's app records it in the scratch store or in the user's own store.
+   - One refuter of the sentence for (a): a reading by the human that the session history is a docs/09 log whose home must be the user's own store.
+
+## Amendment 5 — 2026-11-30 — The merge
+
+*Written by the custodian. References only. Nothing above is edited.*
+
+1. **Merged:** PR 374 at 15e321acee7e95e51b0808a0206b19c8da69bf5c, by the merge commit 9295f1bef4f9631a2fa05c7c49819673e6c5236f, by GitHub. The advisor's verdict is MERGE, filed at `state/consults/merge-checks/PR-374-15e321acee7e.md`, and the ruling that follows is ADV-2026-11-30-23, filed at `state/directives/2026-11-30-advisor-ruling-adv-2026-11-30-23-pr-374-merged-the-recovery-offer-goes-on-suites-on-their-own-stores-the-s3-follow-up-node.md`.
+2. **Main's runs at the merge:** Exposure scan 46519327485, Pages — plan, site, deploy 46519327378, Ported notices 46519327487, Product CI — shell 46519328022, each success.
+3. **The posture's one refuter,** the human's own reading of the session history, stays open for the human (ADV-2026-11-30-23 item 2).
+4. **What the gate named and did not block on** goes to the S3 node e2e-harness-scratch-store-follow-ups (its item 5).
+5. **The closing removal:** the worktree D:/wt/scratchstore and its target were removed, as logged at 2026-11-30T22:09:46Z. The logs in D:/wt-data/scratchstore stay.

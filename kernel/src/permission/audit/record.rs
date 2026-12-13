@@ -98,6 +98,16 @@ pub enum ApprovalRoute {
     /// exists; the day one does, the widening becomes a real schema decision this comment does
     /// not make, and needs its own.
     ShellDialog,
+    /// The accept on the native Save picker the shell host opens (G3, the export of a new local
+    /// folder; ADR-024, Decision, the paragraph headed `ApprovalRoute::ShellDialog` within
+    /// `spatial-audit/1`, whose terms this value takes). **A value-domain widening within
+    /// `spatial-audit/1`**, as `ShellDialog` was: the schema tag and the outcome record's 16 keys do
+    /// not change. **The same expiry term as `ShellDialog`'s:** the no-external-readers
+    /// justification holds only while nothing outside this log's own writer and its own reader reads
+    /// it; the day an external reader exists, this widening becomes a real schema decision this
+    /// comment does not make, and needs its own. Recorded on refusals too, as every route is: the
+    /// channel asked, not evidence that approval was given.
+    ShellPicker,
 }
 
 impl ApprovalRoute {
@@ -106,6 +116,7 @@ impl ApprovalRoute {
             Self::Interactive => "interactive",
             Self::Flag => "flag",
             Self::ShellDialog => "shell-dialog",
+            Self::ShellPicker => "shell-picker",
         }
     }
 }
@@ -450,5 +461,61 @@ mod tests {
         );
         let s = to_canonical_string(&outcome.to_json(&[]).unwrap()).unwrap();
         assert!(s.contains(r#""approval_route":"shell-dialog""#), "{s}");
+    }
+
+    /// **`ApprovalRoute::ShellPicker`, the fourth channel (G3, the export of a new local folder;
+    /// K-b, test K1).** A new value in `approval_route`'s domain, never a new key: the outcome
+    /// record's 16-key set is the one asserted above for `ShellDialog`, and the value renders as the
+    /// wire spelling `"shell-picker"`.
+    // RECORDED MUTATION: K1, `as_str` maps `ShellPicker` to "shell-dialog". Observed over 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65 on the uncommitted tree of the kernel commit, applied alone, then reverted with its own reverse patch.
+    // This test FAILED by name at its first `assert_eq!` on `as_str`, left "shell-dialog", right "shell-picker". Reverted.
+    #[test]
+    fn shell_picker_serializes_as_shell_picker_and_the_key_set_is_unchanged() {
+        assert_eq!(ApprovalRoute::ShellPicker.as_str(), "shell-picker");
+
+        let outcome = OutcomeRecord {
+            attempt: "0123456789abcdef".into(),
+            at: "2026-12-10T10:00:00Z".into(),
+            outcome: Outcome::Refused,
+            error_kind: Some("ApprovalRefused"),
+            grantor_kind: Some("os-user"),
+            grantor_name: Some("someone".into()),
+            grant_lifetime_s: Some(60),
+            grant_remaining_s: Some(59),
+            approval_route: Some(ApprovalRoute::ShellPicker),
+            operation_digest: None,
+            manifest_hash: None,
+            rows: None,
+            partitions: None,
+        };
+        let Json::Obj(members) = outcome.to_json(&[]).unwrap() else {
+            panic!()
+        };
+        let keys: Vec<&str> = members.iter().map(|(k, _)| k.as_str()).collect();
+        assert_eq!(
+            keys,
+            [
+                "schema",
+                "attempt",
+                "phase",
+                "at",
+                "outcome",
+                "error_kind",
+                "grantor_kind",
+                "grantor_name",
+                "grant_lifetime_s",
+                "grant_remaining_s",
+                "approval_route",
+                "operation_digest",
+                "manifest_hash",
+                "rows",
+                "partitions",
+                "residual_classes"
+            ],
+            "a fourth ApprovalRoute variant must not change the outcome record's key set"
+        );
+        let s = to_canonical_string(&outcome.to_json(&[]).unwrap()).unwrap();
+        assert!(s.contains(r#""approval_route":"shell-picker""#), "{s}");
+        assert!(s.contains(r#""schema":"spatial-audit/1""#), "{s}");
     }
 }

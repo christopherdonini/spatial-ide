@@ -17,6 +17,7 @@ import CrsAssertionForm from "./CrsAssertionForm";
 import { fieldValue, FormattedRefusal } from "./formatRefusal";
 import IdentityDeclarationForm from "./IdentityDeclarationForm";
 import RefusalBlock from "./RefusalBlock";
+import RowPositionChoice, { ROW_POSITION_CARRIED_LINE } from "./RowPositionChoice";
 
 /** Which remediation form, if any, stays reachable for the CURRENT refusal (NEXT-CUT.md P3 item
  * D: "the form still reachable — no dead end"). `null` means no form renders. */
@@ -71,7 +72,7 @@ export type State =
        * uniqueness check is a materially different wait than a plain open). */
       options: AdmitOptions;
       /** The `admitted` state this run started from, held only when it is a session-tier admission that `identityDeclarationOffer` offered the declaration for
-       * (a declaration started from that offer). A cancel of this run returns to it, so the offer is back. */
+       * (a declaration started from that offer, or the same file opened again). A cancel of this run returns to it, so the offer is back. */
       resume?: Extract<State, { kind: "admitted" }>;
     }
   | {
@@ -104,7 +105,8 @@ export type State =
        * RENDERED refusal until the resubmit itself resolves (P4 item A: `openLivenessText` needs
        * to know whether the identity form's own submit, specifically, is the one in flight). */
       pendingOptions: AdmitOptions | null;
-      /** A reopen refusal's owner place (B2 piece 1c, `project/openProject.ts`'s `reopenRefusalPlace`), shown inside the block. Absent for a dataset open. */
+      /** A reopen refusal's owner place (B2 piece 1c), chosen by `admitProject` in `project/openProject.ts` from the refusal's code, through `reopenRefusalPlace`, and from the attempt's own options (S-8, an
+       * attempt that carried the choice to open by row position), and shown inside the block. Absent for a dataset open. */
       owner?: string | null;
     }
   | {
@@ -193,9 +195,61 @@ export function identityDeclarationOffer(state: State, datasetOnMap: string | nu
 }
 
 /** The options a declaration submits (section 2 item 4 (c)): the offer's own, with the declaration over them. A CRS assertion the session open was admitted under is carried, as a
- * remediation submit carries it (`IdentityDeclarationForm`'s refused-state submit merges the same way); nothing else of the run is. */
+ * remediation submit carries it (`IdentityDeclarationForm`'s refused-state submit merges the same way); nothing else of the run is, and in particular never the choice to open by row position
+ * (`setAsideFileId`): a declaration is sent beside no choice (ADR-016 Amendment 3). */
 export function declarationOptions(offer: IdentityDeclarationOffer, identity: IdentityDeclaration): AdmitOptions {
-  return { ...offer.options, identity };
+  const { setAsideFileId: _choice, ...rest } = offer.options;
+  return { ...rest, identity };
+}
+
+/** The options a declaration submits from a refused state: the run's own, with the declaration over them and without the choice to open by row position. A file refused after the choice
+ * and then declared is sent as a declaration alone, so the shell never sends `identity` and `setAsideFileId` together. */
+export function refusedDeclarationOptions(options: AdmitOptions, identity: IdentityDeclaration): AdmitOptions {
+  const { setAsideFileId: _choice, ...rest } = options;
+  return { ...rest, identity };
+}
+
+/** The choice to open by row position that a refused state offers: the file's path (a reopen's folder) and the options of the run it would re-run. */
+export interface RowPositionOffer {
+  path: string;
+  options: AdmitOptions;
+}
+
+/** The choice to open the file by row position (`RowPositionChoice`), or `null`. It is offered for a refused state only when every one of these holds:
+ * - the refusal is `engine.identity_unusable` and names the column `id` (`fieldValue(refusal, "column")`): the file's own `id` is what cannot serve;
+ * - the refusal's `identity_source` is `file:id` (`skp/0.17`): the engine checked the file's own `id`, with no declaration;
+ * - the run declared no identity (`options.identity` is unset): a declaration that was refused is not the file's own `id`, and the two are never sent together;
+ * - the run carries no choice already (`options.setAsideFileId` is unset).
+ * It is offered for a reopen's refusal as for a direct open's (ADR-016 Amendment 3, C2): the project file records nothing of the choice, so a reopen asks again. At a reopen the recorded claims are the kernel's to send and this function does not see them; the refusal's `identity_source` says whether the engine checked `id` as the file's own column, with no declaration (`file:id`), or as the column a declaration named (`mapped:id`), which at a reopen is the project file's. Only the first is offered the choice (ADR-016 Amendment 3, Decision 1). The one decision site for the
+ * panel's render; it makes no choice and sets nothing. */
+export function rowPositionOffer(state: State): RowPositionOffer | null {
+  if (state.kind !== "refused") return null;
+  if (state.refusal.code !== "engine.identity_unusable") return null;
+  if (fieldValue(state.refusal, "column") !== "id") return null;
+  if (fieldValue(state.refusal, "identity_source") !== "file:id") return null;
+  if (state.options.identity) return null;
+  if (state.options.setAsideFileId !== undefined) return null;
+  return { path: state.path, options: state.options };
+}
+
+/** The options the choice runs with: the offer's own, without any `identity`, with `setAsideFileId`. A reopen keeps its answer and its re-link (`options.reopen`). The click of the choice is the only caller. */
+export function rowPositionOptions(offer: RowPositionOffer): AdmitOptions {
+  const { identity: _identity, ...rest } = offer.options;
+  return { ...rest, setAsideFileId: true };
+}
+
+/** S-5's line for a remediation attempt whose options carry the choice, or `null`. */
+export function carriedChoiceLine(options: AdmitOptions): string | null {
+  return options.setAsideFileId === true ? ROW_POSITION_CARRIED_LINE : null;
+}
+
+/** A reopen's retry after a `question` or a `not_found` reply (ADR-016 Amendment 3, C2; ADV-2026-11-24-12 item 1): the run's answer and re-link with the one the retry gives, and nothing else of the
+ * run. In particular a retry never carries the choice to open by row position: if the retry is refused for the file's `id` column again, the choice is offered again. Its product callers are the
+ * question block's two answers and `handleRelink`, each through `reopenPath`. */
+export function reopenRetryOptions(options: AdmitOptions, retry: { answer: ReopenAnswer } | { relink: string }): AdmitOptions {
+  const answer = options.reopen?.answer ?? null;
+  const relink = options.reopen?.relink ?? null;
+  return { reopen: "answer" in retry ? { answer: retry.answer, relink } : { answer, relink: retry.relink } };
 }
 
 /** The `AdmitOptions` the in-flight open (if any) is actually running with -- see the `State`
@@ -217,6 +271,11 @@ export function openLivenessTextShouldShow(state: State, msSinceIssued: number):
  * - an in-flight open carrying an identity declaration is paying ADR-016's whole-file uniqueness
  *   scan RIGHT NOW (I11: refusal-cost honesty extends to a submit that has not yet failed) --
  *   named plainly rather than left to read as an ordinary, cheap re-open.
+ *   One case is named here and blocks nothing (AUTONOMY section 31 (c)): the engine refuses a
+ *   declared name that the file does not have, a name that nothing can address and a column that
+ *   is not an integer, each before any scan (`engine/src/dataset.rs`, `admit_identity`). When such
+ *   an open is still in flight after `OPEN_LIVENESS_DELAY_MS`, the line shows for an open that
+ *   scans nothing. It shows only while that one open is in flight.
  * - anything else in flight (a plain first open, or a CRS-assertion-only resubmit) gets the plain
  *   line: there is nothing more specific and honest to say about what it is paying.
  * `null` when nothing is in flight, matching `scanLivenessText`'s own `null` convention. */
@@ -266,7 +325,7 @@ export interface AdmitPathDeps {
  *
  * **A reopen's run** (B2 piece 1c, Amendment 54 item 5 (b) to (e)) is this same function, with `options.reopen` set and `admitProject` as its
  * `admit`, so the liveness line, Cancel and the refusal block are the ones above. Its refusal opens no form (the claims are the project file's,
- * not the user's), a `question` or a `not_found` ends the run, and one that arrives after Cancel for its key asks nothing and ends at the
+ * not the user's; the one choice a reopen's refusal can offer, to open by row position, is the user's and is offered again each time, `rowPositionOffer`), a `question` or a `not_found` ends the run, and one that arrives after Cancel for its key asks nothing and ends at the
  * cancelled note. An admission after a Cancel is applied, as any late admission is.
  */
 export async function runAdmitPath(
@@ -313,7 +372,7 @@ export async function runAdmitPath(
           // whatever the operator had typed into it survive because `kind` never left `"refused"`.
           return { ...prev, inFlight: false, cancelKey: null, pendingOptions: null };
         }
-        // A declaration from the session-tier offer was cancelled: back to the admission it started from, with its offer. The file was never closed.
+        // A declaration from the session-tier offer, or an open of the same file again, was cancelled: back to the admission it started from, with its offer. The file was never closed.
         if (prev.kind === "opening" && prev.cancelKey === cancelKey && prev.resume !== undefined) return prev.resume;
         // A plain open was cancelled (or this is a stale cancellation racing a fresher attempt for
         // the same path/refusal -- the guard above already excluded it): the pre-open state, i.e.
@@ -327,7 +386,9 @@ export async function runAdmitPath(
       // A family -- and now its accumulated `options` -- only carries forward from a refusal
       // against this SAME path: a fresh path (a new file picked, or a fresh E2E `openPath` call)
       // never inherits a stale family or option set from whatever was previously open.
-      const priorFamily = prev.kind === "refused" && prev.path === path ? prev.formFamily : null;
+      // A declaration from the session-tier offer is an `opening` that holds `resume`, with the declaration in the run's options. The offer goes with the admission, so such a run refused with a code that starts no family of its own (`engine.query` is the case) keeps the identity form: it is how the user declares again. One such code does not: `engine.crs_assertion_conflict` gives no form, whatever came before (`nextFormFamily`).
+      const fromOffer = prev.kind === "opening" && prev.resume !== undefined && options.identity !== undefined && options.identity !== null;
+      const priorFamily: FormFamily = prev.kind === "refused" && prev.path === path ? prev.formFamily : fromOffer ? "identity" : null;
       return {
         kind: "refused",
         path,
@@ -366,7 +427,7 @@ const OPEN_PROJECT_IDLE = "Open project…";
 const OPEN_PROJECT_OPENING = "Opening project…";
 
 /** D1 and D2 (identity-declaration-route-for-session-tier): the offer's label and its first line. The advisor's words under the human's delegation of 2026-11-13 (ADV-2026-11-23-26 item 2), not
- * the human's; each is shown as the words commit set it. D2's present words are the advisor's ADV-2026-11-27-15 item 1, which replaces the D2 of ADV-2026-11-23-26 item 2. D2 is true of the code as follows: "opens this file again" is `runAdmitPath` called with the same path; "the filter and the selection are cleared and Colour by ends; the rest of the style is kept" is what an admission of
+ * the human's; D1 is shown as the words commit set it. D2's present words are the advisor's ADV-2026-11-27-15 item 1, which replaces the D2 of ADV-2026-11-23-26 item 2. D2 is true of the code as follows: "opens this file again" is `runAdmitPath` called with the same path; "the filter and the selection are cleared and Colour by ends; the rest of the style is kept" is what an admission of
  * another dataset does to the workspace (`workspaceState.ts`); "stays open as it is now" is that a refusal leaves App's `admitted` as it was. */
 const DECLARE_IDENTITY_LABEL = "Declare an identity column…";
 const DECLARE_IDENTITY_FIRST_LINE = "Declaring opens this file again with the column you choose. The filter and the selection are cleared and Colour by ends; the rest of the style is kept. If the column is refused, the file stays open as it is now.";
@@ -426,10 +487,10 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
     [onAdmitted, confirmOpen]
   );
 
-  // A reopen's run (B2 piece 1c): the same transition with the reopen's `admit`, which never reaches `admitDataset`.
+  // A reopen's run (B2 piece 1c): the same transition with the reopen's `admit`, which never reaches `admitDataset`. `options` are the run's: a first call's, a retry's (`reopenRetryOptions`), or the choice's (`rowPositionOptions`).
   const reopenPath = useCallback(
-    (folder: string, reopen: { answer: ReopenAnswer | null; relink: string | null }): Promise<AdmissionOutcome | null> =>
-      runAdmitPath(folder, { reopen }, {
+    (folder: string, options: AdmitOptions): Promise<AdmissionOutcome | null> =>
+      runAdmitPath(folder, options, {
         admit: (path, cancelKey, options) => admitProject(path, cancelKey, options, heldProject()),
         setState,
         onAdmitted,
@@ -452,7 +513,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
   // O-19a: the folder picker (S2's title, shared with the save), then the reopen's first call. A dismissed picker starts nothing.
   const handleProjectPick = useCallback(async (): Promise<AdmissionOutcome | null> => {
     const folder = await takeSlot(e2eFolderRef, pickProjectFolder);
-    return folder === null ? null : reopenPath(folder, { answer: null, relink: null });
+    return folder === null ? null : reopenPath(folder, { reopen: { answer: null, relink: null } });
   }, [reopenPath]);
 
   // S11's choice, and item 73's after a refusal at the recorded place (`relinkOffer`): the file picker, then the re-link call with the answer the run already gave
@@ -461,7 +522,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
     async (folder: string, options: AdmitOptions): Promise<AdmissionOutcome | null> => {
       const file = await takeSlot(e2eFileRef, pickFile);
       if (file === null) setState({ kind: "idle", note: "Open cancelled" });
-      else return reopenPath(folder, { answer: options.reopen?.answer ?? null, relink: file });
+      else return reopenPath(folder, reopenRetryOptions(options, { relink: file }));
       return null;
     },
     [reopenPath]
@@ -548,6 +609,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
   const openLivenessMessage = showOpenLiveness ? openLivenessText(state) : null;
   const offer = state.kind === "refused" ? relinkOffer(state) : null;
   const declareOffer = identityDeclarationOffer(state, datasetOnMap);
+  const rowOffer = rowPositionOffer(state);
 
   return (
     <div className="admission-panel">
@@ -603,10 +665,10 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
       {state.kind === "question" && (
         <div className="admission-reopen-question" role="group">
           <p>{QUESTION_TEXT}</p>
-          <button type="button" className="admission-reopen-copy" onClick={() => void reopenPath(state.folder, { answer: "copy", relink: state.options.reopen?.relink ?? null })}>
+          <button type="button" className="admission-reopen-copy" onClick={() => void reopenPath(state.folder, reopenRetryOptions(state.options, { answer: "copy" }))}>
             {QUESTION_COPY}
           </button>
-          <button type="button" className="admission-reopen-same" onClick={() => void reopenPath(state.folder, { answer: "same", relink: state.options.reopen?.relink ?? null })}>
+          <button type="button" className="admission-reopen-same" onClick={() => void reopenPath(state.folder, reopenRetryOptions(state.options, { answer: "same" }))}>
             {QUESTION_SAME}
           </button>
           <button type="button" className="admission-reopen-cancel" onClick={() => setState({ kind: "idle", note: null })}>
@@ -627,7 +689,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
 
       {state.kind === "refused" && (
         <>
-          <RefusalBlock refusal={state.refusal} reopen={state.options.reopen !== undefined} owner={state.owner ?? null} />
+          <RefusalBlock refusal={state.refusal} reopen={state.options.reopen !== undefined} owner={state.owner ?? null} atOpen />
           {/* Item 73: the refusal at the recorded place offers the same choice S11 does; `handleRelink` and the run's own options are unchanged. */}
           {offer !== null && (
             <button type="button" className="admission-reopen-relink" onClick={() => void handleRelink(offer.folder, offer.options)}>
@@ -644,6 +706,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
                   {state.options.identity.column}).
                 </p>
               )}
+              {carriedChoiceLine(state.options) !== null && <p className="admission-carried-option">{carriedChoiceLine(state.options)}</p>}
               <CrsAssertionForm
                 disabled={state.inFlight}
                 onSubmit={(crsAssertion) => void admitPath(state.path, { ...state.options, crsAssertion })}
@@ -661,9 +724,17 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
               <IdentityDeclarationForm
                 candidateColumns={splitCandidateColumns(fieldValue(state.refusal, "candidate_columns"))}
                 disabled={state.inFlight}
-                onSubmit={(identity) => void admitPath(state.path, { ...state.options, identity })}
+                onSubmit={(identity) => void admitPath(state.path, refusedDeclarationOptions(state.options, identity))}
               />
             </>
+          )}
+          {/* ADR-016 Amendment 3: the choice to open the file by row position, for a refusal of the file's own `id` column. It is offered beside the identity form on a direct open and alone on a reopen
+              (whose refusal opens no form). Its click is the one act that sets the choice. */}
+          {rowOffer !== null && (
+            <RowPositionChoice
+              disabled={state.inFlight}
+              onChoose={() => void (rowOffer.options.reopen !== undefined ? reopenPath(rowOffer.path, rowPositionOptions(rowOffer)) : admitPath(rowOffer.path, rowPositionOptions(rowOffer)))}
+            />
           )}
         </>
       )}

@@ -156,8 +156,8 @@ import { SkpCallError } from "./skp/client";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-/** W1, the advisor's wording under the delegation (the form's §9), copied byte for byte from the form by script. */
-const W1 = "The data for the map failed to load. Open the file again to retry.";
+/** W1, the human's line W1 of the block (iii) filing, approved by ADV-2026-12-06-14 item 4, copied byte for byte from the form of strings-g-st-status-line-words by script. */
+const W1 = "The map couldn’t load data from this file. Reopen the file to try again.";
 /** The app's existing within-budget partial sentence, unchanged (`residencyStatus.ts`). */
 const PARTIAL = "Filling has finished for this view — some areas were not loaded; pan or zoom to load them.";
 

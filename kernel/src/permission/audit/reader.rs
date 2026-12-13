@@ -9,7 +9,7 @@
 //! reader; `publish-bundle --audit-show` (`kernel/src/bin/publish-bundle.rs`) is its one caller.
 //!
 //! **Read-only.** Nothing here ever opens the log for write, rotates it, or otherwise touches it —
-//! [`render_audit_log`] takes the file's own text and returns sentences, nothing more. It also
+//! [`render_audit_log`] takes the file's own bytes and returns sentences, nothing more. It also
 //! **redacts nothing of its own**: every field it prints is one the record already carries, having
 //! already passed through `AuditLog::classify`'s own `docs/09` scan at write time
 //! (`super::log`'s own module docs). This reader performs no scan and can therefore never *un*redact
@@ -20,10 +20,18 @@
 //!
 //! The same doctrine `super::log`'s own module docs state for the write side (in paraphrase: an
 //! interleaved line fails to parse and is visible as corrupt, rather than silently changing a valid
-//! record's meaning) governs the read side too. A line that does not parse as JSON, that does not
-//! carry the `spatial-audit/1` schema tag, or that is missing a field this reader needs to say
-//! anything about it, is reported as its own `CORRUPT` line in the output — **never dropped, never
-//! merged into a neighbour, never silently skipped.**
+//! record's meaning) governs the read side too.
+//! A line that is not valid UTF-8, that does not
+//! parse as JSON, that does not carry the `spatial-audit/1` schema tag, or that is missing a field
+//! this reader needs to say anything about it, is reported as its own `CORRUPT` line in the output
+//! — **never dropped, never merged into a neighbour, never silently skipped.**
+//!
+//! A line that is not valid UTF-8 is never repaired and then read. Its bytes are not replaced, its
+//! `CORRUPT` line prints none of them, and it is never rendered as a record: a record that read
+//! well after a replacement would be shown as sound when it is not. The log is split into lines as
+//! bytes where `str::lines` splits a string (at each `\n`, with one `\r` before it removed), so a
+//! log that is valid UTF-8 gives the same lines, under the same numbers, as it did when it was read
+//! as a string.
 //!
 //! ## Two schema generations on one machine, and this reader tolerates both
 //!
@@ -51,11 +59,14 @@ use std::collections::HashMap;
 
 use super::record::AUDIT_SCHEMA;
 
-/// Render one `spatial-audit/1` JSONL file's text as plain-language lines, one per intent/outcome
+/// Render one `spatial-audit/1` JSONL file's bytes as plain-language lines, one per intent/outcome
 /// pair (or per orphan, or per corrupt line) — [`publish-bundle --audit-show`'s][1] entire output.
 ///
+/// It takes bytes, not a string: a read into a string fails for the whole file over one byte that
+/// is not valid UTF-8, and here such a line is its own `CORRUPT` line.
+///
 /// [1]: ../../../bin/publish-bundle.rs
-pub fn render_audit_log(text: &str) -> Vec<String> {
+pub fn render_audit_log(log: &[u8]) -> Vec<String> {
     let mut pending: HashMap<String, Intent> = HashMap::new();
     // First-seen order of attempt ids that still have a pending intent when the loop below ends —
     // walked afterward to emit orphan intents in the order their attempts first appeared, rather
@@ -63,8 +74,15 @@ pub fn render_audit_log(text: &str) -> Vec<String> {
     let mut order: Vec<String> = Vec::new();
     let mut out: Vec<String> = Vec::new();
 
-    for (i, raw) in text.lines().enumerate() {
+    for (i, raw) in split_lines(log).enumerate() {
         let line_no = i + 1;
+        // Checked before anything reads the line as text: its bytes are never replaced and parsed.
+        let Ok(raw) = std::str::from_utf8(raw) else {
+            out.push(format!(
+                "line {line_no}: CORRUPT — not valid UTF-8; reported, not skipped"
+            ));
+            continue;
+        };
         if raw.trim().is_empty() {
             continue;
         }
@@ -136,6 +154,20 @@ pub fn render_audit_log(text: &str) -> Vec<String> {
     }
 
     out
+}
+
+/// The log's bytes split into lines where `str::lines` splits a string: at each `\n`, with one
+/// `\r` directly before it removed. The last line needs no `\n` after it and keeps a `\r` it ends
+/// with, a `\n` at the very end starts no further line, and an empty log has no line. A `\n` or a
+/// `\r` byte never occurs inside a multi-byte UTF-8 character, so for a log that is valid UTF-8
+/// each line here is the same bytes as the matching line of `str::lines`, under the same number.
+fn split_lines(log: &[u8]) -> impl Iterator<Item = &[u8]> {
+    log.split_inclusive(|&b| b == b'\n').map(|line| {
+        let Some(line) = line.strip_suffix(b"\n") else {
+            return line;
+        };
+        line.strip_suffix(b"\r").unwrap_or(line)
+    })
 }
 
 fn describe(s: Option<&str>) -> String {
@@ -211,6 +243,9 @@ fn plain_date(at: &str) -> String {
 fn plain_route(route: &str) -> String {
     match route {
         "shell-dialog" => "shell dialog".to_string(),
+        // G3 (preregistration §2, K-c; string S-13): an advisor-ruled P6 placeholder, not the
+        // human's words, until the sitting.
+        "shell-picker" => "the app's Save picker".to_string(),
         "interactive" => "an interactive prompt".to_string(),
         "flag" => "the --approve flag".to_string(),
         other => other.to_string(),
@@ -311,11 +346,24 @@ fn render_pair(intent: &Intent, outcome: &Outcome) -> String {
             format!("{head} APPROVED via {route} and SUCCEEDED ({rows} rows, {partitions} {noun})")
         }
         "refused" => {
-            let reason = outcome
-                .error_kind
-                .as_deref()
-                .map(plain_reason)
-                .unwrap_or_else(|| "no reason was recorded".to_string());
+            let reason = match (
+                outcome.error_kind.as_deref(),
+                outcome.approval_route.as_deref(),
+            ) {
+                // G3 (preregistration §2, K-c; string S-17, a P6 placeholder, not the human's
+                // words, until the sitting): a refused approval on the Save picker's route is not a
+                // typed confirmation, so `plain_reason`'s words for `ApprovalRefused` (a phrase) do
+                // not describe it. Every other route keeps those words. The reader alone changes:
+                // no record field and no check.
+                (Some("ApprovalRefused"), Some("shell-picker")) => "the approval from the app's \
+                     Save picker did not hold for this export (it no longer matched what was \
+                     shown, its destination was not the one picked, or the folder's name began or \
+                     ended with a space)"
+                    .to_string(),
+                (kind, _) => kind
+                    .map(plain_reason)
+                    .unwrap_or_else(|| "no reason was recorded".to_string()),
+            };
             format!("{head} REFUSED: {reason}")
         }
         "cancelled" => format!(
@@ -382,7 +430,7 @@ mod tests {
 
     #[test]
     fn a_success_pair_reads_as_one_plain_sentence() {
-        let lines = render_audit_log(&fixture());
+        let lines = render_audit_log(fixture().as_bytes());
         let line = lines
             .iter()
             .find(|l| l.contains("C:/dev/out/parcels"))
@@ -399,7 +447,7 @@ mod tests {
 
     #[test]
     fn a_refused_pair_names_the_plain_reason_not_the_bare_variant() {
-        let lines = render_audit_log(&fixture());
+        let lines = render_audit_log(fixture().as_bytes());
         let line = lines
             .iter()
             .find(|l| l.contains("C:/dev/out/refused-one"))
@@ -419,7 +467,7 @@ mod tests {
             r#"{"schema":"spatial-audit/1","attempt":"r1","phase":"outcome","at":"2026-08-17T09:30:01Z","outcome":"refused","error_kind":"RedactionFinding"}"#,
         ]
         .join("\n");
-        let lines = render_audit_log(&text);
+        let lines = render_audit_log(text.as_bytes());
         assert_eq!(lines.len(), 1, "{lines:#?}");
         assert!(lines[0].contains("REFUSED:"), "{}", lines[0]);
         assert!(
@@ -435,7 +483,7 @@ mod tests {
 
     #[test]
     fn an_orphan_intent_is_reported_honestly_not_dropped() {
-        let lines = render_audit_log(&fixture());
+        let lines = render_audit_log(fixture().as_bytes());
         let line = lines
             .iter()
             .find(|l| l.contains("C:/dev/out/interrupted"))
@@ -448,7 +496,7 @@ mod tests {
 
     #[test]
     fn an_unparseable_line_is_reported_as_corrupt_not_skipped_silently() {
-        let lines = render_audit_log(&fixture());
+        let lines = render_audit_log(fixture().as_bytes());
         let corrupt = lines.iter().find(|l| l.starts_with("line 6:")).expect(
             "the sixth fixture line (truncated mid-object) must produce its own reported line, not \
              vanish",
@@ -459,14 +507,14 @@ mod tests {
 
     #[test]
     fn exactly_four_output_lines_for_four_attempts_nothing_merged_nothing_lost() {
-        let lines = render_audit_log(&fixture());
+        let lines = render_audit_log(fixture().as_bytes());
         assert_eq!(lines.len(), 4, "{lines:#?}");
     }
 
     #[test]
     fn a_record_declaring_an_unrecognized_schema_is_reported_as_corrupt() {
         let text = r#"{"schema":"spatial-audit/2","attempt":"x","phase":"intent","at":"2026-08-17T00:00:00Z","destination":"d"}"#;
-        let lines = render_audit_log(text);
+        let lines = render_audit_log(text.as_bytes());
         assert_eq!(lines.len(), 1, "{lines:#?}");
         assert!(lines[0].contains("CORRUPT"), "{}", lines[0]);
         assert!(
@@ -487,7 +535,7 @@ mod tests {
             r#"{"schema":"spatial-audit/1","attempt":"e1","phase":"outcome","at":"2026-08-07T10:02:29Z","outcome":"success","approval":"interactive","rows":5,"partitions":1}"#,
         ]
         .join("\n");
-        let lines = render_audit_log(&text);
+        let lines = render_audit_log(text.as_bytes());
         assert_eq!(lines.len(), 1, "{lines:#?}");
         assert!(
             lines[0].contains("APPROVED via an interactive prompt"),
@@ -501,8 +549,8 @@ mod tests {
     fn blank_lines_are_ignored_without_being_reported_as_corrupt() {
         let text = format!("{}\n\n\n", fixture());
         assert_eq!(
-            render_audit_log(&text).len(),
-            render_audit_log(&fixture()).len()
+            render_audit_log(text.as_bytes()).len(),
+            render_audit_log(fixture().as_bytes()).len()
         );
     }
 
@@ -542,7 +590,7 @@ mod tests {
             format!(r#"{{"schema":"spatial-audit/1","attempt":"i3","phase":"intent","at":"{at}","destination":"out/orphan"}}"#),
         ]
         .join("\n");
-        let lines = render_audit_log(&text);
+        let lines = render_audit_log(text.as_bytes());
         assert_eq!(lines.len(), 3, "{lines:#?}");
         let markers = [
             "SUCCEEDED",
@@ -554,5 +602,126 @@ mod tests {
             assert!(line.contains(marker), "{line}");
             assert!(!line.contains("CORRUPT"), "{line}");
         }
+    }
+
+    /// The byte split gives the lines, and the numbers, that `str::lines` gives the same text:
+    /// `\r\n` and `\n` endings, a bare `\r` inside a line and at the end, blank lines, a final `\n`,
+    /// an empty log and non-ASCII characters.
+    ///
+    /// Mutation M3 observed at 1e68d3426c38e970129cdcf8397e80bd0a9d4f71:
+    /// with the `\r` strip in `split_lines` removed, this test fails at its `"a\r\nb"` sample
+    /// (`[97, 13]` against `[97]`); the change was reverted.
+    #[test]
+    fn the_byte_split_gives_the_lines_and_numbers_str_lines_gives() {
+        for text in [
+            "",
+            "a",
+            "a\n",
+            "a\n\n",
+            "\n",
+            "a\r\nb",
+            "a\r\nb\r\n",
+            "a\r\n\r\nb",
+            "a\rb\n",
+            "a\r",
+            "a\n\r",
+            "a\r\r\n",
+            "caf\u{e9}\r\n\u{1f600}",
+        ] {
+            let split: Vec<(usize, &[u8])> = split_lines(text.as_bytes()).enumerate().collect();
+            let lines: Vec<(usize, &[u8])> = text.lines().map(str::as_bytes).enumerate().collect();
+            assert_eq!(split, lines, "{text:?}");
+        }
+    }
+
+    /// An intent or an outcome whose partner line is not valid UTF-8 is read by the rule a line that
+    /// does not parse has today: the outcome left without its intent is an orphan outcome, the
+    /// intent left without its outcome is an orphan intent, and neither is ever shown as a sound
+    /// pair.
+    ///
+    /// Mutation M2 observed at 1e68d3426c38e970129cdcf8397e80bd0a9d4f71:
+    /// with the line's bytes replaced (`String::from_utf8_lossy`) and then parsed in place of the
+    /// CORRUPT line, this test fails at its first assertion (both attempts render as SUCCEEDED);
+    /// the change was reverted.
+    #[test]
+    fn a_record_whose_partner_line_is_not_valid_utf8_is_an_orphan_never_a_sound_pair() {
+        let parts: &[&[u8]] = &[
+            br#"{"schema":"spatial-audit/1","attempt":"a1","phase":"intent","at":"2026-08-17T08:44:08Z","destination":"out/kept"}"#,
+            b"\n",
+            br#"{"schema":"spatial-audit/1","attempt":"a1","phase":"outcome","at":"2026-08-17T08:44:09Z","outcome":"success","grantor_name":"some"#,
+            b"\xff",
+            br#"one","approval_route":"flag","rows":1,"partitions":1}"#,
+            b"\n",
+            br#"{"schema":"spatial-audit/1","attempt":"b2","phase":"intent","at":"2026-08-17T09:00:00Z","destination":"out/lost-"#,
+            b"\xff",
+            br#""}"#,
+            b"\n",
+            br#"{"schema":"spatial-audit/1","attempt":"b2","phase":"outcome","at":"2026-08-17T09:00:01Z","outcome":"success","approval_route":"flag","rows":1,"partitions":1}"#,
+        ];
+        let lines = render_audit_log(&parts.concat());
+        assert!(
+            !lines.iter().any(|l| l.contains("SUCCEEDED")),
+            "a record line that is not valid UTF-8 must never complete a pair: {lines:#?}"
+        );
+        assert_eq!(
+            lines,
+            [
+                "line 2: CORRUPT — not valid UTF-8; reported, not skipped",
+                "line 3: CORRUPT — not valid UTF-8; reported, not skipped",
+                "2026-08-17 09:00 — attempt b2 — outcome recorded with no matching intent (destination unknown) — outcome: success",
+                "2026-08-17 08:44 — publish to out/kept — intent recorded, no outcome (interrupted?)",
+            ]
+        );
+    }
+
+    /// The rendered lines of one intent and one outcome (`outcome`, `error_kind`, `approval_route`)
+    /// as the writer produces them for G3's picker route (`record.rs`'s fixed key sets).
+    fn rendered(outcome: &str, kind: Option<&str>, route: &str) -> Vec<String> {
+        let kind = kind.map_or("null".to_string(), |k| format!("\"{k}\""));
+        let text = [
+            r#"{"schema":"spatial-audit/1","attempt":"p1","phase":"intent","at":"2026-12-10T10:00:00Z","destination":"C:/dev/out/picked"}"#.to_string(),
+            format!(r#"{{"schema":"spatial-audit/1","attempt":"p1","phase":"outcome","at":"2026-12-10T10:00:01Z","outcome":"{outcome}","error_kind":{kind},"approval_route":"{route}","rows":null,"partitions":null}}"#),
+        ]
+        .join("\n");
+        render_audit_log(text.as_bytes())
+    }
+
+    /// **G3, K-c, test K2.** A success on the picker route reads as "APPROVED via" S-13 and not as
+    /// the raw value through `plain_route`'s catch-all arm.
+    // RECORDED MUTATION: K2, the new `"shell-picker"` arm of `plain_route` deleted. Observed over 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65 on the uncommitted tree of the kernel commit, applied alone, then reverted with its own reverse patch.
+    // This test FAILED by name at its `contains` assertion; the rendered line read "APPROVED via shell-picker and SUCCEEDED" (the raw value through the catch-all arm). Reverted.
+    #[test]
+    fn plain_route_names_the_picker_route() {
+        let lines = rendered("success", None, "shell-picker");
+        assert_eq!(lines.len(), 1, "{lines:#?}");
+        assert!(
+            lines[0].contains("APPROVED via the app's Save picker and SUCCEEDED"),
+            "{}",
+            lines[0]
+        );
+        assert!(!lines[0].contains("shell-picker"), "{}", lines[0]);
+    }
+
+    /// **G3, K-c, test K5.** A refused approval on a `"shell-picker"` record with `ApprovalRefused`
+    /// reads in S-17's words; the same pair on `"shell-dialog"` keeps `plain_reason`'s words as
+    /// they were, and a `"shell-picker"` refusal of another kind keeps its own kind's words.
+    // RECORDED MUTATION: K5, the new `(Some("ApprovalRefused"), Some("shell-picker"))` arm of `render_pair` deleted. Observed over 5cf18082e38dbfcf8f3bd1fae72b7f3ef4b73f65 on the uncommitted tree of the kernel commit, applied alone, then reverted with its own reverse patch.
+    // This test FAILED by name at its first `ends_with` assertion; the rendered line ended "REFUSED: the confirmation did not match the destination (wrong phrase, or none given)". Reverted.
+    #[test]
+    fn a_refused_picker_approval_reads_in_its_own_words() {
+        // S-17, byte-copied from the preregistration's strings list (a P6 placeholder).
+        const S17: &str = "the approval from the app's Save picker did not hold for this export (it no longer matched what was shown, its destination was not the one picked, or the folder's name began or ended with a space)";
+        const OLD: &str =
+            "the confirmation did not match the destination (wrong phrase, or none given)";
+        let refused = |kind, route| rendered("refused", Some(kind), route).remove(0);
+        let picker = refused("ApprovalRefused", "shell-picker");
+        assert!(picker.ends_with(&format!("REFUSED: {S17}")), "{picker}");
+        let dialog = refused("ApprovalRefused", "shell-dialog");
+        assert!(dialog.ends_with(&format!("REFUSED: {OLD}")), "{dialog}");
+        let other = refused("DestinationExists", "shell-picker");
+        assert!(
+            other.ends_with("REFUSED: the destination already exists"),
+            "{other}"
+        );
     }
 }

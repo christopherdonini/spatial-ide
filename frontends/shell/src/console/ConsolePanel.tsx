@@ -176,7 +176,7 @@ function ConsoleRow({ vm }: { vm: ConsoleRowViewModel }) {
           <div className="console-outcome">{vm.outcome}</div>
           {vm.outcome === "refused" && vm.refusal && (
             <div className="console-refusal">
-              <RefusalBlock refusal={formatRefusal(vm.refusal)} reopen={vm.commandLabel === "open_project"} />
+              <RefusalBlock refusal={formatRefusal(vm.refusal)} reopen={vm.commandLabel === "open_project"} atOpen={vm.commandLabel === "open_project" || vm.commandLabel === "open_dataset"} />
             </div>
           )}
           {vm.outcome === "threw" && vm.error && <p className="console-error">{vm.error}</p>}

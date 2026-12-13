@@ -10,7 +10,7 @@
 //! `kernel/src` reaches it outside `permission::boundary::execute`; this proves nothing in
 //! `frontends/shell/src-tauri/src` names it either — `crate::publish` (this crate's own publish
 //! seam) goes through `spatial_kernel::permission::boundary::execute` exclusively (see
-//! `src/publish.rs`'s `execute` function).
+//! `src/publish.rs`'s `export_with_progress` function).
 //!
 //! Same two limits as the kernel suite states about itself, restated rather than assumed: this is a
 //! **line-oriented text scan** (an aliased import or unusual spacing would defeat it), and it says

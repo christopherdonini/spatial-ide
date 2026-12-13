@@ -121,14 +121,21 @@ export function refusalGuidance(code: string): string | null {
         "cleared, and features here can no longer be identified; reopen the dataset to continue."
       );
     case "engine.identity_ordinal_partitioned_unsupported":
-      // The gap the operator can see: in the shell on Windows this refusal is reached only through
-      // the dev-only `openPath` hook, from another client (section 0, Reach, of
+      // The gap the operator can see: in the shell on Windows this refusal is reached when a project is
+      // opened whose data is found by the path this machine recorded and a folder is now at that path
+      // (`data_at` in kernel/src/project/mod.rs does not ask what is there; this text fits), through the
+      // dev-only `openPath` and `e2eRelinkFile` hooks, from another client (section 0, Reach, of
       // governance/forms/frontends/PARTITIONED-ORDINAL-REFUSAL-OPENS-THE-IDENTITY-FORM-PREREGISTRATION.md),
       // or when a file whose name holds `[`, `]`, `{` or `}` is removed after it was picked or checked
       // and before its open runs (timing inside one open; step 3 of `partitioned_source_detail` in
       // engine/src/dataset.rs), where this text's "folder or a pattern" does not fit what was picked.
       // `AdmissionPanel` opens no form for this code (`formFamilyForCode`): the declaration form
-      // sends the same path and is refused again. A single file whose name holds `*` or `?` is
+      // sends the same path and is refused again. A form already offered stays (`fromOffer` in
+      // `runAdmitPath`, `nextFormFamily`): when a file whose name holds one of those four characters is
+      // gone, or a folder is at the file's path, by the time a declaration from the session-tier offer
+      // or a form's submit runs, this text shows with the identity form, or with the form that was
+      // submitted, and that form helps only once the file is back at its path.
+      // A single file whose name holds `*` or `?` is
       // also refused, and this text does not name that case; Windows allows no such name.
       return (
         "This app cannot open a folder or a pattern of files, and " +
@@ -160,6 +167,14 @@ export function refusalGuidance(code: string): string | null {
         "The definition does not establish an x-first axis order. The file was refused, not " +
         "reinterpreted (ADR-015 §5) -- this is protective behavior, not an error in your file."
       );
+    // The recovery offer (ADV-2026-11-23-39 item 1, R-S8 to R-S10): the guidance of the four codes of `recover_session` and `discard_recoverable`, under the P6 marking. R-S10's words are the advisor's from ADV-2026-12-06-25 item 3, in place of the ones ADV-2026-11-23-39 item 1 gave: a Recover is also refused in this way when the record's dataset is not the open's.
+    case "skp.recoverable_record_locked":
+      return "[P6 placeholder] These changes are in use in another window of the app.";
+    case "skp.recoverable_record_unknown":
+    case "skp.recoverable_record_refused":
+      return "[P6 placeholder] These changes can no longer be read.";
+    case "skp.recoverable_record_not_for_this_open":
+      return "[P6 placeholder] These changes can be recovered only right after the project is opened, before any change is made, and only when they were recorded for the data this project now opens. If Recover is refused again right after an open, they can only be discarded.";
     default:
       return null;
   }
