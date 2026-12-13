@@ -212,5 +212,40 @@ describe("ConditionView: App's markup, moved whole (C-R1)", () => {
     const fresh = container.firstElementChild!;
     expect(fresh, "the strip holds another element").not.toBe(held);
     expect(fresh.getAttribute("role"), "which carries the alert role").toBe("alert");
+
+    // The session-ended route, the same pair. Kept half first: the same id raised again keeps its element (the root renders no S-5 line).
+    const endedFirst = conditionOn("session-ended", 1);
+    const endedSecond = conditionOn("session-ended", 2);
+    expect(endedSecond.id, "session ended: the second raise has the first's id").toBe(endedFirst.id);
+    expect(endedSecond.occurrences, "session ended: the second raise counts two").toBe(2);
+    render(endedFirst, "strip");
+    const endedKept = container.firstElementChild!;
+    render(endedSecond, "strip");
+    expect(container.firstElementChild, "session ended: the same id raised again keeps its element").toBe(endedKept);
+
+    // The new-element half: a next open ends the first, and the same raise under a second generation gives a new id with the same display.
+    const endedRaise = (generation: string): ConditionsEvent => ({
+      type: "raise",
+      route: "session-ended",
+      code: REFERENCE["session-ended"].code,
+      ordinal: null,
+      target: { kind: "resource" },
+      generation,
+      display: REFERENCE["session-ended"].display("a"),
+    });
+    const endedAfterFirst = ([{ type: "opened", resource: R }, endedRaise(R)] as ConditionsEvent[]).reduce(conditionsReducer, initialConditionsState);
+    const endedAfterSecond = ([{ type: "opened", resource: "ds_r2" }, endedRaise("ds_r2")] as ConditionsEvent[]).reduce(conditionsReducer, endedAfterFirst);
+    const endedA = Object.values(endedAfterFirst.byId)[0];
+    const endedB = Object.values(endedAfterSecond.byId)[0];
+    expect(endedB.id, "session ended: the second open's condition has a new id").not.toBe(endedA.id);
+    expect(endedB.first, "session ended: with the same first display").toEqual(endedA.first);
+
+    render(endedA, "strip");
+    const endedHeld = container.firstElementChild!;
+    render(endedB, "strip");
+    expect(endedHeld.isConnected, "session ended: the held element is gone from the document").toBe(false);
+    const endedFresh = container.firstElementChild!;
+    expect(endedFresh, "session ended: the strip holds another element").not.toBe(endedHeld);
+    expect(endedFresh.querySelector('[role="alert"]'), "session ended: it holds the owner's alert block").not.toBeNull();
   });
 });
