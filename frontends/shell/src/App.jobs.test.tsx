@@ -305,7 +305,7 @@ describe("App: the Jobs tab, through the real App on the shipped candidate arm (
     expect(qa("#activity-panel-jobs .jobs-row-export")).toHaveLength(1);
 
     tab("table");
-    await act(async () => first.end({ phase: "execute", outcome: { status: "unknown-attempt" } }));
+    await act(async () => first.end({ outcome: { status: "refused", message: "the run ended" } }));
     await flush();
     expect(qa("#activity-panel-jobs .jobs-row-export"), "ended removes the row").toHaveLength(0);
     expect(tableQueries(), "and releases the consumer: the Table issues again").toHaveLength(2);
@@ -319,10 +319,10 @@ describe("App: the Jobs tab, through the real App on the shipped candidate arm (
     await act(async () => mocks.exportRunning!(two.report));
     await flush();
     expect(qa("#activity-panel-jobs .jobs-row-export")).toHaveLength(2);
-    await act(async () => one.end({ phase: "prepare", outcome: { status: "picker-cancelled" } }));
+    await act(async () => one.end({ outcome: { status: "picker-cancelled" } }));
     await flush();
     expect(qa("#activity-panel-jobs .jobs-row-export"), "the first run's row went; the second stands").toHaveLength(1);
-    await act(async () => two.end({ phase: "execute", outcome: { status: "unknown-attempt" } }));
+    await act(async () => two.end({ outcome: { status: "refused", message: "the run ended" } }));
     await flush();
     expect(qa("#activity-panel-jobs .jobs-row-export")).toHaveLength(0);
   });
