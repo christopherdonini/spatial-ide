@@ -8031,18 +8031,18 @@ nodes:
     kind: task
     lane: shell
     phase: prototype
-    status: proposed
+    status: done
     order: null
     depends_on: [reload-ends-the-old-pages-opens]
     needs_human: {kind: none, minutes: 0}
     gate: governance/forms/frontends/RELOAD-ASKING-FIRST-OR-OFF-IN-THE-INSTALLED-BUILD-PREREGISTRATION.md
-    evidence: null
+    evidence: {pr: 410}
     budget_minutes: 60
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "PROPOSED 2026-11-27 by ADV-2026-11-26-13 item 4 (state/directives/2026-11-26-advisor-ruling-adv-2026-11-26-13-adr-037-open-questions-no-skp-v0-edit-publish-cancelled-the-gate-waits-asking-first-a-piece-of-its-own.md), placed a day late by the custodian: one proposed node built on B's head; its form after B's S0 has shown what the release build does for Ctrl+R, F5 and the menu; its OPEN items go to the advisor; a new crate, a new Cargo feature or a lockfile change is the human's (that item). By ADV-2026-11-27-37 item 5, B's S0 (b), met by a read of the pinned sources (ADV-2026-11-26-17 item 3), counts for drafting the form, recorded as read from the source and not observed; the form is the architect's draft on B's head, place (d) of that ruling's item 6. No form yet."
-    dates: {opened: 2026-11-27, done: null}
+    summary: "DONE 2026-12-13: PR 410 merged by the advisor as c3b613d0 at 0edfe035 on its MERGE (state/consults/merge-checks/PR-410-0edfe03540af.md); main's CI green at the merge (6 runs); the closing amendment is the form's Amendment 23; the worktree, its build folder and two read worktrees removed, the branch kept; F6 to the docs lane (ADV-2026-12-13-22 item 5); the press in an installed candidate, and v0.2, stay the human's (ADV-2026-12-13-25 item 9)."
+    dates: {opened: 2026-11-27, done: 2026-12-13}
   - id: shell-failure-that-is-not-a-typed-refusal
     title: "What the shell does with a failure that is not a typed refusal, for every panel: its first step says what each panel does today (the recovery offer's J at its reviewer read part)"
     kind: task

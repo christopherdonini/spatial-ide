@@ -60,8 +60,6 @@
 {"path":"state/consults/2026-11-14-publish-approval-consult-gate-findings-form-architect-draft.md","cite":"frontends/shell/src/publish/PublishDialog.tsx:266-270","commit":"8a102e66317103cfcd90ca137572e20d44ac0acd"},
 {"path":"state/consults/2026-11-14-publish-approval-consult-gate-findings-form-architect-draft.md","cite":"frontends/shell/src/publish/PublishDialog.tsx:276-328","commit":"8a102e66317103cfcd90ca137572e20d44ac0acd"},
 {"path":"state/consults/2026-11-23-shell-migration-milestone-5-architect-draft.md","cite":"frontends/shell/src/publish/PublishDialog.tsx:228-231","commit":"96f56d28206e74d6992156f3f7735483d8063fa8"},
-{"path":"state/consults/2026-11-29-one-shared-build-folder-for-dependencies-architect-consult.md","cite":"frontends/shell/src-tauri/Cargo.toml:105-107","commit":"c7fa750167013d8ba89c1ad90a76dece25b38040"},
-{"path":"state/consults/2026-11-29-one-shared-build-folder-for-dependencies-architect-consult.md","cite":"frontends/shell/src-tauri/Cargo.toml:99-104","commit":"c7fa750167013d8ba89c1ad90a76dece25b38040"},
 {"path":"state/consults/2026-12-05-platform-audit-release-v0-2.md","cite":"frontends/shell/src/publish/types.ts:132-134","commit":"7d3aba87d8dc377ebae153f57fd8f0a1543bdad9"},
 {"path":"state/consults/2026-12-06-platform-drafts-v0-2-documents.md","cite":"frontends/shell/src/publish/PublishDialog.tsx:244","commit":"4316ca78968b9e69d9a73e261a447de81697c6c0"},
 {"path":"state/consults/2026-12-06-platform-drafts-v0-2-documents.md","cite":"frontends/shell/src/publish/PublishDialog.tsx:267-271","commit":"4316ca78968b9e69d9a73e261a447de81697c6c0"}
