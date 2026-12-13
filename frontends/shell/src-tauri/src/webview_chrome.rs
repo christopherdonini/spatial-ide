@@ -150,7 +150,7 @@ impl ChromeSettings for Live<'_> {
 /// (`setup()` is its caller). A failed `CoreWebView2` or `Settings` call means the settings were not
 /// reached: nothing was set. The WebView2 calls are `controller()`, `CoreWebView2`, `Settings`, the
 /// context-menu setter and getter, the `cast` to `ICoreWebView2Settings3`, and that interface's key
-/// setter and getter, each `unsafe` as the bindings declare it. A failed `cast` does not mean the
+/// setter and getter, the binding calls each `unsafe` as the bindings declare them, `controller()` and `cast` safe. A failed `cast` does not mean the
 /// settings were not reached: the context-menu setting is still set and read, both key closures answer
 /// this module's error so the key setting reads `unread`, and `reach` does not return early for it.
 /// That step needs a WebView2 and has no automated test; `Live`'s shape under it is U-7's.
