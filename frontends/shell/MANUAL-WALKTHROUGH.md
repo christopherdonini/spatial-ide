@@ -2261,3 +2261,32 @@ Fill in after running the rows above (the b2-piece-1c-step-3-recovery-offer Part
 - **AI8 (R-S4, R-S7, R-S8, R-S9, R-S11, R-S12, for each: the wording you want in its place, or "keep"):**
 - **AI9 (R-S14: the wording you want in its place, or "keep"):**
 - **Strings (for each one named for sight: the wording you want in its place, or "keep"):**
+
+## Part AJ — the scale in the status bar: the length the bar spans in the dataset's own metres at each zoom, no bar for a dataset in degrees, and the bar against a sheet of paper at your own display scaling (shell-scale-display)
+
+This Part is the Operator gate of `governance/forms/frontends/SHELL-SCALE-DISPLAY-PREREGISTRATION.md` §9, run only on a build with that piece merged, with a blank result log. **No duration appears in any row or expected outcome** (`docs/08_Testing.md`; ADR-018). The rows and the four strings they show are the advisor's wording under the human's delegation of 2026-11-13 (ADV-2026-11-27-28), not the human's; row AJ4 is the human's sight of the strings. This Part is run on Windows.
+
+**Before AJ1 to AJ5:** a dev build started with `npm run tauri dev` (the Prerequisites), with no dataset open; the fixtures `filter-zoned.parquet` and `100k-happy-path.parquet`, each with its row in a fixtures table above; and compat-corpus file #8, whose path and sha256 are in the fixtures table of Part P (crs-unit-fact-and-bounds).
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AJ0 | Read the form's §10, the last amendment first. | Record the number of the last amendment you read. |
+| AJ1 | Open `filter-zoned.parquet`. When its features have appeared, zoom in and out with the wheel, several notches each way, and rest the pointer on the bar in the status bar. | The status bar shows a bar and a label of the form `200 m (CRS)`. As you zoom, the length steps through 1, 2 and 5 times a power of ten, and the bar stays between about 60 and 150 pixels long at 100% display scaling, and longer in proportion at a higher scaling. Resting the pointer on it shows its title. **Felt:** is it clear that this is a length in the CRS's metres and not a distance on the ground? |
+| AJ2 | Open compat-corpus file #8 (`C:\dev\spatial-ide\target\fixtures\compat-corpus\gdal\ogr2ogr-epsg4326-default.parquet`). | When its features have appeared, the status bar reads "No scale bar: this dataset's coordinates are not known to be in metres." and shows no bar. |
+| AJ3 | Open `100k-happy-path.parquet` and set the app's window to 1366 × 768. | The scale is whole and readable in the status bar, beside the other items the status bar shows then. Record which items those were. |
+| AJ4 | The P6 sight of the four strings. The label and the title are in AJ1, and the line for a dataset not in metres is in AJ2. The fourth takes the bar's place far outside ordinary zooms, and reads: "No scale bar at this zoom." | For each string, the log records the wording you want in its place, or "keep". None of them is the human's wording. |
+| AJ5 | At your own display scaling (record the percentage Windows shows for Scale), open `100k-happy-path.parquet` and zoom with the wheel until the label reads `200 m (CRS)`. If one more notch inwards still reads `200 m (CRS)`, stay on that notch, where the bar is longer. Mark the bar's two ends on the edge of a sheet of paper held to the screen, lay the marks across the map along a row of parcels, and count the parcels between them. The parcels are 40 m apart (`frontends/shell/e2e/pan-anchor.mjs:47-50`; `engine/src/fixture.rs:93`), so the marks are five parcels apart, within half a parcel. | Record the percentage and the count. Red: fewer than four and a half or more than five and a half. A red result stops here and goes to the advisor (the form's I7). |
+
+## Result log
+
+Fill in after running the rows above (the shell-scale-display Part AJ).
+
+- **Date run:**
+- **Run by:**
+- **Build/commit:**
+- **Last amendment read (its number):**
+- **AJ1 (the lengths the steps showed; whether the title showed; felt):**
+- **AJ2 (what the status bar read, and whether a bar showed):**
+- **AJ3 (whether the scale was whole and readable; the other items showing):**
+- **AJ4 (for each string: the wording you want in its place, or "keep"):**
+- **AJ5 (the display scaling percentage; the count of parcels between the marks):**

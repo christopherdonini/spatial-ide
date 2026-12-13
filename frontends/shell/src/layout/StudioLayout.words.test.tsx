@@ -34,6 +34,7 @@ const NO_SLOTS: Slots = {
   "status.scanLiveness": null,
   "status.scanIncomplete": null,
   "status.sourceWatch": null,
+  "status.scale": null,
 };
 
 // Each dated line below was observed 2026-12-10 in the working tree over the base commit d05e51dd4809f3932bbbd119a6b2a4f40949359e (this commit did not yet exist).
