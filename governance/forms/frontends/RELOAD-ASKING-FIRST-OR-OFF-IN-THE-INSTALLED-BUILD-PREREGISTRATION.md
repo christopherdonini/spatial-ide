@@ -787,3 +787,12 @@ Read the last amendment first.
 17. **The human's press stays owed** (§0 item 2; Amendment 22 item 1). No suite and no read shows what a key or a right-click does in the installed build. Whether the piece goes into v0.2, and the press in an installed candidate, stay with the human (ADV-2026-12-13-25 item 9).
 
 Read the last amendment first.
+
+## Amendment 24 — 2026-12-13 — the custodian's: two test names of this form superseded, pinned for the node's done record: references and hashes only
+
+*References and hashes only. A node marked done makes every test name in backticks in its form binding, and these two names are in no test file. Nothing above is edited.*
+
+1. U-1's name in §4's table is superseded: the test that holds U-1 at the merge head, under that name since the first Part A commit 95b73447, is `chrome_for_decides_both_off_without_debug_assertions_and_both_on_with_them` in `frontends/shell/src-tauri/src/webview_chrome.rs`. Pin: `governance/forms/frontends/RELOAD-ASKING-FIRST-OR-OFF-IN-THE-INSTALLED-BUILD-PREREGISTRATION.md:187` @ c3b613d042ac2f9a709eb40acd508cdae5a50029 sha256:9813ef70ea7d2bf1d045c083a01aec2023469e05129c50da5237eb52704b2dcd
+2. U-7's Part A name in Amendment 15 item 1 is superseded: Part B renamed it at 24c8d76b, in its own shape (Amendment 18), to `the_live_settings_with_a_failed_cast_set_the_menu_off_and_read_the_keys_unread` in the same file. Pin: `governance/forms/frontends/RELOAD-ASKING-FIRST-OR-OFF-IN-THE-INSTALLED-BUILD-PREREGISTRATION.md:567` @ c3b613d042ac2f9a709eb40acd508cdae5a50029 sha256:e28d49b76bf7e9d464310173ed00ed11fa581b61df3e72b4fb4b1eed7331ed0a
+
+Read the last amendment first.

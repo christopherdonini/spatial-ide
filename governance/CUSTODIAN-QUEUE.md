@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6db035912e0ed711bec49bffdbaa52e1f7a5aa38c8b2daa711e2f26562a7f74e`) at `2026-12-13T15:09:38.980Z`.
+Generated from `PLAN.yaml` (sha256 `6aca12c84b70c3a03a5859024503a9bff297151f3b5b26f14dd71f04a031d124`) at `2026-12-13T21:14:45.356Z`.
 
 ## 1. Next
 
@@ -127,7 +127,6 @@ Generated from `PLAN.yaml` (sha256 `6db035912e0ed711bec49bffdbaa52e1f7a5aa38c8b2
 - **kernel-close-unbounded-waits-and-the-host-main-thread** — The kernel close waits on two things this code does not bound, and by documentation its binding runs on the host main thread (a finding by reading, ADV-2026-11-22-38 item 6) (phase `prototype`) — never queued until placed
 - **app-log-folder-shared-with-test-runs** — The app session-log folder does not follow a suite LOCALAPPDATA, so the test runs logs and the human sitting logs share one folder, told apart by their stamps alone (phase `prototype`) — never queued until placed
 - **identity-unusable-fixture-detail-the-engine-writes** — The wire fixture v0-error-identity_unusable-with-candidates.json carries a message and a detail the engine does not write; bring them to a refusal the engine writes, or record the fixture as made by hand (phase `prototype`) — never queued until placed
-- **reload-asking-first-or-off-in-the-installed-build** — Asking first, or switching the reload off, in the installed build: the item ADR-037 does not decide, a piece of its own built on B's head (reload-ends-the-old-pages-opens) (phase `prototype`) — never queued until placed
 - **shell-failure-that-is-not-a-typed-refusal** — What the shell does with a failure that is not a typed refusal, for every panel: its first step says what each panel does today (the recovery offer's J at its reviewer read part) (phase `prototype`) — never queued until placed
 - **recovery-offer-k-c43-deny-not-taken-in-the-laptop-shell** — The recovery offer's K-C43 in the worker's shell on the laptop: a folder's icacls deny was set and did not stop the test's own listing (a62e72d7); on Windows the test now holds the folder open with share mode 0 (ADV-2026-11-29-01 item 5) (phase `prototype`) — never queued until placed
 - **console-measure-prime-a-describe-after-p0-at-its-fourth-run** — PR 359's MEASURE' stopped under S7 at its fourth run at 1b7c220b: a describe was recorded after P0 that the open does not explain; P0's label was behind the recorder, established by the run's own counts (ADV-2026-11-29-12 item 1) (phase `prototype`) — never queued until placed

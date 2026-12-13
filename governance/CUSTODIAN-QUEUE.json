@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13T15:09:38.980Z",
-  "plan_hash": "6db035912e0ed711bec49bffdbaa52e1f7a5aa38c8b2daa711e2f26562a7f74e",
+  "generated_at": "2026-12-13T21:14:45.356Z",
+  "plan_hash": "6aca12c84b70c3a03a5859024503a9bff297151f3b5b26f14dd71f04a031d124",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2067,25 +2067,6 @@
         "done": null
       },
       "summary": "PROPOSED 2026-11-27 by ADV-2026-11-27-33 item 5, graded S3: the custodian's proposed node of the daily batch (ADV-2026-11-27-31 item 5); on the protocol line after the recovery offer; not started while a product piece's step can use the place; its form, and which of the two ways it takes, are ruled when its turn comes."
-    },
-    {
-      "id": "reload-asking-first-or-off-in-the-installed-build",
-      "title": "Asking first, or switching the reload off, in the installed build: the item ADR-037 does not decide, a piece of its own built on B's head (reload-ends-the-old-pages-opens)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "proposed",
-      "order": null,
-      "budget_minutes": 60,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-11-27",
-        "done": null
-      },
-      "summary": "PROPOSED 2026-11-27 by ADV-2026-11-26-13 item 4 (state/directives/2026-11-26-advisor-ruling-adv-2026-11-26-13-adr-037-open-questions-no-skp-v0-edit-publish-cancelled-the-gate-waits-asking-first-a-piece-of-its-own.md), placed a day late by the custodian: one proposed node built on B's head; its form after B's S0 has shown what the release build does for Ctrl+R, F5 and the menu; its OPEN items go to the advisor; a new crate, a new Cargo feature or a lockfile change is the human's (that item). By ADV-2026-11-27-37 item 5, B's S0 (b), met by a read of the pinned sources (ADV-2026-11-26-17 item 3), counts for drafting the form, recorded as read from the source and not observed; the form is the architect's draft on B's head, place (d) of that ruling's item 6. No form yet."
     },
     {
       "id": "shell-failure-that-is-not-a-typed-refusal",
