@@ -407,3 +407,40 @@ Assertions only: string equality in the unit tests, and whole-string equality at
 ## Open points
 
 None. The refreshed draft's three open points are ruled by ADV-2026-12-14-01 items 1 to 3.
+
+## Amendment 1 — 2026-12-14 — class 3, a cite fix, before any code: the architect's D1 from its form gate at cafa0e65, as written, with a second paragraph (ADV-2026-12-14-04 item 4)
+
+*The first paragraph is the architect's, byte for byte from its form-gate report (`state/consults/gates/2026-12-14-strings-g-n1-filter-scope-sentence-form-gate-architect.md`, finding D1). The New in the second paragraph is the advisor's, byte for byte from ADV-2026-12-14-04 item 4 (`state/directives/2026-12-14-advisor-ruling-adv-2026-12-14-04-g-n1-the-adr-024-note-as-written-no-approval-of-the-human-class-9-d1-with-one-cite-added.md`). The rest is the custodian's. None of it is the human's.*
+
+Amendment 1 — class 3, a cite fix, before any code, on the architect's form gate at cafa0e65. §2.3's clause check grounds "whose bounding box meets" in `build_operation`'s `covering-bbox-intersects`, but `build_operation` (`kernel/src/publish/mod.rs`) only records the kind `Filter::CoveringBboxIntersects`, whose name `Filter::to_json` (`kernel/src/bundle/mod.rs`) writes. The rows are chosen by `Dataset::build_sql` (`engine/src/stream.rs`, reached through `Dataset::stream_for_publish` with `IndexUse::Off`), whose closed comparisons of each row's covering box with the extent, in the dataset's own coordinates, the form gate read and found to make the clause true.
+
+The New of the sentence appended to item 8's comment (§2.3, the paragraph headed "The sentence appended to the item's comment") becomes, verbatim from the ruling's item 4:
+
+````text
+Revised <date> by <piece>: the Current view sentence is the human's own words, block (ii) N1 of the sitting of 2026-12-05 without the word "current" (ADV-2026-12-06-14 item 2, approved by the human), with no mark (OPEN-5 (a)); the item's changed words are the advisor's (ADV-2026-12-05-55 item 8; the rows sentence, ADV-2026-12-14-01 item 2), not the human's.
+````
+
+The only change is the added span `; the rows sentence, ADV-2026-12-14-01 item 2`, which names the ruling the rows sentence came from.
+
+## Amendment 2 — 2026-12-14 — class 9, scope addition: ADR-024's appended note, on the form's own invalidator 2 (`governance/forms/frontends/G-N1-FILTER-SCOPE-SENTENCE-PREREGISTRATION.md`, §5), ADV-2026-12-05-55 item 6 (`state/directives/2026-12-05-advisor-ruling-adv-2026-12-05-55-the-architects-draft-of-p1s-form-n1-with-known-limitations-item-8-directions-on-its-eight-open-points-and-one-fact-to-be-read-before-i.md`) and ADV-2026-12-14-04 items 1 to 3 (`state/directives/2026-12-14-advisor-ruling-adv-2026-12-14-04-g-n1-the-adr-024-note-as-written-no-approval-of-the-human-class-9-d1-with-one-cite-added.md`)
+
+The addition comes on a ruling for this piece and on the form's own invalidator 2, not on a standing rule. The architect's form gate at cafa0e65 (`state/consults/gates/2026-12-14-strings-g-n1-filter-scope-sentence-form-gate-architect.md`, Check 1) found that ADR-024's Decision no longer holds where it says the requirement is "discharged verbatim". The advisor ruled the note's words, that the note needs no approval of the human, and this class, for this amendment only (ADV-2026-12-14-04 items 1 to 3). This paragraph and the list are the custodian's words; the block is the advisor's, byte for byte from the ruling's item 1.
+
+- **The file:** `docs/adr/ADR-024-class-3-permission-boundary-and-first-exposure.md`.
+- **The block:** appended at the file's end, byte for byte as below, with both `<date>` filled with the UTC date of the commit that appends it. Nothing above the new heading is edited.
+
+````text
+## Appended note, <date>
+
+*Appended in strings-g-n1-filter-scope-sentence on the advisor's ruling ADV-2026-12-14-04 item 1. The words are the advisor's under the delegation of 2026-11-13, not the human's; the sentence N1 that the note names is the human's. Nothing above this heading is changed.*
+
+Note <date> — `FILTER_SCOPE_SENTENCE` no longer holds the text it held when this ADR was filed: since strings-g-n1-filter-scope-sentence it holds the human's sentence N1 (ADV-2026-12-06-14 item 2, approved by the human), with no mark, so "discharged verbatim" in the Decision no longer describes it. The requirement the Decision names still holds: with a filter active under Current view, the export's summary says in words that the filter is not what is exported. Nothing else changes, and this ADR stays Proposed.
+````
+
+- **No test, and why:** the block is words in an ADR. Each build gate compares the block in the diff with this fence and says so (ADV-2026-12-14-04 item 1).
+- **Unchanged:** everything in ADR-024 above the new heading, and its Status, which stays Proposed.
+- **Section 7:** ADR-024 is then the seventh file, within the same ceiling of 100 changed lines.
+- **Order:** Amendment 1, then this amendment, both on main before any code (ADV-2026-12-14-04 item 5). The form is not gated again for them. Each build gate reads both and the note.
+- **Posture:** the form gate's three posture sentences named the note and said "changes nothing". A build gate that gives another sentence brings the piece to the advisor, who takes it to the human (§5, invalidator 6; ADV-2026-12-14-04 item 2).
+- **The class** is settled for this amendment only. It is not a new class and not a change to the template (ADV-2026-12-14-04 item 3).
+- **Invalidator 2** is answered by ADV-2026-12-14-04 items 1 to 3. Invalidator 1 is not met (the form gate's Check 2). The build may start once both amendments are on main (item 6).
