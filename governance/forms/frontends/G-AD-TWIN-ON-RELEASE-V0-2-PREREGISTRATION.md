@@ -532,3 +532,16 @@ G-AD's items 1, 3, 4, 5, 7 and 10 to 12 stand. The rest of the list changes as f
 14. **The Authority quotes item 7** (item 13). Done in the Header above, by change (b).
 15. **The rest of the draft stands** (item 14). Fifteen strings, each Old and New; strings 3 and 19 out; no S-8, no timed line and no walkthrough change; the `saveProject.ts` bullet as G-AD's; the mutations; the byte check with its step 5; the three posture sentences from each build gate. Nothing is merged from main into the branch, and the advisor checks and merges the twin (ADV-2026-11-26-21 item 1).
 16. **Base.** At this commit release/v0.2 is at 4c7f9dd553866f8291b9780634bd23f614168ed1 (git rev-parse, after a fetch). The span check of the Order's step 2 reads it, with the open pull requests into release/v0.2.
+
+## Amendment 2 — 2026-12-14 — the custodian's closing amendment: the head that merges, its gates, the reviewer's finding, the series and CI
+
+*Records only: references and hashes. Nothing above is edited.*
+
+1. **The head that merges:** e76f4d736703e1cd465ae4ad73d01d089776d057, PR 414 into release/v0.2, one commit. The merge base with release/v0.2 is 4c7f9dd553866f8291b9780634bd23f614168ed1 (Amendment 1 item 16), and release/v0.2 is still there. The twin changes 4 paths. The open pull requests into release/v0.2 are #413 and #414, and #413 shares none of its paths with #414. All by the custodian's script (git and gh, at this filing; ADV-2026-12-12-25 item 8).
+2. **The build gates** (§9): the architect, PASS WITH NOTES, `state/consults/gates/2026-12-14-strings-g-ad-twin-on-release-v0-2-build-architect.md` (sha256 a2b64f03ce0d56ab6a99393242f0973272349e210b1c99bf8350911b2abe8a1e), gate-log row 1124; the reviewer, PASS WITH NOTES, `state/consults/gates/2026-12-14-strings-g-ad-twin-on-release-v0-2-build-reviewer.md` (sha256 f2c75b5ee317944afbcf455b5cbd95ca855af8a25b1c5a6d51ebd5c69acd3fa3), row 1125. Both on main at 16a298a828f91b35b4bba237d6f8df5ab5cea85a. Each first line counts no clause untrue and says D-7 closed (Amendment 1 item 12), and each gives "changes nothing" for the three posture sentences.
+3. **The reviewer's finding 1** (words only, before the merge): met in PR 414's body as edited (sha256 of the body ef65ee95b99c8de7f3739b0a1c231327c18c6eed62a54929f6712dda1f55ea7f), which says the worker's added-lines line is a print, not a check, and rests the 30 lines added on the numstat from the base to the head.
+4. **The series** (§4.5, §9; Amendment 1 item 7): `reopen.mjs` once at e76f4d73, PASS, in `state/consults/gates/2026-12-14-strings-g-ad-twin-on-release-v0-2-e2e-tester-report.md` (sha256 de24364f83aff508ad046afd52e6c6afd19d5d1b974ba3f0ce41c99ce283150e), on main at 16a298a828f91b35b4bba237d6f8df5ab5cea85a.
+5. **CI at e76f4d73** (§9; Amendment 1 item 8). All six runs ended in success (gh run view, at this filing):
+   - on the pull request: 49374808821 (DCO sign-off), 49374809198 (Exposure scan), 49374808687 (Ported notices), 49374808979 (Product CI — shell);
+   - on the branch's push event: 49373650591 (Ported notices), 49373650653 (Product CI — shell).
+6. **The worker's report:** `state/consults/gates/2026-12-14-strings-g-ad-twin-on-release-v0-2-build-worker-report.md` (sha256 c86482c3545496938203528d3402d2bcd32ffb3ec3da7b326036a864c0d6a3ff), on main at 36ac496e22406bd47c6fb64beb92654f005f1f47.
