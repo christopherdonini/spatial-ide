@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T21:15:16.317Z",
-  "plan_hash": "74190e51f88a358776fe0821d141bc60a5e2057c02d280861fcbf2b66ace0d81",
+  "generated_at": "2026-12-14T21:29:53.433Z",
+  "plan_hash": "475f05bee1845bbc58d01f82eb5d87c9ce0abb8bd636b2e8189783032a8f1b2a",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -786,28 +786,6 @@
       },
       "summary": "CORRECTION PUSHED 2026-12-01 at d59ac680 (the recovery form's Amendment 57): one gate for the process in the three entry points, its proofs red then green, the four mutations red; two departures to the advisor; next the reviewer's narrow read. Before: CAUSE NAMED 2026-12-01 by the deciding run (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-recover-red-at-2b18cdad-deciding-run-tester-high-report.md) under ADV-2026-12-01-09 item 4: two start listings of one run, in a development build, read each other's lock as another run's, in the product. The correction's route is the recovery form's Amendment 54 (class 9): the architect's consult, then one worker with K-C44 and S-12 red first. Before: OPENED 2026-12-01 by the advisor's ruling ADV-2026-12-01-08 item 1 (state/directives/2026-12-01-advisor-ruling-adv-2026-12-01-08-recover-red-on-its-first-run-a-finding-the-reviewers-diagnosis-the-removal-after-one-check-the-sweep-starts.md), under the human's message of 2026-11-22, as the finding of the red in the series from suite 3 (state/consults/gates/2026-12-01-b2-piece-1c-step-3-recovery-offer-series-from-suite-3-at-2b18cdad-tester-report-recover-red.md). The failing assertion is the step RECOVER of frontends/shell/e2e/recover.mjs at 2b18cdad. The reviewer reads only, and first says which store the listing read at the second start; then the cause as product, suite or set-up, with the named candidates ruled in or out (item 2). Then the advisor rules the correction and what runs (item 3). recover is not started again until its cause is named; no retry, sleep, longer bound or skip is a correction.",
       "evidence_label": "branch `cut/b2-piece-1c-step-3-recovery-offer`"
-    },
-    {
-      "id": "docs-m8-f6-and-g-n1-leads",
-      "title": "The docs lane: walkthrough row M8 gets a dated sentence, F6 and its family in source-watch-idle.mjs, and the three leads of the G-N1 build gate (ADV-2026-12-14-12)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "in-progress",
-      "order": null,
-      "budget_minutes": 60,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": {
-        "branch": "cut/docs-m8-f6-and-g-n1-leads"
-      },
-      "dates": {
-        "opened": "2026-12-14",
-        "done": null
-      },
-      "summary": "MERGE REQUEST 2026-12-14: PR 415 out of draft at c1af4a90; the merge request sent to the advisor, naming the GitHub 5xx at b01fe968. NEXT: the advisor verdict. Before: GATED 2026-12-14: the reviewer gate, the only gate, at c1af4a90 PASS (gate-log row 1126, state/consults/gates/2026-12-14-docs-m8-f6-and-g-n1-leads-build-reviewer.md): the eight texts byte-equal, no clause untrue, no line that runs changed, 21 lines within 40, no finding; posture (a), (b) and (c) each changes nothing. Main changed no path of the piece since bb9363df. NEXT: the merge request. Before: BUILT 2026-12-14: branch cut/docs-m8-f6-and-g-n1-leads from main at bb9363df, published at c1af4a90, 5 files, 12 lines in and 9 out; the checks, node --check, the cite check and verify exit 0 (state/consults/gates/2026-12-14-docs-m8-f6-and-g-n1-leads-build-worker-report.md); draft PR 415 into main. NEXT: the reviewer gate alone. Before: FORM 2026-12-14: the five-line form committed at main before any change, governance/forms/frontends/DOCS-M8-F6-AND-G-N1-LEADS-PREREGISTRATION.md, under ADV-2026-12-14-12 (state/directives/2026-12-14-advisor-ruling-adv-2026-12-14-12-docs-lane-m8-a-dated-sentence-f6-places-3-4-7-leads-i-to-iii-in-five-line-form-reviewer-alone.md): eight changes over five files, at most 40 changed lines; the reviewer alone; no twin. NEXT: the worker on a branch from main, then the reviewer gate.",
-      "evidence_label": "branch `cut/docs-m8-f6-and-g-n1-leads`"
     },
     {
       "id": "property-testing-trial-proptest-and-fast-check",
@@ -2731,7 +2709,7 @@
         "opened": "2026-12-13",
         "done": null
       },
-      "summary": "READ 2026-12-14: a Sonnet worker read dispatched, by reading only (no run, no process listed or stopped), in a detached worktree of main; its report is filed as state/consults/2026-12-14-e2e-second-open-scratch-folder-eperm-at-cleanup-worker-read.md. NEXT: the report. Before: PROPOSED 2026-12-13 by ADV-2026-12-13-28 item 2 (state/directives/2026-12-13-advisor-ruling-adv-2026-12-13-28-the-daily-batch-the-audit-file-under-the-runs-folder-the-two-leads-the-log-folder-brief-the-departures.md): the run on main at b7926b92 of 2026-11-20 printed the could-not-remove EPERM line for its WebView2 data folder, exit 0 (state/consults/2026-11-20-b2-piece-1c-save-and-reopen-p4b-on-main-tester-report.md). It is a line at cleanup, not a failure of a test that ran, so the human's rule of 2026-11-22 does not name it. By reading first; no run is made for it alone. A process found left alive after a suite's end goes to the advisor at once. If the next debug-session run's instrument output does not give the address of its one 404, printing that address joins this node."
+      "summary": "READ 2026-12-14: the worker read filed (state/consults/2026-12-14-e2e-second-open-scratch-folder-eperm-at-cleanup-worker-read.md): the code cannot say what holds the folder or whether B is alive at removal; no e2e suite waits for its processes to end before removing its folders; a proposal only (a bounded wait for the second app process and a cause line in the cleanup). NEXT: to the advisor in the daily batch for the next step. Before: READ 2026-12-14: a Sonnet worker read dispatched, by reading only (no run, no process listed or stopped), in a detached worktree of main; its report is filed as state/consults/2026-12-14-e2e-second-open-scratch-folder-eperm-at-cleanup-worker-read.md. NEXT: the report. Before: PROPOSED 2026-12-13 by ADV-2026-12-13-28 item 2 (state/directives/2026-12-13-advisor-ruling-adv-2026-12-13-28-the-daily-batch-the-audit-file-under-the-runs-folder-the-two-leads-the-log-folder-brief-the-departures.md): the run on main at b7926b92 of 2026-11-20 printed the could-not-remove EPERM line for its WebView2 data folder, exit 0 (state/consults/2026-11-20-b2-piece-1c-save-and-reopen-p4b-on-main-tester-report.md). It is a line at cleanup, not a failure of a test that ran, so the human's rule of 2026-11-22 does not name it. By reading first; no run is made for it alone. A process found left alive after a suite's end goes to the advisor at once. If the next debug-session run's instrument output does not give the address of its one 404, printing that address joins this node."
     },
     {
       "id": "export-summary-during-a-run-names-the-next-extent",
