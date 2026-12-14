@@ -100,7 +100,7 @@ const SESSION_IDENTITY_STATEMENT = "this dataset has no admissible identity colu
 // Byte-copied by script from the words commit's `describeSummaryText.ts` (S-3) and `RowPositionChoice.tsx` (S-1), which copied them from ADV-2026-11-23-36 item 3.
 const SET_ASIDE_CHOICE_LINE = "You chose to open this file by row position: its own id column is not its identity.";
 // R-ENG (`frontends/shell/src/project/reopenNotices.ts`, `ENGINE_REFUSAL_NOTICE`): the owner line beside an `engine.*` refusal at a reopen that carries no choice. A copy, as the suite keeps of the other lines.
-const ENGINE_REFUSAL_NOTICE = "The project was not opened in this window. The open was tried with the claims the project file recorded for the data, if any. None was typed here.";
+const ENGINE_REFUSAL_NOTICE = "The project was not opened in this window. Any statements about the data came from the project file. None were entered in this window.";
 const ROW_POSITION_LABEL = "Open for this session by row position";
 const SESSION_IDENTITY_LINE = "session-ordinal:file_row_number — by-construction-within-generation";
 // `dupkey-refused.parquet`'s own `features: 100` (kernel/tests/manual_walkthrough_fixtures.rs) --
