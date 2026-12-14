@@ -88,10 +88,9 @@ export interface PublishProgressEvent {
 }
 
 /**
- * The filter-scope sentence, a P6 placeholder (the human's ruling of 2026-11-05, evening, item 2):
- * the visible `[P6 placeholder] ` prefix is the mark (the custodian's reading of the human's ruling
- * of 2026-11-05, evening, item 2, confirmed by the human on 2026-11-06), and every byte after it is
- * unchanged. Restated here for `PublishPanel.tsx`'s own echo, shown while no summary is shown, only
+ * The filter-scope sentence: the human's own words, block (ii) N1 of the sitting of 2026-12-05
+ * without the word "current" (ADV-2026-12-06-14 item 2, approved by the human), with no P6 mark
+ * (OPEN-5 (a)). Restated here for `PublishPanel.tsx`'s own echo, shown while no summary is shown, only
  * when a filter is active and the scope choice is "current" (the host's own copy,
  * `publish.rs::FILTER_SCOPE_SENTENCE`, reaches `PublishSummary.filter_scope` under the same
  * condition and is what the shown summary renders; under Whole dataset the panel shows no echo, and the shown summary carries the host's `WHOLE_FILE_FILTER_SENTENCE` instead).
@@ -99,5 +98,4 @@ export interface PublishProgressEvent {
  * source text, so a future edit to either side cannot drift silently.
  */
 export const FILTER_SCOPE_SENTENCE =
-  "[P6 placeholder] this bundle format cannot record a row predicate (ADR-017 §8, bundle_version 1); publishing " +
-  "publishes the viewport extent, not your filter";
+  "This export uses the map extent, not your filter. It can include features your filter hides.";
