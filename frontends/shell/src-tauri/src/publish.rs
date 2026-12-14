@@ -113,9 +113,9 @@ impl PublishScope {
         }
     }
 
-    /// The payload's `filter_scope`: [`FILTER_SCOPE_SENTENCE`] for the current view with a filter
+    /// The summary's `filter_scope`: [`FILTER_SCOPE_SENTENCE`] for the current view with a filter
     /// active, [`WHOLE_FILE_FILTER_SENTENCE`] for the whole file with a filter active, and `None`
-    /// without a filter. Decided here, beside [`Self::row_scope_sentence`], so one payload's
+    /// without a filter. Decided here, beside [`Self::row_scope_sentence`], so one summary's
     /// two scope sentences come from one `PublishScope`. It changes what is shown, not what is
     /// published: [`Self::to_query`] sends no filter under either scope.
     fn filter_scope_sentence(&self, filter_active: bool) -> Option<String> {
