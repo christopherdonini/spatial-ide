@@ -647,3 +647,105 @@ Assertions only: the unit tests, the byte check of §4.4, and whole-string or sp
      - (a) A fourth span in G-AD. The second sentence becomes, in the architect's words: "The strings named below are the advisor's words (ADV-2026-11-23-36 item 3), as the words commit set them, except the line beside the refusal (R-ENG) and S-8, whose words the human typed or approved (rows AH7 and AH8)." The label stays.
      - (b) Both stay. The second sentence is read as the history of the words commit.
    - **Recommendation:** (a). It is two lines inside §7's ceiling. The answer enters by an appended amendment before the build's first commit.
+
+## Amendment 1 — 2026-12-14 — class 5, a scope-narrowing on a ruling, before any code: string 19 leaves the build, as string 3 did (ADV-2026-12-14-08 items 1 to 4 and 6, `state/directives/2026-12-14-advisor-ruling-adv-2026-12-14-08-g-ad-the-form-gates-string-19-goes-to-the-human-and-leaves-the-build-four-amendments-before-any-code.md`)
+
+*Made after both form gates at 77bfc335 were seen (the architect's `state/consults/gates/2026-12-14-strings-g-ad-part-ad-seventeen-strings-form-gate-architect.md`, gate-log row 1114; the reviewer's `state/consults/gates/2026-12-14-strings-g-ad-part-ad-seventeen-strings-form-gate-reviewer.md`, row 1115) and before any code. The quoted points and every Old and New below are byte for byte from ADV-2026-12-14-08; the sentences on how the rest of the form is read are the custodian's, as that ruling's item 6 allows. None of it is the human's.*
+
+The architect's form gate found string 19's second sentence untrue in a second case (its finding F1): the `filter` member, when the saved filter holds a hidden or direction character and the reopen's first look is refused. The advisor ruled that ordinary use reaches the case, that string 19 goes to the human by the draft ADV-2026-12-14-07 (`state/consults/2026-12-14-advisor-draft-adv-2026-12-14-07-for-the-humans-approval-string-19-one-clause-untrue-in-a-second-case-and-new-words-not-the-humans-words.md`), and that F1 is a met invalidator 1, not a fail of the form (ADV-2026-12-14-08 item 1). String 19 leaves the build. Verbatim from the ruling's item 2, its first two points:
+
+````text
+   - W-TEXT's literal and the doc comment above its builder stay as main has them. The form's New for that doc comment is not applied.
+   - The piece then changes sixteen literals: fourteen in `reopenNotices.ts` and two in `saveProject.ts`.
+````
+
+**The header New of `reopenNotices.ts` (§2.2)** changes in these two spans and in nothing else (ADV-2026-12-14-08 item 3). ADV-2026-12-14-06 item 1 (`state/directives/2026-12-14-advisor-ruling-adv-2026-12-14-06-g-ad-the-comments-on-whose-words-right-one-cite-corrected-in-the-headers-new.md`) is not applied (ADV-2026-12-14-08 item 4).
+- Old `S17, S19, S-PANIC, W-TEXT, O-18 and W-STYLE` New `S17, S19, S-PANIC, O-18 and W-STYLE`.
+- Old `Each of these is copied by script from the form of the strings piece G-AD` New `Each of these is copied by script from the filed source that the form of the strings piece G-AD names for it`.
+
+**The counts** (ADV-2026-12-14-08 item 6):
+- §1, May claim. Old `the sixteen literals of §0.1 hold their New byte for byte` New, verbatim from the ruling:
+
+````text
+the sixteen literals of §0.1 other than string 19's hold their New byte for byte
+````
+
+- The Header's Grounds. Old `The piece changes eighteen lines the user is shown at a reopen and a save, most in the human's own words.` New, verbatim from the ruling:
+
+````text
+The piece changes sixteen strings the user is shown at a reopen and a save, and one more for each of strings 3 and 19 whose amendment lands, most in the human's own words.
+````
+
+**How the rest of the form is read with string 19 out:**
+- **§0.2:** its three rules hold for string 19 as for string 3, with ADV-2026-12-14-07 in the place of ADV-2026-12-14-02 (ADV-2026-12-14-08 item 2), and with W-TEXT's literal and its doc comment in the place of `RELINKED_FILE` and its doc comment. The Header's Order step 4, §5's declared-unchanged line on string 3, §8 item 6 and §9's String 3 bullet are read for string 19 the same way.
+- **§2.1:** the three rows of string 19 record main's words, which the build leaves in place. The line that closes the section is read as two untrue clauses, string 3's and string 19's, each out of the build and with the human.
+- **§2.2:** "The fifteen literals" is read as fourteen: strings 1, 2, 4, 5, 6, 7, 9, 10, 12, 15, S-8, 18, 20 and 21. W-TEXT's doc comment ("the not-covered case of string 19") is not applied and stays as main has it.
+- **§1, May not claim:** "that string 19's second sentence holds in its named case" is read as nothing about string 19 unless its amendment lands.
+- **§5, D-1:** read as follows. String 19 is out of the build. Main's words for W-TEXT keep the same untrue clause in its named case and in F1's case until the human's answer lands, and the ledger records it (ADV-2026-12-14-08 item 2).
+- **§7:** the estimate is read with string 19's literal and W-TEXT's doc comment out of `reopenNotices.ts`'s line, about 4 lines fewer, and back in if string 19's amendment lands. The ceiling line is unchanged, and the largest total stays within it.
+
+## Amendment 2 — 2026-12-14 — class 9, scope addition: the fourth walkthrough span, Part AH's lead paragraph, on the form's own open point 1 and ADV-2026-12-14-05 item 1 (`state/directives/2026-12-14-advisor-ruling-adv-2026-12-14-05-g-ad-part-ahs-lead-paragraph-a-with-the-architects-words-the-order-as-for-g-n1.md`)
+
+The addition comes on a ruling for this piece and on the form's own open point 1, not on a standing rule, as ADV-2026-12-14-04 item 3 had it for G-N1 (ADV-2026-12-14-08 item 9 (ii)). Open point 1 is answered (a) by ADV-2026-12-14-05 item 1. This paragraph and the list are the custodian's words. The New is the architect's sentence as that ruling gives it, byte for byte from its fence. None of it is the human's.
+
+- **The file:** `frontends/shell/MANUAL-WALKTHROUGH.md`, Part AH's lead paragraph, its second sentence (§2.4; open point 1).
+- **Old span**, verbatim from the file at main 18b3f7a0, where it stands once:
+
+````text
+The strings named below are the advisor's words (ADV-2026-11-23-36 item 3), as the words commit set them.
+````
+
+- **New span**, verbatim from ADV-2026-12-14-05 item 1, its fence:
+
+````text
+The strings named below are the advisor's words (ADV-2026-11-23-36 item 3), as the words commit set them, except the line beside the refusal (R-ENG) and S-8, whose words the human typed or approved (rows AH7 and AH8).
+````
+
+- **Unchanged:** the sentence before it, the result log and its AH7 label (ADV-2026-12-14-05 item 1). If a gate reads the sentence before it otherwise, its Old and New go to the advisor.
+- **§1 and §2.4** then name four walkthrough spans where they say three. §7's estimate already counts this one (about 2 lines), and the ceiling holds.
+- **Each build gate** checks each clause of the New like §2.4's spans (§9).
+
+## Amendment 3 — 2026-12-14 — class 3, words only, before any code: the `saveProject.ts` bullet and the AH7 anchor in the reviewer's words, the reviewer's D5, and §8 item 1 (ADV-2026-12-14-08 items 5, 7 and 9 (iii))
+
+*The Olds and News are byte for byte from the reviewer's form-gate report (`state/consults/gates/2026-12-14-strings-g-ad-part-ad-seventeen-strings-form-gate-reviewer.md`, findings D3 and D5) and from ADV-2026-12-14-08 items 5 and 9 (iii). The rest is the custodian's. None of it is the human's.*
+
+1. **§2.2, the `saveProject.ts` bullet New** (ADV-2026-12-14-08 item 5). Old `approved with ADV-2026-12-06-14 item 4 and copied by script from the form of the strings piece G-AD` New `approved with ADV-2026-12-06-14 item 4 and copied by script from the filed sources that the form of the strings piece G-AD names`.
+2. **§2.4, the anchor of AH7's expected column** (ADV-2026-12-14-08 item 7; the reviewer's D3). Old `**AH7, expected column. Old span**, verbatim:` New `**AH7, expected column. Old span**, verbatim; the same text stands in the expected column of rows AF6, AG6 and AI8 too, which stay, so only row AH7's occurrence changes:`.
+3. **§2.5, the comment over C-A8** (the reviewer's D5, as written). Old `It holds S19's Old cut to its first 38 characters and an ellipsis.` New `It holds S19's Old cut to its first 37 characters and an ellipsis. A second line under it, "OBSERVED AT 05bca4e0…" (2026-12-13), holds S19's Old cut to its first 24 characters; it stays as well.`.
+4. **§8 item 1** (the architect's item 8, with the advisor's words for its New, ADV-2026-12-14-08 item 9 (iii)). Old `both form gates have closed and open point 1 is answered.` New `both form gates have closed and the amendments that ADV-2026-12-14-08 item 9 orders are appended.`.
+
+## Amendment 4 — 2026-12-14 — class 4, for this amendment only: the byte check of §4.4, corrected on both form gates before any run of it (ADV-2026-12-14-08 items 8 and 9 (iv))
+
+This amendment corrects the byte check of §4.4, not a mutation. No class fits a check corrected before any run of it. The advisor named class 4, an instrument corrected on a gate's finding, for this amendment only (ADV-2026-12-14-08 item 9 (iv)). The steps' words are byte for byte from the filed reports: the reviewer's (`state/consults/gates/2026-12-14-strings-g-ad-part-ad-seventeen-strings-form-gate-reviewer.md`, finding D2) and the architect's (`state/consults/gates/2026-12-14-strings-g-ad-part-ad-seventeen-strings-form-gate-architect.md`, its proposed item 7). The rest is the custodian's. None of it is the human's.
+
+- **Step 1.** Old, the whole line:
+
+````text
+1. It reads each changed constant's literal from its source line by the shape `noticeText` uses, parses it as JSON, and compares it byte for byte with the New read from its filed source. For 4 and 5, the comparison is with one space followed by the New.
+````
+
+  New, the reviewer's:
+
+````text
+1. It reads each changed constant's literal by the shape of §0.1's Conventions: one line that holds `const NAME = ` (after `export ` where the constant is exported), one double-quoted literal and `;`, matched within that one line; a constant not found on one line is a failure. It parses the literal as JSON and compares it byte for byte with the New read from its filed source. For 4 and 5, the comparison is with one space followed by the New.
+````
+
+- **Step 2.** Old, the whole line:
+
+````text
+2. It compares the literals of §2.3 the same way: New 15 in `admission-remediation.mjs`, and the spans in the test and in `reopen.mjs`.
+````
+
+  New, the reviewer's:
+
+````text
+2. It reads the literals of §2.3. The const `ENGINE_REFUSAL_NOTICE` in `admission-remediation.mjs` is read by the shape of step 1 and compared byte for byte with New 15. The literal of the test's assertion whose message is "an empty list is not named", and the two `text.includes` literals of `stepChanged` in `reopen.mjs`, are each parsed as JSON and checked as spans: "how the data was opened" and "Differences in how the data was opened" each occur once in New 5 and in neither New 2 nor New 4, and "File differences: mtime." equals New 4 with `{observed}` replaced by `mtime`.
+````
+
+- **Step 4, new,** after step 3, the architect's:
+
+````text
+4. It compares New 15 and New S-8 as they stand inside the AH7 and AH8 spans of the walkthrough with their filed sources, byte for byte.
+````
+
+- **With string 19 out** (Amendment 1), step 1 reads sixteen constants, and the check also reports that W-TEXT's line equals the base's (ADV-2026-12-14-08 item 8).
