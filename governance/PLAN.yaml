@@ -9191,3 +9191,20 @@ nodes:
     entries: []
     summary: "Proposed by ADV-2026-12-14-01 item 1 (state/directives/2026-12-14-advisor-ruling-adv-2026-12-14-01-g-n1-the-three-open-points-item-8s-words-the-walkthroughs-words-the-form-may-be-written.md): a finding on the export piece, not on N1, from case S5 of G-N1's refreshed draft (state/drafts/2026-12-14-the-filter-scope-sentence-g-n1-refreshed-architect-draft.md). In the shell lane, behind the pieces in work; its form comes to the advisor. The surface is in no release before the human's sitting (ADV-2026-12-10-42 item 6), so nothing ships with it meanwhile."
     dates: {opened: 2026-12-14, done: null}
+  - id: docs-m8-f6-and-g-n1-leads
+    title: "The docs lane: walkthrough row M8 gets a dated sentence, F6 and its family in source-watch-idle.mjs, and the three leads of the G-N1 build gate (ADV-2026-12-14-12)"
+    kind: task
+    lane: shell
+    phase: prototype
+    status: in-progress
+    order: null
+    depends_on: [strings-g-n1-filter-scope-sentence]
+    needs_human: {kind: none, minutes: 0}
+    gate: governance/forms/frontends/DOCS-M8-F6-AND-G-N1-LEADS-PREREGISTRATION.md
+    evidence: {branch: cut/docs-m8-f6-and-g-n1-leads}
+    budget_minutes: 60
+    generation: 1
+    felt_verdict: false
+    entries: []
+    summary: "FORM 2026-12-14: the five-line form committed at main before any change, governance/forms/frontends/DOCS-M8-F6-AND-G-N1-LEADS-PREREGISTRATION.md, under ADV-2026-12-14-12 (state/directives/2026-12-14-advisor-ruling-adv-2026-12-14-12-docs-lane-m8-a-dated-sentence-f6-places-3-4-7-leads-i-to-iii-in-five-line-form-reviewer-alone.md): eight changes over five files, at most 40 changed lines; the reviewer alone; no twin. NEXT: the worker on a branch from main, then the reviewer gate."
+    dates: {opened: 2026-12-14, done: null}

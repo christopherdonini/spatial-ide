@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `49f0a4cb58be4877808b934d1c4a2e8dfba3d0d95f4c882ed5cf25d836ee9b84`) at `2026-12-14T18:56:09.886Z`.
+Generated from `PLAN.yaml` (sha256 `01ae6ce867a40915c3c2fba04e8a81f0524ae576e09a0d455915f619a5fa0a87`) at `2026-12-14T19:11:41.645Z`.
 
 ## 1. Next
 
@@ -55,6 +55,7 @@ Generated from `PLAN.yaml` (sha256 `49f0a4cb58be4877808b934d1c4a2e8dfba3d0d95f4c
 - **command-bar-enter-after-an-applied-result** — An Enter that lands after an applied filter result and before its render puts the applied text back in the command bar, can show the busy line with nothing pending, and leaves later presses refused (the held-Enter finding, ADV-2026-11-23-11 item 5) — evidence: branch `cut/command-bar-enter-after-applied`
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
+- **docs-m8-f6-and-g-n1-leads** — The docs lane: walkthrough row M8 gets a dated sentence, F6 and its family in source-watch-idle.mjs, and the three leads of the G-N1 build gate (ADV-2026-12-14-12) — evidence: branch `cut/docs-m8-f6-and-g-n1-leads`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
 ## 6. Proposed / unscheduled
