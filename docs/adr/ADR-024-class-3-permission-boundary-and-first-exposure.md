@@ -328,3 +328,9 @@ Unchanged: `publish-bundle` keeps its typed phrase. Overwriting and sharing outs
 ## Appended note, 2026-12-12
 
 - `docs/adr/ADR-024-class-3-permission-boundary-and-first-exposure.md:99` @ 6ae28e782e09bcb0b73f4a0a3f9ef7b7458c0d6a sha256:5eb376206e836866b8050f388769a079249bd2cdc9d03b0c7f97de365d7c310c — superseded: the test this line claims is removed by G3 (PR 402). At G3's head the test that pins that a successful export is audited is `an_export_records_the_picker_route`, in `frontends/shell/src-tauri/src/publish.rs` (ADV-2026-12-12-01 item 2).
+
+## Appended note, 2026-12-14
+
+*Appended in strings-g-n1-filter-scope-sentence on the advisor's ruling ADV-2026-12-14-04 item 1. The words are the advisor's under the delegation of 2026-11-13, not the human's; the sentence N1 that the note names is the human's. Nothing above this heading is changed.*
+
+Note 2026-12-14 — `FILTER_SCOPE_SENTENCE` no longer holds the text it held when this ADR was filed: since strings-g-n1-filter-scope-sentence it holds the human's sentence N1 (ADV-2026-12-06-14 item 2, approved by the human), with no mark, so "discharged verbatim" in the Decision no longer describes it. The requirement the Decision names still holds: with a filter active under Current view, the export's summary says in words that the filter is not what is exported. Nothing else changes, and this ADR stays Proposed.

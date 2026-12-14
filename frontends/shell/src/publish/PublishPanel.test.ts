@@ -222,6 +222,11 @@ describe("FILTER_SCOPE_SENTENCE -- pinned against publish.rs's own copy", () => 
     const collapsed = (match as RegExpMatchArray)[1].replace(/\\\r?\n[ \t]*/g, "");
     expect(collapsed).toBe(FILTER_SCOPE_SENTENCE);
   });
+
+  // RECORDED MUTATION: M-N1, each literal (publish.rs and types.ts) put back to the Old as on main (the "[P6 placeholder] " sentence); expected failure: this test, at its equality assertion, the panel's FILTER_SCOPE_SENTENCE against the human's words; the pin test and the others stay green.
+  it("the panel's FILTER_SCOPE_SENTENCE is the human's block (ii) N1 sentence, without the word current and with no mark", () => {
+    expect(FILTER_SCOPE_SENTENCE).toBe("This export uses the map extent, not your filter. It can include features your filter hides.");
+  });
 });
 
 // -----------------------------------------------------------------------------------------------

@@ -444,3 +444,22 @@ Note <date> — `FILTER_SCOPE_SENTENCE` no longer holds the text it held when th
 - **Posture:** the form gate's three posture sentences named the note and said "changes nothing". A build gate that gives another sentence brings the piece to the advisor, who takes it to the human (§5, invalidator 6; ADV-2026-12-14-04 item 2).
 - **The class** is settled for this amendment only. It is not a new class and not a change to the template (ADV-2026-12-14-04 item 3).
 - **Invalidator 2** is answered by ADV-2026-12-14-04 items 1 to 3. Invalidator 1 is not met (the form gate's Check 2). The build may start once both amendments are on main (item 6).
+
+## Amendment 3 — 2026-12-14 — class 1, the closing amendment of the build at fee4d2f9
+
+*Post-result amendment. References and hashes only. Nothing above is edited.*
+
+1. **The head** is fee4d2f965f60de6d0af23ed742aba251125a125 on cut/strings-g-n1-filter-scope-sentence, the draft PR 411. Its commits after the base e5d7d14ffd7486611bd74b093fd6db3ee87993b6: b59884d1404a616ce9f1314adaf0a40711cc0b33, the new test, red before the change; fee4d2f965f60de6d0af23ed742aba251125a125, the change. Main has changed none of the piece's six paths since the base.
+2. **The build gates**, both full (§9): the architect's, attempt 2, PASS WITH NOTES, gate-log row 1116; the reviewer's, attempt 1, PASS WITH NOTES, row 1117. Each finds no clause of N1 untrue, case by case as §2.1, and each says "changes nothing" for (a), (b) and (c) of the posture. Invalidators 3 and 5 are not met. The architect's finding 1, the series and CI owed before the merge, is met by items 4 and 6.
+3. **The evidence,** each by its path, the commit that filed it, and the sha256 of its bytes as filed:
+   - the build worker: `state/consults/gates/2026-12-14-strings-g-n1-filter-scope-sentence-build-worker-report.md`, filed at 18b3f7a0c5362ff8960bdc93df4e038b672182db, sha256 8871fe81bca57515e27a177baf470629a2e888df6ddc8bc1eea33e08dedf0a94;
+   - the architect's build gate (row 1116): `state/consults/gates/2026-12-14-strings-g-n1-filter-scope-sentence-build-architect.md`, filed at 7728e9e06a494f34202138e3dc031cd17024a826, sha256 1cbc79b0acfeda6df47757a13cd4b47684c8513364317abc265c3a53e35a056e;
+   - the reviewer's build gate (row 1117): `state/consults/gates/2026-12-14-strings-g-n1-filter-scope-sentence-build-reviewer.md`, filed at 7728e9e06a494f34202138e3dc031cd17024a826, sha256 eeb781746b568b8be2ee18c6f814b0269d6f203806d03e961f33727eef2aa8e5;
+   - the e2e series: `state/consults/gates/2026-12-14-strings-g-n1-filter-scope-sentence-e2e-tester-report.md`, filed at 7728e9e06a494f34202138e3dc031cd17024a826, sha256 691f6996e91539a584fe360b272cd69cc5a54e83d35f94ca6e4ee9510a2590f5.
+4. **The series** (§4.4): `export-view.mjs` once at fee4d2f965f60de6d0af23ed742aba251125a125, in its own port turn, PASS, exit 0, with E-CV at EV4 among its passing steps; no warm-up. It printed no line naming the audit log; the value set was a path under the run's own folder on D: (ADV-2026-12-14-08 item 10; ADV-2026-12-13-28 item 1).
+5. **§7:** `git diff --numstat` from the base to the head gives 6 files, 25 lines added and 19 removed, 44 against the ceiling of 100. M-N1 at the head is as §4.3 predicts, by the worker's report and the reviewer's check of its logs.
+6. **CI at fee4d2f965f60de6d0af23ed742aba251125a125,** each run completed with success, read by gh before filing: Exposure scan 49304459518 (pull_request), DCO sign-off 49304455100 (pull_request), Rust fmt 49304455139 (pull_request), Ported notices 49304455096 (pull_request), Governance CI — plan, queue, site 49304455106 (pull_request), Product CI — shell 49304455361 (pull_request), Rust fmt 49300803549 (push), Product CI — shell 49300803500 (push), Governance CI — plan, queue, site 49300803451 (push), Ported notices 49300803467 (push).
+7. **The PR body** takes the reviewer's words for its findings 1 and 2, both words only.
+8. **Leads, not findings of this piece:** the architect's leads (i) to (iii), for the docs lane.
+9. **The departures** are recorded as each report gives them, and go to the advisor's daily batch.
+10. **Next:** the pull request leaves draft, and the merge request goes to the advisor. It names the recurrence of the plan check's GitHub 5xx on main's Pages run at 3f4a3255 (ledger 1214n; ADV-2026-12-05-03 item 5).

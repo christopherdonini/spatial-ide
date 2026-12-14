@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ee2c4fc3fa8432bce745e79f75ee47fdafc856daaf175e0527542c804d521da7`) at `2026-12-14T14:04:32.319Z`.
+Generated from `PLAN.yaml` (sha256 `dc6f7e569862c936f862f793ba4b021adf7f0421ed2b66f75a8ced6e70f31a35`) at `2026-12-14T15:58:11.418Z`.
 
 ## 1. Next
 
@@ -154,7 +154,7 @@ Generated from `PLAN.yaml` (sha256 `ee2c4fc3fa8432bce745e79f75ee47fdafc856daaf17
 - **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
-- **strings-g-n1-filter-scope-sentence** — Strings piece G-N1: N1, the filter scope sentence, without the word current, with KNOWN-LIMITATIONS item 8 (ADV-2026-12-06-14 item 2; ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
+- **strings-g-n1-twin-on-release-v0-2** — Strings piece G-N1's twin against release/v0.2: N1 and KNOWN-LIMITATIONS item 8 as they apply on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-14-01 item 7) (phase `prototype`) — never queued until placed
 - **strings-g-ad-part-ad-seventeen-strings** — Strings piece G-AD: Part AD's seventeen strings, string 15 in the human's new words (ADV-2026-12-06-34 item 2; ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-y4-current-view-reason** — Strings piece G-Y4: Y4, the reason Current view cannot be chosen yet, in the publish panel (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-n2-n2-to-n6-and-the-extent-row** — Strings piece G-N2: N2 to N6 and the Extent row at A3, across the engine and the shell (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
