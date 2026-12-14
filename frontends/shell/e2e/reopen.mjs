@@ -365,8 +365,8 @@ async function stepChanged(page, consoleHandle) {
   expectAnswer(await hookOpen(page, FOLDER_C), "admitted", "the reopen of F4");
   const notices = await waitFor("the reopen's notice", () => page.evaluate(() => [...document.querySelectorAll(".reopen-notice")].map((e) => e.textContent)), (all) => all.length > 0, 10_000);
   const text = notices.join("\n");
-  if (!text.includes("In the file: mtime.")) throw new Error(`the notices read ${JSON.stringify(notices)}, expected S10 naming mtime`);
-  if (text.includes("In its admission")) throw new Error(`the notices read ${JSON.stringify(notices)}, expected no admission part`);
+  if (!text.includes("File differences: mtime.")) throw new Error(`the notices read ${JSON.stringify(notices)}, expected S10 naming mtime`);
+  if (text.includes("Differences in how the data was opened")) throw new Error(`the notices read ${JSON.stringify(notices)}, expected no admission part`);
   return `F4's predecessor handle closed (${ring}); F4 (F1 with its mtime 60 s later) opened; the notice names mtime alone: ${JSON.stringify(notices)}`;
 }
 

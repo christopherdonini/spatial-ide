@@ -12,8 +12,10 @@
  *   or whose picker was cancelled, leaves the next save to ask again. A reopened open is adopted (`adopt`): the kernel holds its folder already.
  * - **The view is the canvas's.** `view` comes from `WorkingCanvasHandle.currentView`; with none, nothing is sent (`NO_VIEW_NOTICE`).
  * - **A selection made by clicking is not saved.** The workspace has no member for it; a save with one standing says so (`SELECTION_NOTICE`).
- * - **Every string here is the advisor's wording under the human's delegation of 2026-11-13**: `THROUGH_LINK_NOTICE` (O-9) from ADV-2026-11-20-05
- *   item 2, and the others the words the worker of step 1 wrote, taken as the app's words by ADV-2026-11-21-14 item 2.
+ * - **Whose words.** `THROUGH_LINK_NOTICE` (O-9) and `FOLDER_HOLDS_PROJECT_NOTICE` (S7) are the human's words, strings 23 and 25 of the sitting of
+ *   2026-12-05 (Part AD), approved with ADV-2026-12-06-14 item 4 and copied by script from the filed sources that the form of the strings piece G-AD names
+ *   (`strings-g-ad-part-ad-seventeen-strings`). Every other string here is the advisor's wording under the human's delegation of 2026-11-13: the
+ *   words the worker of step 1 wrote, taken as the app's words by ADV-2026-11-21-14 item 2.
  */
 
 import { encodeHexF64 } from "../skp/codec";
@@ -31,11 +33,11 @@ export const MARK_WITHHELD_NOTICE = "The session history holds no saved-here mar
 export const NO_CANONICAL_SPELLING_NOTICE =
   "The data is inside the project folder, but its path has no canonical spelling on this machine. The project will not find that file on another machine.";
 /** O-9 (B2 piece 1c, Amendment 54 item 12): the data is inside the project folder, and the path it was opened by reaches it through a link (`project_relative: "through-link"`); the project will not find that file on another machine. */
-export const THROUGH_LINK_NOTICE = "The data is inside the project folder, but the path it was opened by reaches it through a link. The project will not find that file on another machine.";
+export const THROUGH_LINK_NOTICE = "The data file is inside the project folder, but it was opened through a link. The project will not find that file on another machine.";
 /** S6: the selection notice at save. */
 export const SELECTION_NOTICE = "A selection made by clicking is not saved.";
 /** S7: the first save went to a folder that already holds a project. */
-export const FOLDER_HOLDS_PROJECT_NOTICE = "The folder already holds a project.";
+export const FOLDER_HOLDS_PROJECT_NOTICE = "This folder already contains a project.";
 /** S23: the not-saved notice for a save with no view from the canvas. It states the consequence only. */
 export const NO_VIEW_NOTICE = "The project was not saved.";
 /** S4: the not-saved notice, with the kernel's message. */
