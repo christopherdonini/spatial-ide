@@ -2,11 +2,14 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 /**
- * B2 piece 1c, Amendment 54 item 12: the owner's places for a reopen, and the builders that fill their slots. Every text is the advisor's wording
- * under the human's delegation of 2026-11-13, from ADV-2026-11-20-05 item 2, or for W-STYLE and O-18 from ADV-2026-11-20-09 item 2, copied from
- * those rulings by script, and ADV-2026-11-21-14 item 2 takes them as the app's words. S8's words are the advisor's by the human's approval of ADV-2026-11-21-12, filed at
- * state/directives/2026-11-21-the-humans-message-four-drafts-approved-s8s-words-to-the-advisor-the-ci-change-v0-2-without-the-console-and-mint-window-nodes-the-stop-alarms-check-d.md. A text states the owner's consequence and repeats no
- * engine or kernel fact: engine messages state engine facts, owners state consequences.
+ * B2 piece 1c, Amendment 54 item 12: the owner's places for a reopen, and the builders that fill their slots. The texts of S9-own, S10, the file's
+ * part and the admission's part of `{parts}`, S11, S11-none, S16, S17, S19, S-PANIC, O-18 and W-STYLE are the human's words, typed at the
+ * sitting of 2026-12-05 (Part AD) and approved with ADV-2026-12-06-14 item 4, which keeps the space that joins each part to the sentence before it.
+ * R-ENG's words are the human's of 2026-12-06 (ADV-2026-12-06-34 item 2). Each of these is copied by script from the filed source that the form
+ * of the strings piece G-AD names for it (`strings-g-ad-part-ad-seventeen-strings`). Every other text is the advisor's wording under the human's
+ * delegation of 2026-11-13: S8's by the human's approval of ADV-2026-11-21-12, filed at
+ * state/directives/2026-11-21-the-humans-message-four-drafts-approved-s8s-words-to-the-advisor-the-ci-change-v0-2-without-the-console-and-mint-window-nodes-the-stop-alarms-check-d.md;
+ * and the rest from ADV-2026-11-20-05 item 2, which ADV-2026-11-21-14 item 2 takes as the app's words.
  *
  * - **A builder takes its slot values as given.** None of them is bounded here. The bound on text read from a file (Amendment 54 item 5 (j))
  *   is applied by the caller to `{file_name}`, `{column}`, `basis` and every refusal's message and fields before they reach a builder.
@@ -27,14 +30,14 @@ export const QUESTION_SAME = "The same project";
 export const QUESTION_CANCEL = "Do not open";
 
 /** S9-own: shown with `skp.project_open_elsewhere` when the refusal's `project` is the identity this window holds. */
-export const OPEN_ELSEWHERE_OWN_NOTICE = "It is the project open in this window, which stays as it is.";
+export const OPEN_ELSEWHERE_OWN_NOTICE = "This project is already open in this window. It was left unchanged.";
 /** S9-other: shown with the same code for any other holder. It promises no time and does not say where the project is open. */
 export const OPEN_ELSEWHERE_OTHER_NOTICE = "The project was not opened in this window. Close it where it is open, then try again.";
 
-const CHANGED_FILE = "The data differs from what the project recorded when it was saved.{parts} The project was opened on the data as it is now.";
+const CHANGED_FILE = "The project opened with the current data. The data differs from what the project recorded when it was saved.{parts}";
 const RELINKED_FILE = "The file you chose differs from what the project recorded when it was saved.{parts} On this machine the project now finds its data at the file you chose.";
-const FILE_PART = " In the file: {observed}.";
-const ADMISSION_PART = " In its admission: {admission}.";
+const FILE_PART = " File differences: {observed}.";
+const ADMISSION_PART = " Differences in how the data was opened: {admission}.";
 
 /** The wire's own words of a `check`, as it came. */
 export interface CheckWords {
@@ -59,8 +62,8 @@ export function relinkedFileNotice(check: CheckWords): string {
   return RELINKED_FILE.replace("{parts}", () => partsOf(check));
 }
 
-const NOT_FOUND = "The project's data file was not found where this machine recorded it: {file_name}. Choose the file to re-link it.";
-const NOT_FOUND_NONE = "This machine records no location for the project's data. Choose the file to re-link it.";
+const NOT_FOUND = "The data file was not found at its recorded location on this machine: {file_name}. Choose the data file to reconnect it to the project.";
+const NOT_FOUND_NONE = "This machine has no recorded location for the project’s data. Choose the data file to reconnect it to the project.";
 /** S11, the choice: opens the file picker for a re-link. */
 export const RELINK_CHOICE = "Choose the data file…";
 
@@ -70,9 +73,9 @@ export function fileNotFoundNotice(fileName: string | null): string {
 }
 
 /** S16: a history file of this project is not the one the project file records. */
-export const LINEAGE_NOT_RECORDED_NOTICE = "A history file found for this project, in its folder or on this machine, is not the one the project file records. It was not read as this project's history.";
+export const LINEAGE_NOT_RECORDED_NOTICE = "A history file was found in the project folder or on this machine. It does not match the history recorded in the project file, so it was not read as this project’s history.";
 /** S17: the project file records a history this version does not keep. */
-export const LINEAGE_NOT_KEPT_NOTICE = "The project file records a history, which this version does not keep. A save of this project will be refused.";
+export const LINEAGE_NOT_KEPT_NOTICE = "This version cannot preserve the history recorded in the project file. You cannot save this project in this version.";
 const LINEAGE_FILE_REFUSED = "A history file of this project was refused: {reason}.";
 
 /** `{reason}`: the wire's word, followed by `, line ` and the number where the refusal carries a line. */
@@ -85,7 +88,7 @@ export function lineageFileRefusedNotice(refusal: LineageRefusal): string {
   return LINEAGE_FILE_REFUSED.replace("{reason}", () => reasonOf(refusal));
 }
 
-const VIEW_NOT_APPLIED = "The saved view was not applied: it was saved in another coordinate space than the one the data is in now. The view was fitted to the data instead.";
+const VIEW_NOT_APPLIED = "The saved view was not restored because it uses a different coordinate space from the current data. The view was fitted to the data instead.";
 
 /** S19: the saved view was saved in another coordinate space and was not applied. `basis` is shown after it, as given. */
 export function viewNotAppliedNotice(basis: string): string {
@@ -97,13 +100,13 @@ export const KNOWN_FOLDERS_FULL_NOTICE = "The project was not opened in this win
 /** S21: shown with `skp.project_machine_record_refused`; its fields show as the refusal block shows them. */
 export const MACHINE_RECORD_REFUSED_NOTICE = "The project was not opened in this window. The record was left as it is.";
 /** R-ENG: beside every `engine.*` refusal at a reopen but `engine.cancelled`. */
-export const ENGINE_REFUSAL_NOTICE = "The project was not opened in this window. The claims this refusal names are the ones the project file recorded for the data. None was typed here.";
+export const ENGINE_REFUSAL_NOTICE = "The project was not opened in this window. Any statements about the data came from the project file. None were entered in this window.";
 /** R-CODE: beside a reopen refusal that has no line of its own. */
 export const REOPEN_REFUSAL_NOTICE = "The project was not opened in this window.";
 /** R-CODE, the data's locator: replaces R-CODE for `skp.project_target_unresolvable` when the refusal carries a `locator` field. */
 export const REOPEN_LOCATOR_REFUSAL_NOTICE = "The project was not opened in this window. If its data file was moved or renamed, put it back where the project recorded it, then open the project again.";
 /** S-PANIC: shown with `skp.open_project_panicked`. It promises no free lock. */
-export const OPEN_PANICKED_NOTICE = "The open failed inside the application, and this window did not receive the project. The project may stay held until the application is closed.";
+export const OPEN_PANICKED_NOTICE = "An application error prevented the project from opening in this window. The application may still be holding the project open until you close it.";
 
 const WORKSPACE_TEXT = "Saved text holds characters that do not show, or that change the direction of text, in: {members}. It was applied as saved, and what you see of it may not be all of it.";
 
@@ -112,7 +115,7 @@ export function workspaceTextNotice(members: readonly string[]): string {
   return WORKSPACE_TEXT.replace("{members}", () => members.join(", "));
 }
 
-const COLOUR_BY_NOT_RESTORED = "Colour by was not restored: the data does not offer the column {column} for it now. The rest of the saved style was applied. A save now replaces the saved style with the one shown.";
+const COLOUR_BY_NOT_RESTORED = "Colour by was not restored because the column {column} is no longer available for colouring. The rest of the saved style was applied. If you save now, the style shown will replace the saved style.";
 
 /** O-18: a Colour by was not restored because the data does not offer its column. `column` is shown as given. */
 export function colourByNotRestoredNotice(column: string): string {
@@ -120,4 +123,4 @@ export function colourByNotRestoredNotice(column: string): string {
 }
 
 /** W-STYLE (Amendment 57 item 1): the saved style was not applied, because the shell's reader answers with none for it, and the default is shown. It shows no text of the file. */
-export const STYLE_NOT_APPLIED_NOTICE = "The saved style was not applied: this version cannot show it. The default style is shown. A save now replaces the saved style with the one shown.";
+export const STYLE_NOT_APPLIED_NOTICE = "This version cannot display the saved style. The default style is shown instead. If you save now, the default style will replace the saved style.";

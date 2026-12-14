@@ -28,7 +28,7 @@ describe("the reopen's notices (Amendment 54 T-6)", () => {
       expect(withAdmission[0], "apart from the file's").not.toContain("size");
       expect(withFile[0]).not.toContain("crs");
     }
-    expect(changedFileNotice({ observed: ["mtime"], admission: [] }), "an empty list is not named").not.toContain("admission");
+    expect(changedFileNotice({ observed: ["mtime"], admission: [] }), "an empty list is not named").not.toContain("how the data was opened");
     expect(changedFileNotice({ observed: [], admission: ["identity"] })).not.toContain("mtime");
     expect(relinkedFileNotice(check), "the re-linked notice is not the first one").not.toBe(changedFileNotice(check));
   });
