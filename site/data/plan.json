@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T11:18:49.679Z",
-  "plan_hash": "bcb912c81a45a1e173fd51e216175a68627429cf96ea1ed4b86d306c7416ba0b",
+  "generated_at": "2026-12-14T11:35:47.681Z",
+  "plan_hash": "113536f6510cd072326204f1f89aba5cd7a9e2203d8c36898feee89ef8a5777e",
   "priorities_approved": true,
   "lanes": [
     {
@@ -14630,7 +14630,7 @@
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; third of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, drafted by the architect (state/drafts/2026-12-05-part-ad-seventeen-strings-full-form-architect-draft.md); it is brought up to the rulings of its day and committed, then both gates (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not complete; the table searched one string of the seventeen and not the twins. String 15's line on main holds text-id's words until this piece puts the human's words there (ADV-2026-12-11-01; ADV-2026-12-12-07 item 6). Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md.",
+      "summary": "REFRESHED 2026-12-14 (state/drafts/2026-12-14-the-part-ad-strings-g-ad-refreshed-architect-draft.md): the architect brought the draft to main at 299e5caa (18 strings with S-8 of ADV-2026-12-11-01 item 3; one untrue clause open, string 3 on the re-link-after-refusal route; 25 places on main; seven open points; a full form); the span check at 1b5a3565, run from its section 0, is state/consults/2026-12-14-the-strings-piece-g-ad-the-span-check-at-1b5a3565-by-the-custodians-script.md. NEXT: the draft and the span check go to the advisor once (ADV-2026-12-12-08 item 1). Before: Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; third of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, drafted by the architect (state/drafts/2026-12-05-part-ad-seventeen-strings-full-form-architect-draft.md); it is brought up to the rulings of its day and committed, then both gates (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not complete; the table searched one string of the seventeen and not the twins. String 15's line on main holds text-id's words until this piece puts the human's words there (ADV-2026-12-11-01; ADV-2026-12-12-07 item 6). Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md.",
       "dates": {
         "opened": "2026-12-12",
         "done": null
