@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T10:21:36.577Z",
-  "plan_hash": "e9781d26fe803a53443a14a8c93b9e03879814fcd7eb50821cc4ad07d6792c2c",
+  "generated_at": "2026-12-14T10:46:16.170Z",
+  "plan_hash": "bb71031a62cd7c8b64efed6b78d299e6836e5e7a4967dea8d00bc37721753a3d",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -742,28 +742,6 @@
       },
       "summary": "MERGE VERDICT FOR 43f31bb2 FILED 2026-11-27 (the advisor's, written ahead of the merge, ADV-2026-11-27-04); the merge waits for the sitting's start, the app closed and the older pieces in the order. Before: READY 2026-11-27: out of draft, its body at its head. Before: CLOSING AMENDMENT FILED 2026-11-27 (row 861, D1 at 3469e439, N1 to the docs-only piece of item 68 after the sitting); main merged in at 43f31bb2, narrow read PASS (row 927). Before: BUILT 2026-11-23 (35 lines, 2 files); the reviewer alone PASS WITH NOTES (gate-log 861); D1 words applied with no re-gate; N1 to the closing amendment and item 68; merge after the tag.",
       "evidence_label": "branch `cut/command-bar-enter-after-applied`"
-    },
-    {
-      "id": "a-second-save-is-announced",
-      "title": "A second save of the project is announced: its notice is a new element and carries the save time, and something true on the screen differs from the last save (finding A of Part AD)",
-      "lane": "shell",
-      "phase": "prototype",
-      "status": "in-progress",
-      "order": null,
-      "budget_minutes": 120,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": {
-        "branch": "cut/a-second-save-is-announced"
-      },
-      "dates": {
-        "opened": "2026-11-26",
-        "done": null
-      },
-      "summary": "APPROVED 2026-12-14 (state/directives/2026-12-14-the-humans-message-adv-2026-12-13-27-approved.md): the human approved ADV-2026-12-13-27, so string 25 shows with the time after the human's words and the piece merges as it stands. NEXT: the advisor reads the head, the checks and main's runs again, appends the MERGE part and merges; then the closing records. Before: HOLD 2026-12-13 (state/consults/merge-checks/PR-373-e407846287ca.md): the advisor's merge check at e4078462 holds on one point, the human's: the piece shows string 25 of the sitting of 2026-12-05 with the time after it, and item 6 of the approved ADV-2026-12-06-14 brings such a string to the human before the piece merges. The draft ADV-2026-12-13-27 (state/consults/2026-12-13-advisor-draft-adv-2026-12-13-27-for-the-humans-approval-string-25-and-pr-373-the-time-after-the-humans-words-not-the-humans-words.md) waits for the human's approval; then the advisor reads the head again and merges. Every other check passes. The branch is not touched; the PR stays out of draft. Before: READY 2026-12-13: Amendment 19 is the closing amendment; the merge request sent. Before: CORRECTED 2026-11-27 at 38e9209d (Amendment 8; ADV-2026-11-27-20 items 1, 3 and 4; §7 267 of 280 over 7 files; E-A1's block unchanged); NEXT: E-A1 at T and at P in A's port turn, then the run parts. Before: READ PARTS RULED 2026-11-27 (Amendment 7; ADV-2026-11-27-20: F1 a finding, class 9; SP-T1's name recorded, class 2; the reviewer's words for the wait; the M-A3 pair); NEXT: the correction worker, then E-A1 at T and at P in A's port turn, then the run parts. Before: ARCHITECT'S READ PART 2026-11-27 filed (no verdict; F1 one e2e line, D1 and D2 words); NEXT: the reviewer's read part, then both to the advisor before the correction. Before: GATES IN TWO PARTS 2026-11-27 (Amendment 6; ADV-2026-11-27-18: line 511 not a reader, nothing stops); NEXT: the two read parts, then E-A1 at T and P at the port, then the run parts. Before: BUILT 2026-11-27 at dab4e9d3 (Amendment 5: T 6ccd00d0 red as predicted, six mutations observed, 267 of 280 lines); I3's line 511 and the gates' shape at the advisor; NEXT: E-A1 at T and P in its port turn, and the build gates. Before: BASE SUITES GREEN 2026-11-27 at f64fac32 (Amendment 4); NEXT: the code, commit T first, in its turn. Before: NO NARROW READ OWED 2026-11-27 (ADV-2026-11-27-09, Amendment 3): the suites that start no app green at f64fac32 and recorded before the first code commit; the build gates read A's diff from f64fac32. Before: BASE 2026-11-27 at f64fac32 (ADV-2026-11-27-08 item 4, Amendment 2): PR A's head d6c2daf6 with PR 365's head 639a96cc merged in, no conflict, patch-ids checked; the merge's narrow read before the build gates; the code in the places' order, commit T first. Before: FORM GATES CLOSED 2026-11-26: architect BLOCK then PASS WITH NOTES (gate-log 913, 914), reviewer BLOCK then PASS WITH NOTES on its stated condition (918, 919); round 6 sha256 4e313bc4 is the form as it will be filed; ceiling restated to 280 lines over 7 files under ADV-2026-11-26-25 item 10, the advisor told and not overturning; the form and its Amendment 1 come in the next records commit. Built on milestone 5 PR A with PR 365 (ADV-2026-11-26-08 item 3; ADV-2026-11-26-25); not in release/v0.2 (ADV-2026-11-26-15 item 7). NEXT: the form commit; the code in its turn under ADV-2026-11-26-24 item 5.",
-      "evidence_label": "branch `cut/a-second-save-is-announced`"
     },
     {
       "id": "e2e-harness-scratch-store-follow-ups",
