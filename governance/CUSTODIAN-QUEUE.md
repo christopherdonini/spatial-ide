@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `92cb085f430ab3d9309a615993cebfb229b8f31f1ef32632dd86d5a502c0032a`) at `2026-12-14T20:55:45.730Z`.
+Generated from `PLAN.yaml` (sha256 `74190e51f88a358776fe0821d141bc60a5e2057c02d280861fcbf2b66ace0d81`) at `2026-12-14T21:15:16.317Z`.
 
 ## 1. Next
 
@@ -156,7 +156,6 @@ Generated from `PLAN.yaml` (sha256 `92cb085f430ab3d9309a615993cebfb229b8f31f1ef3
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
 - **strings-g-n1-twin-on-release-v0-2** — Strings piece G-N1's twin against release/v0.2: N1 and KNOWN-LIMITATIONS item 8 as they apply on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-14-01 item 7) (phase `prototype`) — never queued until placed
-- **strings-g-ad-twin-on-release-v0-2** — Strings piece G-AD's twin against release/v0.2: the Part AD strings as they apply on that branch (ADV-2026-12-06-40 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-y4-current-view-reason** — Strings piece G-Y4: Y4, the reason Current view cannot be chosen yet, in the publish panel (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-n2-n2-to-n6-and-the-extent-row** — Strings piece G-N2: N2 to N6 and the Extent row at A3, across the engine and the shell (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
