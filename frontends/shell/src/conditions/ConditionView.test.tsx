@@ -175,4 +175,81 @@ describe("ConditionView: App's markup, moved whole (C-R1)", () => {
       expect(container.querySelectorAll(selector), route).toHaveLength(1);
     }
   });
+
+  // RECORDED MUTATION for "CV-K1: in the strip, a condition with a new id and the same display is a new element; the same id raised again keeps its element" (M-A1): in `ConditionView.tsx` remove the key from the `canvas-refusal` root. Expected failure: the new-element half, at the held element still connected.
+  // OBSERVED AT 65981cb71d28694c04d260ab7ff912595185edac: FAILED -- "CV-K1: in the strip, a condition with a new id and the same display is a new element; the same id raised again keeps its element": AssertionError: the held element is gone from the document: expected true to be false // Object.is equality. Also failed: A-A1. Reverted after observing.
+  // RECORDED MUTATION for "CV-K1: in the strip, a condition with a new id and the same display is a new element; the same id raised again keeps its element" (M-A2): in `ConditionView.tsx` make the key `${condition.id}:${condition.occurrences}` on both roots. Expected failure: the kept-element half, at the element no longer the same node.
+  // OBSERVED AT 65981cb71d28694c04d260ab7ff912595185edac: FAILED -- "CV-K1: in the strip, a condition with a new id and the same display is a new element; the same id raised again keeps its element": AssertionError: the same id raised again keeps its element: expected <div class="canvas-refusal" …(1)>…(2)</div> to be <div class="canvas-refusal" …(1)>…(1)</div> // Object.is equality. Reverted after observing.
+  // RECORDED MUTATION for "CV-K1: in the strip, a condition with a new id and the same display is a new element; the same id raised again keeps its element" (M-A8): in `ConditionView.tsx` remove the key from the `canvas-session-ended` root alone. Expected failure: the session-ended new-element half, at the held element still connected.
+  // OBSERVED AT 05bca4e072943bb0089d7d0f9be1163ebbaabfd9: FAILED -- "CV-K1: in the strip, a condition with a new id and the same display is a new element; the same id raised again keeps its element": AssertionError: session ended: the held element is gone from the document: expected true to be false // Object.is equality. Reverted after observing.
+  // RECORDED MUTATION for "CV-K1: in the strip, a condition with a new id and the same display is a new element; the same id raised again keeps its element" (M-A9): in `ConditionView.tsx` make the key `${condition.id}:${condition.occurrences}` on the `canvas-session-ended` root alone. Expected failure: the session-ended kept-element half, at the element no longer the same node.
+  // OBSERVED AT 05bca4e072943bb0089d7d0f9be1163ebbaabfd9: FAILED -- "CV-K1: in the strip, a condition with a new id and the same display is a new element; the same id raised again keeps its element": AssertionError: session ended: the same id raised again keeps its element: expected <div class="canvas-session-ended">…(1)</div> to be <div class="canvas-session-ended">…(1)</div> // Object.is equality. Reverted after observing.
+  it("CV-K1: in the strip, a condition with a new id and the same display is a new element; the same id raised again keeps its element", () => {
+    // The kept-element half runs first: a guard, green before the other half fails. The same id raised again is the same element, and S-5 shows.
+    render(conditionOn("stream-terminal", 1), "strip");
+    const kept = container.firstElementChild!;
+    render(conditionOn("stream-terminal", 2), "strip");
+    expect(container.firstElementChild, "the same id raised again keeps its element").toBe(kept);
+    expect(container.querySelector(".condition-occurrences")?.textContent, "and S-5 shows").toBe(raisedTimesText(2));
+
+    // The new-element half: two `replaceBatch` events on the save-notice route with equal displays, through the real reducer, give two ids.
+    // (`conditionOn` mints `condition-1` from a fresh state every time, so it cannot give a second id.)
+    const batch: ConditionsEvent = {
+      type: "replaceBatch",
+      route: "save-notice",
+      code: "project.save_notice",
+      target: { kind: "resource" },
+      generation: R,
+      displays: [{ kind: "text", text: "save a" }],
+    };
+    const afterFirst = ([{ type: "opened", resource: R }, batch] as ConditionsEvent[]).reduce(conditionsReducer, initialConditionsState);
+    const afterSecond = conditionsReducer(afterFirst, batch);
+    const first = Object.values(afterFirst.byId)[0];
+    const second = Object.values(afterSecond.byId)[0];
+    expect(second.id, "the second batch's condition has a new id").not.toBe(first.id);
+    expect(second.first, "with the same display").toEqual(first.first);
+
+    render(first, "strip");
+    const held = container.firstElementChild!;
+    render(second, "strip");
+    expect(held.isConnected, "the held element is gone from the document").toBe(false);
+    const fresh = container.firstElementChild!;
+    expect(fresh, "the strip holds another element").not.toBe(held);
+    expect(fresh.getAttribute("role"), "which carries the alert role").toBe("alert");
+
+    // The session-ended route, the same pair. Kept half first: the same id raised again keeps its element (the root renders no S-5 line).
+    const endedFirst = conditionOn("session-ended", 1);
+    const endedSecond = conditionOn("session-ended", 2);
+    expect(endedSecond.id, "session ended: the second raise has the first's id").toBe(endedFirst.id);
+    expect(endedSecond.occurrences, "session ended: the second raise counts two").toBe(2);
+    render(endedFirst, "strip");
+    const endedKept = container.firstElementChild!;
+    render(endedSecond, "strip");
+    expect(container.firstElementChild, "session ended: the same id raised again keeps its element").toBe(endedKept);
+
+    // The new-element half: a next open ends the first, and the same raise under a second generation gives a new id with the same display.
+    const endedRaise = (generation: string): ConditionsEvent => ({
+      type: "raise",
+      route: "session-ended",
+      code: REFERENCE["session-ended"].code,
+      ordinal: null,
+      target: { kind: "resource" },
+      generation,
+      display: REFERENCE["session-ended"].display("a"),
+    });
+    const endedAfterFirst = ([{ type: "opened", resource: R }, endedRaise(R)] as ConditionsEvent[]).reduce(conditionsReducer, initialConditionsState);
+    const endedAfterSecond = ([{ type: "opened", resource: "ds_r2" }, endedRaise("ds_r2")] as ConditionsEvent[]).reduce(conditionsReducer, endedAfterFirst);
+    const endedA = Object.values(endedAfterFirst.byId)[0];
+    const endedB = Object.values(endedAfterSecond.byId)[0];
+    expect(endedB.id, "session ended: the second open's condition has a new id").not.toBe(endedA.id);
+    expect(endedB.first, "session ended: with the same first display").toEqual(endedA.first);
+
+    render(endedA, "strip");
+    const endedHeld = container.firstElementChild!;
+    render(endedB, "strip");
+    expect(endedHeld.isConnected, "session ended: the held element is gone from the document").toBe(false);
+    const endedFresh = container.firstElementChild!;
+    expect(endedFresh, "session ended: the strip holds another element").not.toBe(endedHeld);
+    expect(endedFresh.querySelector('[role="alert"]'), "session ended: it holds the owner's alert block").not.toBeNull();
+  });
 });

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// E2E (SHELL-MIGRATION-MILESTONE-5-PREREGISTRATION.md section 4, C-E2 as Amendments 2, 4, 12 and 26 leave it): the shipped candidate arm's real-app proof of seam 8, on real WebView2,
+// E2E (SHELL-MIGRATION-MILESTONE-5-PREREGISTRATION.md section 4, C-E2 as Amendments 2, 4, 12 and 26 leave it, with step 1b of A's second-save form): the shipped candidate arm's real-app proof of seam 8, on real WebView2,
 // run as `node e2e/conditions.mjs` from frontends/shell. WRITTEN, NOT RUN, by the build that added it: the run is the tester's.
 // The fixture is a scratch copy of `100k-happy-path.parquet`, made by the manual-walkthrough fixture generator into this checkout's target/fixtures/manual-walkthrough;
 // `--fixture <path>` names another copy of the same file. The copy is hashed before and after the run (a write here is an mtime touch only). The app's store is a scratch LOCALAPPDATA.
@@ -10,7 +10,8 @@
 //
 // Steps (the section's C-E2 row):
 //   1. open the copy; save through `e2eSaveProjectToFolder` into a new folder under the run's TMP: the strip's top is a `.save-notice`, the save notices are exactly (Amendment 26, C-E2-1)
-//      `SAVED_NOTICE` then `MARK_WITHHELD_NOTICE` (each read from `src/project/saveProject.ts` by name, as `project.mjs` reads S18), and S-3 reads 1 (Amendment 26, C-E2-2, over Amendment 4's N-4);
+//      `SAVED_NOTICE` then `MARK_WITHHELD_NOTICE` (each read from `src/project/saveProject.ts` by name, as `project.mjs` reads S18), the first ending with a time in brackets as `HH:MM:SS`, matched by pattern, and S-3 reads 1 (Amendment 26, C-E2-2, over Amendment 4's N-4);
+//   1b. save again once the page's clock has passed into a later second than its reading after step 1: the first line's element is no longer connected, the strip's top `.save-notice` carries the alert role and its text differs from step 1's line, and no `.condition-occurrences` stands;
 //   2. write to the copy (an mtime touch with its sha256 unchanged, as `source-watch-idle.mjs:446-458`) and pan (H7): the top is session ended with S-3 at 2 (Amendment 26, C-E2-2);
 //   3. S-3 opens Problems, which lists the top row and the two `.save-notice` rows, SAVED then WITHHELD (Amendment 26, C-E2-2); `.canvas-session-ended` and each `.save-notice` are each once in the DOM;
 //      no `.canvas-refusal` holds an `.admission-refusal-code` and none stands that is not a notice (no viewport-refusal and no stream-terminal condition: H7);
@@ -82,6 +83,8 @@ function noticeText(name) {
   if (found === null) throw new Void(`${SAVE_PROJECT_SOURCE} holds no exported ${name} constant`);
   return JSON.parse(found[1]);
 }
+/** A save's first line as the saver builds it: `SAVED_NOTICE`'s words, then ` (HH:MM:SS)`. The time is matched by its form and never by a literal. */
+const isSavedLine = (text, saved) => text.startsWith(saved) && /^ \(\d{2}:\d{2}:\d{2}\)$/.test(text.slice(saved.length));
 
 /** The strip and Problems as the page shows them, in one read. */
 const read = (page) =>
@@ -131,11 +134,42 @@ async function run(page, consoleHandle, copy) {
   if (asked !== "asked") throw new Void(`e2eSaveProjectToFolder answered ${JSON.stringify(asked)}, expected "asked"`);
   const saved = noticeText("SAVED_NOTICE");
   const withheld = noticeText("MARK_WITHHELD_NOTICE");
-  const afterSave = await waitFor("the save notices", () => read(page), (r) => r.saveNotices.includes(saved));
+  const afterSave = await waitFor("the save notices", () => read(page), (r) => r.saveNotices.some((text) => isSavedLine(text, saved)));
   record("the strip's top is a .save-notice", afterSave.topClasses?.split(" ").includes("save-notice") === true, `the strip's first element has the classes ${JSON.stringify(afterSave.topClasses)}`);
   record("the top carries the alert role", afterSave.topAlert === "alert", `role ${JSON.stringify(afterSave.topAlert)}`);
-  record("the save notices are exactly SAVED_NOTICE then MARK_WITHHELD_NOTICE, in DOM order (Amendment 26, C-E2-1)", JSON.stringify(afterSave.saveNotices) === JSON.stringify([saved, withheld]), JSON.stringify(afterSave.saveNotices));
+  record("the save notices are exactly two: a SAVED_NOTICE line with the time in brackets as HH:MM:SS, then MARK_WITHHELD_NOTICE (Amendment 26, C-E2-1)", afterSave.saveNotices.length === 2 && isSavedLine(afterSave.saveNotices[0], saved) && afterSave.saveNotices[1] === withheld, JSON.stringify(afterSave.saveNotices));
   record("S-3 reads 1 more in Problems", afterSave.othersText === MORE_IN_PROBLEMS(1), `the strip's button reads ${JSON.stringify(afterSave.othersText)}`);
+
+  // 1b. E-A1, a second save is announced: save again, and what the strip shows is a new element whose text differs from the first save's line.
+  // The first wait is a harness bound on readiness, not a timing: the page's clock must read a whole second past its own first reading, which follows step 1's.
+  const firstSaveLine = afterSave.saveNotices[0];
+  const pageClock = () => page.evaluate(() => Date.now());
+  const clockAtFirstReading = await pageClock();
+  const nextWholeSecond = (Math.floor(clockAtFirstReading / 1000) + 1) * 1000;
+  await waitFor("the page's clock to read a whole second past the first reading", pageClock, (now) => now >= nextWholeSecond);
+  const held = await page.$(".attention-strip .save-notice");
+  if (held === null) throw new Void("no .attention-strip .save-notice stands to hold before the second save");
+  const askedAgain = await page.evaluate((f) => window.__SPATIAL_E2E__.e2eSaveProjectToFolder(f), folder);
+  if (askedAgain !== "not-asked") throw new Void(`the second e2eSaveProjectToFolder answered ${JSON.stringify(askedAgain)}, expected "not-asked"`);
+  // The wait throws no Void: the held element still connected at the bound is a FAIL, recorded below with the last reading, and the checks that follow read after the wait.
+  const heldWaitStart = Date.now();
+  let heldConnected;
+  while (Date.now() - heldWaitStart < WAIT_TIMEOUT_MS) {
+    try {
+      heldConnected = await held.evaluate((el) => el.isConnected);
+      if (heldConnected === false) break;
+    } catch (e) {
+      heldConnected = { readFailed: e.message };
+    }
+    await sleep(200);
+  }
+  const afterSecondSave = await page.evaluate(() => {
+    const top = document.querySelector(".attention-strip .save-notice");
+    return { text: top?.textContent ?? null, role: top?.getAttribute("role") ?? null, occurrences: document.querySelectorAll(".condition-occurrences").length };
+  });
+  record("E-A1: the held save line is no longer connected, and the strip's top .save-notice carries the alert role", heldConnected === false && afterSecondSave.role === "alert", `the held element connected: ${JSON.stringify(heldConnected)}; the top's role ${JSON.stringify(afterSecondSave.role)}`);
+  record("E-A1: the second save's line differs from the first save's", afterSecondSave.text !== null && afterSecondSave.text !== firstSaveLine, `first ${JSON.stringify(firstSaveLine)}; second ${JSON.stringify(afterSecondSave.text)}`);
+  record("E-A1: no .condition-occurrences stands", afterSecondSave.occurrences === 0, `${afterSecondSave.occurrences} stand`);
 
   // 2. The write and the pan (H7).
   const later = new Date(Date.now() + 120_000);
@@ -154,7 +188,7 @@ async function run(page, consoleHandle, copy) {
   const [placeholder, savedRow, withheldRow] = open.rows;
   record("Problems lists the top placeholder, then the SAVED and the WITHHELD .save-notice rows (Amendment 26, C-E2-2)", open.rows.length === 3 && placeholder.top && !placeholder.owner && placeholder.text === SHOWN_ABOVE && !savedRow.top && savedRow.saveNotices === 1 && savedRow.text.includes(saved) && !withheldRow.top && withheldRow.saveNotices === 1 && withheldRow.text.includes(withheld), JSON.stringify(open.rows));
   record(".canvas-session-ended is once in the DOM", open.sessionEnded === 1, `${open.sessionEnded}`);
-  record("each .save-notice is once in the DOM: exactly SAVED_NOTICE and MARK_WITHHELD_NOTICE", JSON.stringify(open.saveNotices) === JSON.stringify([saved, withheld]), JSON.stringify(open.saveNotices));
+  record("each .save-notice is once in the DOM: exactly two, a saved line equal to step 1b's second line, then MARK_WITHHELD_NOTICE", open.saveNotices.length === 2 && open.saveNotices[0] === afterSecondSave.text && isSavedLine(open.saveNotices[0], saved) && open.saveNotices[1] === withheld, JSON.stringify(open.saveNotices));
 
   // 4. The reopen: a successful open of the copy, and S-4 shows.
   const reopened = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), copy);

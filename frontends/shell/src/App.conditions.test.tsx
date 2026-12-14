@@ -178,7 +178,7 @@ import { UNTILED_FIRST_LOOK_ROW_LIMIT } from "./canvas/tileGridConstants";
 import { moreInProblemsText, NO_PROBLEMS_TEXT, raisedTimesText, SHOWN_IN_STRIP_TEXT } from "./conditions/conditionsConstants";
 import { consoleRecorder, isGuiActionEntry } from "./console/recorder";
 import { shownText } from "./project/shownText";
-import { MARK_WITHHELD_NOTICE, SAVED_NOTICE } from "./project/saveProject";
+import { MARK_WITHHELD_NOTICE, SAVED_NOTICE, saveTimeText } from "./project/saveProject";
 import { viewNotAppliedNotice } from "./project/reopenNotices";
 import { __resetResidencyArmForTests, getResidencyArm, setResidencyArm } from "./residency/residencyArm";
 import { SkpCallError } from "./skp/client";
@@ -230,6 +230,7 @@ function harness(arm: "candidate" | "baseline") {
       });
       state.container.remove();
       window.__SPATIAL_E2E__ = undefined;
+      vi.useRealTimers();
       __resetResidencyArmForTests();
     },
     async open(path: string): Promise<void> {
@@ -488,6 +489,11 @@ describe("App: conditions, the strip and the Problems tab (milestone 5 PR A), on
   // OBSERVED AT a17db128abecd0764977cf0ba5bfc44e48ae898f: FAILED -- "C-A6: a save's notices are one batch: SAVED_NOTICE is the top, S-3 reads 1, and the other row is MARK_WITHHELD_NOTICE; a second save replaces both": AssertionError: expected [ Array(1) ] to deeply equal [ 'The project was saved.', …(1) ]. Reverted after observing.
   it("C-A6: a save's notices are one batch: SAVED_NOTICE is the top, S-3 reads 1, and the other row is MARK_WITHHELD_NOTICE; a second save replaces both", async () => {
     mocks.historyMark = "withheld";
+    // Both saves keep one set clock, installed before the open, so the second save's batch equals the first's.
+    const set = new Date(2026, 10, 26, 7, 8, 9);
+    const savedLine = `${SAVED_NOTICE} (${saveTimeText(set)})`;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(set);
     await h.open("C:/data/a.parquet");
     const save = window.__SPATIAL_E2E__?.e2eSaveProjectToFolder;
     if (!save) throw new Error("e2eSaveProjectToFolder E2E hook is not registered");
@@ -496,9 +502,9 @@ describe("App: conditions, the strip and the Problems tab (milestone 5 PR A), on
     });
     await flush();
     expect(mocks.saves).toHaveLength(1);
-    expect(h.texts(".save-notice")).toEqual([SAVED_NOTICE, MARK_WITHHELD_NOTICE]);
+    expect(h.texts(".save-notice")).toEqual([savedLine, MARK_WITHHELD_NOTICE]);
     expect(h.qa(".attention-strip .save-notice")).toHaveLength(1);
-    expect(h.strip()!.firstElementChild!.textContent).toBe(SAVED_NOTICE);
+    expect(h.strip()!.firstElementChild!.textContent).toBe(savedLine);
     expect(h.stripOthers()?.textContent).toBe(moreInProblemsText(1));
     h.click(h.stripOthers());
     expect(h.texts("#activity-panel-problems .save-notice")).toEqual([MARK_WITHHELD_NOTICE]);
@@ -508,12 +514,13 @@ describe("App: conditions, the strip and the Problems tab (milestone 5 PR A), on
       await save("C:/projects/out");
     });
     await flush();
-    expect(h.texts(".save-notice"), "a second save replaces the batch whole").toEqual([SAVED_NOTICE, MARK_WITHHELD_NOTICE]);
+    expect(h.texts(".save-notice"), "a second save replaces the batch whole").toEqual([savedLine, MARK_WITHHELD_NOTICE]);
     expect(h.qa(".condition-occurrences"), "and counts no occurrence").toHaveLength(0);
   });
 
   // RECORDED MUTATION for C-A8: in `ordered` (conditions.ts) order urgency 3 by `seq` alone. Expected failure: the strip's top stays the reopen notice after the save. Also fails C-U2b.
   // OBSERVED AT 12f326aa0004fc112a0ecfb37c10d710653f2a9c (2026-11-28): FAILED -- "C-A8: after an open of a project that raised a notice, a save's first line is the strip's top, and the reopen notice is listed in Problems after the top row": AssertionError: the save's first line is the top: expected 'The saved view was not applied: it wa…' to be 'The project was saved.'. Also failed: C-U2b. Reverted after observing.
+  // OBSERVED AT 05bca4e072943bb0089d7d0f9be1163ebbaabfd9 (2026-12-13): FAILED -- "C-A8: after an open of a project that raised a notice, a save's first line is the strip's top, and the reopen notice is listed in Problems after the top row": AssertionError: the save's first line is the top: expected 'The saved view was not a' to be 'The project was saved. (' // Object.is equality. Run on this file alone and without the pretest build, since the mutation leaves `routeNewest` unread and the type check refuses that. Reverted after observing.
   it("C-A8: after an open of a project that raised a notice, a save's first line is the strip's top, and the reopen notice is listed in Problems after the top row", async () => {
     expect(await h.reopen(openedWithNotice())).toBe("admitted");
     expect(h.qa(".reopen-notice")).toHaveLength(1);
@@ -525,7 +532,7 @@ describe("App: conditions, the strip and the Problems tab (milestone 5 PR A), on
     });
     await flush();
     expect(mocks.saves.map((entry) => entry.folder)).toEqual([null]);
-    expect(h.strip()!.firstElementChild!.textContent, "the save's first line is the top").toBe(SAVED_NOTICE);
+    expect(h.strip()!.firstElementChild!.textContent?.slice(0, SAVED_NOTICE.length + 2), "the save's first line is the top").toBe(`${SAVED_NOTICE} (`);
     expect(h.qa(".attention-strip .reopen-notice")).toHaveLength(0);
     expect(h.stripOthers()?.textContent).toBe(moreInProblemsText(1));
     h.click(h.stripOthers());
@@ -533,6 +540,42 @@ describe("App: conditions, the strip and the Problems tab (milestone 5 PR A), on
     expect(h.problemRows()[0].classList.contains("problem-row-top")).toBe(true);
     expect(h.problemRows()[1].querySelector(".reopen-notice"), "the reopen notice is the row after the top").not.toBeNull();
     expect(h.qa(".reopen-notice")).toHaveLength(1);
+  });
+
+  // RECORDED MUTATION for "A-A1: a second save's saved line is a new element in the strip with the alert role, its text differs from the first save's, and no S-5 line stands" (M-A1): in `ConditionView.tsx` remove the key from the `canvas-refusal` root. Expected failure: the held element is still connected.
+  // OBSERVED AT 65981cb71d28694c04d260ab7ff912595185edac: FAILED -- "A-A1: a second save's saved line is a new element in the strip with the alert role, its text differs from the first save's, and no S-5 line stands": AssertionError: the held element is gone from the document: expected true to be false // Object.is equality. Also failed: CV-K1. Reverted after observing.
+  // RECORDED MUTATION for "A-A1: a second save's saved line is a new element in the strip with the alert role, its text differs from the first save's, and no S-5 line stands" (M-A3): in `saveProject.ts` read the clock once, when the saver is created. Expected failure: the second save's text is the first save's.
+  // OBSERVED AT 65981cb71d28694c04d260ab7ff912595185edac: FAILED -- "A-A1: a second save's saved line is a new element in the strip with the alert role, its text differs from the first save's, and no S-5 line stands": AssertionError: its text is not the first save's: expected 'The project was saved. (<the time, elided here>)' not to be 'The project was saved. (<the time, elided here>)' // Object.is equality. Also failed: SP-T1, SP-T2, C-A6. Reverted after observing.
+  it("A-A1: a second save's saved line is a new element in the strip with the alert role, its text differs from the first save's, and no S-5 line stands", async () => {
+    // The fake `Date` is installed before the open and only moved forward, so that the viewport throttle's `Date.now()` never reads a time before its last query.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 10, 26, 23, 4, 5));
+      await h.open("C:/data/a.parquet");
+      const save = window.__SPATIAL_E2E__?.e2eSaveProjectToFolder;
+      if (!save) throw new Error("e2eSaveProjectToFolder E2E hook is not registered");
+      await act(async () => {
+        expect(await save("C:/projects/out")).toBe("asked");
+      });
+      await flush();
+      const held = h.q(".attention-strip .save-notice");
+      expect(held, "the first save's line is in the strip").not.toBeNull();
+      const firstText = held!.textContent;
+
+      vi.setSystemTime(new Date(2026, 10, 26, 23, 4, 7));
+      await act(async () => {
+        expect(await save("C:/projects/out")).toBe("not-asked");
+      });
+      await flush();
+      expect(held!.isConnected, "the held element is gone from the document").toBe(false);
+      const now = h.q(".attention-strip .save-notice");
+      expect(now, "the strip's save line is another element").not.toBe(held);
+      expect(now?.getAttribute("role"), "with the alert role").toBe("alert");
+      expect(now?.textContent, "its text is not the first save's").not.toBe(firstText);
+      expect(h.qa(".condition-occurrences"), "and no S-5 line stands").toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   // RECORDED MUTATION for "C-A7: two refused steps of one kind, through the step queue, leave one record notice replaced by its owner: the latest text, no S-5 line": in `App.tsx`'s `createStepQueue` report handler dispatch `raise` for the record-notice route again, as at 12a9aa98, in place of `replaceBatch`. Expected failure: the second refused step merges into the first as an occurrence, so an S-5 line stands in the notice.
