@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-14T11:00:51.293Z",
-  "plan_hash": "8ff28f5d4a6e07586778a61bf5b9ff0bd7399d8a762f7efa2fdcfc3ef5d325d2",
+  "generated_at": "2026-12-14T11:18:49.482Z",
+  "plan_hash": "bcb912c81a45a1e173fd51e216175a68627429cf96ea1ed4b86d306c7416ba0b",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2595,7 +2595,7 @@
         "opened": "2026-12-12",
         "done": null
       },
-      "summary": "REFRESHED 2026-12-14 (state/drafts/2026-12-14-the-filter-scope-sentence-g-n1-refreshed-architect-draft.md): the architect brought the draft to main at fe0a6eae (one string, no untrue clause, eight places on main, three open points, a full form); the span check at fe0a6eae is state/consults/2026-12-14-the-strings-pieces-g-st-and-g-n1-the-span-check-at-fe0a6eae-by-the-custodians-script.md. NEXT: the draft goes to the advisor once, and the form is committed on the answer (ADV-2026-12-12-08 item 1). Before: Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; second of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, drafted by the architect (state/drafts/2026-12-05-n1-filter-scope-sentence-with-known-limitations-item-8-full-form-architect-draft.md); it is brought up to the rulings of its day and committed, then both gates (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): run by the custodian's script at main 232edca2 on 2026-12-06 (state/consults/2026-12-06-the-strings-pieces-g-st-and-g-n1-the-span-check-by-the-custodians-script.md); whether it is complete at the main the form is cut from is read before the form is committed. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
+      "summary": "RULED 2026-12-14 (state/directives/2026-12-14-advisor-ruling-adv-2026-12-14-01-g-n1-the-three-open-points-item-8s-words-the-walkthroughs-words-the-form-may-be-written.md): the three open points (a); item 8's sentence on the rows and walkthrough G8 and G16 in the advisor's words; row M8 to the docs lane's next form with F6; S5 a finding on the export piece, its own proposed node. NEXT: the architect writes the form whole from the draft and the ruling; the custodian commits it by script; both gates. Before: REFRESHED 2026-12-14 (state/drafts/2026-12-14-the-filter-scope-sentence-g-n1-refreshed-architect-draft.md): the architect brought the draft to main at fe0a6eae (one string, no untrue clause, eight places on main, three open points, a full form); the span check at fe0a6eae is state/consults/2026-12-14-the-strings-pieces-g-st-and-g-n1-the-span-check-at-fe0a6eae-by-the-custodians-script.md. NEXT: the draft goes to the advisor once, and the form is committed on the answer (ADV-2026-12-12-08 item 1). Before: Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; second of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, drafted by the architect (state/drafts/2026-12-05-n1-filter-scope-sentence-with-known-limitations-item-8-full-form-architect-draft.md); it is brought up to the rulings of its day and committed, then both gates (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): run by the custodian's script at main 232edca2 on 2026-12-06 (state/consults/2026-12-06-the-strings-pieces-g-st-and-g-n1-the-span-check-by-the-custodians-script.md); whether it is complete at the main the form is cut from is read before the form is committed. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
     },
     {
       "id": "strings-g-ad-part-ad-seventeen-strings",
@@ -2729,6 +2729,25 @@
         "done": null
       },
       "summary": "PROPOSED 2026-12-13 by ADV-2026-12-13-28 item 2 (state/directives/2026-12-13-advisor-ruling-adv-2026-12-13-28-the-daily-batch-the-audit-file-under-the-runs-folder-the-two-leads-the-log-folder-brief-the-departures.md): the run on main at b7926b92 of 2026-11-20 printed the could-not-remove EPERM line for its WebView2 data folder, exit 0 (state/consults/2026-11-20-b2-piece-1c-save-and-reopen-p4b-on-main-tester-report.md). It is a line at cleanup, not a failure of a test that ran, so the human's rule of 2026-11-22 does not name it. By reading first; no run is made for it alone. A process found left alive after a suite's end goes to the advisor at once. If the next debug-session run's instrument output does not give the address of its one 404, printing that address joins this node."
+    },
+    {
+      "id": "export-summary-during-a-run-names-the-next-extent",
+      "title": "During an export run, a moved map brings a new summary whose row-scope line names the next export's extent, not the running one's: whether the summary shown during a run says so or is held (S5 of the G-N1 draft; ADV-2026-12-14-01 item 1)",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-14",
+        "done": null
+      },
+      "summary": "Proposed by ADV-2026-12-14-01 item 1 (state/directives/2026-12-14-advisor-ruling-adv-2026-12-14-01-g-n1-the-three-open-points-item-8s-words-the-walkthroughs-words-the-form-may-be-written.md): a finding on the export piece, not on N1, from case S5 of G-N1's refreshed draft (state/drafts/2026-12-14-the-filter-scope-sentence-g-n1-refreshed-architect-draft.md). In the shell lane, behind the pieces in work; its form comes to the advisor. The surface is in no release before the human's sitting (ADV-2026-12-10-42 item 6), so nothing ships with it meanwhile."
     }
   ],
   "unscheduled": [

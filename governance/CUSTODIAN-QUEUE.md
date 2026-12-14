@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `8ff28f5d4a6e07586778a61bf5b9ff0bd7399d8a762f7efa2fdcfc3ef5d325d2`) at `2026-12-14T11:00:51.293Z`.
+Generated from `PLAN.yaml` (sha256 `bcb912c81a45a1e173fd51e216175a68627429cf96ea1ed4b86d306c7416ba0b`) at `2026-12-14T11:18:49.482Z`.
 
 ## 1. Next
 
@@ -162,6 +162,7 @@ Generated from `PLAN.yaml` (sha256 `8ff28f5d4a6e07586778a61bf5b9ff0bd7399d8a762f
 - **identity-scan-execute-window-cancel-test-failed-on-windows** — Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1) (phase `prototype`) — never queued until placed
 - **e2e-launched-app-audit-log-under-the-fresh-store** — The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1) (phase `prototype`) — never queued until placed
 - **e2e-second-open-scratch-folder-eperm-at-cleanup** — The second-open suite's EPERM on its scratch folder at cleanup, seen on main alone: what still holds the folder when the suite removes it, and whether an app process is alive at that moment, by reading first (ADV-2026-12-13-28 item 2) (phase `prototype`) — never queued until placed
+- **export-summary-during-a-run-names-the-next-extent** — During an export run, a moved map brings a new summary whose row-scope line names the next export's extent, not the running one's: whether the summary shown during a run says so or is held (S5 of the G-N1 draft; ADV-2026-12-14-01 item 1) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
