@@ -32,7 +32,7 @@
 // THE OCCUPIED-PIXEL SEARCH reuses `lib.mjs`'s own bisection/zoom-notch primitives
 // (`findInteriorCandidate`, `verifyInteriorCandidate`, `zoomInOneNotch`), the identical mechanism
 // `source-changed.mjs`'s own S2 step established -- carried here rather than reimplemented, per
-// that file's own top note ("`lib.mjs` carries every primitive it calls, byte-identical").
+// that file's own note in its S2 step ("`lib.mjs` carries every primitive it calls, byte-identical").
 //
 // ----------------------------------------------------------------------------------------------
 // THE RECORDED MUTATION (section 4's own line: "never register the listener; F1 and F2 fail by name").
@@ -127,7 +127,9 @@ function appProcesses() {
   }
 }
 
-/** `source-changed.mjs`'s own helper, byte-identical. */
+/** `source-changed.mjs`'s own helper but for its last field: this one returns `sourceWatchLines`,
+ * whose pattern matches every line that file's `sourceChangedLines` pattern does and also
+ * `dataset_session_ended` and `coverage.lost`. */
 function newestSessionLog() {
   try {
     const local = process.env.LOCALAPPDATA;
@@ -216,7 +218,8 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** `source-changed.mjs`'s own mount-readiness gate, byte-identical. */
+/** `source-changed.mjs`'s own mount-readiness gate, but for its error message, which here ends after
+ * the `last` value and leaves out that file's closing hint to rebuild the shell. */
 async function waitForMountReady(page) {
   const start = Date.now();
   let last = null;
