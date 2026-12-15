@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `09855a5c4def31773ac8fb55b9528e6299a416e82a71d1e0cfea3f2c8e0a4ca6`) at `2026-12-15T02:40:44.931Z`.
+Generated from `PLAN.yaml` (sha256 `31a26849793edf4a860da4484fd376022f24ba356597e5498207f9e9979bd51f`) at `2026-12-15T03:05:30.335Z`.
 
 ## 1. Next
 
@@ -55,7 +55,6 @@ Generated from `PLAN.yaml` (sha256 `09855a5c4def31773ac8fb55b9528e6299a416e82a71
 - **command-bar-enter-after-an-applied-result** — An Enter that lands after an applied filter result and before its render puts the applied text back in the command bar, can show the busy line with nothing pending, and leaves later presses refused (the held-Enter finding, ADV-2026-11-23-11 item 5) — evidence: branch `cut/command-bar-enter-after-applied`
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
-- **e2e-second-open-scratch-folder-eperm-at-cleanup** — The second-open suite's EPERM on its scratch folder at cleanup, seen on main alone: what still holds the folder when the suite removes it, and whether an app process is alive at that moment, by reading first (ADV-2026-12-13-28 item 2) — evidence: branch `cut/e2e-second-open-eperm-cause-line`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
 ## 6. Proposed / unscheduled
