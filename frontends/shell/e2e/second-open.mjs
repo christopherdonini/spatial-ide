@@ -118,13 +118,13 @@ function releaseLineIn(fromByte) {
 
 // The cause line (e2e-second-open-scratch-folder-eperm-at-cleanup; ADV-2026-12-14-15 item 4): printed only when a folder cannot be removed; it waits for nothing, retries nothing and stops nothing.
 function causeLine(role, path, pidB) {
-  let proc = "app B was never started";
+  let proc = "the suite holds no pid for app B (B was not started, or attachSecondApp threw before returning one)";
   if (pidB !== null && pidB !== undefined) {
     try {
       process.kill(pidB, 0);
-      proc = `app B's process ${pidB} is running`;
+      proc = `a process with B's pid ${pidB} is running`;
     } catch (e) {
-      proc = e?.code === "ESRCH" ? `app B's process ${pidB} is not running` : `app B's process ${pidB} gave ${e?.code}`;
+      proc = e?.code === "ESRCH" ? `no process with B's pid ${pidB} is running` : `the check of B's pid ${pidB} gave ${e?.code}`;
     }
   }
   let left;
@@ -132,7 +132,7 @@ function causeLine(role, path, pidB) {
     const names = readdirSync(path, { recursive: true }).sort();
     left = names.length === 0 ? "nothing" : names.length <= 20 ? names.join(", ") : `${names.slice(0, 20).join(", ")}, and ${names.length - 20} more`;
   } catch (e) {
-    left = `it could not be read (${e?.code})`;
+    left = `its contents could not be listed whole (${e?.code})`;
   }
   return `second-open: the cause, for ${role}: ${proc}; left in it: ${left}`;
 }
