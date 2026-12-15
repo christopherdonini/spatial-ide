@@ -110,8 +110,10 @@ describe("HoverReadoutView (B1's labelled state, at the render)", () => {
 /**
  * **T8's second half (P3b §4): the session-ended readout, at the render.**
  *
- * The property is structural, not textual: whatever the operator reads, it is a refusal and it is
- * never an id. The wording itself is the human's at P6 (§9) and nothing here asserts it verbatim.
+ * The property is structural: whatever the operator reads, it is a refusal and it is never an id.
+ * The source-changed wording is the human's at P6 (§9), and nothing here asserts it verbatim; the
+ * coverage-lost wording is the human's own wording at their sitting (AC10; approved with
+ * ADV-2026-12-06-14 item 4), and the reason test below asserts it verbatim.
  */
 describe("HoverReadoutView, boundary 4's session-ended refusal", () => {
   let container: HTMLDivElement;
@@ -181,7 +183,7 @@ describe("HoverReadoutView, boundary 4's session-ended refusal", () => {
       return container.querySelector(".hover-readout-session-ended")?.textContent ?? "(no session-ended readout)";
     };
     expect(sentence("coverage-lost"), "the coverage-lost readout against its own sentence").toBe(sessionEndedText("coverage-lost"));
-    expect(sentence("coverage-lost"), "the coverage-lost readout names the lost watch").toContain("lost coverage");
+    expect(sentence("coverage-lost"), "the coverage-lost readout verbatim").toBe("The app could no longer monitor the source file. The map was cleared, and its features can no longer be identified. Reopen the dataset to continue.");
     expect(sentence("source-changed"), "the source-changed readout against its own sentence").toBe(sessionEndedText("source-changed"));
     expect(sentence("source-changed"), "the source-changed readout names the changed file").toContain("The source file changed");
     expect(sessionEndedText("coverage-lost"), "the two sentences differ").not.toBe(sessionEndedText("source-changed"));

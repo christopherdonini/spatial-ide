@@ -199,7 +199,7 @@ describe("App: the open's projection set and the inspected feature's attributes 
     act(() => props().onClickPick!(first.on(0)));
     expect(all(".feature-attribute-name")).toEqual(["zone", "area"]);
     expect(all(".feature-attribute-value")).toEqual(["north", "10.5"]);
-    expect(all(".feature-attributes-unprojected")).toEqual(["[P6 placeholder] Not projected: d32."]);
+    expect(all(".feature-attributes-unprojected")).toEqual(["Fields not shown in this view: d32."]);
 
     click(q(".feature-pin"));
     (first.batch.attributes as BatchAttributes).data.fill(0); // the batch is superseded: its bytes are released

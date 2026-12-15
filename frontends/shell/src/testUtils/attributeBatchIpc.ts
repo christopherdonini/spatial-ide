@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-import { Bool, Field, FixedSizeList, Float32, Float64, Int64, List, Table, tableToIPC, Uint64, Utf8, vectorFromArray } from "apache-arrow";
+import { Bool, Field, FixedSizeList, Float16, Float32, Float64, Int64, List, Table, tableToIPC, Uint64, Utf8, vectorFromArray } from "apache-arrow";
 
 import { ENCODING_MULTIPOLYGON, ENCODING_POLYGON, EXPECTED_FRAME } from "../canvas/decodeBatch";
 
@@ -9,7 +9,7 @@ import { ENCODING_MULTIPOLYGON, ENCODING_POLYGON, EXPECTED_FRAME } from "../canv
 export type AttributeColumn =
   | { name: string; kind: "utf8"; values: Array<string | null> }
   | { name: string; kind: "int64" | "uint64"; values: Array<bigint | null> }
-  | { name: string; kind: "float32" | "float64"; values: Array<number | null> }
+  | { name: string; kind: "float16" | "float32" | "float64"; values: Array<number | null> }
   | { name: string; kind: "bool"; values: Array<boolean | null> };
 
 const fsl = new FixedSizeList(2, new Field("xy", new Float64(), false));
@@ -22,6 +22,7 @@ const vectorOf = (column: AttributeColumn) => {
     case "utf8": return vectorFromArray(column.values, new Utf8());
     case "int64": return vectorFromArray(column.values, new Int64());
     case "uint64": return vectorFromArray(column.values, new Uint64());
+    case "float16": return vectorFromArray(column.values, new Float16());
     case "float32": return vectorFromArray(column.values, new Float32());
     case "float64": return vectorFromArray(column.values, new Float64());
     case "bool": return vectorFromArray(column.values, new Bool());

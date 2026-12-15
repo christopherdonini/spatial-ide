@@ -27,8 +27,8 @@ export interface AttributeCell {
 /** One feature's projected values, in the open's declared column order. A copy: it holds nothing of the batch it was read from. */
 export type AttributeRow = readonly AttributeCell[];
 
-/** The marker a NULL shows (a P6 placeholder). */
-export const ATTRIBUTE_NULL_MARKER = "[P6 placeholder] NULL";
+/** The marker a NULL shows: the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4). */
+export const ATTRIBUTE_NULL_MARKER = "No value recorded";
 
 /** Whether `type` is one the engine emits for a projected column (utf8, boolean, the integers, float32, float64) and this reader reads. */
 export function isReadableAttributeType(type: DataType): boolean {
@@ -45,7 +45,8 @@ function readCell(vector: Vector, index: number): AttributeValue {
   if (DataType.isFloat(type) && type.precision !== Precision.HALF) {
     return { kind: type.precision === Precision.SINGLE ? "float32" : "float64", number: raw as number };
   }
-  throw new Error(`[P6 placeholder] attribute column of type ${String(type)} is not readable`);
+  // The message: the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4).
+  throw new Error(`Cannot read this attribute value: the map does not support type ${String(type)}.`);
 }
 
 /** The Arrow table over a block's copied bytes, parsed once per block (a view over the copy, never over the IPC message). */
