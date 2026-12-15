@@ -163,7 +163,7 @@ vi.mock("./canvas/WorkingCanvas", () => {
 });
 
 import App from "./App";
-import { COMMAND_BUSY_NOTE, COMMAND_FIELD_NOTE, COMMAND_UNAVAILABLE_NOTE } from "./command/CommandBar";
+import { COMMAND_BUSY_NOTE, COMMAND_FIELD_NOTE, COMMAND_UNAVAILABLE_NOTE, COMMAND_UNKNOWN_NOTE } from "./command/CommandBar";
 import { consoleRecorder, isGuiActionEntry } from "./console/recorder";
 import { CLAUSE_ADVANCED_MARK, CLAUSE_ADVANCED_NEW_LINE, CLAUSE_BUSY_LINE, CLAUSE_REFUSED_LINE, clauseBlockedLine } from "./filter/ClauseCards";
 import { __resetResidencyArmForTests, setResidencyArm } from "./residency/residencyArm";
@@ -302,6 +302,15 @@ describe("App: the command bar (milestone 3, PR A), through the real App", () =>
     expect(text(".command-note")).toBe(COMMAND_BUSY_NOTE);
     release();
     await inAct(() => {});
+  });
+
+  // RECORDED MUTATION (M-N4): restore the N4 Old in `COMMAND_UNKNOWN_NOTE` (CommandBar.tsx). Expected failure: this test, at the equality of `COMMAND_UNKNOWN_NOTE` with the sitting script's words.
+  it("RC-UNKNOWN: Enter on a word no command matches shows the sitting script's line for it", async () => {
+    expect(COMMAND_UNKNOWN_NOTE, "the line is the sitting script's words").toBe("No command matches that. Type ? for the list.");
+    await runBar("/zzz");
+    expect(text(".command-note"), "/zzz matches no command").toBe(COMMAND_UNKNOWN_NOTE);
+    await runBar("/layers x");
+    expect(text(".command-note"), "/layers x: no command that takes a condition has that word").toBe(COMMAND_UNKNOWN_NOTE);
   });
 
   // RECORDED MUTATION for "RC8 case b": in App.tsx make `onOpenDataset` answer busy while the ask stands (`asking ? "busy" : ...`). Expected failure: the picker count.
