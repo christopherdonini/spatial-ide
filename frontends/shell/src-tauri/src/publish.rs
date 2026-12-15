@@ -68,16 +68,14 @@ use tokio::sync::watch;
 /// 20-minute ceiling; the approval dialog states the expiry (`PublishDialog.tsx`).
 pub const PENDING_ATTEMPT_TTL: Duration = Duration::from_secs(600);
 
-/// The filter-scope sentence, a P6 placeholder (the human's ruling of 2026-11-05, evening, item 2):
-/// the visible `[P6 placeholder] ` prefix is the mark (the custodian's reading of the human's
-/// ruling of 2026-11-05, evening, item 2, confirmed by the human on 2026-11-06), and every byte
-/// after it is unchanged. It reaches the approval payload only under
+/// The filter-scope sentence: the human's own words, block (ii) N1 of the sitting of 2026-12-05
+/// without the word "current" (ADV-2026-12-06-14 item 2, approved by the human), with no P6 mark
+/// (OPEN-5 (a)). It reaches the approval payload only under
 /// [`PublishScope::filter_scope_sentence`]'s condition: a filter active and the current view.
 /// `src/publish/types.ts` holds the panel's copy; the pin test in `PublishPanel.test.ts` keeps the
 /// two equal.
 pub const FILTER_SCOPE_SENTENCE: &str =
-    "[P6 placeholder] this bundle format cannot record a row predicate (ADR-017 \
-     §8, bundle_version 1); publishing publishes the viewport extent, not your filter";
+    "This export uses the map extent, not your filter. It can include features your filter hides.";
 
 // -------------------------------------------------------------------------------------------
 // The scope parameter — the two §8 shapes, and nothing else
