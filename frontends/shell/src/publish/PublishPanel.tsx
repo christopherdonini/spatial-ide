@@ -88,9 +88,9 @@ export function currentViewOptionDisabled(viewAvailable: boolean): boolean {
   return !viewAvailable;
 }
 
-/** Why "Current view" is disabled (the form's section 2.4, OPEN-1 (a)). These words are the human's, approved on 2026-10-14 (the form's Amendment 4, item 3). */
+/** Why "Current view" is disabled (the form's section 2.4, OPEN-1 (a)): shown while the view box is null, which it is after an open until the map first reports the view it shows (`getViewBox`'s doc). These words are the human's: the first two sentences of their answer at the sitting's row Y4 (block (iii), filed 2026-12-06), approved with ADV-2026-12-06-14 item 4, in place of their words of 2026-10-14 (the form's Amendment 4, item 3). They are copied by script from the filed source that the form of the strings piece G-Y4 names (`strings-g-y4-current-view-reason`). */
 export const CURRENT_VIEW_DISABLED_REASON =
-  "Not available yet — the map has not drawn this file's data. Pan or zoom the map, or choose Whole dataset.";
+  "The map hasn’t drawn this file’s data yet. Pan or zoom the map, or choose Whole dataset.";
 
 /**
  * Builds the wire-shape `PublishScope` the summary and export commands expect from the view box (`App.tsx`'s `viewBox`):
