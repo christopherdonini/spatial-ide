@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T10:32:52.376Z",
-  "plan_hash": "9eee958b6e582866fd1a5e292d92bc138011c1a8dfc3d446c3e7d3fa791db77f",
+  "generated_at": "2026-12-15T11:06:26.109Z",
+  "plan_hash": "457a4c31a38b49e25b1d305fde51033d5052ea45c2104548ffb42a57233380d4",
   "priorities_approved": true,
   "lanes": [
     {
@@ -14789,7 +14789,7 @@
       "kind": "task",
       "lane": "shell",
       "phase": "prototype",
-      "status": "in-progress",
+      "status": "done",
       "order": null,
       "depends_on": [],
       "needs_human": {
@@ -14798,16 +14798,16 @@
       },
       "gate": "governance/forms/frontends/G-N2-N2-TO-N6-AND-THE-EXTENT-ROW-PREREGISTRATION.md",
       "evidence": {
-        "branch": "cut/strings-g-n2-n2-to-n6-and-the-extent-row"
+        "pr": 421
       },
       "budget_minutes": 0,
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "SECOND READINGS 2026-12-15, ledger 1215zi: both build gates read e690db92 narrowly (ADV-2026-12-15-08 item 4), PASS WITH NOTES each (state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-architect-2.md, state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-reviewer-2.md); W11 took the advisor's span (ADV-2026-12-15-12, state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-12-g-n2-w11-takes-both-findings-in-one-span-of-the-advisors-each-gate-asked-once.md) at 0d7e4ebf, both closing notes yes. Next: the merge request once the Rust workspace run at the head is green in all three jobs. RULED 2026-12-15, ledger 1215zg: ADV-2026-12-15-08 (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-08-g-n2-n2-leaves-the-piece-the-other-five-go-on-a-class-5-amendment-first-n2-to-the-human.md): N2 leaves the piece; N3 to N6 and the Extent row go on. Amendment 3, class 5, on the form. Next: one worker's commit returning OpenDuringExportAsk.tsx and App.selection.test.tsx to the base's bytes and W11 to the advisor's text; the custodian's script; both gates read the new head narrowly; the merge request. N2 held for the human by the draft ADV-2026-12-15-09 (state/consults/2026-12-15-advisor-draft-adv-2026-12-15-09-for-the-humans-approval-n2-goes-in-as-approved-the-rare-case-into-known-limitations.md). Before: BLOCKED 2026-12-15, ledger 1215zf: both full build gates at 3dc446a6 say BLOCK, each on D-1 alone: whether ordinary use reaches N2's edge, cannot say (gate-log rows 1136 and 1137; state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-architect.md section 2 and finding 2; state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-reviewer.md section 3). Under the form section 5 invalidator 2 N2 does not merge as it stands; the finding goes to the advisor unreworded, and nobody proposes other words for N2. No clause untrue; the Extent row last clause true; posture (a), (b) and (c) each change nothing. Before: GATES 2026-12-15, ledger 1215zd: draft PR 421 at 3dc446a6; both full build gates, the architect and the reviewer, dispatched. CORRECTION to 1215zc: by git numstat at 3dc446a6 against a4e3b2ff the build is +54/-22 (76 lines over 12 files); the worker report first line says +61/-15 and 1215zc repeated it; its own per-file list sums to +54/-22. Before: BUILT 2026-12-15, ledger 1215zc: the worker published 3dc446a6 on cut/strings-g-n2-n2-to-n6-and-the-extent-row (+61/-15 over 12 files, 76 of the ceiling of 130; its byte check, mutations 6 of 6 as predicted, npm run verify, cargo test, fmt check and cite check each exit 0, by its report, filed at state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-worker-report.md); the draft PR and both full build gates next (ADV-2026-12-15-03 items 2 and 9; ADV-2026-12-15-04 items 4 and 5). Before: BUILD 2026-12-15: the worker (Sonnet) dispatched on the amended form, cut from main at a4e3b2ff as cut/strings-g-n2-n2-to-n6-and-the-extent-row; the report goes to state/consults/gates/. NEXT: the worker report; a draft PR; both full build gates, their briefs carrying ADV-2026-12-15-04 items 4 and 5. Before: AMENDED 2026-12-15 (ADV-2026-12-15-04, state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-04-g-n2-form-gate-the-reviewers-three-texts-as-given-two-amendments-class-3-and-4-no-re-read.md): Amendment 1, class 3 (the reviewer's findings 1 and 2), and Amendment 2, class 4 (finding 3), the reviewer's texts copied by script; no re-read owed. NEXT: the build from the amended form; both build gates' briefs carry ADV-2026-12-15-04 item 4 (the bundle manifest's bounds field beside the Extent row's last clause) and item 5 (the reviewer's leads on N2's edge, as leads). Before: FORM GATE 2026-12-15: the reviewer alone at 221b01ed, PASS WITH NOTES (gate-log row 1135, state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-form-gate-reviewer.md): every Old, New and fence byte for byte; no clause of the human's words untrue; posture (a), (b) and (c) changes nothing. Three findings, words only, to the advisor: the Recover case for the DescribeSummary.tsx comment and section 2.1 (c), and the check of the sat script against 1b044372 in section 4.5 step 1, both before code; the formatter sentence of section 2.2, before the merge. NEXT: the advisor's ruling on the words and the amendment's class; the amendment; then the build. Before: SPAN 2026-12-15: the span check again at the form commit 221b01ed (state/consults/2026-12-15-the-strings-piece-g-n2-the-span-check-again-at-the-forms-commit-221b01ed-by-the-custodians-script.md): the Olds equal at main, no New on main, no open pull request changes them (PR 413, PR 420: 0). NEXT: the reviewer form gate alone (ADV-2026-12-15-03 item 8); then the build. Before: FORM 2026-12-15: the architect wrote the full form at 08459400 from its draft and ADV-2026-12-15-03 (state/drafts/2026-12-15-g-n2-n2-to-n6-and-the-extent-row-form-architect-draft.md), committed by script byte for byte between its marker lines (governance/forms/frontends/G-N2-N2-TO-N6-AND-THE-EXTENT-ROW-PREREGISTRATION.md, 51638 bytes): six strings, six mutations, at most 130 changed lines over 12 files, four declared gaps (N2 edge, N6 parenthesis, the Extent row unnamed cases, the twin), no open point; the advisor five texts and the seven replacement spans checked in it by script. NEXT: the span check again at this commit; the reviewer form gate alone (ruling item 8); then the build. Before: RULED 2026-12-15: ADV-2026-12-15-03 (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-03-g-n2-six-open-points-n2s-edge-a-declared-gap-the-advisors-five-texts-a-form-gate-by-the-reviewer-no-e2e-series.md): points 1, 4 and 6 as drafted (the 11-24 Select words; the wkb.rs comment; A3 by block iii with ADV-2026-12-06-14 item 4); N2 edge a declared gap, each build gate saying whether ordinary use reaches it, and if either says it can or cannot say, N2 does not merge as it stands and the finding goes to the advisor unreworded; the DescribeSummary comment written by the architect in the form; the three header comments and the W11 and AB11 texts the advisor own five fences, copied by script, and the comments beside N5 and the Extent row checked; N6 parenthesis a declared gap; a form gate by the reviewer alone; both full build gates with the posture sentences and, for N6, whether anything outside the engine holds the old text or the mark; no e2e series; at most 130 lines over 12 files, one piece. NEXT: the architect writes the full form from the draft (state/drafts/2026-12-15-g-n2-n2-to-n6-and-the-extent-row-architect-draft.md) and the ruling; the reviewer gates the form; the form committed; the span check again at its commit; the build. Before: DRAFT 2026-12-15: the architect drafted the full form at main 4a517459 (state/drafts/2026-12-15-g-n2-n2-to-n6-and-the-extent-row-architect-draft.md): six strings, N2 to N6 and the Extent row, each New from the sat script of 2026-11-24 without its mark; no clause untrue, two cannot say (N2 a run of a replaced dataset; N6 the WKB format fact) and one true for some cases only (Extent, again after an Apply or a Clear); 12 places, one piece across the shell and the engine, a ceiling of 130 lines over 12 files proposed; posture three times changes nothing; six open points. The span check at 4a517459 (state/consults/2026-12-15-the-strings-piece-g-n2-the-span-check-at-4a517459-by-the-custodians-script.md): every quoted Old equal at main, every New in the sat script at its stated line, the human yes for N2 to N6 (block ii) and A3 (block iii); the Olds on main and on release/v0.2, no New on either; no open pull request changes them. NEXT: both to the advisor once, before any form. Before: Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; fifth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md.",
+      "summary": "DONE 2026-12-15, ledger 1215zk: PR 421 merged into main by the advisor as 7395d5ac at 0d7e4ebf (2026-12-15T11:56:57+01:00), its verdict filed byte for byte (state/consults/merge-checks/PR-421-0d7e4ebf5720.md); main CI at the merge, read at 2026-12-15T11:06:24Z: 7 runs, 6 completed, 6 success; still running: Product CI - Rust workspace 49523993909 (recorded when they end). N2 left the piece: its own piece on main is node strings-n2-the-ask-while-an-export-runs (ADV-2026-12-15-09; ADV-2026-12-15-10 item 6); the twin without N2 is node strings-g-n2-twin-on-release-v0-2. SECOND READINGS 2026-12-15, ledger 1215zi: both build gates read e690db92 narrowly (ADV-2026-12-15-08 item 4), PASS WITH NOTES each (state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-architect-2.md, state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-reviewer-2.md); W11 took the advisor's span (ADV-2026-12-15-12, state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-12-g-n2-w11-takes-both-findings-in-one-span-of-the-advisors-each-gate-asked-once.md) at 0d7e4ebf, both closing notes yes. Next: the merge request once the Rust workspace run at the head is green in all three jobs. RULED 2026-12-15, ledger 1215zg: ADV-2026-12-15-08 (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-08-g-n2-n2-leaves-the-piece-the-other-five-go-on-a-class-5-amendment-first-n2-to-the-human.md): N2 leaves the piece; N3 to N6 and the Extent row go on. Amendment 3, class 5, on the form. Next: one worker's commit returning OpenDuringExportAsk.tsx and App.selection.test.tsx to the base's bytes and W11 to the advisor's text; the custodian's script; both gates read the new head narrowly; the merge request. N2 held for the human by the draft ADV-2026-12-15-09 (state/consults/2026-12-15-advisor-draft-adv-2026-12-15-09-for-the-humans-approval-n2-goes-in-as-approved-the-rare-case-into-known-limitations.md). Before: BLOCKED 2026-12-15, ledger 1215zf: both full build gates at 3dc446a6 say BLOCK, each on D-1 alone: whether ordinary use reaches N2's edge, cannot say (gate-log rows 1136 and 1137; state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-architect.md section 2 and finding 2; state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-reviewer.md section 3). Under the form section 5 invalidator 2 N2 does not merge as it stands; the finding goes to the advisor unreworded, and nobody proposes other words for N2. No clause untrue; the Extent row last clause true; posture (a), (b) and (c) each change nothing. Before: GATES 2026-12-15, ledger 1215zd: draft PR 421 at 3dc446a6; both full build gates, the architect and the reviewer, dispatched. CORRECTION to 1215zc: by git numstat at 3dc446a6 against a4e3b2ff the build is +54/-22 (76 lines over 12 files); the worker report first line says +61/-15 and 1215zc repeated it; its own per-file list sums to +54/-22. Before: BUILT 2026-12-15, ledger 1215zc: the worker published 3dc446a6 on cut/strings-g-n2-n2-to-n6-and-the-extent-row (+61/-15 over 12 files, 76 of the ceiling of 130; its byte check, mutations 6 of 6 as predicted, npm run verify, cargo test, fmt check and cite check each exit 0, by its report, filed at state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-worker-report.md); the draft PR and both full build gates next (ADV-2026-12-15-03 items 2 and 9; ADV-2026-12-15-04 items 4 and 5). Before: BUILD 2026-12-15: the worker (Sonnet) dispatched on the amended form, cut from main at a4e3b2ff as cut/strings-g-n2-n2-to-n6-and-the-extent-row; the report goes to state/consults/gates/. NEXT: the worker report; a draft PR; both full build gates, their briefs carrying ADV-2026-12-15-04 items 4 and 5. Before: AMENDED 2026-12-15 (ADV-2026-12-15-04, state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-04-g-n2-form-gate-the-reviewers-three-texts-as-given-two-amendments-class-3-and-4-no-re-read.md): Amendment 1, class 3 (the reviewer's findings 1 and 2), and Amendment 2, class 4 (finding 3), the reviewer's texts copied by script; no re-read owed. NEXT: the build from the amended form; both build gates' briefs carry ADV-2026-12-15-04 item 4 (the bundle manifest's bounds field beside the Extent row's last clause) and item 5 (the reviewer's leads on N2's edge, as leads). Before: FORM GATE 2026-12-15: the reviewer alone at 221b01ed, PASS WITH NOTES (gate-log row 1135, state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-form-gate-reviewer.md): every Old, New and fence byte for byte; no clause of the human's words untrue; posture (a), (b) and (c) changes nothing. Three findings, words only, to the advisor: the Recover case for the DescribeSummary.tsx comment and section 2.1 (c), and the check of the sat script against 1b044372 in section 4.5 step 1, both before code; the formatter sentence of section 2.2, before the merge. NEXT: the advisor's ruling on the words and the amendment's class; the amendment; then the build. Before: SPAN 2026-12-15: the span check again at the form commit 221b01ed (state/consults/2026-12-15-the-strings-piece-g-n2-the-span-check-again-at-the-forms-commit-221b01ed-by-the-custodians-script.md): the Olds equal at main, no New on main, no open pull request changes them (PR 413, PR 420: 0). NEXT: the reviewer form gate alone (ADV-2026-12-15-03 item 8); then the build. Before: FORM 2026-12-15: the architect wrote the full form at 08459400 from its draft and ADV-2026-12-15-03 (state/drafts/2026-12-15-g-n2-n2-to-n6-and-the-extent-row-form-architect-draft.md), committed by script byte for byte between its marker lines (governance/forms/frontends/G-N2-N2-TO-N6-AND-THE-EXTENT-ROW-PREREGISTRATION.md, 51638 bytes): six strings, six mutations, at most 130 changed lines over 12 files, four declared gaps (N2 edge, N6 parenthesis, the Extent row unnamed cases, the twin), no open point; the advisor five texts and the seven replacement spans checked in it by script. NEXT: the span check again at this commit; the reviewer form gate alone (ruling item 8); then the build. Before: RULED 2026-12-15: ADV-2026-12-15-03 (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-03-g-n2-six-open-points-n2s-edge-a-declared-gap-the-advisors-five-texts-a-form-gate-by-the-reviewer-no-e2e-series.md): points 1, 4 and 6 as drafted (the 11-24 Select words; the wkb.rs comment; A3 by block iii with ADV-2026-12-06-14 item 4); N2 edge a declared gap, each build gate saying whether ordinary use reaches it, and if either says it can or cannot say, N2 does not merge as it stands and the finding goes to the advisor unreworded; the DescribeSummary comment written by the architect in the form; the three header comments and the W11 and AB11 texts the advisor own five fences, copied by script, and the comments beside N5 and the Extent row checked; N6 parenthesis a declared gap; a form gate by the reviewer alone; both full build gates with the posture sentences and, for N6, whether anything outside the engine holds the old text or the mark; no e2e series; at most 130 lines over 12 files, one piece. NEXT: the architect writes the full form from the draft (state/drafts/2026-12-15-g-n2-n2-to-n6-and-the-extent-row-architect-draft.md) and the ruling; the reviewer gates the form; the form committed; the span check again at its commit; the build. Before: DRAFT 2026-12-15: the architect drafted the full form at main 4a517459 (state/drafts/2026-12-15-g-n2-n2-to-n6-and-the-extent-row-architect-draft.md): six strings, N2 to N6 and the Extent row, each New from the sat script of 2026-11-24 without its mark; no clause untrue, two cannot say (N2 a run of a replaced dataset; N6 the WKB format fact) and one true for some cases only (Extent, again after an Apply or a Clear); 12 places, one piece across the shell and the engine, a ceiling of 130 lines over 12 files proposed; posture three times changes nothing; six open points. The span check at 4a517459 (state/consults/2026-12-15-the-strings-piece-g-n2-the-span-check-at-4a517459-by-the-custodians-script.md): every quoted Old equal at main, every New in the sat script at its stated line, the human yes for N2 to N6 (block ii) and A3 (block iii); the Olds on main and on release/v0.2, no New on either; no open pull request changes them. NEXT: both to the advisor once, before any form. Before: Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; fifth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md.",
       "dates": {
         "opened": "2026-12-12",
-        "done": null
+        "done": "2026-12-15"
       }
     },
     {
@@ -14830,6 +14830,112 @@
       "felt_verdict": false,
       "entries": [],
       "summary": "PROPOSED 2026-12-15, ledger 1215zg, by ADV-2026-12-15-08 item 7 (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-08-g-n2-n2-leaves-the-piece-the-other-five-go-on-a-class-5-amendment-first-n2-to-the-human.md): after Cancel the export and go on, an open asked while the cancelled export is still ending brings the ask up again for an export already asked to stop, of a dataset no longer on the map (G-N2's build gates at 3dc446a6, D-1; state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-architect.md section 2; state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-reviewer.md section 3). The two leads: the Save picker, during which a cancel stops nothing, and whether the page takes input while it is open; and that the open's check counts runs and never compares a run's dataset with the open one. No work starts on it now; the edge is not measured (item 6). N2's words wait for the human (the draft ADV-2026-12-15-09).",
+      "dates": {
+        "opened": "2026-12-15",
+        "done": null
+      }
+    },
+    {
+      "id": "strings-g-n2-twin-on-release-v0-2",
+      "title": "Strings piece G-N2's twin against release/v0.2: N3 to N6 and the Extent row at A3, without N2, as they apply on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-15-08 item 8)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "strings-g-n2-n2-to-n6-and-the-extent-row"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-12-15, ledger 1215zk, after PR 421 merged on main: the twin carries N3, N4, N5, N6 and the Extent row as they apply on release/v0.2, under its own form of G-N2's class, without N2. Next: the architect's twin draft at release/v0.2, to the advisor once before any form.",
+      "dates": {
+        "opened": "2026-12-15",
+        "done": null
+      }
+    },
+    {
+      "id": "strings-n2-the-ask-while-an-export-runs",
+      "title": "Strings piece N2: the ask while an export runs takes the words the human said yes to at the sitting, a piece of its own on main, with its rare case in KNOWN-LIMITATIONS (ADV-2026-12-15-09; ADV-2026-12-15-10 item 6)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "strings-g-n2-n2-to-n6-and-the-extent-row"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-12-15, ledger 1215zk, after PR 421 merged on main (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-10-g-ac10-wording-5-held-out-the-shell-form-may-be-committed-the-four-approvals-placed.md, item 6; the human approved ADV-2026-12-15-09 in state/directives/2026-12-15-the-humans-message-adv-2026-12-14-02-14-07-14-13-and-15-09-approved.md). Waits for a strings slot (ADV-2026-12-06-40: at most two strings pieces in work).",
+      "dates": {
+        "opened": "2026-12-15",
+        "done": null
+      }
+    },
+    {
+      "id": "strings-3-and-19-on-main",
+      "title": "Strings piece for strings 3 and 19: the words of the approved drafts ADV-2026-12-14-02 and ADV-2026-12-14-07, one piece on main with the form and gates G-AD had (ADV-2026-12-15-10 item 5)",
+      "kind": "task",
+      "lane": "shell",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-12-15, ledger 1215zk (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-10-g-ac10-wording-5-held-out-the-shell-form-may-be-committed-the-four-approvals-placed.md, item 5): each New is the text in the approved draft's fence; its twin on release/v0.2 is a node of its own after the merge. Waits for a strings slot (ADV-2026-12-06-40: at most two strings pieces in work).",
+      "dates": {
+        "opened": "2026-12-15",
+        "done": null
+      }
+    },
+    {
+      "id": "known-limitations-n1-accepted-case-on-release-v0-2",
+      "title": "KNOWN-LIMITATIONS on release/v0.2: the case the human accepted with ADV-2026-12-14-13, and the reviewer's lead that waits with it; lead-data drafts the item and its words go to the advisor before any commit (ADV-2026-12-15-10 item 4)",
+      "kind": "task",
+      "lane": "release",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [
+        "strings-g-n1-twin-on-release-v0-2"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 0,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "PROPOSED 2026-12-15, ledger 1215zk (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-10-g-ac10-wording-5-held-out-the-shell-form-may-be-committed-the-four-approvals-placed.md, item 4): after PR 413 merges into release/v0.2.",
       "dates": {
         "opened": "2026-12-15",
         "done": null
@@ -14882,7 +14988,7 @@
       "generation": 1,
       "felt_verdict": false,
       "entries": [],
-      "summary": "FORM 2026-12-15: the architect wrote the full form at c06f2f50 (state/drafts/2026-12-15-g-ac10-shell-wordings-1-to-5-and-7-to-12-form-architect-draft.md), committed by script byte for byte between its marker lines (governance/forms/frontends/G-AC10-SHELL-WORDINGS-1-TO-4-AND-7-TO-12-PREREGISTRATION.md, 42104 bytes; two backticked spans corrected by the architect for verify:quotes before the commit): wordings 1 to 4 and 7 to 12, ten strings, ten mutations, at most 140 changed lines over 14 files (13 named), five declared gaps, no open point; wording 5 found untrue by the writer and held out (ADV-2026-12-15-07 item 4; ADV-2026-12-15-10 items 1 and 2, the draft ADV-2026-12-15-11 to the human); 11 and 12 true. Next: the span check again at the form commit, then the reviewer alone gates the form. OPENED 2026-12-15, ledger 1215zd, by ADV-2026-12-15-07 (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-07-g-ac10-two-pieces-shell-and-wire-wording-6-held-out-for-the-human-full-forms.md) items 5 and 21 to 25: the shell part of G-AC10, wordings 1 to 5 and 7 to 12 of the human's AC10 answers. A full form drafted by the architect from its first draft (state/drafts/2026-12-15-g-ac10-wordings-and-kernel-refusals-architect-draft.md); the form's writer settles the clauses of wordings 5, 11 and 12 the draft could not say before the form is committed (item 4); the reviewer alone gates the form; both gates read the build; the attributes e2e suite once at the build head; ceiling 140 changed lines in 14 files; the twin a node of its own after the merge.",
+      "summary": "SPAN 2026-12-15, ledger 1215zj: the span check at the form's commit 861d8efe filed (state/consults/2026-12-15-the-strings-piece-g-ac10-shell-the-span-check-at-the-forms-commit-861d8efe-by-the-custodians-script.md): every New inside the human's line; the hits outside section 7 are row AC10 of the walkthrough alone, which section 2.5 names; open PRs 413 and 421 hold none. Next: the reviewer's form gate. FORM 2026-12-15: the architect wrote the full form at c06f2f50 (state/drafts/2026-12-15-g-ac10-shell-wordings-1-to-5-and-7-to-12-form-architect-draft.md), committed by script byte for byte between its marker lines (governance/forms/frontends/G-AC10-SHELL-WORDINGS-1-TO-4-AND-7-TO-12-PREREGISTRATION.md, 42104 bytes; two backticked spans corrected by the architect for verify:quotes before the commit): wordings 1 to 4 and 7 to 12, ten strings, ten mutations, at most 140 changed lines over 14 files (13 named), five declared gaps, no open point; wording 5 found untrue by the writer and held out (ADV-2026-12-15-07 item 4; ADV-2026-12-15-10 items 1 and 2, the draft ADV-2026-12-15-11 to the human); 11 and 12 true. Next: the span check again at the form commit, then the reviewer alone gates the form. OPENED 2026-12-15, ledger 1215zd, by ADV-2026-12-15-07 (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-07-g-ac10-two-pieces-shell-and-wire-wording-6-held-out-for-the-human-full-forms.md) items 5 and 21 to 25: the shell part of G-AC10, wordings 1 to 5 and 7 to 12 of the human's AC10 answers. A full form drafted by the architect from its first draft (state/drafts/2026-12-15-g-ac10-wordings-and-kernel-refusals-architect-draft.md); the form's writer settles the clauses of wordings 5, 11 and 12 the draft could not say before the form is committed (item 4); the reviewer alone gates the form; both gates read the build; the attributes e2e suite once at the build head; ceiling 140 changed lines in 14 files; the twin a node of its own after the merge.",
       "dates": {
         "opened": "2026-12-15",
         "done": null

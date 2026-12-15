@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9eee958b6e582866fd1a5e292d92bc138011c1a8dfc3d446c3e7d3fa791db77f`) at `2026-12-15T10:32:52.162Z`.
+Generated from `PLAN.yaml` (sha256 `457a4c31a38b49e25b1d305fde51033d5052ea45c2104548ffb42a57233380d4`) at `2026-12-15T11:06:25.884Z`.
 
 ## 1. Next
 
@@ -54,7 +54,6 @@ Generated from `PLAN.yaml` (sha256 `9eee958b6e582866fd1a5e292d92bc138011c1a8dfc3
 - **command-bar-enter-after-an-applied-result** — An Enter that lands after an applied filter result and before its render puts the applied text back in the command bar, can show the busy line with nothing pending, and leaves later presses refused (the held-Enter finding, ADV-2026-11-23-11 item 5) — evidence: branch `cut/command-bar-enter-after-applied`
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
-- **strings-g-n2-n2-to-n6-and-the-extent-row** — Strings piece G-N2: N2 to N6 and the Extent row at A3, across the engine and the shell (ADV-2026-12-06-40) — evidence: branch `cut/strings-g-n2-n2-to-n6-and-the-extent-row`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
 ## 6. Proposed / unscheduled
@@ -156,6 +155,10 @@ Generated from `PLAN.yaml` (sha256 `9eee958b6e582866fd1a5e292d92bc138011c1a8dfc3
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
 - **strings-g-n1-twin-on-release-v0-2** — Strings piece G-N1's twin against release/v0.2: N1 and KNOWN-LIMITATIONS item 8 as they apply on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-14-01 item 7) (phase `prototype`) — never queued until placed
 - **open-during-export-ask-again-for-an-export-already-asked-to-stop** — The ask while an export runs comes up again for an export already asked to stop, of a dataset no longer on the map (ADV-2026-12-15-08 item 7) (phase `prototype`) — never queued until placed
+- **strings-g-n2-twin-on-release-v0-2** — Strings piece G-N2's twin against release/v0.2: N3 to N6 and the Extent row at A3, without N2, as they apply on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-15-08 item 8) (phase `prototype`) — never queued until placed
+- **strings-n2-the-ask-while-an-export-runs** — Strings piece N2: the ask while an export runs takes the words the human said yes to at the sitting, a piece of its own on main, with its rare case in KNOWN-LIMITATIONS (ADV-2026-12-15-09; ADV-2026-12-15-10 item 6) (phase `prototype`) — never queued until placed
+- **strings-3-and-19-on-main** — Strings piece for strings 3 and 19: the words of the approved drafts ADV-2026-12-14-02 and ADV-2026-12-14-07, one piece on main with the form and gates G-AD had (ADV-2026-12-15-10 item 5) (phase `prototype`) — never queued until placed
+- **known-limitations-n1-accepted-case-on-release-v0-2** — KNOWN-LIMITATIONS on release/v0.2: the case the human accepted with ADV-2026-12-14-13, and the reviewer's lead that waits with it; lead-data drafts the item and its words go to the advisor before any commit (ADV-2026-12-15-10 item 4) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-shell-wordings-1-to-5-and-7-to-12** — Strings piece G-AC10, the shell part: AC10's wordings 1 to 5 and 7 to 12 (ADV-2026-12-15-07; wording 6 held out for the human) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wire-refusals-13-to-20** — Strings piece G-AC10, the wire part: AC10's wordings 13 to 20, the refusal messages and their wire fixtures (ADV-2026-12-15-07) (phase `prototype`) — never queued until placed
