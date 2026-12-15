@@ -769,7 +769,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     await open("C:/data/a.parquet");
     click(q(".publish-disclosure"));
     expect(currentView().disabled, "nothing drawn yet").toBe(true);
-    expect(text(".publish-scope-disabled-reason")).toBe("Not available yet — the map has not drawn this file's data. Pan or zoom the map, or choose Whole dataset.");
+    expect(text(".publish-scope-disabled-reason")).toBe("The map hasn’t drawn this file’s data yet. Pan or zoom the map, or choose Whole dataset.");
     const b0 = box(10, 20, 30, 40);
     await inAct(() => props().onViewShown!(b0));
     expect(currentView().disabled, "a view was shown").toBe(false);
