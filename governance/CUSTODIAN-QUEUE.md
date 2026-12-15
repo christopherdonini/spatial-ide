@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `2111f94c4374ac5c51cddbefc4e88e11695da95cbf049056cedfaf00563830a8`) at `2026-12-15T09:02:25.993Z`.
+Generated from `PLAN.yaml` (sha256 `daa908cc6990bbb23c4cd5abed6ebcfaf0b3939bbe7cd6a83ce3305960277e14`) at `2026-12-15T09:23:39.157Z`.
 
 ## 1. Next
 
@@ -155,6 +155,7 @@ Generated from `PLAN.yaml` (sha256 `2111f94c4374ac5c51cddbefc4e88e11695da95cbf04
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
 - **strings-g-n1-twin-on-release-v0-2** — Strings piece G-N1's twin against release/v0.2: N1 and KNOWN-LIMITATIONS item 8 as they apply on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-14-01 item 7) (phase `prototype`) — never queued until placed
+- **open-during-export-ask-again-for-an-export-already-asked-to-stop** — The ask while an export runs comes up again for an export already asked to stop, of a dataset no longer on the map (ADV-2026-12-15-08 item 7) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-shell-wordings-1-to-5-and-7-to-12** — Strings piece G-AC10, the shell part: AC10's wordings 1 to 5 and 7 to 12 (ADV-2026-12-15-07; wording 6 held out for the human) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wire-refusals-13-to-20** — Strings piece G-AC10, the wire part: AC10's wordings 13 to 20, the refusal messages and their wire fixtures (ADV-2026-12-15-07) (phase `prototype`) — never queued until placed

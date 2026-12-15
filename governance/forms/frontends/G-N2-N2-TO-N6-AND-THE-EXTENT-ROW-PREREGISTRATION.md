@@ -584,3 +584,20 @@ None. The first draft's six open points are ruled by ADV-2026-12-15-03 items 1 t
 *The text below is the reviewer's, copied by script from its form-gate report (`state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-form-gate-reviewer.md`, the fenced text of finding 3). The heading is the custodian's. None of it is the human's.*
 
 - §4.5 step 1, an addition (the form gate, finding 3): the script first compares `state/drafts/sitting-script-2026-11-24.md` at the build's base byte for byte with the same file at 1b044372e6ca140236339e3171a2cc24cb594bfc, its last change before the sittings of 2026-12-05 and 2026-12-06, and stops on any difference; a difference goes to the advisor (§5, invalidator 5).
+
+## Amendment 3 — 2026-12-15 — class 5, scope, after the build gates: N2 leaves the piece; W11's span becomes the advisor's text (ADV-2026-12-15-08 items 1 to 3; both build gates at 3dc446a6, BLOCK on D-1 alone)
+
+*The heading and the text are the custodian's, under the advisor's ruling ADV-2026-12-15-08 (`state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-08-g-n2-n2-leaves-the-piece-the-other-five-go-on-a-class-5-amendment-first-n2-to-the-human.md`). W11's New below is the advisor's, copied by script from the filed ruling's fence. None of it is the human's.*
+
+- **What leaves the piece** (item 2): N2. With it go its New (§0.1), its clauses (§2.1), the `frontends/shell/src/feature/OpenDuringExportAsk.tsx` row of §2.2 and that file's comment in §2.3, RB12a's added assertion in `frontends/shell/src/App.selection.test.tsx` (§2.4, §4.1, §4.2), the mutation M-N2 (§4.4), the byte check's N2 parts (§4.5), the gap D-1 and invalidator 2 (§5), and the build gates' item on N2's edge (§9). The piece carries N3, N4, N5, N6 and the Extent row.
+- **The two files return to the base** (items 2 and 5): at the new head `frontends/shell/src/feature/OpenDuringExportAsk.tsx` and `frontends/shell/src/App.selection.test.tsx` equal their blobs at the piece's base, so the ask keeps today's line and mark on main, and on release/v0.2, until the human's answer to the draft ADV-2026-12-15-09 is filed.
+- **W11** (item 3): §2.5's New for W11 is replaced. The span stands where the piece's New span stands now, after "are read again here. " and before the row's closing full stop. Verbatim from the ruling's fence:
+
+````text
+Two [P6 placeholder] strings are untrue in ordinary use and are to be read at this sitting: the ask's still-running clause (untrue once the run ends while the ask stands) and the ask's new-dataset-opened clause (untrue for a refused open). The tool switch's two click lines carry the replacement words the human said yes to at the sitting of 2026-12-05 (N3), with no mark
+````
+
+- **The new head** (item 2): one worker's commit on the branch, and nothing else changes. The custodian's script shows at that head: the two files above equal the base's blobs; W11's span equals the fence; every other file of the piece equals its blob at 3dc446a6cda8a38d1b6fafe7c923bc6a36bff1a1.
+- **The gates** (item 4): both build gates read the new head once more, narrowly: the one commit, the script's output and CI at that head. Each says whether its N2 findings left with N2 and whether anything that stays depended on N2, gives the three posture sentences of §9, and ends with a verdict. The count finding closes on the corrected figures, recounted at the new head.
+- **Unchanged:** the ceiling (§7); the other five strings with their clauses, comments, tests, mutations and byte checks; AB11; the gaps D-2 and D-3.
+- **N2 itself** is held for the human by the draft ADV-2026-12-15-09 (item 5); nobody proposes other words for it. The edge is not measured (item 6). One proposed node holds it with the gates' two leads (item 7). The twin on release/v0.2 follows as its own node after the merge, without N2 (item 8).
