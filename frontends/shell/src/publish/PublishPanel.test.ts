@@ -426,7 +426,7 @@ describe("the rendered publish controls (MF3)", () => {
   }
 
   it("a disabled Current view shows the reason, and an available one shows none (UPP1)", () => {
-    expect(CURRENT_VIEW_DISABLED_REASON).toBe("Not available yet — the map has not drawn this file's data. Pan or zoom the map, or choose Whole dataset.");
+    expect(CURRENT_VIEW_DISABLED_REASON).toBe("The map hasn’t drawn this file’s data yet. Pan or zoom the map, or choose Whole dataset.");
     expect(render({ kind: "idle" }, { currentViewAvailable: false })).toContain(CURRENT_VIEW_DISABLED_REASON);
     expect(render({ kind: "idle" })).not.toContain("publish-scope-disabled-reason");
   });
