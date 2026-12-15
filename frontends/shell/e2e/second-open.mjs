@@ -16,7 +16,7 @@
 //
 // RECORDED MUTATIONS: entries are added by the commit that observes them.
 
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -116,12 +116,34 @@ function releaseLineIn(fromByte) {
   }
 }
 
-function dropFolders() {
-  for (const path of [FOLDER_P, WV2_B, SCRATCH]) {
+// The cause line (e2e-second-open-scratch-folder-eperm-at-cleanup; ADV-2026-12-14-15 item 4): printed only when a folder cannot be removed; it waits for nothing, retries nothing and stops nothing.
+function causeLine(role, path, pidB) {
+  let proc = "app B was never started";
+  if (pidB !== null && pidB !== undefined) {
+    try {
+      process.kill(pidB, 0);
+      proc = `app B's process ${pidB} is running`;
+    } catch (e) {
+      proc = e?.code === "ESRCH" ? `app B's process ${pidB} is not running` : `app B's process ${pidB} gave ${e?.code}`;
+    }
+  }
+  let left;
+  try {
+    const names = readdirSync(path, { recursive: true }).sort();
+    left = names.length === 0 ? "nothing" : names.length <= 20 ? names.join(", ") : `${names.slice(0, 20).join(", ")}, and ${names.length - 20} more`;
+  } catch (e) {
+    left = `it could not be read (${e?.code})`;
+  }
+  return `second-open: the cause, for ${role}: ${proc}; left in it: ${left}`;
+}
+
+function dropFolders(pidB) {
+  for (const [path, role] of [[FOLDER_P, "folder P"], [WV2_B, "B's WebView2 data folder"], [SCRATCH, "the store"]]) {
     try {
       rmSync(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
     } catch (e) {
       console.error(`second-open: could not remove ${path}: ${e.message}`);
+      console.error(causeLine(role, path, pidB));
     }
   }
 }
@@ -185,7 +207,7 @@ async function main() {
   } finally {
     await b?.stop().catch(() => {});
     await a?.stop().catch(() => {});
-    dropFolders();
+    dropFolders(b?.pid);
     await new Promise((resolve) => process.stdout.write("", resolve));
     process.exit(process.exitCode ?? 0);
   }
