@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `89fad3cf5ae814efde4ce354e038fc362cc64679b5e8083e3242d33c432bd7ad`) at `2026-12-15T12:13:08.356Z`.
+Generated from `PLAN.yaml` (sha256 `1b5ea08cd679ae4d3ab520019e5e159dfdc7f8e50fb5c265c1057efc96f6d1ad`) at `2026-12-15T12:27:44.645Z`.
 
 ## 1. Next
 
@@ -153,7 +153,6 @@ Generated from `PLAN.yaml` (sha256 `89fad3cf5ae814efde4ce354e038fc362cc64679b5e8
 - **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
-- **strings-g-n1-twin-on-release-v0-2** — Strings piece G-N1's twin against release/v0.2: N1 and KNOWN-LIMITATIONS item 8 as they apply on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-14-01 item 7) (phase `prototype`) — never queued until placed
 - **open-during-export-ask-again-for-an-export-already-asked-to-stop** — The ask while an export runs comes up again for an export already asked to stop, of a dataset no longer on the map (ADV-2026-12-15-08 item 7) (phase `prototype`) — never queued until placed
 - **strings-g-n2-twin-on-release-v0-2** — Strings piece G-N2's twin against release/v0.2: N3 to N6 and the Extent row at A3, without N2, as they apply on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-15-08 item 8) (phase `prototype`) — never queued until placed
 - **strings-n2-the-ask-while-an-export-runs** — Strings piece N2: the ask while an export runs takes the words the human said yes to at the sitting, a piece of its own on main, with its rare case in KNOWN-LIMITATIONS (ADV-2026-12-15-09; ADV-2026-12-15-10 item 6) (phase `prototype`) — never queued until placed
