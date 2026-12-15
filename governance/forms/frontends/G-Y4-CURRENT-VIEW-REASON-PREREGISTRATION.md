@@ -350,3 +350,22 @@ Assertions only: string equality in the two tests, and the byte check of §4.5. 
 ## Open points
 
 None. The draft's four open points are ruled by ADV-2026-12-14-14 items 1 to 4, and its doc comment, span and gaps by items 5 to 7.
+
+## Amendment 1 — 2026-12-15 — class 1, the closing amendment of the build at 09f24d16
+
+*Post-result amendment. References and hashes only. Nothing above is edited.*
+
+1. **The head** is 09f24d167a905616c803a175efb158ce2a7b718f on cut/strings-g-y4-current-view-reason, the draft PR 416, its one commit after the base 79b17242b2cfaab4f07cd07d8b7e96b7851a6ef1. Main has changed none of the piece's four paths since the base.
+2. **The build gates**, both full (§9): the architect's, attempt 1, PASS WITH NOTES, gate-log row 1127; the reviewer's, attempt 1, PASS WITH NOTES, row 1128. Each finds no clause of the New untrue, case by case as §2.1, and neither D-1 nor D-2 untrue in ordinary use; each says "changes nothing" for (a), (b) and (c) of the posture. By the two reports invalidators 1, 2 and 4 are not met; the span check at the form's commit (item 3, its last file) did not raise invalidator 3.
+3. **The evidence,** each by its path, the commit that filed it, and the sha256 of its bytes as filed:
+   - the build worker: `state/consults/gates/2026-12-14-strings-g-y4-current-view-reason-build-worker-report.md`, filed at 43e67676b8860205ff966908de32eba771f4efdc, sha256 158390cb89b15a0588b6215e44e0f46c44488ad6a6dd11471759cf8304287389;
+   - the architect's build gate (row 1127): `state/consults/gates/2026-12-14-strings-g-y4-current-view-reason-build-architect.md`, filed at 43927c3ca8cafaab300d60450ec17153231a706a, sha256 0e0337ad22c7900dfe7085f606f885e9f55a83f6169b1c0fefa2621ce04eee16;
+   - the reviewer's build gate (row 1128): `state/consults/gates/2026-12-14-strings-g-y4-current-view-reason-build-reviewer.md`, filed at 43927c3ca8cafaab300d60450ec17153231a706a, sha256 4c34af49befd3468aff072847a2b623eeb36a3b95673dec57fb91fd3b8ead0f4;
+   - the span check at the form's commit: `state/consults/2026-12-14-the-strings-piece-g-y4-the-span-check-again-at-the-forms-commit-79b17242-by-the-custodians-script.md`, filed at 564fb01962c7b410e3d3db535acb8b92d1b9f52d, sha256 512400d40e8bf72bb0cdbcfb49c9463999db9d1f580b7e24fd01c5931bed154b.
+4. **§7:** `git diff --numstat` from the base to the head gives 4 files, 5 lines added and 5 removed, 10 against the ceiling of 40.
+5. **§4.4 and §4.5** at the head, by the worker's report and both gates' reading of its logs: the byte check passes its five steps, with 18 PASS lines in its log (the report's "19" is a miscount, by both gates; the filed report is not edited); M-Y4-1 to M-Y4-3 as §4.4 predicts, and RB17 a further failure under M-Y4-3, recorded and not a falsification (§4.4). The reviewer's own byte check passes five of five.
+6. **CI at 09f24d167a905616c803a175efb158ce2a7b718f,** each run completed with success, read by gh before filing: DCO sign-off 49421297498 (pull_request), Exposure scan 49421297446 (pull_request), Product CI — shell 49421297671 (pull_request), Ported notices 49421297421 (pull_request), Ported notices 49420768991 (push), Product CI — shell 49420769054 (push).
+7. **The PR body** takes the reviewer's words for its findings 1 and 2, both words only; they meet the architect's finding 1.
+8. **No e2e series** (§4.6).
+9. **The departures** are recorded as each report gives them, and go to the advisor's daily batch.
+10. **Next:** the pull request leaves draft, and the merge request goes to the advisor. After the merge, the twin against `release/v0.2` is a node of its own (§9).
