@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T04:00:30.075Z",
-  "plan_hash": "b93ab255c8af69088d4dcc057e92533ecc82e0b86b8dea2af8e7ec004e83e367",
+  "generated_at": "2026-12-15T04:15:20.155Z",
+  "plan_hash": "9436f0c5ec8a2ff6c1d94d94743033993da0b8af4b1b3145fc9ecc70c03acfbc",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2617,7 +2617,7 @@
         "opened": "2026-12-12",
         "done": null
       },
-      "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; fifth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
+      "summary": "DRAFT 2026-12-15: the architect drafted the full form at main 4a517459 (state/drafts/2026-12-15-g-n2-n2-to-n6-and-the-extent-row-architect-draft.md): six strings, N2 to N6 and the Extent row, each New from the sat script of 2026-11-24 without its mark; no clause untrue, two cannot say (N2 a run of a replaced dataset; N6 the WKB format fact) and one true for some cases only (Extent, again after an Apply or a Clear); 12 places, one piece across the shell and the engine, a ceiling of 130 lines over 12 files proposed; posture three times changes nothing; six open points. The span check at 4a517459 (state/consults/2026-12-15-the-strings-piece-g-n2-the-span-check-at-4a517459-by-the-custodians-script.md): every quoted Old equal at main, every New in the sat script at its stated line, the human yes for N2 to N6 (block ii) and A3 (block iii); the Olds on main and on release/v0.2, no New on either; no open pull request changes them. NEXT: both to the advisor once, before any form. Before: Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; fifth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
     },
     {
       "id": "strings-g-ac10-wordings-and-kernel-refusals",
