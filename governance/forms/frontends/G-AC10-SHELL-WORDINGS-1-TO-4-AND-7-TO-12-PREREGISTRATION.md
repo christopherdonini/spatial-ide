@@ -448,3 +448,18 @@ Assertions only: the unit tests, the byte check of §4.4, and the e2e suite's co
 ## Open points
 
 None.
+
+## Amendment 1 — 2026-12-15 — class 3, words only, before any code: the reviewer's F1 and F2 in its words, the advisor's sentence for §8 item 9, and the reviewer's full event queue edge as a declared gap (ADV-2026-12-15-14 items 1 and 2)
+
+*Words only, before any code; no result seen. Nothing above is edited: each item names the place it changes. The ruling: `state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-14-g-ac10-shell-f1-f2-one-class-3-amendment-f3-reading-i-f4-f5-into-the-build-brief.md`. The reviewer's form gate: `state/consults/gates/2026-12-15-strings-g-ac10-shell-wordings-1-to-5-and-7-to-12-form-gate-reviewer.md`. Items 1 and 2 are the reviewer's amendment texts for its F1 and F2, taken from that report by script, byte for byte except `<n>`, which is 1 here.*
+
+1. **F1, the reviewer's text.** Amendment 1 (class 3, a cite fix before any code; no result seen). §4.5: Old `Steps PA-E1 and PA-E3 compare the shown values with New 4 for a NULL.` New `Step PA-E1 compares the shown values with New 4 for a NULL; PA-E3 reads no NULL marker.` Proof: `frontends/shell/e2e/attributes.mjs` at b62afede, NULL_MARKER read only in step PA-E1.
+2. **F2, the reviewer's text.** Amendment 1 (class 3, before any code; no result seen). §0.3: Old `Places it found that this form changes: `FeatureTab.tsx`, `FeatureTab.test.tsx`, `App.attributes.test.tsx`, `values.ts`, `TableTab.test.tsx`, `e2e/attributes.mjs`.` New `Places it found that this form changes: `FeatureTab.tsx`, `FeatureTab.test.tsx`, `App.attributes.test.tsx`, `values.ts`, `TableTab.test.tsx`, `e2e/attributes.mjs`, `canvas/decodeBatch.ts`, `canvas/HoverReadoutView.tsx`, `canvas/decodeBatch.test.ts`.`
+3. **F3, the advisor's reading (i) (ADV-2026-12-15-14 item 2).** §8 item 9 takes this sentence after its own text, as the advisor's, byte for byte from the ruling's fence:
+
+````text
+Read with ADV-2026-12-15-14 item 2: this item limits the clause that says whose words a string holds; another sentence of the same comment, true against the code, is not blocked by it.
+````
+
+4. **The reviewer's edge, a declared gap (ADV-2026-12-15-14 item 2).** §5's declared gaps take D-6 after D-5: **D-6.** The reviewer's, from its form gate's check 4, verbatim: "if the session-ended event is lost because SESSION_END_EVENT_QUEUE_BOUND (64, try_send) is full, and the Table's route ends the session first, the map is cleared only at its next refusal. It needs a full 64-slot event queue at one instant." It is not ordinary use, and no source comment is written for it.
+5. **F4 and F5** go into the build brief (ADV-2026-12-15-14 item 3): for messages 8, 9 and 10 the test compares the whole caught message for equality; the attribution line in the Feature tab's header stands as a paragraph of its own. **No further reading of the form** (item 4): the build gates read this amendment with the form.
