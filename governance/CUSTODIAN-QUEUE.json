@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T11:06:25.884Z",
-  "plan_hash": "457a4c31a38b49e25b1d305fde51033d5052ea45c2104548ffb42a57233380d4",
+  "generated_at": "2026-12-15T11:24:31.964Z",
+  "plan_hash": "eefdcfa384c084c22449b8792efb744338fa2df633613bb5c56b03304a9c6130",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2614,7 +2614,7 @@
         "opened": "2026-12-15",
         "done": null
       },
-      "summary": "PROPOSED 2026-12-15, ledger 1215zk, after PR 421 merged on main: the twin carries N3, N4, N5, N6 and the Extent row as they apply on release/v0.2, under its own form of G-N2's class, without N2. Next: the architect's twin draft at release/v0.2, to the advisor once before any form."
+      "summary": "DRAFT 2026-12-15, ledger 1215zl: the architect's twin draft at release/v0.2 53067778 filed (state/drafts/2026-12-15-strings-g-n2-twin-on-release-v0-2-without-n2-architect-draft.md): the five places as on main, no clause of the five strings untrue on the branch, two clauses of main's DescribeSummary.tsx comment untrue there, the same ten files, about 66 lines, no e2e series, nine open points (PR 413 shares the walkthrough). Next: the advisor's word on the open points, then the form. PROPOSED 2026-12-15, ledger 1215zk, after PR 421 merged on main: the twin carries N3, N4, N5, N6 and the Extent row as they apply on release/v0.2, under its own form of G-N2's class, without N2. Next: the architect's twin draft at release/v0.2, to the advisor once before any form."
     },
     {
       "id": "strings-n2-the-ask-while-an-export-runs",
