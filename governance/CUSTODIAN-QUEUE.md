@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9436f0c5ec8a2ff6c1d94d94743033993da0b8af4b1b3145fc9ecc70c03acfbc`) at `2026-12-15T04:15:20.155Z`.
+Generated from `PLAN.yaml` (sha256 `a18e2a560966068291608e1db5c939dbe7c1d8f03a38b7f28f611cb11ed5b1d2`) at `2026-12-15T04:43:13.729Z`.
 
 ## 1. Next
 
@@ -49,7 +49,6 @@ Generated from `PLAN.yaml` (sha256 `9436f0c5ec8a2ff6c1d94d94743033993da0b8af4b1b
 - **b2-piece-1c-save-and-reopen** — B2 piece 1c -- Save project (linked) and reopen: the project's identity, the project file, the changed-file notice and the saved-here mark (step 3, the recovery offer after a crash, split to b2-piece-1c-step-3-recovery-offer on 2026-11-16) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **record-step-style-match-widening** — record_step admits a style.set match value on fillColor, with the step's dependencies naming the match column and its type (milestone 4's OPEN-4 (A′)), carried in piece 1c's step 1 by class 9 (the 1c form's Amendment 7) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **recovery-candidate-check-reads-this-runs-record-as-locked** — The candidate check, in a start's dedupe and in Recover's twin check, does not look at this run's names, and reads a project's record that this run holds as locked: which sequences of ordinary use reach it, what Recover should answer, and where it is corrected (ADV-2026-12-01-11 item 8) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
-- **slice-budgets-owners-index** — The kernel owner index names the slice-budgets form in its measurement passes list, with the commit its pointer was checked at — evidence: branch `cut/slice-budgets-owners-index`
 - **shell-tests-temp-folder-of-the-runs-own** — The shell crate session-log and publish tests make their folders under one fixed folder in the system temporary folder, so two test runs at once on one TMP could collide (the architect N4 on PR 343) — evidence: branch `cut/shell-tests-temp-folder`
 - **console-stream-lane-limitation-67** — The Console keeps data requests, cancels and session-log lines in a ring of 128 of their own and every other entry in a ring of 128, its label showing both drop counts (known limitation 67; ADV-2026-11-22-17, ADV-2026-11-22-22) — evidence: branch `cut/console-stream-lane`
 - **command-bar-enter-after-an-applied-result** — An Enter that lands after an applied filter result and before its render puts the applied text back in the command bar, can show the busy line with nothing pending, and leaves later presses refused (the held-Enter finding, ADV-2026-11-23-11 item 5) — evidence: branch `cut/command-bar-enter-after-applied`
