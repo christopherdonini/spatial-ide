@@ -481,3 +481,19 @@ Revised <date> by <piece>: the Current view sentence is the human's own words, b
    - on the branch's push event: 49362960352 (Product CI — shell), 49362960489 (Governance CI — plan, queue, site), 49362960629 (Ported notices), 49362960636 (Rust fmt).
 7. **ADR-024** (the architect's F2): the declared gap, answered by Amendment 1 item 3 and reserved to the human by its item 10.
 8. **The worker's report:** `state/consults/gates/2026-12-14-strings-g-n1-twin-on-release-v0-2-build-worker-report.md` (sha256 4913a483b884e7c04aa3e8a38dc5356f7af92077e9009532ef0f09109d03747f), on main at 2c7194bacaa8c93092a65e82cedca240e4d577ee.
+
+## Amendment 3 — 2026-12-15 — class 1, the closing amendment of the release-in at 803a5f6e
+
+*Post-result amendment. References and hashes only. Nothing above is edited.*
+
+1. **The head that merges** is 803a5f6e641c535d71e6deb4d5c4af00179acb22 on cut/strings-g-n1-twin-on-release-v0-2, PR 413 into release/v0.2. After the base 4c7f9dd553866f8291b9780634bd23f614168ed1, release/v0.2 changed two of the piece's five paths, the walkthrough and `PublishPanel.test.ts`, by PR 418's merge 53067778973c9ea0cf23896239be59f558d0e6ec (G-Y4's twin). The worker took release/v0.2 at 53067778973c9ea0cf23896239be59f558d0e6ec in by the merge commit 803a5f6e641c535d71e6deb4d5c4af00179acb22, parents 44bbdd5cc67f17ac2295c6ad49e2b2ea482c182c (Amendment 2 item 1) and 53067778973c9ea0cf23896239be59f558d0e6ec, git's own merge with no conflict (ADV-2026-12-15-02 item 3; ADV-2026-12-15-10 item 4). No commit merges main (§8 item 12). The open pull requests into release/v0.2: #413 alone (gh, at this filing).
+2. **The evidence,** each filed with this amendment, by its path and the sha256 of its bytes as filed:
+   - the release-in worker, no row: `state/consults/gates/2026-12-15-strings-g-n1-twin-on-release-v0-2-release-in-worker-report.md`, sha256 fcc3ae844141f075776d302099f0fbe00567725861aa44b69a40d2e75c726915;
+   - the custodian's check at the merged head: `state/consults/gates/2026-12-15-strings-g-n1-twin-on-release-v0-2-release-in-the-custodians-check-output.md`, sha256 d6558c3e3e119a8b6037f52f724daa09ae3847b70d10028e159b4016dc4e1dab;
+   - the reviewer's narrow read (row 1141): `state/consults/gates/2026-12-15-strings-g-n1-twin-on-release-v0-2-release-in-narrow-read-reviewer.md`, sha256 12cfb71b547598f9a41253d1cffe9374ad9b045860d132168b7a912d9b857e9d.
+3. **The check** at the merged head ends "RESULT: every line holds". Its lines 1 and 3 hold, so the series is not run again (ADV-2026-12-12-25 item 5, applied as ADV-2026-12-15-02 item 3 has it).
+4. **The narrow read,** the reviewer's, PASS, gate-log row 1141, has no finding. It finds git's own merge, no line by hand, no other commit, the piece's five paths unchanged, the walkthrough and the test file holding together, no id twice by the merge, and N1 as at 44bbdd5c. It says "changes nothing" for (a), (b) and (c).
+5. **CI at 803a5f6e641c535d71e6deb4d5c4af00179acb22,** each run completed with success, read by gh before filing: on the pull request: 49532220637 (Ported notices), 49532220701 (Governance CI — plan, queue, site), 49532220714 (Product CI — shell), 49532220821 (Rust fmt), 49532220867 (Exposure scan), 49532220879 (DCO sign-off); on the branch's push event: 49532211617 (Product CI — shell), 49532211668 (Ported notices).
+6. **The human's approval** of ADV-2026-12-14-13 (N1 in v0.2; case B9 into KNOWN-LIMITATIONS) is filed at 861d8efee5f249e5898cad9e56e1adc4753c741d. ADV-2026-12-15-10 item 4 places the KNOWN-LIMITATIONS piece after this merge.
+7. **The PR body** names the release-in and this amendment.
+8. **Next:** the merge request to the advisor.
