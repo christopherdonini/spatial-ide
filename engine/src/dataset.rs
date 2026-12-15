@@ -2401,7 +2401,6 @@ pub(crate) fn lease_for_stream(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::cancel::test_support::cancel_when_executing;
     use std::sync::atomic::AtomicBool;
 
     /// RECORDED MUTATION (observed at `2ccac3d1a8b3def9fa16c861d71623ab2ad1e200`): `cancellable`
@@ -2439,15 +2438,51 @@ mod tests {
 
         let cancel = CancelToken::new();
         let done = Arc::new(AtomicBool::new(false));
-        let canceller = cancel_when_executing(&cancel, &done);
+        let looker = {
+            let (token, done) = (cancel.clone(), Arc::clone(&done));
+            std::thread::spawn(move || {
+                let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+                let mut looks: u64 = 0;
+                let mut previous: Option<std::time::Instant> = None;
+                let mut largest_gap = std::time::Duration::ZERO;
+                while !done.load(Ordering::SeqCst) && std::time::Instant::now() < deadline {
+                    let at = std::time::Instant::now();
+                    if let Some(before) = previous {
+                        largest_gap = largest_gap.max(at.duration_since(before));
+                    }
+                    previous = Some(at);
+                    looks += 1;
+                    if token.is_executing() {
+                        token.cancel();
+                        return (true, looks, largest_gap);
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
+                (false, looks, largest_gap)
+            })
+        };
+        let admit_started = std::time::Instant::now();
         let admitted = admit_identity(&conn, path, &schema, None, false, &cancel);
+        let admit_wall = admit_started.elapsed();
         done.store(true, Ordering::SeqCst);
-        let saw_window = canceller.join().unwrap();
+        let (saw_window, looks, largest_gap) = looker.join().unwrap();
         let _ = std::fs::remove_file(&file);
+
+        // Written to stderr directly, which the harness's output capture does not take.
+        {
+            use std::io::Write;
+            let line = format!(
+                "IDSCAN-MEASURE admitted={admitted:?} admit_ms={:.3} looks={looks} \
+                 largest_gap_ms={:.3} saw_window={saw_window}\n",
+                admit_wall.as_secs_f64() * 1000.0,
+                largest_gap.as_secs_f64() * 1000.0,
+            );
+            let _ = std::io::stderr().write_all(line.as_bytes());
+        }
 
         assert!(
             saw_window,
-            "the identity scan never ran inside the execute window"
+            "the identity scan never ran inside the execute window: {admitted:?}"
         );
         assert!(
             matches!(admitted, Err(EngineError::Cancelled)),
