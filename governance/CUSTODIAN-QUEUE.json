@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T07:54:31.563Z",
-  "plan_hash": "2f2d7f79dbf233f1de374ce82abb88508add263304e9c37f4629be8df8b4d25c",
+  "generated_at": "2026-12-15T08:10:13.318Z",
+  "plan_hash": "03c6df4262ed1bebc4528940d7d13a7310f870090d8ae6af7c3c3b504cd4ca3b",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2614,7 +2614,7 @@
         "opened": "2026-12-12",
         "done": null
       },
-      "summary": "Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; sixth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). It changes messages on the wire with their fixtures (ADV-2026-12-06-40 item 2); its twin changes what the kernel sends on release/v0.2, and its gates give their posture sentences as for any piece (item 5). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
+      "summary": "DRAFT 2026-12-15, ledger 1215zb: the architect's first draft filed (state/drafts/2026-12-15-g-ac10-wordings-and-kernel-refusals-architect-draft.md): 20 strings, two clauses of the human's words found untrue (string 6 and string 17), 14 open points, a full form, a split into a shell piece and a wire piece recommended; the span check filed (state/consults/2026-12-15-the-strings-piece-g-ac10-the-span-check-at-3155382e-by-the-custodians-script.md). Both to the advisor once, before any form. Before: Proposed by ADV-2026-12-12-07 item 7 (state/directives/2026-12-12-advisor-ruling-adv-2026-12-12-07-g3-amendment-15-and-the-node-done-the-shells-clippy-node-six-strings-nodes-the-reload-forms-cite.md), records only; sixth of six in the order of ADV-2026-12-06-40 item 1 (G-ST, G-N1 and G-AD first, then G-Y4, G-N2 and G-AC10), cut from main. Form: a full form, not yet drafted (ADV-2026-12-06-40 item 2). It changes messages on the wire with their fixtures (ADV-2026-12-06-40 item 2); its twin changes what the kernel sends on release/v0.2, and its gates give their posture sentences as for any piece (item 5). Span check (ADV-2026-12-06-40 item 3, complete before the form is committed): not run; the inventory's part 2 (state/consults/2026-12-06-the-strings-pieces-inventory-for-adv-2026-12-06-34-item-3-evidence-reader-part-2.md) is partial. Its twin against release/v0.2 is a node of its own, made after this piece merges (ADV-2026-12-06-40 item 5). The table: state/consults/2026-12-06-the-strings-pieces-one-table-and-a-proposed-order-for-adv-2026-12-06-34-item-3-custodian.md."
     },
     {
       "id": "identity-scan-execute-window-cancel-test-failed-on-windows",
