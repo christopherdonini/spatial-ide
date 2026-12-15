@@ -157,3 +157,7 @@ D: stayed above 30720 and C: above 40960 throughout.
 REPORT PATH: state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-worker-report.md
 
 No call was refused.
+
+---
+
+*The custodian's correction, 2026-12-15 (ledger 1215zi), appended, the report above unchanged: its first line gives the piece against its base at 3dc446a6 as +61/-15; `git diff --numstat a4e3b2ff 3dc446a6` gives +54/-22 over 12 files, as both gates' first readings found. The two gates' second readings at e690db92 (`state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-architect-2.md`, `state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-build-reviewer-2.md`) close the count on the figures recounted there.*
