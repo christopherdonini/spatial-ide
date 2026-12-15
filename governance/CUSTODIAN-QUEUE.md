@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `1e42e645206173949bfc812e6695e773eacd4f0241ed3b237e71e334dde9ceca`) at `2026-12-15T13:01:52.746Z`.
+Generated from `PLAN.yaml` (sha256 `73d4bb17cd5abf5b836dadef4bd6eaa4a1c4f0cb836f58be8a267a12e6b8c41d`) at `2026-12-15T13:42:19.783Z`.
 
 ## 1. Next
 
@@ -165,6 +165,7 @@ Generated from `PLAN.yaml` (sha256 `1e42e645206173949bfc812e6695e773eacd4f0241ed
 - **session-end-drop-path-event-timeout-on-macos** — Investigation: the kernel test an_end_on_the_drop_path_emits_once (kernel/tests/session_end_event.rs) failed at its expect on the drop path's event, with the message one event, via the drop path: Timeout, in cargo test --workspace on macos-latest at e0a0a98a, run 49472332896 (the human's message of 2026-11-22, item 1) (phase `prototype`) — never queued until placed
 - **e2e-launched-app-audit-log-under-the-fresh-store** — The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1) (phase `prototype`) — never queued until placed
 - **export-summary-during-a-run-names-the-next-extent** — During an export run, a moved map brings a new summary whose row-scope line names the next export's extent, not the running one's: whether the summary shown during a run says so or is held (S5 of the G-N1 draft; ADV-2026-12-14-01 item 1) (phase `prototype`) — never queued until placed
+- **source-watch-adapter-five-tests-hung-in-an-engine-run-on-the-laptop** — Investigation: five tests of engine/tests/source_watch_adapter.rs (a_forced_overflow_signals_coverage_lost, a_modification_time_touch_signals_change, deleting_the_source_signals_change, deleting_the_watched_directory_succeeds_and_signals, renaming_the_watched_directory_succeeds_and_signals_change) ran past 60 s and never finished in cargo test --locked -p spatial-engine on the laptop, at 25eea59e with an uncommitted cfg(test)-only change, until the run's 1500 s timeout (rc=124); the same binary passed 13 in 5.49 s in G-N2's build run that morning (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
