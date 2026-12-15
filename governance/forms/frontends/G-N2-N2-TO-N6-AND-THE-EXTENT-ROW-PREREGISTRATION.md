@@ -558,3 +558,29 @@ Assertions only: string equality in the tests, and the byte check of §4.5. Noth
 ## Open points
 
 None. The first draft's six open points are ruled by ADV-2026-12-15-03 items 1 to 6, its gaps by items 2 and 7, the gates by items 8 and 9, the series by item 10, and the ceiling by item 11.
+
+## Amendment 1 — 2026-12-15 — class 3, words only, before any code: the Extent row's clause (c) list and the `DescribeSummary.tsx` comment, and §2.2's sentence on the formatter (the reviewer's form gate, findings 1 and 2; ADV-2026-12-15-04 items 1 and 2)
+
+*The text under each part is the reviewer's, copied by script from its form-gate report (`state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-form-gate-reviewer.md`, the fenced texts of findings 1 and 2), without the heading line of finding 1's text, which left the class open; ADV-2026-12-15-04 item 2 names it. The heading and the part labels are the custodian's. None of it is the human's.*
+
+**Part 1, the reviewer's finding 1.**
+
+- Touches: §2.1's Extent clause (c) list, §2.3's `DescribeSummary.tsx` comment text and its clause check. Nothing else.
+- §2.1, The Extent row, (c): one case is added to the list: a Recover of a project's record whose steps hold a filter. `handleRecovered` (`App.tsx`), when `next` is null, issues the recovered filter's query through `issueQueryRef` once; on this arm that is `reissue`, then `reissueUnrestricted`, which resets the fit with no option, and the map fits to the first features of that query.
+- §2.3, the `DescribeSummary.tsx` comment: in its text, this sentence
+  Old:
+  On the default (candidate) residency arm the map also fits again to the first features that arrive after a filter card change that the app sends, and after a refused Apply, whose re-issue of the filter in force resets the fit as an Apply does (`reissueUnrestricted` in `residency/candidateArmSession.ts`).
+  New:
+  On the default (candidate) residency arm the map also fits again to the first features that arrive after a filter card change that the app sends; after a refused Apply, whose re-issue of the filter in force resets the fit as an Apply does (`reissueUnrestricted` in `residency/candidateArmSession.ts`); and after a Recover of a project's record whose steps hold a filter, whose query goes through the same `reissueUnrestricted` (`handleRecovered` in `App.tsx`).
+  The rest of the comment is unchanged.
+- Clause check of the added clause: "a Recover of a project's record whose steps hold a filter": `handleRecovered` with `next === null` and a `filter.apply` step. "whose query goes through the same `reissueUnrestricted`": `issueQueryRef.current` on this arm is `(bbox, _bboxCrs, filter, options) => reissue(bbox, filter, options)`, and `reissue` calls `session.reissueUnrestricted`, which calls `canvas.resetFitForNewGeneration(options)` with `options` undefined, so `hasAutoFitRef` becomes false. "fits again to the first features that arrive": the one-shot auto-fit in `pushBatch`/`pushTileBatch`. True. The baseline arm's `issueViewportQuery` resets no fit, so the "Not covered" sentence stays true.
+
+**Part 2, the reviewer's finding 2.**
+
+- §2.2, a correction of one sentence (the form gate, finding 2). Old: "- The line layout of each is the formatter's; `cargo fmt` and the shell's formatter leave it, and CI's Rust fmt run is green." New: "- The line layout of `engine/src/wkb.rs` is `cargo fmt`'s, and CI's Rust fmt run is green. The shell has no formatter (`frontends/shell/package.json` has no format script); its files keep the indentation of the lines around each change."
+
+## Amendment 2 — 2026-12-15 — class 4, the byte check corrected before any run of it: §4.5 step 1 compares the sitting script at the build's base with the same file at 1b044372 (the reviewer's form gate, finding 3; ADV-2026-12-15-04 item 2)
+
+*The text below is the reviewer's, copied by script from its form-gate report (`state/consults/gates/2026-12-15-strings-g-n2-n2-to-n6-and-the-extent-row-form-gate-reviewer.md`, the fenced text of finding 3). The heading is the custodian's. None of it is the human's.*
+
+- §4.5 step 1, an addition (the form gate, finding 3): the script first compares `state/drafts/sitting-script-2026-11-24.md` at the build's base byte for byte with the same file at 1b044372e6ca140236339e3171a2cc24cb594bfc, its last change before the sittings of 2026-12-05 and 2026-12-06, and stops on any difference; a difference goes to the advisor (§5, invalidator 5).
