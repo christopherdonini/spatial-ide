@@ -15,12 +15,13 @@ import type { Tool } from "../workspace/workspaceState";
  * dispatch the typed transitions and write the class-C row. The labels and the keys come from the registry's entries, so
  * the buttons and the bare keys (`matchToolKey`) cannot disagree.
  *
- * The two tool labels and the four mode labels are the human's (Amendment 1 A11); the lines are P6 placeholders.
+ * The two tool labels and the four mode labels are the human's (Amendment 1 A11); the two click lines are the sitting script's replacement words,
+ * which the human said yes to at the sitting of 2026-12-05 (N3; approved with ADV-2026-12-06-14 item 4).
  */
 
 const TOOLS: readonly { readonly tool: Tool; readonly action: ToolActionId; readonly click: string }[] = [
-  { tool: "navigate", action: "tool.navigate", click: "a click inspects the feature." },
-  { tool: "select", action: "tool.select", click: "a click changes the selection, by the mode." },
+  { tool: "navigate", action: "tool.navigate", click: "a click on a feature inspects it, unless a feature is pinned." },
+  { tool: "select", action: "tool.select", click: "a click on a feature applies the mode to the selection." },
 ];
 
 /** The four modes, in v7's order, with the labels the human approved (Amendment 1 A11). */
@@ -82,7 +83,7 @@ export function ToolSwitch({
           const entry = actionEntry(action);
           return (
             <span key={candidate} id={`tool-switch-hint-${candidate}`} className="tool-switch-hint">
-              {`[P6 placeholder] ${entry.label} (${entry.bareKey?.letter.toUpperCase()}): ${click}`}
+              {`${entry.label} (${entry.bareKey?.letter.toUpperCase()}): ${click}`}
             </span>
           );
         })}

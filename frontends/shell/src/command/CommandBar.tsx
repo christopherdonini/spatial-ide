@@ -19,7 +19,7 @@ import type { FieldSource } from "./fieldCompletion";
 /**
  * The command bar (SHELL-MIGRATION-MILESTONE-3-PREREGISTRATION.md section 2.3, PR A; `/filter` and field completion, PR B): one text input in the top bar with the APG combobox roles, and a list that
  * is rendered only while open. It lists and runs registry entries and owns no behaviour of its own: an applied entry calls `run`, StudioLayout's one
- * `runAction`, the function its chord, bare key or button calls. Keys go through `commandBarKey`; the draft goes through `resolveDraft`. The list and the one-line note are `position: fixed` below the top bar (whose `overflow: hidden` would clip them). The list is rendered only while open. The note is rendered only while it holds a line, which goes when the draft changes, when the bar handles a key, or when the input loses the focus. Every operator string is a P6 placeholder.
+ * `runAction`, the function its chord, bare key or button calls. Keys go through `commandBarKey`; the draft goes through `resolveDraft`. The list and the one-line note are `position: fixed` below the top bar (whose `overflow: hidden` would clip them). The list is rendered only while open. The note is rendered only while it holds a line, which goes when the draft changes, when the bar handles a key, or when the input loses the focus. Every operator string is a P6 placeholder except `COMMAND_UNKNOWN_NOTE`, which is the sitting script's replacement words, said yes to by the human at the sitting of 2026-12-05 (N4; approved with ADV-2026-12-06-14 item 4).
  *
  * `/filter <condition>` sends the condition to App through `run("filter.addClause", condition)`; an applied one clears the draft and keeps the focus, a refused one keeps the draft and shows the
  * kernel's refusal under the shell's lead line. After an `@` in the condition the list holds the file's field names, and Tab or a click puts the chosen one in, double-quoted; Enter never does.
@@ -34,7 +34,7 @@ export const COMMAND_UNAVAILABLE_NOTE = "[P6 placeholder] That command is not av
 export const COMMAND_BUSY_NOTE = "[P6 placeholder] A file is already being opened.";
 export const COMMAND_EMPTY_NOTE = "[P6 placeholder] Type a command, or ? for the list.";
 export const COMMAND_PICK_NOTE = "[P6 placeholder] Choose a command with the arrow keys, then press Enter.";
-export const COMMAND_UNKNOWN_NOTE = "[P6 placeholder] No command has that name. Type ? for the list.";
+export const COMMAND_UNKNOWN_NOTE = "No command matches that. Type ? for the list.";
 export const COMMAND_NONE_NOTE = "[P6 placeholder] Nothing matches that.";
 export const COMMAND_FILTER_EMPTY_NOTE = "[P6 placeholder] Type a condition after /filter.";
 export const COMMAND_FIELD_NOTE = "[P6 placeholder] Press Tab to put the field name in, then Enter to add the filter.";

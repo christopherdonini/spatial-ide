@@ -66,6 +66,11 @@ describe("DescribeSummary: the engine's encoding and the file's declaration, eac
     expect(empty).not.toBe(absent);
   });
 
+  // RECORDED MUTATION (M-EXT): restore the Extent Old in the `<dd>` after `<dt>Extent</dt>` (DescribeSummary.tsx). Expected failure: this test, at the equality of the Extent row with the sitting script's words.
+  it("the Extent row holds the sitting script's replacement words", () => {
+    expect(rows(describeWith("geoarrow.polygon", ["Polygon"])).get("Extent")).toBe("not established at open — the map fits itself to the first features that arrive after an open, and again after an Apply or a Clear; a reopened project shows the view it was saved with, when that view applies (a dataset-extent operation is not part of this build)");
+  });
+
   it("no row presents the encoding as the file's type: the plain label `Geometry` is gone", () => {
     const labels = [...rows(describeWith("geoarrow.multipolygon", [])).keys()];
     expect(labels).not.toContain("Geometry");

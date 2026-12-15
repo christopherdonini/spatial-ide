@@ -8,7 +8,8 @@ import type { ExportOutcome } from "../publish/types";
  * Opening a dataset while an export runs (SHELL-MIGRATION-MILESTONE-2-PREREGISTRATION.md, Amendment 1 B3 and Amendment 7). App renders the ask
  * in `region.layers`, beneath AdmissionPanel (Amendment 8 item 2), never over the map (rule 11), and the late-cancel statement in the same place.
  *
- * The ask has two choices and no timer. Its explanatory line is a P6 placeholder; the two labels are the form's.
+ * The ask has two choices and no timer. Its explanatory line is the sitting script's replacement words, which the human said yes to at the sitting of
+ * 2026-12-05 (N2; approved with ADV-2026-12-06-14 item 4); the two labels are the form's.
  */
 
 /**
@@ -37,8 +38,9 @@ export function OpenDuringExportAsk({ onKeep, onCancelAndGo }: { onKeep: () => v
   return (
     <div className="open-during-export-ask" role="group" aria-label="[P6 placeholder] Open while an export runs">
       <p className="open-during-export-text">
-        [P6 placeholder] An export of the open dataset is still running. Keep exporting, and the new dataset is not opened. Cancel the export and go on, and the
-        export is asked to stop and the new dataset is opened; the open dataset is closed once the export has ended.
+        An export of the open dataset was running when this open was asked for. Keep exporting, and the new dataset is not opened. Cancel the export
+        and go on, and an export still running is asked to stop and the new dataset is opened if its open is admitted; the dataset it replaces is
+        closed once the export has ended.
       </p>
       <div className="open-during-export-choices">
         <button type="button" className="open-during-export-keep" onClick={onKeep}>
