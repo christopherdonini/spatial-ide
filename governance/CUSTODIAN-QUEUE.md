@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `279ae9a51527b4268b6b0b3fd799a5fb372175faa449985b4e525faba63c9f2e`) at `2026-12-15T00:38:40.991Z`.
+Generated from `PLAN.yaml` (sha256 `fbdb4a1dd35f8a2d3ca6d2f47571c3c8d1f19592ea857b5aa85c9e90dd1f3972`) at `2026-12-15T01:11:16.738Z`.
 
 ## 1. Next
 
@@ -56,7 +56,6 @@ Generated from `PLAN.yaml` (sha256 `279ae9a51527b4268b6b0b3fd799a5fb372175faa449
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **e2e-second-open-scratch-folder-eperm-at-cleanup** — The second-open suite's EPERM on its scratch folder at cleanup, seen on main alone: what still holds the folder when the suite removes it, and whether an app process is alive at that moment, by reading first (ADV-2026-12-13-28 item 2) — evidence: branch `cut/e2e-second-open-eperm-cause-line`
-- **strings-g-y4-current-view-reason** — Strings piece G-Y4: Y4, the reason Current view cannot be chosen yet, in the publish panel (ADV-2026-12-06-40) — evidence: branch `cut/strings-g-y4-current-view-reason`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
 ## 6. Proposed / unscheduled
@@ -157,6 +156,7 @@ Generated from `PLAN.yaml` (sha256 `279ae9a51527b4268b6b0b3fd799a5fb372175faa449
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
 - **strings-g-n1-twin-on-release-v0-2** — Strings piece G-N1's twin against release/v0.2: N1 and KNOWN-LIMITATIONS item 8 as they apply on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-14-01 item 7) (phase `prototype`) — never queued until placed
+- **strings-g-y4-twin-on-release-v0-2** — Strings piece G-Y4's twin against release/v0.2: Y4, the reason Current view cannot be chosen yet, as it applies on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-14-14 item 9) (phase `prototype`) — never queued until placed
 - **strings-g-n2-n2-to-n6-and-the-extent-row** — Strings piece G-N2: N2 to N6 and the Extent row at A3, across the engine and the shell (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **identity-scan-execute-window-cancel-test-failed-on-windows** — Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1) (phase `prototype`) — never queued until placed
