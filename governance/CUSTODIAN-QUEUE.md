@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `db5f26e17da2fff73563ca343f0a2f0e1284a50c3b57a35787d9eadaf6d57dbb`) at `2026-12-15T00:22:57.571Z`.
+Generated from `PLAN.yaml` (sha256 `279ae9a51527b4268b6b0b3fd799a5fb372175faa449985b4e525faba63c9f2e`) at `2026-12-15T00:38:40.991Z`.
 
 ## 1. Next
 
@@ -55,6 +55,7 @@ Generated from `PLAN.yaml` (sha256 `db5f26e17da2fff73563ca343f0a2f0e1284a50c3b57
 - **command-bar-enter-after-an-applied-result** — An Enter that lands after an applied filter result and before its render puts the applied text back in the command bar, can show the busy line with nothing pending, and leaves later presses refused (the held-Enter finding, ADV-2026-11-23-11 item 5) — evidence: branch `cut/command-bar-enter-after-applied`
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
+- **e2e-second-open-scratch-folder-eperm-at-cleanup** — The second-open suite's EPERM on its scratch folder at cleanup, seen on main alone: what still holds the folder when the suite removes it, and whether an app process is alive at that moment, by reading first (ADV-2026-12-13-28 item 2) — evidence: branch `cut/e2e-second-open-eperm-cause-line`
 - **strings-g-y4-current-view-reason** — Strings piece G-Y4: Y4, the reason Current view cannot be chosen yet, in the publish panel (ADV-2026-12-06-40) — evidence: branch `cut/strings-g-y4-current-view-reason`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
 
@@ -160,7 +161,6 @@ Generated from `PLAN.yaml` (sha256 `db5f26e17da2fff73563ca343f0a2f0e1284a50c3b57
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **identity-scan-execute-window-cancel-test-failed-on-windows** — Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1) (phase `prototype`) — never queued until placed
 - **e2e-launched-app-audit-log-under-the-fresh-store** — The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1) (phase `prototype`) — never queued until placed
-- **e2e-second-open-scratch-folder-eperm-at-cleanup** — The second-open suite's EPERM on its scratch folder at cleanup, seen on main alone: what still holds the folder when the suite removes it, and whether an app process is alive at that moment, by reading first (ADV-2026-12-13-28 item 2) (phase `prototype`) — never queued until placed
 - **export-summary-during-a-run-names-the-next-extent** — During an export run, a moved map brings a new summary whose row-scope line names the next export's extent, not the running one's: whether the summary shown during a run says so or is held (S5 of the G-N1 draft; ADV-2026-12-14-01 item 1) (phase `prototype`) — never queued until placed
 
 ### Unscheduled

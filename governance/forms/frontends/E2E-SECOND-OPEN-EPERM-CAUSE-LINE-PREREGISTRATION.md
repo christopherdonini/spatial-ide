@@ -13,3 +13,14 @@ Out-of-scope: the product (no file under `frontends/shell/src` or `frontends/she
 ## Beside the build (item 5)
 
 The same worker reads, by reading only, where the reopen and admission suites print that the store is kept and what removes it, and reports that as a lead in its own report. It changes nothing for it. If a printed line is untrue, its Old and New go to the advisor in the docs lane (item 5).
+
+## Amendment 1 — 2026-12-15 — class 2, a deviation after a result: the outcome with no pid for app B
+
+*Class 2 under ADV-2026-12-15-01 item 2. The ruling's words are in its file. Nothing above is edited.*
+
+1. **Authority:** ADV-2026-12-15-01, filed at `state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-01-the-cause-line-block-one-correction-round-a-class-2-amendment-the-reviewers-attempt-2-the-kept-lead-stops.md`.
+2. **The outcome:** the Change line names, among the readings of app B's process, the one with no pid, in its words "or that B was never started" (verbatim).
+3. **The result:** the reviewer's build gate at 96ad46bc11ddeb86704c9f865c4484c4a6e51468 (attempt 1, BLOCK, gate-log row 1129), filed in this commit at `state/consults/gates/2026-12-15-e2e-second-open-eperm-cause-line-build-reviewer.md` (sha256 259f48165e68306776f876dd2605ce121f7d8c18fd8820668da1454b93e7b912), found by its finding 1 that outcome untrue of the case where app B was started and `attachSecondApp` threw before it returned.
+4. **The new outcome** is the words of that report's finding 1. They are applied with its findings 2 and 3 in one correction commit on the same branch, copied by script from the filed report (the ruling's item 1); this amendment gives them by reference only.
+5. **Unchanged:** the Scope line and its ceiling of 40 changed lines for the whole piece; the rest of the Change line; the Tests+mutation and Out-of-scope lines.
+6. **The re-gate:** the reviewer's narrow read at the new head, its attempt 2; the piece merges only on its PASS or PASS WITH NOTES (the ruling's item 4). The PR body records this departure and the reviewer's finding 4 in the reviewer's words (items 2 and 3).
