@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-15T04:57:04.473Z",
-  "plan_hash": "99d1516d3161b2f125f1e6bf8c04f119dc74253e7ccccd9577b8c9a19c653861",
+  "generated_at": "2026-12-15T05:18:03.214Z",
+  "plan_hash": "ef80996d7d6f7cceed04f37faff9bdad225f7e4e1ec164ae774127d083f9cf95",
   "priorities_approved": true,
   "lanes": [
     {
@@ -13936,6 +13936,33 @@
       "dates": {
         "opened": "2026-12-05",
         "done": "2026-12-15"
+      }
+    },
+    {
+      "id": "identity-scan-null-engine-owners-index",
+      "title": "The engine owner index names the null piece T1 test and its form, with the commit its pointers were checked at (ADV-2026-12-11-20 item 1)",
+      "kind": "task",
+      "lane": "engine",
+      "phase": "prototype",
+      "status": "ready",
+      "order": null,
+      "depends_on": [
+        "identity-scan-refuses-a-null-by-name"
+      ],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 30,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "summary": "FORM 2026-12-15: ADV-2026-12-11-20 item 1 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-20-the-engine-pointers-by-the-route-of-adv-2026-12-05-18-the-retrys-base-is-pr-370s-head.md), by the route of ADV-2026-12-05-18: lead-data drew the three lines against main at 08459400 (state/drafts/2026-12-15-null-piece-engine-pointers-lead-data-draft.md), the T1 test pointer, the form path and one Last verified at clause; the five-line form on main before any change (governance/forms/engine/IDENTITY-SCAN-NULL-ENGINE-OWNERS-INDEX-PREREGISTRATION.md): one file, engine/README.md, at most 6 changed lines, copied by script from the draft fenced blocks; no test; the posture unchanged; the documents slot, both product slots being held. The draft open point 1 (ADR-036 listed as Proposed, Accepted at main) is a ledger lead, outside this node. NEXT: a Sonnet worker on a branch cut from main; the reviewer alone; the pull request; the merge check.",
+      "dates": {
+        "opened": "2026-12-15",
+        "done": null
       }
     },
     {

@@ -1,13 +1,14 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `99d1516d3161b2f125f1e6bf8c04f119dc74253e7ccccd9577b8c9a19c653861`) at `2026-12-15T04:57:04.244Z`.
+Generated from `PLAN.yaml` (sha256 `ef80996d7d6f7cceed04f37faff9bdad225f7e4e1ec164ae774127d083f9cf95`) at `2026-12-15T05:18:03.021Z`.
 
 ## 1. Next
 
-- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`)
+- **identity-scan-null-engine-owners-index** — The engine owner index names the null piece T1 test and its form, with the commit its pointers were checked at (ADV-2026-12-11-20 item 1) (lane `engine`)
 
 ## 2. Ready
 
+- **identity-scan-null-engine-owners-index** — The engine owner index names the null piece T1 test and its form, with the commit its pointers were checked at (ADV-2026-12-11-20 item 1) (lane `engine`, order null, budget 30 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)

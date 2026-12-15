@@ -1,27 +1,46 @@
 {
-  "generated_at": "2026-12-15T04:57:04.244Z",
-  "plan_hash": "99d1516d3161b2f125f1e6bf8c04f119dc74253e7ccccd9577b8c9a19c653861",
+  "generated_at": "2026-12-15T05:18:03.021Z",
+  "plan_hash": "ef80996d7d6f7cceed04f37faff9bdad225f7e4e1ec164ae774127d083f9cf95",
   "priorities_approved": true,
   "next": {
-    "id": "publish-approval-kernel-parity",
-    "title": "Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2)",
-    "lane": "kernel-protocol",
+    "id": "identity-scan-null-engine-owners-index",
+    "title": "The engine owner index names the null piece T1 test and its form, with the commit its pointers were checked at (ADV-2026-12-11-20 item 1)",
+    "lane": "engine",
     "phase": "prototype",
     "status": "ready",
     "order": null,
-    "budget_minutes": 0,
+    "budget_minutes": 30,
     "needs_human": {
       "kind": "none",
       "minutes": 0
     },
     "evidence": null,
     "dates": {
-      "opened": "2026-11-12",
+      "opened": "2026-12-15",
       "done": null
     },
-    "summary": "AFTER THE TAG (ADV-2026-12-04-21 item 8, state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-21-the-follow-ups-node-goes-next-its-first-part-the-audit-log-items-five-line-form-reviewer-alone-the-words-behind-the-order.md): it stays where the human placed it, after the tag; the custodian does not start it in the v0.2 week. Before: PLACED 2026-11-12 by the human's third message of 2026-11-12 (21:15Z) (state/directives/2026-11-12-third-message-open-3-a-gates-now-typed-check-reading-rule-first-look-s1-publish-approval-s2-second-open-rulings-308-restore-item-47-floor-order.md), item 4 (a) (line 19): the publish approval consult's option (E) (state/consults/2026-11-12-b1-shell-half-pr-b-publish-approval-colour-by-column-architect-consult.md), a later node, S3, not for v0.2. After publish-approval-columns-line. NEXT: its form, when the human places it in a slot."
+    "summary": "FORM 2026-12-15: ADV-2026-12-11-20 item 1 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-20-the-engine-pointers-by-the-route-of-adv-2026-12-05-18-the-retrys-base-is-pr-370s-head.md), by the route of ADV-2026-12-05-18: lead-data drew the three lines against main at 08459400 (state/drafts/2026-12-15-null-piece-engine-pointers-lead-data-draft.md), the T1 test pointer, the form path and one Last verified at clause; the five-line form on main before any change (governance/forms/engine/IDENTITY-SCAN-NULL-ENGINE-OWNERS-INDEX-PREREGISTRATION.md): one file, engine/README.md, at most 6 changed lines, copied by script from the draft fenced blocks; no test; the posture unchanged; the documents slot, both product slots being held. The draft open point 1 (ADR-036 listed as Proposed, Accepted at main) is a ledger lead, outside this node. NEXT: a Sonnet worker on a branch cut from main; the reviewer alone; the pull request; the merge check."
   },
   "ready": [
+    {
+      "id": "identity-scan-null-engine-owners-index",
+      "title": "The engine owner index names the null piece T1 test and its form, with the commit its pointers were checked at (ADV-2026-12-11-20 item 1)",
+      "lane": "engine",
+      "phase": "prototype",
+      "status": "ready",
+      "order": null,
+      "budget_minutes": 30,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-15",
+        "done": null
+      },
+      "summary": "FORM 2026-12-15: ADV-2026-12-11-20 item 1 (state/directives/2026-12-11-advisor-ruling-adv-2026-12-11-20-the-engine-pointers-by-the-route-of-adv-2026-12-05-18-the-retrys-base-is-pr-370s-head.md), by the route of ADV-2026-12-05-18: lead-data drew the three lines against main at 08459400 (state/drafts/2026-12-15-null-piece-engine-pointers-lead-data-draft.md), the T1 test pointer, the form path and one Last verified at clause; the five-line form on main before any change (governance/forms/engine/IDENTITY-SCAN-NULL-ENGINE-OWNERS-INDEX-PREREGISTRATION.md): one file, engine/README.md, at most 6 changed lines, copied by script from the draft fenced blocks; no test; the posture unchanged; the documents slot, both product slots being held. The draft open point 1 (ADR-036 listed as Proposed, Accepted at main) is a ledger lead, outside this node. NEXT: a Sonnet worker on a branch cut from main; the reviewer alone; the pull request; the merge check."
+    },
     {
       "id": "publish-approval-kernel-parity",
       "title": "Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2)",
