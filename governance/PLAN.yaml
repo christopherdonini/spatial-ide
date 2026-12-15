@@ -9207,7 +9207,7 @@ nodes:
     generation: 1
     felt_verdict: false
     entries: []
-    summary: "READY 2026-12-15, ledger 1215zq: PR 413 merged into release/v0.2 as 76893056. Next: lead-data drafts the item for the case B9 with the reviewer's lead L1; its words go to the advisor before any commit (ADV-2026-12-15-10 item 4). PROPOSED 2026-12-15, ledger 1215zk (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-10-g-ac10-wording-5-held-out-the-shell-form-may-be-committed-the-four-approvals-placed.md, item 4): after PR 413 merges into release/v0.2."
+    summary: "DRAFT 2026-12-15, ledger 1215zu: lead-data's draft filed (state/drafts/2026-12-15-known-limitations-case-b9-on-release-v0-2-lead-data-draft.md, 17035 bytes, sha256 82032c9b8808): B9 bears out and L1 occurs, by reading at 76893056; one line inserted in item 8 after its first line, L1 in it or apart; five open points; the Old and the quoted texts checked by the custodian's script; the words go to the advisor before any commit. READY 2026-12-15, ledger 1215zq: PR 413 merged into release/v0.2 as 76893056. Next: lead-data drafts the item for the case B9 with the reviewer's lead L1; its words go to the advisor before any commit (ADV-2026-12-15-10 item 4). PROPOSED 2026-12-15, ledger 1215zk (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-10-g-ac10-wording-5-held-out-the-shell-form-may-be-committed-the-four-approvals-placed.md, item 4): after PR 413 merges into release/v0.2."
     dates: {opened: 2026-12-15, done: null}
   - id: strings-g-ac10-wordings-and-kernel-refusals
     title: "Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40)"
