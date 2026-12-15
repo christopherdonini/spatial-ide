@@ -24,3 +24,16 @@ The same worker reads, by reading only, where the reopen and admission suites pr
 4. **The new outcome** is the words of that report's finding 1. They are applied with its findings 2 and 3 in one correction commit on the same branch, copied by script from the filed report (the ruling's item 1); this amendment gives them by reference only.
 5. **Unchanged:** the Scope line and its ceiling of 40 changed lines for the whole piece; the rest of the Change line; the Tests+mutation and Out-of-scope lines.
 6. **The re-gate:** the reviewer's narrow read at the new head, its attempt 2; the piece merges only on its PASS or PASS WITH NOTES (the ruling's item 4). The PR body records this departure and the reviewer's finding 4 in the reviewer's words (items 2 and 3).
+
+## Amendment 2 — 2026-12-15 — class 1, the closing amendment of the build
+
+*References and hashes only. Nothing above is edited.*
+
+1. **Head:** a402f48d8de9539d3091cf5e7cba9160c06b8c7b on cut/e2e-second-open-eperm-cause-line, draft PR 417 into main. `git diff --numstat` from the merge base 43927c3c: `frontends/shell/e2e/second-open.mjs` +26/-4, one file, 30 lines against the Scope line's 40.
+2. **Build:** the worker's report, `state/consults/gates/2026-12-15-e2e-second-open-eperm-cause-line-build-worker-report.md` (filed in eeeb7443, sha256 3473afba4dd10bbcc387735ddfe15f0ca7aa756645bde4bcebea6bc8a4c90faf).
+3. **Gate, attempt 1:** BLOCK, gate-log row 1129, `state/consults/gates/2026-12-15-e2e-second-open-eperm-cause-line-build-reviewer.md` (filed in eeeb7443, sha256 259f48165e68306776f876dd2605ce121f7d8c18fd8820668da1454b93e7b912) (Amendment 1).
+4. **Correction 1:** the worker's report, `state/consults/gates/2026-12-15-e2e-second-open-eperm-cause-line-correction-1-worker-report.md` (filed in 90de5c09, sha256 163c1324db3f1a9b5b18fb55f7ea929547bb3bd0c04db940a707e0fccba0d19a) (Amendment 1 item 4).
+5. **Gate, attempt 2:** PASS WITH NOTES, gate-log row 1130, `state/consults/gates/2026-12-15-e2e-second-open-eperm-cause-line-build-reviewer-attempt-2.md` (filed in 90de5c09, sha256 bbd94f16f58426e4252d9fa164d11f79ccf14a12bb102755892ddcfe01770808) (Amendment 1 item 6).
+6. **The lead run** (the Tests+mutation line; ADV-2026-12-15-01 item 5): `state/consults/2026-12-15-e2e-second-open-eperm-cause-line-lead-run-tester-report.md` (filed in this commit, sha256 6ff51d09bb6b823b73997305facbea934b82f337f0050d95119c7acb99220278), PASS at the head, with no line that a folder could not be removed and so no cause line.
+7. **CI at the head:** 8 check runs, each completed with success, by `gh api` at 2026-12-15T02:40:41Z: every commit is signed off; no profile path in the range; ported-notices; tauri build (NSIS, build-only, no signing) / tauri build (NSIS, build-only, no signing); typecheck · build · vitest · cargo test.
+8. **Beside the build:** the kept-stores lead stops (ADV-2026-12-15-01 item 6).
