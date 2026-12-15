@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b0fc1352a12c4b78a566ed42b8aa7c195ae7c42b6bf835c50598543ff534e4f7`) at `2026-12-15T05:47:20.796Z`.
+Generated from `PLAN.yaml` (sha256 `964e1b19f4252105bc8a90e2ad5fa532b1fe1f18958dfa4cdc05e92732d19409`) at `2026-12-15T06:02:45.137Z`.
 
 ## 1. Next
 
@@ -158,6 +158,7 @@ Generated from `PLAN.yaml` (sha256 `b0fc1352a12c4b78a566ed42b8aa7c195ae7c42b6bf8
 - **strings-g-n2-n2-to-n6-and-the-extent-row** — Strings piece G-N2: N2 to N6 and the Extent row at A3, across the engine and the shell (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **identity-scan-execute-window-cancel-test-failed-on-windows** — Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1) (phase `prototype`) — never queued until placed
+- **session-end-drop-path-event-timeout-on-macos** — Investigation: the kernel test an_end_on_the_drop_path_emits_once (kernel/tests/session_end_event.rs) failed at its expect on the drop path's event, with the message one event, via the drop path: Timeout, in cargo test --workspace on macos-latest at e0a0a98a, run 49472332896 (the human's message of 2026-11-22, item 1) (phase `prototype`) — never queued until placed
 - **e2e-launched-app-audit-log-under-the-fresh-store** — The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1) (phase `prototype`) — never queued until placed
 - **export-summary-during-a-run-names-the-next-extent** — During an export run, a moved map brings a new summary whose row-scope line names the next export's extent, not the running one's: whether the summary shown during a run says so or is held (S5 of the G-N1 draft; ADV-2026-12-14-01 item 1) (phase `prototype`) — never queued until placed
 
