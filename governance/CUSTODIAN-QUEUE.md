@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f3fbdaa3d5693f953eaeb5f2193f9ab638cc6547eccddf45013b805cb4b723c4`) at `2026-12-15T06:35:11.436Z`.
+Generated from `PLAN.yaml` (sha256 `46af0379d4a2418e0bace167cc4e4a97c4d909111834434a0857c9c7ce34ae44`) at `2026-12-15T07:08:07.601Z`.
 
 ## 1. Next
 
@@ -46,7 +46,6 @@ Generated from `PLAN.yaml` (sha256 `f3fbdaa3d5693f953eaeb5f2193f9ab638cc6547eccd
 
 - **clippy-deny-warnings-workspace** — The workspace clippy diagnostics fixed, so cargo clippy over every target with -D warnings exits 0 (the cloud Linux run lists 48 distinct) — evidence: branch `cut/clippy-deny-warnings-workspace-12c`
 - **cancel-requested-stamped-before-the-flag-and-the-attempts-wrappers** — The cancel tests: the two ATTEMPTS wrappers in kernel/tests/skp_admission.rs and kernel/tests/skp_filter_cancellation.rs, and engine/src/cancel.rs, which publishes the cancelled flag before it stamps CANCELLATION_REQUESTED (the human message of 2026-11-22, item 1; ADV-2026-11-22-01 item 3) — evidence: branch `cut/cancel-stamp-order`
-- **identity-scan-null-engine-owners-index** — The engine owner index names the null piece T1 test and its form, with the commit its pointers were checked at (ADV-2026-12-11-20 item 1) — evidence: branch `cut/identity-scan-null-engine-owners-index`
 - **b2-piece-1c-save-and-reopen** — B2 piece 1c -- Save project (linked) and reopen: the project's identity, the project file, the changed-file notice and the saved-here mark (step 3, the recovery offer after a crash, split to b2-piece-1c-step-3-recovery-offer on 2026-11-16) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **record-step-style-match-widening** — record_step admits a style.set match value on fillColor, with the step's dependencies naming the match column and its type (milestone 4's OPEN-4 (A′)), carried in piece 1c's step 1 by class 9 (the 1c form's Amendment 7) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **recovery-candidate-check-reads-this-runs-record-as-locked** — The candidate check, in a start's dedupe and in Recover's twin check, does not look at this run's names, and reads a project's record that this run holds as locked: which sequences of ordinary use reach it, what Recover should answer, and where it is corrected (ADV-2026-12-01-11 item 8) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
