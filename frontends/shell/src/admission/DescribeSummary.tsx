@@ -48,10 +48,23 @@ export default function DescribeSummary({ describe }: { describe: DescribeRespon
         <dt>Row count</dt>
         <dd>{rowCount}</dd>
 
+        {/* The Extent row's words are the sitting script's replacement words, which the human said yes
+            to at the sitting's row A3 (block (iii), filed 2026-12-06; approved with ADV-2026-12-06-14
+            item 4). Its third clause names an Apply and a Clear. On the default (candidate) residency
+            arm the map also fits again to the first features that arrive after a filter card change that
+            the app sends; after a refused Apply, whose re-issue of the filter in force resets the fit as
+            an Apply does (`reissueUnrestricted` in `residency/candidateArmSession.ts`); and after a
+            Recover of a project's record whose steps hold a filter, whose query goes through the same
+            `reissueUnrestricted` (`handleRecovered` in `App.tsx`). A Colour by that reloads the features
+            keeps the camera where it stands, unless the map is still waiting to fit. An Apply or a card
+            change that no feature with a geometry matches leaves the camera where it stands. Not
+            covered: the baseline arm, which only a dev build can select, where a refused Apply's
+            re-issue does not reset the fit; and what the map fits to after a refused Apply whose
+            re-issue is refused too, which was not checked. */}
         <dt>Extent</dt>
         <dd>
-          not established at open — the canvas fits to features as they stream in (a
-          dataset-extent operation is not part of this build)
+          not established at open — the map fits itself to the first features that arrive after an open, and again after an Apply or a Clear; a
+          reopened project shows the view it was saved with, when that view applies (a dataset-extent operation is not part of this build)
         </dd>
 
         <dt>Schema</dt>

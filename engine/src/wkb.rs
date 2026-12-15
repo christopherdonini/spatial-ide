@@ -298,9 +298,10 @@ impl PointBuilder {
         }
         let (x, y) = (r.f64()?, r.f64()?);
         if x.is_nan() || y.is_nan() {
-            // WKB's empty-Point convention. It is refused, never drawn, dropped or skipped.
+            // A NaN in either coordinate (WKB writes an empty Point with NaN coordinates). It is
+            // refused, never drawn, dropped or skipped.
             return Err(EngineError::Wkb(
-                "[P6 placeholder] a Point with a NaN coordinate (WKB's empty Point) was met".into(),
+                "a Point with a NaN coordinate was met (WKB writes an empty Point with NaN coordinates)".into(),
             ));
         }
         if !r.is_exhausted() {
@@ -1067,8 +1068,7 @@ mod tests {
             (f64::from_bits(0x7FF8_0000_0000_0001), 0.0),
         ] {
             let d = point_refusal(&encode_point(x, y));
-            assert!(d.starts_with("[P6 placeholder] "), "{d}");
-            assert!(d.contains("NaN"), "{d}");
+            assert_eq!(d, "a Point with a NaN coordinate was met (WKB writes an empty Point with NaN coordinates)");
         }
     }
 
