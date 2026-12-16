@@ -1,0 +1,7 @@
+# The human's message: ADV-2026-12-15-11 approved
+
+*Filed by the custodian through a script from the message as it reached this session. It is not byte-copied from a user record or a queue record: that would mean opening the session's transcript, which ADV-2026-11-26-02 item 2 and the human's message at this session's start forbid, so it carries no receive time from one. It was received before 2026-12-16T08:41:02Z (date -u, the hold note, taken after it was read). It was read for a personal matter before filing (ADV-2026-11-26-07), and none was found. Its text is the copy the custodian saved by the Write tool when it was read (27 bytes, sha256 428ad541bd2f3b7207cf90f1be13689af0118a90ff295b4241aa2dee932a358e), with no final newline. The draft it approves is filed at `state/consults/2026-12-15-advisor-draft-adv-2026-12-15-11-for-the-humans-approval-ac10-wording-5-goes-in-as-typed-the-one-case-into-known-limitations.md`. The advisor's ruling ADV-2026-12-16-02 part A places it (`state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-02-wording-5-a-piece-of-its-own-after-pr-422-the-covering-value-fault-opens-now-its-probe-first.md`), and it holds from this commit.*
+
+---
+
+Approved ADV-2026-12-15-11.

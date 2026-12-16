@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ff710640be557efdc6d67575ab622e6db3e7166d834f78edc71a278931a02631`) at `2026-12-16T08:41:39.467Z`.
+Generated from `PLAN.yaml` (sha256 `05cb78a3b71977d15a18e4f69789360f906ba584624b1a139aa2e6c875e5eeaf`) at `2026-12-16T08:57:24.946Z`.
 
 ## 1. Next
 
@@ -166,6 +166,9 @@ Generated from `PLAN.yaml` (sha256 `ff710640be557efdc6d67575ab622e6db3e7166d834f
 - **e2e-launched-app-audit-log-under-the-fresh-store** — The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1) (phase `prototype`) — never queued until placed
 - **export-summary-during-a-run-names-the-next-extent** — During an export run, a moved map brings a new summary whose row-scope line names the next export's extent, not the running one's: whether the summary shown during a run says so or is held (S5 of the G-N1 draft; ADV-2026-12-14-01 item 1) (phase `prototype`) — never queued until placed
 - **source-watch-adapter-five-tests-hung-in-an-engine-run-on-the-laptop** — Investigation: five tests of engine/tests/source_watch_adapter.rs (a_forced_overflow_signals_coverage_lost, a_modification_time_touch_signals_change, deleting_the_source_signals_change, deleting_the_watched_directory_succeeds_and_signals, renaming_the_watched_directory_succeeds_and_signals_change) ran past 60 s and never finished in cargo test --locked -p spatial-engine on the laptop, at 25eea59e with an uncommitted cfg(test)-only change, until the run's 1500 s timeout (rc=124); the same binary passed 13 in 5.49 s in G-N2's build run that morning (phase `prototype`) — never queued until placed
+- **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
+- **known-limitations-covering-value-fault-on-release-v0-2** — KNOWN-LIMITATIONS on release/v0.2: one item for the covering-value fault, after the probe, extending what item 31 says for a row with a null geometry (ADV-2026-12-06-18 item 4; ADV-2026-12-16-02 item 4) (phase `prototype`) — never queued until placed
+- **strings-ac10-wording-5-the-attributes-line-on-main** — Strings piece AC10 wording 5: the status bar's line for attributes in the words the human typed, a piece of its own on main after PR 422, its accepted case in KNOWN-LIMITATIONS (ADV-2026-12-15-11 approved; ADV-2026-12-16-02 part A) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
