@@ -148,10 +148,11 @@ no performance claim at all (`docs/08_Testing.md`).*
 12. **A published bundle has to be served to be viewed, and the app does not serve it.** The bundle is
     static files loaded over HTTP from a served folder — the walkthrough's own route is
     `node scripts/serve-bundle.mjs "<destination>" <port>` from a checkout of
-    `renderer/bundle-viewer`. The installed application ships no server script and no command-line
-    tool of any kind; reading the publish audit log (`publish-bundle --audit-show`) likewise needs a
-    development checkout.
-    <!-- MANUAL-WALKTHROUGH.md M11 ("this step alone needs the dev tree, since the packaged app does not ship that server script"), M9 ("the packaged installer ships no `publish-bundle` CLI itself"); RELEASE-0.1.md Amendment 14 (what the installer packages) -->
+    `renderer/bundle-viewer`. The page to open is `viewer/index.html` under the served address; the
+    folder's own address holds no page, and that script answers `not found` there. The installed
+    application ships no server script and no command-line tool of any kind; reading the publish
+    audit log (`publish-bundle --audit-show`) likewise needs a development checkout.
+    <!-- MANUAL-WALKTHROUGH.md M11 ("this step alone needs the dev tree, since the packaged app does not ship that server script"), M9 ("the packaged installer ships no `publish-bundle` CLI itself"); RELEASE-0.1.md Amendment 14 (what the installer packages); ADV-2026-12-16-29 item 2 (the page to open: in `renderer/bundle-viewer/scripts/serve-bundle.mjs`, the handler passed to `createServer` adds the page name only to a path ending in a slash, "if (rel.endsWith('/')) rel += 'index.html';", and answers a path that holds no file with "res.writeHead(404).end('not found');") -->
 
 13. **A drag that never reports its release leaves the hover re-pick off until the next release.** If
     neither `pointerup` nor `pointercancel` is delivered after a drag — the window losing focus

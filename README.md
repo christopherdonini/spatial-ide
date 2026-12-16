@@ -24,8 +24,8 @@ Prototype hero slice, for Windows x64. In the installed application you can:
 - publish the whole file, or an area of the map, as a static interactive bundle, after a dialog in
   which you type the destination folder's name to confirm. The filter is not published: a bundle
   cannot record one. The bundle is a folder holding the data, a viewer page and a manifest; it opens
-  in a browser, with your style, once the folder is served over HTTP, and the application does not
-  serve it.
+  in a browser, with your style, once the folder is served over HTTP, at `viewer/index.html` under
+  the served address, and the application does not serve it.
 
 The operator ran each of these on the installed application. The verdicts, with those behind the
 Install and Local-first sections below, are in `governance/RELEASE-0.1.md`, Amendments 15, 16 and

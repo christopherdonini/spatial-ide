@@ -24,7 +24,7 @@
 //!   manifest.json      the contract. Canonical JSON. Byte-identical across two publishes
 //!   style.json         the canonical style document, hashed into the manifest
 //!   data/part-00000.arrows   … one self-contained Arrow IPC stream per partition
-//!   viewer/index.html, viewer/app.js
+//!   viewer/index.html, viewer/app.js, viewer/NOTICE.txt
 //!   build-info.json    wall-clock facts. NOT hash-listed, NOT verified, excluded from determinism
 //! ```
 //!
