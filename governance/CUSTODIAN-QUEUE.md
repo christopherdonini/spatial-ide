@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `2d70f90f57b9164136027461986b13546620b1b18fee93f73b42e9aa6916ae23`) at `2026-12-16T11:32:47.226Z`.
+Generated from `PLAN.yaml` (sha256 `6edd3a476c654ccbc66cc33d12b275966659d1dc6d5c19e1a4787b4d11bb6d20`) at `2026-12-16T11:48:22.919Z`.
 
 ## 1. Next
 
@@ -167,7 +167,6 @@ Generated from `PLAN.yaml` (sha256 `2d70f90f57b9164136027461986b13546620b1b18fee
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
 - **known-limitations-covering-value-fault-on-release-v0-2** — KNOWN-LIMITATIONS on release/v0.2: one item for the covering-value fault, after the probe, extending what item 31 says for a row with a null geometry (ADV-2026-12-06-18 item 4; ADV-2026-12-16-02 item 4) (phase `prototype`) — never queued until placed
 - **strings-ac10-wording-5-the-attributes-line-on-main** — Strings piece AC10 wording 5: the status bar's line for attributes in the words the human typed, a piece of its own on main after PR 422, its accepted case in KNOWN-LIMITATIONS (ADV-2026-12-15-11 approved; ADV-2026-12-16-02 part A) (phase `prototype`) — never queued until placed
-- **advisor-rulings-node-lines-since-2026-12-01-reader-table** — Read: one reader, reading only, settles the 61 lines of the custodian scan of the advisor rulings since 2026-12-01 against the plan, in one table with one of three answers per line, starting with the lines of items 2 and 3 (ADV-2026-12-16-06 item 1) (phase `prototype`) — never queued until placed
 - **e1-a-pan-after-a-paused-view-leaves-the-new-views-tiles-waiting** — S2 until shown otherwise, E-1: after a paused view, a pan whose new view fits leaves that view own tiles waiting for one more pan or zoom; first, one test at the seam that drives the product own order, written to fail if the read is right, the five-line form (ADV-2026-12-06-02 item 5; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-file-two-geo-keys-that-disagree** — A file that a reader opens with wrong values: two geo keys that disagree; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-file-duplicate-keys-inside-the-geo-json** — A file that a reader opens with wrong values: duplicate keys inside the geo JSON; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed

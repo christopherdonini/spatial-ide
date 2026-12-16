@@ -324,3 +324,9 @@ As G-ST's 1 to 12, with these differences:
 5. **The span check's record** (Amendment 1 item 13; the reviewer's finding 1; ADV-2026-12-12-33 item 5): `state/consults/2026-12-12-g-st-twin-the-span-check-for-release-v0-2-at-the-forms-commit-by-the-custodians-script.md`, on main at 2ea1438b7ea0fb57a1b9eb5b749f3a5123525f7e.
 6. **The mutations** (the architect's F2): 4 of 4 as the rows, in the reviewer's report, its section 9 (`state/consults/gates/2026-12-12-strings-g-st-twin-on-release-v0-2-build-reviewer.md`, gate-log row 1103).
 7. **The authority** (the architect's F4): Amendment 2 item 4.
+
+## Amendment 4 — 2026-12-16 — the custodian's, words only and with no gate, under ADV-2026-12-16-08 item 4 point 8: the line declared late
+
+*Appended with the custodian's records, as point 8 of the ruling's item 4 has it (`state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-08-the-v0-2-known-limitations-item-for-the-covering-fault-number-77-its-merge-waits-for-the-humans-word.md`). It changes no line above. The paragraph below is the advisor's text, byte-copied from the ruling's fenced block.*
+
+Declared late, under ADV-2026-12-16-08 item 4: the first clause of C-1, "Showing all features in view", is not covered over a view from which a damaged covering value has left rows out. The same line was appended to the status-line form for main under ADV-2026-12-16-03 item 8. The fault is the node covering-value-fault-rows-left-out-of-a-query-with-an-area.
