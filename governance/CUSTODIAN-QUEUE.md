@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `8cf1a7d67eb0dffe5e1bb59fdb671a17e78e90afeef173a6be5bdfdeb4ae6931`) at `2026-12-16T11:00:14.531Z`.
+Generated from `PLAN.yaml` (sha256 `7a86b365455396c3f70dbf1cf314b676b05aadf97101b02e17f5b8f2ef78e00b`) at `2026-12-16T11:14:48.531Z`.
 
 ## 1. Next
 
@@ -180,6 +180,32 @@ Generated from `PLAN.yaml` (sha256 `8cf1a7d67eb0dffe5e1bb59fdb671a17e78e90afeef1
 - **limit-file-bad-geometry-bytes-in-the-last-row-of-100000** — A file for limits: bad geometry bytes in the last row of 100,000, which DuckDB refuses and pyarrow reads; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **kernel-check-trims-the-answer-and-not-the-phrase** — The kernel check trims the answer and not the phrase, a fault that stands today on the typed path (ADV-2026-12-07-11 item 5; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **project-session-no-way-to-try-again-after-a-first-look-failed-before-any-batch** — S3: after a first look that failed before any batch, a session opened from a project has no way on screen to try again that keeps the project (ADV-2026-12-06-17 item 3, kept by ADV-2026-12-06-19 item 4; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **reset-line-newest-action-first** — the Reset line with the newest action first (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **replace-at-w2-what-it-does** — what Replace does at W2 (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **feature-tab-inspecting-and-selecting-at-w3** — the Feature tab's difference between inspecting and selecting at W3 (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **no-re-fit-at-ab4a** — no re-fit at AB4a (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **turning-the-card-off-at-ab6** — turning the card off at AB6 (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **ab7-beyond-moving-the-focus** — what AB7 does beyond moving the focus (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **console-noise-at-aa2** — the Console's noise at AA2 (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **status-line-number-the-sentence-and-its-count** — The status line's number is a finding: One proposed node with no slot, for the sentence and its count, full form (the human's own request or sighting, ADV-2026-12-06-01 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **ac1-a-readout-of-the-place-clicked** — AC1 (a readout of the place clicked, units, long text collapsed) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **ac2-the-two-markers-do-not-say-why-a-field-is-left-out** — AC2 (the two markers do not say why a field is left out; AC10's 3 and 4 are the human's words for them) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **ac4-the-colour-after-one-colour-and-a-stack-of-style-rules** — AC4 (the colour after One colour was not the one expected, and a stack of style rules that can be hidden or removed) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **ac8-what-a-cancel-stops-and-which-cancel-to-use** — AC8 (what a Cancel stops, and which Cancel to use) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **ac9-hover-fields-chosen-per-layer** — AC9 (hover fields chosen per layer) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **every-plan-issued-nearest-first** — Whether every plan should be issued nearest first is a proposed node with no slot (ADV-2026-12-06-02 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **c3-budget-check-on-a-batch-before-its-duplicates-are-dropped** — C-3, the budget check on a batch before its duplicates are dropped (ADV-2026-12-06-02 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **p2-t2-several-features-under-the-pointer-hover-and-click** — P2 and T2: One proposed node for both, product, with a consult first: the hover says that several features are under the pointer, and a click lets them inspect any of them, also where points share the same coordinates (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **t4-line-width-control-in-the-style-tab** — T4: a Line width control in the Style tab, per layer, shown on the map at once, apart from Outline width (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **over-budget-sentence-stays-up-through-a-fill** — The over-budget sentence that stays up through a fill after the view is back within the budget (ADV-2026-12-06-13 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **published-bundle-opened-at-its-root-shows-nothing** — a published bundle opened at its root shows nothing (ADV-2026-12-06-03 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **n1-recover-reply-lands-after-a-second-open-is-admitted** — N-1: a Recover reply that lands after a second open is admitted (ADV-2026-12-06-36 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **refusal-after-an-opened-reply-record-given-back-or-user-told** — after a refusal that follows an `opened` reply: after such a refusal the record is given back, or the user is told (ADV-2026-12-07-18 item 14; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **shared-client-and-trace-plumbing** — The node for the shared client and trace plumbing (ADV-2026-12-05-56 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **admission-suite-stops-its-app-before-removing-its-store** — the admission suite stops the app it launched before it removes that app's store, as `project.mjs` does (ADV-2026-12-10-26 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
