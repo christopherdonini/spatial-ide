@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `a9e40663ca2a1dac2b9c084f2adfc66119e26fed1cf142701bd3afc224cd9ab5`) at `2026-12-16T17:59:21.929Z`.
+Generated from `PLAN.yaml` (sha256 `b8cc677f3589e64d9cadc42b398ecb7807c3c7f983236a8b08e95be1e8b4e7bd`) at `2026-12-16T18:22:10.417Z`.
 
 ## 1. Next
 
@@ -207,6 +207,7 @@ Generated from `PLAN.yaml` (sha256 `a9e40663ca2a1dac2b9c084f2adfc66119e26fed1cf1
 - **admission-suite-stops-its-app-before-removing-its-store** — the admission suite stops the app it launched before it removes that app's store, as `project.mjs` does (ADV-2026-12-10-26 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles** — S2, E-1's fix: after a paused view, a pan whose new view fits issues that view's own tiles; a full form drafted by the architect by reading, all four gates; it depends on the seam test's merge (ADV-2026-12-16-15 item 3) (phase `prototype`) — never queued until placed
+- **c3-fix-the-budget-check-counts-what-a-batch-would-add** — S2, C-3's fix: the budget check counted on what a batch would add, not on what it carries; a full form drafted by the architect by reading, four gates; it depends on the seam test's node (ADV-2026-12-16-35 item 4) (phase `prototype`) — never queued until placed
 - **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
 
 ### Unscheduled

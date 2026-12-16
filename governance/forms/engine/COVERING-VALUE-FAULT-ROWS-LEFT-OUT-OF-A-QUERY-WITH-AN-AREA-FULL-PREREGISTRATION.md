@@ -640,3 +640,7 @@ There is one new item on main, numbered with the next free number at the build's
 ## Amendments
 
 None.
+
+### Record line 1 (2026-12-16, the custodian's, under ADV-2026-12-16-34 item 6)
+
+Row 3 of §3's table for P0 (the first look over E-MP, E-R3 or E-MPt): its words "streams row 0" were not met. In P0 (`state/consults/2026-12-16-covering-value-fault-p0-and-r0-tester-report.md`) the first look streamed no row on any of the five files E, E-P, E-MP, E-R3 and E-MPt; its refusal arrived with no batch. The tester read that as the row's outcome and went on; the advisor took it (ADV-2026-12-16-34 item 6). Not a stop, and not an amendment.
