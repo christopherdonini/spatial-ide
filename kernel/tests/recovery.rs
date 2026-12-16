@@ -1357,7 +1357,8 @@ fn a_second_start_list_offers_the_record_when_this_run_holds_the_projects_record
 /// 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1: the test FAILED at "not offered at the project's next reopen in this run"; K-C13's
 /// and K-C21's tests failed with it. Reverted after observing.
 #[test]
-fn a_projects_record_recovered_then_its_open_closed_is_not_offered_at_a_reopen_in_the_run_and_is_removed_at_a_normal_end() {
+fn a_projects_record_recovered_then_its_open_closed_is_not_offered_at_a_reopen_in_the_run_and_is_removed_at_a_normal_end(
+) {
     let s = site("n1-late-recover");
     let hex = saved(&s, 1, 2);
     let r = run(&s);
@@ -1389,8 +1390,5 @@ fn a_projects_record_recovered_then_its_open_closed_is_not_offered_at_a_reopen_i
         "not offered at the project's next reopen in this run"
     );
     r.recorder.end_session();
-    assert!(
-        !s.root.join(&hex).exists(),
-        "removed at a normal end"
-    );
+    assert!(!s.root.join(&hex).exists(), "removed at a normal end");
 }
