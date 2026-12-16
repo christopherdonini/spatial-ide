@@ -2270,6 +2270,8 @@ fn run_identity_scan(
     let mut stmt = conn
         .prepare(sql)
         .map_err(|e| EngineError::Query(format!("identity scan prepare: {e}")))?;
+    #[cfg(test)]
+    crate::cancel::test_support::run_scan_hook();
     let mut rows = stmt
         .query([])
         .map_err(|e| EngineError::Query(format!("identity scan: {e}")))?;
@@ -2417,9 +2419,9 @@ mod tests {
         );
     }
 
-    /// RECORDED MUTATION (observed at `2ccac3d1a8b3def9fa16c861d71623ab2ad1e200`):
-    /// `run_identity_scan` runs outside the guard. Observed outcome: this test fails by name at its
-    /// `saw_window` assertion ("the identity scan never ran inside the execute window").
+    /// RECORDED MUTATION M-1: `run_identity_scan` called outside the guard in `admit_identity`.
+    /// Predicted outcome: this test fails at its first assertion (`saw_window`, "the identity scan
+    /// never ran inside the execute window"), because the scan never ran inside the execute window.
     #[test]
     fn a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled() {
         let file = std::env::temp_dir().join(format!(
@@ -2437,48 +2439,19 @@ mod tests {
             Arc::new(Schema::new(vec![Field::new("id", DataType::UInt64, false)]));
 
         let cancel = CancelToken::new();
-        let done = Arc::new(AtomicBool::new(false));
-        let looker = {
-            let (token, done) = (cancel.clone(), Arc::clone(&done));
-            std::thread::spawn(move || {
-                let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
-                let mut looks: u64 = 0;
-                let mut previous: Option<std::time::Instant> = None;
-                let mut largest_gap = std::time::Duration::ZERO;
-                while !done.load(Ordering::SeqCst) && std::time::Instant::now() < deadline {
-                    let at = std::time::Instant::now();
-                    if let Some(before) = previous {
-                        largest_gap = largest_gap.max(at.duration_since(before));
-                    }
-                    previous = Some(at);
-                    looks += 1;
-                    if token.is_executing() {
-                        token.cancel();
-                        return (true, looks, largest_gap);
-                    }
-                    std::thread::sleep(std::time::Duration::from_millis(1));
-                }
-                (false, looks, largest_gap)
-            })
-        };
-        let admit_started = std::time::Instant::now();
+        // The hook runs on this thread, inside the scan, between its prepare and its query: it reads
+        // the window and cancels there, so nothing depends on a second thread looking in time.
+        let saw_window = Arc::new(AtomicBool::new(false));
+        crate::cancel::test_support::install_scan_hook({
+            let (token, saw_window) = (cancel.clone(), Arc::clone(&saw_window));
+            move || {
+                saw_window.store(token.is_executing(), Ordering::SeqCst);
+                token.cancel();
+            }
+        });
         let admitted = admit_identity(&conn, path, &schema, None, false, &cancel);
-        let admit_wall = admit_started.elapsed();
-        done.store(true, Ordering::SeqCst);
-        let (saw_window, looks, largest_gap) = looker.join().unwrap();
+        let saw_window = saw_window.load(Ordering::SeqCst);
         let _ = std::fs::remove_file(&file);
-
-        // Written to stderr directly, which the harness's output capture does not take.
-        {
-            use std::io::Write;
-            let line = format!(
-                "IDSCAN-MEASURE admitted={admitted:?} admit_ms={:.3} looks={looks} \
-                 largest_gap_ms={:.3} saw_window={saw_window}\n",
-                admit_wall.as_secs_f64() * 1000.0,
-                largest_gap.as_secs_f64() * 1000.0,
-            );
-            let _ = std::io::stderr().write_all(line.as_bytes());
-        }
 
         assert!(
             saw_window,
