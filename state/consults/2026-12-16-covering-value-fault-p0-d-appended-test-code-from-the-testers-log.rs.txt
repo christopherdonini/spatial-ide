@@ -1,0 +1,167 @@
+
+// ==== P0-D (appended; diagnosis only; asserts nothing, writes no file) =================================
+
+fn pd(file: &str, conn_name: &str, out: &str, s: impl AsRef<str>) {
+    println!("P0D|{file}|{conn_name}|{out}|{}", one_line(s.as_ref()));
+}
+
+fn pd_explain(conn: &duckdb::Connection, file: &str, cn: &str, label: &str, path: &Path, where_text: &str, area: Option<[f64; 4]>) {
+    let sql = format!("EXPLAIN {SELECT_FROM} WHERE {where_text}");
+    let ps = path.to_str().unwrap();
+    let mut stmt = match conn.prepare(&sql) {
+        Ok(s) => s,
+        Err(e) => {
+            pd(file, cn, "a", format!("{label} ERROR prepare: {e}"));
+            return;
+        }
+    };
+    let res = match area {
+        Some(a) => stmt.query(duckdb::params![ps, a[2], a[0], a[3], a[1]]),
+        None => stmt.query(duckdb::params![ps]),
+    };
+    let mut rows = match res {
+        Ok(r) => r,
+        Err(e) => {
+            pd(file, cn, "a", format!("{label} ERROR query: {e}"));
+            return;
+        }
+    };
+    let mut n = 0usize;
+    loop {
+        match rows.next() {
+            Ok(Some(r)) => {
+                n += 1;
+                let k = r.get::<_, Option<String>>(0);
+                let v = r.get::<_, Option<String>>(1);
+                pd(file, cn, "a", format!("{label} row {n} key={k:?} value=<<{}>>", match &v { Ok(Some(s)) => s.clone(), other => format!("{other:?}") }));
+            }
+            Ok(None) => break,
+            Err(e) => {
+                pd(file, cn, "a", format!("{label} ERROR next: {e}"));
+                break;
+            }
+        }
+    }
+    pd(file, cn, "a", format!("{label} END rows={n}"));
+}
+
+fn pd_footers(conn: &duckdb::Connection, file: &str, cn: &str, path: &Path) {
+    let sql = "SELECT CAST(row_group_id AS VARCHAR), path_in_schema, stats_min, stats_max, stats_min_value, stats_max_value, CAST(stats_null_count AS VARCHAR) FROM parquet_metadata(?)";
+    let ps = path.to_str().unwrap();
+    let mut stmt = match conn.prepare(sql) {
+        Ok(s) => s,
+        Err(e) => {
+            pd(file, cn, "b", format!("ERROR prepare: {e}"));
+            return;
+        }
+    };
+    let mut rows = match stmt.query(duckdb::params![ps]) {
+        Ok(r) => r,
+        Err(e) => {
+            pd(file, cn, "b", format!("ERROR query: {e}"));
+            return;
+        }
+    };
+    let members = ["bbox.xmin", "bbox.xmax", "bbox.ymin", "bbox.ymax"];
+    let mut seen = [0usize; 4];
+    let mut n = 0usize;
+    loop {
+        match rows.next() {
+            Ok(Some(r)) => {
+                n += 1;
+                let g = |i: usize| match r.get::<_, Option<String>>(i) {
+                    Ok(Some(s)) => format!("<{s}>"),
+                    Ok(None) => "NULL".to_string(),
+                    Err(e) => format!("ERR({e})"),
+                };
+                let pis = match r.get::<_, Option<String>>(1) {
+                    Ok(Some(s)) => s,
+                    _ => String::new(),
+                };
+                let mut mark = "-";
+                for (i, m) in members.iter().enumerate() {
+                    if pis == *m {
+                        seen[i] += 1;
+                        mark = m;
+                    }
+                }
+                pd(file, cn, "b", format!(
+                    "row {n} BOXMEMBER={mark} row_group_id={} path_in_schema={} stats_min={} stats_max={} stats_min_value={} stats_max_value={} stats_null_count={}",
+                    g(0), g(1), g(2), g(3), g(4), g(5), g(6)
+                ));
+            }
+            Ok(None) => break,
+            Err(e) => {
+                pd(file, cn, "b", format!("ERROR next: {e}"));
+                break;
+            }
+        }
+    }
+    pd(file, cn, "b", format!(
+        "END rows={n} box-rows-seen xmin={} xmax={} ymin={} ymax={}{}",
+        seen[0], seen[1], seen[2], seen[3],
+        if seen.iter().any(|x| *x == 0) { " BOX-MEMBER-WITH-NO-ROW" } else { "" }
+    ));
+}
+
+fn pd_results(conn: &duckdb::Connection, file: &str, cn: &str, path: &Path, a: [f64; 4]) {
+    let t = run_text(conn, path, &today_text(), Some(a));
+    let m = run_text(conn, path, &term_text(), Some(a));
+    let k = run_text(conn, path, &keep_text(), None);
+    pd(file, cn, "c", format!(
+        "area={} today={} term={} keep-alone={}",
+        area_text(Some(a)), fmt_res(&t), fmt_res(&m), fmt_res(&k)
+    ));
+}
+
+fn pd_plans(conn: &duckdb::Connection, file: &str, cn: &str, path: &Path, a: [f64; 4]) {
+    pd_explain(conn, file, cn, "today", path, &today_text(), Some(a));
+    pd_explain(conn, file, cn, "term", path, &term_text(), Some(a));
+    pd_explain(conn, file, cn, "keep-alone", path, &keep_text(), None);
+}
+
+fn pd_file(file: &str, name: &str, a: [f64; 4]) {
+    let path = fpath(name);
+    pd(file, "-", "-", format!("START path={} area={}", path.display(), area_text(Some(a))));
+    match configured_connection() {
+        Ok(conn) => {
+            pd_plans(&conn, file, "step-on", &path, a);
+            pd_footers(&conn, file, "step-on", &path);
+            pd_results(&conn, file, "step-on", &path, a);
+        }
+        Err(e) => pd(file, "step-on", "-", format!("ERROR configured_connection: {e}")),
+    }
+    match configured_connection() {
+        Ok(conn) => {
+            match conn.execute_batch("SET disabled_optimizers = 'statistics_propagation'") {
+                Ok(()) => {
+                    pd(file, "step-off", "set", "SET disabled_optimizers = 'statistics_propagation' OK");
+                    pd_plans(&conn, file, "step-off", &path, a);
+                    pd_results(&conn, file, "step-off", &path, a);
+                }
+                Err(e) => {
+                    pd(file, "step-off", "set", format!("ERROR SET: {e}"));
+                    pd(file, "step-off", "a", "ERROR: not run, the SET failed");
+                    pd(file, "step-off", "c", "ERROR: not run, the SET failed");
+                }
+            }
+        }
+        Err(e) => pd(file, "step-off", "-", format!("ERROR configured_connection: {e}")),
+    }
+    println!("P0D|DONE file={file}");
+}
+
+#[test]
+fn p0d_e() {
+    pd_file("E", "p0-file-e-polygon-declared.parquet", [2599500.0, 1199500.0, 2600800.0, 1200800.0]);
+}
+
+#[test]
+fn p0d_e_p() {
+    pd_file("E-P", "p0-file-e-p-point-declared.parquet", [2599650.0, 1199650.0, 2600650.0, 1200650.0]);
+}
+
+#[test]
+fn p0d_n() {
+    pd_file("N", "file-n-nan-member.parquet", [2599500.0, 1199500.0, 2601800.0, 1200800.0]);
+}
