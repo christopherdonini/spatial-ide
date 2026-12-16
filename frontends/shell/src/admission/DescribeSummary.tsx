@@ -56,9 +56,10 @@ export default function DescribeSummary({ describe }: { describe: DescribeRespon
             Colour by change that reloads the features while the status bar says attributes were not
             held, whose reload goes through the same `reissueUnrestricted` (the Colour by effect in
             `App.tsx`). An Apply or a card change that no feature with a geometry matches leaves the
-            camera where it stands. Not covered: the baseline arm, which only a dev build can select,
-            where neither a refused Apply's re-issue nor a Colour by's reload resets the fit; and what
-            the map fits to after a refused Apply whose re-issue is refused too, which was not checked. */}
+            camera where it stands. Not covered: the baseline arm, which only a dev build or a measure
+            build can select, where neither a refused Apply's re-issue nor a Colour by's reload resets
+            the fit; and what the map fits to after a refused Apply whose re-issue is refused too, which
+            was not checked. */}
         <dt>Extent</dt>
         <dd>
           not established at open — the map fits itself to the first features that arrive after an open, and again after an Apply or a Clear; a
