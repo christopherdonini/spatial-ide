@@ -121,3 +121,148 @@ D3 with the naming words removed: common prefix chars 3102 common suffix chars 8
 REPORT PATH: state/consults/gates/2026-12-16-strings-ac10-wording-5-the-attributes-line-on-main-changed-spans-read-reviewer.md
 
 No call was refused.
+
+---
+
+## Appended 2026-12-16T17:01:02Z: the reviewer's line on the committed bytes at 4a4be2f0 (ADV-2026-12-16-20 item 3, by the route of ADV-2026-12-16-13 item 4), its report byte for byte
+
+COMMITTED BYTES AT 4a4be2f0: signed; FILES 2, as named; D1 equal; D2 equal; D3 equal; NOTHING ELSE CHANGED yes
+
+Reviewed: cut/strings-ac10-wording-5-the-attributes-line-on-main @ 4a4be2f0819dd47efccd7e81849d69218d046884 (checkout D:/wt/w5main). The records were read at main 6e6b8923cd06d5a8e0abd76df7ae579050cff517.
+
+## Commands, exit codes, output verbatim
+
+**C1.** `git -C D:/wt/w5main rev-parse HEAD; git -C D:/wt/w5main rev-parse HEAD~1; git -C D:/wt/w5main diff --numstat 9feffcc3 4a4be2f0`. Each was followed by an exit echo.
+```
+4a4be2f0819dd47efccd7e81849d69218d046884
+exit=0
+9feffcc3d391b14e6c70d4434d5a15f8b3b27095
+exit=0
+2	2	KNOWN-LIMITATIONS.md
+1	1	frontends/shell/src/App.tsx
+exit=0
+```
+
+**C2.** `git -C D:/wt/w5main status --porcelain; git -C D:/wt/w5main diff 9feffcc3 4a4be2f0 -- frontends/shell/src/App.tsx`
+- Status printed nothing, exit 0.
+- The diff exited 0. It shows one hunk in the doc comment over `ATTRIBUTES_NOT_HELD_TEXT`. In the first sentence, the removed line ends with the Old text below and the added line ends with the New text below. No other line changed.
+
+**C3.** `git -C D:/wt/w5main show 4a4be2f0:<form>` and `git -C D:/wt/w5main show 6e6b8923:<form>`, each piped to a `node -e` that prints the lines from `### Amendments` on. Both exited 0.
+- At 4a4be2f0 (the branch), the form holds Amendment 1 only.
+- At 6e6b8923 (main), it holds Amendments 1, 2 and 3.
+- The checks below read the form at 6e6b8923, as the brief says.
+
+**C4 (D1).** A `node -e` script that runs `git -C D:/wt/w5main show` through child_process.
+- It takes the form at 6e6b8923, cut between `#### Amendment 2` and `#### Amendment 3`.
+- In the first line there that names `ATTRIBUTES_NOT_HELD_TEXT`, it takes the first backticked span after `Old: ` and the first after `New: `.
+- It counts both spans in App.tsx at both commits, replaces Old with New in the 9feffcc3 file, and compares the result with the 4a4be2f0 file.
+
+Exit 0. Output, verbatim:
+```
+form@6e6b8923 bytes 33465 sha256 bd22a5ba1c68486b5715f491d54454b80bc4c9f3cf4f703affff57e4cf9e6c26
+Amendment 2 at 19369 Amendment 3 at 26534
+Amendment 2 lines naming ATTRIBUTES_NOT_HELD_TEXT: 2
+Old: "and it does not say whether any feature on the map has lost its values." 71 4e3dd9e3451fa90f04ff69ef2c1720cfba16a1ca3938e22d3dbd2ee259ef6359
+New: "and it can show when no feature on the map has lost its values." 63 c823ef32f198bb69fe058a20b9e90e392b6a4720296f2113982c23f2ffdcf27c
+App@9feffcc3 Old count 1 New count 0
+App@4a4be2f0 Old count 0 New count 1
+App@9feffcc3 bytes 185939 4bc8b07e482521d7e34e29354783136b3984a98f0d4180c7c0061126ec0c2adc
+App@9feffcc3 with Old->New bytes 185931 a38f82fe6381f8e6e2f45c3b6f774c6252dbd096de4e37958255b3e517c76aad
+App@4a4be2f0 bytes 185931 a38f82fe6381f8e6e2f45c3b6f774c6252dbd096de4e37958255b3e517c76aad
+replaced equals 4a4be2f0 byte for byte: true
+```
+- Amendment 2 has two lines that name the symbol: the D1 bullet comes first, and the second is the D3 fence body.
+- The spans were taken from the D1 bullet.
+
+**C5 (D2 and D3).** A `node -e` script, run the same way.
+- It cuts every fence of four backticks from the form at 6e6b8923. Each body runs from the line after the opening fence to the line before the closing fence, joined by newlines.
+- It picks S, E, N2 and N3 by sha256 and counts them in KNOWN-LIMITATIONS.md at both commits.
+- It replaces S with N2 and E with N3 in the 9feffcc3 file and compares the result with the 4a4be2f0 file.
+- It reports the lines holding N2 and ending with N3.
+
+Exit 0. Output, verbatim:
+```
+four-backtick fences (pairs): 13 unclosed: false
+fence 0 open line 15 close line 17 bytes 133 sha256 181898034bcc20a20913d5f09ae7437799b3897d8578e33f9d84d434b9d12c9f
+fence 1 open line 21 close line 23 bytes 165 sha256 a98b0f0789a2002f45305a71c1b0fd3286002c1e726e5064c961f679b27a06d5
+fence 2 open line 27 close line 29 bytes 161 sha256 110d85339229eb001d6b6e1e62d4bd543fb8f1812412b523bb249d37605c0f33
+fence 3 open line 33 close line 35 bytes 143 sha256 b068eea7353e28018fe3d7e2f90aae0ebd4a191fa7bfa7372816805094053031
+fence 4 open line 41 close line 43 bytes 420 sha256 00ced8e868011946226dee5d6b443ab0238273512f2f6a156c897a77cc36de8e
+fence 5 open line 47 close line 49 bytes 1638 sha256 2cdd9ef3a769ab3e4e3d63e9eeeb0146e0bf633b30d898de4ac9119e0e5d635b
+fence 6 open line 53 close line 55 bytes 2059 sha256 d1c64b353511513803c39f8c4a5e65e76dc809d58f22deec88a3cd478244f700
+fence 7 open line 61 close line 63 bytes 459 sha256 79f41542250863cd43d8fdc25237dc0ef740a1942576f4d80698831944683caf
+fence 8 open line 67 close line 69 bytes 2735 sha256 a6a68504b4a0d25261ec0d6f7d58e5b5f11db2164028d788f721798c25990b73
+fence 9 open line 106 close line 108 bytes 684 sha256 2664dd58ef25d0fa17a635813760d94f085bee124e4f05b4d5fcb1df606cbdc0
+fence 10 open line 112 close line 114 bytes 3340 sha256 6e1e723fbe2eb8fc047f843dfad0a49cce877a9e918964fa6731dcccbba7d12b
+fence 11 open line 126 close line 128 bytes 740 sha256 8b8af83d01eaabfa4754e4de5bbb3f02a0a34e1372c53d8b36b2565d4be6a9dc
+fence 12 open line 132 close line 134 bytes 3709 sha256 64d1d5e31229c6903f538a8e9fb3207eb7d54307c64480b9d6748e1921800053
+S matches 1 fence(s) at open line 41
+E matches 1 fence(s) at open line 67
+N2 matches 1 fence(s) at open line 126
+N3 matches 1 fence(s) at open line 132
+KL@9feffcc3 count S 1  KL@4a4be2f0 count S 0
+KL@9feffcc3 count E 1  KL@4a4be2f0 count E 0
+KL@9feffcc3 count N2 0  KL@4a4be2f0 count N2 1
+KL@9feffcc3 count N3 0  KL@4a4be2f0 count N3 1
+KL@9feffcc3 bytes 327462 9d32c9cb059e33b6befb51ec1ebfad48dffaf4993354f0be60c44b600fbd399e
+KL@9feffcc3 S->N2,E->N3 bytes 328756 109fecd5bb2ad0580658e0f01d7bb123305b548ab6483b54ba82db1271932e07
+KL@4a4be2f0 bytes 328756 109fecd5bb2ad0580658e0f01d7bb123305b548ab6483b54ba82db1271932e07
+replaced equals 4a4be2f0 byte for byte: true
+lines of KL@4a4be2f0 holding N2: 1
+  line 478 bytes without newline 2379 sha256 56c5d0deb67ddc946167089186e0508c0c78922460d1638fb15e75c122ed9409 | Amendment 3 figures: 2379, 56c5d0deb67ddc946167089186e0508c0c78922460d1638fb15e75c122ed9409 | equal: true
+lines of KL@4a4be2f0 ending with N3: 1 line 479 bytes 12233 sha256 f289669ded98edc84dd8aab73de06081d03772b8cc549b21aa30f8610d322cde
+lines containing N3 anywhere: 1
+```
+
+**C6.** `git -C D:/wt/w5main show 6e6b8923:state/consults/gates/2026-12-16-strings-ac10-wording-5-the-attributes-line-on-main-changed-spans-read-reviewer.md`, exit 128. Output, verbatim:
+```
+fatal: path 'state/consults/gates/2026-12-16-strings-ac10-wording-5-the-attributes-line-on-main-changed-spans-read-reviewer.md' does not exist in '6e6b8923'
+```
+
+**C7.** `git -C D:/wt/w5main show 6e6b8923:state/consults/gates/2026-12-16-strings-ac10-wording-5-the-attributes-line-on-main-narrow-read-reviewer.md`, exit 0. It printed the whole narrow-read record. Its first line, verbatim:
+`NARROW READ AT 9feffcc3: not signed; third sentence 4 of 5; second sentence's clause signed; comment's new sentences 6 of 7; D1 signed; figures equal`
+
+**C8.** A `node -e` script, run the same way. It hashes the fences of the ADV-2026-12-16-20 ruling file at 6e6b8923 and prints the lines that name the route, D1 or signing. Exit 0. The figures, verbatim:
+```
+ruling bytes 8326 sha256 707bc094a0d26c6b52d0f8411db2c0fb4004e217c5343a40a302207523ac2ab3
+fence 0 lines 9 - 11 bytes 740 sha256 8b8af83d01eaabfa4754e4de5bbb3f02a0a34e1372c53d8b36b2565d4be6a9dc
+fence 1 lines 19 - 21 bytes 3709 sha256 64d1d5e31229c6903f538a8e9fb3207eb7d54307c64480b9d6748e1921800053
+```
+Item 3 of the ruling ends with the words "D1 goes in as signed." (verbatim, from that output).
+
+## Item 4
+
+**D1.** The committed New is the text the narrow read signed.
+- Source: the narrow read record, state/consults/gates/2026-12-16-strings-ac10-wording-5-the-attributes-line-on-main-narrow-read-reviewer.md at 6e6b8923.
+- Its section "Check 5: D1's New clause" is marked **Signed** for "and it can show when no feature on the map has lost its values." (verbatim).
+- Its first line says "D1 signed" (verbatim).
+- The route, in Amendment 3 of the form and in ADV-2026-12-16-20 item 3, says D1 goes in as signed. C4 shows that the committed span is byte-equal to Amendment 2's New, and that this New is the only change in App.tsx.
+
+**N2 and N3.** As committed, they are byte-equal to the D2 and D3 fences of Amendment 3 of the form at 6e6b8923, at 740 and 3709 bytes (C5). They are also byte-equal to fences 0 and 1 of the ADV-2026-12-16-20 ruling file at 6e6b8923 (C8). Those are the texts whose changed spans the changed-spans read reads, by the route of Amendment 3 and of ruling item 3.
+
+I cannot name the changed-spans read's own record as the source for that read's signature. It is not in 6e6b8923 (C6), and the brief forbids opening the main checkout, where the session's git snapshot shows it staged but not committed. So the link "these are the texts I signed in the changed-spans read" rests on:
+- the route of Amendment 3 and of ADV-2026-12-16-20 item 3;
+- the brief's statement that the changed-spans read signed.
+
+It does not rest on a byte check against that record. The byte identity of the committed texts with the texts that read had in front of it is proven (C5 and C8).
+
+## Notes
+
+1. The form on the branch at 4a4be2f0 still holds Amendment 1 only. Amendments 2 and 3 are on main (C3). The commit touches no form, as the brief expects.
+2. The changed-spans read record is not committed at 6e6b8923 (C6), so item 4's link to that read is by route and brief, not by record. The custodian appends this report to that record, so the gap closes once it is committed.
+
+## Files read
+
+- Through git show at 6e6b8923:
+  - governance/forms/frontends/AC10-WORDING-5-THE-ATTRIBUTES-LINE-ON-MAIN-PREREGISTRATION.md (the amendments printed; all of its fences hashed)
+  - state/consults/gates/2026-12-16-strings-ac10-wording-5-the-attributes-line-on-main-narrow-read-reviewer.md (whole)
+  - state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-20-wording-5-n1-is-right-the-third-sentences-end-and-the-comments-end-change-the-changed-spans-read-again.md (fences hashed; the lines naming the route, D1 or signing printed)
+  - state/consults/gates/2026-12-16-strings-ac10-wording-5-the-attributes-line-on-main-changed-spans-read-reviewer.md (attempted; it does not exist there)
+- Through git show at 4a4be2f0: the form (from `### Amendments` on), frontends/shell/src/App.tsx and KNOWN-LIMITATIONS.md.
+- Through git show at 9feffcc3: frontends/shell/src/App.tsx and KNOWN-LIMITATIONS.md.
+- Through Grep: D:/wt/w5main/governance/forms/frontends/AC10-WORDING-5-THE-ATTRIBUTES-LINE-ON-MAIN-PREREGISTRATION.md (the working tree, which is 4a4be2f0).
+- Through Glob: D:/wt/w5main/state/consults/gates/2026-12-16-strings-ac10-wording-5-* (no files found).
+
+REPORT PATH: state/consults/gates/2026-12-16-strings-ac10-wording-5-the-attributes-line-on-main-changed-spans-read-reviewer.md
+
+No call was refused.
