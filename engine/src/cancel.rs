@@ -337,7 +337,7 @@ impl CancelToken {
     /// `a_cancel_inside_the_producers_execute_window_ends_the_stream_cancelled`
     /// (`engine/tests/cancel_execute_window.rs`);
     /// `a_cancellable_open_read_runs_inside_the_execute_window` (`dataset.rs`); and, through
-    /// `test_support::cancel_when_executing`,
+    /// `test_support::install_scan_hook`'s closure,
     /// `a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled`
     /// (`dataset.rs`) and `a_cancel_inside_the_index_scans_execute_window_ends_the_build_cancelled`
     /// (`index.rs`) — because whether `stream::produce`, `cancellable`, the identity scan and the
@@ -415,29 +415,28 @@ impl CancelToken {
 /// Test support for the sites that run a statement inside the execute window (cfg(test) only).
 #[cfg(test)]
 pub(crate) mod test_support {
-    use super::*;
+    use std::cell::RefCell;
 
-    /// Bounds only how long a failing test runs; never reported as a latency.
-    const TEST_LIVENESS_DEADLINE: Duration = Duration::from_secs(60);
+    thread_local! {
+        /// The one hook this thread holds, if a test installed one. Thread-local, so tests that run
+        /// side by side on other threads never see each other's hook.
+        static SCAN_HOOK: RefCell<Option<Box<dyn FnOnce()>>> = const { RefCell::new(None) };
+    }
 
-    /// Spins on `token.is_executing()` and cancels the token the moment it is true. Returns whether
-    /// it saw the window; gives up when `done` is set or the deadline passes. Times nothing.
-    pub(crate) fn cancel_when_executing(
-        token: &CancelToken,
-        done: &Arc<AtomicBool>,
-    ) -> std::thread::JoinHandle<bool> {
-        let (token, done) = (token.clone(), Arc::clone(done));
-        std::thread::spawn(move || {
-            let deadline = std::time::Instant::now() + TEST_LIVENESS_DEADLINE;
-            while !done.load(Ordering::SeqCst) && std::time::Instant::now() < deadline {
-                if token.is_executing() {
-                    token.cancel();
-                    return true;
-                }
-                std::thread::sleep(Duration::from_millis(1));
-            }
-            false
-        })
+    /// Installs `hook` as this thread's hook, in place of any it held. A scan that runs on this
+    /// thread takes it out and calls it once, between its `prepare` and its query
+    /// ([`run_scan_hook`]).
+    pub(crate) fn install_scan_hook(hook: impl FnOnce() + 'static) {
+        SCAN_HOOK.with(|slot| *slot.borrow_mut() = Some(Box::new(hook)));
+    }
+
+    /// Takes this thread's hook out of its slot and calls it once; nothing when the slot is empty.
+    /// The slot is not borrowed while the hook runs.
+    pub(crate) fn run_scan_hook() {
+        let hook = SCAN_HOOK.with(|slot| slot.borrow_mut().take());
+        if let Some(hook) = hook {
+            hook();
+        }
     }
 }
 

@@ -462,6 +462,8 @@ impl SpatialIndex {
         let mut stmt = conn
             .prepare(sql)
             .map_err(|e| EngineError::Query(format!("index build prepare: {e}")))?;
+        #[cfg(test)]
+        crate::cancel::test_support::run_scan_hook();
         let arrow = stmt
             .query_arrow([])
             .map_err(|e| EngineError::Query(format!("index build: {e}")))?;
@@ -909,12 +911,13 @@ mod tests {
         let _ = std::fs::remove_file(&p);
     }
 
-    /// RECORDED MUTATION (observed at `2ccac3d1a8b3def9fa16c861d71623ab2ad1e200`): `Self::scan`
-    /// runs outside the guard. Observed outcome: this test fails by name at its `saw_window`
-    /// assertion ("the index scan never ran inside the execute window").
+    /// RECORDED MUTATION M-2 (observed at `fe486c64b5ab2daa5e2226ad11374ce57f1b6031`, three runs):
+    /// `Self::scan` called outside the guard in the index build. Observed outcome: this test fails
+    /// at its first assertion (`saw_window`) each time, with "the index scan never ran inside the
+    /// execute window: Some(Cancelled)", because the scan never ran inside the execute window.
     #[test]
     fn a_cancel_inside_the_index_scans_execute_window_ends_the_build_cancelled() {
-        use crate::cancel::test_support::cancel_when_executing;
+        use crate::cancel::test_support::install_scan_hook;
         use crate::geoparquet::{CoveringBbox, FieldPath};
         use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -940,8 +943,16 @@ mod tests {
         };
 
         let cancel = CancelToken::new();
-        let done = Arc::new(AtomicBool::new(false));
-        let canceller = cancel_when_executing(&cancel, &done);
+        // The hook runs on this thread, inside the scan, between its prepare and its query_arrow: it
+        // reads the window and cancels there, so nothing depends on a second thread looking in time.
+        let saw_window = Arc::new(AtomicBool::new(false));
+        install_scan_hook({
+            let (token, saw_window) = (cancel.clone(), Arc::clone(&saw_window));
+            move || {
+                saw_window.store(token.is_executing(), Ordering::SeqCst);
+                token.cancel();
+            }
+        });
         let built = SpatialIndex::build_observed(
             &conn,
             path,
@@ -952,13 +963,13 @@ mod tests {
             &cancel,
             None,
         );
-        done.store(true, Ordering::SeqCst);
-        let saw_window = canceller.join().unwrap();
+        let saw_window = saw_window.load(Ordering::SeqCst);
         let _ = std::fs::remove_file(&file);
 
         assert!(
             saw_window,
-            "the index scan never ran inside the execute window"
+            "the index scan never ran inside the execute window: {:?}",
+            built.as_ref().err()
         );
         assert!(
             matches!(built, Err(EngineError::Cancelled)),

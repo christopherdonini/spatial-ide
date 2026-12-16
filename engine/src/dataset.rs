@@ -2270,6 +2270,8 @@ fn run_identity_scan(
     let mut stmt = conn
         .prepare(sql)
         .map_err(|e| EngineError::Query(format!("identity scan prepare: {e}")))?;
+    #[cfg(test)]
+    crate::cancel::test_support::run_scan_hook();
     let mut rows = stmt
         .query([])
         .map_err(|e| EngineError::Query(format!("identity scan: {e}")))?;
@@ -2401,7 +2403,6 @@ pub(crate) fn lease_for_stream(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::cancel::test_support::cancel_when_executing;
     use std::sync::atomic::AtomicBool;
 
     /// RECORDED MUTATION (observed at `2ccac3d1a8b3def9fa16c861d71623ab2ad1e200`): `cancellable`
@@ -2418,9 +2419,11 @@ mod tests {
         );
     }
 
-    /// RECORDED MUTATION (observed at `2ccac3d1a8b3def9fa16c861d71623ab2ad1e200`):
-    /// `run_identity_scan` runs outside the guard. Observed outcome: this test fails by name at its
-    /// `saw_window` assertion ("the identity scan never ran inside the execute window").
+    /// RECORDED MUTATION M-1 (observed at `fe486c64b5ab2daa5e2226ad11374ce57f1b6031`, three runs):
+    /// `run_identity_scan` called outside the guard in `admit_identity`. Observed outcome: this
+    /// test fails at its first assertion (`saw_window`) each time, with "the identity scan never
+    /// ran inside the execute window: Err(Cancelled)", because the scan never ran inside the
+    /// execute window.
     #[test]
     fn a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled() {
         let file = std::env::temp_dir().join(format!(
@@ -2438,16 +2441,23 @@ mod tests {
             Arc::new(Schema::new(vec![Field::new("id", DataType::UInt64, false)]));
 
         let cancel = CancelToken::new();
-        let done = Arc::new(AtomicBool::new(false));
-        let canceller = cancel_when_executing(&cancel, &done);
+        // The hook runs on this thread, inside the scan, between its prepare and its query: it reads
+        // the window and cancels there, so nothing depends on a second thread looking in time.
+        let saw_window = Arc::new(AtomicBool::new(false));
+        crate::cancel::test_support::install_scan_hook({
+            let (token, saw_window) = (cancel.clone(), Arc::clone(&saw_window));
+            move || {
+                saw_window.store(token.is_executing(), Ordering::SeqCst);
+                token.cancel();
+            }
+        });
         let admitted = admit_identity(&conn, path, &schema, None, false, &cancel);
-        done.store(true, Ordering::SeqCst);
-        let saw_window = canceller.join().unwrap();
+        let saw_window = saw_window.load(Ordering::SeqCst);
         let _ = std::fs::remove_file(&file);
 
         assert!(
             saw_window,
-            "the identity scan never ran inside the execute window"
+            "the identity scan never ran inside the execute window: {admitted:?}"
         );
         assert!(
             matches!(admitted, Err(EngineError::Cancelled)),
