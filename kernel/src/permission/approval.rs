@@ -36,9 +36,11 @@
 //!   here and would not be if approval were doing scope's work. A stale hardcoded `--approve` in a
 //!   script that outlived an `--out` change is caught by the grant, not by this.
 //!
-//! Comparison is byte-exact after trimming ASCII whitespace. **No case folding, no separator
-//! smoothing, no path normalization** — every normalization inside a confirmation comparison is a
-//! place "close enough" creeps in.
+//! Comparison is byte-exact after the answer alone is trimmed of white space at both edges
+//! (`str::trim`, Unicode White_Space); the phrase is not trimmed, so a phrase that begins or ends
+//! with white space matches no answer and is refused. **No case folding, no separator smoothing,
+//! no path normalization** — every normalization inside a confirmation comparison is a place
+//! "close enough" creeps in.
 //!
 //! ## There is no timeout, and none is claimed
 //!
