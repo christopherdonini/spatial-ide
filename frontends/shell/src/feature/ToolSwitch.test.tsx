@@ -67,8 +67,8 @@ describe("ToolSwitch", () => {
   it("states in one line what a click does in each tool, and each button points at its own line", () => {
     mount("navigate");
     const hints = buttons(".tool-switch-button").map((button) => container.querySelector(`#${button.getAttribute("aria-describedby")}`)?.textContent);
-    expect(hints[0]).toContain("Navigate (N): a click inspects the feature.");
-    expect(hints[1]).toContain("Select (S): a click changes the selection, by the mode.");
+    expect(hints[0]).toBe("Navigate (N): a click on a feature inspects it, unless a feature is pinned.");
+    expect(hints[1]).toBe("Select (S): a click on a feature applies the mode to the selection.");
     expect(container.querySelectorAll(".tool-switch-hint")).toHaveLength(2);
   });
 
