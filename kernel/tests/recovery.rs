@@ -1346,3 +1346,51 @@ fn a_second_start_list_offers_the_record_when_this_run_holds_the_projects_record
         "a second start's list offers it: the project's record this run holds is no twin"
     );
 }
+
+/// **N-1, line 4's kernel part.** This test records what the kernel does today with a project's
+/// record that a Recover applied to an open and whose open is then closed: the record is not
+/// offered at the project's next reopen in this run, and a normal end removes it, which is the
+/// loss. It asserts present behaviour and carries no expected-failure mark; the fix's form
+/// decides what becomes of the record (ADV-2026-12-16-28 item 4) and reads this test again.
+/// Mutation: the `Record` not pushed to the recorder's state in `StepRecorder::push`. Expected
+/// failure: this test, at "not offered at the project's next reopen in this run". OBSERVED AT
+/// 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1: the test FAILED at "not offered at the project's next reopen in this run"; K-C13's
+/// and K-C21's tests failed with it. Reverted after observing.
+#[test]
+fn a_projects_record_recovered_then_its_open_closed_is_not_offered_at_a_reopen_in_the_run_and_is_removed_at_a_normal_end() {
+    let s = site("n1-late-recover");
+    let hex = saved(&s, 1, 2);
+    let r = run(&s);
+    let p = r.reopened(&s.folder);
+    assert_eq!(
+        listed(&r.list(Some(&p))),
+        [hex.as_str()],
+        "the project's record is offered at its open"
+    );
+    let reply = r.recover(&hex, Some(&p)).expect("recovered");
+    assert_eq!(
+        (
+            reply.dataset.as_str() == p.as_str(),
+            reply.opened.is_none(),
+            !reply.steps.is_empty()
+        ),
+        (true, true, true),
+        "the reply the page applies: the open's handle, nothing opened, the kept steps"
+    );
+    r.host
+        .close_dataset(spatial_skp::v0::CloseDatasetRequest {
+            skp: SKP_VERSION.to_string(),
+            dataset: p.clone(),
+        })
+        .expect("closed");
+    let again = r.reopened(&s.folder);
+    assert!(
+        r.list(Some(&again)).records.is_empty(),
+        "not offered at the project's next reopen in this run"
+    );
+    r.recorder.end_session();
+    assert!(
+        !s.root.join(&hex).exists(),
+        "removed at a normal end"
+    );
+}
