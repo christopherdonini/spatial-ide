@@ -644,3 +644,53 @@ None.
 ### Record line 1 (2026-12-16, the custodian's, under ADV-2026-12-16-34 item 6)
 
 Row 3 of §3's table for P0 (the first look over E-MP, E-R3 or E-MPt): its words "streams row 0" were not met. In P0 (`state/consults/2026-12-16-covering-value-fault-p0-and-r0-tester-report.md`) the first look streamed no row on any of the five files E, E-P, E-MP, E-R3 and E-MPt; its refusal arrived with no batch. The tester read that as the row's outcome and went on; the advisor took it (ADV-2026-12-16-34 item 6). Not a stop, and not an amendment.
+
+### Amendment 1 (draft, lead-data; ADV-2026-12-16-34 item 4; in force only after the advisor's ruling and the architect's gate)
+
+1. One diagnostic run, P0-D, by a tester.
+   - The test: new test functions appended to the untracked test D:/wt/covp0/engine/tests/covering_value_p0.rs. The bytes the P0 report hashed stay the file's unchanged prefix: the tester shows by script that the prefix, at the P0 report's byte length, hashes to the sha256 the P0 report records for the test. No P0 test is changed, and the run selects the new functions by name only.
+   - The files: P0-3's files N, E and E-P, as already written under D:/wt-data/covp0-1216/files, opened read-only. No file is written, rewritten or regenerated.
+   - One area per file, each taken from a printed P0-3 line:
+     - N: q2 [2599500, 1199500, 2601800, 1200800] (today returned [0, 1]);
+     - E: q2 [2599500, 1199500, 2600800, 1200800] (term returned [0, 2]);
+     - E-P: q2 [2599650, 1199650, 2600650, 1200650] (term returned [0, 2]).
+   - For each file, on a connection from engine::fixture::configured_connection, with the statistics step on:
+     (a) the plan: EXPLAIN of today and of the term at the file's area, and of keep-alone with no area. Each is prepared with P0-3's text and with run_text's binds, and printed whole.
+     (b) the footer statistics: every row of SELECT row_group_id, path_in_schema, stats_min, stats_max, stats_min_value, stats_max_value, stats_null_count FROM parquet_metadata(?) for the paths of bbox.xmin, bbox.xmax, bbox.ymin and bbox.ymax, printed whole.
+     (c) the results of the three texts, as P0-3 printed them, on this build.
+   - For each file, on a second, fresh connection from configured_connection: SET disabled_optimizers = 'statistics_propagation', then (a) and (c) again. The setting name is DisabledOptimizersSetting::Name in DuckDB's settings.hpp; the value is from the optimizer-type table in src/common/enums/optimizer_type.cpp.
+   - The setting is for diagnosis only. DuckDB describes it as a debug setting. It is not for the product, any engine path or any other test without the advisor. It is global to its database, and configured_connection opens its own in-memory database, so the setting reaches that connection only.
+
+2. What each output shows, under the advisor's account and under H-2.
+   - N, footers (b):
+     - account: xmin min = max = 2600000; xmax 2600300 to 2601300; ymin 1200000; ymax 1200300; null count 0; no NaN as a minimum or maximum.
+     - H-2: makes no prediction. A NaN minimum or maximum, or an unset one, refutes the account for N.
+   - N, plans on (a):
+     - account: today has no bbox filter on the scan; the term has no FILTER operator; keep-alone is an empty result with no scan.
+     - H-2: today and keep-alone are evaluated by filters; the term pushes no scan filter.
+   - N, results with the step off (c):
+     - account: today [0], term [0, 1], keep-alone [1].
+     - H-2: unchanged from on: [0, 1], [0, 1], [].
+   - E, footers (b): account: each member's min = max = row 0's value; null count 1. H-2: no prediction.
+   - E, plans on (a): account: today keeps its scan filter; the term's today branch shows the ConstantOrNull form (display name not read); keep-alone keeps a FILTER. H-2: the term pushes no scan filter.
+   - E, results with the step off (c): account: [0], [0], []. H-2: [0], [0, 2], [].
+   - E-P, footers (b): account: xmin and xmax 2600150, ymin and ymax 1200150; null count 1. H-2: no prediction.
+   - E-P, plans and results: as E. Account, step off: [0], [0], []. H-2: [0], [0, 2], [].
+   - Results with the step off that match neither line refute both accounts. The report then goes to the advisor, and no further run is made.
+
+3. Bound.
+   - One build and one run, each inside the shared hold in the form of the P0 report's m-01-hold.txt and m-02-hold.txt, each with a timeout no longer than §6's P0-B bound (build) and P0-R bound (run).
+   - Writes go only to new names under D:/wt-data/covp0-1216; no existing file is overwritten. The build uses the target folder P0's build used.
+   - No file of item 7 is removed or changed, except the append to the test that item 1 states.
+   - The first failure or refusal stops the run, and the report quotes it whole.
+
+4. The three empty-part files join P0-3's file list at its next run, not at P0-D:
+   - E-MP: p0-file-e-mp-multipolygon-declared.parquet
+   - E-R3: p0-file-e-r3-polygon-declared.parquet
+   - E-MPt: p0-file-e-mpt-point-declared.parquet
+
+*Appended as written by the custodian, 2026-12-16, under ADV-2026-12-16-37 item 4 (`state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-37-covering-reading-taken-a-and-b-yes-amendment-1-as-written-part-2-to-the-record-the-term-drafted-now.md`): lines 96 to 138 of `state/consults/2026-12-16-covering-value-fault-p0-printed-lines-lead-data-reading.md` at 76a1b892e38020db8257d402a0f8b6c8cfea7d91, between its Part 3 fences, byte-copied by script (4478 bytes, sha256 5f51c6ba8dc643a4a826308ec0f24bed4849774e3d7a094e0d5261a62afa5190). The advisor answered both of the draft's blocking questions yes: (a) the appended test functions with the hashed bytes as the file's unchanged prefix (item 2); (b) the build writes the target folder P0's build used (item 3). The architect's gate on this amendment alone comes next, then the tester (item 4).*
+
+### Record line 2 (2026-12-16, the custodian's, under ADV-2026-12-16-37 item 5)
+
+The covering node's account of what a user can meet on main is Part 2 of lead-data's reading (`state/consults/2026-12-16-covering-value-fault-p0-printed-lines-lead-data-reading.md`, its section "Part 2. Main today", lines 71 to 91 at 76a1b892e38020db8257d402a0f8b6c8cfea7d91; 2304 bytes, sha256 15ef4a14492bf0dfa0dc4be69b61ed7474c0877c26e4441cef708ec64705c18b). In the advisor's words, verbatim from ADV-2026-12-16-37 item 5: "a feature whose box holds NaN is drawn when the view takes in about the whole layer and is left out on zooming in, and a feature with a sound box is not affected". The grade stays S2. Not read by that reading: how infinities and the sign of zero are written into the footers; and the leaf-column covering, which is shown by source only. The KNOWN-LIMITATIONS words for main are the advisor's and wait for P0's end.
