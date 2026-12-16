@@ -911,9 +911,10 @@ mod tests {
         let _ = std::fs::remove_file(&p);
     }
 
-    /// RECORDED MUTATION M-2: `Self::scan` called outside the guard in the index build.
-    /// Predicted outcome: this test fails at its first assertion (`saw_window`, "the index scan
-    /// never ran inside the execute window"), because the scan never ran inside the execute window.
+    /// RECORDED MUTATION M-2 (observed at `fe486c64b5ab2daa5e2226ad11374ce57f1b6031`, three runs):
+    /// `Self::scan` called outside the guard in the index build. Observed outcome: this test fails
+    /// at its first assertion (`saw_window`) each time, with "the index scan never ran inside the
+    /// execute window: Some(Cancelled)", because the scan never ran inside the execute window.
     #[test]
     fn a_cancel_inside_the_index_scans_execute_window_ends_the_build_cancelled() {
         use crate::cancel::test_support::install_scan_hook;

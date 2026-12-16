@@ -2419,9 +2419,11 @@ mod tests {
         );
     }
 
-    /// RECORDED MUTATION M-1: `run_identity_scan` called outside the guard in `admit_identity`.
-    /// Predicted outcome: this test fails at its first assertion (`saw_window`, "the identity scan
-    /// never ran inside the execute window"), because the scan never ran inside the execute window.
+    /// RECORDED MUTATION M-1 (observed at `fe486c64b5ab2daa5e2226ad11374ce57f1b6031`, three runs):
+    /// `run_identity_scan` called outside the guard in `admit_identity`. Observed outcome: this
+    /// test fails at its first assertion (`saw_window`) each time, with "the identity scan never
+    /// ran inside the execute window: Err(Cancelled)", because the scan never ran inside the
+    /// execute window.
     #[test]
     fn a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled() {
         let file = std::env::temp_dir().join(format!(
