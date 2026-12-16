@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `89210d16b636744652e980afa883e40cdfd1facb76c5fe229055a2f9efcde37e`) at `2026-12-16T15:55:33.537Z`.
+Generated from `PLAN.yaml` (sha256 `4ee764681c20b464e764a7868e95e478449dfc0a3a69a455eac39b3c3ef402e3`) at `2026-12-16T16:36:56.636Z`.
 
 ## 1. Next
 
@@ -198,8 +198,9 @@ Generated from `PLAN.yaml` (sha256 `89210d16b636744652e980afa883e40cdfd1facb76c5
 - **t4-line-width-control-in-the-style-tab** — T4: a Line width control in the Style tab, per layer, shown on the map at once, apart from Outline width (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **over-budget-sentence-stays-up-through-a-fill** — The over-budget sentence that stays up through a fill after the view is back within the budget (ADV-2026-12-06-13 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
-- **published-bundle-opened-at-its-root-shows-nothing** — a published bundle opened at its root shows nothing (ADV-2026-12-06-03 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **published-bundle-opened-at-its-root-shows-nothing** — Bundle words: the README and KNOWN-LIMITATIONS item 12 name the page to open, viewer/index.html under the served address, and the layout block of the kernel bundle module names viewer/NOTICE.txt (ADV-2026-12-16-29 item 4; first filed as a published bundle opened at its root shows nothing, ADV-2026-12-06-03 item 5 and ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **published-bundle-page-opened-from-the-file-system** — Lead, S3, after the tag: a published bundle's page opened from the file system in the browser the walkthrough uses, and what shows (ADV-2026-12-16-29 items 6 and 7) (phase `prototype`) — never queued until placed
 - **n1-recover-reply-lands-after-a-second-open-is-admitted** — N-1: a Recover reply that lands after a second open is admitted (ADV-2026-12-06-36 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **refusal-after-an-opened-reply-record-given-back-or-user-told** — after a refusal that follows an `opened` reply: after such a refusal the record is given back, or the user is told (ADV-2026-12-07-18 item 14; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **shared-client-and-trace-plumbing** — The node for the shared client and trace plumbing (ADV-2026-12-05-56 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
