@@ -648,3 +648,34 @@ describe("trimBatchToVertexBudget: the filter (milestone 4 PR C, section 2.4 (c)
     expect(trimmed.filter).toBe(filter);
   });
 });
+
+describe("C-3: the budget check on a batch of rows the map already holds", () => {
+  // RECORDED EXPECTED FAILURE (the C-3 form's F1 to F3): `ingestTileBatch` counts `batch.totalVertices` for every row of the batch as decoded, duplicates included, so rows the map already holds push the projected total past the cap; the plan then lets a tile go, the trim cuts rows that `addBatch` would only drop as duplicates, and the tile is marked partial.
+  // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1, run without the mark: FAILED, AssertionError: no tile is let go while the distinct data fits: expected [ '9:9' ] to deeply equal []
+  // The fix piece removes the mark.
+  // RECORDED MUTATION: in `ingestTileBatch`, `const projected = tileSet.totalResidentVertices + batch.totalVertices;` becomes `const projected = tileSet.totalResidentVertices;`.
+  // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1: the marked test FAILED, Error: Expect test to fail. Reverted after observing.
+  it("C-3: a batch of rows the map already holds, while the distinct data fits, lets no tile go, trims no row, marks no tile partial and is not over budget", { fails: true }, () => {
+    const tileSet = new TileResidentSet();
+    ingestTileBatch(baseParams({ tileSet, tileKey: INITIAL_TILE_KEY, batch: batch("sh_first", 0, [1, 2, 3, 4, 5], 100), maxResidentVertices: 900 }));
+    ingestTileBatch(baseParams({ tileSet, tileKey: "9:9", batch: batch("sh_far", 0, [5], 100), maxResidentVertices: 900 }));
+    expect(tileSet.totalResidentVertices, "the first look holds every row: 500 distinct vertices").toBe(500);
+    expect(tileSet.isTileResident("9:9"), "the out-of-view tile is resident").toBe(true);
+    const result = ingestTileBatch(
+      baseParams({
+        tileSet,
+        tileKey: "0:0",
+        batch: batch("sh_cover", 0, [1, 2, 3, 4, 5], 100),
+        maxResidentVertices: 900,
+        viewportTileKeys: new Set(["0:0", INITIAL_TILE_KEY]),
+      })
+    );
+    expect(result.rowsAdmitted, "every row of the batch is one the map already holds").toBe(0);
+    expect(result.evictedTileKeys, "no tile is let go while the distinct data fits").toEqual([]);
+    expect(result.duplicatesDropped, "no row of the batch is trimmed before the dedupe").toBe(5);
+    expect(tileSet.isTilePartial("0:0"), "the covering tile is not marked partial").toBe(false);
+    expect(result.overBudget, "the batch is not over budget while the distinct data fits").toBe(false);
+    expect(tileSet.isTileResident("9:9"), "the out-of-view tile stays resident").toBe(true);
+    expect(tileSet.totalResidentVertices, "the distinct data is unchanged").toBe(500);
+  });
+});
