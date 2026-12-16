@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9d16ce518b9236cbef652ed5b3b7d1eff7111412b39836d7c8242928c65d1acc`) at `2026-12-16T17:43:32.123Z`.
+Generated from `PLAN.yaml` (sha256 `a9e40663ca2a1dac2b9c084f2adfc66119e26fed1cf142701bd3afc224cd9ab5`) at `2026-12-16T17:59:21.929Z`.
 
 ## 1. Next
 
@@ -166,7 +166,7 @@ Generated from `PLAN.yaml` (sha256 `9d16ce518b9236cbef652ed5b3b7d1eff7111412b398
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
 - **known-limitations-covering-value-fault-on-release-v0-2** — KNOWN-LIMITATIONS on release/v0.2: one item for the covering-value fault, after the probe, extending what item 31 says for a row with a null geometry (ADV-2026-12-06-18 item 4; ADV-2026-12-16-02 item 4) (phase `prototype`) — never queued until placed
-- **strings-ac10-wording-5-the-attributes-line-on-main** — Strings piece AC10 wording 5: the status bar's line for attributes in the words the human typed, a piece of its own on main after PR 422, its accepted case in KNOWN-LIMITATIONS (ADV-2026-12-15-11 approved; ADV-2026-12-16-02 part A) (phase `prototype`) — never queued until placed
+- **strings-ac10-wording-5-twin-on-release-v0-2** — Strings piece AC10 wording 5's twin against release/v0.2: the attributes line and its KNOWN-LIMITATIONS words as they apply on that branch, in the texts of ADV-2026-12-16-20 (ADV-2026-12-16-02 part A item 1) (phase `prototype`) — never queued until placed
 - **e1-a-pan-after-a-paused-view-leaves-the-new-views-tiles-waiting** — S2 until shown otherwise, E-1: after a paused view, a pan whose new view fits leaves that view own tiles waiting for one more pan or zoom; first, one test at the seam that drives the product own order, written to fail if the read is right, the five-line form (ADV-2026-12-06-02 item 5; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-at-the-open-group-probe** — The wrong-values group's probe: lead-data's form run as written by a tester, its report and the test file as run filed byte for byte; the seven nodes graded by the advisor's ruling on what it prints (phase `prototype`) — never queued until placed
 - **wrong-values-file-two-geo-keys-that-disagree** — A file that a reader opens with wrong values: two geo keys that disagree; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
