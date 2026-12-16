@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `13b6837bd3806fd3ab6d91c6c77d13e51834a5d63d02af8071032cdef9def62a`) at `2026-12-16T20:29:17.196Z`.
+Generated from `PLAN.yaml` (sha256 `9da677c208341b2464ee8609a2a0129e7a1a8eb5892bf231ffbcb8a12332e9ea`) at `2026-12-16T20:48:30.395Z`.
 
 ## 1. Next
 
@@ -93,6 +93,7 @@ Generated from `PLAN.yaml` (sha256 `13b6837bd3806fd3ab6d91c6c77d13e51834a5d63d02
 - **mp-prime-e2e-covered-fixture** — E2E: MP-1's step MP' opens F-1, which has no covering, so it is predicted to meet the no-covering refusal; a step on F-1c, its covered twin (phase `prototype`) — never queued until placed
 - **corpus-natural-earth-line-files** — Natural Earth vector lines, public domain, generated into the compatibility corpus by a project generator, carrying a real-world MultiLineString (8a's OPEN-1 (B)) (phase `prototype`) — never queued until placed
 - **lines-class-budget-measurement** — Measure docs/08's Lines class (1M features / 10M vertices) on the data path that feeds the working canvas; the canvas's own half is the node lines-class-canvas-measurement (phase `prototype`) — never queued until placed
+- **lines-second-fixture-of-the-contour-like-class** — Proposed, no slot: whether a second lines fixture follows, of the contour-like class, since the lines form's fixture is of the road-like class at about ten vertices per line and contour-like data is not measured (ADV-2026-12-06-05 item 5) (phase `prototype`) — never queued until placed
 - **engine-open-neighbour-reads-unbound-to-cancel** — At a dataset open, read_kv_metadata and probe_schema's two statements are not bound to the open's cancel token (phase `prototype`) — never queued until placed
 - **stale-lines-outside-the-four-files** — Same-class stale lines outside the docs-lane piece's four files: residencyStatus.test.ts's titles and comments calling ruled strings drafts, residencyArm.test.ts's App-cannot-be-rendered comment, WorkingCanvas.test.ts's no-mount line, and engine/src/identity.rs's two stale line cites into session_identity.rs (phase `prototype`) — never queued until placed
 - **filter-identity-alias-ambiguous-guidance-line-and-note** — A guidance line in the app for skp.filter_identity_alias_ambiguous, in the human's wording at P6, and a KNOWN-LIMITATIONS note: a declared identity beside the file's own id column refuses the first filter on id, and the message does not say what to do (phase `prototype`) — never queued until placed
