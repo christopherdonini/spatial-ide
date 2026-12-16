@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `7c0fbf4a1c50d78f94720cdcc0d750c4654b393241f298daa74fb7366b6a20d3`) at `2026-12-16T21:04:31.379Z`.
+Generated from `PLAN.yaml` (sha256 `3261a794db10ad1dd1fb821484653710f647ef6e2f3383e1859ea4075c54831c`) at `2026-12-16T21:27:08.623Z`.
 
 ## 1. Next
 
@@ -102,6 +102,7 @@ Generated from `PLAN.yaml` (sha256 `7c0fbf4a1c50d78f94720cdcc0d750c4654b393241f2
 - **dataset-stream-doc-producer-runs-ahead** — engine/src/stream.rs: Dataset::stream's doc says it returns once the statement is prepared and produces the first batch on the first next_into; the producer thread prepares and runs ahead to the queue bound (phase `prototype`) — never queued until placed
 - **shell-native-menus-macos** — Native application menus on macOS, built from the action registry (milestone 3's OPEN-6, deferred) (phase `prototype`) — never queued until placed
 - **shell-real-app-run-macos-linux** — Run the real app once on macOS and once on Linux after migration milestone 1 merges, and record what it finds (phase `prototype`) — never queued until placed
+- **v3-splitter-drag-uncovered-area-does-not-fill** — Proposed, lead, S3 until shown otherwise, no slot: V3 of block (vi), a splitter drag whose uncovered area does not fill with no pan or zoom, which KNOWN-LIMITATIONS item 39 does not say by the sitting's steps (ADV-2026-12-07-06; ADV-2026-12-16-45 item 2) (phase `prototype`) — never queued until placed
 - **verify-quotes-dotted-paths** — verify-quotes: the hash-reference path grammar cannot begin with a dot, so a pinned cite into .github/ can never be checked (phase `prototype`) — never queued until placed
 - **publish-dev-hook-attempt-from-effect** — The export panel's publishExecute dev hook reads the current attempt from a passive effect, so an execute sent as soon as the prepare answers can return unknown-attempt with no host call (the e2e export steps under load) (phase `prototype`) — never queued until placed
 - **lod-tiers-geographic-crs** — LOD tiers for a geographic CRS -- its own preregistered gate, owed by the LOD form's amendment (phase `prototype`) — never queued until placed
@@ -179,7 +180,6 @@ Generated from `PLAN.yaml` (sha256 `7c0fbf4a1c50d78f94720cdcc0d750c4654b393241f2
 - **limit-file-a-188-kb-file-that-unpacks-to-4-gb** — A file for limits: a 188 KB file that unpacks to 4 GB; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **limit-file-a-100-gb-sparse-file** — A file for limits: a 100 GB sparse file; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **limit-file-bad-geometry-bytes-in-the-last-row-of-100000** — A file for limits: bad geometry bytes in the last row of 100,000, which DuckDB refuses and pyarrow reads; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
-- **kernel-check-trims-the-answer-and-not-the-phrase** — The kernel check trims the answer and not the phrase, a fault that stands today on the typed path (ADV-2026-12-07-11 item 5; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **kernel-approval-module-doc-quotations-of-docs-09-and-the-third-producer** — Lead, S3, words only: the kernel approval module doc, its two shortened quotations of docs/09, its section on producers naming two of three, and its link to a private item (ADV-2026-12-16-40) (phase `prototype`) — never queued until placed
 - **project-session-no-way-to-try-again-after-a-first-look-failed-before-any-batch** — S3: after a first look that failed before any batch, a session opened from a project has no way on screen to try again that keeps the project (ADV-2026-12-06-17 item 3, kept by ADV-2026-12-06-19 item 4; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **reset-line-newest-action-first** — the Reset line with the newest action first (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
