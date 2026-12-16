@@ -86,3 +86,12 @@ Rule (00): checked at main 0b252d1a by `git diff --name-only origin/main...<bran
 ### Amendments
 
 *(Opens empty; append-only.)*
+
+#### Amendment 1 — 2026-12-16 — the custodian's, before any code; words only
+
+The Change line asks for one commit, and the Tests+mutation line asks that M-1 be observed at the head and recorded in the RECORDED MUTATION comment with the commit observed. Both are kept this way:
+
+- **The first commit** makes the whole change. Its RECORDED MUTATION comment, in the shape the file's other tests use, names M-1 and its predicted failure, with no commit id.
+- **M-1 is observed** at that commit, as the Tests+mutation line says.
+- **A second commit** on the same branch changes the words of that comment only: it gives the first commit's id in full, the assertion and the error as observed, each byte-copied from the run's log.
+- The ceiling and the checks read `origin/main...HEAD`, both commits together. Nothing else of the form changes.
