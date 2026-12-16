@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `610fd2dca08a6def65e885402a3c3cf91ed794abd9abcfea5bb668730b3b7ea7`) at `2026-12-16T10:24:51.274Z`.
+Generated from `PLAN.yaml` (sha256 `faa20815b7fbb13295f1e91c80581fbc5b66bd15159295d88a8cac9bbfa75b1b`) at `2026-12-16T10:39:31.390Z`.
 
 ## 1. Next
 
@@ -167,6 +167,19 @@ Generated from `PLAN.yaml` (sha256 `610fd2dca08a6def65e885402a3c3cf91ed794abd9ab
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
 - **known-limitations-covering-value-fault-on-release-v0-2** — KNOWN-LIMITATIONS on release/v0.2: one item for the covering-value fault, after the probe, extending what item 31 says for a row with a null geometry (ADV-2026-12-06-18 item 4; ADV-2026-12-16-02 item 4) (phase `prototype`) — never queued until placed
 - **strings-ac10-wording-5-the-attributes-line-on-main** — Strings piece AC10 wording 5: the status bar's line for attributes in the words the human typed, a piece of its own on main after PR 422, its accepted case in KNOWN-LIMITATIONS (ADV-2026-12-15-11 approved; ADV-2026-12-16-02 part A) (phase `prototype`) — never queued until placed
+- **advisor-rulings-node-lines-since-2026-12-01-reader-table** — Read: one reader, reading only, settles the 61 lines of the custodian scan of the advisor rulings since 2026-12-01 against the plan, in one table with one of three answers per line, starting with the lines of items 2 and 3 (ADV-2026-12-16-06 item 1) (phase `prototype`) — never queued until placed
+- **e1-a-pan-after-a-paused-view-leaves-the-new-views-tiles-waiting** — S2 until shown otherwise, E-1: after a paused view, a pan whose new view fits leaves that view own tiles waiting for one more pan or zoom; first, one test at the seam that drives the product own order, written to fail if the read is right, the five-line form (ADV-2026-12-06-02 item 5; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **wrong-values-file-two-geo-keys-that-disagree** — A file that a reader opens with wrong values: two geo keys that disagree; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **wrong-values-file-duplicate-keys-inside-the-geo-json** — A file that a reader opens with wrong values: duplicate keys inside the geo JSON; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **wrong-values-file-two-columns-both-named-name** — A file that a reader opens with wrong values: two columns both named name, which DuckDB renames to name_1 and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **wrong-values-file-a-data-page-with-a-wrong-checksum** — A file that a reader opens with wrong values: a data page with a wrong checksum, which both readers accept by default; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **limit-file-256-mib-of-key-value-metadata** — A file for limits: 256 MiB of key-value metadata, which DuckDB opens and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **limit-file-2148000000-rows-in-a-99-mb-file** — A file for limits: 2,148,000,000 rows in a 99 MB file; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **limit-file-a-188-kb-file-that-unpacks-to-4-gb** — A file for limits: a 188 KB file that unpacks to 4 GB; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **limit-file-a-100-gb-sparse-file** — A file for limits: a 100 GB sparse file; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **limit-file-bad-geometry-bytes-in-the-last-row-of-100000** — A file for limits: bad geometry bytes in the last row of 100,000, which DuckDB refuses and pyarrow reads; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **kernel-check-trims-the-answer-and-not-the-phrase** — The kernel check trims the answer and not the phrase, a fault that stands today on the typed path (ADV-2026-12-07-11 item 5; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **project-session-no-way-to-try-again-after-a-first-look-failed-before-any-batch** — S3: after a first look that failed before any batch, a session opened from a project has no way on screen to try again that keeps the project (ADV-2026-12-06-17 item 3, kept by ADV-2026-12-06-19 item 4; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
