@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ff1dce561ff3f1c7fbddb961580a69136d8b323b66cbdcfc39049aaf185efaec`) at `2026-12-16T13:27:31.209Z`.
+Generated from `PLAN.yaml` (sha256 `404defa2188794e5b910a8a1b88f7b8ed0fc7144a42373ca0a244735c7c7c3c0`) at `2026-12-16T13:57:04.354Z`.
 
 ## 1. Next
 
@@ -192,7 +192,7 @@ Generated from `PLAN.yaml` (sha256 `ff1dce561ff3f1c7fbddb961580a69136d8b323b66cb
 - **ac8-what-a-cancel-stops-and-which-cancel-to-use** — AC8 (what a Cancel stops, and which Cancel to use) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **ac9-hover-fields-chosen-per-layer** — AC9 (hover fields chosen per layer) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **every-plan-issued-nearest-first** — Whether every plan should be issued nearest first is a proposed node with no slot (ADV-2026-12-06-02 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
-- **c3-budget-check-on-a-batch-before-its-duplicates-are-dropped** — C-3, the budget check on a batch before its duplicates are dropped (ADV-2026-12-06-02 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **c3-budget-check-on-a-batch-before-its-duplicates-are-dropped** — S2 by reading, C-3, the budget check on a batch before its duplicates are dropped (ADV-2026-12-06-02 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **p2-t2-several-features-under-the-pointer-hover-and-click** — P2 and T2: One proposed node for both, product, with a consult first: the hover says that several features are under the pointer, and a click lets them inspect any of them, also where points share the same coordinates (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **t4-line-width-control-in-the-style-tab** — T4: a Line width control in the Style tab, per layer, shown on the map at once, apart from Outline width (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
@@ -204,6 +204,8 @@ Generated from `PLAN.yaml` (sha256 `ff1dce561ff3f1c7fbddb961580a69136d8b323b66cb
 - **shared-client-and-trace-plumbing** — The node for the shared client and trace plumbing (ADV-2026-12-05-56 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **admission-suite-stops-its-app-before-removing-its-store** — the admission suite stops the app it launched before it removes that app's store, as `project.mjs` does (ADV-2026-12-10-26 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles** — S2, E-1's fix: after a paused view, a pan whose new view fits issues that view's own tiles; a full form drafted by the architect by reading, all four gates; it depends on the seam test's merge (ADV-2026-12-16-15 item 3) (phase `prototype`) — never queued until placed
+- **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
