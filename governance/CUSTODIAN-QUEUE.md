@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6edd3a476c654ccbc66cc33d12b275966659d1dc6d5c19e1a4787b4d11bb6d20`) at `2026-12-16T11:48:22.919Z`.
+Generated from `PLAN.yaml` (sha256 `332252db82a7b8cd10b9dcc2689222b92e1eccb727acbee604722d63af2dfcd9`) at `2026-12-16T12:24:59.365Z`.
 
 ## 1. Next
 
@@ -186,7 +186,6 @@ Generated from `PLAN.yaml` (sha256 `6edd3a476c654ccbc66cc33d12b275966659d1dc6d5c
 - **turning-the-card-off-at-ab6** — turning the card off at AB6 (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **ab7-beyond-moving-the-focus** — what AB7 does beyond moving the focus (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **console-noise-at-aa2** — the Console's noise at AA2 (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
-- **status-line-number-the-sentence-and-its-count** — The status line's number is a finding: One proposed node with no slot, for the sentence and its count, full form (the human's own request or sighting, ADV-2026-12-06-01 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **ac1-a-readout-of-the-place-clicked** — AC1 (a readout of the place clicked, units, long text collapsed) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **ac2-the-two-markers-do-not-say-why-a-field-is-left-out** — AC2 (the two markers do not say why a field is left out; AC10's 3 and 4 are the human's words for them) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **ac4-the-colour-after-one-colour-and-a-stack-of-style-rules** — AC4 (the colour after One colour was not the one expected, and a stack of style rules that can be hidden or removed) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
