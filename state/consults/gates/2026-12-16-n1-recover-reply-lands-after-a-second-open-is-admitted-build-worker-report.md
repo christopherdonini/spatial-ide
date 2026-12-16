@@ -65,3 +65,46 @@ Hold scripts and logs are in D:/wt-data/n1seam-build-1216/w (w-01 to w-16, m-01 
 REPORT PATH: state/consults/gates/2026-12-16-n1-recover-reply-lands-after-a-second-open-is-admitted-build-worker-report.md
 
 No call was refused.
+
+## Continuation under ADV-2026-12-16-36 (a fresh worker)
+N-1 SEAM TESTS: PUBLISHED a7c98ef47691361b3dd8bea0eb1c36406e321b23; layout commit over 1851cd0c6b9c6973293b9995e4a9ca84fb35db67; +99/-0 over 2 files against the base (the diff against the base shows 46 added lines in kernel/tests/recovery.rs, from 48 before the layout commit); fmt exit 0; recovery tests exit 0; cites exit 0; mutation names exit 0; test claims exit 0
+(Correction of the line above: the totals are +97/-0, that is 51 + 46. "+99" was a slip.)
+
+Step 1 (w-17-state.log): HEAD 1851cd0c...; branch cut/n1-recover-reply-lands-after-a-second-open-is-admitted; porcelain empty; numstat against base 51/0 App.recover.test.tsx and 48/0 kernel/tests/recovery.rs; ls-remote empty. df: D: 193669 MB, C: 87152 MB.
+
+Step 2: `PREFIX timeout 300 rustfmt --edition 2021 --color never kernel/tests/recovery.rs`, exit 0, w-18-rustfmt.log, 20:24:30 to 20:24:34 UTC.
+
+Step 3 (w-19-check.log, script w-19-check.mjs):
+- name-only: kernel/tests/recovery.rs alone.
+- The new test's range in HEAD is lines 1349-1396 of kernel/tests/recovery.rs, from the one added hunk.
+- Layout hunks, verbatim:
+  - `@@ -1360 +1360,2 @@` replaces the one-line `fn a_projects_record_recovered_then_..._removed_at_a_normal_end() {` with that name followed by `(` and then `) {` on the next line.
+  - `@@ -1392,4 +1393 @@` replaces the four-line `assert!(` ... `"removed at a normal end"` ... `);` with `    assert!(!s.root.join(&hex).exists(), "removed at a normal end");`.
+  - Both hunks' old sides are wholly inside 1349-1396.
+- numstat against base: 51/0 and 46/0; total insertions plus deletions 97, which is under 140.
+
+Step 4: commit a7c98ef47691361b3dd8bea0eb1c36406e321b23, subject "test: N-1: the new kernel test's layout as rustfmt writes it, the layout change only (ADV-2026-12-16-36 item 2)". The numstat of that commit is 3/5 for kernel/tests/recovery.rs. The parent is 1851cd0c.... Porcelain is empty.
+
+Step 5: `PREFIX timeout 300 cargo fmt --all -- --check --color never`, exit 0, w-21-fmt.log, 20:24:50 to 20:24:56 UTC.
+
+Step 6: `PREFIX timeout 1800 cargo test -p spatial-kernel --test recovery --locked -- --nocapture`, exit 0, w-23-recovery.log, 20:25:02 to 20:25:18 UTC. Counts line, with the time clause left off: `test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out`. The new test shows ok.
+
+Step 7 (each log ends rc=0):
+- verify-cites, w-24-cites.log: "verify:cites PASS — every rooted (in-tree) path:line reference across 5528 file(s) resolves. (307 loose reference(s) advised above.)". The loose advisories are old-path cites in state/drafts, not mine.
+- verify-mutation, w-25-mut.log: "verify:mutation PASS — all 2 new test(s) have a recorded mutation naming them." It lists both new tests as ok. This is a check of the names, not an observation of a mutation.
+- verify-test-claims, w-26-claims.log: "verify:test-claims PASS — all 1291 claimed test(s) across 363 file(s) exist or are planned, superseded or withdrawn (15 planned, 64 superseded, 17 withdrawn, advisory)."
+
+Step 8: `git push -q -u origin cut/n1-...` exit 0. No pull request opened. ls-remote prints a7c98ef47691361b3dd8bea0eb1c36406e321b23 refs/heads/cut/n1-recover-reply-lands-after-a-second-open-is-admitted.
+
+df readings (D: / C: free, MB):
+- Step 1: 193669 / 87152.
+- Before step 6 (w-22-df.log): 193669 / 87143.
+- End: 193727 / 94687.
+
+Files read: the filed report, the ruling, the form's size, scope and budget lines (I did not read the form's whole step list), and the logs above. Paths needed and not given: none.
+
+Departures: none from the ruling. From the brief: (1) the first line's "+99" slip, corrected above. (2) The brief's hold shape puts cd first; my hold lines began with `cd D:/wt/n1seam && W=...; date -u > ...; powershell ...`, and I ran the date-stamp writes and the log-showing commands in the same call, in a w log. The hold still wrapped one heavy command each. (3) The step 7 checks ran in a foreground call that the harness moved to the background after 120 s; I ran no second copy and read the logs after its completion notice.
+
+REPORT PATH: state/consults/gates/2026-12-16-n1-recover-reply-lands-after-a-second-open-is-admitted-build-worker-report.md
+
+No call was refused.
