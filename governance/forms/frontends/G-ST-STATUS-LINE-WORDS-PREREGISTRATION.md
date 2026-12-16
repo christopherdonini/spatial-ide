@@ -572,3 +572,9 @@ Written in the commit that puts this form on main, before any code and before an
 4. **The narrow read** (`state/consults/gates/2026-12-12-strings-g-st-status-line-words-main-in-narrow-read-reviewer.md`): gate-log row 1100, PASS WITH NOTES at 1ad8caef, with the departure accepted. Its finding 1 is this amendment. Its posture: docs/09, ADR-019 and ADR-020, and the page's calls each change nothing.
 5. **CI at 1ad8caef, all success:** Governance CI — plan, queue, site 49013622141; Ported notices 49013468757; Exposure scan 49013468795; DCO sign-off 49013468738; Product CI — shell 49013468809; Ported notices 49013463732; Product CI — shell 49013463767. The governance job was started by hand (workflow_dispatch), since its path filter does not take this branch. At 6906da9c: Rust fmt 49011240305; Product CI — Rust workspace 49011240358.
 6. **Next:** the merge request at 1ad8caef.
+
+## Amendment 4 — 2026-12-16 — the custodian's, words only and with no gate, under ADV-2026-12-16-03 item 8: the line ADV-2026-12-06-18 item 5 asked for, declared late
+
+*Appended with the custodian's records, as item 8 of the ruling has it (`state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-03-the-covering-form-back-one-round-keep-for-the-map-the-exports-keep-todays-clause-the-g-st-line-declared-late.md`). It changes no line above. The paragraph below is the advisor's text, byte-copied from the ruling's fenced block.*
+
+Declared late, under ADV-2026-12-16-03 item 8: the first clause of C-1, "Showing all features in view", is not covered over a view from which a damaged covering value has left rows out. ADV-2026-12-06-18 item 5 asked for this line when the form was written; it was not written then. The fault is the node covering-value-fault-rows-left-out-of-a-query-with-an-area.
