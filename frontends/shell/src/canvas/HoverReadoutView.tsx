@@ -36,11 +36,11 @@ export function idLine(pick: PickResult): string {
 }
 
 /** The refusals' texts. The Feature tab reads the below-resolution one as exported, and the session-ended ones through `sessionEndedText` (milestone 2, Amendment 2 item 7). The
- * source-changed text equals the text this component has always rendered: its JSX lines trimmed and joined by one space. Its wording is the human's at P6; the coverage-lost one is a placeholder. */
+ * source-changed text equals the text this component has always rendered: its JSX lines trimmed and joined by one space. Its wording is the human's at P6; the coverage-lost one is the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4). */
 const HOVER_SESSION_ENDED_TEXT =
   "The source file changed while it was open, so what was on the canvas was cleared and features here can no longer be identified — reopen the dataset to continue.";
 const HOVER_SESSION_COVERAGE_LOST_TEXT =
-  "[P6 placeholder] The source watch lost coverage of the file while it was open, so what was on the canvas was cleared and features here can no longer be identified — reopen the dataset to continue.";
+  "The app could no longer monitor the source file. The map was cleared, and its features can no longer be identified. Reopen the dataset to continue.";
 export const HOVER_BELOW_RESOLUTION_TEXT = "Features here are below pick resolution — zoom in to inspect them.";
 
 /** The session-ended refusal's text for the reason the session ended: the hover readout renders it, and so does the Feature tab's last-click line. */
@@ -75,9 +75,11 @@ export function HoverReadoutView({ readout }: { readout: HoverReadout }): JSX.El
   // already guarantees no other variant arrives while latched; this ordering means the guarantee is
   // not the only thing holding.
   //
-  // **The wording is the human's at P6** (§9: the two strings P3b adds join the P6 sight list). No
-  // test asserts it verbatim; `HoverReadoutView.test.tsx` asserts the structural property -- that
-  // the refusal renders and no id does -- and that each reason has its own sentence.
+  // The source-changed wording is the human's at P6 (§9: the two strings P3b adds join the P6
+  // sight list); the coverage-lost wording is the human's own wording at their sitting (AC10;
+  // approved with ADV-2026-12-06-14 item 4). `HoverReadoutView.test.tsx` asserts the structural
+  // property -- that the refusal renders and no id does -- that each reason has its own sentence,
+  // and the coverage-lost sentence verbatim.
   if (isPickSessionEnded(readout)) {
     return (
       <div className="hover-readout hover-readout-session-ended">{sessionEndedText(readout.reason)}</div>

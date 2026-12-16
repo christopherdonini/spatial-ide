@@ -622,7 +622,7 @@ describe("App: a late old-generation viewport outcome, after a reopen, through t
     expect(text(".hover-readout-session-ended"), "the hover readout against sessionEndedText for coverage-lost").toBe(sessionEndedText("coverage-lost"));
     await act(async () => canvas().onHover!(pick(1n)));
     expect(text(".hover-readout-session-ended"), "a pick through the latch against sessionEndedText for coverage-lost").toBe(sessionEndedText("coverage-lost"));
-    expect(text(".feature-notice"), "the notice names the lost watch").toContain("lost coverage");
+    expect(text(".feature-notice"), "the notice verbatim").toContain("the app could no longer monitor the source file");
     expect(text(".feature-notice"), "the notice does not say the file changed").not.toContain("the source file changed");
     expect(text(".selection-ended"), "the status bar item against the notice").toBe(text(".feature-notice"));
     await click(2n);

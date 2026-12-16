@@ -221,10 +221,10 @@ describe("FeatureTab", () => {
   it("the notice and the last-click line name each end reason in their own words", () => {
     mount({ notice: { kind: "ended", reason: "coverage-lost", dropped: 2 }, lastClick: { kind: "session-ended", reason: "coverage-lost" } });
     expect(text(".feature-notice"), "the coverage-lost notice").toBe(
-      "The selection ended: 2 selected features were dropped, because the source watch lost coverage of the file."
+      "The selection ended: 2 selected features were dropped, because the app could no longer monitor the source file."
     );
     expect(text(".feature-last-click-session-ended"), "the coverage-lost last-click line against sessionEndedText").toBe(sessionEndedText("coverage-lost"));
-    expect(text(".feature-last-click-session-ended"), "the coverage-lost last-click line names the lost watch").toContain("lost coverage");
+    expect(text(".feature-last-click-session-ended"), "the coverage-lost last-click line verbatim").toBe("The app could no longer monitor the source file. The map was cleared, and its features can no longer be identified. Reopen the dataset to continue.");
     mount({ lastClick: { kind: "session-ended", reason: "source-changed" } });
     expect(text(".feature-last-click-session-ended"), "the source-changed last-click line").toContain("The source file changed");
   });
@@ -244,15 +244,18 @@ describe("FeatureTab", () => {
     mount({ inspected: { ...INSPECTED_A, row }, projection: { projected: ["tag", "n", "f"], notProjected: ["d32"], leftOut: 3 } });
     expect(all(".feature-attribute-name")).toEqual(["tag", "n", "f"]);
     expect(all(".feature-attribute-value")).toEqual([ATTRIBUTE_NULL_MARKER, "5", "1.5"]);
-    expect(text(".feature-attributes-unprojected")).toBe("[P6 placeholder] Not projected: d32. 3 projectable columns left out over the limit of 32.");
+    expect(text(".feature-attributes-unprojected")).toBe("Fields not shown in this view: d32. Additional fields left out: 3. The map can show up to 32 attribute fields at a time.");
+    expect(q(".feature-attributes")?.getAttribute("aria-label")).toBe("Attributes");
+    mount({ inspected: { ...INSPECTED_A, row }, projection: { projected: ["tag", "n", "f"], notProjected: [], leftOut: 1 } });
+    expect(text(".feature-attributes-unprojected"), "part (b) alone").toBe("Additional fields left out: 1. The map can show up to 32 attribute fields at a time.");
 
     mount({ inspected: { ...INSPECTED_A, row: "not-held" } });
-    expect(text(".feature-attributes-not-held")).toContain("not held");
+    expect(text(".feature-attributes-not-held")).toBe("This feature’s attributes aren’t available in this view. The app reached its memory limit for attributes.");
     expect(q(".feature-attribute")).toBeNull();
     expect(q(".feature-attributes-unprojected"), "nothing is left out").toBeNull();
 
     mount({ inspected: INSPECTED_A });
-    expect(text(".feature-attributes-none")).toContain("No attribute column is projected");
+    expect(text(".feature-attributes-none")).toBe("No attribute fields are shown for this dataset.");
     mount({});
     expect(q(".feature-attributes"), "nothing inspected, no Attributes section").toBeNull();
   });

@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import { decodeBatch } from "../canvas/decodeBatch";
+import type { BatchAttributes } from "../canvas/decodeBatch";
 import { attributeBatchIpc } from "../testUtils/attributeBatchIpc";
 import type { AttributeColumn } from "../testUtils/attributeBatchIpc";
 import { ATTRIBUTE_NULL_MARKER, displayValue, readColumn, readRow } from "./values";
@@ -43,6 +44,19 @@ describe("readRow and displayValue (SHELL-MIGRATION-MILESTONE-4-PREREGISTRATION.
     expect(rows.map((r) => r[1])).toEqual(["0.1", "8267.067509130165", "0.30000000000000004", "-0"]);
     expect(rows.map((r) => r[2])).toEqual(["true", "false", ATTRIBUTE_NULL_MARKER, "true"]);
     expect(rows.map((r) => r[3])).toEqual(["", "x", ATTRIBUTE_NULL_MARKER, "é"]); // an empty string is not a NULL
+  });
+
+  // RECORDED MUTATION for "readRow refuses a value of a type it does not read, naming the type": in `values.ts`'s `readCell` put the throw's message back to its Old (M-10 of the form's section 4.3). Expected failure: the whole-message assertion, which reads the Old's words.
+  it("readRow refuses a value of a type it does not read, naming the type", () => {
+    const { ipc } = attributeBatchIpc([1n], [{ name: "h", kind: "float16", values: [1.5] }]);
+    const block: BatchAttributes = { names: ["h"], data: ipc, bytes: ipc.byteLength, rows: null, kept: "projection" };
+    let refusal = "(no error)";
+    try {
+      readRow({ attributes: block }, 0);
+    } catch (error) {
+      refusal = (error as Error).message;
+    }
+    expect(refusal, "the whole message, verbatim").toBe("Cannot read this attribute value: the map does not support type Float16.");
   });
 
   it("reads null for a batch decoded with no projection, and a not-held batch as not-held", () => {

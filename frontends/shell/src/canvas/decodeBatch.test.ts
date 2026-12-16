@@ -430,10 +430,28 @@ describe("decodeBatch: the projected attribute columns (PA-U3)", () => {
 
     const fresh = attributeBatchIpc([7n, 9n], COLUMNS).ipc;
     expect(() => decodeBatch("sh_a", 0, fresh, "geometry", encoding, ["n", "tag"], null)).toThrow(UnexpectedProjectionError);
-    expect(() => decodeBatch("sh_a", 0, fresh, "geometry", encoding, ["tag"], null)).toThrow(/attribute_columns \["tag","n"\]/);
+    let refusal = "(no error)";
+    try {
+      decodeBatch("sh_a", 0, fresh, "geometry", encoding, ["tag"], null);
+    } catch (error) {
+      refusal = (error as Error).message;
+    }
+    expect(refusal, "the whole message, verbatim").toBe("Cannot read this batch safely. Its attribute list is [\"tag\",\"n\"], its fields are [\"id\",\"geometry\",\"tag\",\"n\"], and this view requested [\"tag\"]. The lists do not match; the app will not guess which field is which from its position.");
     expect(() => decodeBatch("sh_a", 0, fresh, "geometry", encoding, null, null)).toThrow(UnexpectedProjectionError);
     const none = attributeBatchIpc([7n], []);
     expect(decodeBatch("sh_a", 0, none.ipc, "geometry", none.encoding, null, null).attributes).toBeNull();
     expect(() => decodeBatch("sh_a", 0, none.ipc, "geometry", none.encoding, ["tag"], null)).toThrow(UnexpectedProjectionError);
+  });
+
+  // RECORDED MUTATION for "PA-U3b": in `decodeBatch.ts`'s `copyAttributes` put the column-type message back to its Old (M-9 of the form's section 4.3). Expected failure: the whole-message assertion, which reads the Old's words.
+  it("PA-U3b: a projected column of a type the shell does not read is refused with its name and its type", () => {
+    const { ipc, encoding } = attributeBatchIpc([7n], [{ name: "h", kind: "float16", values: [1.5] }]);
+    let refusal = "(no error)";
+    try {
+      decodeBatch("sh_a", 0, ipc, "geometry", encoding, ["h"], null);
+    } catch (error) {
+      refusal = (error as Error).message;
+    }
+    expect(refusal, "the whole message, verbatim").toBe("Cannot read attribute field \"h\": the map does not support its type (Float16).");
   });
 });
