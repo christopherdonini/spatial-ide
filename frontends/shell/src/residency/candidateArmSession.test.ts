@@ -42,7 +42,7 @@ import path from "node:path";
 
 import type { TileBatchIngestOutcome, WorkingCanvasHandle } from "../canvas/WorkingCanvas";
 import { MAX_RESIDENT_VERTICES } from "../canvas/limits";
-import { DEFAULT_TILE_GRID_LEVEL, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
+import { DEFAULT_TILE_GRID_LEVEL, MAX_IN_FLIGHT_TILE_STREAMS, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
 import { encodeDecU64 } from "../skp/codec";
 import type { DescribeResponse } from "../skp/types";
@@ -4078,4 +4078,96 @@ describe("the first look plans its shown view at its Completed terminal (open-fi
       sinkFor("sh_t2").onTerminal(COMPLETED);
       expect(applyScanEvent.mock.calls).toEqual([[{ kind: "reset" }]]);
     }));
+});
+
+// E-1: the session's own order (plan, then the canvas context, then the flag) around a pan out of a paused over-budget view.
+describe("E-1: a pan after a paused over-budget view", () => {
+  beforeEach(() => {
+    viewportQueryMock.mockReset().mockResolvedValue({ stream: "sh_1" });
+    cancelMock.mockReset().mockResolvedValue({ state: "requested" });
+    dataPlaneAttachMock.mockReset().mockResolvedValue({ url: "ws://127.0.0.1:1/stream", subprotocols: ["spatial-dp.v0", "tok.x"] });
+    startStreamMock.mockReset().mockReturnValue({ cancel: vi.fn(), stats: { reassemblyCopies: 0, jsonFramesSeen: 0 } });
+  });
+
+  function sinkForHandle(handle: string): StreamSink {
+    const call = startStreamMock.mock.calls.find((c) => c[0].ticketHandle === handle);
+    if (!call) throw new Error(`no stream started for handle ${handle}`);
+    return call[0].sink as StreamSink;
+  }
+
+  const VIEW_1 = { xmin: -1, ymin: -1, xmax: -0.75, ymax: -0.75 }; // cells 0..1 by 0..1 of the zero-span anchor's frame
+  const PANNED_VIEW = { xmin: 0, ymin: 0, xmax: 0.25, ymax: 0.25 }; // cells 8..9 by 8..9, disjoint from VIEW_1
+  const ANCHOR_BATCH = { ...OK_INGEST, fitAnchor: { xmin: 0, ymin: 0, xmax: 0, ymax: 0 } };
+
+  // RECORDED EXPECTED FAILURE (the E-1 form's F2 and F5): `handleViewportChange` plans (`manager.onCameraChange`) before the canvas frees
+  // space (`applyTileViewportContext`) and clears the flag (`setOverBudget(false)`), so the pan's plan still sees the flag
+  // and no headroom, skips the new view's tiles, and the clear drains only a queued tile still in view.
+  // OBSERVED AT 48bd4cd397872fa0eff67bbeba9fc775df8a0a4d, run without the mark: FAILED, AssertionError: the new view's own tiles are issued after the pan: expected +0 to be 3 // Object.is equality
+  // The fix piece removes the mark.
+  // RECORDED MUTATION: delete `if (this.overBudgetFlag && !headroomDespiteOverBudget) continue;` from `TileViewportStreamManager.onCameraChange`.
+  // OBSERVED AT 48bd4cd397872fa0eff67bbeba9fc775df8a0a4d: the marked test FAILED, Error: Expect test to fail. Reverted after observing.
+  it("E-1: after a paused over-budget view, a pan whose new view fits issues that view's own tiles with no further camera change", { fails: true }, async () => {
+    vi.useFakeTimers();
+    try {
+      const completeTileKeys = new Set<string>();
+      let residentVertices = Math.ceil(MAX_RESIDENT_VERTICES * 0.95); // above the 0.9 margin: no headroom
+      let panned = false;
+      const canvas = fakeCanvas({
+        pushTileBatch: vi.fn(() => ANCHOR_BATCH),
+        getResidentCounts: vi.fn(() => ({ totalResidentVertices: residentVertices, totalResidentFeatures: 7 })),
+        // The real canvas frees space inside this call, after `onCameraChange` ran: so it falls here, on the pan only.
+        applyTileViewportContext: vi.fn(() => {
+          if (panned) residentVertices = 0;
+          return true;
+        }),
+        isTileResidentInCandidateSet: vi.fn((tileKey: string) => completeTileKeys.has(tileKey)),
+        isTileCompleteInCandidateSet: vi.fn((tileKey: string) => completeTileKeys.has(tileKey)),
+        markTileComplete: vi.fn((tileKey: string) => completeTileKeys.add(tileKey)),
+        markTilePartial: vi.fn((tileKey: string) => completeTileKeys.delete(tileKey)),
+      });
+      const coveringOfLastPlan = () => (canvas.applyTileViewportContext as ReturnType<typeof vi.fn>).mock.calls.at(-1)![0] as string[];
+      const onResidencyStatusChange = vi.fn();
+      const session = startCandidateArmSession({ dataset: "ds_x", crsUnit: "metre", canvas, onResidencyStatusChange, columns: null });
+      await session.reissueUnrestricted(null, null);
+      lastSink().onBatch(new Uint8Array([1]), true);
+      completeUntiledLook();
+
+      // VIEW_1: tiles A, B, C are issued, D is queued.
+      viewportQueryMock.mockReset();
+      viewportQueryMock.mockResolvedValueOnce({ stream: "sh_a" }).mockResolvedValueOnce({ stream: "sh_b" }).mockResolvedValueOnce({ stream: "sh_c" });
+      session.onViewportChanged(VIEW_1);
+      await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
+      const covering1 = coveringOfLastPlan();
+      expect(covering1, "VIEW_1 covers four tiles").toHaveLength(4);
+
+      // A's batch trips the budget and A self-cancels; B and C each deliver a batch and complete.
+      (canvas.pushTileBatch as ReturnType<typeof vi.fn>).mockReturnValueOnce({ ...ANCHOR_BATCH, overBudget: true });
+      sinkForHandle("sh_a").onBatch(new Uint8Array([2]), true);
+      for (const handle of ["sh_b", "sh_c"]) {
+        sinkForHandle(handle).onBatch(new Uint8Array([3]), true);
+        sinkForHandle(handle).onTerminal({ kind: "Completed", detail: "" });
+      }
+      expect(session.manager.overBudget, "the paused view holds the over-budget flag").toBe(true);
+      expect(session.manager.queuedCount, "tile D waits in the queue").toBe(1);
+      expect(session.manager.inFlightCount, "no stream is in flight").toBe(0);
+      expect(onResidencyStatusChange.mock.calls.at(-1)![0], "the paused view's last status carries stalled").toMatchObject({
+        kind: "candidate-over-budget",
+        stalled: true,
+      });
+
+      // The pan: one camera change through the session's debounce, none after it.
+      panned = true;
+      viewportQueryMock.mockReset().mockImplementation(() => new Promise(() => {}));
+      session.onViewportChanged(PANNED_VIEW);
+      await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
+
+      const covering2 = coveringOfLastPlan();
+      expect(covering2.some((tileKey) => covering1.includes(tileKey)), "the new view shares no tile with VIEW_1").toBe(false);
+      expect(session.manager.overBudget, "the new view fits").toBe(false);
+      expect(viewportQueryMock.mock.calls.length, "the new view's own tiles are issued after the pan").toBe(MAX_IN_FLIGHT_TILE_STREAMS);
+      expect(session.manager.trackedTileCount, "every tile of the new view is tracked").toBe(covering2.length);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
