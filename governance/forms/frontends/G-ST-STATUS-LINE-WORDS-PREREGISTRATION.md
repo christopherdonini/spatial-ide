@@ -578,3 +578,9 @@ Written in the commit that puts this form on main, before any code and before an
 *Appended with the custodian's records, as item 8 of the ruling has it (`state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-03-the-covering-form-back-one-round-keep-for-the-map-the-exports-keep-todays-clause-the-g-st-line-declared-late.md`). It changes no line above. The paragraph below is the advisor's text, byte-copied from the ruling's fenced block.*
 
 Declared late, under ADV-2026-12-16-03 item 8: the first clause of C-1, "Showing all features in view", is not covered over a view from which a damaged covering value has left rows out. ADV-2026-12-06-18 item 5 asked for this line when the form was written; it was not written then. The fault is the node covering-value-fault-rows-left-out-of-a-query-with-an-area.
+
+## Amendment 5 — 2026-12-16 — the custodian's, words only and with no gate, under ADV-2026-12-16-24 item 3: D-8's words
+
+*Appended with the custodian's records, as item 3 of the ruling has it (`state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-24-c3-seam-form-the-six-defaults-and-d8s-words-taken.md`). It changes no line above. The paragraph below is the architect's words as the ruling takes them, byte-copied by script from the ruling's fenced block (413 bytes without a final newline, sha256 `a34ea778cffb769fa1c00c473fc84a46526c3636e69361bfdf774cfed57715a2`). It stands in place of D-8 as §5 of this form gives it.*
+
+D-8. C-3 is declared as ADV-2026-12-06-08 item 5 has it and graded S2 by reading in ADV-2026-12-16-16 items 1 and 2: the budget check counts a tile batch before the rows the map already holds are dropped, so the over-budget sentence can show while the distinct data would fit. It is a fault by reading, not yet observed; its seam test is in the node `c3-budget-check-on-a-batch-before-its-duplicates-are-dropped`.
