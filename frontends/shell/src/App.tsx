@@ -850,7 +850,7 @@ export function routeDatasetSessionEndedEvent(
 }
 
 /**
- * The status item for batches kept without attributes (milestone 4 PR A, section 2.2 (d)); the line's words hold on the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4 and, for the case KNOWN-LIMITATIONS item 51 tells, with ADV-2026-12-15-11): it shows when the canvas has reported a batch kept without its attribute values (`onAttributesNotHeld`, which `withinAttributes` calls when it changes a batch) for the dataset admitted, and it does not say whether any feature on the map has lost its values.
+ * The status item for batches kept without attributes (milestone 4 PR A, section 2.2 (d)); the line's words hold on the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4 and, for the case KNOWN-LIMITATIONS item 51 tells, with ADV-2026-12-15-11): it shows when the canvas has reported a batch kept without its attribute values (`onAttributesNotHeld`, which `withinAttributes` calls when it changes a batch) for the dataset admitted, and it can show when no feature on the map has lost its values.
  *
  * Not covered (Amendment 4 rows 4 and 13): the baseline arm, which only the dev-gated `setResidencyArm` switch selects, reports before its vertex-ceiling check.
  * `WorkingCanvas`'s `pushBatch` runs `withinAttributes`, which calls `onAttributesNotHeld`, and only then `residentRef.current.addBatch`, which can refuse the batch
