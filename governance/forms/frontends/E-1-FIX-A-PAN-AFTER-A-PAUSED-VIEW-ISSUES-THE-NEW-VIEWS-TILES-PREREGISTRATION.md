@@ -404,3 +404,176 @@ Assertions only: call counts, getters, events, and the real `planTileEviction`'s
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1 (2026-12-16, the architect's, under ADV-2026-12-16-38)
+
+Entered under ADV-2026-12-16-38 items 2 to 7 and 9, read at main f765ab6ea4e25deab4cef923741c2a6ce59644d3. The sources are the two form gates' reports at attempt 1, `state/consults/gates/2026-12-16-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-form-gate-architect.md` (the architect gate) and `state/consults/gates/2026-12-16-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-form-gate-reviewer.md` (the reviewer gate), and ADV-2026-12-16-38. Each Old is byte-copied from this form's body above §10, and a search found each one there exactly once. Each New is byte-copied from the source named. None of these words is the human's.
+
+1. **§4.5, M1, its last sentence** (ADV-2026-12-16-38 item 2). Old, verbatim, once:
+```text
+Each of the three fails at its issuance message, with 0 received.
+```
+New, verbatim, byte-copied from the fence of ADV-2026-12-16-38 item 2 (258 bytes, no final newline):
+```text
+The seam test and the F7 test each fail at their issuance message, with 0 received; the first-look test fails at "the shown view's own tiles are issued at the terminal", with `sh_1` and no tile handle among the handles received (neither `sh_t1` nor `sh_t2`).
+```
+
+2. **§4.5, F-1 CONTROL** (ADV-2026-12-16-38 item 2). Old, verbatim, once:
+```text
+Each of the three fails at its issuance message. Under
+```
+New, verbatim, byte-copied from the reviewer gate's E-3:
+```text
+Each of the three fails at its issuance message, received as M1 states. Under
+```
+
+3. **§5, R2, its first sub-bullet** (ADV-2026-12-16-38 item 2). Old, verbatim, once:
+```text
+each at its issuance message with 0 received;
+```
+New, verbatim, byte-copied from the reviewer gate's E-3:
+```text
+each at its issuance message, received as §4.5 M1 states;
+```
+The architect gate's own words for M1 and R2 are not entered.
+
+4. **§2.2, the list of strings, its second bullet** (ADV-2026-12-16-38 item 3). Old, verbatim, once:
+```text
+- The no-total over-budget sentence of `residencyStatusText`, `STALLED_SUFFIX` and `SETTLED_PARTIAL_SUFFIX` come down at that camera change, as they do today. Today they are replaced; after the fix they are cleared.
+```
+New, verbatim, byte-copied from the architect gate's D-1:
+```text
+- The no-total over-budget sentence of `residencyStatusText`, `STALLED_SUFFIX` and `SETTLED_PARTIAL_SUFFIX` come down at that camera change. Today, on E-1's route and the first-look route, they are replaced there; on a route whose plan issues under headroom (F14, as in SR-A3) the over-budget sentence stands through the fill. After the fix they are cleared at that camera change on each route of §2.3's case A; case B is unchanged, and case C is left (§2.3).
+```
+This New replaces the clause of ADV-2026-12-16-23 item 6's list on the over-budget sentence and both suffixes; this form states that list in §2.2, under "The list of strings", and its other clauses stand.
+
+5. **§4.2b** (ADV-2026-12-16-38 item 4). ADV-2026-12-16-33 item 1's last sentence is read as covering only the words "the node's notes", which are not reworded, so §4.2b's change to SR-A3's assertion after the pan and to its trailing comment stands as ADV-2026-12-16-30 item 1 orders.
+
+6. **§2.2, "After the fix", its first bullet** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+At that camera change, the block of §2.1 clears the flag, its re-plan leaves tiles tracked, and the session sends `candidate-fill-progress` once.
+```
+New, verbatim, byte-copied from the architect gate's D-2:
+```text
+At that camera change, `manager.setOverBudget(!fits, …)` clears the flag, the block of §2.1 then re-plans and leaves tiles tracked, and the session sends `candidate-fill-progress` once.
+```
+
+7. **§0.4, F6, its last sentence** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+This happens only for the batch of an issued tile.
+```
+New, verbatim, byte-copied from the architect gate's D-4:
+```text
+This happens only when a batch arrives: an issued tile's, or the untiled look's under `INITIAL_TILE_KEY`.
+```
+
+8. **§5, the bullet "M1, the F-1 control, M2 and M3"** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+After each, the restore is checked: `git diff --exit-code <base> -- frontends/shell/src/residency/candidateArmSession.ts` exits 0.
+```
+New, verbatim, byte-copied from the reviewer gate's E-1:
+```text
+The fix is committed before the first mutation is applied. After each mutation, the restore is checked: `git diff --exit-code HEAD -- frontends/shell/src/residency/candidateArmSession.ts` exits 0. The gate checks the same at the head it reads.
+```
+
+9. **§5, Falsification** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+The work stops before any commit and goes to the advisor.
+```
+New, verbatim, byte-copied from the reviewer gate's E-2:
+```text
+R2 runs before any commit of the piece, and R1 after it. If R2's seam test passes, the work stops before any commit and goes to the advisor.
+```
+In this New, "and R1 after it" means after R2.
+
+10. **§4.1, the paragraph after its list** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+The F7 test and the first-look test (§4.3, §4.3b) use the same stub rule and carry no status assertion.
+```
+New, the reviewer gate's E-4 with ADV-2026-12-16-42 item 1 entered:
+```text
+The F7 test and the first-look test (§4.3, §4.3b) use the same stub rule and carry no status assertion. The seam test, the F7 test, the first-look test and the renamed test 5 each carry, in a comment ending on the line directly above their `it(`, a RECORDED MUTATION naming the mutations of §4.5 that fail them, with OBSERVED AT the fix's commit id (40-hex) and the message as printed, so that the word "mutation" lies within 500 characters of each test's name; `node scripts/plan/verify-mutation.mjs --base <base> --head HEAD` checks that and nothing more.
+```
+
+11. **§4.2, test 5's new body, its first sub-bullet** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+The usual bootstrap runs, and `viewportQueryMock` resolves `sh_t<n>` for each call.
+```
+New, the reviewer gate's E-5 with ADV-2026-12-16-42 item 2 entered:
+```text
+The new describe builds its own canvas with `fakeCanvas` (within budget: `pushTileBatch` returns `{ ...OK_INGEST, fitAnchor: { xmin: 0, ymin: 0, xmax: 0, ymax: 0 } }`, `applyTileViewportContext` returns `true`, `getResidentCounts` returns 7 features well under `MAX_RESIDENT_VERTICES * 0.9`, completeness by the `complete`-set idiom, a tile reading complete once its `Completed` terminal is delivered), so that truncation is the only cause of the partial reading. The usual bootstrap runs, and `viewportQueryMock` resolves `sh_t<n>` for each call.
+```
+
+12. **§4.2, test 5's new body, its second sub-bullet** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+One `onViewportChanged({ xmin: -1, ymin: -1, xmax: 1, ymax: 1 })` is made.
+```
+New, verbatim, byte-copied from the reviewer gate's E-5:
+```text
+One `onViewportChanged({ xmin: -1, ymin: -1, xmax: 1, ymax: 1 })` is made, and `await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS)` runs its plan.
+```
+
+13. **§4.2, test 5's new body, its fourth sub-bullet** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+Then the old test's assertions are made.
+```
+New, verbatim, byte-copied from the reviewer gate's E-5:
+```text
+`onResidencyStatusChange.mockClear()` is called before the last `Completed` terminal is delivered. Then the old test's assertions are made, except `expect(viewportQueryMock).not.toHaveBeenCalled()`, which is dropped (the fill issues the cover's first `MAX_IN_FLIGHT_TILE_STREAMS + MAX_QUEUED_TILES` tiles), and `trackedTileCount` 0 and `overBudget` false are asserted after the last terminal.
+```
+
+14. **§4, the paragraph under its heading** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+In the first, the import from `../canvas/tileResidentSet` gains `planTileEviction`, and
+```
+New, the reviewer gate's D-1 with ADV-2026-12-16-42 item 3 entered:
+```text
+In the first, a new import line `import { planTileEviction } from "../canvas/tileResidentSet";` is added (the file has none), and
+```
+
+15. **§8, item 3, its first sentence** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+Any of the six tests is removed or changed beyond §4.2.
+```
+New, verbatim, byte-copied from the reviewer gate's D-2:
+```text
+Any of the six tests is removed or changed beyond §4.2; the F1 close-out describe's top comment and `makeCanvasNearCeiling`'s comment may be corrected to say that tests 2 and 6 now force `false` at round 2 and that test 5 has moved, and nothing else in them changes.
+```
+
+16. **§9, Operator, the row** (ADV-2026-12-16-38 item 5). Old, verbatim, once:
+```text
+The row: from a view whose status line carries the paused suffix, pan to an area the map has not shown.
+```
+New, verbatim, byte-copied from the reviewer gate's D-3:
+```text
+The row: from a view whose status line carries the paused suffix, pan or zoom in to an area the map has not shown whose view fits within the render budget (after its fill, the status line carries no over-budget sentence).
+```
+
+17. **§5, the run of the two files** (ADV-2026-12-16-38 item 5; the reviewer gate's S-2). In R1, R2 and R3 the run is `npx vitest run src/residency/candidateArmSession.test.ts src/residency/candidateArmSession.refusal.test.ts`, run in `frontends/shell`.
+
+18. **§9, Operator** (ADV-2026-12-16-38 item 6). The walkthrough row is the custodian's and is committed outside the piece's four files.
+
+19. **§7** (ADV-2026-12-16-38 item 7). §7 is not edited. This is the architect's estimate, made by reading at f765ab6ea4e25deab4cef923741c2a6ce59644d3 with nothing run, and counting E-4's comments and E-5's own canvas: about 330 lines of §7's count for `candidateArmSession.test.ts`, which is past that file's 300, and about 360 for the four files, which is within 400.
+
+20. **§2.5** (ADV-2026-12-16-38 item 9). The reviewer gate read `release/v0.2` at 25ab5a28 and found the same order and the same skip there. That settles the question the architect gate left open at attempt 1. Nothing of this goes into that branch.
+
+21. **§4.1, the comment spec of the seam test** (ADV-2026-12-16-42 item 1, the architect's point 1 as proposed). Old, verbatim, once:
+```text
+each with OBSERVED AT `<base>` and the message as printed
+```
+New:
+```text
+each with OBSERVED AT the fix's commit id (40-hex) and the message as printed
+```
+The red run on the base, R2, keeps the base in its own record.
+
+22. **§9, the Watch line** (ADV-2026-12-16-42 item 4, the advisor's words). Old, verbatim, once:
+```text
+Watch: the paused sentence goes at the pan, and the new area's features draw with no second pan.
+```
+New, verbatim, byte-copied from the fence of ADV-2026-12-16-42 item 4:
+```text
+Watch: the paused sentence goes at that pan or zoom, and the new area's features draw with no second camera change.
+```
+
+*Appended by the custodian, 2026-12-16, under ADV-2026-12-16-42 item 6 (`state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-42-e1-amendment-1-points-1-to-3-as-proposed-the-watch-line-the-advisors-append-then-the-form-gates.md`): the fence of `state/drafts/2026-12-16-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-amendment-1-architect.md` at 8251214db36980213c179c3609eb95b4478d8bff (its lines 6 to 156; 10121 bytes, sha256 4811f58549c31bbe9ae47f6c8559f1473e14ef2559ca5ae7b3a1aabba41fcfc4), with the advisor's items 1 to 4 entered by script: item 1 in item 10's New and as the added item 21 (§4.1's comment spec); item 2 in item 11's New; item 3 in item 14's New; item 4 as the added item 22 (§9's Watch line, byte-copied from the ruling's fence). Items 10, 11 and 14's New are therefore the reviewer gate's words with those items entered, not byte copies. Item 1's New checked by script against the fence of ADV-2026-12-16-38 item 2: 258 bytes, sha256 febfc75c26c8618da4a0a512e67bef6c996b4e5b3d4af0acbe19bcc994d44054. Every Old, items 21 and 22's with them, checked by script to occur once in the form before this append. The size (ADV-2026-12-16-42 item 5): §7 is not edited, and the overrun is recorded as its class. Next: the two form gates, attempt 2.*
