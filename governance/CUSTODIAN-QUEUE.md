@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `05cb78a3b71977d15a18e4f69789360f906ba584624b1a139aa2e6c875e5eeaf`) at `2026-12-16T08:57:24.946Z`.
+Generated from `PLAN.yaml` (sha256 `2a831ececbb93c27df0f5d7d2fef205dead210e52321a0e5ce900e6acff32ef8`) at `2026-12-16T09:30:29.600Z`.
 
 ## 1. Next
 
@@ -157,9 +157,7 @@ Generated from `PLAN.yaml` (sha256 `05cb78a3b71977d15a18e4f69789360f906ba584624b
 - **strings-g-n2-twin-on-release-v0-2** — Strings piece G-N2's twin against release/v0.2: N3 to N6 and the Extent row at A3, without N2, as they apply on that branch (ADV-2026-12-06-40 item 5; ADV-2026-12-15-08 item 8) (phase `prototype`) — never queued until placed
 - **strings-n2-the-ask-while-an-export-runs** — Strings piece N2: the ask while an export runs takes the words the human said yes to at the sitting, a piece of its own on main, with its rare case in KNOWN-LIMITATIONS (ADV-2026-12-15-09; ADV-2026-12-15-10 item 6) (phase `prototype`) — never queued until placed
 - **strings-3-and-19-on-main** — Strings piece for strings 3 and 19: the words of the approved drafts ADV-2026-12-14-02 and ADV-2026-12-14-07, one piece on main with the form and gates G-AD had (ADV-2026-12-15-10 item 5) (phase `prototype`) — never queued until placed
-- **known-limitations-n1-accepted-case-on-release-v0-2** — KNOWN-LIMITATIONS on release/v0.2: the case the human accepted with ADV-2026-12-14-13, and the reviewer's lead that waits with it; lead-data drafts the item and its words go to the advisor before any commit (ADV-2026-12-15-10 item 4) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
-- **strings-g-ac10-shell-wordings-1-to-5-and-7-to-12** — Strings piece G-AC10, the shell part: AC10's wordings 1 to 5 and 7 to 12 (ADV-2026-12-15-07; wording 6 held out for the human) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wire-refusals-13-to-20** — Strings piece G-AC10, the wire part: AC10's wordings 13 to 20, the refusal messages and their wire fixtures (ADV-2026-12-15-07) (phase `prototype`) — never queued until placed
 - **identity-scan-execute-window-cancel-test-failed-on-windows** — Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1) (phase `prototype`) — never queued until placed
 - **session-end-drop-path-event-timeout-on-macos** — Investigation: the kernel test an_end_on_the_drop_path_emits_once (kernel/tests/session_end_event.rs) failed at its expect on the drop path's event, with the message one event, via the drop path: Timeout, in cargo test --workspace on macos-latest at e0a0a98a, run 49472332896 (the human's message of 2026-11-22, item 1) (phase `prototype`) — never queued until placed
