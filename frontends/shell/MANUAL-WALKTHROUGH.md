@@ -1494,10 +1494,14 @@ settle, one session-log read.
 
 Fill in after running the row above.
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **P1:**
+- **Date run:** 2026-12-06
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **P1** (2026-12-06): the human's answer, line 29 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P1 degrees: baseSpan=0.8005154172768005
+```
+- **P1** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
 
 ---
 
@@ -1565,11 +1569,30 @@ This Part is the operator gate of `frontends/shell/PUBLISH-ATTEMPT-LIFECYCLE-SRC
 
 Fill in after running the row above.
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **R1:**
+- **Date run:** 2026-12-16 (R1 was not sat on 2026-12-06: ADV-2026-12-07-01 item 2)
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** not recorded in the filed answers
+- **R1** (2026-12-06): the human's answer, lines 102 to 108 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+part r: Hmmm… can't reach this page
+localhost refused to connect.
+Try:
+
+Checking the connection
+Checking the proxy and the firewall
+ERR_CONNECTION_REFUSED
+```
+- **R1** (2026-12-06), the advisor's mark: R1 stays as ADV-2026-12-07-01 item 2 has it. (ADV-2026-12-07-05 item 7); R1 was lost to our own preparation, as far as the record shows. (ADV-2026-12-07-01 item 2).
+- **R1** (2026-12-16): the human's answer, lines 7 to 11 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ (i) The relaunched app started with no refusal dialog and drew the 100k file.
+- (ii) Only one spatial-ide-shell.exe is left in Task Manager.
+- (iii) The export folder does not exist, and its parent holds no .<name>.staging-* entry.
+- (iv) 2026-12-16 22:41 — publish to D:/spatial-ide/target/slice-evidence/scale-pass/parcels-5gb/dsdsa — CANCELLED — the operation was stopped before it finished (an operator's own cancel, or a Ctrl-C)
+- (v) %LOCALAPPDATA%\dev.spatialide.shell\logs holds two different log files for this sitting. session-1797461211 and session-1797461210
+```
+- **R1** (2026-12-16), the advisor's mark: R1: as expected, all five. (ADV-2026-12-16-55 item 2); R1 and Z4 stand as marked (ADV-2026-12-17-21 item 6).
 
 ---
 
@@ -1660,18 +1683,101 @@ This Part is the Operator gate of `engine/GEOMETRY-POINTS-PREREGISTRATION.md`, r
 
 Fill in after running the rows above (the points cut's Part P).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **P1:**
-- **P2:**
-- **P2, the verdict on naming the topmost symbol of a pile (acceptable or not, or "no pile available"):**
-- **P3:**
-- **P4:**
-- **P5:**
-- **P6:**
-- **P7:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** not recorded in the filed answers
+- **P1:** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **P2:** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **P2, the verdict on naming the topmost symbol of a pile (acceptable or not, or "no pile available"):** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **P3** (2026-12-06): the human's answer, line 8 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P3: allright
+```
+- **P3** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **P4** (2026-12-06): the human's answer, lines 9 to 10 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P4: publish.geometry_encoding_not_publishable
+[P6 placeholder] refused: a version-1 bundle carries the geoarrow.polygon encoding only, and this dataset's encoding is geoarrow.point
+```
+- **P4** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **P5** (2026-12-06): the human's answer, lines 11 to 15 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P5: There's a line rendered. Error just in the Console: engine.no_covering_bbox
+refused: viewport filter needs a covering bbox column (the file's `geo` metadata declares no covering.bbox); this slice has no spatial index (docs/07 open gate)
+
+detail
+the file's `geo` metadata declares no covering.bbox
+```
+- **P5** (2026-12-06), the advisor's mark: A deviation, each a finding: The row expects the refusal on the canvas and no point drawn; the human saw the refusal in the Console alone and "a line rendered". One read, reading only, of what the canvas shows for a file with no covering on the build they sat, and of what "a line" can have been. Graded S2 until that read is in. (ADV-2026-12-07-06 item 12).
+- **P6** (2026-12-06): the human's answer, lines 16 to 27 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P6: engine.crs_undeclared
+refused: the file declares no CRS and none was asserted by the caller (no `geo` metadata CRS on the primary geometry column). GeoParquet's OGC:CRS84 default is applied only when the crs key is absent in a file of version 1.0.0 or 1.1.0; otherwise assert a CRS to open the file (docs/05, no silent conversion)
+
+detail
+no `geo` metadata CRS on the primary geometry column
+This records a CLAIM you are making about this file's coordinate reference system -- recorded with who asserted it and when. Nothing is saved: reopening this file will ask you to assert again.
+
+Pick a pinned definition
+CH1903+ / LV95 (EPSG:2056)
+Full definition
+WGS 84 / Pseudo-Mercator (EPSG:3857)
+Full definition
+```
+- **P6** (2026-12-06), the advisor's mark: As expected: P6 for corpus file 2 (ADV-2026-12-07-06 item 11); Not sighted, for the next sitting with R1: P6 for corpus file 4 (ADV-2026-12-07-06 item 13).
+- **P6** (2026-12-16): the human's answer, lines 15 to 30 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+p6 engine.format_default_contradicted
+refused: the file declares no CRS, so GeoParquet's absent-key rule supplied OGC:CRS84 — and the file's own coordinates contradict it (at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1199000, 2607992, 1206950] under the format rule geoparquet:1.0.0#crs-absent-default: [2600000, 1199000, 2607992, 1206950] leaves ±180/±90). A coordinate outside ±180/±90 is not longitude/latitude on WGS84. Assert the CRS this file is actually in to open it
+
+detail
+at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1199000, 2607992, 1206950] under the format rule geoparquet:1.0.0#crs-absent-default: [2600000, 1199000, 2607992, 1206950] leaves ±180/±90
+This records a CLAIM you are making about this file's coordinate reference system -- recorded with who asserted it and when. Nothing is saved: reopening this file will ask you to assert again.
+
+Pick a pinned definition
+CH1903+ / LV95 (EPSG:2056)
+Full definition
+WGS 84 / Pseudo-Mercator (EPSG:3857)
+Full definition
+Or paste a definition
+Paste a PROJJSON definition verbatim
+
+Identifier
+```
+- **P6** (2026-12-16), the advisor's mark: P6 is as expected for corpus file 4, by my reading. The answer gives one code and its message and names no file number. (ADV-2026-12-17-21 item 2), by the advisor's reading.
+- **P7(a)** (2026-12-06): the human's answer, line 35 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(a) / T6(a) — GeometryCollection: keep. The sitting log records engine.geo_metadata. The sentence names what the file declares and all five types the engine actually reads: Polygon, MultiPolygon, Point, LineString, and MultiLineString. That makes it clear the reader has a limitation, not that the file is necessarily damaged.
+```
+- **P7(a)** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **P7(b)** (2026-12-06): the human's answer, lines 37 to 40 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(b) / T6(b) — mixed kinds: my wording.
+- This geometry column declares both Polygon and Point. This version cannot read polygons and points from the same column.
+- This geometry column declares both Polygon and LineString. This version cannot read polygons and lines from the same column.
+For T6(b), the kinds named by the current refusal are “polygonal and line types.” I prefer the replacements because they say exactly which combination failed without implying that every pair of geometry types is forbidden.
+```
+- **P7(b)** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **P7(c)** (2026-12-06): the human's answer, lines 47 to 51 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(c) / T6(d) — source-only messages: Keep the EWKB flags, unexpected WKB type, trailing bytes, minimum two positions, zero parts, and wrong part type messages. I’d change these three:
+Message    Suggested wording
+Point with a NaN coordinate    Use the N6 correction: A Point with a NaN coordinate was encountered. WKB writes an empty Point with NaN coordinates. One NaN is enough to trigger the error; it does not prove the point was empty.
+Batch encoding mismatch    This batch reports geometry encoding {x}; the file was opened with encoding {y}. The map did not draw the batch because it could not safely interpret its geometry. Keep the supported encodings in the technical detail.
+Picking limit    This batch contains {n} points and geometry parts in total. The map can identify at most 16,777,215 per batch, so this batch was not drawn. This makes clear that the batch, not necessarily the entire file, was refused.
+```
+- **P7(c)** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **P7(d), KNOWN-LIMITATIONS items 31 to 36** (2026-12-06): the human's answer, lines 56 to 61 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+31    Honest. It distinguishes a file refused at open from a bad row that stops an already-open stream.
+32    Honest. Being able to draw a dataset does not mean v0.2 can publish it. Even an all-polygon file can be refused if its declaration is missing.
+33    Honest. The polygon-only restriction is on building levels of detail, not on opening or drawing points and lines.
+34    Honest. Overlapping parts of an invalid MultiPolygon are drawn separately; the app does not claim to repair them.
+35    Honest. Point symbols have a fixed 4 px radius at every zoom.
+36    Honest as a limitation. A pile can yield the topmost point rather than a list. Your P2 request to see all candidates still stands.
+```
+- **P7(d), KNOWN-LIMITATIONS items 31 to 36** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
 
 **Dated note, 2026-10-07 (the lines cut, `engine/GEOMETRY-LINES-PREREGISTRATION.md`; appended under this result log, not edited into P7).** From that cut's merge, the LineString-declared file no longer reaches the engine's sighted refusal for a declared type outside the readable set: the geometry gate now admits `["LineString"]`. P7(a) therefore uses the GeometryCollection-declared file, `C:\dev\spatial-ide\target\fixtures\manual-walkthrough\declared-geometrycollection.parquet`, written by `generate_the_declared_geometrycollection_fixture` (run it as Part T's "Before T1" says), and the readable-set clause of that detail now names five types, not three. Part T's row T6 carries the rest: the LineString-declared file, the mixed-kind file for lines, the new `[P6 placeholder]` strings, and KNOWN-LIMITATIONS items 31 to 33, 37 and 38.
 
@@ -1712,18 +1818,74 @@ This Part is the Operator gate of `engine/GEOMETRY-LINES-PREREGISTRATION.md`, ru
 
 Fill in after running the rows above (the lines cut's Part T).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **T1:**
-- **T2:**
-- **T2, the id named where the two crossing lines meet, and the verdict on naming the topmost of two crossing lines (acceptable or not):**
-- **T3:**
-- **T4:**
-- **T4, the verdict on the 2 pixel width (the width wanted, or not) and on the casing at the default opacity (looks right, or not):**
-- **T5:**
-- **T6:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** not recorded in the filed answers
+- **T1:** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **T2:** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **T2, the id named where the two crossing lines meet, and the verdict on naming the topmost of two crossing lines (acceptable or not):** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **T3** (2026-12-06): the human's answer, line 31 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+T3: allright
+```
+- **T3** (2026-12-06), the advisor's mark: As expected: T3 (its readouts not recorded) (ADV-2026-12-07-06 item 11).
+- **T4:** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **T4, the verdict on the 2 pixel width (the width wanted, or not) and on the casing at the default opacity (looks right, or not):** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **T5** (2026-12-06): the human's answer, lines 32 to 33 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+T5: publish.geometry_encoding_not_publishable
+[P6 placeholder] refused: a version-1 bundle carries the geoarrow.polygon encoding only, and this dataset's encoding is geoarrow.linestring, clear
+```
+- **T5** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **T6(a)** (2026-12-06): the human's answer, line 35 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(a) / T6(a) — GeometryCollection: keep. The sitting log records engine.geo_metadata. The sentence names what the file declares and all five types the engine actually reads: Polygon, MultiPolygon, Point, LineString, and MultiLineString. That makes it clear the reader has a limitation, not that the file is necessarily damaged.
+```
+- **T6(a)** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **T6(b)** (2026-12-06): the human's answer, lines 37 to 40 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(b) / T6(b) — mixed kinds: my wording.
+- This geometry column declares both Polygon and Point. This version cannot read polygons and points from the same column.
+- This geometry column declares both Polygon and LineString. This version cannot read polygons and lines from the same column.
+For T6(b), the kinds named by the current refusal are “polygonal and line types.” I prefer the replacements because they say exactly which combination failed without implying that every pair of geometry types is forbidden.
+```
+- **T6(b)** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **T6(c)** (2026-12-06): the human's answer, lines 42 to 45 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+T6(c) — declared-linestring.parquet: distinguish the recorded result from your own sighting. An [earlier local sitting log (line 5272)](C:/Users/<user>/AppData/Local/dev.spatialide.shell/logs/session-1796511443.log:5272) records this first-load error:
+engine.wkb: wkb: [P6 placeholder] WKB geometry type 1 met; this open's encoding, geoarrow.linestring, reads WKB type 2 (LineString) only
+
+In plain English: the file declares lines, but the reader encountered a point. I also verified that this fixture has no covering bounding box. If your own window showed engine.no_covering_bbox instead, report that code and message for your sitting. The two errors describe different problems; don’t substitute the earlier log for what you saw.
+```
+- **T6(c)** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **T6(d)** (2026-12-06): the human's answer, lines 47 to 51 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(c) / T6(d) — source-only messages: Keep the EWKB flags, unexpected WKB type, trailing bytes, minimum two positions, zero parts, and wrong part type messages. I’d change these three:
+Message    Suggested wording
+Point with a NaN coordinate    Use the N6 correction: A Point with a NaN coordinate was encountered. WKB writes an empty Point with NaN coordinates. One NaN is enough to trigger the error; it does not prove the point was empty.
+Batch encoding mismatch    This batch reports geometry encoding {x}; the file was opened with encoding {y}. The map did not draw the batch because it could not safely interpret its geometry. Keep the supported encodings in the technical detail.
+Picking limit    This batch contains {n} points and geometry parts in total. The map can identify at most 16,777,215 per batch, so this batch was not drawn. This makes clear that the batch, not necessarily the entire file, was refused.
+```
+- **T6(d)** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **T6(e), KNOWN-LIMITATIONS items 31 to 33, 37 and 38** (2026-12-06): the human's answer, lines 56 to 58 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+31    Honest. It distinguishes a file refused at open from a bad row that stops an already-open stream.
+32    Honest. Being able to draw a dataset does not mean v0.2 can publish it. Even an all-polygon file can be refused if its declaration is missing.
+33    Honest. The polygon-only restriction is on building levels of detail, not on opening or drawing points and lines.
+```
+- **T6(e), KNOWN-LIMITATIONS items 31 to 33, 37 and 38** (2026-12-06): the human's answer, lines 62 to 63 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+37    Honest as a limitation. The line itself stays 2 px wide; changing the casing is not the same as changing the line width. Your T4 request still stands.
+38    Honest as a limitation. The 4 px tolerance can identify a line near the pointer, but at a crossing the topmost line can win. It doesn’t promise to know which line you meant.
+```
+- **T6(e), KNOWN-LIMITATIONS items 31 to 33, 37 and 38** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **T6(c)** (2026-12-16): the human's answer, lines 31 to 32 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+T6 (c) The data for the map failed to load. Open the file again to retry.
+[P6 placeholder] source watch: watching
+```
+- **T6(c)** (2026-12-16), the advisor's mark: Sighted in part, and recorded as that: They recorded the map's message and the source-watch line. No code is recorded, and the answer does not say whether one was shown or whether the summary appeared. (ADV-2026-12-16-55 item 6).
 
 ## Part U — the Map Studio frame at 1366 × 768: regions, shortcuts, focus order, and the wording of the new strings (shell-migration-milestone-1)
 
@@ -1790,16 +1952,35 @@ This Part is the Operator gate of `frontends/shell/SHELL-MAP-REFILL-AFTER-RESIZE
 
 Fill in after running the rows above (the map-refill Part V).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **V1:**
-- **V2:**
-- **V3:**
-- **V4:**
-- **V5:**
-- **V6:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** the last amendment read is on the V1's form line below.
+- **V1** (2026-12-16): the human's answer, line 14 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+v1 The map shows features and then holds still.
+```
+- **V1** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3).
+- **V1's form (the last amendment read)** (2026-12-16): lines 52 to 54 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+│ V1's  │            │ ruling of 2026-10-11 is recorded: the KNOWN-LIMITATIONS sentences  │
+│ form  │ 6          │ stay as they are, and you accept that they do not cover a pan made      │
+│       │            │ during an Apply or Clear.
+```
+- **V1's form (the last amendment read)** (2026-12-16), the advisor's mark: The answers' fragment on V1's form is of the same kind as the four reading rows W0, Z0, AA0 and AB0: read by me, the figure 6. (ADV-2026-12-17-21 item 7); The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **V2** (2026-12-06): the human's answer, line 66 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+V2: It filled by itself
+```
+- **V2** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **V3** (2026-12-06): the human's answer, line 67 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+V3: resizing the splitter does not fill by itself
+```
+- **V3** (2026-12-06), the advisor's mark: A deviation, each a finding: A splitter resize did not fill by itself. By the custodian's message the code asks for data only when the map grows past the area last asked for. The custodian's read is set against KNOWN-LIMITATIONS item 39 in the daily batch: if that item says it, V3 is a limitation sighted; if not, it is a proposed node. (ADV-2026-12-07-06 item 12).
+- **V4:** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **V5:** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **V6:** not asked at the sittings of 2026-12-06 and 2026-12-16.
 
 ## Part X — the CRS assertion form after the absent-key refusal (shell-crs-form-for-format-default-contradicted)
 
@@ -1843,23 +2024,83 @@ This Part is the Operator gate of `frontends/shell/SHELL-MIGRATION-MILESTONE-2-P
 
 Fill in after running the rows above (the milestone-2 Part W).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **W1:**
-- **W2 (also H7, and the cursor):**
-- **W3 (selected or inspected; the Feature tab coming forward; both encodings):**
-- **W4 (the hidden count):**
-- **W5:**
-- **W6:**
-- **W7:**
-- **W8:**
-- **W8a (steps 1, 2 and 3):**
-- **W9:**
-- **W10:**
-- **W10a (the point edge, a real mouse; the scale factor):**
-- **W11:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** the last amendment read is on the W0 line below.
+- **W0** (2026-12-16): lines 41 to 42 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+ W0    │ 18         │ Closing record: PR 217 merged 2026-10-14, the milestone done. Part W's  │
+│       │            │ rows stay queued for the sitting.                                       │
+```
+- **W0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **W1** (2026-12-16): the human's answer, line 37 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab11 as expected, w1 as expected, they're on the same line the explanations.\
+```
+- **W1** (2026-12-16), the advisor's mark: As expected: W1, with their remark that the two explanations stand on the same line, which is recorded and is not a deviation, since the row asks for one line for each tool (ADV-2026-12-16-55 item 3).
+- **W2** (2026-12-06): the human's answer, line 69 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+W2: Pretty straghtforward beside replace, what's replace doing?
+```
+- **W2** (2026-12-06), the advisor's mark: Recorded now as requests of the human: what Replace does at W2 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **W3** (2026-12-06): the human's answer, line 70 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+W3: I mean, I didn't know what to expect, but there's not much difference in the tab between inspection and selection, it should be thought out better, it's useful for sure but we need to better differentiate
+```
+- **W3** (2026-12-06), the advisor's mark: Recorded now as requests of the human: the Feature tab's difference between inspecting and selecting at W3 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **W4** (2026-12-06): the human's answer, line 71 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w4: is allright
+```
+- **W4** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W5** (2026-12-06): the human's answer, line 72 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w5: allright
+```
+- **W5** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W6** (2026-12-06): the human's answer, line 73 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w6: allright
+```
+- **W6** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W7** (2026-12-06): the human's answer, line 74 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w7: allright
+```
+- **W7** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W8** (2026-12-06): the human's answer, line 75 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w8: no, i didn't expect that. it's allright
+```
+- **W8** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W8a** (2026-12-06): the human's answer, lines 76 to 78 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w8a: everything is clear and allright. The export was not cancelled: it finished before the cancel could stop it. The bundle was written to:
+
+C:\dev\spatial-ide\target\fixtures\manual-walkthrough\asddasdsa
+```
+- **W8a** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W9** (2026-12-06): the human's answer, line 79 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w9: [P6 placeholder] The selection ended: 2 selected features were dropped, because a dataset was opened.
+```
+- **W9** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W10** (2026-12-06): the human's answer, line 80 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w10: allright
+```
+- **W10** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W10a** (2026-12-06): the human's answer, line 81 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w10a: yes it did, everything allright
+```
+- **W10a** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W11** (2026-12-06): the human's answer, line 82 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+W11: Keep the other strings and Console rows. For the export question and tool hints, reword so they are true, using the advisor’s N2 and N3 wording.
+```
+- **W11** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
 
 ## Part Y — Export's Current view after the map moves by itself: the numbers in the dialog's Row scope, and the wording of the new strings (export-current-view-after-unreported-fit)
 
@@ -1900,12 +2141,48 @@ This Part is the Operator gate of `frontends/shell/SHELL-STATUS-BAR-ONE-HEIGHT-P
 
 ## Result log
 
-- **Date run, run by, build/commit, last amendment read (its number):**
-- **Z0:**
-- **Z1:**
-- **Z2:**
-- **Z3:**
-- **Z4:**
+- **Date run, run by, build/commit, last amendment read (its number):** 2026-12-06 and 2026-12-16; the human, at the sitting, and the reading of the form's amendments by the advisor, for the human; not recorded in the filed answers; the last amendment read is on the Z0 line below.
+- **Z0** (2026-12-16): lines 44 to 45 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+│ Z0    │ 5          │ Closing record: PR 218 merged 2026-10-14. Part Z merged as it stood and │
+│       │            │  stays queued for the sitting.                                          │
+```
+- **Z0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **Z1** (2026-12-06): the human's answer, line 83 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+z1: everything allright, no the map didn't change, it always open on the same zoom and spot, no matter before opening the same file
+```
+- **Z1** (2026-12-06), the advisor's mark: By the advisor's reading, as expected for the notice's coming: the answer says the map did not change, and does not say at which moment (ADV-2026-12-17-23 item 5); Not sighted, for the next sitting with R1: Z1's second question (ADV-2026-12-07-06 item 13).
+- **Z1** (2026-12-16): the human's answer, line 33 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+Z1 [P6 placeholder] The selection ended: 2 selected features were dropped, because a dataset was opened. the notice cleared
+```
+- **Z1** (2026-12-16), the advisor's mark: Sighted in part, and recorded as that: Z1's second question. The notice came and cleared. Whether the map moved when it cleared is not said. (ADV-2026-12-16-55 item 6).
+- **Z2** (2026-12-16): the human's answer, line 34 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+Z2 as expected
+```
+- **Z2** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3).
+- **Z3** (2026-12-06): the human's answer, line 84 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+z3: WTF is narrator? anyway no, it didn't read the status
+```
+- **Z3** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **Z3** (2026-12-16): the human's answer, line 35 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+Z3 it didn't read the status. he said spatial ide window, spatial ide webcontent or something similar.
+```
+- **Z3** (2026-12-16), the advisor's mark: Z3: a finding. (ADV-2026-12-16-55 item 5); I take their "status" as the status bar's notice, and that is my reading. Z3 stays a finding, and the node stands. (ADV-2026-12-17-21 item 3), by the advisor's reading.
+- **Z4** (2026-12-06): the human's answer, line 85 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+z4: no it didn't
+```
+- **Z4** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **Z4** (2026-12-16): the human's answer, line 38 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+z4,, two lines.
+```
+- **Z4** (2026-12-16), the advisor's mark: Sighted in part, and recorded as that: Two lines tall, as expected. Whether the notice needed scrolling is not said. (ADV-2026-12-16-55 item 6); For Z4 the answer says "two lines" and names no window size. (ADV-2026-12-17-21 item 6).
 
 ## Part AA — a crash leaves the session's filter and style changes on this machine, and a normal close removes them (b2-piece-1b-recording)
 
@@ -1923,14 +2200,50 @@ This Part is the Operator gate of `kernel/B2-1B-RECORDING-PREREGISTRATION.md` §
 
 Fill in after running the rows above (the B2 piece 1b Part AA).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **AA1:**
-- **AA2 (one record_step per release or close; felt):**
-- **AA3 (the folder, the header, the steps in order):**
-- **AA4 (the run's folder gone; AA3's folder still there):**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** the last amendment read is on the AA0 line below.
+- **AA0** (2026-12-16): line 47 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+│ AA0   │ 14         │ One test was renamed. A reference only.                                 │
+```
+- **AA0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **AA1** (2026-12-16): the human's answer, line 39 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa1 to aa4, everything as desctribed and expected.
+```
+- **AA1** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4).
+- **AA2** (2026-12-06): the human's answer, line 87 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+AA2: that entry is under x2, it's kinda hidden, everything else feels a bit noise, like 256 viewport_query. we might discuss this.
+```
+- **AA2** (2026-12-06), the advisor's mark: Recorded now as requests of the human: the Console's noise at AA2 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AA2** (2026-12-16): the human's answer, line 39 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa1 to aa4, everything as desctribed and expected.
+```
+- **AA2** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4).
+- **AA3** (2026-12-06): the human's answer, line 88 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa3 aa4: there are 553 folders, and the newest one is from 30 of november ????
+```
+- **AA3** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1: AA3 and AA4 are not a fault shown. (ADV-2026-12-07-06 item 13).
+- **AA3** (2026-12-16): the human's answer, line 39 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa1 to aa4, everything as desctribed and expected.
+```
+- **AA3** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4); The finding of ADV-2026-12-07-01 item 3 is closed on that answer alone. (ADV-2026-12-17-21 item 4).
+- **AA4** (2026-12-06): the human's answer, line 88 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa3 aa4: there are 553 folders, and the newest one is from 30 of november ????
+```
+- **AA4** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1: AA3 and AA4 are not a fault shown. (ADV-2026-12-07-06 item 13).
+- **AA4** (2026-12-16): the human's answer, line 39 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa1 to aa4, everything as desctribed and expected.
+```
+- **AA4** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4); The finding of ADV-2026-12-07-01 item 3 is closed on that answer alone. (ADV-2026-12-17-21 item 4).
 
 ## Part AB — the command bar and the filter cards at 1366 × 768: Ctrl+K, slash commands, `/filter` with field completion, and cards you switch on and off (shell-migration-milestone-3)
 
@@ -1958,22 +2271,81 @@ This Part is the Operator gate of `frontends/shell/SHELL-MIGRATION-MILESTONE-3-P
 
 Fill in after running the rows above (the milestone-3 Part AB).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **AB1 (also H2):**
-- **AB2 (the prefixes; felt):**
-- **AB3 (the moment between Tab and Enter; AND; one filter on the layer; the quotes):**
-- **AB4 (is it clear what is on):**
-- **AB4a (the re-fit helps or disorients):**
-- **AB5:**
-- **AB6:**
-- **AB7 (also H4):**
-- **AB8:**
-- **AB9 (expected or not):**
-- **AB10:**
-- **AB11:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** the last amendment read is on the AB0 line below.
+- **AB0** (2026-12-16): lines 49 to 50 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+│ AB0   │ 13         │ Closing record: PR 234 merged 2026-10-20, the node done. Part AB joins  │
+│       │            │ the sitting queue.                                                      │
+```
+- **AB0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **AB1** (2026-12-06): the human's answer, line 90 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+Ab1: allright
+```
+- **AB1** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB2** (2026-12-06): the human's answer, line 91 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab2: it's clear
+```
+- **AB2** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB3** (2026-12-06): the human's answer, line 92 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab3: it's clear
+```
+- **AB3** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB4** (2026-12-06): the human's answer, line 93 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab4: it0's clear
+```
+- **AB4** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB4a** (2026-12-06): the human's answer, line 94 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab4a: it disorient, don't re fit it
+```
+- **AB4a** (2026-12-06), the advisor's mark: Recorded now as requests of the human: no re-fit at AB4a (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AB5** (2026-12-06): the human's answer, line 95 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab5: allright
+```
+- **AB5** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB6** (2026-12-06): the human's answer, line 96 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab6: it's allright, though we might decide to let the use turn the card off there cause at the end if he wanted to filter like that he still needs to go and turn off that card and then insert again the filtering sentence
+```
+- **AB6** (2026-12-06), the advisor's mark: Recorded now as requests of the human: turning the card off at AB6 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AB7** (2026-12-06): the human's answer, line 97 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab7: what's it doing beside changing the focus with tab, shift tab?
+```
+- **AB7** (2026-12-06), the advisor's mark: Recorded now as requests of the human: what AB7 does beyond moving the focus (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AB8** (2026-12-06): the human's answer, line 98 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab8: allright
+```
+- **AB8** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB9** (2026-12-06): the human's answer, line 99 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab9: it's clear and expected.
+```
+- **AB9** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB10** (2026-12-06): the human's answer, line 100 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab10 ab11: allright
+```
+- **AB10** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB11** (2026-12-06): the human's answer, line 100 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab10 ab11: allright
+```
+- **AB11** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **AB11** (2026-12-16): the human's answer, line 37 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab11 as expected, w1 as expected, they're on the same line the explanations.\
+```
+- **AB11** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); their answer is "as expected" and names no string and gives no other words. The row asks them to record the wording they approve or replace. The strings are kept as they are; that stays my ruling under the delegation, and they can overturn it. (ADV-2026-12-17-21 item 5), by the advisor's reading.
 
 ## Part AC — the attributes of the inspected feature, colour by a column, and the table in Activity: click a feature and read its columns, a NULL, and what the app leaves out; colour a layer by a column, go back to one colour and export it; list the features in the table under its three scopes (shell-migration-milestone-4, PR A, PR B and PR C)
 
