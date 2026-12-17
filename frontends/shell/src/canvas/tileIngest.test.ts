@@ -653,9 +653,12 @@ describe("C-3: the budget check on a batch of rows the map already holds", () =>
   // RECORDED EXPECTED FAILURE (the C-3 form's F1 to F3): `ingestTileBatch` counts `batch.totalVertices` for every row of the batch as decoded, duplicates included, so rows the map already holds push the projected total past the cap; the plan then lets a tile go, the trim cuts rows that `addBatch` would only drop as duplicates, and the tile is marked partial.
   // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1, run without the mark: FAILED, AssertionError: no tile is let go while the distinct data fits: expected [ '9:9' ] to deeply equal []
   // The fix piece removes the mark.
+  // The mark was removed by the C-3 fix piece (its form, section 4.2); the lines above stay as history.
   // RECORDED MUTATION: in `ingestTileBatch`, `const projected = tileSet.totalResidentVertices + batch.totalVertices;` becomes `const projected = tileSet.totalResidentVertices;`.
   // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1: the marked test FAILED, Error: Expect test to fail. Reverted after observing.
-  it("C-3: a batch of rows the map already holds, while the distinct data fits, lets no tile go, trims no row, marks no tile partial and is not over budget", { fails: true }, () => {
+  // RECORDED MUTATION (M1, the C-3 fix's form, section 4.4): in `ingestTileBatch`, the owner test is dropped where the count decides, so every row counts as not held in `incomingNew` and in the verdict after eviction.
+  // OBSERVED AT @@OBSERVED-seam-M1@@
+  it("C-3: a batch of rows the map already holds, while the distinct data fits, lets no tile go, trims no row, marks no tile partial and is not over budget", () => {
     const tileSet = new TileResidentSet();
     ingestTileBatch(baseParams({ tileSet, tileKey: INITIAL_TILE_KEY, batch: batch("sh_first", 0, [1, 2, 3, 4, 5], 100), maxResidentVertices: 900 }));
     ingestTileBatch(baseParams({ tileSet, tileKey: "9:9", batch: batch("sh_far", 0, [5], 100), maxResidentVertices: 900 }));
@@ -677,5 +680,113 @@ describe("C-3: the budget check on a batch of rows the map already holds", () =>
     expect(result.overBudget, "the batch is not over budget while the distinct data fits").toBe(false);
     expect(tileSet.isTileResident("9:9"), "the out-of-view tile stays resident").toBe(true);
     expect(tileSet.totalResidentVertices, "the distinct data is unchanged").toBe(500);
+  });
+});
+
+describe("C-3's fix: the check counts what a batch would add", () => {
+  const ids = (count: number, from = 1): number[] => Array.from({ length: count }, (_, i) => from + i);
+  const atOrUnderCap = (tileSet: TileResidentSet, cap: number): void => {
+    expect(tileSet.totalResidentVertices, "the resident total is at or under the cap").toBeLessThanOrEqual(cap);
+  };
+
+  // RECORDED MUTATION (M2, the C-3 fix's form, section 4.4): in `ingestTileBatch`, the call of `trimBatchToVertexBudget` loses its third argument, the held-row test.
+  // OBSERVED AT @@OBSERVED-2b-M2@@
+  it("C-3 fix, 2b: a batch of held and new rows keeps every held row in the prefix and cuts only the new rows that do not fit", () => {
+    const tileSet = new TileResidentSet();
+    ingestTileBatch(baseParams({ tileSet, tileKey: INITIAL_TILE_KEY, batch: batch("sh_first", 0, ids(5), 100), maxResidentVertices: 900 }));
+    const result = ingestTileBatch(
+      baseParams({
+        tileSet,
+        tileKey: "0:0",
+        batch: batch("sh_cover", 0, ids(11), 100),
+        maxResidentVertices: 900,
+        viewportTileKeys: new Set(["0:0", INITIAL_TILE_KEY]),
+      })
+    );
+    expect(result.rowsAdmitted, "ids 6 to 9 fit the 400 vertices left and are admitted").toBe(4);
+    expect(result.duplicatesDropped, "ids 1 to 5 are held and dropped, not cut").toBe(5);
+    expect(result.overBudget, "ids 10 and 11 are new and did not fit").toBe(true);
+    expect(tileSet.isTilePartial("0:0"), "the tile whose new rows were cut is partial").toBe(true);
+    expect(tileSet.totalResidentVertices, "the budget is filled").toBe(900);
+    atOrUnderCap(tileSet, 900);
+  });
+
+  // RECORDED MUTATION (M1, the C-3 fix's form, section 4.4): in `ingestTileBatch`, the owner test is dropped where the count decides, so every row counts as not held in `incomingNew` and in the verdict after eviction.
+  // OBSERVED AT @@OBSERVED-2c-M1@@
+  it("C-3 fix, 2c: a batch of held rows that fits lets no tile go, so no protected suppressor is marked partial", () => {
+    const tileSet = new TileResidentSet();
+    ingestTileBatch(baseParams({ tileSet, tileKey: INITIAL_TILE_KEY, batch: batch("sh_first", 0, ids(3), 100), maxResidentVertices: 10_000 }));
+    ingestTileBatch(baseParams({ tileSet, tileKey: "9:9", batch: batch("sh_far", 0, [20], 400), maxResidentVertices: 10_000 }));
+    ingestTileBatch(baseParams({ tileSet, tileKey: "0:1", batch: batch("sh_cover1", 0, [20], 400), maxResidentVertices: 10_000 }));
+    const result = ingestTileBatch(
+      baseParams({
+        tileSet,
+        tileKey: "0:0",
+        batch: batch("sh_cover0", 0, ids(3), 100),
+        maxResidentVertices: 900,
+        viewportTileKeys: new Set(["0:0", "0:1", INITIAL_TILE_KEY]),
+      })
+    );
+    expect(result.evictedTileKeys, "no tile is let go: the rows are held, so nothing is added").toEqual([]);
+    expect(tileSet.isTilePartial("0:1"), "the protected suppressor is not marked partial").toBe(false);
+    expect(result.overBudget, "the batch is not over budget").toBe(false);
+    expect(tileSet.isTileResident("9:9"), "the out-of-view owner stays resident").toBe(true);
+    expect(tileSet.totalResidentVertices, "the distinct data is unchanged").toBe(700);
+    atOrUnderCap(tileSet, 900);
+  });
+
+  // RECORDED MUTATION (M1 and M3, the C-3 fix's form, section 4.4): M1 drops the owner test where the count decides, in `incomingNew` and in the verdict after eviction; M3 hands the plan `tileSet.tileVertexCount(k)` and the unfiltered `residentTileKeys()`.
+  // OBSERVED AT @@OBSERVED-N2-M1@@
+  // OBSERVED AT @@OBSERVED-N2-M3@@
+  it("C-3 fix, note 2: a tile is counted at what its eviction frees net of the batch's rows it owns", () => {
+    const tileSet = new TileResidentSet();
+    ingestTileBatch(baseParams({ tileSet, tileKey: "9:9", batch: batch("sh_nine", 0, ids(3), 100), maxResidentVertices: 10_000 }));
+    ingestTileBatch(baseParams({ tileSet, tileKey: "5:5", batch: batch("sh_five", 0, [30], 100), maxResidentVertices: 10_000 }));
+    ingestTileBatch(baseParams({ tileSet, tileKey: "0:0", batch: batch("sh_zero", 0, ids(5, 40), 100), maxResidentVertices: 10_000 }));
+    const result = ingestTileBatch(
+      baseParams({
+        tileSet,
+        tileKey: "0:1",
+        batch: batch("sh_one", 0, [1, 2, 3, 50], 100),
+        maxResidentVertices: 900,
+        viewportTileKeys: new Set(["0:0", "0:1"]),
+      })
+    );
+    expect(result.evictedTileKeys, "only the tile that frees something is let go; 9:9 owns the batch's held rows and frees nothing net").toEqual(["5:5"]);
+    expect(result.overBudget, "the one new row fits once 5:5 is gone").toBe(false);
+    expect(result.rowsAdmitted, "id 50 is the one row admitted").toBe(1);
+    expect(tileSet.isTileResident("9:9"), "9:9 stays resident").toBe(true);
+    expect(tileSet.totalResidentVertices, "the budget is filled exactly").toBe(900);
+    atOrUnderCap(tileSet, 900);
+  });
+
+  // RECORDED MUTATION (M1, the C-3 fix's form, section 4.4): in `ingestTileBatch`, the owner test is dropped where the count decides, so every row counts as not held in `incomingNew` and in the verdict after eviction.
+  // OBSERVED AT @@OBSERVED-R-M1@@
+  it("C-3 fix, the refetch: a partial tile's refetch, delivering the rows it already holds, is not trimmed again", () => {
+    const tileSet = new TileResidentSet();
+    ingestTileBatch(baseParams({ tileSet, tileKey: "1:1", batch: batch("sh_one", 0, ids(5, 20), 100), maxResidentVertices: 900 }));
+    ingestTileBatch(
+      baseParams({
+        tileSet,
+        tileKey: "0:0",
+        batch: batch("sh_first_try", 0, ids(6), 100),
+        maxResidentVertices: 900,
+        viewportTileKeys: new Set(["0:0", "1:1"]),
+      })
+    );
+    tileSet.evictTile("1:1");
+    expect(tileSet.isTilePartial("0:0"), "setup: the first delivery was trimmed, so the tile is partial").toBe(true);
+    expect(tileSet.totalResidentVertices, "setup: room is made, 400 vertices held").toBe(400);
+
+    const refetch = ingestTileBatch(
+      baseParams({ tileSet, tileKey: "0:0", batch: batch("sh_refetch", 0, ids(6), 100), maxResidentVertices: 900, viewportTileKeys: new Set(["0:0"]) })
+    );
+    expect(refetch.overBudget, "ids 1 to 4 are held by this tile and cost nothing; ids 5 and 6 fit").toBe(false);
+    expect(refetch.evictedTileKeys).toEqual([]);
+    expect(refetch.duplicatesDropped, "the four rows the tile already owns").toBe(4);
+    expect(refetch.rowsAdmitted, "the two rows the first delivery cut").toBe(2);
+    expect(tileSet.totalResidentVertices).toBe(600);
+    expect(tileSet.isTilePartial("0:0"), "the ingest never clears the mark; that is the session's").toBe(true);
+    atOrUnderCap(tileSet, 900);
   });
 });
