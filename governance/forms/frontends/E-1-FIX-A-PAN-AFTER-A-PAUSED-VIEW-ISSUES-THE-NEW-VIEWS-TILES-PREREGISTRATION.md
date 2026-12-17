@@ -577,3 +577,22 @@ Watch: the paused sentence goes at that pan or zoom, and the new area's features
 ```
 
 *Appended by the custodian, 2026-12-16, under ADV-2026-12-16-42 item 6 (`state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-42-e1-amendment-1-points-1-to-3-as-proposed-the-watch-line-the-advisors-append-then-the-form-gates.md`): the fence of `state/drafts/2026-12-16-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-amendment-1-architect.md` at 8251214db36980213c179c3609eb95b4478d8bff (its lines 6 to 156; 10121 bytes, sha256 4811f58549c31bbe9ae47f6c8559f1473e14ef2559ca5ae7b3a1aabba41fcfc4), with the advisor's items 1 to 4 entered by script: item 1 in item 10's New and as the added item 21 (§4.1's comment spec); item 2 in item 11's New; item 3 in item 14's New; item 4 as the added item 22 (§9's Watch line, byte-copied from the ruling's fence). Items 10, 11 and 14's New are therefore the reviewer gate's words with those items entered, not byte copies. Item 1's New checked by script against the fence of ADV-2026-12-16-38 item 2: 258 bytes, sha256 febfc75c26c8618da4a0a512e67bef6c996b4e5b3d4af0acbe19bcc994d44054. Every Old, items 21 and 22's with them, checked by script to occur once in the form before this append. The size (ADV-2026-12-16-42 item 5): §7 is not edited, and the overrun is recorded as its class. Next: the two form gates, attempt 2.*
+
+### Amendment 2 (2026-12-17, under ADV-2026-12-17-02)
+
+Post-result amendment (class 1), written after the two form gates' attempt 2 (both PASS WITH NOTES), whose findings are this round's results. Items 1 and 2 are corrections of record; item 3 also corrects the mutation procedure after a gate finding (class 4). No test, no prediction and no product line changes.
+
+1. Amendment 1 is a post-result amendment (class 1), written after the two form gates' attempt 1, whose findings are that round's results; its items 1 to 3, 10 and 21 also correct mutation records after a gate finding (class 4). No text of Amendment 1 changes.
+
+2. Amendment 1's sentence "Each New is byte-copied from the source named." does not hold for item 21, whose New is §4.1's Old with the span "OBSERVED AT the fix's commit id (40-hex)" from the architect's draft point 1 (ADV-2026-12-16-42 item 1) in place of "OBSERVED AT `<base>`", nor for items 10, 11 and 14, as the custodian's note under Amendment 1 says. Item 21's New is composed, not a byte copy.
+
+3. Old, verbatim, once:
+```text
+The fix is committed before the first mutation is applied.
+```
+New:
+```text
+The fix and the test changes of §4 and §4.2b, all but the RECORDED MUTATION comments, are committed before the first mutation is applied; that commit is the fix's commit that each OBSERVED AT names.
+```
+
+*Appended by the custodian under ADV-2026-12-17-02 at main 39094322f234b048499aa1ed035f6ec711a982b1. The heading and first line are the ruling's fence, 366 bytes with its final newline. Item 1 is the reviewer's D-1 and item 3 the reviewer's D-2, from `state/consults/gates/2026-12-16-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-form-gate-reviewer-attempt-2.md`; item 2 is the architect's D-1 without its own heading, from `state/consults/gates/2026-12-16-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-form-gate-architect-attempt-2.md`; each byte-copied with the quote marks removed, sha256 of the three texts 2e4c473ca62f9d1180ff0a6bd7bd02b609642a3b22ec20e70da3e805e896d7d7, b89ccf4afe8ffb5558ef3b733e7714ee6aadb2713faf5c8ef10de1616a0110a6, 4cdb56143d573274768a6414e9335fc7ca6a2ad89d007779804621ce1d50189c (Old and New joined by one newline). Item 3's Old checked by script to occur once in the form before this append.*
