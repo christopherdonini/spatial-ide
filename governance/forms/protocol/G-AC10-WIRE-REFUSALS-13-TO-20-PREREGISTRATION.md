@@ -683,3 +683,24 @@ Both build gates read this section.
   - The viewport-refusal strip of `ConditionView` shows the code and the message only.
   - None of this is reached in ordinary use (D-6).
   - Item 11 sends this to the advisor. The architect proposes nothing; `detail` stays unchanged under this form.
+
+---
+
+## §11 Amendments, continued (appended at the file's end, the form being append-only)
+
+### Amendment 1 — the form gate, attempt 1 (the reviewer's words, not the human's)
+
+1. §4.3, M-16: the variant gains `exported` (§0.2), so the Old arm's first line, `Self::ColumnNameNotAddressable { column, detail } => write!(`, does not compile at the build commit. M-16 restores the Old's format string and its two arguments only, in an arm whose pattern is `Self::ColumnNameNotAddressable { column, detail, .. }`, and its record says so. The other seven mutations restore their Olds as §0.2 quotes them.
+2. §3.2 writes `every_live_projection_refusal_equals_its_committed_error_fixture` in backticks. No test of that name exists at c943ade8; it is the name the build adds, as §4.2 writes it.
+3. §0.2's "and `-D warnings` fails the build" does not hold of the build of record at c943ade8: no `[lints]` table, `rustflags`, crate-level `deny`, clippy step or `-D warnings` exists in `Cargo.toml`, `engine/Cargo.toml`, `kernel/Cargo.toml`, `.cargo/config.toml`, `engine/src/lib.rs` or `.github/workflows/`. The conflict fails §6's `cargo clippy -D warnings` instrument; the build of record was not compiled at the form gate. The caller rule counts a product caller inside the crate, so the choice between the struct and its members goes to the advisor under ADV-2026-12-15-07 item 9.
+4. §9.4: each build gate gives (d), whether the change reaches an integration binary, as a sentence of its own. The form predicts "reaches": the engine's and the kernel's changed sources are compiled into the shell app, where the messages reach the page through the Tauri `viewport_query` command, and into those crates' cargo integration-test binaries, two of whose files the piece changes (§2.3).
+5. §2.2, 16's arm comment, its New replaced: `// Sentences 2 and 3 alone, or 1 and 3 alone, are not reached by the files the engine's tests write (N-15, the hostile_names_* tests): on those names the pinned DuckDB's Arrow export differs from DESCRIBE only at U+0000; see the G-AC10 wire form, §0.4.`
+6. §2.1, row 16d: `render()` states the fact in both of its arms, in its exported arm as "no SELECT list built from either name can be trusted to reach it" and in its U+0000 arm as "no SQL statement can address an identifier carrying it" (each the text the arm renders).
+7. §2.5: the filter message that KNOWN-LIMITATIONS quotes stands in item 85's paragraph beginning "**On `main` (not the v0.1.0 artifact above).**", not in a comment.
+
+### Amendment 2 — ADV-2026-12-17-55, items 1, 2, 4 and 5 (the custodian's words, not the human's; the ruling is filed at `state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-55-the-wire-form-gate-fail-the-variant-carries-the-facts-members-d-5-a-corner-amendments-1-and-2-ceiling-300-no-second-gate.md`)
+
+1. **Item 9, A-1, and the choice Amendment 1 item 3 sends to the advisor.** The variant does not carry the struct `NotAddressableFact`, and the struct does not become `pub`. The variant carries the fact's members, each taken from the fact in `check_geometry_and_identity`: `column`, the fact's bound name; `detail`, the fact's `render()`, unchanged; `exported`; and `nul_offset`. Sentence 1 shows when `nul_offset` is `Some`, sentence 2 when `exported` is `Some`, and sentence 3 always. The `Display` arm does not look into `column` for U+0000. Each build gate says in so many words whether any line of the piece outside `not_addressable` tests a name for U+0000.
+2. **D-5 stands as a declared corner,** kept as gap D-5 and invalidator I-5. Wording 15 is not held out. One lead, graded S3, goes on the ledger for after v0.2: a test that settles what the session tier reads as the feature ID from a file that holds its own column named `file_row_number`.
+3. **M-16b and M-17b join §4.3,** as the gate report describes them. For M-16b, sentence 1 is written without reading `nul_offset`. Each is observed at the build commit and recorded like the eight.
+4. **The ceiling** for this piece is 300 changed lines in place of the 240 of §7; the 16 files stay. §7's own line is not edited. An overrun of 300 is recorded as the form has it.
