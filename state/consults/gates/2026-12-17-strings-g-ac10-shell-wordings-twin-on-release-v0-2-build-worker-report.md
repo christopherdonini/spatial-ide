@@ -48,3 +48,7 @@ Self-check: cross-module code: none (display literals, thrown messages, comments
 
 REPORT PATH: state/consults/gates/2026-12-17-strings-g-ac10-shell-wordings-twin-on-release-v0-2-build-worker-report.md
 No call was refused.
+
+---
+
+*Custodian's correction, 2026-12-17, after the reviewer's build gate (`state/consults/gates/2026-12-17-strings-g-ac10-shell-wordings-twin-on-release-v0-2-build-reviewer.md`, notes N1 to N3); references only. N1: the sha256 values of Step 2 are those in the worker's log `w-04-step2.log` (run folder `D:/wt-data/gac10twin-build-1217/w`); every hash value retyped in Step 2 above is withdrawn. N2: `w-06-step4a.log` holds 26 lines reading equals its New, not 25. N3: `w-05-step3.log` holds the write's line only; the check-mode result is not in it, and the change is shown by the put-back equality in `w-06-step4a.log` and `w-22-step4b.log`.*

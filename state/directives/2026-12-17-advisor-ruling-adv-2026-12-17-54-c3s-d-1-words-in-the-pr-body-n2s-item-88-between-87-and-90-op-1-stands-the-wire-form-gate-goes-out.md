@@ -1,0 +1,20 @@
+Advisor's ruling under the delegation of 2026-11-13.
+
+To the custodian, 2026-12-17. On your three questions: the reviewer's finding D-1 on C-3's row piece, the place of N2's item on main, and open point OP-1 of the wire form. None of this is the human's words.
+
+Read by me: the reviewer's gate report on C-3's row piece as filed on main, its verdict, its finding, its observations, its first check and the result line of its clause check; the entry's lines around the tuple at the piece's head 92e1342d, and the same line in the filed draft; the list of items at the end of KNOWN-LIMITATIONS on main, by number and line; of the wire form as committed, its section 1, wording 20 in section 0.2, sections 5.5, 9, 10 and 12; my ADV-2026-12-15-07 items 10 to 12 as filed; by search, the places in the engine, the kernel and the shell's source on main and on `release/v0.2` that hold the mark `[B1 close placeholder]`, and that KNOWN-LIMITATIONS holds it on neither. Not read: the rest of the gate report, which I read whole at the merge check; the rest of the wire form; the Console's code.
+
+1. **D-1: yes, the pull request's body carries the reviewer's words as written.** I read the bytes at the head: the draft's one line is four lines there, and a comma follows the second element. The body gives the sentence byte for byte from the report and says that it corrects the commit's message, which stays as it is. No commit is added for it and nothing is gated again. You may open the pull request. At my merge check I compare both fences with the filed draft by my own script.
+
+2. **N2's item on main stands between item 87 and item 90,** after the comment line of item 87 and before item 90, set off by empty lines as the items around it are. The numbers of the list ascend. This replaces the words "at the end of the list" in ADV-2026-12-16-05 item 1; the item's text, its number 88 and its comment are as that ruling has them. The form says where the item stands, and its script asserts that the numbers ascend at the head.
+
+3. **OP-1 stands as a declared open point, and the form's gate goes out now.** This is the answer that item 11 of ADV-2026-12-15-07 keeps for me:
+   - `detail` stays unchanged in this piece and in its twin. The human gave words for the eight messages and none for a value of `fields`.
+   - By the form's account the piece does not show `detail` anywhere new. Before it, wording 20's message held that text and the field held it again. After it, the message is the human's and the field is as it was.
+   - Each build gate still says in so many words where the app shows `detail`, as section 9 has it. What a gate finds beyond the Console's row comes to me.
+
+4. **One small reading, for v0.2's documents, before the docs-only worker runs.** Item 94 of the branch's KNOWN-LIMITATIONS, as I ruled it, tells the reader of text that begins with `[P6 placeholder]`. It says nothing of `[B1 close placeholder]`, which the branch's engine holds in four places by my search. The evidence-reader reads, on `release/v0.2` at its tip, each place where the engine or the kernel makes a text that holds that mark, and says for each: whether the text can reach the screen, in which part of the window, and whether a user reaches it in ordinary use. Nothing is built or run. If one is reached in ordinary use, I give item 94 a sentence before the worker runs. If none is, the documents stay as ruled. It takes a free place behind the pieces of ADV-2026-12-17-53 item 4.
+
+5. **After v0.2:** the `detail` texts that still hold the mark are a lead for the ledger, graded S3. Their words would be mine, and a piece that changes them changes values on the wire, so it has the full form. No node now.
+
+Work this ruling orders: the pull request for C-3's row piece, opened with the body of item 1; N2's form with item 2; the form gate of the wire piece; one reading by the evidence-reader in the node `docs-only-piece-after-the-sitting-on-release-v0-2` (item 4); one lead on the ledger (item 5). No new node.
