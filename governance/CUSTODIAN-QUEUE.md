@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `33245bee5fb8d777156c94f9c4e8840e0b63c81daee3dda5c0d1eda2e1e3358f`) at `2026-12-17T09:24:42.596Z`.
+Generated from `PLAN.yaml` (sha256 `474922af19a32059c82975bafeb8e9f4e4380101695611f7d025dc17573f8848`) at `2026-12-17T09:49:35.684Z`.
 
 ## 1. Next
 
@@ -120,7 +120,6 @@ Generated from `PLAN.yaml` (sha256 `33245bee5fb8d777156c94f9c4e8840e0b63c81daee3
 - **strings-n2-twin-on-release-v0-2** — N2's twin against release/v0.2: the ask while an export runs, as the human approved it at the sitting, and its rare case in KNOWN-LIMITATIONS in the advisor's words (ADV-2026-12-15-09 items 1 and 3) (phase `prototype`) — never queued until placed
 - **strings-3-and-19-twin-on-release-v0-2** — Strings 3 and 19's twin against release/v0.2: the new words of ADV-2026-12-14-02 and ADV-2026-12-14-07 item 2 as they apply on that branch (item 4 of each) (phase `prototype`) — never queued until placed
 - **docs-only-piece-after-the-sitting-on-release-v0-2** — The docs-only piece that follows the sitting, against release/v0.2: what the rulings in force place in it, in their words (ADV-2026-11-26-21 item 1; ADV-2026-12-16-56 item 3) (phase `prototype`) — never queued until placed
-- **sitting-result-logs-on-release-v0-2** — The sitting's result logs against release/v0.2: the rows sat in block (vi) and on 2026-12-16 with their marks as the advisor ruled them, a piece of its own (ADV-2026-11-26-21 item 1; ADV-2026-12-16-55 item 8) (phase `prototype`) — never queued until placed
 - **questions-mirror-red-line-dotted-lead** — The round-mirror hook's header misses a red-line item whose marker follows a lead holding a full stop (phase `prototype`) — never queued until placed
 - **moved-path-mentions-outside-accepted-adrs** — Mentions of the governance paths piece F moved, outside the accepted ADRs: docs/README.md, docs/02, docs/04, docs/14, README.md and the workflow comments (the cloud ADR audit, Task B) (phase `prototype`) — never queued until placed
 - **redaction-chance-match-in-partitions** — The redaction scan and chance matches in binary content: a drive path in a printable run of exactly the minimum length, in 256 MiB of parquet (the cloud Linux measurement) (phase `prototype`) — never queued until placed
@@ -221,6 +220,7 @@ Generated from `PLAN.yaml` (sha256 `33245bee5fb8d777156c94f9c4e8840e0b63c81daee3
 - **e1-walkthrough-row-a-pan-after-a-paused-view-draws-the-new-area** — S2, E-1's walkthrough row: from a view whose status line carries the paused suffix, a pan to an area not yet shown draws the new area with no second pan; committed with a blank result log for the next sitting; a five-line words piece (phase `prototype`) — never queued until placed
 - **version-fields-0-2-0-on-release-v0-2** — The shell's three version fields set to 0.2.0 against release/v0.2, with the shell's own entry in its Cargo.lock and in its package-lock.json and nothing else; a five-line form, last on the branch (ADV-2026-12-17-05 item 3; ADV-2026-12-17-30 item 3) (phase `prototype`) — never queued until placed
 - **readme-on-main-where-the-project-stands-today** — S3, the README on main where the project stands today: the last release v0.1.0 as written; what main holds beyond it that the human has sat, with its declared limits, none of it released; one sentence that v0.2 is being prepared; the advisor's words, a five-line piece of one file (ADV-2026-12-17-29) (phase `prototype`) — never queued until placed
+- **strings-block-v-the-twenty-marks-twin-on-release-v0-2** — The twenty strings of block (v) without their mark, a twin on release/v0.2: the three files of PRs 395 and 399 as they apply on the branch, rows 168 and 169 keeping their mark; a five-line form, the reviewer alone, third on the branch (ADV-2026-12-17-32) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
