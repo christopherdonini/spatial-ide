@@ -1331,6 +1331,8 @@ Display, rendered from the column's own **source** type, byte for byte identical
 `admit_attribute_type`'s former refusal text for those two types, until B3's `bundle_version`-2 ADR
 decides otherwise.
 
+> **Dated note (2026-12-17; no literal change).** The `message` of each of the eight `skp.projection_*` codes now reads as the human worded it at their sitting (AC10); `skp.projection_column_unknown`'s sentence for names left out for a comma is the advisor's (ADV-2026-12-15-07 item 10). No code, no key or value of `fields`, and no order of the checks changes, and each check still runs before any lease or mint. The eight error fixtures under `protocol/skp/tests/data/` carry the new messages; `protocol/data-plane/` has an empty diff. No member of `SkpError` is added, removed or renamed, so the literal §4 item 3 states stands (§4 item 13).
+
 ### 9.6 Data plane
 
 **Unchanged, empty diff.** The projection rides the ticket mint (§9.4 above); the widened schema

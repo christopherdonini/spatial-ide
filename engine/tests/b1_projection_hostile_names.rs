@@ -411,6 +411,8 @@ fn a_nul_in_a_name_renders_as_a_visible_escape_in_every_engine_message_and_detai
         Err(
             ref err @ ProjectionError::ColumnNameNotAddressable {
                 column: _,
+                exported: _,
+                nul_offset: _,
                 ref detail,
             },
         ) => {

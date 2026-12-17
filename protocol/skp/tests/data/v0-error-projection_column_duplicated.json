@@ -1,6 +1,6 @@
 {
   "code": "skp.projection_column_duplicated",
-  "message": "refused: `zone` is named twice in the declared projection",
+  "message": "refused: the attribute list includes “zone” twice. Include it only once.",
   "fields": {
     "column": "zone"
   }

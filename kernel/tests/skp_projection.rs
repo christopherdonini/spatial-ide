@@ -26,7 +26,7 @@ use spatial_kernel::publish::{
 };
 use spatial_kernel::skp::{session_end_channel, SkpHost, StreamRegistry};
 use spatial_kernel::{Catalog, EngineSourceFactory, OPERATION};
-use spatial_skp::v0::{DatasetHandle, ViewportQueryRequest, SKP_VERSION};
+use spatial_skp::v0::{DatasetHandle, SkpError, ViewportQueryRequest, SKP_VERSION};
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::Message;
 
@@ -705,6 +705,158 @@ fn every_projection_refusal_matches_its_committed_error_fixture_shape() {
         sha256_file(&hostile_path),
         hostile_fixture_sha_before,
         "the hostile fixture file must be unchanged by this run"
+    );
+}
+
+// ---- G-AC10: the live message of every projection refusal is its committed fixture's --------
+
+/// G-AC10 wire form, §3.2: for each of the eight committed `v0-error-projection_*.json` fixtures,
+/// the kernel's live refusal for an equivalent case equals the fixture whole — `code`, `message`
+/// and every key and value of `fields` — and its `message` equals the human's wording for that
+/// case, written out here (X9, above, compares the key sets only). The `column_unknown` case
+/// queries a dataset whose schema is the fixture's own `id, geometry, area, zone`.
+#[test]
+fn every_live_projection_refusal_equals_its_committed_error_fixture() {
+    let path = multitype_fixture("k-g-ac10-live-fixture", 40);
+    let handle: DatasetHandle = "ds_00000000000000000000000000000017".parse().unwrap();
+    let catalog = Arc::new(Catalog::new());
+    catalog
+        .open(handle.as_str(), &path, None)
+        .expect("open dataset");
+    let tickets = StreamRegistry::new();
+    let host = SkpHost::new(
+        catalog.clone(),
+        tickets.clone(),
+        watch_support::no_watch_arm(),
+        session_end_channel().0,
+    );
+    host.generations()
+        .mint_for_open(handle.as_str(), spatial_skp::v0::SessionRef::mint());
+
+    let hostile_path = fixture_dir().join("skp-projection-k-g-ac10-live-fixture-hostile.parquet");
+    write_hostile_names(
+        &hostile_path,
+        "id",
+        &[HostileColumn {
+            name: "nu\0l",
+            int: false,
+        }],
+    );
+    let hostile_fixture_sha_before = sha256_file(&hostile_path);
+    let hostile_handle: DatasetHandle = "ds_00000000000000000000000000000018".parse().unwrap();
+    catalog
+        .open(hostile_handle.as_str(), &hostile_path, None)
+        .expect("open hostile-named fixture");
+    host.generations()
+        .mint_for_open(hostile_handle.as_str(), spatial_skp::v0::SessionRef::mint());
+
+    let names_path = fixture_dir().join("skp-projection-k-g-ac10-live-fixture-names.parquet");
+    write_hostile_names(
+        &names_path,
+        "id",
+        &[
+            HostileColumn {
+                name: "area",
+                int: true,
+            },
+            HostileColumn {
+                name: "zone",
+                int: false,
+            },
+        ],
+    );
+    let names_fixture_sha_before = sha256_file(&names_path);
+    let names_handle: DatasetHandle = "ds_00000000000000000000000000000019".parse().unwrap();
+    catalog
+        .open(names_handle.as_str(), &names_path, None)
+        .expect("open id, geometry, area, zone dataset");
+    host.generations()
+        .mint_for_open(names_handle.as_str(), spatial_skp::v0::SessionRef::mint());
+
+    let too_many: Vec<String> = (0..33).map(|i| format!("bogus_{i}")).collect();
+    // (fixture file stem, the dataset handle this case queries, columns that reproduce an
+    // equivalent live refusal, the message of the human's wording with the fixture's values)
+    let cases: Vec<(&str, DatasetHandle, Vec<String>, &str)> = vec![
+        (
+            "v0-error-projection_empty_list",
+            handle.clone(),
+            vec![],
+            "refused: columns cannot be an empty list ([]). To request no attribute fields, use columns: null.",
+        ),
+        (
+            "v0-error-projection_too_many_columns",
+            handle.clone(),
+            too_many,
+            "refused: 33 attribute fields were requested. The maximum is 32.",
+        ),
+        (
+            "v0-error-projection_column_unknown",
+            names_handle.clone(),
+            vec!["nope".to_string()],
+            "refused: this dataset has no field named “nope”. Available fields: id, geometry, area, zone.",
+        ),
+        (
+            "v0-error-projection_column_is_geometry",
+            handle.clone(),
+            vec!["geometry".to_string()],
+            "refused: “geometry” is already included as the feature geometry (GeoArrow). Leave it out of the attribute list.",
+        ),
+        (
+            "v0-error-projection_column_is_identity",
+            handle.clone(),
+            vec!["id".to_string()],
+            "refused: “id” is already included as the feature ID. Leave it out of the attribute list.",
+        ),
+        (
+            "v0-error-projection_column_duplicated",
+            handle.clone(),
+            vec!["zone".to_string(), "zone".to_string()],
+            "refused: the attribute list includes “zone” twice. Include it only once.",
+        ),
+        (
+            "v0-error-projection_type_not_admitted",
+            handle.clone(),
+            vec!["d32".to_string()],
+            "refused: “d32” has type Date32, which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, or a dictionary over one of those types.",
+        ),
+        (
+            "v0-error-projection_column_name_not_addressable",
+            hostile_handle.clone(),
+            vec!["nu\u{0}l".to_string()],
+            "refused: the field name “nu\\u0000l” contains a hidden null character (U+0000). DuckDB recognizes the full name but reports it as “nu” in its Arrow output. The app cannot reliably select the intended field.",
+        ),
+    ];
+
+    let fixtures_dir =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../protocol/skp/tests/data");
+    for (fixture_stem, case_handle, columns, message) in cases {
+        let fixture_json =
+            std::fs::read_to_string(fixtures_dir.join(format!("{fixture_stem}.json")))
+                .unwrap_or_else(|e| panic!("read {fixture_stem}.json: {e}"));
+        let fixture: SkpError = serde_json::from_str(&fixture_json)
+            .unwrap_or_else(|e| panic!("{fixture_stem}.json must be an SkpError: {e}"));
+
+        let live = host
+            .viewport_query(base_request(case_handle, Some(columns)))
+            .expect_err(&format!("{fixture_stem}: must be refused"));
+        assert_eq!(
+            live, fixture,
+            "{fixture_stem}: the live refusal must equal the committed fixture"
+        );
+        assert_eq!(
+            live.message, message,
+            "{fixture_stem}: the live message must be the human's wording"
+        );
+    }
+    assert_eq!(
+        sha256_file(&hostile_path),
+        hostile_fixture_sha_before,
+        "the hostile fixture file must be unchanged by this run"
+    );
+    assert_eq!(
+        sha256_file(&names_path),
+        names_fixture_sha_before,
+        "the id, geometry, area, zone fixture file must be unchanged by this run"
     );
 }
 
