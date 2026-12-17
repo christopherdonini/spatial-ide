@@ -2318,3 +2318,26 @@ Fill in after running AK1 (the E-1 Part AK). Put each answer under its line as w
 - **AK1, whether the new area's features drew with no further pan or zoom, in your own words:**
 - **AK1, the status line when features stopped appearing (verbatim):**
 - **AK1, anything recorded under "Recorded, not the finding" (which case, and the sentence verbatim):**
+
+## Part AL — a file whose first look holds every feature and over half the render budget fills its view with no over-budget sentence (c3-fix-the-budget-check-counts-what-a-batch-would-add)
+
+This Part is the Operator gate of `governance/forms/frontends/C-3-FIX-THE-BUDGET-CHECK-COUNTS-WHAT-A-BATCH-WOULD-ADD-PREREGISTRATION.md` §9, as that form's Amendment 1 item 13 amends it, with a blank result log. **No duration appears in the row or its expected outcome** (`docs/08_Testing.md`; ADR-018). The row is the architect's wording, drafted for the custodian, and not the human's or the advisor's, except its Watch sentence, which has the words of that form's §9 Watch. This Part is run on Windows.
+
+**Before AL1:** read the form's §10, the last amendment first, and record the number of the last amendment you read. Run a dev build of `main` at or after C-3's merge commit `662b86bb` (`npm run tauri dev`, the Prerequisites), not a `release/v0.2` build. Launch it fresh, with no dataset open and no DevTools call, so the map runs the shipped default arm and tile size, not Part L's `fine`. The fixture is `C:\dev\spatial-ide\target\fixtures\manual-walkthrough\ten-large-rings.parquet`: ten round polygons in two rows of five, each one ring of 190,000 positions, 1,900,000 vertices in all, over half the render budget (`MAX_RESIDENT_VERTICES`, 2,000,000) and under the whole. Make it from a checkout of `main` that carries its entry: `cargo test -p spatial-kernel --test manual_walkthrough_fixtures generate_the_ten_large_rings_fixture -- --ignored --nocapture`. Use no filter, Colour by or Recover in this Part.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AL1 | Open `ten-large-rings.parquet` and wait until features stop appearing. Then press **Zoom to layer** in the Layers row and wait again until features stop appearing. Make no other pan or zoom. | On the open, the map fits to one round shape; edges of its neighbours may show. When features stop appearing, the status line reads, verbatim (`residencyStatusText` in `residencyStatus.ts`, the within-budget complete sentence): *"Showing all features in view. `<N>` features loaded, including any outside the view."*, where `<N>` is 10. After Zoom to layer the map shows ten round shapes in two rows of five, and when features stop appearing the status line reads the same sentence, `<N>` again 10. **Watch:** the status line never says that parts of the view are not drawn, and every feature draws. **The finding:** at any point, the status line reading *"Showing `<N>` features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail."*, with or without a clause after it, or fewer than ten shapes after Zoom to layer; record what you saw, and stop. **Recorded, not the finding:** (1) at either end, *"Filling has finished for this view — some areas were not loaded; pan or zoom to load them."* in place of the sentence above; (2) at either end, *"Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."* in place of the sentence above; (3) an error in place of the shapes: record it verbatim and stop, since the file did not open as this row needs. |
+
+## Result log
+
+Fill in after running AL1 (the C-3 Part AL). Put each answer under its line as whole fenced lines.
+
+- **Date run:**
+- **Run by:**
+- **Build/commit:**
+- **Last amendment read (its number):**
+- **AL1, after the open, what the map showed, and the status line when features stopped appearing (verbatim):**
+- **AL1, after Zoom to layer, how many shapes drew and how they lay, and the status line when features stopped appearing (verbatim):**
+- **AL1, any status line seen at any point that said parts of the view are not drawn (verbatim), or "none":**
+- **AL1, anything recorded under "Recorded, not the finding" (which case, and the sentence verbatim):**
