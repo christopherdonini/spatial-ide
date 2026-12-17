@@ -90,3 +90,9 @@ The custodian's reading, for the gate to check:
 - **Rule 1** (an operation says which records it will use beside its button): not touched. The piece changes the text of the ask's line alone. It adds, removes and moves no operation or button. Whether the ask's buttons keep the rule is as on main, and the piece does not change it.
 - **Rule 2** (scrolling never changes a control that is not open): not touched. No handler, control or style changes. Main's ask differs from 3dc446a6's only in its line's text and its header comment, and the piece puts those two back.
 - **Rule 3** (opening a tool never moves the map): not touched. No view, camera or fit code changes, and the ask's placement is as on main.
+
+## Amendment 1 — ADV-2026-12-17-57 (the custodian's words, not the human's; the ruling is filed at `state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-57-n2s-d-1-item-88s-bold-first-sentence-takes-the-condition-in-the-gates-words-one-commit-on-the-branch.md`)
+
+1. **Item 88's first line,** after finding D-1 of the reviewer's gate (`state/consults/gates/2026-12-17-strings-n2-the-ask-while-an-export-runs-build-reviewer.md`), is the first line of the fence in item 2 of ADV-2026-12-17-57. The item's second line, its comment, its number and its place are unchanged.
+2. **The byte check** takes the item as that fence: 1356 bytes without a final newline, sha256 b1d9bd12222f171afe0c99a4d6ea7b4a7611c28ca9e0a8eb0968238cf2d49a80, in place of the 1302 bytes and sha256 b852ecf4e81a8e292f36e3835358a40f88a18028757b54f036199fdb4a30eec3 of the fence of ADV-2026-12-16-05 item 1.
+3. **The change is one commit on the branch,** 70414feef3ca998a6b0dd746bd14def2b8c0c186 on dc0116f0ee7751a64903cac8e7d913253afe8828, made by script. It replaces the item's first line and nothing else. By the ruling the reviewer does not read it again. The pull request is 443; its body says the head differs from the gated commit by this one line.

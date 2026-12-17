@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f19e959efd6893b4824efcdf95303984955c334b316a3c0cb213f1650391b900`) at `2026-12-17T22:14:57.949Z`.
+Generated from `PLAN.yaml` (sha256 `f3ae761f4f6fa0116aa76812172827c3d24e621dd183dee31e2c40130f956dba`) at `2026-12-17T22:36:55.485Z`.
 
 ## 1. Next
 
@@ -216,7 +216,6 @@ Generated from `PLAN.yaml` (sha256 `f19e959efd6893b4824efcdf95303984955c334b316a
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-the-partial-flag-does-not-know-place** — S2, C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
 - **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
-- **c3-walkthrough-row-and-its-fixture** — S3, C-3's walkthrough row and its fixture: one new entry in the walkthrough's fixture specs, made by the existing generator, at most ten thousand rows with over half the render budget in vertices and under the whole; a new Part with a blank result log on a build of main at or after C-3's merge; a five-line piece, the reviewer alone (phase `prototype`) — never queued until placed
 - **version-fields-0-2-0-on-release-v0-2** — The shell's three version fields set to 0.2.0 against release/v0.2, with the shell's own entry in its Cargo.lock and in its package-lock.json and nothing else; a five-line form, last on the branch (ADV-2026-12-17-05 item 3; ADV-2026-12-17-30 item 3) (phase `prototype`) — never queued until placed
 - **strings-block-v-the-twenty-marks-twin-on-release-v0-2** — The twenty strings of block (v) without their mark, a twin on release/v0.2: the three files of PRs 395 and 399 as they apply on the branch, rows 168 and 169 keeping their mark; a five-line form, the reviewer alone, third on the branch (ADV-2026-12-17-32) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
