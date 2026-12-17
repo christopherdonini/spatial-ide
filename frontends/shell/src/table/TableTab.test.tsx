@@ -136,7 +136,7 @@ describe("PC-R1: hidden, no stream; shown, one; a filter change supersedes; a co
     sinkOf("sh_1").onBatch(attributeBatchIpc([1n, 2n], [{ name: "tag", kind: "utf8", values: ["north", null] }]).ipc, true);
     sinkOf("sh_1").onTerminal({ kind: "Completed", detail: "" });
     await flush();
-    expect(cells()).toEqual(["1", "north", "2", "[P6 placeholder] NULL"]);
+    expect(cells()).toEqual(["1", "north", "2", "No value recorded"]);
     expect(text(".table-line")).toBe("[P6 placeholder] Showing all 2 features.");
 
     for (const [value, line] of [
