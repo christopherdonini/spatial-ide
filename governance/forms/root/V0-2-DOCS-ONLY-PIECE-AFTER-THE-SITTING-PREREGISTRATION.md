@@ -66,3 +66,11 @@ Out-of-scope: no code, test, ADR, CRS, persistence, wire, MCP surface or seam; n
 - ADV-2026-12-17-49: `state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-49-the-two-runs-of-the-clause-check-answered-the-words-corrected-no-further-reading-a-node-for-the-merge-after-the-tag.md`.
 - ADV-2026-12-17-52: `state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-52-the-docs-only-pieces-seven-open-points-ruled-every-comment-line-in-full.md`.
 - The drafts and consults: `state/drafts/2026-12-17-v0-2-docs-only-piece-quickstart-for-v0-2-0-architect-draft.md`; `state/drafts/2026-12-17-v0-2-docs-only-piece-known-limitations-part-b-items-95-to-98-architect-draft.md`; `state/consults/2026-11-22-untiled-reissue-mint-window-v0-2-line-architect-draft-2.md`; `state/consults/2026-12-17-v0-2-docs-only-piece-readme-words-adv-2026-12-17-34-clause-check-architect.md`; `state/consults/2026-12-17-v0-2-docs-only-piece-known-limitations-adv-2026-12-17-36-clause-check-run-1-architect.md`; `state/consults/2026-12-17-v0-2-docs-only-piece-known-limitations-adv-2026-12-17-36-clause-check-run-2-architect.md`; the map, `state/drafts/2026-12-17-v0-2-docs-only-piece-the-edit-map-worker-draft.md`.
+
+## Amendment 1 — 2026-12-17 — the custodian's, after the form's commit and before the worker, under ADV-2026-12-17-53 items 1, 2, 3 and 6
+
+*Paraphrase unless marked verbatim. The ruling: `state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-53-the-docs-only-form-stands-the-five-twins-all-wait-the-three-unbuilt-main-pieces-go-first.md`.*
+
+1. **Section 21c** (items 1 and 2). The advisor reads it as this form's Scope line does: the class is ADV-2026-12-17-33 item 4's, and no architect's gate comes before the worker. The form stands as committed.
+2. **The wait** (item 3). The worker waits for the last of the five twins, as ADV-2026-12-17-52 item 7 has it.
+3. **The list's numbers ascend** (item 6). Beside each anchor it asserts, the worker's script also asserts that at the head the numbers of the items of `KNOWN-LIMITATIONS.md`'s list ascend from first to last, and the reviewer's report says the same. If an edit of the map would put items 91 to 98 before an item with a lower number, the worker stops, and the matter goes to the advisor before any commit. The same holds for any item another twin adds to the branch's list.
