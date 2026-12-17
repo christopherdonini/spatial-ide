@@ -1581,6 +1581,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // recurse into `onTileSuperseded` -- see the identical rationale at
     // `ingestAndMaybeEstablishFrame`'s own self-cancel site (above): a bare set/reset pair leaves the
     // guard stuck `true` forever if the wrapped call ever throws.
+    const plannedUnderFlag = manager.overBudget;
     suppressNestedSupersededEmit = true;
     let outcome: TilePlanOutcome;
     try {
@@ -1702,6 +1703,28 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // the thunk means a `fits === true` camera change (the common case) does no filtering work for a
     // value nothing in `src/` ever reads back either.
     manager.setOverBudget(!fits, () => (fits ? [] : [...lastCoveringTileKeys].filter((k) => !canvas?.isTileResidentInCandidateSet(k))));
+    // E-1: a plan that ran under the flag skipped every new candidate (the manager's drain-stop line), and headroom is not the
+    // route out: the canvas ordinarily frees nothing at a camera change (`planTileEviction` with `incomingVertices: 0`). The
+    // clear of the flag just above is the route, so the plan runs once more, with the flag clear, over the same cover: it adds
+    // only the candidates the first plan skipped. At most once per call; its result never re-enters this block. The paused
+    // sentence must not stand through the fill that follows, so `candidate-fill-progress` is sent once when tiles are tracked.
+    // Left, as the node over-budget-sentence-stays-up-through-a-fill records (its case C): nothing tracked while a reissue's
+    // untiled look streams.
+    if (plannedUnderFlag && fits) {
+      suppressNestedSupersededEmit = true;
+      let replan: TilePlanOutcome;
+      try {
+        replan = manager.onCameraChange(bbox, currentFilter);
+      } finally {
+        suppressNestedSupersededEmit = false;
+      }
+      if (replan.kind === "planned") {
+        for (const tileKey of replan.issued) {
+          countTileStreamIssuedOnce(tileKey);
+        }
+      }
+      if (manager.trackedTileCount > 0) deps.onResidencyStatusChange?.({ kind: "candidate-fill-progress" });
+    }
     // Viewport-residency cut P4: a pan/zoom re-plan may have changed `manager.overBudget` (recomputed
     // above) or the resident feature count (eviction inside `applyTileViewportContext`) even with no
     // new batch arriving -- recompute and forward the status here too, so it stays current across a
