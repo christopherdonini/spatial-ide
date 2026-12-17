@@ -316,3 +316,368 @@ sha256: none. This brief forbids writing any file, so the custodian hashes the b
 REPORT PATH: state/consults/2026-12-16-covering-value-fault-term-proposal-lead-data-draft.md
 
 No call was refused.
+
+## Added sections, under ADV-2026-12-16-51 items 3 and 4, with the P0-D line of ADV-2026-12-16-53 items 2 and 3 (lead-data, received 2026-12-17, appended by the custodian as it arrived)
+
+P0-D PLANS: the keep text's own conjuncts with the fold; COVERING TERM, ADDED SECTIONS: T5 does not stand; after the change a file with one such Point fills in part; the rider's other arm a piece of its own before; T5 turns on FilterPushdown::PushdownGet (src/optimizer/pushdown/pushdown_get.cpp), which keeps any filter whose expression CanThrow out of the scan while another filter is present, and the float `-` that makes a box test unfoldable is marked SetFallible in SubtractFunction::GetFunction, so the second arm's test either folds (and loses the NaN rows) or stays above READ_PARQUET (and every row group's geometry is read).
+
+## Section 0: the plans of E and E-P (ADV-2026-12-16-53 items 2 and 3)
+
+**Statement.** In the keep-alone plans of E and E-P, the scan's filter entries are the keep text's own conjuncts.
+- With the statistics step on, the six box comparisons are folded.
+- With the step off, they are plain comparisons.
+- Nothing is erased or emptied, and no box comparison is evaluated unfolded while the step is on.
+
+Each plan is a PROJECTION over READ_PARQUET, and READ_PARQUET carries two entries:
+- **One entry on `geometry`.** It holds §2.2's four geometry conjuncts, reordered (paraphrase): the two constants first, then IS NOT NULL, then octet_length.
+- **One entry on `bbox`.** It is the fifth conjunct, the OR group. The four IS NULL tests come in §2.2's order (xmin, ymin, xmax, ymax), then NOT over the six comparisons, also in §2.2's order.
+
+Two rendering notes:
+- By `GetFilterInfo` (src/execution/operator/scan/physical_table_scan.cpp), each column's entry is joined to the next with a line break, so no AND appears between the two entries.
+- The two constants render as the 21 bytes of `<LE>` and `<BE>`.
+
+Under ADV-53 item 2, where the filter sits is not part of the account. The plans show neither erasure nor an unfolded evaluation with the step on, so P0-D passes under ADV-53 item 3. That rests on the plans as read, nothing more.
+
+Below, each Filters cell is quoted whole and verbatim, from its "Filters:" row through the last row before "~1 row". The record is state/consults/2026-12-16-covering-value-fault-p0-d-plan-lines-from-the-testers-log.txt.
+
+File E, step on (record label `P0D|E|step-on|a|keep-alone`), verbatim:
+```
+│          Filters:         │ / │  geometry!='\x01\x01\x00  │ / │  \x00\x00\x00\x00\x00\x00 │ / │  \x00\x00\xF8\x7F\x00\x00 │ / │ \x00\x00\x00\x00\xF8\x7F':│ / │ :BLOB AND geometry!='\x00 │ / │  \x00\x00\x00\x01\x7F\xF8 │ / │  \x00\x00\x00\x00\x00\x00 │ / │  \x7F\xF8\x00\x00\x00\x00 │ / │    \x00\x00'::BLOB AND    │ / │ (geometry IS NOT NULL) AND│ / │  (octet_length(geometry) >│ / │           = 21)           │ / │  ((struct_extract(bbox,   │ / │    'xmin') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │    'ymin') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │    'xmax') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │ 'ymax') IS NULL) OR (NOT  │ / │  (constant_or_null(true,  │ / │    struct_extract(bbox,   │ / │        'xmin'), -1        │ / │  .7976931348623157e+308)  │ / │  AND constant_or_null(true│ / │  , struct_extract(bbox,   │ / │  'xmin'), struct_extract  │ / │    (bbox, 'xmax')) AND    │ / │   constant_or_null(true,  │ / │    struct_extract(bbox,   │ / │         'xmax'), 1        │ / │  .7976931348623157e+308)  │ / │  AND constant_or_null(true│ / │  , struct_extract(bbox,   │ / │        'ymin'), -1        │ / │  .7976931348623157e+308)  │ / │  AND constant_or_null(true│ / │  , struct_extract(bbox,   │ / │  'ymin'), struct_extract  │ / │    (bbox, 'ymax')) AND    │ / │   constant_or_null(true,  │ / │    struct_extract(bbox,   │ / │         'ymax'), 1        │ / │ .7976931348623157e+308))))│
+```
+File E, step off (`P0D|E|step-off|a|keep-alone`), verbatim:
+```
+│          Filters:         │ / │  geometry!='\x01\x01\x00  │ / │  \x00\x00\x00\x00\x00\x00 │ / │  \x00\x00\xF8\x7F\x00\x00 │ / │ \x00\x00\x00\x00\xF8\x7F':│ / │ :BLOB AND geometry!='\x00 │ / │  \x00\x00\x00\x01\x7F\xF8 │ / │  \x00\x00\x00\x00\x00\x00 │ / │  \x7F\xF8\x00\x00\x00\x00 │ / │    \x00\x00'::BLOB AND    │ / │ (geometry IS NOT NULL) AND│ / │  (octet_length(geometry) >│ / │           = 21)           │ / │  ((struct_extract(bbox,   │ / │    'xmin') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │    'ymin') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │    'xmax') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │ 'ymax') IS NULL) OR (NOT (│ / │   (struct_extract(bbox,   │ / │       'xmin') >= -1       │ / │  .7976931348623157e+308)  │ / │  AND (struct_extract(bbox,│ / │  'xmin') <= struct_extract│ / │    (bbox, 'xmax')) AND    │ / │   (struct_extract(bbox,   │ / │        'xmax') <= 1       │ / │  .7976931348623157e+308)  │ / │  AND (struct_extract(bbox,│ / │        'ymin') >= -1      │ / │  .7976931348623157e+308)  │ / │  AND (struct_extract(bbox,│ / │  'ymin') <= struct_extract│ / │    (bbox, 'ymax')) AND    │ / │   (struct_extract(bbox,   │ / │        'ymax') <= 1       │ / │ .7976931348623157e+308))))│
+```
+File E-P, step on (`P0D|E-P|step-on|a|keep-alone`), verbatim:
+```
+│          Filters:         │ / │  geometry!='\x01\x01\x00  │ / │  \x00\x00\x00\x00\x00\x00 │ / │  \x00\x00\xF8\x7F\x00\x00 │ / │ \x00\x00\x00\x00\xF8\x7F':│ / │ :BLOB AND geometry!='\x00 │ / │  \x00\x00\x00\x01\x7F\xF8 │ / │  \x00\x00\x00\x00\x00\x00 │ / │  \x7F\xF8\x00\x00\x00\x00 │ / │    \x00\x00'::BLOB AND    │ / │ (geometry IS NOT NULL) AND│ / │  (octet_length(geometry) >│ / │           = 21)           │ / │  ((struct_extract(bbox,   │ / │    'xmin') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │    'ymin') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │    'xmax') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │ 'ymax') IS NULL) OR (NOT  │ / │  (constant_or_null(true,  │ / │    struct_extract(bbox,   │ / │        'xmin'), -1        │ / │  .7976931348623157e+308)  │ / │  AND constant_or_null(true│ / │  , struct_extract(bbox,   │ / │  'xmin'), struct_extract  │ / │    (bbox, 'xmax')) AND    │ / │   constant_or_null(true,  │ / │    struct_extract(bbox,   │ / │         'xmax'), 1        │ / │  .7976931348623157e+308)  │ / │  AND constant_or_null(true│ / │  , struct_extract(bbox,   │ / │        'ymin'), -1        │ / │  .7976931348623157e+308)  │ / │  AND constant_or_null(true│ / │  , struct_extract(bbox,   │ / │  'ymin'), struct_extract  │ / │    (bbox, 'ymax')) AND    │ / │   constant_or_null(true,  │ / │    struct_extract(bbox,   │ / │         'ymax'), 1        │ / │ .7976931348623157e+308))))│
+```
+File E-P, step off (`P0D|E-P|step-off|a|keep-alone`), verbatim:
+```
+│          Filters:         │ / │  geometry!='\x01\x01\x00  │ / │  \x00\x00\x00\x00\x00\x00 │ / │  \x00\x00\xF8\x7F\x00\x00 │ / │ \x00\x00\x00\x00\xF8\x7F':│ / │ :BLOB AND geometry!='\x00 │ / │  \x00\x00\x00\x01\x7F\xF8 │ / │  \x00\x00\x00\x00\x00\x00 │ / │  \x7F\xF8\x00\x00\x00\x00 │ / │    \x00\x00'::BLOB AND    │ / │ (geometry IS NOT NULL) AND│ / │  (octet_length(geometry) >│ / │           = 21)           │ / │  ((struct_extract(bbox,   │ / │    'xmin') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │    'ymin') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │    'xmax') IS NULL) OR    │ / │   (struct_extract(bbox,   │ / │ 'ymax') IS NULL) OR (NOT (│ / │   (struct_extract(bbox,   │ / │       'xmin') >= -1       │ / │  .7976931348623157e+308)  │ / │  AND (struct_extract(bbox,│ / │  'xmin') <= struct_extract│ / │    (bbox, 'xmax')) AND    │ / │   (struct_extract(bbox,   │ / │        'xmax') <= 1       │ / │  .7976931348623157e+308)  │ / │  AND (struct_extract(bbox,│ / │        'ymin') >= -1      │ / │  .7976931348623157e+308)  │ / │  AND (struct_extract(bbox,│ / │  'ymin') <= struct_extract│ / │    (bbox, 'ymax')) AND    │ / │   (struct_extract(bbox,   │ / │        'ymax') <= 1       │ / │ .7976931348623157e+308))))│
+```
+
+Limits of this statement:
+- I found E's and E-P's cells identical within each step by reading, not by a script.
+- I compared them with §2.2's second branch as the form writes it. `keep_text()` itself is in the untracked test, which I may not read.
+
+## Section A: what the user meets
+
+**Scope.** This section covers the candidate arm, which is the production default by `shouldConstructCandidateSession` in frontends/shell/src/App.tsx. The change alters only rows whose box is of the first kind. A row of any kind whose box is finite and sound behaves on main and after the change alike: today's clause brings it where it meets the area, and it stops there in both.
+
+**Shared mechanics, by code.**
+
+*The engine.*
+- In `produce` (engine/src/stream.rs), `pending.builder.push_wkb(wkb)?` returns the refusal.
+  - The pending, unflushed batch is lost and the stream ends.
+  - Batches flushed earlier have already been sent.
+  - Nothing is skipped or counted. KNOWN-LIMITATIONS.md item 31, verbatim: "Nothing is skipped and no row is counted as unread: the stream ends at that row."
+- The detail is composed as follows (paraphrase): `error_of` in kernel/src/skp.rs maps `EngineError::Wkb` to the code `wkb`; `terminal_detail_of` writes the code, a colon, then the error; the error's Display in engine/src/error.rs writes `wkb: ` before the message.
+
+*The first look* (frontends/shell/src/residency/candidateArmSession.ts, the untiled sink's `onTerminal`):
+- It has no area (form §2.5), so the change does not reach it.
+- A refused first look marks the initial tile failed.
+- If no frame exists yet, it emits `candidate-first-look-failed` with no frame. The status text is then `FIRST_LOOK_FAILED_NO_FRAME_TEXT` in frontends/shell/src/residency/residencyStatus.ts, verbatim: "The map couldn’t load data from this file. Reopen the file to try again."
+- If a frame exists and rows were seen, it emits the within-budget partial failure. Verbatim: "Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."
+- The fit-view plan runs only after a Completed first look, so after a refusal no tiles are planned until the user pans or zooms.
+
+*Tiles:*
+- A tile's refused terminal goes into `failedCoveringTerminals`. Batches it already ingested are kept.
+- Once nothing is tracked, the status is either the over-budget sentence plus `SETTLED_PARTIAL_SUFFIX`, or the partial-failure sentence quoted above.
+- `failedCoveringTerminals` is cleared at each fresh plan and on each viewport change, so "pan or zoom to retry" sends the same queries again.
+- **The name of the refusal is not shown.** By my reading, the engine's message reaches only the session log in this arm, as `candidate-tile-terminal` and `candidate-untiled-terminal`. `App.tsx`'s `onFailureTerminal` banner belongs to the baseline arm. So the rider's "refused by name" is met at the engine and log, not on screen (see Section C).
+
+### Kind 1: a non-empty Point with one NaN coordinate (file declared Point; geometry x = 8, y = NaN, 21 B, by the lead)
+
+**Refusal, by `PointBuilder::push_wkb` (engine/src/wkb.rs), verbatim:** `"a Point with a NaN coordinate was met (WKB writes an empty Point with NaN coordinates)"`
+
+**1. The first look, on main and after alike.** If the row lies within the first look's reach (`UNTILED_FIRST_LOOK_ROW_LIMIT`, in scan order), the first look stops by name:
+- If the row is in the first batch, there is no frame. The map stays empty and shows the "Reopen the file" text.
+- If the row comes later, there is a frame, the partial-failure sentence shows, and there are no tiles until a pan or zoom.
+
+If the row lies beyond that reach, the first look completes and tiles are planned.
+
+**2. Each tile's query, on main, by box:**
+
+| Box (writer, by the lead) | On main |
+|---|---|
+| NULL struct (geoparquet-io); `[8, NULL, 8, NULL]` (GeoPandas) | Each comparison is NULL, so the row is not kept. Silent. |
+| `[8, +MAX, 8, -MAX]` (DuckDB) | `ymin <= ?` fails, so the row is not kept. Silent. |
+| `[8, +inf, 8, -inf]` (geoarrow) | Not kept row by row. Not established whether a writer leaves infinities out of the statistics, which would let the fold erase the clause. |
+| `[8, NaN, 8, NaN]` (GDAL, 32-bit) | See the two cases below. |
+
+For the GDAL NaN box:
+- Row by row, NaN sorts above every value in DuckDB, so `ymin <= ?` is false and the row is not kept.
+- By the account, where the statistics show all four comparisons true for the tile's area (the footer has no NaN), the fold erases the clause, the row is read, and that tile stops by name.
+- So on main the GDAL file stops at the tiles that take in a row group's whole range and is silent when zoomed in.
+
+**2. Each tile's query, after the change with T2.** Every box above fails T2's first branch and passes its second at every area. By ADV-51 item 3, every tile's stream that reaches the row stops by name. No statistic can skip the second branch (Section B), so every tile reaches it unless its LIMIT is met first. On every tile, the rows after it and its unflushed batch are not sent.
+
+**3. How much of the map can fill.**
+- On main: everything except the one point, with the GDAL exception above.
+- After the change: in part. Each tile keeps only the batches it flushed before the batch that holds the row. Where the row lies in each tile's first batch, nothing fills.
+
+**4. What the user reads.**
+- On main, after a pan, the complete sentence can show while the point is missing. Its template, verbatim: `` `Showing all features in view. ${status.residentFeatureCount} features loaded, including any outside the view.` ``
+- After the change: the partial-failure sentence on every view, or the over-budget sentence with its settled suffix. The retry it advises meets the same row again.
+
+### Kinds 2 to 4: a type the encoding does not read; malformed bytes, trailing bytes or EWKB flags; a short or unclosed ring
+
+`push_wkb` and the builders refuse these by name (form §2.4; I did not byte-copy their messages, so this is a paraphrase).
+
+With a box of the first kind:
+- The first look stops on main and after, as for kind 1.
+- On main, the tiles leave the row out silently.
+- After the change, every tile stops, as for kind 1.
+
+With a sound box, nothing changes.
+
+### Kind 5: an empty Point with other bits; Z, M or ZM empty Points
+
+- The lead says every writer stored POINT EMPTY with the little-endian constant's bits (ADV-53 item 6). That equals `<LE>`, the guards exclude it, and no empty Point is added. Only the first look meets it, on main and after alike.
+- A Z, M or ZM empty Point is longer than 21 B and is not a constant, so T2 keeps it where its box is of the first kind. The type or the NaN refusal then stops each tile.
+- The lead names no writer that produced one.
+
+### Kind 6: empty geometries of 21 B or more, made only of empty parts
+
+The shapes (lengths by the lead):
+- a MultiPolygon of two empty parts, 27 B;
+- a Polygon of three empty rings, 21 B (GeoPandas wrote 9 B);
+- a MultiPoint holding an empty Point, 30 B.
+
+By ADV-53 item 6, the writers gave these boxes of the first kind:
+- four NULL members (GeoPandas);
+- a NULL struct (GDAL, geoparquet-io);
+- `[+inf, +inf, -inf, -inf]` (geoarrow);
+- `[MAX, MAX, -MAX, -MAX]` (DuckDB).
+
+They therefore belong here.
+- On main: the first look stops if it reaches the row, and the tiles leave it out silently.
+- After the change with T2: every stored form of 21 B or more is kept at every area and, by §2.4, refused by name, so every tile stops as for kind 1.
+- GeoPandas' 9 B Polygon falls under the length guard and is not kept. Only the first look meets it.
+
+### The empty geometries' stored bytes against the guards (ADV-52 item 2)
+
+| Stored form (by the lead) | Guard result |
+|---|---|
+| POINT EMPTY, `0101000000000000000000f87f000000000000f87f` in every writer | Equals `<LE>`: excluded |
+| POLYGON EMPTY and GEOMETRYCOLLECTION EMPTY, 9 B | Excluded by length |
+| The three shapes of kind 6 at 21, 27 and 30 B | Pass both guards: kept |
+
+### A file whose covering is null throughout (ADV-14 item 5)
+
+By the lead:
+- GeoPandas wrote structs with four NULL members; GDAL, geoparquet-io and geoarrow wrote NULL structs.
+- `geometry_types` is `[]`. `encoding_for_declared_types` (engine/src/geoarrow.rs) maps `None | Some([])` to MultiPolygon. I have not established whether the open admits the file.
+- If it does: the first look stops at row 0 by `binary_value` in engine/src/stream.rs (format string verbatim: `"row {row} has a null geometry"`). There is no frame, so the "Reopen the file" text shows.
+- No tile is planned.
+- T2 keeps no such row: its first branch is NULL, and its second branch needs `{geom} IS NOT NULL`.
+- The change does not alter this file.
+- The lead names no writer that left the covering null on rows that have a geometry.
+
+### The rider's other arm: a row counted as unread and shown, not a stop
+
+**Code it would take (paraphrase):**
+- *Engine.* `produce` (engine/src/stream.rs) would count the refused row and continue instead of `push_wkb(...)?`. That runs against KNOWN-LIMITATIONS.md item 31 and §2.4's "no skip".
+- *Wire.* A count, or the ids, would ride on `BatchEnvelope` or the terminal. That is a data-plane and SKP contract change (protocol/, docs/04).
+- *Kernel.* The mapping in kernel/src/skp.rs.
+- *Shell.* candidateArmSession.ts and residencyStatus.ts would need a count deduplicated by id across tiles, since a first-kind row is returned by every tile. They would also need new status wording.
+
+**Size, in words:** large. It touches four modules and one contract, and the wording is the human's.
+
+**Its own piece?** Yes, and it is the human's to place:
+- ADR-034's open item O1.
+- The human's acceptance item 5, verbatim: "Counting it as unread stays open for a later cut."
+
+**Before or after this one?** My leaning, as a draft: before.
+
+**Sentence:** The change makes such a file worse to use than the fault does: on main the map fills and one feature is missing without a word, while after it every view stops at that row's batch and shows only a retry advice that meets the same row again, with the row's name only in the session log.
+
+## Section B: T5
+
+**T5 does not stand:** the second arm's test either folds under the statistics (and loses the NaN rows, as P0-D's step-on plans show for P0's keep text) or, kept unfoldable by the fallible `-`, stays above the scan whenever another filter is present, so it reads every row group's geometry; and UNION ALL brings some rows twice.
+
+**1. Can the scan take the second arm's test?**
+
+`FilterPushdown::PushdownGet` (src/optimizer/pushdown/pushdown_get.cpp), verbatim: `// Allow pushing down filters that can throw only if there is a single expression` and `if (expr.CanThrow() && (expr.type == ExpressionType::COMPARE_IN || filters.size() > 1)) { continue; }`.
+
+Why `-` cannot throw-free:
+- The float branch of `SubtractFunction::GetFunction(left, right)` (src/function/scalar/operator/arithmetic.cpp) builds the function with no statistics callback and calls `function.SetFallible()`.
+- `SetFallible` (function.hpp) makes it a throwing function, and `BoundFunctionExpression::CanThrow` returns true for that mode.
+
+So the possible forms of the second arm are:
+- **(a) With the §2.3 guards.** Five filters, so the box test is not pushed and stays a FILTER above READ_PARQUET. The geometry guards are pushed, as the keep-alone plans show.
+- **(b) Naming the box alone, with no guards and no user predicate.** A single expression, so it is pushed as an ExpressionFilter on `bbox`. `ParquetScanPushdownExpression` returns true, and `FilterCombiner::TryPushdownGenericExpression` needs one column binding. But it then brings the guarded empties: by the lead, every writer's POINT EMPTY has the `<LE>` bits and a first-kind box, and `push_wkb` refuses the NaN, so any file with one POINT EMPTY stops every tile.
+- **(c) Any user predicate.** Then `filters.size() > 1` in both forms, so the box test is not pushed. The hero slice filters in SQL, so this is the common case.
+- **(d) Without `-`.** Written in P0's pushable form, the box test is folded by the statistics, which show no NaN. The step-on plans above show exactly that fold, and it loses the NaN rows.
+
+**2. Is the geometry column read only for the rows that pass?**
+
+By `ParquetReader::Scan` (extension/parquet/parquet_reader.cpp):
+- Pushed filter columns are read for every row of a vector through `child_reader.Filter`.
+- Other columns are read through `child_reader.Select` for the selected rows only, or `Skip` when none remain.
+- Buffers of columns that carry no non-optional filter are registered with `RegisterPrefetch(trans, !has_filter)` and, under lazy fetch, fetched only on first read.
+
+Applied to T5:
+- In form (a), `geometry` carries pushed filters, so it is decoded for every row of every row group not pruned, and the box test above sees them all.
+- Only form (b) reads the geometry for passing rows alone, and form (b) loses the guards.
+
+**3. What the statistics can and cannot skip.**
+- Arm 1 skips as today: ConstantFilters on the bbox fields, as the today plans show. Where the fold makes all four comparisons true, it erases arm 1's filter. The today plan on N with the step on carries no Filters.
+- Arm 2's box test can skip nothing. `PropagateFunction` (src/optimizer/statistics/expression/propagate_function.cpp) returns nullptr when `!func.function.HasStatisticsCallback()`, and float `-` has no callback.
+- The geometry guards can at most skip a row group whose geometry is null throughout (IS NOT NULL). This is my reading; I did not trace it.
+- The NaN box (ADV-52 item 3): no statistic shows NaN, since footers leave it out. The arm's test must therefore read `bbox` row by row. `m - m = 0` is false for NaN and for ±inf, and `IS DISTINCT FROM TRUE` takes the NULLs.
+
+**4. Can a row come twice, or not at all?**
+
+Arm 1 is today's clause unchanged, with no sound-box guard, so a row both arms keep comes twice under UNION ALL:
+- NaN in xmax only, with the other three comparisons passing (NaN sorts high, so `xmax >= ?` is true);
+- an inverted finite box that passes the four comparisons;
+- ±inf members that pass;
+- any first-kind row read by arm 1 when the fold erases arm 1's filter (the N step-on today plan shows that erasure).
+
+Who catches a repeat:
+- No per-stream id check exists in engine/src. A search for "duplicate" found only a comment.
+- The shell drops repeats: `addBatch` in frontends/shell/src/canvas/tileResidentSet.ts counts `duplicatesDropped`.
+- The repeats go against ADR-034 Decision 5, "One wire row per feature, always." (verbatim).
+- A partition form avoids them: arm 1 is the clause AND T2's sound-box tests, and arm 2 is the first-kind test AND the guards. It still has the pushdown problem of 1(a).
+
+No row is lost beyond T2's own exclusions. A row arm 1's statistics skip is first-kind, so arm 2 brings it. UNION (distinct) would remove repeats but blocks streaming.
+
+**32-bit members written outward (ADV-52 item 3; P0-1 already holds such a file).**
+- Arm 1 is today's clause on the FLOAT leaves, so on such leaves it behaves as today, by construction.
+- Rounding outward keeps the true box inside the stored one, so the comparisons stay on the safe side. That is my reading.
+- The arm's `m - m = 0` on FLOAT is 0 for finite values and NaN for NaN and ±inf, as on DOUBLE.
+- Not established by reading: whether a DOUBLE bind against a FLOAT leaf is cast to FLOAT. If so, that is today's behaviour and unchanged.
+
+**What T5 does to the campaign** (engine/tests/admission_property_campaign.rs):
+- The walk `forbidden_in` would not flag T5's text:
+  - `-` is in `ADMITTED_OPERATOR_FUNCTIONS`;
+  - IS DISTINCT FROM is class COMPARISON;
+  - the `retain` in `check_composed` drops every `read_parquet` entry.
+- The shape check `check_composed` would fail. A UNION ALL is not a `SELECT_NODE` (it reports `composed statement is {}`), the path is bound twice so the parameter count no longer equals the engine's five, and the WHERE no longer ends in the four bbox comparisons.
+- `composed_sql` restates ADR-021 item 4's single-SELECT composition and would have to be rewritten.
+- So T5 adds this test file, and ADR-021 item 4, to what the form may change.
+
+**T5 as the SQL the engine would issue.** This is my draft text, not byte-copied. `({predicate}) AND` appears in each arm only when a filter is set, and the projection columns follow `"geometry"`.
+```
+SELECT "id" AS "id", "geometry" FROM read_parquet(?, hive_partitioning = 0) WHERE ({predicate}) AND {xmin} <= ? AND {xmax} >= ? AND {ymin} <= ? AND {ymax} >= ?
+UNION ALL
+SELECT "id" AS "id", "geometry" FROM read_parquet(?, hive_partitioning = 0) WHERE ({predicate}) AND {geom} IS NOT NULL AND octet_length({geom}) >= 21 AND {geom} <> '<LE>' AND {geom} <> '<BE>' AND (({xmin} - {xmin} = 0) IS DISTINCT FROM TRUE OR ({xmax} - {xmax} = 0) IS DISTINCT FROM TRUE OR ({ymin} - {ymin} = 0) IS DISTINCT FROM TRUE OR ({ymax} - {ymax} = 0) IS DISTINCT FROM TRUE OR {xmin} > {xmax} OR {ymin} > {ymax})
+LIMIT n
+```
+
+**What R0 must measure to show T5's cost** (no figure here). On the docs/08 datasets, for today's clause, T2 and T5, on the near-quarter and the 1/64 area queries, each with and without a user predicate:
+- p50 and p95 time to first batch and to stream end;
+- the bytes or row groups read from the file;
+- EXPLAIN of each statement, showing what reached READ_PARQUET;
+- repeated ids per stream, for T5.
+
+**Which P0-D output would have taken away what T5 rests on.** T5 rests on today's clause staying pushed into the scan, where the statistics can skip with it. The P0-D today plans show it as four scan filters: `P0D|E|step-on|a|today`, `P0D|E|step-off|a|today`, `P0D|E-P|step-on|a|today` and `P0D|E-P|step-off|a|today`. Had they shown a FILTER above READ_PARQUET, arm 1 would keep no skip and T5 would have nothing to gain.
+
+Separately, my verdict against T5 rests on the step-on keep-alone plans showing the fold. Had they shown the comparisons unfolded with the step on, form (d) would keep the NaN rows, and that ground of the verdict would fall.
+
+## Section C: outside the node (proposed only)
+
+OUTSIDE THE NODE: the candidate arm's status shows no refusal name (frontends/shell/src/residency/candidateArmSession.ts, residencyStatus.ts), so ADR-034's rider "refused by name" is met only in the session log; whether the screen must carry the name is the human's wording at P6. This is a question for the custodian.
+
+OUTSIDE THE NODE: after the change the "pan or zoom to retry" advice meets the same row again on every view; whether that wording changes when a refusal repeats is the shell's and the human's to decide.
+
+OUTSIDE THE NODE: the rider's other arm (count as unread) is ADR-034 O1, which the human's acceptance item 5 holds "open for a later cut". It changes the data-plane and SKP contract, so it goes to the custodian as a question: whether it is placed before this node, or this node waits.
+
+OUTSIDE THE NODE: if T5 were taken, it would break ADR-034 Decision 5 (repeats under UNION ALL) and ADR-021 item 4's composition rule (one SELECT whose WHERE ends in the four comparisons). Both are contract changes for the custodian, not drafts.
+
+OUTSIDE THE NODE: R0's measurements are the tester's under docs/08, in the results file the piece names.
+
+## Files read and searches
+
+All in D:/wt/read-covterm2-1216 unless the path says otherwise.
+
+**Owner's indexes**
+- engine/README.md, "Owner's index" (whole).
+- kernel/README.md, "Owner's index" (whole).
+
+**Directives** (state/directives/)
+- ADV-2026-12-16-51, -52 and -53 (whole).
+- ADV-2026-12-16-37 and -46 (read).
+- The human's Lab 13b message (whole; leads only).
+
+**Consults** (state/consults/)
+- 2026-12-16-covering-value-fault-p0-d-plan-lines-from-the-testers-log.txt (whole, read twice).
+- The P0-D tester's report.
+- The P0-D appended test code (.rs.txt).
+- 2026-12-16-covering-value-fault-term-proposal-lead-data-draft.md (whole).
+
+**Governance and docs**
+- governance/forms/engine/COVERING-VALUE-FAULT-…-FULL-PREREGISTRATION.md: §2 whole, §3 and the Amendments.
+- docs/adr/ADR-034: the ruling, Decision 4, O1 and the Acceptance.
+- KNOWN-LIMITATIONS.md item 31.
+
+**Engine and kernel code**
+- engine/src/wkb.rs `PointBuilder::push_wkb`.
+- engine/src/stream.rs: `binary_value`, `produce` (including the parameter and `stream_arrow` part), `Dataset::build_sql`.
+- engine/src/error.rs: the Display of `Wkb`.
+- engine/src/geoarrow.rs `encoding_for_declared_types`.
+- kernel/src/skp.rs `terminal_detail_of` and `error_of`.
+- engine/tests/admission_property_campaign.rs: `q`, `composed_sql`, `ADMITTED_OPERATOR_FUNCTIONS`, `forbidden_in`, `is_bbox_cmp`, `check_composed`.
+
+**Shell code**
+- frontends/shell/src/streaming/formatTerminalRefusal.ts.
+- frontends/shell/src/residency/residencyStatus.ts `residencyStatusText` and its constants.
+- frontends/shell/src/residency/candidateArmSession.ts: the untiled and tile `onTerminal`, `emitResidencyStatus`, `isFillComplete`, `handleViewportChange`.
+- frontends/shell/src/canvas/tileResidentSet.ts `addBatch`.
+- frontends/shell/src/App.tsx: `shouldConstructCandidateSession` and `onFailureTerminal`.
+
+**DuckDB source** (under D:/wt-targets/covp0/debug/build/libduckdb-sys-e687d2665fbd4cae/out/duckdb)
+- src/execution/operator/scan/physical_table_scan.cpp `GetFilterInfo`.
+- src/planner/filter/*.cpp, the `ToString` functions: conjunction, constant, expression, null, optional, struct.
+- src/optimizer/pushdown/pushdown_get.cpp `PushdownGet` (whole).
+- src/function/scalar/operator/arithmetic.cpp:
+  - `AddFunction::GetFunction` (both overloads);
+  - `SubtractFunction::GetFunction(left, right)`;
+  - `OperatorAddFun::GetFunctions`;
+  - `OperatorFloatDivideFun::GetFunctions`;
+  - `GetBinaryFunctionIgnoreZero`;
+  - `BindDecimalModulo`;
+  - `OperatorModuloFun::GetFunctions`.
+- src/include/duckdb/function/function.hpp `SetFallible`.
+- src/planner/expression.cpp `Expression::CanThrow`.
+- src/planner/expression/bound_function_expression.cpp `CanThrow`.
+- src/parser/transform/expression/transform_operator.cpp: `TransformUnaryOperator` and the head of `TransformBinaryOperator`.
+- src/optimizer/rule/comparison_simplification.cpp (whole).
+- extension/parquet/parquet_reader.cpp: the `Scan` part covering the prefetch, lazy fetch, `Filter`, `Select` and `Skip` paths.
+
+**Searches, this stretch** (patterns as written)
+
+In D:/wt-targets/covp0/debug/build/libduckdb-sys-e687d2665fbd4cae/out/duckdb:
+
+| Pattern | Searched in (under that root) |
+|---|---|
+| `ScalarFunction MultiplyFunction::GetFunction\|ScalarFunction AddFunction::GetFunction\|static unique_ptr<FunctionData> BindBinaryFloatingPoint\|GetBinaryFunctionIgnoreZero\|ScalarFunctionSet OperatorFloatDivideFun\|OperatorFloatDivideFun::GetFunctions` | src/function/scalar/operator/arithmetic.cpp |
+| `ScalarFunctionSet OperatorAddFun::GetFunctions` | src/function/scalar/operator/arithmetic.cpp |
+| `ScalarFunction SubtractFunction::GetFunction\(const LogicalType &left_type` | src/function/scalar/operator/arithmetic.cpp |
+| `unary\|TransformUnaryOperator\|lexpr\|"\+"\|"-"` | src/parser/transform/expression/transform_operator.cpp |
+| `NopFunction\|children.size\(\) == 1 && .*"\+"\|func.function.name == "\+"` | src (whole folder) |
+| `HasStatisticsCallback\|return nullptr` | src/optimizer/statistics/expression/propagate_function.cpp |
+| `ParquetScanPushdownExpression` | extension/parquet/parquet_multi_file_info.cpp |
+| `FilterPushdownResult FilterCombiner::TryPushdownGenericExpression` | src/optimizer/filter_combiner.cpp |
+
+In D:/wt/read-covterm2-1216:
+
+| Pattern | File |
+|---|---|
+| `fn forbidden_in\|fn check_composed\|fn composed_sql\|ADMITTED_OPERATOR_FUNCTIONS\|fn is_bbox_cmp\|SET_OPERATION\|UNION\|SUBQUERY\|from_table\|"node"` | engine/tests/admission_property_campaign.rs |
+| `raw_bind_parameter\|params!\[\|bind_param\|duckdb::params\|params_from_iter` (no matches) | engine/src/stream.rs |
+| `\.query\(\|\.query_arrow\(\|\.stream_arrow\(\|bind\(\|path_param\|view\.xmax\|view\.xmin` | engine/src/stream.rs |
+
+**Searches, earlier stretch** (as kept in my notes)
+- `unread|rows_skipped|…`, case-insensitive, limited to 60 results, over engine/src, kernel/src, protocol and frontends/shell/src. My notes do not keep the full pattern.
+- `unread_rows|rows_unread|rowsUnread|unreadRows|rows_not_read|rowsNotRead|unread_count|unreadCount|rows_skipped|rowsSkipped|skipped_count` over engine, kernel, protocol, frontends/shell/src and renderer: 0 matches. These two searches do not prove that no unread count exists.
+- `duplicate` over engine/src: only a comment.
+- `void ParquetReader::Scan|…|->Select\(|…|lazy|adaptive_filter` over extension/parquet/parquet_reader.cpp. Its middle alternatives are not kept in my notes.
+- A grep over src/planner/filter whose output was too large was saved to a tool-results file. I did not open that file and ran narrower greps instead. Their exact patterns, and those of the other earlier searches, are not all kept in my notes.
+
+I wrote no file, so there is no sha256 of mine; the custodian takes it when filing.
+
+REPORT PATH: state/consults/2026-12-16-covering-value-fault-term-proposal-lead-data-draft.md
+No call was refused.
