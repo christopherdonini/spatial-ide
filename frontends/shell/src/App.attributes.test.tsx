@@ -210,7 +210,7 @@ describe("App: the open's projection set and the inspected feature's attributes 
   });
 
   // RECORDED MUTATION for "shows a status item when the canvas keeps a batch without attributes, and not for the next open": M-1, one character of `ATTRIBUTES_NOT_HELD_TEXT`'s value (App.tsx) changed.
-  // Predicted, not yet observed: the run fails at the exact-match assertion on the `.attributes-not-held` text.
+  // Observed at 7832de4c2da94590d08b8e9741d9a0165b88cdf1: the run failed at the exact-match assertion on the `.attributes-not-held` text (line 218 of this file at that commit), with the error: AssertionError: expected 'Sinse this dataset was opened, the ap…' to be 'Since this dataset was opened, the ap…' // Object.is equality
   it("shows a status item when the canvas keeps a batch without attributes, and not for the next open", async () => {
     await open("C:/data/a.parquet");
     expect(q(".attributes-not-held")).toBeNull();
