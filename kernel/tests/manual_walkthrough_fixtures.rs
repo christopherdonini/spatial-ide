@@ -894,3 +894,88 @@ fn generate_the_colour_refill_fixture() {
         facts.vertices
     );
 }
+
+/// C-3's walkthrough row, Part AL (C-3's form §9, as its Amendment 1 item 13 amends it): ten
+/// polygons in two rows of five, each one ring of 190,000 positions, the closing repeat included,
+/// so 1,900,000 vertices in all -- over half the shell's render budget (`MAX_RESIDENT_VERTICES`,
+/// 2,000,000, `frontends/shell/src/canvas/limits.ts`) and under the whole by 100,000. `decodeBatch`
+/// counts every position of a ring, the closing one too, so the shell counts the same total.
+/// Ten rows are under the first look's `UNTILED_FIRST_LOOK_ROW_LIMIT` (10,000), so the first look
+/// holds every row and is not marked partial, and every view tile then carries rows already held.
+/// One row (190,000) is more than the 100,000 left: the budget check before C-3's fix counted a
+/// batch's held rows again and put each such tile over the budget; the check at C-3's fix counts
+/// only rows not held. The rows are built here and written through the generator's existing
+/// `GeometryMode::RowsWithBounds` path, as the point-pile entry's are, so the total takes no
+/// seed. One row's batch estimate (`engine/src/stream.rs`'s `estimate_bytes`) is 3,800,012 bytes
+/// before its attributes, under `MAX_BATCH_BYTES` (4,194,304), so no row is refused as too large.
+#[test]
+#[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
+fn generate_the_ten_large_rings_fixture() {
+    use spatial_engine::fixture::{GeometryMode, E_LO, N_LO};
+    use spatial_engine::wkb::encode_polygon;
+    const ROWS: usize = 10;
+    const RING_POSITIONS: usize = 190_000;
+    const RADIUS: f64 = 16.0;
+    const MAX_RESIDENT_VERTICES: u64 = 2_000_000;
+    let step = std::f64::consts::TAU / (RING_POSITIONS - 1) as f64;
+    let rings: Vec<Vec<[f64; 2]>> = (0..ROWS)
+        .map(|i| {
+            let cx = E_LO + 20.0 + 40.0 * (i % 5) as f64;
+            let cy = N_LO + 20.0 + 40.0 * (i / 5) as f64;
+            let mut ring: Vec<[f64; 2]> = (0..RING_POSITIONS - 1)
+                .map(|k| {
+                    let a = step * k as f64;
+                    [cx + RADIUS * a.cos(), cy + RADIUS * a.sin()]
+                })
+                .collect();
+            ring.push(ring[0]);
+            ring
+        })
+        .collect();
+    let vertices: u64 = rings.iter().map(|r| r.len() as u64).sum();
+    let largest: u64 = rings.iter().map(|r| r.len() as u64).max().unwrap_or(0);
+    assert!(
+        vertices > MAX_RESIDENT_VERTICES / 2 && vertices < MAX_RESIDENT_VERTICES,
+        "C-3's row needs over half the shell's 2_000_000 MAX_RESIDENT_VERTICES and under the \
+         whole (got {vertices} vertices)"
+    );
+    assert!(
+        largest > MAX_RESIDENT_VERTICES - vertices,
+        "one row must exceed the room left under the budget, or the row cannot tell C-3's fix \
+         from the check before it (largest row {largest}, room {})",
+        MAX_RESIDENT_VERTICES - vertices
+    );
+    let rows = rings
+        .iter()
+        .map(|ring| {
+            let (mut xmin, mut ymin) = (f64::INFINITY, f64::INFINITY);
+            let (mut xmax, mut ymax) = (f64::NEG_INFINITY, f64::NEG_INFINITY);
+            for p in ring {
+                xmin = xmin.min(p[0]);
+                ymin = ymin.min(p[1]);
+                xmax = xmax.max(p[0]);
+                ymax = ymax.max(p[1]);
+            }
+            (
+                encode_polygon(std::slice::from_ref(ring)),
+                [xmin, ymin, xmax, ymax],
+            )
+        })
+        .collect();
+    let path = dir().join("ten-large-rings.parquet");
+    let facts = write_geoparquet(
+        &path,
+        &FixtureSpec {
+            geometry: GeometryMode::RowsWithBounds(rows),
+            with_covering_bbox: true,
+            ..Default::default()
+        },
+    )
+    .expect("write the ten large rings fixture");
+    println!(
+        "wrote {} ({} features, {vertices} vertices, {} bytes)",
+        path.display(),
+        facts.features,
+        facts.bytes
+    );
+}
