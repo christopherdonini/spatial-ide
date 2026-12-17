@@ -825,13 +825,13 @@ export function routeDatasetSessionEndedEvent(
 }
 
 /**
- * The status item for batches kept without attributes (a P6 placeholder; milestone 4 PR A, section 2.2 (d)): it states the canvas's fact only.
+ * The status item for batches kept without attributes (milestone 4 PR A, section 2.2 (d)); the line's words hold on the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4 and, for the case KNOWN-LIMITATIONS item 51 tells, with ADV-2026-12-15-11): it shows when the canvas has reported a batch kept without its attribute values (`onAttributesNotHeld`, which `withinAttributes` calls when it changes a batch) for the dataset admitted, and it can show when no feature on the map has lost its values.
  *
  * Not covered (Amendment 4 rows 4 and 13): the baseline arm, which only the dev-gated `setResidencyArm` switch selects, reports before its vertex-ceiling check.
  * `WorkingCanvas`'s `pushBatch` runs `withinAttributes`, which calls `onAttributesNotHeld`, and only then `residentRef.current.addBatch`, which can refuse the batch
  * (`ResidentVertexCeilingExceeded`). So a batch that check then refuses can still set this item. The candidate arm's `pushTileBatch` has no vertex-ceiling refusal, but the same order holds there: `withinAttributes` runs on the decoded batch before `ingestTileBatch` evicts, trims or deduplicates it, so a batch that the vertex budget then trims to nothing, or whose every feature is already resident from another tile, can still set this item, and a batch is judged against the bytes held before that call's evictions.
  */
-const ATTRIBUTES_NOT_HELD_TEXT = "[P6 placeholder] Some features' attributes were not held since this dataset was opened: the resident attribute limit was reached.";
+const ATTRIBUTES_NOT_HELD_TEXT = "Since this dataset was opened, the app reached its memory limit for attributes and could not keep attribute values for some features.";
 
 /**
  * Cut 1's whole shell: an admission flow, a working canvas, viewport-driven streaming with
