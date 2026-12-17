@@ -63,7 +63,7 @@ export interface TileBatchIngestResult {
   /** Tile keys evicted (farthest-from-view-centre first, `planTileEviction`'s own order) to make
    * room for this batch, if any. */
   evictedTileKeys: string[];
-  /** True iff evicting every evictable tile still could not make room for this batch, so it was
+  /** True only when a row this set did not already hold was cut: evicting every evictable tile still could not make room for the rows it would add, so the batch was
    * trimmed to the remaining budget boundary rather than admitted whole (item D's own contract:
    * "accept up to the budget boundary" -- never the baseline's `ResidentVertexCeilingExceeded`
    * refusal, which this function never throws or references). */
@@ -98,13 +98,7 @@ export interface TileBatchIngestResult {
  * batch to the remaining budget boundary if eviction alone could not make room, then admit via
  * `tileSet.addBatch` (which performs item C's own cross-tile dedupe internally, unconditionally).
  *
- * **Ordering note, disclosed:** the budget check runs against the batch's OWN (undeduped)
- * `totalVertices` -- exactly item B's own wording ("a batch that would exceed MAX_RESIDENT_VERTICES"
- * names the incoming batch, not its post-dedupe remainder, since dedupe is `addBatch`'s own internal
- * concern and this function trims BEFORE handing anything to it). A trimmed-in feature that later
- * turns out to be a cross-tile duplicate is "wasted" budget room that could in principle have gone to
- * a later, non-duplicate feature in the same batch -- a real but minor inefficiency, not a
- * correctness gap: the declared ceiling is never exceeded either way.
+ * **The count (C-3's fix).** The check counts what the batch would add, not what it carries: a row whose id this set already holds (`TileResidentSet.ownerOf`) costs nothing, since `addBatch` drops it as a duplicate. The same count is the plan's `incomingVertices`; the plan counts each tile at what its eviction frees net of this batch's rows it owns, and is offered no tile that frees nothing, since evicting an owner makes its rows in this batch new again. After eviction the verdict is taken again on the rows with no owner, each owner read afresh, so the ceiling rests on the admission's own arithmetic. The trim gives a held row no cost, so the prefix breaks only at a row this set does not hold that does not fit; the rows after it, held or not, are cut, and `overBudget` is true only when a row this set does not hold is cut. Held rows are kept in the batch, not filtered out before it, because `addBatch` records a suppressor only for a held row it sees; a held row after the trim's cut is cut with it, as today, and the batch's tile is then marked partial. Before this fix the check counted every row as decoded, which let tiles go, trimmed held rows, marked tiles partial and raised the over-budget flag while the distinct data fitted (C-3).
  *
  * `grid` is `null` until `TileViewportStreamManager.establishGridFrame` has run at least once this
  * session (`WorkingCanvas.tsx`'s own `establishTileGridContext` call) -- eviction cannot be ordered
@@ -136,14 +130,23 @@ export function ingestTileBatch(params: {
   let overBudget = false;
   let toAdmit = batch;
 
-  const projected = tileSet.totalResidentVertices + batch.totalVertices;
+  let incomingNew = 0;
+  const heldByOwner = new Map<string, number>();
+  for (let i = 0; i < batch.ids.length; i++) {
+    const vertices = vertexCountOfRow(batch, i);
+    const owner = tileSet.ownerOf(batch.ids[i]);
+    incomingNew += owner === undefined ? vertices : 0;
+    if (owner !== undefined) heldByOwner.set(owner, (heldByOwner.get(owner) ?? 0) + vertices);
+  }
+  const projected = tileSet.totalResidentVertices + incomingNew;
   if (projected > maxResidentVertices) {
     if (grid) {
+      const netVertices = (k: string): number => tileSet.tileVertexCount(k) - (heldByOwner.get(k) ?? 0);
       const plan: EvictionPlan = planTileEviction({
-        residentTileKeys: tileSet.residentTileKeys(),
-        tileVertices: (k) => tileSet.tileVertexCount(k),
+        residentTileKeys: tileSet.residentTileKeys().filter((k) => netVertices(k) > 0),
+        tileVertices: netVertices,
         viewportTileKeys,
-        incomingVertices: batch.totalVertices,
+        incomingVertices: incomingNew,
         currentTotalVertices: tileSet.totalResidentVertices,
         maxResidentVertices,
         distanceToViewCentre: (k) => tileDistanceToPoint(grid.frame, grid.level, parseTileKey(k), viewCentre),
@@ -160,7 +163,11 @@ export function ingestTileBatch(params: {
         actuallyEvicted.push(...tileSet.evictTile(key, viewportTileKeys));
       }
       evictedTileKeys = actuallyEvicted;
-      overBudget = plan.overBudget;
+      let unowned = 0;
+      for (let i = 0; i < batch.ids.length; i++) {
+        unowned += tileSet.ownerOf(batch.ids[i]) === undefined ? vertexCountOfRow(batch, i) : 0;
+      }
+      overBudget = tileSet.totalResidentVertices + unowned > maxResidentVertices;
     } else {
       // No frame yet to order eviction by -- nothing evictable is identified, so this degrades
       // straight to "truncate at budget" rather than ever exceeding the declared ceiling.
@@ -168,7 +175,7 @@ export function ingestTileBatch(params: {
     }
     if (overBudget) {
       const remaining = Math.max(0, maxResidentVertices - tileSet.totalResidentVertices);
-      toAdmit = trimBatchToVertexBudget(batch, remaining);
+      toAdmit = trimBatchToVertexBudget(batch, remaining, (i) => tileSet.ownerOf(batch.ids[i]) !== undefined);
     }
   }
 
@@ -192,6 +199,17 @@ export function ingestTileBatch(params: {
   };
 }
 
+/** The sum of the ring lengths of row `row`'s parts: the arithmetic `addBatch` and the trim both use. */
+function vertexCountOfRow(batch: ResidentBatch, row: number): number {
+  let vertices = 0;
+  for (const rings of batch.parts[row]) {
+    for (const ring of rings) {
+      vertices += ring.length;
+    }
+  }
+  return vertices;
+}
+
 /**
  * The largest PREFIX of `batch` (by feature index -- the same "ids and parts built together, one
  * pass" discipline `decodeBatch.ts`'s own `ResidentBatch` doc comment names) whose cumulative vertex
@@ -202,19 +220,20 @@ export function ingestTileBatch(params: {
  * `ids`/`parts`/`partToRow` together in one pass exists to avoid; slicing a `ResidentBatch` by
  * feature index preserves that pairing exactly, and `partToRow` stays a prefix because it is
  * non-decreasing). `remainingVertices <= 0` yields an empty batch, never a negative-length slice.
+ *
+ * `isHeld` (C-3's fix, optional): a row for which it answers true costs 0 in the prefix, since the set drops it as a duplicate; the prefix then breaks only at a row not held that does
+ * not fit. Absent, every row costs its vertices, as before. The returned `totalVertices` is the sum of the kept rows' ring lengths, held rows included, not the prefix's cost.
  */
-export function trimBatchToVertexBudget(batch: ResidentBatch, remainingVertices: number): ResidentBatch {
+export function trimBatchToVertexBudget(batch: ResidentBatch, remainingVertices: number, isHeld?: (row: number) => boolean): ResidentBatch {
   let vertices = 0;
+  let cost = 0;
   let count = 0;
   let partsKept = 0;
   while (count < batch.ids.length) {
-    let featureVertices = 0;
-    for (const rings of batch.parts[count]) {
-      for (const ring of rings) {
-        featureVertices += ring.length;
-      }
-    }
-    if (vertices + featureVertices > remainingVertices) break;
+    const featureVertices = vertexCountOfRow(batch, count);
+    const rowCost = isHeld?.(count) ? 0 : featureVertices;
+    if (cost + rowCost > remainingVertices) break;
+    cost += rowCost;
     vertices += featureVertices;
     partsKept += batch.parts[count].length;
     count++;

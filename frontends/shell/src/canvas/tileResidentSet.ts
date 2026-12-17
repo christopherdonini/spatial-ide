@@ -152,6 +152,11 @@ export class TileResidentSet {
     return this.tiles.get(tileKey)?.vertices ?? 0;
   }
 
+  /** The tile whose `batches` store `id`'s geometry, or `undefined` when no resident tile holds the id. Read-only: its one product caller is `ingestTileBatch`'s count (C-3's fix). */
+  ownerOf(id: bigint): string | undefined {
+    return this.idOwner.get(id);
+  }
+
   getBatches(): ResidentBatch[] {
     const out: ResidentBatch[] = [];
     for (const entry of this.tiles.values()) {
