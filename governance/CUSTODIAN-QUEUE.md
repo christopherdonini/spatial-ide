@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `36119428b25b09353d708549fd47fd7ca9c0e0fa80778ce6223e6edcd2a03992`) at `2026-12-17T01:06:28.269Z`.
+Generated from `PLAN.yaml` (sha256 `b2f60587bcb27e89e10ce442f9cbcb2134bbec7c91d43677190ffda90f5e6771`) at `2026-12-17T01:41:06.747Z`.
 
 ## 1. Next
 
@@ -208,10 +208,10 @@ Generated from `PLAN.yaml` (sha256 `36119428b25b09353d708549fd47fd7ca9c0e0fa8077
 - **t4-line-width-control-in-the-style-tab** — T4: a Line width control in the Style tab, per layer, shown on the map at once, apart from Outline width (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **over-budget-sentence-stays-up-through-a-fill** — The over-budget sentence that stays up through a fill after the view is back within the budget (ADV-2026-12-06-13 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
-- **published-bundle-opened-at-its-root-shows-nothing** — Bundle words: the README and KNOWN-LIMITATIONS item 12 name the page to open, viewer/index.html under the served address, and the layout block of the kernel bundle module names viewer/NOTICE.txt (ADV-2026-12-16-29 item 4; first filed as a published bundle opened at its root shows nothing, ADV-2026-12-06-03 item 5 and ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **published-bundle-page-opened-from-the-file-system** — Lead, S3, after the tag: a published bundle's page opened from the file system in the browser the walkthrough uses, and what shows (ADV-2026-12-16-29 items 6 and 7) (phase `prototype`) — never queued until placed
-- **n1-recover-reply-lands-after-a-second-open-is-admitted** — N-1: a Recover reply that lands after a second open is admitted (ADV-2026-12-06-36 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for** — N-1: the fix: a Recover reply applies only to the project it was asked for (ADV-2026-12-17-07 item 2; S2) (phase `prototype`) — never queued until placed
+- **known-limitations-n1-recover-clicked-while-another-file-opens-on-main** — KNOWN-LIMITATIONS on main: item 89, Recover clicked while another file is still opening (ADV-2026-12-17-07 item 3) (phase `prototype`) — never queued until placed
 - **refusal-after-an-opened-reply-record-given-back-or-user-told** — after a refusal that follows an `opened` reply: after such a refusal the record is given back, or the user is told (ADV-2026-12-07-18 item 14; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **shared-client-and-trace-plumbing** — The node for the shared client and trace plumbing (ADV-2026-12-05-56 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **admission-suite-stops-its-app-before-removing-its-store** — the admission suite stops the app it launched before it removes that app's store, as `project.mjs` does (ADV-2026-12-10-26 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
