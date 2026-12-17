@@ -116,7 +116,7 @@ async function settle(): Promise<void> {
 
 describe("C-3's fix: the session's link", () => {
   // RECORDED MUTATION (M1, the C-3 fix's form, section 4.4): in `ingestTileBatch`, the owner test is dropped where the count decides, so every row counts as not held in `incomingNew` and in the verdict after eviction.
-  // OBSERVED AT @@OBSERVED-session-M1@@
+  // OBSERVED AT 853c53a0d655c5b7023261d49a71e296d1b0cb21 (mutation M1): AssertionError: no candidate-over-budget status is sent over the whole run: expected [ { …(5) }, { …(5) }, { …(5) } ] to deeply equal [] Reverted after observing.
   it("C-3 fix, the session's link: a first look that fits, then its shown view's covering tiles delivering its rows, shows no over-budget status", async () => {
     const ref = createRef<WorkingCanvasHandle>();
     const props = {

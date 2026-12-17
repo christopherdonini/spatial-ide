@@ -657,7 +657,7 @@ describe("C-3: the budget check on a batch of rows the map already holds", () =>
   // RECORDED MUTATION: in `ingestTileBatch`, `const projected = tileSet.totalResidentVertices + batch.totalVertices;` becomes `const projected = tileSet.totalResidentVertices;`.
   // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1: the marked test FAILED, Error: Expect test to fail. Reverted after observing.
   // RECORDED MUTATION (M1, the C-3 fix's form, section 4.4): in `ingestTileBatch`, the owner test is dropped where the count decides, so every row counts as not held in `incomingNew` and in the verdict after eviction.
-  // OBSERVED AT @@OBSERVED-seam-M1@@
+  // OBSERVED AT 853c53a0d655c5b7023261d49a71e296d1b0cb21 (mutation M1): AssertionError: the batch is not over budget while the distinct data fits: expected true to be false // Object.is equality Reverted after observing.
   it("C-3: a batch of rows the map already holds, while the distinct data fits, lets no tile go, trims no row, marks no tile partial and is not over budget", () => {
     const tileSet = new TileResidentSet();
     ingestTileBatch(baseParams({ tileSet, tileKey: INITIAL_TILE_KEY, batch: batch("sh_first", 0, [1, 2, 3, 4, 5], 100), maxResidentVertices: 900 }));
@@ -690,7 +690,7 @@ describe("C-3's fix: the check counts what a batch would add", () => {
   };
 
   // RECORDED MUTATION (M2, the C-3 fix's form, section 4.4): in `ingestTileBatch`, the call of `trimBatchToVertexBudget` loses its third argument, the held-row test.
-  // OBSERVED AT @@OBSERVED-2b-M2@@
+  // OBSERVED AT 853c53a0d655c5b7023261d49a71e296d1b0cb21 (mutation M2): AssertionError: ids 6 to 9 fit the 400 vertices left and are admitted: expected +0 to be 4 // Object.is equality Reverted after observing.
   it("C-3 fix, 2b: a batch of held and new rows keeps every held row in the prefix and cuts only the new rows that do not fit", () => {
     const tileSet = new TileResidentSet();
     ingestTileBatch(baseParams({ tileSet, tileKey: INITIAL_TILE_KEY, batch: batch("sh_first", 0, ids(5), 100), maxResidentVertices: 900 }));
@@ -712,7 +712,7 @@ describe("C-3's fix: the check counts what a batch would add", () => {
   });
 
   // RECORDED MUTATION (M1, the C-3 fix's form, section 4.4): in `ingestTileBatch`, the owner test is dropped where the count decides, so every row counts as not held in `incomingNew` and in the verdict after eviction.
-  // OBSERVED AT @@OBSERVED-2c-M1@@
+  // OBSERVED AT 853c53a0d655c5b7023261d49a71e296d1b0cb21 (mutation M1): AssertionError: no tile is let go: the rows are held, so nothing is added: expected [ '9:9' ] to deeply equal [] Reverted after observing.
   it("C-3 fix, 2c: a batch of held rows that fits lets no tile go, so no protected suppressor is marked partial", () => {
     const tileSet = new TileResidentSet();
     ingestTileBatch(baseParams({ tileSet, tileKey: INITIAL_TILE_KEY, batch: batch("sh_first", 0, ids(3), 100), maxResidentVertices: 10_000 }));
@@ -736,8 +736,8 @@ describe("C-3's fix: the check counts what a batch would add", () => {
   });
 
   // RECORDED MUTATION (M1 and M3, the C-3 fix's form, section 4.4): M1 drops the owner test where the count decides, in `incomingNew` and in the verdict after eviction; M3 hands the plan `tileSet.tileVertexCount(k)` and the unfiltered `residentTileKeys()`.
-  // OBSERVED AT @@OBSERVED-N2-M1@@
-  // OBSERVED AT @@OBSERVED-N2-M3@@
+  // OBSERVED AT 853c53a0d655c5b7023261d49a71e296d1b0cb21 (mutation M1): AssertionError: the one new row fits once 5:5 is gone: expected true to be false // Object.is equality Reverted after observing.
+  // OBSERVED AT 853c53a0d655c5b7023261d49a71e296d1b0cb21 (mutation M3): AssertionError: only the tile that frees something is let go; 9:9 owns the batch's held rows and frees nothing net: expected [ '9:9' ] to deeply equal [ '5:5' ] Reverted after observing.
   it("C-3 fix, note 2: a tile is counted at what its eviction frees net of the batch's rows it owns", () => {
     const tileSet = new TileResidentSet();
     ingestTileBatch(baseParams({ tileSet, tileKey: "9:9", batch: batch("sh_nine", 0, ids(3), 100), maxResidentVertices: 10_000 }));
@@ -761,7 +761,7 @@ describe("C-3's fix: the check counts what a batch would add", () => {
   });
 
   // RECORDED MUTATION (M1, the C-3 fix's form, section 4.4): in `ingestTileBatch`, the owner test is dropped where the count decides, so every row counts as not held in `incomingNew` and in the verdict after eviction.
-  // OBSERVED AT @@OBSERVED-R-M1@@
+  // OBSERVED AT 853c53a0d655c5b7023261d49a71e296d1b0cb21 (mutation M1): AssertionError: ids 1 to 4 are held by this tile and cost nothing; ids 5 and 6 fit: expected true to be false // Object.is equality Reverted after observing.
   it("C-3 fix, the refetch: a partial tile's refetch, delivering the rows it already holds, is not trimmed again", () => {
     const tileSet = new TileResidentSet();
     ingestTileBatch(baseParams({ tileSet, tileKey: "1:1", batch: batch("sh_one", 0, ids(5, 20), 100), maxResidentVertices: 900 }));
