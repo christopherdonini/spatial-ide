@@ -40,6 +40,23 @@ first (EPSG:4326, WGS 84 latitude/longitude, which most public GeoParquet declar
 by accident); it reads polygons only, styles by literal only, and runs on Windows
 only.
 
+## What comes next
+
+v0.2.0 is being prepared on the branch `release/v0.2`. It is not released and has no date. As that
+branch stands, its build adds to v0.1.0:
+
+- more kinds of file: MultiPolygon, Point, LineString and MultiLineString geometry beside Polygon;
+  files of GeoParquet version 1.0.0 or 1.1.0 that declare EPSG:4326 or have no `crs` key; files with
+  no `id` column;
+- more ways to filter: filter cards you switch on and off, and a command bar (Ctrl+K, then
+  `/filter`);
+- **Colour by**: the fill coloured by the values of one column;
+- a feature's attributes on a click, a Select tool, and a table of features;
+- projects: save your work with its filter, its style and its view, and open it again.
+
+The operator has sat the walkthrough on a checkout of that branch; their answers are filed word for
+word under `state/directives/`. Until v0.2.0 is released, what works today is v0.1.0, as above.
+
 ## What this repository is
 
 - `README.md`, `QUICKSTART.md`, `KNOWN-LIMITATIONS.md`, `LICENSE`, `DEPENDENCY-LICENSES.md`,
