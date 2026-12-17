@@ -51,3 +51,5 @@ Files read: the form at 6fd8f061 (Amendments 3 and 4 and the custodian lines), t
 REPORT PATH: state/consults/gates/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-build-worker-report-third-start.md
 
 No call was refused.
+
+Custodian's line, 2026-12-17, under ADV-2026-12-17-24 item 4, in the architect's words under D2 of its build gate (`state/consults/gates/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-build-gate-architect.md`): Step 4's count does not hold: bc795b70afef4eae089a8b88272694ee0434bf0b inserts 2 comment lines above test 2's `it(` and 2 above test 6's (this report's own hunk headers).
