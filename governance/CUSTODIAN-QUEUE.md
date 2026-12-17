@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `00fe75c98c9a123732b29d4937a8d37ebf7315cb18bb51344944fb746d8985fb`) at `2026-12-17T16:45:27.466Z`.
+Generated from `PLAN.yaml` (sha256 `c74650d187202a5f782e523ac414e8a8b3170d74ea68e0b2f5f269c66590fcc7`) at `2026-12-17T17:01:33.007Z`.
 
 ## 1. Next
 
@@ -176,7 +176,6 @@ Generated from `PLAN.yaml` (sha256 `00fe75c98c9a123732b29d4937a8d37ebf7315cb18bb
 - **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
-- **strings-ac10-wording-5-twin-on-release-v0-2** — Strings piece AC10 wording 5's twin against release/v0.2: the attributes line and its KNOWN-LIMITATIONS words as they apply on that branch, in the texts of ADV-2026-12-16-20 (ADV-2026-12-16-02 part A item 1) (phase `prototype`) — never queued until placed
 - **wrong-values-at-the-open-group-probe** — The wrong-values group's probe: lead-data's form run as written by a tester, its report and the test file as run filed byte for byte; the seven nodes graded by the advisor's ruling on what it prints (phase `prototype`) — never queued until placed
 - **wrong-values-file-two-geo-keys-that-disagree** — A file that a reader opens with wrong values: two geo keys that disagree; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-file-duplicate-keys-inside-the-geo-json** — A file that a reader opens with wrong values: duplicate keys inside the geo JSON; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
