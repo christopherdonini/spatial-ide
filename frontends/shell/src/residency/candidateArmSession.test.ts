@@ -2491,7 +2491,7 @@ describe("F2 close-out (entry 43): a settled, within-budget fill over a truncate
 
   // Pre-committed unit test 5.
   // RECORDED MUTATION M2: delete the `if (settled === "settled-partial") { ... }` block on `emitResidencyStatus`'s within-budget path.
-  // OBSERVED AT @@t5-M2@@
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times (the same run also failed SR-A1, SR-A2, SR-A3, SR-A4, SR-A-control and SR-A-apply-refused of the refusal file). Reverted after observing.
   it("test 5: within budget, settled, incomplete (truncated covering set), no failure -- EXACTLY ONE candidate-within-budget event, settled: \"partial\", never \"complete\", never silence", async () => {
     vi.useFakeTimers();
     try {
@@ -4128,9 +4128,9 @@ describe("the first look plans its shown view at its Completed terminal (open-fi
     }));
 
   // RECORDED MUTATION M1: delete the re-plan of `handleViewportChange`'s E-1 block (the second `manager.onCameraChange` and its counting), keeping the clearing event.
-  // OBSERVED AT @@fl-M1@@
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the shown view's own tiles are issued at the terminal: expected [ 'sh_1' ] to include 'sh_t1'. Reverted after observing.
   // RECORDED MUTATION F-1 CONTROL: move that re-plan above `manager.setOverBudget(!fits, ...)`, so it runs under the flag with no headroom.
-  // OBSERVED AT @@fl-F1@@
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the shown view's own tiles are issued at the terminal: expected [ 'sh_1' ] to include 'sh_t1'. Reverted after observing.
   it("E-1, the first-look route: a first look trimmed to the render budget issues its shown view's own tiles at its Completed terminal", () =>
     underFakeTimers(async () => {
       const complete = new Set<string>();
@@ -4258,11 +4258,11 @@ describe("E-1: a pan after a paused over-budget view", () => {
 
   // History: red before this fix, observed at 48bd4cd397872fa0eff67bbeba9fc775df8a0a4d by the seam piece (it then carried `{ fails: true }`); the mark is removed here.
   // RECORDED MUTATION M1: delete the re-plan of `handleViewportChange`'s E-1 block (the second `manager.onCameraChange` and its counting), keeping the clearing event.
-  // OBSERVED AT @@seam-M1@@
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the new view's own tiles are issued after the pan: expected +0 to be 3 // Object.is equality. Reverted after observing.
   // RECORDED MUTATION F-1 CONTROL: move that re-plan above `manager.setOverBudget(!fits, ...)`, so it runs under the flag with no headroom.
-  // OBSERVED AT @@seam-F1@@
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the new view's own tiles are issued after the pan: expected +0 to be 3 // Object.is equality. Reverted after observing.
   // RECORDED MUTATION M3: delete the send of `candidate-fill-progress` in that block.
-  // OBSERVED AT @@seam-M3@@
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the paused sentence is cleared at the pan: expected [] to deeply equal [ { kind: 'candidate-fill-progress' } ]. Reverted after observing.
   it("E-1: after a paused over-budget view, a pan whose new view fits issues that view's own tiles with no further camera change", async () => {
     vi.useFakeTimers();
     try {
@@ -4298,9 +4298,9 @@ describe("E-1: a pan after a paused over-budget view", () => {
   });
 
   // RECORDED MUTATION M1: delete the re-plan of `handleViewportChange`'s E-1 block (the second `manager.onCameraChange` and its counting), keeping the clearing event.
-  // OBSERVED AT @@f7-M1@@
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the new view's own tiles are issued after the pan: expected +0 to be 3 // Object.is equality. Reverted after observing.
   // RECORDED MUTATION F-1 CONTROL: move that re-plan above `manager.setOverBudget(!fits, ...)`, so it runs under the flag with no headroom.
-  // OBSERVED AT @@f7-F1@@
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the new view's own tiles are issued after the pan: expected +0 to be 3 // Object.is equality. Reverted after observing.
   it("E-1, F7: a pan that cancels an in-flight tile holding no vertices issues the new view's own tiles with no further camera change", async () => {
     vi.useFakeTimers();
     try {
