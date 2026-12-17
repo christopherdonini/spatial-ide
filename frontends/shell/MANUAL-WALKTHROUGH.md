@@ -2294,3 +2294,27 @@ Fill in after running the rows above (the shell-scale-display Part AJ).
 - **AJ3 (whether the scale was whole and readable; the other items showing):**
 - **AJ4 (for each string: the wording you want in its place, or "keep"):**
 - **AJ5 (the display scaling percentage; the count of parcels between the marks):**
+
+## Part AK — after a paused over-budget view, a zoom in to an area the map has not shown draws that area with no second camera change (e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles)
+
+This Part is the Operator gate of `governance/forms/frontends/E-1-FIX-A-PAN-AFTER-A-PAUSED-VIEW-ISSUES-THE-NEW-VIEWS-TILES-PREREGISTRATION.md` §9, as that form's Amendment 1 items 16, 18 and 22 amend it, with a blank result log. **No duration appears in the row or its expected outcome** (`docs/08_Testing.md`; ADR-018). The row is the architect's wording, drafted for the custodian, and not the human's or the advisor's, except its Watch sentence, which has the words of the advisor's line in that form's Amendment 1 item 22. This Part is run on Windows.
+
+**Before AK1:** read the form's §10, the last amendment first, and record the number of the last amendment you read. Run a dev build of `main` at or after E-1's merge commit `631693f7` (`npm run tauri dev`, the Prerequisites), not a `release/v0.2` build, which does not carry E-1's fix (the form's §2.5). Launch it fresh, with no dataset open and no DevTools call, so the map runs the shipped default arm and tile size, not Part L's `fine`. The fixture is `polygons-100k.parquet`, Part K's fixture (its path and the command that makes it are in Part K). Use no filter, Colour by or Recover in this Part.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AK1 | Open `polygons-100k.parquet` and wait until features stop appearing. With the pointer over the middle of the drawn features, wheel out one notch at a time, each time waiting until features stop appearing, until the status line reads the paused sentence (in the next column); then wait once more until features stop appearing, and note how many notches you wheeled out. Put the pointer on a blank point of the map above the drawn features, about as far above their top edge as half their width: the layer goes on there, since it is about as tall as the strip drawn first at its bottom is wide. Wheel in toward that point in one continuous motion, about two notches more than you wheeled out. Then make no pan and no zoom until features stop appearing. | Before the wheel in, the status line reads, verbatim (`residencyStatusText` in `residencyStatus.ts`, the over-budget sentence with its paused suffix): *"Showing `<N>` features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail. Filling is paused until the next pan or zoom."* By the time the wheel stops, that sentence has gone, and no residency sentence shows while the new area fills. The new area's features draw with no further pan or zoom. When they stop appearing, the status line reads *"Showing all features in view. `<N>` features loaded, including any outside the view."* **Watch:** the paused sentence goes at that pan or zoom, and the new area's features draw with no second camera change. **The finding:** once the wheel has stopped, an over-budget sentence standing with nothing new drawn, or new features that appear only after a second pan or zoom; record what you saw, and stop. **Recorded, not the finding:** (1) the status line changing while the wheel still turns; (2) before the wheel in, the over-budget sentence ending *"Filling has finished for this view — the render budget is full; pan or zoom to see other areas."* instead of the paused clause: wheeling out further does not bring the paused clause, so press Ctrl+R, open the file again and wheel out more notches in one motion; (3) drawn features of the paused view still inside the view after the wheel in: the row was not run as written, so press Ctrl+R and start again with a point farther from them; (4) the over-budget sentence coming back during or after the new area's fill: the view you reached was not within the render budget, so press Ctrl+R and start again, wheeling in one notch more; (5) at the end, *"Filling has finished for this view — some areas were not loaded; pan or zoom to load them."* in place of the sentence above. |
+
+## Result log
+
+Fill in after running AK1 (the E-1 Part AK). Put each answer under its line as whole fenced lines.
+
+- **Date run:**
+- **Run by:**
+- **Build/commit:**
+- **Last amendment read (its number):**
+- **AK1, the notches wheeled out, and the status line before the wheel in (verbatim):**
+- **AK1, the notches wheeled in, and the status line when the wheel stopped and while the new area filled:**
+- **AK1, whether the new area's features drew with no further pan or zoom, in your own words:**
+- **AK1, the status line when features stopped appearing (verbatim):**
+- **AK1, anything recorded under "Recorded, not the finding" (which case, and the sentence verbatim):**
