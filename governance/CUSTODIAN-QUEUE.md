@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `7d000b197b3466301213a67d862fc1dc7398c3cab4d987958bb06e86810986ca`) at `2026-12-16T23:43:59.543Z`.
+Generated from `PLAN.yaml` (sha256 `2fae473ba4d2427d0442e2b580f0a49b89964f86d6d5abdb2f4e2b6f899a50fb`) at `2026-12-17T00:00:28.491Z`.
 
 ## 1. Next
 
@@ -105,6 +105,7 @@ Generated from `PLAN.yaml` (sha256 `7d000b197b3466301213a67d862fc1dc7398c3cab4d9
 - **v3-splitter-drag-uncovered-area-does-not-fill** — Proposed, lead, S3 until shown otherwise, no slot: V3 of block (vi), a splitter drag whose uncovered area does not fill with no pan or zoom, which KNOWN-LIMITATIONS item 39 does not say by the sitting's steps (ADV-2026-12-07-06; ADV-2026-12-16-45 item 2) (phase `prototype`) — never queued until placed
 - **verify-quotes-dotted-paths** — verify-quotes: the hash-reference path grammar cannot begin with a dot, so a pinned cite into .github/ can never be checked (phase `prototype`) — never queued until placed
 - **publish-dev-hook-attempt-from-effect** — The export panel's publishExecute dev hook reads the current attempt from a passive effect, so an execute sent as soon as the prepare answers can return unknown-attempt with no host call (the e2e export steps under load) (phase `prototype`) — never queued until placed
+- **z3-narrator-does-not-read-the-status-bar-notice** — Proposed, lead, S3:with Narrator on, the status bar notice was not read at the sitting (Z3); the architect reads what the form claims for a screen reader, what the code does to announce it, and where the focus stood; T6(c)'s reading beside it (phase `prototype`) — never queued until placed
 - **lod-tiers-geographic-crs** — LOD tiers for a geographic CRS -- its own preregistered gate, owed by the LOD form's amendment (phase `prototype`) — never queued until placed
 - **residency-instrument-followups** — Residency instrument follow-ups -- entry 25's heap-footprint fold-in, the deferred 5 GB clean-instrument attribution trial, and the clean-instrument run of the attribution pass (phase `prototype`) — never queued until placed
 - **notices-payload-dist-asset** — The raw notice payload, about 3 MB, moves to a fetched dist asset (entry 62) (phase `prototype`) — never queued until placed
