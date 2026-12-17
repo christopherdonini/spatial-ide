@@ -542,4 +542,55 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(texts(".filter-not-applied"), "the marked filter object, reported by the first open's session, ends nothing").toEqual([RECOVERED_NOT_APPLIED]);
     expect(texts(".filter-active"), "and no Applied line stands").toEqual([]);
   });
+
+  // RECORDED EXPECTED FAILURE (the N-1 form's F1 to F4): the offer applies an `applied` reply whatever open is admitted by then, and `handleRecovered`'s null arm reads `admittedDatasetRef`,
+  // so a project's Recover reply that lands after a second open is admitted applies its filter and style to that open and issues a query under the record's filter.
+  // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1, run without the mark: FAILED, AssertionError: the second open's filter is untouched by the late reply: expected [ 'Applied: zone = \'a\'' ] to deeply equal [ 'Applied: zone = \'q\'' ]
+  // The fix piece removes the mark.
+  // RECORDED MUTATION: delete `onRecovered(null, outcome.recovery, entry.file);` from `RecoveryOffer`'s `recover`.
+  // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1: the marked test FAILED, Error: Expect test to fail. Reverted after observing.
+  it("N-1: a Recover reply for a project's record that lands after a second open is admitted leaves that open's filter and style as they were and issues no query under the record's filter", { fails: true }, async () => {
+    setResidencyArm("candidate");
+    mocks.reopenReply = reopenedWith(null);
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    let release!: (reply: RecoverSessionResponse) => void;
+    mocks.recoverReply = () => new Promise<RecoverSessionResponse>((resolve) => { release = resolve; });
+    await click(".recovery-recover");
+    expect(mocks.recovers, "the first project's Recover is held in flight").toEqual([{ record: PROJECT_RECORD, dataset: "ds_00000000000000000000000000000002" }]);
+    mocks.reopenReply = async () => ({
+      opened: {
+        project: "spatial://project/0000000000000000000000000000000b",
+        dataset: "ds_00000000000000000000000000000003",
+        session: "sr_00000000000000000000000000000003",
+        workspace: { filter: filterOf("zone = 'q'"), clauses: [], style: { ...toStyleDocument(DEFAULT_STYLE_STATE) }, view: { centre: [encodeHexF64(2_600_000.5), encodeHexF64(1_200_000.25)], zoom: encodeHexF64(6.5) } },
+        view: { state: "applies" },
+        check: { observed: [], admission: [] },
+        lineage: { folder_file: "absent", previous_file: null },
+      },
+    });
+    await click(".admission-open-project");
+    expect(container.querySelector(".working-canvas-stub")?.getAttribute("data-dataset"), "the second open is on the map").toBe("ds_00000000000000000000000000000003");
+    expect(container.querySelector(".recovery-recover"), "the first project's offer is gone").toBeNull();
+    expect(texts(".filter-active"), "the second open's own filter is applied").toEqual(["Applied: zone = 'q'"]);
+    const styleBefore = mocks.styles.at(-1);
+    const requestsBefore = mocks.requests.length;
+    await act(async () =>
+      release({
+        dataset: "ds_00000000000000000000000000000002",
+        opened: null,
+        steps: [
+          { action: "filter.apply", params: { filter: filterOf("zone = 'a'") } },
+          { action: "style.set", params: { property: "fillOpacity", value: 0.5 } },
+        ],
+      })
+    );
+    await settle();
+    expect(mocks.recorded, "no step is recorded for the late reply").toEqual([]);
+    expect(texts(".filter-active"), "the second open's filter is untouched by the late reply").toEqual(["Applied: zone = 'q'"]);
+    expect(texts(".filter-not-applied"), "no recovered filter is shown on the second open").toEqual([]);
+    expect(mocks.styles.at(-1), "the second open's style is untouched by the late reply").toEqual(styleBefore);
+    expect(mocks.requests.slice(requestsBefore), "no query is issued for the second open under the first project's filter").not.toContainEqual(filterOf("zone = 'a'"));
+  });
 });
