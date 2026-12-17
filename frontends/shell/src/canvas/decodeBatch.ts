@@ -73,8 +73,8 @@ export class UnexpectedEncodingError extends Error {
 /**
  * A batch whose attribute columns are not exactly the list this open projects, in order, after `id` and the geometry column
  * (`attribute_columns` in the schema metadata, and the schema's own fields). Refused rather than read by position: a value read
- * under the wrong name is a wrong value (SHELL-MIGRATION-MILESTONE-4-PREREGISTRATION.md section 2.2 (c)). The text is a P6
- * placeholder and states the shell's own fact only.
+ * under the wrong name is a wrong value (SHELL-MIGRATION-MILESTONE-4-PREREGISTRATION.md section 2.2 (c)). The text is the
+ * human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4). It states the shell's own fact only.
  */
 export class UnexpectedProjectionError extends Error {
   constructor(
@@ -83,8 +83,8 @@ export class UnexpectedProjectionError extends Error {
     public readonly fieldNames: readonly string[]
   ) {
     super(
-      `[P6 placeholder] batch schema names attribute_columns ${declared ?? "(absent)"} and fields ${JSON.stringify(fieldNames)}; ` +
-        `this open projects ${JSON.stringify(expected)} -- refusing rather than reading columns by position`
+      `Cannot read this batch safely. Its attribute list is ${declared ?? "(absent)"}, its fields are ${JSON.stringify(fieldNames)}, and this view requested ${JSON.stringify(expected)}. ` +
+        `The lists do not match; the app will not guess which field is which from its position.`
     );
     this.name = "UnexpectedProjectionError";
   }
@@ -126,7 +126,8 @@ function copyAttributes(table: Table, geometryColumn: string, projection: readon
   if (projection === null) return null;
   for (const field of table.schema.fields.slice(2)) {
     if (!isReadableAttributeType(field.type)) {
-      throw new Error(`[P6 placeholder] attribute column ${JSON.stringify(field.name)} has type ${String(field.type)}, which the shell does not read`);
+      // The message: the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4).
+      throw new Error(`Cannot read attribute field ${JSON.stringify(field.name)}: the map does not support its type (${String(field.type)}).`);
     }
   }
   const data = tableToIPC(table.select([...projection]), "stream");

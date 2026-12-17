@@ -49,7 +49,7 @@ const HOVER_ATTEMPTS_MAX = 60; // hovers one search makes, whatever they give
 const HOVER_MISSES_MAX = 4; // candidates in a row that answer nothing before a camera search gives up
 const GRID_COLUMNS = 23; // attributes-multitype.parquet: 500 features, ceil(sqrt(500)) columns; the generator puts id at column id % 23 and row floor(id / 23)
 const FIT_HOVERS_WANT = 8; // distinct confirmed ids a camera's grid fit is made from
-const NULL_MARKER = "[P6 placeholder] NULL"; // the Feature tab's marker for a NULL (attributes/values.ts), read from the DOM as shown
+const NULL_MARKER = "No value recorded"; // the Feature tab's marker for a NULL (attributes/values.ts), read from the DOM as shown
 const PROJECTED = ["zone", "area", "f32", "i64", "flag", "text"]; // MultiType's projectable columns in file order; d32 (Date32) is not admitted
 
 function expect(condition, message) {

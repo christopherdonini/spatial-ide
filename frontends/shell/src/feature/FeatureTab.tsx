@@ -30,7 +30,9 @@ import type { InspectedFeature, InspectedPick } from "../workspace/workspaceStat
  *
  * Labels: Feature, Pin, Zoom to selection and Clear selection are the human's (Amendment 1 A11), as are the words
  * `Selected, ignoring filter` (the plan's section 3 label; only that count is shown, A9). The two refusals' texts are
- * HoverReadoutView's own constants. Everything else is a P6 placeholder.
+ * HoverReadoutView's own constants. Every string here still marked `[P6 placeholder]` is a P6 placeholder.
+ *
+ * `NO_COLUMN_PROJECTED_TEXT`, `NOT_HELD_TEXT`, the line `unprojectedLine` builds and `ENDED_BECAUSE`'s coverage-lost reason: the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4).
  */
 
 /** Whether the inspected feature is drawn. Decided by App from a current view box only (Amendment 2 item 2 (c)): with
@@ -54,22 +56,22 @@ const STATUS_TEXT: Record<InspectedStatus, string> = {
   "in-view-not-drawn": "[P6 placeholder] Not drawn: in the view.",
 };
 
-const NO_COLUMN_PROJECTED_TEXT = "[P6 placeholder] No attribute column is projected for this dataset.";
-const NOT_HELD_TEXT = "[P6 placeholder] Attributes are not held for this feature: the resident attribute limit was reached.";
+const NO_COLUMN_PROJECTED_TEXT = "No attribute fields are shown for this dataset.";
+const NOT_HELD_TEXT = "This feature’s attributes aren’t available in this view. The app reached its memory limit for attributes.";
 
 /** The line naming what the open leaves out: the columns the kernel does not admit for projection, and the projectable ones over the cap. */
 function unprojectedLine(summary: ProjectionSummary): string | null {
   const parts = [
-    summary.notProjected.length > 0 ? `Not projected: ${summary.notProjected.join(", ")}` : null,
-    summary.leftOut > 0 ? `${summary.leftOut} projectable ${summary.leftOut === 1 ? "column" : "columns"} left out over the limit of ${ATTRIBUTE_PROJECTION_MAX}` : null,
+    summary.notProjected.length > 0 ? `Fields not shown in this view: ${summary.notProjected.join(", ")}.` : null,
+    summary.leftOut > 0 ? `Additional fields left out: ${summary.leftOut}. The map can show up to ${ATTRIBUTE_PROJECTION_MAX} attribute fields at a time.` : null,
   ].filter((part) => part !== null);
-  return parts.length === 0 ? null : `[P6 placeholder] ${parts.join(". ")}.`;
+  return parts.length === 0 ? null : parts.join(" ");
 }
 
 function attributesSection(row: AttributeRow | "not-held" | null, summary: ProjectionSummary): JSX.Element {
   const unprojected = unprojectedLine(summary);
   return (
-    <section className="feature-attributes" aria-label="[P6 placeholder] Attributes">
+    <section className="feature-attributes" aria-label="Attributes">
       {row === "not-held" && <p className="feature-attributes-not-held">{NOT_HELD_TEXT}</p>}
       {row === null && <p className="feature-attributes-none">{NO_COLUMN_PROJECTED_TEXT}</p>}
       {row !== null && row !== "not-held" && (
@@ -108,7 +110,7 @@ function lastClickLine(click: LastClick): JSX.Element {
 
 const ENDED_BECAUSE: Record<SelectionEndReason, string> = {
   "source-changed": "the source file changed",
-  "coverage-lost": "the source watch lost coverage of the file",
+  "coverage-lost": "the app could no longer monitor the source file",
   reopened: "a dataset was opened",
 };
 
