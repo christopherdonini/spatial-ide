@@ -2413,6 +2413,8 @@ describe("F1 close-out (entry 44's second finding) + F2 close-out (entry 43): a 
   }
 
   // Pre-committed unit test 2 -- THE ENTRY-44 PIN.
+  // RECORDED MUTATION M5: in `handleViewportChange`, revert F1: `const covering = outcome.covering;` becomes `const covering = [...outcome.issued, ...outcome.queued, ...outcome.alreadyResident];`.
+  // OBSERVED AT fc3368beb388f2c33d2ffc8f4fad854f60a03642: AssertionError: expected [] to include '0:0'. Reverted after observing.
   it("test 2: the array passed to applyTileViewportContext CONTAINS a covering tile that is durably partial and untracked", async () => {
     vi.useFakeTimers();
     try {
@@ -2444,6 +2446,8 @@ describe("F1 close-out (entry 44's second finding) + F2 close-out (entry 43): a 
   });
 
   // Pre-committed unit test 6 -- the second finding's own pin.
+  // RECORDED MUTATION M4: in `emitResidencyStatus`'s over-budget branch, delete `settled === "settled-partial" ||` from the `settled` field.
+  // OBSERVED AT fc3368beb388f2c33d2ffc8f4fad854f60a03642: AssertionError: expected "vi.fn()" to be called with arguments: [ { …(4) } ]. Reverted after observing.
   it("test 6: a headroom-dropped in-viewport partial never yields settled: \"complete\" (the second finding's pin)", async () => {
     vi.useFakeTimers();
     try {
@@ -2457,14 +2461,15 @@ describe("F1 close-out (entry 44's second finding) + F2 close-out (entry 43): a 
       session.onViewportChanged(bbox);
       await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
 
-      // WITHOUT F1 (the pre-fix pseudo-covering derivation, `[...issued, ...queued,
-      // ...alreadyResident]`): "A" falls out of ALL THREE arrays this round (dropped, never tracked),
-      // so `lastCoveringTileKeys` would have been EMPTY -- `isFillComplete()`'s own per-tile loop
-      // iterates zero times and trivially returns `true`, `settledState` reads `"settled-complete"`,
-      // and `emitResidencyStatus` would have dispatched `settled: "complete"` over a tile that was
-      // never even requested this round (entry 44's own second finding, ADR-028 Amendment 2 reopen
-      // condition (2)). WITH F1, `outcome.covering` still names "A", so `isFillComplete()` correctly
-      // reads `false` and this can never happen.
+      // Round 2 runs under the over-budget flag: `applyTileViewportContext` is stubbed `false` once, so
+      // `handleViewportChange`'s `manager.setOverBudget(!fits, ...)` keeps `manager.overBudget` true and
+      // E-1's re-plan (`plannedUnderFlag && fits`) does not run; "A" is dropped in `onCameraChange`'s
+      // candidate loop for lack of headroom, and nothing is tracked. `isFillComplete()` returns `false`
+      // at its `manager.overBudget` check, before its loop over `lastCoveringTileKeys`, so `settledState`
+      // reads `"settled-partial"` and `emitResidencyStatus`'s over-budget branch sends `settled: "partial"`.
+      // The test asserts that no event carries `settled: "complete"` and that `candidate-over-budget`
+      // arrives with `settled: "partial"`. Its recorded mutation is M4, in the comment above this test.
+      // It does not pin F1 (`outcome.covering`): "test 2: the array passed to applyTileViewportContext CONTAINS a covering tile that is durably partial and untracked" does, and M5 is recorded there.
       expect(onResidencyStatusChange).not.toHaveBeenCalledWith(expect.objectContaining({ settled: "complete" }));
       expect(onResidencyStatusChange).toHaveBeenCalledWith({
         kind: "candidate-over-budget",
