@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `a11d0642a9e9db4049ea5d4064ca348d34f4c7597354b92f3e7c6e1cf93bd2e6`) at `2026-12-17T03:23:12.116Z`.
+Generated from `PLAN.yaml` (sha256 `c06ae1a43e61dedb4f647dd95d9e21592c46f025e9b51827298ed585294e5b5d`) at `2026-12-17T03:47:18.417Z`.
 
 ## 1. Next
 
@@ -177,7 +177,6 @@ Generated from `PLAN.yaml` (sha256 `a11d0642a9e9db4049ea5d4064ca348d34f4c7597354
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
 - **known-limitations-covering-value-fault-on-main** — KNOWN-LIMITATIONS on main: item 90, the covering-value fault (ADV-2026-12-17-09 item 8) (phase `prototype`) — never queued until placed
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
-- **known-limitations-covering-value-fault-on-release-v0-2** — KNOWN-LIMITATIONS on release/v0.2: one item for the covering-value fault, after the probe, extending what item 31 says for a row with a null geometry (ADV-2026-12-06-18 item 4; ADV-2026-12-16-02 item 4) (phase `prototype`) — never queued until placed
 - **strings-ac10-wording-5-twin-on-release-v0-2** — Strings piece AC10 wording 5's twin against release/v0.2: the attributes line and its KNOWN-LIMITATIONS words as they apply on that branch, in the texts of ADV-2026-12-16-20 (ADV-2026-12-16-02 part A item 1) (phase `prototype`) — never queued until placed
 - **e1-a-pan-after-a-paused-view-leaves-the-new-views-tiles-waiting** — S2 until shown otherwise, E-1: after a paused view, a pan whose new view fits leaves that view own tiles waiting for one more pan or zoom; first, one test at the seam that drives the product own order, written to fail if the read is right, the five-line form (ADV-2026-12-06-02 item 5; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-at-the-open-group-probe** — The wrong-values group's probe: lead-data's form run as written by a tester, its report and the test file as run filed byte for byte; the seven nodes graded by the advisor's ruling on what it prints (phase `prototype`) — never queued until placed
