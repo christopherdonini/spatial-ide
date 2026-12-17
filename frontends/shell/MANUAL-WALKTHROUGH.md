@@ -1953,7 +1953,7 @@ This Part is the Operator gate of `frontends/shell/SHELL-MAP-REFILL-AFTER-RESIZE
 Fill in after running the rows above (the map-refill Part V).
 
 - **Date run:** 2026-12-06 and 2026-12-16
-- **Run by:** the human, at the sitting
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
 - **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):** the last amendment read is on the V1's form line below.
 - **V1** (2026-12-16): the human's answer, line 14 of their answers as filed for that date, byte for byte between the fence marks:
@@ -1961,13 +1961,13 @@ Fill in after running the rows above (the map-refill Part V).
 v1 The map shows features and then holds still.
 ```
 - **V1** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3).
-- **V1's form (the last amendment read)** (2026-12-16): the human's answer, lines 52 to 54 of their answers as filed for that date, byte for byte between the fence marks:
+- **V1's form (the last amendment read)** (2026-12-16): lines 52 to 54 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
 ```text
 │ V1's  │            │ ruling of 2026-10-11 is recorded: the KNOWN-LIMITATIONS sentences  │
 │ form  │ 6          │ stay as they are, and you accept that they do not cover a pan made      │
 │       │            │ during an Apply or Clear.
 ```
-- **V1's form (the last amendment read)** (2026-12-16), the advisor's mark: The answers' fragment on V1's form is of the same kind as those four: read by me, the figure 6. (ADV-2026-12-17-21 item 7); The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **V1's form (the last amendment read)** (2026-12-16), the advisor's mark: The answers' fragment on V1's form is of the same kind as the four reading rows W0, Z0, AA0 and AB0: read by me, the figure 6. (ADV-2026-12-17-21 item 7); The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 - **V2** (2026-12-06): the human's answer, line 66 of their answers as filed for that date, byte for byte between the fence marks:
 ```text
 V2: It filled by itself
@@ -1977,7 +1977,7 @@ V2: It filled by itself
 ```text
 V3: resizing the splitter does not fill by itself
 ```
-- **V3** (2026-12-06), the advisor's mark: A deviation, each a finding: A splitter resize did not fill by itself. By your message the code asks for data only when the map grows past the area last asked for. The read you have is set against KNOWN-LIMITATIONS item 39 in the daily batch: if that item says it, V3 is a limitation sighted; if not, it is a proposed node. (ADV-2026-12-07-06 item 12).
+- **V3** (2026-12-06), the advisor's mark: A deviation, each a finding: A splitter resize did not fill by itself. By the custodian's message the code asks for data only when the map grows past the area last asked for. The read you have is set against KNOWN-LIMITATIONS item 39 in the daily batch: if that item says it, V3 is a limitation sighted; if not, it is a proposed node. (ADV-2026-12-07-06 item 12).
 - **V4:** not asked at the sittings of 2026-12-06 and 2026-12-16.
 - **V5:** not asked at the sittings of 2026-12-06 and 2026-12-16.
 - **V6:** not asked at the sittings of 2026-12-06 and 2026-12-16.
@@ -2025,9 +2025,15 @@ This Part is the Operator gate of `frontends/shell/SHELL-MIGRATION-MILESTONE-2-P
 Fill in after running the rows above (the milestone-2 Part W).
 
 - **Date run:** 2026-12-06 and 2026-12-16
-- **Run by:** the human, at the sitting
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
 - **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):** the last amendment read is on the W0 line below.
+- **W0** (2026-12-16): lines 41 to 42 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+ W0    │ 18         │ Closing record: PR 217 merged 2026-10-14, the milestone done. Part W's  │
+│       │            │ rows stay queued for the sitting.                                       │
+```
+- **W0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 - **W1** (2026-12-16): the human's answer, line 37 of their answers as filed for that date, byte for byte between the fence marks:
 ```text
 ab11 as expected, w1 as expected, they're on the same line the explanations.\
@@ -2095,12 +2101,6 @@ w10a: yes it did, everything allright
 W11: Keep the other strings and Console rows. For the export question and tool hints, reword so they are true, using the advisor’s N2 and N3 wording.
 ```
 - **W11** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
-- **W0** (2026-12-16): the human's answer, lines 41 to 42 of their answers as filed for that date, byte for byte between the fence marks:
-```text
- W0    │ 18         │ Closing record: PR 217 merged 2026-10-14, the milestone done. Part W's  │
-│       │            │ rows stay queued for the sitting.                                       │
-```
-- **W0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 
 ## Part Y — Export's Current view after the map moves by itself: the numbers in the dialog's Row scope, and the wording of the new strings (export-current-view-after-unreported-fit)
 
@@ -2141,8 +2141,8 @@ This Part is the Operator gate of `frontends/shell/SHELL-STATUS-BAR-ONE-HEIGHT-P
 
 ## Result log
 
-- **Date run, run by, build/commit, last amendment read (its number):** 2026-12-06 and 2026-12-16; the human, at the sitting; not recorded in the filed answers; the last amendment read is on the Z0 line below.
-- **Z0** (2026-12-16): the human's answer, lines 44 to 45 of their answers as filed for that date, byte for byte between the fence marks:
+- **Date run, run by, build/commit, last amendment read (its number):** 2026-12-06 and 2026-12-16; the human, at the sitting, and the reading of the form's amendments by the advisor, for the human; not recorded in the filed answers; the last amendment read is on the Z0 line below.
+- **Z0** (2026-12-16): lines 44 to 45 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
 ```text
 │ Z0    │ 5          │ Closing record: PR 218 merged 2026-10-14. Part Z merged as it stood and │
 │       │            │  stays queued for the sitting.                                          │
@@ -2201,9 +2201,14 @@ This Part is the Operator gate of `kernel/B2-1B-RECORDING-PREREGISTRATION.md` §
 Fill in after running the rows above (the B2 piece 1b Part AA).
 
 - **Date run:** 2026-12-06 and 2026-12-16
-- **Run by:** the human, at the sitting
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
 - **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):** the last amendment read is on the AA0 line below.
+- **AA0** (2026-12-16): line 47 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+│ AA0   │ 14         │ One test was renamed. A reference only.                                 │
+```
+- **AA0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 - **AA1** (2026-12-16): the human's answer, line 39 of their answers as filed for that date, byte for byte between the fence marks:
 ```text
 aa1 to aa4, everything as desctribed and expected.
@@ -2239,11 +2244,6 @@ aa3 aa4: there are 553 folders, and the newest one is from 30 of november ????
 aa1 to aa4, everything as desctribed and expected.
 ```
 - **AA4** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4); The finding of ADV-2026-12-07-01 item 3 is closed on that answer alone. (ADV-2026-12-17-21 item 4).
-- **AA0** (2026-12-16): the human's answer, line 47 of their answers as filed for that date, byte for byte between the fence marks:
-```text
-│ AA0   │ 14         │ One test was renamed. A reference only.                                 │
-```
-- **AA0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 
 ## Part AB — the command bar and the filter cards at 1366 × 768: Ctrl+K, slash commands, `/filter` with field completion, and cards you switch on and off (shell-migration-milestone-3)
 
@@ -2272,9 +2272,15 @@ This Part is the Operator gate of `frontends/shell/SHELL-MIGRATION-MILESTONE-3-P
 Fill in after running the rows above (the milestone-3 Part AB).
 
 - **Date run:** 2026-12-06 and 2026-12-16
-- **Run by:** the human, at the sitting
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
 - **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):** the last amendment read is on the AB0 line below.
+- **AB0** (2026-12-16): lines 49 to 50 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+│ AB0   │ 13         │ Closing record: PR 234 merged 2026-10-20, the node done. Part AB joins  │
+│       │            │ the sitting queue.                                                      │
+```
+- **AB0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 - **AB1** (2026-12-06): the human's answer, line 90 of their answers as filed for that date, byte for byte between the fence marks:
 ```text
 Ab1: allright
@@ -2340,12 +2346,6 @@ ab10 ab11: allright
 ab11 as expected, w1 as expected, they're on the same line the explanations.\
 ```
 - **AB11** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); their answer is "as expected" and names no string and gives no other words. The row asks them to record the wording they approve or replace. The strings are kept as they are; that stays my ruling under the delegation, and they can overturn it. (ADV-2026-12-17-21 item 5), by the advisor's reading.
-- **AB0** (2026-12-16): the human's answer, lines 49 to 50 of their answers as filed for that date, byte for byte between the fence marks:
-```text
-│ AB0   │ 13         │ Closing record: PR 234 merged 2026-10-20, the node done. Part AB joins  │
-│       │            │ the sitting queue.                                                      │
-```
-- **AB0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 
 ## Part AC — the attributes of the inspected feature, colour by a column, and the table in Activity: click a feature and read its columns, a NULL, and what the app leaves out; colour a layer by a column, go back to one colour and export it; list the features in the table under its three scopes (shell-migration-milestone-4, PR A, PR B and PR C)
 
