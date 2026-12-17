@@ -30,3 +30,7 @@ Departures and open points:
 REPORT PATH: state/consults/gates/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-build-worker-report.md
 
 No call was refused.
+
+## Appended by the custodian, 2026-12-17, under ADV-2026-12-17-11 item 2 (state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-11-e-1s-build-gets-its-second-start-the-same-worker-for-the-type-check-the-checks-and-the-push-the-stop-is-the-custodians.md)
+
+The stop at step 12 is the custodian's. The custodian sent the worker a message on a notice that it read as the end of the run, while the worker was still at its whole-shell run, and the message stopped the worker. The runs made before the stop stand: none of them was cut by it, by the log of the whole-shell run's end. ADV-2026-12-17-11 item 1 gives the second start: the same worker, its context kept, for the type check, step 13 and step 14 only, with nothing run again and no file changed. The report of that start is filed apart.
