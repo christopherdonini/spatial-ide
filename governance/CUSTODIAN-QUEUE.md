@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `160491389fcf5585fa24a02beeaae7835c58975ffb1a4763a000e535208c638e`) at `2026-12-17T13:40:03.855Z`.
+Generated from `PLAN.yaml` (sha256 `e12af6190e32fbf5d0dc26f38ed3d88509ccb2b81997dfbcce528fab33617ff7`) at `2026-12-17T13:58:19.425Z`.
 
 ## 1. Next
 
@@ -214,7 +214,7 @@ Generated from `PLAN.yaml` (sha256 `160491389fcf5585fa24a02beeaae7835c58975ffb1a
 - **shared-client-and-trace-plumbing** — The node for the shared client and trace plumbing (ADV-2026-12-05-56 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **admission-suite-stops-its-app-before-removing-its-store** — the admission suite stops the app it launched before it removes that app's store, as `project.mjs` does (ADV-2026-12-10-26 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
-- **c3-row-34-the-partial-flag-does-not-know-place** — Lead, not graded: C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
+- **c3-row-34-the-partial-flag-does-not-know-place** — S2, C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
 - **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
 - **e1-walkthrough-row-a-pan-after-a-paused-view-draws-the-new-area** — S2, E-1's walkthrough row: from a view whose status line carries the paused suffix, a pan to an area not yet shown draws the new area with no second pan; committed with a blank result log for the next sitting; a five-line words piece (phase `prototype`) — never queued until placed
 - **c3-walkthrough-row-and-its-fixture** — S3, C-3's walkthrough row and its fixture: one new entry in the walkthrough's fixture specs, made by the existing generator, at most ten thousand rows with over half the render budget in vertices and under the whole; a new Part with a blank result log on a build of main at or after C-3's merge; a five-line piece, the reviewer alone (phase `prototype`) — never queued until placed
