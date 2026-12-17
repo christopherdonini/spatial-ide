@@ -4,7 +4,7 @@
 /**
  * C-3's fix, the session's link (`governance/forms/frontends/C-3-FIX-THE-BUDGET-CHECK-COUNTS-WHAT-A-BATCH-WOULD-ADD-PREREGISTRATION.md` section 4.3): the REAL `startCandidateArmSession`
  * and `TileViewportStreamManager` drive the REAL `WorkingCanvas` (deck's `Deck` alone replaced, as `WorkingCanvas.wiring.test.tsx` mounts it), through the real decode,
- * `ingestTileBatch`, `TileResidentSet`, `planTileEviction`, `protectionSetFor` and `anyPartialInView`. Only the kernel's boundary is mocked, with the mock set of
+ * `ingestTileBatch`, `TileResidentSet`, `planTileEviction`, `protectionSetFor` and `anyPartialInView`. Only the kernel's boundary, the session log and the residency instrument are mocked, with the mock set of
  * `candidateArmSession.refillKeepsView.test.ts`, and `MAX_RESIDENT_VERTICES` is lowered to 7 so that one covering tile's held row (4 vertices) would take the count
  * of a batch as decoded to 8. The property is the ingest's arithmetic and does not depend on the cap's size; the shipped cap is not driven. Not e2e.
  */

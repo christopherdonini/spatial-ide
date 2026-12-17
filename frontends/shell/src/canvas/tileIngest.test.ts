@@ -653,7 +653,7 @@ describe("C-3: the budget check on a batch of rows the map already holds", () =>
   // RECORDED EXPECTED FAILURE (the C-3 form's F1 to F3): `ingestTileBatch` counts `batch.totalVertices` for every row of the batch as decoded, duplicates included, so rows the map already holds push the projected total past the cap; the plan then lets a tile go, the trim cuts rows that `addBatch` would only drop as duplicates, and the tile is marked partial.
   // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1, run without the mark: FAILED, AssertionError: no tile is let go while the distinct data fits: expected [ '9:9' ] to deeply equal []
   // The fix piece removes the mark.
-  // The mark was removed by the C-3 fix piece (its form, section 4.2); the lines above stay as history.
+  // The mark was removed by the C-3 fix piece (its form, section 4.2); the lines above and the next two (the seam piece's RECORDED MUTATION and its OBSERVED AT 5c01a53a) stay as history.
   // RECORDED MUTATION: in `ingestTileBatch`, `const projected = tileSet.totalResidentVertices + batch.totalVertices;` becomes `const projected = tileSet.totalResidentVertices;`.
   // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1: the marked test FAILED, Error: Expect test to fail. Reverted after observing.
   // RECORDED MUTATION (M1, the C-3 fix's form, section 4.4): in `ingestTileBatch`, the owner test is dropped where the count decides, so every row counts as not held in `incomingNew` and in the verdict after eviction.
