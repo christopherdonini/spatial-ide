@@ -1,0 +1,7 @@
+# The human's message to the advisor of 2026-12-17, typed in the advisor's session, not in the custodian's: for the GitHub page, at least the README, which the advisor may rule
+
+*The human's own words, typed in the advisor's session; they did not come through the custodian's session. Filed as ADV-2026-12-17-29 item 1 asks (`state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-29-the-humans-message-on-the-github-page-the-readme-on-main-ruled-now-one-reading-first.md`), from the fence of that ruling's file in the advisory folder, 3289 bytes, sha256 32c01d8c2ed173c14bb89886f7aa35fd0a627e578ea312a34eff11b184f975cb, last modified at 2026-12-17T08:38:09Z by the file system. The advisor received it before 2026-12-17T08:37Z, by the ruling. The advisor typed the message over from its session; no script copied it. Everything inside the fence below is the human's, byte for byte from the advisor's fence (92 bytes, sha256 54eaa134856001c5a70df1d326d5bc7d81a34952f4744690472e3ba30ffa0a3b); nothing outside it is. The ruling's item 1 gives another byte count; the advisor's message that carried the ruling corrects it to the count given here, which the custodian's script agrees with. The advisor read it for a personal matter and found none; so did the custodian. It approves no draft by its id.*
+
+```text
+For the github what i meant is to update at least the readme and that you can do by yourself
+```

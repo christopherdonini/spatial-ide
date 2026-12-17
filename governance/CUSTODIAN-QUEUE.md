@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `078b69a0ba3f6fec1c50e61d21b505e3fac22a62126ee282cde6a3bd690bbdb7`) at `2026-12-17T08:35:27.496Z`.
+Generated from `PLAN.yaml` (sha256 `9f6f6cdea96af4d432cf8004c992d951457397d30f674c072dc72c4c6c072ee4`) at `2026-12-17T08:52:24.645Z`.
 
 ## 1. Next
 
@@ -219,6 +219,8 @@ Generated from `PLAN.yaml` (sha256 `078b69a0ba3f6fec1c50e61d21b505e3fac22a62126e
 - **c3-row-34-the-partial-flag-does-not-know-place** — Lead, not graded: C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
 - **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
 - **e1-walkthrough-row-a-pan-after-a-paused-view-draws-the-new-area** — S2, E-1's walkthrough row: from a view whose status line carries the paused suffix, a pan to an area not yet shown draws the new area with no second pan; committed with a blank result log for the next sitting; a five-line words piece (phase `prototype`) — never queued until placed
+- **version-fields-0-2-0-on-release-v0-2** — The shell's three version fields set to 0.2.0 against release/v0.2, with the shell's own entry in its Cargo.lock and in its package-lock.json and nothing else; a five-line form, last on the branch (ADV-2026-12-17-05 item 3; ADV-2026-12-17-30 item 3) (phase `prototype`) — never queued until placed
+- **readme-on-main-where-the-project-stands-today** — S3, the README on main where the project stands today: the last release v0.1.0 as written; what main holds beyond it that the human has sat, with its declared limits, none of it released; one sentence that v0.2 is being prepared; the advisor's words, a five-line piece of one file (ADV-2026-12-17-29) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
