@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b9bea62f16476ca3e2f7938b1a2b1570d860a308b63a2d04a358574408d47461`) at `2026-12-17T01:56:31.588Z`.
+Generated from `PLAN.yaml` (sha256 `979754ea386650c0adfeab0a1c73eb40f9a8692f108ee2d4a7f856fd58cebdd9`) at `2026-12-17T02:16:59.565Z`.
 
 ## 1. Next
 
@@ -174,6 +174,8 @@ Generated from `PLAN.yaml` (sha256 `b9bea62f16476ca3e2f7938b1a2b1570d860a308b63a
 - **source-watch-adapter-five-tests-hung-in-an-engine-run-on-the-laptop** — Investigation: five tests of engine/tests/source_watch_adapter.rs (a_forced_overflow_signals_coverage_lost, a_modification_time_touch_signals_change, deleting_the_source_signals_change, deleting_the_watched_directory_succeeds_and_signals, renaming_the_watched_directory_succeeds_and_signals_change) ran past 60 s and never finished in cargo test --locked -p spatial-engine on the laptop, at 25eea59e with an uncommitted cfg(test)-only change, until the run's 1500 s timeout (rc=124); the same binary passed 13 in 5.49 s in G-N2's build run that morning (phase `prototype`) — never queued until placed
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
+- **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
+- **known-limitations-covering-value-fault-on-main** — KNOWN-LIMITATIONS on main: item 90, the covering-value fault (ADV-2026-12-17-09 item 8) (phase `prototype`) — never queued until placed
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
 - **known-limitations-covering-value-fault-on-release-v0-2** — KNOWN-LIMITATIONS on release/v0.2: one item for the covering-value fault, after the probe, extending what item 31 says for a row with a null geometry (ADV-2026-12-06-18 item 4; ADV-2026-12-16-02 item 4) (phase `prototype`) — never queued until placed
 - **strings-ac10-wording-5-twin-on-release-v0-2** — Strings piece AC10 wording 5's twin against release/v0.2: the attributes line and its KNOWN-LIMITATIONS words as they apply on that branch, in the texts of ADV-2026-12-16-20 (ADV-2026-12-16-02 part A item 1) (phase `prototype`) — never queued until placed
