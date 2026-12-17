@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f82abb95fe2ce2f2aebc71545b669295246fdd0cefa802ed5f3b2e2b8dcf962d`) at `2026-12-17T14:46:56.915Z`.
+Generated from `PLAN.yaml` (sha256 `09268de7049a7286220713a8cd2e476e74d37f828216aa24f2d400d52a1b09a8`) at `2026-12-17T15:03:16.430Z`.
 
 ## 1. Next
 
@@ -115,6 +115,7 @@ Generated from `PLAN.yaml` (sha256 `f82abb95fe2ce2f2aebc71545b669295246fdd0cefa8
 - **governance-rule-inactivity-list** — A weekly inactivity list of rules whose moment shows no occurrence in four weeks, or unknown, built from existing records only (phase `prototype`) — never queued until placed
 - **engine-column-name-case-siblings** — Column names that differ only by letter case beyond the covering: the geometry column matched by byte equality while DuckDB binds identifiers case-insensitively, and the identity, projected and filter columns (phase `prototype`) — never queued until placed
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
+- **v0-2-merged-into-main-after-the-tag** — release/v0.2 merged into main once, after the human's tag, and nothing from main into the branch before it; its record lists what the advisor rules at it: the conflicts in KNOWN-LIMITATIONS.md, main's paragraphs under items 97 and 98, row N9's words, and main's README section (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wire-refusals-twin-on-release-v0-2** — AC10's kernel refusals 13 to 20, twin against release/v0.2: what the kernel sends and the app shows on that branch (ADV-2026-12-06-14 item 7) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-shell-wordings-twin-on-release-v0-2** — AC10's shell wordings' twin against release/v0.2: the wordings PR 422 changed on main, as they apply on that branch; wording 5 has its own twin (ADV-2026-12-06-14 item 7) (phase `prototype`) — never queued until placed
 - **strings-n2-twin-on-release-v0-2** — N2's twin against release/v0.2: the ask while an export runs, as the human approved it at the sitting, and its rare case in KNOWN-LIMITATIONS in the advisor's words (ADV-2026-12-15-09 items 1 and 3) (phase `prototype`) — never queued until placed
