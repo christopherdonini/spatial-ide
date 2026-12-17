@@ -428,3 +428,19 @@ Workflows, notebooks, replay on new data, export from a saved project, CLI repla
 8. A proposed node for the real-app run on macOS and Linux after milestone 1 merges.
 
 **Owed by the human as the work arrives:** a felt-verdict sitting for milestone 1 and for milestone 2, the ADR-029 scan-progress ruling before B2's backend stages, and his acceptance of B2's ADR.
+
+---
+
+## Note of 2026-12-17: the human's message of 2026-12-17, item 3, on history
+
+*Appended by the custodian under ADV-2026-12-17-39 item 3 (`state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-39-the-design-message-item-3-noted-at-the-migration-plans-end-three-rules-on-shell-forms-the-finishing-pass.md`). Not the human's words, except the fence.*
+
+The human's message of 2026-12-17 is filed at `state/directives/2026-12-17-the-humans-message-design-direction-for-map-studio-the-finder-prototype-as-reference-panels-history-command-bar-three-rules-a-finishing-pass.md`. Its item 3 replaces the line "Turning a clause off and on is an ordinary step." of section 7. The collapse at Save project stays. The line in section 7 stays as written.
+
+Item 3 of the message, its whole lines, byte-copied by script from the filed message (its lines 13 to 15):
+
+````text
+3. History.
+- Hiding or showing a layer or a style is a step, because it changes what prints and exports. Press and hold on the eye only compares and records nothing.
+- An immediate reversal of the same toggle cancels both entries. If another edit or a save comes between them, both stay. This replaces the line in the migration plan, section 7: "Turning a clause off and on is an ordinary step." The collapse at Save project stays.
+````

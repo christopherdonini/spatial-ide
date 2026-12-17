@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `c5308aba74bfa835b5ef828a8ccb418600455e643c26b62fc7ec86e6a6d38167`) at `2026-12-17T10:05:08.462Z`.
+Generated from `PLAN.yaml` (sha256 `1df2f260d821f5ca3769ca521049e46435c2e9ab88d1332c845dd0d7d839e4d8`) at `2026-12-17T10:27:44.278Z`.
 
 ## 1. Next
 
@@ -221,6 +221,10 @@ Generated from `PLAN.yaml` (sha256 `c5308aba74bfa835b5ef828a8ccb418600455e643c26
 - **version-fields-0-2-0-on-release-v0-2** — The shell's three version fields set to 0.2.0 against release/v0.2, with the shell's own entry in its Cargo.lock and in its package-lock.json and nothing else; a five-line form, last on the branch (ADV-2026-12-17-05 item 3; ADV-2026-12-17-30 item 3) (phase `prototype`) — never queued until placed
 - **readme-on-main-where-the-project-stands-today** — S3, the README on main where the project stands today: the last release v0.1.0 as written; what main holds beyond it that the human has sat, with its declared limits, none of it released; one sentence that v0.2 is being prepared; the advisor's words, a five-line piece of one file (ADV-2026-12-17-29) (phase `prototype`) — never queued until placed
 - **strings-block-v-the-twenty-marks-twin-on-release-v0-2** — The twenty strings of block (v) without their mark, a twin on release/v0.2: the three files of PRs 395 and 399 as they apply on the branch, rows 168 and 169 keeping their mark; a five-line form, the reviewer alone, third on the branch (ADV-2026-12-17-32) (phase `prototype`) — never queued until placed
+- **sitting-result-logs-second-piece-on-release-v0-2** — S2, the result logs against release/v0.2, a second piece: rows P1, P2, T1, T2 and T4 with the human's lines from block (iv) in place of not asked, and every walkthrough row the answers for Part AD and block (iii) answer; an evidence-reader's table first (ADV-2026-12-17-37) (phase `prototype`) — never queued until placed
+- **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
+- **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
+- **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
