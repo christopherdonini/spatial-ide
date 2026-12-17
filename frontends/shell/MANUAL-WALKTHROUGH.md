@@ -1494,10 +1494,11 @@ settle, one session-log read.
 
 Fill in after running the row above.
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
+- **Date run:** 2026-12-06
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
 - **P1:**
+- **P1** (2026-12-06): the human's answer, verbatim: "P1 degrees: baseSpan=0.8005154172768005". Mark: As expected (ADV-2026-12-07-06 item 11).
 
 ---
 
@@ -1565,11 +1566,13 @@ This Part is the operator gate of `frontends/shell/PUBLISH-ATTEMPT-LIFECYCLE-SRC
 
 Fill in after running the row above.
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):**
 - **R1:**
+- **R1** (2026-12-06): the human's answer, verbatim: "part r: Hmmm… can't reach this page / localhost refused to connect. / Try: / Checking the connection / Checking the proxy and the firewall / ERR_CONNECTION_REFUSED". Mark: R1 stays as ADV-2026-12-07-01 item 2 has it. (ADV-2026-12-07-05 item 7); R1 was lost to our own preparation, as far as the record shows. (ADV-2026-12-07-01 item 2).
+- **R1** (2026-12-16): the human's answer, verbatim: " (i) The relaunched app started with no refusal dialog and drew the 100k file. / - (ii) Only one spatial-ide-shell.exe is left in Task Manager. / - (iii) The export folder does not exist, and its parent holds no .<name>.staging-* entry. / - (iv) 2026-12-16 22:41 — publish to D:/spatial-ide/target/slice-evidence/scale-pass/parcels-5gb/dsdsa — CANCELLED — the operation was stopped before it finished (an operator's own cancel, or a Ctrl-C) / - (v) %LOCALAPPDATA%\dev.spatialide.shell\logs holds two different log files for this sitting. session-1797461211 and session-1797461210". Mark: R1: as expected, all five. (ADV-2026-12-16-55 item 2); The row's operator gate is discharged by the human's own recorded result, and the record says so in those words. (ADV-2026-12-16-55 item 2); R1 and Z4 stand as marked (ADV-2026-12-17-21 item 6).
 
 ---
 
@@ -1660,9 +1663,9 @@ This Part is the Operator gate of `engine/GEOMETRY-POINTS-PREREGISTRATION.md`, r
 
 Fill in after running the rows above (the points cut's Part P).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):**
 - **P1:**
 - **P2:**
@@ -1674,6 +1677,16 @@ Fill in after running the rows above (the points cut's Part P).
 - **P7:**
 
 **Dated note, 2026-10-07 (the lines cut, `engine/GEOMETRY-LINES-PREREGISTRATION.md`; appended under this result log, not edited into P7).** From that cut's merge, the LineString-declared file no longer reaches the engine's sighted refusal for a declared type outside the readable set: the geometry gate now admits `["LineString"]`. P7(a) therefore uses the GeometryCollection-declared file, `C:\dev\spatial-ide\target\fixtures\manual-walkthrough\declared-geometrycollection.parquet`, written by `generate_the_declared_geometrycollection_fixture` (run it as Part T's "Before T1" says), and the readable-set clause of that detail now names five types, not three. Part T's row T6 carries the rest: the LineString-declared file, the mixed-kind file for lines, the new `[P6 placeholder]` strings, and KNOWN-LIMITATIONS items 31 to 33, 37 and 38.
+
+- **P3** (2026-12-06): the human's answer, verbatim: "P3: allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **P4** (2026-12-06): the human's answer, verbatim: "P4: publish.geometry_encoding_not_publishable / [P6 placeholder] refused: a version-1 bundle carries the geoarrow.polygon encoding only, and this dataset's encoding is geoarrow.point". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **P5** (2026-12-06): the human's answer, verbatim: "P5: There's a line rendered. Error just in the Console: engine.no_covering_bbox / refused: viewport filter needs a covering bbox column (the file's `geo` metadata declares no covering.bbox); this slice has no spatial index (docs/07 open gate) / detail / the file's `geo` metadata declares no covering.bbox". Mark: A deviation, each a finding: The row expects the refusal on the canvas and no point drawn; the human saw the refusal in the Console alone and "a line rendered". One read, reading only, of what the canvas shows for a file with no covering on the build they sat, and of what "a line" can have been. Graded S2 until that read is in. (ADV-2026-12-07-06 item 12).
+- **P6** (2026-12-06): the human's answer, verbatim: "P6: engine.crs_undeclared / refused: the file declares no CRS and none was asserted by the caller (no `geo` metadata CRS on the primary geometry column). GeoParquet's OGC:CRS84 default is applied only when the crs key is absent in a file of version 1.0.0 or 1.1.0; otherwise assert a CRS to open the file (docs/05, no silent conversion) / detail / no `geo` metadata CRS on the primary geometry column / This records a CLAIM you are making about this file's coordinate reference system -- recorded with who asserted it and when. Nothing is saved: reopening this file will ask you to assert again. / Pick a pinned definition / CH1903+ / LV95 (EPSG:2056) / Full definition / WGS 84 / Pseudo-Mercator (EPSG:3857) / Full definition". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **P7(a)** (2026-12-06): the human's answer, verbatim: "P7(a) / T6(a) — GeometryCollection: keep. The sitting log records engine.geo_metadata. The sentence names what the file declares and all five types the engine actually reads: Polygon, MultiPolygon, Point, LineString, and MultiLineString. That makes it clear the reader has a limitation, not that the file is necessarily damaged.". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **P7(b)** (2026-12-06): the human's answer, verbatim: "P7(b) / T6(b) — mixed kinds: my wording. / - This geometry column declares both Polygon and Point. This version cannot read polygons and points from the same column. / - This geometry column declares both Polygon and LineString. This version cannot read polygons and lines from the same column. / For T6(b), the kinds named by the current refusal are “polygonal and line types.” I prefer the replacements because they say exactly which combination failed without implying that every pair of geometry types is forbidden.". Mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **P7(c)** (2026-12-06): the human's answer, verbatim: "P7(c) / T6(d) — source-only messages: Keep the EWKB flags, unexpected WKB type, trailing bytes, minimum two positions, zero parts, and wrong part type messages. I’d change these three: / Message    Suggested wording / Point with a NaN coordinate    Use the N6 correction: A Point with a NaN coordinate was encountered. WKB writes an empty Point with NaN coordinates. One NaN is enough to trigger the error; it does not prove the point was empty. / Batch encoding mismatch    This batch reports geometry encoding {x}; the file was opened with encoding {y}. The map did not draw the batch because it could not safely interpret its geometry. Keep the supported encodings in the technical detail. / Picking limit    This batch contains {n} points and geometry parts in total. The map can identify at most 16,777,215 per batch, so this batch was not drawn. This makes clear that the batch, not necessarily the entire file, was refused.". Mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **P7(d), KNOWN-LIMITATIONS items 31 to 36** (2026-12-06): the human's answer, verbatim: "31    Honest. It distinguishes a file refused at open from a bad row that stops an already-open stream. / 32    Honest. Being able to draw a dataset does not mean v0.2 can publish it. Even an all-polygon file can be refused if its declaration is missing. / 33    Honest. The polygon-only restriction is on building levels of detail, not on opening or drawing points and lines. / 34    Honest. Overlapping parts of an invalid MultiPolygon are drawn separately; the app does not claim to repair them. / 35    Honest. Point symbols have a fixed 4 px radius at every zoom. / 36    Honest as a limitation. A pile can yield the topmost point rather than a list. Your P2 request to see all candidates still stands.". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **P6** (2026-12-16): the human's answer, verbatim: "p6 engine.format_default_contradicted / refused: the file declares no CRS, so GeoParquet's absent-key rule supplied OGC:CRS84 — and the file's own coordinates contradict it (at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1199000, 2607992, 1206950] under the format rule geoparquet:1.0.0#crs-absent-default: [2600000, 1199000, 2607992, 1206950] leaves ±180/±90). A coordinate outside ±180/±90 is not longitude/latitude on WGS84. Assert the CRS this file is actually in to open it / detail / at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1199000, 2607992, 1206950] under the format rule geoparquet:1.0.0#crs-absent-default: [2600000, 1199000, 2607992, 1206950] leaves ±180/±90 / This records a CLAIM you are making about this file's coordinate reference system -- recorded with who asserted it and when. Nothing is saved: reopening this file will ask you to assert again. / Pick a pinned definition / CH1903+ / LV95 (EPSG:2056) / Full definition / WGS 84 / Pseudo-Mercator (EPSG:3857) / Full definition / Or paste a definition / Paste a PROJJSON definition verbatim / Identifier". Mark: P6 is as expected for corpus file 4, by my reading. The answer gives one code and its message and names no file number. (ADV-2026-12-17-21 item 2), by the advisor's reading.
 
 ---
 
@@ -1712,9 +1725,9 @@ This Part is the Operator gate of `engine/GEOMETRY-LINES-PREREGISTRATION.md`, ru
 
 Fill in after running the rows above (the lines cut's Part T).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):**
 - **T1:**
 - **T2:**
@@ -1724,6 +1737,14 @@ Fill in after running the rows above (the lines cut's Part T).
 - **T4, the verdict on the 2 pixel width (the width wanted, or not) and on the casing at the default opacity (looks right, or not):**
 - **T5:**
 - **T6:**
+- **T3** (2026-12-06): the human's answer, verbatim: "T3: allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **T5** (2026-12-06): the human's answer, verbatim: "T5: publish.geometry_encoding_not_publishable / [P6 placeholder] refused: a version-1 bundle carries the geoarrow.polygon encoding only, and this dataset's encoding is geoarrow.linestring, clear". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **T6(a)** (2026-12-06): the human's answer, verbatim: "P7(a) / T6(a) — GeometryCollection: keep. The sitting log records engine.geo_metadata. The sentence names what the file declares and all five types the engine actually reads: Polygon, MultiPolygon, Point, LineString, and MultiLineString. That makes it clear the reader has a limitation, not that the file is necessarily damaged.". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **T6(b)** (2026-12-06): the human's answer, verbatim: "P7(b) / T6(b) — mixed kinds: my wording. / - This geometry column declares both Polygon and Point. This version cannot read polygons and points from the same column. / - This geometry column declares both Polygon and LineString. This version cannot read polygons and lines from the same column. / For T6(b), the kinds named by the current refusal are “polygonal and line types.” I prefer the replacements because they say exactly which combination failed without implying that every pair of geometry types is forbidden.". Mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **T6(c)** (2026-12-06): the human's answer, verbatim: "T6(c) — declared-linestring.parquet: distinguish the recorded result from your own sighting. An [earlier local sitting log (line 5272)](C:/Users/<user>/AppData/Local/dev.spatialide.shell/logs/session-1796511443.log:5272) records this first-load error: / engine.wkb: wkb: [P6 placeholder] WKB geometry type 1 met; this open's encoding, geoarrow.linestring, reads WKB type 2 (LineString) only / In plain English: the file declares lines, but the reader encountered a point. I also verified that this fixture has no covering bounding box. If your own window showed engine.no_covering_bbox instead, report that code and message for your sitting. The two errors describe different problems; don’t substitute the earlier log for what you saw.". Mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **T6(d)** (2026-12-06): the human's answer, verbatim: "P7(c) / T6(d) — source-only messages: Keep the EWKB flags, unexpected WKB type, trailing bytes, minimum two positions, zero parts, and wrong part type messages. I’d change these three: / Message    Suggested wording / Point with a NaN coordinate    Use the N6 correction: A Point with a NaN coordinate was encountered. WKB writes an empty Point with NaN coordinates. One NaN is enough to trigger the error; it does not prove the point was empty. / Batch encoding mismatch    This batch reports geometry encoding {x}; the file was opened with encoding {y}. The map did not draw the batch because it could not safely interpret its geometry. Keep the supported encodings in the technical detail. / Picking limit    This batch contains {n} points and geometry parts in total. The map can identify at most 16,777,215 per batch, so this batch was not drawn. This makes clear that the batch, not necessarily the entire file, was refused.". Mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **T6(e), KNOWN-LIMITATIONS items 31 to 33, 37 and 38** (2026-12-06): the human's answer, verbatim: "31    Honest. It distinguishes a file refused at open from a bad row that stops an already-open stream. / 32    Honest. Being able to draw a dataset does not mean v0.2 can publish it. Even an all-polygon file can be refused if its declaration is missing. / 33    Honest. The polygon-only restriction is on building levels of detail, not on opening or drawing points and lines. / 37    Honest as a limitation. The line itself stays 2 px wide; changing the casing is not the same as changing the line width. Your T4 request still stands. / 38    Honest as a limitation. The 4 px tolerance can identify a line near the pointer, but at a crossing the topmost line can win. It doesn’t promise to know which line you meant.". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **T6(c)** (2026-12-16): the human's answer, verbatim: "T6 (c) The data for the map failed to load. Open the file again to retry. / [P6 placeholder] source watch: watching". Mark: Sighted in part, and recorded as that: They recorded the map's message and the source-watch line. No code is recorded, and the answer does not say whether one was shown or whether the summary appeared. (ADV-2026-12-16-55 item 6).
 
 ## Part U — the Map Studio frame at 1366 × 768: regions, shortcuts, focus order, and the wording of the new strings (shell-migration-milestone-1)
 
@@ -1790,9 +1811,9 @@ This Part is the Operator gate of `frontends/shell/SHELL-MAP-REFILL-AFTER-RESIZE
 
 Fill in after running the rows above (the map-refill Part V).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):**
 - **V1:**
 - **V2:**
@@ -1800,6 +1821,13 @@ Fill in after running the rows above (the map-refill Part V).
 - **V4:**
 - **V5:**
 - **V6:**
+- **V2** (2026-12-06): the human's answer, verbatim: "V2: It filled by itself". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **V3** (2026-12-06): the human's answer, verbatim: "V3: resizing the splitter does not fill by itself". Mark: A deviation, each a finding: A splitter resize did not fill by itself. By your message the code asks for data only when the map grows past the area last asked for. The read you have is set against KNOWN-LIMITATIONS item 39 in the daily batch: if that item says it, V3 is a limitation sighted; if not, it is a proposed node. (ADV-2026-12-07-06 item 12).
+- **V1** (2026-12-16): the human's answer, verbatim: "v1 The map shows features and then holds still.". Mark: As expected (ADV-2026-12-16-55 item 3).
+- **V1's form (the last amendment read)** (2026-12-16): the human's answer, verbatim: "│ V1's  │            │ ruling of 2026-10-11 is recorded: the KNOWN-LIMITATIONS sentences  │ / │ form  │ 6          │ stay as they are, and you accept that they do not cover a pan made      │ / │       │            │ during an Apply or Clear.". Mark: The answers' fragment on V1's form is of the same kind as those four: read by me, the figure 6. (ADV-2026-12-17-21 item 7); The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **V4** (2026-12-06 and 2026-12-16): no answer was given at the sitting.
+- **V5** (2026-12-06 and 2026-12-16): no answer was given at the sitting.
+- **V6** (2026-12-06 and 2026-12-16): no answer was given at the sitting.
 
 ## Part X — the CRS assertion form after the absent-key refusal (shell-crs-form-for-format-default-contradicted)
 
@@ -1843,9 +1871,9 @@ This Part is the Operator gate of `frontends/shell/SHELL-MIGRATION-MILESTONE-2-P
 
 Fill in after running the rows above (the milestone-2 Part W).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):**
 - **W1:**
 - **W2 (also H7, and the cursor):**
@@ -1860,6 +1888,21 @@ Fill in after running the rows above (the milestone-2 Part W).
 - **W10:**
 - **W10a (the point edge, a real mouse; the scale factor):**
 - **W11:**
+- **W2** (2026-12-06): the human's answer, verbatim: "W2: Pretty straghtforward beside replace, what's replace doing?". Mark: Recorded now as requests of the human: what Replace does at W2 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **W3** (2026-12-06): the human's answer, verbatim: "W3: I mean, I didn't know what to expect, but there's not much difference in the tab between inspection and selection, it should be thought out better, it's useful for sure but we need to better differentiate". Mark: Recorded now as requests of the human: the Feature tab's difference between inspecting and selecting at W3 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **W4** (2026-12-06): the human's answer, verbatim: "w4: is allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **W5** (2026-12-06): the human's answer, verbatim: "w5: allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **W6** (2026-12-06): the human's answer, verbatim: "w6: allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **W7** (2026-12-06): the human's answer, verbatim: "w7: allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **W8** (2026-12-06): the human's answer, verbatim: "w8: no, i didn't expect that. it's allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **W8a** (2026-12-06): the human's answer, verbatim: "w8a: everything is clear and allright. The export was not cancelled: it finished before the cancel could stop it. The bundle was written to: / C:\dev\spatial-ide\target\fixtures\manual-walkthrough\asddasdsa". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **W9** (2026-12-06): the human's answer, verbatim: "w9: [P6 placeholder] The selection ended: 2 selected features were dropped, because a dataset was opened.". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **W10** (2026-12-06): the human's answer, verbatim: "w10: allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **W10a** (2026-12-06): the human's answer, verbatim: "w10a: yes it did, everything allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **W11** (2026-12-06): the human's answer, verbatim: "W11: Keep the other strings and Console rows. For the export question and tool hints, reword so they are true, using the advisor’s N2 and N3 wording.". Mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **Item 40 (KNOWN-LIMITATIONS)** (2026-12-06): the human's answer, verbatim: "40    Stands. The important distinction is explicit: a successful reopen clears the selection; a refused open leaves it alone. The selection is not saved.". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **W1** (2026-12-16): the human's answer, verbatim: "ab11 as expected, w1 as expected, they're on the same line the explanations.\". Mark: As expected: W1, with their remark that the two explanations stand on the same line, which is recorded and is not a deviation, since the row asks for one line for each tool (ADV-2026-12-16-55 item 3).
+- **W0** (2026-12-16): the human's answer, verbatim: " W0    │ 18         │ Closing record: PR 217 merged 2026-10-14, the milestone done. Part W's  │ / │       │            │ rows stay queued for the sitting.                                       │". Mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 
 ## Part Y — Export's Current view after the map moves by itself: the numbers in the dialog's Row scope, and the wording of the new strings (export-current-view-after-unreported-fit)
 
@@ -1900,12 +1943,20 @@ This Part is the Operator gate of `frontends/shell/SHELL-STATUS-BAR-ONE-HEIGHT-P
 
 ## Result log
 
-- **Date run, run by, build/commit, last amendment read (its number):**
+- **Date run, run by, build/commit, last amendment read (its number):** 2026-12-06 and 2026-12-16; the human, at the sitting; not recorded in the filed answers; the last amendment read is on the Z0 line below.
 - **Z0:**
 - **Z1:**
 - **Z2:**
 - **Z3:**
 - **Z4:**
+- **Z1** (2026-12-06): the human's answer, verbatim: "z1: everything allright, no the map didn't change, it always open on the same zoom and spot, no matter before opening the same file". Mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **Z3** (2026-12-06): the human's answer, verbatim: "z3: WTF is narrator? anyway no, it didn't read the status". Mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **Z4** (2026-12-06): the human's answer, verbatim: "z4: no it didn't". Mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **Z1** (2026-12-16): the human's answer, verbatim: "Z1 [P6 placeholder] The selection ended: 2 selected features were dropped, because a dataset was opened. the notice cleared". Mark: Sighted in part, and recorded as that: The notice came and cleared. Whether the map moved when it cleared is not said. (ADV-2026-12-16-55 item 6).
+- **Z2** (2026-12-16): the human's answer, verbatim: "Z2 as expected". Mark: As expected (ADV-2026-12-16-55 item 3).
+- **Z3** (2026-12-16): the human's answer, verbatim: "Z3 it didn't read the status. he said spatial ide window, spatial ide webcontent or something similar.". Mark: Z3: a finding. (ADV-2026-12-16-55 item 5); I take their "status" as the status bar's notice, and that is my reading. Z3 stays a finding, and the node stands. (ADV-2026-12-17-21 item 3), by the advisor's reading.
+- **Z4** (2026-12-16): the human's answer, verbatim: "z4,, two lines.". Mark: Sighted in part, and recorded as that: Two lines tall, as expected. Whether the notice needed scrolling is not said. (ADV-2026-12-16-55 item 6); For Z4 the answer says "two lines" and names no window size. (ADV-2026-12-17-21 item 6).
+- **Z0** (2026-12-16): the human's answer, verbatim: "│ Z0    │ 5          │ Closing record: PR 218 merged 2026-10-14. Part Z merged as it stood and │ / │       │            │  stays queued for the sitting.                                          │". Mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 
 ## Part AA — a crash leaves the session's filter and style changes on this machine, and a normal close removes them (b2-piece-1b-recording)
 
@@ -1923,14 +1974,22 @@ This Part is the Operator gate of `kernel/B2-1B-RECORDING-PREREGISTRATION.md` §
 
 Fill in after running the rows above (the B2 piece 1b Part AA).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):**
 - **AA1:**
 - **AA2 (one record_step per release or close; felt):**
 - **AA3 (the folder, the header, the steps in order):**
 - **AA4 (the run's folder gone; AA3's folder still there):**
+- **AA2** (2026-12-06): the human's answer, verbatim: "AA2: that entry is under x2, it's kinda hidden, everything else feels a bit noise, like 256 viewport_query. we might discuss this.". Mark: Recorded now as requests of the human: the Console's noise at AA2 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AA3** (2026-12-06): the human's answer, verbatim: "aa3 aa4: there are 553 folders, and the newest one is from 30 of november ????". Mark: Not sighted, for the next sitting with R1: AA3 and AA4 are not a fault shown. (ADV-2026-12-07-06 item 13).
+- **AA4** (2026-12-06): the human's answer, verbatim: "aa3 aa4: there are 553 folders, and the newest one is from 30 of november ????". Mark: Not sighted, for the next sitting with R1: AA3 and AA4 are not a fault shown. (ADV-2026-12-07-06 item 13).
+- **AA1** (2026-12-16): the human's answer, verbatim: "aa1 to aa4, everything as desctribed and expected.". Mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4).
+- **AA2** (2026-12-16): the human's answer, verbatim: "aa1 to aa4, everything as desctribed and expected.". Mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4).
+- **AA3** (2026-12-16): the human's answer, verbatim: "aa1 to aa4, everything as desctribed and expected.". Mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4); The finding of ADV-2026-12-07-01 item 3 is closed on that answer alone. (ADV-2026-12-17-21 item 4).
+- **AA4** (2026-12-16): the human's answer, verbatim: "aa1 to aa4, everything as desctribed and expected.". Mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4); The finding of ADV-2026-12-07-01 item 3 is closed on that answer alone. (ADV-2026-12-17-21 item 4).
+- **AA0** (2026-12-16): the human's answer, verbatim: "│ AA0   │ 14         │ One test was renamed. A reference only.                                 │". Mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 
 ## Part AB — the command bar and the filter cards at 1366 × 768: Ctrl+K, slash commands, `/filter` with field completion, and cards you switch on and off (shell-migration-milestone-3)
 
@@ -1958,9 +2017,9 @@ This Part is the Operator gate of `frontends/shell/SHELL-MIGRATION-MILESTONE-3-P
 
 Fill in after running the rows above (the milestone-3 Part AB).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
 - **Last amendment read (its number):**
 - **AB1 (also H2):**
 - **AB2 (the prefixes; felt):**
@@ -1974,6 +2033,20 @@ Fill in after running the rows above (the milestone-3 Part AB).
 - **AB9 (expected or not):**
 - **AB10:**
 - **AB11:**
+- **AB1** (2026-12-06): the human's answer, verbatim: "Ab1: allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB2** (2026-12-06): the human's answer, verbatim: "ab2: it's clear". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB3** (2026-12-06): the human's answer, verbatim: "ab3: it's clear". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB4** (2026-12-06): the human's answer, verbatim: "ab4: it0's clear". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB4a** (2026-12-06): the human's answer, verbatim: "ab4a: it disorient, don't re fit it". Mark: Recorded now as requests of the human: no re-fit at AB4a (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AB5** (2026-12-06): the human's answer, verbatim: "ab5: allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB6** (2026-12-06): the human's answer, verbatim: "ab6: it's allright, though we might decide to let the use turn the card off there cause at the end if he wanted to filter like that he still needs to go and turn off that card and then insert again the filtering sentence". Mark: Recorded now as requests of the human: turning the card off at AB6 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AB7** (2026-12-06): the human's answer, verbatim: "ab7: what's it doing beside changing the focus with tab, shift tab?". Mark: Recorded now as requests of the human: what AB7 does beyond moving the focus (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AB8** (2026-12-06): the human's answer, verbatim: "ab8: allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB9** (2026-12-06): the human's answer, verbatim: "ab9: it's clear and expected.". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB10** (2026-12-06): the human's answer, verbatim: "ab10 ab11: allright". Mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB11** (2026-12-06): the human's answer, verbatim: "ab10 ab11: allright". Mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **AB11** (2026-12-16): the human's answer, verbatim: "ab11 as expected, w1 as expected, they're on the same line the explanations.\". Mark: As expected (ADV-2026-12-16-55 item 3); their answer is "as expected" and names no string and gives no other words. The row asks them to record the wording they approve or replace. The strings are kept as they are; that stays my ruling under the delegation, and they can overturn it. (ADV-2026-12-17-21 item 5), by the advisor's reading.
+- **AB0** (2026-12-16): the human's answer, verbatim: "│ AB0   │ 13         │ Closing record: PR 234 merged 2026-10-20, the node done. Part AB joins  │ / │       │            │ the sitting queue.                                                      │". Mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
 
 ## Part AC — the attributes of the inspected feature, colour by a column, and the table in Activity: click a feature and read its columns, a NULL, and what the app leaves out; colour a layer by a column, go back to one colour and export it; list the features in the table under its three scopes (shell-migration-milestone-4, PR A, PR B and PR C)
 
