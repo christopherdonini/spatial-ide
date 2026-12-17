@@ -136,3 +136,5 @@ common prefix 606 chars, common suffix 20 chars
 main middle: "ree clauses of the ask's [P6 placeholder] line are untrue in ordinary use and are to be read at this sitting: its still-running clause (untrue once the run ends while the ask stands), and its new-dataset-opened clause and its open-dataset-closed clause (each untrue for a refused open). The tool switch's two click lines carry the replacement words the human said yes to at the sitting of 2026-12-05 ("
 context before: "ed wording (Amendment 8, item 1) and are read again here. Th"
 ````
+
+**Correction (2026-12-17, N-1 of the reviewer's gate, `state/consults/gates/2026-12-17-strings-n2-the-ask-while-an-export-runs-build-reviewer.md`).** The first line of the second script's output, `main 4ac3b1946d536cdd1418f61b5e53786b06eb1d30`, was written by the command that ran that script, not by the script; the rest of that output is the script's. The first script prints its own such line.
