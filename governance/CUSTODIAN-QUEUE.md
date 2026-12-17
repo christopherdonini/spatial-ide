@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f3ae761f4f6fa0116aa76812172827c3d24e621dd183dee31e2c40130f956dba`) at `2026-12-17T22:36:55.485Z`.
+Generated from `PLAN.yaml` (sha256 `5452a258cc8f4a8e9773c35ada35bce600b0051057484d479a5c02db5f9ccdb7`) at `2026-12-17T23:27:17.341Z`.
 
 ## 1. Next
 
@@ -163,7 +163,6 @@ Generated from `PLAN.yaml` (sha256 `f3ae761f4f6fa0116aa76812172827c3d24e621dd183
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
 - **open-during-export-ask-again-for-an-export-already-asked-to-stop** — The ask while an export runs comes up again for an export already asked to stop, of a dataset no longer on the map (ADV-2026-12-15-08 item 7) (phase `prototype`) — never queued until placed
-- **strings-n2-the-ask-while-an-export-runs** — Strings piece N2: the ask while an export runs takes the words the human said yes to at the sitting, a piece of its own on main, with its rare case in KNOWN-LIMITATIONS (ADV-2026-12-15-09; ADV-2026-12-15-10 item 6) (phase `prototype`) — never queued until placed
 - **strings-3-and-19-on-main** — Strings piece for strings 3 and 19: the words of the approved drafts ADV-2026-12-14-02 and ADV-2026-12-14-07, one piece on main with the form and gates G-AD had (ADV-2026-12-15-10 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wire-refusals-13-to-20** — Strings piece G-AC10, the wire part: AC10's wordings 13 to 20, the refusal messages and their wire fixtures (ADV-2026-12-15-07) (phase `prototype`) — never queued until placed
