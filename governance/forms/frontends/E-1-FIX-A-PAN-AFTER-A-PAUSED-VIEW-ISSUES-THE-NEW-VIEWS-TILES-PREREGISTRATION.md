@@ -659,3 +659,75 @@ Entered under ADV-2026-12-17-13 items 3 and 5. The records and this form were re
 - The observed line is the comment's last line. The comment is committed as a commit of its own, after the restore check (ADV-2026-12-17-13 item 5).
 
 *Appended by the custodian, 2026-12-17, under ADV-2026-12-17-13 item 4 (`state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-13-e-1s-second-stop-the-forms-test-6-gets-a-mutation-observed-amendment-3-by-the-architect-then-a-third-start-once.md`): the fence of `state/drafts/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-amendment-3-architect.md`, filed in the same records commit (its lines 4 to 63; 8099 bytes with its final newline, sha256 5f2ba6400a0ef8884c649ce0d7c3e800fe75f6ee22835890d3fa41cafd0b0dc3), byte for byte. Its one `- MISS:` line was checked by script to occur once, as a whole line, in the worker's second report (`state/consults/gates/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-build-worker-report-second-start.md`) at main 26ae2595df3eb2a41e88d24dc60ba5737de3b3bd. The report's two points outside the fence, on §8 item 3 and on test 6's comment in the test file, go to the advisor. Next: the third start (ADV-2026-12-17-13 item 5).*
+
+### Amendment 4 (2026-12-17, the architect's, under ADV-2026-12-17-16)
+
+Entered under ADV-2026-12-17-16 item 3. The records and this form were read at main 0bff32261fa55f03721b6b82cb8cd92a15e9267f. The code was read in the worker's tree at its head fc3368beb388f2c33d2ffc8f4fad854f60a03642 (base 9c918fcaeb76930d555980e45f62a2d43e191f26). Nothing was run, and every outcome below is a prediction. None of these words is the human's.
+
+1. **Test 6's body comment (class 3, a correction of test text).**
+- **The superseded span:** lines 2460-2467 of `frontends/shell/src/residency/candidateArmSession.test.ts` at `fc3368beb388f2c33d2ffc8f4fad854f60a03642`. This is the paragraph inside test 6's body that begins "WITHOUT F1". It is named in words, with no hash, because the commit is not on main (the template's Round 25 additions, round 25 item 2 (d)). The PR body names this row and asks for a merge that keeps the commit reachable from main, not a squash. After the merge, the hash pin follows on main as an appended class-3 row.
+- **Old, verbatim.** Byte-copied from a Read of that file in the worker's tree at fc3368be. It occurs once in the file (a multiline search for the whole span gave 1 match, and "WITHOUT F1" gave 1 match):
+```text
+      // WITHOUT F1 (the pre-fix pseudo-covering derivation, `[...issued, ...queued,
+      // ...alreadyResident]`): "A" falls out of ALL THREE arrays this round (dropped, never tracked),
+      // so `lastCoveringTileKeys` would have been EMPTY -- `isFillComplete()`'s own per-tile loop
+      // iterates zero times and trivially returns `true`, `settledState` reads `"settled-complete"`,
+      // and `emitResidencyStatus` would have dispatched `settled: "complete"` over a tile that was
+      // never even requested this round (entry 44's own second finding, ADR-028 Amendment 2 reopen
+      // condition (2)). WITH F1, `outcome.covering` still names "A", so `isFillComplete()` correctly
+      // reads `false` and this can never happen.
+```
+- **New** (the architect's words). It replaces the Old in place, between the `await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);` and the first `expect`:
+```text
+      // Round 2 runs under the over-budget flag: `applyTileViewportContext` is stubbed `false` once, so
+      // `handleViewportChange`'s `manager.setOverBudget(!fits, ...)` keeps `manager.overBudget` true and
+      // E-1's re-plan (`plannedUnderFlag && fits`) does not run; "A" is dropped in `onCameraChange`'s
+      // candidate loop for lack of headroom, and nothing is tracked. `isFillComplete()` returns `false`
+      // at its `manager.overBudget` check, before its loop over `lastCoveringTileKeys`, so `settledState`
+      // reads `"settled-partial"` and `emitResidencyStatus`'s over-budget branch sends `settled: "partial"`.
+      // The test asserts that no event carries `settled: "complete"` and that `candidate-over-budget`
+      // arrives with `settled: "partial"`. Its recorded mutation is M4, in the comment above this test.
+      // It does not pin F1 (`outcome.covering`): <pin> does, and M5 is recorded there.
+```
+- `<pin>` is a placeholder. The worker fills it from M5's run (ADV-2026-12-17-16 item 4) with the name, in double quotes, of the test M5 failed at its covering assertion. At this reading that is predicted to be test 2. The reason is that ADV-2026-12-17-16 item 3 has these words name the test that pins F1 only as item 4's run shows it. If the run does not go as item 2 below predicts, the work stops before the words are written.
+
+2. **M5, the revert of F1 (class 4).**
+- **The change.** In `frontends/shell/src/residency/candidateArmSession.ts`, in `handleViewportChange`, the statement `const covering = outcome.covering;` becomes `const covering = [...outcome.issued, ...outcome.queued, ...outcome.alreadyResident];`. That is the earlier derivation, as F1's own comment above it names it.
+- **What stays:**
+  - F1's comment;
+  - `lastCoveringTileKeys = new Set(covering);` and `lastCoveringTruncated`;
+  - `extraProtectedKeys` and `viewportMembership`;
+  - the `applyTileViewportContext(covering, ...)` call and `fits`;
+  - `manager.setOverBudget(!fits, ...)`;
+  - E-1's block (`plannedUnderFlag && fits`);
+  - `isFillComplete`;
+  - `emitResidencyStatus`;
+  - `TileViewportStreamManager.onCameraChange` and its `covering` field.
+- M5 is applied over the worker's head as it stands, after M4 and M4's restore (ADV-2026-12-17-16 item 4).
+- **The predicted failure: test 2,** at `expect(coveringPassed).toContain(tileA);`, with `[]` received.
+  - Round 2 runs under the flag with no headroom, so "A" is dropped by the skip line.
+  - It is in none of `issued`, `queued` and `alreadyResident`.
+- **Five more tests predicted to fail with it,** all in `candidateArmSession.test.ts` (names as at fc3368be):
+  - "plan1 issues A+B; A completes untrimmed; plan2 (same covering set) reads A alreadyResident and skips B as already-tracked; relinquish cancels B (trackedTileCount -> 0) -- isFillComplete stays false until a fresh plan runs, then completeness can be earned again". It fails at `expect(covering2).toEqual(expect.arrayContaining([tileA, tileB]));`, with `[tileA]` received. B is skipped as tracked.
+  - "plan1 issues A+B; B completes untrimmed; plan2 (same covering set) reads B alreadyResident and skips A as already-tracked; A then terminates ProducerFailed (trackedTileCount -> 0) -- NO candidate-within-budget emission, no settled field anywhere, isFillComplete() false; a fresh plan re-admits A, it completes -- settled-complete re-earned". It fails at the same assertion, with `[tileB]` received.
+  - "test 5: within budget, settled, incomplete (truncated covering set), no failure -- EXACTLY ONE candidate-within-budget event, settled: \"partial\", never \"complete\", never silence". It fails at "the cover passes the plan's capacity", with 515 received against a bound of more than 515. The capacity cut leaves `MAX_IN_FLIGHT_TILE_STREAMS` issued plus `MAX_QUEUED_TILES` queued.
+  - "E-1: after a paused over-budget view, a pan whose new view fits issues that view's own tiles with no further camera change". It fails at "every tile of the new view is tracked", with 4 received against 0. The pan's first plan drops all four tiles, so `covering2` is `[]`, and E-1's re-plan then tracks four.
+  - "E-1, F7: a pan that cancels an in-flight tile holding no vertices issues the new view's own tiles with no further camera change". It fails at the same assertion, with the same values.
+- Every other test of the two files passes, test 6 among them, and every test of `candidateArmSession.refusal.test.ts`.
+- **What is a stop.** The work stops (ADV-2026-12-17-16 item 4) if test 2 does not fail at its `toContain(tileA)`, or if test 6 fails. Test 6 failing would make item 1's words untrue.
+- **What is not a stop.** Any other difference from the five is recorded by name in the worker's report: a further failure, or one of the five passing. The reason is that the five are F1's existing pins or readers of the covering argument. How they fare bears on neither the fix nor test 6.
+- **The restore,** as Amendment 1 item 8 has it for the others: after M5, `git diff --exit-code HEAD -- frontends/shell/src/residency/candidateArmSession.ts` exits 0. This is checked before the commit of ADV-2026-12-17-16 item 4. The gate checks the same at the head it reads. The run is §5's run of the two files (Amendment 1 item 17).
+- **The record.** It goes in test 2's comment in `candidateArmSession.test.ts`. That comment keeps its line `// Pre-committed unit test 2 -- THE ENTRY-44 PIN.` first and gains two lines after it, ending directly above test 2's `it(`:
+```text
+  // Pre-committed unit test 2 -- THE ENTRY-44 PIN.
+  // RECORDED MUTATION M5: in `handleViewportChange`, revert F1: `const covering = outcome.covering;` becomes `const covering = [...outcome.issued, ...outcome.queued, ...outcome.alreadyResident];`.
+  // OBSERVED AT <head>: <message>. Reverted after observing.
+```
+  - `<head>` is the 40-hex id of the head M5 is applied over. At this reading it is fc3368beb388f2c33d2ffc8f4fad854f60a03642, the same head as M4's. It is not the fix's commit that Amendment 2 item 3 names for the other OBSERVED AT lines.
+  - `<message>` is the first line of test 2's failure as vitest printed it. The run's other failures go to the worker's report by name, not into this line, as Amendment 3 item 3 has it for M4's line.
+
+3. **§8 item 3**, as Amendment 1 item 15 has it, reads these comment lines as within §4.2 and not as a change beyond it: test 6's two lines above its `it(` (Amendment 3 item 3), test 6's new body words (item 1 above), and test 2's two M5 lines (item 2 above).
+
+4. **The gate repeats M4 and M5,** each with its restore check, beside R2, R3, M1, the F-1 control and M3. Those five are what §5's "The gate repeats" line and §9's Reviewer item list.
+
+*Appended by the custodian, 2026-12-17, under ADV-2026-12-17-19 item 1 (`state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-19-e-1s-amendment-4-appended-as-drafted-the-name-stands-a-mutation-as-predicted-the-third-start-once.md`): the fence of the architect's draft, byte for byte, state/drafts/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-amendment-4-architect.md:4-72 @ f48e1640e269f54849c6029fa2092710e5b1cf9e sha256:6d4950fc47c6f40b5e926606f8df6becc8819c992913fa5381adc30d042c0138 (8876 bytes with its final newline), with its sentence on the pull request's body. The draft's two points outside the fence are ruled in ADV-2026-12-17-19 items 2 and 3: the name of test 6 stands; a mutation goes as predicted when its named test fails at the named assertion and, for M5, test 6 passes, and any other difference is recorded by the test's name with the first line of its failure, or passed, and each build gate says in one line whether it bears on the piece. The placeholder is filled by the worker with the name of the test M5's run fails as predicted, and nothing else (item 4). Next: the third start, once (ADV-2026-12-17-16 item 4).*

@@ -585,3 +585,29 @@ New, the Old, then the architect's own sentence:
 ```
 
 *Appended by the custodian, 2026-12-17, under ADV-2026-12-17-14 item 4 (`state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-14-c-3s-amendment-1-texts-a-and-b-taken-three-opening-lines-change-the-append-waits-for-the-architects-line-on-c-3s-tests.md`): the fence of `state/drafts/2026-12-17-c3-fix-the-budget-check-counts-what-a-batch-would-add-amendment-1-architect.md` at b18a9066cf244932458a64658bcc8e4131395b74 (its lines 6 to 247; 17068 bytes with its final newline, sha256 affb57282a5c2f65136a5ba2ca20d4b1f744d89a9380e07660593c9607fb8644), with these entered by script: the heading, the line of entry and the sources as ADV-2026-12-17-14 item 2 gives them; Text A after item 18's last bullet and Text B as item 22's lead line, both from the architect's report `state/consults/2026-12-17-c3-amendment-1-two-texts-and-known-limitations-item-90-reading-architect.md` (ADV-2026-12-17-08 items 2 and 3; ADV-2026-12-17-14 item 1); item 22's second sub-bullet in the words the draft's point 2 gives, as ADV-2026-12-17-08 item 3 takes them. Each Old was checked by script to occur once in the fence. The result is 17889 bytes, sha256 ef44d801241ca605cbe8bc352aea20c9f2d5bef970323b73d1f0b0bb3298db59. The architect's line on C-3's tests (ADV-2026-12-17-13 item 7), in `state/drafts/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-amendment-3-architect.md`: none without a mutation. Next: the two form gates, attempt 2.*
+
+### Amendment 2 (2026-12-17, the form gates' attempt 2, under ADV-2026-12-17-17)
+
+Post-result amendment (class 1), written after the form gates' attempt 2, whose findings are that round's results. None of these words is the human's.
+
+1. **Amendment 1, item 5, the Order line: the place of the second commit.** Old, verbatim, once:
+```text
+then R3, M1 to M3, the whole shell and the repository's checks.
+```
+New, the architect's own:
+```text
+then R3, M1 to M3 and the whole shell; then the second commit (the next bullet); then the repository's checks, at the second commit.
+```
+
+2. **Amendment 1, item 3, the stop: the 140 at the base and under M1.** Old, verbatim, once:
+```text
+and past 160 it is the stop.
+```
+New, the reviewer's:
+```text
+and past 160 it is the stop. The 140 is the count at the head (R3, and under M2 and M3, which leave the session test green). At the base (R2) and under M1, the first tile that receives the row raises the over-budget flag, and `TileViewportStreamManager.drainQueueIfRoom` mints nothing while the flag is set, so fewer queries are issued; that is not a deviation. The test's drive ends when no tile query is outstanding, never on a count of queries, so that at the base and under M1 the run reaches its assertions.
+```
+
+The result named in the line after Amendment 1's fence is governance/forms/frontends/C-3-FIX-THE-BUDGET-CHECK-COUNTS-WHAT-A-BATCH-WOULD-ADD-PREREGISTRATION.md:344-585 @ 0b1d7ee75bf80fec8041bffb2a9282926870c24c sha256:ef44d801241ca605cbe8bc352aea20c9f2d5bef970323b73d1f0b0bb3298db59
+
+*Appended by the custodian, 2026-12-17, under ADV-2026-12-17-17 items 2 and 3 (`state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-17-c-3s-form-gates-attempt-2-both-stand-d-a-n-1-and-n-2-taken-one-amendment-2-by-script-a-script-in-a-file-every-character-plain.md`). The heading and item 2's lead line are the ruling's. The first paragraph and item 1 (its lead line, Old, line before the New, and New) are copied by script from the architect's report, state/consults/gates/2026-12-17-c3-fix-the-budget-check-counts-what-a-batch-would-add-form-gate-architect-attempt-2.md:131-145 @ 04fb3e3f74414f8e9a42989c7ba6310b918bfebb sha256:7605a81db28d2cadb1d9ce48248357282b2fcaca27a7c4964edd17dc307f6fc6. Item 2's Old and New are copied by script from the reviewer's report, state/consults/gates/2026-12-17-c3-fix-the-budget-check-counts-what-a-batch-would-add-form-gate-reviewer-attempt-2.md:145-146 @ 04fb3e3f74414f8e9a42989c7ba6310b918bfebb sha256:65de5eedded9d3cee77aa0a6c03c19e7fde44682e1c589c135b672ca2fd3f70d. Each Old was checked by script to occur once in the form before this append. The line above this one is N-2, the reviewer's line of record, built by script from its words, state/consults/gates/2026-12-17-c3-fix-the-budget-check-counts-what-a-batch-would-add-form-gate-reviewer-attempt-2.md:154-154 @ 04fb3e3f74414f8e9a42989c7ba6310b918bfebb sha256:8872c0c89270c0f9504d53352933a3fbe3a6c43f7854b90c407635355efeb558, with the line range written as they describe it; its hash was recomputed by script at its revision. No third round of the form gates (ADV-2026-12-17-17 item 4). Next: the build, after E-1's merge (§5).*
