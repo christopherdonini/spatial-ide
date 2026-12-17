@@ -1977,7 +1977,7 @@ V2: It filled by itself
 ```text
 V3: resizing the splitter does not fill by itself
 ```
-- **V3** (2026-12-06), the advisor's mark: A deviation, each a finding: A splitter resize did not fill by itself. By the custodian's message the code asks for data only when the map grows past the area last asked for. The read you have is set against KNOWN-LIMITATIONS item 39 in the daily batch: if that item says it, V3 is a limitation sighted; if not, it is a proposed node. (ADV-2026-12-07-06 item 12).
+- **V3** (2026-12-06), the advisor's mark: A deviation, each a finding: A splitter resize did not fill by itself. By the custodian's message the code asks for data only when the map grows past the area last asked for. The custodian's read is set against KNOWN-LIMITATIONS item 39 in the daily batch: if that item says it, V3 is a limitation sighted; if not, it is a proposed node. (ADV-2026-12-07-06 item 12).
 - **V4:** not asked at the sittings of 2026-12-06 and 2026-12-16.
 - **V5:** not asked at the sittings of 2026-12-06 and 2026-12-16.
 - **V6:** not asked at the sittings of 2026-12-06 and 2026-12-16.
