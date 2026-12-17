@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `51d60df9a8c7aac2f293e60edb0fe963fa51b43bea6f1b23dc0ec1ea8a6bfc73`) at `2026-12-17T05:44:44.562Z`.
+Generated from `PLAN.yaml` (sha256 `d404d6e4619eb3257190c455b16009424b8b4c461f154db90a2d35c0097697c3`) at `2026-12-17T06:07:07.528Z`.
 
 ## 1. Next
 
@@ -175,7 +175,6 @@ Generated from `PLAN.yaml` (sha256 `51d60df9a8c7aac2f293e60edb0fe963fa51b43bea6f
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
-- **known-limitations-covering-value-fault-on-main** — KNOWN-LIMITATIONS on main: item 90, the covering-value fault (ADV-2026-12-17-09 item 8) (phase `prototype`) — never queued until placed
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
 - **strings-ac10-wording-5-twin-on-release-v0-2** — Strings piece AC10 wording 5's twin against release/v0.2: the attributes line and its KNOWN-LIMITATIONS words as they apply on that branch, in the texts of ADV-2026-12-16-20 (ADV-2026-12-16-02 part A item 1) (phase `prototype`) — never queued until placed
 - **e1-a-pan-after-a-paused-view-leaves-the-new-views-tiles-waiting** — S2 until shown otherwise, E-1: after a paused view, a pan whose new view fits leaves that view own tiles waiting for one more pan or zoom; first, one test at the seam that drives the product own order, written to fail if the read is right, the five-line form (ADV-2026-12-06-02 item 5; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
