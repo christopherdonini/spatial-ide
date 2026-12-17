@@ -741,3 +741,7 @@ A post-result amendment: the build gates at bc795b70afef4eae089a8b88272694ee0434
 3. **The class 8 row,** in the architect's words under D1 of its build gate (`state/consults/gates/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-build-gate-architect.md`), copied by script: Class 8 (budget overrun, §7 not edited): at bc795b70afef4eae089a8b88272694ee0434bf0b, by `git diff --numstat 9c918fcaeb76930d555980e45f62a2d43e191f26 bc795b70afef4eae089a8b88272694ee0434bf0b`, `frontends/shell/src/residency/candidateArmSession.test.ts` is 233 added and 75 removed, 308 against §7's 300; the four files are 335, within 362 and under 400.
 
    The commit that carries item 1 replaces one line already counted, so these figures are the head's too.
+
+### Amendment 6 (2026-12-17, the custodian's, after the merge of PR 435 by merge commit 631693f7): the hash pin of Amendment 4 item 1's superseded span
+
+Class 3, under round 25 item 2 (d), discharging Amendment 4 item 1's last sentence. `fc3368beb388f2c33d2ffc8f4fad854f60a03642` is reachable from main through the merge commit `631693f7cb646574565695faaa4299a8011f4598` (a merge commit, not a squash). The pin: `frontends/shell/src/residency/candidateArmSession.test.ts:2460-2467 @ fc3368beb388f2c33d2ffc8f4fad854f60a03642 sha256:75cb7665519082f40fcba64c064cd998ce12a1f15ba548250022789eefd11874`. Those eight lines are byte equal to Amendment 4 item 1's Old, checked by script.

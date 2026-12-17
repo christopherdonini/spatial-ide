@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6515a26da7af64c9f4af2e1ffa69a184f05e7d2ad354eafb92549da2e8e2510b`) at `2026-12-17T07:49:36.263Z`.
+Generated from `PLAN.yaml` (sha256 `71bae8532e0e12f394f6bfeae1fe321a859172d9225eb6e6fd71ec156d5338f3`) at `2026-12-17T08:19:50.275Z`.
 
 ## 1. Next
 
@@ -177,7 +177,6 @@ Generated from `PLAN.yaml` (sha256 `6515a26da7af64c9f4af2e1ffa69a184f05e7d2ad354
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
 - **strings-ac10-wording-5-twin-on-release-v0-2** — Strings piece AC10 wording 5's twin against release/v0.2: the attributes line and its KNOWN-LIMITATIONS words as they apply on that branch, in the texts of ADV-2026-12-16-20 (ADV-2026-12-16-02 part A item 1) (phase `prototype`) — never queued until placed
-- **e1-a-pan-after-a-paused-view-leaves-the-new-views-tiles-waiting** — S2 until shown otherwise, E-1: after a paused view, a pan whose new view fits leaves that view own tiles waiting for one more pan or zoom; first, one test at the seam that drives the product own order, written to fail if the read is right, the five-line form (ADV-2026-12-06-02 item 5; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-at-the-open-group-probe** — The wrong-values group's probe: lead-data's form run as written by a tester, its report and the test file as run filed byte for byte; the seven nodes graded by the advisor's ruling on what it prints (phase `prototype`) — never queued until placed
 - **wrong-values-file-two-geo-keys-that-disagree** — A file that a reader opens with wrong values: two geo keys that disagree; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-file-duplicate-keys-inside-the-geo-json** — A file that a reader opens with wrong values: duplicate keys inside the geo JSON; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
@@ -216,10 +215,10 @@ Generated from `PLAN.yaml` (sha256 `6515a26da7af64c9f4af2e1ffa69a184f05e7d2ad354
 - **shared-client-and-trace-plumbing** — The node for the shared client and trace plumbing (ADV-2026-12-05-56 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **admission-suite-stops-its-app-before-removing-its-store** — the admission suite stops the app it launched before it removes that app's store, as `project.mjs` does (ADV-2026-12-10-26 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
-- **e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles** — S2, E-1's fix: after a paused view, a pan whose new view fits issues that view's own tiles; a full form drafted by the architect by reading, all four gates; it depends on the seam test's merge (ADV-2026-12-16-15 item 3) (phase `prototype`) — never queued until placed
 - **c3-fix-the-budget-check-counts-what-a-batch-would-add** — S2, C-3's fix: the budget check counted on what a batch would add, not on what it carries; a full form drafted by the architect by reading, four gates; it depends on the seam test's node (ADV-2026-12-16-35 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-the-partial-flag-does-not-know-place** — Lead, not graded: C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
 - **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
+- **e1-walkthrough-row-a-pan-after-a-paused-view-draws-the-new-area** — S2, E-1's walkthrough row: from a view whose status line carries the paused suffix, a pan to an area not yet shown draws the new area with no second pan; committed with a blank result log for the next sitting; a five-line words piece (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
