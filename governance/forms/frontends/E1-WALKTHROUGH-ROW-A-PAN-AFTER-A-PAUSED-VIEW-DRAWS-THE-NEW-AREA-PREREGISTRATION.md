@@ -67,3 +67,15 @@ Fill in after running AK1 (the E-1 Part AK). Put each answer under its line as w
 ````
 
 The fence starts with one blank line, so the heading sits one blank line below Part AJ's last log line. The worker's script must keep the file's final newline (see `tail -c 1`).
+
+## Amendment 1 — 2026-12-17 — the three rules (ADV-2026-12-17-39 item 4)
+
+*Appended by the custodian, before the piece's gate. ADV-2026-12-17-39 item 4 (`state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-39-the-design-message-item-3-noted-at-the-migration-plans-end-three-rules-on-shell-forms-the-finishing-pass.md`) has every form of a piece of the shell from that day name the three rules from the filed message and say for each whether the piece touches it. This form was committed at f8c162caba8459fd4594bdc92386a93b4b56f5fb, after that ruling was filed at 84b311381c90fb2a0b3e4e75fbf9f6891903545e, and did not name them. The fence above and the worker's commit are unchanged by this amendment.*
+
+The three rules, lines 20 to 22 of `state/directives/2026-12-17-the-humans-message-design-direction-for-map-studio-the-finder-prototype-as-reference-panels-history-command-bar-three-rules-a-finishing-pass.md`, verbatim (sha256 of the three lines with their newlines `9fa7a0b394f516593bfa10c2ffda7b998805c0a880f6501389ea19f5a36f92c9`):
+
+- An operation says which records it will use, and how many when that is known, beside its button.
+- Scrolling never changes a control that is not open.
+- Opening a tool never moves the map.
+
+For each of the three, the piece does not touch it. The piece appends words to `frontends/shell/MANUAL-WALKTHROUGH.md` only and changes no code, no test and no string the app shows (the Change and Out-of-scope lines above); no operation, control, tool or view of the app changes. The reviewer reads this amendment with the form.
