@@ -681,3 +681,332 @@ I wrote no file, so there is no sha256 of mine; the custodian takes it when fili
 
 REPORT PATH: state/consults/2026-12-16-covering-value-fault-term-proposal-lead-data-draft.md
 No call was refused.
+
+## Section D, under ADV-2026-12-17-04 item 4 (lead-data, received 2026-12-17, appended by the custodian as it arrived)
+
+COVERING TERM, SECTION D: the design stands; a tile reads what main's tile reads (the four comparisons stay pushed into the scan with their row-group skipping, and the geometry is decoded only for the rows that pass them), plus four subtractions on each row that passes, where T2's tile reads the box and geometry columns of every row group.
+
+## Section D: the rows found once for the file
+
+Everything below is my paraphrase unless it is marked verbatim. "D" means the design of ADV-2026-12-17-04 item 4. "Main" and "T2" are Section A's two columns.
+
+### 1. A tile's statement: row-group skipping, and the fold
+
+**The tile's SQL as the engine would issue it.** This is my draft text, not byte-copied. It uses `build_sql`'s quoting. With a filter, `(<predicate verbatim>) AND ` comes right after `WHERE`. Projected attributes follow `"geometry"`. A mapped identity renders as `"<source column>" AS "id"`. The four `?` keep today's order and count, so the bound parameters do not change.
+
+As the ruling words it (T2's first branch on its own):
+```
+SELECT "id" AS "id", "geometry" FROM read_parquet(?, hive_partitioning = 0) WHERE "bbox"."xmin" <= ? AND "bbox"."xmax" >= ? AND "bbox"."ymin" <= ? AND "bbox"."ymax" >= ? AND "bbox"."xmin" - "bbox"."xmin" = 0 AND "bbox"."xmax" - "bbox"."xmax" = 0 AND "bbox"."ymin" - "bbox"."ymin" = 0 AND "bbox"."ymax" - "bbox"."ymax" = 0
+```
+With the two conjuncts that finding (c) below proposes, appended:
+```
+ AND "bbox"."xmin" <= "bbox"."xmax" AND "bbox"."ymin" <= "bbox"."ymax"
+```
+
+**(a) Row-group skipping is kept.**
+- **The four comparisons are still pushed into the scan.**
+  - Each one compares a struct member with a constant. `FilterCombiner::AddBoundComparisonFilter` gives each its own equivalence set.
+  - `GenerateTableScanFilters` then calls `TryPushdownConstantFilter`. `TryGetBoundColumnIndex` follows `struct_extract` down to `bbox`, and `PushDownFilterIntoExpr` wraps the `ConstantFilter` in `StructFilter`s. All of this is in src/optimizer/filter_combiner.cpp, and it is today's path.
+  - P0-D's four "today" plans show today's clause as filters on the scan (P0-D tester report, section 1; my draft, Section B's last part).
+- **The guards are not pushed.** The non-constant side of `m - m = 0` is the function `-`.
+  - `TryGetBoundColumnIndex` returns false for any function other than `struct_extract`, so the guard is not pushed as a constant filter.
+  - In `FilterPushdown::PushdownGet` (src/optimizer/pushdown/pushdown_get.cpp), verbatim: `if (expr.CanThrow() && (expr.type == ExpressionType::COMPARE_IN || filters.size() > 1)) {`.
+  - `Expression::CanThrow` (src/planner/expression.cpp) asks every child. The float branch of `SubtractFunction::GetFunction(left_type, right_type)` (src/function/scalar/operator/arithmetic.cpp) calls `function.SetFallible()`.
+  - So whenever there is more than one filter, each guard stays in a FILTER above READ_PARQUET.
+- **The guards cannot stop a row group from being skipped.** `ParquetReader::PrepareRowGroupBuffer` (extension/parquet/parquet_reader.cpp) skips a row group when the column filter's `CheckStatistics` is always false. The guards are not part of that filter.
+- **The two order conjuncts, if pushed, do not stop it either.** Each names one binding and cannot throw, and `ParquetScanPushdownExpression` returns true. So `TryPushdownGenericExpression` may push them as an `ExpressionFilter` on `bbox`.
+  - They would then join the comparisons in the column's `ConjunctionAndFilter`. Its `CheckStatistics` returns always-false as soon as any child does.
+  - `ExpressionFilter::CheckStatistics` never prunes. Its comment, verbatim: "we cannot prune based on arbitrary expressions currently". So the comparisons can still skip a row group.
+  - I traced this only as far as `TryPushdownGenericExpression`. An EXPLAIN shows where they actually sit.
+- **The geometry column stays out of the scan's filters.** `ParquetReader::Scan` reads it with `Select` for the rows the scan's filters pass and with `Skip` for the rest, as today.
+- **Cost against main:** the guards (and the order conjuncts, if they stay above) are evaluated on each row the scan passes, and the four box members are carried up to that FILTER.
+- **Against T2:** T2's term is one OR that spans two bindings. `TryPushdownGenericExpression` refuses more than one binding, and `TryPushdownOrClause` refuses it too (draft Part 1). So T2 has no scan filter and no skipping, and every tile decodes the box and geometry of every row in every row group.
+
+**(b) Can the fold still lose or bring a row?**
+- **Losing a row.**
+  - `StatisticsPropagator::PropagateTableFilter` (src/optimizer/statistics/operator/propagate_get.cpp) does two things. It erases a pushed filter proven always true. It replaces the scan with an empty result when the filter is proven always false, or false-or-null.
+  - `PropagateComparison` decides this from the minimum, the maximum and the null flag.
+  - A sound row's members are finite, and the footer's minimum and maximum bound them. So neither a fold nor a skip at scan time removes a sound row that meets the area. This rests on the footers being true bounds, as main's clause does.
+- **Bringing a row with a NaN, infinite or null member.**
+  - Such a row can reach the FILTER when a fold has erased the comparisons. P0-D's step-on "today" plan on N has no Filters on the scan (P0-D tester report, section 1).
+  - The guard then excludes it: NaN minus NaN is not 0, an infinity minus itself is NaN, and a null member gives NULL.
+  - On float leaves the guard is never folded. `PropagateExpression(BoundFunctionExpression&)` returns nullptr when `!func.function.HasStatisticsCallback()`, and the float `-` registers no callback. `PropagateExpression(BoundComparisonExpression&)` returns nullptr when either side has no statistics.
+  - On integer and decimal leaves, `-` has a statistics callback, so the fold may happen. It is exact, because those leaves hold no NaN or infinity.
+- **(c) Finding: a finite box with min above max.**
+  - T2's first branch tests whether the members are finite, not whether they are in order.
+  - So a finite box with xmin > xmax, or ymin > ymax, passes all four guards. A tile brings it, row by row, wherever the four comparisons hold, as main does.
+  - That means the tile as the ruling words it can bring a row whose box is not sound (§1's fourth bullet). The same row is also in the file statement's set, which keeps it through `{xmin} > {xmax}`.
+  - With the two order conjuncts added, the tile reads exactly the sound rows that meet the area. The two statements then split the rows that pass the geometry guards between them, with no row in both. The two conjuncts fold exactly for finite rows, and the guards take care of NaN and null.
+- **§2.3's rule.** The tile is main's four comparisons with more conjuncts joined by AND, so its result is a subset of main's at every area. §2.3's rule therefore holds for every query with an area.
+- **The campaign's walk.**
+  - The tile carries no non-operator function and no blob constant, and `-` is in `ADMITTED_OPERATOR_FUNCTIONS`. So the composed statement no longer needs O-2's `octet_length` exemption.
+  - `check_composed`'s shape check changes, as O-2 already changes it under T2.
+
+### 2. The one statement: what it reads, what it costs, and what could carry it
+
+**Its SQL as the engine would issue it.** This is my draft text. `<LE>` and `<BE>` are rendered as §2.2 renders them. The path is the only bound parameter.
+
+Version G, with the guards in the statement (T2's second branch on its own):
+```
+SELECT "id" AS "id", "geometry" FROM read_parquet(?, hive_partitioning = 0) WHERE "geometry" IS NOT NULL AND octet_length("geometry") >= 21 AND "geometry" <> '<LE>' AND "geometry" <> '<BE>' AND (("bbox"."xmin" - "bbox"."xmin" = 0) IS DISTINCT FROM TRUE OR ("bbox"."xmax" - "bbox"."xmax" = 0) IS DISTINCT FROM TRUE OR ("bbox"."ymin" - "bbox"."ymin" = 0) IS DISTINCT FROM TRUE OR ("bbox"."ymax" - "bbox"."ymax" = 0) IS DISTINCT FROM TRUE OR "bbox"."xmin" > "bbox"."xmax" OR "bbox"."ymin" > "bbox"."ymax")
+```
+Version B, with the box test alone. The engine would apply the three geometry guards to each returned row before the decoder:
+```
+SELECT "id" AS "id", "geometry" FROM read_parquet(?, hive_partitioning = 0) WHERE (("bbox"."xmin" - "bbox"."xmin" = 0) IS DISTINCT FROM TRUE OR ("bbox"."xmax" - "bbox"."xmax" = 0) IS DISTINCT FROM TRUE OR ("bbox"."ymin" - "bbox"."ymin" = 0) IS DISTINCT FROM TRUE OR ("bbox"."ymax" - "bbox"."ymax" = 0) IS DISTINCT FROM TRUE OR "bbox"."xmin" > "bbox"."xmax" OR "bbox"."ymin" > "bbox"."ymax")
+```
+
+**What each version reads, by source.**
+- **Neither version can skip a row group.**
+  - There is no area.
+  - Footers carry no NaN (`CreateNumericStats` with `can_have_nan` false; draft Part 1), so no footer fact shows that a file is free of NaN members.
+  - An `ExpressionFilter` prunes nothing.
+- **It must use the `-` guards.** Written without `-`, the keep test is folded and loses the NaN rows. P0-D's step-on keep-alone plan on N was an empty result with no scan (P0-D tester report, section 1).
+- **Neither version is folded to false.** Its `IS DISTINCT FROM TRUE` disjuncts have no statistics, so the OR is never folded to false. `xmin > xmax` folds only exactly, for finite rows.
+- **Version G reads the whole geometry column.**
+  - Its four geometry conjuncts each name one binding and cannot throw, so they are pushed onto `geometry`. My draft's Section 0 shows this in P0-D's keep-alone plans for the same four conjuncts.
+  - The OR with `-` can throw and there is more than one filter, so it stays in a FILTER above the scan (draft Section B, form (a)).
+  - `geometry` is therefore a scan-filter column, and `child_reader.Filter` reads and tests it for every row of every row group. `bbox` and `id` are read with `Select` for the rows that pass, which on an ordinary file is nearly every row.
+  - By reading, its cost is the whole geometry column (the bulk of a GeoParquet file) read and decompressed once, plus the box test on nearly every row.
+- **Version B reads the geometry only for the rows it keeps, with one caveat.**
+  - It has a single filter, so `filters.size() > 1` is false and `PushdownGet` pushes it even though it can throw. It becomes an `ExpressionFilter` on `bbox`.
+  - `bbox` is read for every row. `geometry` and `id` are read with `Select` only for the rows that pass.
+  - The caveat is how skips work. `ColumnReader::Skip` only adds to `pending_skips`. `ApplyPendingSkips` applies them at that column's next read in the same chunk, and it reads each skipped page through `ReadPageHeaders` and `PrepareRead`, unless a dictionary filter has already ruled the page out.
+  - `ShouldAndCanPrefetch` is false for an on-disk file unless `prefetch_all_parquet_files` is set.
+  - So on a file with no first-kind row, the geometry chunks may never be read. With one such row late in a row group, that chunk's earlier pages are read in order to skip past them.
+  - Reading cannot settle the bytes either way.
+  - Version B moves the geometry guards out of SQL and in front of `push_wkb`. That changes which rows a stream skips, which form §8 item 7 and §2.4's "No skip" block in this node. Version G leaves `produce` unchanged.
+- **In both versions**, rows come in scan order with no ordering. The statement holds one stream-class lease while it runs and is cancellable through its `CancelToken`. Reading cannot say how it competes with the tile streams for the pool or for IO.
+
+**What the open already runs** (engine/src/dataset.rs, `Dataset::open_inner` and its helpers):
+- **The footer reads.** `first_row_group_rows` and `covering_statistics` read only the footer (`parquet_metadata`). They show no NaN and no box with min above max. Null counts could show that null members exist, and nothing more.
+- **The sanity sample.** `covering_sample` reads the covering columns only, under a `LIMIT` (the first row group's rows, capped at `SANITY_SAMPLE_MAX_ROWS`). It never reads the WKB.
+- **The identity scan.** `admit_identity`'s scan is the only pass over the whole file, and it reads only the identity column.
+  - It runs only for a native or mapped identity being verified. The session-ordinal arm and the declared-not-verified arm return before it.
+  - `describe`'s `row_count` takes its basis from it (kernel/src/skp.rs, the basis "identity-uniqueness-scan-full-file").
+- **So nothing the open runs can carry the statement as it is.**
+  - The identity scan could carry a count of version G's set as a filtered aggregate. That would read the box and the geometry for every row at open: an aggregate's FILTER is not a WHERE, and by my reading, not traced, it is not pushed into the scan.
+  - It would give a count only, with no ids and no decoder verdict, because the decoder is `push_wkb` and not SQL. So it could neither refuse by name nor tell readable rows from unreadable ones.
+  - It would not exist on two of the three identity arms.
+  - A read of row values at open is form §8 item 11, and it runs against §2.1 and §5's "the open, with no new read".
+  - ADR-034 Decision 4's (b) bullet, verbatim: "Under (b), a count shown on `describe` has to be a fact open already established, because `describe` runs no new query (`SKP-V0.md` §1, `describe`). A whole-column count at open is an operation under `docs/01` principle 7, with no `docs/08` figure. Under (b), no row count or extent may imply that every row is drawn."
+- **The closest existing read: the shell's first look.** `issueUntiledQuery` in candidateArmSession.ts runs once per look, with no area and `UNTILED_FIRST_LOOK_ROW_LIMIT` rows.
+  - On a file within that limit, main's first look already reads every row and stops at the first unreadable one, whatever its box.
+  - It cannot carry the statement on a larger file. Its statement has a LIMIT, and a second branch would need a UNION ALL (Section B; ADR-021 item 4).
+
+**What R0 would have to measure** (no figure here):
+- **For the tile:** read volume of today's clause and of the tile text, with and without the order conjuncts, on the scale pass's near-quarter and 1/64 queries.
+  - Use the method the P0 report's section 3 records.
+  - Take an EXPLAIN of each, showing the four comparisons on READ_PARQUET and where the guards and order conjuncts sit.
+  - By reading, the same row groups are read. R0's 5-point bound applies.
+- **For the file statement:** versions G and B, each run once on the S file and on the largest docs/08 dataset the tester names.
+  - Record read volume and drain time, the drain time labelled as not R6's measure.
+  - Take an EXPLAIN showing which column carries the pushed filter.
+  - Add one more run of version B on a file with one first-kind row in each row group, to show what skipping costs.
+  - If the statement runs at open, measure the open's time with and without it.
+  - The S file's boxes are sound, so this measures the scan, not a file whose every box is of the first kind; §2.3's gap stays.
+- **For the advisor:** R0's bound covers the tile's read volume. No bound in the form covers this new once-per-generation read.
+
+### 3. What the user meets, kinds 1 to 6, beside Section A's two columns
+
+**Shared mechanics under D, by code:**
+- **The first look is the same on main, T2 and D**, because it has no area (form §2.5).
+  - It stops at the first unreadable row within its reach, in scan order. When that row is in the first batch, the refusal arrives with no batch (P0 tester report, section 2 row 1; the form's Record line 1).
+  - With no frame, the status is `FIRST_LOOK_FAILED_NO_FRAME_TEXT`; with a frame, it is the partial-failure sentence.
+  - No fit-view plan follows a refused look.
+- **Each tile completes.** Once the order conjuncts are in, a tile never reads a first-kind row, so no row of kinds 1 to 6 with such a box stops a tile.
+  - The tile's `onTerminal` (candidateArmSession.ts) marks it complete or resident-empty and records nothing in `failedCoveringTerminals`.
+  - Main's GDAL NaN-box case, where tiles stop at wide views because the fold erases the clause, goes away: the guard excludes that row whatever the fold does.
+- **How much fills:** every row except those the file statement finds. An unreadable row with a sound box still stops each tile that reaches it, as on main and under T2.
+- **The status line, with no new shell code:** once the fill settles, it shows the complete sentence. Its template, verbatim: `Showing all features in view. ${status.residentFeatureCount} features loaded, including any outside the view.` This is as on main, and the found rows are not drawn. The file statement's finding reaches the screen only through new shell code and new strings (OUTSIDE lines below).
+- **What §2.3's cost becomes.** The repeats in every tile go away for the tiles, and with them the growth in `duplicatesDropped`, the widened C-3 cases, and §5's matching declared changes. The file statement's rows come once.
+
+**The two forms item 4 allows:**
+- **Refused by name once** (with `produce` unchanged):
+  - The file statement ends at the first row the decoder refuses, with `TERM_PRODUCER_FAILED` and a detail of `wkb: <message>` (`terminal_detail_of`).
+  - Its unflushed batch is lost, and nothing after that row is looked at. Later unreadable rows are not named, and readable first-kind rows after it are not drawn.
+  - The user gets one name and no count.
+- **Counted:**
+  - The file statement reads every row, counts the decoder's refusals instead of stopping (the other arm's change to `produce`), and streams the readable first-kind rows.
+  - The user gets one count per generation. Because the statement runs once, no deduplication by id across tiles is needed (Section A's need for it goes away).
+
+| Row (box of the first kind unless stated) | Main (Section A) | After T2 (Section A) | D |
+|---|---|---|---|
+| Kind 1, a Point with one NaN coordinate, every writer's box in Section A | First look stops if the row is within reach. Tiles are silent, except GDAL's NaN box, which stops tiles at wide views. Everything but the point fills. The complete sentence can show. | First look the same. Every tile that reaches the row stops. Every view fills in part, with the partial-failure sentence, verbatim: "Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."; the retry meets the same row. | First look the same. Every tile completes, GDAL's case included. Everything but the point fills. The complete sentence shows, unless new code shows once the file statement's refusal, verbatim: "a Point with a NaN coordinate was met (WKB writes an empty Point with NaN coordinates)", or shows the count. |
+| Kinds 2 to 4 | As kind 1, silent in tiles | As kind 1 | As kind 1, with the decoder's own texts |
+| Kinds 2 to 4 with a sound box | Tiles that reach the row stop by name | The same | The same |
+| Kind 5, POINT EMPTY with the `<LE>` bits | Only the first look meets it | The same (the guard) | The same (the guard; the file statement does not take it) |
+| Kind 5, a Z, M or ZM empty Point | Silent in tiles | Every tile stops | The file statement takes it and the decoder refuses it (form §2.4; I did not read its text). Refused once or counted. |
+| Kind 6, an empty geometry of 21 bytes or more made only of empty parts | Silent in tiles | Every tile stops | The file statement takes it and it is refused once or counted (P0's texts, verbatim: "[P6 placeholder] MultiPolygon part 0 has zero rings"; "ring 0 has 0 positions; a closed ring needs at least 4"). The 9-byte Polygon is excluded everywhere. |
+| A file whose covering is null throughout, with null geometries (the lead) | First look stops at row 0, `"row {row} has a null geometry"` (verbatim format, `binary_value`); no tile is planned | The same | The same; the file statement finds nothing (`"geometry" IS NOT NULL`) |
+| A file whose every box is of the first kind, with readable geometries (§2.3) | Each tile completes empty; only the first look's rows show; the complete sentence shows | Every tile returns the whole file (§2.3's cost and C-3 cases) | Each tile completes empty, as on main. The file statement returns the whole file once, drawn only if the shell keeps its rows. In the "refused once" form nothing is refused, so without new code no word is shown. Not measured. |
+
+### 4. A row with a readable geometry and a box of the first kind
+
+**Who can write one:**
+- **This repository's own writers.**
+  - `RowsWithBounds` writes NaN members (D-7). File N's row 1 has a NaN xmin and a 93-byte Polygon (P0 tester report, section 1(b)).
+  - B's row 2 has swapped x.
+  - A's rows 1 and 2 have a NULL struct and a NULL member.
+  - The form's N3 has an infinite member.
+- **The lead's writers, as my Section A records them** (leads only):
+  - They give first-kind boxes to a Point with a NaN coordinate, which `PointBuilder::push_wkb` refuses, and to empty geometries, which are refused or excluded by the guards.
+  - No writer is named that left the covering null on a row that has a geometry, and the antimeridian box was finite and in order.
+- **A Polygon, MultiPolygon, LineString or MultiLineString with a NaN vertex decodes.** In engine/src/wkb.rs only `PointBuilder::push_wkb` tests for NaN. What box an ordinary writer gives such a row is not established by any record I read. A P0-3 file of such rows would show what this build does with one; it cannot show what writers write.
+
+**Where it is drawn:**
+- **Main:**
+  - by the first look, if the row is within reach;
+  - by a tile where the four comparisons hold row by row (a finite box with min above max, or NaN only in a maximum);
+  - by a tile where the fold erases the clause (N's row 1 at q2 and q4: today returned [0, 1]);
+  - never by a tile for a null member.
+- **T2:** by every tile, at every area.
+- **D:** never by a tile. Only by the first look, and by the file statement if its batches reach the map and the shell keeps them across views.
+
+**What the design does with it:**
+- The ruling's third bullet names refusal or a count, but the decoder does not refuse this row, so neither applies.
+- In both forms, version G streams the row as an ordinary row: in "refused once" only until the first unreadable row, and in "counted" until the end.
+- If the file statement's rows are not drawn, the row is left out at every view beyond the first look's reach, with no word to the user. That is wider than main's fault for this row, and it gives up form §1's first "may claim" and §2.1's B.
+- So the tile half must not ship without the file statement and its carrier.
+
+### 5. What today's wire can carry
+
+- **The tile statement:** all of it. No field changes, as the form's §1 has it.
+- **The file statement: no request shape on today's wire selects it.**
+  - `viewport_query` carries the dataset, bbox, bbox_crs and limit, plus the filter (§7) and the columns (§9) of SKP-V0.
+  - A filter may not name the geometry column (ADR-021 item 5), and the guards are engine text, never caller text (form §9's docs/09 posture).
+  - Batches flow only on a redeemed ticket (SKP-V0 §1, `viewport_query`).
+  - The session-end event (skp/0.5) is only for a session's end.
+- **A refusal by name:** today's wire carries one as a stream's terminal, `TERM_PRODUCER_FAILED` with a `"<code>: <display>"` detail (`kernel/src/skp.rs::terminal_detail_of`). That works once the file statement is a stream that a client can ask for. A new request shape (an SKP literal) is therefore the least wire change the "refused once" form needs.
+- **A count: nothing on today's wire carries it.**
+  - A completed stream carries an empty detail. protocol/data-plane/src/adapter_ws.rs, verbatim: `Terminal::Completed => (wire::TERM_COMPLETED, String::new()),`.
+  - `BatchMeta` (protocol/data-plane/src/transport.rs) carries `rows` only.
+  - `describe` has no such member and runs no query (SKP-V0 §1, `describe`). A `describe` member would need the read at open of answer 2.
+  - The "counted" form needs the wire change that belongs to the rider's other arm.
+
+### 6. The human's rider, ADR-034 Decision 5, and ADR-021 item 4
+
+**The human's rider.** ADR-034, "The ruling", the human's typed answer, verbatim: "any row of a type the engine does not read is refused by name or counted as unread and shown, never silently dropped". The human's acceptance item 5, verbatim: "Counting it as unread stays open for a later cut."
+- **With a sound box:** tiles stop by name, as today. That is treatment (a), and it is met.
+- **With a box of the first kind, refused once:** the file statement reads the row.
+  - The first such row in scan order is refused by name. The rider is met for it only if the name is shown. Today the candidate arm shows no refusal name on screen, only in the session log (Section C).
+  - No statement reads the later rows except the first look. For them, "never silently dropped" holds only if the words shown say that the check stopped at that row. That is a wording question for the human (strings at P6).
+- **With a box of the first kind, counted:** the rider is met for every row if the count is shown. That is treatment (b), and taking it is the human's choice under acceptance item 5.
+- **Without the file statement's result on screen,** D's tiles drop these rows silently, as main does. The rider is not met.
+
+**ADR-034 Decision 4's (b) bullet** (quoted in answer 2): under (b), the complete sentence beside a nonzero count would imply that every row is drawn, so it needs new words.
+
+**ADR-034 Decision 5** ("One wire row per feature, always.", verbatim) is met.
+- With the order conjuncts the two statements have no row in common, and each statement sends one row per feature. Repeats of sound rows across tiles are as today.
+- Without the order conjuncts, a readable box with min above max can come from a tile and from the file statement. `TileResidentSet.addBatch` drops the second copy. That is not parts becoming rows, but a count would then count a row that is drawn.
+
+**ADR-021 item 4** is met.
+- The tile's WHERE is the predicate with its one paren pair, then the plan's conditions, all joined by AND after it. Item 4's words, verbatim: "exactly two transformations (one added paren pair, predicate leftmost)". This holds on the reading the form already gives T2's term, with `<bbox>` read as the plan's condition on the area.
+- Run once per generation, the file statement composes no predicate. If it took the user's filter instead (once per filter, a choice for the advisor), its WHERE would be `(<predicate verbatim>) AND <guards and box test>`, the same shape.
+- Neither statement needs a second SELECT or a UNION, unlike T5.
+- I read item 4 and the Note of 2026-11-06. No Amendment or Note heading in ADR-021 names item 4.
+
+### 7. What of P0's tests and files stays as it is
+
+- **P0-1.** Its records stay as the bind facts for main and for P0's term. The next run must bind D's tile text and both file statement versions on the five leaf types and the three geometry column types, as my draft's Part 3 point 1 already asked for T2's guards.
+- **P0-2.** It stays whole: main's first look and area queries over E, E-P, E-MP, E-R3 and E-MPt. By reading, D's tile gives the same area results (it is a subset of main), and the first look is unchanged.
+- **P0-3.**
+  - Its "today" lines stay as main's facts.
+  - Its "term" and keep-alone lines stay as the record of §2.2's text and of the fold. They say nothing of D.
+  - Its next run takes D's tile, with and without the order conjuncts, and versions G and B, over E, E-P, A, B and N and ADV-2026-12-16-51 item 5's four groups.
+- **P0-D.** It stays whole: the plans, footers and step-on and step-off results for N, E and E-P. It is the account ADV-2026-12-17-04 item 1 takes, and its keep-alone result on N with the step on is why the file statement must use `-`.
+- **The untracked test, its appended functions and the sixteen files** stay as they are, at the P0 report's section 0 and section 4 hashes, read-only.
+- **ADV-2026-12-16-51 item 5's proposed files** stay:
+  - the file with NaN only in xmax shows D's tile leaving out a row that main's row-by-row comparisons read;
+  - the file with no null shows the fold erasing the tile's comparisons while the guards still hold;
+  - the Point file shows the file statement's refusal;
+  - the Polygon file's NULL struct with a decodable polygon is answer 4's row.
+- **R0's method** (P0 tester report, section 3) stays. Its texts become today's clause and D's tile, plus the file statement once.
+- **Beyond P0, in §4** (paraphrase, not drafted):
+  - CV-1 to CV-4, CV-9a and CV-12 assert that first-kind rows are in, or stop, every query with an area. Under D they would assert instead that the tile never brings those rows and that the file statement finds them.
+  - CV-5 to CV-8, CV-9b, CV-10 and CV-11 stand as written.
+  - M3 to M5 and M9 to M11 change what they act on.
+
+WHAT THE DESIGN LEAVES FOR THE RIDER'S OTHER ARM: under D no tile ever meets a first-kind row, so the count is needed only on the one statement per generation and never across tiles, with no deduplication by id. The other arm then becomes four parts: (1) a carrier on the wire for that statement; (2) `produce` counting and going on, for that statement only; (3) the count's field; (4) the shell's words. Because the tile half without the file statement leaves readable first-kind rows out at every view (answer 4), the covering fix under D cannot merge before a carrier exists. Either the other arm, or at least its carrier, lands first, or the two land as one piece. In the "refused once" form, the least that is needed outside the engine is the request shape and a place on screen for the name.
+
+OUTSIDE THE NODE: the file statement needs a carrier on the wire: either a new `viewport_query` member or command that selects the rows the covering cannot place, or a `describe` member if it runs at open. That is a contract change (an SKP literal, protocol/skp, kernel/src/skp.rs) and goes to the custodian as a question. Form §8 item 1 blocks it in this node.
+OUTSIDE THE NODE: the shell (frontends/shell/src/residency/candidateArmSession.ts, residencyStatus.ts) would issue or receive the file statement once per generation, keep its readable rows resident across views, and show the refusal's name or the count. The new strings are the human's at P6. Without them the complete sentence shows while rows are not drawn.
+OUTSIDE THE NODE: if the statement runs at open, it touches form §2.1, §5 ("the open, with no new read") and §8 item 11, and ADR-034 Decision 4's (b) bullet, and it needs a docs/08 measurement of the open.
+OUTSIDE THE NODE: the counted form changes `produce` to count and go on, against KNOWN-LIMITATIONS item 31 and form §2.4 and §8 item 7. It also takes treatment (b), which acceptance item 5 left open; that choice is the human's.
+OUTSIDE THE NODE: version B moves the geometry guards into the engine in front of `push_wkb`, which changes which rows a stream skips (§8 item 7). It needs an amendment the advisor rules; otherwise version G is used.
+
+## Files read (all in D:/wt/read-covtermd-1217 unless the path says otherwise)
+
+- engine/README.md and kernel/README.md: the "Owner's index" sections, whole.
+- state/directives: ADV-2026-12-17-04, whole; ADV-2026-12-16-51, whole; ADV-2026-12-16-53, whole; ADV-2026-12-16-52, whole.
+- state/consults/2026-12-16-covering-value-fault-term-proposal-lead-data-draft.md: whole (Parts 1 to 5, Sections 0, A, B and C).
+- state/consults/2026-12-16-covering-value-fault-p0-and-r0-tester-report.md: the first line through section 8 (run facts, stop account, §3's table, R0's method, file hashes). The test file in section 9 and the `P0|` lines were not read.
+- state/consults/2026-12-16-covering-value-fault-p0-d-tester-report.md: the first line through section 1's plan reading. The plan-lines file and the appended-code file were not reopened; I relied on my Section 0 as filed.
+- governance/forms/engine/COVERING-VALUE-FAULT-ROWS-LEFT-OUT-OF-A-QUERY-WITH-AN-AREA-FULL-PREREGISTRATION.md: §1 through the Amendments section, whole.
+- docs/adr/ADR-034-…: "The ruling"; Decision 1 to 6; "What this ADR does not decide"; "For the human, at acceptance"; "Acceptance (2026-10-05)" with the human's words block.
+- docs/adr/ADR-021-…: Decision, items 1 to 6 (item 4 whole); the Note 2026-11-06.
+- engine/src/stream.rs: `Dataset::build_sql` whole; `produce` around `push_wkb`; `binary_value`.
+- engine/src/dataset.rs: `first_row_group_rows`, `covering_statistics`, `covering_sample`, `partitioned_source_detail`, `duckdb_literal_path`, `read_parquet_file_only`, and `admit_identity`'s scan part.
+- engine/src/wkb.rs, kernel/src/skp.rs, protocol/data-plane/src/wire.rs, frontends/shell/src/canvas/tileGridConstants.ts and tileResidentSet.ts: by Grep only.
+- protocol/skp/SKP-V0.md: §1, `describe` through `close_dataset`.
+- protocol/data-plane/src/transport.rs: `BatchSource`, `BatchMeta`. protocol/data-plane/src/adapter_ws.rs: the terminal match.
+- frontends/shell/src/residency/candidateArmSession.ts: the tile `onTerminal`; `issueUntiledQuery` and its sink's `onTerminal`.
+- frontends/shell/src/residency/residencyStatus.ts: the string constants and `residencyStatusText`.
+- DuckDB (D:/wt-targets/covp0/debug/build/libduckdb-sys-e687d2665fbd4cae/out/duckdb):
+  - src/optimizer/pushdown/pushdown_get.cpp: whole.
+  - src/optimizer/filter_combiner.cpp: `TryGetBoundColumnIndex` through `TryPushdownGenericExpression`; `TryPushdownExpression` through the start of `AddFilter`.
+  - extension/parquet/parquet_reader.cpp: `PrepareRowGroupBuffer` through `Scan`; `ShouldAndCanPrefetch`, by Grep.
+  - extension/parquet/parquet_extension.cpp: the prefetch options, by Grep.
+  - extension/parquet/column_reader.cpp: `PageIsFilteredOut`, `InitializeRead`, `BeginRead`, `ReadPageHeaders`, `Skip`, and the start of `ApplyPendingSkips`.
+  - src/planner/filter/conjunction_filter.cpp: `ConjunctionAndFilter::CheckStatistics`.
+  - src/planner/filter/expression_filter.cpp: `ExpressionFilter::CheckStatistics`.
+  - extension/parquet/parquet_multi_file_info.cpp: `ParquetScanPushdownExpression` and the function flags.
+  - src/planner/expression.cpp: `Expression::CanThrow`.
+  - src/function/scalar/operator/arithmetic.cpp: `SubtractFunction::GetFunction(left_type, right_type)`.
+  - src/optimizer/statistics/expression/propagate_function.cpp and propagate_comparison.cpp: by Grep.
+  - src/optimizer/statistics/operator/propagate_get.cpp: `PropagateTableFilter` and its caller's switch, by Grep with context.
+
+## Searches (pattern; folder or file)
+
+In D:/wt/read-covtermd-1217:
+- `Owner's index`; engine/README.md
+- `Owner's index`; kernel/README.md
+- glob `state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-5[123]*`; the worktree
+- `^#{1,4} `; the form
+- `^#{1,4} |^\d+\. \*\*|O1|item 5|rider`; docs/adr/ADR-034-geometry-type-admission-and-geoarrow-encoding-selection.md
+- `^#{1,4} |^\d+\. |Amendment`; docs/adr/ADR-021-row-filter-on-viewport-query.md
+- `fn build_sql|BBOX_COND|fn stream_inner|fn produce|fn binary_value|push_wkb\(|LIMIT|fn stream_with_cancel|fn stream_projected_with_cancel|fn for_publish`; engine/src/stream.rs
+- `fn read_parquet_file_only|fn open_cancellable|fn open\(|SELECT |COUNT\(|count\(|parquet_metadata|fn row_count|fn covering\(|fn identity_scan|fn sanity`; engine/src/dataset.rs
+- `^(pub\(crate\) )?fn |^    (pub )?fn |fn run_identity_scan|sanity_check\(|admit_identity\(`; engine/src/dataset.rs
+- `NaN|is_nan`; engine/src/wkb.rs
+- `row_count|RowCountBasis|basis:`; kernel/src/skp.rs
+- `^#{1,4} |Terminal|terminal_detail|row_count|rows_unread|TAG_` (first 80 results); protocol/skp/SKP-V0.md
+- `Terminal|terminal|TAG_`, glob `*.md`; protocol/data-plane
+- `TAG_[A-Z_]+|TerminalKind|Completed|detail`; protocol/data-plane/README.md
+- `TERM_|const TAG|kind\b|BatchMeta`; protocol/data-plane/src
+- `UNTILED_FIRST_LOOK_ROW_LIMIT|onTerminal|failedCoveringTerminals|candidate-first-look-failed|candidate-tile-terminal|candidate-untiled-terminal|function emitResidencyStatus|bbox: null|viewport_query|buildViewportQuery`; frontends/shell/src/residency/candidateArmSession.ts
+- `FIRST_LOOK_FAILED_NO_FRAME_TEXT|SETTLED_PARTIAL_SUFFIX|part of this view failed to load|Showing all features in view|duplicatesDropped|over budget|Zoom in`; frontends/shell/src/residency/residencyStatus.ts
+- `UNTILED_FIRST_LOOK_ROW_LIMIT\s*=`; frontends/shell/src/canvas/tileGridConstants.ts
+- `duplicatesDropped|addBatch\(` (first 8 results); frontends/shell/src/canvas/tileResidentSet.ts
+- `^#{1,4} |^FILE|sha256|covering_value_p0\.rs` (first 60 results); the P0 tester report
+
+In the DuckDB out folder:
+- `CanThrow|filters.size\(\)|GenerateTableScanFilters|AddFilter|continue;|pushdown_expression|for \(auto &`; src/optimizer/pushdown/pushdown_get.cpp
+- `FilterPushdownResult FilterCombiner::|vector<unique_ptr<Expression>> FilterCombiner::|TableFilterSet FilterCombiner::GenerateTableScanFilters|IsSupportedStructExtract|BOUND_COLUMN_REF|CanThrow|IsFoldable`; src/optimizer/filter_combiner.cpp
+- `RegisterPrefetch|lazy_fetch|->Select\(|->Skip\(|->Filter\(|PrepareRowGroupBuffer|CheckStatistics|FILTER_ALWAYS_FALSE|prefetch_mode|ShouldPrefetch`; extension/parquet/parquet_reader.cpp
+- `ShouldAndCanPrefetch|prefetch_all_parquet_files|disable_parquet_prefetching`; extension/parquet
+- `void ColumnReader::Skip|bool ColumnReader::PageIsFilteredOut|void ColumnReader::Select|ReadPageHeader|PrepareRead\(|SkipInternal|page_is_filtered_out|uncompressed_page_size`; extension/parquet/column_reader.cpp
+- `pending_skips|ApplyPendingSkips\(`; extension/parquet
+- `FilterPropagateResult ConjunctionAndFilter::CheckStatistics`; src/planner/filter/conjunction_filter.cpp
+- `FilterPropagateResult ExpressionFilter::CheckStatistics`; src/planner/filter/expression_filter.cpp
+- `ParquetScanPushdownExpression`; extension/parquet/parquet_multi_file_info.cpp
+- `bool Expression::CanThrow|CanThrow\(\)`; src/planner/expression.cpp
+- `ScalarFunction SubtractFunction::GetFunction\(const LogicalType &left_type, const LogicalType &right_type\)`; src/function/scalar/operator/arithmetic.cpp
+- `HasStatisticsCallback|return nullptr`; src/optimizer/statistics/expression/propagate_function.cpp
+- `!left_stats|!right_stats|return nullptr|FILTER_ALWAYS_TRUE|FILTER_ALWAYS_FALSE|ConstantOrNull`; src/optimizer/statistics/expression/propagate_comparison.cpp
+- `PropagateTableFilter|FILTER_ALWAYS_TRUE|FILTER_ALWAYS_FALSE|LogicalEmptyResult|erase`; src/optimizer/statistics/operator/propagate_get.cpp
+
+I ran on Opus 5.5. I wrote no file, so I have no sha256; the custodian takes it when filing.
+
+REPORT PATH: state/consults/2026-12-16-covering-value-fault-term-proposal-lead-data-draft.md
+
+No call was refused.
