@@ -340,3 +340,248 @@ Assertions only: return values, the set's getters, and the session's received ev
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1 (2026-12-17, the architect's, under ADV-2026-12-17-03 and ADV-2026-12-17-08)
+
+Post-result amendment (class 1), written after the two form gates' attempt 1 (both FAIL), whose findings are that round's results. Items 4, 5, 8 and 9 also correct the mutation records and their procedure after a gate finding (class 4).
+
+Entered under ADV-2026-12-17-03 items 2 to 9 and ADV-2026-12-17-08 items 2 and 3, read at main 9c918fcaeb76930d555980e45f62a2d43e191f26. The sources are the two form gates' reports at attempt 1, `state/consults/gates/2026-12-17-c3-fix-the-budget-check-counts-what-a-batch-would-add-form-gate-architect.md` (the architect gate) and `state/consults/gates/2026-12-17-c3-fix-the-budget-check-counts-what-a-batch-would-add-form-gate-reviewer.md` (the reviewer gate), and the two rulings, `state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-03-c-3s-form-gates-the-architect-writes-amendment-1-from-both-reports-option-b-then-attempt-2.md` and `state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-08-c-3s-amendment-1-taken-the-figures-become-129-and-414-the-architects-words-for-item-22-then-the-form-gates-attempt-2.md`. Each Old is byte-copied from this form's body above §10, and a search found each there exactly once. A New marked verbatim is byte-copied from the source named, its quote marks removed. A New marked composed, or the architect's own, is not a byte copy, and its item says what it is made of. None of these words is the human's.
+
+1. **§3, the session test's routing sentence** (ADV-2026-12-17-03 item 2). Old, verbatim, once:
+```text
+A tile whose query box meets the row's box receives those same bytes.
+```
+New, verbatim, byte-copied from the reviewer gate's E1, Option A, its §3 New:
+```text
+A tile whose key is in `tilesCoveringBbox(manager.gridFrame, manager.activeLevel, { xmin: 0, ymin: 0, xmax: 1, ymax: 1 })`, the row's box, receives those same bytes.
+```
+
+2. **§4.3, after the Assertions list: the mount, the reading of the frame and the order of the assertions** (ADV-2026-12-17-03 item 2). Old, verbatim, once:
+```text
+  - every tile that received the row reads complete (`isTileCompleteInCandidateSet`).
+```
+New, composed. It is the Old, then one bullet holding the reviewer gate's E1, Option A, §4.3 sentences, rewritten for the default level. The architect made these changes; the rest is byte-copied:
+- "The session is started with `tileGridLevel: "coarse"`, and" becomes "The session is started at the default level (`DEFAULT_TILE_GRID_LEVEL`, medium), and".
+- "at coarse a cell is 0.25" becomes "at medium a cell is 0.125".
+- "whose cover is 8 × 6 = 48 tiles, 16 of which receive the row" becomes "whose cover is 14 × 10 = 140 tiles (`tileCoverForBbox`), 8 × 8 = 64 of which receive the row".
+- The sentence giving the default level's 140 tiles is dropped, because the reading is now of that level.
+- "The stop stands." is dropped, because item 3 changes the stop.
+```text
+  - every tile that received the row reads complete (`isTileCompleteInCandidateSet`).
+- The session is started at the default level (`DEFAULT_TILE_GRID_LEVEL`, medium), and the canvas is mounted at 400 × 300 CSS pixels as `WorkingCanvas.wiring.test.tsx` mounts it. By reading: the first look's extent (0, 0)–(1, 1) gives a frame of base span 2 at origin (−0.5, −0.5) (`deriveTileGridFrame`, metre); at medium a cell is 0.125; the auto-fit shows x −1/3 to 4/3 and y −0.125 to 1.125 (`fitViewStateForBbox`, margin 0.1), whose cover is 14 × 10 = 140 tiles (`tileCoverForBbox`), 8 × 8 = 64 of which receive the row. The four assertions are made in the order listed; at the base the first two hold and the run fails at the third.
+```
+
+3. **§4.3, the stop** (ADV-2026-12-17-03 item 2). Old, verbatim, once:
+```text
+**Stop:** if the plan issues more than 64 tile queries, the work stops and goes to the advisor.
+```
+New, composed of two verbatim spans joined by one space: the reviewer gate's E1, Option B, New; then the sentence of ADV-2026-12-17-03 item 2 on a count other than 140:
+```text
+**Stop:** if the plan issues more than 160 tile queries, the work stops and goes to the advisor. By reading, at the default level and a 400 × 300 mount, it issues 140, and 64 receive the row. If the worker's count is not the 140 the reading gives, that is a recorded deviation, and past 160 it is the stop.
+```
+
+4. **§4.4, its head: the restore check** (ADV-2026-12-17-03 item 3). Old, verbatim, once:
+```text
+the restore checked by `git diff --exit-code <base> -- frontends/shell/src/canvas/tileIngest.ts`
+```
+New, verbatim, byte-copied from the architect gate's amendment text, item 1:
+```text
+applied after R1 and R2 have run and the fix and its tests are committed; each mutation is run on both test files of §7, and each restore is checked by `git diff --exit-code HEAD -- frontends/shell/src/canvas/tileIngest.ts` at that commit; the gate checks the same at the head it reads
+```
+
+5. **§5, after "The tree": the order of the runs and the two commits** (ADV-2026-12-17-03 item 3). Old, verbatim, once:
+```text
+- **The tree:** `npm ci` in `renderer/bundle-viewer` and in `frontends/shell`, then `npm run build` in `frontends/shell`.
+```
+New, composed of three parts:
+- the Old;
+- the Order line: the reviewer gate's E4 Order sentence, with a bullet and a bold label added and with the one change ADV-2026-12-17-03 item 3 orders. Its "then the product change and its commit; then R1, R3," becomes "then R1, with the product change applied, `tileIngest.test.ts` at `<base>` and nothing committed; then the first commit (the next bullet); then R3,";
+- the commits bullet, in the architect's own words on the model of E-1's fix form, Amendment 2, item 3.
+```text
+- **The tree:** `npm ci` in `renderer/bundle-viewer` and in `frontends/shell`, then `npm run build` in `frontends/shell`.
+- **Order:** the tree first (`npm ci` in `renderer/bundle-viewer` and `frontends/shell`, then `npm run build` in `frontends/shell`); then R2, with the test changes alone on the tree and nothing committed; then R1, with the product change applied, `tileIngest.test.ts` at `<base>` and nothing committed; then the first commit (the next bullet); then R3, M1 to M3, the whole shell and the repository's checks.
+- **The commits.** The product change and the test changes of §4, all but the OBSERVED AT lines of the mutation records (§4.4), are committed after R1 and R2 and before the first mutation is applied; that commit is the one each OBSERVED AT line names. The OBSERVED AT lines follow in a second commit.
+```
+
+6. **§5, Falsification** (ADV-2026-12-17-03 item 3). Old, verbatim, once:
+```text
+- **Falsification.** If R2's seam test passes, the account in §2.1 is wrong. The work stops before any commit.
+```
+New, verbatim, byte-copied from the architect gate's amendment text, item 2:
+```text
+- **Falsification.** R1 and R2 run before any commit of the piece. If R2's seam test passes, the account in §2.1 is wrong. The work stops before any commit.
+```
+
+7. **§5, the invalidators** (ADV-2026-12-17-03 item 3). Old, verbatim, once:
+```text
+  - an unhandled rejection in the head run.
+```
+New, the same words as the reviewer gate's E4 invalidators: the Old with its full stop made a semicolon, then E4's three invalidators, their words byte-copied, one per bullet, each ended as the list's other bullets are:
+```text
+  - an unhandled rejection in the head run;
+  - a mutation whose run fails, or passes, other than as §4.4 predicts;
+  - R3 failing any test;
+  - `npx tsc --noEmit` not exiting 0.
+```
+
+8. **§4.2, the seam test's existing comment** (ADV-2026-12-17-03 item 4). Old, verbatim, once:
+```text
+its RECORDED MUTATION line is replaced by M1 below;
+```
+New, verbatim, byte-copied from the reviewer gate's D1:
+```text
+its RECORDED MUTATION line and both OBSERVED lines stay as history with the RECORDED EXPECTED FAILURE line; M1 is written as a new RECORDED MUTATION line after them;
+```
+
+9. **§4.4, after its last line: the recorded mutations** (ADV-2026-12-17-03 item 4). Old, verbatim, once:
+```text
+- A `verify-mutation` run is not an observation of a mutation. `node scripts/plan/verify-mutation.mjs` is a pre-gate self-check of the names and nothing more.
+```
+New, composed: the Old, then the architect gate's "Recorded mutations" paragraph. The paragraph is byte-copied from its amendment text, item 3: the text after "§4.4 gains, after its last line:". That item's first sentence, on §4.2, is not entered (ADV-2026-12-17-03 item 4).
+```text
+- A `verify-mutation` run is not an observation of a mutation. `node scripts/plan/verify-mutation.mjs` is a pre-gate self-check of the names and nothing more.
+- **Recorded mutations.** The seam test, 2b, 2c, N2 and R (`tileIngest.test.ts`) and the session test (`candidateArmSession.realIngest.test.tsx`) each carry a comment ending on the line directly above the test's `it(`. It holds a RECORDED MUTATION line naming each mutation predicted to fail the test (the seam test, 2c, R and the session test: M1; 2b: M2; N2: M1 and M3). For each mutation it holds one OBSERVED AT line giving the 40-hex id of the commit the mutation was applied to and the first failing assertion's message as vitest printed it, then "Reverted after observing." The word MUTATION stands within 500 characters of the test's name, as `scripts/plan/verify-mutation.mjs` at `<base>` reads it.
+```
+
+10. **§2.5, the prescribed comment: what the trim cuts** (ADV-2026-12-17-03 item 5). Old, verbatim, once:
+```text
+The trim gives a held row no cost, so a trim cuts only rows that would be admitted, and `overBudget` is true only when such a row is cut.
+```
+New, verbatim, byte-copied from the architect gate's amendment text, item 4:
+```text
+The trim gives a held row no cost, so the prefix breaks only at a row this set does not hold that does not fit; the rows after it, held or not, are cut, and `overBudget` is true only when a row this set does not hold is cut.
+```
+
+11. **§2.5, the prescribed comment: the verdict after eviction** (ADV-2026-12-17-03 item 5). Old, verbatim, once:
+```text
+After eviction the verdict is taken again on the rows still held, so the ceiling rests on the admission's own arithmetic.
+```
+New, verbatim, byte-copied from the reviewer gate's C1, its first pair:
+```text
+After eviction the verdict is taken again on the rows with no owner, each owner read afresh, so the ceiling rests on the admission's own arithmetic.
+```
+
+12. **§2.1, why held rows are kept in the batch** (ADV-2026-12-17-03 item 5). Old, verbatim, once:
+```text
+A trim that cut held rows would lose their suppressor records, so held rows are kept in the batch, not filtered out before it.
+```
+New, verbatim, byte-copied from the reviewer gate's C1, its third pair:
+```text
+Held rows are kept in the batch, not filtered out before it, because `addBatch` records a suppressor only for a held row it sees; a held row after the trim's cut is cut with it, as today, and its tile is then marked partial.
+```
+
+13. **§9, the operator row's bound** (ADV-2026-12-17-03 item 6). Old, verbatim, once:
+```text
+open a file of 10,000 rows or fewer whose vertices are over half the render budget.
+```
+New, verbatim, byte-copied from the architect gate's amendment text, item 8:
+```text
+open a file of 10,000 rows or fewer whose vertices are over half the render budget and at most the whole budget (`MAX_RESIDENT_VERTICES`, 2,000,000).
+```
+
+14. **§2.6, the list of strings** (ADV-2026-12-17-03 item 7). Old, verbatim, once:
+```text
+  - the within-budget complete sentence (case `candidate-within-budget`), which can now show where the over-budget sentence showed, and only when it is true.
+```
+New, the Old, then the architect's own words, from the account in the architect gate's Check 4:
+```text
+  - the within-budget complete sentence (case `candidate-within-budget`), which can now show where the over-budget sentence showed, and only when it is true.
+  - `SETTLED_PARTIAL_WITHIN_BUDGET_TEXT` (case `candidate-within-budget`, settled partial): it shows less often, since in test 2c's case a batch of held rows that fits no longer lets a tile go, so the cascade no longer marks a protected suppressor partial with no flag raised; and it can show where the over-budget sentence with `SETTLED_PARTIAL_SUFFIX` showed, when the fill settles incomplete for a cause other than the budget (a covering tile not complete, or a truncated cover), no failure is recorded, and the flag is no longer raised.
+  - `SETTLED_PARTIAL_FAILURE_TEXT` (case `candidate-within-budget`, settled partial-failure): it can show where the over-budget sentence with `SETTLED_PARTIAL_SUFFIX` showed, when a covering failure is recorded and the flag is no longer raised.
+  - Each of these two shows only when what it says is so. ADV-2026-12-17-03 item 7 applies ADV-2026-12-16-39 item 2's three conditions to them as to the four above, and §5's stop on strings stands for all six.
+```
+
+15. **§2.7, the first-look route** (ADV-2026-12-17-03 item 7). Old, verbatim, once:
+```text
+E-1's re-plan clears it at the terminal and issues the covering tiles.
+```
+New, verbatim, byte-copied from the architect gate's amendment text, item 5:
+```text
+At the terminal, `handleViewportChange`'s `manager.setOverBudget(!fits, …)` clears it, and E-1's re-plan then issues the covering tiles.
+```
+
+16. **§0.4, F6** (ADV-2026-12-17-03 item 7). Old, verbatim, once:
+```text
+As listed in this draft's facts:
+```
+New, verbatim, byte-copied from the architect gate's amendment text, item 6:
+```text
+By symbol:
+```
+
+17. **§2.3, the trimmed batch's total** (ADV-2026-12-17-03 item 7). Old, verbatim, once:
+```text
+- The admitted vertices are at most `remainingVertices`, so the ceiling holds structurally (C4).
+```
+New, verbatim, byte-copied from the architect gate's amendment text, item 7:
+```text
+- The admitted vertices are at most `remainingVertices`, so the ceiling holds structurally (C4). The trimmed batch's `totalVertices` stays the sum of its kept rows' ring lengths, held rows included, not the prefix's cost.
+```
+
+18. **§7, the size of `tileIngest.test.ts`** (ADV-2026-12-17-03 item 7). This is the architect's count.
+- By items 8 and 9, the mutation records add 11 lines to `tileIngest.test.ts`. Each is one physical line, as the seam test's own record lines are.
+  - A RECORDED MUTATION line for each of the seam test, 2b, 2c, N2 and R: 5 lines.
+  - An OBSERVED AT line for each predicted mutation (the seam test M1; 2b M2; 2c M1; N2 M1 and M3; R M1): 6 lines.
+- §7's 120 counted §4.2's replaced line as 2 (one deleted, one added). Under item 8 nothing is deleted, and the added line is one of the 11.
+- The file's figure is therefore 120 − 2 + 11 = 129, and the four files' total is 405 − 2 + 11 = 414, which is past 405.
+- The session test's record adds 2 lines (M1's RECORDED MUTATION and OBSERVED AT) inside its declared 200, which is not changed here.
+- The stop past 450 stands. The ceiling of ADV-2026-12-16-39 item 5, 405 lines over four files (§0.1), is 414 by ADV-2026-12-17-08 item 2.
+
+Old, verbatim, once:
+```text
+  - `tileIngest.test.ts`: at most 120 (§4.1 with test R, and §4.2);
+```
+New, the architect's own:
+```text
+  - `tileIngest.test.ts`: at most 129 (§4.1 with test R, §4.2, and §4.4's recorded mutations);
+```
+
+19. **§7, the total** (ADV-2026-12-17-03 item 7; the count is in item 18). Old, verbatim, once:
+```text
+  - in all, at most 405 over 4 files.
+```
+New, the architect's own:
+```text
+  - in all, at most 414 over 4 files.
+```
+
+20. **§4.1, 2c's delivery** (ADV-2026-12-17-03 item 8). Old, verbatim, once:
+```text
+Then `0:0` delivers ids 1 to 3 at cap 900
+```
+New, verbatim, byte-copied from the reviewer gate's E3:
+```text
+Then `0:0` delivers ids 1 to 3 at 100 at cap 900
+```
+
+21. **§4.1, N2's delivery** (ADV-2026-12-17-03 item 8). Old, verbatim, once:
+```text
+Then `0:1` delivers ids 1, 2, 3 and 50 at cap 900
+```
+New, verbatim, byte-copied from the reviewer gate's E3:
+```text
+Then `0:1` delivers ids 1, 2, 3 and 50 at 100 at cap 900
+```
+
+22. **§4.3, the stand-in canvas** (ADV-2026-12-17-03 item 8). Old, verbatim, once:
+```text
+  - The canvas is then a fake typed as `WorkingCanvasHandle` (`WorkingCanvas.tsx`). Its `pushTileBatch` calls the real `ingestTileBatch` on a real `TileResidentSet`, and its `applyTileViewportContext` does what the canvas's own body does, with the real `planTileEviction` and `anyPartialInView`.
+```
+New, composed: the Old, then two sub-bullets indented under it. The first is the reviewer gate's D4, its first point, byte-copied. The second is the architect's words in place of D4's second point, taken by ADV-2026-12-17-08 item 3, because D4's second point names `isTilePartial` among the stand-in canvas's methods and `WorkingCanvasHandle` (`WorkingCanvas.tsx`) has no such method: `isTilePartial` is `TileResidentSet`'s, and the canvas's `applyTileViewportContext` passes it to `anyPartialInView`.
+```text
+  - The canvas is then a fake typed as `WorkingCanvasHandle` (`WorkingCanvas.tsx`). Its `pushTileBatch` calls the real `ingestTileBatch` on a real `TileResidentSet`, and its `applyTileViewportContext` does what the canvas's own body does, with the real `planTileEviction` and `anyPartialInView`.
+    - its `pushTileBatch` decodes with the real `decodeBatch`, or else names what builds the batch;
+    - its `getResidentCounts`, `isTileResidentInCandidateSet`, `isTileCompleteInCandidateSet` and mark methods, and the `isTilePartial` its `applyTileViewportContext` passes to `anyPartialInView`, read the same `TileResidentSet`.
+```
+
+23. **§1, after "Not claimed"** (ADV-2026-12-17-03 item 8, the reviewer gate's D3). Old, verbatim, once:
+```text
+  - anything on `release/v0.2`.
+```
+New, the Old, then the architect's own sentence:
+```text
+  - anything on `release/v0.2`.
+- No ADR is amended: ADR-028 is cited (§0.1) and kept, and nothing on the wire changes.
+```
+
+*Appended by the custodian, 2026-12-17, under ADV-2026-12-17-14 item 4 (`state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-14-c-3s-amendment-1-texts-a-and-b-taken-three-opening-lines-change-the-append-waits-for-the-architects-line-on-c-3s-tests.md`): the fence of `state/drafts/2026-12-17-c3-fix-the-budget-check-counts-what-a-batch-would-add-amendment-1-architect.md` at b18a9066cf244932458a64658bcc8e4131395b74 (its lines 6 to 247; 17068 bytes with its final newline, sha256 affb57282a5c2f65136a5ba2ca20d4b1f744d89a9380e07660593c9607fb8644), with these entered by script: the heading, the line of entry and the sources as ADV-2026-12-17-14 item 2 gives them; Text A after item 18's last bullet and Text B as item 22's lead line, both from the architect's report `state/consults/2026-12-17-c3-amendment-1-two-texts-and-known-limitations-item-90-reading-architect.md` (ADV-2026-12-17-08 items 2 and 3; ADV-2026-12-17-14 item 1); item 22's second sub-bullet in the words the draft's point 2 gives, as ADV-2026-12-17-08 item 3 takes them. Each Old was checked by script to occur once in the fence. The result is 17889 bytes, sha256 ef44d801241ca605cbe8bc352aea20c9f2d5bef970323b73d1f0b0bb3298db59. The architect's line on C-3's tests (ADV-2026-12-17-13 item 7), in `state/drafts/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-amendment-3-architect.md`: none without a mutation. Next: the two form gates, attempt 2.*

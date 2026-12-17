@@ -596,3 +596,66 @@ The fix and the test changes of §4 and §4.2b, all but the RECORDED MUTATION co
 ```
 
 *Appended by the custodian under ADV-2026-12-17-02 at main 39094322f234b048499aa1ed035f6ec711a982b1. The heading and first line are the ruling's fence, 366 bytes with its final newline. Item 1 is the reviewer's D-1 and item 3 the reviewer's D-2, from `state/consults/gates/2026-12-16-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-form-gate-reviewer-attempt-2.md`; item 2 is the architect's D-1 without its own heading, from `state/consults/gates/2026-12-16-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-form-gate-architect-attempt-2.md`; each byte-copied with the quote marks removed, sha256 of the three texts 2e4c473ca62f9d1180ff0a6bd7bd02b609642a3b22ec20e70da3e805e896d7d7, b89ccf4afe8ffb5558ef3b733e7714ee6aadb2713faf5c8ef10de1616a0110a6, 4cdb56143d573274768a6414e9335fc7ca6a2ad89d007779804621ce1d50189c (Old and New joined by one newline). Item 3's Old checked by script to occur once in the form before this append.*
+
+### Amendment 3 (2026-12-17, the architect's, under ADV-2026-12-17-13)
+
+Entered under ADV-2026-12-17-13 items 3 and 5. The records and this form were read at main c9fe213e29b8c05d09d50f40f2aadd34d9729035. The code was read at the worker's head fc3368beb388f2c33d2ffc8f4fad854f60a03642, which is two local commits over the base 9c918fcaeb76930d555980e45f62a2d43e191f26. Nothing was run, and every outcome below is a prediction. None of these words is the human's.
+
+1. **A record (class 2): §5's prediction that `node scripts/plan/verify-mutation.mjs --base <base> --head HEAD` exits 0 did not hold at its first run (ADV-2026-12-17-13 item 3).** The worker made the run at its head fc3368beb388f2c33d2ffc8f4fad854f60a03642, with the tool as it stands at that head. The tool exited 1 with one MISS, test 6. The line for test 6, verbatim, byte-copied from the worker's second report (`state/consults/gates/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-build-worker-report-second-start.md`, at main c9fe213e29b8c05d09d50f40f2aadd34d9729035). It is the whole line that begins `- MISS:`:
+```text
+- MISS: `frontends/shell/src/residency/candidateArmSession.test.ts` line 2447, js test "test 6: a headroom-dropped in-viewport partial never yields settled: \"complete\" (the second finding's pin)". Its last line is "verify:mutation FAIL — 1 of 5 new test(s) have no recorded mutation naming them." and rc=1.
+```
+- The span in double quotes after "Its last line is" is the report's copy of the tool's last line.
+- The rest of the line is the worker's account of the tool's MISS line, not a byte copy of it. The tool prints that line with the path and the line number joined by a colon, then the kind and the name as JSON (`main` in `scripts/plan/verify-mutation.mjs`, read at main c9fe213e29b8c05d09d50f40f2aadd34d9729035).
+- The cause is the form's: §4.2 changes test 6's positive assertion, and §4.5 gave test 6 no mutation (ADV-2026-12-17-13 item 1).
+- §5's prediction is not edited.
+- The run is a pre-gate self-check of names, not an observation of a mutation (§4.5).
+
+2. **M4, for test 6 (class 4).**
+- **The change.** In `frontends/shell/src/residency/candidateArmSession.ts`, in `emitResidencyStatus`'s `if (overBudget)` branch, find the `settled` field of the `candidate-over-budget` event. Delete its first disjunct, `settled === "settled-partial" ||`, so that the field reads `settled === "settled-partial-failure" ? "partial" : undefined`. A `"settled-partial"` reading under the flag then sends that event with no `settled` value.
+- **What stays:**
+  - the field's `"settled-partial-failure"` arm;
+  - the event's `kind`, `residentFeatureCount`, `viewportTotal` and `stalled`;
+  - `standingWithinBudgetComplete = false` and the `return`;
+  - the within-budget path;
+  - `isFillComplete` and `currentSettledState`;
+  - `handleViewportChange`, with E-1's block.
+
+  M4 is applied over the worker's head as it stands, with the fix and both test files as changed (ADV-2026-12-17-13 item 5).
+- **Why M4 is not the second finding's own change.**
+  - Under the flag, `isFillComplete` returns false at its `manager.overBudget` check, before its loop over `lastCoveringTileKeys`.
+  - The over-budget branch never sends `settled: "complete"`.
+  - So, by reading, reverting F1 (`covering` rebuilt from `outcome.issued`, `outcome.queued` and `outcome.alreadyResident`) leaves test 6, as changed, green. Test 2 still pins F1 through its covering assertion.
+  - M4 breaks test 6's positive assertion instead (ADV-2026-12-17-13 item 3).
+- **Test 6, predicted.**
+  - Its round-2 plan runs under the flag, because the stub reads `false`.
+  - "A" is skipped, `trackedTileCount` is 0, and the plan has cleared `failedCoveringTerminals`, so `currentSettledState()` reads `"settled-partial"`.
+  - The one event after `mockClear()` is `candidate-over-budget` with `residentFeatureCount: 7` and `viewportTotal: null`, and with `stalled` and `settled` undefined.
+  - `not.toHaveBeenCalledWith(expect.objectContaining({ settled: "complete" }))` passes.
+  - Test 6 fails at its positive `toHaveBeenCalledWith({ kind: "candidate-over-budget", residentFeatureCount: 7, viewportTotal: null, settled: "partial" })`. The one call received carries no `settled` value.
+- **Five more tests predicted to fail with it** (names as at fc3368beb388f2c33d2ffc8f4fad854f60a03642):
+  - In `candidateArmSession.test.ts`, each with `settled` undefined received:
+    - "a pan/zoom (handleViewportChange, via onViewportChanged) re-emits the status even with no new batch arriving -- persists/refreshes across pans while over budget", at its `toHaveBeenCalledWith` carrying `settled: "partial"`;
+    - "the reopening case: not settled while over-budget with a partial covering tile + queued work; still not settled through the headroom-gated reopen; settled and classified settled-partial only once everything terminates", at CHECKPOINT 3's `toHaveBeenCalledWith`;
+    - "M1: over-budget + no-headroom skip reaches trackedTileCount 0 while the untiled stream still delivers -- not settled, the suffix absent; settles honestly once the untiled stream reaches its own terminal", at its `toHaveBeenLastCalledWith` after `completeUntiledLook()`.
+  - In `candidateArmSession.refusal.test.ts`, each with the over-budget sentence alone received:
+    - "SR-C: control: 0:2 refused twice before the budget fills; the view settles over budget, and the bar does not name the refusal", at ``expect(p.text()).toBe(`${OVER_BUDGET}${SETTLED_SUFFIX}`)``;
+    - "SR-C2: the over-budget batch before 0:2's refusal: the tile is dropped, not queued, and the view settles", at the same assertion.
+  - Every other test of the two files passes, among them test 2, test 5, the seam test, the F7 test, the first-look test and SR-A3.
+- **Any other result is recorded by name and is not a stop,** as §4.5 has it for M2. That covers a further failure, or one of the five passing.
+  - The reason: M4 changes the one mapping that every over-budget settled-partial reading passes through, and the five are that mapping's existing pins. How they fare bears on neither the fix nor test 6.
+  - If test 6 does not fail as predicted, the work stops (ADV-2026-12-17-13 item 5).
+- **The restore,** as Amendment 1 item 8 has it for the others: after M4, `git diff --exit-code HEAD -- frontends/shell/src/residency/candidateArmSession.ts` exits 0. This is checked before test 6's comment is added. The gate checks the same at the head it reads. The run is §5's run of the two files (Amendment 1 item 17).
+- The reviewer's gate repeats M4 (ADV-2026-12-17-13 item 4).
+
+3. **Test 6's comment** (ADV-2026-12-17-13 items 3 and 5). In `candidateArmSession.test.ts`, the comment above test 6's `it(` keeps its line `// Pre-committed unit test 6 -- the second finding's own pin.` first. It gains two lines after that line, so that it ends on the line directly above the `it(`, as the comments of the seam test, the F7 test, the first-look test and test 5 do:
+```text
+  // Pre-committed unit test 6 -- the second finding's own pin.
+  // RECORDED MUTATION M4: in `emitResidencyStatus`'s over-budget branch, delete `settled === "settled-partial" ||` from the `settled` field.
+  // OBSERVED AT <head>: <message>. Reverted after observing.
+```
+- `<head>` is the 40-hex id of the head that M4 is applied over. At this reading it is fc3368beb388f2c33d2ffc8f4fad854f60a03642 (ADV-2026-12-17-13 item 5). It is not the fix's commit that Amendment 2 item 3 names for the other OBSERVED AT lines.
+- `<message>` is the first line of test 6's failure as vitest printed it, as the other comments carry theirs. The run's other failures go to the worker's report by name, not into this line. That keeps the word MUTATION within the 500 characters on either side of the test's name that `hasMutationMention` reads (`scripts/plan/verify-mutation.mjs`, read at main c9fe213e29b8c05d09d50f40f2aadd34d9729035).
+- The observed line is the comment's last line. The comment is committed as a commit of its own, after the restore check (ADV-2026-12-17-13 item 5).
+
+*Appended by the custodian, 2026-12-17, under ADV-2026-12-17-13 item 4 (`state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-13-e-1s-second-stop-the-forms-test-6-gets-a-mutation-observed-amendment-3-by-the-architect-then-a-third-start-once.md`): the fence of `state/drafts/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-amendment-3-architect.md`, filed in the same records commit (its lines 4 to 63; 8099 bytes with its final newline, sha256 5f2ba6400a0ef8884c649ce0d7c3e800fe75f6ee22835890d3fa41cafd0b0dc3), byte for byte. Its one `- MISS:` line was checked by script to occur once, as a whole line, in the worker's second report (`state/consults/gates/2026-12-17-e1-fix-after-a-paused-view-a-pan-whose-new-view-fits-issues-that-views-own-tiles-build-worker-report-second-start.md`) at main 26ae2595df3eb2a41e88d24dc60ba5737de3b3bd. The report's two points outside the fence, on §8 item 3 and on test 6's comment in the test file, go to the advisor. Next: the third start (ADV-2026-12-17-13 item 5).*
