@@ -260,7 +260,7 @@ describe("case A: the last tracked tile dropped after its second refusal", () =>
     const [first, second] = [deferred<{ stream: string }>(), deferred<{ stream: string }>()];
     tileQueries(first, second);
     await pan(p, inner(tile(p, 0, 0)));
-    expect(p.text()).toBe(OVER_BUDGET); // stands through the plan: the node's notes, not this piece
+    expect(p.text()).toBeNull(); // E-1's fix clears it at the plan (ADV-2026-12-16-23 item 2); before that fix it stood: the node's notes, not this piece
 
     await refuseTwice(first, second, 1);
 

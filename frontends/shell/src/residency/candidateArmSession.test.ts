@@ -42,7 +42,8 @@ import path from "node:path";
 
 import type { TileBatchIngestOutcome, WorkingCanvasHandle } from "../canvas/WorkingCanvas";
 import { MAX_RESIDENT_VERTICES } from "../canvas/limits";
-import { DEFAULT_TILE_GRID_LEVEL, MAX_IN_FLIGHT_TILE_STREAMS, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
+import { planTileEviction } from "../canvas/tileResidentSet";
+import { DEFAULT_TILE_GRID_LEVEL, MAX_IN_FLIGHT_TILE_STREAMS, MAX_QUEUED_TILES, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
 import { encodeDecU64 } from "../skp/codec";
 import type { DescribeResponse } from "../skp/types";
@@ -2352,6 +2353,7 @@ describe("Item B: the settled-partial signal (RESIDENCY-DEBT-1B.md, BS5/BS6)", (
 // `manager.overBudgetFlag` for THIS round's own emission -- exactly the state entry 44's second
 // finding names ("`fits` can read true, and 'Showing all N' could render over a never-requested
 // tile").
+// E-1's fix: tests 2 and 6 now force `false` at round 2, and test 5 has moved to the describe appended after this block.
 describe("F1 close-out (entry 44's second finding) + F2 close-out (entry 43): a headroom-dropped, durably-partial covering tile", () => {
   beforeEach(() => {
     viewportQueryMock.mockReset().mockResolvedValue({ stream: "sh_1" });
@@ -2406,10 +2408,13 @@ describe("F1 close-out (entry 44's second finding) + F2 close-out (entry 43): a 
       })),
       // `applyTileViewportContext` deliberately left at `fakeCanvas`'s own default (`() => true`) --
       // see this describe block's own top comment for why that is the point of this repro.
+      // E-1's fix: tests 2 and 6 now force `false` at round 2, and test 5 has moved to the describe below.
     });
   }
 
   // Pre-committed unit test 2 -- THE ENTRY-44 PIN.
+  // RECORDED MUTATION M5: in `handleViewportChange`, revert F1: `const covering = outcome.covering;` becomes `const covering = [...outcome.issued, ...outcome.queued, ...outcome.alreadyResident];`.
+  // OBSERVED AT fc3368beb388f2c33d2ffc8f4fad854f60a03642: AssertionError: expected [] to include '0:0'. Reverted after observing.
   it("test 2: the array passed to applyTileViewportContext CONTAINS a covering tile that is durably partial and untracked", async () => {
     vi.useFakeTimers();
     try {
@@ -2421,6 +2426,9 @@ describe("F1 close-out (entry 44's second finding) + F2 close-out (entry 43): a 
       // (`isTileCompleteInCandidateSet` reads `false` by default) -- a genuinely new candidate, but
       // dropped entirely by the manager's own over-budget/no-headroom drain-stop check (never issued,
       // never queued, never alreadyResident).
+      // E-1's fix: the default `true` modelled a fit the real canvas does not report while "A", trimmed and resident, is in the view
+      // (`anyPartialInView`); with `true` the fix re-plans and issues "A", which is E-1's property, not this test's pin.
+      (canvas.applyTileViewportContext as ReturnType<typeof vi.fn>).mockReturnValueOnce(false);
       viewportQueryMock.mockClear();
       session.onViewportChanged(bbox);
       await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
@@ -2437,38 +2445,9 @@ describe("F1 close-out (entry 44's second finding) + F2 close-out (entry 43): a 
     }
   });
 
-  // Pre-committed unit test 5.
-  it("test 5: within budget, settled, incomplete (headroom-dropped), no failure -- EXACTLY ONE candidate-within-budget event, settled: \"partial\", never \"complete\", never silence", async () => {
-    vi.useFakeTimers();
-    try {
-      const canvas = makeCanvasNearCeiling();
-      const onResidencyStatusChange = vi.fn();
-      const { session, bbox } = await bootstrapAndArmOverBudget(canvas, onResidencyStatusChange);
-
-      onResidencyStatusChange.mockClear();
-      viewportQueryMock.mockClear();
-      session.onViewportChanged(bbox);
-      await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
-      expect(viewportQueryMock).not.toHaveBeenCalled();
-      expect(session.manager.trackedTileCount).toBe(0);
-      // This round's own re-check (the fake canvas's default `applyTileViewportContext`) reads
-      // fits === true -- the manager's own overBudget flag clears for THIS emission.
-      expect(session.manager.overBudget).toBe(false);
-
-      // THE FIX (F2): exactly one event, the within-budget kind, settled: "partial" -- never silent,
-      // never "complete".
-      expect(onResidencyStatusChange).toHaveBeenCalledTimes(1);
-      expect(onResidencyStatusChange).toHaveBeenCalledWith({
-        kind: "candidate-within-budget",
-        residentFeatureCount: 7,
-        settled: "partial",
-      });
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   // Pre-committed unit test 6 -- the second finding's own pin.
+  // RECORDED MUTATION M4: in `emitResidencyStatus`'s over-budget branch, delete `settled === "settled-partial" ||` from the `settled` field.
+  // OBSERVED AT fc3368beb388f2c33d2ffc8f4fad854f60a03642: AssertionError: expected "vi.fn()" to be called with arguments: [ { …(4) } ]. Reverted after observing.
   it("test 6: a headroom-dropped in-viewport partial never yields settled: \"complete\" (the second finding's pin)", async () => {
     vi.useFakeTimers();
     try {
@@ -2477,18 +2456,92 @@ describe("F1 close-out (entry 44's second finding) + F2 close-out (entry 43): a 
       const { session, bbox } = await bootstrapAndArmOverBudget(canvas, onResidencyStatusChange);
 
       onResidencyStatusChange.mockClear();
+      // E-1's fix: the same faithful check as test 2 -- the real canvas reads `false` while "A", trimmed and resident, is in the view.
+      (canvas.applyTileViewportContext as ReturnType<typeof vi.fn>).mockReturnValueOnce(false);
       session.onViewportChanged(bbox);
       await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
 
-      // WITHOUT F1 (the pre-fix pseudo-covering derivation, `[...issued, ...queued,
-      // ...alreadyResident]`): "A" falls out of ALL THREE arrays this round (dropped, never tracked),
-      // so `lastCoveringTileKeys` would have been EMPTY -- `isFillComplete()`'s own per-tile loop
-      // iterates zero times and trivially returns `true`, `settledState` reads `"settled-complete"`,
-      // and `emitResidencyStatus` would have dispatched `settled: "complete"` over a tile that was
-      // never even requested this round (entry 44's own second finding, ADR-028 Amendment 2 reopen
-      // condition (2)). WITH F1, `outcome.covering` still names "A", so `isFillComplete()` correctly
-      // reads `false` and this can never happen.
+      // Round 2 runs under the over-budget flag: `applyTileViewportContext` is stubbed `false` once, so
+      // `handleViewportChange`'s `manager.setOverBudget(!fits, ...)` keeps `manager.overBudget` true and
+      // E-1's re-plan (`plannedUnderFlag && fits`) does not run; "A" is dropped in `onCameraChange`'s
+      // candidate loop for lack of headroom, and nothing is tracked. `isFillComplete()` returns `false`
+      // at its `manager.overBudget` check, before its loop over `lastCoveringTileKeys`, so `settledState`
+      // reads `"settled-partial"` and `emitResidencyStatus`'s over-budget branch sends `settled: "partial"`.
+      // The test asserts that no event carries `settled: "complete"` and that `candidate-over-budget`
+      // arrives with `settled: "partial"`. Its recorded mutation is M4, in the comment above this test.
+      // It does not pin F1 (`outcome.covering`): "test 2: the array passed to applyTileViewportContext CONTAINS a covering tile that is durably partial and untracked" does, and M5 is recorded there.
       expect(onResidencyStatusChange).not.toHaveBeenCalledWith(expect.objectContaining({ settled: "complete" }));
+      expect(onResidencyStatusChange).toHaveBeenCalledWith({
+        kind: "candidate-over-budget",
+        residentFeatureCount: 7,
+        viewportTotal: null,
+        settled: "partial",
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+// Test 5 of the F1 close-out block above, moved here by E-1's fix: its premise state (within budget, settled, a headroom-dropped
+// covering tile) was reached only through E-1's order, which the fix removes. F2's branch stays reachable by truncation, the
+// cause walkthrough L5 names.
+describe("F2 close-out (entry 43): a settled, within-budget fill over a truncated covering set", () => {
+  beforeEach(() => {
+    viewportQueryMock.mockReset().mockResolvedValue({ stream: "sh_1" });
+    cancelMock.mockReset().mockResolvedValue({ state: "requested" });
+    dataPlaneAttachMock.mockReset().mockResolvedValue({ url: "ws://127.0.0.1:1/stream", subprotocols: ["spatial-dp.v0", "tok.x"] });
+    startStreamMock.mockReset().mockReturnValue({ cancel: vi.fn(), stats: { reassemblyCopies: 0, jsonFramesSeen: 0 } });
+  });
+
+  // Pre-committed unit test 5.
+  // RECORDED MUTATION M2: delete the `if (settled === "settled-partial") { ... }` block on `emitResidencyStatus`'s within-budget path.
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times (the same run also failed SR-A1, SR-A2, SR-A3, SR-A4, SR-A-control and SR-A-apply-refused of the refusal file). Reverted after observing.
+  it("test 5: within budget, settled, incomplete (truncated covering set), no failure -- EXACTLY ONE candidate-within-budget event, settled: \"partial\", never \"complete\", never silence", async () => {
+    vi.useFakeTimers();
+    try {
+      const completeTileKeys = new Set<string>();
+      const canvas = fakeCanvas({
+        pushTileBatch: vi.fn(() => ({ ...OK_INGEST, fitAnchor: { xmin: 0, ymin: 0, xmax: 0, ymax: 0 } })),
+        getResidentCounts: vi.fn(() => ({ totalResidentVertices: 10, totalResidentFeatures: 7 })),
+        isTileResidentInCandidateSet: vi.fn((tileKey: string) => completeTileKeys.has(tileKey)),
+        isTileCompleteInCandidateSet: vi.fn((tileKey: string) => completeTileKeys.has(tileKey)),
+        markTileComplete: vi.fn((tileKey: string) => completeTileKeys.add(tileKey)),
+        markTilePartial: vi.fn((tileKey: string) => completeTileKeys.delete(tileKey)),
+      });
+      const onResidencyStatusChange = vi.fn();
+      const session = startCandidateArmSession({ dataset: "ds_x", crsUnit: "metre", canvas, onResidencyStatusChange, columns: null, tileGridLevel: "fine" });
+      await session.reissueUnrestricted(null, null);
+      lastSink().onBatch(new Uint8Array([1]), true);
+      completeUntiledLook();
+      expect(session.manager.gridFrame).not.toBeNull();
+
+      let minted = 0;
+      viewportQueryMock.mockReset().mockImplementation(() => Promise.resolve({ stream: `sh_t${++minted}` }));
+      session.onViewportChanged({ xmin: -1, ymin: -1, xmax: 1, ymax: 1 });
+      await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
+      const cover = (canvas.applyTileViewportContext as ReturnType<typeof vi.fn>).mock.calls.at(-1)![0] as string[];
+      expect(cover.length, "the cover passes the plan's capacity").toBeGreaterThan(MAX_IN_FLIGHT_TILE_STREAMS + MAX_QUEUED_TILES);
+
+      // Every started tile stream delivers one batch and a Completed terminal; the status is cleared before the last one.
+      const driven = new Set<string>();
+      for (let round = 0; round < 2000 && session.manager.trackedTileCount > 0; round++) {
+        for (const call of startStreamMock.mock.calls) {
+          const handle = call[0].ticketHandle as string;
+          if (!handle.startsWith("sh_t") || driven.has(handle)) continue;
+          driven.add(handle);
+          call[0].sink.onBatch(new Uint8Array([2]), true);
+          if (session.manager.trackedTileCount === 1) onResidencyStatusChange.mockClear();
+          call[0].sink.onTerminal({ kind: "Completed", detail: "" });
+        }
+        await vi.advanceTimersByTimeAsync(0);
+      }
+      expect(session.manager.trackedTileCount).toBe(0);
+      expect(session.manager.overBudget).toBe(false);
+
+      // THE FIX (F2): exactly one event, the within-budget kind, settled: "partial" -- never silent,
+      // never "complete".
+      expect(onResidencyStatusChange).toHaveBeenCalledTimes(1);
       expect(onResidencyStatusChange).toHaveBeenCalledWith({
         kind: "candidate-within-budget",
         residentFeatureCount: 7,
@@ -4078,7 +4131,72 @@ describe("the first look plans its shown view at its Completed terminal (open-fi
       sinkFor("sh_t2").onTerminal(COMPLETED);
       expect(applyScanEvent.mock.calls).toEqual([[{ kind: "reset" }]]);
     }));
+
+  // RECORDED MUTATION M1: delete the re-plan of `handleViewportChange`'s E-1 block (the second `manager.onCameraChange` and its counting), keeping the clearing event.
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the shown view's own tiles are issued at the terminal: expected [ 'sh_1' ] to include 'sh_t1'. Reverted after observing.
+  // RECORDED MUTATION F-1 CONTROL: move that re-plan above `manager.setOverBudget(!fits, ...)`, so it runs under the flag with no headroom.
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the shown view's own tiles are issued at the terminal: expected [ 'sh_1' ] to include 'sh_t1'. Reverted after observing.
+  it("E-1, the first-look route: a first look trimmed to the render budget issues its shown view's own tiles at its Completed terminal", () =>
+    underFakeTimers(async () => {
+      const complete = new Set<string>();
+      const resident = new Set<string>();
+      const state = { residentVertices: Math.ceil(MAX_RESIDENT_VERTICES * 0.95), evictedAtPlan: 0 };
+      let trimNext = true;
+      const canvas = fakeCanvas({
+        pushTileBatch: vi.fn((tileKey: string) => {
+          resident.add(tileKey);
+          const trimmed = trimNext;
+          trimNext = false;
+          return { ...OK_INGEST, overBudget: trimmed, fitAnchor: { xmin: 0, ymin: 0, xmax: 0, ymax: 0 } };
+        }),
+        getResidentCounts: vi.fn(() => ({ totalResidentVertices: state.residentVertices, totalResidentFeatures: FEATURES })),
+        isTileResidentInCandidateSet: vi.fn((tileKey: string) => complete.has(tileKey)),
+        isTileCompleteInCandidateSet: vi.fn((tileKey: string) => complete.has(tileKey)),
+        markTileComplete: vi.fn((tileKey: string) => void complete.add(tileKey)),
+        clearAllTiles: vi.fn(() => complete.clear()),
+        applyTileViewportContext: vi.fn(evictingContext(state, resident)),
+        shownViewportBbox: vi.fn((): AuthoritativeBbox | null => SHOWN_BOX),
+      });
+      const session = start(canvas);
+      routeQueries(["sh_1"], ["sh_t1", "sh_t2"]);
+      await openFirstLook(session, "sh_1");
+      expect(session.manager.overBudget, "the trimmed first look raises the flag").toBe(true);
+
+      sinkFor("sh_1").onTerminal(COMPLETED);
+      await settleMints();
+
+      expect(session.manager.overBudget, "the shown view fits").toBe(false);
+      expect(state.evictedAtPlan, "the real eviction frees nothing at the terminal's plan").toBe(0);
+      expect(startedHandles(), "the shown view's own tiles are issued at the terminal").toContain("sh_t1");
+      expect(startedHandles(), "the shown view's own tiles are issued at the terminal").toContain("sh_t2");
+    }));
 });
+
+/** E-1 (F-1): the canvas's rule at a camera change, for a stub. `applyTileViewportContext` runs the real `planTileEviction` on the
+ * call's own inputs (`incomingVertices: 0`, as the handle does) and lowers `state.residentVertices` by what that evicts; what it
+ * evicts is counted in `state.evictedAtPlan`. It returns `true`: at the plans these tests make nothing is partial in the view. */
+function evictingContext(
+  state: { residentVertices: number; evictedAtPlan: number },
+  resident: Set<string>
+): WorkingCanvasHandle["applyTileViewportContext"] {
+  return (coveringTileKeys, _viewCentre, _extraProtectedKeys, viewportMembership) => {
+    const share = resident.size === 0 ? 0 : state.residentVertices / resident.size;
+    const plan = planTileEviction({
+      residentTileKeys: [...resident],
+      tileVertices: () => share,
+      viewportTileKeys: viewportMembership ?? new Set(coveringTileKeys),
+      incomingVertices: 0,
+      currentTotalVertices: state.residentVertices,
+      maxResidentVertices: MAX_RESIDENT_VERTICES,
+      distanceToViewCentre: () => 0,
+      reservedTileKeys: new Set([INITIAL_TILE_KEY]),
+    });
+    for (const tileKey of plan.evict) resident.delete(tileKey);
+    state.residentVertices -= share * plan.evict.length;
+    state.evictedAtPlan += plan.evict.length;
+    return true;
+  };
+}
 
 // E-1: the session's own order (plan, then the canvas context, then the flag) around a pan out of a paused over-budget view.
 describe("E-1: a pan after a paused over-budget view", () => {
@@ -4099,54 +4217,61 @@ describe("E-1: a pan after a paused over-budget view", () => {
   const PANNED_VIEW = { xmin: 0, ymin: 0, xmax: 0.25, ymax: 0.25 }; // cells 8..9 by 8..9, disjoint from VIEW_1
   const ANCHOR_BATCH = { ...OK_INGEST, fitAnchor: { xmin: 0, ymin: 0, xmax: 0, ymax: 0 } };
 
-  // RECORDED EXPECTED FAILURE (the E-1 form's F2 and F5): `handleViewportChange` plans (`manager.onCameraChange`) before the canvas frees
-  // space (`applyTileViewportContext`) and clears the flag (`setOverBudget(false)`), so the pan's plan still sees the flag
-  // and no headroom, skips the new view's tiles, and the clear drains only a queued tile still in view.
-  // OBSERVED AT 48bd4cd397872fa0eff67bbeba9fc775df8a0a4d, run without the mark: FAILED, AssertionError: the new view's own tiles are issued after the pan: expected +0 to be 3 // Object.is equality
-  // The fix piece removes the mark.
-  // RECORDED MUTATION: delete `if (this.overBudgetFlag && !headroomDespiteOverBudget) continue;` from `TileViewportStreamManager.onCameraChange`.
-  // OBSERVED AT 48bd4cd397872fa0eff67bbeba9fc775df8a0a4d: the marked test FAILED, Error: Expect test to fail. Reverted after observing.
-  it("E-1: after a paused over-budget view, a pan whose new view fits issues that view's own tiles with no further camera change", { fails: true }, async () => {
+  /** Reaches the paused view: VIEW_1's tiles A, B, C are issued and D is queued; A's batch trips the budget and A self-cancels; C
+   * delivers a batch and completes; B does the same when `bCompletes`, else B stays in flight with no batch. The canvas stub lowers
+   * the resident total only through `evictingContext` (F-1). */
+  async function reachPausedView(bCompletes: boolean) {
+    const resident = new Set<string>();
+    const state = { residentVertices: Math.ceil(MAX_RESIDENT_VERTICES * 0.95), evictedAtPlan: 0, trimNext: false }; // above the 0.9 margin: no headroom
+    const completeTileKeys = new Set<string>();
+    const canvas = fakeCanvas({
+      pushTileBatch: vi.fn((tileKey: string) => {
+        resident.add(tileKey);
+        const trimmed = state.trimNext;
+        state.trimNext = false;
+        return trimmed ? { ...ANCHOR_BATCH, overBudget: true } : ANCHOR_BATCH;
+      }),
+      getResidentCounts: vi.fn(() => ({ totalResidentVertices: state.residentVertices, totalResidentFeatures: 7 })),
+      applyTileViewportContext: vi.fn(evictingContext(state, resident)),
+      isTileResidentInCandidateSet: vi.fn((tileKey: string) => completeTileKeys.has(tileKey)),
+      isTileCompleteInCandidateSet: vi.fn((tileKey: string) => completeTileKeys.has(tileKey)),
+      markTileComplete: vi.fn((tileKey: string) => completeTileKeys.add(tileKey)),
+      markTilePartial: vi.fn((tileKey: string) => completeTileKeys.delete(tileKey)),
+    });
+    const coveringOfLastPlan = () => (canvas.applyTileViewportContext as ReturnType<typeof vi.fn>).mock.calls.at(-1)![0] as string[];
+    const onResidencyStatusChange = vi.fn();
+    const session = startCandidateArmSession({ dataset: "ds_x", crsUnit: "metre", canvas, onResidencyStatusChange, columns: null });
+    await session.reissueUnrestricted(null, null);
+    lastSink().onBatch(new Uint8Array([1]), true);
+    completeUntiledLook();
+
+    viewportQueryMock.mockReset();
+    viewportQueryMock.mockResolvedValueOnce({ stream: "sh_a" }).mockResolvedValueOnce({ stream: "sh_b" }).mockResolvedValueOnce({ stream: "sh_c" });
+    session.onViewportChanged(VIEW_1);
+    await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
+    const covering1 = coveringOfLastPlan();
+    expect(covering1, "VIEW_1 covers four tiles").toHaveLength(4);
+
+    state.trimNext = true;
+    sinkForHandle("sh_a").onBatch(new Uint8Array([2]), true);
+    for (const handle of bCompletes ? ["sh_b", "sh_c"] : ["sh_c"]) {
+      sinkForHandle(handle).onBatch(new Uint8Array([3]), true);
+      sinkForHandle(handle).onTerminal({ kind: "Completed", detail: "" });
+    }
+    return { session, canvas, state, onResidencyStatusChange, covering1, coveringOfLastPlan };
+  }
+
+  // History: red before this fix, observed at 48bd4cd397872fa0eff67bbeba9fc775df8a0a4d by the seam piece (it then carried `{ fails: true }`); the mark is removed here.
+  // RECORDED MUTATION M1: delete the re-plan of `handleViewportChange`'s E-1 block (the second `manager.onCameraChange` and its counting), keeping the clearing event.
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the new view's own tiles are issued after the pan: expected +0 to be 3 // Object.is equality. Reverted after observing.
+  // RECORDED MUTATION F-1 CONTROL: move that re-plan above `manager.setOverBudget(!fits, ...)`, so it runs under the flag with no headroom.
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the new view's own tiles are issued after the pan: expected +0 to be 3 // Object.is equality. Reverted after observing.
+  // RECORDED MUTATION M3: delete the send of `candidate-fill-progress` in that block.
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the paused sentence is cleared at the pan: expected [] to deeply equal [ { kind: 'candidate-fill-progress' } ]. Reverted after observing.
+  it("E-1: after a paused over-budget view, a pan whose new view fits issues that view's own tiles with no further camera change", async () => {
     vi.useFakeTimers();
     try {
-      const completeTileKeys = new Set<string>();
-      let residentVertices = Math.ceil(MAX_RESIDENT_VERTICES * 0.95); // above the 0.9 margin: no headroom
-      let panned = false;
-      const canvas = fakeCanvas({
-        pushTileBatch: vi.fn(() => ANCHOR_BATCH),
-        getResidentCounts: vi.fn(() => ({ totalResidentVertices: residentVertices, totalResidentFeatures: 7 })),
-        // The real canvas frees space inside this call, after `onCameraChange` ran: so it falls here, on the pan only.
-        applyTileViewportContext: vi.fn(() => {
-          if (panned) residentVertices = 0;
-          return true;
-        }),
-        isTileResidentInCandidateSet: vi.fn((tileKey: string) => completeTileKeys.has(tileKey)),
-        isTileCompleteInCandidateSet: vi.fn((tileKey: string) => completeTileKeys.has(tileKey)),
-        markTileComplete: vi.fn((tileKey: string) => completeTileKeys.add(tileKey)),
-        markTilePartial: vi.fn((tileKey: string) => completeTileKeys.delete(tileKey)),
-      });
-      const coveringOfLastPlan = () => (canvas.applyTileViewportContext as ReturnType<typeof vi.fn>).mock.calls.at(-1)![0] as string[];
-      const onResidencyStatusChange = vi.fn();
-      const session = startCandidateArmSession({ dataset: "ds_x", crsUnit: "metre", canvas, onResidencyStatusChange, columns: null });
-      await session.reissueUnrestricted(null, null);
-      lastSink().onBatch(new Uint8Array([1]), true);
-      completeUntiledLook();
-
-      // VIEW_1: tiles A, B, C are issued, D is queued.
-      viewportQueryMock.mockReset();
-      viewportQueryMock.mockResolvedValueOnce({ stream: "sh_a" }).mockResolvedValueOnce({ stream: "sh_b" }).mockResolvedValueOnce({ stream: "sh_c" });
-      session.onViewportChanged(VIEW_1);
-      await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
-      const covering1 = coveringOfLastPlan();
-      expect(covering1, "VIEW_1 covers four tiles").toHaveLength(4);
-
-      // A's batch trips the budget and A self-cancels; B and C each deliver a batch and complete.
-      (canvas.pushTileBatch as ReturnType<typeof vi.fn>).mockReturnValueOnce({ ...ANCHOR_BATCH, overBudget: true });
-      sinkForHandle("sh_a").onBatch(new Uint8Array([2]), true);
-      for (const handle of ["sh_b", "sh_c"]) {
-        sinkForHandle(handle).onBatch(new Uint8Array([3]), true);
-        sinkForHandle(handle).onTerminal({ kind: "Completed", detail: "" });
-      }
+      const { session, state, onResidencyStatusChange, covering1, coveringOfLastPlan } = await reachPausedView(true);
       expect(session.manager.overBudget, "the paused view holds the over-budget flag").toBe(true);
       expect(session.manager.queuedCount, "tile D waits in the queue").toBe(1);
       expect(session.manager.inFlightCount, "no stream is in flight").toBe(0);
@@ -4156,14 +4281,47 @@ describe("E-1: a pan after a paused over-budget view", () => {
       });
 
       // The pan: one camera change through the session's debounce, none after it.
-      panned = true;
+      const statusCallsBeforePan = onResidencyStatusChange.mock.calls.length;
       viewportQueryMock.mockReset().mockImplementation(() => new Promise(() => {}));
       session.onViewportChanged(PANNED_VIEW);
       await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
 
       const covering2 = coveringOfLastPlan();
       expect(covering2.some((tileKey) => covering1.includes(tileKey)), "the new view shares no tile with VIEW_1").toBe(false);
+      expect(state.evictedAtPlan, "the real eviction frees nothing at the pan").toBe(0);
+      expect(state.residentVertices, "no headroom after the canvas context").toBeGreaterThanOrEqual(MAX_RESIDENT_VERTICES * 0.9);
       expect(session.manager.overBudget, "the new view fits").toBe(false);
+      expect(viewportQueryMock.mock.calls.length, "the new view's own tiles are issued after the pan").toBe(MAX_IN_FLIGHT_TILE_STREAMS);
+      expect(session.manager.trackedTileCount, "every tile of the new view is tracked").toBe(covering2.length);
+      expect(
+        onResidencyStatusChange.mock.calls.slice(statusCallsBeforePan).map((c) => c[0]),
+        "the paused sentence is cleared at the pan"
+      ).toEqual([{ kind: "candidate-fill-progress" }]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // RECORDED MUTATION M1: delete the re-plan of `handleViewportChange`'s E-1 block (the second `manager.onCameraChange` and its counting), keeping the clearing event.
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the new view's own tiles are issued after the pan: expected +0 to be 3 // Object.is equality. Reverted after observing.
+  // RECORDED MUTATION F-1 CONTROL: move that re-plan above `manager.setOverBudget(!fits, ...)`, so it runs under the flag with no headroom.
+  // OBSERVED AT 9102b7f36439416f2eea5cc0977f126042195bfc: AssertionError: the new view's own tiles are issued after the pan: expected +0 to be 3 // Object.is equality. Reverted after observing.
+  it("E-1, F7: a pan that cancels an in-flight tile holding no vertices issues the new view's own tiles with no further camera change", async () => {
+    vi.useFakeTimers();
+    try {
+      const { session, canvas, state, covering1, coveringOfLastPlan } = await reachPausedView(false);
+      expect(session.manager.overBudget, "the paused view holds the over-budget flag").toBe(true);
+      expect(session.manager.inFlightCount, "B is still in flight").toBe(1);
+
+      viewportQueryMock.mockReset().mockImplementation(() => new Promise(() => {}));
+      session.onViewportChanged(PANNED_VIEW);
+      await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
+
+      const covering2 = coveringOfLastPlan();
+      expect(canvas.clearTile, "the pan clears B, which held nothing").toHaveBeenCalledTimes(1);
+      expect(covering2.some((tileKey) => covering1.includes(tileKey)), "the new view shares no tile with VIEW_1").toBe(false);
+      expect(session.manager.overBudget, "the new view fits").toBe(false);
+      expect(state.evictedAtPlan, "the real eviction frees nothing at the pan").toBe(0);
       expect(viewportQueryMock.mock.calls.length, "the new view's own tiles are issued after the pan").toBe(MAX_IN_FLIGHT_TILE_STREAMS);
       expect(session.manager.trackedTileCount, "every tile of the new view is tracked").toBe(covering2.length);
     } finally {
