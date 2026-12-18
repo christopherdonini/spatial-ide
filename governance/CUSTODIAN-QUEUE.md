@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6ec7a25a4c5c845a00481527874475b6782a9680f4aadd2d5e4547d847c9bcab`) at `2026-12-18T11:30:21.810Z`.
+Generated from `PLAN.yaml` (sha256 `6dbefde583083b5b52631f9b79ea3277dde3596605026be49dec07651f2a9b84`) at `2026-12-18T12:04:48.426Z`.
 
 ## 1. Next
 
@@ -180,7 +180,6 @@ Generated from `PLAN.yaml` (sha256 `6ec7a25a4c5c845a00481527874475b6782a9680f4aa
 - **limit-file-a-188-kb-file-that-unpacks-to-4-gb** — A file for limits: a 188 KB file that unpacks to 4 GB; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **limit-file-a-100-gb-sparse-file** — A file for limits: a 100 GB sparse file; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **limit-file-bad-geometry-bytes-in-the-last-row-of-100000** — A file for limits: bad geometry bytes in the last row of 100,000, which DuckDB refuses and pyarrow reads; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
-- **kernel-approval-module-doc-quotations-of-docs-09-and-the-third-producer** — Lead, S3, words only: the kernel approval module doc, its two shortened quotations of docs/09, its section on producers naming two of three, and its link to a private item (ADV-2026-12-16-40) (phase `prototype`) — never queued until placed
 - **kernel-approval-module-source-comment-for-the-debug-only-case** — Lead, S3, words only: a plain source comment in the kernel approval module recording the debug-only case beside the sentence of change 4, as the rule of AUTONOMY section 31 asks (ADV-2026-12-18-24) (phase `prototype`) — never queued until placed
 - **kernel-module-docs-other-altered-quotations-of-docs-09** — Proposed, lead, S3, words only, no slot: three other kernel module docs (permission/mod.rs, publish/mod.rs, publish/error.rs) quote docs/09 altered as the approval module doc did; read by the architect after that piece merges (ADV-2026-12-16-49 item 6) (phase `prototype`) — never queued until placed
 - **project-session-no-way-to-try-again-after-a-first-look-failed-before-any-batch** — S3: after a first look that failed before any batch, a session opened from a project has no way on screen to try again that keeps the project (ADV-2026-12-06-17 item 3, kept by ADV-2026-12-06-19 item 4; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
