@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-18T22:30:04.709Z",
-  "plan_hash": "cd9f672b634e3c432ccd096c79faeaa4e3f0fd76ac647cac240a6625c79aa08f",
+  "generated_at": "2026-12-18T22:48:32.523Z",
+  "plan_hash": "a5c06f02facb46c6518a4533dad6417bc631497e71e53041538ffb8e87fc5d4f",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -809,7 +809,7 @@
         "opened": "2026-12-18",
         "done": null
       },
-      "summary": "FORM 2026-12-18, ledger 1218zzh: the five-line form committed before any change, governance/forms/root/V0-2-KNOWN-LIMITATIONS-ITEM-104-WIDE-DECIMAL-PREREGISTRATION.md; the worker by script from the fence, then the reviewer alone. Proposed by ADV-2026-12-18-49 items 2 to 5 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-49-the-humans-approval-of-adv-2026-12-18-44-placed-item-104-on-release-v0-2-and-main-two-docs-pieces.md), placing the human's approval of ADV-2026-12-18-44 (state/directives/2026-12-18-the-humans-message-adv-2026-12-18-44-approved-v0-2-ships-holding-the-wide-decimal-fault-and-says-so.md): a docs-only piece of its own, cut from the branch's tip, changing KNOWN-LIMITATIONS.md alone by the six lines of that ruling's fence, entered by a script from the fence, after the comment line that ends item 85's paragraph In v0.2.0; nothing merged from main into its pull request. Five-line form, the reviewer alone, who reads the bytes against the ruling and each clause of the item against the two runs' reports or the branch's code, and gives the posture sentences. It merges before the version piece, which stays last.",
+      "summary": "GATE 2026-12-18, ledger 1218zzj: the worker's commit 3cee32fc439cf6556a523cf1b2b7e692b509ba85 by script from the fence (state/consults/gates/2026-12-18-known-limitations-item-104-wide-decimal-on-release-v0-2-build-worker-report.md); the reviewer's gate PASS WITH NOTES, every clause of item 104 holding on the release branch, two notes for the advisor's information (state/consults/gates/2026-12-18-known-limitations-item-104-wide-decimal-on-release-v0-2-build-reviewer.md); pull request 453 against release/v0.2, the merge the advisor's. FORM 2026-12-18, ledger 1218zzh: the five-line form committed before any change, governance/forms/root/V0-2-KNOWN-LIMITATIONS-ITEM-104-WIDE-DECIMAL-PREREGISTRATION.md; the worker by script from the fence, then the reviewer alone. Proposed by ADV-2026-12-18-49 items 2 to 5 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-49-the-humans-approval-of-adv-2026-12-18-44-placed-item-104-on-release-v0-2-and-main-two-docs-pieces.md), placing the human's approval of ADV-2026-12-18-44 (state/directives/2026-12-18-the-humans-message-adv-2026-12-18-44-approved-v0-2-ships-holding-the-wide-decimal-fault-and-says-so.md): a docs-only piece of its own, cut from the branch's tip, changing KNOWN-LIMITATIONS.md alone by the six lines of that ruling's fence, entered by a script from the fence, after the comment line that ends item 85's paragraph In v0.2.0; nothing merged from main into its pull request. Five-line form, the reviewer alone, who reads the bytes against the ruling and each clause of the item against the two runs' reports or the branch's code, and gives the posture sentences. It merges before the version piece, which stays last.",
       "evidence_label": "branch `cut/known-limitations-item-104-wide-decimal-on-release-v0-2`"
     },
     {
