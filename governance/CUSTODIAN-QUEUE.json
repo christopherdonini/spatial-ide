@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-18T04:40:30.383Z",
-  "plan_hash": "e207a84c37e7a4604aa8ffe019a634c2b687a859414e2d769410c34f1de9bb9c",
+  "generated_at": "2026-12-18T04:59:48.631Z",
+  "plan_hash": "50430444d5dfa6be6559b3cff8329ab186597e119e08b0df9d2f3b80c6e53870",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -3136,7 +3136,7 @@
       "phase": "prototype",
       "status": "proposed",
       "order": null,
-      "budget_minutes": 0,
+      "budget_minutes": 60,
       "needs_human": {
         "kind": "none",
         "minutes": 0
@@ -3146,7 +3146,7 @@
         "opened": "2026-12-16",
         "done": null
       },
-      "summary": "RULED 2026-12-16, ledger 1216zr: ADV-2026-12-16-49 (state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-49-kernel-doc-words-four-changes-taken-a-fifth-the-piece-when-free-of-s2-a-lead-node-for-three-other-module-docs.md): the four changes taken as drafted; a fifth, the advisor's, names the trait's two methods; the five-line form and both build gates, the piece placed only when no S2 work can use the place; two further leads stay in this record, S3, no slot; three matters on the shell's route go to the human in the advisor's note, nobody drafts for them; the lead node kernel-module-docs-other-altered-quotations-of-docs-09 opened for the three other module docs (item 6). DRAFTED 2026-12-16, ledger 1216zp: the architect's words draft filed as it arrived (state/drafts/2026-12-16-kernel-approval-module-doc-quotations-of-docs-09-and-the-third-producer-words-architect.md): four changes to the module doc, both quotations made equal to their source, three producers named, the link to a private item replaced; five other leads; to the advisor under ADV-2026-12-16-40. PROPOSED 2026-12-16, ledger 1216zl: ADV-2026-12-16-40 (state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-40-kernel-approval-doc-three-leads-one-s3-words-only-node-the-architect-drafts-the-words.md): three leads from the kernel doc piece's two build gates, outside its diff and there before it, taken as one S3 node, words only: comment lines of kernel/src/permission/approval.rs, each changed sentence checked clause by clause against the code and against docs/09 as it stands; a quotation made equal to its source or marked as cut; nothing in docs/09 changes. The architect drafts the words by reading when a pass is free; they go to the advisor before the five-line form, which takes both build gates with the three posture sentences. It displaces nothing and takes a place only when no S2 work can use it. A disagreement in substance between the doc and docs/09 is the human's and goes to the advisor as such."
+      "summary": "FORM 2026-12-18, ledger 1218u: the five-line form committed (governance/forms/kernel/KERNEL-APPROVAL-MODULE-DOC-QUOTATIONS-OF-DOCS-09-AND-THE-THIRD-PRODUCER-PREREGISTRATION.md), its texts byte-copied by script from the architect's draft and ADV-2026-12-16-49 item 2; budget for the worker's commit; placed now, no S2 work able to use the place (the twins wait on the advisor). Next: the worker, then both build gates. RULED 2026-12-16, ledger 1216zr: ADV-2026-12-16-49 (state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-49-kernel-doc-words-four-changes-taken-a-fifth-the-piece-when-free-of-s2-a-lead-node-for-three-other-module-docs.md): the four changes taken as drafted; a fifth, the advisor's, names the trait's two methods; the five-line form and both build gates, the piece placed only when no S2 work can use the place; two further leads stay in this record, S3, no slot; three matters on the shell's route go to the human in the advisor's note, nobody drafts for them; the lead node kernel-module-docs-other-altered-quotations-of-docs-09 opened for the three other module docs (item 6). DRAFTED 2026-12-16, ledger 1216zp: the architect's words draft filed as it arrived (state/drafts/2026-12-16-kernel-approval-module-doc-quotations-of-docs-09-and-the-third-producer-words-architect.md): four changes to the module doc, both quotations made equal to their source, three producers named, the link to a private item replaced; five other leads; to the advisor under ADV-2026-12-16-40. PROPOSED 2026-12-16, ledger 1216zl: ADV-2026-12-16-40 (state/directives/2026-12-16-advisor-ruling-adv-2026-12-16-40-kernel-approval-doc-three-leads-one-s3-words-only-node-the-architect-drafts-the-words.md): three leads from the kernel doc piece's two build gates, outside its diff and there before it, taken as one S3 node, words only: comment lines of kernel/src/permission/approval.rs, each changed sentence checked clause by clause against the code and against docs/09 as it stands; a quotation made equal to its source or marked as cut; nothing in docs/09 changes. The architect drafts the words by reading when a pass is free; they go to the advisor before the five-line form, which takes both build gates with the three posture sentences. It displaces nothing and takes a place only when no S2 work can use it. A disagreement in substance between the doc and docs/09 is the human's and goes to the advisor as such."
     },
     {
       "id": "kernel-module-docs-other-altered-quotations-of-docs-09",
