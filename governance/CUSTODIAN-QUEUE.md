@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `7d60ccd11a3ee460faaeaca11ffa8bc6e1448dd7a10264be1e890d45b2a06f2d`) at `2026-12-18T14:26:06.427Z`.
+Generated from `PLAN.yaml` (sha256 `d4e46d0173c0db531284acff1e99b9b5983169c1f367c30261a16d28be12ab45`) at `2026-12-18T14:56:27.928Z`.
 
 ## 1. Next
 
@@ -214,7 +214,6 @@ Generated from `PLAN.yaml` (sha256 `7d60ccd11a3ee460faaeaca11ffa8bc6e1448dd7a102
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
-- **readme-the-refined-front-page** — Docs on main: README.md becomes the refined front page in the advisor's words (ADV-2026-12-18-15), with a reading of QUICKSTART.md and CONTRIBUTING.md for stale sentences; behind the three twins; nothing of it goes to release/v0.2 (phase `prototype`) — never queued until placed
 - **quickstart-on-main-two-places-untrue-of-v0-1-0** — Docs on main: QUICKSTART.md's two places untrue of v0.1.0 as released, reopening and publishing with a filter, replaced by the advisor's words (ADV-2026-12-18-26 items 2 and 3); behind the v0.2 work; nothing to release/v0.2 (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 

@@ -40,3 +40,7 @@ The facts below were computed by the custodian's script at 3a41f4e3c49b03d19f18a
 - **May claim:** that main's README is the page of ADV-2026-12-18-15, in the advisor's words, and that it holds no claim the page before it did not hold.
 - **May not claim:** that v0.2.0 is released or has a date; anything of what `release/v0.2`'s own README says; any duration, rate or performance.
 - **The merge** is the advisor's, after the gate, the pull request's CI and the advisor's merge check. The merge request carries the pull request's CI by run id and conclusion, the commit of main the branch was cut from, and the reviewer's gate by its path and gate-log row.
+
+## Amendment 1 (closing records, 2026-12-18, ledger 1218zu)
+
+The head merged as PR 451 (merge commit 4230420c23e5505ced3dbf30ef625620372a5199, head 4060e26b39b7727aff291e7286c401b5a25bd162) has 2 commits and, by `git diff --numstat` from the base, 117 lines added and 97 removed in `README.md`, not the one commit and the budget of 116 and 97 above. The second commit was ordered by ADV-2026-12-18-27 item 3, at the count of ADV-2026-12-18-29, after this form was committed. Recorded and taken by the merge check `state/consults/merge-checks/PR-451-4060e26b39b7.md` (4172 B, sha256 e62d866e70930757f860c8b6441a6c7acedeb24b5bf1c55a0902ecf9fc78a676), item 5.
