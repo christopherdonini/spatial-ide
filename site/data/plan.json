@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T23:46:32.076Z",
-  "plan_hash": "78726d3254c60c40bd94365f74ece1c731b0fdf819570b676e348cf25b7d47ed",
+  "generated_at": "2026-12-18T00:01:27.282Z",
+  "plan_hash": "22b9ffbed9fc9a0f3626e68eed476af6dbec0b9fe985a304ee13ddcec03c07bf",
   "priorities_approved": true,
   "lanes": [
     {
@@ -17119,7 +17119,7 @@
         "opened": "2026-12-17",
         "done": null
       },
-      "summary": "PROPOSED 2026-12-17, ledger 1217z: added under ADV-2026-12-17-32 (state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-32-the-two-twin-drafts-ruled-wording-5-first-the-shell-wordings-second-one-twin-for-the-block-v-marks.md): the human approved these strings for v0.2 (ADV-2026-12-06-14 items 4 and 7); on main they were PRs 395 and 399; the branch's three files still hold the marks. One twin, the five-line form, the reviewer alone, third on the branch after wording 5 and the ten shell wordings. The release node waits for it."
+      "summary": "DRAFT FILED 2026-12-18, ledger 1218d: the architect's draft on release/v0.2 at bb02c039 (state/drafts/2026-12-18-strings-block-v-the-twenty-marks-twin-on-release-v0-2-architect-draft.md): the twenty strings stand on the branch as main had them before PRs 395 and 399, none with other words; the words test of PR 399 does not typecheck on the branch as main has it, so the draft writes it against the branch's interface (open point 2); the header sentence of FeatureTab.tsx has two clauses the architect cannot settle from code (open point 1); five open points. It goes to the advisor once before any form. Next: the advisor's word, the five-line form, a worker, the reviewer alone. PROPOSED 2026-12-17, ledger 1217z: added under ADV-2026-12-17-32 (state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-32-the-two-twin-drafts-ruled-wording-5-first-the-shell-wordings-second-one-twin-for-the-block-v-marks.md): the human approved these strings for v0.2 (ADV-2026-12-06-14 items 4 and 7); on main they were PRs 395 and 399; the branch's three files still hold the marks. One twin, the five-line form, the reviewer alone, third on the branch after wording 5 and the ten shell wordings. The release node waits for it."
     },
     {
       "id": "sitting-result-logs-second-piece-on-release-v0-2",
