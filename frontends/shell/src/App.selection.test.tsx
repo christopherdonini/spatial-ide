@@ -935,6 +935,8 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     const before = mark();
     await startOpen("C:/data/b.parquet");
     expect(q(ASK), "the ask shows while the export runs").not.toBeNull();
+    // RECORDED MUTATION (M-N2): restore the N2 Old in the `<p className="open-during-export-text">` of OpenDuringExportAsk.tsx. Expected failure: this test, at "the ask's line is the sitting script's words".
+    expect(shown(".open-during-export-text"), "the ask's line is the sitting script's words").toBe("An export of the open dataset was running when this open was asked for. Keep exporting, and the new dataset is not opened. Cancel the export and go on, and an export still running is asked to stop and the new dataset is opened if its open is admitted; the dataset it replaces is closed once the export has ended.");
     expect(opens(), "nothing is opened before a choice").toBe(1);
 
     click(q(".open-during-export-keep"));
