@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d0a4ff8a44f1b8a5019a5abbb99f981d50b2741a9e3d7ec35206cbed11c094db`) at `2026-12-18T21:44:36.982Z`.
+Generated from `PLAN.yaml` (sha256 `5a9c1a67d12b72123e0de4b7bf20ce9acdc3ca10b880e0d70d7224531ae4c776`) at `2026-12-18T22:13:27.163Z`.
 
 ## 1. Next
 
@@ -55,6 +55,8 @@ Generated from `PLAN.yaml` (sha256 `d0a4ff8a44f1b8a5019a5abbb99f981d50b2741a9e3d
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
+- **known-limitations-item-104-wide-decimal-on-release-v0-2** — Docs on release/v0.2: KNOWN-LIMITATIONS item 104, a decimal column above precision 38 read as a 64-bit float with no refusal, in the words of ADV-2026-12-18-49; five-line form, the reviewer alone; merged before the version piece — evidence: branch `cut/known-limitations-item-104-wide-decimal-on-release-v0-2`
+- **known-limitations-items-104-and-105-on-main** — Docs on main: KNOWN-LIMITATIONS items 104 and 105 in one piece, the wide decimal and a greater-than filter keeping NaN rows, in the words of ADV-2026-12-18-49 and -48; five-line form, the reviewer alone; nothing to release/v0.2 — evidence: branch `cut/known-limitations-items-104-and-105-on-main`
 
 ## 6. Proposed / unscheduled
 
@@ -223,8 +225,7 @@ Generated from `PLAN.yaml` (sha256 `d0a4ff8a44f1b8a5019a5abbb99f981d50b2741a9e3d
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
 - **light-lane-standing-form-draft-architect** — Draft: the light lane standing form, by the architect, carrying ADV-2026-12-18-47 items 2 and 3; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
-- **known-limitations-item-104-wide-decimal-on-release-v0-2** — Docs on release/v0.2: KNOWN-LIMITATIONS item 104, a decimal column above precision 38 read as a 64-bit float with no refusal, in the words of ADV-2026-12-18-49; five-line form, the reviewer alone; merged before the version piece (phase `prototype`) — never queued until placed
-- **known-limitations-items-104-and-105-on-main** — Docs on main: KNOWN-LIMITATIONS items 104 and 105 in one piece, the wide decimal and a greater-than filter keeping NaN rows, in the words of ADV-2026-12-18-49 and -48; five-line form, the reviewer alone; nothing to release/v0.2 (phase `prototype`) — never queued until placed
+- **the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag** — S3, after the tag: the mark lifted from the six messages whose words the human kept, a change of text alone in several places with its own tests (ADV-2026-12-18-52 item 5) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
