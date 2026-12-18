@@ -103,3 +103,22 @@ Drafted by the architect at release/v0.2 bb02c039 (`state/drafts/2026-12-18-stri
 ## Amendments
 
 (Opens empty.)
+
+### Amendment 1 — 2026-12-18 — class 3, words only, before any commit: ADV-2026-12-18-05 and -06 (the custodian's words, not the human's; the rulings are filed at `state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-05-the-block-v-twin-step-4-declares-72-the-whole-slot-list-the-opening-line-a-dated-line-the-worker-resumes.md` and `state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-06-the-block-v-twin-first-commits-opening-line-predicted-and-not-yet-observed-replaced-whole-in-the-second.md`)
+
+1. **Step 4's declaration for the words test** (item 1). The byte check's step 4 declares 72 added lines and none removed for `frontends/shell/src/layout/StudioLayout.words.test.tsx`, in place of 73/0. The worker's stop report stays as filed; the custodian's count beside it is on the ledger (1218i).
+2. **The first declared difference** (item 2). In place of the words "the branch's three attention slots" of ADV-2026-12-18-03 item 2, and of item 1 of this form's section "As ruled by ADV-2026-12-18-03": the test's slot list is the branch's whole slot list, as the branch's own `frontends/shell/src/layout/StudioLayout.test.tsx` has it, in that file's order. Of main's entries, `activity.problems`, `activity.jobs`, `attention.top` and `status.scale` are out, and `attention.sessionEnded`, `attention.canvasRefusal` and `attention.viewportRefusal` are in. The reviewer checks the twin's list against that file's, entry by entry, and says in so many words that the test differs from main's in the three declared ways and no other.
+3. **The line that opens the dated lines counts among them; there are eight** (-05 item 3; -06). Main's line names main's base commit and is untrue on the branch. In the twin's first commit it reads as below (the advisor's words, byte-copied from the fence of ADV-2026-12-18-06 item 1, which replaces -05's sentence on the first commit):
+
+```
+// Each line below is predicted at this commit and not yet observed; the twin's second commit records what was observed, and at which commit.
+```
+
+   In the twin's second commit that line is replaced whole by the line below, its two slots filled: the date taken from the clock at the observations and the first commit's id in full (the advisor's words, byte-copied from the fence of ADV-2026-12-18-05 item 3):
+
+```
+// Each dated line below was observed <YYYY-MM-DD> at the twin's first commit <40-hex id> on the line of release/v0.2 (this second commit records them).
+```
+
+   The byte check counts eight dated lines. The count of added lines stays 72.
+4. **The same worker resumes from step 4** on the tree as built, once this amendment is on main (item 4). The ceiling of 140 stands; the change is at 134.
