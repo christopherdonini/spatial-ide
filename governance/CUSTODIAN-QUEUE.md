@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `5a9c1a67d12b72123e0de4b7bf20ce9acdc3ca10b880e0d70d7224531ae4c776`) at `2026-12-18T22:13:27.163Z`.
+Generated from `PLAN.yaml` (sha256 `cd9f672b634e3c432ccd096c79faeaa4e3f0fd76ac647cac240a6625c79aa08f`) at `2026-12-18T22:30:04.709Z`.
 
 ## 1. Next
 
@@ -226,6 +226,7 @@ Generated from `PLAN.yaml` (sha256 `5a9c1a67d12b72123e0de4b7bf20ce9acdc3ca10b880
 - **light-lane-standing-form-draft-architect** — Draft: the light lane standing form, by the architect, carrying ADV-2026-12-18-47 items 2 and 3; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag** — S3, after the tag: the mark lifted from the six messages whose words the human kept, a change of text alone in several places with its own tests (ADV-2026-12-18-52 item 5) (phase `prototype`) — never queued until placed
+- **finding-wide-decimal-probe-read-back-looped-on-a-decimal-of-precision-80** — Finding under the human's rule of 2026-11-22 item 1: the wide-decimal probe's read-back looped on a BYTE_ARRAY decimal of precision 80; cause named; closes when the second start's report shows the read-back ending at its first error (ADV-2026-12-18-53 item 4) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
