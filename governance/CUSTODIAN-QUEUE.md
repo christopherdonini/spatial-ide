@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f9755021220bdb1b12860062ef6f51940fa13e7d193df2d4fb9d3e493e01efe5`) at `2026-12-18T02:41:03.651Z`.
+Generated from `PLAN.yaml` (sha256 `c35c83ee35c95c9cc90db0dc2ea75905d6d8b2de6e2a215350f43567b793ddfe`) at `2026-12-18T02:57:46.898Z`.
 
 ## 1. Next
 
@@ -165,7 +165,6 @@ Generated from `PLAN.yaml` (sha256 `f9755021220bdb1b12860062ef6f51940fa13e7d193d
 - **open-during-export-ask-again-for-an-export-already-asked-to-stop** — The ask while an export runs comes up again for an export already asked to stop, of a dataset no longer on the map (ADV-2026-12-15-08 item 7) (phase `prototype`) — never queued until placed
 - **strings-3-and-19-on-main** — Strings piece for strings 3 and 19: the words of the approved drafts ADV-2026-12-14-02 and ADV-2026-12-14-07, one piece on main with the form and gates G-AD had (ADV-2026-12-15-10 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
-- **strings-g-ac10-wire-refusals-13-to-20** — Strings piece G-AC10, the wire part: AC10's wordings 13 to 20, the refusal messages and their wire fixtures (ADV-2026-12-15-07) (phase `prototype`) — never queued until placed
 - **identity-scan-execute-window-cancel-test-failed-on-windows** — Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1) (phase `prototype`) — never queued until placed
 - **session-end-drop-path-event-timeout-on-macos** — Investigation: the kernel test an_end_on_the_drop_path_emits_once (kernel/tests/session_end_event.rs) failed at its expect on the drop path's event, with the message one event, via the drop path: Timeout, in cargo test --workspace on macos-latest at e0a0a98a, run 49472332896 (the human's message of 2026-11-22, item 1) (phase `prototype`) — never queued until placed
 - **e2e-launched-app-audit-log-under-the-fresh-store** — The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1) (phase `prototype`) — never queued until placed
