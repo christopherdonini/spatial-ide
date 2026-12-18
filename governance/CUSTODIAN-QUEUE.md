@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `c228a4c23f1e0aba3ae48398c64902471f69271b7a52a056b64377581cd207ca`) at `2026-12-18T11:09:02.957Z`.
+Generated from `PLAN.yaml` (sha256 `6ec7a25a4c5c845a00481527874475b6782a9680f4aadd2d5e4547d847c9bcab`) at `2026-12-18T11:30:21.810Z`.
 
 ## 1. Next
 
@@ -116,7 +116,6 @@ Generated from `PLAN.yaml` (sha256 `c228a4c23f1e0aba3ae48398c64902471f69271b7a52
 - **engine-column-name-case-siblings** — Column names that differ only by letter case beyond the covering: the geometry column matched by byte equality while DuckDB binds identifiers case-insensitively, and the identity, projected and filter columns (phase `prototype`) — never queued until placed
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
 - **v0-2-merged-into-main-after-the-tag** — release/v0.2 merged into main once, after the human's tag, and nothing from main into the branch before it; its record lists what the advisor rules at it: the conflicts in KNOWN-LIMITATIONS.md, main's paragraphs under items 97 and 98, row N9's words, and main's README section (phase `prototype`) — never queued until placed
-- **strings-g-ac10-wire-refusals-twin-on-release-v0-2** — AC10's kernel refusals 13 to 20, twin against release/v0.2: what the kernel sends and the app shows on that branch (ADV-2026-12-06-14 item 7) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-shell-wordings-twin-on-release-v0-2** — AC10's shell wordings' twin against release/v0.2: the wordings PR 422 changed on main, as they apply on that branch; wording 5 has its own twin (ADV-2026-12-06-14 item 7) (phase `prototype`) — never queued until placed
 - **docs-only-piece-after-the-sitting-on-release-v0-2** — The docs-only piece that follows the sitting, against release/v0.2: what the rulings in force place in it, in their words (ADV-2026-11-26-21 item 1; ADV-2026-12-16-56 item 3) (phase `prototype`) — never queued until placed
 - **questions-mirror-red-line-dotted-lead** — The round-mirror hook's header misses a red-line item whose marker follows a lead holding a full stop (phase `prototype`) — never queued until placed
@@ -182,6 +181,7 @@ Generated from `PLAN.yaml` (sha256 `c228a4c23f1e0aba3ae48398c64902471f69271b7a52
 - **limit-file-a-100-gb-sparse-file** — A file for limits: a 100 GB sparse file; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **limit-file-bad-geometry-bytes-in-the-last-row-of-100000** — A file for limits: bad geometry bytes in the last row of 100,000, which DuckDB refuses and pyarrow reads; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **kernel-approval-module-doc-quotations-of-docs-09-and-the-third-producer** — Lead, S3, words only: the kernel approval module doc, its two shortened quotations of docs/09, its section on producers naming two of three, and its link to a private item (ADV-2026-12-16-40) (phase `prototype`) — never queued until placed
+- **kernel-approval-module-source-comment-for-the-debug-only-case** — Lead, S3, words only: a plain source comment in the kernel approval module recording the debug-only case beside the sentence of change 4, as the rule of AUTONOMY section 31 asks (ADV-2026-12-18-24) (phase `prototype`) — never queued until placed
 - **kernel-module-docs-other-altered-quotations-of-docs-09** — Proposed, lead, S3, words only, no slot: three other kernel module docs (permission/mod.rs, publish/mod.rs, publish/error.rs) quote docs/09 altered as the approval module doc did; read by the architect after that piece merges (ADV-2026-12-16-49 item 6) (phase `prototype`) — never queued until placed
 - **project-session-no-way-to-try-again-after-a-first-look-failed-before-any-batch** — S3: after a first look that failed before any batch, a session opened from a project has no way on screen to try again that keeps the project (ADV-2026-12-06-17 item 3, kept by ADV-2026-12-06-19 item 4; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **reset-line-newest-action-first** — the Reset line with the newest action first (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed

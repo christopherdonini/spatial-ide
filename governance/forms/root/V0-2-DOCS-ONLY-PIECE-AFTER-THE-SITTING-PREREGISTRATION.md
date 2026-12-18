@@ -74,3 +74,10 @@ Out-of-scope: no code, test, ADR, CRS, persistence, wire, MCP surface or seam; n
 1. **Section 21c** (items 1 and 2). The advisor reads it as this form's Scope line does: the class is ADV-2026-12-17-33 item 4's, and no architect's gate comes before the worker. The form stands as committed.
 2. **The wait** (item 3). The worker waits for the last of the five twins, as ADV-2026-12-17-52 item 7 has it.
 3. **The list's numbers ascend** (item 6). Beside each anchor it asserts, the worker's script also asserts that at the head the numbers of the items of `KNOWN-LIMITATIONS.md`'s list ascend from first to last, and the reviewer's report says the same. If an edit of the map would put items 91 to 98 before an item with a lower number, the worker stops, and the matter goes to the advisor before any commit. The same holds for any item another twin adds to the branch's list.
+
+## Amendment 2 — 2026-12-18 — the custodian's, before the worker, under ADV-2026-12-17-54 item 4 and ADV-2026-12-18-12
+
+*Paraphrase. The rulings: `state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-54-c3s-d-1-words-in-the-pr-body-n2s-item-88-between-87-and-90-op-1-stands-the-wire-form-gate-goes-out.md` and `state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-12-the-documents-stay-as-ruled-item-94-gets-no-sentence-the-docs-only-worker-no-longer-waits-for-the-reading.md`.*
+
+1. **The reading of ADV-2026-12-17-54 item 4 is made and closed.** The evidence-reader read each place on `release/v0.2` where the engine or the kernel makes a text that holds the B1 close placeholder mark. By ADV-2026-12-18-12 items 1 and 7, the documents stay as ruled, item 94 gets no sentence, and the worker waits for the last twin alone. Nothing of the edits above changes.
+2. **The last twin has merged.** Pull request 449, the wire refusals' twin, merged into `release/v0.2` as 7f366ca6c2423c1c96e935acf405cc5b39f17f74. The worker cuts its branch from the tip at that commit, as the Change line has it.
