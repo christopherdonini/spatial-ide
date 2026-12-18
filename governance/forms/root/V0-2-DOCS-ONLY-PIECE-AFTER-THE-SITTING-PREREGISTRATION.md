@@ -89,3 +89,14 @@ Out-of-scope: no code, test, ADR, CRS, persistence, wire, MCP surface or seam; n
 1. **The list's numbers, in place of the first sentence of Amendment 1 item 3** (items 1 to 3). At the branch's tip at the cut, 7f366ca6c2423c1c96e935acf405cc5b39f17f74, `KNOWN-LIMITATIONS.md`'s list holds 74 items in two parts, and its numbers never ascended from first to last. In place of the sentence that begins "Beside each anchor it asserts": beside each anchor it asserts, the worker's script asserts that at the head (i) the items' numbers, in file order, are those of the tip at the cut in the same order, followed by 91 to 98 in number order; and (ii) the numbers before the middle heading ascend among themselves, and the numbers after it ascend among themselves. The reviewer's report says the same two things of the head from its own read. The rest of Amendment 1 item 3 stands; its stop also covers an edit that would move an item already in the list. Row K10's "after item 77" reads as the end of the file, after the last item, now 88.
 2. **The worker's resumption** (item 4). The worker is resumed once, under ADV-2026-12-18-19 item 4, with a new script that differs from the first in two things alone: the assertion above, and its reader of the format string in `row_scope_sentence`, which joins a line ending in a backslash to the next line with that line's leading blanks taken out. What is asserted of the string is unchanged. The worker's report gives the difference whole.
 3. Nothing else of the form changes.
+
+## Amendment 4 — 2026-12-18 — the custodian's, after the gate's FAIL and before the worker's second commit, under ADV-2026-12-18-28 and ADV-2026-12-18-30
+
+*Paraphrase. The rulings: `state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-28-the-docs-only-gate-fail-stands-three-new-items-99-to-101-the-architect-drafts-them.md` and `state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-30-the-words-of-v0-2s-limitation-items-99-to-101-and-a-sentence-under-item-9.md`.*
+
+1. **A second commit.** The piece has a second commit, on top of d6391b005213373f79e663491004fde634a715d9, signed off, changing `KNOWN-LIMITATIONS.md` alone, made by a new script from ADV-2026-12-18-30's fences as filed, nothing typed (its item 8).
+2. **What the file takes.** `KNOWN-LIMITATIONS.md` takes items 99 to 101 and the sentence under item 9, with their comment lines, by ADV-2026-12-18-28 and ADV-2026-12-18-30.
+3. **The budget.** For `KNOWN-LIMITATIONS.md`, over the piece's whole range from the branch's base, the budget becomes at most 100 lines added and 30 removed.
+4. **The number assertions.** ADV-2026-12-18-30 item 7's two assertions replace those of ADV-2026-12-18-25 (Amendment 3 item 1).
+5. **The gate.** The gate's second attempt is as ADV-2026-12-18-28 item 8 has it, at the new head, with ADV-2026-12-18-30 item 5's reading added; the pull request opens after it (ADV-2026-12-18-30 item 10).
+6. Nothing else of the form changes.
