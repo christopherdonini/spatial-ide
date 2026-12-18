@@ -100,3 +100,14 @@ Out-of-scope: no code, test, ADR, CRS, persistence, wire, MCP surface or seam; n
 4. **The number assertions.** ADV-2026-12-18-30 item 7's two assertions replace those of ADV-2026-12-18-25 (Amendment 3 item 1).
 5. **The gate.** The gate's second attempt is as ADV-2026-12-18-28 item 8 has it, at the new head, with ADV-2026-12-18-30 item 5's reading added; the pull request opens after it (ADV-2026-12-18-30 item 10).
 6. Nothing else of the form changes.
+
+## Amendment 5 — 2026-12-18 — the custodian's, before the worker's third commit, under ADV-2026-12-18-31, ADV-2026-12-18-32 and ADV-2026-12-18-33
+
+*Paraphrase. The rulings: `state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-31-four-platform-runs-are-leads-items-102-and-103-drafted-by-the-architect-the-gate-waits-for-them.md`, `state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-32-the-docs-only-gates-byte-check-in-several-whole-files-the-architect-reads-a6f8a7ad.md` and `state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-33-the-words-of-v0-2s-limitation-items-102-and-103-item-31-unchanged-the-workers-third-commit.md`.*
+
+1. **A third commit.** The piece has a third commit, on top of a6f8a7adbe85b07281ec5cf146ae7c13322f8533, signed off, changing `KNOWN-LIMITATIONS.md` alone, made by a new script from ADV-2026-12-18-33's fences as filed, nothing typed, with the assertions of ADV-2026-12-18-30 item 8 read for those fences and for ADV-2026-12-18-33 item 6 (its item 7).
+2. **What the file takes.** `KNOWN-LIMITATIONS.md` takes items 102 and 103, each with its comment line, by ADV-2026-12-18-31 and ADV-2026-12-18-33. Numbers 102 and 103 are v0.2's; main's next free number is 104 (ADV-2026-12-18-31 item 7).
+3. **The budget.** For `KNOWN-LIMITATIONS.md`, over the piece's whole range from the branch's base, the budget becomes at most 110 lines added and 30 removed.
+4. **The number assertions.** ADV-2026-12-18-33 item 6's two assertions replace those of ADV-2026-12-18-30 item 7 (Amendment 4 item 4).
+5. **The gate.** The gate's second attempt is made at the new head, as ADV-2026-12-18-28 item 8, ADV-2026-12-18-30 item 5 and ADV-2026-12-18-32 item 3 have it, with ADV-2026-12-18-33 items 4 and 9 added. The pull request's body also names ADV-2026-12-18-31 and ADV-2026-12-18-33.
+6. Nothing else of the form changes.
