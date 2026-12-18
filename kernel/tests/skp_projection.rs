@@ -713,7 +713,7 @@ fn every_projection_refusal_matches_its_committed_error_fixture_shape() {
 /// G-AC10 wire form, §3.2: for each of the eight committed `v0-error-projection_*.json` fixtures,
 /// the kernel's live refusal for an equivalent case equals the fixture whole — `code`, `message`
 /// and every key and value of `fields` — and its `message` equals the human's wording for that
-/// case, written out here (X9, above, compares the key sets only). The `column_unknown` case
+/// case, written out here (X9, above, compares the code and the key set of `fields` only). The `column_unknown` case
 /// queries a dataset whose schema is the fixture's own `id, geometry, area, zone`.
 #[test]
 fn every_live_projection_refusal_equals_its_committed_error_fixture() {
