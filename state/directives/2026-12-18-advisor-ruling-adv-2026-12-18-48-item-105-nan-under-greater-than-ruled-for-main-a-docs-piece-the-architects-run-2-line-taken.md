@@ -1,0 +1,27 @@
+Advisor's ruling under the delegation of 2026-11-13.
+
+The words of limitation item 105 on main, a "greater than" filter on a float column keeps its NaN rows; the architect's line on the second wide-decimal run taken.
+
+Read by me: the architect's consult of 2026-12-18 on the second run and item 105, as filed on main at d88b47cf, whole; main's KNOWN-LIMITATIONS at that commit, its headings, item 85's form and its last item; by search at the v0.1.0 tag, at the tip of `release/v0.2` and on main, the symbols the item's comment names; how the shell's value reader shows a 64-bit float. Not read: the run's log; the code of the filter path at the v0.1.0 tag beyond that search.
+
+1. **The architect's one line on the second run is taken.** The engine built from the v0.1.0 tag reads the polygon files as the branch does, and no other conclusion of the assessment moves. Its clause on v0.1.0 for item 104, and where item 104 sits in the list, I rule with item 104's words, after the human's answer.
+
+2. **Item 105, for main's KNOWN-LIMITATIONS.** The architect's draft is taken with two changes of mine: one sentence added at the end of the paragraph, "v0.1.0 has not been checked.", and the comment's placeholder replaced by this ruling's id. The item's three lines, to be entered byte for byte:
+
+````text
+105. **A filter with "greater than" on a column of 64-bit floating-point numbers keeps the rows whose value is NaN.**
+    A column of 64-bit floating-point numbers can hold NaN, a value that is not a number, which the Feature tab and the Table show as `NaN`. A filter such as `f > 0` on such a column is accepted, and it keeps every row whose value is NaN as well as the rows whose value is greater than 0, although by the usual rule for floating-point numbers NaN is not greater than any number. Wherever that filter is used, those rows are kept with the others, so your result holds rows the filter's words leave out. Seen in a run of the engine built from `release/v0.2`, on a file written for the check: `f > 0` kept the rows holding 1, 3 and NaN, and left out the rows holding -2 and an empty value. The app was not run on such a file. v0.1.0 has not been checked.
+    <!-- The architect's draft of 2026-12-18 under ADV-2026-12-18-37 item 6 (state/consults/2026-12-18-wide-decimal-run-2-one-line-and-item-105-draft-architect.md, on main), not the human's words; ruled in ADV-2026-12-18-48, which adds the last sentence. Where main's code does each clause at 665a7b5d5392c54f402e4fb83d1bb4505edbde52, by symbol: admit_attribute_type in engine/src/attributes.rs admits Float64, reached from namespace_admit through filterable_column_type and filter_surrogate in engine/src/predicate.rs (duckdb_type_name: Float64 is DOUBLE); walk_expr's COMPARISON arm in the same file admits every COMPARE_* type alike, and comparison_construct_name maps COMPARE_GREATERTHAN to ">"; Dataset::build_sql in engine/src/stream.rs puts the admitted filter's sql_text into the WHERE clause unchanged, for stream_with_cancel, stream_projected_with_cancel and stream_for_publish alike (each through stream_inner), so DuckDB decides which rows pass; displayValue's float64 arm in frontends/shell/src/attributes/values.ts, called in frontends/shell/src/feature/FeatureTab.tsx and frontends/shell/src/table/TableTab.tsx, shows String(value.number). Evidence: file x, column f, filter f > 0, in state/consults/2026-12-18-wide-decimal-run-at-release-v0-2-and-main-tester-report.md, read at release/v0.2 7f366ca6c2423c1c96e935acf405cc5b39f17f74 only. Not covered: 32-bit and 16-bit floats; operators other than ">"; infinite values; whether a filter can leave NaN out; the map, the Table's Filtered scope and an export named as places, and whether anything in the window says so; v0.1.0; a run at main. -->
+````
+
+   The fence is 3 lines, 2480 bytes, sha256 19f2bef5f2054534a9eb886d1899fe887889e4add470cb45c18ce8a5a3f51a20, each line ending in one newline.
+
+3. **Where it goes.** At the end of the file, after item 90's comment line, under the heading "On main since v0.1.0 — not in any release yet". Main's file at d88b47cf is 632 lines, 340523 bytes, sha256 8dff6fbe267f6eb15b8c4d461d4991e6a392639b79fec8057246a80adb617388. With the three lines appended it is 635 lines, 343003 bytes, sha256 ed328fd250467801480b5db75fb1761fec791f87d04946629f81db897bd84454. If main's file has changed when the worker starts, the worker stops and it comes to me. The numbers 89 and 104 stay kept, and main's next free number is 106.
+
+4. **What the item rests on.** The run is of the engine built from `release/v0.2`, and the item says so. Main's code for each clause is named by symbol in the comment; by my search the symbols are on main, and the product folders have not changed on main since the commit the architect read. The reviewer reads each clause against main's code. No run at main is ordered for the item.
+
+5. **The item closes nothing.** The fault keeps its S2 node of ADV-2026-12-18-35 item 6. Whether it is the engine's own to refuse or to say is that piece's question, not this item's.
+
+6. **The piece:** five-line form, the reviewer alone, on main, behind everything of v0.2 and behind the containment's form. If it has not started when the light lane of ADV-2026-12-18-42 is in force, it travels in a batch of that lane. It does not enter `release/v0.2`: that the v0.2 documents do not hold this item is a point I give the human for the release notes.
+
+Work this ruling orders: one docs piece on main entering item 105, with its five-line form and the reviewer; nothing else.

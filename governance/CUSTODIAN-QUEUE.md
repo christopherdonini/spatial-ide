@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `c0dfb00cd32a1827256b22c69a9439fa5a0d9c3ecc0742653d9dfbbf802d9c71`) at `2026-12-18T19:28:39.380Z`.
+Generated from `PLAN.yaml` (sha256 `d0a4ff8a44f1b8a5019a5abbb99f981d50b2741a9e3d7ec35206cbed11c094db`) at `2026-12-18T21:44:36.982Z`.
 
 ## 1. Next
 
@@ -116,7 +116,6 @@ Generated from `PLAN.yaml` (sha256 `c0dfb00cd32a1827256b22c69a9439fa5a0d9c3ecc07
 - **engine-column-name-case-siblings** — Column names that differ only by letter case beyond the covering: the geometry column matched by byte equality while DuckDB binds identifiers case-insensitively, and the identity, projected and filter columns (phase `prototype`) — never queued until placed
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
 - **v0-2-merged-into-main-after-the-tag** — release/v0.2 merged into main once, after the human's tag, and nothing from main into the branch before it; its record lists what the advisor rules at it: the conflicts in KNOWN-LIMITATIONS.md, main's paragraphs under items 97 and 98, row N9's words, and main's README section (phase `prototype`) — never queued until placed
-- **strings-g-ac10-shell-wordings-twin-on-release-v0-2** — AC10's shell wordings' twin against release/v0.2: the wordings PR 422 changed on main, as they apply on that branch; wording 5 has its own twin (ADV-2026-12-06-14 item 7) (phase `prototype`) — never queued until placed
 - **questions-mirror-red-line-dotted-lead** — The round-mirror hook's header misses a red-line item whose marker follows a lead holding a full stop (phase `prototype`) — never queued until placed
 - **moved-path-mentions-outside-accepted-adrs** — Mentions of the governance paths piece F moved, outside the accepted ADRs: docs/README.md, docs/02, docs/04, docs/14, README.md and the workflow comments (the cloud ADR audit, Task B) (phase `prototype`) — never queued until placed
 - **redaction-chance-match-in-partitions** — The redaction scan and chance matches in binary content: a drive path in a printable run of exactly the minimum length, in 256 MiB of parquet (the cloud Linux measurement) (phase `prototype`) — never queued until placed
@@ -222,6 +221,10 @@ Generated from `PLAN.yaml` (sha256 `c0dfb00cd32a1827256b22c69a9439fa5a0d9c3ecc07
 - **nan-rows-returned-by-a-greater-than-filter-on-a-float-column** — Fault, S2: a greater-than filter on a float column also returns the rows whose value is NaN (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — Lead, S3: a duration column shown as integers with no unit, and type names shown otherwise than written: a half-precision float, an all-null column, a timestamp's unit and zone, a fixed-size binary; the values are exact (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
+- **light-lane-standing-form-draft-architect** — Draft: the light lane standing form, by the architect, carrying ADV-2026-12-18-47 items 2 and 3; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
+- **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
+- **known-limitations-item-104-wide-decimal-on-release-v0-2** — Docs on release/v0.2: KNOWN-LIMITATIONS item 104, a decimal column above precision 38 read as a 64-bit float with no refusal, in the words of ADV-2026-12-18-49; five-line form, the reviewer alone; merged before the version piece (phase `prototype`) — never queued until placed
+- **known-limitations-items-104-and-105-on-main** — Docs on main: KNOWN-LIMITATIONS items 104 and 105 in one piece, the wide decimal and a greater-than filter keeping NaN rows, in the words of ADV-2026-12-18-49 and -48; five-line form, the reviewer alone; nothing to release/v0.2 (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
