@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T23:27:17.341Z",
-  "plan_hash": "5452a258cc8f4a8e9773c35ada35bce600b0051057484d479a5c02db5f9ccdb7",
+  "generated_at": "2026-12-17T23:46:31.597Z",
+  "plan_hash": "78726d3254c60c40bd94365f74ece1c731b0fdf819570b676e348cf25b7d47ed",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2766,7 +2766,7 @@
         "opened": "2026-12-15",
         "done": null
       },
-      "summary": "RULED -53 2026-12-17, ledger 1217zz: goes first from now with the wire part and N2 (ADV-2026-12-17-53 item 4); the limit of ADV-2026-12-06-40 item 6 no longer holds for it; it takes the next free place under the cap on agents. PROPOSED 2026-12-15, ledger 1215zk (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-10-g-ac10-wording-5-held-out-the-shell-form-may-be-committed-the-four-approvals-placed.md, item 5): each New is the text in the approved draft's fence; its twin on release/v0.2 is a node of its own after the merge. Waits for a strings slot (ADV-2026-12-06-40: at most two strings pieces in work)."
+      "summary": "DRAFT FILED 2026-12-17, ledger 1218c: the architect's full-form draft at a781fc06 (state/drafts/2026-12-18-strings-3-and-19-on-main-architect-draft.md): both Olds on main as the approved drafts name them, each clause of the two News found true, six open points (the fence read as item 2's indented paragraph; no e2e series; the header sentence; the kernel halves read by the form gates; a related claim as a lead; the pieces in work by the span check). It goes to the advisor once before any form. Next: the advisor's word, the form, the span check at its commit, the two form gates. RULED -53 2026-12-17, ledger 1217zz: goes first from now with the wire part and N2 (ADV-2026-12-17-53 item 4); the limit of ADV-2026-12-06-40 item 6 no longer holds for it; it takes the next free place under the cap on agents. PROPOSED 2026-12-15, ledger 1215zk (state/directives/2026-12-15-advisor-ruling-adv-2026-12-15-10-g-ac10-wording-5-held-out-the-shell-form-may-be-committed-the-four-approvals-placed.md, item 5): each New is the text in the approved draft's fence; its twin on release/v0.2 is a node of its own after the merge. Waits for a strings slot (ADV-2026-12-06-40: at most two strings pieces in work)."
     },
     {
       "id": "strings-g-ac10-wordings-and-kernel-refusals",
