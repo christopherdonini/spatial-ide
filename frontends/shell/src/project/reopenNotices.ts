@@ -6,7 +6,7 @@
  * part and the admission's part of `{parts}`, S11, S11-none, S16, S17, S19, S-PANIC, O-18 and W-STYLE are the human's words, typed at the
  * sitting of 2026-12-05 (Part AD) and approved with ADV-2026-12-06-14 item 4, which keeps the space that joins each part to the sentence before it.
  * R-ENG's words are the human's of 2026-12-06 (ADV-2026-12-06-34 item 2). Each of these is copied by script from the filed source that the form
- * of the strings piece G-AD names for it (`strings-g-ad-part-ad-seventeen-strings`). Every other text is the advisor's wording under the human's
+ * of the strings piece G-AD names for it (`strings-g-ad-part-ad-seventeen-strings`). S12's words are named in its own doc comment, and W-TEXT's in its own. Every other text is the advisor's wording under the human's
  * delegation of 2026-11-13: S8's by the human's approval of ADV-2026-11-21-12, filed at
  * state/directives/2026-11-21-the-humans-message-four-drafts-approved-s8s-words-to-the-advisor-the-ci-change-v0-2-without-the-console-and-mint-window-nodes-the-stop-alarms-check-d.md;
  * and the rest from ADV-2026-11-20-05 item 2, which ADV-2026-11-21-14 item 2 takes as the app's words.
@@ -35,7 +35,14 @@ export const OPEN_ELSEWHERE_OWN_NOTICE = "This project is already open in this w
 export const OPEN_ELSEWHERE_OTHER_NOTICE = "The project was not opened in this window. Close it where it is open, then try again.";
 
 const CHANGED_FILE = "The project opened with the current data. The data differs from what the project recorded when it was saved.{parts}";
-const RELINKED_FILE = "The file you chose differs from what the project recorded when it was saved.{parts} On this machine the project now finds its data at the file you chose.";
+/**
+ * S12, after a re-link. Its words are those of ADV-2026-12-14-02 item 2, which the human approved; they are copied by script from that filed draft, which the
+ * form of the strings piece `strings-3-and-19-on-main` names. Its first sentence is true of the one route to a re-link in this version: the data file not
+ * found where this machine recorded it, or no place for it recorded on this machine (`handleRelink` in `admission/AdmissionPanel.tsx`). A refusal at the place
+ * the project file records offers no re-link (KNOWN-LIMITATIONS item 73). The open is on the file chosen, and its place is recorded when the project is saved.
+ * The case a gate gave as not ordinary use: a save that is refused records nothing (`SaveFailure::LineageNotKept`, KNOWN-LIMITATIONS item 71).
+ */
+const RELINKED_FILE = "The project opened with the file you chose, and it records that file's place when you save it. That file differs from what the project recorded when it was saved.{parts}";
 const FILE_PART = " File differences: {observed}.";
 const ADMISSION_PART = " Differences in how the data was opened: {admission}.";
 
@@ -108,9 +115,9 @@ export const REOPEN_LOCATOR_REFUSAL_NOTICE = "The project was not opened in this
 /** S-PANIC: shown with `skp.open_project_panicked`. It promises no free lock. */
 export const OPEN_PANICKED_NOTICE = "An application error prevented the project from opening in this window. The application may still be holding the project open until you close it.";
 
-const WORKSPACE_TEXT = "Saved text holds characters that do not show, or that change the direction of text, in: {members}. It was applied as saved, and what you see of it may not be all of it.";
+const WORKSPACE_TEXT = "Saved text in {members} contains invisible characters or characters that change the direction of text. The text was not changed, so what you see may not show everything it contains.";
 
-/** W-TEXT: saved text holds characters that do not show or that change the direction of text. `members` are one or more of `filter`, `filter clauses` and `style`. */
+/** W-TEXT: saved text holds characters that do not show or that change the direction of text. `members` are one or more of `filter`, `filter clauses` and `style`. Its words are those of ADV-2026-12-14-07 item 2, which the human approved; they are copied by script from that filed draft, which the form of the strings piece `strings-3-and-19-on-main` names. Its second sentence says the text was not changed, which holds whether or not the text reaches the map: `hiddenTextMembers` in `project/openProject.ts` only tests it, `handleReopened` in `App.tsx` gives the saved filter and the clauses' texts to the view as they are and a refused first look commits no filter change, and `readStyleDocument` in `style/document.ts` re-normalises no value of the saved style, whether it applies the style whole, without its Colour by (O-18) or not at all (W-STYLE). */
 export function workspaceTextNotice(members: readonly string[]): string {
   return WORKSPACE_TEXT.replace("{members}", () => members.join(", "));
 }
