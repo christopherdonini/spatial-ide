@@ -1895,12 +1895,12 @@ enum ViewportQueryBuildError {
 fn viewport_query_build_error_of(e: ViewportQueryBuildError) -> SkpError {
     match e {
         ViewportQueryBuildError::ProjectionEmptyList => SkpError::protocol(
-            // X17 (Amendment 5, row 5.6): states a kernel fact, never an instruction — the
-            // operator-visible-text rule (RULED 2026-09-16, round 7, item 1). The former text told
-            // the caller what to send; this states what the wire already is.
+            // the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4)
+            // X17 (Amendment 5, row 5.6) had this message state a kernel fact only, under the
+            // operator-visible-text rule (RULED 2026-09-16, round 7, item 1); that rule gives way
+            // for the eight `skp.projection_*` messages and for no other (AC10; ADV-2026-12-15-07 item 12).
             "projection_empty_list",
-            "refused: an empty projection (`columns: []`) is not admitted; the wire's own \
-             no-projection value is `columns: null`",
+            "refused: columns cannot be an empty list ([]). To request no attribute fields, use columns: null.",
         ),
         ViewportQueryBuildError::Projection(pe) => projection_error_of(&pe),
         ViewportQueryBuildError::Predicate(pae) => predicate_admit_error_of(pae),
@@ -1987,7 +1987,7 @@ fn projection_error_of(e: &ProjectionError) -> SkpError {
         // **§10 Amendment 12, 12.1(f).** The eighth code — `column` carries the bound name's raw
         // bytes (JSON-escaped by serialization, never the visible `\u0000` escape: that rendering
         // is for messages, not wire field values — 12.2 N-1a).
-        ProjectionError::ColumnNameNotAddressable { column, detail } => {
+        ProjectionError::ColumnNameNotAddressable { column, detail, .. } => {
             SkpError::protocol_with_fields(
                 "projection_column_name_not_addressable",
                 message,
