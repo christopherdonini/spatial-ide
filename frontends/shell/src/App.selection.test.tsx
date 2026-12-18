@@ -619,7 +619,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     click(q(".feature-pin"));
     await clickNothing();
     expect(inspectedLine(), "a pinned inspection is kept").toBe("id 7");
-    expect(text(".feature-last-click")).toBe("[P6 placeholder] Last click: no feature there.");
+    expect(text(".feature-last-click")).toBe("Last click: no feature there.");
   });
 
   // RECORDED MUTATION for "RB14": in `handleClickPick` (App.tsx) click the Feature tab after an inspection (`document.getElementById("inspector-tab-feature")?.click()`). Expected failure: the Layer tab is no longer active.
