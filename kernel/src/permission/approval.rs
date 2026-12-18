@@ -2,23 +2,31 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 //! **Explicit approval** — ADR-006's third missing obligation, and the one `docs/09` states without
-//! exemption: "Class-3 side effects always require approval."
+//! exemption: "Class-3 side effects (ADR-006) always require approval."
 //!
 //! ## Approval is not the grant, and the division of labour is the design
 //!
 //! The **grant** authorizes a class and a scope: this operator may publish *this* dataset to *this*
 //! destination class, until *then*. The **approval** confirms *this execution*. Both are checked,
-//! each has its own typed refusal, and neither substitutes for the other. `docs/09`'s "export and
-//! publish are distinct capabilities, never implied" is the same idea carried one step further:
-//! having the capability is not the same as having exercised it deliberately.
+//! each has its own typed refusal, and neither substitutes for the other. `docs/09`, under
+//! Capability grants, says:
 //!
-//! ## One check, two producers
+//! > **Export and publish are distinct capabilities**, never implied by "write."
 //!
-//! [`ApprovalSource`] has one method. [`StdinApproval`] asks a human; [`PreNamedApproval`] carries
-//! `--approve <value>`. Both funnel into [`check`], so there is exactly one comparison and no
-//! second policy at the command line. A future SKP surface adds a third implementation and touches
-//! nothing else — that is the seam, and it is why this is a trait rather than an inlined
-//! `read_line`.
+//! The division here is the same idea carried one step further: having the capability is not the
+//! same as having exercised it deliberately.
+//!
+//! ## One check, three producers
+//!
+//! [`ApprovalSource`] has two methods, `respond` and `route`. [`StdinApproval`] asks a human;
+//! [`PreNamedApproval`] carries `--approve <value>`; the shell's `ShellPickerApproval` (in
+//! `frontends/shell/src-tauri/src/publish.rs`) answers with the final path component of the
+//! resolved destination picked in the shell's Save dialog, or with an empty string, which `check`
+//! refuses, when the summary recomposed for the export has a digest other than the one the page
+//! passed back. All three reach `check` through
+//! [`boundary::execute`](crate::permission::boundary::execute), so exactly one comparison can
+//! approve, at the command line and in the shell alike. That is the seam, and it is why this is
+//! a trait rather than an inlined `read_line`.
 //!
 //! ## What must be typed, and why it is the basename
 //!
