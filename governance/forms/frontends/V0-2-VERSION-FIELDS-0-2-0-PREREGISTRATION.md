@@ -1,0 +1,39 @@
+# The shell's version fields set to 0.2.0 on release/v0.2 (version-fields-0-2-0-on-release-v0-2) — five-line short form (`AUTONOMY.md` §21d)
+
+*Committed by the custodian before any change, per the short-form discipline; append-only once committed. Drafted by the custodian at main c2355fb9ca1ce14cf9db140505b391596ee379f4 and `release/v0.2` 1a9fec289866093cc5e2ba505407f0e6c24303db. Everything below is paraphrase unless it is marked verbatim. Rulings are cited by id and item. Each is the advisor's under the delegation of 2026-11-13, and none of their words is the human's except where a ruling marks them so. The approval of ADV-2026-12-17-05 is the human's.*
+
+## The five lines
+
+Authority: the human's approval of ADV-2026-12-17-05 (`state/directives/2026-12-17-the-humans-message-adv-2026-12-17-05-approved.md`), whose item 3 says, verbatim from the approved draft (`state/consults/2026-12-17-advisor-draft-adv-2026-12-17-05-for-the-humans-approval-what-v0-2-contains-replacing-adv-2026-12-05-35-not-the-humans-words.md`): "The shell's three version fields are set to 0.2.0 in a piece of its own, before the candidate is built. It changes those three fields, the shell's own version entry in `frontends/shell/src-tauri/Cargo.lock` and in the shell's `package-lock.json`, and nothing else." ADV-2026-12-17-30 item 3, which places the piece last on the branch and says, verbatim: "last, the version fields of item 3: the three fields and the two lock entries that the draft names, and nothing else of any lock file. Its form is the five-line form; the reviewer says in so many words that each lock file changes only the app's own entry, and gives the three posture sentences. It goes last so that the branch says 0.2.0 only when everything else is in." (`state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-30-the-approval-filed-as-17-10-has-it-n1-taken-the-order-on-release-v0-2-the-version-last.md`). ADV-2026-12-18-49 item 5: item 104's piece merges first; it merged into `release/v0.2` at 1a9fec289866093cc5e2ba505407f0e6c24303db (pull request 453).
+Scope: 5 files under `frontends/shell/` on `release/v0.2`; declared line budget 6 added and 6 removed by numstat, each a line whose only change is `0.1.0` to `0.2.0`: `src-tauri/tauri.conf.json` line 4; `src-tauri/Cargo.toml` line 13, in `[package]` under `name = "spatial-ide-shell"`; `package.json` line 4; `src-tauri/Cargo.lock` line 4217, the `version` line of the one `[[package]]` block whose name line (4216) is `name = "spatial-ide-shell"`; `package-lock.json` lines 3 and 9, the top-level `version` and the `version` of the root package entry `packages[""]`, both the shell's own record, which the lock file keeps in those two places. All at 1a9fec289866093cc5e2ba505407f0e6c24303db. Over it the piece stops.
+Change: in one commit on the branch `cut/version-fields-0-2-0-on-release-v0-2`, cut from `origin/release/v0.2` at its tip when the worker starts, the worker's script replaces those six lines and nothing else; no text is typed and no tool rewrites a lock file (no `cargo update`, no `npm install`). The script checks each file's base figures below before the change, and each line's old text exactly, and stops on any difference. The pull request's base is `release/v0.2`; nothing is merged from main into it.
+Tests+mutation: none; values only. The run is the pull request's own CI: the shell's workflow runs on a pull request that changes a file under `frontends/shell/`; it installs with `npm ci` from `package-lock.json`, and its `cargo test` and `cargo check` of `src-tauri` run with `--locked`, which fails if `Cargo.lock` would have to change. By the custodian's search of the branch, outside the two lock files, `0.1.0` occurs under `frontends/shell/` only in the three fields and in `MANUAL-WALKTHROUGH.md`'s history rows, which are not touched; no product code reads the shell crate's version; the kernel's and the engine's own versions are not touched.
+Out-of-scope: no ADR, security, wire or guarantee category of §21a; no code, test, string the app shows on screen, capability file or command; the other `0.1.0` lines of `Cargo.lock` (two other crates) and every other entry of either lock file; no dependency's version; nothing on main; no candidate is built, and the app is not run. The version reaches the built installer's name and the program's file properties, which is the piece's purpose. The three rules of the human's design direction (ADV-2026-12-17-39 item 4) are kept because nothing the window shows, scrolls or moves is changed: an operation's records line, a closed control and the map are not touched.
+
+## The files, as the worker's script must find and leave them
+
+Computed by the custodian's script at `release/v0.2` 1a9fec289866093cc5e2ba505407f0e6c24303db, each base file ending with a newline and holding no carriage return.
+
+| File | Lines changed | Base: lines, bytes, sha256 | Head: lines, bytes, sha256 |
+|---|---|---|---|
+| `frontends/shell/src-tauri/tauri.conf.json` | 4 | 46 lines, 1056 bytes, `1035e6b82fbc1bb3f6ad3482d9b12ad6995ce66a5fbde204f9a6f13a250dfc02` | 46 lines, 1056 bytes, `4f8b5a9211f6cd829993e9ef015e716f0bdd044fbcf8b3d36cdcc6cf58626f4a` |
+| `frontends/shell/src-tauri/Cargo.toml` | 13 | 107 lines, 7044 bytes, `426c7f2e47dc6c5c3ee9f16778d4812273f19eaa02adea76bd8cb5fe6c5073b8` | 107 lines, 7044 bytes, `a1a580c332a44f8335ce0d246feb1e14c3a82fdee20c69a916f94c05e9a595f5` |
+| `frontends/shell/package.json` | 4 | 78 lines, 3893 bytes, `1e27858dfac05f91e2c2ddefdcbe65e31a3aa2f698dc4981a567514e190ae2c8` | 78 lines, 3893 bytes, `050b8f8b6f1a951bc14c284b71ad8f7b8e1d13bf4f4fa6d5b9f37637dcbcc2ce` |
+| `frontends/shell/src-tauri/Cargo.lock` | 4217 | 6428 lines, 155217 bytes, `96f3891b5e9e29bce39e4bdd33ea7bf2a49d4b00cbce10f6a647821bc32e45b0` | 6428 lines, 155217 bytes, `e4427e9515674d38fe67d5b89d07e349b3036f55a8ac0c899a22f528cfb454f2` |
+| `frontends/shell/package-lock.json` | 3 and 9 | 4279 lines, 143664 bytes, `8e5031937d33070fa7950ebd9a6bfb8e3ed4ddc4fdcff7efdd9f8d63e4104a80` | 4279 lines, 143664 bytes, `f334fd30d213953b5af789016d1a239b75991f2eb8042580bfc26a823c069473` |
+
+If a base file's figures differ when the worker cuts the branch, the worker stops before any change and reports both figures, and the custodian takes it to the advisor.
+
+## The checks, the class and the claims
+
+- **The worker's checks by script,** at the head, before the push:
+  - `git diff --numstat origin/release/v0.2...HEAD` gives the five files above, 6 added and 6 removed in all, 1 and 1 in each but `package-lock.json`, which has 2 and 2;
+  - each head file's lines, size and sha256 are those above;
+  - each changed line differs from its base line only in `0.1.0` becoming `0.2.0`;
+  - one commit, signed off.
+  No build, test or app run is made by the worker: the pull request's own CI is the run.
+- **The class:** the five-line form, a worker by script, and the reviewer alone (ADV-2026-12-17-30 item 3).
+- **The reviewer** says in so many words that each lock file changes only the app's own entry (ADV-2026-12-17-30 item 3), reads the three fields and the lock entries against the head, and reads the pull request's CI at the head.
+- **Posture** (ADV-2026-11-29-06). The custodian's reading of the path: a version value in `src-tauri/` and the lock files, no command, nothing under `capabilities/`, nothing on the data plane. The reviewer gives, for (a) what docs/09 covers, (b) how the data plane admits a consumer (ADR-019, ADR-020) and (c) what the page may call (the app's commands and the files under `capabilities/`), "changes nothing", "changes" or "cannot say", in so many words, and whether the change reaches an integration binary.
+- **The merge:** the advisor's, into `release/v0.2`, last on the branch. Then the advisor tells the human the branch is ready, and the candidate's build, the tag, the release notes and the release are the human's (ADV-2026-12-17-30 item 5).
+- **Budget:** 30 minutes.

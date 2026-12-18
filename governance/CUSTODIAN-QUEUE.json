@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-18T23:22:07.203Z",
-  "plan_hash": "8161575003b6ce5e27f3380cf728939e955ee143b87af72ec5da3dbf73249c5e",
+  "generated_at": "2026-12-18T23:44:30.151Z",
+  "plan_hash": "d5b7af6761438e247975ec35024495fdc0e085f89b016f7cd0c331e8ee573e16",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -789,28 +789,6 @@
       },
       "summary": "MERGE VERDICT FOR 20a16104 FILED 2026-11-27 (the advisor's, written ahead of the merge, ADV-2026-11-27-04); the merge waits for the sitting's start, the app closed and the older pieces in the order. Before: READY 2026-11-27: out of draft, its body at its head. Before: CLOSING AMENDMENT FILED 2026-11-27 (Amendment 3: the gates, D1 in its words, the CI-timings commit, the Merge line checks at main); main merged in at 20a16104, narrow read PASS (row 921). Before: IN PROGRESS 2026-11-22: both code gates PASS WITH NOTES at 8fd35b28, no Correctness or Evidence finding blocking (state/consults/gates/2026-11-22-property-testing-trial-code-gate-reviewer.md; state/consults/gates/2026-11-22-property-testing-trial-code-gate-architect.md); the architect D1 goes into the closing amendment in its words; the CI-timings commit 09ce1dfe, empty, its message the record since section 6 names no timings file; the merge request after the tag. Before: IN PROGRESS 2026-11-22: built and pushed at 8fd35b28, PR 353 in draft (state/consults/2026-11-22-property-testing-trial-build-worker-report-2.md); the worker had stopped at P2 break (b), no seed line printed, by its reading of section 4 (state/consults/2026-11-22-property-testing-trial-build-worker-report-1.md), and the custodian read it as no stop, since the stop turns on each library's first break run and both printed their seeds; the code gates, the reviewer and the architect, running; the CI-timings commit owed. Before: IN PROGRESS 2026-11-22: the build dispatched on cut/property-testing-trial in its own worktree and build folder, the form Amendment 2 recording the approval, the end of the form gate (ADV-2026-11-22-08 item 5; next was the build, not a form gate) and the isolation check; the tests merge after the tag. Before: PINS APPROVED 2026-11-22 by the human, typed (state/directives/2026-11-22-the-humans-approvals-adv-2026-11-22-02-03-06-the-guardian-and-monitor-the-trial-pins-the-hooks-readme-sentences.md): the draft ADV-2026-11-22-03 is the human words, proptest 1.12.0 with the std feature alone in protocol/data-plane and fast-check 4.10.2 in frontends/shell, dev-dependencies only; the tests merge after the tag; next, the form gate. Before: PINS WAIT FOR THE HUMAN 2026-11-22: the advisor draft ADV-2026-11-22-03 (state/consults/2026-11-22-advisor-draft-adv-2026-11-22-03-the-property-testing-trials-two-dev-dependencies-and-their-pins-not-the-humans-words.md) holds the two dev-dependencies and their exact pins, reserved to the human under the grant item 4 (c); no dependency enters any branch before the human types approved and its id. Meanwhile the trial form and its architect gate go on now (ADV-2026-11-22-01 item 6): full form, both gates; the three properties, the re-centre within RECENTER_BUDGET_PX, the data-plane wire format (no panic on bounded bytes, and round-trip) and the architect choice. The month counts from the merge. Placed by ADV-2026-11-22-01 items 6 and 8.",
       "evidence_label": "branch `cut/property-testing-trial`"
-    },
-    {
-      "id": "known-limitations-items-104-and-105-on-main",
-      "title": "Docs on main: KNOWN-LIMITATIONS items 104 and 105 in one piece, the wide decimal and a greater-than filter keeping NaN rows, in the words of ADV-2026-12-18-49 and -48; five-line form, the reviewer alone; nothing to release/v0.2",
-      "lane": "release",
-      "phase": "prototype",
-      "status": "in-progress",
-      "order": null,
-      "budget_minutes": 0,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": {
-        "branch": "cut/known-limitations-items-104-and-105-on-main"
-      },
-      "dates": {
-        "opened": "2026-12-18",
-        "done": null
-      },
-      "summary": "GATE 2026-12-18, ledger 1218zzm: the reviewer's gate PASS WITH NOTES, every clause it read holding on main, four notes for the advisor's information (state/consults/gates/2026-12-18-known-limitations-items-104-and-105-on-main-build-reviewer.md); pull request 454 against main, the merge the advisor's. BUILT 2026-12-18, ledger 1218zzk: the worker's commit d68d259bb8c7cf0028039a6ea01686655aed1447 on b28069f2 by script from the two fences at the form's figures, one file, ten lines added (state/consults/gates/2026-12-18-known-limitations-items-104-and-105-on-main-build-worker-report.md); the reviewer next, reading item 104 once for both pieces (ADV-2026-12-18-49 item 6). FORM 2026-12-18, ledger 1218zzh: the five-line form committed before any change, governance/forms/root/KNOWN-LIMITATIONS-ITEMS-104-AND-105-ON-MAIN-PREREGISTRATION.md; the worker by script from the fence, then the reviewer alone. Proposed by ADV-2026-12-18-48 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-48-item-105-nan-under-greater-than-ruled-for-main-a-docs-piece-the-architects-run-2-line-taken.md) and placed by ADV-2026-12-18-49 item 6 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-49-the-humans-approval-of-adv-2026-12-18-44-placed-item-104-on-release-v0-2-and-main-two-docs-pieces.md), which takes the place of -48 item 3 and of what its item 6 says of the piece: one docs piece on main entering item 104 after the comment line that ends item 85's paragraph On main, and item 105 at the end of the file after one empty line, each from its ruling's fence; if main's file has changed from the ruling's figures when the worker starts, it stops and goes to the advisor. Five-line form, the reviewer alone. It does not wait for the containment's form; v0.2's own work has first call on the agents. When the containment merges, item 104 on main is rewritten in the advisor's words. The fault's own node, nan-rows-returned-by-a-greater-than-filter-on-a-float-column, stays open.",
-      "evidence_label": "branch `cut/known-limitations-items-104-and-105-on-main`"
     }
   ],
   "proposed": [
@@ -3624,7 +3602,7 @@
         "opened": "2026-12-17",
         "done": null
       },
-      "summary": "ORDER 2026-12-18, ledger 1218zzg: item 104's docs piece on the branch merges before this one, which stays last; this piece's own work does not wait for it (ADV-2026-12-18-49 item 5, state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-49-the-humans-approval-of-adv-2026-12-18-44-placed-item-104-on-release-v0-2-and-main-two-docs-pieces.md). PROPOSED 2026-12-17, ledger 1217v: added under ADV-2026-12-17-30 item 3 (state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-30-the-approval-filed-as-17-10-has-it-n1-taken-the-order-on-release-v0-2-the-version-last.md) for the approved draft's item 3 (state/directives/2026-12-17-the-humans-message-adv-2026-12-17-05-approved.md): the three fields and the two lock entries the draft names, and nothing else of any lock file; the five-line form; the reviewer says in so many words that each lock file changes only the app's own entry, and gives the three posture sentences. Last on the branch, so that it says 0.2.0 only when every other piece is in. No candidate is built by it."
+      "summary": "FORM 2026-12-18, ledger 1218zzn: its five-line form committed before any change (governance/forms/frontends/V0-2-VERSION-FIELDS-0-2-0-PREREGISTRATION.md), drafted at release/v0.2 1a9fec28, after item 104's piece merged there; a worker by script, the reviewer alone. ORDER 2026-12-18, ledger 1218zzg: item 104's docs piece on the branch merges before this one, which stays last; this piece's own work does not wait for it (ADV-2026-12-18-49 item 5, state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-49-the-humans-approval-of-adv-2026-12-18-44-placed-item-104-on-release-v0-2-and-main-two-docs-pieces.md). PROPOSED 2026-12-17, ledger 1217v: added under ADV-2026-12-17-30 item 3 (state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-30-the-approval-filed-as-17-10-has-it-n1-taken-the-order-on-release-v0-2-the-version-last.md) for the approved draft's item 3 (state/directives/2026-12-17-the-humans-message-adv-2026-12-17-05-approved.md): the three fields and the two lock entries the draft names, and nothing else of any lock file; the five-line form; the reviewer says in so many words that each lock file changes only the app's own entry, and gives the three posture sentences. Last on the branch, so that it says 0.2.0 only when every other piece is in. No candidate is built by it."
     },
     {
       "id": "finishing-pass-the-list-of-marked-strings",
@@ -3833,7 +3811,7 @@
         "opened": "2026-12-18",
         "done": null
       },
-      "summary": "PROPOSED 2026-12-18, ledger 1218zzc: S2 by ADV-2026-12-18-35 item 6 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-35-the-second-batch-of-platform-runs-leads-g-vi-gets-a-node-the-wide-decimal-s1-v0-2s-items-104-and-105.md). The limitation's sentence comes first: item 105 is kept for it; the architect drafts it after the wide decimal's assessment is filed, and it enters the docs-only piece by one further commit, read alone, only if ruled before that pull request opens, else main (ADV-2026-12-18-37 item 6). Whether the engine changes anything is the architect's later reading."
+      "summary": "A CASE 2026-12-18, ledger 1218zzo, the advisor's line from note N3 of item 105's gate on main (state/consults/gates/2026-12-18-known-limitations-items-104-and-105-on-main-build-reviewer.md): a case to run in this fault's own piece, a file whose row group's statistics leave NaN out and hold no value above the bound; if its NaN rows are then left out, item 105's every row is corrected there. PROPOSED 2026-12-18, ledger 1218zzc: S2 by ADV-2026-12-18-35 item 6 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-35-the-second-batch-of-platform-runs-leads-g-vi-gets-a-node-the-wide-decimal-s1-v0-2s-items-104-and-105.md). The limitation's sentence comes first: item 105 is kept for it; the architect drafts it after the wide decimal's assessment is filed, and it enters the docs-only piece by one further commit, read alone, only if ruled before that pull request opens, else main (ADV-2026-12-18-37 item 6). Whether the engine changes anything is the architect's later reading."
     },
     {
       "id": "type-names-and-units-shown-otherwise-than-written",
