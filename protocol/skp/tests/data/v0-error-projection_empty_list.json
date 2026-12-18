@@ -1,5 +1,5 @@
 {
   "code": "skp.projection_empty_list",
-  "message": "refused: an empty projection (`columns: []`) is not admitted; the wire's own no-projection value is `columns: null`",
+  "message": "refused: columns cannot be an empty list ([]). To request no attribute fields, use columns: null.",
   "fields": {}
 }

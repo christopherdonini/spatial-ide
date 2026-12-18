@@ -197,27 +197,42 @@ pub enum ProjectionError {
     /// DESCRIBE binds it by, or it carries U+0000 outright. Checked first among the per-column
     /// rules — before geometry, identity, duplicate and type — because no other rule can be
     /// trusted to mean what it says about a name nothing can address.
-    ColumnNameNotAddressable { column: String, detail: String },
+    ///
+    /// `exported` is the name DuckDB's Arrow export reports at this position when it differs from
+    /// the bound name (`NotAddressableFact::exported`); `detail` is the fact's `render()`,
+    /// unchanged.
+    ColumnNameNotAddressable {
+        column: String,
+        detail: String,
+        exported: Option<String>,
+        /// The byte offset of the first U+0000 in the bound name, where it carries one, as the engine's fact gives it.
+        nul_offset: Option<usize>,
+    },
 }
 
+// The operator-visible-text rule (RULED 2026-09-16, round 7, item 1) gives way for the messages of the arms marked AC10 below, and for no other (AC10; ADV-2026-12-15-07 item 12).
 impl std::fmt::Display for ProjectionError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::TooManyColumns { limit, saw } => write!(
-                f,
-                "refused: the declared projection names {saw} column(s), over the declared ceiling \
-                 of {limit}"
-            ),
+            Self::TooManyColumns { limit, saw } => {
+                // the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4)
+                write!(
+                    f,
+                    "refused: {saw} attribute fields were requested. The maximum is {limit}."
+                )
+            }
             Self::ColumnUnknown {
                 column,
                 known_columns,
             } => {
+                // the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4)
                 // `known_columns` is comma-joined in the `candidate_columns` form on the wire
                 // (`kernel::skp::projection_error_of`); a name that contains a comma is omitted
                 // there, so this Display states that rather than silently listing a superset of
                 // what the wire field carries (round 17 item 4, stop item 8). Every name is
                 // rendered through `render_visible_escape` (§8 item 34; N-1a) — the wire field
                 // itself (`known_columns_wire_field`) stays raw (OPEN A12-a).
+                // The sentence for names left out is the advisor's words, not the human's (ADV-2026-12-15-07 item 10).
                 let (kept, omitted): (Vec<String>, usize) = {
                     let kept: Vec<String> = known_columns
                         .iter()
@@ -229,24 +244,34 @@ impl std::fmt::Display for ProjectionError {
                 };
                 write!(
                     f,
-                    "refused: `{}` is not a column this dataset carries (it has: {}",
-                    crate::addressability::render_visible_escape(column),
-                    kept.join(", ")
+                    "refused: this dataset has no field named “{}”.",
+                    crate::addressability::render_visible_escape(column)
                 )?;
-                if omitted > 0 {
-                    write!(f, "; {omitted} name(s) containing a comma omitted")?;
+                if !kept.is_empty() {
+                    write!(f, " Available fields: {}.", kept.join(", "))?;
                 }
-                write!(f, ")")
+                if omitted > 0 {
+                    write!(
+                        f,
+                        " Not listed: {omitted} field name(s) containing a comma."
+                    )?;
+                }
+                Ok(())
             }
-            Self::ColumnIsGeometry { column } => write!(
-                f,
-                "refused: `{column}` is the geometry column; it already travels as GeoArrow"
-            ),
-            Self::ColumnIsIdentity { column, id_column } if column == id_column => write!(
-                f,
-                "refused: `{column}` is this dataset's identity column; it already travels as \
-                 `id`, and a second identity-shaped column is two names for one fact"
-            ),
+            Self::ColumnIsGeometry { column } => {
+                // the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4)
+                write!(
+                    f,
+                    "refused: “{column}” is already included as the feature geometry (GeoArrow). Leave it out of the attribute list."
+                )
+            }
+            Self::ColumnIsIdentity { column, id_column } if column == id_column => {
+                // the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4)
+                write!(
+                    f,
+                    "refused: “{column}” is already included as the feature ID. Leave it out of the attribute list."
+                )
+            }
             // C-c: the reserved-name fact, true both when the file carries no column named `id`
             // (O8) and when it carries an unrelated one under a mapped identity (X3). Publish never
             // renders this arm: its text is `From<ProjectionError> for EngineError`'s, main's bytes.
@@ -256,24 +281,45 @@ impl std::fmt::Display for ProjectionError {
                  this dataset's identity is mapped from `{id_column}`"
             ),
             Self::ColumnDuplicated { column } => {
+                // the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4)
                 write!(
                     f,
-                    "refused: `{column}` is named twice in the declared projection"
+                    "refused: the attribute list includes “{column}” twice. Include it only once."
                 )
             }
             Self::TypeNotAdmitted {
+                column, arrow_type, ..
+            } => {
+                // the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4)
+                write!(
+                    f,
+                    "refused: “{column}” has type {arrow_type}, which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, or a dictionary over one of those types."
+                )
+            }
+            Self::ColumnNameNotAddressable {
                 column,
-                arrow_type,
-                detail,
+                exported,
+                nul_offset,
                 ..
             } => {
-                write!(f, "refused: `{column}` is {arrow_type} — {detail}")
+                // the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4)
+                // Sentences 2 and 3 alone, or 1 and 3 alone, are not reached by the files the engine's tests write (N-15, the hostile_names_* tests): on those names the pinned DuckDB's Arrow export differs from DESCRIBE only at U+0000; see the G-AC10 wire form, §0.4.
+                let mut sentences: Vec<String> = Vec::new();
+                if nul_offset.is_some() {
+                    sentences.push(format!(
+                        "the field name “{}” contains a hidden null character (U+0000).",
+                        crate::addressability::render_visible_escape(column)
+                    ));
+                }
+                if let Some(exported) = exported {
+                    sentences.push(format!(
+                        "DuckDB recognizes the full name but reports it as “{}” in its Arrow output.",
+                        crate::addressability::render_visible_escape(exported)
+                    ));
+                }
+                sentences.push("The app cannot reliably select the intended field.".to_string());
+                write!(f, "refused: {}", sentences.join(" "))
             }
-            Self::ColumnNameNotAddressable { column, detail } => write!(
-                f,
-                "refused: `{}` is not addressable — {detail}",
-                crate::addressability::render_visible_escape(column)
-            ),
         }
     }
 }
@@ -383,7 +429,7 @@ impl From<ProjectionError> for EngineError {
             // **§10 Amendment 12, 12.1(e).** `detail` is already
             // [`crate::addressability::NotAddressableFact::render`]'s own text — carried verbatim,
             // never re-derived, the same discipline `TypeNotAdmitted`'s arm above keeps.
-            ProjectionError::ColumnNameNotAddressable { column, detail } => {
+            ProjectionError::ColumnNameNotAddressable { column, detail, .. } => {
                 EngineError::AttributeUnpublishable { column, detail }
             }
         }
@@ -457,6 +503,8 @@ fn check_geometry_and_identity(
         return Err(ProjectionError::ColumnNameNotAddressable {
             column: field.name().clone(),
             detail: fact.render(),
+            exported: fact.exported.clone(),
+            nul_offset: fact.nul_offset,
         });
     }
     let name = field.name().as_str();
@@ -1031,5 +1079,54 @@ mod tests {
             }
             other => panic!("expected AttributeUnpublishable, got {other:?}"),
         }
+    }
+
+    /// G-AC10 wire form, wording 16 (§0.2) and its three arms: sentence 1 shows when `nul_offset`
+    /// is `Some`, sentence 2 when `exported` is `Some`, sentence 3 always. The two arms the pinned
+    /// DuckDB does not reach (§0.4; gaps D-1 and D-2) are built directly.
+    #[test]
+    fn the_not_addressable_message_shows_only_the_sentences_that_apply() {
+        let built = |column: &str, exported: Option<&str>, nul_offset: Option<usize>| {
+            ProjectionError::ColumnNameNotAddressable {
+                column: column.to_string(),
+                detail: "d".to_string(),
+                exported: exported.map(str::to_string),
+                nul_offset,
+            }
+            .to_string()
+        };
+        assert_eq!(
+            built("nu\0l", Some("nu"), Some(2)),
+            "refused: the field name “nu\\u0000l” contains a hidden null character (U+0000). DuckDB recognizes the full name but reports it as “nu” in its Arrow output. The app cannot reliably select the intended field."
+        );
+        assert_eq!(
+            built("nu\0l", None, Some(2)),
+            "refused: the field name “nu\\u0000l” contains a hidden null character (U+0000). The app cannot reliably select the intended field."
+        );
+        assert_eq!(
+            built("abc", Some("ab"), None),
+            "refused: DuckDB recognizes the full name but reports it as “ab” in its Arrow output. The app cannot reliably select the intended field."
+        );
+    }
+
+    /// G-AC10 wire form, wording 17 (§0.2): the list sentence shows only when there is a list, and
+    /// the advisor's sentence follows only when a name was left out for a comma (gap D-3).
+    #[test]
+    fn the_unknown_field_message_states_the_names_left_out_for_a_comma() {
+        let unknown = |known: &[&str]| {
+            ProjectionError::ColumnUnknown {
+                column: "nope".to_string(),
+                known_columns: known.iter().map(|s| s.to_string()).collect(),
+            }
+            .to_string()
+        };
+        assert_eq!(
+            unknown(&["id", "geometry", "a,b", "area", "zone"]),
+            "refused: this dataset has no field named “nope”. Available fields: id, geometry, area, zone. Not listed: 1 field name(s) containing a comma."
+        );
+        assert_eq!(
+            unknown(&["a,b"]),
+            "refused: this dataset has no field named “nope”. Not listed: 1 field name(s) containing a comma."
+        );
     }
 }
