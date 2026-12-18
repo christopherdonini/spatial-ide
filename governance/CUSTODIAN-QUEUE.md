@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ede27f07168e90d47dec93b45d07257dd4e193c840ab3a071a59037a7e173133`) at `2026-12-18T17:18:14.776Z`.
+Generated from `PLAN.yaml` (sha256 `8415c975eb8cbb1335414c0a249b2e1fc2140c9a5afc8e00c6ecb786a1c0eccd`) at `2026-12-18T18:23:52.177Z`.
 
 ## 1. Next
 
@@ -160,7 +160,6 @@ Generated from `PLAN.yaml` (sha256 `ede27f07168e90d47dec93b45d07257dd4e193c840ab
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
 - **open-during-export-ask-again-for-an-export-already-asked-to-stop** — The ask while an export runs comes up again for an export already asked to stop, of a dataset no longer on the map (ADV-2026-12-15-08 item 7) (phase `prototype`) — never queued until placed
-- **strings-g-ac10-wordings-and-kernel-refusals** — Strings piece G-AC10: AC10's wordings 1 to 20 less 7, of which 13 to 20 are the kernel's refusal messages, with their wire fixtures (ADV-2026-12-06-40) (phase `prototype`) — never queued until placed
 - **identity-scan-execute-window-cancel-test-failed-on-windows** — Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1) (phase `prototype`) — never queued until placed
 - **session-end-drop-path-event-timeout-on-macos** — Investigation: the kernel test an_end_on_the_drop_path_emits_once (kernel/tests/session_end_event.rs) failed at its expect on the drop path's event, with the message one event, via the drop path: Timeout, in cargo test --workspace on macos-latest at e0a0a98a, run 49472332896 (the human's message of 2026-11-22, item 1) (phase `prototype`) — never queued until placed
 - **e2e-launched-app-audit-log-under-the-fresh-store** — The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1) (phase `prototype`) — never queued until placed
@@ -216,6 +215,14 @@ Generated from `PLAN.yaml` (sha256 `ede27f07168e90d47dec93b45d07257dd4e193c840ab
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **quickstart-on-main-two-places-untrue-of-v0-1-0** — Docs on main: QUICKSTART.md's two places untrue of v0.1.0 as released, reopening and publishing with a filter, replaced by the advisor's words (ADV-2026-12-18-26 items 2 and 3); behind the v0.2 work; nothing to release/v0.2 (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
+- **strings-g-vi-the-humans-wordings-from-block-vi** — Strings group G-VI, S2: the human's wordings from block (vi), the two sentences for a column that declares two kinds and the three source messages they reword (ADV-2026-12-07-05 item 2; ADV-2026-12-18-35 item 3) (phase `prototype`) — never queued until placed
+- **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
+- **autonomy-wording-of-the-directive-of-2026-11-16** — Governance, S3, after the tag: the directive of 2026-11-16 worded into AUTONOMY in one docs pull request (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
+- **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
+- **wide-decimal-above-precision-38-read-as-a-number** — Fault, S1: a Parquet decimal of precision above 38 is read as a number, its values wrong at some widths and inexact at all (ADV-2026-12-18-35 item 6; ADV-2026-12-18-37) (phase `prototype`) — never queued until placed
+- **nan-rows-returned-by-a-greater-than-filter-on-a-float-column** — Fault, S2: a greater-than filter on a float column also returns the rows whose value is NaN (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
+- **type-names-and-units-shown-otherwise-than-written** — Lead, S3: a duration column shown as integers with no unit, and type names shown otherwise than written: a half-precision float, an all-null column, a timestamp's unit and zone, a fixed-size binary; the values are exact (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
+- **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

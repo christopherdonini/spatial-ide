@@ -1,0 +1,25 @@
+# The human's message of 2026-12-18: the platform direction, for later designs, and one consult after the tag
+
+*Filed by the custodian through a script from the advisor's ruling ADV-2026-12-18-38 (`state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-38-the-humans-platform-direction-filed-the-handoff-a-lead-one-architect-consult-after-the-tag.md`), item 1, which holds the message verbatim between quotation marks: the human pasted it into the advisor's session as their own message on 2026-12-18. The text below is that quotation without its outer marks and without the three spaces the ruling sets before each of its lines, byte for byte otherwise (4222 bytes, sha256 0020f904028f8bb34e561a01ce5aa402e28b6ca34d73eea7ffd78d61b9179228). By the ruling's item 2 it is the human's direction for later designs; it orders no build.*
+
+````text
+Platform direction, for later designs. Nothing here asks for a build, a new dependency, a new agent or a change to the queue. v0.2 and the present commitments go first.
+
+The aim: someone who is not a GIS specialist can detect a change, understand it, act on it and check the outcome.
+
+Directions:
+1. A workspace is made by doing. The common record of steps supplies the material for a reusable method; the method is compiled into the workflow representation of docs/13, with no separate execution model. A reusable method must not depend on transient session history. Replay is the same method on the same pinned inputs and reproduces a result. Reuse is the same method on new inputs and produces a new result. Comparison establishes what changed between two runs. All three use the common representation and make different promises.
+2. A workspace has a use side and an edit side. A recipient completes the job without opening a composer or writing code. The method stays inspectable and testable apart from the interface.
+3. A workspace exists without its data. It declares what it requires of its input: geometry, identity, field types, units, coordinates, limits. Binding is checked. Nothing is converted silently; a supported conversion is explicit, recorded and previewed. The source's declared type and the engine's interpreted type are separate facts, and both are checked before a conversion is called safe.
+4. Sharing a method never shares its author's data, credentials or grants. A package may request capabilities and cannot grant them. Nothing reports back to its author. Literals, field names and paths held in a method are considered before sharing. Recording an external effect, export included, never grants permission to repeat it: restoring a workspace restores the intended operation and its settings, and running it is a fresh decision under the grants of the moment.
+5. Results inherit the restrictions of their inputs. Only an explicit, authorised, recorded act lowers one; aggregation alone never does.
+6. One policy covers every way data leaves the application, with controls in proportion: keeping something on the machine, showing it locally and sending it outside are different events, and not every internal operation leaves a permanent audit entry. The core stays useful offline and without AI.
+7. Shared packages are signed, versioned and declarative, and carry synthetic examples with expected results. On receipt the example runs under restriction, with no project data, credentials or network; a package that fails its own example is not offered. A signature shows provenance; a passing example shows neither suitability nor safety. An upgrade shows what would change before it is accepted.
+8. Results are explainable: why a feature matched, why it did not, or why the application cannot say. Missing evidence is never shown as a negative. The engine alone evaluates.
+9. Runs are comparable: the data's revision, the method's version and the parameters, each with the strength of its evidence. A change in the data is told apart from a change in the method. No feature is called the same across revisions without an adequate basis of identity.
+10. Later, one workspace may reuse another's method through declared, versioned interfaces, with no inherited permission and no hidden effect.
+
+The test case is the job I do at the sittings: open a file, filter, colour, inspect a feature, export. Then another person opens the saved method on the next version of the file, with renamed columns, a missing field, a changed unit and some changed features, and must see what matches, what does not, what needs a decision, what changed and what the export will hold. It is a design test, not a request to build.
+
+The preparation is done: HANDOFF-PLATFORM-DIRECTION-2026-12-18.md in PLATFORM-RUNS-2026-12-18/ sums up the independent readings, all leads. I ask for one bounded consult by the architect, after the v0.2 tag, no code: read the handoff and answer its seven decisions. For each: one recommendation, its reason, what deferring it costs, and the earliest existing product piece it would touch. No implementation plan. No node, build or change to commitments follows from the consult alone.
+````

@@ -111,3 +111,14 @@ Out-of-scope: no code, test, ADR, CRS, persistence, wire, MCP surface or seam; n
 4. **The number assertions.** ADV-2026-12-18-33 item 6's two assertions replace those of ADV-2026-12-18-30 item 7 (Amendment 4 item 4).
 5. **The gate.** The gate's second attempt is made at the new head, as ADV-2026-12-18-28 item 8, ADV-2026-12-18-30 item 5 and ADV-2026-12-18-32 item 3 have it, with ADV-2026-12-18-33 items 4 and 9 added. The pull request's body also names ADV-2026-12-18-31 and ADV-2026-12-18-33.
 6. Nothing else of the form changes.
+
+## Amendment 6 — 2026-12-18 — the custodian's, after the gate's second attempt and before the worker's fourth commit, under ADV-2026-12-18-39
+
+*Paraphrase. The ruling: `state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-39-d1-and-d2-closed-by-one-change-to-item-100-a-fourth-commit-the-reviewers-reading-of-it.md`.*
+
+1. **A fourth commit.** The piece has a fourth commit, on top of fd0eb20ded37647cf2f9832a3c2434c075263533, signed off, changing `KNOWN-LIMITATIONS.md` alone, made by a new script from ADV-2026-12-18-39's two fences as filed, nothing typed: the span that goes out found once, the span that takes its place found once afterwards, the file at that ruling's item 4 figures, and the number assertions of ADV-2026-12-18-33 item 6 unchanged (its item 5).
+2. **What the file takes.** Item 100's sitting sentence names both lines the human saw at AD2 of 2026-11-26 and says that which of the app's lines the first was, and what brought it, has not been established (its items 1 to 3). The item's comment line and the rest of the file do not change.
+3. **The budget.** Amendment 5 item 3 stands for the piece's whole range; the commit replaces one line by one.
+4. **The gate's third attempt.** The same reviewer, resumed, reads the fourth commit alone at the new head and says in so many words what ADV-2026-12-18-39 item 7 lists: that the commit changes one sentence of item 100 and nothing else, by its own command; whether the new sentence says what the human's answer at AD2 says; whether anything in the record establishes which line the line about changed data was; whether D1 and D2 are closed; which checks of its second report carry, by its own diff; and the three posture sentences and the fourth.
+5. **The pull request** opens when that reading has passed. Its body names, beside what ADV-2026-12-18-30 item 10 and ADV-2026-12-18-33 item 9 list, the second attempt's two findings and ADV-2026-12-18-39 (its item 8).
+6. Nothing else of the form changes.
