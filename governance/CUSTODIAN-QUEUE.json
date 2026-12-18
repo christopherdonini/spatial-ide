@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-18T12:27:15.611Z",
-  "plan_hash": "4a316ebf9f40e498633330daef66c008ef12e1fe0ee813f858444431923f058b",
+  "generated_at": "2026-12-18T12:44:01.215Z",
+  "plan_hash": "0c6fc9272c447da7ed0093fae24d9589590f94423b8a2a6861ed19fc697ae8cf",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -1854,7 +1854,7 @@
         "opened": "2026-12-17",
         "done": null
       },
-      "summary": "NOTE 2026-12-18, ledger 1218z: ADV-2026-12-18-15 item 7: main keeps the refined README's order and takes v0.2's facts, in the advisor's words then. NOTE 2026-12-18, ledger 1218v: ADV-2026-12-18-13 item 6: main keeps its own item 88 and comment; on the branch the item follows 77, with branch words. ADV-2026-12-18-14 item 4: main keeps its own comment over string 3 and its own header line of reopenNotices.ts. NOTE 2026-12-18, ledger 1218r: ADV-2026-12-18-11 item 2: at this merge main keeps its own dated line in the wire document; the twin's line carries the twin's build date. NOTE 2026-12-18, ledger 1218g (ADV-2026-12-18-03 item 8): at this merge main keeps its own words test of StudioLayout where the two differ. PROPOSED 2026-12-17, ledger 1217zq: ADV-2026-12-17-49 (state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-49-the-two-runs-of-the-clause-check-answered-the-words-corrected-no-further-reading-a-node-for-the-merge-after-the-tag.md), its last line: the plan held no node for the one merge of release/v0.2 into main after the tag by name (the custodian searched the plan), so this node is added, proposed and waiting for the human's tag (the human's word of 2026-11-26: release/v0.2 is merged into main once, after the tag). At it the advisor rules the conflicts in KNOWN-LIMITATIONS.md, main's paragraphs under items 97 and 98 (ADV-2026-12-17-48 item 6), row N9's words and main's README section."
+      "summary": "NOTE 2026-12-18, ledger 1218zo: ADV-2026-12-18-26 item 5 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-26-two-places-of-the-quickstart-corrected-in-a-small-piece-contributing-unchanged-three-leads-on-an-s3-node.md): at this merge main's QUICKSTART.md becomes v0.2's page whole, as the human's approval of ADV-2026-12-17-05 item 5 has it; nothing of the QUICKSTART piece's lines on main is kept against it. NOTE 2026-12-18, ledger 1218z: ADV-2026-12-18-15 item 7: main keeps the refined README's order and takes v0.2's facts, in the advisor's words then. NOTE 2026-12-18, ledger 1218v: ADV-2026-12-18-13 item 6: main keeps its own item 88 and comment; on the branch the item follows 77, with branch words. ADV-2026-12-18-14 item 4: main keeps its own comment over string 3 and its own header line of reopenNotices.ts. NOTE 2026-12-18, ledger 1218r: ADV-2026-12-18-11 item 2: at this merge main keeps its own dated line in the wire document; the twin's line carries the twin's build date. NOTE 2026-12-18, ledger 1218g (ADV-2026-12-18-03 item 8): at this merge main keeps its own words test of StudioLayout where the two differ. PROPOSED 2026-12-17, ledger 1217zq: ADV-2026-12-17-49 (state/directives/2026-12-17-advisor-ruling-adv-2026-12-17-49-the-two-runs-of-the-clause-check-answered-the-words-corrected-no-further-reading-a-node-for-the-merge-after-the-tag.md), its last line: the plan held no node for the one merge of release/v0.2 into main after the tag by name (the custodian searched the plan), so this node is added, proposed and waiting for the human's tag (the human's word of 2026-11-26: release/v0.2 is merged into main once, after the tag). At it the advisor rules the conflicts in KNOWN-LIMITATIONS.md, main's paragraphs under items 97 and 98 (ADV-2026-12-17-48 item 6), row N9's words and main's README section."
     },
     {
       "id": "strings-g-ac10-shell-wordings-twin-on-release-v0-2",
@@ -3736,6 +3736,44 @@
         "done": null
       },
       "summary": "WORKER PUBLISHED 2026-12-18, ledger 1218zn: ab945837 on cut/readme-the-refined-front-page, one commit on dadb45da; README +116/-97; the page and the License text at the form's figures; cites exit 0; numstat and hash recomputed by the custodian; report filed (state/consults/gates/2026-12-18-readme-the-refined-front-page-build-worker-report.md). The evidence-reader's reading of QUICKSTART and CONTRIBUTING (item 8), partial by its own word, filed (state/consults/2026-12-18-readme-the-refined-front-page-quickstart-and-contributing-against-the-sources-evidence-reader.md) and sent to the advisor. Next: the reviewer. CLASS CONFIRMED 2026-12-18, ledger 1218zm: ADV-2026-12-18-25 item 5 reads the class as the form does, the five-line form and the reviewer alone. FORM COMMITTED 2026-12-18, ledger 1218zl: the five-line form before any change (governance/forms/root/README-THE-REFINED-FRONT-PAGE-PREREGISTRATION.md), at main 3a41f4e3: README.md alone, the fence of ADV-2026-12-18-15 written whole by the worker's script at its size and hash, the License text asserted equal at the base and the head; 116 added and 97 removed, a document under the 260 changed lines of the full form, so the reviewer alone, unless the advisor reads the rules otherwise; the three twins merged. Next: the worker; the evidence-reader's reading of QUICKSTART and CONTRIBUTING (item 8). PROPOSED 2026-12-18, ledger 1218z: ADV-2026-12-18-15 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-15-mains-readme-becomes-a-refined-front-page-a-docs-piece-of-its-own-behind-the-three-twins.md), on the human's message filed beside it (state/directives/2026-12-18-the-humans-message-typed-in-the-advisors-session-a-refined-github-page-no-stale-content-and-is-laptop-disk-space-needed-in-public.md): main's README.md becomes the fence at the end of the ruling, taken by the worker's script from the filed fence at its size and hash, the section from its License heading to the end main's text byte for byte, asserted against the base; it adds no claim, and item 3 lists the new words; the gate reads every sentence against the code and the records at main's tip and says in so many words that the page holds no claim the old page did not hold, that no sentence is stale, and that each in-page link names a heading that exists; a sentence untrue, stale or new in substance goes to the advisor before the merge request; the class is what the rules give for its size; behind the three twins, in a free place no v0.2 piece needs. Also in this node, behind the twins: the evidence-reader reads QUICKSTART.md and CONTRIBUTING.md on main at the tip and lists each sentence untrue of v0.1.0 as released or out of date, with its place, to the advisor (item 8). Not ordered: a picture of the app; the repository's description, which the human changes. Next: after the twins, the form."
+    },
+    {
+      "id": "quickstart-on-main-two-places-untrue-of-v0-1-0",
+      "title": "Docs on main: QUICKSTART.md's two places untrue of v0.1.0 as released, reopening and publishing with a filter, replaced by the advisor's words (ADV-2026-12-18-26 items 2 and 3); behind the v0.2 work; nothing to release/v0.2",
+      "lane": "release",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-18",
+        "done": null
+      },
+      "summary": "PROPOSED 2026-12-18, ledger 1218zo: ADV-2026-12-18-26 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-26-two-places-of-the-quickstart-corrected-in-a-small-piece-contributing-unchanged-three-leads-on-an-s3-node.md) items 2 and 3, on the evidence-reader's reading of ADV-2026-12-18-15 item 8: in main's QUICKSTART.md the sentence of section 5 that reopening starts from the default, and the paragraph of section 6 that publishing with a filter is refused, are untrue of v0.1.0 by KNOWN-LIMITATIONS' own dated corrections under items 4 and 8; each is replaced by the ruling's New fence, by the worker's script from the filed fences at their sizes and hashes, nothing typed; one file, at most 6 added and 7 removed. The five-line form; the reviewer reads each clause of the two New texts against the code at the tag v0.1.0 by symbol and says whether it holds there, and gives the three posture sentences; a clause untrue there or that it cannot say goes to the advisor before the merge request. A place only when no v0.2 work can use it. Next: the form. "
+    },
+    {
+      "id": "contributing-three-leads-against-their-sources",
+      "title": "Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot)",
+      "lane": "governance",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "budget_minutes": 0,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-12-18",
+        "done": null
+      },
+      "summary": "PROPOSED 2026-12-18, ledger 1218zo: ADV-2026-12-18-26 item 6 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-26-two-places-of-the-quickstart-corrected-in-a-small-piece-contributing-unchanged-three-leads-on-an-s3-node.md): CONTRIBUTING.md does not change now. Three leads, S3, no slot: the count of two product workflows where three such files stand; the list of ADRs the architect may block, against the repository's own instructions file; the first reads it names and the README names, which differ. Each is read against its sources before any words are drafted. Its parts on the licence and the sign-off are not the advisor's to change, and nobody drafts for them. "
     }
   ],
   "unscheduled": [
