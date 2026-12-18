@@ -94,7 +94,8 @@ The project's own statement of what it is building (`docs/00_Vision.md`):
 > directness, Jupyter's reproducibility — combined into an AI-native spatial computing platform.
 >
 > Not a next-generation QGIS. Not a clone with better defaults. A different category: the platform
-> is a headless spatial kernel; the UI, the CLI, the notebooks, and the AI are all clients of it.
+> is a headless spatial kernel; the UI, the CLI, the notebooks, and the AI are all clients of it
+> (see 02).
 
 That is the aim. What exists today is the release described above.
 
