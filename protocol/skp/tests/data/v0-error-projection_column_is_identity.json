@@ -1,6 +1,6 @@
 {
   "code": "skp.projection_column_is_identity",
-  "message": "refused: `id` is this dataset's identity column; it already travels as `id`, and a second identity-shaped column is two names for one fact",
+  "message": "refused: “id” is already included as the feature ID. Leave it out of the attribute list.",
   "fields": {
     "column": "id",
     "id_column": "id"

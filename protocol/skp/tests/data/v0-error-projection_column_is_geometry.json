@@ -1,6 +1,6 @@
 {
   "code": "skp.projection_column_is_geometry",
-  "message": "refused: `geometry` is the geometry column; it already travels as GeoArrow",
+  "message": "refused: “geometry” is already included as the feature geometry (GeoArrow). Leave it out of the attribute list.",
   "fields": {
     "column": "geometry"
   }

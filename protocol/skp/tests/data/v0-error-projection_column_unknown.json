@@ -1,6 +1,6 @@
 {
   "code": "skp.projection_column_unknown",
-  "message": "refused: `nope` is not a column this dataset carries (it has: id, geometry, area, zone)",
+  "message": "refused: this dataset has no field named “nope”. Available fields: id, geometry, area, zone.",
   "fields": {
     "column": "nope",
     "known_columns": "id,geometry,area,zone"
