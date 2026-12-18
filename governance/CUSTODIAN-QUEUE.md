@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b909ba8ff863277df031dbaa66d6904f6dffcd4a1a1ce3e4d25ea448fc33fd53`) at `2026-12-18T07:14:17.537Z`.
+Generated from `PLAN.yaml` (sha256 `7ced37d205bb7897b1be554483062e37eee8e2c48ea99edf8eb50ca2464dc357`) at `2026-12-18T07:46:58.396Z`.
 
 ## 1. Next
 
@@ -118,7 +118,6 @@ Generated from `PLAN.yaml` (sha256 `b909ba8ff863277df031dbaa66d6904f6dffcd4a1a1c
 - **v0-2-merged-into-main-after-the-tag** — release/v0.2 merged into main once, after the human's tag, and nothing from main into the branch before it; its record lists what the advisor rules at it: the conflicts in KNOWN-LIMITATIONS.md, main's paragraphs under items 97 and 98, row N9's words, and main's README section (phase `prototype`) — never queued until placed
 - **strings-g-ac10-wire-refusals-twin-on-release-v0-2** — AC10's kernel refusals 13 to 20, twin against release/v0.2: what the kernel sends and the app shows on that branch (ADV-2026-12-06-14 item 7) (phase `prototype`) — never queued until placed
 - **strings-g-ac10-shell-wordings-twin-on-release-v0-2** — AC10's shell wordings' twin against release/v0.2: the wordings PR 422 changed on main, as they apply on that branch; wording 5 has its own twin (ADV-2026-12-06-14 item 7) (phase `prototype`) — never queued until placed
-- **strings-n2-twin-on-release-v0-2** — N2's twin against release/v0.2: the ask while an export runs, as the human approved it at the sitting, and its rare case in KNOWN-LIMITATIONS in the advisor's words (ADV-2026-12-15-09 items 1 and 3) (phase `prototype`) — never queued until placed
 - **strings-3-and-19-twin-on-release-v0-2** — Strings 3 and 19's twin against release/v0.2: the new words of ADV-2026-12-14-02 and ADV-2026-12-14-07 item 2 as they apply on that branch (item 4 of each) (phase `prototype`) — never queued until placed
 - **docs-only-piece-after-the-sitting-on-release-v0-2** — The docs-only piece that follows the sitting, against release/v0.2: what the rulings in force place in it, in their words (ADV-2026-11-26-21 item 1; ADV-2026-12-16-56 item 3) (phase `prototype`) — never queued until placed
 - **questions-mirror-red-line-dotted-lead** — The round-mirror hook's header misses a red-line item whose marker follows a lead holding a full stop (phase `prototype`) — never queued until placed
