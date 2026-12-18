@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `65e1777ca66d530012c187ec91d2e0f89661e00f56a82ab4b8c8d4de61868f2a`) at `2026-12-18T19:04:56.824Z`.
+Generated from `PLAN.yaml` (sha256 `c0dfb00cd32a1827256b22c69a9439fa5a0d9c3ecc0742653d9dfbbf802d9c71`) at `2026-12-18T19:28:39.380Z`.
 
 ## 1. Next
 
@@ -117,7 +117,6 @@ Generated from `PLAN.yaml` (sha256 `65e1777ca66d530012c187ec91d2e0f89661e00f56a8
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
 - **v0-2-merged-into-main-after-the-tag** — release/v0.2 merged into main once, after the human's tag, and nothing from main into the branch before it; its record lists what the advisor rules at it: the conflicts in KNOWN-LIMITATIONS.md, main's paragraphs under items 97 and 98, row N9's words, and main's README section (phase `prototype`) — never queued until placed
 - **strings-g-ac10-shell-wordings-twin-on-release-v0-2** — AC10's shell wordings' twin against release/v0.2: the wordings PR 422 changed on main, as they apply on that branch; wording 5 has its own twin (ADV-2026-12-06-14 item 7) (phase `prototype`) — never queued until placed
-- **docs-only-piece-after-the-sitting-on-release-v0-2** — The docs-only piece that follows the sitting, against release/v0.2: what the rulings in force place in it, in their words (ADV-2026-11-26-21 item 1; ADV-2026-12-16-56 item 3) (phase `prototype`) — never queued until placed
 - **questions-mirror-red-line-dotted-lead** — The round-mirror hook's header misses a red-line item whose marker follows a lead holding a full stop (phase `prototype`) — never queued until placed
 - **moved-path-mentions-outside-accepted-adrs** — Mentions of the governance paths piece F moved, outside the accepted ADRs: docs/README.md, docs/02, docs/04, docs/14, README.md and the workflow comments (the cloud ADR audit, Task B) (phase `prototype`) — never queued until placed
 - **redaction-chance-match-in-partitions** — The redaction scan and chance matches in binary content: a drive path in a printable run of exactly the minimum length, in 256 MiB of parquet (the cloud Linux measurement) (phase `prototype`) — never queued until placed
