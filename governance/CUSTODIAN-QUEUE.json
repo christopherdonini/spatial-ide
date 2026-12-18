@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-18T23:05:30.012Z",
-  "plan_hash": "efb4cae78c22ed9cecd939faeab92fe1779acd58480913fa07d567961ab06e1f",
+  "generated_at": "2026-12-18T23:22:07.203Z",
+  "plan_hash": "8161575003b6ce5e27f3380cf728939e955ee143b87af72ec5da3dbf73249c5e",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -791,28 +791,6 @@
       "evidence_label": "branch `cut/property-testing-trial`"
     },
     {
-      "id": "known-limitations-item-104-wide-decimal-on-release-v0-2",
-      "title": "Docs on release/v0.2: KNOWN-LIMITATIONS item 104, a decimal column above precision 38 read as a 64-bit float with no refusal, in the words of ADV-2026-12-18-49; five-line form, the reviewer alone; merged before the version piece",
-      "lane": "release",
-      "phase": "prototype",
-      "status": "in-progress",
-      "order": null,
-      "budget_minutes": 0,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": {
-        "branch": "cut/known-limitations-item-104-wide-decimal-on-release-v0-2"
-      },
-      "dates": {
-        "opened": "2026-12-18",
-        "done": null
-      },
-      "summary": "GATE 2026-12-18, ledger 1218zzj: the worker's commit 3cee32fc439cf6556a523cf1b2b7e692b509ba85 by script from the fence (state/consults/gates/2026-12-18-known-limitations-item-104-wide-decimal-on-release-v0-2-build-worker-report.md); the reviewer's gate PASS WITH NOTES, every clause of item 104 holding on the release branch, two notes for the advisor's information (state/consults/gates/2026-12-18-known-limitations-item-104-wide-decimal-on-release-v0-2-build-reviewer.md); pull request 453 against release/v0.2, the merge the advisor's. FORM 2026-12-18, ledger 1218zzh: the five-line form committed before any change, governance/forms/root/V0-2-KNOWN-LIMITATIONS-ITEM-104-WIDE-DECIMAL-PREREGISTRATION.md; the worker by script from the fence, then the reviewer alone. Proposed by ADV-2026-12-18-49 items 2 to 5 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-49-the-humans-approval-of-adv-2026-12-18-44-placed-item-104-on-release-v0-2-and-main-two-docs-pieces.md), placing the human's approval of ADV-2026-12-18-44 (state/directives/2026-12-18-the-humans-message-adv-2026-12-18-44-approved-v0-2-ships-holding-the-wide-decimal-fault-and-says-so.md): a docs-only piece of its own, cut from the branch's tip, changing KNOWN-LIMITATIONS.md alone by the six lines of that ruling's fence, entered by a script from the fence, after the comment line that ends item 85's paragraph In v0.2.0; nothing merged from main into its pull request. Five-line form, the reviewer alone, who reads the bytes against the ruling and each clause of the item against the two runs' reports or the branch's code, and gives the posture sentences. It merges before the version piece, which stays last.",
-      "evidence_label": "branch `cut/known-limitations-item-104-wide-decimal-on-release-v0-2`"
-    },
-    {
       "id": "known-limitations-items-104-and-105-on-main",
       "title": "Docs on main: KNOWN-LIMITATIONS items 104 and 105 in one piece, the wide decimal and a greater-than filter keeping NaN rows, in the words of ADV-2026-12-18-49 and -48; five-line form, the reviewer alone; nothing to release/v0.2",
       "lane": "release",
@@ -831,7 +809,7 @@
         "opened": "2026-12-18",
         "done": null
       },
-      "summary": "BUILT 2026-12-18, ledger 1218zzk: the worker's commit d68d259bb8c7cf0028039a6ea01686655aed1447 on b28069f2 by script from the two fences at the form's figures, one file, ten lines added (state/consults/gates/2026-12-18-known-limitations-items-104-and-105-on-main-build-worker-report.md); the reviewer next, reading item 104 once for both pieces (ADV-2026-12-18-49 item 6). FORM 2026-12-18, ledger 1218zzh: the five-line form committed before any change, governance/forms/root/KNOWN-LIMITATIONS-ITEMS-104-AND-105-ON-MAIN-PREREGISTRATION.md; the worker by script from the fence, then the reviewer alone. Proposed by ADV-2026-12-18-48 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-48-item-105-nan-under-greater-than-ruled-for-main-a-docs-piece-the-architects-run-2-line-taken.md) and placed by ADV-2026-12-18-49 item 6 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-49-the-humans-approval-of-adv-2026-12-18-44-placed-item-104-on-release-v0-2-and-main-two-docs-pieces.md), which takes the place of -48 item 3 and of what its item 6 says of the piece: one docs piece on main entering item 104 after the comment line that ends item 85's paragraph On main, and item 105 at the end of the file after one empty line, each from its ruling's fence; if main's file has changed from the ruling's figures when the worker starts, it stops and goes to the advisor. Five-line form, the reviewer alone. It does not wait for the containment's form; v0.2's own work has first call on the agents. When the containment merges, item 104 on main is rewritten in the advisor's words. The fault's own node, nan-rows-returned-by-a-greater-than-filter-on-a-float-column, stays open.",
+      "summary": "GATE 2026-12-18, ledger 1218zzm: the reviewer's gate PASS WITH NOTES, every clause it read holding on main, four notes for the advisor's information (state/consults/gates/2026-12-18-known-limitations-items-104-and-105-on-main-build-reviewer.md); pull request 454 against main, the merge the advisor's. BUILT 2026-12-18, ledger 1218zzk: the worker's commit d68d259bb8c7cf0028039a6ea01686655aed1447 on b28069f2 by script from the two fences at the form's figures, one file, ten lines added (state/consults/gates/2026-12-18-known-limitations-items-104-and-105-on-main-build-worker-report.md); the reviewer next, reading item 104 once for both pieces (ADV-2026-12-18-49 item 6). FORM 2026-12-18, ledger 1218zzh: the five-line form committed before any change, governance/forms/root/KNOWN-LIMITATIONS-ITEMS-104-AND-105-ON-MAIN-PREREGISTRATION.md; the worker by script from the fence, then the reviewer alone. Proposed by ADV-2026-12-18-48 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-48-item-105-nan-under-greater-than-ruled-for-main-a-docs-piece-the-architects-run-2-line-taken.md) and placed by ADV-2026-12-18-49 item 6 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-49-the-humans-approval-of-adv-2026-12-18-44-placed-item-104-on-release-v0-2-and-main-two-docs-pieces.md), which takes the place of -48 item 3 and of what its item 6 says of the piece: one docs piece on main entering item 104 after the comment line that ends item 85's paragraph On main, and item 105 at the end of the file after one empty line, each from its ruling's fence; if main's file has changed from the ruling's figures when the worker starts, it stops and goes to the advisor. Five-line form, the reviewer alone. It does not wait for the containment's form; v0.2's own work has first call on the agents. When the containment merges, item 104 on main is rewritten in the advisor's words. The fault's own node, nan-rows-returned-by-a-greater-than-filter-on-a-float-column, stays open.",
       "evidence_label": "branch `cut/known-limitations-items-104-and-105-on-main`"
     }
   ],
