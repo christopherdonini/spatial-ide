@@ -1,0 +1,7 @@
+# The human's message to the advisor of 2026-12-18, typed in the advisor's session, not in the custodian's: a more refined GitHub page with no stale content, and whether the laptop's disk space needs to be public
+
+*The human's own words, typed in the advisor's session; they did not come through the custodian's session. Filed as ADV-2026-12-18-15 item 1 asks (`state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-15-mains-readme-becomes-a-refined-front-page-a-docs-piece-of-its-own-behind-the-three-twins.md`), from the fence of that ruling's file in the advisory folder, 13128 bytes, sha256 ef335a7aed5357072fb0e2ec39ffd1a6ebe531bc72b79e786dc88b278fa54d8d, last modified at 2026-12-18T05:37:07Z by the file system. The advisor typed the message over from its session; no script copied it. Everything inside the fence below is the human's, byte for byte from the advisor's fence (262 bytes, sha256 f0a66a47138625463abf14e0692a7bc56a74b4193d1417f2bddf14e53d055ae6); nothing outside it is. The custodian read it for a personal matter and found none. Its last question is answered in ADV-2026-12-18-16 (`state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-16-no-new-file-states-a-figure-of-the-laptops-free-space-a-folders-size-or-what-is-installed.md`). It approves no draft by its id.*
+
+```text
+Meanwhile can we also put an agent, even you if you can and would like to, to redesign a bit the github page to make it feel like less development like and much more refined? And that there's no stale content? And do we need disk space on my laptop to be public?
+```

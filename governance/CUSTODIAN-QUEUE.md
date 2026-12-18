@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `96c9b3e7670f25aa9db127c6ae91c0e97af9260ccde22a2db7aadbacfe4276e0`) at `2026-12-18T05:31:35.258Z`.
+Generated from `PLAN.yaml` (sha256 `82edc8d515dd31d21d72bacc81929b74855444a378a1540eabeb0384e6f0be03`) at `2026-12-18T05:47:56.062Z`.
 
 ## 1. Next
 
@@ -217,6 +217,7 @@ Generated from `PLAN.yaml` (sha256 `96c9b3e7670f25aa9db127c6ae91c0e97af9260ccde2
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
+- **readme-the-refined-front-page** — Docs on main: README.md becomes the refined front page in the advisor's words (ADV-2026-12-18-15), with a reading of QUICKSTART.md and CONTRIBUTING.md for stale sentences; behind the three twins; nothing of it goes to release/v0.2 (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
