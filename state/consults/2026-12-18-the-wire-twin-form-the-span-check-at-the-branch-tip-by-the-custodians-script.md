@@ -36,3 +36,5 @@ Old blocks found in main's form: 9 (expected 9: wordings 13 to 20 and the X17 co
 - Error fixtures `protocol/skp/tests/data/v0-error-projection_*.json` on the branch at 270ab47f: 8.
 
 RESULT: clean. Every Old is found whole once on the branch where the form names it, and its line nowhere else outside the excluded folders.
+
+Note of 2026-12-18T05:31:03Z, the custodian's, on the form gate's finding D-4: in the output above each key line shows ' where the code at 270ab47f holds a backtick; the script printed them so (it replaces each backtick of the key line with an apostrophe before printing it in a code span; the script's sha256 bab50cae2a1c1739bcb68b472bcd25f50e81f72c7356925db9ed1cbd989fa8f5 as above). The form gate recomputed the result with the code's own bytes: 9 of 9 found whole once (`state/consults/gates/2026-12-18-strings-g-ac10-wire-refusals-twin-on-release-v0-2-form-gate-reviewer.md`, its check 4).
