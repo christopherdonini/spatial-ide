@@ -357,3 +357,7 @@ The reading for the gates is the draft's section 6 above. Both build gates read 
 ## Amendments
 
 (Opens empty.)
+
+## Amendment 1 — 2026-12-18 — class 3, words only, before any code, on the reviewer's form gate of attempt 1 (D1): §4.4 step 1 compares the two figures
+
+§4.4 step 1 also reads the two figures of ADV-2026-12-18-02 item 2 from that ruling's file at c4b8c0d23bc4fdee52d3e23e2cec80aa84f9bda4, by the script and untyped, and fails naming the string when the size or the sha256 it prints for a New differs from that string's figure; this is what answer 2 means by "at the sizes and hashes of ADV-2026-12-18-02 item 2". The reviewer's own byte check at the build does the same.
