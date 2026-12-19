@@ -4,13 +4,13 @@
 //! **A decimal column above precision 38 is recorded by its declared type and set aside by name**
 //! (`governance/forms/engine/WIDE-DECIMAL-ABOVE-PRECISION-38-SET-ASIDE-BY-NAME-FULL-PREREGISTRATION.md`
 //! §4: WD-1 to WD-13; WD-8 is a declared gap with no test). Every file is written by
-//! `spatial_engine::fixture`, once, under this run's own temp folder, and its sha256 is taken after
+//! `spatial_engine::fixture`, once, under the test's own temp folder, and its sha256 is taken after
 //! the write and checked equal at the end of each test that reads it. WU-1 to WU-3 are the unit
 //! tests in `engine/src/dataset.rs`.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use arrow::array::{Int64Array, UInt64Array};
 use arrow::datatypes::DataType;
@@ -52,24 +52,45 @@ fn sha256(path: &Path) -> String {
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// Every fixture of the form's §4, written once: the tests share them read-only.
-fn fixture(name: &str) -> &'static Fixture {
-    static FILES: OnceLock<HashMap<&'static str, Fixture>> = OnceLock::new();
+/// A folder of the test's own under the system temporary folder, named from the test, the process id
+/// and a counter; cleared first, removed when the test ends (a panic too).
+struct Dir(PathBuf);
+
+impl Dir {
+    fn new(test: &str) -> Dir {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        let name = format!(
+            "spatial-engine-wide-decimal-{test}-{}-{n}",
+            std::process::id()
+        );
+        let path = std::env::temp_dir().join(name);
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir_all(&path).expect("fixture folder");
+        Dir(path)
+    }
+}
+
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// The fixture of the form's §4 that the test asks for, written once into the test's own folder.
+fn fixture(dir: &Dir, name: &str) -> Fixture {
     use WideDecimalShape as S;
-    let files = FILES.get_or_init(|| {
-        let dir = std::env::temp_dir().join("spatial-engine-wide-decimal");
-        std::fs::create_dir_all(&dir).expect("fixture folder");
-        let mut files = HashMap::new();
-        let mut add = |name: &'static str, write: &dyn Fn(&Path)| {
-            let path = dir.join(format!("{name}.parquet"));
-            write(&path);
-            files.insert(
-                name,
-                Fixture {
+    let mut found = None;
+    {
+        let mut add = |n: &str, write: &dyn Fn(&Path)| {
+            if n == name {
+                let path = dir.0.join(format!("{name}.parquet"));
+                write(&path);
+                found = Some(Fixture {
                     sha: sha256(&path),
                     path,
-                },
-            );
+                });
+            }
         };
         let arrow = |shape, p, s| move |path: &Path| write_wide_decimal(path, shape, p, s);
         add("D38", &arrow(S::Plain, 38, 0));
@@ -89,11 +110,8 @@ fn fixture(name: &str) -> &'static Fixture {
         add("DB40", &low(None, 40));
         add("D80", &low(Some(34), 80));
         add("DB80", &low(None, 80));
-        files
-    });
-    files
-        .get(name)
-        .unwrap_or_else(|| panic!("no fixture {name}"))
+    }
+    found.unwrap_or_else(|| panic!("no fixture {name}"))
 }
 
 /// The ids and `k` values a stream delivers, and the field names its first frame carries.
@@ -215,7 +233,8 @@ fn assert_filters_refused(ds: &Dataset, ty: &str, what: &str) {
 /// WD-1. The precision-38 file keeps `Decimal128(38, 0)` and is set aside as it is today.
 #[test]
 fn a_decimal_of_precision_38_keeps_its_type_and_is_set_aside_as_today() {
-    let f = fixture("D38");
+    let dir = Dir::new("a_decimal_of_precision_38_keeps_its_type_and_is_set_aside_as_today");
+    let f = fixture(&dir, "D38");
     let ds = f.open();
     assert_recorded(&ds, DataType::Decimal128(38, 0), "D38");
     assert_projection_refused(&ds, "Decimal128(38, 0)", "D38");
@@ -226,8 +245,9 @@ fn a_decimal_of_precision_38_keeps_its_type_and_is_set_aside_as_today() {
 /// WD-2. A column declared above precision 38 is recorded as `Decimal256(p, 0)`, nullable.
 #[test]
 fn a_decimal_above_precision_38_is_recorded_by_its_declared_type() {
+    let dir = Dir::new("a_decimal_above_precision_38_is_recorded_by_its_declared_type");
     for (name, p) in [("D39", 39), ("D57", 57), ("D76", 76)] {
-        let f = fixture(name);
+        let f = fixture(&dir, name);
         assert_recorded(&f.open(), DataType::Decimal256(p, 0), name);
         f.unchanged();
     }
@@ -236,8 +256,9 @@ fn a_decimal_above_precision_38_is_recorded_by_its_declared_type() {
 /// WD-3. A projection naming it is refused for its recorded type.
 #[test]
 fn a_decimal_above_precision_38_is_refused_for_projection_by_name() {
+    let dir = Dir::new("a_decimal_above_precision_38_is_refused_for_projection_by_name");
     for (name, p) in [("D39", 39), ("D57", 57), ("D76", 76)] {
-        let f = fixture(name);
+        let f = fixture(&dir, name);
         assert_projection_refused(&f.open(), &format!("Decimal256({p}, 0)"), name);
         f.unchanged();
     }
@@ -246,8 +267,9 @@ fn a_decimal_above_precision_38_is_refused_for_projection_by_name() {
 /// WD-4. A filter naming it is refused `ColumnNotFilterable` for its recorded type; no filter exists to stream with.
 #[test]
 fn a_filter_naming_a_decimal_above_precision_38_is_refused_by_name() {
+    let dir = Dir::new("a_filter_naming_a_decimal_above_precision_38_is_refused_by_name");
     for (name, p) in [("D39", 39), ("D57", 57), ("D76", 76)] {
-        let f = fixture(name);
+        let f = fixture(&dir, name);
         assert_filters_refused(&f.open(), &format!("Decimal256({p}, 0)"), name);
         f.unchanged();
     }
@@ -257,11 +279,12 @@ fn a_filter_naming_a_decimal_above_precision_38_is_refused_by_name() {
 /// and no batch carries `d`.
 #[test]
 fn the_other_columns_stay_usable_beside_it() {
+    let dir = Dir::new("the_other_columns_stay_usable_beside_it");
     let every = [
         "D38", "D39", "D57", "D76", "DB39", "DB40", "DS", "D80", "DB80", "DM",
     ];
     for name in every {
-        let f = fixture(name);
+        let f = fixture(&dir, name);
         let ds = f.open();
         let (fields, ids) = read(&ds, &ViewportQuery::all(), None);
         assert_eq!(fields, ["id", "geometry"], "{name}: the unprojected frame");
@@ -295,6 +318,7 @@ fn the_other_columns_stay_usable_beside_it() {
 /// WD-6. The set-aside is by declared precision, whatever the width or physical type.
 #[test]
 fn the_set_aside_is_by_precision_whatever_the_width_or_physical_type() {
+    let dir = Dir::new("the_set_aside_is_by_precision_whatever_the_width_or_physical_type");
     for (name, p) in [
         ("DB39", 39),
         ("DB40", 40),
@@ -302,7 +326,7 @@ fn the_set_aside_is_by_precision_whatever_the_width_or_physical_type() {
         ("D57", 57),
         ("D76", 76),
     ] {
-        let f = fixture(name);
+        let f = fixture(&dir, name);
         let ds = f.open();
         let ty = format!("Decimal256({p}, 0)");
         assert_recorded(&ds, DataType::Decimal256(p, 0), name);
@@ -314,7 +338,8 @@ fn the_set_aside_is_by_precision_whatever_the_width_or_physical_type() {
 /// WD-7. A nonzero scale is recorded with its scale.
 #[test]
 fn a_nonzero_scale_is_recorded_with_its_scale() {
-    let f = fixture("DS");
+    let dir = Dir::new("a_nonzero_scale_is_recorded_with_its_scale");
+    let f = fixture(&dir, "DS");
     assert_recorded(&f.open(), DataType::Decimal256(40, 5), "DS");
     f.unchanged();
 }
@@ -325,8 +350,9 @@ fn a_nonzero_scale_is_recorded_with_its_scale() {
 /// WD-9. Above precision 76 the type is recorded and never built; the column is set aside as the others.
 #[test]
 fn a_decimal_above_precision_76_is_set_aside_by_name_as_the_others() {
+    let dir = Dir::new("a_decimal_above_precision_76_is_set_aside_by_name_as_the_others");
     for name in ["D80", "DB80"] {
-        let f = fixture(name);
+        let f = fixture(&dir, name);
         let ds = f.open();
         assert_recorded(&ds, DataType::Decimal256(80, 0), name);
         assert_projection_refused(&ds, "Decimal256(80, 0)", name);
@@ -338,7 +364,10 @@ fn a_decimal_above_precision_76_is_set_aside_by_name_as_the_others() {
 /// WD-10. An identity declared on such a column is refused, naming the declared type.
 #[test]
 fn a_decimal_above_precision_38_named_as_the_identity_is_refused_naming_its_declared_type() {
-    let f = fixture("DI");
+    let dir = Dir::new(
+        "a_decimal_above_precision_38_named_as_the_identity_is_refused_naming_its_declared_type",
+    );
+    let f = fixture(&dir, "DI");
     let declared = IdentityDeclaration::new("d", "test", "2026-12-19T00:00:00Z");
     match Dataset::open_with_declared_identity(&f.path, declared, &CancelToken::new()) {
         Err(EngineError::IdentityUnusable { column, detail, .. }) => {
@@ -378,6 +407,7 @@ fn sanity_of(ds: &Dataset) -> (SanityLevel, String) {
 /// WD-11. A covering naming such a column is recorded unusable at the open; an absent path is found first.
 #[test]
 fn a_covering_naming_a_decimal_above_precision_38_is_recorded_unusable() {
+    let dir = Dir::new("a_covering_naming_a_decimal_above_precision_38_is_recorded_unusable");
     let degrees = || Bbox {
         xmin: 6.0,
         ymin: 45.0,
@@ -398,7 +428,7 @@ fn a_covering_naming_a_decimal_above_precision_38_is_recorded_unusable() {
     };
     // (i) a struct covering and (ii) top-level covering columns, with no `crs` key.
     for (name, path) in [("DC-N", "bbox.xmin"), ("DC-T", "xmin")] {
-        let f = fixture(name);
+        let f = fixture(&dir, name);
         let ds = f.open();
         assert!(
             ds.covering().is_none(),
@@ -419,7 +449,7 @@ fn a_covering_naming_a_decimal_above_precision_38_is_recorded_unusable() {
         f.unchanged();
     }
     // (iii) ymin's path is absent and xmin is declared decimal(39): the absent path is found first.
-    let f = fixture("DC-A");
+    let f = fixture(&dir, "DC-A");
     let ds = f.open();
     assert!(ds.covering().is_none());
     assert_eq!(
@@ -436,7 +466,7 @@ fn a_covering_naming_a_decimal_above_precision_38_is_recorded_unusable() {
     );
     f.unchanged();
     // (iv) a declared CRS: the covering is unusable, and the sanity reason is the one a declared CRS gets.
-    let f = fixture("DC-L");
+    let f = fixture(&dir, "DC-L");
     let ds = f.open();
     assert!(
         ds.covering().is_none(),
@@ -458,7 +488,8 @@ fn a_covering_naming_a_decimal_above_precision_38_is_recorded_unusable() {
 /// WD-12. No column but a declared wide decimal changes its recorded type: every field equals DuckDB's own export.
 #[test]
 fn no_column_but_a_declared_wide_decimal_changes_its_recorded_type() {
-    let f = fixture("DM");
+    let dir = Dir::new("no_column_but_a_declared_wide_decimal_changes_its_recorded_type");
+    let f = fixture(&dir, "DM");
     let ds = f.open();
     let conn = configured_connection().expect("a configured connection");
     let literal = f
@@ -503,7 +534,8 @@ fn no_column_but_a_declared_wide_decimal_changes_its_recorded_type() {
 /// WD-13. A primary geometry column declared as such a column is refused, naming the declared type.
 #[test]
 fn a_decimal_above_precision_38_named_as_the_geometry_column_is_refused_naming_its_declared_type() {
-    let f = fixture("DG");
+    let dir = Dir::new("a_decimal_above_precision_38_named_as_the_geometry_column_is_refused_naming_its_declared_type");
+    let f = fixture(&dir, "DG");
     match Dataset::open(&f.path) {
         Err(EngineError::Source(text)) => {
             assert_eq!(
