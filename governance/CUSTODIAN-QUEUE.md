@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `845bcb82216635c980d202cdc64bc40bcb9541e3087ada6036a397f107ee41f9`) at `2026-12-19T13:50:59.127Z`.
+Generated from `PLAN.yaml` (sha256 `accc0bbd4c8104be1ac0d4bc82cd3b08a74f9f0817b4b25d4eaa5fb1ef19e1ea`) at `2026-12-19T14:31:22.128Z`.
 
 ## 1. Next
 
@@ -9,7 +9,6 @@ Generated from `PLAN.yaml` (sha256 `845bcb82216635c980d202cdc64bc40bcb9541e3087a
 ## 2. Ready
 
 - **build-index-observed-message-literal-run-of-spaces** — S3: the message literal in build_index_observed (engine/src/dataset.rs) holds a run of spaces inside its text; a product string, so its fix shows the text before and after and goes to the advisor before it merges (lane `engine`, order null, budget 0 min)
-- **engine-wide-decimal-tests-temp-folder-per-test** — S3: the wide-decimal engine tests make their fixtures in a folder per test, as the kernel's tests do, not in one fixed folder under the system temporary folder (ADV-2026-12-19-21 item 3) (lane `engine`, order null, budget 0 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
@@ -224,6 +223,8 @@ Generated from `PLAN.yaml` (sha256 `845bcb82216635c980d202cdc64bc40bcb9541e3087a
 - **type-names-and-units-shown-otherwise-than-written** — Lead, S3: a duration column shown as integers with no unit, and type names shown otherwise than written: a half-precision float, an all-null column, a timestamp's unit and zone, a fixed-size binary; the values are exact (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
+- **public-documents-written-for-the-reader-a-direction** — The public documents written for the reader, public but quiet until the finishing pass: a direction, not an order to open pieces; no order, no schedule (ADV-2026-12-19-31 item 2) (phase `prototype`) — never queued until placed
+- **readme-rewritten-for-the-person-discovering-the-project** — Docs on main, after the v0.2 release: the README rewritten for the person discovering the project, on the filed draft, its first-person sentences the human's by their approval of the final text (ADV-2026-12-19-31 item 3) (phase `prototype`) — never queued until placed
 - **light-lane-standing-form-draft-architect** — Draft: the light lane standing form, by the architect, carrying ADV-2026-12-18-47 items 2 and 3; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag** — S3, after the tag: the mark lifted from the six messages whose words the human kept, a change of text alone in several places with its own tests (ADV-2026-12-18-52 item 5) (phase `prototype`) — never queued until placed
