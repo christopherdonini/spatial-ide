@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T01:25:13.739Z",
-  "plan_hash": "9634f123895bde8a001d37aa5650de6eab6729fb9dc12e9f0b183d1b86d4cf11",
+  "generated_at": "2026-12-19T01:44:08.089Z",
+  "plan_hash": "7bb8778ad49ff5470359ff43771314229792117290da2fbaa247b71b9ef9cc77",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -3792,7 +3792,7 @@
         "opened": "2026-12-18",
         "done": null
       },
-      "summary": "A CASE 2026-12-18, ledger 1218zzo, the advisor's line from note N3 of item 105's gate on main (state/consults/gates/2026-12-18-known-limitations-items-104-and-105-on-main-build-reviewer.md): a case to run in this fault's own piece, a file whose row group's statistics leave NaN out and hold no value above the bound; if its NaN rows are then left out, item 105's every row is corrected there. PROPOSED 2026-12-18, ledger 1218zzc: S2 by ADV-2026-12-18-35 item 6 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-35-the-second-batch-of-platform-runs-leads-g-vi-gets-a-node-the-wide-decimal-s1-v0-2s-items-104-and-105.md). The limitation's sentence comes first: item 105 is kept for it; the architect drafts it after the wide decimal's assessment is filed, and it enters the docs-only piece by one further commit, read alone, only if ruled before that pull request opens, else main (ADV-2026-12-18-37 item 6). Whether the engine changes anything is the architect's later reading."
+      "summary": "READING 2026-12-19, ledger 1218zzt: the architect's reading that ADV-2026-12-18-35 item 6 places on this node dispatched, by reading alone at main's reader a84e6c93: the path of each comparison on a float column, every place a filter's rows are read, whether a result can differ by file (the N3 case), the options with what a saved filter keeps on replay, and the overlap with the wide-decimal containment; to state/consults/2026-12-19-nan-under-greater-than-on-a-float-column-architect-reading.md, the report to the advisor before any commit. A CASE 2026-12-18, ledger 1218zzo, the advisor's line from note N3 of item 105's gate on main (state/consults/gates/2026-12-18-known-limitations-items-104-and-105-on-main-build-reviewer.md): a case to run in this fault's own piece, a file whose row group's statistics leave NaN out and hold no value above the bound; if its NaN rows are then left out, item 105's every row is corrected there. PROPOSED 2026-12-18, ledger 1218zzc: S2 by ADV-2026-12-18-35 item 6 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-35-the-second-batch-of-platform-runs-leads-g-vi-gets-a-node-the-wide-decimal-s1-v0-2s-items-104-and-105.md). The limitation's sentence comes first: item 105 is kept for it; the architect drafts it after the wide decimal's assessment is filed, and it enters the docs-only piece by one further commit, read alone, only if ruled before that pull request opens, else main (ADV-2026-12-18-37 item 6). Whether the engine changes anything is the architect's later reading."
     },
     {
       "id": "type-names-and-units-shown-otherwise-than-written",
