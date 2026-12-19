@@ -1,13 +1,15 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `742661b999679d1b4938cfb46ad8c614cce294992587cfe6d73bd3829802146c`) at `2026-12-19T12:21:45.915Z`.
+Generated from `PLAN.yaml` (sha256 `0d7bc37e0fc78514d06fe1b3d3b6e9682588570b02e0b85b0404b9bcac22d56c`) at `2026-12-19T12:37:14.512Z`.
 
 ## 1. Next
 
-- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`)
+- **build-index-observed-message-literal-run-of-spaces** — S3: the message literal in build_index_observed (engine/src/dataset.rs) holds a run of spaces inside its text; a product string, so its fix shows the text before and after and goes to the advisor before it merges (lane `engine`)
 
 ## 2. Ready
 
+- **build-index-observed-message-literal-run-of-spaces** — S3: the message literal in build_index_observed (engine/src/dataset.rs) holds a run of spaces inside its text; a product string, so its fix shows the text before and after and goes to the advisor before it merges (lane `engine`, order null, budget 0 min)
+- **engine-wide-decimal-tests-temp-folder-per-test** — S3: the wide-decimal engine tests make their fixtures in a folder per test, as the kernel's tests do, not in one fixed folder under the system temporary folder (ADV-2026-12-19-21 item 3) (lane `engine`, order null, budget 0 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
@@ -216,8 +218,6 @@ Generated from `PLAN.yaml` (sha256 `742661b999679d1b4938cfb46ad8c614cce294992587
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **autonomy-wording-of-the-directive-of-2026-11-16** — Governance, S3, after the tag: the directive of 2026-11-16 worded into AUTONOMY in one docs pull request (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
-- **engine-wide-decimal-tests-temp-folder-per-test** — S3: the wide-decimal engine tests make their fixtures in a folder per test, as the kernel's tests do, not in one fixed folder under the system temporary folder (ADV-2026-12-19-21 item 3) (phase `prototype`) — never queued until placed
-- **build-index-observed-message-literal-run-of-spaces** — S3: the message literal in build_index_observed (engine/src/dataset.rs) holds a run of spaces inside its text; a product string, so its fix shows the text before and after and goes to the advisor before it merges (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **nan-rows-returned-by-a-greater-than-filter-on-a-float-column** — Fault, S1: a filter on a float column that holds NaN can return the wrong rows with no message, the same filter keeping the NaN rows of one row group and leaving out those of another (ADV-2026-12-19-08 item 1) (phase `prototype`) — never queued until placed
 - **item-90-area-comparisons-a-row-whose-stored-box-holds-nan** — S2 fault (ADV-2026-12-19-20 item 2): item 90's area comparisons, a row whose stored box holds NaN left out at the scan; one bounded architect reading, then a piece of its own; a change to what an export sends goes to the human before it merges (ADV-2026-12-19-16 item 6) (phase `prototype`) — never queued until placed
