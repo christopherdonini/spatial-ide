@@ -8,9 +8,10 @@
 //! The file is the fixture writer's own `AttributeMode::FilterWitness`, written with two rows to a
 //! row group. Its `f64` column is `FILTER_WITNESS_F64[id % 7]`, that is 0.1, 2^53 + 1, `f64::MAX`,
 //! inf, -inf, NaN, 1e20, and ids start at 0. Ids 4 and 5 therefore share a row group whose
-//! statistics read -inf and -inf (the arrow-rs writer leaves NaN out of them), which is the shape
-//! that makes a statistics-based drop lose id 5, a row whose NaN DuckDB's own ordering puts above
-//! every number.
+//! statistics read -inf and -inf (the arrow-rs writer leaves NaN out of them). The form's section 4
+//! took that shape to lose id 5 on main; in R2 on main it did not (Amendment 5, item 1), so K1 is a
+//! guard, green before and after the change. K2 is the test that was red on main: its filter
+//! `f64 > 1e20` lost id 12 alone, the NaN row of the row group it shares with 1e20.
 
 mod watch_support;
 

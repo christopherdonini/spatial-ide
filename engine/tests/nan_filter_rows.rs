@@ -601,7 +601,8 @@ fn a_nan_free_float_column_keeps_its_rows() {
 
 /// T7: the probe's file C, written by DuckDB's own `COPY` (4096 rows, 2048 to a row group, NaN at ids
 /// 2 and 2050), with the `geo` footer key and a `bbox` covering column carried so the engine opens
-/// it. DuckDB's writer keeps NaN in its statistics, so this is green on main and must stay green.
+/// it. DuckDB's `COPY` wrote no smallest or largest value for the float column of the deciding
+/// probe's file C (its statistics lines); this test was green on main in R2 and must stay green.
 #[test]
 fn a_duckdb_copy_written_file_gives_the_same_rows() {
     let path = dir_for("t7").join("duckdb-copy.parquet");

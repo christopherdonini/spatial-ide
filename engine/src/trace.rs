@@ -408,14 +408,15 @@ pub const LEASE_ACQUIRED: &str = "lease_acquired";
 /// The first statement in `produce()`'s body, on the newly spawned producer thread — before the
 /// pre-prepare cancellation check. Separates thread-spawn/handoff cost ([`SPAN_PRODUCER_HANDOFF`])
 /// from `conn.prepare()`'s own cost ([`SPAN_STATEMENT_PREPARE`]), which a single event bracketing
-/// both would have conflated. For a stream whose filter names a float column, the float-filter
-/// setting, the NaN check and the RESET also run after this mark and before [`SQL_PREPARED`].
+/// both would have conflated. For a stream whose filter names a float column not known to hold no
+/// NaN, the float-filter setting and, where they are made, the NaN check and the RESET also run
+/// after this mark and before [`SQL_PREPARED`].
 pub const PRODUCER_STARTED: &str = "producer_started";
 /// The SQL statement was prepared (`conn.prepare()` returned). **This is not "planning" in the
 /// query-planner sense** — the file path is a bound parameter (`FROM read_parquet(?, hive_partitioning = 0)`), so DuckDB
 /// cannot open the file, read its footer, or plan the scan at this point; it does not yet know
 /// which file. What `conn.prepare()` costs here is settled by [`SPAN_STATEMENT_PREPARE`], not
-/// assumed. For a float filter that span also holds the setting, the NaN check and the RESET.
+/// assumed. Where a float filter's setting, NaN check and RESET are made, that span holds them too.
 pub const SQL_PREPARED: &str = "sql_prepared";
 /// Immediately before `stmt.stream_arrow(params)` is called — after parameters are assembled and
 /// the cancellation check that follows them. See [`SPAN_PARAM_ASSEMBLY`] and
@@ -501,8 +502,9 @@ pub const SPAN_PRODUCER_HANDOFF: &str = "producer_handoff";
 /// that precedes it (the same disclosure [`SPAN_PARAM_ASSEMBLY`] makes for its own check) —
 /// **the only segment a prepared-statement-reuse lever can remove.** The Phase-1 decision rule is
 /// scored against this segment's share of [`SPAN_LEASE_TO_FIRST_ROW`]. For a stream whose filter
-/// names a Float32 or Float64 column, the span also holds the float-filter setting, the NaN check
-/// and the RESET of the setting, so its cost then is not `conn.prepare()` alone.
+/// names a Float32 or Float64 column not known to hold no NaN, the span also holds the float-filter
+/// setting and, where they are made, the NaN check and the RESET of the setting, so its cost then
+/// is not `conn.prepare()` alone.
 pub const SPAN_STATEMENT_PREPARE: &str = "statement_prepare";
 /// `sql_prepared` → `execute_called`. Parameter-`Vec` construction plus one cancellation check —
 /// named so it is not inferred by subtracting the other segments from `query`.
