@@ -1,7 +1,7 @@
 {
   "name": "spatial-ide-shell",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "description": "frontends/shell: the walking skeleton (docs/07 Prototype-completion cut 1). React + TypeScript per the 2026-08-09 ADR-001 amendment. Clients only, no logic (docs/02) -- anything worth a unit test that is not UI belongs in protocol/skp or kernel/.",
