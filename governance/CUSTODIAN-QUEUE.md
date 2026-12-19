@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `5d0142b1503ce3e11769df2d23c744c74e945804b105619a9759ce32cbc1a34d`) at `2026-12-19T08:59:03.136Z`.
+Generated from `PLAN.yaml` (sha256 `79660950729a5c778d353fbbfde8bd3d0cf4c565cef4d86274221d6bf811992d`) at `2026-12-19T09:16:30.973Z`.
 
 ## 1. Next
 
@@ -217,6 +217,7 @@ Generated from `PLAN.yaml` (sha256 `5d0142b1503ce3e11769df2d23c744c74e945804b105
 - **autonomy-wording-of-the-directive-of-2026-11-16** — Governance, S3, after the tag: the directive of 2026-11-16 worded into AUTONOMY in one docs pull request (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **wide-decimal-above-precision-38-read-as-a-number** — Fault, S1: a Parquet decimal of precision above 38 is read as a number, its values wrong at some widths and inexact at all (ADV-2026-12-18-35 item 6; ADV-2026-12-18-37) (phase `prototype`) — never queued until placed
+- **engine-wide-decimal-tests-temp-folder-per-test** — S3: the wide-decimal engine tests make their fixtures in a folder per test, as the kernel's tests do, not in one fixed folder under the system temporary folder (ADV-2026-12-19-21 item 3) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **nan-rows-returned-by-a-greater-than-filter-on-a-float-column** — Fault, S1: a filter on a float column that holds NaN can return the wrong rows with no message, the same filter keeping the NaN rows of one row group and leaving out those of another (ADV-2026-12-19-08 item 1) (phase `prototype`) — never queued until placed
 - **item-90-area-comparisons-a-row-whose-stored-box-holds-nan** — S2 fault (ADV-2026-12-19-20 item 2): item 90's area comparisons, a row whose stored box holds NaN left out at the scan; one bounded architect reading, then a piece of its own; a change to what an export sends goes to the human before it merges (ADV-2026-12-19-16 item 6) (phase `prototype`) — never queued until placed
