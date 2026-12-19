@@ -179,6 +179,11 @@ pub struct Dataset {
     /// called — never computed on demand, because a hash taken at the moment of comparison compares
     /// the file with itself.
     pin: std::sync::Mutex<Option<crate::pin::ContentPin>>,
+    /// Whether each float column a stream's filter has named holds NaN in this open file, learned by
+    /// that stream's producer and kept here (`stream.rs`'s `check_nan`). Empty at open; a column is
+    /// absent until a check has completed. Behind an `Arc` because the producer thread outlives the
+    /// call and holds no reference to the `Dataset`; the lock is held only to read or insert.
+    nan_facts: Arc<std::sync::Mutex<std::collections::HashMap<String, bool>>>,
     /// License and attribution as the **file** declares them, read once at open and carried
     /// verbatim.
     source_license: SourceLicense,
@@ -664,6 +669,7 @@ impl Dataset {
             file_schema,
             pool,
             pin: std::sync::Mutex::new(None),
+            nan_facts: Arc::default(),
             source_license,
             descriptor,
         })
@@ -766,6 +772,13 @@ impl Dataset {
     /// fields and never on the wire.
     pub fn connections(&self) -> &Arc<ConnectionPool> {
         &self.pool
+    }
+
+    /// The NaN facts of this open file (the `nan_facts` field); read and written by `stream.rs`.
+    pub(crate) fn nan_facts(
+        &self,
+    ) -> &Arc<std::sync::Mutex<std::collections::HashMap<String, bool>>> {
+        &self.nan_facts
     }
 
     pub fn identity(&self) -> &DatasetIdentity {

@@ -4871,3 +4871,69 @@ clean (no output) both mid-drill and at the end — no tracked file needed resto
 ### Correction before merge (the custodian, 2026-09-19)
 
 The two sentences above stating that no timing, duration or rate number appears in this section are false against the section's own text: it quotes the fixture generator's watchdog message (`101.7 s`, the `60 s` grace), the console's `over 60 s` flag, npm's own `in 22s` / `in 7s` lines, and it records the elapsed clock of the unguarded `wall_time_arm_s_and_arm_p_over_polygons_100k` run (over 90 minutes; process samples every one to three minutes) before the tester terminated it. None of those is a measurement of the product against docs/08 and none is claimed as one: they are quoted tool output and the elapsed clock of a debug-mode test, recorded as the evidence that the test is unbounded. The rule this section honours is that no performance claim rests on them; the sentence that no such number appears is withdrawn by this paragraph, not edited.
+
+## NaN containment, R6: the first stream's NaN check, measured (the tester, 2026-12-19)
+
+What was measured: the engine's own stream (`Dataset::stream_with_cancel`), release build, build `fee324647226dbed50842f8eda3c240c824073bb` with the harness `engine/tests/nan_filter_cost.rs` (commit fafaca5d7047f30e4e41fb2ad69daab12edcb3fb), machine alone, the far-quarter area query with a float filter, on two files of 100,000 rows in 13 row groups (12 of 8,192 rows and one of 1,696). The harness is the form's R6 (`governance/forms/engine/NAN-ROWS-UNDER-A-FLOAT-FILTER-DECIDED-ROW-BY-ROW-FULL-PREREGISTRATION.md`, section 6 and Amendment 1 item 3). **No docs/08 budget binds and no claim of cost or speed is made.** A 95th percentile of 31 trials is the 30th value in order: a coarse figure.
+
+- **S' (no NaN):** the reference spec in `AttributeMode::MultiType`, 252,380,489 B, SHA-256 `0262f85700b84627bdbab49cdc97fb0d795e031fae4e8e3b06a554331f4deab4`. Filter `area > 4980.356077036669` (Float64 `area`): 0 NaN rows in 0 of 13 row groups; the query delivers 12,494 rows.
+- **FW (holds NaN):** the same geometry spec in `AttributeMode::FilterWitness`, 151,684,966 B, SHA-256 `6510bba715d1d3e88098a6606878917a49789fc8dbb109d0d7c117e72fcae8c7`. Filter `"f64" > 1` (Float64 `f64`): 14,285 NaN rows in 13 of 13 row groups (1,170 or 1,171 in each of the first twelve, 242 in the last), counted by reading the column with the parquet crate; the query delivers 17,934 rows.
+- **The area:** `ViewId::FarQuarter` of `kernel/tests/first_batch_factorial.rs` for the reference spec: xmin 2600000, ymin 1206320, xmax 2606340, ymax 1212660, which holds 25,108 rows. Each file's delivered rows equalled an independent count from the generator's own functions, in the warm-up and in every trial.
+- **Trials:** each opens the file anew (untimed), admits the filter, runs a first stream (which pays the NaN check) and one later stream on the same open dataset; the clock runs from the stream call. One warm-up, not counted, then 31 trials, the two files taken in turn (the order alternates by trial). Microseconds, nearest rank over the 31 logged values.
+
+| File | Stream | Clock | p50 | p95 | min | max |
+|---|---|---|---|---|---|---|
+| S' | first | first batch | 78955 | 91123 | 70344 | 98447 |
+| S' | first | drain | 110724 | 130884 | 99970 | 147131 |
+| S' | later | first batch | 68465 | 77835 | 63576 | 83612 |
+| S' | later | drain | 101130 | 124382 | 93285 | 124922 |
+| FW | first | first batch | 117120 | 130413 | 111225 | 132222 |
+| FW | first | drain | 171292 | 190421 | 159586 | 204003 |
+| FW | later | first batch | 110145 | 119944 | 101421 | 120891 |
+| FW | later | drain | 165032 | 183418 | 149410 | 187450 |
+
+- **The trace** (31 further trials with a trace on, so the table above ran with none; its first batches are its own): the span from `PRODUCER_STARTED` to `SQL_PREPARED` of a stream, in the same units. The form's section 2.7 says where the setting, the check and the RESET fall, in these words (verbatim from the form):
+
+> For a stream in scope, the setting and the check fall between the producer's start and the statement's prepare, that is between the `PRODUCER_STARTED` and `SQL_PREPARED` marks, inside `SPAN_STATEMENT_PREPARE` (D-11); so does the RESET of §2.4 step 4.
+
+| File | Quantity | p50 | p95 | min | max |
+|---|---|---|---|---|---|
+| S' | first stream, span | 7681 | 9590 | 6055 | 9697 |
+| S' | first stream, first batch less span | 72570 | 82129 | 63440 | 86535 |
+| S' | later stream, span | 390 | 546 | 245 | 552 |
+| FW | first stream, span | 8028 | 10985 | 6895 | 11582 |
+| FW | first stream, first batch less span | 110551 | 130587 | 103889 | 130989 |
+| FW | later stream, span | 934 | 1273 | 526 | 1351 |
+
+- **What the trace separates and what it does not:** a first stream's time apart from the span is the "first batch less span" rows. The span holds the setting, the check, the RESET and the prepare together; the check stamps no mark, so the check alone cannot be separated from them. For S' the first stream's span is the prepare plus setting, check and RESET, and a later stream's span is the prepare alone; for FW a later stream's span holds the setting and the prepare. No trace dropped a record and every trial gave its span.
+- Not timed: the two `f32` columns (form, Amendment 1 item 3). The run's per-trial log is not committed.
+
+### Correction before merge (the tester, 2026-12-19)
+
+The first series above ran while a records gate of the custodian's ran, so the machine was not alone. It is not R6 (ADV-2026-12-19-37; Amendment 6 of the NaN form), and the words "machine alone" in the entry above are untrue of it. Its figures stay as taken and nothing rests on them. R6 is this second series: the harness of commit `fafaca5d7047f30e4e41fb2ad69daab12edcb3fb` unchanged, the release build of `fee324647226dbed50842f8eda3c240c824073bb`, the same two files (same sizes and SHA-256), one warm-up and 31 trials and the traced series as above, with the machine alone: no other hold in the machine's status before or after, and no waiting line at the hold. It is R6 whatever it shows, and the two series are not compared here to choose between them. The entry above's quotation of the form's section 2.7 serves both series. The run's log is the tester's own and is not committed.
+
+Rows delivered: S' 12,494 and FW 17,934 in the warm-up and in all 124 timed streams, each equal to the independent count from the generator's own functions. The first stream of each trial pays the NaN check. Microseconds, nearest rank over the 31 logged values; a 95th percentile of 31 trials is the 30th value in order, a coarse figure. No docs/08 budget binds and no claim of cost or speed is made.
+
+| File | Stream | Clock | p50 | p95 | min | max |
+|---|---|---|---|---|---|---|
+| S' | first | first batch | 71966 | 88251 | 65392 | 93106 |
+| S' | first | drain | 98337 | 139784 | 88976 | 154080 |
+| S' | later | first batch | 62423 | 81724 | 54779 | 81920 |
+| S' | later | drain | 91565 | 123307 | 80045 | 125084 |
+| FW | first | first batch | 115225 | 127842 | 104851 | 128151 |
+| FW | first | drain | 162110 | 186244 | 144227 | 193326 |
+| FW | later | first batch | 104845 | 123100 | 94243 | 136680 |
+| FW | later | drain | 151342 | 188517 | 135283 | 238163 |
+
+The traced series of this run (31 further trials with a trace on; 62 of 62 gave their span, none was dropped):
+
+| File | Quantity | p50 | p95 | min | max |
+|---|---|---|---|---|---|
+| S' | first stream, span | 7984 | 9863 | 6365 | 11316 |
+| S' | first stream, first batch less span | 62865 | 73293 | 57049 | 74773 |
+| S' | later stream, span | 419 | 553 | 251 | 594 |
+| FW | first stream, span | 8709 | 9516 | 6908 | 9804 |
+| FW | first stream, first batch less span | 105447 | 114964 | 97061 | 115628 |
+| FW | later stream, span | 859 | 1124 | 404 | 1144 |
+
+The span holds the setting, the check, the RESET and the prepare together; the check stamps no mark, so the check alone is not separated from them.
