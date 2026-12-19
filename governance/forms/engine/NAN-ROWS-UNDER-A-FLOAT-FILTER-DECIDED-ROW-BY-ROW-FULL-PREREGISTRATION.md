@@ -490,3 +490,15 @@ Post-result amendment, with a deviation recorded after results (the template's c
 5. (class 1) §4's words for T7, "the probe's file C", are read as the worker built it: the values of the column and the row groups of the probe's file C, written by DuckDB's COPY, with the `geo` footer metadata and the box column the engine needs to open a file, which the probe's file C did not carry. T7 was green on main in that run, as predicted.
 
 6. No ceiling of §7 changes, and no file joins it.
+
+### Amendment 6
+
+Post-result amendment, with a deviation recorded after results (the template's classes 1 and 2): made AFTER an outcome was seen. The outcome is the tester's first timed series for R6, on the piece's branch at f83186d853a175509ce5e356f1cfe99f9e66c819, whose entry stands in kernel/RESULTS.md at that commit and whose first-stream figures the custodian gave the advisor. Ruled by ADV-2026-12-19-37.
+
+1. (class 2) §6 has R6 run "with the machine alone". The first series did not have the machine alone. By the custodian's own account a records gate of the custodian's ran on 2026-12-19 from about 17:25Z to 17:48Z, and the tester's timed hold ran from 17:39:57Z to 17:41:55Z, inside that time; the traced series ran in the same test. So the first series is not R6, and the words "machine alone" in its entry are untrue of it. Its figures stay on the record as taken. Nothing rests on them: not the advisor's ruling under §3, not the advisor's words, and no gate.
+
+2. (class 1) R6 is a second series: the harness of commit fafaca5d7047f30e4e41fb2ad69daab12edcb3fb, unchanged; the release build of fee324647226dbed50842f8eda3c240c824073bb and the same two files; one warm-up and 31 trials and the traced series, as §6 and Amendment 1 item 3 have them; with the machine alone, and no records gate running from the start of the tester's hold to its end. Declared before the second series is run: it is R6 whatever it shows, and the two series are not compared to choose between them. A further series is taken only if the machine was again not alone, and that goes to the advisor first.
+
+3. (class 1) In kernel/RESULTS.md the first entry is not edited. A correction is appended under it, headed as that page heads a correction before merge. It says that the first series ran while a records gate ran and is not R6, and it gives the second series' figures in the shape of the first entry's two tables. The first entry's quotation of §2.7 serves both.
+
+4. (ruled before the second series is run; not class 8, no overrun exists) §7's ceiling for kernel/RESULTS.md reads 110; the other eight files as Amendment 4 item 3 has them. Total 2,612 over 9 files. An overrun of any of them is class 8, as §7 says.
