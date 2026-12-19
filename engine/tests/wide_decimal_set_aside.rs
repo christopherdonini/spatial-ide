@@ -470,7 +470,7 @@ fn no_column_but_a_declared_wide_decimal_changes_its_recorded_type() {
     let mut stmt = conn
         .prepare(&format!("SELECT * FROM read_parquet('{literal}') LIMIT 0"))
         .expect("prepare");
-    let rows = stmt.query_arrow([] as [&str; 0]).expect("the export");
+    let rows = stmt.query_arrow(duckdb::params![]).expect("the export");
     let export = rows.get_schema();
     rows.for_each(drop);
     assert_eq!(ds.file_schema().fields().len(), export.fields().len());
