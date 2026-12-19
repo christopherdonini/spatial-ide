@@ -474,3 +474,19 @@ Made after the two form gates, attempt 3, each PASS WITH NOTES (state/consults/g
 2. T9's bound (Amendment 3 item 2) holds for the rows its filter returns on main as well as after the change, since R2 observes T9 green on main and main's statistics can leave rows that hold NaN out of what its filter returns.
 
 3. (ruled before any code, on both gates' estimates by reading, the architect's of roughly 430 to 610 lines and the reviewer's of about 600 to 700; not class 8, no overrun exists) §7's ceiling for `engine/src/stream.rs` reads 720; the other eight files as Amendment 2 item 15 has them. Total 2,562 over 9 files. An overrun of any of them is class 8, as §7 says.
+
+### Amendment 5
+
+Post-result amendment, with a deviation recorded after results (the template's classes 1 and 2): made AFTER an outcome was seen. The outcome is the build worker's trial runs of the red-first tests on main at 136d199c90c625a4572134a7d1ca33c7f0ff0c8b, on the uncommitted tree and before any commit of the build (state/consults/gates/2026-12-19-nan-rows-returned-by-a-greater-than-filter-on-a-float-column-build-worker-report.md). No product line had been written. It invalidates K1 as a red-first witness and K1's place in M1's and M6's rows, and nothing else of the form.
+
+1. (class 2) §4's and §5's prediction that K1 is red on main did not hold. In that run K1, in §4's shape, passed: of ids 0 to 13 it returned those whose `id % 7` is 0, 1, 2, 3, 5 or 6, the NaN ids 5 and 12 among them. The prediction stays in §4 and §5 as registered and is recorded here as failed. The reason, as far as it is known: §4's premise, that under `f64 > 0` the NaN row is left out of a group whose stored largest value is -inf, did not hold in that run. The worker's reading, that this DuckDB does not skip a group whose stored bound is infinite, is an inference; no run of this piece tests it and nothing here rests on it. K1 stays as §4 writes it, as a guard: green on main by that run, and predicted green after the change.
+
+2. (class 1) A test K2 is added to kernel/tests/nan_filter_rows_skp.rs: `a_float_filter_above_a_groups_stored_values_keeps_its_nan_row_through_viewport_query`, K1's file and K1's call with the filter `f64 > 1e20`. The ids expected are those of ids 0 to 13 whose `id % 7` is 2, 3 or 5: 2, 3, 5, 9, 10 and 12. Its outcome on main was seen before this amendment and is not a prediction: in the same report a throwaway copy of K1 with that filter and those expected ids failed, the stream returning 2, 3, 5, 9 and 10 and leaving out id 12, whose group of two rows holds NaN and 1e20. Predicted: green after the change. R2 records K2's outcome on main by name with the ids returned; an outcome on main other than id 12 alone missing stops the build and goes to the advisor.
+
+3. (class 1) K2 joins M1's row and M6's row of §4's table. Predicted before either is run: each turns K2 red and leaves K1 green. K1 as those two rows name it is item 1's deviation carried over; R4 records what K1 does under each by name.
+
+4. (class 2) In the same run T3 and T4 were red on `f > 1e200` as well as on the two filters §4 names for them on main. Recorded; it invalidates nothing.
+
+5. (class 1) §4's words for T7, "the probe's file C", are read as the worker built it: the values of the column and the row groups of the probe's file C, written by DuckDB's COPY, with the `geo` footer metadata and the box column the engine needs to open a file, which the probe's file C did not carry. T7 was green on main in that run, as predicted.
+
+6. No ceiling of §7 changes, and no file joins it.
