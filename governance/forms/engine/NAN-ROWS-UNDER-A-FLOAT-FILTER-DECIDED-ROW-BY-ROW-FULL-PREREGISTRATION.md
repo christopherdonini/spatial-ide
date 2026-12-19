@@ -396,3 +396,17 @@ The custodian's script lists:
 - every remote branch whose `origin/main...origin/<branch>` diff names one.
 
 Each hit goes to the advisor before the form gates. The wide decimal's branch is expected among them, at least on engine/src/dataset.rs.
+
+## Amendments
+
+### Amendment 1
+
+Made before any gate has read this form and before any code exists, to settle the three points the form marks open (§2.4, §2.7 and §6) and to take in the span check's result. A declaration before any code; no class of the template's list is claimed. The rulings are the advisor's (ADV-2026-12-19-22); none is the human's. No build, run or mutation outcome has been seen.
+
+1. §2.4's open point. When the RESET of step 4 fails, the statement runs under the setting. From there the stream is one that ran under the setting: the undo after the statement and §2.5 apply as they read. The fact the check found stays stored. Nothing is said to the operator. §4's list "Declared without a mutation or a test" gains: a RESET of step 4 that fails, because no seam reaches a failing RESET.
+
+2. §2.7's open point. `engine/src/trace.rs` joins §7 with a ceiling of 12, doc-comment lines only. `SPAN_STATEMENT_PREPARE`'s doc takes a clause: for a stream whose filter names a Float32 or Float64 column, the span also holds the setting, the check of §2.3 and the RESET of §2.4 step 4. Any other doc comment of that file that the piece makes untrue takes a clause too. The words are the worker's, and the build gates read each for truth. §7's total reads 1,742 over 9 files. §8 gains one sight: a change in engine/src/trace.rs that is not a doc-comment line.
+
+3. §6's open point, R6's filters. On S′ the filter's text is the cost run's, `area > 4980.356077036669`, on the Float64 column `area`. On the filter-witness file it is `"f64" > 1`, on the Float64 column `f64`. If admission refuses either text, the tester stops and it goes to the advisor. The report gives, for each, the rows delivered. The two `f32` columns are not timed; §5's declared gaps gain that.
+
+4. The span check (state/consults/2026-12-19-nan-rows-returned-by-a-greater-than-filter-on-a-float-column-span-check-after-the-form.md). Its hits change nothing in this form or in its order. The one merge of `release/v0.2` into main after the tag is a piece of its own and is checked then. The check is run again for engine/src/trace.rs alone before the form gates; a hit other than `release/v0.2` and the branches already in it goes to the advisor.
