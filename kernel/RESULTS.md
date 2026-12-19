@@ -4907,3 +4907,33 @@ What was measured: the engine's own stream (`Dataset::stream_with_cancel`), rele
 
 - **What the trace separates and what it does not:** a first stream's time apart from the span is the "first batch less span" rows. The span holds the setting, the check, the RESET and the prepare together; the check stamps no mark, so the check alone cannot be separated from them. For S' the first stream's span is the prepare plus setting, check and RESET, and a later stream's span is the prepare alone; for FW a later stream's span holds the setting and the prepare. No trace dropped a record and every trial gave its span.
 - Not timed: the two `f32` columns (form, Amendment 1 item 3). The run's per-trial log is not committed.
+
+### Correction before merge (the tester, 2026-12-19)
+
+The first series above ran while a records gate of the custodian's ran, so the machine was not alone. It is not R6 (ADV-2026-12-19-37; Amendment 6 of the NaN form), and the words "machine alone" in the entry above are untrue of it. Its figures stay as taken and nothing rests on them. R6 is this second series: the harness of commit `fafaca5d7047f30e4e41fb2ad69daab12edcb3fb` unchanged, the release build of `fee324647226dbed50842f8eda3c240c824073bb`, the same two files (same sizes and SHA-256), one warm-up and 31 trials and the traced series as above, with the machine alone: no other hold in the machine's status before or after, and no waiting line at the hold. It is R6 whatever it shows, and the two series are not compared here to choose between them. The entry above's quotation of the form's section 2.7 serves both series. The run's log is the tester's own and is not committed.
+
+Rows delivered: S' 12,494 and FW 17,934 in the warm-up and in all 124 timed streams, each equal to the independent count from the generator's own functions. The first stream of each trial pays the NaN check. Microseconds, nearest rank over the 31 logged values; a 95th percentile of 31 trials is the 30th value in order, a coarse figure. No docs/08 budget binds and no claim of cost or speed is made.
+
+| File | Stream | Clock | p50 | p95 | min | max |
+|---|---|---|---|---|---|---|
+| S' | first | first batch | 71966 | 88251 | 65392 | 93106 |
+| S' | first | drain | 98337 | 139784 | 88976 | 154080 |
+| S' | later | first batch | 62423 | 81724 | 54779 | 81920 |
+| S' | later | drain | 91565 | 123307 | 80045 | 125084 |
+| FW | first | first batch | 115225 | 127842 | 104851 | 128151 |
+| FW | first | drain | 162110 | 186244 | 144227 | 193326 |
+| FW | later | first batch | 104845 | 123100 | 94243 | 136680 |
+| FW | later | drain | 151342 | 188517 | 135283 | 238163 |
+
+The traced series of this run (31 further trials with a trace on; 62 of 62 gave their span, none was dropped):
+
+| File | Quantity | p50 | p95 | min | max |
+|---|---|---|---|---|---|
+| S' | first stream, span | 7984 | 9863 | 6365 | 11316 |
+| S' | first stream, first batch less span | 62865 | 73293 | 57049 | 74773 |
+| S' | later stream, span | 419 | 553 | 251 | 594 |
+| FW | first stream, span | 8709 | 9516 | 6908 | 9804 |
+| FW | first stream, first batch less span | 105447 | 114964 | 97061 | 115628 |
+| FW | later stream, span | 859 | 1124 | 404 | 1144 |
+
+The span holds the setting, the check, the RESET and the prepare together; the check stamps no mark, so the check alone is not separated from them.
