@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T10:45:23.907Z",
-  "plan_hash": "bb51ae48b2c9e5ae6958dbdda77471ddc84d70d4567690822c41e05e78ebcb73",
+  "generated_at": "2026-12-19T11:01:23.099Z",
+  "plan_hash": "3f7f4fed562b91a17c83ececbb8491c9a22dbb9d1fa6fcc86a9e868ae744c942",
   "priorities_approved": true,
   "lanes": [
     {
@@ -17772,6 +17772,31 @@
         "done": "2026-12-18"
       },
       "summary": "DONE 2026-12-18, ledger 1218zzl: pull request 453 merged into release/v0.2 by the advisor, merge commit 1a9fec289866093cc5e2ba505407f0e6c24303db, head 3cee32fc439cf6556a523cf1b2b7e692b509ba85; its verdict MERGE (state/consults/merge-checks/PR-453-3cee32fc439c.md); the release branch's push run at the merge commit green. GATE 2026-12-18, ledger 1218zzj: the worker's commit 3cee32fc439cf6556a523cf1b2b7e692b509ba85 by script from the fence (state/consults/gates/2026-12-18-known-limitations-item-104-wide-decimal-on-release-v0-2-build-worker-report.md); the reviewer's gate PASS WITH NOTES, every clause of item 104 holding on the release branch, two notes for the advisor's information (state/consults/gates/2026-12-18-known-limitations-item-104-wide-decimal-on-release-v0-2-build-reviewer.md); pull request 453 against release/v0.2, the merge the advisor's. FORM 2026-12-18, ledger 1218zzh: the five-line form committed before any change, governance/forms/root/V0-2-KNOWN-LIMITATIONS-ITEM-104-WIDE-DECIMAL-PREREGISTRATION.md; the worker by script from the fence, then the reviewer alone. Proposed by ADV-2026-12-18-49 items 2 to 5 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-49-the-humans-approval-of-adv-2026-12-18-44-placed-item-104-on-release-v0-2-and-main-two-docs-pieces.md), placing the human's approval of ADV-2026-12-18-44 (state/directives/2026-12-18-the-humans-message-adv-2026-12-18-44-approved-v0-2-ships-holding-the-wide-decimal-fault-and-says-so.md): a docs-only piece of its own, cut from the branch's tip, changing KNOWN-LIMITATIONS.md alone by the six lines of that ruling's fence, entered by a script from the fence, after the comment line that ends item 85's paragraph In v0.2.0; nothing merged from main into its pull request. Five-line form, the reviewer alone, who reads the bytes against the ruling and each clause of the item against the two runs' reports or the branch's code, and gives the posture sentences. It merges before the version piece, which stays last."
+    },
+    {
+      "id": "known-limitations-item-105-nan-on-release-v0-2",
+      "title": "Docs on release/v0.2: KNOWN-LIMITATIONS item 105, a filter on a floating-point column that holds NaN can return the wrong rows with no message, in the words of ADV-2026-12-19-23; five-line form, the reviewer alone; the last piece before the candidate",
+      "kind": "task",
+      "lane": "release",
+      "phase": "prototype",
+      "status": "proposed",
+      "order": null,
+      "depends_on": [],
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "gate": "none",
+      "evidence": null,
+      "budget_minutes": 45,
+      "generation": 1,
+      "felt_verdict": false,
+      "entries": [],
+      "dates": {
+        "opened": "2026-12-19",
+        "done": null
+      },
+      "summary": "FORM 2026-12-19, ledger 1219t: ADV-2026-12-19-23 filed (state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-23-known-limitations-item-105-on-release-v0-2-the-words-and-the-piece-that-carries-them.md), under the human's approval of ADV-2026-12-19-11 (state/directives/2026-12-19-the-humans-message-adv-2026-12-19-11-approved-v0-2-ships-holding-the-nan-fault-and-says-so.md); the five-line form committed before any change (governance/forms/root/V0-2-KNOWN-LIMITATIONS-ITEM-105-NAN-PREREGISTRATION.md); the worker's script inserts the ruling's fence after item 104's comment on the branch cut/known-limitations-item-105-nan-on-release-v0-2 cut from release/v0.2; the reviewer alone; the pull request against release/v0.2, the merge the advisor's; nothing from main into it."
     },
     {
       "id": "known-limitations-items-104-and-105-on-main",

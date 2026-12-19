@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `bb51ae48b2c9e5ae6958dbdda77471ddc84d70d4567690822c41e05e78ebcb73`) at `2026-12-19T10:45:23.622Z`.
+Generated from `PLAN.yaml` (sha256 `3f7f4fed562b91a17c83ececbb8491c9a22dbb9d1fa6fcc86a9e868ae744c942`) at `2026-12-19T11:01:22.816Z`.
 
 ## 1. Next
 
@@ -225,6 +225,7 @@ Generated from `PLAN.yaml` (sha256 `bb51ae48b2c9e5ae6958dbdda77471ddc84d70d45676
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
 - **light-lane-standing-form-draft-architect** — Draft: the light lane standing form, by the architect, carrying ADV-2026-12-18-47 items 2 and 3; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
+- **known-limitations-item-105-nan-on-release-v0-2** — Docs on release/v0.2: KNOWN-LIMITATIONS item 105, a filter on a floating-point column that holds NaN can return the wrong rows with no message, in the words of ADV-2026-12-19-23; five-line form, the reviewer alone; the last piece before the candidate (phase `prototype`) — never queued until placed
 - **the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag** — S3, after the tag: the mark lifted from the six messages whose words the human kept, a change of text alone in several places with its own tests (ADV-2026-12-18-52 item 5) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
