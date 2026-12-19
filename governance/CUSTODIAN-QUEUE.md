@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `3b9e4c01f493aba6cd85fd7d969465351f73ea07ff0800086186763ba2d03ab2`) at `2026-12-19T22:57:36.477Z`.
+Generated from `PLAN.yaml` (sha256 `881d254822902c635a121afa0cc6ccc030a7dff58435af12f89d9557860668ff`) at `2026-12-19T23:36:58.300Z`.
 
 ## 1. Next
 
@@ -218,7 +218,6 @@ Generated from `PLAN.yaml` (sha256 `3b9e4c01f493aba6cd85fd7d969465351f73ea07ff08
 - **autonomy-wording-of-the-directive-of-2026-11-16** — Governance, S3, after the tag: the directive of 2026-11-16 worded into AUTONOMY in one docs pull request (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
-- **nan-rows-returned-by-a-greater-than-filter-on-a-float-column** — Fault, S1: a filter on a float column that holds NaN can return the wrong rows with no message, the same filter keeping the NaN rows of one row group and leaving out those of another (ADV-2026-12-19-08 item 1) (phase `prototype`) — never queued until placed
 - **item-90-area-comparisons-a-row-whose-stored-box-holds-nan** — S2 fault (ADV-2026-12-19-20 item 2): item 90's area comparisons, a row whose stored box holds NaN left out at the scan; one bounded architect reading, then a piece of its own; a change to what an export sends goes to the human before it merges (ADV-2026-12-19-16 item 6) (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — Lead, S3: a duration column shown as integers with no unit, and type names shown otherwise than written: a half-precision float, an all-null column, a timestamp's unit and zone, a fixed-size binary; the values are exact (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
