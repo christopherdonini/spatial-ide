@@ -1018,3 +1018,15 @@ node e2e/jobs.mjs [--slow <path>] [--fixture <path>]
 - that a key sent through the harness passes the same handling as a key pressed by hand (the repository's own record is `e2e/command-bar.mjs`, its header).
 
 The human's press stays owed.
+
+## Wide-decimal spec (wide-decimal-above-precision-38-read-as-a-number)
+
+```
+npm run e2e:wide-decimal
+```
+
+`e2e/wide-decimal.mjs` opens `wide-decimal.parquet` (fixture W: five polygons, `k` an integer, `zone` text and `d` a decimal of precision 39) on real WebView2 and reads the page. The fixture is written by `cargo test -p spatial-kernel --test manual_walkthrough_fixtures generate_the_wide_decimal_fixture -- --ignored --nocapture` and copied by the suite, which never writes it; `SPATIAL_E2E_WIDE_DECIMAL_FIXTURE` names another place for it. As `reopen.mjs` does, it sets `LOCALAPPDATA` to a fresh scratch folder, launches its own app and refuses one already listening, and removes its folders at the end.
+
+Asserted, each as a named step: `E-OPEN` (the field list after `@` shows `d` with `Decimal256(39, 0)`; a feature inspected on the map gives a Feature tab line that names `d` among the fields not shown; the Table has `k` and no `d`; Colour by offers `zone` and not `d`), `E-FILTER` (the condition `"d" = 1` is refused with `skp.filter_column_not_filterable` in the bar; `"k" = 3` applies) and `E-REOPEN` (the project saved with `"k" = 3` is edited by bytes to `"d" = 1` and reopened through the window: the reopen is admitted, the strip shows the same code and the filter panel's line says the saved filter was not applied; the strip, the filter panel's line and the Feature tab are each recorded whole in the step's note and the Feature tab's text is not asserted). The fixture's sha256 is read before and after and must be equal.
+
+**What it proves not.** Values, a nested decimal's own type, and any timing: every wait is a harness bound on a condition and the suite makes no performance claim. What the Recover path does with a recorded filter step that names such a column is not run and not claimed. The native pickers are not exercised: the hooks supply the folder.

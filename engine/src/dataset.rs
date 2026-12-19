@@ -158,8 +158,9 @@ pub struct Dataset {
     envelope: BatchEnvelope,
     covering: Option<CoveringBbox>,
     /// Why the file's own declared covering, if any, is not usable — it is not addressable
-    /// (§10 Amendment 12, 12.1(d)) or it names a column the file's schema does not resolve. `None`
-    /// when the file declares no covering, or its declared covering is usable.
+    /// (§10 Amendment 12, 12.1(d)), it names a column the file's schema does not resolve, or it
+    /// names a column the file declares as a decimal of precision above 38 (the wide-decimal
+    /// form, §2.4). `None` when the file declares no covering, or its declared covering is usable.
     /// `covering` above is already `None` whenever this is `Some`: [`Self::covering`] "returns a
     /// usable covering only", so this field exists only to give [`Self::no_covering_bbox_detail`]
     /// the fact to name, never as a second place either is decided.
@@ -477,6 +478,9 @@ impl Dataset {
         // below, never a replacement for a resident field.
         let file_names = read_file_names(conn, &path_str, cancel)?;
         check_names_align(&file_names, &file_schema)?;
+        // A decimal the file declares above precision 38 is recorded by its declaration (the
+        // wide-decimal form, §2.3), before any check or admission reads the resident type.
+        let file_schema = record_declared_decimals(&file_schema, &file_names);
         check_geometry_column(&file_schema, &file_names, &geo.primary_column)?;
 
         // **The one place a declared covering is judged usable** (the covering-names-missing-column
@@ -630,13 +634,14 @@ impl Dataset {
         // connection that fails it is discarded and open still succeeds — with an empty pool.
         lease.release_healthy();
 
-        // **12.1(d)'s covering row, and the covering-names-a-missing-column rule.** A declared
-        // covering whose path is not addressable (a struct name or a child segment carrying U+0000)
-        // or that names a column the file's schema does not resolve is recorded but never handed
-        // out by [`Self::covering`], which "returns a usable covering only". The open itself still
-        // succeeds; only a bbox query is refused, by [`Self::no_covering_bbox_detail`],
-        // synchronously and before any lease. The finding was made once, above, by
-        // [`judge_covering`].
+        // **12.1(d)'s covering row, the covering-names-a-missing-column rule, and the wide-decimal
+        // form's §2.4.** A declared covering whose path is not addressable (a struct name or a
+        // child segment carrying U+0000), that names a column the file's schema does not resolve,
+        // or that names a column the file declares as a decimal of precision above 38, is recorded
+        // but never handed out by [`Self::covering`], which "returns a usable covering only". The
+        // open itself still succeeds; only a bbox query is refused, by
+        // [`Self::no_covering_bbox_detail`], synchronously and before any lease. The finding was
+        // made once, above, by [`judge_covering`].
         let covering_unusable_reason = covering_finding.as_ref().map(CoveringFinding::detail);
         let covering = if covering_finding.is_some() {
             None
@@ -1040,9 +1045,10 @@ impl Dataset {
 
     /// The file's declared covering — **a usable one only** (§10 Amendment 12, 12.1(d)): `None`
     /// both where the file declares no covering and where it declares one this engine cannot use:
-    /// one it cannot address (a struct or child segment carrying U+0000), or one naming a column
-    /// the file's schema does not resolve. [`Self::no_covering_bbox_detail`] is what a
-    /// `NoCoveringBbox` refusal names in each case.
+    /// one it cannot address (a struct or child segment carrying U+0000), one naming a column
+    /// the file's schema does not resolve, or one naming a column the file declares as a decimal
+    /// of precision above 38. [`Self::no_covering_bbox_detail`] is what a `NoCoveringBbox`
+    /// refusal names in each case.
     pub fn covering(&self) -> Option<&CoveringBbox> {
         self.covering.as_ref()
     }
@@ -1050,7 +1056,8 @@ impl Dataset {
     /// The detail text for a `NoCoveringBbox` refusal — **one function**, so `build_sql`,
     /// [`Self::build_index_observed`] and [`Self::build_row_group_index_observed`] state the same
     /// fact whether the file declares no covering at all or declares one this engine cannot use
-    /// (12.1(d); a path the schema does not resolve). `why` is call-site prose appended to the
+    /// (12.1(d); a path the schema does not resolve; a column the file declares as a decimal of
+    /// precision above 38). `why` is call-site prose appended to the
     /// shared fact, e.g. `", so there is nothing to index in this slice"` — empty where a call
     /// site adds nothing of its own.
     /// Byte-identical to today's text in the ordinary (no covering declared) case, so this changes
@@ -1309,10 +1316,11 @@ fn sanity_check(
     };
 
     // **The covering's usability was decided once, at open, by [`judge_covering`]**, and arrives
-    // here as `covering_finding`; this function decides nothing about it. The two reasons below are
-    // the ones it recorded before that decision moved, at the position in this order they held.
-    // 12.1(d)'s covering row first: a path segment that contains U+0000 is a distinct fact from
-    // "the schema does not contain it" (test N-14).
+    // here as `covering_finding`; this function decides nothing about it. The first two reasons
+    // below are the ones it recorded before that decision moved, at the position in this order
+    // they held. 12.1(d)'s covering row first: a path segment that contains U+0000 is a distinct
+    // fact from "the schema does not contain it" (test N-14). The third, a column the file
+    // declares as a decimal of precision above 38, is the wide-decimal form's (§2.4).
     match covering_finding {
         Some(CoveringFinding::NotAddressable { reason }) => {
             return Ok((SanityLevel::NotChecked, format!("{reason}. Not checked")));
@@ -1327,6 +1335,13 @@ fn sanity_check(
                     "the covering names `{missing}`, which the file's schema does not contain, so \
                      no level could be decided from it. Not checked"
                 ),
+            ));
+        }
+        // The advisor's text (the wide-decimal form, §2.4): returned before the statistics are read.
+        Some(CoveringFinding::DeclaredWideDecimal { path, precision: p }) => {
+            return Ok((
+                SanityLevel::NotChecked,
+                format!("the covering names `{path}`, which the file declares as a decimal of precision {p}, and the engine reads no decimal above precision 38, so no level could be decided from it. Not checked"),
             ));
         }
         None => {}
@@ -1460,6 +1475,9 @@ enum CoveringFinding {
     /// The first of xmin, ymin, xmax, ymax, in that order, whose path the file's schema does not
     /// resolve. `path` is the declared segments joined by `.`, as declared.
     Absent { path: String },
+    /// The first of xmin, ymin, xmax, ymax whose leaf the file declares as a decimal above
+    /// precision 38, with no path absent (the wide-decimal form, §2.4).
+    DeclaredWideDecimal { path: String, precision: i64 },
 }
 
 impl CoveringFinding {
@@ -1472,6 +1490,10 @@ impl CoveringFinding {
                 "the covering names `{}`, which the file's schema does not contain",
                 render_visible_escape(path)
             ),
+            Self::DeclaredWideDecimal { path, precision: p } => {
+                let path = render_visible_escape(path);
+                format!("the covering names `{path}`, which the file declares as a decimal of precision {p}, and the engine reads no decimal above precision 38")
+            }
         }
     }
 }
@@ -1481,6 +1503,56 @@ impl CoveringFinding {
 struct NameNode {
     name: String,
     children: Vec<NameNode>,
+    /// `(precision, scale)` where the file declares this node a decimal above precision 38.
+    declared_decimal: Option<(i64, i64)>,
+}
+
+/// The condition of the wide-decimal form's §2.2: the converted type is `DECIMAL` with a precision
+/// above 38, or the logical type reads `DecimalType(scale=<s>, precision=<p>)` with p above 38. Where
+/// both hold, the logical type's values are taken. Width, physical type and DuckDB's own type do not
+/// enter.
+fn declared_wide_decimal(
+    converted_type: Option<&str>,
+    precision: Option<i64>,
+    scale: Option<i64>,
+    logical_type: Option<&str>,
+) -> Option<(i64, i64)> {
+    let logical = logical_type.and_then(|text| {
+        let inner = text.strip_prefix("DecimalType(scale=")?.strip_suffix(')')?;
+        let (s, p) = inner.split_once(", precision=")?;
+        Some((p.trim().parse::<i64>().ok()?, s.trim().parse::<i64>().ok()?))
+    });
+    let converted = if converted_type == Some("DECIMAL") {
+        precision.map(|p| (p, scale.unwrap_or(0)))
+    } else {
+        None
+    };
+    let wide = |d: Option<(i64, i64)>| d.filter(|(p, _)| *p > 38);
+    wide(logical).or(wide(converted))
+}
+
+/// The resident schema with each top-level field the file declares a wide decimal recorded as
+/// that declaration: `Decimal256(p, s)`, or `Null` where p is above 255 or s outside -128 to 127.
+/// Fields pair with the file's top-level nodes by position; the name, nullability and metadata are
+/// kept, every other field is kept, and no nested field is touched. Nothing is read of values.
+fn record_declared_decimals(schema: &SchemaRef, names: &NameNode) -> SchemaRef {
+    let record = |field: &FieldRef, node: &NameNode| match node.declared_decimal {
+        None => field.clone(),
+        Some((p, s)) => {
+            let ty = match (u8::try_from(p), i8::try_from(s)) {
+                (Ok(p), Ok(s)) => DataType::Decimal256(p, s),
+                _ => DataType::Null,
+            };
+            Arc::new(field.as_ref().clone().with_data_type(ty))
+        }
+    };
+    let fields: Vec<FieldRef> = schema
+        .fields()
+        .iter()
+        .zip(&names.children)
+        .map(|(f, n)| record(f, n))
+        .collect();
+    Arc::new(Schema::new_with_metadata(fields, schema.metadata().clone()))
 }
 
 /// The file's own names: one statement, `parquet_schema`, drained in full inside [`cancellable`]
@@ -1488,13 +1560,28 @@ struct NameNode {
 /// rebuilt in pre-order by `num_children`. The first row is the writer's root, which is not a
 /// column. Rows that do not form exactly one tree are refused.
 fn read_file_names(conn: &Connection, path: &str, cancel: &CancelToken) -> Result<NameNode> {
-    let rows: Vec<(String, Option<i64>)> = cancellable(conn, cancel, |conn| {
+    type SchemaRow = (
+        String,
+        Option<i64>,
+        Option<String>,
+        Option<i64>,
+        Option<i64>,
+        Option<String>,
+    );
+    let rows: Vec<SchemaRow> = cancellable(conn, cancel, |conn| {
         let mut stmt = conn
-            .prepare("SELECT name, num_children FROM parquet_schema(?)")
+            .prepare("SELECT name, num_children, converted_type, precision, scale, logical_type FROM parquet_schema(?)")
             .map_err(|e| EngineError::Source(format!("prepare parquet schema: {e}")))?;
-        let rows: Vec<(String, Option<i64>)> = stmt
+        let rows: Vec<SchemaRow> = stmt
             .query_map([duckdb_literal_path(path)], |row| {
-                Ok((row.get(0)?, row.get(1)?))
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                    row.get(5)?,
+                ))
             })
             .map_err(|e| EngineError::Source(format!("read parquet schema: {e}")))?
             .collect::<std::result::Result<Vec<_>, _>>()
@@ -1508,7 +1595,9 @@ fn read_file_names(conn: &Connection, path: &str, cancel: &CancelToken) -> Resul
     };
     let mut open: Vec<(NameNode, i64)> = Vec::new();
     let mut root = None;
-    for (name, count) in rows {
+    for (name, count, converted, precision, scale, logical) in rows {
+        let declared_decimal =
+            declared_wide_decimal(converted.as_deref(), precision, scale, logical.as_deref());
         let left = count.unwrap_or(0);
         if root.is_some() || left < 0 {
             return Err(not_a_tree());
@@ -1517,6 +1606,7 @@ fn read_file_names(conn: &Connection, path: &str, cancel: &CancelToken) -> Resul
             NameNode {
                 name,
                 children: Vec::new(),
+                declared_decimal,
             },
             left,
         ));
@@ -1582,13 +1672,14 @@ fn joined(segments: &[&str]) -> String {
 
 /// What [`field_path_exists`] found along one declared covering path. Paths are rendered.
 enum PathWalk {
-    Resolves,
+    /// The path resolves; `declared_decimal` is the leaf node's, where the file declares it a wide decimal.
+    Resolves {
+        declared_decimal: Option<(i64, i64)>,
+    },
     /// A segment matches none of the file's names at its level.
     Absent,
     /// A segment matches more than one of the file's names (clause (a)).
-    Ambiguous {
-        matches: Vec<String>,
-    },
+    Ambiguous { matches: Vec<String> },
     /// A segment matches one file name, but the resident field at that position is read under a
     /// name that does not match it (clause (b)).
     Misbound {
@@ -1609,7 +1700,9 @@ enum PathWalk {
 /// statement.**
 ///
 /// A U+0000 path is checked first, unchanged. Then the first ambiguous, misbound or inconsistent
-/// walk, in path order, refuses the open even if another path is absent; else the first absent path.
+/// walk, in path order, refuses the open even if another path is absent; else the first absent
+/// path; else, only where no path is absent, the first of xmin, ymin, xmax and ymax whose leaf the
+/// file declares as a decimal of precision above 38 (the wide-decimal form, §2.4).
 fn judge_covering(
     covering: Option<&CoveringBbox>,
     schema: &SchemaRef,
@@ -1622,6 +1715,7 @@ fn judge_covering(
         return Ok(Some(CoveringFinding::NotAddressable { reason }));
     }
     let mut absent = None;
+    let mut wide = None;
     for p in [
         &covering.xmin,
         &covering.ymin,
@@ -1630,7 +1724,14 @@ fn judge_covering(
     ] {
         let declared = render_visible_escape(&p.0.join("."));
         match field_path_exists(file, schema, p) {
-            PathWalk::Resolves => {}
+            PathWalk::Resolves { declared_decimal } => {
+                if let (None, Some((precision, _))) = (&wide, declared_decimal) {
+                    wide = Some(CoveringFinding::DeclaredWideDecimal {
+                        path: p.0.join("."),
+                        precision,
+                    });
+                }
+            }
             PathWalk::Absent => {
                 absent.get_or_insert_with(|| p.0.join("."));
             }
@@ -1666,7 +1767,7 @@ fn judge_covering(
             }
         }
     }
-    Ok(absent.map(|path| CoveringFinding::Absent { path }))
+    Ok(absent.map(|path| CoveringFinding::Absent { path }).or(wide))
 }
 
 /// Walks one covering path through the file's names, aligned by position with the resident
@@ -1688,6 +1789,7 @@ fn field_path_exists(
 ) -> PathWalk {
     let mut file_level: &[NameNode] = &file.children;
     let mut resident_level: &[FieldRef] = schema.fields();
+    let mut leaf = None;
     let (mut file_path, mut resident_path): (Vec<&str>, Vec<&str>) = (Vec::new(), Vec::new());
     for (depth, segment) in path.0.iter().enumerate() {
         let j = match case_matches(file_level, segment).as_slice() {
@@ -1715,6 +1817,7 @@ fn field_path_exists(
             };
         }
         if depth + 1 == path.0.len() {
+            leaf = node.declared_decimal;
             break;
         }
         let DataType::Struct(children) = field.data_type() else {
@@ -1730,7 +1833,9 @@ fn field_path_exists(
         file_level = &node.children;
         resident_level = children;
     }
-    PathWalk::Resolves
+    PathWalk::Resolves {
+        declared_decimal: leaf,
+    }
 }
 
 /// Run one open-path query bound to the caller's cancellation token.
@@ -2639,10 +2744,12 @@ mod tests {
             let leaf = |i: usize| NameNode {
                 name: format!("c{i}"),
                 children: Vec::new(),
+                declared_decimal: None,
             };
             NameNode {
                 name: String::new(),
                 children: (0..n).map(leaf).collect(),
+                declared_decimal: None,
             }
         }
         fn schema(m: usize) -> SchemaRef {
@@ -2665,5 +2772,98 @@ mod tests {
                 other => panic!("m = {m}: expected InternalInconsistency, got {other:?}"),
             }
         }
+    }
+
+    /// WU-1 (the wide-decimal form's section 4): the condition takes either declaration, and the logical one's values where both stand.
+    #[test]
+    fn the_condition_takes_either_declaration() {
+        let logical = |s: i64, p: i64| format!("DecimalType(scale={s}, precision={p})");
+        let converted = Some("DECIMAL");
+        assert_eq!(
+            declared_wide_decimal(converted, Some(39), Some(0), None),
+            Some((39, 0))
+        );
+        assert_eq!(
+            declared_wide_decimal(None, None, None, Some(&logical(5, 40))),
+            Some((40, 5))
+        );
+        let both = Some(logical(5, 40));
+        assert_eq!(
+            declared_wide_decimal(converted, Some(40), Some(5), both.as_deref()),
+            Some((40, 5))
+        );
+        let other = Some(logical(2, 41));
+        assert_eq!(
+            declared_wide_decimal(converted, Some(39), Some(0), other.as_deref()),
+            Some((41, 2))
+        );
+        assert_eq!(
+            declared_wide_decimal(converted, Some(38), Some(0), None),
+            None
+        );
+        assert_eq!(
+            declared_wide_decimal(None, None, None, Some(&logical(0, 38))),
+            None
+        );
+        assert_eq!(
+            declared_wide_decimal(Some("UTF8"), None, None, Some("StringType()")),
+            None
+        );
+        assert_eq!(declared_wide_decimal(None, None, None, None), None);
+    }
+
+    fn named(name: &str, declared_decimal: Option<(i64, i64)>) -> NameNode {
+        NameNode {
+            name: name.to_string(),
+            children: Vec::new(),
+            declared_decimal,
+        }
+    }
+
+    fn root(children: Vec<NameNode>) -> NameNode {
+        NameNode {
+            name: String::new(),
+            children,
+            declared_decimal: None,
+        }
+    }
+
+    /// WU-2: the record follows the declaration, whatever DuckDB's type, and pairs by position.
+    #[test]
+    fn the_record_follows_the_declaration_whatever_duckdbs_type() {
+        let wide = DataType::Decimal256(39, 0);
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("a", DataType::Binary, true),
+            Field::new("b", DataType::Float64, false),
+        ]));
+        let nodes = root(vec![named("a", Some((39, 0))), named("b", Some((39, 0)))]);
+        let recorded = record_declared_decimals(&schema, &nodes);
+        assert_eq!(recorded.field(0).data_type(), &wide);
+        assert_eq!(recorded.field(1).data_type(), &wide);
+        assert!(recorded.field(0).is_nullable() && !recorded.field(1).is_nullable());
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("x_1", DataType::Float64, true),
+            Field::new("x", DataType::Int64, true),
+        ]));
+        let nodes = root(vec![named("x", Some((39, 0))), named("y", None)]);
+        let recorded = record_declared_decimals(&schema, &nodes);
+        assert_eq!(recorded.field(0).name(), "x_1");
+        assert_eq!(recorded.field(0).data_type(), &wide);
+        assert_eq!(recorded.field(1).data_type(), &DataType::Int64);
+    }
+
+    /// WU-3: a declaration beyond what Arrow's fields can hold is recorded as `Null`, and 255 is the widest recorded.
+    #[test]
+    fn a_declaration_beyond_arrows_fields_is_recorded_as_null() {
+        let record = |declared| {
+            let schema = Arc::new(Schema::new(vec![Field::new("d", DataType::Float64, true)]));
+            record_declared_decimals(&schema, &root(vec![named("d", Some(declared))]))
+                .field(0)
+                .data_type()
+                .clone()
+        };
+        assert_eq!(record((300, 0)), DataType::Null);
+        assert_eq!(record((200, 150)), DataType::Null);
+        assert_eq!(record((255, 0)), DataType::Decimal256(255, 0));
     }
 }
