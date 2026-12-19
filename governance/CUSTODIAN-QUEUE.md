@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `074db7008ce813a4a391ae13958f888399c285795723a3375cd2966a80360cef`) at `2026-12-19T18:29:44.069Z`.
+Generated from `PLAN.yaml` (sha256 `f6bc2ee8557b808e63e4f92279aecb5c44e1d94f23c5ba47bf994836fc1737db`) at `2026-12-19T18:51:12.133Z`.
 
 ## 1. Next
 
@@ -228,6 +228,7 @@ Generated from `PLAN.yaml` (sha256 `074db7008ce813a4a391ae13958f888399c285795723
 - **light-lane-standing-form-draft-architect** — Draft: the light lane standing form, by the architect, carrying ADV-2026-12-18-47 items 2 and 3; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag** — S3, after the tag: the mark lifted from the six messages whose words the human kept, a change of text alone in several places with its own tests (ADV-2026-12-18-52 item 5) (phase `prototype`) — never queued until placed
+- **nan-check-cost-on-a-larger-file-and-under-pans** — Lead: the NaN check's cost on a larger file and under pans, read before any run is proposed for it (ADV-2026-12-19-38 item 3; S3, no slot) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 
