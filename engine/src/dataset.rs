@@ -158,8 +158,9 @@ pub struct Dataset {
     envelope: BatchEnvelope,
     covering: Option<CoveringBbox>,
     /// Why the file's own declared covering, if any, is not usable — it is not addressable
-    /// (§10 Amendment 12, 12.1(d)) or it names a column the file's schema does not resolve. `None`
-    /// when the file declares no covering, or its declared covering is usable.
+    /// (§10 Amendment 12, 12.1(d)), it names a column the file's schema does not resolve, or it
+    /// names a column the file declares as a decimal of precision above 38 (the wide-decimal
+    /// form, §2.4). `None` when the file declares no covering, or its declared covering is usable.
     /// `covering` above is already `None` whenever this is `Some`: [`Self::covering`] "returns a
     /// usable covering only", so this field exists only to give [`Self::no_covering_bbox_detail`]
     /// the fact to name, never as a second place either is decided.
@@ -633,13 +634,14 @@ impl Dataset {
         // connection that fails it is discarded and open still succeeds — with an empty pool.
         lease.release_healthy();
 
-        // **12.1(d)'s covering row, and the covering-names-a-missing-column rule.** A declared
-        // covering whose path is not addressable (a struct name or a child segment carrying U+0000)
-        // or that names a column the file's schema does not resolve is recorded but never handed
-        // out by [`Self::covering`], which "returns a usable covering only". The open itself still
-        // succeeds; only a bbox query is refused, by [`Self::no_covering_bbox_detail`],
-        // synchronously and before any lease. The finding was made once, above, by
-        // [`judge_covering`].
+        // **12.1(d)'s covering row, the covering-names-a-missing-column rule, and the wide-decimal
+        // form's §2.4.** A declared covering whose path is not addressable (a struct name or a
+        // child segment carrying U+0000), that names a column the file's schema does not resolve,
+        // or that names a column the file declares as a decimal of precision above 38, is recorded
+        // but never handed out by [`Self::covering`], which "returns a usable covering only". The
+        // open itself still succeeds; only a bbox query is refused, by
+        // [`Self::no_covering_bbox_detail`], synchronously and before any lease. The finding was
+        // made once, above, by [`judge_covering`].
         let covering_unusable_reason = covering_finding.as_ref().map(CoveringFinding::detail);
         let covering = if covering_finding.is_some() {
             None
@@ -1043,9 +1045,10 @@ impl Dataset {
 
     /// The file's declared covering — **a usable one only** (§10 Amendment 12, 12.1(d)): `None`
     /// both where the file declares no covering and where it declares one this engine cannot use:
-    /// one it cannot address (a struct or child segment carrying U+0000), or one naming a column
-    /// the file's schema does not resolve. [`Self::no_covering_bbox_detail`] is what a
-    /// `NoCoveringBbox` refusal names in each case.
+    /// one it cannot address (a struct or child segment carrying U+0000), one naming a column
+    /// the file's schema does not resolve, or one naming a column the file declares as a decimal
+    /// of precision above 38. [`Self::no_covering_bbox_detail`] is what a `NoCoveringBbox`
+    /// refusal names in each case.
     pub fn covering(&self) -> Option<&CoveringBbox> {
         self.covering.as_ref()
     }
@@ -1053,7 +1056,8 @@ impl Dataset {
     /// The detail text for a `NoCoveringBbox` refusal — **one function**, so `build_sql`,
     /// [`Self::build_index_observed`] and [`Self::build_row_group_index_observed`] state the same
     /// fact whether the file declares no covering at all or declares one this engine cannot use
-    /// (12.1(d); a path the schema does not resolve). `why` is call-site prose appended to the
+    /// (12.1(d); a path the schema does not resolve; a column the file declares as a decimal of
+    /// precision above 38). `why` is call-site prose appended to the
     /// shared fact, e.g. `", so there is nothing to index in this slice"` — empty where a call
     /// site adds nothing of its own.
     /// Byte-identical to today's text in the ordinary (no covering declared) case, so this changes
@@ -1312,10 +1316,11 @@ fn sanity_check(
     };
 
     // **The covering's usability was decided once, at open, by [`judge_covering`]**, and arrives
-    // here as `covering_finding`; this function decides nothing about it. The two reasons below are
-    // the ones it recorded before that decision moved, at the position in this order they held.
-    // 12.1(d)'s covering row first: a path segment that contains U+0000 is a distinct fact from
-    // "the schema does not contain it" (test N-14).
+    // here as `covering_finding`; this function decides nothing about it. The first two reasons
+    // below are the ones it recorded before that decision moved, at the position in this order
+    // they held. 12.1(d)'s covering row first: a path segment that contains U+0000 is a distinct
+    // fact from "the schema does not contain it" (test N-14). The third, a column the file
+    // declares as a decimal of precision above 38, is the wide-decimal form's (§2.4).
     match covering_finding {
         Some(CoveringFinding::NotAddressable { reason }) => {
             return Ok((SanityLevel::NotChecked, format!("{reason}. Not checked")));
@@ -1695,7 +1700,9 @@ enum PathWalk {
 /// statement.**
 ///
 /// A U+0000 path is checked first, unchanged. Then the first ambiguous, misbound or inconsistent
-/// walk, in path order, refuses the open even if another path is absent; else the first absent path.
+/// walk, in path order, refuses the open even if another path is absent; else the first absent
+/// path; else, only where no path is absent, the first of xmin, ymin, xmax and ymax whose leaf the
+/// file declares as a decimal of precision above 38 (the wide-decimal form, §2.4).
 fn judge_covering(
     covering: Option<&CoveringBbox>,
     schema: &SchemaRef,
