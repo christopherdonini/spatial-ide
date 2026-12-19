@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T17:02:01.119Z",
-  "plan_hash": "b36d7dc8246f6755622a4eab78965d9dabe6c406b0371907d4efc21a28b32072",
+  "generated_at": "2026-12-19T17:25:15.459Z",
+  "plan_hash": "13b634c66ac1310461d429f40de45e80479188a57647fea87c7e983ade86f4fd",
   "priorities_approved": true,
   "lanes": [
     {
@@ -17332,7 +17332,7 @@
         "opened": "2026-12-18",
         "done": null
       },
-      "summary": "PROPOSED 2026-12-18, ledger 1218zo: ADV-2026-12-18-26 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-26-two-places-of-the-quickstart-corrected-in-a-small-piece-contributing-unchanged-three-leads-on-an-s3-node.md) items 2 and 3, on the evidence-reader's reading of ADV-2026-12-18-15 item 8: in main's QUICKSTART.md the sentence of section 5 that reopening starts from the default, and the paragraph of section 6 that publishing with a filter is refused, are untrue of v0.1.0 by KNOWN-LIMITATIONS' own dated corrections under items 4 and 8; each is replaced by the ruling's New fence, by the worker's script from the filed fences at their sizes and hashes, nothing typed; one file, at most 6 added and 7 removed. The five-line form; the reviewer reads each clause of the two New texts against the code at the tag v0.1.0 by symbol and says whether it holds there, and gives the three posture sentences; a clause untrue there or that it cannot say goes to the advisor before the merge request. A place only when no v0.2 work can use it. Next: the form. "
+      "summary": "2026-12-19, ledger 1219zj: ADV-2026-12-19-36 (state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-36-the-quickstart-node-held-whole-closed-as-overtaken-at-the-merge-or-dispatched-on-2026-12-24.md) items 2 to 4: the node is one piece and held whole, section 5 with section 6, by ADV-2026-12-19-31 item 7 as item 5 of the new ruling corrects it; if release/v0.2 is merged into main first, the node closes as overtaken with a note naming the merge commit, the advisor checking both places at that merge; if no tag v0.2.0 exists when 2026-12-24 begins (UTC), the piece goes by ADV-2026-12-18-26 items 2 and 3, behind the NaN containment's build gates. No dispatch now. PROPOSED 2026-12-18, ledger 1218zo: ADV-2026-12-18-26 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-26-two-places-of-the-quickstart-corrected-in-a-small-piece-contributing-unchanged-three-leads-on-an-s3-node.md) items 2 and 3, on the evidence-reader's reading of ADV-2026-12-18-15 item 8: in main's QUICKSTART.md the sentence of section 5 that reopening starts from the default, and the paragraph of section 6 that publishing with a filter is refused, are untrue of v0.1.0 by KNOWN-LIMITATIONS' own dated corrections under items 4 and 8; each is replaced by the ruling's New fence, by the worker's script from the filed fences at their sizes and hashes, nothing typed; one file, at most 6 added and 7 removed. The five-line form; the reviewer reads each clause of the two New texts against the code at the tag v0.1.0 by symbol and says whether it holds there, and gives the three posture sentences; a clause untrue there or that it cannot say goes to the advisor before the merge request. A place only when no v0.2 work can use it. Next: the form. "
     },
     {
       "id": "contributing-three-leads-against-their-sources",
