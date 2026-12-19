@@ -2120,3 +2120,237 @@ pub fn write_hostile_covering(
     w.write(&batch).unwrap();
     w.close().unwrap();
 }
+
+// Wide-decimal fixtures (the wide-decimal form's section 2.6): five rows, `id` 1 to 5, a polygon, `k` = `id`, and a decimal `d`.
+use arrow::array::{
+    new_null_array, BinaryArray, Decimal128Array, Decimal256Array, Int64Array, StringArray,
+    UInt64Array,
+};
+use arrow::datatypes::i256;
+use parquet::data_type::{
+    ByteArray, ByteArrayType, FixedLenByteArray, FixedLenByteArrayType, Int64Type,
+};
+use serde_json::{json, Value};
+
+/// The form's section 4 fixtures `write_wide_decimal` writes: D38 to D76, DS and DI (`Plain`), W (`WithZone`), DG, DM (`AllTypes`), and the four covering files
+/// (a covering of decimal(39) leaves, `CoveringStruct` being DC-N: a struct `bbox`, no crs key, integer degrees; DC-T; DC-A with `ymin` absent; DC-L declaring LV95).
+#[derive(Clone, Copy, PartialEq, PartialOrd)]
+pub enum WideDecimalShape {
+    Plain,
+    WithZone,
+    GeometryNamedD,
+    AllTypes,
+    CoveringStruct,
+    CoveringTopLevel,
+    CoveringAbsentPath,
+    CoveringStructLv95,
+}
+
+/// Rows 1 to 5 of `d`: a pair a double cannot tell apart, 1, -500 and a null (at a nonzero scale: 1 and -500 in its units).
+fn wide_decimal_values(scale: i8) -> Vec<Option<i128>> {
+    let unit = 10i128.pow(scale as u32);
+    let (a, b) = if scale == 0 {
+        (1 << 53, (1 << 53) + 1)
+    } else {
+        (unit, -500 * unit)
+    };
+    vec![Some(a), Some(b), Some(unit), Some(-500 * unit), None]
+}
+
+fn decimal_array(precision: u8, scale: i8, v: Vec<Option<i128>>) -> ArrayRef {
+    if precision <= 38 {
+        let t = DataType::Decimal128(precision, scale);
+        Arc::new(Decimal128Array::from(v).with_data_type(t))
+    } else {
+        let t = DataType::Decimal256(precision, scale);
+        let w: Vec<_> = v.into_iter().map(|x| x.map(i256::from_i128)).collect();
+        Arc::new(Decimal256Array::from(w).with_data_type(t))
+    }
+}
+
+/// The rows' boxes `[xmin, ymin, xmax, ymax]`: LV95 squares, or boxes in integer degrees.
+fn wide_decimal_boxes(lv95: bool) -> Vec<[f64; 4]> {
+    let (at, size) = if lv95 {
+        ([2.6e6, 1.2e6], 500.0)
+    } else {
+        ([5.0, 44.0], 2.0)
+    };
+    let step = if lv95 { 1e3 } else { 1.0 };
+    (1..=5)
+        .map(|i| [at[0] + step * i as f64, at[1] + step * i as f64])
+        .map(|[x, y]| [x, y, x + size, y + size])
+        .collect()
+}
+
+fn wide_decimal_polygon(b: &[f64; 4]) -> Vec<u8> {
+    let [x0, y0, x1, y1] = *b;
+    encode_polygon(&[vec![[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]])
+}
+
+/// The writer properties holding the `geo` key: each of `columns` is a polygon column, with the CRS when `lv95` and the covering paths when given.
+fn wide_decimal_props(
+    primary: &str,
+    columns: &[&str],
+    lv95: bool,
+    covering: Option<Value>,
+) -> WriterProperties {
+    let mut entry = json!({"encoding": "WKB", "geometry_types": ["Polygon"]});
+    if lv95 {
+        entry["crs"] = serde_json::from_str(LV95_PROJJSON).unwrap();
+    }
+    if let Some(paths) = covering {
+        entry["covering"] = json!({ "bbox": paths });
+    }
+    let columns: serde_json::Map<String, Value> = columns
+        .iter()
+        .map(|c| (c.to_string(), entry.clone()))
+        .collect();
+    let geo =
+        json!({"version": "1.1.0", "primary_column": primary, "columns": columns}).to_string();
+    WriterProperties::builder()
+        .set_key_value_metadata(Some(vec![KeyValue::new("geo".to_string(), geo)]))
+        .build()
+}
+
+/// Writes one of the fixtures through `ArrowWriter`: `d` is a decimal of `precision` and `scale`, and the covering shapes write decimal(39, 0).
+pub fn write_wide_decimal(path: &Path, shape: WideDecimalShape, precision: u8, scale: i8) {
+    use WideDecimalShape as S;
+    let cov = shape >= S::CoveringStruct;
+    let (precision, scale) = if cov { (39, 0) } else { (precision, scale) };
+    let lv95 = shape == S::CoveringStructLv95 || !cov;
+    let boxes = wide_decimal_boxes(lv95);
+    let polygons = BinaryArray::from_iter_values(boxes.iter().map(wide_decimal_polygon));
+    let (mut fields, mut cols) = (Vec::new(), Vec::<ArrayRef>::new());
+    let mut add = |name: &str, array: ArrayRef| {
+        fields.push(Field::new(name, array.data_type().clone(), true));
+        cols.push(array);
+    };
+    add("id", Arc::new(UInt64Array::from(vec![1, 2, 3, 4, 5])));
+    add("geometry", Arc::new(polygons));
+    add("k", Arc::new(Int64Array::from(vec![1, 2, 3, 4, 5])));
+    add(
+        "d",
+        decimal_array(precision, scale, wide_decimal_values(scale)),
+    );
+    let coord = |c: usize| decimal_array(39, 0, boxes.iter().map(|b| Some(b[c] as i128)).collect());
+    let names = ["xmin", "ymin", "xmax", "ymax"];
+    let nested = matches!(shape, S::CoveringStruct | S::CoveringStructLv95);
+    match shape {
+        S::WithZone => {
+            let zones = "residential industrial agricultural civic residential";
+            add(
+                "zone",
+                Arc::new(StringArray::from(zones.split(' ').collect::<Vec<_>>())),
+            );
+        }
+        S::CoveringStruct | S::CoveringStructLv95 => {
+            let leaves = Fields::from(
+                names
+                    .map(|n| Field::new(n, DataType::Decimal256(39, 0), true))
+                    .to_vec(),
+            );
+            add(
+                "bbox",
+                Arc::new(StructArray::new(leaves, (0..4).map(coord).collect(), None)),
+            );
+        }
+        S::CoveringTopLevel | S::CoveringAbsentPath => {
+            (0..4)
+                .filter(|c| !(shape == S::CoveringAbsentPath && *c == 1))
+                .for_each(|c| add(names[c], coord(c)));
+        }
+        S::AllTypes => {
+            for (i, t) in "Utf8 Boolean Int8 Int16 Int32 UInt8 UInt16 UInt32 Float32 Float64"
+                .split(' ')
+                .enumerate()
+            {
+                add(&format!("t{i}"), new_null_array(&t.parse().unwrap(), 5));
+            }
+            add(
+                "dec",
+                decimal_array(10, 2, vec![Some(1), Some(-5), None, Some(7), Some(0)]),
+            );
+            let child = Fields::from(vec![Field::new("c", DataType::Decimal256(39, 0), true)]);
+            add("s", Arc::new(StructArray::new(child, vec![coord(0)], None)));
+        }
+        S::Plain | S::GeometryNamedD => {}
+    }
+    let prefix: &[&str] = if nested { &["bbox"] } else { &[] };
+    let p = |n: &str| json!([prefix, &[n][..]].concat());
+    let paths = cov.then(
+        || json!({"xmin": p("xmin"), "ymin": p("ymin"), "xmax": p("xmax"), "ymax": p("ymax")}),
+    );
+    let (primary, columns): (&str, &[&str]) = if shape == S::GeometryNamedD {
+        ("d", &["geometry", "d"])
+    } else {
+        ("geometry", &["geometry"])
+    };
+    let props = wide_decimal_props(primary, columns, lv95, paths);
+    let schema = Arc::new(Schema::new(fields));
+    let batch = RecordBatch::try_new(schema.clone(), cols).unwrap();
+    let mut w = ArrowWriter::try_new(File::create(path).unwrap(), schema, Some(props)).unwrap();
+    w.write(&batch).unwrap();
+    w.close().unwrap();
+}
+
+/// Writes the `Plain` shape at scale 0 through the crate's own file writer, for the layouts `ArrowWriter` does not write: a byte-array decimal (`fixed` None) and a
+/// fixed-length one of `fixed` bytes wider than 32. The schema is parsed from its text, which sets the converted and the logical type both.
+pub fn write_wide_decimal_low(path: &Path, fixed: Option<i32>, precision: u8) {
+    let d = fixed.map_or("binary".to_string(), |n| {
+        format!("fixed_len_byte_array({n})")
+    });
+    let text = format!("message schema {{ required int64 id (UINT_64); required binary geometry; required int64 k; optional {d} d (DECIMAL({precision}, 0)); }}");
+    let schema = parquet::schema::parser::parse_message_type(&text).unwrap();
+    let props = wide_decimal_props("geometry", &["geometry"], true, None);
+    let file = File::create(path).unwrap();
+    let mut w =
+        parquet::file::writer::SerializedFileWriter::new(file, Arc::new(schema), Arc::new(props))
+            .unwrap();
+    let mut group = w.next_row_group().unwrap();
+    let polygons: Vec<ByteArray> = wide_decimal_boxes(true)
+        .iter()
+        .map(|b| wide_decimal_polygon(b).into())
+        .collect();
+    let values = wide_decimal_values(0);
+    let levels: Vec<i16> = values.iter().map(|v| v.is_some() as i16).collect();
+    let pad = fixed.map_or(0, |n| n as usize - 16);
+    let bytes: Vec<Vec<u8>> = values
+        .iter()
+        .flatten()
+        .map(|v| {
+            [
+                vec![if *v < 0 { 255 } else { 0 }; pad],
+                v.to_be_bytes().to_vec(),
+            ]
+            .concat()
+        })
+        .collect();
+    let (flba, ba): (Vec<FixedLenByteArray>, Vec<ByteArray>) = (
+        bytes.iter().cloned().map(Into::into).collect(),
+        bytes.iter().cloned().map(Into::into).collect(),
+    );
+    for index in 0..4 {
+        let mut c = group.next_column().unwrap().unwrap();
+        match index {
+            0 | 2 => c
+                .typed::<Int64Type>()
+                .write_batch(&[1, 2, 3, 4, 5], None, None)
+                .unwrap(),
+            1 => c
+                .typed::<ByteArrayType>()
+                .write_batch(&polygons, None, None)
+                .unwrap(),
+            _ if fixed.is_some() => c
+                .typed::<FixedLenByteArrayType>()
+                .write_batch(&flba, Some(&levels), None)
+                .unwrap(),
+            _ => c
+                .typed::<ByteArrayType>()
+                .write_batch(&ba, Some(&levels), None)
+                .unwrap(),
+        };
+        c.close().unwrap();
+    }
+    group.close().unwrap();
+    w.close().unwrap();
+}

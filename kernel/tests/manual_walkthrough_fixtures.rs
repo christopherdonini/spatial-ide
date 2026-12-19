@@ -979,3 +979,20 @@ fn generate_the_ten_large_rings_fixture() {
         facts.bytes
     );
 }
+
+/// The wide-decimal fixture (W): five polygons, declared LV95, `k` an integer, `zone` text and `d` a
+/// decimal(39, 0) the app sets aside by name (the form
+/// `governance/forms/engine/WIDE-DECIMAL-ABOVE-PRECISION-38-SET-ASIDE-BY-NAME-FULL-PREREGISTRATION.md`
+/// §4, fixture W).
+#[test]
+#[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
+fn generate_the_wide_decimal_fixture() {
+    use spatial_engine::fixture::{write_wide_decimal, WideDecimalShape};
+    let path = dir().join("wide-decimal.parquet");
+    write_wide_decimal(&path, WideDecimalShape::WithZone, 39, 0);
+    println!(
+        "wrote {} ({} bytes)",
+        path.display(),
+        std::fs::metadata(&path).expect("the written file").len()
+    );
+}
