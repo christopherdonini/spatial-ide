@@ -11050,18 +11050,18 @@ nodes:
     kind: task
     lane: release
     phase: prototype
-    status: proposed
+    status: done
     order: null
     depends_on: []
     needs_human: {kind: none, minutes: 0}
     gate: none
-    evidence: null
+    evidence: {pr: 458}
     budget_minutes: 45
     generation: 1
     felt_verdict: false
     entries: []
-    dates: {opened: 2026-12-19, done: null}
-    summary: "GATE 2026-12-19, ledger 1219w: the worker's commit f1f035b14fe7373e5f6fcfb4adecfdb819b65272 by script from the fence (state/consults/gates/2026-12-19-known-limitations-item-105-nan-on-release-v0-2-build-worker-report.md); the reviewer's gate PASS WITH NOTES, every clause of item 105 holding on the release branch, four notes for the advisor's information (state/consults/gates/2026-12-19-known-limitations-item-105-nan-on-release-v0-2-build-reviewer.md); pull request 458 against release/v0.2, the merge the advisor's. FORM 2026-12-19, ledger 1219t: ADV-2026-12-19-23 filed (state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-23-known-limitations-item-105-on-release-v0-2-the-words-and-the-piece-that-carries-them.md), under the human's approval of ADV-2026-12-19-11 (state/directives/2026-12-19-the-humans-message-adv-2026-12-19-11-approved-v0-2-ships-holding-the-nan-fault-and-says-so.md); the five-line form committed before any change (governance/forms/root/V0-2-KNOWN-LIMITATIONS-ITEM-105-NAN-PREREGISTRATION.md); the worker's script inserts the ruling's fence after item 104's comment on the branch cut/known-limitations-item-105-nan-on-release-v0-2 cut from release/v0.2; the reviewer alone; the pull request against release/v0.2, the merge the advisor's; nothing from main into it."
+    dates: {opened: 2026-12-19, done: 2026-12-19}
+    summary: "DONE 2026-12-19, ledger 1219y: pull request 458 merged into release/v0.2 by the advisor at 514f9e11, a merge commit; the verdict MERGE filed (state/consults/merge-checks/PR-458-f1f035b14fe7.md); the release branch's push runs at the merge all completed successful. GATE 2026-12-19, ledger 1219w: the worker's commit f1f035b14fe7373e5f6fcfb4adecfdb819b65272 by script from the fence (state/consults/gates/2026-12-19-known-limitations-item-105-nan-on-release-v0-2-build-worker-report.md); the reviewer's gate PASS WITH NOTES, every clause of item 105 holding on the release branch, four notes for the advisor's information (state/consults/gates/2026-12-19-known-limitations-item-105-nan-on-release-v0-2-build-reviewer.md); pull request 458 against release/v0.2, the merge the advisor's. FORM 2026-12-19, ledger 1219t: ADV-2026-12-19-23 filed (state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-23-known-limitations-item-105-on-release-v0-2-the-words-and-the-piece-that-carries-them.md), under the human's approval of ADV-2026-12-19-11 (state/directives/2026-12-19-the-humans-message-adv-2026-12-19-11-approved-v0-2-ships-holding-the-nan-fault-and-says-so.md); the five-line form committed before any change (governance/forms/root/V0-2-KNOWN-LIMITATIONS-ITEM-105-NAN-PREREGISTRATION.md); the worker's script inserts the ruling's fence after item 104's comment on the branch cut/known-limitations-item-105-nan-on-release-v0-2 cut from release/v0.2; the reviewer alone; the pull request against release/v0.2, the merge the advisor's; nothing from main into it."
   - id: known-limitations-items-104-and-105-on-main
     title: "Docs on main: KNOWN-LIMITATIONS items 104 and 105 in one piece, the wide decimal and a greater-than filter keeping NaN rows, in the words of ADV-2026-12-18-49 and -48; five-line form, the reviewer alone; nothing to release/v0.2"
     kind: task

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T12:03:17.203Z",
-  "plan_hash": "3fea643b0cc93af07216ef6fec8b5b59cfc624381f6ab3c43ea1f7226bc7d5c5",
+  "generated_at": "2026-12-19T12:21:45.915Z",
+  "plan_hash": "742661b999679d1b4938cfb46ad8c614cce294992587cfe6d73bd3829802146c",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -3945,25 +3945,6 @@
         "done": null
       },
       "summary": "Proposed by ADV-2026-12-18-47 item 6 (state/directives/2026-12-18-advisor-ruling-adv-2026-12-18-47-the-humans-four-additions-to-adv-2026-12-18-42-and-43-placed-two-preparations-before-the-tag.md), for the trial of ADV-2026-12-18-43 as the human approved it (state/directives/2026-12-18-the-humans-message-adv-2026-12-18-42-and-43-approved-four-additions-the-advisor-places.md). The architect reads how the runs of a second checkout keep their data and log apart from the human's installed app, by reading alone; it goes to the advisor. Behind everything of v0.2 and the wide decimal, and touching neither."
-    },
-    {
-      "id": "known-limitations-item-105-nan-on-release-v0-2",
-      "title": "Docs on release/v0.2: KNOWN-LIMITATIONS item 105, a filter on a floating-point column that holds NaN can return the wrong rows with no message, in the words of ADV-2026-12-19-23; five-line form, the reviewer alone; the last piece before the candidate",
-      "lane": "release",
-      "phase": "prototype",
-      "status": "proposed",
-      "order": null,
-      "budget_minutes": 45,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-12-19",
-        "done": null
-      },
-      "summary": "GATE 2026-12-19, ledger 1219w: the worker's commit f1f035b14fe7373e5f6fcfb4adecfdb819b65272 by script from the fence (state/consults/gates/2026-12-19-known-limitations-item-105-nan-on-release-v0-2-build-worker-report.md); the reviewer's gate PASS WITH NOTES, every clause of item 105 holding on the release branch, four notes for the advisor's information (state/consults/gates/2026-12-19-known-limitations-item-105-nan-on-release-v0-2-build-reviewer.md); pull request 458 against release/v0.2, the merge the advisor's. FORM 2026-12-19, ledger 1219t: ADV-2026-12-19-23 filed (state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-23-known-limitations-item-105-on-release-v0-2-the-words-and-the-piece-that-carries-them.md), under the human's approval of ADV-2026-12-19-11 (state/directives/2026-12-19-the-humans-message-adv-2026-12-19-11-approved-v0-2-ships-holding-the-nan-fault-and-says-so.md); the five-line form committed before any change (governance/forms/root/V0-2-KNOWN-LIMITATIONS-ITEM-105-NAN-PREREGISTRATION.md); the worker's script inserts the ruling's fence after item 104's comment on the branch cut/known-limitations-item-105-nan-on-release-v0-2 cut from release/v0.2; the reviewer alone; the pull request against release/v0.2, the merge the advisor's; nothing from main into it."
     },
     {
       "id": "the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag",
