@@ -1930,9 +1930,9 @@ fn produce(
     // First statement in the producer thread's body — separates thread-spawn/handoff cost
     // (`SPAN_PRODUCER_HANDOFF`, `lease_acquired → producer_started`) from `conn.prepare()` plus the
     // pre-prepare cancellation check just below (`SPAN_STATEMENT_PREPARE`), which a single event
-    // bracketing both would have conflated. For a filter naming a float column the span also holds
-    // the float-filter setting, the NaN check and the RESET (`prepare_float_filter`), which run
-    // between this mark and `SQL_PREPARED`.
+    // bracketing both would have conflated. For a filter naming a float column not known to hold
+    // no NaN the span also holds the float-filter setting and, where they are made, the NaN check
+    // and the RESET (`prepare_float_filter`), which run between this mark and `SQL_PREPARED`.
     crate::trace::mark(crate::trace::PRODUCER_STARTED, 0, 0);
 
     // Checked before anything is prepared or executed: DuckDB does not latch an interrupt raised on
@@ -1943,8 +1943,8 @@ fn produce(
         return Err(EngineError::Cancelled);
     }
 
-    // The float-filter setting, the NaN check and the RESET, when the filter names a float column
-    // (section 2.4); nothing at all otherwise.
+    // The float-filter setting and, where they are made, the NaN check and the RESET, when the
+    // filter names a float column not known to hold no NaN (section 2.4); nothing at all otherwise.
     prepare_float_filter(conn, path, cancel, float)?;
 
     // A prepare error read under a cancel ends the stream `Cancelled` through `classify`, which
@@ -1955,8 +1955,8 @@ fn produce(
     // **This is not "planning" in the query-planner sense.** The file path is a bound parameter
     // (`FROM read_parquet(?, hive_partitioning = 0)`), so DuckDB cannot open the file, read its footer, or plan the scan
     // yet — it does not know which file. What this call costs is settled by `SPAN_STATEMENT_PREPARE`
-    // (`producer_started → sql_prepared`), not assumed from its name; for a float filter that span
-    // also holds the setting, the NaN check and the RESET made just above.
+    // (`producer_started → sql_prepared`), not assumed from its name; where a float filter's
+    // setting, NaN check and RESET are made just above, that span holds them too.
     crate::trace::mark(crate::trace::SQL_PREPARED, 0, 0);
 
     let mut params: Vec<&dyn ToSql> = vec![&path];
