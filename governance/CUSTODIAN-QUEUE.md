@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d5b7af6761438e247975ec35024495fdc0e085f89b016f7cd0c331e8ee573e16`) at `2026-12-18T23:44:30.151Z`.
+Generated from `PLAN.yaml` (sha256 `30cd868ed7c1181281ba9cf28c21226ae89c5174ef5cbd808fa8ea31b188cfa1`) at `2026-12-19T00:20:53.464Z`.
 
 ## 1. Next
 
@@ -55,6 +55,7 @@ Generated from `PLAN.yaml` (sha256 `d5b7af6761438e247975ec35024495fdc0e085f89b01
 - **e2e-harness-scratch-store-follow-ups** — The e2e harness after the scratch store: where the inherited LOCALAPPDATA is not usable or SPATIAL_IDE_AUDIT_LOG is set empty, the harness's app refuses a publish as main's does, with a test of that branch; attachSecondApp gives a second app the first's audit variable; two stale words (ADV-2026-11-30-23 item 5) — evidence: branch `cut/e2e-harness-scratch-store-follow-ups-first-part`
 - **recovery-offer-recover-red-at-2b18cdad** — recover (E-RECOVER) is red on its first run at the recovery offer's head 2b18cdad: no recovery entry appeared at the second start; its cause is named before any correction or run (ADV-2026-12-01-08 item 1) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`
 - **property-testing-trial-proptest-and-fast-check** — A property-testing trial: proptest and fast-check as dev-dependencies only, three properties with bounded cases, each shown failing on a deliberate break, the seeds kept as regressions, a consult after one month (the human message of 2026-11-22, item 3; the draft ADV-2026-11-22-03) — evidence: branch `cut/property-testing-trial`
+- **version-fields-0-2-0-on-release-v0-2** — The shell's three version fields set to 0.2.0 against release/v0.2, with the shell's own entry in its Cargo.lock and in its package-lock.json and nothing else; a five-line form, last on the branch (ADV-2026-12-17-05 item 3; ADV-2026-12-17-30 item 3) — evidence: branch `cut/version-fields-0-2-0-on-release-v0-2`
 
 ## 6. Proposed / unscheduled
 
@@ -207,7 +208,6 @@ Generated from `PLAN.yaml` (sha256 `d5b7af6761438e247975ec35024495fdc0e085f89b01
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-the-partial-flag-does-not-know-place** — S2, C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
 - **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
-- **version-fields-0-2-0-on-release-v0-2** — The shell's three version fields set to 0.2.0 against release/v0.2, with the shell's own entry in its Cargo.lock and in its package-lock.json and nothing else; a five-line form, last on the branch (ADV-2026-12-17-05 item 3; ADV-2026-12-17-30 item 3) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
