@@ -3970,4 +3970,231 @@ mod tests {
             );
         }
     }
+
+    // ---- NaN under a float filter (`NAN-ROWS-UNDER-A-FLOAT-FILTER-DECIDED-ROW-BY-ROW-FULL-
+    // PREREGISTRATION.md`, section 4: T1, T6, T9, T10, T11, T12) ------------------------------------
+    //
+    // These need private items and the pool, so they live here. The files are written by the arrow-rs
+    // writer, which leaves NaN out of a row group's min and max statistics, with one row group per
+    // given group. Row `id` (from 1) sits at (2_600_000 + id, 1_200_000 + id).
+    #[cfg(feature = "fixture")]
+    mod nan_filter {
+        use super::*;
+        use crate::pool::LeaseClass;
+        use arrow::array::StructArray;
+        use arrow::array::{ArrayRef, BinaryBuilder, Float32Array, Float64Array, Int64Array};
+        use arrow::datatypes::{Field, Fields, Schema};
+        use arrow::record_batch::RecordBatch;
+        use parquet::arrow::ArrowWriter;
+        use parquet::file::metadata::KeyValue;
+        use parquet::file::properties::WriterProperties;
+
+        const NAN: f64 = f64::NAN;
+
+        fn write_nan_file(path: &std::path::Path, groups: &[Vec<f64>], f32col: bool) {
+            let child = |n: &str| Field::new(n, DataType::Float64, false);
+            let bbox = Fields::from(vec![
+                child("xmin"),
+                child("ymin"),
+                child("xmax"),
+                child("ymax"),
+            ]);
+            let fty = if f32col {
+                DataType::Float32
+            } else {
+                DataType::Float64
+            };
+            let schema = Arc::new(Schema::new(vec![
+                Field::new("id", DataType::Int64, false),
+                Field::new("geometry", DataType::Binary, false),
+                Field::new("bbox", DataType::Struct(bbox.clone()), false),
+                Field::new("f", fty, true),
+            ]));
+            let covering = "{\"bbox\":{\"xmin\":[\"bbox\",\"xmin\"],\"ymin\":[\"bbox\",\"ymin\"],\
+                            \"xmax\":[\"bbox\",\"xmax\"],\"ymax\":[\"bbox\",\"ymax\"]}}";
+            let geo = format!(
+                "{{\"version\":\"1.1.0\",\"primary_column\":\"geometry\",\"columns\":{{\"geometry\":{{\
+                 \"encoding\":\"WKB\",\"geometry_types\":[\"Point\"],\"covering\":{covering},\"crs\":{}}}}}}}",
+                crate::fixture::LV95_PROJJSON
+            );
+            let props = WriterProperties::builder()
+                .set_max_row_group_row_count(Some(1_000_000))
+                .set_key_value_metadata(Some(vec![KeyValue::new("geo".to_string(), geo)]))
+                .build();
+            let mut w = ArrowWriter::try_new(
+                std::fs::File::create(path).unwrap(),
+                schema.clone(),
+                Some(props),
+            )
+            .unwrap();
+            let mut next = 1i64;
+            for g in groups {
+                let ids: Vec<i64> = (next..next + g.len() as i64).collect();
+                next += g.len() as i64;
+                let mut geoms = BinaryBuilder::new();
+                let xs: Vec<f64> = ids.iter().map(|i| 2_600_000.0 + *i as f64).collect();
+                let ys: Vec<f64> = ids.iter().map(|i| 1_200_000.0 + *i as f64).collect();
+                for (x, y) in xs.iter().zip(&ys) {
+                    geoms.append_value(crate::fixture::encode_point(*x, *y));
+                }
+                let st = StructArray::new(
+                    bbox.clone(),
+                    vec![
+                        Arc::new(Float64Array::from(xs.clone())) as ArrayRef,
+                        Arc::new(Float64Array::from(ys.clone())),
+                        Arc::new(Float64Array::from(xs)),
+                        Arc::new(Float64Array::from(ys)),
+                    ],
+                    None,
+                );
+                let f: ArrayRef = if f32col {
+                    Arc::new(Float32Array::from(
+                        g.iter().map(|v| *v as f32).collect::<Vec<f32>>(),
+                    ))
+                } else {
+                    Arc::new(Float64Array::from(g.clone()))
+                };
+                let cols: Vec<ArrayRef> = vec![
+                    Arc::new(Int64Array::from(ids)),
+                    Arc::new(geoms.finish()),
+                    Arc::new(st),
+                    f,
+                ];
+                w.write(&RecordBatch::try_new(schema.clone(), cols).unwrap())
+                    .unwrap();
+                w.flush().unwrap();
+            }
+            w.close().unwrap();
+        }
+
+        fn nan_dataset(name: &str, groups: &[Vec<f64>], f32col: bool) -> Dataset {
+            let dir = std::env::temp_dir()
+                .join("spatial-engine-nan-filter-unit")
+                .join(name);
+            std::fs::create_dir_all(&dir).unwrap();
+            let path = dir.join("nan.parquet");
+            write_nan_file(&path, groups, f32col);
+            Dataset::open(&path).expect("open")
+        }
+
+        fn setting_of(conn: &duckdb::Connection) -> String {
+            conn.query_row("SELECT current_setting('disabled_optimizers')", [], |r| {
+                r.get::<_, String>(0)
+            })
+            .expect("current_setting")
+        }
+
+        /// Waits for the producer to give its lease back (returned or discarded).
+        fn until_no_leases(ds: &Dataset) {
+            let deadline = std::time::Instant::now() + Duration::from_secs(60);
+            while ds.connections().active_leases() != 0 {
+                assert!(
+                    std::time::Instant::now() < deadline,
+                    "timed out waiting for the producer's lease"
+                );
+                std::thread::sleep(Duration::from_millis(2));
+            }
+        }
+
+        /// T9: a stream cancelled after its first batch, over a file that holds NaN under `f > 0`,
+        /// never returns its connection. The file gives more than `MAX_QUEUED_BATCHES` + 2 batches
+        /// under the filter, so the producer must go on after the cancel and end `Cancelled`, whatever
+        /// the interleaving; the next lease is then another physical connection, whose
+        /// `disabled_optimizers` reads empty. The bound is the pool's, so it holds on main too.
+        #[test]
+        fn a_cancelled_stream_under_the_setting_never_returns_its_connection() {
+            let _serial = crate::trace::TEST_LOCK
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            let groups: Vec<Vec<f64>> = (0..10)
+                .map(|k| {
+                    (0..20_000)
+                        .map(|i| if k % 3 == 1 && i == 7 { NAN } else { 1.0 })
+                        .collect()
+                })
+                .collect();
+            let ds = nan_dataset("t9", &groups, false);
+            let filter = AdmittedPredicate::admit("f > 0", &ds).expect("admitted");
+            let cancel = CancelToken::new();
+            let mut stream = ds
+                .stream_with_cancel(&ViewportQuery::all().with_filter(filter), cancel.clone())
+                .expect("stream");
+            let streamed_on = stream.connection_facts().physical_id;
+            let mut buf = Vec::new();
+            assert!(
+                matches!(stream.next_into(&mut buf), Some(Ok(_))),
+                "the first batch must arrive"
+            );
+            cancel.cancel();
+            let mut batches_after = 0usize;
+            let terminal = loop {
+                buf.clear();
+                match stream.next_into(&mut buf) {
+                    Some(Ok(_)) => batches_after += 1,
+                    Some(Err(e)) => break Some(e),
+                    None => break None,
+                }
+            };
+            assert!(
+                matches!(terminal, Some(EngineError::Cancelled)),
+                "a stream cancelled after its first batch must end Cancelled, got {terminal:?} \
+                 after {batches_after} more batches; the file must give more than \
+                 MAX_QUEUED_BATCHES + 2 batches"
+            );
+            drop(stream);
+            until_no_leases(&ds);
+            let next = ds
+                .connections()
+                .acquire(LeaseClass::Admission)
+                .expect("a lease");
+            assert_ne!(
+                next.physical_id(),
+                streamed_on,
+                "the cancelled stream's connection must not have gone back to the pool"
+            );
+            assert_eq!(setting_of(next.connection()), "", "a fresh connection");
+        }
+
+        /// T10: after an S2 `f > 0` stream runs to completion, the next lease is the same physical
+        /// connection and `disabled_optimizers` reads empty on it.
+        #[test]
+        fn the_next_lease_on_the_same_connection_does_not_carry_the_setting() {
+            let _serial = crate::trace::TEST_LOCK
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            let groups = vec![vec![-2.0, NAN], vec![1.0, NAN, 3.0]];
+            let ds = nan_dataset("t10", &groups, false);
+            let filter = AdmittedPredicate::admit("f > 0", &ds).expect("admitted");
+            let mut stream = ds
+                .stream_with_cancel(
+                    &ViewportQuery::all().with_filter(filter),
+                    CancelToken::new(),
+                )
+                .expect("stream");
+            let streamed_on = stream.connection_facts().physical_id;
+            let mut buf = Vec::new();
+            let mut ended_cleanly = true;
+            while let Some(item) = stream.next_into(&mut buf) {
+                ended_cleanly &= item.is_ok();
+                buf.clear();
+            }
+            assert!(ended_cleanly, "the stream must run to completion");
+            drop(stream);
+            until_no_leases(&ds);
+            let next = ds
+                .connections()
+                .acquire(LeaseClass::Admission)
+                .expect("a lease");
+            assert_eq!(
+                next.physical_id(),
+                streamed_on,
+                "the connection must have gone back to the pool"
+            );
+            assert_eq!(
+                setting_of(next.connection()),
+                "",
+                "the next lease on the same connection must not carry the setting"
+            );
+        }
+    }
 }
