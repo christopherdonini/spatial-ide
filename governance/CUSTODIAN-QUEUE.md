@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `7bb8778ad49ff5470359ff43771314229792117290da2fbaa247b71b9ef9cc77`) at `2026-12-19T01:44:08.089Z`.
+Generated from `PLAN.yaml` (sha256 `21249901565695110461ccadbd42b7ce9a61b0eec85f677fd2a923aab9a1cee3`) at `2026-12-19T01:59:13.450Z`.
 
 ## 1. Next
 
@@ -217,6 +217,7 @@ Generated from `PLAN.yaml` (sha256 `7bb8778ad49ff5470359ff43771314229792117290da
 - **autonomy-wording-of-the-directive-of-2026-11-16** — Governance, S3, after the tag: the directive of 2026-11-16 worded into AUTONOMY in one docs pull request (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **wide-decimal-above-precision-38-read-as-a-number** — Fault, S1: a Parquet decimal of precision above 38 is read as a number, its values wrong at some widths and inexact at all (ADV-2026-12-18-35 item 6; ADV-2026-12-18-37) (phase `prototype`) — never queued until placed
+- **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **nan-rows-returned-by-a-greater-than-filter-on-a-float-column** — Fault, S2: a greater-than filter on a float column also returns the rows whose value is NaN (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — Lead, S3: a duration column shown as integers with no unit, and type names shown otherwise than written: a half-precision float, an all-null column, a timestamp's unit and zone, a fixed-size binary; the values are exact (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
