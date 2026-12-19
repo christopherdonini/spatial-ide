@@ -464,3 +464,13 @@ Made after the two form gates, attempt 2, each FAIL (state/consults/gates/2026-1
 7. §6's R4 runs M1 to M11, one rebuild and one narrow test run each.
 
 8. (ruled before any code, on both gates' reading that 360 is tight and the reviewer's that the unit tests need a GeoParquet writer of their own in the test module; not class 8, no overrun exists) §7's ceiling for `engine/src/stream.rs` reads 480; the other eight files as Amendment 2 item 15 has them. Total 2,322 over 9 files. An overrun of any of them is class 8, as §7 says.
+
+### Amendment 4
+
+Made after the two form gates, attempt 3, each PASS WITH NOTES (state/consults/gates/2026-12-19-nan-rows-returned-by-a-greater-than-filter-on-a-float-column-form-gate-architect-3.md and state/consults/gates/2026-12-19-nan-rows-returned-by-a-greater-than-filter-on-a-float-column-form-gate-reviewer-3.md), and before any code; no build, run or mutation outcome has been seen. A declaration before any code; no class of the template's list is claimed. Items 1 and 2 are the gates' findings and words, the architect's and the reviewer's in that order, and change words only; item 3 is the advisor's (ADV-2026-12-19-29); none is the human's.
+
+1. The sentences Amendment 2 item 5 and Amendment 3 item 6 say hold except in the case of a failed step-4 RESET also include §3's change 4, "For statements in scope only"; in that case a statement outside §2.10's In list also has its area comparisons decided row by row, and §2.10's item 90 fact holds for it (Amendment 2 item 5).
+
+2. T9's bound (Amendment 3 item 2) holds for the rows its filter returns on main as well as after the change, since R2 observes T9 green on main and main's statistics can leave rows that hold NaN out of what its filter returns.
+
+3. (ruled before any code, on both gates' estimates by reading, the architect's of roughly 430 to 610 lines and the reviewer's of about 600 to 700; not class 8, no overrun exists) §7's ceiling for `engine/src/stream.rs` reads 720; the other eight files as Amendment 2 item 15 has them. Total 2,562 over 9 files. An overrun of any of them is class 8, as §7 says.
