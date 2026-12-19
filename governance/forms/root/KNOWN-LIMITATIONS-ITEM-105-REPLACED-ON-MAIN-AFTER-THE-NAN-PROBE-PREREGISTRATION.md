@@ -37,3 +37,10 @@ The facts below were computed by the custodian's script at main 14d8bfbd39e8187f
 - **Posture** (ADV-2026-11-29-06). The custodian's reading of the path: no `protocol/`, `kernel/`, `engine/`, `src-tauri/` or `capabilities/` path, no command, nothing on the data plane. The reviewer gives, for (a) what docs/09 covers, (b) how the data plane admits a consumer (ADR-019, ADR-020) and (c) what the page may call (the app's commands and the files under `capabilities/`), "changes nothing", "changes" or "cannot say", in so many words, and whether the change reaches an integration binary.
 - **The order:** the piece goes now, behind nothing (ADV-2026-12-19-08 item 2).
 - **Budget:** 45 minutes.
+
+### Amendment 1
+
+Made after the reviewer's gate on the piece (`state/consults/gates/2026-12-19-known-limitations-item-105-replaced-on-main-build-reviewer.md`, PASS WITH NOTES), whose two clauses it could not settle went to the advisor as the form orders. The words below are references and figures only; the rulings' words are the advisor's under the delegation of 2026-11-13, and none is the human's.
+
+1. ADV-2026-12-19-12 (`state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-12-item-105s-words-for-main-after-the-reviewers-gate-its-two-open-clauses-ruled-and-the-two-runs-filed-since.md`) replaces the fence and the figures of ADV-2026-12-19-09, and ADV-2026-12-19-13 (`state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-13-item-105s-words-for-main-three-clauses-that-a-later-filing-would-make-untrue.md`) replaces those of -12. The fence is -13's: 3 lines, 4889 bytes, sha256 ed1816c7b9578359e216af1b1ade3fba88f1d3a73881da52273649c2b3bebf48. Main's file after the piece: 642 lines, 348882 bytes, sha256 967cf8fa3e5d7631a6a18420eb0be8dff1b1c4decb1bc518f287e3857425cef6. The base, the place and the numstat of 3 added and 3 removed stand.
+2. The worker commits that fence by script on the piece's branch, as a second commit; then the reviewer reads narrowly, as ADV-2026-12-19-12 item 5 has it, on that fence.
