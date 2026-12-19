@@ -617,3 +617,7 @@ C. NUITS-SAINT-GEORGES (21464): 7085 parcels, 39 INAO polygons
    Nuits-Saint-Georges premier cru Roncière           48      3.5mm  100.0%  -
    Nuits-Saint-Georges premier cru Rue de Chaux       41      3.3mm  100.0%  -
 ```
+
+---
+
+*Custodian's filing note, an addendum (2026-12-19), by ADV-2026-12-19-33 item 3 (`state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-33-the-humans-correction-to-the-fourth-text-on-the-reference-job.md`): by the human's message (`state/directives/2026-12-19-the-humans-correction-typed-in-the-advisors-session-to-the-fourth-text-on-the-reference-job.md`), the lead's phrase "match vertex for vertex" in its finding 7 says too much. The lead's own figures, as the message has them: "55% to 73% of vertices exactly on a cadastral vertex and 79% to 99% within 1 mm". The consult takes the figures, not the phrase. The lead's text above is not changed; this addendum is the only change to the file since it was filed.*
