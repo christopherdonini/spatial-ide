@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `16f23e739d5c1870b2a3a7f792d77f233d8011fd815cf065e03dfb5eb61bc0b7`) at `2026-12-19T05:53:04.785Z`.
+Generated from `PLAN.yaml` (sha256 `d4a1a724a53646949b66cf396f10751b9f7ae93995dfaa25f56380ae004eba3d`) at `2026-12-19T06:27:45.141Z`.
 
 ## 1. Next
 
@@ -219,7 +219,6 @@ Generated from `PLAN.yaml` (sha256 `16f23e739d5c1870b2a3a7f792d77f233d8011fd815c
 - **wide-decimal-above-precision-38-read-as-a-number** — Fault, S1: a Parquet decimal of precision above 38 is read as a number, its values wrong at some widths and inexact at all (ADV-2026-12-18-35 item 6; ADV-2026-12-18-37) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **nan-rows-returned-by-a-greater-than-filter-on-a-float-column** — Fault, S1: a filter on a float column that holds NaN can return the wrong rows with no message, the same filter keeping the NaN rows of one row group and leaving out those of another (ADV-2026-12-19-08 item 1) (phase `prototype`) — never queued until placed
-- **known-limitations-item-105-replaced-on-main-after-the-nan-probe** — Docs on main: KNOWN-LIMITATIONS item 105 replaced by the words of ADV-2026-12-19-08 after the NaN probe; five-line form, the reviewer alone; nothing to release/v0.2 (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — Lead, S3: a duration column shown as integers with no unit, and type names shown otherwise than written: a half-precision float, an all-null column, a timestamp's unit and zone, a fixed-size binary; the values are exact (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
 - **light-lane-standing-form-draft-architect** — Draft: the light lane standing form, by the architect, carrying ADV-2026-12-18-47 items 2 and 3; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
