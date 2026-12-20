@@ -394,3 +394,17 @@ Made after the reviewer's form gate, attempt 2, and the architect's read of Amen
 4. Where Amendment 2 item 2's stop is taken, Amendment 2 item 6 reads without U5 and M9: R2 runs U4 with U2 and U3, and R4 runs M1 to M8. The PR body then quotes the line of U5's trial that shows the SET accepted after `lock_configuration`, so that a build gate can tell that case from a U5 that fails for another reason.
 
 5. M8 (Amendment 2 item 1) runs `FLOAT_FILTER_RESET` and then `release_healthy` whatever the RESET returns. §6, R4's "roughly an hour" was written for seven mutations; nine take longer, and the brief's time limit is set for nine.
+
+### Amendment 4
+
+Class 2, a deviation recorded after results: written after the result of R2 on main was seen. It records a result and edits no prediction.
+
+1. The result. At base cb861719c4c6825e0b8808fe700f181a13b47e73, on the tests-only commit c48e73a9faf8b169da28111aab9691fec8a2ca67 (local, not pushed), R2 on main ended with E1, E2, E4, K1 and K2 green where §4 and §5 predict them red. That is invalidator 2, and K2 is among the five (Amendment 2 item 9). The evidence is the worker's report, state/consults/gates/2026-12-20-item-90-area-comparisons-a-row-whose-stored-box-holds-nan-build-worker-report.md.
+
+2. The rest of R2, as that report has it: U2 and U5 red, and E3, E5, K3, U3 and U4 green; invalidators 1 and 8 did not fire.
+
+3. The build is stopped at R2. No commit follows the tests-only one, R3 to R6 have not run, and nothing is pushed.
+
+4. What the result shows of §3. K2's extent has its right edge at or right of every other stored smallest x in its file, and both NaN rows' other three stored values meet it. Those are the conditions under which §3, change 2's first "Before" bullet says an export carries such a feature; the export did not carry it. That bullet is not shown by any test of this piece and, as worded, is contradicted by K2.
+
+5. The reason is not established. The advisor's reading of it, and the trial run that tests that reading, are in ADV-2026-12-20-07. An amendment after that run records the reason and says what of §0, §3, §4 and §5 it touches, and both gates read that amendment before the build starts again. Draft ADV-2026-12-20-05, which rests on §3, change 2, is withdrawn.
