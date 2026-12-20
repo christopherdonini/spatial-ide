@@ -1,14 +1,13 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f8b8076985d161936d4047f66540da76f5ac7acc0a514fd82e375e107d2b1378`) at `2026-12-20T00:49:38.846Z`.
+Generated from `PLAN.yaml` (sha256 `c33d46857923027cb4a39255105f1ead3f238c84e6baa07cd4d669d30af735b6`) at `2026-12-20T01:20:55.327Z`.
 
 ## 1. Next
 
-- **build-index-observed-message-literal-run-of-spaces** — S3: the message literal in build_index_observed (engine/src/dataset.rs) holds a run of spaces inside its text; a product string, so its fix shows the text before and after and goes to the advisor before it merges (lane `engine`)
+- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`)
 
 ## 2. Ready
 
-- **build-index-observed-message-literal-run-of-spaces** — S3: the message literal in build_index_observed (engine/src/dataset.rs) holds a run of spaces inside its text; a product string, so its fix shows the text before and after and goes to the advisor before it merges (lane `engine`, order null, budget 0 min)
 - **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **skp-line-cites-outside-close-races** — Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
