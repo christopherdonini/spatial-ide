@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-//! K1 to K3 of `NAN-IN-A-STORED-BOX-LEFT-OUT-OF-AN-AREA-FULL-PREREGISTRATION.md` (section 4): the rows
+//! K1 to K5 of `NAN-IN-A-STORED-BOX-LEFT-OUT-OF-AN-AREA-FULL-PREREGISTRATION.md` (section 4): the rows
 //! an area delivers through `SkpHost::viewport_query` and the data plane's source, and the rows an
-//! export carries through `publish_unguarded`, over a file whose stored boxes hold NaN.
+//! export carries through `publish_unguarded`, over a file whose stored boxes hold NaN. K1 to K3 use
+//! an area beside both NaN rows (K3 the whole dataset, with no area); K4 and K5 repeat K1 and K2
+//! with an area that every stored value that is a number meets its side of.
 //!
 //! The file is the fixture writer's own `GeometryMode::RowsWithBounds`, sixteen one-metre Polygon rows
 //! (ids 0 to 15) in four row groups of four, each with the covering bounds given row by row:

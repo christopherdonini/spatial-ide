@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-//! `NAN-IN-A-STORED-BOX-LEFT-OUT-OF-AN-AREA-FULL-PREREGISTRATION.md`, section 4: E1 to E5, the rows a
-//! stream with an area delivers over files whose stored boxes hold NaN.
+//! `NAN-IN-A-STORED-BOX-LEFT-OUT-OF-AN-AREA-FULL-PREREGISTRATION.md`, section 4: E1 to E9, the rows a
+//! stream with an area delivers over files whose stored boxes hold NaN. E1 and E2 hold NaN as a
+//! stored smallest x and y, E3 as a stored largest value, E4 and E5 put a filter on a float column
+//! without and with NaN under an area, E6 to E8 use areas that every stored value that is a number
+//! meets its side of (E8 under E4's filter), and E9 uses areas that lie over one row group.
 //!
 //! The files are written here by the arrow-rs writer, which leaves NaN out of a row group's stored
 //! smallest and largest values, one row group per group given, with the covering box of each row
