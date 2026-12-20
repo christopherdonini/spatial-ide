@@ -24,6 +24,9 @@
 // Precondition: the fit line arrives, and case 1 has at least one origin change in each leg (the change belongs to the drag whose settled tick moved
 // the origin, which the next line shows). Not in the form, and declared here: case 2 is VOID if its drag-out cannot land inside the window.
 //
+// `--stall-observe <tag>` (RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 2.4): the stall observer (stallObserver.mjs) records every `[stall-obs]`, `layers` and `view-state` line and each step's marks to
+// e2e/out/stall-<tag>.jsonl, runs its controls after each reload, and adds case 3 (observer only, no check): "Zoom to layer" by a DOM click. With no flag the path above is unchanged.
+//
 // TOLERANCE_BUFFER_PX is this file's own constant, 4.0 drawing-buffer px. Basis, restated from the frozen tolerance of PAN-ANCHOR-PREREGISTRATION.md
 // (its tolerance item): the empirical noise floor on a known-correct reference build was 1.000 buffer px worst case, bounded below by ADR-010 rule 2's
 // integer-pixel quantization floor of 1.352 buffer px; 4.0 sits above both, and the defect it guards fails it by thousands of px.
@@ -34,6 +37,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 import { attachConsole, attachOrLaunchExe, waitForSettle } from "./lib.mjs";
+import { openStallObserver, stallObserveTag } from "./stallObserver.mjs";
 
 const TOLERANCE_BUFFER_PX = 4.0;
 const FIXTURE = "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\100k-happy-path.parquet";
@@ -52,6 +56,9 @@ if (!EXE) {
   process.exit(2);
 }
 
+const OBSERVE_TAG = stallObserveTag(argv);
+let OBS = null; // the stall observer, only with --stall-observe
+
 class Void extends Error {}
 const results = [];
 function record(name, ok, detail) {
@@ -66,6 +73,7 @@ async function setup() {
     throw new Void("an app was already listening on the CDP port; E1 needs a fresh launch of the measure exe and will not attach");
   }
   const { page, stop } = session;
+  if (OBSERVE_TAG) OBS = await openStallObserver(page, OBSERVE_TAG);
   // The view-state lines, read as pan-anchor.mjs reads them (the third console argument's JSON), kept in arrival order by a queue.
   const vs = [];
   let queue = Promise.resolve();
@@ -81,11 +89,14 @@ async function openFixture(ctx) {
   const { page, vs } = ctx;
   await ctx.flush();
   vs.length = 0;
+  OBS?.newLoad();
   await page.reload({ waitUntil: "load" });
+  await OBS?.installAndControl();
   for (let i = 0; i < 240; i++) {
     if (await page.evaluate(() => typeof window.__SPATIAL_E2E__?.openPath === "function").catch(() => false)) break;
     await sleep(500);
   }
+  OBS?.step("open");
   const outcome = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE);
   if (outcome?.kind !== "admitted") throw new Error(`openPath did not admit the fixture: ${JSON.stringify(outcome)}`);
   await sleep(1500);
@@ -121,16 +132,19 @@ function dragPlan(zFit, box) {
 async function drag(ctx, box, dx) {
   const { page, vs } = ctx;
   await ctx.flush();
+  OBS?.step("drag");
   await page.mouse.move(box.left + box.cw / 2, box.top + box.ch / 2);
   await page.mouse.down();
   await page.mouse.move(box.left + box.cw / 2 + dx, box.top + box.ch / 2, { steps: STEPS });
   await page.mouse.up();
+  OBS?.mark("up");
   return settleLines(ctx);
 }
 async function settleLines(ctx) {
   const r = await waitForSettle(() => ctx.vs, { quietMs: 600, timeoutMs: 9000 });
   await sleep(180);
   await ctx.flush();
+  OBS?.mark("settle");
   return r.settled;
 }
 
@@ -308,6 +322,7 @@ async function case2(ctx) {
   console.log(`  target ${gap.toFixed(3)} below the bound`);
 
   const before = ctx.vs.at(-1), from = ctx.vs.length - 1;
+  OBS?.step("dblclick");
   await ctx.page.mouse.move(box.left + box.cw / 2 - shiftPx, box.top + box.ch / 2); // the target is on the -x side after +L drags
   await ctx.page.mouse.dblclick(box.left + box.cw / 2 - shiftPx, box.top + box.ch / 2);
   const settled = await settleLines(ctx);
@@ -319,10 +334,27 @@ async function case2(ctx) {
 
   const wheelFrom = ctx.vs.length - 1;
   await ctx.page.mouse.move(box.left + box.cw / 2, box.top + box.ch / 2);
-  for (const deltaY of [100, -100]) { await ctx.page.mouse.wheel(0, deltaY); await settleLines(ctx); }
+  for (const deltaY of [100, -100]) { OBS?.step("wheel"); await ctx.page.mouse.wheel(0, deltaY); OBS?.mark("up"); await settleLines(ctx); }
   const wl = ctx.vs.slice(wheelFrom), wat = originChanges(wl);
   const j = wat.length ? jumpsWithinTolerance(wl, wat, box) : { ok: false, detail: "no origin change at the wheel tick: nothing to compare" };
   record("case 2 (iii): W is continuous across the origin change at the wheel tick", j.ok, j.detail);
+}
+
+// Case 3 (observer only, with --stall-observe; ADV-2026-11-24-18 item 4): "Zoom to layer" by a DOM click, as regression.mjs's clickZoomToLayerButton does (no pointer move). It takes the release path, fitToExtent with
+// forceRecenter. It asserts nothing and records no PASS or FAIL: the run ends when its lines settle.
+async function case3(ctx) {
+  console.log("\n--- case 3 (observer only): Zoom to layer ---");
+  await ctx.flush();
+  OBS.step("fit");
+  const clicked = await ctx.page.evaluate(() => {
+    const btn = Array.from(document.querySelectorAll("button")).find((b) => b.textContent?.includes("Zoom to layer"));
+    if (!btn) return false;
+    btn.click();
+    return true;
+  });
+  if (!clicked) throw new Void('case 3: the "Zoom to layer" button was not found to click');
+  OBS.mark("up");
+  await settleLines(ctx);
 }
 
 async function main() {
@@ -331,10 +363,12 @@ async function main() {
     ctx = await setup();
     await case1(ctx);
     await case2(ctx);
+    if (OBS) await case3(ctx);
   } catch (e) {
     if (!(e instanceof Void)) throw e;
     voided = e.message;
   } finally {
+    await OBS?.finish().catch(() => {});
     await ctx?.stop?.().catch(() => {});
   }
   if (voided) { console.log(`\nVOID  ${voided} -- not a PASS (checks recorded before it: ${results.length})`); process.exit(2); }

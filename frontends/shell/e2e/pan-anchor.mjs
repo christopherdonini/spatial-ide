@@ -8,6 +8,9 @@
 // real display none of which CI carries. Run it by hand against a `tauri dev --config
 // e2e/out/tauri.e2e.conf.json` (or let `attachOrLaunch` spawn one): `node e2e/pan-anchor.mjs`.
 //
+// `--stall-observe <tag>` (RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 2.4, run D): the stall observer (stallObserver.mjs) records the `[stall-obs]`, `layers` and `view-state` lines and each step's
+// marks (the open, each drag, each DEV-seam call) to e2e/out/stall-<tag>.jsonl, and runs its controls after the reload. With no flag nothing here changes. Run it on a dev build, under a hard timeout (`setCam` below has none).
+//
 // Two complementary instruments (PAN-ANCHOR-PREREGISTRATION.md §1):
 //   A -- trace-derived grab-point invariant. The world point under a fixed pixel is computed from
 //        the shell's OWN authoritative model, `world = (target + origin) + (pixel - center)/2^zoom`
@@ -34,6 +37,7 @@
 // the painted shift to deck's OWN target shift, and both carry the same deficit.
 
 import { attachOrLaunch, waitForSettle } from "./lib.mjs";
+import { openStallObserver, stallObserveTag } from "./stallObserver.mjs";
 
 // Frozen tolerance, drawing-buffer px (PAN-ANCHOR-PREREGISTRATION.md §5.1). Basis: empirical noise
 // floor 1.0 px on a KNOWN-CORRECT reference build across every condition (both directions, both
@@ -52,21 +56,27 @@ const Y_SIGN = -1; // OrthographicView flipY:false: screen-y-down vs world-y-up 
 // drag produces a y-only residual, x untouched -- PAN-ANCHOR-PREREGISTRATION.md §1 axis check).
 
 const MEASURE = process.argv.includes("--measure");
+const OBSERVE_TAG = stallObserveTag(process.argv.slice(2));
+let OBS = null; // the stall observer, only with --stall-observe
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function setup() {
   const { page, stop } = await attachOrLaunch({ timeoutMs: 1_500_000 });
+  if (OBSERVE_TAG) OBS = await openStallObserver(page, OBSERVE_TAG);
   const vs = [];
   page.on("console", async (m) => {
     if (!m.text().includes("view-state")) return;
     try { const a = m.args(); if (a.length >= 3) vs.push(await a[2].jsonValue()); } catch { /* preview-only line */ }
   });
+  OBS?.newLoad();
   await page.reload({ waitUntil: "load" });
+  await OBS?.installAndControl();
   for (let i = 0; i < 240; i++) {
     const ok = await page.evaluate(() => typeof window.__SPATIAL_E2E__?.openPath === "function").catch(() => false);
     if (ok) break;
     await sleep(500);
   }
+  OBS?.step("open");
   const outcome = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE);
   if (outcome?.kind !== "admitted") throw new Error(`openPath did not admit the fixture: ${JSON.stringify(outcome)}`);
   await sleep(1500);
@@ -96,6 +106,7 @@ async function setCam(page, vs, tx, ty, z) {
   jit += 1;
   const zoom = z + jit * 1e-5;
   vs.length = 0;
+  OBS?.step("seam");
   const seam = await page.evaluate((a) => window.__SPATIAL_E2E__.e2eSetViewState(a[0], a[1], a[2]), [tx, ty, zoom]);
   if (seam !== true) throw new Error(`setCam: the seam resolved ${String(seam)}, not true, for zoom ${zoom}`);
   await sleep(500);
@@ -118,12 +129,15 @@ const last = (vs) => vs[vs.length - 1];
 
 async function drag(page, vs, box, gpx, gpy, dx, dy, steps) {
   const before = vs.length;
+  OBS?.step("drag");
   await page.mouse.move(box.left + gpx, box.top + gpy);
   await page.mouse.down();
   await page.mouse.move(box.left + gpx + dx, box.top + gpy + dy, { steps });
   await page.mouse.up();
+  OBS?.mark("up");
   await waitForSettle(() => vs, { quietMs: 600, timeoutMs: 9000 });
   await sleep(180);
+  OBS?.mark("settle");
   return before;
 }
 
@@ -302,6 +316,7 @@ async function main() {
     await resizeWindow(page, 1400, 900);
     await runCasesForSize(page, vs, "large");
   } finally {
+    await OBS?.finish().catch(() => {});
     await stop?.().catch(() => {});
   }
   const failed = results.filter((r) => !r.ok);
