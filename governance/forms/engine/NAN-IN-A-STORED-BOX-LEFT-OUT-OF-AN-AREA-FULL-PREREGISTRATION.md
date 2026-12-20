@@ -434,3 +434,23 @@ Made after the results of R2 on main (Amendment 4) and of the trial run ordered 
 7. **§6.** R2 runs again at the same base, on the two tests-only commits. §7's ceilings stand.
 
 8. **The human's answer.** Amendment 2 item 11 reads with draft ADV-2026-12-20-09 in place of the withdrawn ADV-2026-12-20-05.
+
+### Amendment 6
+
+Made after the results of R2 on main and of the trial run were seen, and after both gates' narrow reads of Amendments 4 and 5 (state/consults/gates/2026-12-20-item-90-area-comparisons-a-row-whose-stored-box-holds-nan-form-gate-architect-3.md and state/consults/gates/2026-12-20-item-90-area-comparisons-a-row-whose-stored-box-holds-nan-form-gate-reviewer-3.md). A post-result amendment (class 1). It corrects words, adds one invalidator and edits no prediction. Its superseded index ends it.
+
+1. Wherever Amendment 5 says that every other stored box in the file meets an area or an extent (items 1, 3 and 5, and the test names of item 4), it reads: every stored value in the file that is a number meets its side of the area, the NaN row's own three included: every stored smallest x at or left of the area's right edge, every stored largest x at or right of its left edge, every stored smallest y at or below its top edge and every stored largest y at or above its bottom edge. Each file of the trial run holds two NaN rows, so a reading that counts the other row's box as not meeting the area contradicts a1, a5, b1 and k1; these words are ADV-2026-12-20-07 item 3's third bullet and the trial run's `w_rule` (state/consults/2026-12-20-item-90-nan-box-area-trial-run-tester-report.md, section 2). On this reading W fits 38 of 38 of the trial run's cases. The test names of Amendment 5 item 4 stay as written.
+
+2. Amendment 5 item 2's "in every filed run" reads: in every filed run whose plans were recorded. The probe of 2026-12-16 recorded ids only.
+
+3. Amendment 5 item 3's "the other cases ran through the engine's area query" reads: the other cases ran through the engine's area query or, in way 3, through a statement of its shape outside the engine, the only way run under the setting.
+
+4. §3, change 2's bullet on what the "before" conditions rest on reads: the first "Before" bullet rests on the trial run (Amendment 5 item 1), whose way 5 exported one such file for three extents, and the build's R2 on main ran K2's and K3's exports; the second rests on the second NaN reading's section 1 and on E3, and no export of a file with NaN as a stored largest value has been run. K2, K3 and K5 run an export before and after this piece.
+
+5. §5 gains invalidator 9: E1, E2, E4, E9, K1 or K2 red, on main or after, stops the build and goes to the advisor, since W (Amendment 5 item 1) or the design under it is then contradicted. A K1 or K2 case goes on to the human before the merge, as Amendment 2 item 9 has it for K5.
+
+6. Amendment 1 item 3's "on what E4 and the build show" reads: on what E8 and the build show. E4 is green on main (Amendment 4), so it does not show the case.
+
+7. §5, declared gaps. In the bullet on the app not run, "K1 crosses the kernel seam from `SkpHost`'s `viewport_query`, and K2 the publish seam from `PublishScope::to_query`'s shape" reads: K1 and K4 cross the kernel seam from `SkpHost`'s `viewport_query`, and K2 and K5 the publish seam from `PublishScope::to_query`'s shape; of these, K4 and K5 are the ones red on main. In the bullet on `publish-bundle` and `slice-host`, "which K2 and K1 cross" reads: which K2 and K5, and K1 and K4, cross.
+
+Superseded index: Amendment 5's words "every other stored box in the file meets" and their variants (by item 1 here); Amendment 5 item 2's "in every filed run" (item 2); Amendment 5 item 3's "the other cases ran through the engine's area query" (item 3); §3, change 2's bullet beginning "The "before" conditions rest on" (item 4); Amendment 1 item 3's "E4" (item 6); §5's declared gaps, the two spans item 7 quotes (item 7).
