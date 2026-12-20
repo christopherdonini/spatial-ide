@@ -352,3 +352,78 @@ fn a_whole_dataset_export_still_carries_a_row_whose_stored_smallest_x_is_nan() {
     );
     assert_eq!(rows, 16);
 }
+
+// ---------------------------------------------------------------------------------------------
+// K4, K5: an area that every stored value in the file that is a number meets its side of.
+// ---------------------------------------------------------------------------------------------
+
+/// The ids the area of K4 and K5 meets: every row but the two whose stored smallest x is NaN.
+const MET_BY_THE_WIDE_AREA: [u64; 14] = [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+
+/// The area of K4 and K5: x offsets 0 to 400 and y offsets 0 to 20 from the fixture's origin. Every
+/// stored smallest x that is a number is at most 330, every stored largest x is at least 11, and every
+/// stored y lies at offsets 10 to 11, so every stored value that is a number meets its side of it.
+fn wide_area() -> [f64; 4] {
+    [E_LO, N_LO, E_LO + 400.0, N_LO + 20.0]
+}
+
+/// K4: K1 with the wide area. Expected: ids 0 to 2 and 4 to 14, and neither id 3 nor id 15.
+#[test]
+fn a_nan_smallest_x_row_is_left_out_through_viewport_query_of_an_area_that_every_other_stored_box_meets(
+) {
+    let d = workspace("k4");
+    let path = write_fixture(&d);
+    let ids = delivered_ids(&path, wide_area());
+    assert_eq!(
+        ids,
+        MET_BY_THE_WIDE_AREA.to_vec(),
+        "an area every other stored box meets must deliver the rows that meet it and neither of \
+         ids {NAN_IDS:?}; delivered {ids:?}"
+    );
+}
+
+/// K5: K2 with the wide area as its extent: the query `PublishScope::to_query` gives a Current view
+/// (an extent, no bbox CRS, no limit, no filter). Expected: the bundle carries 14 features, ids 3 and
+/// 15 absent, and its manifest names the operation `covering-bbox-intersects` with the extent.
+#[test]
+fn a_current_view_export_of_an_extent_that_every_other_stored_box_meets_does_not_carry_a_nan_smallest_x_row(
+) {
+    let d = workspace("k5");
+    let path = write_fixture(&d);
+    let a = wide_area();
+    let query = ViewportQuery {
+        bbox: Some(EngineBbox {
+            xmin: a[0],
+            ymin: a[1],
+            xmax: a[2],
+            ymax: a[3],
+        }),
+        bbox_crs: None,
+        limit: None,
+        filter: None,
+    };
+    let (rows, manifest, ids) = export(&path, &d, query);
+    let filter = &manifest["operation"]["filter"];
+    assert_eq!(
+        filter["kind"].as_str(),
+        Some("covering-bbox-intersects"),
+        "the manifest's operation must be the same one"
+    );
+    for (key, want) in ["xmin", "ymin", "xmax", "ymax"].iter().zip(a) {
+        assert_eq!(
+            filter[*key].as_f64(),
+            Some(want),
+            "the manifest must record the extent: {key}"
+        );
+    }
+    assert_eq!(
+        ids,
+        MET_BY_THE_WIDE_AREA.to_vec(),
+        "a Current view must carry the rows that meet the extent and neither of ids {NAN_IDS:?}; \
+         carried {ids:?} ({rows} rows)"
+    );
+    assert_eq!(
+        rows, 14,
+        "the Rows count is what the bundle carries: 14 features"
+    );
+}

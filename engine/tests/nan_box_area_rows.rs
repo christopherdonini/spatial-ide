@@ -572,3 +572,186 @@ fn an_area_with_a_filter_on_a_float_column_holding_nan_keeps_both_names() {
     );
     assert_no_mismatch(mismatches);
 }
+
+// ---------------------------------------------------------------------------------------------
+// E6 to E9: the further tests (Amendment 5, item 4; Amendment 6, item 1).
+// ---------------------------------------------------------------------------------------------
+
+/// The ids of the rows whose stored box holds no NaN.
+fn sound_ids(rows: &[Placed]) -> Vec<i64> {
+    rows.iter()
+        .filter(|r| !r.feat.b.iter().any(|v| v.is_nan()))
+        .map(|r| r.id)
+        .collect()
+}
+
+/// The ids the model delivers for `a`: the rows whose stored box meets it, decided row by row.
+fn model_ids(rows: &[Placed], a: &Bbox) -> Vec<i64> {
+    rows.iter()
+        .filter(|r| meets(&r.feat.b, a))
+        .map(|r| r.id)
+        .collect()
+}
+
+/// E6: E1's file, whose every stored value that is a number meets its side of an area whose right edge
+/// lies at 400 (every stored smallest x is at most 340): `bbox(0, 0, 400, 60)`, which every sound row
+/// meets and neither NaN row lies in, and `bbox(0, 0, 650, 60)`, which also holds row A's point.
+/// Streamed in turn on one open dataset. Expected: every sound row and neither NaN row, in both.
+#[test]
+fn a_nan_smallest_x_row_is_left_out_of_an_area_that_every_other_stored_box_meets() {
+    let groups = smallest_groups(Axis::X);
+    let rows = place(&groups);
+    assert_eq!(nan_box_ids(&rows).len(), 2, "rows A and B hold the NaN");
+    let areas = [
+        (
+            "right edge 400, no NaN row inside",
+            bbox(0.0, 0.0, 400.0, 60.0),
+        ),
+        (
+            "right edge 650, row A's point inside",
+            bbox(0.0, 0.0, 650.0, 60.0),
+        ),
+    ];
+    for (name, a) in &areas {
+        assert_eq!(
+            model_ids(&rows, a),
+            sound_ids(&rows),
+            "the model must give every sound row for `{name}`"
+        );
+    }
+    let ds = open_file("e6", &groups);
+    let mut mismatches = vec![];
+    run_areas(
+        "one dataset, each area in turn",
+        &ds,
+        &rows,
+        &areas,
+        None,
+        &|r, a| meets(&r.feat.b, a),
+        &mut mismatches,
+    );
+    assert_no_mismatch(mismatches);
+}
+
+/// E7: E2's file (NaN as the stored smallest y of rows A and B), the area `bbox(0, 0, 60, 400)`, which
+/// every sound row meets and neither NaN row lies in. Expected: every sound row and neither NaN row.
+#[test]
+fn a_nan_smallest_y_row_is_left_out_of_an_area_that_every_other_stored_box_meets() {
+    let groups = smallest_groups(Axis::Y);
+    let rows = place(&groups);
+    assert_eq!(nan_box_ids(&rows).len(), 2, "rows A and B hold the NaN");
+    let areas = [(
+        "top edge 400, no NaN row inside",
+        Axis::Y.area(0.0, 400.0, 0.0, 60.0),
+    )];
+    assert_eq!(
+        model_ids(&rows, &areas[0].1),
+        sound_ids(&rows),
+        "the model must give every sound row"
+    );
+    let ds = open_file("e7", &groups);
+    let mut mismatches = vec![];
+    run_areas(
+        "one dataset, the area",
+        &ds,
+        &rows,
+        &areas,
+        None,
+        &|r, a| meets(&r.feat.b, a),
+        &mut mismatches,
+    );
+    assert_no_mismatch(mismatches);
+}
+
+/// E8: E4 with `bbox(0, 0, 400, 60)` in place of its area: E1's file, whose float column `f` is 1 in
+/// every row, under `f > 0`, which keeps every row. The area is streamed twice in turn on one open
+/// dataset: the first stream pays the containment's check of `f`, the second finds its fact.
+/// Expected: every sound row and neither NaN row, in both streams.
+#[test]
+fn such_an_area_under_a_filter_on_a_nan_free_float_column_leaves_out_a_nan_box_row() {
+    let groups = smallest_groups(Axis::X);
+    let rows = place(&groups);
+    let ds = open_file("e8", &groups);
+    let every_sound_row = [(
+        "right edge 400, no NaN row inside",
+        bbox(0.0, 0.0, 400.0, 60.0),
+    )];
+    assert_eq!(
+        model_ids(&rows, &every_sound_row[0].1),
+        sound_ids(&rows),
+        "the model must give every sound row"
+    );
+    let mut mismatches = vec![];
+    for stream in ["stream 1 (pays the check)", "stream 2 (finds the fact)"] {
+        run_areas(
+            stream,
+            &ds,
+            &rows,
+            &every_sound_row,
+            Some("f > 0"),
+            &|r, a| meets(&r.feat.b, a),
+            &mut mismatches,
+        );
+    }
+    assert_no_mismatch(mismatches);
+}
+
+/// The areas of E9 for the file whose NaN rows lie on `axis`, each with the ids of the four sound
+/// rows of the row group it lies over (ids run from 1: the second group holds ids 5 to 8 and row A,
+/// the fourth ids 14 to 17 and row B).
+fn row_group_areas(axis: Axis) -> Vec<(&'static str, Bbox, Vec<i64>)> {
+    let over_a = (
+        "over A's group (second)",
+        axis.area(100.0, 150.0, 0.0, 60.0),
+        vec![5, 6, 7, 8],
+    );
+    match axis {
+        Axis::X => vec![
+            over_a,
+            (
+                "over B's group (fourth)",
+                axis.area(300.0, 350.0, 0.0, 60.0),
+                vec![14, 15, 16, 17],
+            ),
+        ],
+        Axis::Y => vec![over_a],
+    }
+}
+
+/// E9: a guard of the row-group case. E1's file under `bbox(100, 0, 150, 60)`, which lies over row
+/// A's group (the second) and its four sound rows, and `bbox(300, 0, 350, 60)`, which lies over row
+/// B's group (the fourth) and its four; E2's file under `bbox(0, 100, 60, 150)`, the same for y. Each
+/// file is streamed in turn on its own open dataset. Expected for each: the four sound rows of that
+/// group and no NaN row.
+#[test]
+fn a_nan_smallest_row_is_left_out_of_an_area_that_its_row_groups_other_stored_boxes_meet() {
+    let mut mismatches = vec![];
+    for (file, axis, test) in [
+        ("E1's file", Axis::X, "e9_x"),
+        ("E2's file", Axis::Y, "e9_y"),
+    ] {
+        let groups = smallest_groups(axis);
+        let rows = place(&groups);
+        assert_eq!(nan_box_ids(&rows).len(), 2, "{file}: rows A and B hold NaN");
+        let cases = row_group_areas(axis);
+        for (name, a, group_rows) in &cases {
+            assert_eq!(
+                &model_ids(&rows, a),
+                group_rows,
+                "{file}, `{name}`: the model must give the four sound rows of the group"
+            );
+        }
+        let areas: Vec<(&str, Bbox)> = cases.iter().map(|(n, a, _)| (*n, *a)).collect();
+        let ds = open_file(test, &groups);
+        run_areas(
+            file,
+            &ds,
+            &rows,
+            &areas,
+            None,
+            &|r, a| meets(&r.feat.b, a),
+            &mut mismatches,
+        );
+    }
+    assert_no_mismatch(mismatches);
+}
