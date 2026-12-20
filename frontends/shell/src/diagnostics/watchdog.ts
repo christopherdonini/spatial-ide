@@ -36,12 +36,14 @@ export function begin(phase: string): void {
 export function end(phase: string): void {
   // The re-centring stall's first observation (RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 2.1), instrumented builds only: the pair of reads this phase already
   // takes becomes one `[stall-obs]` span line, emitted after t1. `render()` calls begin and end for this phase in one synchronous call, and nothing else writes the entry in between.
-  if (phase === "layer-construct" && isInstrumentedBuild()) {
-    const t1 = performance.now();
-    const entry = openPhases.get(phase);
-    openPhases.delete(phase);
-    if (entry) emitSpanLine(entry.beganAt, t1);
-    return;
+  if (isInstrumentedBuild()) {
+    if (phase === "layer-construct") {
+      const t1 = performance.now();
+      const entry = openPhases.get(phase);
+      openPhases.delete(phase);
+      if (entry) emitSpanLine(entry.beganAt, t1);
+      return;
+    }
   }
   openPhases.delete(phase);
 }
