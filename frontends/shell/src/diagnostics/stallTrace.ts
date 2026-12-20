@@ -6,8 +6,9 @@
  * builds only: every caller sits behind `isInstrumentedBuild()`. Each line is ONE string argument that starts with `[stall-obs]` and holds neither `[render-trace]` nor
  * `view-state`, so no line filter the e2e suites read matches it. An observation, not a diagnosis (ADR-010, "Progress observability localizes; it does not diagnose").
  *
- * The cost of emitting a line is measured around the `console.debug` call and carried on the next span line as `prevEmitMs`, so a long gap's instrument share can be read.
- * The metrics line carries exactly the page time and the four fields Amendment 2 item 8 names, in that order, so its own cost reaches the reader on the next span line.
+ * The cost of emitting a line is measured around the `console.debug` call. The costs of every line emitted since the span line before are summed and carried on the next span
+ * line as `prevEmitMs` (the form's Amendment 3, item 2), so a long gap's instrument share can be read. The metrics line carries exactly the page time and the four fields
+ * Amendment 2 item 8 names, in that order, and no `prevEmitMs`: its emit cost is part of the sum the next span line carries.
  */
 const PREFIX = "[stall-obs]";
 
@@ -19,17 +20,20 @@ interface MetricsFields {
   setPropsTime: number;
 }
 
-let lastEmitMs = 0;
+/** The measured emit costs of every line emitted since the span line before, summed. The next span line carries the sum and starts the next one with its own emission. */
+let emitMsSinceSpan = 0;
 
 function emit(line: string): void {
   const before = performance.now();
   console.debug(line);
-  lastEmitMs = performance.now() - before;
+  emitMsSinceSpan += performance.now() - before;
 }
 
 /** One line per layer build: the pair of reads `begin` and `end` of the watchdog's `layer-construct` phase already take, as page times. */
 export function emitSpanLine(t0: number, t1: number): void {
-  emit(`${PREFIX} span t0=${t0} t1=${t1} prevEmitMs=${lastEmitMs}`);
+  const carried = emitMsSinceSpan;
+  emitMsSinceSpan = 0;
+  emit(`${PREFIX} span t0=${t0} t1=${t1} prevEmitMs=${carried}`);
 }
 
 /** One line per deck metrics window (`_onMetrics`, @deck.gl/core 9.3.9). deck passes the same object each time and mutates it, so every field is copied here, inside the call. */

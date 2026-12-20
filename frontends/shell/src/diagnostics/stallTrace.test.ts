@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-/** T5 to T8 of RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 4: the two instrument lines' shape. Each test loads the module afresh, so the carried emission cost starts at 0. */
+/** T5 to T8 and T29 of RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 4: the two instrument lines' shape. Each test loads the module afresh, so the carried emission cost starts at 0. */
 
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 
@@ -62,5 +62,22 @@ describe("the [stall-obs] lines", () => {
       expect(String(text)).not.toContain("[render-trace]");
       expect(String(text)).not.toContain("view-state");
     }
+  });
+
+  it("T29: a span line carries the sum of every emission since the span line before; the next carries the span line's own cost alone", () => {
+    // Emit costs: span 1 4 ms (reads 100, 104); the metrics line 6 ms (its page time read, then 200, 206); span 2 3 ms (300, 303); span 3 1 ms (400, 401).
+    clock.mockReturnValueOnce(100).mockReturnValueOnce(104);
+    trace.emitSpanLine(1, 2);
+    clock.mockReturnValueOnce(150).mockReturnValueOnce(200).mockReturnValueOnce(206);
+    trace.emitMetricsLine(fields);
+    clock.mockReturnValueOnce(300).mockReturnValueOnce(303);
+    trace.emitSpanLine(3, 4);
+    clock.mockReturnValueOnce(400).mockReturnValueOnce(401);
+    trace.emitSpanLine(5, 6);
+    expect(texts()).toHaveLength(4);
+    expect(texts()[0]).toContain("prevEmitMs=0");
+    expect(String(texts()[1])).not.toContain("prevEmitMs"); // the metrics line's fields do not change
+    expect(texts()[2]).toContain("prevEmitMs=10"); // 4 + 6
+    expect(texts()[3]).toContain("prevEmitMs=3");
   });
 });
