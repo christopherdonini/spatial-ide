@@ -230,3 +230,7 @@ If it lands before the containment, it builds the SET and undo mechanism itself:
 REPORT PATH: state/consults/2026-12-19-item-90-area-comparisons-a-row-whose-stored-box-holds-nan-architect-reading.md
 
 No call was refused.
+
+---
+
+*Custodian's note (2026-12-20), by ADV-2026-12-20-08 item 7 (`state/directives/2026-12-20-advisor-ruling-adv-2026-12-20-08-item-90s-trial-run-taken-amendment-5-records-the-reason-and-six-tests-the-design-kept-draft-09-replaces-05.md`): two parts of this reading are superseded. Its section 2 table's row for a NaN in the stored smallest x (the row of `xmin <= view.xmax`) is superseded by item 1 of Amendment 5 of the form (`governance/forms/engine/NAN-IN-A-STORED-BOX-LEFT-OUT-OF-AN-AREA-FULL-PREREGISTRATION.md`), and its section 4's account of what an export does today (the paragraph headed Today) by item 3 of that amendment. Both amendment items rest on the trial run (`state/consults/2026-12-20-item-90-nan-box-area-trial-run-tester-report.md`). The text above this note is unchanged.*
