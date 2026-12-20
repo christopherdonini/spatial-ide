@@ -1307,7 +1307,8 @@ impl Dataset {
                 // leaves this thread, the flag is already written.
                 match &outcome {
                     Ok(()) => {
-                        // A statement that ran under the float-filter setting undoes it here, after
+                        // A statement that ran under a setting (the float-filter setting, or
+                        // `AREA_SETTING_SET` for a statement with an area) undoes it here, after
                         // the detach (a late cancel cannot reach this statement) and before the
                         // connection is verified and returned. A failed undo discards the
                         // connection with no message; the terminal stays `ok`, as for a failed
@@ -1439,7 +1440,8 @@ impl Dataset {
     /// The float columns `q`'s filter names, with this dataset's NaN facts (section 2.2). A name the
     /// file schema does not hold counts as a float column, which fails closed: its check fails at
     /// bind and the stream ends with the check's error. No filter, or a filter naming no float
-    /// column, gives an empty `columns` and today's path.
+    /// column, gives an empty `columns` and today's path. Its `area` is whether `q` carries an area
+    /// (`q.bbox` is `Some`), so that a statement with an area also runs under `AREA_SETTING_SET`.
     fn float_filter(&self, q: &ViewportQuery) -> FloatFilter {
         let named = q
             .filter
@@ -1456,6 +1458,7 @@ impl Dataset {
         FloatFilter {
             columns,
             facts: Arc::clone(self.nan_facts()),
+            area: q.bbox.is_some(),
             setting_live: std::cell::Cell::new(false),
         }
     }
@@ -1811,23 +1814,38 @@ fn quote_ident(name: &str) -> String {
 /// The setting a stream runs under when its filter names a float column that holds NaN, and its
 /// undo. DuckDB's own ordering puts NaN above every number, but the arrow-rs writer leaves NaN out
 /// of a row group's smallest and largest values, so pruning and statistics-based simplification can
-/// drop rows that hold NaN; with both optimizers off the filter is decided row by row.
+/// drop rows that hold NaN; with both optimizers off the filter is decided row by row. A statement
+/// with an area that does not need this setting runs under `AREA_SETTING_SET` instead.
 const FLOAT_FILTER_SET: &str = "SET disabled_optimizers = 'filter_pushdown,statistics_propagation'";
+/// The undo of either setting: it empties `disabled_optimizers`, which `CONFIGURE_SQL` leaves empty,
+/// so the connection is back in its configured state.
 const FLOAT_FILTER_RESET: &str = "RESET disabled_optimizers";
+/// The setting a statement with an area runs under when it does not need `FLOAT_FILTER_SET`: with
+/// `statistics_propagation` off, a row whose stored smallest x or smallest y is NaN is tested by its
+/// area comparison and left out, where the stored values would otherwise drop the comparison. Undone
+/// by `FLOAT_FILTER_RESET`.
+const AREA_SETTING_SET: &str = "SET disabled_optimizers = 'statistics_propagation'";
 /// The phase words of an error from the setting and from the NaN check, before DuckDB's text.
 const FLOAT_FILTER_SETTING_PHASE: &str = "float filter setting";
 const FLOAT_FILTER_CHECK_PHASE: &str = "float filter NaN check";
+/// The phase word of an error from `AREA_SETTING_SET` when it is made with no float filter to
+/// contain (case (c) of `prepare_float_filter`).
+const AREA_SETTING_PHASE: &str = "area setting";
 
-/// What `produce` needs for the float-filter containment, as one parameter. The default is today's
-/// path: no columns, nothing to do.
+/// What `produce` needs for the float-filter containment and for a statement's area, as one
+/// parameter. The default is today's path: no columns, no area, nothing to do.
 #[derive(Default)]
 struct FloatFilter {
     /// The float columns the stream's filter names.
     columns: Vec<String>,
     /// The dataset's NaN facts (`Dataset::nan_facts`): absent until a check has completed.
     facts: Arc<Mutex<std::collections::HashMap<String, bool>>>,
-    /// Set once the setting is made and cleared when a RESET succeeds: while it is set, the
-    /// producer's closure undoes the setting after the statement.
+    /// Whether the stream's query carries an area (`q.bbox` is `Some`): the same value that opens
+    /// `build_sql`'s arm for the four area comparisons and gives `produce` the edges it binds.
+    area: bool,
+    /// Set once a setting is made (the two-name setting or `AREA_SETTING_SET`) and cleared when a
+    /// RESET succeeds: while it is set, the producer's closure undoes the setting after the
+    /// statement.
     setting_live: std::cell::Cell<bool>,
 }
 
@@ -1839,9 +1857,20 @@ fn nan_fact(facts: &Mutex<std::collections::HashMap<String, bool>>, column: &str
         .copied()
 }
 
-/// Steps 2 to 4 of the producer's float-filter order (section 2.4): the SET when a named float
-/// column's fact is true or not yet known, the check of each column not yet known, and the RESET
-/// when every named column is now known to hold no NaN. A failed RESET leaves the setting live.
+/// Steps 2 to 4 of the producer's float-filter order (section 2.4), and the area's setting. Four
+/// cases, by whether the statement carries an area and whether a named float column needs the
+/// two-name setting (it holds NaN or is not yet known):
+/// - (a) no area, no such column: nothing.
+/// - (b) no area, such a column: the SET of both names, the check of each column not yet known, and
+///   the RESET when every named column is now known to hold no NaN.
+/// - (c) an area, no such column: `AREA_SETTING_SET`, an error of which ends the stream with
+///   `AREA_SETTING_PHASE`, and `setting_live` is then set.
+/// - (d) an area, such a column: the SET of both names and the check, as in (b); when every named
+///   column is then known to hold no NaN, `AREA_SETTING_SET` runs in place of the RESET and
+///   `setting_live` stays set. A failed `AREA_SETTING_SET` there gives no message: the statement
+///   runs under both names.
+///
+/// A failed RESET leaves the setting live. The statement's undo after it is the producer closure's.
 fn prepare_float_filter(
     conn: &duckdb::Connection,
     path: &str,
@@ -1850,6 +1879,11 @@ fn prepare_float_filter(
 ) -> Result<()> {
     let fact = |c: &String| nan_fact(&float.facts, c);
     if float.columns.iter().all(|c| fact(c) == Some(false)) {
+        if float.area {
+            conn.execute_batch(AREA_SETTING_SET)
+                .map_err(|e| classify(cancel, AREA_SETTING_PHASE, &e.to_string()))?;
+            float.setting_live.set(true);
+        }
         return Ok(());
     }
     conn.execute_batch(FLOAT_FILTER_SET)
@@ -1858,10 +1892,14 @@ fn prepare_float_filter(
     for column in float.columns.iter().filter(|c| fact(c).is_none()) {
         check_nan(conn, path, column, cancel, &float.facts)?;
     }
-    if float.columns.iter().all(|c| fact(c) == Some(false))
-        && conn.execute_batch(FLOAT_FILTER_RESET).is_ok()
-    {
-        float.setting_live.set(false);
+    if float.columns.iter().all(|c| fact(c) == Some(false)) {
+        if float.area {
+            // No message on a failure: the two names stay in force and the undo follows the
+            // statement, as the containment's failed RESET leaves its setting.
+            let _ = conn.execute_batch(AREA_SETTING_SET);
+        } else if conn.execute_batch(FLOAT_FILTER_RESET).is_ok() {
+            float.setting_live.set(false);
+        }
     }
     Ok(())
 }
@@ -1932,7 +1970,8 @@ fn produce(
     // pre-prepare cancellation check just below (`SPAN_STATEMENT_PREPARE`), which a single event
     // bracketing both would have conflated. For a filter naming a float column not known to hold
     // no NaN the span also holds the float-filter setting and, where they are made, the NaN check
-    // and the RESET (`prepare_float_filter`), which run between this mark and `SQL_PREPARED`.
+    // and the RESET (`prepare_float_filter`), which run between this mark and `SQL_PREPARED`; for a
+    // statement with an area under which `AREA_SETTING_SET` runs, the span holds that SET too.
     crate::trace::mark(crate::trace::PRODUCER_STARTED, 0, 0);
 
     // Checked before anything is prepared or executed: DuckDB does not latch an interrupt raised on
@@ -1944,7 +1983,8 @@ fn produce(
     }
 
     // The float-filter setting and, where they are made, the NaN check and the RESET, when the
-    // filter names a float column not known to hold no NaN (section 2.4); nothing at all otherwise.
+    // filter names a float column not known to hold no NaN (section 2.4); `AREA_SETTING_SET` when
+    // the statement carries an area and that setting is not made; nothing at all otherwise.
     prepare_float_filter(conn, path, cancel, float)?;
 
     // A prepare error read under a cancel ends the stream `Cancelled` through `classify`, which
@@ -1956,7 +1996,8 @@ fn produce(
     // (`FROM read_parquet(?, hive_partitioning = 0)`), so DuckDB cannot open the file, read its footer, or plan the scan
     // yet — it does not know which file. What this call costs is settled by `SPAN_STATEMENT_PREPARE`
     // (`producer_started → sql_prepared`), not assumed from its name; where a float filter's
-    // setting, NaN check and RESET are made just above, that span holds them too.
+    // setting, NaN check and RESET, or the area's `AREA_SETTING_SET`, are made just above, that span
+    // holds them too.
     crate::trace::mark(crate::trace::SQL_PREPARED, 0, 0);
 
     let mut params: Vec<&dyn ToSql> = vec![&path];
@@ -4373,6 +4414,22 @@ mod tests {
                 .is_err(),
                 "a misspelled optimizer name must be refused"
             );
+        }
+
+        /// U1: the area's SET is accepted by the bundled DuckDB and holds `statistics_propagation`
+        /// and no other optimizer name, and the RESET empties it. T1 runs the two-name text, not this
+        /// one, so a name the bundled DuckDB no longer knew would show here.
+        #[test]
+        fn the_area_setting_name_is_accepted_by_the_bundled_duckdb() {
+            let conn = crate::fixture::configured_connection().expect("a configured connection");
+            conn.execute_batch(AREA_SETTING_SET).expect("the SET");
+            assert_eq!(
+                held(&setting_of(&conn)),
+                vec!["statistics_propagation".to_string()],
+                "the setting must name `statistics_propagation` and no other optimizer"
+            );
+            conn.execute_batch(FLOAT_FILTER_RESET).expect("the RESET");
+            assert_eq!(setting_of(&conn), "", "after the RESET");
         }
 
         fn path_of(ds: &Dataset) -> String {
