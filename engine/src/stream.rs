@@ -1441,7 +1441,9 @@ impl Dataset {
     /// file schema does not hold counts as a float column, which fails closed: its check fails at
     /// bind and the stream ends with the check's error. No filter, or a filter naming no float
     /// column, gives an empty `columns` and today's path. Its `area` is whether `q` carries an area
-    /// (`q.bbox` is `Some`), so that a statement with an area also runs under `AREA_SETTING_SET`.
+    /// (`q.bbox` is `Some`), so that a statement with an area also runs with
+    /// `statistics_propagation` off: under `AREA_SETTING_SET`, or under `FLOAT_FILTER_SET` where a
+    /// named float column holds NaN or the setting after the check fails.
     fn float_filter(&self, q: &ViewportQuery) -> FloatFilter {
         let named = q
             .filter
@@ -1983,8 +1985,9 @@ fn produce(
     }
 
     // The float-filter setting and, where they are made, the NaN check and the RESET, when the
-    // filter names a float column not known to hold no NaN (section 2.4); `AREA_SETTING_SET` when
-    // the statement carries an area and that setting is not made; nothing at all otherwise.
+    // filter names a float column not known to hold no NaN (section 2.4), with `AREA_SETTING_SET`
+    // in place of the RESET when the statement carries an area; `AREA_SETTING_SET` alone when the
+    // statement carries an area and no such column is named; nothing at all otherwise.
     prepare_float_filter(conn, path, cancel, float)?;
 
     // A prepare error read under a cancel ends the stream `Cancelled` through `classify`, which

@@ -4940,7 +4940,7 @@ The span holds the setting, the check, the RESET and the prepare together; the c
 
 ## Item 90, R6: what the area's setting costs (the tester, 2026-12-20)
 
-R6 of the NaN-in-a-stored-box form (`governance/forms/engine/NAN-IN-A-STORED-BOX-LEFT-OUT-OF-AN-AREA-FULL-PREREGISTRATION.md`, section 6 and Amendment 2 item 12), second machine turn. Machine alone: each series ran inside one hold, and the machine's status read "holds none" and "bookings none" just before the first series and just after the last. Release builds. Harness: `kernel/tests/nan_box_area_cost.rs`, sha256 `0ece806215cf82aa93420f61e686e2b328d1d696b5b30f5b528145929e2e4446` after formatting, the same bytes in both builds. The first machine turn's figures are not entered here; they are in the tester's first report, `state/consults/gates/2026-12-20-item-90-area-comparisons-a-row-whose-stored-box-holds-nan-r6-tester-report.md`.
+R6 of the NaN-in-a-stored-box form (`governance/forms/engine/NAN-IN-A-STORED-BOX-LEFT-OUT-OF-AN-AREA-FULL-PREREGISTRATION.md`, section 6 and Amendment 2 item 12), second machine turn. Machine alone: each series ran inside one hold, and the machine's status read "holds none" and "bookings none" just before the first series and just after the last. Release builds. Harness: `kernel/tests/nan_box_area_cost.rs` as commit `fafe33bc5cdc234b05f156f4b24d93457fc515e7` holds it, sha256 `0ece806215cf82aa93420f61e686e2b328d1d696b5b30f5b528145929e2e4446` after formatting, the same bytes in both builds; the file's licence header was added after the run and is not in those bytes. The first machine turn's figures are not entered here; they are in the tester's first report, `state/consults/gates/2026-12-20-item-90-area-comparisons-a-row-whose-stored-box-holds-nan-r6-tester-report.md`.
 
 **The file.** S, `FileId::S` of `kernel/tests/first_batch_factorial.rs`: 100,000 features, 13 row groups, 151629665 bytes, sha256 `fe61e704fcc01d40b0e453d81a4987fc23862dcc38d62bd1f9635d124433ac7a`, the same size and hash as the cost run's S; the harness checks both before it times anything. **The area**, `ViewId::FarQuarter` rebuilt in the harness: xmin 2600000, ymin 1206320, xmax 2606340, ymax 1212660 (metres, the file's own CRS).
 
@@ -4971,12 +4971,8 @@ R6 of the NaN-in-a-stored-box form (`governance/forms/engine/NAN-IN-A-STORED-BOX
 | 4 | after | export_whole_ms | 4991.632 | 5173.305 | 4875.677 | 5222.280 |
 | 4 | after | export_build_millis | 2273.372 | 2370.809 | 2232.755 | 2378.471 |
 
-docs/08's first-pixels line (line 6 of docs/08_Testing.md), docs/08's words:
+These figures are set beside docs/08's first-pixels line (docs/08_Testing.md, section "Performance budgets", its first-pixels bullet; in paraphrase: first pixels in under 100 ms after the query starts), which is cited here and not reproduced.
 
-> - First pixels < 100 ms after query start (06)
-
-The form's section 2.4, second sentence, the form's words:
-
-> For every stream with an area, `AREA_SETTING_SET` falls between the `PRODUCER_STARTED` and `SQL_PREPARED` marks, inside `SPAN_STATEMENT_PREPARE`.
+The form's section 2.4, its second sentence as its Amendment 2 item 8 reads it (paraphrase): the area's SET runs after the `PRODUCER_STARTED` mark and before `SQL_PREPARED`, inside `SPAN_STATEMENT_PREPARE`, for every stream with an area under which `AREA_SETTING_SET` runs, case (c) and case (d) at step 4; both R6 measures carry an area and no filter, case (c).
 
 Nothing is claimed: no docs/08 budget is met or missed by this entry, and no cost or speed is claimed for the setting. A 95th percentile of 31 trials is the 30th value and is a coarse figure. One file, one area, a warm file cache; a larger file and a cold cache are not timed. Each series' log is the tester's own and is not committed.

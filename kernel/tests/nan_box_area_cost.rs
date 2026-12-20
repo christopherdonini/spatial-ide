@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
+
 //! Item 90's R6: what the area's setting costs, timed on the reference file S, release build.
 //!
 //! `#[ignore]`d: it needs S (`target/slice-evidence/first-batch/parcels-145mb.parquet`, the path

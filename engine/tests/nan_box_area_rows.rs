@@ -10,7 +10,8 @@
 //! The files are written here by the arrow-rs writer, which leaves NaN out of a row group's stored
 //! smallest and largest values, one row group per group given, with the covering box of each row
 //! given row by row. Each stream goes through `Dataset::stream_with_cancel`, the engine's own
-//! producer, on one open dataset per test, so a later stream runs on a reused connection.
+//! producer, on one open dataset per file written (`open_file`), so a later stream on that file
+//! runs on a reused connection.
 //!
 //! The expected rows come from DuckDB's own ordering (NaN above every number and equal to NaN)
 //! applied to `build_sql`'s four comparisons, row by row. Where a file's NaN is a stored largest
