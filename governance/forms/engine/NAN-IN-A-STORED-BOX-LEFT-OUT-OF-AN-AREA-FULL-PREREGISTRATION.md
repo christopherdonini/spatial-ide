@@ -338,3 +338,17 @@ The custodian's script lists:
 - every remote branch whose `origin/main...origin/<branch>` diff names one.
 
 Each hit goes to the advisor before the form gates. The covering fix's branch, if one exists, is expected among them on engine/src/stream.rs.
+
+## Amendments
+
+### Amendment 1
+
+Made before any gate has read this form and before any code exists, to settle the three points the form marks open (§2.3, and §3, change 4, twice) and to say when the form gates run. A declaration before any code; no class of the template's list is claimed. The rulings are the advisor's (ADV-2026-12-20-01); none is the human's. No build, run or mutation outcome has been seen.
+
+1. §2.3's open point. An error of case (c)'s `AREA_SETTING_SET` ends the stream. It goes through `classify` with a new phase word, `area setting`, as an error of `FLOAT_FILTER_SET` goes with its own word; `setting_live` is not set, and the `Err` outcome discards the connection (D-4). In case (c) the statement is never run without the setting. The word is one new private constant in engine/src/stream.rs, beside the containment's phase words, which do not change. §5's "Declared unchanged" holds for every existing message text; this word is new. §8's sight 10 reads: a phase word for case (c)'s SET other than `area setting`; any of the containment's phase words changed. §4's first bullet under "Declared without a mutation or a test" reads with this item in place of the open point.
+
+2. §3, change 4, its first open point. ADR-021 takes a further Note at this piece's merge: appended, in the advisor's words, given with the words of §11 before the build gates. It says that a statement that carries an area runs with `statistics_propagation` off, and that the sentence of the Note of 2026-12-19, item 2, which §3 quotes, holds from then on for a statement with no area. Nothing above the new Note changes. `docs/adr/ADR-021-row-filter-on-viewport-query.md` joins §7 with a ceiling of 10, appended lines only. §7's total reads 2,504 over 8 files. §8's sight 11 reads: words in `KNOWN-LIMITATIONS.md` other than the advisor's; any change to an ADR other than that appended Note. §3's line "ADRs" and §11's line on ADR-021 read with this item. The worker writes no word of the Note.
+
+3. §3, change 4, its second open point. Whether item 105 takes words at this merge is decided by the advisor with item 90's words, before the build gates, on what E4 and the build show. §7's ceiling of 12 for `KNOWN-LIMITATIONS.md` covers both items. The worker writes no word of either.
+
+4. The header's Order, item 1, and §9. The export's change is brought to the human by the advisor's draft ADV-2026-12-20-02, filed as a draft. The form gates run once it is filed and do not wait for the human's answer; the merge does, as §9 has it. Each form gate also reads that draft against §3, change 2, and the code it reads, and marks each of its sentences holds, untrue or cannot say.
