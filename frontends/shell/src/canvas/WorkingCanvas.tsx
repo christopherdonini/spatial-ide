@@ -26,6 +26,7 @@ import {
   traceViewState,
 } from "../diagnostics/renderTrace";
 import { begin, end } from "../diagnostics/watchdog";
+import { emitMetricsLine } from "../diagnostics/stallTrace";
 import { isInstrumentedBuild } from "../isInstrumentedBuild";
 import type { StyleState } from "../style/document";
 import { parseStyleState } from "../style/document";
@@ -2265,6 +2266,13 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       deckRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The re-centring stall's second observation (RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 2.2 and Amendment 2): deck's metrics windows, one `[stall-obs]` line each, instrumented
+  // builds only. It sets deck's `_onMetrics` and no other prop (not `onAfterRender`, not the residency first-pixel hook), and registers no e2e hook. It runs after the effect above has made the Deck.
+  useEffect(() => {
+    if (!isInstrumentedBuild()) return;
+    deckRef.current?.setProps({ _onMetrics: emitMetricsLine });
   }, []);
 
   // E2E TEST SURFACE (dev builds only, e2e/README.md): reads the just-rendered frame back with the

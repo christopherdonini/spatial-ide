@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
+import { isInstrumentedBuild } from "../isInstrumentedBuild";
 import { logSessionEvent } from "./log";
+import { emitSpanLine } from "./stallTrace";
 
 /**
  * ADR-010 rule 7's BEGIN/END clause: "the last BEGIN with no matching END names the culprit." This
@@ -32,6 +34,15 @@ export function begin(phase: string): void {
  * ended, is a no-op rather than an error -- the watchdog's own correctness must not depend on every
  * call site pairing begin/end perfectly. */
 export function end(phase: string): void {
+  // The re-centring stall's first observation (RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 2.1), instrumented builds only: the pair of reads this phase already
+  // takes becomes one `[stall-obs]` span line, emitted after t1. `render()` calls begin and end for this phase in one synchronous call, and nothing else writes the entry in between.
+  if (phase === "layer-construct" && isInstrumentedBuild()) {
+    const t1 = performance.now();
+    const entry = openPhases.get(phase);
+    openPhases.delete(phase);
+    if (entry) emitSpanLine(entry.beganAt, t1);
+    return;
+  }
   openPhases.delete(phase);
 }
 
