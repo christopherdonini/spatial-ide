@@ -380,3 +380,17 @@ Made after the two form gates, attempt 1, were read, the architect's PASS WITH N
 11. §3, change 2's sentence on when the advisor brings the change, and §11's merge order, read with Amendment 1 item 4 and with this item. The form gates' first attempt ran once draft ADV-2026-12-20-02 was filed. That draft is withdrawn, the two gates having marked four of its sentences, and draft ADV-2026-12-20-05, filed as a draft, replaces it. Each form gate's read of this amendment marks each sentence of the new draft as Amendment 1 item 4 has it. The advisor puts the new draft to the human once, when both reads have marked every sentence of it as holding. The merge waits on the human's answer.
 
 12. §6, R6: the harness opens S at the path `FileId::S` names in kernel/tests/first_batch_factorial.rs and uses the extent `ViewId::FarQuarter` gives there, rebuilt in the harness since both are private to that test file; S's size and sha256 are compared with the cost run's S as §6 has it.
+
+### Amendment 3
+
+Made after the reviewer's form gate, attempt 2, and the architect's read of Amendment 2 were read, each PASS WITH NOTES (state/consults/gates/2026-12-20-item-90-area-comparisons-a-row-whose-stored-box-holds-nan-form-gate-reviewer-2.md and state/consults/gates/2026-12-20-item-90-area-comparisons-a-row-whose-stored-box-holds-nan-form-gate-architect-2.md), and before any code; no build, run or mutation outcome has been seen. A declaration before any code; no class of the template's list is claimed. The findings and most of the words are the two gates'; the choice between them, U5's new name and item 5 are the advisor's (ADV-2026-12-20-06); none is the human's.
+
+1. §2.5's "`FLOAT_FILTER_SET`, `FLOAT_FILTER_RESET`" and §8's sight 6 read on the two constants' texts; their doc comments change as Amendment 2 item 8 has it, comment and doc-comment lines only.
+
+2. §4's bullet under "Declared without a mutation or a test" on a step-4 `AREA_SETTING_SET` that fails reads: a step-4 `AREA_SETTING_SET` that fails: no product seam makes it fail, and this piece writes no test for it; the code holds it, since `setting_live` stays set from the containment's SET, so the statement runs under the two names and the undo after it runs as D-4 has it.
+
+3. U5 (Amendment 2 item 2) reaches `prepare_float_filter`, not a stream. It is named `an_area_setting_that_fails_returns_its_phase_word_and_owes_no_undo`. Its doc comment names the `?` on `produce`'s call of `prepare_float_filter`, and the `Err` arm of `stream_inner`'s producer closure, as what ends the stream and discards its connection; read for truth by the build gates.
+
+4. Where Amendment 2 item 2's stop is taken, Amendment 2 item 6 reads without U5 and M9: R2 runs U4 with U2 and U3, and R4 runs M1 to M8. The PR body then quotes the line of U5's trial that shows the SET accepted after `lock_configuration`, so that a build gate can tell that case from a U5 that fails for another reason.
+
+5. M8 (Amendment 2 item 1) runs `FLOAT_FILTER_RESET` and then `release_healthy` whatever the RESET returns. §6, R4's "roughly an hour" was written for seven mutations; nine take longer, and the brief's time limit is set for nine.
