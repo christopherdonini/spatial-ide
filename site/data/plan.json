@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-19T23:36:58.539Z",
-  "plan_hash": "881d254822902c635a121afa0cc6ccc030a7dff58435af12f89d9557860668ff",
+  "generated_at": "2026-12-19T23:52:53.826Z",
+  "plan_hash": "14c29a88d633ac81e3d3f7ed55c30c8fd2118c1e81b61a6812a9885f2fb8970c",
   "priorities_approved": true,
   "lanes": [
     {
@@ -17528,7 +17528,7 @@
         "kind": "none",
         "minutes": 0
       },
-      "gate": "none",
+      "gate": "governance/forms/engine/BUILD-INDEX-OBSERVED-MESSAGE-RUN-OF-SPACES-PREREGISTRATION.md",
       "evidence": null,
       "budget_minutes": 0,
       "generation": 1,
@@ -17538,7 +17538,7 @@
         "opened": "2026-12-19",
         "done": null
       },
-      "summary": "2026-12-19, ledger 1219zp: by ADV-2026-12-19-39 item 10, the NaN build gate's A1 waits here: a derive of Default on FloatFilter in engine/src/stream.rs that only tests call, made test-only by a cfg_attr; taken in this piece if it changes that source. PLACED 2026-12-19, ledger 1219z, by ADV-2026-12-19-27 items 1 and 3 to 5 (state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-27-two-small-pieces-on-main-placed-the-wide-decimal-tests-folder-per-test-and-the-run-of-spaces-in-one-message.md): a five-line piece, the reviewer alone, its own pull request against main; the text is ruled there, so the piece comes back to the advisor before its merge only if its search finds the old text in KNOWN-LIMITATIONS, the walkthrough or a string the human approved; a test asserting the old text changes in the same commit and the form names it. Its order against the NaN containment (item 5): never both open on engine/src/dataset.rs; if its pull request merges before both NaN form gates pass, the NaN branch is cut after it; if the gates pass first, it is made after the containment merges. PROPOSED 2026-12-19, ledger 1219r: S3 by the advisor's answer of 2026-12-19 to the custodian's daily line, given by message and not as a filed ruling. The reviewer's narrow read of pull request 457 noted it outside that commit, already on main (state/consults/gates/2026-12-19-wide-decimal-above-precision-38-read-as-a-number-comments-reviewer.md). A product string: its fix shows the text before and after, and comes to the advisor before it merges."
+      "summary": "2026-12-19, ledger 1219zx: ADV-2026-12-19-41 (state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-41-the-message-piece-takes-the-formatters-layout-one-line-in-three-out.md) takes the formatter's layout for the one change: the call's three lines become one, one line added and three removed, no other byte of the file; it replaces five words of ADV-2026-12-19-27 item 3. Item 4 is met by the custodian's search; A1 stays waiting here. The five-line form is committed before the change (governance/forms/engine/BUILD-INDEX-OBSERVED-MESSAGE-RUN-OF-SPACES-PREREGISTRATION.md). Next: a worker makes the change and the pull request; the reviewer's gate. 2026-12-19, ledger 1219zp: by ADV-2026-12-19-39 item 10, the NaN build gate's A1 waits here: a derive of Default on FloatFilter in engine/src/stream.rs that only tests call, made test-only by a cfg_attr; taken in this piece if it changes that source. PLACED 2026-12-19, ledger 1219z, by ADV-2026-12-19-27 items 1 and 3 to 5 (state/directives/2026-12-19-advisor-ruling-adv-2026-12-19-27-two-small-pieces-on-main-placed-the-wide-decimal-tests-folder-per-test-and-the-run-of-spaces-in-one-message.md): a five-line piece, the reviewer alone, its own pull request against main; the text is ruled there, so the piece comes back to the advisor before its merge only if its search finds the old text in KNOWN-LIMITATIONS, the walkthrough or a string the human approved; a test asserting the old text changes in the same commit and the form names it. Its order against the NaN containment (item 5): never both open on engine/src/dataset.rs; if its pull request merges before both NaN form gates pass, the NaN branch is cut after it; if the gates pass first, it is made after the containment merges. PROPOSED 2026-12-19, ledger 1219r: S3 by the advisor's answer of 2026-12-19 to the custodian's daily line, given by message and not as a filed ruling. The reviewer's narrow read of pull request 457 noted it outside that commit, already on main (state/consults/gates/2026-12-19-wide-decimal-above-precision-38-read-as-a-number-comments-reviewer.md). A product string: its fix shows the text before and after, and comes to the advisor before it merges."
     },
     {
       "id": "recover-replay-of-a-filter-step-naming-a-wide-decimal-column",
