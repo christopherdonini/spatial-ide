@@ -21,3 +21,7 @@ To the custodian, 2026-12-20. On the fix for KNOWN-LIMITATIONS item 90, a featur
 3. Two bundles made from one file and one view, by the app before this piece and by the app after it, can hold different features under the same record.
 
 4. What an export does today is read from the code; no export of such a file has been run. The piece's tests run one. If they show otherwise, it comes back to me before the piece merges.
+
+---
+
+*Custodian's note (2026-12-20): WITHDRAWN. This draft was never put to the human. The advisor withdrew it by ADV-2026-12-20-04 item 5 (`state/directives/2026-12-20-advisor-ruling-adv-2026-12-20-04-item-90s-form-gates-every-finding-taken-in-one-amendment-2-draft-02-withdrawn-draft-05-replaces-it.md`), the two form gates, attempt 1, having marked four of its sentences, and draft ADV-2026-12-20-05 (`state/consults/2026-12-20-advisor-draft-adv-2026-12-20-05-for-the-humans-approval-item-90s-change-to-what-a-current-view-export-carries-not-the-humans-words.md`) replaces it. An approval of ADV-2026-12-20-02, if one is ever typed, goes to the advisor before anything is done on it (ADV-2026-12-20-04 item 5). The text above this note is unchanged.*
