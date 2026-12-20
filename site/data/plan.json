@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-20T09:03:41.365Z",
-  "plan_hash": "500ae6f59f38a23a66627d59cbd29df43ef6807b7dd8295f1b29ee0dc7d4cb96",
+  "generated_at": "2026-12-20T09:37:15.114Z",
+  "plan_hash": "2923100a91562d66d8c4d1c61915c9821e3f0d10a1fa28dd7423e4983753122a",
   "priorities_approved": true,
   "lanes": [
     {
@@ -5238,7 +5238,7 @@
       "kind": "task",
       "lane": "kernel-protocol",
       "phase": "prototype",
-      "status": "ready",
+      "status": "done",
       "order": null,
       "depends_on": [
         "adr-035-close-races-note"
@@ -5248,15 +5248,17 @@
         "minutes": 0
       },
       "gate": "governance/forms/kernel/SKP-LINE-CITES-OUTSIDE-CLOSE-RACES-PREREGISTRATION.md",
-      "evidence": null,
+      "evidence": {
+        "pr": 462
+      },
       "budget_minutes": 0,
       "generation": 2,
       "felt_verdict": false,
       "entries": [],
-      "summary": "2026-12-20, ledger 1220t: built at bea1c3dd on its own branch, PR 462; the reviewer's build gate passes with notes (12 of 12 cites on the right item, comment lines only); the worker's and the gate's reports filed whole; D2 corrected by the form's Amendment 1, D1 answered by the PR's CI format runs. Next: the PR out of draft and the merge request. 2026-12-20, ledger 1220r: the five-line form committed before any change (governance/forms/kernel/SKP-LINE-CITES-OUTSIDE-CLOSE-RACES-PREREGISTRATION.md): 12 cites in 8 files, each repointed by item with no line number; comments only; the reviewer alone; origin.rs's like cite left for a later piece. Next: a worker builds it on its own branch, then the reviewer's gate. NOTE 2026-11-05 (state/consults/2026-11-05-docs-audit-task-c-unpinned-cites-triage-architect.md, kin outside docs, item 1): frontends/shell/src-tauri/src/lib.rs carries two comments citing AI_DEVELOPMENT.md line 147 for a mechanic now at line 209; a file this node edits, so the fix rides here. Before: NOTE 2026-11-05 (state/consults/2026-11-05-drift-sweep-areas-a-b-triage-architect.md, A11): confirmed off target on main in this node's files: App.tsx's unpinned cite into candidateArmSession.ts and streaming/liveTicketSet.ts's cite into tileViewportStreamManager.ts; pick.ts's and e2e-test-surface.ts's ride in shell-comments-drift-sweep-area-a. Before: PLACED 2026-10-21 (state/directives/2026-10-21-placements-redaction-scan-1c-milestone-4-lanes-238-clicked-d-answers-adr-024-heading-kept.md, item 4): the docs lane, 5 of 6, after adr-035-close-races-note. Before: PROPOSED 2026-10-05, routed by question round 59 item 1 (kernel-close-races-followups OPEN-1 (B); the form Amendment 1, item 1): the stale skp.rs line cites in the files its draft OPEN-1 lists, other than liveTicketSet.ts, repointed by item. MP-1 moves skp.rs lines again, so after MP-1.",
+      "summary": "DONE 2026-12-20, ledger 1220w: pull request 462 merged into main by the advisor at b0bbfed7, a merge commit; the verdict filed (state/consults/merge-checks/PR-462-bea1c3ddc87e.md); main's push runs at the merge all completed successful. 2026-12-20, ledger 1220t: built at bea1c3dd on its own branch, PR 462; the reviewer's build gate passes with notes (12 of 12 cites on the right item, comment lines only); the worker's and the gate's reports filed whole; D2 corrected by the form's Amendment 1, D1 answered by the PR's CI format runs. Next: the PR out of draft and the merge request. 2026-12-20, ledger 1220r: the five-line form committed before any change (governance/forms/kernel/SKP-LINE-CITES-OUTSIDE-CLOSE-RACES-PREREGISTRATION.md): 12 cites in 8 files, each repointed by item with no line number; comments only; the reviewer alone; origin.rs's like cite left for a later piece. Next: a worker builds it on its own branch, then the reviewer's gate. NOTE 2026-11-05 (state/consults/2026-11-05-docs-audit-task-c-unpinned-cites-triage-architect.md, kin outside docs, item 1): frontends/shell/src-tauri/src/lib.rs carries two comments citing AI_DEVELOPMENT.md line 147 for a mechanic now at line 209; a file this node edits, so the fix rides here. Before: NOTE 2026-11-05 (state/consults/2026-11-05-drift-sweep-areas-a-b-triage-architect.md, A11): confirmed off target on main in this node's files: App.tsx's unpinned cite into candidateArmSession.ts and streaming/liveTicketSet.ts's cite into tileViewportStreamManager.ts; pick.ts's and e2e-test-surface.ts's ride in shell-comments-drift-sweep-area-a. Before: PLACED 2026-10-21 (state/directives/2026-10-21-placements-redaction-scan-1c-milestone-4-lanes-238-clicked-d-answers-adr-024-heading-kept.md, item 4): the docs lane, 5 of 6, after adr-035-close-races-note. Before: PROPOSED 2026-10-05, routed by question round 59 item 1 (kernel-close-races-followups OPEN-1 (B); the form Amendment 1, item 1): the stale skp.rs line cites in the files its draft OPEN-1 lists, other than liveTicketSet.ts, repointed by item. MP-1 moves skp.rs lines again, so after MP-1.",
       "dates": {
         "opened": "2026-10-05",
-        "done": null
+        "done": "2026-12-20"
       }
     },
     {
@@ -7315,7 +7317,7 @@
       "kind": "task",
       "lane": "governance",
       "phase": "prototype",
-      "status": "blocked",
+      "status": "ready",
       "order": null,
       "depends_on": [
         "skp-line-cites-outside-close-races"

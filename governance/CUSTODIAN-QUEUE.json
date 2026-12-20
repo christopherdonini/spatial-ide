@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-20T09:03:41.091Z",
-  "plan_hash": "500ae6f59f38a23a66627d59cbd29df43ef6807b7dd8295f1b29ee0dc7d4cb96",
+  "generated_at": "2026-12-20T09:37:14.797Z",
+  "plan_hash": "2923100a91562d66d8c4d1c61915c9821e3f0d10a1fa28dd7423e4983753122a",
   "priorities_approved": true,
   "next": {
     "id": "item-90-area-comparisons-a-row-whose-stored-box-holds-nan",
@@ -59,25 +59,6 @@
         "done": null
       },
       "summary": "AFTER THE TAG (ADV-2026-12-04-21 item 8, state/directives/2026-12-04-advisor-ruling-adv-2026-12-04-21-the-follow-ups-node-goes-next-its-first-part-the-audit-log-items-five-line-form-reviewer-alone-the-words-behind-the-order.md): it stays where the human placed it, after the tag; the custodian does not start it in the v0.2 week. Before: PLACED 2026-11-12 by the human's third message of 2026-11-12 (21:15Z) (state/directives/2026-11-12-third-message-open-3-a-gates-now-typed-check-reading-rule-first-look-s1-publish-approval-s2-second-open-rulings-308-restore-item-47-floor-order.md), item 4 (a) (line 19): the publish approval consult's option (E) (state/consults/2026-11-12-b1-shell-half-pr-b-publish-approval-colour-by-column-architect-consult.md), a later node, S3, not for v0.2. After publish-approval-columns-line. NEXT: its form, when the human places it in a slot."
-    },
-    {
-      "id": "skp-line-cites-outside-close-races",
-      "title": "Stale line cites into kernel/src/skp.rs outside kernel-close-races-followups files -- shell streaming, App.tsx, pool_poll.rs, src-tauri lib.rs, the P4 corpus test and the persisted-artifacts test",
-      "lane": "kernel-protocol",
-      "phase": "prototype",
-      "status": "ready",
-      "order": null,
-      "budget_minutes": 0,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-10-05",
-        "done": null
-      },
-      "summary": "2026-12-20, ledger 1220t: built at bea1c3dd on its own branch, PR 462; the reviewer's build gate passes with notes (12 of 12 cites on the right item, comment lines only); the worker's and the gate's reports filed whole; D2 corrected by the form's Amendment 1, D1 answered by the PR's CI format runs. Next: the PR out of draft and the merge request. 2026-12-20, ledger 1220r: the five-line form committed before any change (governance/forms/kernel/SKP-LINE-CITES-OUTSIDE-CLOSE-RACES-PREREGISTRATION.md): 12 cites in 8 files, each repointed by item with no line number; comments only; the reviewer alone; origin.rs's like cite left for a later piece. Next: a worker builds it on its own branch, then the reviewer's gate. NOTE 2026-11-05 (state/consults/2026-11-05-docs-audit-task-c-unpinned-cites-triage-architect.md, kin outside docs, item 1): frontends/shell/src-tauri/src/lib.rs carries two comments citing AI_DEVELOPMENT.md line 147 for a mechanic now at line 209; a file this node edits, so the fix rides here. Before: NOTE 2026-11-05 (state/consults/2026-11-05-drift-sweep-areas-a-b-triage-architect.md, A11): confirmed off target on main in this node's files: App.tsx's unpinned cite into candidateArmSession.ts and streaming/liveTicketSet.ts's cite into tileViewportStreamManager.ts; pick.ts's and e2e-test-surface.ts's ride in shell-comments-drift-sweep-area-a. Before: PLACED 2026-10-21 (state/directives/2026-10-21-placements-redaction-scan-1c-milestone-4-lanes-238-clicked-d-answers-adr-024-heading-kept.md, item 4): the docs lane, 5 of 6, after adr-035-close-races-note. Before: PROPOSED 2026-10-05, routed by question round 59 item 1 (kernel-close-races-followups OPEN-1 (B); the form Amendment 1, item 1): the stale skp.rs line cites in the files its draft OPEN-1 lists, other than liveTicketSet.ts, repointed by item. MP-1 moves skp.rs lines again, so after MP-1."
     },
     {
       "id": "entry-79-b1-consult-items",
@@ -154,6 +135,25 @@
         "done": null
       },
       "summary": "CORRECTED 2026-12-03 (ADV-2026-12-03-11 items 1 to 3, state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-11-a-correction-to-adv-2026-12-03-09-the-gate-holds-about-20-mb-not-900.md), the custodian's note: C: sampled every 20 s through two commit gates: 1203p, 43538 MB at the start, low 43519 MB, 32 samples from 09:58:32Z to 10:08:56Z; 1203q, 43525 MB at the start, low 43512 MB, 32 samples from 10:10:11Z to 10:20:36Z (df -m, the custodian's readings). Each gate held about 20 MB of C: while it ran. The earlier figure for that hold rested on one reading and is withdrawn, as is the cause it was taken for (item 2); the fall of C: from about 09:01Z to 09:11Z is not explained (item 4). The read gives what the suites hold on C: while they run from the samples the custodian already takes, and no run is made for it (item 3). Before: OPENED 2026-12-03 (ADV-2026-12-03-09 item 3, state/directives/2026-12-03-advisor-ruling-adv-2026-12-03-09-leftover-test-folders-go-on-four-conditions-two-nodes-opened.md), S3, behind engine-cancel-test-interrupt-reaches-prepare: by the custodian's readings each run of the commit gate leaves about 155 folders under the temp folder [the hold on C: while it runs: corrected above]. Its first step is a read: which test files leave a folder behind [what the suites hold on C: while they run: from the samples, corrected above]; it goes to the advisor. Its reach is scripts/plan and scripts/evidence; the tests under scripts/hooks are named in the read and left, and the advisor brings that part to the human. By the custodian's listing of 2026-12-03, about two hundred thousand such folders had gathered; the read says since when, if the record shows it (ADV-2026-12-03-10 item 4). Five-line form, the reviewer alone, test code. Until it lands, C:'s low through each commit gate goes in the daily batch, and no agent's heavy run reads its floor while a commit gate of the custodian's runs (item 4)."
+    },
+    {
+      "id": "shell-owners-index",
+      "title": "An owner's index for the shell (frontends/shell), so that shell-owned KNOWN-LIMITATIONS items and pointers are indexed somewhere",
+      "lane": "governance",
+      "phase": "prototype",
+      "status": "ready",
+      "order": null,
+      "budget_minutes": 60,
+      "needs_human": {
+        "kind": "none",
+        "minutes": 0
+      },
+      "evidence": null,
+      "dates": {
+        "opened": "2026-10-07",
+        "done": null
+      },
+      "summary": "PLACED 2026-10-21 (state/directives/2026-10-21-placements-redaction-scan-1c-milestone-4-lanes-238-clicked-d-answers-adr-024-heading-kept.md, item 4): the docs lane, 6 of 6, after skp-line-cites-outside-close-races. Before: Recorded 2026-10-07 by geometry-lines-cut's form (engine/GEOMETRY-LINES-PREREGISTRATION.md, section 2, Owner's index, the routed item settled; the points form's Amendment 5, item 13, second bullet): the engine and kernel owner's indexes list module-caused limits only, so the shell-owned KNOWN-LIMITATIONS items (34 to 38 once the lines cut lands) are indexed nowhere, because no shell owner's index exists. Creating one is a governance piece under the product-first freeze, so it waits for the freeze to lift or the human's call."
     },
     {
       "id": "site-waiting-on-you-lists-open-questions",
@@ -519,28 +519,6 @@
       "summary": "PLATFORM DRAFT FILED 2026-11-05 (state/consults/2026-11-03-platform-e1-rule-records-draft.md and the gate analytics state/consults/2026-11-03-platform-gate-log-analytics.md, each a reading and not Authority, beside the cloud drafts): they wait with E1, by the human's ruling (state/directives/2026-11-05-platform-runs-filed-c1-governance-next-fixtures-kernel-node-8b-route-a-f-b-after-8c.md, line 9). Before: CLOUD DRAFT 2026-11-03 (state/consults/2026-11-03-cloud-e1-rules-report.md; (a draft and not Authority)): input for E1's architect draft, read as any reading: 72 rule records drafted over AUTONOMY.md at 6b67d44, every AUTONOMY section mapped (its section 4), its format choices for the human to confirm (section 2), eleven rules the schema cannot express (section 5) and ten stale facts or conflicts (section 6, F1, F2 and F6 proposed as autonomy-stale-status-sentences); the agent-definition rules, E1's own content, are not drafted, and the advisor's and the prompt audits were not read. Its records stay on cloud/e1-rules at d1e162f4, named in the filing note by hash and not filed. Before: CARRIES 2026-10-29 (state/directives/2026-10-29-section-37-for-now-release-step-in-checklist-section-0-5b-runs-on.md, line 8): AUTONOMY.md section 37 becomes a rule record with the rest; the closing checklist, a procedure, goes to scripts/plan/README.md under that rule's id. ADDENDUM 2 2026-10-28 (state/directives/2026-10-28-governance-piece-e-addendum-2-upgrade-clear-compact-window-prompt-audit-e3-path-rules-reviewer-model.md): E1's baseline waits for reading 2's re-run after the upgrade; E1's mapping uses the prompt audit (state/consults/2026-10-04-prompt-audit.md) beside the advisor's audit. Before: RULED 2026-10-24 (state/directives/2026-10-24-governance-piece-e-rules-as-records-readings-e1-repin-fresh-session-practice.md, line 19 onward; its addendum at line 91 withdrawn and replaced by state/directives/2026-10-24-governance-piece-e-addendum-corrected.md, lines 10 and 11): one piece, full form, the architect drafting the records; governance lane after what is queued there, never holding slot 1; each merge the human's click. The human approves the generated definitions and the mapping in the PR, and each row retired as stale by explicit approval. The human's words are the authority for the format and procedures only; each rule keeps its own source. Its measurement: reading 4 again at the merge from a fresh session, and the gate first-pass rate and runs per node over the ten gated pieces before and after, as evidence, not proof of cause.",
       "blocked_by": [
         "governance-e-readings"
-      ]
-    },
-    {
-      "id": "shell-owners-index",
-      "title": "An owner's index for the shell (frontends/shell), so that shell-owned KNOWN-LIMITATIONS items and pointers are indexed somewhere",
-      "lane": "governance",
-      "phase": "prototype",
-      "status": "blocked",
-      "order": null,
-      "budget_minutes": 60,
-      "needs_human": {
-        "kind": "none",
-        "minutes": 0
-      },
-      "evidence": null,
-      "dates": {
-        "opened": "2026-10-07",
-        "done": null
-      },
-      "summary": "PLACED 2026-10-21 (state/directives/2026-10-21-placements-redaction-scan-1c-milestone-4-lanes-238-clicked-d-answers-adr-024-heading-kept.md, item 4): the docs lane, 6 of 6, after skp-line-cites-outside-close-races. Before: Recorded 2026-10-07 by geometry-lines-cut's form (engine/GEOMETRY-LINES-PREREGISTRATION.md, section 2, Owner's index, the routed item settled; the points form's Amendment 5, item 13, second bullet): the engine and kernel owner's indexes list module-caused limits only, so the shell-owned KNOWN-LIMITATIONS items (34 to 38 once the lines cut lands) are indexed nowhere, because no shell owner's index exists. Creating one is a governance piece under the product-first freeze, so it waits for the freeze to lift or the human's call.",
-      "blocked_by": [
-        "skp-line-cites-outside-close-races"
       ]
     },
     {
