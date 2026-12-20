@@ -9,7 +9,7 @@
 //! a dataset open in the shell, written to the session log every 1,000 ms.
 //!
 //! **No new engine/kernel accessor was needed.** The pool is already reachable from this crate:
-//! `SkpHost::catalog()` (`kernel/src/skp.rs:317-319`) -> `Catalog::get(name)` (`kernel/src/lib.rs:181`,
+//! `SkpHost::catalog()` (`kernel/src/skp.rs`) -> `Catalog::get(name)` (`kernel/src/lib.rs:181`,
 //! `-> Option<Arc<Dataset>>`) -> `Dataset::connections()` (`engine/src/dataset.rs:392`, `-> &Arc<ConnectionPool>`)
 //! -> `active_leases()`/`live_connections()`/`idle_connections()` (`engine/src/pool.rs:383`, `:379`,
 //! `:375` respectively -- the three accessors PASS-PREREGISTRATION.md §2 names as already existing

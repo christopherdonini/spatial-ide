@@ -414,7 +414,7 @@ fn refusal_code(e: &EngineError) -> String {
 
 /// The `native` / `mapped` / `session-ordinal` arms below are the second duplicated kernel
 /// vocabulary in this file (the first is `refusal_code`'s, above); the kernel's own match on the
-/// same three variants is `kernel/src/skp.rs:1073-1077`.
+/// same three variants is the `class` match in `describe_dataset` in `kernel/src/skp.rs`.
 fn open_and_observe(path: &Path) -> Observed {
     match Dataset::open(path) {
         Ok(ds) => {

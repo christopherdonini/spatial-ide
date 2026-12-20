@@ -132,7 +132,7 @@ fn refuse_to_start_before_log<R: tauri::Runtime>(app: &tauri::App<R>, message: &
 /// `setup()` manages it: nothing here, and nothing in the self-check that reads it, ever writes a
 /// new value back into it or into `DataPlaneConfig` — an ASSERTION, never a second selection (the
 /// human's ruling on `DECISIONS-PENDING.md` entry 55; `AI_DEVELOPMENT.md`'s "Never block or pump
-/// inside Tauri's `setup()`" mechanic, `AI_DEVELOPMENT.md:147`).
+/// inside Tauri's `setup()`" mechanic, `AI_DEVELOPMENT.md`).
 struct PinnedOrigin {
     origin: String,
     /// The window label the self-check scopes itself to (`tauri.conf.json`'s
@@ -432,7 +432,7 @@ pub fn run() {
             // `expected_origin` is no longer read off a live webview at all -- there is no `unsafe`,
             // no retry, no Win32 message pump, and nothing here can block `setup()` waiting for a
             // value that is not yet observable (`AI_DEVELOPMENT.md`'s "Never block or pump inside
-            // Tauri's setup()" mechanic, `AI_DEVELOPMENT.md:147`, named for exactly this history).
+            // Tauri's setup()" mechanic, `AI_DEVELOPMENT.md`, named for exactly this history).
             // `origin::expected_origin_from_config` is a pure function over plain inputs gathered
             // from `app.config()` below; see `origin.rs`'s own module doc for the full API +
             // version citation (condition 5) and why this mirror cannot disagree with Tauri's own
@@ -515,9 +515,9 @@ pub fn run() {
             let running = tauri::async_runtime::block_on(serve(DataPlaneConfig {
                 // P3b §2c: the SAME generation registry `host` mints into, so a redemption arriving
                 // after this host ended a dataset's session is refused by name rather than
-                // answered as an expired ticket. `host` is the `SkpHost` constructed at `:271`;
-                // `SkpHost::generations()` is the only way to obtain that `Arc` (the host builds it
-                // privately).
+                // answered as an expired ticket. `host` is the `SkpHost` from `setup()`'s
+                // `SkpHost::new`; `SkpHost::generations()` is the only way to obtain that `Arc` (the
+                // host builds it privately).
                 factory: Arc::new(EngineSourceFactory::ticket_only(
                     catalog,
                     tickets,

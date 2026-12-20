@@ -712,9 +712,9 @@ export function sessionEndReasonOf(code: string): SessionEndReason {
  * operator sees one behaviour whichever arm is running and whichever route detected the change.
  *
  * **`detail` is parsed, never interpolated.** It is the `"<code>: <display>"` shape the kernel mints
- * (`kernel/src/skp.rs:1136`), and `formatTerminalRefusal` is what splits it, so no machine
- * prefix reaches an operator (§8.6). An unprefixed detail passes through whole, exactly as the
- * publish parser does.
+ * (`terminal_detail_of` in `kernel/src/skp.rs`), and `formatTerminalRefusal` is what splits it, so
+ * no machine prefix reaches an operator (§8.6). An unprefixed detail passes through whole, exactly
+ * as the publish parser does.
  *
  * **What it sets, and what each is for:**
  * - the typed status (`sessionEnded`), rendered through `RefusalBlock` (`ConditionView`, in the `attention.top` slot) --
@@ -752,7 +752,7 @@ export function handleSessionEnded(
  * dropped rather than acted on. The drop is correct even for a same-file reopen: `forDataset` and
  * `getCurrentDataset()` are both kernel-minted `DatasetHandle` strings, and every successful
  * `open_dataset` mints a fresh, distinct one, OS-CSPRNG, never reused (`protocol/skp/SKP-V0.md:145`;
- * `kernel/src/skp.rs:731`'s `DatasetHandle::mint()`) -- so a stale generation's `forDataset` can
+ * `kernel/src/skp.rs`'s `DatasetHandle::mint()`) -- so a stale generation's `forDataset` can
  * never collide with the live one's, same file or not. */
 export function endSessionForDataset(
   detail: string,
@@ -1758,7 +1758,7 @@ export default function App() {
           // **P3b §2b: and, for this one code, additionally ends the session.** This is the catch
           // both arms' untiled issues land in -- baseline's `issueViewportQuery`, and the candidate
           // session's `reissueUnrestricted`, which rejects with the real `SkpCallError`
-          // (`candidateArmSession.ts:311`, the `startCandidateArmSession` comment). Matched on `.skpError.code`, never on prose --
+          // (`candidateArmSession.ts`, the `startCandidateArmSession` comment). Matched on `.skpError.code`, never on prose --
           // `isSessionEndedRefusal` (renamed §2d) now also matches a coverage-lost pre-check refusal.
           if (isSessionEndedRefusal(e)) endSession(refusalDetailOf(e), forDataset);
           return;

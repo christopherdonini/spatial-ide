@@ -979,7 +979,8 @@ export class TileViewportStreamManager {
       logMintRefused(tileKey, err);
       // **P3b §2b: the pre-check's own route into this manager.** `viewport_query` refuses
       // synchronously with `engine.source_changed` when the live-generation check has already ended
-      // this dataset's session (`kernel/src/skp.rs:797-803`), and that refusal lands here -- where
+      // this dataset's session (`viewport_query_mint`'s `require_live` in `kernel/src/skp.rs`),
+      // and that refusal lands here -- where
       // P3a only logged it. It is not a per-tile failure and is not retryable (§7: the retryable set
       // stays `engine.connections_exhausted` alone): the session is over, so this ends it rather
       // than dropping the tile and planning the next one.
