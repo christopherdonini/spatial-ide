@@ -4937,3 +4937,42 @@ The traced series of this run (31 further trials with a trace on; 62 of 62 gave 
 | FW | later stream, span | 859 | 1124 | 404 | 1144 |
 
 The span holds the setting, the check, the RESET and the prepare together; the check stamps no mark, so the check alone is not separated from them.
+
+## Item 90, R6: what the area's setting costs (the tester, 2026-12-20)
+
+R6 of the NaN-in-a-stored-box form (`governance/forms/engine/NAN-IN-A-STORED-BOX-LEFT-OUT-OF-AN-AREA-FULL-PREREGISTRATION.md`, section 6 and Amendment 2 item 12), second machine turn. Machine alone: each series ran inside one hold, and the machine's status read "holds none" and "bookings none" just before the first series and just after the last. Release builds. Harness: `kernel/tests/nan_box_area_cost.rs` as commit `fafe33bc5cdc234b05f156f4b24d93457fc515e7` holds it, sha256 `0ece806215cf82aa93420f61e686e2b328d1d696b5b30f5b528145929e2e4446` after formatting, the same bytes in both builds; the file's licence header was added after the run and is not in those bytes. The first machine turn's figures are not entered here; they are in the tester's first report, `state/consults/gates/2026-12-20-item-90-area-comparisons-a-row-whose-stored-box-holds-nan-r6-tester-report.md`.
+
+**The file.** S, `FileId::S` of `kernel/tests/first_batch_factorial.rs`: 100,000 features, 13 row groups, 151629665 bytes, sha256 `fe61e704fcc01d40b0e453d81a4987fc23862dcc38d62bd1f9635d124433ac7a`, the same size and hash as the cost run's S; the harness checks both before it times anything. **The area**, `ViewId::FarQuarter` rebuilt in the harness: xmin 2600000, ymin 1206320, xmax 2606340, ymax 1212660 (metres, the file's own CRS).
+
+**The builds.** Before: the merge base `cb861719c4c6825e0b8808fe700f181a13b47e73`, with the harness copied in untracked. After: `63f8b9f3d185da89107db2d6f54f75e30e0db43a`, the build branch's head before this entry and the harness were committed, with the harness added untracked.
+
+**What is timed.** One untimed open and content pin per series, one warm-up and 31 trials, each trial (i) then (ii). (i) `Dataset::stream_with_cancel` with the area and no filter: the call to the first batch with rows, and to the end of the drain. (ii) `publish_unguarded` with the Current view's query (the extent, no bbox CRS, no limit, no filter): the call to its return, and the outcome's `build_millis`. The export's whole time includes the source's content re-hash that the operation does. Series order: before, after, before, after, each its own process.
+
+**Rows.** (i) delivered 25108 rows and (ii) carried 25108 features in every warm-up and every trial of all four series; the count line was equal between the builds.
+
+**Figures** (milliseconds, unpooled, nearest rank over the 31 logged trial values: median the 16th in order, p95 the 30th), computed by the harness from its own trial lines.
+
+| Series | Build | Measure | Median | p95 | Min | Max |
+|---|---|---|---|---|---|---|
+| 1 | before | stream_first_batch_ms | 63.276 | 69.878 | 57.965 | 70.957 |
+| 1 | before | stream_drain_ms | 121.119 | 135.008 | 113.022 | 137.865 |
+| 1 | before | export_whole_ms | 4967.144 | 5266.071 | 4860.009 | 5280.146 |
+| 1 | before | export_build_millis | 2260.219 | 2395.916 | 2222.412 | 2441.472 |
+| 2 | after | stream_first_batch_ms | 62.551 | 69.826 | 55.556 | 73.942 |
+| 2 | after | stream_drain_ms | 120.869 | 133.699 | 110.028 | 136.974 |
+| 2 | after | export_whole_ms | 4983.073 | 5223.766 | 4871.255 | 5301.480 |
+| 2 | after | export_build_millis | 2265.545 | 2348.085 | 2220.205 | 2365.771 |
+| 3 | before | stream_first_batch_ms | 63.378 | 70.420 | 58.026 | 70.754 |
+| 3 | before | stream_drain_ms | 122.469 | 135.146 | 109.970 | 136.058 |
+| 3 | before | export_whole_ms | 4977.830 | 5212.398 | 4884.040 | 5350.385 |
+| 3 | before | export_build_millis | 2269.290 | 2371.789 | 2225.681 | 2383.362 |
+| 4 | after | stream_first_batch_ms | 61.672 | 67.342 | 56.498 | 72.212 |
+| 4 | after | stream_drain_ms | 122.289 | 132.986 | 109.931 | 135.467 |
+| 4 | after | export_whole_ms | 4991.632 | 5173.305 | 4875.677 | 5222.280 |
+| 4 | after | export_build_millis | 2273.372 | 2370.809 | 2232.755 | 2378.471 |
+
+These figures are set beside docs/08's first-pixels line (docs/08_Testing.md, section "Performance budgets", its first-pixels bullet; in paraphrase: first pixels in under 100 ms after the query starts), which is cited here and not reproduced.
+
+The form's section 2.4, its second sentence as its Amendment 2 item 8 reads it (paraphrase): the area's SET runs after the `PRODUCER_STARTED` mark and before `SQL_PREPARED`, inside `SPAN_STATEMENT_PREPARE`, for every stream with an area under which `AREA_SETTING_SET` runs, case (c) and case (d) at step 4; both R6 measures carry an area and no filter, case (c).
+
+Nothing is claimed: no docs/08 budget is met or missed by this entry, and no cost or speed is claimed for the setting. A 95th percentile of 31 trials is the 30th value and is a coarse figure. One file, one area, a warm file cache; a larger file and a cold cache are not timed. Each series' log is the tester's own and is not committed.
