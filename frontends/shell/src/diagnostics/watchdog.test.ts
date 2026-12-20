@@ -56,7 +56,7 @@ describe("watchdog (ADR-010 rule 7's BEGIN/END clause)", () => {
   });
 });
 
-describe("the layer-construct span line (RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 2.1, T1 to T4)", () => {
+describe("the layer-construct span line (RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 2.1, T1 to T4 and T33)", () => {
   let debug: MockInstance<typeof console.debug>;
   let clock: MockInstance<() => number>;
   const spanLines = (): string[] =>
@@ -97,5 +97,15 @@ describe("the layer-construct span line (RECENTRE-STALL-THREE-OBSERVATIONS-PRERE
     begin("layer-construct");
     end("layer-construct");
     expect(spanLines()).toEqual([]);
+  });
+
+  it("T33: with the gate true, begin then end(layer-construct) leaves no open phase: a check later than the timeout names no stall", () => {
+    const stalls: string[] = [];
+    setStallHandler((phase) => stalls.push(phase));
+    begin("layer-construct"); // reads 100
+    end("layer-construct");
+    __checkForTests(100 + WATCHDOG_PHASE_TIMEOUT_MS + 1);
+    setStallHandler(null);
+    expect(stalls).toEqual([]);
   });
 });

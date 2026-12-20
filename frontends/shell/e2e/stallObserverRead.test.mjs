@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// T12 to T28 of RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 4: the reader (stallObserverRead.mjs) on synthetic JSONL with a known answer.
+// T12 to T28 and T30 to T32 of RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 4: the reader (stallObserverRead.mjs) on synthetic JSONL with a known answer.
 // Run by hand:  node e2e/stallObserverRead.test.mjs   (exit 0 when every test passes, 1 otherwise). No package.json line, so `npm run verify` and CI do not run it.
 // Its proof is that run, at the commit whose reader computes the readings; a reader changed after it is tested again before any reading is computed with it.
-// The mutation each test is aimed at (M12 to M28) is the form's section 4 table. A page time is in ms; `Run` writes the records the harness writes.
+// The mutation each test is aimed at (M12 to M28 and M30 to M32) is the form's section 4 table. A page time is in ms; `Run` writes the records the harness writes.
 
 import assert from "node:assert/strict";
 import { readRun } from "./stallObserverRead.mjs";
@@ -171,6 +171,29 @@ test("T27: another layers line below the R-span's layerCount, whose count the wi
 test("T28: a run in which no pair of windows is quiet has no control and reads neither", () => {
   const x = o2(o2Run({ counts: [1, 1, 1, 1, 1], early: (r) => r.render(1400, 1500, 1, 500).render(3400, 3500, 1, 500) }));
   assert.deepEqual([x.reading, x.control.pairs], ["neither", 0]);
+});
+
+// O2's time reading (section 5.1): the summed `updateAttributesTime` of the first two windows after the R-span, as a share of a 2,000 ms long gap that ends inside them.
+const timeRead = (w1Time, w2Time) => {
+  const x = o2(o2Run({ w1: [0, w1Time], w2: [4, w2Time], extra: (r) => r.gap(4800, 6800) }));
+  return [x.reading, x.gapTimes.map((g) => g.reading)];
+};
+
+test("T30: O2's time reading at its upper edge: exactly 50% of the long gap is inside the attribute timer, just below it is between", () => {
+  assert.deepEqual(timeRead(400, 600), ["confirm", ["inside-attribute-timer"]]); // 1000 ms of 2000
+  assert.deepEqual(timeRead(400, 599), ["confirm", ["between"]]); // 999 ms
+});
+
+test("T31: O2's time reading at its lower edge: exactly 10% of the long gap is outside the attribute timer, just above it is between", () => {
+  assert.deepEqual(timeRead(100, 100), ["confirm", ["outside-attribute-timer"]]); // 200 ms of 2000
+  assert.deepEqual(timeRead(100, 101), ["confirm", ["between"]]); // 201 ms
+});
+
+test("T32: O3's threshold at its edge: one near R-span of exactly 1,800,000 positions confirms, 1,799,999 reads neither", () => {
+  const near = (positions) => new Run().drag(30000, 30050, 1, positions).gap(30100, 33000).read().longGaps[0];
+  const [at, below] = [near(1_800_000), near(1_799_999)];
+  assert.deepEqual([at.reading, at.nearTotalPositions], ["confirm", [1_800_000]]);
+  assert.deepEqual([below.reading, below.nearTotalPositions], ["neither", [1_799_999]]);
 });
 
 let failed = 0;
