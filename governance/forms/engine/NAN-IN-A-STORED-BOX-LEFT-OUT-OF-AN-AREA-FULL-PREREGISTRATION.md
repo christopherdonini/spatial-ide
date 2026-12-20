@@ -454,3 +454,11 @@ Made after the results of R2 on main and of the trial run were seen, and after b
 7. §5, declared gaps. In the bullet on the app not run, "K1 crosses the kernel seam from `SkpHost`'s `viewport_query`, and K2 the publish seam from `PublishScope::to_query`'s shape" reads: K1 and K4 cross the kernel seam from `SkpHost`'s `viewport_query`, and K2 and K5 the publish seam from `PublishScope::to_query`'s shape; of these, K4 and K5 are the ones red on main. In the bullet on `publish-bundle` and `slice-host`, "which K2 and K1 cross" reads: which K2 and K5, and K1 and K4, cross.
 
 Superseded index: Amendment 5's words "every other stored box in the file meets" and their variants (by item 1 here); Amendment 5 item 2's "in every filed run" (item 2); Amendment 5 item 3's "the other cases ran through the engine's area query" (item 3); §3, change 2's bullet beginning "The "before" conditions rest on" (item 4); Amendment 1 item 3's "E4" (item 6); §5's declared gaps, the two spans item 7 quotes (item 7).
+
+### Amendment 7
+
+A record of a budget overrun, §7 not edited, written after R6's first machine turn and before its second. No class of the template's list names a run's budget; this is recorded as class 8 records an overrun of a line budget, with the declared figure, the final figure and the reason. It edits no prediction, no ceiling and no word of §6. The ruling is the advisor's (ADV-2026-12-20-13); it is not the human's.
+
+1. Declared: §7's budget for the tester's R6 is one machine turn. Final: two.
+2. The reason. In the first turn the four series ran in full, both builds on the same bytes of the harness. The format check at the head then exited 1 on one line of that harness, and the tester stopped with nothing committed or published. In the second turn the harness is formatted, copied byte for byte to the build at the merge base, both are built again and the four series are run again, so that the figures entered in kernel/RESULTS.md are of the harness the branch holds, byte for byte.
+3. The first turn's figures are not entered in kernel/RESULTS.md. They stay in the tester's first report, filed whole, and the second report sets both turns' medians side by side. A row count in the second turn that differs between its builds, or from the first turn's, stops the run and goes to the advisor (H4).
