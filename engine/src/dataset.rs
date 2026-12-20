@@ -814,9 +814,7 @@ impl Dataset {
         observer: Option<&dyn index::IndexPhaseObserver>,
     ) -> Result<IndexReport> {
         let covering = self.covering().ok_or_else(|| EngineError::NoCoveringBbox {
-            detail: self.no_covering_bbox_detail(
-                ", so there is nothing to                      index in this slice",
-            ),
+            detail: self.no_covering_bbox_detail(", so there is nothing to index in this slice"),
         })?;
 
         index::observe(observer, index::IndexPhase::ContentHash);
