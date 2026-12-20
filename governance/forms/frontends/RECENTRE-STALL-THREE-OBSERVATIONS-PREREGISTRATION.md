@@ -547,3 +547,13 @@ Nothing is left open except S0's amendment.
 
 ## §13 Amendments (opens empty; append-only)
 
+### Amendment 1
+
+Made before any code of this piece exists and before any run; no build, run or mutation outcome has been seen. A declaration before any code; no class of the template's list is claimed. The ruling is the advisor's (ADV-2026-12-20-17); it is not the human's. It replaces, for this form, items 2 to 4 of ADV-2026-11-24-19 and the last two sentences of item 1 of ADV-2026-11-24-18 in the points below. No prediction, value, ceiling, test or mutation of this form changes.
+
+1. **The base.** §0.3's base cannot be taken as written. The three heads it names, milestone 5 PR A's 806ad30843269f8012ec1d89f0224703a8078ad7, PR 365's 639a96cc25873c99d606b4d75541bd8f3de37543 and PR 366's e4116cadbedcd6916dd38bab2681592909a85e4a, are all ancestors of main. B is main's tip when S0's worker starts. The piece's branch starts at B, and no merge commit is made for the three heads. S0's amendment records B and that the three heads are its ancestors, in place of the two merge commits' ids (§7, S0).
+2. **The pull request.** It is a draft against main. §0.3's sentence "It merges after PR 365, PR 366 and PR A, and after the tag." holds nothing back any more: the three are merged, and no merge into main waits for the tag (ADV-2026-11-27-02, item 1). It merges when its gates have passed and the advisor's merge check says so. Nothing of it goes into `release/v0.2`.
+3. **The sitting.** The opening note's wait, "until the human says the sitting is over", and §7's "after the sitting is over" at S0, have ended (the ruling's item 5). S0 may start.
+4. **The diff before code.** §0.3's diff is taken from main 4b17d9daea35d89040058d23c9594ca81050445f to B, over the same list. The advisor read it from that commit to main bf7528f214974d6293da11b30d9b004b423b6328 and ruled that it stops nothing (the ruling's item 3). S0's worker records it at B, with the two diffs §0.3 has recorded beside it. Where anything on the list differs between bf7528f214974d6293da11b30d9b004b423b6328 and B, that difference goes to the advisor before code.
+5. **A head that moves later.** No held head is left. Where §0.3 ("A head that moves later") and §5.3 (its invalidator on a held head merged in after the runs) speak of a held head that is merged in, read: a commit of main that the piece's branch takes in. The branch takes main in only by a merge commit, never a rebase, and only where a rule or a ruling asks for it.
+6. **What the runs build.** B and the piece, with what item 5 brings, so they measure the code as main holds it. §7's counting command stands as written, with B as item 1 has it.
