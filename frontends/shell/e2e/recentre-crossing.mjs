@@ -25,7 +25,8 @@
 // the origin, which the next line shows). Not in the form, and declared here: case 2 is VOID if its drag-out cannot land inside the window.
 //
 // `--stall-observe <tag>` (RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 2.4): the stall observer (stallObserver.mjs) records every `[stall-obs]`, `layers` and `view-state` line and each step's marks to
-// e2e/out/stall-<tag>.jsonl, runs its controls after each reload, and adds case 3 (observer only, no check): "Zoom to layer" by a DOM click. With no flag the path above is unchanged.
+// e2e/out/stall-<tag>.jsonl, runs its controls after each reload, and adds case 3 (observer only: it checks nothing about the map, and the run ends VOID if the button is not found): "Zoom to layer" by a DOM click.
+// With no flag the path above is unchanged.
 //
 // TOLERANCE_BUFFER_PX is this file's own constant, 4.0 drawing-buffer px. Basis, restated from the frozen tolerance of PAN-ANCHOR-PREREGISTRATION.md
 // (its tolerance item): the empirical noise floor on a known-correct reference build was 1.000 buffer px worst case, bounded below by ADR-010 rule 2's
@@ -325,6 +326,7 @@ async function case2(ctx) {
   OBS?.step("dblclick");
   await ctx.page.mouse.move(box.left + box.cw / 2 - shiftPx, box.top + box.ch / 2); // the target is on the -x side after +L drags
   await ctx.page.mouse.dblclick(box.left + box.cw / 2 - shiftPx, box.top + box.ch / 2);
+  OBS?.mark("up");
   const settled = await settleLines(ctx);
   const dbl = ctx.vs.slice(from);
   const moved = originChanges(dbl);
