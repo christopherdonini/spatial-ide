@@ -74,7 +74,7 @@ export function isSessionEndedTerminal(terminal: Terminal): boolean {
  * arm is `viewport_query_attribute`'s refusal when `attribute_ticket` returns false.
  *
  * **Matched on `.skpError.code`, never on prose** -- the precedent `RETRYABLE_ENGINE_CODE`/
- * `isRetryableRefusal` already sets (`tileViewportStreamManager.ts:316`/`:324`). The message's wording
+ * `isRetryableRefusal` already sets (`tileViewportStreamManager.ts`). The message's wording
  * is the human's at P6 and is not required to contain the code.
  */
 export function isSessionEndedRefusal(err: unknown): boolean {

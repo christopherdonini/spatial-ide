@@ -5,7 +5,7 @@
 //! (`engine/ADMISSION-PREREGISTRATION.md` §12b; block-on-sight A2: "No generation value in any
 //! persisted or published artifact (typed-schema + grep tests)").
 //!
-//! `dataset_session_generation` (`kernel/src/skp.rs:259`) is kernel-authoritative, in-memory state
+//! `dataset_session_generation` (`kernel/src/skp.rs`) is kernel-authoritative, in-memory state
 //! (`GenerationRegistry`) and client-mirrored state (`liveTicketSet.ts`'s live-ticket set) only —
 //! §13 D's ruled design, "no generation value crosses the wire" (boundary 9, A2/A3). This file
 //! enumerates, from the code rather than from memory, every artifact this tree can write to disk or
