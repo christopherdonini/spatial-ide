@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 // The re-centring stall observer's READER (RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 2.4 "The reader", section 5, section 7's values). It computes every reading of
-// section 5 from the run's JSONL, mechanically; nothing is read by hand. It is proven by `node e2e/stallObserverRead.test.mjs` (T12 to T28), run at the commit that holds this file.
+// section 5 from the run's JSONL, mechanically; nothing is read by hand. It is proven by `node e2e/stallObserverRead.test.mjs` (T12 to T28 and T30 to T32), run at the commit that holds this file.
 // Run:  node e2e/stallObserverRead.mjs <e2e/out/stall-<tag>.jsonl>   (prints the readings as JSON). Not wired into `npm run verify` or CI.
 //
 // The records (stallObserver.mjs writes them, one JSON object a line, in the order node received or made them): every record carries `n` (arrival number), `load` (the page load it came

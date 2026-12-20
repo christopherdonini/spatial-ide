@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// T12 to T28 and T30 to T32 of RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 4: the reader (stallObserverRead.mjs) on synthetic JSONL with a known answer.
+// T12 to T28 of RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 4 and T30 to T32 of its Amendment 3, item 4: the reader (stallObserverRead.mjs) on synthetic JSONL with a known answer.
 // Run by hand:  node e2e/stallObserverRead.test.mjs   (exit 0 when every test passes, 1 otherwise). No package.json line, so `npm run verify` and CI do not run it.
 // Its proof is that run, at the commit whose reader computes the readings; a reader changed after it is tested again before any reading is computed with it.
-// The mutation each test is aimed at (M12 to M28 and M30 to M32) is the form's section 4 table. A page time is in ms; `Run` writes the records the harness writes.
+// The mutation each test is aimed at is in the form's tables: M12 to M28 in section 4, M30 to M32 in Amendment 3, item 4. A page time is in ms; `Run` writes the records the harness writes.
 
 import assert from "node:assert/strict";
 import { readRun } from "./stallObserverRead.mjs";

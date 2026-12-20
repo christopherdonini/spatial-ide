@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-/** T5 to T8 and T29 of RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 4: the two instrument lines' shape. Each test loads the module afresh, so the carried emission cost starts at 0. */
+/** T5 to T8 of RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 4 and T29 of its Amendment 3, item 4: the two instrument lines' shape. Each test loads the module afresh, so the carried emission cost starts at 0. */
 
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 
