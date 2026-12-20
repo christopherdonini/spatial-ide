@@ -4553,5 +4553,303 @@ mod tests {
                 "a check that did not complete must store neither true nor false"
             );
         }
+
+        // ---- A stored box holding NaN under an area (`NAN-IN-A-STORED-BOX-LEFT-OUT-OF-AN-AREA-
+        // FULL-PREREGISTRATION.md`, section 4: U1 to U5, Amendments 2 and 3). The files are the
+        // ones above, written by `write_nan_file`; the area holds every row in them. ----------------
+
+        /// The names `disabled_optimizers` holds, sorted, from `current_setting`'s text.
+        fn held(set: &str) -> Vec<String> {
+            let mut names: Vec<String> = set
+                .split(',')
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+            names.sort();
+            names
+        }
+
+        /// A query whose area holds every row of the files above (rows up to id 200,000).
+        fn area_query(ds: &Dataset) -> ViewportQuery {
+            ViewportQuery::viewport(
+                Bbox {
+                    xmin: 2_599_000.0,
+                    ymin: 1_199_000.0,
+                    xmax: 2_900_000.0,
+                    ymax: 1_500_000.0,
+                },
+                ds.crs().identifier().to_string(),
+            )
+        }
+
+        /// The `FloatFilter` of an area query, under the filter `text` when given.
+        fn area_float_of(ds: &Dataset, text: Option<&str>) -> FloatFilter {
+            let mut q = area_query(ds);
+            if let Some(text) = text {
+                q = q.with_filter(AdmittedPredicate::admit(text, ds).expect("admitted"));
+            }
+            ds.float_filter(&q)
+        }
+
+        /// U2: the four cases of the setting's decision, each run through `prepare_float_filter` on a
+        /// fresh lease with a `FloatFilter` from `Dataset::float_filter`, reading whether the undo is
+        /// owed and which optimizer names the connection then holds. (a) and (b) are T11's cases:
+        /// no area, nothing or both names. (c) an area and no float column that needs the
+        /// containment's setting: `statistics_propagation` alone, with no filter, with an integer
+        /// filter and with a float column learned to hold no NaN. (d) an area and a float column that
+        /// holds NaN: both names; one not yet known that holds none: `statistics_propagation` alone
+        /// after the check. Every case is checked and the test fails once, naming each that differs.
+        #[test]
+        fn the_setting_follows_the_area_and_the_float_filter() {
+            let _serial = crate::trace::TEST_LOCK
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            let groups = [vec![-2.0, NAN], vec![1.0, NAN, 3.0]];
+            let (nb, nd) = (
+                nan_dataset("u2-nan-b", &groups, false),
+                nan_dataset("u2-nan-d", &groups, false),
+            );
+            let fr = nan_dataset("u2-free", &[vec![1.0, 2.0], vec![3.0]], false);
+            let (both, only) = (
+                &["filter_pushdown", "statistics_propagation"][..],
+                &["statistics_propagation"][..],
+            );
+            // Each `FloatFilter` reads its dataset's facts when its case runs, so a case that learns a
+            // fact comes before the one that finds it. A case holds a setting exactly when it owes the undo.
+            let cases: Vec<(&str, &Dataset, FloatFilter, &[&str])> = vec![
+                ("(a) no area, no filter", &nb, FloatFilter::default(), &[]),
+                (
+                    "(a) no area, float_filter",
+                    &nb,
+                    nb.float_filter(&ViewportQuery::all()),
+                    &[],
+                ),
+                (
+                    "(a) no area, integer filter",
+                    &nb,
+                    float_of(&nb, "id > 1"),
+                    &[],
+                ),
+                ("(b) NaN column, unknown", &nb, float_of(&nb, "f > 0"), both),
+                ("(b) NaN column, known", &nb, float_of(&nb, "f > 0"), both),
+                ("(c) area, no filter", &nb, area_float_of(&nb, None), only),
+                (
+                    "(c) area, integer filter",
+                    &nb,
+                    area_float_of(&nb, Some("id > 1")),
+                    only,
+                ),
+                (
+                    "(d) area, NaN column, unknown",
+                    &nd,
+                    area_float_of(&nd, Some("f > 0")),
+                    both,
+                ),
+                (
+                    "(d) area, NaN column, known",
+                    &nd,
+                    area_float_of(&nd, Some("f > 0")),
+                    both,
+                ),
+                (
+                    "(d) area, NaN-free, unknown",
+                    &fr,
+                    area_float_of(&fr, Some("f > 0")),
+                    only,
+                ),
+                (
+                    "(c) area, NaN-free, learned",
+                    &fr,
+                    area_float_of(&fr, Some("f > 0")),
+                    only,
+                ),
+            ];
+            let mut mismatches: Vec<String> = vec![];
+            for (name, ds, float, names) in &cases {
+                let lease = ds
+                    .connections()
+                    .acquire(LeaseClass::Admission)
+                    .expect("a lease");
+                prepare_float_filter(lease.connection(), &path_of(ds), &CancelToken::new(), float)
+                    .expect("steps 2 to 4");
+                let got = (
+                    float.setting_live.get(),
+                    held(&setting_of(lease.connection())),
+                );
+                let want = (
+                    !names.is_empty(),
+                    names.iter().map(|s| s.to_string()).collect::<Vec<_>>(),
+                );
+                if got != want {
+                    mismatches.push(format!(
+                        "{name}: undo owed {} and the connection holds {:?}; expected owed {} and {:?}",
+                        got.0, got.1, want.0, want.1
+                    ));
+                }
+            }
+            assert_eq!(
+                nan_fact(fr.nan_facts(), "f"),
+                Some(false),
+                "the check's fact"
+            );
+            assert!(
+                mismatches.is_empty(),
+                "{} cases differ:\n{}",
+                mismatches.len(),
+                mismatches.join("\n")
+            );
+        }
+
+        /// U3: after a stream with an area and no filter runs to completion, the next lease is the
+        /// same physical connection and `disabled_optimizers` reads empty on it. The area holds every
+        /// row, and the stream is read to its end.
+        #[test]
+        fn the_next_lease_after_an_area_stream_does_not_carry_the_setting() {
+            let _serial = crate::trace::TEST_LOCK
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            let ds = nan_dataset("u3", &[vec![1.0, 2.0], vec![3.0, 4.0, 5.0]], false);
+            let mut stream = ds
+                .stream_with_cancel(&area_query(&ds), CancelToken::new())
+                .expect("stream");
+            let streamed_on = stream.connection_facts().physical_id;
+            let mut buf = Vec::new();
+            let mut rows = 0usize;
+            let mut ended_cleanly = true;
+            while let Some(item) = stream.next_into(&mut buf) {
+                match item {
+                    Ok(info) => rows += info.rows,
+                    Err(_) => ended_cleanly = false,
+                }
+                buf.clear();
+            }
+            assert!(ended_cleanly, "the stream must run to completion");
+            assert_eq!(rows, 5, "the area must hold every row");
+            drop(stream);
+            until_no_leases(&ds);
+            let next = ds
+                .connections()
+                .acquire(LeaseClass::Admission)
+                .expect("a lease");
+            assert_eq!(
+                next.physical_id(),
+                streamed_on,
+                "the connection must have gone back to the pool"
+            );
+            assert_eq!(
+                setting_of(next.connection()),
+                "",
+                "the next lease on the same connection must not carry the setting"
+            );
+        }
+
+        /// U4: T9 with an area and no filter in place of its filter. A stream cancelled after its
+        /// first batch never returns its connection. The file gives more than `MAX_QUEUED_BATCHES` + 2
+        /// batches in the area, so the producer must go on after the cancel and end `Cancelled`,
+        /// whatever the interleaving; the next lease is then another physical connection, whose
+        /// `disabled_optimizers` reads empty.
+        #[test]
+        fn a_cancelled_area_stream_never_returns_its_connection() {
+            let _serial = crate::trace::TEST_LOCK
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            let groups: Vec<Vec<f64>> = (0..10).map(|_| vec![1.0; 20_000]).collect();
+            let ds = nan_dataset("u4", &groups, false);
+            let cancel = CancelToken::new();
+            let mut stream = ds
+                .stream_with_cancel(&area_query(&ds), cancel.clone())
+                .expect("stream");
+            let streamed_on = stream.connection_facts().physical_id;
+            let mut buf = Vec::new();
+            assert!(
+                matches!(stream.next_into(&mut buf), Some(Ok(_))),
+                "the first batch must arrive"
+            );
+            cancel.cancel();
+            let mut batches_after = 0usize;
+            let terminal = loop {
+                buf.clear();
+                match stream.next_into(&mut buf) {
+                    Some(Ok(_)) => batches_after += 1,
+                    Some(Err(e)) => break Some(e),
+                    None => break None,
+                }
+            };
+            assert!(
+                matches!(terminal, Some(EngineError::Cancelled)),
+                "a stream cancelled after its first batch must end Cancelled, got {terminal:?} \
+                 after {batches_after} more batches; the file must give more than \
+                 MAX_QUEUED_BATCHES + 2 batches in the area"
+            );
+            drop(stream);
+            until_no_leases(&ds);
+            let next = ds
+                .connections()
+                .acquire(LeaseClass::Admission)
+                .expect("a lease");
+            assert_ne!(
+                next.physical_id(),
+                streamed_on,
+                "the cancelled stream's connection must not have gone back to the pool"
+            );
+            assert_eq!(setting_of(next.connection()), "", "a fresh connection");
+        }
+
+        /// U5: an area setting that fails ends the stream with its phase word. On a fresh `Admission`
+        /// lease whose connection has run `SET lock_configuration = true`, so that any later SET of
+        /// `disabled_optimizers` is refused, `prepare_float_filter` with a `FloatFilter` from
+        /// `Dataset::float_filter` for an area query with no filter returns `EngineError::Query` whose
+        /// text begins `area setting: `, and `setting_live` reads false, so no undo is owed. The test
+        /// reaches `prepare_float_filter`, not a stream: what ends the stream and discards its
+        /// connection is the `?` on `produce`'s call of `prepare_float_filter`, which returns the
+        /// error out of `produce`, and the `Err` arm of `stream_inner`'s producer closure, which drops
+        /// the lease. The lease is dropped here, which discards its connection, and the next lease is
+        /// another physical one.
+        #[test]
+        fn an_area_setting_that_fails_returns_its_phase_word_and_owes_no_undo() {
+            let _serial = crate::trace::TEST_LOCK
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            let ds = nan_dataset("u5", &[vec![1.0, 2.0]], false);
+            let float = area_float_of(&ds, None);
+            let lease = ds
+                .connections()
+                .acquire(LeaseClass::Admission)
+                .expect("a lease");
+            let locked_on = lease.physical_id();
+            lease
+                .connection()
+                .execute_batch("SET lock_configuration = true")
+                .expect("lock the configuration");
+            let result = prepare_float_filter(
+                lease.connection(),
+                &path_of(&ds),
+                &CancelToken::new(),
+                &float,
+            );
+            match &result {
+                Err(EngineError::Query(text)) => assert!(
+                    text.starts_with("area setting: "),
+                    "the error must begin with the phase word, read `{text}`"
+                ),
+                other => {
+                    panic!("an area setting that fails must return a Query error, got {other:?}")
+                }
+            }
+            assert!(
+                !float.setting_live.get(),
+                "a setting that did not take owes no undo"
+            );
+            drop(lease);
+            let next = ds
+                .connections()
+                .acquire(LeaseClass::Admission)
+                .expect("a lease");
+            assert_ne!(
+                next.physical_id(),
+                locked_on,
+                "a dropped lease must discard its connection"
+            );
+        }
     }
 }
