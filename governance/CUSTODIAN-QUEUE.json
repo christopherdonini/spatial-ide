@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-20T07:16:57.432Z",
-  "plan_hash": "03e8808df41f9ab2bd535320a2fb3ae51f2d48ceb4c5d037de093807cd3cc796",
+  "generated_at": "2026-12-20T07:34:28.100Z",
+  "plan_hash": "7b5330d50b7e06a8c590d3e53f88fb67d1380d0e5cdc15ca764ddce12c585dce",
   "priorities_approved": true,
   "next": {
     "id": "item-90-area-comparisons-a-row-whose-stored-box-holds-nan",
@@ -77,7 +77,7 @@
         "opened": "2026-10-05",
         "done": null
       },
-      "summary": "NOTE 2026-11-05 (state/consults/2026-11-05-docs-audit-task-c-unpinned-cites-triage-architect.md, kin outside docs, item 1): frontends/shell/src-tauri/src/lib.rs carries two comments citing AI_DEVELOPMENT.md line 147 for a mechanic now at line 209; a file this node edits, so the fix rides here. Before: NOTE 2026-11-05 (state/consults/2026-11-05-drift-sweep-areas-a-b-triage-architect.md, A11): confirmed off target on main in this node's files: App.tsx's unpinned cite into candidateArmSession.ts and streaming/liveTicketSet.ts's cite into tileViewportStreamManager.ts; pick.ts's and e2e-test-surface.ts's ride in shell-comments-drift-sweep-area-a. Before: PLACED 2026-10-21 (state/directives/2026-10-21-placements-redaction-scan-1c-milestone-4-lanes-238-clicked-d-answers-adr-024-heading-kept.md, item 4): the docs lane, 5 of 6, after adr-035-close-races-note. Before: PROPOSED 2026-10-05, routed by question round 59 item 1 (kernel-close-races-followups OPEN-1 (B); the form Amendment 1, item 1): the stale skp.rs line cites in the files its draft OPEN-1 lists, other than liveTicketSet.ts, repointed by item. MP-1 moves skp.rs lines again, so after MP-1."
+      "summary": "2026-12-20, ledger 1220r: the five-line form committed before any change (governance/forms/kernel/SKP-LINE-CITES-OUTSIDE-CLOSE-RACES-PREREGISTRATION.md): 12 cites in 8 files, each repointed by item with no line number; comments only; the reviewer alone; origin.rs's like cite left for a later piece. Next: a worker builds it on its own branch, then the reviewer's gate. NOTE 2026-11-05 (state/consults/2026-11-05-docs-audit-task-c-unpinned-cites-triage-architect.md, kin outside docs, item 1): frontends/shell/src-tauri/src/lib.rs carries two comments citing AI_DEVELOPMENT.md line 147 for a mechanic now at line 209; a file this node edits, so the fix rides here. Before: NOTE 2026-11-05 (state/consults/2026-11-05-drift-sweep-areas-a-b-triage-architect.md, A11): confirmed off target on main in this node's files: App.tsx's unpinned cite into candidateArmSession.ts and streaming/liveTicketSet.ts's cite into tileViewportStreamManager.ts; pick.ts's and e2e-test-surface.ts's ride in shell-comments-drift-sweep-area-a. Before: PLACED 2026-10-21 (state/directives/2026-10-21-placements-redaction-scan-1c-milestone-4-lanes-238-clicked-d-answers-adr-024-heading-kept.md, item 4): the docs lane, 5 of 6, after adr-035-close-races-note. Before: PROPOSED 2026-10-05, routed by question round 59 item 1 (kernel-close-races-followups OPEN-1 (B); the form Amendment 1, item 1): the stale skp.rs line cites in the files its draft OPEN-1 lists, other than liveTicketSet.ts, repointed by item. MP-1 moves skp.rs lines again, so after MP-1."
     },
     {
       "id": "entry-79-b1-consult-items",
