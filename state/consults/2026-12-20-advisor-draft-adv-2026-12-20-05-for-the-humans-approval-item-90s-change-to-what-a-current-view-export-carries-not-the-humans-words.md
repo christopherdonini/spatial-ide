@@ -21,3 +21,7 @@ To the custodian, 2026-12-20. On the fix for KNOWN-LIMITATIONS item 90, a featur
 3. Two bundles made from one file and one view, by the app before this piece and by the app after it, can hold different features under the same record.
 
 4. What an export does today is a reading, from the engine's code and from trial runs of the engine's area query, not from an export. No export of such a file has been run. The piece's tests run one. If they show otherwise, the build stops and it comes back to me before the piece merges.
+
+---
+
+*Custodian's note (2026-12-20): WITHDRAWN. This draft was never put to the human. The advisor withdrew it by ADV-2026-12-20-07 item 5 (`state/directives/2026-12-20-advisor-ruling-adv-2026-12-20-07-item-90s-stop-stands-amendment-4-records-the-deviation-one-trial-run-by-the-tester-draft-05-withdrawn.md`): the build's R2 on main, its K2 among the five tests green where red was predicted, contradicts as worded the part of the form its item 1 rests on, and its item 4 stops being true once the build worker's report (`state/consults/gates/2026-12-20-item-90-area-comparisons-a-row-whose-stored-box-holds-nan-build-worker-report.md`) is filed. A new draft with a new id follows the tester's trial run. An approval of ADV-2026-12-20-05 or of ADV-2026-12-20-02, if one is ever typed, goes to the advisor before anything is done on it (ADV-2026-12-20-07 item 5). The text above this note is unchanged.*
