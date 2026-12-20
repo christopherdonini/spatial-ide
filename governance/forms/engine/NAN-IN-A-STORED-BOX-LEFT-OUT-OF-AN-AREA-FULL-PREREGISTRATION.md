@@ -462,3 +462,10 @@ A record of a budget overrun, §7 not edited, written after R6's first machine t
 1. Declared: §7's budget for the tester's R6 is one machine turn. Final: two.
 2. The reason. In the first turn the four series ran in full, both builds on the same bytes of the harness. The format check at the head then exited 1 on one line of that harness, and the tester stopped with nothing committed or published. In the second turn the harness is formatted, copied byte for byte to the build at the merge base, both are built again and the four series are run again, so that the figures entered in kernel/RESULTS.md are of the harness the branch holds, byte for byte.
 3. The first turn's figures are not entered in kernel/RESULTS.md. They stay in the tester's first report, filed whole, and the second report sets both turns' medians side by side. A row count in the second turn that differs between its builds, or from the first turn's, stops the run and goes to the advisor (H4).
+
+### Amendment 8
+
+Made after the piece's results and both build gates were seen (class 1), and before the corrections those gates ask for. It edits no prediction, no ceiling and no word of §6, and it invalidates no result. The ruling is the advisor's (ADV-2026-12-20-15); it is not the human's.
+
+1. What it records. §6 has the harness built on both builds as "the same file byte for byte", and Amendment 7 item 2 gives the second turn's reason as figures "of the harness the branch holds, byte for byte". Both hold for the bytes R6 ran, which commit fafe33bc5cdc234b05f156f4b24d93457fc515e7 holds (sha256 0ece806215cf82aa93420f61e686e2b328d1d696b5b30f5b528145929e2e4446). From the corrections on, the branch's harness differs from those bytes by its licence header: the three lines its sibling kernel/tests/nan_box_area_rows_skp.rs begins with, two comment lines and an empty one, which the reviewer's build gate found missing (its Doc-5).
+2. Why no third turn is run. The header changes no line that is compiled, and kernel/RESULTS.md names the harness that ran by that commit and that sha256, so the entry says of which bytes its figures are.
