@@ -125,6 +125,11 @@ const INSTRUMENT_IDENTIFIERS = [
   // B2 piece 1c (B2-1C-SAVE-AND-REOPEN-PREREGISTRATION.md Amendment 14 item 4): the DEV-only save hook's name. It is the string argument of
   // `App.tsx`'s `registerE2eHook` call, which no minifier renames, so a hit in a plain build is real signal; a miss is a floor.
   "e2eSaveProjectToFolder",
+  // The re-centring stall's instrument lines (RECENTRE-STALL-THREE-OBSERVATIONS-PREREGISTRATION.md section 2.5): the line prefix is a string literal no minifier renames, so a hit in a plain build is real; the
+  // emitter names are listed too and a minified bundle may rename them, so for those a miss is a floor.
+  "[stall-obs]",
+  "emitSpanLine",
+  "emitMetricsLine",
 ];
 
 // P1d B6c: three `WorkingCanvas.tsx` imperative-handle METHOD NAMES (product code, never
