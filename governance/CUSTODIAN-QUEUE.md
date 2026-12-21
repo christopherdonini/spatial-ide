@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `1ccd4d5513506935ee2c37b5fa2ac6b967647aa17178c2e81bdc877cfeb981d7`) at `2026-12-21T05:36:17.633Z`.
+Generated from `PLAN.yaml` (sha256 `426231a2efba111d7f385f973881a63913b14398f97f8245cb3bd2bec4c9e7f7`) at `2026-12-21T06:11:49.460Z`.
 
 ## 1. Next
 
@@ -204,7 +204,7 @@ Generated from `PLAN.yaml` (sha256 `1ccd4d5513506935ee2c37b5fa2ac6b967647aa17178
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **quickstart-on-main-two-places-untrue-of-v0-1-0** — Docs on main: QUICKSTART.md's two places untrue of v0.1.0 as released, reopening and publishing with a filter, replaced by the advisor's words (ADV-2026-12-18-26 items 2 and 3); behind the v0.2 work; nothing to release/v0.2 (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
-- **strings-g-vi-the-humans-wordings-from-block-vi** — Strings group G-VI, S2: the human's wordings from block (vi), the two sentences for a column that declares two kinds and the three source messages they reword (ADV-2026-12-07-05 item 2; ADV-2026-12-18-35 item 3) (phase `prototype`) — never queued until placed
+- **strings-g-vi-the-humans-wordings-from-block-vi** — Strings group G-VI, S2: the human's wordings from block (vi) for the mixed-kinds refusal (engine, on the wire), the batch encoding message and the picking-limit message (shell) (ADV-2026-12-07-05 item 2; ADV-2026-12-18-35 item 3) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **autonomy-wording-of-the-directive-of-2026-11-16** — Governance, S3, after the tag: the directive of 2026-11-16 worded into AUTONOMY in one docs pull request (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
