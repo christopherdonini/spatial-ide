@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `e642a9de4bfc6421125647a139888a167fae94aba01395ef7c657dfab7f7e392`) at `2026-12-21T06:35:02.646Z`.
+Generated from `PLAN.yaml` (sha256 `43447560e5b4457cc83854ad6efc4718f1dd402c3aa278a0d057d3828549f817`) at `2026-12-21T12:44:27.255Z`.
 
 ## 1. Next
 
@@ -204,7 +204,6 @@ Generated from `PLAN.yaml` (sha256 `e642a9de4bfc6421125647a139888a167fae94aba013
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **quickstart-on-main-two-places-untrue-of-v0-1-0** — Docs on main: QUICKSTART.md's two places untrue of v0.1.0 as released, reopening and publishing with a filter, replaced by the advisor's words (ADV-2026-12-18-26 items 2 and 3); behind the v0.2 work; nothing to release/v0.2 (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
-- **strings-g-vi-the-humans-wordings-from-block-vi** — Strings group G-VI, S2: the human's wordings from block (vi) for the mixed-kinds refusal (engine, on the wire), the batch encoding message and the picking-limit message (shell) (ADV-2026-12-07-05 item 2; ADV-2026-12-18-35 item 3) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **autonomy-wording-of-the-directive-of-2026-11-16** — Governance, S3, after the tag: the directive of 2026-11-16 worded into AUTONOMY in one docs pull request (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
@@ -218,6 +217,8 @@ Generated from `PLAN.yaml` (sha256 `e642a9de4bfc6421125647a139888a167fae94aba013
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag** — S3, after the tag: the mark lifted from the six messages whose words the human kept, a change of text alone in several places with its own tests (ADV-2026-12-18-52 item 5) (phase `prototype`) — never queued until placed
 - **nan-check-cost-on-a-larger-file-and-under-pans** — Lead: the NaN check's cost on a larger file and under pans, read before any run is proposed for it (ADV-2026-12-19-38 item 3; S3, no slot) (phase `prototype`) — never queued until placed
+- **the-mutation-check-runs-in-no-ci-workflow-after-the-tag** — After the tag, tooling: the mutation check runs in no CI workflow, and two forms in one day did not order what it needs (ADV-2026-12-21-23 item 6) (phase `prototype`) — never queued until placed
+- **after-the-tag-docs-two-notes-left-open-on-g-vi** — After the tag, docs: two notes left open on G-VI, the picking ceiling's doc naming an older deck.gl and the cites into the walkthrough shifted by two lines (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

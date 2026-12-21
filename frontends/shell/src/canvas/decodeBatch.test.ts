@@ -232,18 +232,24 @@ describe("decodeBatch", () => {
       thrown = e;
     }
     expect(thrown).toBeInstanceOf(UnexpectedEncodingError);
-    expect((thrown as UnexpectedEncodingError).message).toMatch(/^\[P6 placeholder\]/);
-    for (const read of [
-      ENCODING_POLYGON,
-      ENCODING_MULTIPOLYGON,
-      ENCODING_POINT,
-      ENCODING_LINESTRING,
-      ENCODING_MULTILINESTRING,
-    ]) {
-      expect((thrown as UnexpectedEncodingError).message).toContain(read); // names all five
-    }
+    // The human's two sentences, then the advisor's (G-VI), each slot filled as the class fills it.
+    expect((thrown as UnexpectedEncodingError).message).toBe(
+      "This batch reports geometry encoding \"geoarrow.multipolygon\"; the file was opened with encoding \"geoarrow.polygon\". The map did not draw the batch because it could not safely interpret its geometry. The shell reads geoarrow.polygon, geoarrow.multipolygon, geoarrow.point, geoarrow.linestring and geoarrow.multilinestring."
+    );
     expect((thrown as UnexpectedEncodingError).batchEncoding).toBe(ENCODING_MULTIPOLYGON);
     expect((thrown as UnexpectedEncodingError).expectedEncoding).toBe(ENCODING_POLYGON);
+
+    // A batch that names no encoding renders `undefined` in the first slot.
+    let thrownUntagged: unknown;
+    try {
+      decodeBatch("sh", 0, untagged, "geometry", ENCODING_POLYGON, null, null);
+    } catch (e) {
+      thrownUntagged = e;
+    }
+    expect(thrownUntagged).toBeInstanceOf(UnexpectedEncodingError);
+    expect((thrownUntagged as UnexpectedEncodingError).message).toBe(
+      "This batch reports geometry encoding undefined; the file was opened with encoding \"geoarrow.polygon\". The map did not draw the batch because it could not safely interpret its geometry. The shell reads geoarrow.polygon, geoarrow.multipolygon, geoarrow.point, geoarrow.linestring and geoarrow.multilinestring."
+    );
   });
 
   /**

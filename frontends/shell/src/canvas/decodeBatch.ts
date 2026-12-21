@@ -52,8 +52,12 @@ export function geometryKindOf(encoding: string): GeometryKind {
  * A batch whose `geometry_encoding` is not the encoding this open fixed (`describe.geometry
  * .encoding`), or is none of the five encodings this shell reads. Refused rather than walked: a
  * multipolygon batch read as polygon rings is walked one nesting level short, misread, with no error
- * raised (ADR-034 Consequences). The text is a P6 placeholder (the human's wording at P6, ADR-034
- * Acceptance item 6) and states the shell's own fact only.
+ * raised (ADR-034 Consequences). Its first two sentences are the human's own wording at their sitting (block (vi), P7(c) and T6(d)); the third, which
+ * lists the encodings, is the advisor's (ADV-2026-12-18-52 item 3), not the human's. It states the shell's own fact
+ * only. A batch that names no encoding renders `undefined` in the first slot. Ordinary use does not reach this message:
+ * the engine fixes the encoding at open, and every batch carries it (`engine/src/envelope.rs`). The attribute table's
+ * source (`frontends/shell/src/table/tableSource.ts`) decodes its own stream's batches through this same check, so this
+ * message can also be the table's refusal; there the batch is the table's, which the map never draws.
  */
 export class UnexpectedEncodingError extends Error {
   constructor(
@@ -61,10 +65,9 @@ export class UnexpectedEncodingError extends Error {
     public readonly expectedEncoding: string
   ) {
     super(
-      `[P6 placeholder] batch schema names geometry encoding ${JSON.stringify(batchEncoding)}; this open's ` +
-        `encoding is ${JSON.stringify(expectedEncoding)}, and the shell reads ${ENCODING_POLYGON}, ` +
-        `${ENCODING_MULTIPOLYGON}, ${ENCODING_POINT}, ${ENCODING_LINESTRING} and ` +
-        `${ENCODING_MULTILINESTRING} -- refusing rather than walking the batch at a guessed nesting depth`
+      `This batch reports geometry encoding ${JSON.stringify(batchEncoding)}; the file was opened with encoding ${JSON.stringify(expectedEncoding)}.` +
+        ` The map did not draw the batch because it could not safely interpret its geometry.` +
+        ` The shell reads ${ENCODING_POLYGON}, ${ENCODING_MULTIPOLYGON}, ${ENCODING_POINT}, ${ENCODING_LINESTRING} and ${ENCODING_MULTILINESTRING}.`
     );
     this.name = "UnexpectedEncodingError";
   }

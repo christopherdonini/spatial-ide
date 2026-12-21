@@ -227,3 +227,59 @@
 **§10 Amendments**
 
 *Opens empty; append-only.*
+
+### Amendment 1
+
+Made after the piece's results were seen: the build had run R0 to R3, the e2e runs and M1 to M6 when it stopped at §5's checks. A deviation recorded with its reason, on the advisor's ruling ADV-2026-12-21-18; none of it is the human's words. The build worker's report is filed at state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-worker-report.md.
+
+1. The deviation. §5 predicts that `verify-mutation.mjs --base <base> --head HEAD` exits 0. At the build's head f716a6f03146b74e22df3fb589b415f646420acd it exited 1. It marked T1 ok and T2, T3 and T4 MISS, and its last line was, verbatim:
+   ```text
+   verify:mutation FAIL — 3 of 4 new test(s) have no recorded mutation naming them.
+   ```
+   The cause is this form's: §4 orders the recorded-mutation comment on T1 only, while the check needs one naming each new test, and T2, T3 and T4 are new.
+
+2. The order. A recorded-mutation comment stands above each of T2, T3 and T4 in frontends/shell/src/App.recover.test.tsx, naming the mutations of §4 already observed red against that test:
+   - T2: M2 and M3;
+   - T3: M2, M4 and M6;
+   - T4: M2, M3 and M5.
+   Each comment names where its mutations were observed, the test commit b76c4a0edd94f9b8edfe19245f2b756e86055f63, and the worker's log of each run in its run folder: w-23-m2.log for M2, w-24-m3.log for M3, w-25-m4.log for M4, w-26-m5.log for M5 and w-27-m6.log for M6. The three comments are added in one commit with nothing else. No assertion and no product line changes.
+
+3. The second deviation. §4 puts T1's observation of M1 at `<base>`, where the guard that M1 deletes does not exist. T1's comment stands as the worker wrote it: it says that M1 was observed at the product commit d5ecda40f7e7cd4e08ef6d055a10be62a61f13bb, with T1's text in the working tree. M1 was red against T1 again at b76c4a0e (w-22-m1.log).
+
+4. After that commit, the mutation check, verify-cites and verify-test-claims run again from the repository's root, and the two test files run once more; each is predicted to exit 0. A second exit other than 0 from any of them stops the build and goes to the advisor. A run of the mutation check is still no observation of a mutation, as §4 says.
+
+5. Both build gates read this amendment with the form and resolve each of its clauses. The reviewer checks, from the worker's logs at b76c4a0e, that each mutation named above a test was red against that test (ADV-2026-12-21-18 item 5).
+
+### Amendment 2
+
+Made after the piece's results were seen: the build had made the comments commit that Amendment 1 orders and run the mutation check once at it. A deviation recorded with its reason, on the advisor's ruling ADV-2026-12-21-21; none of it is the human's words. The build worker's second report is filed at state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-worker-report-2.md.
+
+1. The second exit. Amendment 1 item 4 predicts that the mutation check exits 0 after the comments commit. At that commit, 7c650fc7f40f4c27527c3a20afd64a7a2660ce27, it exited 1. It marked T1, T2 and T3 ok and T4 MISS, and its last line was, verbatim:
+   ```text
+   verify:mutation FAIL — 1 of 4 new test(s) have no recorded mutation naming them.
+   ```
+   The cause: the check wants the word that marks a recorded mutation within its window of the test's name (`MUTATION_WINDOW` in scripts/plan/verify-mutation.mjs), and the comment above T4 is longer than the window. That word stands only at the start of the comment's first line, and that is farther from T4's name than the window reaches. The check is right and stays as it is.
+
+2. The order. The comment above T4 is laid out again, with nothing of what it says changed: its second line also begins with the words RECORDED MUTATION, and each line names the mutations it records. The sets, the commit of the observation and the logs stay as Amendment 1 item 2 gives them. It is made in one commit with nothing else; no assertion and no product line changes.
+
+3. After that commit the four checks of Amendment 1 item 4 run again, each predicted to exit 0, and then the build publishes. A third exit other than 0 from any of them stops the build and goes to the advisor. A run of the mutation check is still no observation of a mutation.
+
+4. Both build gates read this amendment and Amendment 1 with the form and resolve each of their clauses.
+
+### Amendment 3
+
+Made after the build gates were read, on the advisor's ruling ADV-2026-12-21-24 (`state/directives/2026-12-21-advisor-ruling-adv-2026-12-21-24-n-1-both-build-gates-taken-fence-x2-replaces-fence-x-and-the-reviewers-words-for-the-parentheses.md`); none of it is the human's wording. No line above it is edited.
+
+1. Item 89's text follows fence X2 of ADV-2026-12-21-24 in place of fence X of ADV-2026-12-21-15. Fence H of ADV-2026-12-21-15 stands as its heading. Fence X2 drops the clause the reviewer could not sign and states both orders of the timing case the architect found (ADV-2026-12-21-24 items 2 and 3).
+2. Item 89's comment takes the architect's paragraph from part 5 of its build gate report (`state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-gate-architect.md`), as it stands, and names ADV-2026-12-21-24 beside ADV-2026-12-21-15 (item 4).
+3. The doubled parentheses in the doc comment of `handleRecovered` take the reviewer's words from its finding D-1 (`state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-gate-reviewer.md`; item 5).
+4. The same build worker makes one commit with the three changes. It runs the item's byte check against fences H and X2 and the three checks from the repository's root, once each. Any exit other than 0, or a line that differs, stops it and goes to the advisor. Then it publishes, and the pull request's body lists the two comment changes with their authors (item 6).
+5. The reviewer's second attempt is a narrow read of that commit: fence X2 clause by clause against the built code, the order of item 2 included, with the architect's clause check before it; the two comment changes; the byte check by its own comparison. The architect is not run again (item 7).
+
+### Amendment 4
+
+Made after the reviewer's narrow read was filed (`state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-narrow-read-reviewer.md`), on the advisor's ruling ADV-2026-12-21-25 (`state/directives/2026-12-21-advisor-ruling-adv-2026-12-21-25-n-1-the-narrow-read-taken-n-d1-closed-in-the-reviewers-words-fence-x3-replaces-fence-x2.md`); none of it is the human's wording. No line above it is edited.
+
+1. Item 89's text follows fence X3 of ADV-2026-12-21-25 (1468 bytes with its line feed, sha256 0401709507a843a760c33e0484c99d387a4cb4d9407b4966b05f8db79e447f71) in place of fence X2 of ADV-2026-12-21-24. Fence X3 is fence X2 with one clause in the reviewer's words (item 3). Fence H of ADV-2026-12-21-15 stands as its heading.
+2. Item 89's comment takes the reviewer's two changes to the architect's paragraph under its finding N-D1, word for word, and names ADV-2026-12-21-25 (item 4).
+3. The same build worker makes one commit with these changes and nothing else, runs the item's byte check against fences H and X3 and the three checks once each, publishes, and the pull request leaves draft. No further read by a gate (items 5 and 6).

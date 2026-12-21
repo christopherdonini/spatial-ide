@@ -499,3 +499,41 @@ Both build gates read this section.
 
 ## §11 Amendments
 (Opens empty.)
+
+### Amendment 1
+
+Made after both build gates were read, on the advisor's ruling ADV-2026-12-21-22 (`state/directives/2026-12-21-advisor-ruling-adv-2026-12-21-22-g-vi-the-forms-path-in-fences-a-and-b-corrected-fences-a2-and-b2-replace-them.md`); none of it is the human's words. The two gates' reports are filed at `state/consults/gates/2026-12-21-g-vi-the-humans-wordings-from-block-vi-build-gate-architect.md` and `state/consults/gates/2026-12-21-g-vi-the-humans-wordings-from-block-vi-build-gate-reviewer.md`.
+
+1. The finding. Fences A and B of ADV-2026-12-21-08, whose bytes §2.5 and §4.4 (g) bind, name this form by a path at which no file exists. Both build gates found it: the architect as F-A, the reviewer as D-1.
+2. The fences. From this amendment, the walkthrough's dated note follows fence A2 of ADV-2026-12-21-22 in place of fence A, and the comment under KNOWN-LIMITATIONS item 31 follows fence B2 in place of fence B. Each differs from the fence it replaces only in that path, which is now this form's own. Wherever this form compares those two texts with fence A or fence B, it compares them with fence A2 or fence B2.
+3. The commit. The same build worker replaces the path in both texts in one commit, by script from that ruling. It then runs the byte check again for those two texts against fences A2 and B2. A DIFFER stops the work and goes to the advisor, and the check is not edited. The reviewer gives that commit a narrow read and makes its own comparison.
+4. The same commit adds one doc line to `a_polygon_and_linestring_set_is_refused_in_the_humans_words`, beyond the sentence §4.2 adds to its kept record. The words are the architect's, from finding F-B of its build gate report. They are applied with no further gate and listed in the pull request's body (ADV-2026-12-21-22 item 5).
+
+### Amendment 2
+
+Made after the results were seen, on the advisor's ruling ADV-2026-12-21-23 (`state/directives/2026-12-21-advisor-ruling-adv-2026-12-21-23-strings-group-g-vi-the-second-rounds-stop-at-the-mutation-check.md`), beside Amendment 1. It records a deviation with its reason; no line above it is edited.
+
+1. **The check's exit and its lines.**
+   - In the second round, after commit ccd65386881ea70a5780a9ae2db1bd86e159f846 (Amendment 1 item 3), `node scripts/plan/verify-mutation.mjs --base 99ac127a2064990b634bd252e4bc71ea26da0b74 --head HEAD` exited 1. The worker predicted 0, from the custodian's brief.
+   - The worker stopped there, before the format check and before publishing (`state/consults/gates/2026-12-21-g-vi-the-humans-wordings-from-block-vi-build-worker-report-2.md`).
+   - The check's last line, verbatim:
+
+```text
+verify:mutation FAIL — 2 of 4 new test(s) have no recorded mutation naming them.
+```
+
+   - Above that line the check printed one MISS line for each of two new tests: `every_other_set_that_mixes_kinds_follows_the_advisors_pattern` in the engine's geometry-admission tests, and `a_mixed_kind_open_is_refused_on_the_wire_in_the_humans_words` in the kernel's new mixed-kinds refusal tests.
+   - Both MISS lines are quoted whole in the worker's report 2, named above and filed with this amendment, and in its log w-57-mutation.log. They are not repeated here because each names its test's file and line on the branch. One of the two files is not yet on main, and the cite check on main reads each such pair as a cite.
+
+2. **The cause.** The two tests named are new in the first round's commit 3e4356bd54b4713a9acda086ab0b7babf2a8c9a5, not in ccd65386. §4.3 orders each mutation's observation in the report and orders no recorded-mutation comment on the new tests. The check needs a comment naming each new test. No workflow runs the check, and the pull request's checks were green at 3e4356bd.
+
+3. **What ADV-2026-12-21-23 item 2 orders, and what was done.**
+   - The same worker made one more commit: a recorded-mutation comment above each of the two tests. Each comment names the first round's mutations that turned that test red, with each one's log. They are comments only, with no assertion or product line changed, laid out inside the check's window of the test's name.
+   - Then the mutation check, the cite check, the test-claims check and the format check ran once each. Any exit other than 0 would have stopped the worker.
+   - Done at 6b1d7342eae659adf74c8411cab99374ed422e2a and published with ccd65386 (`state/consults/gates/2026-12-21-g-vi-the-humans-wordings-from-block-vi-build-worker-report-3.md`). These are the worker's account. The reviewer resolves them in its narrow read, which covers both commits of the second round and checks, from the first round's logs, that each mutation named above a test was red against it (ADV-2026-12-21-23 item 5).
+   - ADV-2026-12-21-23 item 6 places one proposed tooling node on the plan, after the tag.
+
+### Amendment 3 — two test names the form renamed (class 1, a reference and its hash only)
+
+1. governance/forms/engine/STRINGS-G-VI-THE-HUMANS-WORDINGS-FROM-BLOCK-VI-FULL-PREREGISTRATION.md:297 @ 07ee2209b743e50c5b6fbd18aab50b97de9b75c8 sha256:51215da688fc5f814051708596987b4f611114f22159c095cf7030077731523f is superseded: the test it names was renamed by this form's own list, at its item 1, to `a_polygon_and_point_set_is_refused_in_the_humans_words`, in engine/tests/geometry_admission.rs.
+2. governance/forms/engine/STRINGS-G-VI-THE-HUMANS-WORDINGS-FROM-BLOCK-VI-FULL-PREREGISTRATION.md:301 @ 07ee2209b743e50c5b6fbd18aab50b97de9b75c8 sha256:a30dc330974e4e9b82379c1e459f28c647e704cfd9e020d86aad53cce4c5fb3a is superseded: the test it names was renamed by this form's own list, at its item 2, to `a_polygon_and_linestring_set_is_refused_in_the_humans_words`, in engine/tests/geometry_admission.rs.
