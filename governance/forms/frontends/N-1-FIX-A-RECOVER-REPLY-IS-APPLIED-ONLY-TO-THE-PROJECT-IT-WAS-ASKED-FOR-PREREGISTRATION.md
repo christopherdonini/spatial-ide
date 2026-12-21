@@ -275,3 +275,11 @@ Made after the build gates were read, on the advisor's ruling ADV-2026-12-21-24 
 3. The doubled parentheses in the doc comment of `handleRecovered` take the reviewer's words from its finding D-1 (`state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-gate-reviewer.md`; item 5).
 4. The same build worker makes one commit with the three changes. It runs the item's byte check against fences H and X2 and the three checks from the repository's root, once each. Any exit other than 0, or a line that differs, stops it and goes to the advisor. Then it publishes, and the pull request's body lists the two comment changes with their authors (item 6).
 5. The reviewer's second attempt is a narrow read of that commit: fence X2 clause by clause against the built code, the order of item 2 included, with the architect's clause check before it; the two comment changes; the byte check by its own comparison. The architect is not run again (item 7).
+
+### Amendment 4
+
+Made after the reviewer's narrow read was filed (`state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-narrow-read-reviewer.md`), on the advisor's ruling ADV-2026-12-21-25 (`state/directives/2026-12-21-advisor-ruling-adv-2026-12-21-25-n-1-the-narrow-read-taken-n-d1-closed-in-the-reviewers-words-fence-x3-replaces-fence-x2.md`); none of it is the human's wording. No line above it is edited.
+
+1. Item 89's text follows fence X3 of ADV-2026-12-21-25 (1468 bytes with its line feed, sha256 0401709507a843a760c33e0484c99d387a4cb4d9407b4966b05f8db79e447f71) in place of fence X2 of ADV-2026-12-21-24. Fence X3 is fence X2 with one clause in the reviewer's words (item 3). Fence H of ADV-2026-12-21-15 stands as its heading.
+2. Item 89's comment takes the reviewer's two changes to the architect's paragraph under its finding N-D1, word for word, and names ADV-2026-12-21-25 (item 4).
+3. The same build worker makes one commit with these changes and nothing else, runs the item's byte check against fences H and X3 and the three checks once each, publishes, and the pull request leaves draft. No further read by a gate (items 5 and 6).
