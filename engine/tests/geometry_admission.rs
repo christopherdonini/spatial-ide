@@ -403,9 +403,9 @@ fn a_declared_point_set_selects_the_point_encoding_and_other_sets_are_refused() 
     );
 }
 
-/// A-P2 (OPEN-2, ruled (A)). P-3's detail is the ruling's placeholder draft, `[P6 placeholder]`-
-/// marked, with the declared list rendered as `{:?}` renders it, in declared order and case as
-/// written, under the variant's unchanged `Display` prefix.
+/// A-P2. P-3's detail is the human's wording at their sitting (block (vi), P7(b)) for a file that
+/// declares `["Polygon","Point"]`, in that order and in any case, under the variant's unchanged
+/// `Display` prefix.
 ///
 /// RECORDED MUTATION: in `geoarrow::encoding_for_declared_types`, give a set that mixes kinds
 /// `MultiPolygon` instead of refusing it (the final `else` returns `Ok(MultiPolygon)`). The mixed
@@ -414,29 +414,22 @@ fn a_declared_point_set_selects_the_point_encoding_and_other_sets_are_refused() 
 /// Observed over `d3fe6055` on the uncommitted tree of the engine commit:
 /// `a_set_that_mixes_kinds_is_refused_with_the_rulings_placeholder_detail` FAILED with the mutation
 /// applied, at `expected a refusal at open, the file was admitted`, then reverted.
+///
+/// Renamed by G-VI; the record above names the test as it then stood.
 #[test]
-fn a_set_that_mixes_kinds_is_refused_with_the_rulings_placeholder_detail() {
-    // The ruling's draft (question round 62, item 2), byte-copied by script from the directive.
-    const RULED: &str = "geometry_types [<declared list>] mix polygonal and point types; this engine reads one kind per geometry column";
-    let expect = |list: &str| {
-        format!(
-            "[P6 placeholder] {}",
-            RULED.replace("[<declared list>]", list)
-        )
-    };
+fn a_polygon_and_point_set_is_refused_in_the_humans_words() {
+    const S1: &str = "This geometry column declares both Polygon and Point. This version cannot read polygons and points from the same column.";
 
-    let detail = refusal(open("a-p2", json(r#"["Point","Polygon"]"#), p1()));
-    assert_eq!(detail, expect(r#"["Point", "Polygon"]"#));
-    // The list is rendered in declared order and case as written, however many members.
-    let detail = refusal(open(
-        "a-p2-b",
-        json(r#"["MULTIPOLYGON","point","Polygon"]"#),
-        p1(),
-    ));
-    assert_eq!(detail, expect(r#"["MULTIPOLYGON", "point", "Polygon"]"#));
-    // The variant's `Display` prefix is unchanged.
-    let e = EngineError::GeoMetadata(detail.clone());
-    assert_eq!(format!("{e}"), format!("geo metadata: {detail}"));
+    for set in [r#"["Polygon","Point"]"#, r#"["POLYGON","point"]"#] {
+        let detail = refusal(open("a-p2", json(set), p1()));
+        assert_eq!(detail, S1, "{set}");
+    }
+    // The open's own error displays the variant's prefix and then the detail.
+    let e = match open("a-p2-e", json(r#"["Polygon","Point"]"#), p1()) {
+        Err(e) => e,
+        Ok(_) => panic!("expected a refusal at open, the file was admitted"),
+    };
+    assert_eq!(format!("{e}"), format!("geo metadata: {S1}"));
 }
 
 /// A-L1. L-1 to L-6: the encoding each declared set selects, or the refusal. `["LineString"]` and
@@ -542,11 +535,9 @@ fn a_declared_line_set_selects_the_line_encoding_and_other_sets_are_refused() {
     );
 }
 
-/// A-L2 (OPEN-2, ruled (A)). L-3's detail is the ruling's placeholder draft, `[P6 placeholder]`-
-/// marked, with its span naming the kinds replaced by the kinds present, in the order polygonal,
-/// point, line (not the declared order), joined as the readable set is joined, and with the declared
-/// list rendered as `{:?}` renders it. A polygonal-and-point set is byte-equal to A-P2's
-/// expectation.
+/// A-L2. L-3's detail is the human's wording at their sitting (block (vi), T6(b)) for a file that
+/// declares `["Polygon","LineString"]`, in that order and in any case, under the variant's unchanged
+/// `Display` prefix.
 ///
 /// RECORDED MUTATION: in `geoarrow::mixed_kinds_detail`, substitute the draft's own kinds span
 /// unconditionally (replace the span with `MIXED_KINDS_SPAN`, which is the draft's `polygonal and
@@ -559,63 +550,65 @@ fn a_declared_line_set_selects_the_line_encoding_and_other_sets_are_refused() {
 /// and point`, right `polygonal and line`);
 /// `a_set_that_mixes_kinds_is_refused_with_the_rulings_placeholder_detail` (A-P2) passed under the
 /// same mutation, then reverted.
+///
+/// Renamed by G-VI; the record above names the test as it then stood.
 #[test]
-fn a_set_that_mixes_kinds_names_the_kinds_present_in_the_ruled_order() {
-    // The ruling's draft (question round 62, item 2), byte-copied by script from the directive.
-    // The span `polygonal and point` is the one question round 63's OPEN-2 ruling replaces.
-    const RULED: &str = "geometry_types [<declared list>] mix polygonal and point types; this engine reads one kind per geometry column";
-    let expect = |list: &str, kinds: &str| {
-        format!(
-            "[P6 placeholder] {}",
-            RULED
-                .replace("polygonal and point", kinds)
-                .replace("[<declared list>]", list)
-        )
-    };
+fn a_polygon_and_linestring_set_is_refused_in_the_humans_words() {
+    const S2: &str = "This geometry column declares both Polygon and LineString. This version cannot read polygons and lines from the same column.";
 
-    for (set, list, kinds) in [
+    for set in [r#"["Polygon","LineString"]"#, r#"["polygon","LINESTRING"]"#] {
+        let detail = refusal(open("a-l2", json(set), l1()));
+        assert_eq!(detail, S2, "{set}");
+    }
+    // The open's own error displays the variant's prefix and then the detail.
+    let e = match open("a-l2-e", json(r#"["Polygon","LineString"]"#), l1()) {
+        Err(e) => e,
+        Ok(_) => panic!("expected a refusal at open, the file was admitted"),
+    };
+    assert_eq!(format!("{e}"), format!("geo metadata: {S2}"));
+}
+
+/// Every other set that mixes kinds. The wording is the advisor's pattern (ADV-2026-12-18-52
+/// item 2), not the human's: the declared names as the readable set spells them, each once, in the
+/// order the file first declares them, and the kinds present as polygons, points and lines, in that
+/// order. Each detail is asserted whole.
+#[test]
+fn every_other_set_that_mixes_kinds_follows_the_advisors_pattern() {
+    for (set, expected) in [
         (
-            r#"["Polygon","LineString"]"#,
-            r#"["Polygon", "LineString"]"#,
-            "polygonal and line",
+            r#"["Point","Polygon"]"#,
+            "This geometry column declares both Point and Polygon. This version cannot read polygons and points from the same column.",
+        ),
+        (
+            r#"["LineString","Polygon"]"#,
+            "This geometry column declares both LineString and Polygon. This version cannot read polygons and lines from the same column.",
         ),
         (
             r#"["Point","LineString"]"#,
-            r#"["Point", "LineString"]"#,
-            "point and line",
-        ),
-        (
-            r#"["MultiPolygon","Point","LineString"]"#,
-            r#"["MultiPolygon", "Point", "LineString"]"#,
-            "polygonal, point and line",
-        ),
-        // The kinds come in the ruled order whatever the declared order.
-        (
-            r#"["MultiLineString","point","Polygon"]"#,
-            r#"["MultiLineString", "point", "Polygon"]"#,
-            "polygonal, point and line",
+            "This geometry column declares both Point and LineString. This version cannot read points and lines from the same column.",
         ),
         (
             r#"["MultiLineString","Polygon"]"#,
-            r#"["MultiLineString", "Polygon"]"#,
-            "polygonal and line",
+            "This geometry column declares both MultiLineString and Polygon. This version cannot read polygons and lines from the same column.",
+        ),
+        (
+            r#"["MultiPolygon","Point","LineString"]"#,
+            "This geometry column declares MultiPolygon, Point and LineString. This version cannot read polygons, points and lines from the same column.",
+        ),
+        (
+            r#"["MultiLineString","point","Polygon"]"#,
+            "This geometry column declares MultiLineString, Point and Polygon. This version cannot read polygons, points and lines from the same column.",
         ),
     ] {
-        let detail = refusal(open("a-l2", json(set), l1()));
-        assert_eq!(detail, expect(list, kinds), "{set}");
+        let detail = refusal(open("a-l2-other", json(set), polygon_rows()));
+        assert_eq!(detail, expected, "{set}");
     }
 
-    // A polygonal-and-point set reads exactly as A-P2's expectation has it, byte for byte.
-    let detail = refusal(open("a-l2-pp", json(r#"["Point","Polygon"]"#), p1()));
-    assert_eq!(
-        detail,
-        format!(
-            "[P6 placeholder] {}",
-            RULED.replace("[<declared list>]", r#"["Point", "Polygon"]"#)
-        )
-    );
-
-    // The variant's `Display` prefix is unchanged.
-    let e = EngineError::GeoMetadata(detail.clone());
-    assert_eq!(format!("{e}"), format!("geo metadata: {detail}"));
+    // Each name counts once: a repeated name, in any case, is not a third name.
+    let detail = refusal(open(
+        "a-l2-once",
+        json(r#"["Polygon","polygon","Point"]"#),
+        polygon_rows(),
+    ));
+    assert_eq!(detail, "This geometry column declares both Polygon and Point. This version cannot read polygons and points from the same column.");
 }
