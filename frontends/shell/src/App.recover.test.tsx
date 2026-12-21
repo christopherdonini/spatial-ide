@@ -639,7 +639,7 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
   });
 
   // RECORDED MUTATION M2 (delete `if (openInFlight) return;` and the `openInFlight` term of Recover's `disabled` in `RecoveryOffer`), M3 (delete `AdmissionPanel`'s report effect) and M5 (`AdmissionPanel`'s report effect returns while `state.kind === "refused"`).
-  // OBSERVED AT b76c4a0edd94f9b8edfe19245f2b756e86055f63: this test FAILED at its first disabled assertion under M2 and M3, and at "Recover can be clicked again after the other open is refused" under M5 (w-23-m2.log, w-24-m3.log and w-26-m5.log). Reverted after observing.
+  // RECORDED MUTATION M2, M3 and M5, OBSERVED AT b76c4a0edd94f9b8edfe19245f2b756e86055f63: this test FAILED at its first disabled assertion under M2 and M3, and at "Recover can be clicked again after the other open is refused" under M5 (w-23-m2.log, w-24-m3.log and w-26-m5.log). Reverted after observing.
   it("N-1's fix: when the other open is refused, the project's Recover can be clicked again", async () => {
     setResidencyArm("candidate");
     mocks.reopenReply = reopenedWith(null);
