@@ -532,3 +532,8 @@ verify:mutation FAIL — 2 of 4 new test(s) have no recorded mutation naming the
    - Then the mutation check, the cite check, the test-claims check and the format check ran once each. Any exit other than 0 would have stopped the worker.
    - Done at 6b1d7342eae659adf74c8411cab99374ed422e2a and published with ccd65386 (`state/consults/gates/2026-12-21-g-vi-the-humans-wordings-from-block-vi-build-worker-report-3.md`). These are the worker's account. The reviewer resolves them in its narrow read, which covers both commits of the second round and checks, from the first round's logs, that each mutation named above a test was red against it (ADV-2026-12-21-23 item 5).
    - ADV-2026-12-21-23 item 6 places one proposed tooling node on the plan, after the tag.
+
+### Amendment 3 — two test names the form renamed (class 1, a reference and its hash only)
+
+1. governance/forms/engine/STRINGS-G-VI-THE-HUMANS-WORDINGS-FROM-BLOCK-VI-FULL-PREREGISTRATION.md:297 @ 07ee2209b743e50c5b6fbd18aab50b97de9b75c8 sha256:51215da688fc5f814051708596987b4f611114f22159c095cf7030077731523f is superseded: the test it names was renamed by this form's own list, at its item 1, to `a_polygon_and_point_set_is_refused_in_the_humans_words`, in engine/tests/geometry_admission.rs.
+2. governance/forms/engine/STRINGS-G-VI-THE-HUMANS-WORDINGS-FROM-BLOCK-VI-FULL-PREREGISTRATION.md:301 @ 07ee2209b743e50c5b6fbd18aab50b97de9b75c8 sha256:a30dc330974e4e9b82379c1e459f28c647e704cfd9e020d86aad53cce4c5fb3a is superseded: the test it names was renamed by this form's own list, at its item 2, to `a_polygon_and_linestring_set_is_refused_in_the_humans_words`, in engine/tests/geometry_admission.rs.
