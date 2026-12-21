@@ -130,3 +130,10 @@ Neither proposal is placed in the plan.
 2. What it prints. D1 has 31 steps: 1 open, 14 seam calls and 16 drags. The origin is first set at the open and changes at one step, the seam call of step 2. No drag's `view-state` lines show an origin change, and neither do those of the other 13 seam calls. D1's reading holds an R-span for steps 1 and 2 and for no other step, and no step shows an origin change without an R-span.
 3. What that means for section 4's O3 line. By the form's terms, a step whose `view-state` lines show no origin change has no R-span. D1 re-centred once, at step 2, and each of its seven long gaps lies at step 11 or later. The seven kills say that no re-centring was near those gaps. They do not say what a re-centring drag does under run D: this run held none.
 4. A lead, not resolved here. A comment in `frontends/shell/e2e/pan-anchor.mjs` at the head the runs measured calls one of its cases "a zoomed-out pan that crosses the recenter threshold mid-drag". Why no drag of D1 changed the origin is not read here. It goes with §10's fourth proposal.
+
+## Addendum 3, a correction to Addendum 2
+
+*Appended under ADV-2026-12-21-05, after the reviewer's narrow read of Addendum 2 (`state/consults/gates/2026-12-21-recentre-stall-three-observations-addendum-2-narrow-read-reviewer.md`). Nothing above is changed. The quoted sentence of item 1 and the two sentences of item 2 are the reviewer's words.*
+
+1. Addendum 2, item 3: its second sentence is withdrawn. Read in its place: "D1 re-centred once, at step 2, and each of its seven long gaps begins at step 10 or later; the first begins in step 10's interval, a seam call that shows no origin change." The other sentences of item 3 stand.
+2. The record's section 5 lists gap 1's "Nearest marks, before" as "11 drag start". That mark (n 561) arrived after the gap had begun in page time.
