@@ -543,13 +543,10 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(texts(".filter-active"), "and no Applied line stands").toEqual([]);
   });
 
-  // RECORDED EXPECTED FAILURE (the N-1 form's F1 to F4): the offer applies an `applied` reply whatever open is admitted by then, and `handleRecovered`'s null arm reads `admittedDatasetRef`,
-  // so a project's Recover reply that lands after a second open is admitted applies its filter and style to that open and issues a query under the record's filter.
-  // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1, run without the mark: FAILED, AssertionError: the second open's filter is untouched by the late reply: expected [ 'Applied: zone = \'a\'' ] to deeply equal [ 'Applied: zone = \'q\'' ]
-  // The fix piece removes the mark.
-  // RECORDED MUTATION: delete `onRecovered(null, outcome.recovery, entry.file);` from `RecoveryOffer`'s `recover`.
-  // OBSERVED AT 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1: the marked test FAILED, Error: Expect test to fail. Reverted after observing.
-  it("N-1: a Recover reply for a project's record that lands after a second open is admitted leaves that open's filter and style as they were and issues no query under the record's filter", { fails: true }, async () => {
+  // History: red when run without a mark at 5c01a53a854f8ef67ce5b4e2501a333d5f6961e1 by the seam piece, at "the second open's filter is untouched by the late reply"; the fix removes the expected-failure mark.
+  // RECORDED MUTATION M1: delete the guard `if (next === null && askedFor !== admittedDatasetRef.current) return;` from `handleRecovered`.
+  // OBSERVED AT d5ecda40f7e7cd4e08ef6d055a10be62a61f13bb (the product commit, this test's text in the working tree): this test FAILED, AssertionError: the second open's filter is untouched by the late reply: expected [ 'Applied: zone = \'a\'' ] to deeply equal [ 'Applied: zone = \'q\'' ]. Reverted after observing.
+  it("N-1: a Recover reply for a project's record that lands after a second open is admitted leaves that open's filter and style as they were and issues no query under the record's filter", async () => {
     setResidencyArm("candidate");
     mocks.reopenReply = reopenedWith(null);
     await mount();
@@ -592,5 +589,64 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(texts(".filter-not-applied"), "no recovered filter is shown on the second open").toEqual([]);
     expect(mocks.styles.at(-1), "the second open's style is untouched by the late reply").toEqual(styleBefore);
     expect(mocks.requests.slice(requestsBefore), "no query is issued for the second open under the first project's filter").not.toContainEqual(filterOf("zone = 'a'"));
+  });
+
+  /** The second project, Q, whose saved filter is `zone = 'q'`, on the dataset after the first project's. */
+  const reopenedQ = reopenedWith(filterOf("zone = 'q'"), "ds_00000000000000000000000000000003");
+  const recoverButtons = (): HTMLButtonElement[] => [...container.querySelectorAll<HTMLButtonElement>(".recovery-recover")];
+
+  it("N-1's fix: while another open is in flight, a project's offer cannot start Recover, and the record is not asked for", async () => {
+    setResidencyArm("candidate");
+    mocks.reopenReply = reopenedWith(null);
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    let release!: (reply: import("./skp/types").OpenProjectResponse) => void;
+    mocks.reopenReply = () => new Promise<import("./skp/types").OpenProjectResponse>((resolve) => { release = resolve; });
+    await click(".admission-open-project");
+    expect(recoverButtons().map((button) => button.disabled), "Recover cannot be clicked while another open is in flight").toEqual([true]);
+    await click(".recovery-recover");
+    expect(mocks.recovers, "no record is asked for while the other open is in flight").toEqual([]);
+    await act(async () => release(await reopenedQ()));
+    await settle();
+    expect(container.querySelector(".recovery-recover"), "the first project's offer is gone").toBeNull();
+    expect(texts(".filter-active"), "the second open shows its own filter").toEqual(["Applied: zone = 'q'"]);
+    expect(mocks.recovers, "the record is still not asked for").toEqual([]);
+  });
+
+  it("N-1's fix: while the start offer's Recover is opening, a project's offer cannot start Recover", async () => {
+    setResidencyArm("candidate");
+    mocks.reopenReply = reopenedWith(null);
+    mocks.lists.push(async () => ({ records: [recordOf(UNSAVED)], more: false }));
+    await mount();
+    let release!: (reply: RecoverSessionResponse) => void;
+    mocks.recoverReply = () => new Promise<RecoverSessionResponse>((resolve) => { release = resolve; });
+    await click(".recovery-recover");
+    expect(mocks.recovers, "the start offer's Recover is held in flight").toEqual([{ record: UNSAVED, dataset: null }]);
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    expect(recoverButtons().length, "the start offer's entry and the project's offer both show Recover").toBe(2);
+    expect(recoverButtons()[1]!.disabled, "the project's Recover cannot be clicked while the start offer's open is in flight").toBe(true);
+    await act(async () => recoverButtons()[1]!.click());
+    await settle();
+    await act(async () => release(await recovered(none)()));
+    await settle();
+    expect(mocks.recovers, "only the start record was asked for").toEqual([{ record: UNSAVED, dataset: null }]);
+  });
+
+  it("N-1's fix: when the other open is refused, the project's Recover can be clicked again", async () => {
+    setResidencyArm("candidate");
+    mocks.reopenReply = reopenedWith(null);
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    let refuse!: (error: Error) => void;
+    mocks.reopenReply = () => new Promise<import("./skp/types").OpenProjectResponse>((_resolve, reject) => { refuse = reject; });
+    await click(".admission-open-project");
+    expect(recoverButtons().map((button) => button.disabled), "Recover cannot be clicked while another open is in flight").toEqual([true]);
+    await act(async () => refuse(new SkpCallError({ code: "skp.open_project_panicked", message: "the open failed", fields: {} })));
+    await settle();
+    expect(container.querySelector(".working-canvas-stub")?.getAttribute("data-dataset"), "the first project is still on the map").toBe("ds_00000000000000000000000000000002");
+    expect(recoverButtons().map((button) => button.disabled), "Recover can be clicked again after the other open is refused").toEqual([false]);
   });
 });
