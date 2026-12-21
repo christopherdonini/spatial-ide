@@ -552,6 +552,7 @@ fn a_declared_line_set_selects_the_line_encoding_and_other_sets_are_refused() {
 /// same mutation, then reverted.
 ///
 /// Renamed by G-VI; the record above names the test as it then stood.
+/// The mutation it records was on `MIXED_KINDS_SPAN`, which G-VI removed; this test no longer holds a polygonal-and-point set.
 #[test]
 fn a_polygon_and_linestring_set_is_refused_in_the_humans_words() {
     const S2: &str = "This geometry column declares both Polygon and LineString. This version cannot read polygons and lines from the same column.";
