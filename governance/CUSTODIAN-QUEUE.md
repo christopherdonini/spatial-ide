@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d680b97191b46a6706e1ab39c12bf5af2a64587850eb7b9f44600184d8e2022a`) at `2026-12-20T23:51:23.605Z`.
+Generated from `PLAN.yaml` (sha256 `e8b9f7ebe56c5cc87a601a34815c0c6ce0391c569406164ff6017238e5f364c3`) at `2026-12-21T00:08:36.356Z`.
 
 ## 1. Next
 
@@ -43,7 +43,6 @@ Generated from `PLAN.yaml` (sha256 `d680b97191b46a6706e1ab39c12bf5af2a64587850eb
 ## 5. In progress
 
 - **clippy-deny-warnings-workspace** — The workspace clippy diagnostics fixed, so cargo clippy over every target with -D warnings exits 0 (the cloud Linux run lists 48 distinct) — evidence: branch `cut/clippy-deny-warnings-workspace-12c`
-- **item-90-area-comparisons-a-row-whose-stored-box-holds-nan** — S2 fault (ADV-2026-12-19-20 item 2): item 90's area comparisons, a row whose stored box holds NaN left out at the scan; one bounded architect reading, then a piece of its own; a change to what an export sends goes to the human before it merges (ADV-2026-12-19-16 item 6) — evidence: branch `cut/item-90-area-comparisons-a-row-whose-stored-box-holds-nan`
 - **b2-piece-1c-save-and-reopen** — B2 piece 1c -- Save project (linked) and reopen: the project's identity, the project file, the changed-file notice and the saved-here mark (step 3, the recovery offer after a crash, split to b2-piece-1c-step-3-recovery-offer on 2026-11-16) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **record-step-style-match-widening** — record_step admits a style.set match value on fillColor, with the step's dependencies naming the match column and its type (milestone 4's OPEN-4 (A′)), carried in piece 1c's step 1 by class 9 (the 1c form's Amendment 7) — evidence: branch `cut/b2-piece-1c-save-and-reopen`
 - **recovery-candidate-check-reads-this-runs-record-as-locked** — The candidate check, in a start's dedupe and in Recover's twin check, does not look at this run's names, and reads a project's record that this run holds as locked: which sequences of ordinary use reach it, what Recover should answer, and where it is corrected (ADV-2026-12-01-11 item 8) — evidence: branch `cut/b2-piece-1c-step-3-recovery-offer`

@@ -469,3 +469,7 @@ Made after the piece's results and both build gates were seen (class 1), and bef
 
 1. What it records. §6 has the harness built on both builds as "the same file byte for byte", and Amendment 7 item 2 gives the second turn's reason as figures "of the harness the branch holds, byte for byte". Both hold for the bytes R6 ran, which commit fafe33bc5cdc234b05f156f4b24d93457fc515e7 holds (sha256 0ece806215cf82aa93420f61e686e2b328d1d696b5b30f5b528145929e2e4446). From the corrections on, the branch's harness differs from those bytes by its licence header: the three lines its sibling kernel/tests/nan_box_area_rows_skp.rs begins with, two comment lines and an empty one, which the reviewer's build gate found missing (its Doc-5).
 2. Why no third turn is run. The header changes no line that is compiled, and kernel/RESULTS.md names the harness that ran by that commit and that sha256, so the entry says of which bytes its figures are.
+
+### Amendment 9 — U5 renamed by Amendment 3 item 3 (class 1, a reference and its hash only)
+
+1. governance/forms/engine/NAN-IN-A-STORED-BOX-LEFT-OUT-OF-AN-AREA-FULL-PREREGISTRATION.md:362 @ ea0b0aab35a632305aa4c32ae52c150d3fdb3dcc sha256:2a97f8b2205301e0c6892322e74b8544af3c935689ff46b7691775625a43b80c is superseded: the test it names was renamed by Amendment 3 item 3 to `an_area_setting_that_fails_returns_its_phase_word_and_owes_no_undo`, in engine/src/stream.rs.
