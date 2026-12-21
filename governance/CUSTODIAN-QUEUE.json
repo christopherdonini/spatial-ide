@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21T04:27:42.773Z",
-  "plan_hash": "8c83554c8297fc80080215a17a4cde8af9fa03b5d53307f8718ed9d28f11c0c7",
+  "generated_at": "2026-12-21T05:20:05.337Z",
+  "plan_hash": "a996c7995875fc71cd91418330a0ed5a2c71e18197365390aa67dd45e32fbcb8",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -3259,7 +3259,7 @@
     },
     {
       "id": "n1-lead-a-reopened-projects-record-continued-after-a-recover",
-      "title": "A lead outside N-1, not graded: after a Recover applied, the project closed and reopened in the run, its reopen continues the held record (ADV-2026-12-21-09 item 6)",
+      "title": "A lead outside N-1, S3 (ADV-2026-12-21-11): after a Recover applied, the project closed and reopened in the run, its reopen continues the held record (ADV-2026-12-21-09 item 6)",
       "lane": "shell",
       "phase": "prototype",
       "status": "proposed",
@@ -3274,7 +3274,7 @@
         "opened": "2026-12-21",
         "done": null
       },
-      "summary": "PROPOSED 2026-12-21, ledger 1221j, by ADV-2026-12-21-09 item 6 (state/directives/2026-12-21-advisor-ruling-adv-2026-12-21-09-n1-fix-choice-3-the-guard-and-prevention-at-the-page-item-89-for-the-residual.md): not graded. The architect's three lines, from its draft's open point 8 (state/drafts/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-form-architect-draft.md), as its summary: after a Recover that was applied, P closed and P reopened in the same run, `reopened` binds the new open to the held record while `handleReopened` shows the project file's state; later steps continue that record; after a crash, recovering it brings back the earlier recovered value for any key the user did not change again, which is not what they last saw.. One evidence-reader reads it now, reading only; its report goes to the advisor, who grades it then."
+      "summary": "GRADED S3 2026-12-21, ledger 1221m, by ADV-2026-12-21-11 (state/directives/2026-12-21-advisor-ruling-adv-2026-12-21-11-the-lead-beside-n-1-graded-s3-on-the-evidence-readers-report-and-kept-proposed.md), on the evidence-reader's report (state/consults/2026-12-21-n1-lead-a-reopened-projects-record-continued-after-a-recover-evidence-reader.md), until a run or a fuller reading says otherwise. It stays proposed. It is not part of N-1's fix and does not hold it. When it is placed, its first step resolves the report's three open points by reading, and its test is the kernel test the report describes. Nothing is built or run for it now. PROPOSED 2026-12-21, ledger 1221j, by ADV-2026-12-21-09 item 6 (state/directives/2026-12-21-advisor-ruling-adv-2026-12-21-09-n1-fix-choice-3-the-guard-and-prevention-at-the-page-item-89-for-the-residual.md): not graded at 1221j. The architect's three lines, from its draft's open point 8 (state/drafts/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-form-architect-draft.md), as its summary: after a Recover that was applied, P closed and P reopened in the same run, `reopened` binds the new open to the held record while `handleReopened` shows the project file's state; later steps continue that record; after a crash, recovering it brings back the earlier recovered value for any key the user did not change again, which is not what they last saw.. One evidence-reader reads it now, reading only; its report goes to the advisor, who grades it then."
     },
     {
       "id": "known-limitations-n1-recover-clicked-while-another-file-opens-on-main",
