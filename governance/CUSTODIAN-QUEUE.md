@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `426231a2efba111d7f385f973881a63913b14398f97f8245cb3bd2bec4c9e7f7`) at `2026-12-21T06:11:49.460Z`.
+Generated from `PLAN.yaml` (sha256 `e642a9de4bfc6421125647a139888a167fae94aba01395ef7c657dfab7f7e392`) at `2026-12-21T06:35:02.646Z`.
 
 ## 1. Next
 
@@ -192,7 +192,7 @@ Generated from `PLAN.yaml` (sha256 `426231a2efba111d7f385f973881a63913b14398f97f
 - **published-bundle-page-opened-from-the-file-system** — Lead, S3, after the tag: a published bundle's page opened from the file system in the browser the walkthrough uses, and what shows (ADV-2026-12-16-29 items 6 and 7) (phase `prototype`) — never queued until placed
 - **n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for** — N-1: the fix: a Recover reply applies only to the project it was asked for (ADV-2026-12-17-07 item 2; S2) (phase `prototype`) — never queued until placed
 - **n1-lead-a-reopened-projects-record-continued-after-a-recover** — A lead outside N-1, S3 (ADV-2026-12-21-11): after a Recover applied, the project closed and reopened in the run, its reopen continues the held record (ADV-2026-12-21-09 item 6) (phase `prototype`) — never queued until placed
-- **known-limitations-n1-recover-clicked-while-another-file-opens-on-main** — KNOWN-LIMITATIONS on main: item 89, Recover clicked while another file is still opening (ADV-2026-12-17-07 item 3) (phase `prototype`) — never queued until placed
+- **known-limitations-n1-recover-clicked-while-another-file-opens-on-main** — KNOWN-LIMITATIONS item 89, what stays after N-1's fix: carried by the fix's pull request in the advisor's words; ADV-2026-12-17-07 item 3's words not landed (ADV-2026-12-21-09 item 4; ADV-2026-12-21-15 item 4) (phase `prototype`) — never queued until placed
 - **refusal-after-an-opened-reply-record-given-back-or-user-told** — after a refusal that follows an `opened` reply: after such a refusal the record is given back, or the user is told (ADV-2026-12-07-18 item 14; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **shared-client-and-trace-plumbing** — The node for the shared client and trace plumbing (ADV-2026-12-05-56 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **admission-suite-stops-its-app-before-removing-its-store** — the admission suite stops the app it launched before it removes that app's store, as `project.mjs` does (ADV-2026-12-10-26 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
