@@ -595,6 +595,8 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
   const reopenedQ = reopenedWith(filterOf("zone = 'q'"), "ds_00000000000000000000000000000003");
   const recoverButtons = (): HTMLButtonElement[] => [...container.querySelectorAll<HTMLButtonElement>(".recovery-recover")];
 
+  // RECORDED MUTATION M2 (delete `if (openInFlight) return;` and the `openInFlight` term of Recover's `disabled` in `RecoveryOffer`) and M3 (delete `AdmissionPanel`'s report effect).
+  // OBSERVED AT b76c4a0edd94f9b8edfe19245f2b756e86055f63: this test FAILED at its first disabled assertion under each (w-23-m2.log and w-24-m3.log). Reverted after observing.
   it("N-1's fix: while another open is in flight, a project's offer cannot start Recover, and the record is not asked for", async () => {
     setResidencyArm("candidate");
     mocks.reopenReply = reopenedWith(null);
@@ -614,6 +616,8 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(mocks.recovers, "the record is still not asked for").toEqual([]);
   });
 
+  // RECORDED MUTATION M2 (delete `if (openInFlight) return;` and the `openInFlight` term of Recover's `disabled` in `RecoveryOffer`), M4 (delete the start offer's report effect in `RecoveryOffer`) and M6 (`App` gives the project's offer the start offer's report).
+  // OBSERVED AT b76c4a0edd94f9b8edfe19245f2b756e86055f63: this test FAILED at its disabled assertion under each (w-23-m2.log, w-25-m4.log and w-27-m6.log). Reverted after observing.
   it("N-1's fix: while the start offer's Recover is opening, a project's offer cannot start Recover", async () => {
     setResidencyArm("candidate");
     mocks.reopenReply = reopenedWith(null);
@@ -634,6 +638,8 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     expect(mocks.recovers, "only the start record was asked for").toEqual([{ record: UNSAVED, dataset: null }]);
   });
 
+  // RECORDED MUTATION M2 (delete `if (openInFlight) return;` and the `openInFlight` term of Recover's `disabled` in `RecoveryOffer`), M3 (delete `AdmissionPanel`'s report effect) and M5 (`AdmissionPanel`'s report effect returns while `state.kind === "refused"`).
+  // OBSERVED AT b76c4a0edd94f9b8edfe19245f2b756e86055f63: this test FAILED at its first disabled assertion under M2 and M3, and at "Recover can be clicked again after the other open is refused" under M5 (w-23-m2.log, w-24-m3.log and w-26-m5.log). Reverted after observing.
   it("N-1's fix: when the other open is refused, the project's Recover can be clicked again", async () => {
     setResidencyArm("candidate");
     mocks.reopenReply = reopenedWith(null);
