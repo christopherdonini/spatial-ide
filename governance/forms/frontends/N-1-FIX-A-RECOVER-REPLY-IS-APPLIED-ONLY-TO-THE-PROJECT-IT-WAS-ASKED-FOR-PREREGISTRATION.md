@@ -227,3 +227,25 @@
 **§10 Amendments**
 
 *Opens empty; append-only.*
+
+### Amendment 1
+
+Made after the piece's results were seen: the build had run R0 to R3, the e2e runs and M1 to M6 when it stopped at §5's checks. A deviation recorded with its reason, on the advisor's ruling ADV-2026-12-21-18; none of it is the human's words. The build worker's report is filed at state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-worker-report.md.
+
+1. The deviation. §5 predicts that `verify-mutation.mjs --base <base> --head HEAD` exits 0. At the build's head f716a6f03146b74e22df3fb589b415f646420acd it exited 1. It marked T1 ok and T2, T3 and T4 MISS, and its last line was, verbatim:
+   ```text
+   verify:mutation FAIL — 3 of 4 new test(s) have no recorded mutation naming them.
+   ```
+   The cause is this form's: §4 orders the recorded-mutation comment on T1 only, while the check needs one naming each new test, and T2, T3 and T4 are new.
+
+2. The order. A recorded-mutation comment stands above each of T2, T3 and T4 in frontends/shell/src/App.recover.test.tsx, naming the mutations of §4 already observed red against that test:
+   - T2: M2 and M3;
+   - T3: M2, M4 and M6;
+   - T4: M2, M3 and M5.
+   Each comment names where its mutations were observed, the test commit b76c4a0edd94f9b8edfe19245f2b756e86055f63, and the worker's log of each run in its run folder: w-23-m2.log for M2, w-24-m3.log for M3, w-25-m4.log for M4, w-26-m5.log for M5 and w-27-m6.log for M6. The three comments are added in one commit with nothing else. No assertion and no product line changes.
+
+3. The second deviation. §4 puts T1's observation of M1 at `<base>`, where the guard that M1 deletes does not exist. T1's comment stands as the worker wrote it: it says that M1 was observed at the product commit d5ecda40f7e7cd4e08ef6d055a10be62a61f13bb, with T1's text in the working tree. M1 was red against T1 again at b76c4a0e (w-22-m1.log).
+
+4. After that commit, the mutation check, verify-cites and verify-test-claims run again from the repository's root, and the two test files run once more; each is predicted to exit 0. A second exit other than 0 from any of them stops the build and goes to the advisor. A run of the mutation check is still no observation of a mutation, as §4 says.
+
+5. Both build gates read this amendment with the form and resolve each of its clauses. The reviewer checks, from the worker's logs at b76c4a0e, that each mutation named above a test was red against that test (ADV-2026-12-21-18 item 5).
