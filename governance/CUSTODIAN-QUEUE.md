@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `c1b698524f7632257cb4dc3e5dee95674ca56ec55488465fca361e9be937e482`) at `2026-12-21T03:47:09.605Z`.
+Generated from `PLAN.yaml` (sha256 `8c83554c8297fc80080215a17a4cde8af9fa03b5d53307f8718ed9d28f11c0c7`) at `2026-12-21T04:27:42.773Z`.
 
 ## 1. Next
 
@@ -191,6 +191,7 @@ Generated from `PLAN.yaml` (sha256 `c1b698524f7632257cb4dc3e5dee95674ca56ec55488
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **published-bundle-page-opened-from-the-file-system** — Lead, S3, after the tag: a published bundle's page opened from the file system in the browser the walkthrough uses, and what shows (ADV-2026-12-16-29 items 6 and 7) (phase `prototype`) — never queued until placed
 - **n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for** — N-1: the fix: a Recover reply applies only to the project it was asked for (ADV-2026-12-17-07 item 2; S2) (phase `prototype`) — never queued until placed
+- **n1-lead-a-reopened-projects-record-continued-after-a-recover** — A lead outside N-1, not graded: after a Recover applied, the project closed and reopened in the run, its reopen continues the held record (ADV-2026-12-21-09 item 6) (phase `prototype`) — never queued until placed
 - **known-limitations-n1-recover-clicked-while-another-file-opens-on-main** — KNOWN-LIMITATIONS on main: item 89, Recover clicked while another file is still opening (ADV-2026-12-17-07 item 3) (phase `prototype`) — never queued until placed
 - **refusal-after-an-opened-reply-record-given-back-or-user-told** — after a refusal that follows an `opened` reply: after such a refusal the record is given back, or the user is told (ADV-2026-12-07-18 item 14; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **shared-client-and-trace-plumbing** — The node for the shared client and trace plumbing (ADV-2026-12-05-56 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
