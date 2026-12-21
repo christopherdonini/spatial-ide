@@ -499,3 +499,12 @@ Both build gates read this section.
 
 ## §11 Amendments
 (Opens empty.)
+
+### Amendment 1
+
+Made after both build gates were read, on the advisor's ruling ADV-2026-12-21-22 (`state/directives/2026-12-21-advisor-ruling-adv-2026-12-21-22-g-vi-the-forms-path-in-fences-a-and-b-corrected-fences-a2-and-b2-replace-them.md`); none of it is the human's words. The two gates' reports are filed at `state/consults/gates/2026-12-21-g-vi-the-humans-wordings-from-block-vi-build-gate-architect.md` and `state/consults/gates/2026-12-21-g-vi-the-humans-wordings-from-block-vi-build-gate-reviewer.md`.
+
+1. The finding. Fences A and B of ADV-2026-12-21-08, whose bytes §2.5 and §4.4 (g) bind, name this form by a path at which no file exists. Both build gates found it: the architect as F-A, the reviewer as D-1.
+2. The fences. From this amendment, the walkthrough's dated note follows fence A2 of ADV-2026-12-21-22 in place of fence A, and the comment under KNOWN-LIMITATIONS item 31 follows fence B2 in place of fence B. Each differs from the fence it replaces only in that path, which is now this form's own. Wherever this form compares those two texts with fence A or fence B, it compares them with fence A2 or fence B2.
+3. The commit. The same build worker replaces the path in both texts in one commit, by script from that ruling. It then runs the byte check again for those two texts against fences A2 and B2. A DIFFER stops the work and goes to the advisor, and the check is not edited. The reviewer gives that commit a narrow read and makes its own comparison.
+4. The same commit adds one doc line to `a_polygon_and_linestring_set_is_refused_in_the_humans_words`, beyond the sentence §4.2 adds to its kept record. The words are the architect's, from finding F-B of its build gate report. They are applied with no further gate and listed in the pull request's body (ADV-2026-12-21-22 item 5).
