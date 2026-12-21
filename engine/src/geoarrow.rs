@@ -113,9 +113,9 @@ impl GeometryKind {
     /// The kind as the mixed-kinds detail names it. Fixed text, not derived from a type name.
     fn label(self) -> &'static str {
         match self {
-            Self::Polygonal => "polygonal",
-            Self::Point => "point",
-            Self::Line => "line",
+            Self::Polygonal => "polygons",
+            Self::Point => "points",
+            Self::Line => "lines",
         }
     }
 }
@@ -132,15 +132,6 @@ pub(crate) fn kind_of(name: &str) -> Option<GeometryKind> {
     })
 }
 
-/// **[P6 placeholder]** The refusal of a set that mixes readable kinds, as the ruling drafted it
-/// (question round 62, item 2; byte-copied from the ruling's draft by script). The bracketed
-/// `<declared list>` is replaced by the declared list, rendered as `{:?}` renders it.
-const MIXED_KINDS_DRAFT: &str = "geometry_types [<declared list>] mix polygonal and point types; this engine reads one kind per geometry column";
-
-/// The span of [`MIXED_KINDS_DRAFT`] that names the kinds. It is replaced, at run time, by the kinds
-/// present in the declared set (question round 63, OPEN-2); the draft's own bytes are not edited.
-const MIXED_KINDS_SPAN: &str = "polygonal and point";
-
 /// Items as prose: `A and B`, or `A, B and C`.
 fn join_phrase(items: &[&str]) -> String {
     match items.split_last() {
@@ -155,22 +146,39 @@ fn readable_set_phrase() -> String {
     join_phrase(&READABLE_GEOMETRY_TYPES)
 }
 
-/// **[P6 placeholder]** The refusal of a declared set that mixes readable kinds: the ruling's draft
-/// with its span naming the kinds replaced by the kinds present, in the order polygonal, point,
-/// line, joined as the readable set is joined. A polygonal-and-point set therefore reads exactly as
-/// the draft does. States engine facts only.
+/// The refusal of a declared set that mixes readable kinds (ADR-034 Decision 7), stating engine
+/// facts only. For a file that declares ["Polygon","Point"] or ["Polygon","LineString"], in that
+/// order, this is the human's own wording at their sitting (block (vi), P7(b) and T6(b)); for every
+/// other set that mixes kinds it follows the same pattern in the advisor's words, not the human's
+/// (ADV-2026-12-18-52 item 2): the declared names as the readable set spells them, each once, in
+/// the order the file first declares them, and the kinds present as polygons, points and lines, in
+/// that order. ADR-034 Decision 7's words "and the readable set" describe the refusal of a type
+/// outside that set; this text need not list it (ADV-2026-12-18-52 item 12).
 fn mixed_kinds_detail(types: &[String]) -> String {
+    let mut names: Vec<&str> = Vec::new();
+    for t in types {
+        if let Some(readable) = READABLE_GEOMETRY_TYPES
+            .iter()
+            .find(|r| r.eq_ignore_ascii_case(t))
+        {
+            if !names.contains(readable) {
+                names.push(readable);
+            }
+        }
+    }
     let present: Vec<&str> = GeometryKind::IN_ORDER
         .iter()
         .filter(|k| types.iter().any(|t| kind_of(t) == Some(**k)))
         .map(|k| k.label())
         .collect();
-    format!(
-        "[P6 placeholder] {}",
-        MIXED_KINDS_DRAFT
-            .replace(MIXED_KINDS_SPAN, &join_phrase(&present))
-            .replace("[<declared list>]", &format!("{types:?}"))
-    )
+    let kinds = join_phrase(&present);
+    match names.as_slice() {
+        [a, b] => format!("This geometry column declares both {a} and {b}. This version cannot read {kinds} from the same column."),
+        _ => {
+            let listed = join_phrase(&names);
+            format!("This geometry column declares {listed}. This version cannot read {kinds} from the same column.")
+        }
+    }
 }
 
 /// The encoding a file's declared `geometry_types` selects, or the refusal (ADR-034 Decisions 2
@@ -188,7 +196,7 @@ fn mixed_kinds_detail(types: &[String]) -> String {
 ///   `EngineError::GeoMetadata` with Decision 4's sighted wording, the declared list rendered as
 ///   `{:?}` renders it and the readable set read from [`READABLE_GEOMETRY_TYPES`];
 /// - a set that mixes kinds (polygonal, point, line) is refused as `EngineError::GeoMetadata` with
-///   the ruling's own detail ([`MIXED_KINDS_DRAFT`], its kinds span from [`mixed_kinds_detail`]).
+///   [`mixed_kinds_detail`]'s text.
 pub(crate) fn encoding_for_declared_types(declared: Option<&[String]>) -> Result<GeometryEncoding> {
     let types = match declared {
         None | Some([]) => return Ok(GeometryEncoding::MultiPolygon),

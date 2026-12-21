@@ -98,11 +98,24 @@ export function withinAttributeCeiling(batch: ResidentBatch, heldBytes: number, 
   return { ...batch, attributes: kept ?? "not-held" };
 }
 
+/** `n` as plain digits with a comma every three digits, fixed: never the machine's locale. */
+function withThousandsCommas(n: number): string {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+/**
+ * Both sentences are the human's own wording at their sitting (block (vi), P7(c) and T6(d)). The ceiling is rendered
+ * from `DECKGL_PICK_INDEX_CEILING` with a comma every three digits, fixed, never the machine's locale
+ * (ADV-2026-12-18-52 item 4). Ordinary use does not reach this message: a batch is bounded by the data plane's
+ * `MAX_FRAME_BYTES` (16 MiB), far below this many parts. On the baseline arm (dev only) `ResidentSet.addBatch` refuses
+ * the batch before adding it, so it is not drawn, and the message reaches `onCanvasRefusal`; on the candidate arm
+ * `buildLayers` throws inside `render()` before any layer update, and the message does not reach `onCanvasRefusal`.
+ */
 export class PickCeilingExceeded extends Error {
   constructor(public readonly pickOrdinalCount: number) {
     super(
-      `[P6 placeholder] batch has ${pickOrdinalCount} pick ordinals (polygon parts, line parts or points), above the declared ` +
-        `24-bit picking ceiling of ${DECKGL_PICK_INDEX_CEILING} (ADR-010 rule 6) -- refused, not rendered`
+      `This batch contains ${pickOrdinalCount} points and geometry parts in total.` +
+        ` The map can identify at most ${withThousandsCommas(DECKGL_PICK_INDEX_CEILING)} per batch, so this batch was not drawn.`
     );
     this.name = "PickCeilingExceeded";
   }

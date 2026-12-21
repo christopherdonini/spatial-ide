@@ -33,7 +33,9 @@ describe("declared ceilings (ADR-010 rule 6)", () => {
       expect.unreachable();
     } catch (e) {
       expect(e).toBeInstanceOf(PickCeilingExceeded);
-      expect((e as Error).message).toContain(String(DECKGL_PICK_INDEX_CEILING));
+      expect((e as Error).message).toBe(
+        "This batch contains 16777220 points and geometry parts in total. The map can identify at most 16,777,215 per batch, so this batch was not drawn."
+      );
     }
   });
 

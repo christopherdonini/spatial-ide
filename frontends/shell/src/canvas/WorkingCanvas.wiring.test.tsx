@@ -623,7 +623,9 @@ describe("the producer passes the ceiling's kind (SHELL-MIGRATION-MILESTONE-5-PR
     expect(onCanvasRefusal).toHaveBeenCalledTimes(1);
     expect(onCanvasRefusal.mock.calls[0][0]).toBe("sh_a");
     expect(onCanvasRefusal.mock.calls[0][2]).toBe("pick-ceiling");
-    expect(onCanvasRefusal.mock.calls[0][1], "the message is the class's own").toContain("24-bit picking ceiling");
+    expect(onCanvasRefusal.mock.calls[0][1], "the message is the class's own").toContain(
+      "The map can identify at most 16,777,215 per batch, so this batch was not drawn."
+    );
 
     ceilingArm.next = "vertex";
     push();

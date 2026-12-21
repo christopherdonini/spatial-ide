@@ -316,7 +316,7 @@ fn generate_the_declared_linestring_fixture() {
 
 /// The Polygon-and-Point file for Part P's wording step (P7): LV95, `geometry_types` declares
 /// `["Polygon", "Point"]`, and the open is refused as `engine.geo_metadata` with the mixed-kinds
-/// `[P6 placeholder]` detail (ruled in question round 62, item 2). The rows are P-1's points: the
+/// detail in the human's words (block (vi), P7(b); strings group G-VI). The rows are P-1's points: the
 /// refusal is at the declaration and never reaches a row.
 #[test]
 #[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
@@ -414,8 +414,8 @@ fn generate_the_declared_geometrycollection_fixture() {
 
 /// The Polygon-and-LineString file for Part T's T6 (`engine/GEOMETRY-LINES-PREREGISTRATION.md`
 /// section 3, L-3): LV95, `geometry_types` declares `["Polygon", "LineString"]`, and the open is
-/// refused as `engine.geo_metadata` with the mixed-kinds `[P6 placeholder]` detail, its span naming
-/// the kinds present (polygonal and line; question round 63, OPEN-2). The rows are L-1's lines: the
+/// refused as `engine.geo_metadata` with the mixed-kinds detail in the human's words (block (vi),
+/// T6(b); strings group G-VI), naming the kinds present (polygons and lines). The rows are L-1's lines: the
 /// refusal is at the declaration and never reaches a row.
 #[test]
 #[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
