@@ -112,3 +112,12 @@ Neither proposal is placed in the plan.
 
 - ADV-2026-12-20-20 item 6, recorded here as it asks, item 3's correction having confirmed it: the gate's file does not say that its call must be the whole test of a statement for the release build to drop the guarded code. It is a lead for a later piece on that file's comment.
 - The session log's hash (section 8): a later form that names it says how it is taken under ADV-2026-12-13-28 item 3, or names the log by name only.
+
+## Addendum 1, after the closing read
+
+*Appended after the reviewer's closing read (`state/consults/gates/2026-12-21-recentre-stall-three-observations-closing-narrow-read-reviewer.md`), under ADV-2026-12-21-03. Nothing above is changed. The words of the four items are the reviewer's.*
+
+1. The corrections' difference, e3d44c846c212f4ec7906fb6b2a30ec2f777fc89 to a6a43966d4f0045885d6becd84f488a3a9334d60, as git gives it: 6 files, 67 insertions and 11 deletions (ADV-2026-12-20-22 item 2).
+2. The header's words on the filing script name no script in the tree; read: every figure below is one that the reader's output files in the series' output folder, git, or the filed reports it names give.
+3. Read section 3's sentence on the opens as: the open's R-spans are not O1's; §5's Baseline counts the span after the open's fit `view-state` line as an R-span to keep it out of the baseline, and those R-spans are left out here.
+4. Read section 6's "at the code gates' head" as: at each architect gate's head, e3d44c846c212f4ec7906fb6b2a30ec2f777fc89 and a6a43966d4f0045885d6becd84f488a3a9334d60.
