@@ -590,3 +590,12 @@ Made after S1's tests and mutations were seen and after both code gates were rea
 
 5. **T13** (the reviewer's E1) stands as built and as its mutation M13 aims it: it shows O1's thresholds at their edges. O2's two time thresholds are shown at their edges by T30 and T31, O3's by T32, and the control's "below 1" by T20.
 6. **§7's line plan.** §7's ceilings are its 13 files and its 1,050 lines. The line plan is an estimate by file. A file above its planned figure while both ceilings hold is not an overrun and owes no class 8 record; the record at S4 gives each file's counted lines beside its planned figure. A ceiling passed is recorded as class 8, as §7 says.
+
+### Amendment 4
+
+The closing amendment (§9), made after the runs of §11 and their readings were seen; references and hashes only. It changes no prediction, value, ceiling, test or mutation, and it invalidates no result.
+
+1. The runs' report: `state/consults/gates/2026-12-20-recentre-stall-three-observations-s3-run-report.md`, filed at 1a4fb3512a30eb30235ca0f197a585333c1e4350, sha256 42d95ac6f4b526e745d48d64e9c08c5d33212d60750a817b9dbf0ef4f6101740.
+2. The record of S4: `state/consults/gates/2026-12-21-recentre-stall-three-observations-s4-record.md`, sha256 888b26c9c52eca1c7dcb892362ef5e2db17534273f946c76cf2dc27ae7c04652, filed with this amendment.
+3. The head the runs measured: 9d002d69eb969f8962aee71aa2692354b50e7dfc. The reader's test at that head, exit code 0: `state/consults/gates/2026-12-20-recentre-stall-three-observations-words-worker-report.md`, sha256 9fc5f806d2a791e8b37fff2bccbef0a91f026e2f407984653e5cd2bc52691b49.
+4. The code gates: `state/consults/gates/2026-12-20-recentre-stall-three-observations-code-gate-architect.md`, sha256 ba1f5f9d4d16367f2d2ba25d2990105cb5c050425a2115cf8c89ac10a35ac522; `state/consults/gates/2026-12-20-recentre-stall-three-observations-code-gate-reviewer.md`, sha256 a2e73d1840e81fe4e762d33dca99eea3fae641f0e99d7ca2abb3e0108ac0f55e; `state/consults/gates/2026-12-20-recentre-stall-three-observations-code-gate-architect-second-attempt.md`, sha256 3a7f49f22a0713c0ab585950ec1c13f11ea305ca4b71bdbe2798389972a8aa1f; `state/consults/gates/2026-12-20-recentre-stall-three-observations-code-gate-reviewer-second-attempt.md`, sha256 962d3644c6278e617cf3ac23dd830b948e81669222b13d87606b2799ac2e8061.
