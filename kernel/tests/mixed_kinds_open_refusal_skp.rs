@@ -65,6 +65,11 @@ fn open_refused(name: &str, declared: &str, rows: Vec<Vec<u8>>) -> spatial_skp::
     }
 }
 
+/// RECORDED MUTATION (observed in the first round at 3e4356bd54b4713a9acda086ab0b7babf2a8c9a5, under the form's §4.3):
+/// each of M-1 (`mixed_kinds_detail` back to its Old; log w-24-m1.log) and M-2 (the kind nouns back
+/// to polygonal, point and line; w-25-m2.log) failed
+/// `a_mixed_kind_open_is_refused_on_the_wire_in_the_humans_words` by name, at its message assertion,
+/// then was reverted.
 #[test]
 fn a_mixed_kind_open_is_refused_on_the_wire_in_the_humans_words() {
     const S1: &str = "This geometry column declares both Polygon and Point. This version cannot read polygons and points from the same column.";

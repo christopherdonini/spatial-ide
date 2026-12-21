@@ -573,6 +573,12 @@ fn a_polygon_and_linestring_set_is_refused_in_the_humans_words() {
 /// item 2), not the human's: the declared names as the readable set spells them, each once, in the
 /// order the file first declares them, and the kinds present as polygons, points and lines, in that
 /// order. Each detail is asserted whole.
+///
+/// RECORDED MUTATION (observed in the first round at 3e4356bd54b4713a9acda086ab0b7babf2a8c9a5, under the form's §4.3):
+/// each of M-1 (`mixed_kinds_detail` back to its Old; log w-24-m1.log), M-2 (the kind nouns back to
+/// polygonal, point and line; w-25-m2.log), M-3 (names as the file writes them; w-26-m3.log), M-4
+/// (names in readable-set order; w-27-m4.log) and M-5 (no de-duplication; w-28-m5.log) failed
+/// `every_other_set_that_mixes_kinds_follows_the_advisors_pattern` by name, then was reverted.
 #[test]
 fn every_other_set_that_mixes_kinds_follows_the_advisors_pattern() {
     for (set, expected) in [
