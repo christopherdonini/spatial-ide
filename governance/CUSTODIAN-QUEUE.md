@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ef3b993403274c8c58967f318d7a05c7a23c523e40041052f5cba1b8d53a60cf`) at `2026-12-21T10:11:50.582Z`.
+Generated from `PLAN.yaml` (sha256 `afe2f812c24df9a7621d32312e034f8ac8acbe8eda43351e3bb7e4202d136ef6`) at `2026-12-21T10:53:09.958Z`.
 
 ## 1. Next
 
@@ -218,6 +218,7 @@ Generated from `PLAN.yaml` (sha256 `ef3b993403274c8c58967f318d7a05c7a23c523e4004
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag** — S3, after the tag: the mark lifted from the six messages whose words the human kept, a change of text alone in several places with its own tests (ADV-2026-12-18-52 item 5) (phase `prototype`) — never queued until placed
 - **nan-check-cost-on-a-larger-file-and-under-pans** — Lead: the NaN check's cost on a larger file and under pans, read before any run is proposed for it (ADV-2026-12-19-38 item 3; S3, no slot) (phase `prototype`) — never queued until placed
+- **the-mutation-check-runs-in-no-ci-workflow-after-the-tag** — After the tag, tooling: the mutation check runs in no CI workflow, and two forms in one day did not order what it needs (ADV-2026-12-21-23 item 6) (phase `prototype`) — never queued until placed
 
 ### Unscheduled
 

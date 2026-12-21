@@ -265,3 +265,13 @@ Made after the piece's results were seen: the build had made the comments commit
 3. After that commit the four checks of Amendment 1 item 4 run again, each predicted to exit 0, and then the build publishes. A third exit other than 0 from any of them stops the build and goes to the advisor. A run of the mutation check is still no observation of a mutation.
 
 4. Both build gates read this amendment and Amendment 1 with the form and resolve each of their clauses.
+
+### Amendment 3
+
+Made after the build gates were read, on the advisor's ruling ADV-2026-12-21-24 (`state/directives/2026-12-21-advisor-ruling-adv-2026-12-21-24-n-1-both-build-gates-taken-fence-x2-replaces-fence-x-and-the-reviewers-words-for-the-parentheses.md`); none of it is the human's wording. No line above it is edited.
+
+1. Item 89's text follows fence X2 of ADV-2026-12-21-24 in place of fence X of ADV-2026-12-21-15. Fence H of ADV-2026-12-21-15 stands as its heading. Fence X2 drops the clause the reviewer could not sign and states both orders of the timing case the architect found (ADV-2026-12-21-24 items 2 and 3).
+2. Item 89's comment takes the architect's paragraph from part 5 of its build gate report (`state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-gate-architect.md`), as it stands, and names ADV-2026-12-21-24 beside ADV-2026-12-21-15 (item 4).
+3. The doubled parentheses in the doc comment of `handleRecovered` take the reviewer's words from its finding D-1 (`state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-gate-reviewer.md`; item 5).
+4. The same build worker makes one commit with the three changes. It runs the item's byte check against fences H and X2 and the three checks from the repository's root, once each. Any exit other than 0, or a line that differs, stops it and goes to the advisor. Then it publishes, and the pull request's body lists the two comment changes with their authors (item 6).
+5. The reviewer's second attempt is a narrow read of that commit: fence X2 clause by clause against the built code, the order of item 2 included, with the architect's clause check before it; the two comment changes; the byte check by its own comparison. The architect is not run again (item 7).
