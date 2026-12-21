@@ -249,3 +249,19 @@ Made after the piece's results were seen: the build had run R0 to R3, the e2e ru
 4. After that commit, the mutation check, verify-cites and verify-test-claims run again from the repository's root, and the two test files run once more; each is predicted to exit 0. A second exit other than 0 from any of them stops the build and goes to the advisor. A run of the mutation check is still no observation of a mutation, as §4 says.
 
 5. Both build gates read this amendment with the form and resolve each of its clauses. The reviewer checks, from the worker's logs at b76c4a0e, that each mutation named above a test was red against that test (ADV-2026-12-21-18 item 5).
+
+### Amendment 2
+
+Made after the piece's results were seen: the build had made the comments commit that Amendment 1 orders and run the mutation check once at it. A deviation recorded with its reason, on the advisor's ruling ADV-2026-12-21-21; none of it is the human's words. The build worker's second report is filed at state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-worker-report-2.md.
+
+1. The second exit. Amendment 1 item 4 predicts that the mutation check exits 0 after the comments commit. At that commit, 7c650fc7f40f4c27527c3a20afd64a7a2660ce27, it exited 1. It marked T1, T2 and T3 ok and T4 MISS, and its last line was, verbatim:
+   ```text
+   verify:mutation FAIL — 1 of 4 new test(s) have no recorded mutation naming them.
+   ```
+   The cause: the check wants the word that marks a recorded mutation within its window of the test's name (`MUTATION_WINDOW` in scripts/plan/verify-mutation.mjs), and the comment above T4 is longer than the window. That word stands only at the start of the comment's first line, and that is farther from T4's name than the window reaches. The check is right and stays as it is.
+
+2. The order. The comment above T4 is laid out again, with nothing of what it says changed: its second line also begins with the words RECORDED MUTATION, and each line names the mutations it records. The sets, the commit of the observation and the logs stay as Amendment 1 item 2 gives them. It is made in one commit with nothing else; no assertion and no product line changes.
+
+3. After that commit the four checks of Amendment 1 item 4 run again, each predicted to exit 0, and then the build publishes. A third exit other than 0 from any of them stops the build and goes to the advisor. A run of the mutation check is still no observation of a mutation.
+
+4. Both build gates read this amendment and Amendment 1 with the form and resolve each of their clauses.
