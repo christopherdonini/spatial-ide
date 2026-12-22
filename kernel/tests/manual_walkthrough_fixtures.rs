@@ -320,7 +320,10 @@ fn generate_the_points_same_place_fixture() {
     for row in (6..=10).chain(13..=32) {
         assert_eq!(at(row), at(6), "the pile is bit-equal");
     }
-    assert_eq!(rows[11].0[5..], [PAIR[0].to_le_bytes(), PAIR[1].to_le_bytes()].concat()[..]);
+    assert_eq!(
+        rows[11].0[5..],
+        [PAIR[0].to_le_bytes(), PAIR[1].to_le_bytes()].concat()[..]
+    );
     let path = dir().join("points-same-place.parquet");
     let facts = write_geoparquet(
         &path,
