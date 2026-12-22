@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 import { Deck, OrthographicView, PickingInfo } from "@deck.gl/core";
-import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 
 import { registerE2eHook, unregisterE2eHook } from "../e2e-test-surface";
 import type { PixelColorCount, PixelRegion, PixelRegionSummary, PixelSamplePoint, PixelSummary } from "../e2e-test-surface";
@@ -33,10 +33,10 @@ import { parseStyleState } from "../style/document";
 import { batchForLayerId, buildLayers, toResolvedDrawParams } from "./buildLayers";
 import type { ResolvedDrawParams } from "./buildLayers";
 import { createTapHandler } from "./clickPick";
-import type { ClickPick } from "./clickPick";
+import type { ClickFeature, ClickPick } from "./clickPick";
 import { coalesceOncePerFrame } from "./coalesceOncePerFrame";
 import { decodeBatch, geometryKindOf } from "./decodeBatch";
-import type { ResidentBatch } from "./decodeBatch";
+import type { GeometryKind, ResidentBatch } from "./decodeBatch";
 import { bboxForFit, chooseFitTarget, extentOfBatch, fitViewStateForBbox, unionBbox } from "./extent";
 import type { FitViewState } from "./extent";
 import {
@@ -52,9 +52,14 @@ import { buildHighlightLayers, createDrawnEmitter } from "./highlightLayers";
 import type { Highlight } from "./highlightLayers";
 import { OffsetFrame, RECENTER_BUDGET_PX, RECENTER_MAX_DRIFT, recenterThresholdForBudget } from "./offsetFrame";
 import type { HoverReadout, PickResult } from "./pick";
-import { isPickBelowResolution, isPickConfirming, isPickSessionEnded, resolvePick } from "./pick";
+import { isPickBelowResolution, isPickConfirming, isPickMaybeSeveral, isPickSessionEnded, isPickSeveral, isPickTooMany, resolvePick } from "./pick";
+import PickList from "./PickList";
+import type { PickListData } from "./PickList";
+import { hoverAnswer, HOVER_PICK_DEPTH, readPick } from "./pickedHere";
+import type { PickCandidate, PickPass } from "./pickedHere";
 import { HOVER_REPICK_ON_PAN, HOVER_REPICK_SETTLE_MS } from "./hoverRepickConstants";
 import {
+  answersBelowPickResolution,
   clearLabelledStateWithoutRepick,
   cursorForPointerState,
   decideHoverReadoutAtSettle,
@@ -597,6 +602,9 @@ export interface WorkingCanvasProps {
   tool?: CanvasTool;
   /** A tap's result: the feature under it with its authoritative bounds, the refusal below pick resolution, or nothing. */
   onClickPick?: (result: ClickPick) => void;
+  /** What choosing a feature from the list of a click on several does in this tool, mode and pin (`feature/clickEffect.ts`'s `choiceConsequence`): App's sentence, shown above the list's buttons. `null` once the session has ended,
+   * and then no list opens; a change of it closes an open list. Absent is `null`. */
+  choiceLine?: string | null;
   /** The selected ids and the inspected id, drawn as non-pickable outlines after the data layers (`buildHighlightLayers`). */
   highlight?: Highlight;
   /** The highlighted ids that are resident, emitted only when that set changes (`createDrawnEmitter`). */
@@ -759,10 +767,14 @@ function hoverReadoutTraceLabel(readout: HoverReadout): string {
   // B1's labelled state (`HOVER-CONFIRMING-MARKER-PREREGISTRATION.md` M1/M2): never reached from the
   // settle path -- a re-pick RESULT is one of the three above -- but named here so the diagnostic can
   // never print a bare id for a readout the operator is seeing under a marker.
-  if (isPickConfirming(readout)) return `confirming id ${readout.standing.id.toString()}`;
+  if (isPickConfirming(readout)) return `confirming ${hoverReadoutTraceLabel(readout.standing)}`;
   // P3b §2a(iv): boundary 4's refusal. Named here for the same reason the labelled state is -- so
   // the diagnostic can never print a bare id for a readout the operator is seeing as a refusal.
   if (isPickSessionEnded(readout)) return "session-ended";
+  // ADR-028 Amendment 5: the three answers that name no id.
+  if (isPickSeveral(readout)) return "several";
+  if (isPickMaybeSeveral(readout)) return "maybe-several";
+  if (isPickTooMany(readout)) return "too-many";
   return `id ${readout.id.toString()}`;
 }
 
@@ -770,10 +782,7 @@ function hoverReadoutTraceLabel(readout: HoverReadout): string {
  * the picked layer was built from and the raw GPU ordinal within it. The ordinal never leaves this
  * pair (`pick.ts`'s `resolvePick` is the only thing that reads it, against exactly this batch) --
  * ADR-010 rule 2's indirection, kept intact across the settle seam. */
-export interface HoverPickCandidate {
-  batch: ResidentBatch;
-  gpuOrdinal: number;
-}
+export type HoverPickCandidate = PickCandidate;
 
 /**
  * The effects a settle re-pick needs, each supplied by the component (entry 47, D6/D7). Named and
@@ -795,10 +804,11 @@ export interface HoverRepickDeps {
   disarm(): void;
   /** The declared sub-pixel threshold at the CURRENT camera (`isBelowPickResolution`). */
   belowPickResolutionNow(): boolean;
-  /** `deck.pickObject` at the stored pixel, then `batchForLayerId` -- the same two steps `onHover`
-   * takes, in the same order. `null` when nothing was picked or the picked layer has no resident
-   * batch (D8: over a tile that is not resident, nothing is guessed). */
-  pickCandidateAt(x: number, y: number): HoverPickCandidate | null;
+  /** `deck.pickMultipleObjects` at the stored pixel, then `batchForLayerId` for each object -- the one pick the hover and the click share
+   * (`pickedHere.ts`). An object over a tile that is not resident names nothing (D8: nothing is guessed), and the pass says it left one out. */
+  pickPassAt(x: number, y: number, depth: number): PickPass;
+  /** The open's geometry kind, read at the call: whether a pick below the pixel rule answers or refuses (`answersBelowPickResolution`). */
+  kind(): GeometryKind;
   /** `resolvePick` -- GPU ordinal to stable id, against exactly the batch the candidate names. */
   resolveCandidate(candidate: HoverPickCandidate): PickResult | null;
   /** What the operator is seeing right now (`lastHoverReadoutRef`), read at settle for exactly one
@@ -868,9 +878,13 @@ export function createHoverRepickScheduler(deps: HoverRepickDeps): HoverRepickSc
       return;
     }
 
-    const candidate = deps.pickCandidateAt(capture.x, capture.y);
-    const belowThreshold = deps.belowPickResolutionNow();
-    const pickOutcome = belowThreshold || candidate === null ? null : deps.resolveCandidate(candidate);
+    // A polygon open below the pixel rule refuses before any pick, also with nothing under the pointer (as before this piece); a point or line open picks
+    // and answers by what it found (`pickedHere.ts`, ADR-028 Amendment 5), so the average does not refuse it.
+    const kind = deps.kind();
+    const belowThreshold = deps.belowPickResolutionNow() && !answersBelowPickResolution(kind);
+    const pickOutcome = belowThreshold
+      ? null
+      : hoverAnswer(readPick({ kind, pickPassAt: deps.pickPassAt, belowPickResolutionNow: deps.belowPickResolutionNow, resolveCandidate: deps.resolveCandidate }, capture.x, capture.y, HOVER_PICK_DEPTH));
     const next = decideHoverReadoutAtSettle(
       armed,
       onCanvas,
@@ -891,7 +905,7 @@ export function createHoverRepickScheduler(deps: HoverRepickDeps): HoverRepickSc
 }
 
 const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(function WorkingCanvas(
-  { dataset, geometryColumn, geometryEncoding, projection, crsUnit, onHover, onCanvasRefusal, onResidentCeilingExceeded, onViewportChanged, onViewportWithinLastQuery, style, tool = "navigate", onClickPick, highlight = NO_HIGHLIGHT, onSelectionDrawnChange, onViewShown, onAttributesNotHeld },
+  { dataset, geometryColumn, geometryEncoding, projection, crsUnit, onHover, onCanvasRefusal, onResidentCeilingExceeded, onViewportChanged, onViewportWithinLastQuery, style, tool = "navigate", onClickPick, choiceLine = null, highlight = NO_HIGHLIGHT, onSelectionDrawnChange, onViewShown, onAttributesNotHeld },
   ref
 ) {
   const canvasElRef = useRef<HTMLCanvasElement | null>(null);
@@ -1085,6 +1099,26 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   toolRef.current = tool;
   const onClickPickRef = useRef(onClickPick);
   onClickPickRef.current = onClickPick;
+  const choiceLineRef = useRef(choiceLine);
+  choiceLineRef.current = choiceLine;
+  // The pick list a click on several features opens (`PickList.tsx`, form section 2.5): `pickListRef` is what is true now, `pickList` what is drawn. `closeList` is the one way it closes.
+  const [pickList, setPickList] = useState<PickListData | null>(null);
+  const pickListRef = useRef<PickListData | null>(null);
+  const focusBeforeListRef = useRef<Element | null>(null);
+  function closeList(restoreFocus = false): void {
+    if (pickListRef.current === null) return;
+    pickListRef.current = null;
+    setPickList(null);
+    const before = focusBeforeListRef.current;
+    focusBeforeListRef.current = null;
+    if (restoreFocus && before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true });
+  }
+  function openList(list: PickListData): void {
+    closeList();
+    focusBeforeListRef.current = document.activeElement;
+    pickListRef.current = list;
+    setPickList(list);
+  }
   const highlightRef = useRef(highlight);
   highlightRef.current = highlight;
   const onSelectionDrawnChangeRef = useRef(onSelectionDrawnChange);
@@ -1181,7 +1215,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     const next = reevaluateStandingHoverOnCameraChange(
       lastHoverReadoutRef.current,
       averageFeatureExtentRef.current,
-      pixelsPerWorldUnitAtZoom(newZoom)
+      pixelsPerWorldUnitAtZoom(newZoom),
+      answersBelowPickResolution(geometryKindRef.current)
     );
     if (next !== undefined) {
       emitHoverReadout(next);
@@ -1284,18 +1319,23 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * time, so there is nothing here for a stale closure to go stale on. */
   const hoverRepickRef = useRef<HoverRepickScheduler | null>(null);
 
-  /** The settle re-pick's pick, moved here unchanged so that a tap (`onClick`, below) takes the SAME two steps (milestone 2, section
-   * 2.2, OPEN-1 (A)): `deck.pickObject` at a pixel, then the batch the picked layer was built from, against `activeBatches()`.
-   * The line open's radius (`pickingRadiusFor`) is passed only when defined. `null` when nothing was picked or the picked
-   * layer has no resident batch. */
-  function pickCandidateAt(x: number, y: number): HoverPickCandidate | null {
+  /** The one pick the hover, its settle re-pick and a tap share (`pickedHere.ts`; ADR-028 Amendment 5): `deck.pickMultipleObjects` at a pixel for at most `depth` objects, then for each the batch its layer
+   * was built from, against `activeBatches()`. The line open's radius (`pickingRadiusFor`) is passed only when defined. An object with no index or no layer is neither a candidate nor left out; an object whose layer has
+   * no resident batch is left out. `atLimit` is read before either is dropped: deck returned as many objects as were asked for. */
+  function pickPassAt(x: number, y: number, depth: number): PickPass {
     const deck = deckRef.current;
-    if (!deck) return null;
+    if (!deck) return { candidates: [], atLimit: false, leftOut: false };
     const radius = pickingRadiusFor(geometryKindRef.current);
-    const info = deck.pickObject(radius === undefined ? { x, y } : { x, y, radius });
-    if (!info || info.index === undefined || info.index < 0 || !info.layer) return null;
-    const batch = batchForLayerId(activeBatches(), info.layer.id);
-    return batch === undefined ? null : { batch, gpuOrdinal: info.index };
+    const infos = deck.pickMultipleObjects(radius === undefined ? { x, y, depth } : { x, y, radius, depth });
+    const candidates: PickCandidate[] = [];
+    let leftOut = false;
+    for (const info of infos) {
+      if (info.index === undefined || info.index < 0 || !info.layer) continue;
+      const batch = batchForLayerId(activeBatches(), info.layer.id);
+      if (batch === undefined) leftOut = true;
+      else candidates.push({ batch, gpuOrdinal: info.index });
+    }
+    return { candidates, atLimit: infos.length >= depth, leftOut };
   }
 
   if (hoverRepickRef.current === null) {
@@ -1313,8 +1353,9 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       // then the batch the picked layer was actually built from. The radius is the line open's
       // tolerance (`pickingRadiusFor`, the lines cut, SH-L4) -- the same value deck's own hover
       // `pickingRadius` carries -- and is passed only when defined, so a polygonal or point open
-      // calls `pickObject` with no radius, as before. Since milestone 2 the body is `pickCandidateAt`, above, which a tap shares.
-      pickCandidateAt,
+      // calls the pick with no radius, as before. The body is `pickPassAt`, above, which a tap shares.
+      pickPassAt,
+      kind: () => geometryKindRef.current,
       resolveCandidate: (candidate) => resolvePick(candidate.batch, candidate.gpuOrdinal),
       standingReadout: () => lastHoverReadoutRef.current,
       emit: (readout) => emitHoverReadout(readout),
@@ -1440,6 +1481,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     const zoomChanged = fit.zoom !== currentZoomRef.current;
     const readoutWasStanding = lastHoverReadoutRef.current !== null;
     currentZoomRef.current = fit.zoom; // decision 24(c): the hover site's own current-zoom read
+    closeList(); // form section 2.5: any camera change closes the pick list
     reevaluateHoverForZoom(fit.zoom); // residency-debt cut 1b, Item C (K6): re-run the standing hover's own refusal at the new zoom
     scheduleHoverRepick(zoomChanged, readoutWasStanding); // entry 47, D1: arming site 2 of 3 ("zoom to layer" / the auto-fit)
     const frame = frameRef.current;
@@ -1616,6 +1658,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
 
       clearStream(streamHandle) {
         const before = residentRef.current.totalResidentVertices;
+        closeList(); // form section 2.5: a refill or a filter change closes the pick list
         residentRef.current.clearStream(streamHandle);
         const after = residentRef.current.totalResidentVertices;
         traceResidency("clear", streamHandle, null, before - after, before, after, false);
@@ -1666,6 +1709,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       },
 
       resetFitForNewGeneration(options) {
+        closeList(); // form section 2.5
         fitAnchorRef.current = null;
         if (options?.keepCamera !== true) hasAutoFitRef.current = false;
         lastQueriedRef.current = null;
@@ -1856,6 +1900,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       },
 
       clearAllTiles() {
+        closeList(); // form section 2.5
         tileResidentRef.current.clear();
         residentExtentRef.current = null;
         render();
@@ -2064,6 +2109,31 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     };
   }, []);
 
+  // Form section 2.5: a change of what a choice does (tool, mode, pin) or the end of the session (`choiceLine` null) closes an open pick list.
+  useEffect(() => {
+    closeList();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [choiceLine]);
+
+  // Form section 2.5: a device-pixel-ratio change closes the pick list. The component's own listener, not deck's `onResize` (which a DPR change on a canvas of the same CSS size does not call);
+  // a resolution query matches one ratio, so it is re-armed at each change.
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    let query: MediaQueryList | null = null;
+    const onChange = (): void => {
+      closeList();
+      arm();
+    };
+    const arm = (): void => {
+      query?.removeEventListener("change", onChange);
+      query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      query.addEventListener("change", onChange);
+    };
+    arm();
+    return () => query?.removeEventListener("change", onChange);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Diagnostics-only (DECISIONS-PENDING.md entry 0): names how many `WorkingCanvas` instances a
   // session actually mounted and which dataset each owned -- `App.tsx` keys this component on
   // `admitted.dataset`, so mount/unmount here is exactly a dataset-handle remount, never a plain
@@ -2084,11 +2154,18 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     const pickingRadius = pickingRadiusFor(geometryKindRef.current);
     const onTap = createTapHandler(
       {
-        pickCandidateAt,
+        pickPassAt,
+        kind: geometryKindRef.current,
         belowPickResolutionNow: () => isBelowPickResolution(averageFeatureExtentRef.current, pixelsPerWorldUnitAtZoom(currentZoomRef.current)),
         resolveCandidate: (candidate) => resolvePick(candidate.batch, candidate.gpuOrdinal),
       },
-      (result) => onClickPickRef.current?.(result),
+      (result, pixel) => {
+        // The click's answer is emitted once, whether or not a list opens; the list opens only for several features and only while App has a line for it (a session that ended has none).
+        onClickPickRef.current?.(result);
+        if (result.kind === "several" && choiceLineRef.current !== null) {
+          openList({ features: result.features, complete: result.complete, moreThanListed: result.moreThanListed, anchor: pixel });
+        }
+      },
       canvas
     );
     const deck = new Deck({
@@ -2107,7 +2184,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       // needs no pointer event and no re-set of this prop.
       getCursor: ({ isDragging }) => cursorForPointerState(isDragging, toolRef.current),
       // Milestone 2, section 2.2 (OPEN-1 (A)): a tap picks afresh at its own pixel (`tapPixel`: the `pointerup`'s client coordinates, truncated and made relative to the
-      // canvas as deck does the hover's) through the settle re-pick's `pickCandidateAt`, in this handler. deck's picking info (the pointer-down pick) is not read; `clickPick.ts`.
+      // canvas as deck does the hover's) through the shared `pickPassAt`, in this handler. deck's picking info (the pointer-down pick) is not read; `clickPick.ts`.
       // OPEN-14 (PR 217 round 3): a double-click only zooms, through the map's own controller on the same event. deck delivers `click` and `dblclick` here as separate events
       // (`event.type`; `tapCount` is not the tell, since the click recogniser counts taps close together), so a `dblclick` neither picks nor emits, and a single click arrives as before.
       onClick: (_info, event) => {
@@ -2122,6 +2199,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       // written. Constant-time arithmetic: no await, no timer, no read of deck's view state or
       // viewports, and the hover state, the re-pick scheduler and the frame origin are not touched.
       onResize: () => {
+        closeList(); // form section 2.5: a resize closes the pick list
         const decision = viewportAfterResize(cameraRef.current, lastQueriedRef.current, canvas.clientWidth, canvas.clientHeight);
         if (decision.kind === "query") reportViewport(decision.bbox);
         else if (decision.kind === "within") onViewportWithinLastQueryRef.current(decision.bbox);
@@ -2162,6 +2240,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         const zoomChanged = vs.zoom !== currentZoomRef.current;
         const readoutWasStanding = lastHoverReadoutRef.current !== null;
         currentZoomRef.current = vs.zoom; // decision 24(c): the hover site's own current-zoom read
+        closeList(); // form section 2.5: any camera change closes the pick list
         reevaluateHoverForZoom(vs.zoom); // residency-debt cut 1b, Item C (K6): the interactive wheel-zoom repro site
         scheduleHoverRepick(zoomChanged, readoutWasStanding); // entry 47, D1: arming site 1 of 3 (every real pan/zoom gesture)
         const frame = frameRef.current;
@@ -2228,28 +2307,28 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         captureHoverPointer(info.x, info.y);
         hoverRepickArmedRef.current = false;
         hoverRepick.cancel();
-        if (info.index === undefined || info.index < 0 || !info.layer) {
+        // ADR-028 Amendment 5: deck's own `info.index` and `info.layer` are not read. The hover asks the one shared pick (`pickedHere.ts`) at the pointer's own pixel, and a pointer off the canvas
+        // (deck's pointerleave sentinel) asks nothing. Decision 24(c) stays inside it: a polygon open below the pixel rule is refused by name, with no ordinal resolved.
+        const capture = lastPointerPxRef.current;
+        if (capture === null || !isPointerOnCanvas(capture)) {
           emitHoverReadout(null);
           return;
         }
-        // Viewport-residency cut P6a, Defect B (architect gate, blocking): `activeBatches()`, the
-        // SAME arm-selected accessor `render()` uses -- before this fix this line read `residentRef`
-        // (baseline's own set) unconditionally, so a candidate-arm hover resolved against an empty
-        // set regardless of what was actually resident and drawn.
-        const batch = batchForLayerId(activeBatches(), info.layer.id);
-        if (!batch) {
-          emitHoverReadout(null);
-          return;
-        }
-        // Decision 24(c): a real GPU pick landed on SOMETHING, but if the resident data's own average
-        // feature size at the current zoom is below the declared threshold, naming ANY one feature
-        // among many equally-plausible candidates at this pixel would be arbitrary -- refuse by name
-        // instead (`PickBelowResolution`), a distinct hover-readout state, never null-silence.
-        if (isBelowPickResolution(averageFeatureExtentRef.current, pixelsPerWorldUnitAtZoom(currentZoomRef.current))) {
-          emitHoverReadout({ kind: "below-pick-resolution" });
-          return;
-        }
-        emitHoverReadout(resolvePick(batch, info.index));
+        emitHoverReadout(
+          hoverAnswer(
+            readPick(
+              {
+                kind: geometryKindRef.current,
+                pickPassAt,
+                belowPickResolutionNow: () => isBelowPickResolution(averageFeatureExtentRef.current, pixelsPerWorldUnitAtZoom(currentZoomRef.current)),
+                resolveCandidate: (candidate) => resolvePick(candidate.batch, candidate.gpuOrdinal),
+              },
+              capture.x,
+              capture.y,
+              HOVER_PICK_DEPTH
+            )
+          )
+        );
       },
       onError: (error: Error) => {
         // ADR-010 rule 7: deck.gl's own render-loop failures must not vanish into the console --
@@ -2413,6 +2492,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       const zoomChanged = zoom !== currentZoomRef.current;
       const readoutWasStanding = lastHoverReadoutRef.current !== null;
       currentZoomRef.current = zoom; // decision 24(c): the hover site's own current-zoom read
+      closeList(); // form section 2.5: any camera change closes the pick list
       reevaluateHoverForZoom(zoom); // residency-debt cut 1b, Item C (K6): the E2E-only deterministic camera seam
       scheduleHoverRepick(zoomChanged, readoutWasStanding); // entry 47, D1: arming site 3 of 3 (the DEV-only camera seam)
       const frame = frameRef.current;
@@ -2451,11 +2531,20 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   }, []);
 
   return (
-    <canvas
-      ref={canvasElRef}
-      className="working-canvas"
-      data-pick-ceiling={DECKGL_PICK_INDEX_CEILING}
-    />
+    <>
+      <canvas ref={canvasElRef} className="working-canvas" data-pick-ceiling={DECKGL_PICK_INDEX_CEILING} />
+      {pickList !== null && choiceLine !== null ? (
+        <PickList
+          list={pickList}
+          choiceLine={choiceLine}
+          onChoose={(feature: ClickFeature) => {
+            closeList();
+            onClickPickRef.current?.(feature); // the chosen feature is one click on it, handled by the same `handleClickPick`
+          }}
+          onClose={closeList}
+        />
+      ) : null}
+    </>
   );
 });
 

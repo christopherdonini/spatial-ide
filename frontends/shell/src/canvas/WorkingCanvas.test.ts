@@ -10,10 +10,10 @@ import type { PixelRegion } from "../e2e-test-surface";
 import { DEFAULT_STYLE_STATE } from "../style/document";
 import type { StyleState } from "../style/document";
 import { coalesceOncePerFrame } from "./coalesceOncePerFrame";
-import type { ResidentBatch } from "./decodeBatch";
+import type { GeometryKind, ResidentBatch } from "./decodeBatch";
 import { fitViewStateForBbox } from "./extent";
 import { HOVER_REPICK_ON_PAN, HOVER_REPICK_SETTLE_MS } from "./hoverRepickConstants";
-import type { HoverReadout } from "./pick";
+import type { HoverReadout, PickResult } from "./pick";
 import { confirmingReadout } from "./pick";
 import { hoverRepickActionForCameraChange } from "./pickResolution";
 import type { FramebufferIdentity, HoverPointerCapture } from "./pickResolution";
@@ -27,6 +27,7 @@ import {
   shouldScheduleTileRender,
   summarizePixels,
 } from "./WorkingCanvas";
+import { HOVER_PICK_DEPTH } from "./pickedHere";
 import type { ApplyStyleChangeDeps, HoverPickCandidate, TileBatchIngestOutcome } from "./WorkingCanvas";
 
 // Reviewer gate, style-panel cut P7 fixes, S2: the previous "issues no viewport query" test built a
@@ -444,6 +445,10 @@ function repickHarness(
     candidate: HoverPickCandidate | null;
     resolved: HoverReadout;
     standing: HoverReadout;
+    kind: GeometryKind;
+    /** Several objects in one pass, in place of `candidate` (ADR-028 Amendment 5), each resolved by `resolveWith`. */
+    candidates: HoverPickCandidate[] | null;
+    resolveWith: ((c: HoverPickCandidate) => PickResult | null) | null;
   }> = {}
 ) {
   const state = {
@@ -457,10 +462,14 @@ function repickHarness(
     // only (`HOVER-CONFIRMING-MARKER-PREREGISTRATION.md`): `null` here, so every pre-existing case
     // below keeps exactly its original meaning.
     standing: null as HoverReadout,
+    kind: "polygonal" as GeometryKind,
+    candidates: null as HoverPickCandidate[] | null,
+    resolveWith: null as ((c: HoverPickCandidate) => PickResult | null) | null,
     ...init,
   };
-  const pickCandidateAt = vi.fn(() => state.candidate);
-  const resolveCandidate = vi.fn(() => (state.resolved === null || !("id" in state.resolved) ? null : state.resolved));
+  // The shared pick (`pickedHere.ts`): one candidate or none, a pass that neither reached its limit nor left anything out.
+  const pickCandidateAt = vi.fn((_x: number, _y: number, _depth: number) => ({ candidates: state.candidates ?? (state.candidate === null ? [] : [state.candidate]), atLimit: false, leftOut: false }));
+  const resolveCandidate = vi.fn((c: HoverPickCandidate) => (state.resolveWith !== null ? state.resolveWith(c) : state.resolved === null || !("id" in state.resolved) ? null : state.resolved));
   const emit = vi.fn();
   const trace = vi.fn();
   const disarm = vi.fn(() => {
@@ -472,7 +481,8 @@ function repickHarness(
     isArmed: () => state.armed,
     disarm,
     belowPickResolutionNow: () => state.below,
-    pickCandidateAt,
+    pickPassAt: pickCandidateAt,
+    kind: () => state.kind,
     resolveCandidate,
     standingReadout: () => state.standing,
     emit,
@@ -506,7 +516,7 @@ describe("createHoverRepickScheduler (entry 47: the settle seam)", () => {
 
     vi.advanceTimersByTime(HOVER_REPICK_SETTLE_MS);
     expect(h.pickCandidateAt).toHaveBeenCalledTimes(1);
-    expect(h.pickCandidateAt).toHaveBeenCalledWith(ON_CANVAS.x, ON_CANVAS.y);
+    expect(h.pickCandidateAt).toHaveBeenCalledWith(ON_CANVAS.x, ON_CANVAS.y, HOVER_PICK_DEPTH);
     expect(h.emit).toHaveBeenCalledTimes(1);
     expect(h.emit).toHaveBeenCalledWith(ID_A);
     expect(h.disarm).toHaveBeenCalledTimes(1);
@@ -636,6 +646,44 @@ describe("createHoverRepickScheduler (entry 47: the settle seam)", () => {
   });
 });
 
+describe("createHoverRepickScheduler: several features at settle (ADR-028 Amendment 5)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const other: HoverPickCandidate = { batch: {} as ResidentBatch, gpuOrdinal: 4 };
+  const byOrdinal = (c: HoverPickCandidate): PickResult => ({ streamHandle: "sh_test", batchSeq: 1, id: BigInt(c.gpuOrdinal), anchor: null });
+
+  // RECORDED MUTATION for "SF22: a settle over two features emits several, and over none on a point open below the pixel rule clears": in `createHoverRepickScheduler` (WorkingCanvas.tsx) test the average before the pick on a point open (`belowThreshold = deps.belowPickResolutionNow()` without `&& !answersBelowPickResolution(kind)`).
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF22: a settle over two features emits several, and over none on a point open below the pixel rule clears", () => {
+    const settle = (h: ReturnType<typeof repickHarness>): void => {
+      h.scheduler.schedule();
+      vi.advanceTimersByTime(HOVER_REPICK_SETTLE_MS);
+    };
+    const two = repickHarness({ kind: "point", below: true, candidates: [CANDIDATE, other], resolveWith: byOrdinal });
+    settle(two);
+    expect(two.pickCandidateAt, "a point open below the rule still picks, at the hover's depth").toHaveBeenCalledWith(ON_CANVAS.x, ON_CANVAS.y, HOVER_PICK_DEPTH);
+    expect(two.emit).toHaveBeenCalledWith({ kind: "several" });
+
+    const above = repickHarness({ kind: "polygonal", below: false, candidates: [CANDIDATE, other], resolveWith: byOrdinal });
+    settle(above);
+    expect(above.emit).toHaveBeenCalledWith({ kind: "several" });
+
+    const none = repickHarness({ kind: "point", below: true, candidate: null, standing: confirmingReadout(ID_A) });
+    settle(none);
+    expect(none.pickCandidateAt).toHaveBeenCalledTimes(1);
+    expect(none.emit, "nothing under the pointer: the readout clears, no refusal").toHaveBeenCalledWith(null);
+
+    const polygon = repickHarness({ kind: "polygonal", below: true, candidate: null });
+    settle(polygon);
+    expect(polygon.pickCandidateAt, "a polygon open below the rule refuses before any pick").not.toHaveBeenCalled();
+    expect(polygon.emit, "also with nothing under the pointer: today's refusal").toHaveBeenCalledWith({ kind: "below-pick-resolution" });
+  });
+});
+
 // D11 (preregistration section 12 Amendments 2 and 3, each recorded before its own fix): the
 // button-down guard and the release edge that invalidates the pointer capture,
 // driven exactly the way `WorkingCanvas.tsx`'s own `scheduleHoverRepick` drives it -- the pure
@@ -727,7 +775,7 @@ describe("the button-down guard and the release edge (entry 47, D11 as extended)
     for (let i = 0; i < 3; i++) driveCameraChange(h, { pointerButtonDown: false });
     vi.advanceTimersByTime(HOVER_REPICK_SETTLE_MS);
     expect(h.pickCandidateAt).toHaveBeenCalledTimes(1);
-    expect(h.pickCandidateAt).toHaveBeenCalledWith(ON_CANVAS.x, ON_CANVAS.y);
+    expect(h.pickCandidateAt).toHaveBeenCalledWith(ON_CANVAS.x, ON_CANVAS.y, HOVER_PICK_DEPTH);
     expect(h.emit.mock.calls).toEqual([[ID_A]]);
   });
 

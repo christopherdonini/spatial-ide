@@ -250,7 +250,7 @@ describe("App: the Table tab in Activity (milestone 4 PR C), through the real Ap
     await open("C:/data/a.parquet");
     const { ipc, encoding } = attributeBatchIpc([1n, 2n], [{ name: "zone", kind: "utf8", values: ["north", "south"] }, { name: "area", kind: "float64", values: [10.5, 20.25] }]);
     const batch = decodeBatch("st_1", 0, ipc, "geometry", encoding, props().projection, null);
-    const feature = resolveClickPick({ pickCandidateAt: () => ({ batch, gpuOrdinal: 0 }), belowPickResolutionNow: () => false, resolveCandidate: (c) => resolvePick(c.batch, c.gpuOrdinal) }, 1, 1);
+    const feature = resolveClickPick({ kind: "polygonal", pickPassAt: () => ({ candidates: [{ batch, gpuOrdinal: 0 }], atLimit: false, leftOut: false }), belowPickResolutionNow: () => false, resolveCandidate: (c) => resolvePick(c.batch, c.gpuOrdinal) }, 1, 1);
     click([...container.querySelectorAll(".tool-switch-button")].find((b) => b.textContent === "Select") ?? null);
     act(() => props().onClickPick!(feature));
     activity();

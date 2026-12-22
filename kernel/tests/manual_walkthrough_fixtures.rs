@@ -291,6 +291,51 @@ fn generate_the_point_pile_fixture() {
     println!("wrote {} ({} features)", path.display(), facts.features);
 }
 
+/// The same-place file for the several-features piece (`governance/forms/frontends/SEVERAL-FEATURES-UNDER-THE-POINTER-PREREGISTRATION.md`
+/// section 3): LV95, declared `["Point"]`, with a covering. Rows 0 to 5 are P-1's six spread points. Rows 11 and 12 (ids 11 and 12, the
+/// id being the row index) lie at one identical place, and 25 rows lie at another identical place: rows 6 to 10 and 13 to 32. Each place is
+/// encoded from one constant, and the test asserts that the written coordinates are bit-equal. The form fixes the ids of the pair and
+/// the counts, not what rows 6 to 10 are; they are the first five of the 25.
+#[test]
+#[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
+fn generate_the_points_same_place_fixture() {
+    use spatial_engine::fixture::{
+        encode_point, point_p1, DeclaredTypes, GeometryMode, E_LO, N_LO,
+    };
+    const PAIR: [f64; 2] = [E_LO + 5.123_456_789, N_LO + 5.987_654_321];
+    const PILE: [f64; 2] = [E_LO + 15.234_567_891, N_LO + 4.345_678_912];
+    let mut positions = point_p1([E_LO, N_LO], 10.0);
+    positions.extend([PILE; 5]);
+    positions.extend([PAIR; 2]);
+    positions.extend([PILE; 20]);
+    assert_eq!(positions.len(), 33);
+    let rows: Vec<(Vec<u8>, [f64; 4])> = positions
+        .iter()
+        .map(|p| (encode_point(p[0], p[1]), [p[0], p[1], p[0], p[1]]))
+        .collect();
+    let at = |row: usize| (rows[row].0.clone(), rows[row].1.map(f64::to_bits));
+    for row in [12] {
+        assert_eq!(at(row), at(11), "the pair is bit-equal");
+    }
+    for row in (6..=10).chain(13..=32) {
+        assert_eq!(at(row), at(6), "the pile is bit-equal");
+    }
+    assert_eq!(rows[11].0[5..], [PAIR[0].to_le_bytes(), PAIR[1].to_le_bytes()].concat()[..]);
+    let path = dir().join("points-same-place.parquet");
+    let facts = write_geoparquet(
+        &path,
+        &FixtureSpec {
+            geometry: GeometryMode::RowsWithBounds(rows),
+            with_covering_bbox: true,
+            declared_types: DeclaredTypes::Json(r#"["Point"]"#.to_string()),
+            ..Default::default()
+        },
+    )
+    .expect("write the same-place fixture");
+    assert_eq!(facts.features, 33);
+    println!("wrote {} ({} features)", path.display(), facts.features);
+}
+
 /// The LineString-declared file of L-9, for Part T's T6 (`engine/GEOMETRY-LINES-PREREGISTRATION.md`
 /// section 3): LV95, `geometry_types` declares `["LineString"]`. Since the lines cut the open is
 /// admitted, as `geoarrow.linestring`, and the stream stops at row 0 with `engine.wkb`, because the

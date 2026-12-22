@@ -41,10 +41,28 @@ export interface PickBelowResolution {
  * GPU-ordinal resolution ever produces a new id). Construct it through `confirmingReadout` below,
  * the one place it is built.
  */
-export interface PickConfirming {
+export interface PickConfirming<S extends PickStanding = PickResult> {
   kind: "confirming";
-  standing: PickResult;
+  standing: S;
 }
+
+/** Several features are drawn at the pointer, and the pick ended or found two or more distinct ids: no id is named (`pickedHere.ts`; ADR-028 Amendment 5). */
+export interface PickSeveral {
+  kind: "several";
+}
+
+/** One feature was found, but the pick did not end: there may be several, and no id is named. */
+export interface PickMaybeSeveral {
+  kind: "maybe-several";
+}
+
+/** Points or lines below the pixel rule where the pick reached its limit: more than can be listed. No id is named. */
+export interface PickTooMany {
+  kind: "too-many";
+}
+
+/** Every answer a hover can show that is neither a refusal nor silence: one id, or one of the three that name none. A labelled state holds any of them. */
+export type PickStanding = PickResult | PickSeveral | PickMaybeSeveral | PickTooMany;
 
 /** Why a session ended, as the hover and the click state it: the file changed, or the watch on it lost coverage. */
 export type SessionEndReason = "source-changed" | "coverage-lost";
@@ -74,7 +92,7 @@ export interface PickSessionEnded {
  * `PickBelowResolution` (24(c)'s refusal), `PickConfirming` (B1's labelled state), or
  * `PickSessionEnded` (boundary 4's refusal).
  * Discriminate with the guards below, never a bare `"kind" in value` at a call site. */
-export type HoverReadout = PickResult | PickBelowResolution | PickConfirming | PickSessionEnded | null;
+export type HoverReadout = PickStanding | PickBelowResolution | PickConfirming<PickStanding> | PickSessionEnded | null;
 
 export function isPickBelowResolution(value: HoverReadout): value is PickBelowResolution {
   return value !== null && "kind" in value && value.kind === "below-pick-resolution";
@@ -110,13 +128,25 @@ export function latchedHoverReadout(readout: HoverReadout, endedBy: SessionEndRe
   return endedBy !== null ? { kind: "session-ended", reason: endedBy } : readout;
 }
 
-export function isPickConfirming(value: HoverReadout): value is PickConfirming {
+export function isPickSeveral(value: HoverReadout): value is PickSeveral {
+  return value !== null && "kind" in value && value.kind === "several";
+}
+
+export function isPickMaybeSeveral(value: HoverReadout): value is PickMaybeSeveral {
+  return value !== null && "kind" in value && value.kind === "maybe-several";
+}
+
+export function isPickTooMany(value: HoverReadout): value is PickTooMany {
+  return value !== null && "kind" in value && value.kind === "too-many";
+}
+
+export function isPickConfirming(value: HoverReadout): value is PickConfirming<PickStanding> {
   return value !== null && "kind" in value && value.kind === "confirming";
 }
 
 /** The one constructor for the labelled state (M2). A confirmed pick goes in; what comes out cannot
  * be rendered as a bare id, and cannot be un-labelled by anything except a re-pick result. */
-export function confirmingReadout(standing: PickResult): PickConfirming {
+export function confirmingReadout<S extends PickStanding>(standing: S): PickConfirming<S> {
   return { kind: "confirming", standing };
 }
 

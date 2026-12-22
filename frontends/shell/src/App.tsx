@@ -24,7 +24,7 @@ import { HoverReadoutView } from "./canvas/HoverReadoutView";
 import ConsolePanel from "./console/ConsolePanel";
 import { recordNamed } from "./console/recorder";
 import { logSessionEvent } from "./diagnostics/log";
-import { clickEffect } from "./feature/clickEffect";
+import { choiceConsequence, clickEffect } from "./feature/clickEffect";
 import type { ClickInput } from "./feature/clickEffect";
 import { createViewBoxStore, FeaturePanel } from "./feature/FeaturePanel";
 import { noticeText } from "./feature/FeatureTab";
@@ -2558,6 +2558,8 @@ export default function App() {
                    * is drawn last; the drawn set and the shown view box come back (sections 2.2 and 2.3; Amendments 2 item 2 and 3). */
                   tool={tool}
                   onClickPick={handleClickPick}
+                  /* ADR-028 Amendment 5: what choosing one feature of a click on several does here (`choiceConsequence`); `null` once the session ended, and then no list opens. */
+                  choiceLine={view === null ? null : choiceConsequence(view, sessionEnded === null ? null : sessionEndedRef.current)}
                   highlight={highlight}
                   onSelectionDrawnChange={(ids) => {
                     if (admitted.dataset === admittedDatasetRef.current) setDrawnState({ resource: admitted.dataset, ids });

@@ -261,3 +261,18 @@ describe("latchedHoverReadout (boundary 4: picks refused until reopen)", () => {
     }
   });
 });
+
+describe("several features: the latch holds the new states (ADR-028 Amendment 5)", () => {
+  // RECORDED MUTATION for "SF10: every new readout state becomes the session-ended refusal while latched": in `latchedHoverReadout` (pick.ts) return the readout unlatched for `several`
+  // (`readout !== null && "kind" in readout && readout.kind === "several" ? readout : ...`).
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF10: every new readout state becomes the session-ended refusal while latched", () => {
+    const states: HoverReadout[] = [{ kind: "several" }, { kind: "maybe-several" }, { kind: "too-many" }, confirmingReadout({ kind: "several" })];
+    for (const state of states) {
+      for (const reason of ["source-changed", "coverage-lost"] as const) {
+        expect(latchedHoverReadout(state, reason), `${JSON.stringify(state)} for ${reason}`).toEqual({ kind: "session-ended", reason });
+      }
+      expect(latchedHoverReadout(state, null), "live: untouched").toBe(state);
+    }
+  });
+});

@@ -8,7 +8,6 @@ import {
   isPickConfirming,
   isPickSessionEnded,
   type HoverReadout,
-  type PickResult,
 } from "./pick";
 
 /**
@@ -196,6 +195,15 @@ export function pickingRadiusFor(kind: GeometryKind): number | undefined {
 }
 
 /**
+ * Whether an open of this kind answers a pick below the pixel rule: points and lines do, by what the pick found (`pickedHere.ts`, ADR-028 Amendment 5); a
+ * polygon open does not, and every existing result for it stands. The camera-change decision and the settle read it as an input, so neither refuses by the
+ * average for a point or line open.
+ */
+export function answersBelowPickResolution(kind: GeometryKind): boolean {
+  return kind === "point" || kind === "line";
+}
+
+/**
  * The pure threshold comparison -- `averageFeatureExtentWorldUnits` (`averageFeatureExtent` above)
  * times `pixelsPerWorldUnit` (`WorkingCanvas.tsx`'s own `pixelsPerWorldUnitAtZoom`, evaluated at the
  * CURRENT zoom) is the average feature's own on-screen size in CSS pixels; below the declared
@@ -261,11 +269,13 @@ export function isBelowPickResolution(averageFeatureExtentWorldUnits: number, pi
 export function reevaluateStandingHoverOnCameraChange(
   standing: HoverReadout,
   averageFeatureExtentWorldUnits: number,
-  pixelsPerWorldUnit: number
+  pixelsPerWorldUnit: number,
+  answersBelow = false
 ): HoverReadout | undefined {
   if (standing === null) return undefined;
   const below = isBelowPickResolution(averageFeatureExtentWorldUnits, pixelsPerWorldUnit);
-  if (below) {
+  // A point or line open never refuses by the average (`answersBelowPickResolution`): below the rule a standing answer is labelled like any other.
+  if (below && !answersBelow) {
     if (isPickBelowResolution(standing)) return undefined;
     return { kind: "below-pick-resolution" };
   }
@@ -393,7 +403,7 @@ export function decideHoverReadoutAtSettle(
   onCanvas: boolean,
   framebufferIdentical: boolean,
   belowThreshold: boolean,
-  pickOutcome: PickResult | null,
+  pickOutcome: HoverReadout,
   standing: HoverReadout
 ): HoverReadout | undefined {
   if (!mayRepickAtSettle(armed, onCanvas, framebufferIdentical)) return clearLabelledStateWithoutRepick(standing);

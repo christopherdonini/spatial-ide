@@ -177,7 +177,7 @@ describe("App: the open's projection set and the inspected feature's attributes 
     const batch = decodeBatch("st_1", 0, ipc, "geometry", encoding, props().projection, null);
     const on = (gpuOrdinal: number) =>
       resolveClickPick(
-        { pickCandidateAt: () => ({ batch, gpuOrdinal }), belowPickResolutionNow: () => false, resolveCandidate: (c) => resolvePick(c.batch, c.gpuOrdinal) },
+        { kind: "polygonal", pickPassAt: () => ({ candidates: [{ batch, gpuOrdinal }], atLimit: false, leftOut: false }), belowPickResolutionNow: () => false, resolveCandidate: (c) => resolvePick(c.batch, c.gpuOrdinal) },
         1,
         1
       );

@@ -10,7 +10,7 @@
  * **The seam to deck is written against the interface deck has** (`@deck.gl/core` 9.3.9, `dist/lib/deck.js`, read from node_modules, which is
  * untracked: evidence, not Authority): `onClick(info, event)` is the root handler `_dispatchPickingEvent` calls, and `event.srcEvent` is the tap's native
  * `pointerup` (mjolnir.js 3.0.1 `dist/hammerjs/inputs/pointerevent.js`, passed on by deck's `_onEvent`), whose client coordinates give its pixel (`tapPixel`); `getCursor(cursorState)` is re-run by `_updateCursor` from `_onRenderFrame`; `onResize` is a prop the
- * canvas reads no argument from; `setProps` merges; `pickObject({x, y, radius?})` answers a picking info or null. Real deck is proven
+ * canvas reads no argument from; `setProps` merges; `pickMultipleObjects({x, y, radius?, depth})` answers a list of picking infos. Real deck is proven
  * by the e2e suites; here only the WebGL boundary is replaced (`Deck`), and the engine's own committed batch is decoded for real.
  */
 
@@ -26,7 +26,9 @@ interface FakeDeckLike {
   props: Record<string, any>;
   setPropsCalls: Array<Record<string, any>>;
   pickReturn: FakePickingInfo | null;
-  pickCalls: Array<{ x: number; y: number; radius?: number }>;
+  /** What `pickMultipleObjects` answers when set: the whole list, in deck's order. Unset, it answers `pickReturn` as a list of one, or none. */
+  pickReturns: FakePickingInfo[] | null;
+  pickCalls: Array<{ x: number; y: number; radius?: number; depth?: number }>;
 }
 
 const decks = vi.hoisted(() => [] as unknown[]);
@@ -36,7 +38,8 @@ vi.mock("@deck.gl/core", async (importOriginal) => {
     props: Record<string, unknown>;
     setPropsCalls: Array<Record<string, unknown>> = [];
     pickReturn: unknown = null;
-    pickCalls: Array<{ x: number; y: number; radius?: number }> = [];
+    pickReturns: unknown[] | null = null;
+    pickCalls: Array<{ x: number; y: number; radius?: number; depth?: number }> = [];
     constructor(props: Record<string, unknown>) {
       this.props = { ...props };
       decks.push(this);
@@ -48,6 +51,11 @@ vi.mock("@deck.gl/core", async (importOriginal) => {
     pickObject(options: { x: number; y: number; radius?: number }): unknown {
       this.pickCalls.push(options);
       return this.pickReturn;
+    }
+    pickMultipleObjects(options: { x: number; y: number; radius?: number; depth?: number }): unknown[] {
+      this.pickCalls.push(options);
+      if (this.pickReturns !== null) return this.pickReturns;
+      return this.pickReturn === null ? [] : [this.pickReturn];
     }
     finalize(): void {}
   }
@@ -642,5 +650,198 @@ describe("the producer passes the ceiling's kind (SHELL-MIGRATION-MILESTONE-5-PR
     const { push } = mount({ onCanvasRefusal });
     push();
     expect(onCanvasRefusal).not.toHaveBeenCalled();
+  });
+});
+
+// ------------------------------------------------------------------------------------------------
+// Several features under the pointer (ADR-028 Amendment 5; form sections 2.3 to 2.5). Fake Deck stacks of picking infos over the engine's committed polygon batch.
+// ------------------------------------------------------------------------------------------------
+describe("several features under the pointer: the hover and the list", () => {
+  const CHOICE_LINE = "Choose one to inspect it.";
+  const decoded = decodeBatch("sh_a", 0, loadBatchFixture("lv95-polygon-batch"), "geometry", ENCODING_POLYGON, null, null);
+  /** A part ordinal of row 0 and one of the first other row: two features of the fixture. */
+  const ORDINAL_A = 0;
+  const ORDINAL_B = decoded.partToRow.findIndex((row) => row !== decoded.partToRow[0]);
+  const info = (index: number): FakePickingInfo => ({ index, layer: { id: layerIdsOfLastRender()[0] } });
+  const twoFeatures = (): FakePickingInfo[] => [info(ORDINAL_A), info(ORDINAL_B)];
+  const click = (x = 12, y = 34): void => {
+    act(() => theDeck().props.onClick({ index: -1, layer: null }, { type: "click", srcEvent: { clientX: x, clientY: y } }));
+  };
+  const listIn = (): Element | null => container.querySelector(".pick-list");
+  const cameraWrites = (): number => theDeck().setPropsCalls.filter((c) => c.initialViewState !== undefined).length;
+
+  // RECORDED MUTATION for "SF14: a hover over two features emits several with no id, and over one feature emits its id": in the Deck's `onHover` (WorkingCanvas.tsx) return early with null when deck's own `info.index < 0` (read deck's own `info.index`); applied apart: drop the `isPointerOnCanvas` test.
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF14: a hover over two features emits several with no id, and over one feature emits its id", () => {
+    const onHover = vi.fn();
+    const { push } = mount({ onHover });
+    push();
+    theDeck().pickReturns = twoFeatures();
+    theDeck().props.onHover({ x: 50, y: 60, index: -1, layer: null });
+    expect(onHover.mock.calls.at(-1)).toEqual([{ kind: "several" }]);
+    expect(theDeck().pickCalls.at(-1), "asked for two objects at the pointer's own pixel").toMatchObject({ x: 50, y: 60, depth: 2 });
+
+    theDeck().pickReturns = [info(ORDINAL_B)];
+    theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_B, layer: info(ORDINAL_B).layer });
+    const one = onHover.mock.calls.at(-1)?.[0];
+    expect(one.id, "one feature, its id").toBe(decoded.ids[decoded.partToRow[ORDINAL_B]]);
+
+    const picksBefore = theDeck().pickCalls.length;
+    theDeck().pickReturns = twoFeatures();
+    theDeck().props.onHover({ x: -1, y: -1, index: -1, layer: null });
+    expect(onHover.mock.calls.at(-1), "a pointer off the canvas over a stack emits null").toEqual([null]);
+    expect(theDeck().pickCalls.length, "and calls no pick").toBe(picksBefore);
+
+    theDeck().pickReturns = [info(-1)];
+    theDeck().props.onHover({ x: 50, y: 60, index: -1, layer: null });
+    expect(onHover.mock.calls.at(-1), "an answer whose only object has index -1 emits null").toEqual([null]);
+
+    theDeck().pickReturns = [info(-1), ...twoFeatures()];
+    theDeck().props.onHover({ x: 50, y: 60, index: -1, layer: null });
+    expect(onHover.mock.calls.at(-1), "an object of index -1 on top of two features still gives several").toEqual([{ kind: "several" }]);
+  });
+
+  // RECORDED MUTATION for "SF15: a click on several opens the list, writes no camera and emits no feature until one is chosen": in the tap's emit (WorkingCanvas.tsx) call `fitToExtent(residentExtentRef.current, false)` on opening; applied apart: emit the choice without `bounds`.
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF15: a click on several opens the list, writes no camera and emits no feature until one is chosen", () => {
+    const onClickPick = vi.fn();
+    const { push } = mount({ onClickPick, choiceLine: CHOICE_LINE });
+    push();
+    const writesBefore = cameraWrites();
+    const queriesBefore = (theDeck().setPropsCalls.length);
+    theDeck().pickReturns = twoFeatures();
+    click();
+    expect(onClickPick).toHaveBeenCalledTimes(1);
+    expect(onClickPick.mock.calls[0][0].kind).toBe("several");
+    expect(onClickPick.mock.calls[0][0].features).toHaveLength(2);
+    expect(listIn(), "the list is open").not.toBeNull();
+    expect(listIn()?.querySelector(".pick-list-choice")?.textContent).toBe(CHOICE_LINE);
+    expect(cameraWrites(), "no camera was written").toBe(writesBefore);
+    expect(theDeck().setPropsCalls.length, "and nothing else was set on deck").toBe(queriesBefore);
+    expect(onClickPick.mock.calls.filter(([r]) => r.kind === "feature"), "no feature until one is chosen").toHaveLength(0);
+
+    const buttons = Array.from(listIn()!.querySelectorAll("button"));
+    expect(buttons).toHaveLength(2);
+    act(() => buttons[1].click());
+    expect(listIn(), "a choice closes the list").toBeNull();
+    expect(onClickPick).toHaveBeenCalledTimes(2);
+    const chosen = onClickPick.mock.calls[1][0];
+
+    theDeck().pickReturns = [info(ORDINAL_B)];
+    click();
+    expect(onClickPick).toHaveBeenCalledTimes(3);
+    expect(chosen.kind).toBe("feature");
+    expect(chosen, "the choice is what a click on that feature alone emits, bounds, row and filter included").toEqual(onClickPick.mock.calls[2][0]);
+    expect(chosen.bounds).toBeDefined();
+    expect(listIn(), "one feature opens no list").toBeNull();
+  });
+
+  // RECORDED MUTATION for "SF16: the list closes on each event that ends it, and a list closed by one emits nothing": in `clearAllTiles` (WorkingCanvas.tsx) remove the `closeList()` call.
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF16: the list closes on each event that ends it, and a list closed by one emits nothing", () => {
+    type Mounted = ReturnType<typeof mount>;
+    const matchMediaListeners: Array<() => void> = [];
+    const matchMediaCalls: string[] = [];
+    (window as unknown as { matchMedia: unknown }).matchMedia = (query: string) => {
+      matchMediaCalls.push(query);
+      return {
+        addEventListener: (_type: string, listener: () => void) => matchMediaListeners.push(listener),
+        removeEventListener: (_type: string, listener: () => void) => {
+          const at = matchMediaListeners.indexOf(listener);
+          if (at >= 0) matchMediaListeners.splice(at, 1);
+        },
+      };
+    };
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    try {
+      const go = (fn: () => void): void => {
+        act(() => {
+          fn();
+        });
+      };
+      const cases: Array<[string, (m: Mounted) => void]> = [
+        ["a camera change from deck", () => go(() => theDeck().props.onViewStateChange({ viewState: { target: [0, 0, 0], zoom: 3 }, interactionState: {} }))],
+        ["a fit", (m) => go(() => m.ref.current!.fitToBbox!({ xmin: 2_600_000, ymin: 1_200_000, xmax: 2_600_100, ymax: 1_200_100 }))],
+        ["a resize", () => go(() => { size = { w: 800, h: 600 }; theDeck().props.onResize(); })],
+        ["a change of device pixel ratio", () => go(() => matchMediaListeners.slice().forEach((l) => l()))],
+        ["a refill (clearAllTiles)", (m) => go(() => m.ref.current!.clearAllTiles())],
+        ["a refill (clearStream)", (m) => go(() => m.ref.current!.clearStream("sh_a"))],
+        ["a new generation", (m) => go(() => m.ref.current!.resetFitForNewGeneration())],
+        ["a change of what a choice does", (m) => m.render({ choiceLine: "Choose one to make it the whole selection." })],
+        ["the end of the session", (m) => m.render({ choiceLine: null })],
+        ["Escape", () => go(() => { document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); })],
+        ["a press outside", () => go(() => { outside.dispatchEvent(new Event("pointerdown", { bubbles: true })); })],
+        ["the focus moving to another control", () => go(() => { document.activeElement?.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: outside })); })],
+      ];
+      for (const [name, event] of cases) {
+        act(() => root.unmount());
+        container.remove();
+        container = document.createElement("div");
+        document.body.appendChild(container);
+        root = createRoot(container);
+        decks.length = 0;
+        size = { w: 400, h: 300 };
+        matchMediaListeners.length = 0;
+        const onClickPick = vi.fn();
+        const m = mount({ onClickPick, choiceLine: CHOICE_LINE });
+        m.push();
+        outside.focus();
+        theDeck().pickReturns = twoFeatures();
+        click();
+        expect(listIn(), `${name}: the list opened`).not.toBeNull();
+        const emitted = onClickPick.mock.calls.length;
+        event(m);
+        expect(listIn(), `${name}: the list closed`).toBeNull();
+        expect(onClickPick.mock.calls.length, `${name}: closing emitted nothing`).toBe(emitted);
+        if (name === "Escape") expect(document.activeElement, "Escape gives the focus back").toBe(outside);
+      }
+      expect(matchMediaCalls.length, "the device pixel ratio query is made again after each change").toBeGreaterThan(cases.length);
+
+      // A dropped tile does not close it; another open replaces it; a click with no line for it opens none; the unmount takes it.
+      const onClickPick = vi.fn();
+      act(() => root.unmount());
+      container.remove();
+      container = document.createElement("div");
+      document.body.appendChild(container);
+      root = createRoot(container);
+      decks.length = 0;
+      const m = mount({ onClickPick, choiceLine: CHOICE_LINE });
+      m.push();
+      theDeck().pickReturns = twoFeatures();
+      click();
+      act(() => { m.ref.current!.clearTile("not-resident"); });
+      expect(listIn(), "a dropped tile does not close it").not.toBeNull();
+      click(70, 80);
+      expect(container.querySelectorAll(".pick-list"), "another open leaves one list").toHaveLength(1);
+      expect(onClickPick.mock.calls.map(([r]) => r.kind), "each click emits its answer once").toEqual(["several", "several"]);
+      m.render({ choiceLine: null });
+      click();
+      expect(listIn(), "no line for a choice: no list").toBeNull();
+      expect(onClickPick.mock.calls.at(-1)?.[0].kind, "yet the answer is emitted").toBe("several");
+      m.render({ choiceLine: CHOICE_LINE });
+      click();
+      expect(listIn()).not.toBeNull();
+      act(() => root.unmount());
+      expect(container.querySelector(".pick-list"), "the unmount takes it").toBeNull();
+      root = createRoot(container);
+    } finally {
+      outside.remove();
+      delete (window as unknown as { matchMedia?: unknown }).matchMedia;
+    }
+  });
+
+  // RECORDED MUTATION for "SF17: a double click on a pile opens no list": in the Deck's `onClick` (WorkingCanvas.tsx) remove the `if (event.type === "dblclick") return;` line.
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF17: a double click on a pile opens no list", () => {
+    const onClickPick = vi.fn();
+    const { push } = mount({ onClickPick, choiceLine: CHOICE_LINE });
+    push();
+    theDeck().pickReturns = twoFeatures();
+    act(() => theDeck().props.onClick({ index: -1, layer: null }, { type: "dblclick", srcEvent: { clientX: 12, clientY: 34 } }));
+    expect(listIn()).toBeNull();
+    expect(onClickPick).not.toHaveBeenCalled();
+    click();
+    expect(listIn(), "a single click on the same pile does").not.toBeNull();
   });
 });

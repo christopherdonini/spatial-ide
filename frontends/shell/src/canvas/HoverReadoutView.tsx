@@ -4,9 +4,13 @@
 import {
   isPickBelowResolution,
   isPickConfirming,
+  isPickMaybeSeveral,
   isPickSessionEnded,
+  isPickSeveral,
+  isPickTooMany,
   type HoverReadout,
   type PickResult,
+  type PickStanding,
   type SessionEndReason,
 } from "./pick";
 
@@ -42,6 +46,24 @@ const HOVER_SESSION_ENDED_TEXT =
 const HOVER_SESSION_COVERAGE_LOST_TEXT =
   "The app could no longer monitor the source file. The map was cleared, and its features can no longer be identified. Reopen the dataset to continue.";
 export const HOVER_BELOW_RESOLUTION_TEXT = "Features here are below pick resolution — zoom in to inspect them.";
+
+/**
+ * The three sentences that name no id (ADR-028 Amendment 5; the strings ADV-2026-12-22-27 item 5). The labelled marker stands after each as it stands after an id.
+ *
+ * Recorded beside N3: an object whose batch has just left the map still counts toward the 21 until the next draw, so for that instant the refusal can stand
+ * where fewer than 21 objects of resident batches are drawn.
+ */
+const HOVER_SEVERAL_TEXT = "Several features are here.";
+const HOVER_MAYBE_SEVERAL_TEXT = "There may be several features here.";
+export const HOVER_TOO_MANY_TEXT = "Too many features or parts are drawn here for the app to list them. Zooming in can help where they lie apart.";
+
+/** What a standing answer says: its id line, or the sentence of the state that names none. */
+function standingText(standing: PickStanding): string {
+  if (isPickSeveral(standing)) return HOVER_SEVERAL_TEXT;
+  if (isPickMaybeSeveral(standing)) return HOVER_MAYBE_SEVERAL_TEXT;
+  if (isPickTooMany(standing)) return HOVER_TOO_MANY_TEXT;
+  return idLine(standing);
+}
 
 /** The session-ended refusal's text for the reason the session ended: the hover readout renders it, and so does the Feature tab's last-click line. */
 export function sessionEndedText(reason: SessionEndReason): string {
@@ -95,10 +117,14 @@ export function HoverReadoutView({ readout }: { readout: HoverReadout }): JSX.El
   if (isPickConfirming(readout)) {
     return (
       <div className="hover-readout hover-readout-confirming">
-        {idLine(readout.standing)}
+        {standingText(readout.standing)}
         <span className="hover-readout-confirming-marker">{HOVER_CONFIRMING_MARKER_TEXT}</span>
       </div>
     );
+  }
+
+  if (isPickSeveral(readout) || isPickMaybeSeveral(readout) || isPickTooMany(readout)) {
+    return <div className="hover-readout hover-readout-several">{standingText(readout)}</div>;
   }
 
   return <div className="hover-readout">{idLine(readout)}</div>;

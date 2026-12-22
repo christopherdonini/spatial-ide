@@ -3,6 +3,7 @@
 
 import {
   HOVER_BELOW_RESOLUTION_TEXT,
+  HOVER_TOO_MANY_TEXT,
   idLine,
   sessionEndedText,
 } from "../canvas/HoverReadoutView";
@@ -45,6 +46,9 @@ export type LastClick =
   | { readonly kind: "feature"; readonly pick: InspectedPick; readonly keptPinned: InspectedPick | null }
   | { readonly kind: "nothing" }
   | { readonly kind: "below-pick-resolution" }
+  /** A click on several features: `found` is the number listed (N13 for two or more, N14 for one). */
+  | { readonly kind: "several"; readonly found: number }
+  | { readonly kind: "too-many" }
   | { readonly kind: "session-ended"; readonly reason: SessionEndReason };
 
 /** The label of the count shown: every selected feature, ignoring the filter (the plan's section 3; Amendment 1 A9). */
@@ -103,6 +107,10 @@ function lastClickLine(click: LastClick): JSX.Element {
       return <p className="feature-last-click">Last click: no feature there.</p>;
     case "below-pick-resolution":
       return <p className="feature-last-click feature-last-click-below-resolution">{HOVER_BELOW_RESOLUTION_TEXT}</p>;
+    case "several":
+      return <p className="feature-last-click">{click.found >= 2 ? "Last click: several features there." : "Last click: there may be several features there."}</p>;
+    case "too-many":
+      return <p className="feature-last-click feature-last-click-too-many">{HOVER_TOO_MANY_TEXT}</p>;
     case "session-ended":
       return <p className="feature-last-click feature-last-click-session-ended">{sessionEndedText(click.reason)}</p>;
   }

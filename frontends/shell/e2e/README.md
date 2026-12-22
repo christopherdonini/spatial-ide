@@ -1032,3 +1032,15 @@ npm run e2e:wide-decimal
 Asserted, each as a named step: `E-OPEN` (the field list after `@` shows `d` with `Decimal256(39, 0)`; a feature inspected on the map gives a Feature tab line that names `d` among the fields not shown; the Table has `k` and no `d`; Colour by offers `zone` and not `d`), `E-FILTER` (the condition `"d" = 1` is refused with `skp.filter_column_not_filterable` in the bar; `"k" = 3` applies) and `E-REOPEN` (the project saved with `"k" = 3` is edited by bytes to `"d" = 1` and reopened through the window: the reopen is admitted, the strip shows the same code and the filter panel's line says the saved filter was not applied; the strip, the filter panel's line and the Feature tab are each recorded whole in the step's note and the Feature tab's text is not asserted). The fixture's sha256 is read before and after and must be equal.
 
 **What it proves not.** Values, a nested decimal's own type, and any timing: every wait is a harness bound on a condition and the suite makes no performance claim. What the Recover path does with a recorded filter step that names such a column is not run and not claimed. The native pickers are not exercised: the hooks supply the folder.
+
+## Several features spec (p2-t2-several-features-under-the-pointer-hover-and-click)
+
+```
+npm run e2e:several-features
+```
+
+`e2e/several-features.mjs` opens `points-same-place.parquet` (LV95, `["Point"]`: six spread points, ids 11 and 12 at one identical place, and 25 points at another) on real WebView2 and reads the hover readout. The fixture is written by `cargo test -p spatial-kernel --test manual_walkthrough_fixtures generate_the_points_same_place_fixture -- --ignored --nocapture` under this checkout's own `target/fixtures/manual-walkthrough`; the suite never writes it. It launches the app through `attachOrLaunch` as the other suites do.
+
+Asserted so far, each step at the window sizes 1280 x 801 and 1600 x 900 (`page.setViewportSize`, with the canvas box and the drawing buffer checked against each other first): `E-SF-SAME-PLACE`, the hover half: with the deterministic camera centred on the place of ids 11 and 12, and then on the place of the 25, the pointer leaves the canvas, the readout clears, the pointer goes to the canvas centre, and the readout says "Several features are here." with no id and no confirming marker.
+
+**What it proves not.** The click's list, the cases of the form's section 2.5 that close it, the mixed cases and the cost are not run here. A readout is read after the pointer's own move, never at a camera change. Every wait is a harness bound on a condition, and the suite makes no performance claim.

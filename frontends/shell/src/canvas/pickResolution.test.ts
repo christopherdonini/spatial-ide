@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { ResidentBatch } from "./decodeBatch";
 import {
   averageFeatureExtent,
+  answersBelowPickResolution,
   averagePointSpacing,
   clearLabelledStateWithoutRepick,
   cursorForPointerState,
@@ -24,6 +25,7 @@ import {
 } from "./pickResolution";
 import type { HoverPointerCapture } from "./pickResolution";
 import { confirmingReadout, isPickConfirming } from "./pick";
+import type { HoverReadout } from "./pick";
 
 function batchOf(features: Array<Array<[number, number]>>): Pick<ResidentBatch, "parts"> {
   // One part per feature, one exterior ring, no holes -- `features[i]` is that feature's own ring
@@ -543,5 +545,26 @@ describe("UB11: cursorForPointerState per tool", () => {
     for (const dragging of [false, true]) {
       for (const tool of ["navigate", "select"] as const) expect(cursorForPointerState(dragging, tool)).not.toBe("pointer");
     }
+  });
+});
+
+describe("several features: a point or line open answers below the pixel rule (ADR-028 Amendment 5)", () => {
+  // RECORDED MUTATION for "SF9: on a point or line open a camera change labels any standing answer and never refuses by the average": in `reevaluateStandingHoverOnCameraChange` (pickResolution.ts) ignore the kind input (`if (below) {` in place of `if (below && !answersBelow) {`).
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF9: on a point or line open a camera change labels any standing answer and never refuses by the average", () => {
+    const id = { streamHandle: "sh_test", batchSeq: 1, id: 42n, anchor: [0, 0] as [number, number] };
+    const standings: HoverReadout[] = [id, { kind: "several" }, { kind: "maybe-several" }, { kind: "too-many" }];
+    const above = SUB_PIXEL_PICK_REFUSAL_THRESHOLD_PX + 3;
+    const below = SUB_PIXEL_PICK_REFUSAL_THRESHOLD_PX / 2;
+    for (const standing of standings) {
+      for (const extent of [above, below]) {
+        const answered = reevaluateStandingHoverOnCameraChange(standing, extent, 1, true);
+        expect(answered, `${JSON.stringify(standing, (_k, v) => (typeof v === "bigint" ? v.toString() : v))} at extent ${extent}`).toEqual(confirmingReadout(standing as never));
+      }
+    }
+    expect(reevaluateStandingHoverOnCameraChange({ kind: "below-pick-resolution" }, below, 1, true), "a standing refusal is no longer known true").toBeNull();
+    expect(reevaluateStandingHoverOnCameraChange(id, below, 1, false), "a polygon open below the rule refuses as before").toEqual({ kind: "below-pick-resolution" });
+    expect(reevaluateStandingHoverOnCameraChange(id, below, 1), "the default is the polygon's").toEqual({ kind: "below-pick-resolution" });
+    expect([answersBelowPickResolution("point"), answersBelowPickResolution("line"), answersBelowPickResolution("polygonal")]).toEqual([true, true, false]);
   });
 });

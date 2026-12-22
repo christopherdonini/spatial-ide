@@ -210,3 +210,44 @@ describe("HoverReadoutView, boundary 4's session-ended refusal", () => {
     expect(refused.standing).toBeUndefined();
   });
 });
+
+describe("HoverReadoutView: several features (ADR-028 Amendment 5)", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  // RECORDED MUTATION for "SF11: a readout of several features names no id, and the marker stands beside it when labelled": in `HoverReadoutView` (HoverReadoutView.tsx) render `idLine` of a fixed pick after the sentence (`{standingText(readout)}{idLine(FIXED_PICK)}`).
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF11: a readout of several features names no id, and the marker stands beside it when labelled", () => {
+    const sentences = [
+      [{ kind: "several" as const }, "Several features are here."],
+      [{ kind: "maybe-several" as const }, "There may be several features here."],
+      [{ kind: "too-many" as const }, "Too many features or parts are drawn here for the app to list them. Zooming in can help where they lie apart."],
+    ] as const;
+    for (const [state, sentence] of sentences) {
+      act(() => root.render(<HoverReadoutView readout={state} />));
+      const bare = container.querySelector(".hover-readout");
+      expect(bare?.textContent, `bare ${state.kind}`).toBe(sentence);
+      expect(bare?.textContent).not.toMatch(/\bid\b|\d/);
+      expect(container.querySelector(".hover-readout-confirming-marker"), `bare ${state.kind} has no marker`).toBeNull();
+
+      act(() => root.render(<HoverReadoutView readout={confirmingReadout(state)} />));
+      const labelled = container.querySelector(".hover-readout-confirming");
+      expect(labelled?.textContent, `labelled ${state.kind}`).toBe(`${sentence}${HOVER_CONFIRMING_MARKER_TEXT}`);
+      expect(labelled?.querySelector(".hover-readout-confirming-marker")?.textContent).toBe(HOVER_CONFIRMING_MARKER_TEXT);
+      expect(labelled?.textContent).not.toMatch(/\bid\b|\d/);
+    }
+  });
+});

@@ -1218,4 +1218,47 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     await startOpen("C:/data/d.parquet");
     expect(q(ASK), "a pending export call is a run: the ask shows").not.toBeNull();
   });
+
+  // RECORDED MUTATION for "SF20: choosing a listed feature does exactly what a click on it alone does, in Navigate, pinned, and in each Select mode": in `handleClickPick` (App.tsx) return early for the `feature` that follows a `several` (a ref set by the `several` and read and cleared by the next click).
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF20: choosing a listed feature does exactly what a click on it alone does, in Navigate, pinned, and in each Select mode", async () => {
+    const remount = async (): Promise<void> => {
+      act(() => root.unmount());
+      mocks.canvas.props = null;
+      root = createRoot(container);
+      act(() => root.render(<App />));
+    };
+    const select = (label: "Add / remove" | "Replace" | "Add only" | "Remove only") => async () => {
+      useTool("Select");
+      await clickFeature(1n);
+      useMode(label);
+    };
+    const configs: Array<[string, () => Promise<void>, string]> = [
+      ["Navigate", async () => {}, "Choose one to inspect it."],
+      ["Navigate, pinned", async () => { await clickFeature(1n); click(q(".feature-pin")); }, "Choose one to show it as the last click. The pinned feature stays inspected."],
+      ["Select, Add / remove", select("Add / remove"), "Choose one to add it to the selection, or to remove it if it is selected."],
+      ["Select, Replace", select("Replace"), "Choose one to make it the whole selection."],
+      ["Select, Add only", select("Add only"), "Choose one to add it to the selection."],
+      ["Select, Remove only", select("Remove only"), "Choose one to remove it from the selection."],
+    ];
+    const run = async (config: () => Promise<void>, viaList: boolean, line: string) => {
+      await remount();
+      await open("C:/data/a.parquet");
+      await config();
+      expect(props().choiceLine, "the line App gives the canvas for what a choice does").toBe(line);
+      const m = mark();
+      if (viaList) {
+        await act(() => props().onClickPick!({ kind: "several", features: [{ kind: "feature" }, { kind: "feature" }] } as never));
+        expect(rowsSince(m), "the click on several records no row").toEqual([]);
+        expect(text(".feature-last-click")).toBe("Last click: several features there.");
+      }
+      await clickFeature(2n);
+      return { inspected: inspectedLine(), lastClick: text(".feature-last-click"), selected: selected(), count: selectedCount(), rows: rowsSince(m) };
+    };
+    for (const [name, config, line] of configs) {
+      const viaList = await run(config, true, line);
+      const alone = await run(config, false, line);
+      expect(viaList, name).toEqual(alone);
+    }
+  });
 });

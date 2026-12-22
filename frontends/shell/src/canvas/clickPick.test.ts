@@ -4,12 +4,13 @@
 import { describe, expect, it } from "vitest";
 
 import { createTapHandler, resolveClickPick, tapPixel, type ClickPick, type ClickPickDeps } from "./clickPick";
-import { decodeBatch } from "./decodeBatch";
+import { decodeBatch, ENCODING_POLYGON } from "./decodeBatch";
 import type { ResidentBatch } from "./decodeBatch";
 import { resolvePick, type PickResult } from "./pick";
 import { attributeBatchIpc } from "../testUtils/attributeBatchIpc";
 import { FILTER_DIALECT_DUCKDB_EXPR_0 } from "../skp/types";
 import { partsOfFeatures } from "../testUtils/partsOfPolygons";
+import { loadBatchFixture } from "../testUtils/batchFixtures";
 
 /** SHELL-MIGRATION-MILESTONE-2-PREREGISTRATION.md section 4, UB7 and UB8: the click's own pick (OPEN-1 (A)). */
 const ring = (x: number, y: number, size: number): [number, number][] => [[x, y], [x + size, y], [x + size, y + size], [x, y]];
@@ -34,9 +35,10 @@ function depsFor(
   calls: Calls = { picks: [], resolves: 0 }
 ): ClickPickDeps {
   return {
-    pickCandidateAt: (x, y) => {
+    kind: "polygonal",
+    pickPassAt: (x, y) => {
       calls.picks.push([x, y]);
-      return candidate;
+      return { candidates: candidate === null ? [] : [candidate], atLimit: false, leftOut: false };
     },
     belowPickResolutionNow: () => below,
     resolveCandidate: (c) => {
@@ -59,7 +61,7 @@ describe("UB7: resolveClickPick", () => {
   });
 
   // RECORDED MUTATION for "UB7" (the tap's pixel): in `resolveClickPick` (clickPick.ts) swap the pixel
-  // (`deps.pickCandidateAt(y, x)`). Expected failure: the lookup received (6, 5) where (5, 6) was expected.
+  // (`deps.pickPassAt(y, x, depth)`). Expected failure: the lookup received (6, 5) where (5, 6) was expected.
   // OBSERVED AT b7bb54dd7df1333b1ce192e397644d150bf304f2: FAILED -- "the tap's own pixel reaches the candidate lookup, and no candidate is nothing":
   //   AssertionError: expected [ [ 6, 5 ] ] to deeply equal [ [ 5, 6 ] ]. Reverted after observing.
   it("the tap's own pixel reaches the candidate lookup, and no candidate is nothing", () => {
@@ -147,7 +149,7 @@ describe("UB8: a click never reads the hover readout", () => {
     };
     const result = resolveClickPick(deps, 1, 1);
     expect(result.kind === "feature" && result.pick.id).toBe(20n);
-    expect(Object.keys(depsFor(null, false)).sort()).toEqual(["belowPickResolutionNow", "pickCandidateAt", "resolveCandidate"]);
+    expect(Object.keys(depsFor(null, false)).sort()).toEqual(["belowPickResolutionNow", "kind", "pickPassAt", "resolveCandidate"]);
   });
 });
 
@@ -206,5 +208,33 @@ describe("UB7 (tap): Deck's onClick resolves the tap's own pixel and emits what 
     createTapHandler(depsFor({ batch, gpuOrdinal: 2 }, false, calls), (r) => emitted.push(r), canvas)({});
     expect(calls.picks).toEqual([]);
     expect(emitted).toEqual([]);
+  });
+});
+
+describe("several features: the click's list (ADR-028 Amendment 5)", () => {
+  // RECORDED MUTATION for "SF8: each listed feature carries the pick, bounds, row and filter that a click on it alone gives": in `clickAnswer` (pickedHere.ts) build every item from the first found candidate (`build(read.features[0].candidate, f.pick)`).
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF8: each listed feature carries the pick, bounds, row and filter that a click on it alone gives", () => {
+    const decoded = decodeBatch("sh_fixture", 4, loadBatchFixture("lv95-polygon-batch"), "geometry", ENCODING_POLYGON, null, { predicate: "k > 0", dialect: FILTER_DIALECT_DUCKDB_EXPR_0 });
+    const first = 0;
+    const second = decoded.partToRow.findIndex((row) => row !== decoded.partToRow[first]);
+    expect(second, "the fixture holds a second row").toBeGreaterThan(0);
+    const alone = (gpuOrdinal: number): ClickPick =>
+      resolveClickPick(depsFor({ batch: decoded, gpuOrdinal }, false), 5, 6);
+    const both: ClickPickDeps = {
+      kind: "polygonal",
+      pickPassAt: () => ({ candidates: [{ batch: decoded, gpuOrdinal: first }, { batch: decoded, gpuOrdinal: second }], atLimit: false, leftOut: false }),
+      belowPickResolutionNow: () => false,
+      resolveCandidate: (c) => resolvePick(c.batch, c.gpuOrdinal),
+    };
+    const listed = resolveClickPick(both, 5, 6);
+    expect(listed.kind).toBe("several");
+    if (listed.kind !== "several") return;
+    expect(listed.features).toHaveLength(2);
+    expect(listed.features[0], "the first item is a click on it alone").toEqual(alone(first));
+    expect(listed.features[1], "the second item is a click on it alone").toEqual(alone(second));
+    expect(listed.features[0].bounds, "the bounds differ, so an item cannot borrow another's").not.toEqual(listed.features[1].bounds);
+    expect(listed.features[1].filter).toEqual(decoded.filter);
+    expect(listed.complete).toBe(true);
   });
 });

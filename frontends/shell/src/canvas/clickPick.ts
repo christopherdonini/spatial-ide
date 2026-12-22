@@ -4,9 +4,11 @@
 import { readRow } from "../attributes/values";
 import type { AttributeRow } from "../attributes/values";
 import type { Filter } from "../skp/types";
-import type { ResidentBatch } from "./decodeBatch";
+import type { GeometryKind, ResidentBatch } from "./decodeBatch";
 import { extentOfBatch } from "./extent";
 import type { PickResult } from "./pick";
+import { clickAnswer, CLICK_PICK_DEPTH, readPick } from "./pickedHere";
+import type { PickCandidate, PickPass } from "./pickedHere";
 import type { AuthoritativeBbox } from "./viewportBbox";
 
 /**
@@ -21,36 +23,50 @@ import type { AuthoritativeBbox } from "./viewportBbox";
  * `nothing`; then the threshold, which refuses by name; only above it are the pick and the row's bounds computed.
  */
 export interface ClickPickDeps {
-  /** deck's `pickObject` at a pixel, then `batchForLayerId`: the candidate batch and the GPU ordinal, or `null`. */
-  pickCandidateAt: (x: number, y: number) => { batch: ResidentBatch; gpuOrdinal: number } | null;
+  /** The open's kind: whether a pick below the 9 px rule answers by what it found (points, lines) or refuses (polygons). */
+  kind: GeometryKind;
+  /** deck's `pickMultipleObjects` at a pixel and a depth, then `batchForLayerId` for each object (`pickedHere.ts`'s `PickPass`). */
+  pickPassAt: (x: number, y: number, depth: number) => PickPass;
   /** The ADR-028 item 4 threshold at the current zoom (`isBelowPickResolution`). */
   belowPickResolutionNow: () => boolean;
   /** ADR-010 rule 2's indirection: the GPU ordinal to the stable feature id (`resolvePick`). */
-  resolveCandidate: (candidate: { batch: ResidentBatch; gpuOrdinal: number }) => PickResult | null;
+  resolveCandidate: (candidate: PickCandidate) => PickResult | null;
 }
 
 /** `bounds` is the authoritative f64 box over every part of the picked row (looked up, never unprojected). `row` is that row's projected values (milestone 4 PR A, section 2.2 (e)): a copy
  * read from the same decode pass as the id, `null` when the open projects no column, `"not-held"` when the batch passed the attribute ceiling. `filter` is the candidate batch's
  * own (`ResidentBatch.filter`, milestone 4 PR C): the filter of the stream that delivered the picked row. */
+export interface ClickFeature {
+  kind: "feature";
+  pick: PickResult;
+  bounds: AuthoritativeBbox;
+  row: AttributeRow | "not-held" | null;
+  filter: Filter | null;
+}
+
+/** `several` (ADR-028 Amendment 5): the listed features, each as a click on it alone gives it; `complete` is true exactly when the pick neither reached its limit nor left something out;
+ * `moreThanListed` is true when 21 distinct ids were found. `too-many`: points or lines below the 9 px rule, where the pick reached its limit. */
 export type ClickPick =
-  | { kind: "feature"; pick: PickResult; bounds: AuthoritativeBbox; row: AttributeRow | "not-held" | null; filter: Filter | null }
+  | ClickFeature
   | { kind: "below-pick-resolution" }
-  | { kind: "nothing" };
+  | { kind: "nothing" }
+  | { kind: "several"; features: readonly ClickFeature[]; complete: boolean; moreThanListed: boolean }
+  | { kind: "too-many" };
 
 /** The box over every ring vertex of every part of one row, or `null` when the row has none. */
 function boundsOfRow(batch: ResidentBatch, row: number): AuthoritativeBbox | null {
   return extentOfBatch({ parts: [batch.parts[row]] });
 }
 
-export function resolveClickPick(deps: ClickPickDeps, x: number, y: number): ClickPick {
-  const candidate = deps.pickCandidateAt(x, y);
-  if (candidate === null) return { kind: "nothing" };
-  if (deps.belowPickResolutionNow()) return { kind: "below-pick-resolution" };
-  const pick = deps.resolveCandidate(candidate);
-  if (pick === null) return { kind: "nothing" };
+/** One feature as a click on it alone gives it, built here for a click on one feature and for each feature of a list alike: `null` when its row has no bounds. */
+export function featureClick(candidate: PickCandidate, pick: PickResult): ClickFeature | null {
   const row = candidate.batch.partToRow[candidate.gpuOrdinal];
   const bounds = boundsOfRow(candidate.batch, row);
-  return bounds === null ? { kind: "nothing" } : { kind: "feature", pick, bounds, row: readRow(candidate.batch, row), filter: candidate.batch.filter };
+  return bounds === null ? null : { kind: "feature", pick, bounds, row: readRow(candidate.batch, row), filter: candidate.batch.filter };
+}
+
+export function resolveClickPick(deps: ClickPickDeps, x: number, y: number): ClickPick {
+  return clickAnswer(readPick(deps, x, y, CLICK_PICK_DEPTH), featureClick);
 }
 
 /** What `Deck`'s `onClick` hands over as its second argument that this module reads: the tap's own native event (the `pointerup`), whose client
@@ -72,10 +88,10 @@ export function tapPixel(src: { clientX: number; clientY: number }, canvas: Pixe
 
 /** `Deck`'s `onClick` as one function: pick afresh at the tap's own pixel and emit what it resolves to. A tap that carries no
  * pixel emits nothing, since a pixel invented for it would be a pick nobody made (ADR-010 rule 1). */
-export function createTapHandler(deps: ClickPickDeps, emit: (result: ClickPick) => void, canvas: PixelBox): (tap: Tap) => void {
+export function createTapHandler(deps: ClickPickDeps, emit: (result: ClickPick, pixel: { x: number; y: number }) => void, canvas: PixelBox): (tap: Tap) => void {
   return (tap) => {
     if (tap.srcEvent === undefined) return;
     const pos = tapPixel(tap.srcEvent, canvas);
-    emit(resolveClickPick(deps, pos.x, pos.y));
+    emit(resolveClickPick(deps, pos.x, pos.y), pos);
   };
 }

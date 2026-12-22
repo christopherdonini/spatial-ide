@@ -259,4 +259,18 @@ describe("FeatureTab", () => {
     mount({});
     expect(q(".feature-attributes"), "nothing inspected, no Attributes section").toBeNull();
   });
+
+  // RECORDED MUTATION for "SF21: the last-click line for several features and for too many, word for word": in `lastClickLine` (FeatureTab.tsx) return the zoom-in refusal text for `too-many`.
+  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  it("SF21: the last-click line for several features and for too many, word for word", () => {
+    const line = (lastClick: LastClick): string | null => {
+      mount({ lastClick });
+      return text(".feature-last-click");
+    };
+    expect(line({ kind: "several", found: 2 })).toBe("Last click: several features there.");
+    expect(line({ kind: "several", found: 20 })).toBe("Last click: several features there.");
+    expect(line({ kind: "several", found: 1 })).toBe("Last click: there may be several features there.");
+    expect(line({ kind: "too-many" })).toBe("Too many features or parts are drawn here for the app to list them. Zooming in can help where they lie apart.");
+    expect(line({ kind: "too-many" })).not.toBe(HOVER_BELOW_RESOLUTION_TEXT);
+  });
 });

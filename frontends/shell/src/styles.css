@@ -588,6 +588,61 @@ body,
   font-style: italic;
 }
 
+/* The sentences of several features at the pointer (ADR-028 Amendment 5) are longer than an id: they wrap inside the map rather than run past it. */
+.hover-readout-several {
+  max-width: calc(100% - 1rem);
+}
+
+/* The list a click on several features opens (`canvas/PickList.tsx`): over the map, at the tap, moved into the map by `PickList`'s layout effect. It scrolls inside itself and keeps the
+   scroll's overscroll to itself, so a wheel over it never moves anything behind it. */
+.pick-list {
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  max-width: min(24rem, calc(100% - 8px));
+  max-height: calc(100% - 8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.4rem 0.5rem;
+  background: rgba(0, 0, 0, 0.88);
+  color: #fff;
+  font-size: 0.8rem;
+  border-radius: 4px;
+}
+
+.pick-list-header,
+.pick-list-choice {
+  margin: 0 0 0.25rem;
+}
+
+.pick-list-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pick-list-item {
+  display: block;
+  width: 100%;
+  margin: 0 0 2px;
+  padding: 0.2rem 0.4rem;
+  text-align: left;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.pick-list-item:hover,
+.pick-list-item:focus-visible {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: #fff;
+  outline: none;
+}
+
 .canvas-refusal {
   padding: 0.5rem 0.75rem;
   background: var(--attention-bg);
