@@ -376,6 +376,8 @@ async function runC1(rig: Rig, scene: Scene): Promise<{ hA: string; hT: string }
 }
 
 describe("a tile that loses a row while its stream runs", () => {
+  // RECORDED MUTATION (M1, the lost-rows form, section 4.4): in `TileResidentSet.evictTile`, a protected suppressor of a cascaded id is marked partial with `markTilePartial` and no loss is recorded in its `lostIds`.
+  // OBSERVED AT f9c9b747b85d001e3b693c47b2ceff1b1ecb18ee (mutation M1): AssertionError: the status line says some areas were not loaded: expected 'Showing all features in view. 3 featu…' to be 'Filling has finished for this view — …' Reverted after observing.
   it("lost rows, B1: a tile whose own batch lets the owner of its given-up row go does not read complete at its clean end", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -392,6 +394,8 @@ describe("a tile that loses a row while its stream runs", () => {
     expect(overBudgetEvents(rig.events), "no over-budget status").toEqual([]);
   });
 
+  // RECORDED MUTATION (M1, the lost-rows form, section 4.4): in `TileResidentSet.evictTile`, a protected suppressor of a cascaded id is marked partial with `markTilePartial` and no loss is recorded in its `lostIds`.
+  // OBSERVED AT f9c9b747b85d001e3b693c47b2ceff1b1ecb18ee (mutation M1): AssertionError: the status line says some areas were not loaded: expected 'Showing all features in view. 3 featu…' to be 'Filling has finished for this view — …' Reverted after observing.
   it("lost rows, B2: a streaming tile whose given-up row's owner is let go by another tile's batch does not read complete", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -408,6 +412,8 @@ describe("a tile that loses a row while its stream runs", () => {
     expect(rig.ids(), "row 2 is not resident").not.toContain(2);
   });
 
+  // RECORDED MUTATION (M1, the lost-rows form, section 4.4): in `TileResidentSet.evictTile`, a protected suppressor of a cascaded id is marked partial with `markTilePartial` and no loss is recorded in its `lostIds`.
+  // OBSERVED AT f9c9b747b85d001e3b693c47b2ceff1b1ecb18ee (mutation M1): AssertionError: the status line says some areas were not loaded: expected 'Showing 3 features — parts of this vi…' to be 'Filling has finished for this view — …' Reverted after observing.
   it("lost rows, C1: a streaming tile in view does not read complete after a camera change cancels the owner of its given-up row", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -420,6 +426,8 @@ describe("a tile that loses a row while its stream runs", () => {
     expect(rig.canvas().isTileResidentInCandidateSet(A), "A is not resident").toBe(false);
   });
 
+  // RECORDED MUTATION (M5, the lost-rows form, section 4.4): in `WorkingCanvas.clearTile`, the protection does not except the named tile.
+  // OBSERVED AT f9c9b747b85d001e3b693c47b2ceff1b1ecb18ee (mutation M5): AssertionError: A is not resident: expected true to be false Reverted after observing.
   it("lost rows, C2: with no shared row, a camera change lets the cancelled tile go and the view reads complete", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -437,6 +445,8 @@ describe("a tile that loses a row while its stream runs", () => {
     expect(rig.ids(), "resident ids").toEqual([1, 3, 4]);
   });
 
+  // RECORDED MUTATION (M2, the lost-rows form, section 4.4): in `WorkingCanvas.clearTile`, `evictTile` is called with no protection.
+  // OBSERVED AT f9c9b747b85d001e3b693c47b2ceff1b1ecb18ee (mutation M2): AssertionError: row 3 is resident at once, after the camera change: expected [ 1 ] to include 3 Reverted after observing.
   it("lost rows, C3: a camera change that cancels a neighbour leaves the rows a tile in view has drawn", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -448,6 +458,8 @@ describe("a tile that loses a row while its stream runs", () => {
     expect(rig.ids(), "row 3 is still resident").toContain(3);
   });
 
+  // RECORDED MUTATION (M8, the lost-rows form, section 4.4): in `emitResidencyStatus`, the `settled-partial` branch sets `standingWithinBudgetComplete` to false, as on the base.
+  // OBSERVED AT f9c9b747b85d001e3b693c47b2ceff1b1ecb18ee (mutation M8): AssertionError: the status line shows nothing while T is fetched again: expected 'Filling has finished for this view — …' to be '(the status line shows nothing)' Reverted after observing.
   it("lost rows, C4: the tile is asked for once at the next camera change, reads complete with the row there, and is not asked for again", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -472,6 +484,8 @@ describe("a tile that loses a row while its stream runs", () => {
     expect(overBudgetEvents(rig.events), "no over-budget status over the run").toEqual([]);
   });
 
+  // RECORDED MUTATION (M3, the lost-rows form, section 4.4): in `WorkingCanvas.applyTileViewportContext`, the latch reads `isTilePartial` in place of `isTileCutShort`.
+  // OBSERVED AT f9c9b747b85d001e3b693c47b2ceff1b1ecb18ee (mutation M3): AssertionError: no over-budget status: expected [ { …(5) } ] to deeply equal [] Reverted after observing.
   it("lost rows, a finished tile: a tile already complete that loses a row is asked for in the same plan, keeps its drawn rows and raises no over-budget status", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -492,6 +506,8 @@ describe("a tile that loses a row while its stream runs", () => {
     expect(rig.ids(), "resident ids").toEqual([1, 2, 3]);
   });
 
+  // RECORDED MUTATION (M4, the lost-rows form, section 4.4): in `TileResidentSet.isTilePartial`, every id in `lostIds` counts as missing, without asking whether it is on the map.
+  // OBSERVED AT f9c9b747b85d001e3b693c47b2ceff1b1ecb18ee (mutation M4): AssertionError: the status line says the view is complete: expected 'Filling has finished for this view — …' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
   it("lost rows, the pan back: a lost row that another tile brings back does not keep the view from reading complete", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -514,6 +530,8 @@ describe("a tile that loses a row while its stream runs", () => {
     expect(overBudgetEvents(rig.events), "no over-budget status").toEqual([]);
   });
 
+  // RECORDED MUTATION (M8, the lost-rows form, section 4.4): in `emitResidencyStatus`, the `settled-partial` branch sets `standingWithinBudgetComplete` to false, as on the base.
+  // OBSERVED AT f9c9b747b85d001e3b693c47b2ceff1b1ecb18ee (mutation M8): AssertionError: the status line shows nothing while T is fetched: expected 'Filling has finished for this view — …' to be '(the status line shows nothing)' Reverted after observing.
   it("lost rows, another cause: a not loaded sentence raised by a refused tile goes when a fill starts", async () => {
     const rig = await openRig({ refuse: [T] });
     const scene = makeScene(rig);
@@ -532,6 +550,8 @@ describe("a tile that loses a row while its stream runs", () => {
     expect(overBudgetEvents(rig.events), "no over-budget status").toEqual([]);
   });
 
+  // RECORDED MUTATION (M1, the lost-rows form, section 4.4): in `TileResidentSet.evictTile`, a protected suppressor of a cascaded id is marked partial with `markTilePartial` and no loss is recorded in its `lostIds`.
+  // OBSERVED AT f9c9b747b85d001e3b693c47b2ceff1b1ecb18ee (mutation M1): AssertionError: order [a1 a2 t1 M t2 t3] after t3: the complete sentence shows with rows missing: expected [ 2 ] to deeply equal [] Reverted after observing.
   it("lost rows, the walk: no order of the two tiles' deliveries and one camera change ends complete with a row missing", async () => {
     // A: [2, 5] then its end. T: [2], [3, 4], then its end. M: the one move, to S. Every order that keeps each stream's own order; an A event after M is skipped, since the app has cancelled A.
     const orders = new Map<string, string[]>();
