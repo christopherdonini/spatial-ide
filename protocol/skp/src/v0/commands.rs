@@ -45,6 +45,9 @@ pub struct OpenDatasetRequest {
     /// it is recorded in a project file, a session history or a bundle. It is refused by name
     /// (`engine.identity_set_aside_refused`) beside a declared `identity`, over a file with no
     /// `id` column, and over a file whose own `id` column serves.
+    /// Over a file with a top-level column of its own named `file_row_number`, in any ASCII letter
+    /// case, the choice is refused as `engine.identity_unusable` once the file's own `id` has been
+    /// refused, because a read of that name returns the column and not the row position.
     pub set_aside_file_id: bool,
 }
 
