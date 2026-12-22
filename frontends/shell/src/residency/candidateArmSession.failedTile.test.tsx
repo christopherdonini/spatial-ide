@@ -3,11 +3,9 @@
 
 /**
  * A tile whose stream failed after it had delivered rows is asked for again and does not read complete (`governance/forms/frontends/A-TILE-WHOSE-STREAM-FAILED-PART-WAY-IS-ASKED-FOR-AGAIN-PREREGISTRATION.md`,
- * section 4.1): the REAL `startCandidateArmSession` and `TileViewportStreamManager` drive the REAL `WorkingCanvas` (deck's `Deck` alone replaced), through the real decode, `ingestTileBatch` and
- * `TileResidentSet`. Only the kernel's boundary, the session log and the residency instrument are mocked, as in `candidateArmSession.lostRows.test.tsx` (whose harness and scene this file repeats,
- * section 3.1), and `MAX_RESIDENT_VERTICES` is lowered to 19. Scene: A is tile 7:7, T is 7:8, V is 7:9, in one grid row; each row is one ring of 4 vertices filling its own box. Row 1 is the first look's.
- * Row 2 lies across the edge of A and T, row 5 in A only, rows 3 and 4 in T only, rows 7 and 8 in V only. The view S lies inside T only; S2 meets T and V and not A; SV lies inside V only.
- * Not the app: one jsdom process, a fake `Deck`, hand-scripted streams.
+ * section 4.1): the real session, manager and `WorkingCanvas` (deck's `Deck` alone replaced); only the kernel's boundary, the session log and the residency instrument are mocked, as in
+ * `candidateArmSession.lostRows.test.tsx`, whose harness and scene this file repeats (section 3.1). The cap is 19 vertices. A is tile 7:7, T is 7:8, V is 7:9; each row is one ring of 4 vertices.
+ * Row 1 is the first look's; row 2 lies across A and T, row 5 in A only, rows 3 and 4 in T only, rows 7 and 8 in V only. S lies inside T, S2 meets T and V, SV lies inside V.
  */
 
 import { Field, FixedSizeList, Float64, List, Table, tableToIPC, Uint64, vectorFromArray } from "apache-arrow";
@@ -19,15 +17,9 @@ vi.mock("@deck.gl/core", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@deck.gl/core")>();
   class FakeDeck {
     props: Record<string, unknown>;
-    constructor(props: Record<string, unknown>) {
-      this.props = { ...props };
-    }
-    setProps(props: Record<string, unknown>): void {
-      Object.assign(this.props, props);
-    }
-    pickObject(): unknown {
-      return null;
-    }
+    constructor(props: Record<string, unknown>) { this.props = { ...props }; }
+    setProps(props: Record<string, unknown>): void { Object.assign(this.props, props); }
+    pickObject(): unknown { return null; }
     finalize(): void {}
   }
   return { ...actual, Deck: FakeDeck };
@@ -48,13 +40,7 @@ vi.mock("../streaming/adapterWs", () => ({ startStream: startStreamMock }));
 
 vi.mock("../instrument/residencyInstrument", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../instrument/residencyInstrument")>();
-  return {
-    ...actual,
-    recordResidencyStreamIssued: vi.fn(),
-    recordResidencyTileRequested: vi.fn(),
-    recordResidencyStreamEnded: vi.fn(),
-    recordResidencyBatchArrived: vi.fn(),
-  };
+  return { ...actual, recordResidencyStreamIssued: vi.fn(), recordResidencyTileRequested: vi.fn(), recordResidencyStreamEnded: vi.fn(), recordResidencyBatchArrived: vi.fn() };
 });
 
 const logSessionEventMock = vi.hoisted(() => vi.fn());
@@ -73,8 +59,6 @@ import WorkingCanvas from "../canvas/WorkingCanvas";
 import type { WorkingCanvasHandle, WorkingCanvasProps } from "../canvas/WorkingCanvas";
 import { ENCODING_POLYGON, EXPECTED_FRAME } from "../canvas/decodeBatch";
 import { cellSizeForLevel, tileBbox, tileKeyToString, tilesCoveringBbox } from "../canvas/tileGrid";
-import type { TileGridFrame } from "../canvas/tileGrid";
-import type { TileGridLevel } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
 import { SkpCallError } from "../skp/client";
 import { decodeHexF64 } from "../skp/codec";
@@ -126,7 +110,9 @@ let container: HTMLDivElement;
 let root: Root;
 let live: CandidateArmSession | null = null;
 
-function mount(): void {
+beforeEach(() => {
+  Object.defineProperty(HTMLCanvasElement.prototype, "clientWidth", { configurable: true, get: () => 400 });
+  Object.defineProperty(HTMLCanvasElement.prototype, "clientHeight", { configurable: true, get: () => 300 });
   __resetResidencyArmForTests();
   setResidencyArm("candidate");
   logSessionEventMock.mockReset();
@@ -136,19 +122,13 @@ function mount(): void {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
-}
-async function unmount(): Promise<void> {
+});
+afterEach(async () => {
   if (live !== null) await act(async () => void (await live!.stop()));
   live = null;
   act(() => root.unmount());
   container.remove();
-}
-beforeEach(() => {
-  Object.defineProperty(HTMLCanvasElement.prototype, "clientWidth", { configurable: true, get: () => 400 });
-  Object.defineProperty(HTMLCanvasElement.prototype, "clientHeight", { configurable: true, get: () => 300 });
-  mount();
 });
-afterEach(unmount);
 
 /** The microtasks a mint, an attach and a start take, inside `act` so the canvas's own state settles. */
 async function settle(): Promise<void> {
@@ -158,10 +138,7 @@ async function settle(): Promise<void> {
 }
 
 function shrunk(box: AuthoritativeBbox, factor: number): AuthoritativeBbox {
-  const cx = (box.xmin + box.xmax) / 2;
-  const cy = (box.ymin + box.ymax) / 2;
-  const hx = ((box.xmax - box.xmin) / 2) * factor;
-  const hy = ((box.ymax - box.ymin) / 2) * factor;
+  const [cx, cy, hx, hy] = [(box.xmin + box.xmax) / 2, (box.ymin + box.ymax) / 2, ((box.xmax - box.xmin) / 2) * factor, ((box.ymax - box.ymin) / 2) * factor];
   return { xmin: cx - hx, ymin: cy - hy, xmax: cx + hx, ymax: cy + hy };
 }
 
@@ -173,51 +150,18 @@ function wordsOf(events: ResidencyStatusEvent[]): string {
 }
 const overBudgetEvents = (events: ResidencyStatusEvent[]): ResidencyStatusEvent[] => events.filter((event) => event.kind === "candidate-over-budget");
 
-interface Rig {
-  canvas: () => WorkingCanvasHandle;
-  session: CandidateArmSession;
-  events: ResidencyStatusEvent[];
-  frame: TileGridFrame;
-  level: TileGridLevel;
-  /** The streams a plan started that have neither ended nor been cancelled. */
-  outstanding: () => string[];
-  keyOf: (handle: string) => string;
-  handleFor: (tileKey: string) => string | undefined;
-  deliver: (handle: string, rows: Row[]) => void;
-  end: (handle: string) => void;
-  /** Ends the stream with a terminal that is not `Completed`. */
-  fail: (handle: string, terminal?: Terminal) => void;
-  /** The next `times` queries for `tileKey` are refused with `engine.connections_exhausted`. */
-  refuse: (tileKey: string, times: number) => void;
-  /** Answers every outstanding stream through `answer`, except those of the tiles `hold` names, which stay in flight. */
-  drain: (answer: (handle: string, tileKey: string) => void, hold?: string[]) => Promise<void>;
-  /** Fits so that the shown box lands on `view`, then waits for the session's own debounce: one plan. */
-  showExactly: (view: AuthoritativeBbox) => Promise<void>;
-  queries: (tileKey: string) => number;
-  ids: () => number[];
-  words: () => string;
-}
-
 /**
  * The real session on the real canvas: the first look delivers row 1 (4 vertices) and ends with `lookTerminal` (default `Completed`), which freezes the frame (origin -0.5, cell 0.125, the medium level);
- * a `Completed` look plans the shown view.
+ * a `Completed` look plans the shown view. `deliver`/`end`/`fail` act on a tile's stream by its handle; `drain` answers every outstanding stream except those of the tiles `hold` names;
+ * `showExactly` fits so that the shown box lands on `view`, then waits for the session's own debounce: one plan; `refuse(tileKey, n)` refuses the next n queries for the tile with `engine.connections_exhausted`.
  */
-async function openRig(opts: { lookTerminal?: Terminal } = {}): Promise<Rig> {
+async function openRig(opts: { lookTerminal?: Terminal } = {}) {
   const ref = createRef<WorkingCanvasHandle>();
   const holder: { session: CandidateArmSession | null } = { session: null };
   const props = {
-    dataset: "d1",
-    geometryColumn: "geometry",
-    geometryEncoding: ENCODING_POLYGON,
-    projection: null,
-    crsUnit: "metre",
-    onHover: vi.fn(),
-    onCanvasRefusal: vi.fn(),
-    onResidentCeilingExceeded: vi.fn(),
-    onViewportChanged: (bbox: AuthoritativeBbox) => holder.session?.onViewportChanged(bbox),
-    onViewportWithinLastQuery: vi.fn(),
-    onViewShown: vi.fn(),
-    style: DEFAULT_STYLE_STATE,
+    dataset: "d1", geometryColumn: "geometry", geometryEncoding: ENCODING_POLYGON, projection: null, crsUnit: "metre",
+    onHover: vi.fn(), onCanvasRefusal: vi.fn(), onResidentCeilingExceeded: vi.fn(), onViewportChanged: (bbox: AuthoritativeBbox) => holder.session?.onViewportChanged(bbox),
+    onViewportWithinLastQuery: vi.fn(), onViewShown: vi.fn(), style: DEFAULT_STYLE_STATE,
   } as unknown as WorkingCanvasProps;
   act(() => root.render(<WorkingCanvas ref={ref} {...props} />));
 
@@ -227,9 +171,7 @@ async function openRig(opts: { lookTerminal?: Terminal } = {}): Promise<Rig> {
     crsUnit: "metre",
     canvas: ref.current!,
     columns: null,
-    onResidencyStatusChange: (event) => {
-      events.push(event);
-    },
+    onResidencyStatusChange: (event) => void events.push(event),
     applyScanEvent: () => {},
   });
   holder.session = session;
@@ -272,97 +214,76 @@ async function openRig(opts: { lookTerminal?: Terminal } = {}): Promise<Rig> {
     sinkFor("sh_first").onBatch(rowsIpc([{ id: 1n, box: FIRST_LOOK_BOX }]), true);
   });
   expect(ref.current!.getResidentCounts().totalResidentVertices, "setup: the first look's row is resident, 4 vertices").toBe(4);
-  // A fit pads the box it is given: it is fitted as it is to measure the padding, then again scaled so that the shown box lands on `view`. Both fits come before the debounce runs.
-  const showExactly = async (view: AuthoritativeBbox): Promise<void> => {
-    act(() => {
-      ref.current!.fitToBbox!(view);
-    });
-    const padded = ref.current!.shownViewportBbox!()!;
-    const pad = (padded.xmax - padded.xmin) / (view.xmax - view.xmin);
-    act(() => {
-      ref.current!.fitToBbox!(shrunk(view, 1 / pad));
-    });
-    await act(async () => {
-      await new Promise<void>((resolve) => setTimeout(resolve, 250)); // the session's own debounce is 120 ms
-    });
-    await settle();
-  };
   act(() => {
     sinkFor("sh_first").onTerminal(opts.lookTerminal ?? COMPLETED);
   });
   const frame = session.manager.gridFrame;
   expect(frame, "setup: the first look established the grid frame").not.toBeNull();
-  const level = session.manager.activeLevel;
 
-  const drain = async (answer: (handle: string, tileKey: string) => void, hold: string[] = []): Promise<void> => {
-    let drained = false;
-    for (let round = 0; round < 3000 && !drained; round++) {
-      await settle();
-      const open = outstanding().filter((h) => !hold.includes(keyOf(h)));
-      if (open.length === 0) drained = true;
-      for (const handle of open) {
-        answered.add(handle);
-        act(() => answer(handle, keyOf(handle)));
-      }
-    }
-    await settle();
-    expect(drained, "setup: the drive ended with no unheld tile query outstanding").toBe(true);
-  };
   return {
     canvas: () => ref.current!,
     session,
     events,
     frame: frame!,
-    level,
-    outstanding,
-    keyOf,
-    handleFor: (tileKey) => outstanding().find((h) => keyOf(h) === tileKey),
-    deliver: (handle, rows) => act(() => sinkFor(handle).onBatch(rowsIpc(rows), true)),
-    end: (handle) => {
+    level: session.manager.activeLevel,
+    handleFor: (tileKey: string) => outstanding().find((h) => keyOf(h) === tileKey),
+    deliver: (handle: string, rows: Row[]) => act(() => sinkFor(handle).onBatch(rowsIpc(rows), true)),
+    end: (handle: string) => {
       act(() => sinkFor(handle).onTerminal(COMPLETED));
       answered.add(handle);
     },
-    fail: (handle, terminal = PRODUCER_FAILED) => {
+    fail: (handle: string, terminal: Terminal = PRODUCER_FAILED) => {
       act(() => sinkFor(handle).onTerminal(terminal));
       answered.add(handle);
     },
-    refuse: (tileKey, times) => void refusals.set(tileKey, times),
-    drain,
-    showExactly,
-    queries: (tileKey) => queryKeys.filter((k) => k === tileKey).length,
+    refuse: (tileKey: string, times: number) => void refusals.set(tileKey, times),
+    drain: async (answer: (handle: string, tileKey: string) => void, hold: string[] = []): Promise<void> => {
+      let drained = false;
+      for (let round = 0; round < 3000 && !drained; round++) {
+        await settle();
+        const open = outstanding().filter((h) => !hold.includes(keyOf(h)));
+        if (open.length === 0) drained = true;
+        for (const handle of open) {
+          answered.add(handle);
+          act(() => answer(handle, keyOf(handle)));
+        }
+      }
+      await settle();
+      expect(drained, "setup: the drive ended with no unheld tile query outstanding").toBe(true);
+    },
+    // A fit pads the box it is given: it is fitted as it is to measure the padding, then again scaled so that the shown box lands on `view`. Both fits come before the debounce runs.
+    showExactly: async (view: AuthoritativeBbox): Promise<void> => {
+      act(() => void ref.current!.fitToBbox!(view));
+      const padded = ref.current!.shownViewportBbox!()!;
+      act(() => void ref.current!.fitToBbox!(shrunk(view, (view.xmax - view.xmin) / (padded.xmax - padded.xmin))));
+      await act(async () => {
+        await new Promise<void>((resolve) => setTimeout(resolve, 250)); // the session's own debounce is 120 ms
+      });
+      await settle();
+    },
+    queries: (tileKey: string) => queryKeys.filter((k) => k === tileKey).length,
     ids: () => [...ref.current!.residentIdsStreamedUnder(() => true)].map(Number).sort((a, b) => a - b),
     words: () => wordsOf(events),
   };
 }
+type Rig = Awaited<ReturnType<typeof openRig>>;
 
-interface Scene {
-  shared: Row; // id 2, across the edge of A and T
-  aOnly: Row; // id 5
-  t3: Row;
-  t4: Row;
-  v7: Row;
-  v8: Row;
-  s: AuthoritativeBbox; // inside T only
-  s2: AuthoritativeBbox; // meets T and V, not A
-  sV: AuthoritativeBbox; // inside V only
-}
-
-function makeScene(rig: Pick<Rig, "frame" | "level">): Scene {
+function makeScene(rig: Pick<Rig, "frame" | "level">) {
   const aBox = tileBbox(rig.frame, rig.level, { row: 7, col: 7 });
   const c = aBox.xmax - aBox.xmin;
   const edge = aBox.xmax;
   const y0 = aBox.ymin;
   const box = (x0: number, x1: number): AuthoritativeBbox => ({ xmin: edge + x0 * c, xmax: edge + x1 * c, ymin: y0 + 0.3 * c, ymax: y0 + 0.5 * c });
-  const scene: Scene = {
-    shared: { id: 2n, box: box(-0.3, 0.3) },
+  const scene = {
+    shared: { id: 2n, box: box(-0.3, 0.3) }, // across the edge of A and T
     aOnly: { id: 5n, box: box(-0.7, -0.5) },
     t3: { id: 3n, box: box(0.4, 0.6) },
     t4: { id: 4n, box: box(0.65, 0.85) },
     v7: { id: 7n, box: box(1.1, 1.25) },
     v8: { id: 8n, box: box(1.3, 1.4) },
-    s: { xmin: edge + 0.02 * c, xmax: edge + 0.98 * c, ymin: y0 + 0.14 * c, ymax: y0 + 0.86 * c },
-    s2: { xmin: edge + 0.6 * c, xmax: edge + 1.4 * c, ymin: y0 + 0.2 * c, ymax: y0 + 0.8 * c },
-    sV: { xmin: edge + 1.05 * c, xmax: edge + 1.95 * c, ymin: y0 + 0.14 * c, ymax: y0 + 0.86 * c },
+    s: { xmin: edge + 0.02 * c, xmax: edge + 0.98 * c, ymin: y0 + 0.14 * c, ymax: y0 + 0.86 * c }, // inside T only
+    s2: { xmin: edge + 0.6 * c, xmax: edge + 1.4 * c, ymin: y0 + 0.2 * c, ymax: y0 + 0.8 * c }, // meets T and V, not A
+    sV: { xmin: edge + 1.05 * c, xmax: edge + 1.95 * c, ymin: y0 + 0.14 * c, ymax: y0 + 0.86 * c }, // inside V only
   };
   const coverOf = (b: AuthoritativeBbox): string[] => tilesCoveringBbox(rig.frame, rig.level, b).map(tileKeyToString).sort();
   expect(coverOf(scene.shared.box), "setup: row 2 touches A and T and nothing else").toEqual([A, T]);
@@ -374,6 +295,7 @@ function makeScene(rig: Pick<Rig, "frame" | "level">): Scene {
   expect(coverOf(scene.sV), "setup: SV covers V only").toEqual([V]);
   return scene;
 }
+type Scene = ReturnType<typeof makeScene>;
 
 /** The first plan, with the tiles of `hold` left in flight; every other tile completes, with the rows `rowsFor` gives it or none. */
 async function planOne(rig: Rig, hold: string[], rowsFor: Record<string, Row[]> = {}): Promise<void> {
@@ -408,35 +330,27 @@ async function upToTheFailure(rig: Rig, scene: Scene, terminal: Terminal = PRODU
 /** The nth small move: a view inside T that differs from every earlier one, so the session plans once. */
 const smallMove = (rig: Rig, scene: Scene, n: number): Promise<void> => rig.showExactly(shrunk(scene.s, 1 - 0.001 * n));
 
+/** T's running stream sends [2, 3] and ends with `terminal`. */
+async function failAgain(rig: Rig, scene: Scene, terminal: Terminal = PRODUCER_FAILED): Promise<void> {
+  rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3]);
+  rig.fail(rig.handleFor(T)!, terminal);
+  await settle();
+}
+
 describe("a tile whose stream failed after it had delivered rows", () => {
-  it("failed tile, F1: after a small move the tile is asked for again and the view does not read complete", async () => {
+  const askedAgainAfter = async (terminal: Terminal): Promise<void> => {
     const rig = await openRig();
     const scene = makeScene(rig);
-    await upToTheFailure(rig, scene);
+    await upToTheFailure(rig, scene, terminal);
     await smallMove(rig, scene, 1);
     expect(rig.queries(T), "the small move asks for T again: two queries").toBe(2);
     expect(rig.words(), "the status line shows nothing while T is fetched again").toBe(NOTHING);
     expect(rig.session.isFillComplete(), "the fill does not read complete").toBe(false);
-    rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3]);
-    rig.fail(rig.handleFor(T)!);
-    await settle();
+    await failAgain(rig, scene, terminal);
     expect(rig.words(), "the failure sentence").toBe(FAILED);
-  });
-
-  it("failed tile, F2: a lost connection after rows is treated the same way", async () => {
-    const rig = await openRig();
-    const scene = makeScene(rig);
-    await upToTheFailure(rig, scene, TRANSPORT_FAILED);
-    await smallMove(rig, scene, 1);
-    expect(rig.queries(T), "the small move asks for T again: two queries").toBe(2);
-    expect(rig.words(), "the status line shows nothing while T is fetched again").toBe(NOTHING);
-    expect(rig.session.isFillComplete(), "the fill does not read complete").toBe(false);
-    rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3]);
-    rig.fail(rig.handleFor(T)!, TRANSPORT_FAILED);
-    await settle();
-    expect(rig.words(), "the failure sentence").toBe(FAILED);
-  });
-
+  };
+  it("failed tile, F1: after a small move the tile is asked for again and the view does not read complete", () => askedAgainAfter(PRODUCER_FAILED));
+  it("failed tile, F2: a lost connection after rows is treated the same way", () => askedAgainAfter(TRANSPORT_FAILED));
   it("failed tile, F3: a tile that fails every time is asked for once per camera change and the failure sentence returns", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -445,15 +359,12 @@ describe("a tile whose stream failed after it had delivered rows", () => {
       await smallMove(rig, scene, move);
       expect(rig.queries(T), `move ${move}: one more query for T`).toBe(move + 1);
       expect(rig.words(), `move ${move}: the status line shows nothing while T is fetched`).toBe(NOTHING);
-      rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3]);
-      rig.fail(rig.handleFor(T)!);
-      await settle();
+      await failAgain(rig, scene);
       expect(rig.queries(T), `move ${move}: no query for T after the failure`).toBe(move + 1);
       expect(rig.words(), `move ${move}: the failure sentence`).toBe(FAILED);
     }
     expect(rig.queries(T), "four queries in all").toBe(4);
   });
-
   it("failed tile, F4: a clean end makes the view complete with every row there, and the tile is not asked for again", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -470,7 +381,6 @@ describe("a tile whose stream failed after it had delivered rows", () => {
       expect(rig.queries(T), "no further query for T").toBe(2);
     }
   });
-
   it("failed tile, F5: the rows it delivered stay on the map through the next ask and a second failure", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -479,42 +389,32 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     await smallMove(rig, scene, 1);
     expect(rig.queries(T), "the small move asks for T again: two queries").toBe(2);
     expect(rig.ids(), "rows 2 and 3 after the move").toEqual([1, 2, 3]);
-    rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3]);
-    rig.fail(rig.handleFor(T)!);
-    await settle();
+    await failAgain(rig, scene);
     expect(rig.ids(), "rows 2 and 3 after the second failure").toEqual([1, 2, 3]);
   });
-
   it("failed tile, F6: a failure raises no over-budget status", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
     await upToTheFailure(rig, scene);
     await smallMove(rig, scene, 1);
     expect(rig.queries(T), "the small move asks for T again: two queries").toBe(2);
-    rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3]);
-    rig.fail(rig.handleFor(T)!);
-    await settle();
+    await failAgain(rig, scene);
     expect(overBudgetEvents(rig.events), "no over-budget status over the run").toEqual([]);
   });
-
   it("failed tile, F7: a tile the budget had cut, whose next stream fails, shows the over-budget sentence", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
     await planOne(rig, [T], { [A]: [scene.shared, scene.aOnly] });
-    const hT = rig.handleFor(T)!;
-    rig.deliver(hT, [scene.shared, scene.t3, scene.t4]);
+    rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3, scene.t4]);
     await settle();
     expect(rig.ids(), "setup: the cap cut T's batch; 16 vertices are resident").toEqual([1, 2, 3, 5]);
     await rig.showExactly(scene.s);
     expect(rig.queries(T), "the move to S asks for T again: two queries").toBe(2);
     expect(overBudgetEvents(rig.events).length, "an over-budget event before the second stream").toBeGreaterThan(0);
-    rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3]);
-    rig.fail(rig.handleFor(T)!);
-    await settle();
+    await failAgain(rig, scene);
     expect(rig.queries(T), "two queries for T").toBe(2);
     expect(rig.words(), "the over-budget sentence with its settled ending").toMatch(OVER_BUDGET_SETTLED);
   });
-
   it("failed tile, F8: a tile that failed, left the view and came back is asked for again", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -528,12 +428,9 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(rig.canvas().isTileResidentInCandidateSet(T), "T is still resident").toBe(true);
     await rig.showExactly(scene.s);
     expect(rig.queries(T), "the return to S asks for T again: two queries").toBe(2);
-    rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3]);
-    rig.fail(rig.handleFor(T)!);
-    await settle();
+    await failAgain(rig, scene);
     expect(rig.words(), "the failure sentence").toBe(FAILED);
   });
-
   it("failed tile, F9: when the new ask is refused before a stream starts, the view does not read complete", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -544,14 +441,11 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(rig.words(), "the status line says some areas were not loaded").toBe(NOT_LOADED);
     expect(rig.session.isFillComplete(), "the fill does not read complete").toBe(false);
   });
-
   it("failed tile, F10: a clean end after a failure does not hide another tile's lost row", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
     await planOne(rig, [A, T, V]);
-    const hA = rig.handleFor(A)!;
-    const hT = rig.handleFor(T)!;
-    const hV = rig.handleFor(V)!;
+    const [hA, hT, hV] = [A, T, V].map((key) => rig.handleFor(key)!);
     rig.deliver(hA, [scene.shared]);
     rig.deliver(hT, [scene.shared, scene.t3]);
     rig.deliver(hV, [scene.v7]);
@@ -566,7 +460,6 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(rig.queries(V), "two queries for V").toBe(2);
     expect(rig.words(), "the status line says some areas were not loaded").toBe(NOT_LOADED);
   });
-
   it("failed tile, F11: a tile that ended clean is not asked for again", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -578,7 +471,6 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(rig.queries(T), "one query for T").toBe(1);
     expect(rig.words(), "the status line says the view is complete").toMatch(COMPLETE);
   });
-
   it("failed tile, F12: a Cancel during the new ask does not turn the failure into the over-budget sentence", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -589,14 +481,11 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     act(() => void rig.session.relinquishFill());
     await smallMove(rig, scene, 2);
     expect(rig.queries(T), "three queries for T").toBe(3);
-    rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3]);
-    rig.fail(rig.handleFor(T)!);
-    await settle();
+    await failAgain(rig, scene);
     expect(rig.words(), "the failure sentence").toBe(FAILED);
     expect(rig.ids(), "rows 2 and 3 are resident").toEqual([1, 2, 3]);
     expect(overBudgetEvents(rig.events), "no over-budget status over the run").toEqual([]);
   });
-
   it("failed tile, F13: the failure sentence of a first look goes when the next plan starts a fill", async () => {
     const rig = await openRig({ lookTerminal: PRODUCER_FAILED });
     const scene = makeScene(rig);
