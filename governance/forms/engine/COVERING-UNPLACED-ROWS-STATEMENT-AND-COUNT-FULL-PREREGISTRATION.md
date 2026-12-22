@@ -394,3 +394,11 @@ Values: `UNPLACED_ROWS_ROW_LIMIT` 100,000; `MIN_DECODABLE_WKB_BYTES` 21; the two
 ## §11. Amendments
 
 *(Opens empty, append-only.)*
+
+### Amendment 1, 2026-12-22 (written before any code of this piece)
+
+- **The file list, §7.** One file joins the documents: `engine/README.md`, the module's owner's index, which is to be updated in the pull request of every piece that changes what a pointer points to. This piece adds a stream entry, so the index gets that entry with its pinning tests, and this form in its list of preregistrations: at most 6 lines. The documents are then 7 files and 214 lines, and the whole 69 files and 2,542 lines. The ceilings of §7 stand: product 750 lines, tests 2,000, files 72. The architect's joined list named the gap, the reviewer's narrow read agreed, and the advisor asked for this amendment before any code.
+- **`kernel/README.md`** stays with P-B, whose form edits it.
+- **The human's word.** The human approved ADV-2026-12-22-13 (`state/directives/2026-12-22-the-humans-message-adv-2026-12-22-13-approved.md`): `viewport_query` takes one new member. Its item 2 gives four terms: no command added or removed; no file under `capabilities/` changed; the member reaches only rows of a file that is already open, under the same filter checks; nothing changes in who may connect to the data channel or how a consumer is admitted. Both build gates say of each term, in so many words, whether it holds. If one does not, the piece goes back to the human.
+- **The Note for ADR-034.** What §2.9 waits for is met: P-B's form is committed, and it names its test T1 as the one that holds the Note's clause 5. The Note is therefore in this piece's range, after ADR-038.
+- **What does not change.** No claim, no line of §2 to §6, no test, no mutation.
