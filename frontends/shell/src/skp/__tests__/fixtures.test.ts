@@ -24,7 +24,8 @@ import type {
 import { DATASET_SESSION_ENDED_EVENT, FILTER_DIALECT_DUCKDB_EXPR_0, SKP_VERSION } from "../types";
 import { assertExactKeys } from "../../testUtils/assertExactKeys";
 import { crsProvenanceLine, displayConventionLine, sessionStatementLine, setAsideChoiceLine } from "../../admission/describeSummaryText";
-import { identityDeclarationOffer, rowPositionOffer, type State } from "../../admission/AdmissionPanel";
+import { formFamilyForCode, identityDeclarationOffer, rowPositionOffer, type State } from "../../admission/AdmissionPanel";
+import { splitCandidateColumns } from "../../admission/candidateColumns";
 import { formatRefusal } from "../../admission/formatRefusal";
 
 /**
@@ -537,6 +538,17 @@ describe("SKP v0 shared fixtures", () => {
     };
     expect(offerFor("v0-error-identity_unusable-with-candidates"), "file:id").not.toBeNull();
     expect(offerFor("v0-error-identity_unusable-declared"), "mapped:id").toBeNull();
+  });
+
+  // The refusal of a file with a column of its own named `file_row_number`: the fixture `kernel/tests/own_row_number_column_skp.rs` holds to what the host answers, through the shell's own functions.
+  // Mutation M20: in `rowPositionOffer`, the lines on `column` and on `identity_source` both deleted. Expected failure: this test fails at the `null` offer.
+  it("the_row_number_refusal_opens_the_declaration_form_and_offers_no_row_position", () => {
+    const err = loadFixture<SkpError>("v0-error-identity_unusable-own-row-number-column");
+    const refusal = formatRefusal(err);
+    const state: State = { kind: "refused", path: "C:/data/parcels.parquet", refusal, formFamily: null, options: {}, inFlight: false, cancelKey: null, pendingOptions: null };
+    expect(formFamilyForCode(refusal.code)).toBe("identity");
+    expect(rowPositionOffer(state)).toBeNull();
+    expect(splitCandidateColumns(err.fields.candidate_columns)).toEqual(["file_row_number", "parcel_key"]);
   });
 
   // S-1's shell half (§10 Amendment 12, wave-2 A2-1): the eighth projection code's own fixture,

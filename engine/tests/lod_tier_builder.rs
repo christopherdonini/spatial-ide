@@ -1912,7 +1912,9 @@ fn a_declared_identity_read_under_a_changed_name_is_tiered_from_the_column_duckd
 
 // RECORDED MUTATION: in `engine/src/lod.rs::identity_file_index`, delete the refusal of a
 // session-ordinal identity → an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_written
-// fails at file C, the build returning Ok with a tier read from the file's own `file_row_number`.
+// fails at file C. The build is then refused by the last arm of `identity_file_index`, also as
+// `Source`, so the kind alone would not turn the test red: the words of the `Source` arm do (M18).
+// File C holds `parcel_key`, not `file_row_number`, which a file of its own named so no longer opens.
 #[test]
 #[cfg_attr(
     not(windows),
@@ -1920,7 +1922,7 @@ fn a_declared_identity_read_under_a_changed_name_is_tiered_from_the_column_duckd
 )]
 fn an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_written() {
     let cancel = CancelToken::new();
-    let c = identity_source(scratch_dir("lod-id-C"), &[("file_row_number", 5000)]);
+    let c = identity_source(scratch_dir("lod-id-C"), &[("parcel_key", 5000)]);
     let c = Dataset::open(&c).expect("open C");
     assert!(
         c.identity().source().is_session_ordinal(),
@@ -1928,7 +1930,10 @@ fn an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_w
     );
     for (file, source) in [("C", &c)] {
         match build_tiers(source, LOD_BUILD_WORKERS_ARM_S, &cancel, None) {
-            Err(EngineError::Source(_)) => {}
+            Err(EngineError::Source(text)) => assert!(
+                text.contains("the dataset's identity is the session ordinal"),
+                "file {file}: the refusal does not say the identity is the session ordinal: {text}"
+            ),
             Err(other) => panic!("file {file}: expected engine.source, got {other}"),
             Ok(_) => {
                 panic!("file {file}: a tier was built from an identity with no column of its own")
