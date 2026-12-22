@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f959fc058d4e3579e836c1ad321763e07b764151bfa0561e90762529b1726353`) at `2026-12-21T13:07:49.288Z`.
+Generated from `PLAN.yaml` (sha256 `78a63846848d1359880d113c08161603d1674f98b6cf96ad073d878f18e86eb7`) at `2026-12-22T12:58:50.539Z`.
 
 ## 1. Next
 
@@ -218,6 +218,7 @@ Generated from `PLAN.yaml` (sha256 `f959fc058d4e3579e836c1ad321763e07b764151bfa0
 - **the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag** — S3, after the tag: the mark lifted from the six messages whose words the human kept, a change of text alone in several places with its own tests (ADV-2026-12-18-52 item 5) (phase `prototype`) — never queued until placed
 - **nan-check-cost-on-a-larger-file-and-under-pans** — Lead: the NaN check's cost on a larger file and under pans, read before any run is proposed for it (ADV-2026-12-19-38 item 3; S3, no slot) (phase `prototype`) — never queued until placed
 - **the-mutation-check-runs-in-no-ci-workflow-after-the-tag** — After the tag, tooling: the mutation check runs in no CI workflow, and two forms in one day did not order what it needs (ADV-2026-12-21-23 item 6) (phase `prototype`) — never queued until placed
+- **the-rust-workflows-macos-job-cancelled-before-any-step-after-the-tag** — After the tag, tooling: the macOS job of the Rust workflow cancelled at fifteen minutes before any step, twice on 2026-12-21 (the advisor's message of 2026-12-22) (phase `prototype`) — never queued until placed
 - **after-the-tag-docs-two-notes-left-open-on-g-vi** — After the tag, docs: two notes left open on G-VI, the picking ceiling's doc naming an older deck.gl and the cites into the walkthrough shifted by two lines (phase `prototype`) — never queued until placed
 
 ### Unscheduled
