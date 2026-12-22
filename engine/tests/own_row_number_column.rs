@@ -98,7 +98,7 @@ fn write_grouped(tag: &str, cols: Vec<(&str, ArrayRef)>, rows_per_group: usize) 
     );
     let props = WriterProperties::builder()
         .set_key_value_metadata(Some(vec![KeyValue::new("geo".to_string(), geo)]))
-        .set_max_row_group_size(rows_per_group)
+        .set_max_row_group_row_count(Some(rows_per_group))
         .build();
     let path = dir().join(format!("{tag}.parquet"));
     let mut w = ArrowWriter::try_new(std::fs::File::create(&path).unwrap(), schema, Some(props))
