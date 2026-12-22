@@ -299,3 +299,8 @@ Four: two on this form, two on the build.
 - **The gates.** Architect at bed07fd1f: FAIL, blocked by that one sentence alone (`state/consults/gates/2026-12-22-leads-b-and-c-build-gate-architect.md`), closed by the ruling and the narrow read. Reviewer at bed07fd1f: PASS WITH NOTES (`state/consults/gates/2026-12-22-leads-b-and-c-build-gate-reviewer.md`). The narrow read at 3eb59a7d1: PASS WITH NOTES, both notes on this amendment's own draft and taken into it.
 - **The checks at 3eb59a7d1:** twelve of twelve green, read at 2026-12-22T21:50:58Z.
 - **Still owed, outside this piece:** the words of row L5 of `frontends/shell/MANUAL-WALKTHROUGH.md`, on the node `walkthrough-rows-l5-and-l6-after-the-lost-rows-repair`.
+
+### Amendment 3, 2026-12-22 (after the closing amendment; written after the results were seen)
+
+- **The architect's own verdict at the head.** The architect read the one commit at 3eb59a7d1 and gave PASS WITH NOTES (`state/consults/gates/2026-12-22-leads-b-and-c-the-words-narrow-read-architect.md`), as ADV-2026-12-22-46 orders. That verdict closes the FAIL of the build gate. Amendment 2 says that the ruling and the narrow read closed it; that is not so.
+- **Two limits of the note's clause that such a suppressor is a candidate in the same plan,** as the architect names them. Above the bound on enumerated tiles, a suppressor in view but outside the centred window is no candidate in that plan; the view then never reads complete. The first look is no grid tile and is never a candidate; the grid tiles of the view bring its rows back, and that this second scene can be reached was not established. No test covers either.
