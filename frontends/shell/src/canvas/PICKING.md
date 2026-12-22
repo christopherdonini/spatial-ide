@@ -12,8 +12,10 @@ origin, a fixed offset no averaging or zooming touches.
 **The rule, restated as a scan rather than a promise:** the string `.coordinate` must not appear
 anywhere under `frontends/shell/src/` except in this file and in
 `noCoordinateLeak.test.ts` (which is the scan itself, and necessarily contains the string it is
-checking for). `WorkingCanvas.tsx`'s `onHover` handler resolves a pick through `resolvePick`
-(`pick.ts`) instead: **GPU ordinal → part → row → stable feature id → authoritative f64**, looked
+checking for). `WorkingCanvas.tsx`'s one pick, `pickPassAt`, asks deck.gl for the objects at a pixel
+(`pickMultipleObjects`: 2 for the hover, 21 for a click) and `pickedHere.ts` takes the distinct features among
+them; the hover, the settle re-pick and a tap all call it, and none reads deck's own `info.index` or
+`info.layer`. Each object is resolved through `resolvePick` (`pick.ts`) instead: **GPU ordinal → part → row → stable feature id → authoritative f64**, looked
 up from the exact same `ids`/`parts`/`partToRow` a layer was built from (`buildLayers.ts`), never
 through unprojection. The GPU ordinal is a **part** ordinal, not a row index: deck.gl's
 `SolidPolygonLayer` draws one datum per polygon part and picks by datum index, so a feature with
@@ -23,7 +25,12 @@ point) the ordinal is the row and `partToRow` is the identity. A line is one par
 a LineString row is one part (the identity again) and a MultiLineString row is one part per
 linestring, drawn by one `PathLayer` datum each, so its ordinals differ from its rows. Every part of
 one feature resolves to the identical result, and the pick ceiling (`limits.ts`) counts parts, line
-parts or points.
+parts or points. A pick returns up to its depth in objects, so a feature with several parts can fill
+it alone: `pickedHere.ts` counts distinct features, and says that the pick "ended" only when deck
+returned fewer objects than it was asked for and every object belongs to a batch the map holds.
+The pixel is passed to deck and read back inside `WorkingCanvas.tsx` and never reaches `App.tsx` (rule 1);
+what leaves is the pick, or a list of picks (`PickList.tsx`), each already resolved. A drawing buffer smaller
+than the map can make the pick miss a feature (KNOWN-LIMITATIONS item 106).
 
 Nothing in this cut needs `info.coordinate` for a legitimate reason (navigation, hover, or
 candidate-geometry creation, per ADR-010 rule 2's permitted uses) — cut 1 has no digitizing path and
