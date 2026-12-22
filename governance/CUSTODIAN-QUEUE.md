@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b79d43b34164bbfafb19162c0e419a8c0fb9ebfcf1eff67835d3d34fe0946efd`) at `2026-12-22T16:48:50.155Z`.
+Generated from `PLAN.yaml` (sha256 `c237d355bccf197e5d8556261bd0de9fe6e3b6f0a227a536627aa4f0d9813c34`) at `2026-12-22T17:16:44.068Z`.
 
 ## 1. Next
 
@@ -191,9 +191,10 @@ Generated from `PLAN.yaml` (sha256 `b79d43b34164bbfafb19162c0e419a8c0fb9ebfcf1ef
 - **click-in-navigate-shows-nothing-when-the-inspector-is-closed** — S3: a click in Navigate shows nothing the user can read when the Inspector is closed or on another tab (ADV-2026-12-22-06 item 6) (phase `prototype`) — never queued until placed
 - **t4-line-width-control-in-the-style-tab** — T4: a Line width control in the Style tab, per layer, shown on the map at once, apart from Outline width (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
-- **over-budget-sentence-stays-up-through-a-fill** — The over-budget sentence that stays up through a fill after the view is back within the budget (ADV-2026-12-06-13 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **over-budget-sentence-stays-up-through-a-fill** — The over-budget sentence that stays up through a fill after the view is back within the budget, and the sentence for a part of the view that failed to load, which stands through a later fill (ADV-2026-12-06-13 item 5; ADV-2026-12-16-06 item 4; ADV-2026-12-22-31 item 6) (phase `prototype`) — never queued until placed
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **file-column-named-as-the-engines-row-number-column** — A file's own column named as the engine's row-number column: the open states an identity by row position that is unique by construction, and every id streamed is the file's own value (ADV-2026-12-22-05 item 7) (phase `prototype`) — never queued until placed
+- **row-position-offered-where-the-file-has-its-own-column-of-that-name** — The shell offers the row position after a first refusal to a file whose own column has the row number's name, and that choice is then refused (ADV-2026-12-22-29 item 4) (phase `prototype`) — never queued until placed
 - **published-bundle-page-opened-from-the-file-system** — Lead, S3, after the tag: a published bundle's page opened from the file system in the browser the walkthrough uses, and what shows (ADV-2026-12-16-29 items 6 and 7) (phase `prototype`) — never queued until placed
 - **n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for** — N-1: the fix: a Recover reply applies only to the project it was asked for (ADV-2026-12-17-07 item 2; S2) (phase `prototype`) — never queued until placed
 - **n1-lead-a-reopened-projects-record-continued-after-a-recover** — A lead outside N-1, S3 (ADV-2026-12-21-11): after a Recover applied, the project closed and reopened in the run, its reopen continues the held record (ADV-2026-12-21-09 item 6) (phase `prototype`) — never queued until placed
