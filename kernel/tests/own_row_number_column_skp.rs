@@ -69,6 +69,10 @@ fn fixture_error(name: &str) -> SkpError {
 /// the fixture's `identity_source` set to `file:id`. Expected failure: this test fails at the same
 /// equality. Mutation M1: the check deleted. Expected failure: the open succeeds and this test
 /// fails at its first expectation.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M1: fails at the first expectation, the open having succeeded. M4: fails at the declared open. M9, M11 and M19: fail at the
+/// equality with the fixture.
 #[test]
 fn the_row_number_refusal_reaches_the_wire_as_the_fixture_and_a_declared_column_opens() {
     let path = dir().join("k1.parquet");
@@ -114,6 +118,9 @@ fn the_row_number_refusal_reaches_the_wire_as_the_fixture_and_a_declared_column_
 ///
 /// Mutation M3: the check in `set_aside_outcome` deleted. Expected failure: this test fails at the
 /// set-aside open, the file having opened.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M3: fails at the set-aside open, the file having opened. M4: fails at the plain open, on `column`. M9: fails at `identity_source`.
 #[test]
 fn the_row_number_refusal_of_a_set_aside_open_reaches_the_wire() {
     let path = dir().join("k2.parquet");

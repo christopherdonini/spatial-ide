@@ -2836,6 +2836,9 @@ mod tests {
     ///
     /// Mutation M15: `run_identity_scan` called before the check in the no-field arm, its statement
     /// five times `count(*)` from the open's path. Expected failure: this test fails with `Query`.
+    ///
+    /// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+    /// M1 (the check deleted): fails with `Ok`, the session tier. M15: fails with `Query`, "No files found that match the pattern".
     #[test]
     fn the_row_number_refusal_issues_no_statement() {
         let conn = Connection::open_in_memory().unwrap();

@@ -965,6 +965,9 @@ fn identity_unusable_error_fixture_carries_candidate_columns() {
 ///
 /// Mutation M19: the fixture's `identity_source` set to `file:id`. Expected failure: this test
 /// fails at the `identity_source` assertion.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M19: fails at the `identity_source` assertion, `file:id` for the session value.
 #[test]
 fn the_row_number_refusal_fixture_carries_the_session_value() {
     let v = fixture("v0-error-identity_unusable-own-row-number-column");

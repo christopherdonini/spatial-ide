@@ -1913,7 +1913,8 @@ fn a_declared_identity_read_under_a_changed_name_is_tiered_from_the_column_duckd
 // RECORDED MUTATION: in `engine/src/lod.rs::identity_file_index`, delete the refusal of a
 // session-ordinal identity → an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_written
 // fails at file C. The build is then refused by the last arm of `identity_file_index`, also as
-// `Source`, so the kind alone would not turn the test red: the words of the `Source` arm do (M18).
+// `Source`, so the kind alone would not turn the test red: the words of the `Source` arm do. RECORDED
+// MUTATION M18, applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, the change reverted: fails at "file C: the refusal does not say the identity is the session ordinal: identity column `file_row_number` is not among the file's 3 own column(s)".
 // File C holds `parcel_key`, not `file_row_number`, which a file of its own named so no longer opens.
 #[test]
 #[cfg_attr(

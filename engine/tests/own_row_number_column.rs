@@ -190,6 +190,10 @@ fn range(from: u64) -> Vec<u64> {
 ///
 /// Mutation M1: the check in the no-field arm of `admit_identity` deleted. Expected failure: this
 /// test fails at its first assertion, "the open is refused", the file having opened.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M1 (the check deleted): fails at "the open is refused". M9 (`identity_source` from `IdSource::File`): fails at "the message", the
+/// `Display` form keying on the source, before the member is reached. M11 (the second form of `Display` deleted): fails at "the message".
 #[test]
 fn a_file_with_its_own_row_number_column_and_no_id_is_refused_on_the_session_tier() {
     let path = write("o1", vec![("file_row_number", sevens())]);
@@ -213,6 +217,10 @@ fn a_file_with_its_own_row_number_column_and_no_id_is_refused_on_the_session_tie
 /// Mutation M2: `case_matches` in `own_row_number_column` replaced by a byte-equal search. Expected
 /// failure: this test fails at its first file, "the open is refused". Mutation M13: S-2's
 /// byte-equal test made to ignore case. Expected failure: this test fails at its declared open.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M1 and M2: fail at "the open is refused", the first file having opened. M4 and M21: fail at the declared open, on `column`.
+/// M5 and M13: fail at the declared open, on `detail`. M9: fails at `identity_source`.
 #[test]
 fn the_compare_ignores_letter_case_and_the_refusal_gives_the_files_own_spelling() {
     let upper = write("o2-upper", vec![("FILE_ROW_NUMBER", sevens())]);
@@ -240,6 +248,9 @@ fn the_compare_ignores_letter_case_and_the_refusal_gives_the_files_own_spelling(
 ///
 /// Mutation M17: the check made only when the matched field is an integer. Expected failure: this
 /// test fails at the text file, "the open is refused".
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M1 and M17: fail at "the open is refused" on the first file, the text one. M9: fails at `identity_source` of the text file.
 #[test]
 fn every_type_and_value_in_that_column_is_refused_alike() {
     let mut negative = vec![0i64, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -317,6 +328,10 @@ fn every_type_and_value_in_that_column_is_refused_alike() {
 ///
 /// Mutation M16: `first` replaced by `last` in `own_row_number_column`. Expected failure: this test
 /// fails at `column`, which names the second spelling. Mutation M1 as for O1.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M1: fails at "the open is refused". M4: fails at the declared open, "the second column, declared". M9: fails at `identity_source`.
+/// M16: fails at `column`, "FILE_ROW_NUMBER" for "file_row_number".
 #[test]
 fn two_columns_differing_only_in_case_are_refused_and_each_is_declared_by_the_name_it_is_read_under(
 ) {
@@ -345,6 +360,9 @@ fn two_columns_differing_only_in_case_are_refused_and_each_is_declared_by_the_na
 ///
 /// Mutation M4: the check moved to the head of `admit_identity`, for every open. Expected failure:
 /// this test fails at its plain open.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M4: fails at the plain open, "a usable `id` opens", with the new refusal.
 #[test]
 fn a_usable_id_or_another_declared_column_beside_it_opens_as_before() {
     let path = write(
@@ -373,6 +391,9 @@ fn a_usable_id_or_another_declared_column_beside_it_opens_as_before() {
 ///
 /// Mutation M5: at the head, a refusal when the file has the column and the declared name equals
 /// `file_row_number` ignoring ASCII case. Expected failure: this test fails at its first open.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M4 and M5: fail at the first open, "the column, declared, opens", with the new refusal.
 #[test]
 fn the_column_itself_can_be_declared_and_its_own_values_are_the_ids() {
     let path = write("o6-unique", vec![("file_row_number", counting(500))]);
@@ -399,6 +420,9 @@ fn the_column_itself_can_be_declared_and_its_own_values_are_the_ids() {
 ///
 /// Mutation M6: the compare made "contains". Expected failure: this test fails at (a). Mutation M7:
 /// the compare also walks `children`. Expected failure: this test fails at (b).
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M6: fails at "(a) opens", refused naming `file_row_number_1`. M7: fails at "(b) opens", refused naming `file_row_number`.
 #[test]
 fn a_longer_name_or_a_name_inside_a_struct_is_not_the_column() {
     let path = write(
@@ -428,6 +452,10 @@ fn a_longer_name_or_a_name_inside_a_struct_is_not_the_column() {
 /// Mutation M3: the check in `set_aside_outcome` deleted. Expected failure: this test fails at the
 /// set-aside open, the file having opened. Mutation M10: the set-aside candidates given without the
 /// filter on `id`. Expected failure: this test fails at the candidates.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M3: fails at "the open is refused", the set-aside open having opened. M4: fails at the plain open, on `column`. M8 and M10: fail at
+/// the candidates, `["id", "file_row_number", "parcel_key"]`. M9: fails at `identity_source`.
 #[test]
 fn setting_aside_the_id_of_such_a_file_is_refused_too() {
     let repeated: ArrayRef = Arc::new(UInt64Array::from_iter_values((0..N).map(|i| i / 2)));
@@ -455,6 +483,9 @@ fn setting_aside_the_id_of_such_a_file_is_refused_too() {
 ///
 /// Mutation M8: in the set-aside branch, the check moved before the native call. Expected failure:
 /// this test fails at the variant, `IdentityUnusable` coming in place of `IdentitySetAsideRefused`.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M4 and M8: fail with "expected IdentitySetAsideRefused, got IdentityUnusable".
 #[test]
 fn setting_aside_an_id_that_serves_is_still_refused_as_serving() {
     let path = write(
@@ -476,6 +507,9 @@ fn setting_aside_an_id_that_serves_is_still_refused_as_serving() {
 ///
 /// Mutation M12: the S-2 branch deleted. Expected failure: this test fails at `Key`, with "the
 /// file has no such column". Mutation M13 as for O2, at `KEY`.
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M12: fails at `Key`, `detail` "the file has no such column". M13: fails at `Key`, the detail naming both `key` and `Key_1`.
 #[test]
 fn a_declared_name_read_under_another_name_is_refused_with_that_name() {
     let path = write("o10", vec![("key", counting(0)), ("Key", counting(100))]);
@@ -497,6 +531,9 @@ fn a_declared_name_read_under_another_name_is_refused_with_that_name() {
 ///
 /// Mutation M14: the S-3 branch deleted. Expected failure: this test fails at its first file, with
 /// "the file has no column named `id` to set aside".
+///
+/// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+/// M13: fails at the first file, the detail naming `ID` and `id_1`. M14: fails at the first file, "the file has no column named `id` to set aside".
 #[test]
 fn setting_aside_an_id_read_under_another_name_is_refused_with_that_name() {
     let path = write("o11", vec![("ID", counting(0)), ("id", counting(100))]);

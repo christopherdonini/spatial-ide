@@ -542,6 +542,7 @@ describe("SKP v0 shared fixtures", () => {
 
   // The refusal of a file with a column of its own named `file_row_number`: the fixture `kernel/tests/own_row_number_column_skp.rs` holds to what the host answers, through the shell's own functions.
   // Mutation M20: in `rowPositionOffer`, the lines on `column` and on `identity_source` both deleted. Expected failure: this test fails at the `null` offer.
+  // RECORDED MUTATION M20, applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, `npm test` on this file and AdmissionPanel.test.ts, the change reverted: fails at "expected { …(2) } to be null"; the three existing tests of the offer (an_identity_refusal_naming_id_with_no_declaration_offers_row_position, a_reopen_refused_for_a_recorded_declaration_of_id_is_not_offered_row_position, the_real_identity_unusable_fixtures_drive_the_offer) fail with it.
   it("the_row_number_refusal_opens_the_declaration_form_and_offers_no_row_position", () => {
     const err = loadFixture<SkpError>("v0-error-identity_unusable-own-row-number-column");
     const refusal = formatRefusal(err);
