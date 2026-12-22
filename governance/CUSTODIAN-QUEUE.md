@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `2867615943f135ec74e64b9647f894541db5b63a08a3e1afecad7ec726a99a88`) at `2026-12-22T15:18:02.113Z`.
+Generated from `PLAN.yaml` (sha256 `c0d71c2858df8f913dd31bba4d4c1f70ab011ef4fa11474cf6e17e45186acc05`) at `2026-12-22T16:21:44.689Z`.
 
 ## 1. Next
 
@@ -161,6 +161,7 @@ Generated from `PLAN.yaml` (sha256 `2867615943f135ec74e64b9647f894541db5b63a08a3
 - **wrong-values-at-the-open-group-probe** — The wrong-values group's probe: lead-data's form run as written by a tester, its report and the test file as run filed byte for byte; the seven nodes graded by the advisor's ruling on what it prints (phase `prototype`) — never queued until placed
 - **wrong-values-file-two-geo-keys-that-disagree** — A file that a reader opens with wrong values: two geo keys that disagree; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-file-duplicate-keys-inside-the-geo-json** — A file that a reader opens with wrong values: duplicate keys inside the geo JSON; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **file-repeated-license-attribution-and-redistribution-keys-the-first-wins-unsaid** — A file with repeated license, attribution or redistribution keys: the first of each wins and nothing says so (ADV-2026-12-22-15 item 3, point 5) (phase `prototype`) — never queued until placed
 - **wrong-values-file-two-columns-both-named-name** — A file that a reader opens with wrong values: two columns both named name, which DuckDB renames to name_1 and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-file-a-data-page-with-a-wrong-checksum** — A file that a reader opens with wrong values: a data page with a wrong checksum, which both readers accept by default; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **limit-file-256-mib-of-key-value-metadata** — A file for limits: 256 MiB of key-value metadata, which DuckDB opens and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
@@ -202,6 +203,8 @@ Generated from `PLAN.yaml` (sha256 `2867615943f135ec74e64b9647f894541db5b63a08a3
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-the-partial-flag-does-not-know-place** — S2, C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
 - **a-streaming-tile-that-loses-rows-still-reads-complete** — Leads B and C beside row 34: a tile whose stream is still running loses rows from the resident set and is still read as complete (ADV-2026-12-22-07) (phase `prototype`) — never queued until placed
+- **status-line-pan-or-zoom-to-load-them-untrue-for-a-file-with-no-usable-covering** — The status line tells the user to pan or zoom to load what is missing, and for a file with no usable covering column no pan or zoom loads it (ADV-2026-12-22-07 item 5; the wording is the human's) (phase `prototype`) — never queued until placed
+- **a-row-lost-with-its-owner-comes-back-by-itself-without-a-pan** — A row lost with its owner comes back by itself, without a pan or a zoom: choice 5 of the form for leads B and C (ADV-2026-12-22-11 item 7) (phase `prototype`) — never queued until placed
 - **a-failed-tile-stream-that-delivered-rows-reads-complete-at-the-next-plan** — Lead A beside row 34: a tile whose stream delivered rows and then failed reads complete at the next plan, and is not asked for again (ADV-2026-12-22-07) (phase `prototype`) — never queued until placed
 - **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
