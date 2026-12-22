@@ -52,7 +52,7 @@ describe("PickList", () => {
   };
 
   // RECORDED MUTATION for "SF12: the list says how many features were found only when the pick ended, names one feature on each button, and says what a choice does": in `headerText` (PickList.tsx) always print the number (`return FOUND_HERE(list.features.length);`).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF12": AssertionError: expected '3 features found here' to be 'There are more features here than thi…' // Object.is equality. Reverted after observing.
   it("SF12: the list says how many features were found only when the pick ended, names one feature on each button, and says what a choice does", () => {
     const headerOf = (list: PickListData): string | undefined => {
       show(list);
@@ -72,7 +72,7 @@ describe("PickList", () => {
   });
 
   // RECORDED MUTATION for "SF13: arrows and Tab move, Enter chooses, Escape closes and gives the focus back, and none of these keys reaches the window": in `onKeyDown` (PickList.tsx) drop `event.stopPropagation();`.
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF13": AssertionError: none of the nine keys reached the window: expected "vi.fn()" to not be called at all, but actually been called 12 times. Reverted after observing.
   it("SF13: arrows and Tab move, Enter chooses, Escape closes and gives the focus back, and none of these keys reaches the window", () => {
     const onChoose = vi.fn();
     const onClose = vi.fn();

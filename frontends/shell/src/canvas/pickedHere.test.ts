@@ -65,7 +65,7 @@ const idsOf = (features: readonly ClickFeature[]): number[] => features.map((f) 
 
 describe("pickedHere (the pick the hover and the click share)", () => {
   // RECORDED MUTATION for "SF1: two features whose pick ended are several, in the pick's own order, and one is one": in `clickAnswer` (pickedHere.ts) return the first found feature only (`return found[0];` for any n above 0).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF1": AssertionError: expected 'feature' to be 'several' // Object.is equality. Reverted after observing.
   it("SF1: two features whose pick ended are several, in the pick's own order, and one is one", () => {
     expect(hoverAt(objs(7), "polygonal", false)).toEqual(pickOf(7));
     expect(clickAt(objs(7), "polygonal", false)).toEqual(featureOf({} as PickCandidate, pickOf(7)));
@@ -80,7 +80,7 @@ describe("pickedHere (the pick the hover and the click share)", () => {
   });
 
   // RECORDED MUTATION for "SF2: one feature picked twice is one feature, read again at the click's depth before the hover answers": in `look` (pickedHere.ts) skip the `seen` test, so objects are counted and not ids.
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF2": AssertionError: expected { kind: 'several' } to deeply equal { streamHandle: 'sh_test', …(3) }. Reverted after observing.
   it("SF2: one feature picked twice is one feature, read again at the click's depth before the hover answers", () => {
     const w = world(objs(5, 5), "polygonal", false);
     expect(hoverAnswer(readPick(w.deps, 1, 2, HOVER_PICK_DEPTH))).toEqual(pickOf(5));
@@ -91,7 +91,7 @@ describe("pickedHere (the pick the hover and the click share)", () => {
   });
 
   // RECORDED MUTATION for "SF3: the hover and the click answer alike at one pixel over every stack of up to 25 objects, on both sides of the pixel rule and for all three kinds": in `readPick` (pickedHere.ts) return `first` always (skip the second look).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF3": AssertionError: point, below true, [{"id":1,"resident":true},{"id":2,"resident":false}]: expected { kind: 'several', …(3) } to deeply equal { kind: 'too-many' }. Reverted after observing.
   it("SF3: the hover and the click answer alike at one pixel over every stack of up to 25 objects, on both sides of the pixel rule and for all three kinds", () => {
     let seed = 12345;
     const next = (n: number): number => {
@@ -126,7 +126,7 @@ describe("pickedHere (the pick the hover and the click share)", () => {
   });
 
   // RECORDED MUTATION for "SF4: a polygon open below the pixel rule is the refusal, and no ordinal is resolved": in `answersBelowPickResolution` (pickResolution.ts) return true for every kind, so polygons answer below the rule.
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF4": AssertionError: expected { kind: 'several' } to deeply equal { kind: 'below-pick-resolution' }. Reverted after observing.
   it("SF4: a polygon open below the pixel rule is the refusal, and no ordinal is resolved", () => {
     const w = world(objs(1, 2), "polygonal", true);
     expect(hoverAnswer(readPick(w.deps, 1, 2, HOVER_PICK_DEPTH))).toEqual({ kind: "below-pick-resolution" });
@@ -138,7 +138,7 @@ describe("pickedHere (the pick the hover and the click share)", () => {
   });
 
   // RECORDED MUTATION for "SF5: below the pixel rule a point or line pile whose pick ended is answered, and a click whose pick reached its limit is refused": in `look` (pickedHere.ts) set `answers` to false for every kind (refuse by the average for points and lines too).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF5": AssertionError: point: expected { kind: 'below-pick-resolution' } to deeply equal { kind: 'several' }. Reverted after observing.
   it("SF5: below the pixel rule a point or line pile whose pick ended is answered, and a click whose pick reached its limit is refused", () => {
     for (const kind of ["point", "line"] as const) {
       expect(hoverAt(range(20), kind, true), kind).toEqual({ kind: "several" });
@@ -157,7 +157,7 @@ describe("pickedHere (the pick the hover and the click share)", () => {
   });
 
   // RECORDED MUTATION for "SF6: above the pixel rule a pick at its limit lists what it found and never says how many there are": in `clickAnswer` (pickedHere.ts) set `complete` to true on the last return.
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF6": AssertionError: expected true to be false // Object.is equality. Reverted after observing.
   it("SF6: above the pixel rule a pick at its limit lists what it found and never says how many there are", () => {
     const many = clickAt(range(21), "polygonal", false);
     expect(many.kind).toBe("several");
@@ -174,7 +174,7 @@ describe("pickedHere (the pick the hover and the click share)", () => {
   });
 
   // RECORDED MUTATION for "SF7: a picked layer with no resident batch is left out, and the pick no longer counts as ended": in `ended` (pickedHere.ts) return `!read.atLimit` (deck's number alone).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF7": AssertionError: polygonal, below false: expected { streamHandle: 'sh_test', …(3) } to deeply equal { kind: 'maybe-several' }. Reverted after observing.
   it("SF7: a picked layer with no resident batch is left out, and the pick no longer counts as ended", () => {
     const oneOfTwo: Obj[] = [{ id: 1 }, { id: 2, resident: false }];
     for (const [kind, below] of [["polygonal", false], ["point", false], ["point", true], ["line", false], ["line", true]] as const) {

@@ -62,8 +62,8 @@ describe("clickEffect: several features under the click (ADR-028 Amendment 5)", 
     ["Select, remove", { ...baseView, tool: "select", selectionMode: "remove" }],
   ];
 
-  // RECORDED MUTATION for "SF18: several features there, or too many, changes nothing in either tool, in any mode, pinned or not, and records no row": in `clickEffect` (clickEffect.ts) let `several` fall through to the `nothing` branch (delete its early return).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // RECORDED MUTATION for "SF18: several features there, or too many, changes nothing in either tool, in any mode, pinned or not, and records no row": in `clickEffect` (clickEffect.ts) let `several` fall through as the `nothing` input (`click = { kind: "nothing" };` in place of its early return).
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF18": AssertionError: Navigate: expected { Object (lastClick, transitions, ...) } to deeply equal { lastClick: { …(2) }, …(2) }. Reverted after observing.
   it("SF18: several features there, or too many, changes nothing in either tool, in any mode, pinned or not, and records no row", () => {
     const two = { kind: "several" as const, features: [{}, {}] };
     const one = { kind: "several" as const, features: [{}] };
@@ -76,8 +76,8 @@ describe("clickEffect: several features under the click (ADR-028 Amendment 5)", 
     }
   });
 
-  // RECORDED MUTATION for "SF19: the consequence line says what the next choice does for each tool, mode and pin, and is absent once the session ended": in `choiceConsequence` (clickEffect.ts) return the Navigate line for Select (`if (viewTool(view) !== "navigate")` becomes `if (false)`).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // RECORDED MUTATION for "SF19: the consequence line says what the next choice does for each tool, mode and pin, and is absent once the session ended": in `choiceConsequence` (clickEffect.ts) return the Navigate line for Select (`if (viewTool(view) === "navigate") {` becomes `if (true) {`).
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF19": AssertionError: expected [ 'Choose one to inspect it.', …(5) ] to deeply equal [ 'Choose one to inspect it.', …(5) ]. Reverted after observing.
   it("SF19: the consequence line says what the next choice does for each tool, mode and pin, and is absent once the session ended", () => {
     const lines = views.map(([, view]) => choiceConsequence(view, null));
     expect(lines).toEqual([

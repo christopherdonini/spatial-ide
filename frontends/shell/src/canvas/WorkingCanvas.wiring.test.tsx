@@ -671,7 +671,7 @@ describe("several features under the pointer: the hover and the list", () => {
   const cameraWrites = (): number => theDeck().setPropsCalls.filter((c) => c.initialViewState !== undefined).length;
 
   // RECORDED MUTATION for "SF14: a hover over two features emits several with no id, and over one feature emits its id": in the Deck's `onHover` (WorkingCanvas.tsx) return early with null when deck's own `info.index < 0` (read deck's own `info.index`); applied apart: drop the `isPointerOnCanvas` test.
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF14": (a) AssertionError: expected [ null ] to deeply equal [ { kind: 'several' } ]; (b) AssertionError: a pointer off the canvas over a stack emits null: expected [ { kind: 'several' } ] to deeply equal [ null ]. Reverted after observing.
   it("SF14: a hover over two features emits several with no id, and over one feature emits its id", () => {
     const onHover = vi.fn();
     const { push } = mount({ onHover });
@@ -702,7 +702,7 @@ describe("several features under the pointer: the hover and the list", () => {
   });
 
   // RECORDED MUTATION for "SF15: a click on several opens the list, writes no camera and emits no feature until one is chosen": in the tap's emit (WorkingCanvas.tsx) call `fitToExtent(residentExtentRef.current, false)` on opening; applied apart: emit the choice without `bounds`.
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF15": (a) AssertionError: no camera was written: expected 2 to be 1 // Object.is equality; (b) AssertionError: the choice is what a click on that feature alone emits, bounds, row and filter included: expected { kind: 'feature', …(4) } to deeply equal { kind: 'feature', …(4) }. Reverted after observing.
   it("SF15: a click on several opens the list, writes no camera and emits no feature until one is chosen", () => {
     const onClickPick = vi.fn();
     const { push } = mount({ onClickPick, choiceLine: CHOICE_LINE });
@@ -737,7 +737,7 @@ describe("several features under the pointer: the hover and the list", () => {
   });
 
   // RECORDED MUTATION for "SF16: the list closes on each event that ends it, and a list closed by one emits nothing": in `clearAllTiles` (WorkingCanvas.tsx) remove the `closeList()` call.
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF16": AssertionError: a refill (clearAllTiles): the list closed: expected <div class="pick-list" …(3)>…(3)</div> to be null. Reverted after observing.
   it("SF16: the list closes on each event that ends it, and a list closed by one emits nothing", () => {
     type Mounted = ReturnType<typeof mount>;
     const matchMediaListeners: Array<() => void> = [];
@@ -832,7 +832,7 @@ describe("several features under the pointer: the hover and the list", () => {
   });
 
   // RECORDED MUTATION for "SF17: a double click on a pile opens no list": in the Deck's `onClick` (WorkingCanvas.tsx) remove the `if (event.type === "dblclick") return;` line.
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF17": AssertionError: expected <div class="pick-list" …(3)>…(3)</div> to be null. Reverted after observing.
   it("SF17: a double click on a pile opens no list", () => {
     const onClickPick = vi.fn();
     const { push } = mount({ onClickPick, choiceLine: CHOICE_LINE });

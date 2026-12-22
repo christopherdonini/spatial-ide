@@ -657,7 +657,7 @@ describe("createHoverRepickScheduler: several features at settle (ADR-028 Amendm
   const byOrdinal = (c: HoverPickCandidate): PickResult => ({ streamHandle: "sh_test", batchSeq: 1, id: BigInt(c.gpuOrdinal), anchor: null });
 
   // RECORDED MUTATION for "SF22: a settle over two features emits several, and over none on a point open below the pixel rule clears": in `createHoverRepickScheduler` (WorkingCanvas.tsx) test the average before the pick on a point open (`belowThreshold = deps.belowPickResolutionNow()` without `&& !answersBelowPickResolution(kind)`).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF22": AssertionError: a point open below the rule still picks, at the hover's depth: expected "vi.fn()" to be called with arguments: [ 120, 340, 2 ]. Reverted after observing.
   it("SF22: a settle over two features emits several, and over none on a point open below the pixel rule clears", () => {
     const settle = (h: ReturnType<typeof repickHarness>): void => {
       h.scheduler.schedule();

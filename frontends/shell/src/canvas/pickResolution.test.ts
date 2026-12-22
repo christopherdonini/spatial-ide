@@ -550,7 +550,7 @@ describe("UB11: cursorForPointerState per tool", () => {
 
 describe("several features: a point or line open answers below the pixel rule (ADR-028 Amendment 5)", () => {
   // RECORDED MUTATION for "SF9: on a point or line open a camera change labels any standing answer and never refuses by the average": in `reevaluateStandingHoverOnCameraChange` (pickResolution.ts) ignore the kind input (`if (below) {` in place of `if (below && !answersBelow) {`).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF9": AssertionError: {"streamHandle":"sh_test","batchSeq":1,"id":"42","anchor":[0,0]} at extent 4.5: expected { kind: 'below-pick-resolution' } to deeply equal { kind: 'confirming', …(1) }. Reverted after observing.
   it("SF9: on a point or line open a camera change labels any standing answer and never refuses by the average", () => {
     const id = { streamHandle: "sh_test", batchSeq: 1, id: 42n, anchor: [0, 0] as [number, number] };
     const standings: HoverReadout[] = [id, { kind: "several" }, { kind: "maybe-several" }, { kind: "too-many" }];

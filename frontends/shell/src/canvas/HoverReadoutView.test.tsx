@@ -229,7 +229,7 @@ describe("HoverReadoutView: several features (ADR-028 Amendment 5)", () => {
   });
 
   // RECORDED MUTATION for "SF11: a readout of several features names no id, and the marker stands beside it when labelled": in `HoverReadoutView` (HoverReadoutView.tsx) render `idLine` of a fixed pick after the sentence (`{standingText(readout)}{idLine(FIXED_PICK)}`).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF11": AssertionError: bare several: expected 'Several features are here.id 7' to be 'Several features are here.' // Object.is equality. Reverted after observing.
   it("SF11: a readout of several features names no id, and the marker stands beside it when labelled", () => {
     const sentences = [
       [{ kind: "several" as const }, "Several features are here."],

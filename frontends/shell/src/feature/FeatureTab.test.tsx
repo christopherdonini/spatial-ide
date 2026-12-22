@@ -261,7 +261,7 @@ describe("FeatureTab", () => {
   });
 
   // RECORDED MUTATION for "SF21: the last-click line for several features and for too many, word for word": in `lastClickLine` (FeatureTab.tsx) return the zoom-in refusal text for `too-many`.
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF21": AssertionError: expected 'Features here are below pick resoluti…' to be 'Too many features or parts are drawn …' // Object.is equality. Reverted after observing.
   it("SF21: the last-click line for several features and for too many, word for word", () => {
     const line = (lastClick: LastClick): string | null => {
       mount({ lastClick });

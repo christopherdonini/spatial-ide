@@ -213,7 +213,7 @@ describe("UB7 (tap): Deck's onClick resolves the tap's own pixel and emits what 
 
 describe("several features: the click's list (ADR-028 Amendment 5)", () => {
   // RECORDED MUTATION for "SF8: each listed feature carries the pick, bounds, row and filter that a click on it alone gives": in `clickAnswer` (pickedHere.ts) build every item from the first found candidate (`build(read.features[0].candidate, f.pick)`).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF8": AssertionError: the second item is a click on it alone: expected { kind: 'feature', …(4) } to deeply equal { kind: 'feature', …(4) }. Reverted after observing.
   it("SF8: each listed feature carries the pick, bounds, row and filter that a click on it alone gives", () => {
     const decoded = decodeBatch("sh_fixture", 4, loadBatchFixture("lv95-polygon-batch"), "geometry", ENCODING_POLYGON, null, { predicate: "k > 0", dialect: FILTER_DIALECT_DUCKDB_EXPR_0 });
     const first = 0;

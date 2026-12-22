@@ -1220,7 +1220,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   });
 
   // RECORDED MUTATION for "SF20: choosing a listed feature does exactly what a click on it alone does, in Navigate, pinned, and in each Select mode": in `handleClickPick` (App.tsx) return early for the `feature` that follows a `several` (a ref set by the `several` and read and cleared by the next click).
-  // OBSERVED AT PENDING: FAILED -- PENDING. Reverted after observing.
+  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF20": AssertionError: Navigate: expected { inspected: null, …(4) } to deeply equal { inspected: 'id 2', …(4) }. Reverted after observing.
   it("SF20: choosing a listed feature does exactly what a click on it alone does, in Navigate, pinned, and in each Select mode", async () => {
     const remount = async (): Promise<void> => {
       act(() => root.unmount());
