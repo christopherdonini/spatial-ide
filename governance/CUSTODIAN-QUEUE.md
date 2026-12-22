@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `c0d71c2858df8f913dd31bba4d4c1f70ab011ef4fa11474cf6e17e45186acc05`) at `2026-12-22T16:21:44.689Z`.
+Generated from `PLAN.yaml` (sha256 `b79d43b34164bbfafb19162c0e419a8c0fb9ebfcf1eff67835d3d34fe0946efd`) at `2026-12-22T16:48:50.155Z`.
 
 ## 1. Next
 
@@ -56,6 +56,7 @@ Generated from `PLAN.yaml` (sha256 `c0d71c2858df8f913dd31bba4d4c1f70ab011ef4fa11
 - **interactive-zoom-ceiling** — A declared ceiling for interactive zoom (ADR-010 rule 6) -- crs-unit's STOP LIST Q3 (phase `prototype`) — never queued until placed
 - **shell-redesign-map-studio** — Shell redesign -- the Map studio direction (the human's choice of 2026-09-23; a design reference, not Authority; the migration plan is to be ruled) (phase `prototype`) — never queued until placed
 - **briefb-b3-publish-v2** — Brief B, stage B3 — bundle v2 and CLI replay through the same publish implementation (phase `prototype`) — never queued until placed
+- **style-version-1-reader-in-the-viewer-looser-than-adr-017-says** — The version 1 style reader in TypeScript is looser than the note in section 3 of ADR-017 says (ADV-2026-12-22-22 item 2, point 13) (phase `prototype`) — never queued until placed
 - **briefb-part-o-walkthrough** — Part O — the nine-step recipe walkthrough, after B3 only (phase `prototype`) — never queued until placed
 - **governance-ci-built-site** — Governance -- the site built by CI after merge, the design also addressing tracked-queue conflicts between sibling PRs (phase `prototype`) — never queued until placed
 - **table-max-attribute-bytes-in-app-measurement** — TABLE_MAX_ATTRIBUTE_BYTES, the table's attribute ceiling, measured in the app's window, before any performance claim on the table (phase `prototype`) — never queued until placed

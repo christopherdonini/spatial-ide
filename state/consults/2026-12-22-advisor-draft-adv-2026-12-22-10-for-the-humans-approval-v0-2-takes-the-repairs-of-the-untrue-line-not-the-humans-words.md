@@ -19,3 +19,7 @@ What was shown, as the advisor read it in the testers' filed reports: in a probe
 4. The tag message and the release notes I approved in ADV-2026-12-21-01 stand as they are until the advisor brings me new texts. If both repairs are on the branch, they need no new sentence for this fault.
 
 5. Nothing else of main goes into `release/v0.2`.
+
+---
+
+*The custodian's note, 2026-12-22, ledger 1222h: WITHDRAWN. By the advisor's message of today this draft was never put to the human; the draft ADV-2026-12-22-19 (`state/consults/2026-12-22-advisor-draft-adv-2026-12-22-19-for-the-humans-approval-v0-2-takes-three-repairs-not-the-humans-words.md`) takes its place.*
