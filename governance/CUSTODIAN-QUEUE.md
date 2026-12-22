@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ae60b9eb350b4efbacdf154e7654dc227ee639f9450ce43cc72965a587d5353f`) at `2026-12-22T17:38:17.734Z`.
+Generated from `PLAN.yaml` (sha256 `c86003e385ad9405550c2936f398926c577c84988a155ef6781b9847d204ac78`) at `2026-12-22T18:19:01.650Z`.
 
 ## 1. Next
 
@@ -204,6 +204,7 @@ Generated from `PLAN.yaml` (sha256 `ae60b9eb350b4efbacdf154e7654dc227ee639f9450c
 - **admission-suite-stops-its-app-before-removing-its-store** — the admission suite stops the app it launched before it removes that app's store, as `project.mjs` does (ADV-2026-12-10-26 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-the-partial-flag-does-not-know-place** — S2, C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
+- **apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned** — After Apply, a pan before the first look delivers, then the automatic fit: the line can say that all features in view are shown over a view that was never asked for (a lead, by reading; ADV-2026-12-22-36 item 4) (phase `prototype`) — never queued until placed
 - **a-streaming-tile-that-loses-rows-still-reads-complete** — Leads B and C beside row 34: a tile whose stream is still running loses rows from the resident set and is still read as complete (ADV-2026-12-22-07) (phase `prototype`) — never queued until placed
 - **walkthrough-rows-l5-and-l6-after-the-lost-rows-repair** — Two walkthrough rows to correct in their words: L5 names one exception to the silence of a fill where there will be two, and L6 calls the failed-load sentence unreachable without fault injection (ADV-2026-12-22-33 item 5) (phase `prototype`) — never queued until placed
 - **status-line-pan-or-zoom-to-load-them-untrue-for-a-file-with-no-usable-covering** — The status line tells the user to pan or zoom to load what is missing, and for a file with no usable covering column no pan or zoom loads it (ADV-2026-12-22-07 item 5; the wording is the human's) (phase `prototype`) — never queued until placed

@@ -377,3 +377,10 @@ An overrun of more than 15 per cent on either sum is a class 8 row in section 10
 
 ## 10. Amendments
 None yet.
+
+### Amendment 1, 2026-12-22 (words only, written before any outcome of the build was reported)
+
+- **What it corrects.** ADV-2026-12-22-34 (`state/directives/2026-12-22-advisor-ruling-adv-2026-12-22-34-several-features-amendment-5-of-adr-028-with-the-reviewers-clauses-4-and-5.md`) gives Amendment 5 of ADR-028 again, with clauses 4 and 5 in the reviewer's words and with the date and the status written in. It replaces the text and the status that §7.1 pins.
+- **What holds now.** The amendment this piece appends is the fence of ADV-2026-12-22-34 item 2: 4074 bytes, sha256 2e8af781d150e4d413dc1ec9330de00e1e663786603817de33b9e6c2455e0751, with the heading and the status inside it. The rest of that line of §7.1 stands: it is appended in this piece's own pull request, and both build gates check each clause against the code.
+- **One sentence goes.** In §2.4, the paragraph on the instant between a batch leaving the map and the next draw: its last sentence, that clauses 4 and 5 do not name this instant. With the new words they cover it. The rest of the paragraph stands, and so does the record the worker makes of the instant in the source comment beside the rule.
+- **What does not change.** No claim, no rule of the table, no string, no test, no mutation and no budget. No gate reads this again (item 3 of the ruling).
