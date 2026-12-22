@@ -523,6 +523,21 @@ export interface ResidentCounts {
   totalResidentFeatures: number;
 }
 
+/** The hover's cost record (form section 6, `e2e/several-features.mjs --cost`), in milliseconds: `a` our work in `onHover`, from its entry to the readout's emission; `b` one `deck.pickObject` at the same pixel with the same
+ * radius, made straight after `a` ends and only while a cost run asks for it; `c` the click, from the entry of deck's `onClick` to the emission of the `ClickPick`; `batches` the resident batch count now. */
+export interface SeveralFeaturesCost {
+  a: number[];
+  b: number[];
+  c: number[];
+  batches: number;
+}
+declare module "../e2e-test-surface" {
+  interface E2eTestSurface {
+    /** **DEV-ONLY E2E MEASURING HOOK** (form section 6). `"on"` clears the record and starts recording, `"off"` stops, `"read"` returns what was recorded. Its only caller is `e2e/several-features.mjs --cost`. */
+    severalFeaturesCost?: (command: "on" | "off" | "read") => Promise<SeveralFeaturesCost>;
+  }
+}
+
 /** `tileGrid.ts`'s own `tileKeyToString` is deliberately one-way ("there is no `tileKeyFromString`;
  * nothing needs to parse this back") -- `applyTileViewportContext`'s eviction ordering is one of the
  * few places that genuinely does, since `TileResidentSet` only ever stores the STRING form
@@ -1101,6 +1116,9 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   onClickPickRef.current = onClickPick;
   const choiceLineRef = useRef(choiceLine);
   choiceLineRef.current = choiceLine;
+  // Form section 6: the cost record, written only in a dev build and only while a cost run has switched it on; `costClock()` is 0 when nothing is asking.
+  const costRef = useRef({ on: false, clickAt: 0, a: [] as number[], b: [] as number[], c: [] as number[] });
+  const costClock = (): number => (import.meta.env.DEV && costRef.current.on ? performance.now() : 0);
   // The pick list a click on several features opens (`PickList.tsx`, form section 2.5): `pickListRef` is what is true now, `pickList` what is drawn. `closeList` is the one way it closes.
   const [pickList, setPickList] = useState<PickListData | null>(null);
   const pickListRef = useRef<PickListData | null>(null);
@@ -2160,6 +2178,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       },
       (result, pixel) => {
         // The click's answer is emitted once, whether or not a list opens; the list opens only for several features and only while App has a line for it (a session that ended has none).
+        if (costRef.current.clickAt > 0) costRef.current.c.push(performance.now() - costRef.current.clickAt);
         onClickPickRef.current?.(result);
         if (result.kind === "several" && choiceLineRef.current !== null) {
           openList({ features: result.features, complete: result.complete, moreThanListed: result.moreThanListed, anchor: pixel });
@@ -2188,6 +2207,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       // (`event.type`; `tapCount` is not the tell, since the click recogniser counts taps close together), so a `dblclick` neither picks nor emits, and a single click arrives as before.
       onClick: (_info, event) => {
         if (event.type === "dblclick") return;
+        costRef.current.clickAt = costClock();
         onTap(event);
       },
       onLoad: () => end("deck-init"),
@@ -2297,6 +2317,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         return rebased;
       },
       onHover: (info: PickingInfo) => {
+        const costStart = costClock();
         // rule 1: deck.gl's own unprojected pick coordinate is never read, here or anywhere else.
         // Entry 47, D5/D7: the pointer moved for real, so it owns the readout again -- capture the
         // screen pixel (and the framebuffer basis it means anything against) on EVERY branch below,
@@ -2313,21 +2334,27 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
           emitHoverReadout(null);
           return;
         }
-        emitHoverReadout(
-          hoverAnswer(
-            readPick(
-              {
-                kind: geometryKindRef.current,
-                pickPassAt,
-                belowPickResolutionNow: () => isBelowPickResolution(averageFeatureExtentRef.current, pixelsPerWorldUnitAtZoom(currentZoomRef.current)),
-                resolveCandidate: (candidate) => resolvePick(candidate.batch, candidate.gpuOrdinal),
-              },
-              capture.x,
-              capture.y,
-              HOVER_PICK_DEPTH
-            )
+        const readout = hoverAnswer(
+          readPick(
+            {
+              kind: geometryKindRef.current,
+              pickPassAt,
+              belowPickResolutionNow: () => isBelowPickResolution(averageFeatureExtentRef.current, pixelsPerWorldUnitAtZoom(currentZoomRef.current)),
+              resolveCandidate: (candidate) => resolvePick(candidate.batch, candidate.gpuOrdinal),
+            },
+            capture.x,
+            capture.y,
+            HOVER_PICK_DEPTH
           )
         );
+        if (costStart > 0) costRef.current.a.push(performance.now() - costStart);
+        emitHoverReadout(readout);
+        if (costStart > 0) {
+          // Form section 6: the one measuring call, standing for deck's own pick at this pixel; made only while a cost run asks.
+          const pickStart = performance.now();
+          deck.pickObject(pickingRadius === undefined ? { x: capture.x, y: capture.y } : { x: capture.x, y: capture.y, radius: pickingRadius });
+          costRef.current.b.push(performance.now() - pickStart);
+        }
       },
       onError: (error: Error) => {
         // ADR-010 rule 7: deck.gl's own render-loop failures must not vanish into the console --
@@ -2508,9 +2535,16 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       return true;
     }
 
+    registerE2eHook("severalFeaturesCost", async (command) => {
+      const cost = costRef.current;
+      if (command !== "read") cost.on = command === "on";
+      if (command === "on") Object.assign(cost, { a: [], b: [], c: [] });
+      return { a: cost.a, b: cost.b, c: cost.c, batches: activeBatches().length };
+    });
     registerE2eHook("e2eSetViewState", applyDeterministicE2eViewState);
     registerE2eHook("e2eSetViewStateCallCount", async () => e2eSetViewStateCallCount);
     return () => {
+      unregisterE2eHook("severalFeaturesCost");
       unregisterE2eHook("e2eSetViewState");
       unregisterE2eHook("e2eSetViewStateCallCount");
     };
