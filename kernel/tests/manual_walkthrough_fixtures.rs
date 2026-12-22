@@ -21,6 +21,7 @@ use arrow::array::Array;
 use spatial_engine::fixture::{
     write_geoparquet, AttributeMode, CrsMode, FixtureSpec, IdentityMode,
 };
+use spatial_engine::fixture::{E_LO, N_LO};
 
 fn dir() -> PathBuf {
     let d = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/fixtures/manual-walkthrough");
@@ -1043,4 +1044,220 @@ fn generate_the_wide_decimal_fixture() {
         path.display(),
         std::fs::metadata(&path).expect("the written file").len()
     );
+}
+
+/// A covering box `[xmin, ymin, xmax, ymax]` over every position given (the engine's own `bounds_of` is private).
+fn cover<'a>(positions: impl Iterator<Item = &'a [f64; 2]>) -> [f64; 4] {
+    positions.fold(
+        [
+            f64::INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NEG_INFINITY,
+        ],
+        |b, p| {
+            [
+                b[0].min(p[0]),
+                b[1].min(p[1]),
+                b[2].max(p[0]),
+                b[3].max(p[1]),
+            ]
+        },
+    )
+}
+
+/// Writes `rows` as a LV95 file with a covering and the given declared geometry type; returns its byte size.
+fn write_rows(name: &str, rows: Vec<(Vec<u8>, [f64; 4])>, declared: &str) -> u64 {
+    use spatial_engine::fixture::{DeclaredTypes, GeometryMode};
+    let path = dir().join(name);
+    let spec = FixtureSpec {
+        geometry: GeometryMode::RowsWithBounds(rows),
+        with_covering_bbox: true,
+        declared_types: DeclaredTypes::Json(format!(r#"["{declared}"]"#)),
+        ..Default::default()
+    };
+    write_geoparquet(&path, &spec).expect("write the fixture");
+    let bytes = std::fs::metadata(&path).expect("the written file").len();
+    println!("wrote {} ({bytes} bytes)", path.display());
+    bytes
+}
+
+/// The all-same-place file for the several-features piece (`governance/forms/frontends/SEVERAL-FEATURES-UNDER-THE-POINTER-PREREGISTRATION.md` section 3): three points at one identical place,
+/// so the average spacing is 0 at every zoom. The place is one constant, and the test asserts that the three written rows are bit-equal.
+// RECORDED MUTATION for "generate_the_points_all_same_place_fixture": the third row's x is encoded from `PLACE[0] + 1e-9`. Not yet observed.
+#[test]
+#[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
+fn generate_the_points_all_same_place_fixture() {
+    use spatial_engine::fixture::encode_point;
+    const PLACE: [f64; 2] = [E_LO + 7.654_321_987, N_LO + 3.210_987_654];
+    let rows: Vec<_> = (0..3)
+        .map(|_| {
+            (
+                encode_point(PLACE[0], PLACE[1]),
+                [PLACE[0], PLACE[1], PLACE[0], PLACE[1]],
+            )
+        })
+        .collect();
+    let bits = |r: &(Vec<u8>, [f64; 4])| (r.0.clone(), r.1.map(f64::to_bits));
+    assert!(
+        rows.iter().all(|r| bits(r) == bits(&rows[0])),
+        "the three points are bit-equal"
+    );
+    assert_eq!(
+        rows[0].0[5..],
+        [PLACE[0].to_le_bytes(), PLACE[1].to_le_bytes()].concat()[..]
+    );
+    write_rows("points-all-same-place.parquet", rows, "Point");
+}
+
+/// The overlapping-polygons file for the several-features piece (form section 3): four MultiPolygon rows of 10 m squares, rows 0 and 1 overlapping, row 2 apart, and row 3 one feature of two
+/// overlapping parts. Corners are metres from the origin; the overlap of rows 0 and 1 is x 6 to 10, y 0 to 10, and that of row 3's parts is x 6 to 10, y 30 to 40.
+// RECORDED MUTATION for "generate_the_polygons_overlap_fixture": the second part of row 3 is moved to x 20, so the parts no longer overlap. Not yet observed.
+#[test]
+#[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
+fn generate_the_polygons_overlap_fixture() {
+    use spatial_engine::fixture::encode_multipolygon;
+    let square = |x: f64, y: f64| {
+        vec![vec![
+            [E_LO + x, N_LO + y],
+            [E_LO + x + 10.0, N_LO + y],
+            [E_LO + x + 10.0, N_LO + y + 10.0],
+            [E_LO + x, N_LO + y + 10.0],
+            [E_LO + x, N_LO + y],
+        ]]
+    };
+    let features: [&[(f64, f64)]; 4] = [
+        &[(0.0, 0.0)],
+        &[(6.0, 0.0)],
+        &[(30.0, 0.0)],
+        &[(0.0, 30.0), (6.0, 30.0)],
+    ];
+    let overlap =
+        |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).abs() < 10.0 && (a.1 - b.1).abs() < 10.0;
+    assert!(
+        overlap(features[0][0], features[1][0])
+            && !overlap(features[0][0], features[2][0])
+            && overlap(features[3][0], features[3][1]),
+        "the squares overlap as declared"
+    );
+    let rows: Vec<_> = features
+        .iter()
+        .map(|parts| {
+            let parts: Vec<_> = parts.iter().map(|&(x, y)| square(x, y)).collect();
+            (
+                encode_multipolygon(&parts),
+                cover(parts.iter().flatten().flatten()),
+            )
+        })
+        .collect();
+    write_rows("polygons-overlap.parquet", rows, "MultiPolygon");
+}
+
+/// Where the cost files' places lie, in one strip 600 m south of the grid and 1,000 m apart (the browser suite's `--cost` option reads the same numbers): sites 0 to 4 hold the piles of
+/// `COST_PILES`, site 5 the feature of two overlapping parts and site 6 the feature of 25 parts (lines and polygons only), and site 7 is left empty.
+const COST_PILES: [usize; 5] = [1, 2, 5, 20, 25];
+fn cost_site(k: usize) -> [f64; 2] {
+    [E_LO + 500.0 + 1000.0 * k as f64, N_LO - 600.0]
+}
+
+/// One feature at `at`: `kind` 0 a point, 1 a MultiLineString and 2 a MultiPolygon, with one part for each of `shifts` (the part's north shift in metres). A line part is a zigzag of 10
+/// vertices; a polygon part is a ring of 10 positions, the closing one included.
+fn cost_feature(kind: u8, at: [f64; 2], shifts: &[f64]) -> (Vec<u8>, [f64; 4]) {
+    use spatial_engine::fixture::{encode_multilinestring, encode_multipolygon, encode_point};
+    let line = |s: f64| {
+        (0..10)
+            .map(|i| {
+                [
+                    at[0] + 0.8 * i as f64,
+                    at[1] + s + if i % 2 == 0 { 0.0 } else { 2.0 },
+                ]
+            })
+            .collect::<Vec<_>>()
+    };
+    let ring = |s: f64| {
+        let mut r: Vec<[f64; 2]> = (0..9)
+            .map(|i| {
+                [
+                    at[0] + 3.0 * (std::f64::consts::TAU * i as f64 / 9.0).cos(),
+                    at[1] + s + 3.0 * (std::f64::consts::TAU * i as f64 / 9.0).sin(),
+                ]
+            })
+            .collect();
+        r.push(r[0]);
+        r
+    };
+    match kind {
+        0 => (encode_point(at[0], at[1]), [at[0], at[1], at[0], at[1]]),
+        1 => {
+            let parts: Vec<_> = shifts.iter().map(|&s| line(s)).collect();
+            (
+                encode_multilinestring(&parts),
+                cover(parts.iter().flatten()),
+            )
+        }
+        _ => {
+            let parts: Vec<_> = shifts.iter().map(|&s| vec![ring(s)]).collect();
+            (
+                encode_multipolygon(&parts),
+                cover(parts.iter().flatten().flatten()),
+            )
+        }
+    }
+}
+
+/// A cost file of `total` rows (form section 3): a square grid over about 9 km, then the piles of `COST_PILES` and, for lines and polygons, the two features of several parts, each bit-equal
+/// within its pile. Row ids are row numbers.
+fn write_cost_file(name: &str, kind: u8, total: usize, declared: &str) {
+    let sites = COST_PILES.iter().sum::<usize>() + if kind == 0 { 0 } else { 2 };
+    let side = ((total - sites) as f64).sqrt().ceil() as usize;
+    let cell = 9000.0 / side as f64;
+    let mut rows: Vec<_> = (0..total - sites)
+        .map(|i| {
+            cost_feature(
+                kind,
+                [
+                    E_LO + (i % side) as f64 * cell,
+                    N_LO + (i / side) as f64 * cell,
+                ],
+                &[0.0],
+            )
+        })
+        .collect();
+    for (k, &n) in COST_PILES.iter().enumerate() {
+        let first = rows.len();
+        rows.extend((0..n).map(|_| cost_feature(kind, cost_site(k), &[0.0])));
+        let bits = |r: &(Vec<u8>, [f64; 4])| (r.0.clone(), r.1.map(f64::to_bits));
+        assert!(
+            rows[first..].iter().all(|r| bits(r) == bits(&rows[first])),
+            "the pile of {n} is bit-equal"
+        );
+    }
+    if kind != 0 {
+        rows.push(cost_feature(kind, cost_site(5), &[0.0, 1.0]));
+        rows.push(cost_feature(kind, cost_site(6), &[0.0; 25]));
+    }
+    assert_eq!(rows.len(), total);
+    write_rows(name, rows, declared);
+}
+
+/// The three cost files for the hover's cost run (form sections 3 and 6): measured only, no outcome declared.
+// RECORDED MUTATION for "generate_the_cost_points_fixture": the pile loop of `write_cost_file` takes `cost_site(k + 1 - k % 2)`'s x for the odd rows. Not yet observed.
+#[test]
+#[ignore = "generates a real file for the cost run; not part of the default suite"]
+fn generate_the_cost_points_fixture() {
+    write_cost_file("points-cost-1m.parquet", 0, 1_000_000, "Point");
+}
+
+// RECORDED MUTATION for "generate_the_cost_lines_fixture": the same mutation as the points file's, in the line file's pile of 2. Not yet observed.
+#[test]
+#[ignore = "generates a real file for the cost run; not part of the default suite"]
+fn generate_the_cost_lines_fixture() {
+    write_cost_file("lines-cost-100k.parquet", 1, 100_000, "MultiLineString");
+}
+
+// RECORDED MUTATION for "generate_the_cost_polygons_fixture": the same mutation as the points file's, in the polygon file's pile of 2. Not yet observed.
+#[test]
+#[ignore = "generates a real file for the cost run; not part of the default suite"]
+fn generate_the_cost_polygons_fixture() {
+    write_cost_file("polygons-cost-100k.parquet", 2, 100_000, "MultiPolygon");
 }
