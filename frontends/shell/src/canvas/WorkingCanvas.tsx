@@ -1174,9 +1174,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * `render()` call -- recomputed there (one pass over `activeBatches()`, the same order of work
    * `buildLayers` already does over them each render) rather than per hover event, which would repeat
    * that whole pass on every mouse-move. `0` before the first render, or whenever nothing resident
-   * carries any real geometry -- the hover site never reaches `isBelowPickResolution` in that state
-   * regardless of what it would compute, since a GPU pick ordinal can only be valid once something is
-   * actually resident and drawn (`onHover`'s own `info.index` guard runs first). */
+   * carries any real geometry -- `isBelowPickResolution` is then true, and it changes no answer: the shared pick (`pickedHere.ts`'s `readPick`) refuses only on an object of a
+   * resident batch, and with nothing resident `pickPassAt` returns no such object. */
   const averageFeatureExtentRef = useRef(0);
 
   /** The points cut (SH-P2, SH-P4): what this open draws, derived ONCE from `geometryEncoding`
