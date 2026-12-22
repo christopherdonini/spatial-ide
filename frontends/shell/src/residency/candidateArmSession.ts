@@ -551,7 +551,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * covering set genuinely stops reading complete (BS6, the twice-convicted class). Set `false` by
    * every OTHER outcome `emitResidencyStatus` can dispatch (over-budget, within-budget-failure, or the
    * clearing dispatch itself) and by a fresh generation (`reissueUnrestricted`) -- always an accurate
-   * record of "is a complete-looking claim currently standing," never a stale snapshot. */
+   * record of whether the complete sentence or the "not loaded" sentence is standing, never a stale snapshot. */
   let standingWithinBudgetComplete = false;
   /** S2 (reviewer gate, residency-debt cut 1b): `true` only for the duration of a manager call that can
    * SYNCHRONOUSLY cancel a tracked tile and trigger `onTileSuperseded` (this module's own manager
@@ -865,8 +865,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // carried INTO the window is recorded as no longer standing the moment the relinquished status
     // replaces it -- this branch can never see a stale `true` beside a standing relinquished
     // status. Re-earning INSIDE the window is separately impossible until a fresh plan:
-    // `settled === "settled-complete"` (the ONLY way the flag is set `true`, just below) requires
-    // `hasPlanned`, which the same relinquish reset; both re-earn paths
+    // the flag is set `true` in two places, the `settled-partial` branch above and the
+    // `settled-complete` path just below, and each requires `hasPlanned`, which the same relinquish
+    // reset; both re-earn paths
     // (`handleViewportChange`'s fresh plan, `reissueUnrestricted`'s fresh generation) clear the
     // relinquished status honestly first. Closest-to-coexistence state pinned in
     // `candidateArmSession.test.ts`'s "the sticky-relinquished status, end-to-end" describe block.

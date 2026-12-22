@@ -46,7 +46,9 @@ interface TileEntry {
    * tracking that a refetch's every batch arrived untrimmed AND the stream reached its own natural
    * `Completed` terminal. This class still never decides that FOR itself (it has no notion of streams
    * or terminals); it only supplies the flag and the explicit method that clears it, so a caller with
-   * genuine proof is not stuck waiting for an eviction that structurally can never happen. */
+   * genuine proof is not stuck waiting for an eviction that structurally can never happen.
+   *
+   * This mark is one of two ways a tile reads incomplete; the other is a lost row (`lostIds`), which never sets it. */
   partial: boolean;
   /** The ids of rows this tile gave up as duplicates and then lost when their owner was let go while this tile was protected (`evictTile`'s cascade), and has not itself delivered
    * again since (`addBatch`). Read at the call by `isTilePartial`: the tile is incomplete while one of them is not on the map, whichever tile brings it back. */
@@ -404,7 +406,7 @@ export class TileResidentSet {
 
     // (2) Ids THIS tile owned -- gone from the dedupe set; any still-resident suppressor of one of
     // them must be evicted too (cascade), collected first so mutating `this.tiles` mid-loop is safe.
-    // A PROTECTED suppressor is diverted into `markTilePartial` instead of the cascade set (B1).
+    // A PROTECTED suppressor is kept: the id is added to its `lostIds`, and it does not join the cascade set (B1).
     const evicted: string[] = [tileKey];
     const cascadeTiles = new Set<string>();
     for (const b of entry.batches) {

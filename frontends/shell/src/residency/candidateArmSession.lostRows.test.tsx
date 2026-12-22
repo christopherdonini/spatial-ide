@@ -364,7 +364,7 @@ async function planOne(rig: Rig, hold: string[], rowsFor: Record<string, Row[]> 
   for (const key of hold) expect(rig.handleFor(key), `setup: ${key}'s stream is in flight`).toBeDefined();
 }
 
-/** S3's steps to the end: A sends [2, 5]; T sends [2, 3]; the view moves to S; T sends [4] and completes. */
+/** S3's steps up to the camera change: A sends [2, 5]; T sends [2, 3]; the view moves to S. The caller goes on from there. */
 async function runC1(rig: Rig, scene: Scene): Promise<{ hA: string; hT: string }> {
   await planOne(rig, [A, T]);
   const hA = rig.handleFor(A)!;

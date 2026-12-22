@@ -307,7 +307,7 @@ export interface WorkingCanvasHandle {
    * flag therefore reset on the next camera change regardless of whether the just-trimmed tile still
    * held less than its bbox actually covers. This method now ALSO returns `false` while any tile in
    * `coveringTileKeys` is cut short (`TileResidentSet.isTileCutShort`: trimmed or stopped before its end; a lost row alone does not count) -- so the caller's derived
-   * over-budget state stays true for as long as a covering tile genuinely remains incomplete, and
+   * over-budget state stays true for as long as a covering tile remains cut short, and
    * clears only once every covering tile is either evicted-and-refetched-whole or was never trimmed to
    * begin with. Planning's own `TileResidencyAccessor.isTileResident`/`hasHeadroom` (`candidateArmSession
    * .ts`) is what actually lets a partial tile back into a fresh request despite this staying `false` --
