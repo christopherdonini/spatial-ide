@@ -545,13 +545,13 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let firstLookFailureStanding = false;
   /** Piece 2(i) (residency-debt cut 1b, entry 36 rule (i)): `true` exactly when the LAST thing
    * `emitResidencyStatus` actually dispatched was `candidate-within-budget` with `settled: "complete"`
-   * (C-1, "Showing all features in view. N features loaded, including any outside the view.") -- read by that same function to decide whether a later silent
+   * (C-1, "Showing all features in view. N features loaded, including any outside the view.") or `settled: "partial"` (the "not loaded" sentence) -- true while either stands; read by that same function to decide whether a later silent
    * "not settled-complete" hit needs to actively CLEAR that claim (`"candidate-fill-progress"`) rather
    * than simply staying silent, so a stale "Showing all N" is never left standing by inertia once the
    * covering set genuinely stops reading complete (BS6, the twice-convicted class). Set `false` by
    * every OTHER outcome `emitResidencyStatus` can dispatch (over-budget, within-budget-failure, or the
    * clearing dispatch itself) and by a fresh generation (`reissueUnrestricted`) -- always an accurate
-   * record of "is a complete-looking claim currently standing," never a stale snapshot. */
+   * record of whether the complete sentence or the "not loaded" sentence is standing, never a stale snapshot. */
   let standingWithinBudgetComplete = false;
   /** S2 (reviewer gate, residency-debt cut 1b): `true` only for the duration of a manager call that can
    * SYNCHRONOUSLY cancel a tracked tile and trigger `onTileSuperseded` (this module's own manager
@@ -840,11 +840,11 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         residentFeatureCount: totalResidentFeatures,
         settled: "partial",
       });
-      standingWithinBudgetComplete = false;
+      standingWithinBudgetComplete = true;
       return;
     }
     // Piece 2(i) (residency-debt cut 1b, entry 36 rule (i)): if a "Showing all N" claim WAS standing
-    // (the last thing this function actually emitted was `settled: "complete"`), it is now stale -- the
+    // (the last thing this function actually emitted was `settled: "complete"`), or the "not loaded" sentence was (`settled: "partial"`, branch above; both need a plan, so the rule below holds for both), it is now stale -- the
     // covering set just stopped reading complete -- and must not survive by inertia (BS6, the
     // twice-convicted class). Cleared through the shared `"candidate-fill-progress"` transition exactly
     // once, right here, never repeated on every subsequent silent call while nothing was ever standing
@@ -865,8 +865,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // carried INTO the window is recorded as no longer standing the moment the relinquished status
     // replaces it -- this branch can never see a stale `true` beside a standing relinquished
     // status. Re-earning INSIDE the window is separately impossible until a fresh plan:
-    // `settled === "settled-complete"` (the ONLY way the flag is set `true`, just below) requires
-    // `hasPlanned`, which the same relinquish reset; both re-earn paths
+    // the flag is set `true` in two places, the `settled-partial` branch above and the
+    // `settled-complete` path just below, and each requires `hasPlanned`, which the same relinquish
+    // reset; both re-earn paths
     // (`handleViewportChange`'s fresh plan, `reissueUnrestricted`'s fresh generation) clear the
     // relinquished status honestly first. Closest-to-coexistence state pinned in
     // `candidateArmSession.test.ts`'s "the sticky-relinquished status, end-to-end" describe block.
@@ -1043,7 +1044,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // `allUntrimmed` flag (still bound to THIS `streamHandle` -- a stale, already-superseded
       // generation's tracking entry would have a DIFFERENT stored handle and is correctly ignored)
       // is exactly the proof `TileResidentSet.markTileComplete` needs: every batch this refetch
-      // delivered arrived untrimmed, and the stream reached its own natural end, never cut off by
+      // delivered arrived untrimmed, and the stream reached its own natural end (that end clears the partial mark alone: the tile still reads incomplete while a row it lost is not on the map), never cut off by
       // this session's own budget-exhaustion cancel (that path keeps the tile partial via
       // `budgetCancelledTileKeys` above, and never reaches a `Completed` terminal here at all).
       const generation = tileGenerationUntrimmed.get(tileKey);

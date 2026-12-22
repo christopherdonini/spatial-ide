@@ -239,7 +239,8 @@ export interface WorkingCanvasHandle {
    */
   pushTileBatch(tileKey: string, streamHandle: string, batchSeq: number, ipcBytes: Uint8Array, filter: Filter | null): TileBatchIngestOutcome;
   /** Drops one tile's residency -- per-tile supersede-on-pan, or an explicit eviction. Mirrors
-   * `clearStream` above, tile-keyed instead of stream-keyed. */
+   * `clearStream` above, tile-keyed instead of stream-keyed. The named tile always goes. A suppressor of one of its rows that the last plan's view protects (`currentViewportTileKeysRef`,
+   * not yet replaced by this round's plan) is kept, with its loss recorded (`TileResidentSet.evictTile`); any other suppressor goes with it. */
   clearTile(tileKey: string): void;
   /** Wholesale candidate-arm residency clear (item A: "Filter changes ... still clear everything").
    * A dataset change instead remounts this whole `WorkingCanvas` instance (keyed on
@@ -271,7 +272,7 @@ export interface WorkingCanvasHandle {
    * durably-partial flag back to `false` IN PLACE -- the caller-proven counterpart to
    * `markTilePartial` above, used only once `candidateArmSession.ts`'s own per-tile generation
    * tracking has real proof (a refetch's every batch arrived untrimmed AND its stream reached its own
-   * natural `Completed` terminal). See `TileResidentSet.markTileComplete`'s own doc comment
+   * natural `Completed` terminal). It clears the partial mark alone: a tile that lost a row still reads incomplete. See `TileResidentSet.markTileComplete`'s own doc comment
    * (`tileResidentSet.ts`) for the full account of why this exists: a covering (eviction-protected)
    * tile can never reach the OTHER reset path (evict + re-ingest), so without this method a
    * once-trimmed, still-covered tile stayed durably partial forever, even after a later refetch
@@ -305,8 +306,8 @@ export interface WorkingCanvasHandle {
    * trimming exists precisely to bring residency back within budget; the caller's own `overBudget`
    * flag therefore reset on the next camera change regardless of whether the just-trimmed tile still
    * held less than its bbox actually covers. This method now ALSO returns `false` while any tile in
-   * `coveringTileKeys` is durably partial (`TileResidentSet.isTilePartial`) -- so the caller's derived
-   * over-budget state stays true for as long as a covering tile genuinely remains incomplete, and
+   * `coveringTileKeys` is cut short (`TileResidentSet.isTileCutShort`: trimmed or stopped before its end; a lost row alone does not count) -- so the caller's derived
+   * over-budget state stays true for as long as a covering tile remains cut short, and
    * clears only once every covering tile is either evicted-and-refetched-whole or was never trimmed to
    * begin with. Planning's own `TileResidencyAccessor.isTileResident`/`hasHeadroom` (`candidateArmSession
    * .ts`) is what actually lets a partial tile back into a fresh request despite this staying `false` --
@@ -437,7 +438,7 @@ export function protectionSetFor(
  * **What inverted.** It used to ITERATE the enumerated covering array and ask `isTilePartial` of each
  * key, so past `MAX_COVERING_TILES` it answered over the centred window rather than over the cover --
  * path (ii) of ADR-028's 2026-09-09 appended note (`:512`). It now iterates the RESIDENT tile keys and
- * counts `inView.has(key) && isTilePartial(key)`, where `inView` is `membership` (the round's own
+ * counts `inView.has(key) && isTilePartial(key)` (the latch passes it `isTileCutShort`), where `inView` is `membership` (the round's own
  * `coverMembershipFor(frame, level, bbox)` predicate, the SAME triple the round's plan and protection
  * set used -- never a second triple) when the caller has one, and the covering-only set otherwise.
  * Past the bound the latch therefore reads the true cover. **Operator-visible consequence, declared:**
@@ -1851,7 +1852,9 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       },
 
       clearTile(tileKey) {
-        tileResidentRef.current.evictTile(tileKey);
+        // The last plan's protection, except the named tile itself, which always goes.
+        const inView = currentViewportTileKeysRef.current;
+        tileResidentRef.current.evictTile(tileKey, { has: (k: string) => k !== tileKey && inView.has(k) });
         render();
       },
 
@@ -1951,9 +1954,10 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         // byte-for-byte the previous answer. `extraProtectedKeys` still never reaches the latch
         // (entry 48 (a), channel 2: neither the covering set nor the membership names
         // `INITIAL_TILE_KEY`) -- see `anyPartialInView`'s own doc comment for both properties.
+        // The latch counts tiles cut short (`isTileCutShort`), never a tile whose only shortfall is a row lost with its owner (`isTilePartial`): that is not the render budget.
         const anyPartialInViewNow = anyPartialInView(
           tileSet.residentTileKeys(),
-          (k) => tileSet.isTilePartial(k),
+          (k) => tileSet.isTileCutShort(k),
           coveringTileKeysRef.current,
           viewportMembership
         );
