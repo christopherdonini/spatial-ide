@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b2504967fe7db43d47c1d8cad9459fe481396de49fa9de9b9ef5612df2b26180`) at `2026-12-22T19:50:00.254Z`.
+Generated from `PLAN.yaml` (sha256 `84103b197af6918703cefd32a07a9d63daf57bf48739fb222f3e1e1af564fe88`) at `2026-12-22T20:20:52.213Z`.
 
 ## 1. Next
 
@@ -102,6 +102,7 @@ Generated from `PLAN.yaml` (sha256 `b2504967fe7db43d47c1d8cad9459fe481396de49fa9
 - **residency-instrument-followups** — Residency instrument follow-ups -- entry 25's heap-footprint fold-in, the deferred 5 GB clean-instrument attribution trial, and the clean-instrument run of the attribution pass (phase `prototype`) — never queued until placed
 - **notices-payload-dist-asset** — The raw notice payload, about 3 MB, moves to a fetched dist asset (entry 62) (phase `prototype`) — never queued until placed
 - **pre-1-0-trademark-search** — The trademark register search with counsel before 1.0 (the human's own) (phase `prototype`) — never queued until placed
+- **guardian-parity-two-second-bound-met-under-load** — The two-second bound of the parity test (scripts/hooks/guardian-continuity-parity.test.mjs) was met by a real run under load: fixture PS2 was not read (phase `prototype`) — never queued until placed
 - **governance-e3-module-claude-md** — Piece E3: a small generated CLAUDE.md per product module from the rules whose paths match, if reading 3 confirms on-demand loading (phase `prototype`) — never queued until placed
 - **governance-e4-rulebook-into-records** — Piece E4: the rest of AUTONOMY, AI_DEVELOPMENT and PRECEDENTS move into rule records, each rule when it is next touched or cited (phase `prototype`) — never queued until placed
 - **governance-rule-inactivity-list** — A weekly inactivity list of rules whose moment shows no occurrence in four weeks, or unknown, built from existing records only (phase `prototype`) — never queued until placed
