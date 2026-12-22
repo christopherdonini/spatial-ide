@@ -1,0 +1,2234 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// [The copyright line is withheld here by the custodian. The rest is the probe file as it ran, byte for byte: 83216 bytes, sha256 b0500f4a53b36c192abf0d152fcc14c63fc8ce0e1356b555e728654a95801326.]
+
+//! The covering fix's trial run: an untracked probe (ADV-2026-12-21-14; the plan in
+//! `state/drafts/2026-12-21-covering-value-fault-the-trial-run-plan-architect-draft.md`).
+//!
+//! **A consult, not gate evidence.** It asserts nothing: it prints each comparison it makes as a
+//! PASS or FAIL line from the comparison's own result, writes tables under the run folder, and stops
+//! (prints a `COVTRIAL-STOP` line and exits) at the conditions the plan's section 6 names.
+//!
+//! ## What it links
+//! Only the workspace's own crate with its `fixture` feature (`configured_connection`,
+//! `write_geoparquet`, `encode_point`, `Dataset`, `ViewportQuery`, `CancelToken`, `Bbox`,
+//! `ID_COLUMN`) and the dependencies `engine/Cargo.toml` already declares: `duckdb`, `arrow`,
+//! `parquet`, `sha2`. Two bare `extern "system"` calls against kernel32 (`GetProcessIoCounters`,
+//! `GetDiskFreeSpaceExW`), the pattern of `kernel/tests/first_batch_factorial.rs`'s `io_read_bytes`.
+//!
+//! ## Where it writes
+//! Only under `D:/wt-data/covtrial-1221` (`RUN_ROOT`): `files/`, `out/`, `tmp/`. `COVTRIAL_FILES`
+//! and `COVTRIAL_SQL` must lie under it, else the probe stops. It reads the statement texts only
+//! from `COVTRIAL_SQL` (the files `copy.mjs` wrote) and checks them against `SHA256.txt`.
+//!
+//! ## How it is driven
+//! Child cells: the test `child_cell` returns at once unless `COVTRIAL_CELL` is set. Each driver
+//! (`drive_make`, `drive_r1_r2`, `drive_r3`, `drive_r4`, `drive_r5`, `drive_r6`) returns at once
+//! unless `COVTRIAL_RUN` names it (`make`, `r1r2`, `r3`, `r4`, `r5`, `r6`), and re-executes
+//! `current_exe` once per trial with the cell in `COVTRIAL_CELL`. A driver kills a trial process at
+//! 120 s (a `try_wait` loop), except a make cell, whose ceiling is the make step's 1800 s.
+//!
+//! ## What each time and each read count spans
+//! - `drain_ms` (cells `q`): from just before `Connection::prepare`, after the setting statement,
+//!   to the end of the Arrow iterator (the `next()` that returns `None`), minus the time spent in
+//!   the recording of geometry statistics, batch memory and ids, which is taken per chunk and
+//!   subtracted. For B it includes the guard loop over each chunk's rows and no WKB decode.
+//! - `read_bytes`: the change of the process's logical read bytes (`GetProcessIoCounters`) from
+//!   just before `prepare` to just after the iterator ended (cells `q`), or after the last row of
+//!   `EXPLAIN ANALYZE` was read (cells `a`). One query per process.
+//! - R6 `tile_first_ms`: from just before a tile's `stream_arrow` call to the first returned chunk
+//!   that holds rows. `file_drain_ms`: from just before the file statement's `stream_arrow` call to
+//!   the end of its iterator (B's guard loop included). Each statement is prepared, on its own
+//!   connection after its setting, before the start line.
+
+#![allow(dead_code)]
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fs::File;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Barrier};
+use std::time::{Duration, Instant};
+
+use arrow::array::{
+    Array, ArrayRef, BinaryArray, BinaryBuilder, BinaryViewArray, Decimal128Array, Float64Array,
+    Int32Array, Int64Array, LargeBinaryArray, StructArray, UInt64Array,
+};
+use arrow::datatypes::{DataType, Field, Fields, Schema};
+use arrow::record_batch::RecordBatch;
+use duckdb::ToSql;
+use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
+use parquet::arrow::ArrowWriter;
+use parquet::basic::Compression;
+use parquet::file::metadata::KeyValue;
+use parquet::file::properties::WriterProperties;
+use sha2::{Digest, Sha256};
+
+use spatial_engine::cancel::CancelToken;
+use spatial_engine::fixture::{
+    configured_connection, encode_point, write_geoparquet, FixtureSpec, LicenseMode, E_LO, LV95_PROJJSON,
+    N_LO,
+};
+use spatial_engine::{Bbox, Dataset, ViewportQuery, ID_COLUMN};
+
+// ---------------------------------------------------------------------------------------------
+// Constants.
+// ---------------------------------------------------------------------------------------------
+
+const RUN_ROOT: &str = "D:/wt-data/covtrial-1221";
+const TRIALS: usize = 20;
+const CEILING: Duration = Duration::from_secs(120);
+const MAKE_CEILING: Duration = Duration::from_secs(1800);
+
+const CELL_M: f64 = 40.0;
+const S_FEATURES: usize = 100_000;
+const S_GROUP: usize = 8_192;
+const S_GROUPS: usize = (S_FEATURES + S_GROUP - 1) / S_GROUP;
+const P_ROWS: usize = 10_000_000;
+const P_GROUP: usize = 122_880;
+const SMALL_ROWS: usize = 64;
+const SMALL_GROUP: usize = 16;
+
+const FILE_IDS: [&str; 10] = ["S", "SF", "BF", "BF1", "BA", "P", "FC", "FI32", "FI64", "FDEC"];
+
+const PRED_FI: &str = "\"k\" >= 50001";
+const PRED_FF: &str = "\"f\" >= 50001";
+
+// ---------------------------------------------------------------------------------------------
+// Stops, results and small helpers.
+// ---------------------------------------------------------------------------------------------
+
+/// Prints the stop line, appends it to `out/STOP.txt`, and ends the process. Stop 0 is the probe's
+/// own guard (an input or a path it will not go on with), not one of the plan's sixteen.
+fn stop(n: u32, msg: &str) -> ! {
+    let line = format!("COVTRIAL-STOP\t{n}\t{}", msg.replace(['\n', '\r', '\t'], " "));
+    println!("{line}");
+    eprintln!("{line}");
+    let _ = std::io::stdout().flush();
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(PathBuf::from(RUN_ROOT).join("out").join("STOP.txt"))
+    {
+        let _ = writeln!(f, "{line}");
+    }
+    std::process::exit(2);
+}
+
+fn ok<T, E: std::fmt::Display>(r: Result<T, E>, n: u32, what: &str) -> T {
+    match r {
+        Ok(v) => v,
+        Err(e) => stop(n, &format!("{what}: {e}")),
+    }
+}
+
+fn emit(pairs: &[(&str, String)]) {
+    let mut s = String::from("COVTRIAL-RESULT");
+    for (k, v) in pairs {
+        s.push('\t');
+        s.push_str(k);
+        s.push('=');
+        s.push_str(&v.replace(['\n', '\r', '\t'], " "));
+    }
+    println!("{s}");
+    let _ = std::io::stdout().flush();
+}
+
+fn ms(d: Duration) -> f64 {
+    d.as_secs_f64() * 1000.0
+}
+
+fn root() -> PathBuf {
+    PathBuf::from(RUN_ROOT)
+}
+
+fn env_path(name: &str) -> PathBuf {
+    let v = match std::env::var(name) {
+        Ok(v) => v,
+        Err(_) => stop(0, &format!("{name} is not set")),
+    };
+    let norm = v.replace('\\', "/");
+    if !(norm == RUN_ROOT || norm.starts_with(&format!("{RUN_ROOT}/"))) {
+        stop(0, &format!("{name} is not under the run folder"));
+    }
+    PathBuf::from(norm)
+}
+
+fn files_dir() -> PathBuf {
+    env_path("COVTRIAL_FILES")
+}
+
+fn sql_dir() -> PathBuf {
+    env_path("COVTRIAL_SQL")
+}
+
+fn file_path(id: &str) -> String {
+    format!("{}/{id}.parquet", files_dir().to_string_lossy().replace('\\', "/"))
+}
+
+fn run_name() -> String {
+    std::env::var("COVTRIAL_RUN").unwrap_or_default()
+}
+
+fn tag() -> String {
+    std::env::var("COVTRIAL_TAG").unwrap_or_else(|_| "X".to_string())
+}
+
+fn sha256_file(p: &Path) -> String {
+    let mut f = ok(File::open(p), 0, "open for sha256");
+    let mut h = Sha256::new();
+    let mut buf = vec![0u8; 8 << 20];
+    loop {
+        let n = ok(f.read(&mut buf), 0, "read for sha256");
+        if n == 0 {
+            break;
+        }
+        h.update(&buf[..n]);
+    }
+    format!("{:x}", h.finalize())
+}
+
+fn sha256_bytes(b: &[u8]) -> String {
+    let mut h = Sha256::new();
+    h.update(b);
+    format!("{:x}", h.finalize())
+}
+
+/// One untimed chunked read of a file, in Rust, to set the warm OS cache.
+fn warm_read(p: &Path) {
+    let mut f = ok(File::open(p), 0, "open to warm");
+    let mut buf = vec![0u8; 8 << 20];
+    loop {
+        let n = ok(f.read(&mut buf), 0, "read to warm");
+        if n == 0 {
+            break;
+        }
+    }
+}
+
+/// Process read bytes, or `None` where the instrument does not exist (stop 13).
+#[cfg(windows)]
+fn io_read_bytes() -> Option<u64> {
+    #[repr(C)]
+    #[derive(Default)]
+    struct IoCounters {
+        read_ops: u64,
+        write_ops: u64,
+        other_ops: u64,
+        read_bytes: u64,
+        write_bytes: u64,
+        other_bytes: u64,
+    }
+    extern "system" {
+        fn GetCurrentProcess() -> isize;
+        fn GetProcessIoCounters(h: isize, c: *mut IoCounters) -> i32;
+    }
+    let mut c = IoCounters::default();
+    let ok = unsafe { GetProcessIoCounters(GetCurrentProcess(), &mut c) };
+    (ok != 0).then_some(c.read_bytes)
+}
+
+#[cfg(not(windows))]
+fn io_read_bytes() -> Option<u64> {
+    None
+}
+
+/// Free bytes available to the caller on the volume of `dir`, in MiB. Used only to compare with
+/// the two floors; the figure is never printed.
+#[cfg(windows)]
+fn free_mib(dir: &str) -> Option<u64> {
+    use std::os::windows::ffi::OsStrExt;
+    extern "system" {
+        fn GetDiskFreeSpaceExW(dir: *const u16, avail: *mut u64, total: *mut u64, free: *mut u64) -> i32;
+    }
+    let wide: Vec<u16> = std::ffi::OsStr::new(dir).encode_wide().chain(std::iter::once(0)).collect();
+    let (mut avail, mut total, mut free) = (0u64, 0u64, 0u64);
+    let r = unsafe { GetDiskFreeSpaceExW(wide.as_ptr(), &mut avail, &mut total, &mut free) };
+    (r != 0).then_some(avail / (1024 * 1024))
+}
+
+#[cfg(not(windows))]
+fn free_mib(_dir: &str) -> Option<u64> {
+    None
+}
+
+/// The floor check of the brief's one command, with D:'s margin: C: 35 GB, D: 30 GB plus the file's
+/// estimate rounded up to a whole GB. Prints only the words of that command.
+fn floor_check(margin_gb: u64) -> (bool, bool) {
+    let c = free_mib("C:/").map(|m| m >= 35 * 1024);
+    let d = free_mib("D:/").map(|m| m >= 30 * 1024 + margin_gb * 1024);
+    let (c, d) = match (c, d) {
+        (Some(c), Some(d)) => (c, d),
+        _ => stop(1, "the free space of C: or D: could not be read"),
+    };
+    println!("{}", if c { "/c above floor" } else { "/c UNDER floor" });
+    println!("{}", if d { "/d above floor" } else { "/d UNDER floor" });
+    (c, d)
+}
+
+fn margin_gb(_id: &str) -> u64 {
+    // Every estimate in the plan's section 3 is under 1 GB, so each rounds up to one whole GB.
+    1
+}
+
+fn write_ids(path: &Path, ids: &[i64]) {
+    let mut bytes = Vec::with_capacity(ids.len() * 8);
+    for i in ids {
+        bytes.extend_from_slice(&i.to_le_bytes());
+    }
+    ok(std::fs::write(path, bytes), 0, "write ids");
+}
+
+fn read_ids(path: &Path) -> Vec<i64> {
+    let bytes = ok(std::fs::read(path), 0, "read ids");
+    bytes
+        .chunks_exact(8)
+        .map(|c| i64::from_le_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]]))
+        .collect()
+}
+
+fn read_head(path: &Path, max: usize) -> String {
+    let mut f = match File::open(path) {
+        Ok(f) => f,
+        Err(_) => return String::new(),
+    };
+    let mut buf = vec![0u8; max];
+    let n = f.read(&mut buf).unwrap_or(0);
+    String::from_utf8_lossy(&buf[..n]).to_string()
+}
+
+// ---------------------------------------------------------------------------------------------
+// The statement texts: read only from COVTRIAL_SQL, checked against SHA256.txt.
+// ---------------------------------------------------------------------------------------------
+
+struct Sql {
+    map: HashMap<String, String>,
+}
+
+impl Sql {
+    fn get(&self, name: &str) -> &str {
+        match self.map.get(name) {
+            Some(t) => t.as_str(),
+            None => stop(2, &format!("no statement text named {name}")),
+        }
+    }
+}
+
+fn load_sql() -> Sql {
+    let dir = sql_dir();
+    let sums = ok(std::fs::read_to_string(dir.join("SHA256.txt")), 2, "read SHA256.txt");
+    let mut map = HashMap::new();
+    for line in sums.lines() {
+        let mut it = line.splitn(2, "  ");
+        let (hash, file) = match (it.next(), it.next()) {
+            (Some(h), Some(f)) => (h, f),
+            _ => stop(2, "a malformed line in SHA256.txt"),
+        };
+        let name = file.trim_end_matches(".sql").to_string();
+        let bytes = ok(std::fs::read(dir.join(file)), 2, "read a statement text");
+        if sha256_bytes(&bytes) != hash {
+            stop(2, &format!("{file} differs from its recorded sha256"));
+        }
+        map.insert(name, ok(String::from_utf8(bytes), 2, "a statement text is not UTF-8"));
+    }
+    for need in [
+        "T0",
+        "T",
+        "G",
+        "B",
+        "LE",
+        "BE",
+        "AREA_SETTING_SET",
+        "FLOAT_FILTER_SET",
+        "FLOAT_FILTER_RESET",
+    ] {
+        if !map.contains_key(need) {
+            stop(2, &format!("SHA256.txt names no {need}"));
+        }
+    }
+    Sql { map }
+}
+
+/// A statement's text with a filter variant: `(<predicate>) AND ` right after the only ` WHERE `.
+fn statement(sql: &Sql, stmt: &str, variant: &str) -> String {
+    let base = sql.get(stmt).to_string();
+    let pred = match variant {
+        "none" => return base,
+        "fI" => PRED_FI,
+        "fF" => PRED_FF,
+        other => stop(0, &format!("unknown filter variant {other}")),
+    };
+    if base.matches(" WHERE ").count() != 1 {
+        stop(2, &format!("{stmt}: the text does not hold \" WHERE \" exactly once"));
+    }
+    base.replacen(" WHERE ", &format!(" WHERE ({pred}) AND "), 1)
+}
+
+/// The bytes of a `'\xHH...'` literal of the copied LE or BE text.
+fn decode_literal(lit: &str) -> Vec<u8> {
+    let inner = lit.trim_matches('\'');
+    let mut out = Vec::new();
+    for piece in inner.split("\\x").skip(1) {
+        out.push(ok(u8::from_str_radix(piece, 16), 2, "a literal escape"));
+    }
+    out
+}
+
+/// B's guards, which are G's three and no others: the geometry is not null; its octet length is at
+/// least 21; its bytes equal neither the LE nor the BE literal.
+struct Guard {
+    le: Vec<u8>,
+    be: Vec<u8>,
+}
+
+fn guard_of(sql: &Sql) -> Guard {
+    let g = Guard {
+        le: decode_literal(sql.get("LE")),
+        be: decode_literal(sql.get("BE")),
+    };
+    if g.le.len() != 21 || g.be.len() != 21 {
+        stop(2, "the LE or BE literal does not decode to 21 bytes");
+    }
+    g
+}
+
+enum Bin<'a> {
+    B(&'a BinaryArray),
+    L(&'a LargeBinaryArray),
+    V(&'a BinaryViewArray),
+}
+
+fn bin_of(col: &ArrayRef) -> Bin<'_> {
+    if let Some(a) = col.as_any().downcast_ref::<BinaryArray>() {
+        return Bin::B(a);
+    }
+    if let Some(a) = col.as_any().downcast_ref::<LargeBinaryArray>() {
+        return Bin::L(a);
+    }
+    if let Some(a) = col.as_any().downcast_ref::<BinaryViewArray>() {
+        return Bin::V(a);
+    }
+    stop(12, &format!("the geometry column is {}, not binary", col.data_type()))
+}
+
+impl<'a> Bin<'a> {
+    fn is_null(&self, i: usize) -> bool {
+        match self {
+            Bin::B(a) => a.is_null(i),
+            Bin::L(a) => a.is_null(i),
+            Bin::V(a) => a.is_null(i),
+        }
+    }
+    fn value(&self, i: usize) -> &'a [u8] {
+        match self {
+            Bin::B(a) => a.value(i),
+            Bin::L(a) => a.value(i),
+            Bin::V(a) => a.value(i),
+        }
+    }
+}
+
+impl Guard {
+    /// Whether a returned row survives B's three geometry guards.
+    fn keep(&self, bin: &Bin<'_>, row: usize) -> bool {
+        if bin.is_null(row) {
+            return false;
+        }
+        let g = bin.value(row);
+        g.len() >= 21 && g != &self.le[..] && g != &self.be[..]
+    }
+    fn keep_bytes(&self, g: &Option<Vec<u8>>) -> bool {
+        match g {
+            None => false,
+            Some(g) => g.len() >= 21 && g[..] != self.le[..] && g[..] != self.be[..],
+        }
+    }
+}
+
+fn ids_of(col: &ArrayRef) -> Vec<i64> {
+    if let Some(a) = col.as_any().downcast_ref::<UInt64Array>() {
+        return a.values().iter().map(|v| *v as i64).collect();
+    }
+    if let Some(a) = col.as_any().downcast_ref::<Int64Array>() {
+        return a.values().to_vec();
+    }
+    stop(12, &format!("the id column is {}", col.data_type()))
+}
+
+// ---------------------------------------------------------------------------------------------
+// The model: DuckDB's float order (NaN above every number, equal to NaN), the first kind, the
+// areas. The area functions are `kernel/tests/first_batch_factorial.rs`'s `edge` and
+// `ViewId::bbox`, copied by symbol.
+// ---------------------------------------------------------------------------------------------
+
+type Members = [Option<f64>; 4];
+
+fn ord(x: f64, y: f64) -> std::cmp::Ordering {
+    use std::cmp::Ordering as O;
+    match (x.is_nan(), y.is_nan()) {
+        (true, true) => O::Equal,
+        (true, false) => O::Greater,
+        (false, true) => O::Less,
+        _ => x.partial_cmp(&y).unwrap_or(O::Equal),
+    }
+}
+
+fn le_(x: f64, y: f64) -> bool {
+    ord(x, y) != std::cmp::Ordering::Greater
+}
+
+fn ge_(x: f64, y: f64) -> bool {
+    ord(x, y) != std::cmp::Ordering::Less
+}
+
+/// A box that is not of the first kind: every member present and finite, and in order.
+fn sound(b: &Members) -> bool {
+    match (b[0], b[1], b[2], b[3]) {
+        (Some(x0), Some(y0), Some(x1), Some(y1)) => {
+            x0.is_finite() && y0.is_finite() && x1.is_finite() && y1.is_finite() && x0 <= x1 && y0 <= y1
+        }
+        _ => false,
+    }
+}
+
+/// Today's four comparisons, row by row (a null member never gives TRUE).
+fn meets(b: &Members, a: &Bbox) -> bool {
+    match (b[0], b[1], b[2], b[3]) {
+        (Some(x0), Some(y0), Some(x1), Some(y1)) => {
+            le_(x0, a.xmax) && ge_(x1, a.xmin) && le_(y0, a.ymax) && ge_(y1, a.ymin)
+        }
+        _ => false,
+    }
+}
+
+fn edge(cols: f64, divisor: usize) -> f64 {
+    ((cols as usize / divisor) as f64) * CELL_M + CELL_M / 2.0
+}
+
+fn features_of(file: &str) -> usize {
+    match file {
+        "P" => P_ROWS,
+        "FC" | "FI32" | "FI64" | "FDEC" => SMALL_ROWS,
+        _ => S_FEATURES,
+    }
+}
+
+fn cols_of(file: &str) -> f64 {
+    (features_of(file) as f64).sqrt().ceil()
+}
+
+/// `NQ` the near quarter, `Q64` the 1/64 tile, `Q64x` and `Q64y` that tile shifted by one edge in x
+/// and in y, `ALL` an area that meets every sound box of the small files.
+fn area_of(name: &str, cols: f64) -> Bbox {
+    let e2 = edge(cols, 2);
+    let e8 = edge(cols, 8);
+    match name {
+        "NQ" => Bbox { xmin: E_LO, ymin: N_LO, xmax: E_LO + e2, ymax: N_LO + e2 },
+        "Q64" => Bbox { xmin: E_LO, ymin: N_LO, xmax: E_LO + e8, ymax: N_LO + e8 },
+        "Q64x" => Bbox { xmin: E_LO + e8, ymin: N_LO, xmax: E_LO + 2.0 * e8, ymax: N_LO + e8 },
+        "Q64y" => Bbox { xmin: E_LO, ymin: N_LO + e8, xmax: E_LO + e8, ymax: N_LO + 2.0 * e8 },
+        "ALL" => Bbox { xmin: E_LO - 1.0, ymin: N_LO - 1.0, xmax: E_LO + 1.0e6, ymax: N_LO + 1.0e6 },
+        other => stop(0, &format!("unknown area {other}")),
+    }
+}
+
+struct MRow {
+    id: i64,
+    b: Members,
+    geom_ok: bool,
+}
+
+fn g_ids(rows: &[MRow]) -> Vec<i64> {
+    rows.iter().filter(|r| !sound(&r.b) && r.geom_ok).map(|r| r.id).collect()
+}
+
+fn first_kind_ids(rows: &[MRow]) -> Vec<i64> {
+    rows.iter().filter(|r| !sound(&r.b)).map(|r| r.id).collect()
+}
+
+fn t_ids(rows: &[MRow], a: &Bbox) -> Vec<i64> {
+    rows.iter().filter(|r| sound(&r.b) && meets(&r.b, a)).map(|r| r.id).collect()
+}
+
+fn t0_ids(rows: &[MRow], a: &Bbox) -> Vec<i64> {
+    rows.iter().filter(|r| meets(&r.b, a)).map(|r| r.id).collect()
+}
+
+// ---------------------------------------------------------------------------------------------
+// The files (plan section 3).
+// ---------------------------------------------------------------------------------------------
+
+fn geo_json() -> String {
+    let covering = "{\"bbox\":{\"xmin\":[\"bbox\",\"xmin\"],\"ymin\":[\"bbox\",\"ymin\"],\
+                    \"xmax\":[\"bbox\",\"xmax\"],\"ymax\":[\"bbox\",\"ymax\"]}}";
+    format!(
+        "{{\"version\":\"1.1.0\",\"primary_column\":\"geometry\",\"columns\":{{\"geometry\":{{\
+         \"encoding\":\"WKB\",\"geometry_types\":[\"Point\"],\"covering\":{covering},\"crs\":{}}}}}}}",
+        LV95_PROJJSON
+    )
+}
+
+/// `spec_s()` of `kernel/tests/first_batch_factorial.rs`, field for field.
+fn spec_s() -> FixtureSpec {
+    FixtureSpec {
+        features: S_FEATURES,
+        avg_vertices: 100,
+        hole_every: 7,
+        seed: 0x5EED_2056_0000_0007,
+        chunk: 8_192,
+        row_group_rows: S_GROUP,
+        license: LicenseMode::DeclaredBySource,
+        ..Default::default()
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Rewrite {
+    Sf,
+    Bf,
+    Bf1,
+    Ba,
+}
+
+/// Whether global row `g` of the S-family carries the first-kind box under this rewrite.
+fn hit(mode: Rewrite, g: usize) -> bool {
+    let grp = g / S_GROUP;
+    match mode {
+        Rewrite::Sf => false,
+        // The last row of each row group.
+        Rewrite::Bf => g == ((grp + 1) * S_GROUP).min(S_FEATURES) - 1,
+        // The first row of each row group.
+        Rewrite::Bf1 => g == grp * S_GROUP,
+        Rewrite::Ba => true,
+    }
+}
+
+/// SF from S (two columns appended) and BF, BF1, BA from SF (`bbox.xmin` set to NaN at the rows
+/// `hit` names). Same writer settings as the fixture: SNAPPY, row group of 8,192, the footer's
+/// key-value metadata copied (not the writer's own embedded schema key).
+fn rewrite(src: &Path, dst: &Path, mode: Rewrite) {
+    let file = ok(File::open(src), 0, "open the source file");
+    let builder = ok(ParquetRecordBatchReaderBuilder::try_new(file), 0, "parquet reader builder");
+    let in_schema: Arc<Schema> = builder.schema().clone();
+    let kv: Vec<KeyValue> = builder
+        .metadata()
+        .file_metadata()
+        .key_value_metadata()
+        .map(|v| v.iter().filter(|k| k.key != "ARROW:schema").cloned().collect())
+        .unwrap_or_default();
+    let reader = ok(builder.with_batch_size(S_GROUP).build(), 0, "parquet reader");
+    let out_schema: Arc<Schema> = if mode == Rewrite::Sf {
+        let mut fields: Vec<Arc<Field>> = in_schema.fields().iter().cloned().collect();
+        fields.push(Arc::new(Field::new("k", DataType::Int64, false)));
+        fields.push(Arc::new(Field::new("f", DataType::Float64, false)));
+        Arc::new(Schema::new(fields))
+    } else {
+        Arc::new(Schema::new(in_schema.fields().clone()))
+    };
+    let props = WriterProperties::builder()
+        .set_compression(Compression::SNAPPY)
+        .set_key_value_metadata(Some(kv))
+        .set_max_row_group_row_count(Some(S_GROUP))
+        .build();
+    let out_file = ok(File::create(dst), 0, "create the destination file");
+    let mut w = ok(ArrowWriter::try_new(out_file, out_schema.clone(), Some(props)), 0, "parquet writer");
+    let mut row0 = 0usize;
+    for batch in reader {
+        let batch = ok(batch, 0, "read a batch");
+        let n = batch.num_rows();
+        let mut cols: Vec<ArrayRef> = batch.columns().to_vec();
+        if mode == Rewrite::Sf {
+            let id_col = match batch.column_by_name("id") {
+                Some(c) => c.clone(),
+                None => stop(0, "the source has no id column"),
+            };
+            let ids = ids_of(&id_col);
+            // k = id; f = id as f64, NaN where id % 1024 = 0.
+            let f: Vec<f64> = ids.iter().map(|&i| if i % 1024 == 0 { f64::NAN } else { i as f64 }).collect();
+            cols.push(Arc::new(Int64Array::from(ids)));
+            cols.push(Arc::new(Float64Array::from(f)));
+        } else {
+            let bi = ok(in_schema.index_of("bbox"), 0, "the bbox column index");
+            let new_struct = {
+                let st = match cols[bi].as_any().downcast_ref::<StructArray>() {
+                    Some(s) => s,
+                    None => stop(0, "bbox is not a struct"),
+                };
+                let xmin = match st.column(0).as_any().downcast_ref::<Float64Array>() {
+                    Some(a) => a,
+                    None => stop(0, "bbox.xmin is not Float64"),
+                };
+                let new_xmin: Float64Array = (0..n)
+                    .map(|r| if hit(mode, row0 + r) { Some(f64::NAN) } else { Some(xmin.value(r)) })
+                    .collect();
+                StructArray::new(
+                    st.fields().clone(),
+                    vec![
+                        Arc::new(new_xmin) as ArrayRef,
+                        st.column(1).clone(),
+                        st.column(2).clone(),
+                        st.column(3).clone(),
+                    ],
+                    None,
+                )
+            };
+            cols[bi] = Arc::new(new_struct);
+        }
+        let out = ok(RecordBatch::try_new(out_schema.clone(), cols), 0, "assemble a batch");
+        ok(w.write(&out), 0, "write a batch");
+        ok(w.flush(), 0, "flush a row group");
+        row0 += n;
+    }
+    ok(w.close(), 0, "close the writer");
+}
+
+/// P: the probe's own chunked writer, one write and one flush per row group, rows streamed.
+fn write_p(path: &Path) {
+    let cols = (P_ROWS as f64).sqrt().ceil() as usize;
+    let child = |name: &str| Field::new(name, DataType::Float64, false);
+    let box_fields = Fields::from(vec![child("xmin"), child("ymin"), child("xmax"), child("ymax")]);
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int64, false),
+        Field::new("geometry", DataType::Binary, false),
+        Field::new("bbox", DataType::Struct(box_fields.clone()), false),
+    ]));
+    let props = WriterProperties::builder()
+        .set_max_row_group_row_count(Some(P_GROUP))
+        .set_key_value_metadata(Some(vec![KeyValue::new("geo".to_string(), geo_json())]))
+        .build();
+    let file = ok(File::create(path), 0, "create P");
+    let mut w = ok(ArrowWriter::try_new(file, schema.clone(), Some(props)), 0, "P writer");
+    let mut start = 0usize;
+    while start < P_ROWS {
+        let n = P_GROUP.min(P_ROWS - start);
+        let mut ids: Vec<i64> = Vec::with_capacity(n);
+        let mut xs: Vec<f64> = Vec::with_capacity(n);
+        let mut ys: Vec<f64> = Vec::with_capacity(n);
+        let mut geoms = BinaryBuilder::with_capacity(n, n * 21);
+        for r in start..start + n {
+            let x = E_LO + (r % cols) as f64 * CELL_M;
+            let y = N_LO + (r / cols) as f64 * CELL_M;
+            ids.push(r as i64);
+            xs.push(x);
+            ys.push(y);
+            geoms.append_value(encode_point(x, y));
+        }
+        let col = |v: &Vec<f64>| -> ArrayRef { Arc::new(Float64Array::from(v.clone())) };
+        let st = StructArray::new(box_fields.clone(), vec![col(&xs), col(&ys), col(&xs), col(&ys)], None);
+        let cols_out: Vec<ArrayRef> =
+            vec![Arc::new(Int64Array::from(ids)), Arc::new(geoms.finish()), Arc::new(st)];
+        let batch = ok(RecordBatch::try_new(schema.clone(), cols_out), 0, "assemble a P batch");
+        ok(w.write(&batch), 0, "write a P row group");
+        ok(w.flush(), 0, "flush a P row group");
+        start += n;
+    }
+    ok(w.close(), 0, "close P");
+}
+
+struct SmallRow {
+    id: i64,
+    b: Members,
+    geom: Option<Vec<u8>>,
+}
+
+fn grid_point(i: usize) -> (f64, f64) {
+    (E_LO + (i % 8) as f64 * CELL_M, N_LO + (i / 8) as f64 * CELL_M)
+}
+
+/// FC: 64 rows on an 8-column grid, ids from 1 (id = index + 1), four row groups of 16.
+fn fc_rows(le: &[u8], be: &[u8]) -> Vec<SmallRow> {
+    let mut rows = Vec::new();
+    for i in 0..SMALL_ROWS {
+        let (x, y) = grid_point(i);
+        let mut b: Members = [Some(x), Some(y), Some(x), Some(y)];
+        let mut geom = Some(encode_point(x, y));
+        match i {
+            1 => b[0] = Some(f64::NAN),
+            2 => b[1] = Some(f64::NAN),
+            3 => b[2] = Some(f64::NAN),
+            4 => b[3] = Some(f64::NAN),
+            5 => b[0] = Some(f64::INFINITY),
+            6 => b[2] = Some(f64::NEG_INFINITY),
+            7 => b[0] = None,
+            // The NaN-xmax row whose other members lie inside the near quarter and the 1/64 tile.
+            9 => b[2] = Some(f64::NAN),
+            17 => b[0] = Some(x + 100.0),
+            18 => b[1] = Some(y + 100.0),
+            19 => {
+                b[0] = Some(f64::NAN);
+                geom = None;
+            }
+            20 => {
+                b[0] = Some(f64::NAN);
+                geom = Some(vec![1, 3, 0, 0, 0, 0, 0, 0, 0]);
+            }
+            21 => {
+                b[0] = Some(f64::NAN);
+                geom = Some(le.to_vec());
+            }
+            22 => {
+                b[0] = Some(f64::NAN);
+                geom = Some(be.to_vec());
+            }
+            33 => geom = Some(le.to_vec()),
+            _ => {}
+        }
+        rows.push(SmallRow { id: i as i64 + 1, b, geom });
+    }
+    rows
+}
+
+/// FI32, FI64, FDEC: 64 rows, ids from 1. Rows 17 and 49 carry a null xmin and a null ymax; row 33
+/// has xmin > xmax; the rest are sound. Geometry is the point at (xmin, ymin) as the grid has it.
+fn fi_rows() -> Vec<SmallRow> {
+    let mut rows = Vec::new();
+    for i in 0..SMALL_ROWS {
+        let (x, y) = grid_point(i);
+        let mut b: Members = [Some(x), Some(y), Some(x), Some(y)];
+        match i {
+            16 | 48 => {
+                b[0] = None;
+                b[3] = None;
+            }
+            32 => b[0] = Some(x + 100.0),
+            _ => {}
+        }
+        rows.push(SmallRow { id: i as i64 + 1, b, geom: Some(encode_point(x, y)) });
+    }
+    rows
+}
+
+#[derive(Clone, Copy)]
+enum MemKind {
+    F64,
+    I32,
+    I64,
+    Dec,
+}
+
+fn member_type(k: MemKind) -> DataType {
+    match k {
+        MemKind::F64 => DataType::Float64,
+        MemKind::I32 => DataType::Int32,
+        MemKind::I64 => DataType::Int64,
+        MemKind::Dec => DataType::Decimal128(18, 3),
+    }
+}
+
+fn member_array(k: MemKind, vals: &[Option<f64>]) -> ArrayRef {
+    match k {
+        MemKind::F64 => Arc::new(Float64Array::from(vals.to_vec())),
+        MemKind::I32 => {
+            let v: Vec<Option<i32>> = vals.iter().map(|x| x.map(|f| f as i32)).collect();
+            Arc::new(Int32Array::from(v))
+        }
+        MemKind::I64 => {
+            let v: Vec<Option<i64>> = vals.iter().map(|x| x.map(|f| f as i64)).collect();
+            Arc::new(Int64Array::from(v))
+        }
+        MemKind::Dec => {
+            let v: Vec<Option<i128>> = vals.iter().map(|x| x.map(|f| (f * 1000.0).round() as i128)).collect();
+            Arc::new(ok(Decimal128Array::from(v).with_precision_and_scale(18, 3), 0, "decimal members"))
+        }
+    }
+}
+
+/// The probe's own writer for FC and the three FI files: nullable covering members of one type,
+/// nullable geometry, four row groups of 16 (one write and one flush each).
+fn write_small(path: &Path, rows: &[SmallRow], kind: MemKind) {
+    let dt = member_type(kind);
+    let box_fields = Fields::from(vec![
+        Field::new("xmin", dt.clone(), true),
+        Field::new("ymin", dt.clone(), true),
+        Field::new("xmax", dt.clone(), true),
+        Field::new("ymax", dt, true),
+    ]);
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int64, false),
+        Field::new("geometry", DataType::Binary, true),
+        Field::new("bbox", DataType::Struct(box_fields.clone()), false),
+    ]));
+    let props = WriterProperties::builder()
+        .set_max_row_group_row_count(Some(1_000_000))
+        .set_key_value_metadata(Some(vec![KeyValue::new("geo".to_string(), geo_json())]))
+        .build();
+    let file = ok(File::create(path), 0, "create a small file");
+    let mut w = ok(ArrowWriter::try_new(file, schema.clone(), Some(props)), 0, "small writer");
+    for g in rows.chunks(SMALL_GROUP) {
+        let ids: Vec<i64> = g.iter().map(|r| r.id).collect();
+        let mut geoms = BinaryBuilder::new();
+        for r in g {
+            match &r.geom {
+                Some(b) => geoms.append_value(b),
+                None => geoms.append_null(),
+            }
+        }
+        let member = |i: usize| -> ArrayRef {
+            let vals: Vec<Option<f64>> = g.iter().map(|r| r.b[i]).collect();
+            member_array(kind, &vals)
+        };
+        let st = StructArray::new(box_fields.clone(), vec![member(0), member(1), member(2), member(3)], None);
+        let cols: Vec<ArrayRef> = vec![Arc::new(Int64Array::from(ids)), Arc::new(geoms.finish()), Arc::new(st)];
+        let batch = ok(RecordBatch::try_new(schema.clone(), cols), 0, "assemble a small batch");
+        ok(w.write(&batch), 0, "write a small row group");
+        ok(w.flush(), 0, "flush a small row group");
+    }
+    ok(w.close(), 0, "close a small file");
+}
+
+/// Every covering member as an optional f64, for the model scan.
+fn member_values(col: &ArrayRef) -> Vec<Option<f64>> {
+    let n = col.len();
+    if let Some(a) = col.as_any().downcast_ref::<Float64Array>() {
+        return (0..n).map(|i| if a.is_valid(i) { Some(a.value(i)) } else { None }).collect();
+    }
+    if let Some(a) = col.as_any().downcast_ref::<Int32Array>() {
+        return (0..n).map(|i| if a.is_valid(i) { Some(a.value(i) as f64) } else { None }).collect();
+    }
+    if let Some(a) = col.as_any().downcast_ref::<Int64Array>() {
+        return (0..n).map(|i| if a.is_valid(i) { Some(a.value(i) as f64) } else { None }).collect();
+    }
+    if let Some(a) = col.as_any().downcast_ref::<Decimal128Array>() {
+        let scale = 10f64.powi(a.scale() as i32);
+        return (0..n).map(|i| if a.is_valid(i) { Some(a.value(i) as f64 / scale) } else { None }).collect();
+    }
+    stop(12, &format!("a covering member of type {}", col.data_type()))
+}
+
+/// The model scan: every row of a file as (id, covering members, geometry survives the three
+/// guards), streamed in batches.
+fn scan_file(path: &Path, guard: &Guard, mut visit: impl FnMut(i64, Members, bool)) -> u64 {
+    let file = ok(File::open(path), 0, "open to scan");
+    let builder = ok(ParquetRecordBatchReaderBuilder::try_new(file), 0, "scan reader builder");
+    let reader = ok(builder.with_batch_size(65_536).build(), 0, "scan reader");
+    let mut rows = 0u64;
+    for batch in reader {
+        let batch = ok(batch, 0, "scan a batch");
+        let n = batch.num_rows();
+        let ids = match batch.column_by_name("id") {
+            Some(c) => ids_of(c),
+            None => stop(0, "no id column to scan"),
+        };
+        let st = match batch.column_by_name("bbox").and_then(|c| c.as_any().downcast_ref::<StructArray>()) {
+            Some(s) => s,
+            None => stop(0, "no bbox struct to scan"),
+        };
+        let m: Vec<Vec<Option<f64>>> = (0..4).map(|i| member_values(st.column(i))).collect();
+        let geom = match batch.column_by_name("geometry") {
+            Some(g) => g,
+            None => stop(0, "no geometry column to scan"),
+        };
+        let bin = bin_of(geom);
+        for r in 0..n {
+            let b: Members = [m[0][r], m[1][r], m[2][r], m[3][r]];
+            visit(ids[r], b, guard.keep(&bin, r));
+        }
+        rows += n as u64;
+    }
+    rows
+}
+
+fn model_rows(file: &str, guard: &Guard) -> Vec<MRow> {
+    match file {
+        "FC" => fc_rows(&guard.le, &guard.be)
+            .iter()
+            .map(|r| MRow { id: r.id, b: r.b, geom_ok: guard.keep_bytes(&r.geom) })
+            .collect(),
+        "FI32" | "FI64" | "FDEC" => fi_rows()
+            .iter()
+            .map(|r| MRow { id: r.id, b: r.b, geom_ok: guard.keep_bytes(&r.geom) })
+            .collect(),
+        _ => {
+            let mut v = Vec::new();
+            scan_file(Path::new(&file_path(file)), guard, |id, b, g| v.push(MRow { id, b, geom_ok: g }));
+            v
+        }
+    }
+}
+
+/// The ids of the rows the recipe gives a box of the first kind.
+fn recipe_first_kind(file: &str, guard: &Guard) -> Vec<i64> {
+    match file {
+        "S" | "SF" | "P" => Vec::new(),
+        "BF" => (0..S_GROUPS).map(|g| (((g + 1) * S_GROUP).min(S_FEATURES) - 1) as i64).collect(),
+        "BF1" => (0..S_GROUPS).map(|g| (g * S_GROUP) as i64).collect(),
+        "BA" => (0..S_FEATURES as i64).collect(),
+        "FC" => first_kind_ids(&model_rows("FC", guard)),
+        "FI32" | "FI64" | "FDEC" => first_kind_ids(&model_rows("FI32", guard)),
+        other => stop(0, &format!("unknown file {other}")),
+    }
+}
+
+fn expected_rows_groups(file: &str) -> (u64, u64) {
+    match file {
+        "P" => (P_ROWS as u64, ((P_ROWS + P_GROUP - 1) / P_GROUP) as u64),
+        "FC" | "FI32" | "FI64" | "FDEC" => (SMALL_ROWS as u64, (SMALL_ROWS / SMALL_GROUP) as u64),
+        _ => (S_FEATURES as u64, S_GROUPS as u64),
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Cells.
+// ---------------------------------------------------------------------------------------------
+
+#[derive(Clone, Debug)]
+struct Cell {
+    /// make | q | x | a | p | r6
+    kind: String,
+    file: String,
+    /// G | B | T0 | T for the statements; for r6 the beside-condition alone | G | B.
+    stmt: String,
+    /// none | fI | fF
+    variant: String,
+    /// - | NQ | Q64 | ALL for the statements; for r6 NQ | Q64x3.
+    area: String,
+    /// auto (the case of prepare_float_filter by statement and variant) | none | AREA | FLOAT
+    setting: String,
+    /// Whether the cell writes its ids.
+    ids: bool,
+}
+
+impl Cell {
+    fn new(kind: &str, file: &str, stmt: &str, variant: &str, area: &str, setting: &str, ids: bool) -> Cell {
+        Cell {
+            kind: kind.to_string(),
+            file: file.to_string(),
+            stmt: stmt.to_string(),
+            variant: variant.to_string(),
+            area: area.to_string(),
+            setting: setting.to_string(),
+            ids,
+        }
+    }
+    fn encode(&self) -> String {
+        format!(
+            "{}|{}|{}|{}|{}|{}|{}",
+            self.kind,
+            self.file,
+            self.stmt,
+            self.variant,
+            self.area,
+            self.setting,
+            if self.ids { "1" } else { "0" }
+        )
+    }
+    fn decode(s: &str) -> Cell {
+        let p: Vec<&str> = s.split('|').collect();
+        if p.len() != 7 {
+            stop(0, &format!("a malformed cell {s}"));
+        }
+        Cell::new(p[0], p[1], p[2], p[3], p[4], p[5], p[6] == "1")
+    }
+    fn label(&self) -> String {
+        format!(
+            "{}.{}.{}.{}.{}.{}",
+            self.kind, self.file, self.stmt, self.variant, self.area, self.setting
+        )
+    }
+}
+
+fn ids_path(tag: &str, c: &Cell, suffix: &str) -> PathBuf {
+    root().join("out").join("ids").join(format!("{tag}-{}{suffix}.ids", c.label()))
+}
+
+fn plan_path(tag: &str, c: &Cell) -> PathBuf {
+    root().join("out").join("plans").join(format!("{tag}-{}.txt", c.label()))
+}
+
+fn is_tile(stmt: &str) -> bool {
+    stmt == "T0" || stmt == "T"
+}
+
+/// The case of `prepare_float_filter` the statement and the variant are in, and its setting name:
+/// (a) no area, no float column: nothing; (b) no area, the float column: FLOAT_FILTER_SET; (c) an
+/// area, no float column: AREA_SETTING_SET; (d) an area, the float column that holds NaN:
+/// FLOAT_FILTER_SET. `check_nan` itself is not run.
+fn case_of(stmt: &str, variant: &str) -> (&'static str, &'static str) {
+    match (is_tile(stmt), variant == "fF") {
+        (false, false) => ("a", ""),
+        (false, true) => ("b", "FLOAT_FILTER_SET"),
+        (true, false) => ("c", "AREA_SETTING_SET"),
+        (true, true) => ("d", "FLOAT_FILTER_SET"),
+    }
+}
+
+/// The setting name a cell runs under.
+fn setting_name(c: &Cell) -> (String, &'static str) {
+    match c.setting.as_str() {
+        "auto" => {
+            let (case, name) = case_of(&c.stmt, &c.variant);
+            (case.to_string(), name)
+        }
+        "none" => ("-".to_string(), ""),
+        "AREA" => ("-".to_string(), "AREA_SETTING_SET"),
+        "FLOAT" => ("-".to_string(), "FLOAT_FILTER_SET"),
+        other => stop(0, &format!("unknown setting {other}")),
+    }
+}
+
+fn q(file: &str, stmt: &str, variant: &str, area: &str) -> Cell {
+    Cell::new("q", file, stmt, variant, area, "auto", false)
+}
+
+/// The R4 file-and-variant list, with BF1 added (ADV-2026-12-21-14 item 8).
+const R4_PAIRS: [(&str, &str); 10] = [
+    ("S", "none"),
+    ("SF", "none"),
+    ("SF", "fI"),
+    ("SF", "fF"),
+    ("BF", "none"),
+    ("BF", "fI"),
+    ("BF", "fF"),
+    ("BA", "none"),
+    ("P", "none"),
+    ("BF1", "none"),
+];
+
+const R5_PAIRS: [(&str, &str); 3] = [("S", "none"), ("SF", "fI"), ("SF", "fF")];
+
+fn r4_cells(kind: &str) -> Vec<Cell> {
+    let mut v = Vec::new();
+    for (f, var) in R4_PAIRS {
+        for s in ["G", "B"] {
+            v.push(Cell::new(kind, f, s, var, "-", "auto", false));
+        }
+    }
+    v
+}
+
+fn r5_cells(kind: &str) -> Vec<Cell> {
+    let mut v = Vec::new();
+    for (f, var) in R5_PAIRS {
+        for s in ["T0", "T"] {
+            for a in ["NQ", "Q64"] {
+                v.push(Cell::new(kind, f, s, var, a, "auto", false));
+            }
+        }
+    }
+    v
+}
+
+fn r6_cells() -> Vec<Cell> {
+    let mut v = Vec::new();
+    for tiles in ["NQ", "Q64x3"] {
+        for cond in ["alone", "G", "B"] {
+            v.push(Cell::new("r6", "S", cond, "none", tiles, "auto", false));
+        }
+    }
+    v
+}
+
+fn r1_cells() -> Vec<Cell> {
+    let mut v = Vec::new();
+    for f in ["FC", "S", "SF", "BF", "BF1", "BA", "P"] {
+        for s in ["G", "B"] {
+            v.push(Cell::new("q", f, s, "none", "-", "auto", true));
+        }
+    }
+    for f in ["FC", "S", "SF", "BF", "BF1", "BA"] {
+        for a in ["NQ", "Q64"] {
+            for s in ["T0", "T"] {
+                v.push(Cell::new("q", f, s, "none", a, "auto", true));
+            }
+        }
+    }
+    for a in ["NQ", "Q64"] {
+        v.push(Cell::new("p", "S", "P", "none", a, "auto", true));
+    }
+    v
+}
+
+fn r2_cells() -> Vec<Cell> {
+    let mut v = Vec::new();
+    for f in ["FI32", "FI64", "FDEC"] {
+        for s in ["G", "B", "T"] {
+            for setting in ["none", "AREA", "FLOAT"] {
+                let area = if s == "T" { "ALL" } else { "-" };
+                v.push(Cell::new("x", f, s, "none", area, setting, true));
+            }
+        }
+    }
+    v
+}
+
+// ---------------------------------------------------------------------------------------------
+// Running one statement: the drain loop and its measures.
+// ---------------------------------------------------------------------------------------------
+
+#[derive(Default)]
+struct Drain {
+    rows: u64,
+    kept: u64,
+    batches: u64,
+    geom_sum: u64,
+    geom_max: u64,
+    max_mem: u64,
+    /// Time spent recording statistics, memory and ids; subtracted from the drain time.
+    untimed: Duration,
+    ids_returned: Vec<i64>,
+    ids_kept: Vec<i64>,
+}
+
+/// Drains an Arrow iterator. For B the guard loop over each chunk's rows is inside the timed part;
+/// the recording of geometry sizes, the batch memory size and ids is timed here and subtracted.
+fn drain_loop(
+    arrow: &mut dyn Iterator<Item = RecordBatch>,
+    is_b: bool,
+    geom_stats: bool,
+    collect: bool,
+    guard: &Guard,
+) -> Drain {
+    let mut d = Drain::default();
+    while let Some(chunk) = arrow.next() {
+        d.batches += 1;
+        let n = chunk.num_rows();
+        d.rows += n as u64;
+        if is_b {
+            let col = match chunk.column_by_name("geometry") {
+                Some(c) => c,
+                None => stop(12, "the result has no geometry column"),
+            };
+            let bin = bin_of(col);
+            let mut kept = 0u64;
+            for row in 0..n {
+                if guard.keep(&bin, row) {
+                    kept += 1;
+                }
+            }
+            d.kept += kept;
+        } else {
+            d.kept += n as u64;
+        }
+        let s = Instant::now();
+        d.max_mem = d.max_mem.max(chunk.get_array_memory_size() as u64);
+        if geom_stats {
+            if let Some(col) = chunk.column_by_name("geometry") {
+                let bin = bin_of(col);
+                for row in 0..n {
+                    if !bin.is_null(row) {
+                        let l = bin.value(row).len() as u64;
+                        d.geom_sum += l;
+                        d.geom_max = d.geom_max.max(l);
+                    }
+                }
+            }
+        }
+        if collect {
+            let ids = match chunk.column_by_name("id") {
+                Some(c) => ids_of(c),
+                None => stop(12, "the result has no id column"),
+            };
+            if is_b {
+                let col = match chunk.column_by_name("geometry") {
+                    Some(c) => c,
+                    None => stop(12, "the result has no geometry column"),
+                };
+                let bin = bin_of(col);
+                for (row, id) in ids.iter().enumerate() {
+                    if guard.keep(&bin, row) {
+                        d.ids_kept.push(*id);
+                    }
+                }
+            } else {
+                d.ids_kept.extend(ids.iter().copied());
+            }
+            d.ids_returned.extend(ids);
+        }
+        d.untimed += s.elapsed();
+    }
+    d
+}
+
+/// Binds the path, and for an area xmax, xmin, ymax, ymin in `produce`'s order, and runs `f`.
+fn with_params<R>(path: &str, area: Option<Bbox>, f: impl FnOnce(&[&dyn ToSql]) -> R) -> R {
+    let p: &str = path;
+    match area {
+        None => {
+            let v: Vec<&dyn ToSql> = vec![&p];
+            f(v.as_slice())
+        }
+        Some(b) => {
+            let (xmax, xmin, ymax, ymin) = (b.xmax, b.xmin, b.ymax, b.ymin);
+            let v: Vec<&dyn ToSql> = vec![&p, &xmax, &xmin, &ymax, &ymin];
+            f(v.as_slice())
+        }
+    }
+}
+
+struct RunStats {
+    d: Drain,
+    read_bytes: u64,
+    drain_ms: f64,
+    /// The span before the recording work is taken off, and the amount taken off.
+    drain_raw_ms: f64,
+    drain_taken_ms: f64,
+}
+
+/// One statement on a fresh connection's behalf: `read_bytes` and `drain_ms` span from just before
+/// `prepare` to the end of the iterator.
+fn run_statement(
+    conn: &duckdb::Connection,
+    text: &str,
+    path: &str,
+    area: Option<Bbox>,
+    stmt: &str,
+    collect: bool,
+    guard: &Guard,
+) -> RunStats {
+    let is_b = stmt == "B";
+    let geom_stats = stmt == "G" || stmt == "B";
+    let r0 = match io_read_bytes() {
+        Some(v) => v,
+        None => stop(13, "io_read_bytes returned None"),
+    };
+    let t0 = Instant::now();
+    let (d, total) = with_params(path, area, |params| {
+        let mut prepared = ok(conn.prepare(text), 12, "prepare");
+        let mut arrow = ok(prepared.stream_arrow(params), 12, "execute");
+        let d = drain_loop(&mut arrow, is_b, geom_stats, collect, guard);
+        (d, t0.elapsed())
+    });
+    let r1 = match io_read_bytes() {
+        Some(v) => v,
+        None => stop(13, "io_read_bytes returned None"),
+    };
+    let drain_ms = ms(total.saturating_sub(d.untimed));
+    let drain_raw_ms = ms(total);
+    let drain_taken_ms = ms(d.untimed);
+    RunStats { d, read_bytes: r1.saturating_sub(r0), drain_ms, drain_raw_ms, drain_taken_ms }
+}
+
+fn explain_text(conn: &duckdb::Connection, sql: &str, path: &str, area: Option<Bbox>) -> String {
+    with_params(path, area, |params| {
+        let mut prepared = ok(conn.prepare(sql), 12, "prepare an EXPLAIN");
+        let rows = ok(
+            prepared.query_map(params, |r| -> Result<String, duckdb::Error> {
+                let k: String = r.get(0)?;
+                let v: String = r.get(1)?;
+                Ok(format!("{k}\n{v}"))
+            }),
+            12,
+            "run an EXPLAIN",
+        );
+        let mut s = String::new();
+        for r in rows {
+            s.push_str(&ok(r, 12, "an EXPLAIN row"));
+            s.push('\n');
+        }
+        s
+    })
+}
+
+fn area_for(c: &Cell) -> Option<Bbox> {
+    if c.area == "-" {
+        None
+    } else {
+        Some(area_of(&c.area, cols_of(&c.file)))
+    }
+}
+
+fn apply_setting(conn: &duckdb::Connection, sql: &Sql, name: &str) {
+    if !name.is_empty() {
+        ok(conn.execute_batch(sql.get(name)), 12, "the setting statement");
+    }
+}
+
+fn stats_pairs(c: &Cell, case: &str, name: &str, st: &RunStats) -> Vec<(&'static str, String)> {
+    vec![
+        ("file", c.file.clone()),
+        ("case", case.to_string()),
+        ("setting_used", if name.is_empty() { "none".to_string() } else { name.to_string() }),
+        ("rows", st.d.rows.to_string()),
+        ("kept", st.d.kept.to_string()),
+        ("geom_sum", st.d.geom_sum.to_string()),
+        ("geom_max", st.d.geom_max.to_string()),
+        ("batches", st.d.batches.to_string()),
+        ("max_mem", st.d.max_mem.to_string()),
+        ("read_bytes", st.read_bytes.to_string()),
+        ("drain_ms", format!("{:.3}", st.drain_ms)),
+        ("drain_raw_ms", format!("{:.3}", st.drain_raw_ms)),
+        ("drain_taken_ms", format!("{:.3}", st.drain_taken_ms)),
+    ]
+}
+
+fn write_cell_ids(c: &Cell, d: &Drain) {
+    let t = tag();
+    let mut kept = d.ids_kept.clone();
+    kept.sort();
+    write_ids(&ids_path(&t, c, ""), &kept);
+    if c.stmt == "B" {
+        let mut returned = d.ids_returned.clone();
+        returned.sort();
+        write_ids(&ids_path(&t, c, ".returned"), &returned);
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The child cells.
+// ---------------------------------------------------------------------------------------------
+
+fn child_q(c: &Cell) {
+    let sql = load_sql();
+    let guard = guard_of(&sql);
+    let text = statement(&sql, &c.stmt, &c.variant);
+    let path = file_path(&c.file);
+    let (case, name) = setting_name(c);
+    let conn = ok(configured_connection(), 12, "configured_connection");
+    apply_setting(&conn, &sql, name);
+    let st = run_statement(&conn, &text, &path, area_for(c), &c.stmt, c.ids, &guard);
+    if c.ids {
+        write_cell_ids(c, &st.d);
+    }
+    emit(&stats_pairs(c, &case, name, &st));
+}
+
+fn child_x(c: &Cell) {
+    let sql = load_sql();
+    let guard = guard_of(&sql);
+    let text = statement(&sql, &c.stmt, &c.variant);
+    let path = file_path(&c.file);
+    let (case, name) = setting_name(c);
+    let conn = ok(configured_connection(), 12, "configured_connection");
+    apply_setting(&conn, &sql, name);
+    let plan = explain_text(&conn, &format!("EXPLAIN {text}"), &path, area_for(c));
+    ok(std::fs::write(plan_path(&tag(), c), &plan), 0, "write a plan");
+    let st = run_statement(&conn, &text, &path, area_for(c), &c.stmt, true, &guard);
+    write_cell_ids(c, &st.d);
+    let mut pairs = stats_pairs(c, &case, name, &st);
+    pairs.push(("minus_count", plan.matches(" - ").count().to_string()));
+    pairs.push(("distinct_count", plan.matches("DISTINCT").count().to_string()));
+    pairs.push(("plan_file", plan_path(&tag(), c).to_string_lossy().replace('\\', "/")));
+    emit(&pairs);
+}
+
+fn child_a(c: &Cell) {
+    let sql = load_sql();
+    let text = statement(&sql, &c.stmt, &c.variant);
+    let path = file_path(&c.file);
+    let (case, name) = setting_name(c);
+    let conn = ok(configured_connection(), 12, "configured_connection");
+    apply_setting(&conn, &sql, name);
+    let r0 = match io_read_bytes() {
+        Some(v) => v,
+        None => stop(13, "io_read_bytes returned None"),
+    };
+    let plan = explain_text(&conn, &format!("EXPLAIN ANALYZE {text}"), &path, area_for(c));
+    let r1 = match io_read_bytes() {
+        Some(v) => v,
+        None => stop(13, "io_read_bytes returned None"),
+    };
+    ok(std::fs::write(plan_path(&tag(), c), &plan), 0, "write a plan");
+    emit(&[
+        ("file", c.file.clone()),
+        ("case", case),
+        ("setting_used", if name.is_empty() { "none".to_string() } else { name.to_string() }),
+        ("read_bytes", r1.saturating_sub(r0).to_string()),
+        ("plan_file", plan_path(&tag(), c).to_string_lossy().replace('\\', "/")),
+    ]);
+}
+
+/// R1 (iv): main's own stream, `Dataset::stream_with_cancel`, at an area.
+fn child_p(c: &Cell) {
+    let path = file_path(&c.file);
+    let ds = ok(Dataset::open(&path), 12, "Dataset::open");
+    let area = area_of(&c.area, cols_of(&c.file));
+    let q = ViewportQuery::viewport(area, ds.crs().identifier().to_string());
+    let mut stream = ok(ds.stream_with_cancel(&q, CancelToken::new()), 12, "stream_with_cancel");
+    let mut ids: Vec<i64> = Vec::new();
+    let mut buf = Vec::new();
+    while let Some(info) = stream.next_into(&mut buf) {
+        if let Err(e) = info {
+            stop(12, &format!("the product stream ended with an error: {e}"));
+        }
+        let reader = ok(
+            arrow::ipc::reader::StreamReader::try_new(std::io::Cursor::new(&buf), None),
+            12,
+            "read an IPC batch",
+        );
+        for batch in reader {
+            let batch = ok(batch, 12, "an IPC batch");
+            let col = match batch.column_by_name(ID_COLUMN).and_then(|c| c.as_any().downcast_ref::<UInt64Array>()) {
+                Some(a) => a,
+                None => stop(12, "the product stream's id column is not UInt64"),
+            };
+            ids.extend((0..batch.num_rows()).map(|r| col.value(r) as i64));
+        }
+        buf.clear();
+    }
+    drop(stream);
+    ids.sort();
+    write_ids(&ids_path(&tag(), c, ""), &ids);
+    emit(&[("file", c.file.clone()), ("rows", ids.len().to_string())]);
+}
+
+/// R6: tiles beside the file statement. Each statement is prepared on its own connection (and its
+/// setting made) before the start line. The file thread raises `go` just before its execute call;
+/// the tile threads start their execute calls when they see it (at once when there is no file
+/// statement). Tile time: from just before `stream_arrow` to the first chunk that holds rows.
+fn child_r6(c: &Cell) {
+    let sql = load_sql();
+    let guard = Arc::new(guard_of(&sql));
+    let path = file_path(&c.file);
+    let tile_text = statement(&sql, "T", "none");
+    let area_setting = sql.get("AREA_SETTING_SET").to_string();
+    let cols = cols_of(&c.file);
+    let areas: Vec<Bbox> = if c.area == "NQ" {
+        vec![area_of("NQ", cols)]
+    } else {
+        vec![area_of("Q64", cols), area_of("Q64x", cols), area_of("Q64y", cols)]
+    };
+    let beside = c.stmt != "alone";
+    let file_text = if beside { Some(statement(&sql, &c.stmt, "none")) } else { None };
+    let n_threads = areas.len() + usize::from(beside);
+    let barrier = Arc::new(Barrier::new(n_threads));
+    let go = Arc::new(AtomicBool::new(!beside));
+
+    let file_handle = file_text.map(|text| {
+        let barrier = barrier.clone();
+        let go = go.clone();
+        let path = path.clone();
+        let guard = guard.clone();
+        let is_b = c.stmt == "B";
+        std::thread::spawn(move || -> (u64, f64) {
+            let conn = ok(configured_connection(), 12, "configured_connection (file statement)");
+            let mut prepared = ok(conn.prepare(&text), 12, "prepare the file statement");
+            barrier.wait();
+            let p: &str = &path;
+            let params: Vec<&dyn ToSql> = vec![&p];
+            go.store(true, Ordering::SeqCst);
+            let t0 = Instant::now();
+            let mut arrow = ok(prepared.stream_arrow(params.as_slice()), 12, "execute the file statement");
+            let d = drain_loop(&mut arrow, is_b, false, false, &guard);
+            (d.rows, ms(t0.elapsed()))
+        })
+    });
+
+    let mut tile_handles = Vec::new();
+    for a in areas {
+        let barrier = barrier.clone();
+        let go = go.clone();
+        let path = path.clone();
+        let text = tile_text.clone();
+        let setting = area_setting.clone();
+        tile_handles.push(std::thread::spawn(move || -> (f64, f64, u64) {
+            let conn = ok(configured_connection(), 12, "configured_connection (tile)");
+            ok(conn.execute_batch(&setting), 12, "the tile's setting statement");
+            let mut prepared = ok(conn.prepare(&text), 12, "prepare the tile");
+            barrier.wait();
+            let wait_from = Instant::now();
+            while !go.load(Ordering::SeqCst) {
+                if wait_from.elapsed() > CEILING {
+                    stop(5, "a tile waited past the ceiling for the file statement to start");
+                }
+                std::hint::spin_loop();
+            }
+            let p: &str = &path;
+            let (xmax, xmin, ymax, ymin) = (a.xmax, a.xmin, a.ymax, a.ymin);
+            let params: Vec<&dyn ToSql> = vec![&p, &xmax, &xmin, &ymax, &ymin];
+            let t0 = Instant::now();
+            let mut arrow = ok(prepared.stream_arrow(params.as_slice()), 12, "execute a tile");
+            let mut first: Option<f64> = None;
+            let mut rows = 0u64;
+            while let Some(chunk) = arrow.next() {
+                if first.is_none() && chunk.num_rows() > 0 {
+                    first = Some(ms(t0.elapsed()));
+                }
+                rows += chunk.num_rows() as u64;
+            }
+            (first.unwrap_or(f64::NAN), ms(t0.elapsed()), rows)
+        }));
+    }
+
+    let mut first_ms = Vec::new();
+    let mut total_ms = Vec::new();
+    let mut tile_rows = Vec::new();
+    for h in tile_handles {
+        match h.join() {
+            Ok((f, t, r)) => {
+                first_ms.push(format!("{f:.3}"));
+                total_ms.push(format!("{t:.3}"));
+                tile_rows.push(r.to_string());
+            }
+            Err(_) => stop(14, "a tile thread panicked"),
+        }
+    }
+    let (file_rows, file_ms) = match file_handle {
+        Some(h) => match h.join() {
+            Ok((r, t)) => (r.to_string(), format!("{t:.3}")),
+            Err(_) => stop(14, "the file statement's thread panicked"),
+        },
+        None => ("-".to_string(), "-".to_string()),
+    };
+    emit(&[
+        ("tile_first_ms", first_ms.join(",")),
+        ("tile_total_ms", total_ms.join(",")),
+        ("tile_rows", tile_rows.join(",")),
+        ("file_rows", file_rows),
+        ("file_drain_ms", file_ms),
+    ]);
+}
+
+/// A made file's read-back: row count, row-group count from `parquet_metadata`, the first-kind
+/// positions by a model scan in Rust against the recipe, and the sha256 (stop 9 is the driver's).
+fn child_make(c: &Cell) {
+    let sql = load_sql();
+    let guard = guard_of(&sql);
+    let id = c.file.as_str();
+    let path_s = file_path(id);
+    let path = PathBuf::from(&path_s);
+    if path.exists() {
+        stop(0, &format!("{id} exists: the make step never overwrites a file"));
+    }
+    let mut facts = String::from("-");
+    match id {
+        "S" => {
+            let f = ok(write_geoparquet(&path, &spec_s()), 0, "write S");
+            facts = format!("features={} vertices={}", f.features, f.vertices);
+        }
+        "SF" => rewrite(Path::new(&file_path("S")), &path, Rewrite::Sf),
+        "BF" => rewrite(Path::new(&file_path("SF")), &path, Rewrite::Bf),
+        "BF1" => rewrite(Path::new(&file_path("SF")), &path, Rewrite::Bf1),
+        "BA" => rewrite(Path::new(&file_path("SF")), &path, Rewrite::Ba),
+        "P" => write_p(&path),
+        "FC" => write_small(&path, &fc_rows(&guard.le, &guard.be), MemKind::F64),
+        "FI32" => write_small(&path, &fi_rows(), MemKind::I32),
+        "FI64" => write_small(&path, &fi_rows(), MemKind::I64),
+        "FDEC" => write_small(&path, &fi_rows(), MemKind::Dec),
+        other => stop(0, &format!("unknown file id {other}")),
+    }
+
+    let mut scanned_first_kind: Vec<i64> = Vec::new();
+    let rows = scan_file(&path, &guard, |rid, b, _| {
+        if !sound(&b) {
+            scanned_first_kind.push(rid);
+        }
+    });
+    scanned_first_kind.sort();
+    let mut expect_first_kind = recipe_first_kind(id, &guard);
+    expect_first_kind.sort();
+
+    let conn = ok(configured_connection(), 12, "configured_connection");
+    let groups: i64 = ok(
+        conn.query_row(
+            "SELECT count(DISTINCT row_group_id) FROM parquet_metadata(?)",
+            [path_s.as_str()],
+            |r| r.get::<_, i64>(0),
+        ),
+        12,
+        "parquet_metadata",
+    );
+    let (exp_rows, exp_groups) = expected_rows_groups(id);
+    let bytes = ok(std::fs::metadata(&path), 0, "stat a made file").len();
+    let sha = sha256_file(&path);
+    emit(&[
+        ("file", id.to_string()),
+        ("facts", facts),
+        ("rows", rows.to_string()),
+        ("rows_expected", exp_rows.to_string()),
+        ("rows_ok", (rows == exp_rows).to_string()),
+        ("groups", groups.to_string()),
+        ("groups_expected", exp_groups.to_string()),
+        ("groups_ok", (groups as u64 == exp_groups).to_string()),
+        ("first_kind", scanned_first_kind.len().to_string()),
+        ("first_kind_expected", expect_first_kind.len().to_string()),
+        ("first_kind_ok", (scanned_first_kind == expect_first_kind).to_string()),
+        ("bytes", bytes.to_string()),
+        ("sha256", sha),
+    ]);
+}
+
+#[test]
+fn child_cell() {
+    let raw = match std::env::var("COVTRIAL_CELL") {
+        Ok(v) if !v.is_empty() => v,
+        _ => return,
+    };
+    println!();
+    let c = Cell::decode(&raw);
+    match c.kind.as_str() {
+        "make" => child_make(&c),
+        "q" => child_q(&c),
+        "x" => child_x(&c),
+        "a" => child_a(&c),
+        "p" => child_p(&c),
+        "r6" => child_r6(&c),
+        other => stop(0, &format!("unknown cell kind {other}")),
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The drivers.
+// ---------------------------------------------------------------------------------------------
+
+/// Runs one cell in a fresh process: this test binary, `child_cell`, the cell in `COVTRIAL_CELL`.
+/// A `try_wait` loop kills it at the ceiling (stop 5). A `COVTRIAL-STOP` line or a nonzero exit is
+/// a stop (14 for an exit that carries no stop line).
+fn run_child(c: &Cell, run_tag: &str, ceiling: Duration) -> HashMap<String, String> {
+    let exe = ok(std::env::current_exe(), 0, "current_exe");
+    let tmp = root().join("tmp");
+    let out_p = tmp.join("child.out");
+    let err_p = tmp.join("child.err");
+    let out_f = ok(File::create(&out_p), 0, "create the child's stdout file");
+    let err_f = ok(File::create(&err_p), 0, "create the child's stderr file");
+    let mut child = ok(
+        Command::new(exe)
+            .args(["child_cell", "--exact", "--nocapture", "--test-threads=1"])
+            .env("COVTRIAL_CELL", c.encode())
+            .env("COVTRIAL_TAG", run_tag)
+            .env_remove("COVTRIAL_RUN")
+            .stdout(Stdio::from(out_f))
+            .stderr(Stdio::from(err_f))
+            .spawn(),
+        0,
+        "spawn a trial process",
+    );
+    let started = Instant::now();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(s)) => break s,
+            Ok(None) => {
+                if started.elapsed() > ceiling {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    stop(5, &format!("trial {} reached the {} s ceiling and was killed", c.label(), ceiling.as_secs()));
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) => stop(0, &format!("waiting for a trial process: {e}")),
+        }
+    };
+    let text = read_head(&out_p, 400_000);
+    if let Some(l) = text.lines().find(|l| l.starts_with("COVTRIAL-STOP")) {
+        let mut it = l.splitn(3, '\t');
+        let _ = it.next();
+        let n: u32 = it.next().and_then(|s| s.parse().ok()).unwrap_or(14);
+        stop(n, &format!("trial {} reported: {}", c.label(), it.next().unwrap_or("")));
+    }
+    if !status.success() {
+        let head = |p: &Path| read_head(p, 3000).replace(['\n', '\r', '\t'], " ");
+        stop(14, &format!("trial {} exited with {status}; stdout: {}; stderr: {}", c.label(), head(&out_p), head(&err_p)));
+    }
+    let line = match text.lines().find(|l| l.starts_with("COVTRIAL-RESULT\t")) {
+        Some(l) => l.to_string(),
+        None => stop(14, &format!("trial {} printed no result line", c.label())),
+    };
+    let mut map = HashMap::new();
+    for kv in line.split('\t').skip(1) {
+        if let Some((k, v)) = kv.split_once('=') {
+            map.insert(k.to_string(), v.to_string());
+        }
+    }
+    map
+}
+
+fn make_dirs() {
+    for d in ["out", "out/ids", "out/plans", "tmp"] {
+        ok(std::fs::create_dir_all(root().join(d)), 0, "create a run folder");
+    }
+}
+
+fn append_line(path: &Path, line: &str) {
+    let mut f = ok(std::fs::OpenOptions::new().create(true).append(true).open(path), 0, "open a table");
+    ok(writeln!(f, "{line}"), 0, "write a table row");
+}
+
+fn manifest_path() -> PathBuf {
+    root().join("out").join("files-sha256.tsv")
+}
+
+fn manifest() -> BTreeMap<String, String> {
+    let text = match std::fs::read_to_string(manifest_path()) {
+        Ok(t) => t,
+        Err(_) => stop(0, "out/files-sha256.tsv does not exist: the make step has not run"),
+    };
+    let mut m = BTreeMap::new();
+    for l in text.lines() {
+        let p: Vec<&str> = l.split('\t').collect();
+        if p.len() >= 2 {
+            m.insert(p[0].to_string(), p[1].to_string());
+        }
+    }
+    m
+}
+
+/// Stop 16: every made file's sha256 against the make step's record.
+fn check_files_unchanged(when: &str) {
+    for (id, want) in manifest() {
+        let got = sha256_file(Path::new(&file_path(&id)));
+        let same = got == want;
+        println!("{} sha256 of {id} {when} the step equals the make step's record", if same { "PASS" } else { "FAIL" });
+        if !same {
+            stop(16, &format!("{id} differs from its recorded sha256 {when} the step"));
+        }
+    }
+}
+
+fn warm_all() {
+    for (id, _) in manifest() {
+        warm_read(Path::new(&file_path(&id)));
+    }
+}
+
+fn nearest_rank(sorted: &[f64], p: f64) -> f64 {
+    let n = sorted.len();
+    if n == 0 {
+        return f64::NAN;
+    }
+    let rank = (((p / 100.0) * n as f64).ceil() as usize).clamp(1, n);
+    sorted[rank - 1]
+}
+
+fn sorted_finite(v: &[f64]) -> Vec<f64> {
+    let mut s: Vec<f64> = v.iter().copied().filter(|x| x.is_finite()).collect();
+    s.sort_by(|a, b| a.total_cmp(b));
+    s
+}
+
+const COLS: [&str; 15] = [
+    "case",
+    "setting_used",
+    "rows",
+    "kept",
+    "geom_sum",
+    "geom_max",
+    "batches",
+    "max_mem",
+    "read_bytes",
+    "drain_ms",
+    "drain_raw_ms",
+    "drain_taken_ms",
+    "minus_count",
+    "distinct_count",
+    "plan_file",
+];
+
+fn table_header() -> String {
+    let mut h = String::from("cell\ttrial\tpos\tfile\tstmt\tvariant\tarea");
+    for c in COLS {
+        h.push('\t');
+        h.push_str(c);
+    }
+    h
+}
+
+fn table_row(c: &Cell, trial: usize, pos: usize, res: &HashMap<String, String>) -> String {
+    let mut s = format!("{}\t{trial}\t{pos}\t{}\t{}\t{}\t{}", c.label(), c.file, c.stmt, c.variant, c.area);
+    for k in COLS {
+        s.push('\t');
+        s.push_str(res.get(k).map(|v| v.as_str()).unwrap_or("-"));
+    }
+    s
+}
+
+/// Untimed cells, one process each, in the list's order; the table has one row per process.
+fn untimed_run(name: &str, cells: &[Cell]) -> Vec<HashMap<String, String>> {
+    let table = root().join("out").join(format!("{name}.tsv"));
+    append_line(&table, &table_header());
+    let mut results = Vec::new();
+    for (i, c) in cells.iter().enumerate() {
+        let res = run_child(c, name, CEILING);
+        println!("{name} cell {i} {} done", c.label());
+        append_line(&table, &table_row(c, 0, i, &res));
+        results.push(res);
+    }
+    results
+}
+
+/// Timed cells: `TRIALS` trials, trial t running the cells rotated by t; one process per trial;
+/// stop 15 when a cell's returned rows differ between its trials.
+fn timed_run(name: &str, cells: &[Cell]) {
+    let table = root().join("out").join(format!("{name}.tsv"));
+    let summary = root().join("out").join(format!("{name}-summary.tsv"));
+    append_line(&table, &table_header());
+    for (i, c) in cells.iter().enumerate() {
+        println!("{name} CELL {i} = {}", c.label());
+    }
+    let n = cells.len();
+    let mut first_seen: HashMap<usize, (String, String)> = HashMap::new();
+    let mut drain: HashMap<usize, Vec<f64>> = HashMap::new();
+    let mut reads: HashMap<usize, Vec<f64>> = HashMap::new();
+    let mut raws: HashMap<usize, Vec<f64>> = HashMap::new();
+    for t in 0..TRIALS {
+        let order: Vec<usize> = (0..n).map(|p| (p + t) % n).collect();
+        println!("{name} ORDER trial {t}: {order:?}");
+        for (pos, &ci) in order.iter().enumerate() {
+            let c = &cells[ci];
+            let res = run_child(c, name, CEILING);
+            let rows = res.get("rows").cloned().unwrap_or_default();
+            let kept = res.get("kept").cloned().unwrap_or_default();
+            match first_seen.get(&ci) {
+                None => {
+                    first_seen.insert(ci, (rows.clone(), kept.clone()));
+                }
+                Some((r0, k0)) => {
+                    if *r0 != rows || *k0 != kept {
+                        stop(15, &format!("{}: rows {rows}/{kept} differ from the first trial's {r0}/{k0}", c.label()));
+                    }
+                }
+            }
+            drain.entry(ci).or_default().push(res.get("drain_ms").and_then(|v| v.parse().ok()).unwrap_or(f64::NAN));
+            reads.entry(ci).or_default().push(res.get("read_bytes").and_then(|v| v.parse().ok()).unwrap_or(f64::NAN));
+            raws.entry(ci).or_default().push(res.get("drain_raw_ms").and_then(|v| v.parse().ok()).unwrap_or(f64::NAN));
+            append_line(&table, &table_row(c, t, pos, &res));
+        }
+    }
+    append_line(
+        &summary,
+        "cell\tn\trows\tkept\tdrain_p50_ms\tdrain_p95_ms\tdrain_max_ms\tread_p50\tread_p95\tread_max\tdrain_raw_p50_ms\tdrain_raw_p95_ms\tdrain_raw_max_ms",
+    );
+    for (ci, c) in cells.iter().enumerate() {
+        let d = sorted_finite(&drain[&ci]);
+        let r = sorted_finite(&reads[&ci]);
+        let w = sorted_finite(&raws[&ci]);
+        let (rows, kept) = first_seen.get(&ci).cloned().unwrap_or_default();
+        append_line(
+            &summary,
+            &format!(
+                "{}\t{}\t{rows}\t{kept}\t{:.3}\t{:.3}\t{:.3}\t{:.0}\t{:.0}\t{:.0}\t{:.3}\t{:.3}\t{:.3}",
+                c.label(),
+                d.len(),
+                nearest_rank(&d, 50.0),
+                nearest_rank(&d, 95.0),
+                nearest_rank(&d, 100.0),
+                nearest_rank(&r, 50.0),
+                nearest_rank(&r, 95.0),
+                nearest_rank(&r, 100.0),
+                nearest_rank(&w, 50.0),
+                nearest_rank(&w, 95.0),
+                nearest_rank(&w, 100.0)
+            ),
+        );
+    }
+    println!("{name}: wrote {} and {}", table.display(), summary.display());
+}
+
+fn timed_run_r6(name: &str, cells: &[Cell]) {
+    let table = root().join("out").join(format!("{name}.tsv"));
+    let summary = root().join("out").join(format!("{name}-summary.tsv"));
+    append_line(&table, "cell\ttrial\tpos\ttiles\tbeside\ttile_first_ms\ttile_total_ms\ttile_rows\tfile_rows\tfile_drain_ms");
+    for (i, c) in cells.iter().enumerate() {
+        println!("{name} CELL {i} = {}", c.label());
+    }
+    let n = cells.len();
+    let mut first_seen: HashMap<usize, (String, String)> = HashMap::new();
+    let mut tile_first: HashMap<usize, Vec<f64>> = HashMap::new();
+    let mut file_drain: HashMap<usize, Vec<f64>> = HashMap::new();
+    for t in 0..TRIALS {
+        let order: Vec<usize> = (0..n).map(|p| (p + t) % n).collect();
+        println!("{name} ORDER trial {t}: {order:?}");
+        for (pos, &ci) in order.iter().enumerate() {
+            let c = &cells[ci];
+            let res = run_child(c, name, CEILING);
+            let get = |k: &str| res.get(k).cloned().unwrap_or_default();
+            let (tr, fr) = (get("tile_rows"), get("file_rows"));
+            match first_seen.get(&ci) {
+                None => {
+                    first_seen.insert(ci, (tr.clone(), fr.clone()));
+                }
+                Some((t0, f0)) => {
+                    if *t0 != tr || *f0 != fr {
+                        stop(15, &format!("{}: rows {tr}/{fr} differ from the first trial's {t0}/{f0}", c.label()));
+                    }
+                }
+            }
+            for v in get("tile_first_ms").split(',') {
+                tile_first.entry(ci).or_default().push(v.parse().unwrap_or(f64::NAN));
+            }
+            file_drain.entry(ci).or_default().push(get("file_drain_ms").parse().unwrap_or(f64::NAN));
+            append_line(
+                &table,
+                &format!(
+                    "{}\t{t}\t{pos}\t{}\t{}\t{}\t{}\t{tr}\t{fr}\t{}",
+                    c.label(),
+                    c.area,
+                    c.stmt,
+                    get("tile_first_ms"),
+                    get("tile_total_ms"),
+                    get("file_drain_ms")
+                ),
+            );
+        }
+    }
+    append_line(
+        &summary,
+        "cell\ttile_n\ttile_first_p50_ms\ttile_first_p95_ms\ttile_first_max_ms\tfile_n\tfile_drain_p50_ms\tfile_drain_p95_ms\tfile_drain_max_ms",
+    );
+    for (ci, c) in cells.iter().enumerate() {
+        let a = sorted_finite(&tile_first[&ci]);
+        let b = sorted_finite(&file_drain[&ci]);
+        append_line(
+            &summary,
+            &format!(
+                "{}\t{}\t{:.3}\t{:.3}\t{:.3}\t{}\t{:.3}\t{:.3}\t{:.3}",
+                c.label(),
+                a.len(),
+                nearest_rank(&a, 50.0),
+                nearest_rank(&a, 95.0),
+                nearest_rank(&a, 100.0),
+                b.len(),
+                nearest_rank(&b, 50.0),
+                nearest_rank(&b, 95.0),
+                nearest_rank(&b, 100.0)
+            ),
+        );
+    }
+    println!("{name}: wrote {} and {}", table.display(), summary.display());
+}
+
+fn skipped(name: &str) -> bool {
+    if run_name() != name {
+        println!("COVTRIAL: driver for {name} skipped (COVTRIAL_RUN is not {name})");
+        return true;
+    }
+    false
+}
+
+#[test]
+fn drive_make() {
+    if skipped("make") {
+        return;
+    }
+    make_dirs();
+    ok(std::fs::create_dir_all(files_dir()), 0, "create the files folder");
+    let table = root().join("out").join("make.tsv");
+    for id in FILE_IDS {
+        let (c_ok, d_ok) = floor_check(margin_gb(id));
+        if !c_ok || !d_ok {
+            stop(1, &format!("a floor check printed UNDER before file {id}"));
+        }
+        let c = Cell::new("make", id, "-", "-", "-", "-", false);
+        let res = run_child(&c, "make", MAKE_CEILING);
+        let get = |k: &str| res.get(k).cloned().unwrap_or_default();
+        let (r, g, f) = (get("rows_ok"), get("groups_ok"), get("first_kind_ok"));
+        println!(
+            "{} read-back of {id}: rows {} of {}, row groups {} of {}, first-kind rows {} of {}",
+            if r == "true" && g == "true" && f == "true" { "PASS" } else { "FAIL" },
+            get("rows"),
+            get("rows_expected"),
+            get("groups"),
+            get("groups_expected"),
+            get("first_kind"),
+            get("first_kind_expected")
+        );
+        println!("{id} facts: {}", get("facts"));
+        append_line(&table, &format!("{id}\t{}\t{}\t{}\t{}\t{}", get("rows"), get("groups"), get("first_kind"), get("bytes"), get("sha256")));
+        append_line(&manifest_path(), &format!("{id}\t{}\t{}", get("sha256"), get("bytes")));
+        if !(r == "true" && g == "true" && f == "true") {
+            stop(9, &format!("the read-back of {id} differs from its recipe"));
+        }
+    }
+}
+
+fn push_check(checks: &mut Vec<(String, bool)>, name: String, outcome: bool, detail: String) {
+    println!("{} {name} ({detail})", if outcome { "PASS" } else { "FAIL" });
+    checks.push((name, outcome));
+}
+
+fn ids_for(tag: &str, c: &Cell, suffix: &str) -> Vec<i64> {
+    read_ids(&ids_path(tag, c, suffix))
+}
+
+fn set_of(v: &[i64]) -> BTreeSet<i64> {
+    v.iter().copied().collect()
+}
+
+#[test]
+fn drive_r1_r2() {
+    if skipped("r1r2") {
+        return;
+    }
+    make_dirs();
+    let sql = load_sql();
+    let guard = guard_of(&sql);
+    check_files_unchanged("before");
+    warm_all();
+
+    // ---- R1 ----
+    let cells = r1_cells();
+    println!("R1: {} cells", cells.len());
+    untimed_run("R1", &cells);
+    let mut checks: Vec<(String, bool)> = Vec::new();
+    let mut models: HashMap<String, Vec<MRow>> = HashMap::new();
+    for f in ["FC", "S", "SF", "BF", "BF1", "BA"] {
+        models.insert(f.to_string(), model_rows(f, &guard));
+    }
+    let six = ["FC", "S", "SF", "BF", "BF1", "BA"];
+    let seven = ["FC", "S", "SF", "BF", "BF1", "BA", "P"];
+
+    // (i) G's ids equal B's ids after the guards.
+    for f in seven {
+        let g = ids_for("R1", &q(f, "G", "none", "-").with_ids(), "");
+        let b = ids_for("R1", &q(f, "B", "none", "-").with_ids(), "");
+        push_check(&mut checks, format!("R1 (i) {f}: G's ids equal B's ids after the guards"), g == b, format!("G {} ids, B {} ids", g.len(), b.len()));
+    }
+    // (ii) G against what is seeded.
+    for f in ["S", "SF", "P"] {
+        let g = ids_for("R1", &q(f, "G", "none", "-").with_ids(), "");
+        push_check(&mut checks, format!("R1 (ii) {f}: G is empty"), g.is_empty(), format!("G {} ids", g.len()));
+    }
+    for f in ["BF", "BF1", "BA"] {
+        let g = ids_for("R1", &q(f, "G", "none", "-").with_ids(), "");
+        let mut want = recipe_first_kind(f, &guard);
+        want.sort();
+        push_check(&mut checks, format!("R1 (ii) {f}: G equals the seeded rows"), g == want, format!("G {} ids, seeded {}", g.len(), want.len()));
+    }
+    {
+        let g = ids_for("R1", &q("FC", "G", "none", "-").with_ids(), "");
+        let want = g_ids(&models["FC"]);
+        push_check(&mut checks, "R1 (ii) FC: G equals the Rust model".to_string(), g == want, format!("G {} ids, model {}", g.len(), want.len()));
+    }
+    // (iii) the tile, at the near quarter and the 1/64 tile.
+    for f in six {
+        let g = set_of(&ids_for("R1", &q(f, "G", "none", "-").with_ids(), ""));
+        for a in ["NQ", "Q64"] {
+            let t = ids_for("R1", &q(f, "T", "none", a).with_ids(), "");
+            let t0 = ids_for("R1", &q(f, "T0", "none", a).with_ids(), "");
+            let area = area_of(a, cols_of(f));
+            let model = t_ids(&models[f], &area);
+            let t0_model = t0_ids(&models[f], &area);
+            push_check(&mut checks, format!("R1 (iii) {f} {a}: T and G share no row"), t.iter().all(|i| !g.contains(i)), format!("T {} ids", t.len()));
+            let t0s = set_of(&t0);
+            push_check(&mut checks, format!("R1 (iii) {f} {a}: T is a subset of T0"), t.iter().all(|i| t0s.contains(i)), format!("T {} ids, T0 {} ids", t.len(), t0.len()));
+            push_check(&mut checks, format!("R1 (iii) {f} {a}: T equals the model"), t == model, format!("T {} ids, model {}", t.len(), model.len()));
+            push_check(&mut checks, format!("R1 (iii) {f} {a}: T0 equals the model of today's four comparisons"), t0 == t0_model, format!("T0 {} ids, model {}", t0.len(), t0_model.len()));
+            if f == "FC" {
+                println!("OBSERVED FC {a}: T0 ids {t0:?}; T ids {t:?}");
+            }
+        }
+    }
+    // (iv) T0 equals the product stream's ids at both areas on S.
+    for a in ["NQ", "Q64"] {
+        let t0 = ids_for("R1", &q("S", "T0", "none", a).with_ids(), "");
+        let p = ids_for("R1", &Cell::new("p", "S", "P", "none", a, "auto", true), "");
+        push_check(&mut checks, format!("R1 (iv) S {a}: T0's ids equal Dataset::stream_with_cancel's ids"), t0 == p, format!("T0 {} ids, product {}", t0.len(), p.len()));
+    }
+    // (v) B's Rust guards drop exactly G's SQL-guarded rows on FC.
+    {
+        let c = q("FC", "B", "none", "-").with_ids();
+        let returned = ids_for("R1", &c, ".returned");
+        let kept = ids_for("R1", &c, "");
+        let first_kind = first_kind_ids(&models["FC"]);
+        let dropped: Vec<i64> = returned.iter().copied().filter(|i| !kept.contains(i)).collect();
+        let expected_dropped: Vec<i64> = models["FC"].iter().filter(|r| !sound(&r.b) && !r.geom_ok).map(|r| r.id).collect();
+        push_check(&mut checks, "R1 (v) FC: B returns exactly the rows of the first kind".to_string(), returned == first_kind, format!("B returned {} ids, model {}", returned.len(), first_kind.len()));
+        push_check(&mut checks, "R1 (v) FC: B's Rust guards drop exactly G's SQL-guarded rows".to_string(), dropped == expected_dropped, format!("dropped {dropped:?}, expected {expected_dropped:?}"));
+        push_check(&mut checks, "R1 (v) FC: B's kept rows equal the model of G".to_string(), kept == g_ids(&models["FC"]), format!("kept {} ids", kept.len()));
+    }
+    let failed: Vec<&str> = checks.iter().filter(|(_, o)| !*o).map(|(n, _)| n.as_str()).collect();
+    println!("R1: {} checks, {} failed", checks.len(), failed.len());
+    ok(
+        std::fs::write(
+            root().join("out").join("R1-checks.txt"),
+            checks.iter().map(|(n, o)| format!("{} {n}\n", if *o { "PASS" } else { "FAIL" })).collect::<String>(),
+        ),
+        0,
+        "write R1-checks",
+    );
+    if !failed.is_empty() {
+        stop(10, &format!("{} R1 check(s) failed: {}", failed.len(), failed.join(" | ")));
+    }
+
+    // ---- R2 ----
+    let r2 = r2_cells();
+    println!("R2: {} cells", r2.len());
+    untimed_run("R2", &r2);
+    let mut g_b_differ: Vec<String> = Vec::new();
+    for f in ["FI32", "FI64", "FDEC"] {
+        let rows = model_rows(f, &guard);
+        let model_g = g_ids(&rows);
+        let model_t = {
+            let a = area_of("ALL", cols_of(f));
+            t_ids(&rows, &a)
+        };
+        for setting in ["none", "AREA", "FLOAT"] {
+            let cg = Cell::new("x", f, "G", "none", "-", setting, true);
+            let cb = Cell::new("x", f, "B", "none", "-", setting, true);
+            let ct = Cell::new("x", f, "T", "none", "ALL", setting, true);
+            let g = ids_for("R2", &cg, "");
+            let b = ids_for("R2", &cb, "");
+            let t = ids_for("R2", &ct, "");
+            let same = g == b;
+            if !same {
+                g_b_differ.push(format!("{f} {setting}"));
+            }
+            push_check(&mut checks, format!("R2 {f} {setting}: G and B give the same ids"), same, format!("G {} ids, B {} ids", g.len(), b.len()));
+            println!(
+                "RECORDED R2 {f} {setting}: G equals the model {}; B equals the model {}; T equals the model {}",
+                g == model_g,
+                b == model_g,
+                t == model_t
+            );
+        }
+    }
+    ok(
+        std::fs::write(
+            root().join("out").join("R1-R2-checks.txt"),
+            checks.iter().map(|(n, o)| format!("{} {n}\n", if *o { "PASS" } else { "FAIL" })).collect::<String>(),
+        ),
+        0,
+        "write R1-R2-checks",
+    );
+    check_files_unchanged("after");
+    if !g_b_differ.is_empty() {
+        stop(11, &format!("in R2, G and B differ for: {}", g_b_differ.join(" | ")));
+    }
+}
+
+impl Cell {
+    fn with_ids(mut self) -> Cell {
+        self.ids = true;
+        self
+    }
+}
+
+#[test]
+fn drive_r3() {
+    if skipped("r3") {
+        return;
+    }
+    make_dirs();
+    check_files_unchanged("before");
+    warm_all();
+    let mut cells = r4_cells("a");
+    cells.extend(r5_cells("a"));
+    println!("R3: {} cells", cells.len());
+    untimed_run("R3", &cells);
+    check_files_unchanged("after");
+}
+
+#[test]
+fn drive_r4() {
+    if skipped("r4") {
+        return;
+    }
+    make_dirs();
+    check_files_unchanged("before");
+    warm_all();
+    timed_run("R4", &r4_cells("q"));
+    check_files_unchanged("after");
+}
+
+#[test]
+fn drive_r5() {
+    if skipped("r5") {
+        return;
+    }
+    make_dirs();
+    check_files_unchanged("before");
+    warm_all();
+    timed_run("R5", &r5_cells("q"));
+    check_files_unchanged("after");
+}
+
+#[test]
+fn drive_r6() {
+    if skipped("r6") {
+        return;
+    }
+    make_dirs();
+    check_files_unchanged("before");
+    warm_all();
+    timed_run_r6("R6", &r6_cells());
+    check_files_unchanged("after");
+}
