@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `92ba1fbbac686d5f497fc09401996b54b9fefc73dbf9e491340c610924c53eda`) at `2026-12-22T21:03:56.027Z`.
+Generated from `PLAN.yaml` (sha256 `920e4b81349e66edb199b87ee0533d1ec1ef448239cb4389ed3e154b9ae8f0bd`) at `2026-12-22T21:27:54.236Z`.
 
 ## 1. Next
 
@@ -194,6 +194,8 @@ Generated from `PLAN.yaml` (sha256 `92ba1fbbac686d5f497fc09401996b54b9fefc73dbf9
 - **zoom-in-refusal-where-every-point-lies-at-the-same-coordinates** — The refusal that tells the user to zoom in where every point lies at the same coordinates and no zoom helps (ADV-2026-12-22-06 item 6) (phase `prototype`) — never queued until placed
 - **click-in-navigate-shows-nothing-when-the-inspector-is-closed** — S3: a click in Navigate shows nothing the user can read when the Inspector is closed or on another tab (ADV-2026-12-22-06 item 6) (phase `prototype`) — never queued until placed
 - **t4-line-width-control-in-the-style-tab** — T4: a Line width control in the Style tab, per layer, shown on the map at once, apart from Outline width (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **a-line-width-carried-onto-another-line-file-is-not-recorded-as-a-step** — A line width carried onto another line file is not recorded as a step until the next change is committed (phase `prototype`) — never queued until placed
+- **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **over-budget-sentence-stays-up-through-a-fill** — The over-budget sentence that stays up through a fill after the view is back within the budget, and the sentence for a part of the view that failed to load, which stands through a later fill (ADV-2026-12-06-13 item 5; ADV-2026-12-16-06 item 4; ADV-2026-12-22-31 item 6) (phase `prototype`) — never queued until placed
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
