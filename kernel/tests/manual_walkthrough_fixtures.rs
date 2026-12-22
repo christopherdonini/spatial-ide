@@ -297,6 +297,7 @@ fn generate_the_point_pile_fixture() {
 /// id being the row index) lie at one identical place, and 25 rows lie at another identical place: rows 6 to 10 and 13 to 32. Each place is
 /// encoded from one constant, and the test asserts that the written coordinates are bit-equal. The form fixes the ids of the pair and
 /// the counts, not what rows 6 to 10 are; they are the first five of the 25.
+// RECORDED MUTATION for "generate_the_points_same_place_fixture": the second row of the pair is encoded from `PAIR[0] + 1e-6`. OBSERVED at commit 7523db8ae: the test failed at the assertion "the pair is bit-equal", and the edit was reverted.
 #[test]
 #[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
 fn generate_the_points_same_place_fixture() {
@@ -1084,7 +1085,7 @@ fn write_rows(name: &str, rows: Vec<(Vec<u8>, [f64; 4])>, declared: &str) -> u64
 
 /// The all-same-place file for the several-features piece (`governance/forms/frontends/SEVERAL-FEATURES-UNDER-THE-POINTER-PREREGISTRATION.md` section 3): three points at one identical place,
 /// so the average spacing is 0 at every zoom. The place is one constant, and the test asserts that the three written rows are bit-equal.
-// RECORDED MUTATION for "generate_the_points_all_same_place_fixture": the third row's x is encoded from `PLACE[0] + 1e-9`. Not yet observed.
+// RECORDED MUTATION for "generate_the_points_all_same_place_fixture": the third row's x is encoded from `PLACE[0] + 1e-6`. OBSERVED at commit 7523db8ae: the test failed at the assertion "the three points are bit-equal", and the edit was reverted.
 #[test]
 #[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
 fn generate_the_points_all_same_place_fixture() {
@@ -1112,7 +1113,7 @@ fn generate_the_points_all_same_place_fixture() {
 
 /// The overlapping-polygons file for the several-features piece (form section 3): four MultiPolygon rows of 10 m squares, rows 0 and 1 overlapping, row 2 apart, and row 3 one feature of two
 /// overlapping parts. Corners are metres from the origin; the overlap of rows 0 and 1 is x 6 to 10, y 0 to 10, and that of row 3's parts is x 6 to 10, y 30 to 40.
-// RECORDED MUTATION for "generate_the_polygons_overlap_fixture": the second part of row 3 is moved to x 20, so the parts no longer overlap. Not yet observed.
+// RECORDED MUTATION for "generate_the_polygons_overlap_fixture": the second part of row 3 is moved to x 20, so the parts no longer overlap. OBSERVED at commit 7523db8ae: the test failed at the assertion "the squares overlap as declared", and the edit was reverted.
 #[test]
 #[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
 fn generate_the_polygons_overlap_fixture() {
@@ -1241,21 +1242,21 @@ fn write_cost_file(name: &str, kind: u8, total: usize, declared: &str) {
 }
 
 /// The three cost files for the hover's cost run (form sections 3 and 6): measured only, no outcome declared.
-// RECORDED MUTATION for "generate_the_cost_points_fixture": the pile loop of `write_cost_file` takes `cost_site(k + 1 - k % 2)`'s x for the odd rows. Not yet observed.
+// RECORDED MUTATION for "generate_the_cost_points_fixture": the pile loop of `write_cost_file` takes `cost_site(k)[0] + (j % 2) as f64 * 1e-6` for the row `j` of a pile, so a pile of 2 or more is no longer bit-equal. OBSERVED at commit 7523db8ae: the test failed at the assertion "the pile of 2 is bit-equal", and the edit was reverted.
 #[test]
 #[ignore = "generates a real file for the cost run; not part of the default suite"]
 fn generate_the_cost_points_fixture() {
     write_cost_file("points-cost-1m.parquet", 0, 1_000_000, "Point");
 }
 
-// RECORDED MUTATION for "generate_the_cost_lines_fixture": the same mutation as the points file's, in the line file's pile of 2. Not yet observed.
+// RECORDED MUTATION for "generate_the_cost_lines_fixture": the same mutation as the points file's, which `write_cost_file` shares with the line file. OBSERVED at commit 7523db8ae: the line file's test failed at the assertion "the pile of 2 is bit-equal", and the edit was reverted.
 #[test]
 #[ignore = "generates a real file for the cost run; not part of the default suite"]
 fn generate_the_cost_lines_fixture() {
     write_cost_file("lines-cost-100k.parquet", 1, 100_000, "MultiLineString");
 }
 
-// RECORDED MUTATION for "generate_the_cost_polygons_fixture": the same mutation as the points file's, in the polygon file's pile of 2. Not yet observed.
+// RECORDED MUTATION for "generate_the_cost_polygons_fixture": the same mutation as the points file's, which `write_cost_file` shares with the polygon file. OBSERVED at commit 7523db8ae: the polygon file's test failed at the assertion "the pile of 2 is bit-equal", and the edit was reverted.
 #[test]
 #[ignore = "generates a real file for the cost run; not part of the default suite"]
 fn generate_the_cost_polygons_fixture() {

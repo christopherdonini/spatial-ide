@@ -194,6 +194,7 @@ async function openListAt(page, pt, label) {
 const expectSeveral = (readout, label) => expect(readout !== null && readout.id === null && readout.text === SEVERAL && !readout.marker && !readout.refusal, `${label}: the hover said ${JSON.stringify(readout)}, not ${JSON.stringify(SEVERAL)}`);
 const expectIds = (list, want, label) => expect(JSON.stringify([...list.ids].sort()) === JSON.stringify([...want].sort()), `${label}: the list names ${JSON.stringify(list.ids)}, expected ${JSON.stringify(want)}`);
 
+// RECORDED MUTATION for "E-SF-SAME-PLACE": the hover of `WorkingCanvas.tsx` reads deck's own `info.index` and `info.layer` for its one candidate instead of the shared pick. OBSERVED at commit 7523db8ae: the step failed as "E-SF-SAME-PLACE 1280x801 pair: the hover said {"text":"id 12 @ (2600005.123, 1200005.988)", ...}, not "Several features are here." (the same at 1600x900)", and the edit was reverted.
 async function stepSamePlace(page, ch, size, step) {
   await setSize(page, size);
   await openFile(page, ch, F.same, step, 33);
@@ -238,6 +239,7 @@ function crossingPlace() {
   return { cross, dx: v[0], dy: -v[1] };
 }
 
+// RECORDED MUTATION for "E-SF-CROSSING": `pickPassAt` drops the line open's picking radius. OBSERVED at commit 7523db8ae: the step failed as "E-SF-CROSSING 1280x801: no list opened within 5000ms of the click (the same at 1600x900)", and the edit was reverted.
 async function stepCrossing(page, ch, size, step) {
   await setSize(page, size);
   await openFile(page, ch, F.line, step, 5);
@@ -251,6 +253,7 @@ async function stepCrossing(page, ch, size, step) {
   return `pointer ${dx.toFixed(2)} px right and ${(-dy).toFixed(2)} px up of the crossing; listed ${JSON.stringify(list.ids)}`;
 }
 
+// RECORDED MUTATION for "E-SF-POLYGONS": `look` in `pickedHere.ts` counts objects and not ids (the seen-set is dropped). OBSERVED at commit 7523db8ae: the step failed as "E-SF-POLYGONS 1280x801: over the two-part feature the hover said {"text":"Several features are here.", ...}, not id 3 (the same at 1600x900)", and the edit was reverted.
 async function stepPolygons(page, ch, size, step) {
   await setSize(page, size);
   await openFile(page, ch, F.polygons, step, 4);
@@ -270,6 +273,7 @@ async function stepPolygons(page, ch, size, step) {
   return `two overlapping polygons listed ${JSON.stringify(list.ids)}; the two-part feature is id 3, no list`;
 }
 
+// RECORDED MUTATION for "E-SF-COARSE": `answersBelowPickResolution` returns false, so every kind refuses by the average. OBSERVED at commit 7523db8ae: the step failed as "E-SF-COARSE 1280x801 points: no list opened within 5000ms of the click (the same at 1600x900)", and the edit was reverted.
 async function stepCoarse(page, ch, size, step) {
   await setSize(page, size);
   const notes = [];
@@ -298,6 +302,7 @@ async function stepCoarse(page, ch, size, step) {
   return notes.join("; ");
 }
 
+// RECORDED MUTATION for "E-SF-ALL-SAME": the same edit as E-SF-COARSE's (`answersBelowPickResolution` returns false). OBSERVED at commit 7523db8ae: the step failed as "E-SF-ALL-SAME 1280x801 at the fit view: no list opened within 5000ms of the click (the same at 1600x900)", and the edit was reverted.
 async function stepAllSame(page, ch, size, step) {
   await setSize(page, size);
   await openFile(page, ch, F.allSame, step, 3);
@@ -340,6 +345,7 @@ async function stepAllSame(page, ch, size, step) {
   return "three points at one place listed at the fit view, after 4 notches in and after 10 out; no text says to zoom in";
 }
 
+// RECORDED MUTATION for "E-SF-MORE": `clickAnswer` in `pickedHere.ts` sets `complete` to true where the pick did not end. OBSERVED at commit 7523db8ae: the step failed as "E-SF-MORE 1280x801: the header says "20 features found here" (the same at 1600x900)", and the edit was reverted.
 async function stepMore(page, ch, size, step) {
   await setSize(page, size);
   await openFile(page, ch, F.same, step, 33);
@@ -361,6 +367,7 @@ async function stepMore(page, ch, size, step) {
   return `above the rule 20 listed with "more", no number, id ${last} inspected; below it refused`;
 }
 
+// RECORDED MUTATION for "E-SF-WHEEL": `pointer-events: none` on `.pick-list` in `styles.css`. OBSERVED at commit 7523db8ae: the step failed as "E-SF-WHEEL 1280x801: a wheel over the list moved the camera; 1600x900 the same; 1280x600: a wheel over the list left its scroll position at undefined (was 0)", and the edit was reverted.
 async function stepWheel(page, ch, size, step) {
   await setSize(page, size);
   await openFile(page, ch, F.same, step, 33);
@@ -389,6 +396,7 @@ async function stepWheel(page, ch, size, step) {
   return `the list of 20 has nothing to scroll (scroll height ${list.scrollHeight}, client height ${list.clientHeight}); a wheel over it left the camera, the scale bar and every control as they were`;
 }
 
+// RECORDED MUTATION for "E-SF-STILL": `openList` calls `fitToExtent` on the resident extent. OBSERVED at commit 7523db8ae: the step failed as "E-SF-STILL 1280x801 the middle: no list opened within 5000ms of the click (the same at 1600x900)", and the edit was reverted.
 async function stepStill(page, ch, size, step) {
   await setSize(page, size);
   await openFile(page, ch, F.same, step, 33);
@@ -412,6 +420,7 @@ async function stepStill(page, ch, size, step) {
   return notes.join("; ");
 }
 
+// RECORDED MUTATION for "E-SF-CLOSE": the `closeList()` call is removed from `onViewStateChange`. OBSERVED at commit 7523db8ae: the step failed as "E-SF-CLOSE 1280x801 after a wheel notch on the map beside the list, with no press: the list still stands after 5000ms (the same at 1600x900)", and the edit was reverted.
 async function stepClose(page, ch, size, step) {
   await setSize(page, size);
   await openFile(page, ch, F.same, step, 33);
