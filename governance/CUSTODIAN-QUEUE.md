@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `84103b197af6918703cefd32a07a9d63daf57bf48739fb222f3e1e1af564fe88`) at `2026-12-22T20:20:52.213Z`.
+Generated from `PLAN.yaml` (sha256 `92ba1fbbac686d5f497fc09401996b54b9fefc73dbf9e491340c610924c53eda`) at `2026-12-22T21:03:56.027Z`.
 
 ## 1. Next
 
@@ -159,6 +159,8 @@ Generated from `PLAN.yaml` (sha256 `84103b197af6918703cefd32a07a9d63daf57bf48739
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
+- **the-over-budget-and-the-failure-sentences-can-stand-for-rows-outside-the-view** — With the unplaced rows held across views, the over-budget sentence and the failure sentence can stand for rows that lie outside the view (phase `prototype`) — never queued until placed
+- **the-stopped-sentence-after-a-cancel-of-the-unplaced-rows-statement-alone** — After a Cancel that stops only the statement for the unplaced rows, the status says that the rest of the view was not loaded, though every tile of it was (phase `prototype`) — never queued until placed
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-at-the-open-group-probe** — The wrong-values group's probe: lead-data's form run as written by a tester, its report and the test file as run filed byte for byte; the seven nodes graded by the advisor's ruling on what it prints (phase `prototype`) — never queued until placed
 - **wrong-values-file-two-geo-keys-that-disagree** — A file that a reader opens with wrong values: two geo keys that disagree; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
@@ -188,6 +190,7 @@ Generated from `PLAN.yaml` (sha256 `84103b197af6918703cefd32a07a9d63daf57bf48739
 - **ac9-hover-fields-chosen-per-layer** — AC9 (hover fields chosen per layer) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **every-plan-issued-nearest-first** — Whether every plan should be issued nearest first is a proposed node with no slot (ADV-2026-12-06-02 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **p2-t2-several-features-under-the-pointer-hover-and-click** — P2 and T2: One proposed node for both, product, with a consult first: the hover says that several features are under the pointer, and a click lets them inspect any of them, also where points share the same coordinates (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **e2e-view-hook-hands-deck-a-view-equal-to-the-last-one** — The test hook e2eSetViewState does not move the map after a wheel or a drag when it is given the zoom it was given last (phase `prototype`) — never queued until placed
 - **zoom-in-refusal-where-every-point-lies-at-the-same-coordinates** — The refusal that tells the user to zoom in where every point lies at the same coordinates and no zoom helps (ADV-2026-12-22-06 item 6) (phase `prototype`) — never queued until placed
 - **click-in-navigate-shows-nothing-when-the-inspector-is-closed** — S3: a click in Navigate shows nothing the user can read when the Inspector is closed or on another tab (ADV-2026-12-22-06 item 6) (phase `prototype`) — never queued until placed
 - **t4-line-width-control-in-the-style-tab** — T4: a Line width control in the Style tab, per layer, shown on the map at once, apart from Outline width (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed

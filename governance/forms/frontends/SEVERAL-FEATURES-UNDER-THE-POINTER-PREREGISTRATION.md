@@ -384,3 +384,14 @@ None yet.
 - **What holds now.** The amendment this piece appends is the fence of ADV-2026-12-22-34 item 2: 4074 bytes, sha256 2e8af781d150e4d413dc1ec9330de00e1e663786603817de33b9e6c2455e0751, with the heading and the status inside it. The rest of that line of §7.1 stands: it is appended in this piece's own pull request, and both build gates check each clause against the code.
 - **One sentence goes.** In §2.4, the paragraph on the instant between a batch leaving the map and the next draw: its last sentence, that clauses 4 and 5 do not name this instant. With the new words they cover it. The rest of the paragraph stands, and so does the record the worker makes of the instant in the source comment beside the rule.
 - **What does not change.** No claim, no rule of the table, no string, no test, no mutation and no budget. No gate reads this again (item 3 of the ruling).
+
+### Amendment 2, 2026-12-22 (class 1, made after a result was seen)
+
+- **The result.** Stage B's worker ran the new suite at both window sizes. The step E-SF-WHEEL as registered stopped at its own precondition at both: the list of twenty is lower than the map there, so it has nothing to scroll. Sixteen of the eighteen step runs passed (`state/consults/gates/2026-12-22-several-features-build-stage-b-worker-report.md`). The fault is in the row's sizes and not in the product.
+- **The ruling.** ADV-2026-12-22-43 (`state/directives/2026-12-22-advisor-ruling-adv-2026-12-22-43-several-features-stage-b-the-wheel-step-at-three-sizes.md`). The registered row of §4.3 stands unedited; what follows stands beside it and holds for the build.
+- **The step runs at three sizes:** 1280 x 801 and 1600 x 900 as before, and 1280 x 600, where the map is lower than the list.
+  - At 1280 x 600 the row's words as registered hold: the list's scroll position changes; the camera, the scale bar and every control's value do not. The step fails by name if the list does not scroll there.
+  - At 1280 x 801 and 1600 x 900: a wheel over a list with nothing to scroll leaves the camera, the scale bar and every control's value as they are.
+- **Its mutation,** `pointer-events: none` on the list, turns the step red at all three sizes.
+- **Nineteen step runs, not eighteen.** No other row, no product line, no string, no claim and no budget changes.
+- **The gates.** Both build gates read this amendment and say whether the three-size step holds the human's second rule of 2026-12-17 at least as well as the registered row did. They also say whether any line over a row of §7 is outside what this form describes; the overrun is recorded as class 8 in the closing amendment.
