@@ -1,0 +1,277 @@
+// Probe for ADV-2026-12-22-06 item 3: the repeated pick (pickMultipleObjects) with this project's own layers.
+// Asserts nothing. Run by a driver in the app's own web view; prints plain JSON per case.
+import { Deck, OrthographicView } from "@deck.gl/core";
+
+import { batchForLayerId, buildLayers, toResolvedDrawParams } from "./canvas/buildLayers";
+import type { ResolvedDrawParams } from "./canvas/buildLayers";
+import type { GeometryKind, ResidentBatch } from "./canvas/decodeBatch";
+import { OffsetFrame } from "./canvas/offsetFrame";
+import { pickingRadiusFor } from "./canvas/pickResolution";
+
+type XY = [number, number];
+// A feature is a list of parts; a part is a point (XY), a path (XY[]) or a ring (XY[]), in local units from ORIGIN.
+type PartSpec = XY | XY[];
+interface BatchSpec {
+  handle: string;
+  ids: number[];
+  features: PartSpec[][];
+}
+interface CaseSpec {
+  name: string;
+  kind: GeometryKind;
+  batches: BatchSpec[];
+  outlineWidth: number;
+  radius: number | undefined; // the radius passed in each pick call, explicit as the product passes it
+  depth: number;
+  first: XY;
+  second: XY | null;
+}
+
+const ORIGIN: XY = [2_600_000, 1_200_000];
+const ZOOM = 2; // 4 CSS pixels per world unit
+const TARGET: XY = [0, 0]; // local coordinates; the frame origin is recentred on ORIGIN
+const abs = ([x, y]: XY): XY => [ORIGIN[0] + x, ORIGIN[1] + y];
+
+function square(x0: number, y0: number, x1: number, y1: number): XY[] {
+  return [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+}
+
+function toBatch(spec: BatchSpec, kind: GeometryKind): ResidentBatch {
+  let vertices = 0;
+  const partRows: number[] = [];
+  const parts = spec.features.map((feature, row) =>
+    feature.map((p) => {
+      partRows.push(row);
+      if (kind === "point") {
+        vertices += 1;
+        const [x, y] = abs(p as XY);
+        return [[[x, y] as XY]];
+      }
+      const ring = (p as XY[]).map(abs);
+      vertices += ring.length;
+      return [ring];
+    })
+  );
+  return {
+    streamHandle: spec.handle,
+    batchSeq: 0,
+    ids: BigUint64Array.from(spec.ids.map((n) => BigInt(n))),
+    parts,
+    partToRow: Int32Array.from(partRows),
+    partCount: partRows.length,
+    totalVertices: vertices,
+    attributes: null,
+    filter: null,
+  };
+}
+
+const pt = (x: number, y: number): PartSpec[] => [[x, y]];
+const lineA: PartSpec[] = [[[-30, 0], [30, 0]]];
+const lineB: PartSpec[] = [[[0, -30], [0, 30]]];
+const polyA: PartSpec[] = [square(-10, -10, 10, 10)];
+const polyB: PartSpec[] = [square(-5, -10, 15, 10)];
+const origin0: XY = [0, 0];
+const far: XY = [50, 0];
+
+function pointsAt(n: number, firstId: number, extra?: { id: number; at: XY }): BatchSpec {
+  const features: PartSpec[][] = [];
+  const ids: number[] = [];
+  for (let i = 0; i < n; i++) {
+    features.push(pt(0, 0));
+    ids.push(firstId + i);
+  }
+  if (extra) {
+    features.push(pt(extra.at[0], extra.at[1]));
+    ids.push(extra.id);
+  }
+  return { handle: "shA", ids, features };
+}
+
+const CASES: CaseSpec[] = [
+  { name: "P2", kind: "point", depth: 10, radius: undefined, outlineWidth: 0, first: origin0, second: far,
+    batches: [{ handle: "shA", ids: [101, 102, 103], features: [pt(0, 0), pt(0, 0), pt(50, 0)] }] },
+  { name: "P2b", kind: "point", depth: 10, radius: undefined, outlineWidth: 0, first: origin0, second: far,
+    batches: [
+      { handle: "shA", ids: [201, 203], features: [pt(0, 0), pt(50, 0)] },
+      { handle: "shB", ids: [202], features: [pt(0, 0)] },
+    ] },
+  { name: "P5", kind: "point", depth: 10, radius: undefined, outlineWidth: 0, first: origin0, second: far,
+    batches: [pointsAt(5, 501, { id: 599, at: far })] },
+  { name: "P20d10", kind: "point", depth: 10, radius: undefined, outlineWidth: 0, first: origin0, second: far,
+    batches: [pointsAt(20, 2001, { id: 2099, at: far })] },
+  { name: "P20d30", kind: "point", depth: 30, radius: undefined, outlineWidth: 0, first: origin0, second: far,
+    batches: [pointsAt(20, 2001, { id: 2099, at: far })] },
+  { name: "PA", kind: "point", depth: 10, radius: undefined, outlineWidth: 0, first: origin0, second: null,
+    batches: [{ handle: "shA", ids: [701, 702, 703], features: [pt(0, 0), pt(0, 0), pt(0, 0)] }] },
+  { name: "L2", kind: "line", depth: 10, radius: pickingRadiusFor("line"), outlineWidth: 0, first: origin0, second: [25, 0],
+    batches: [{ handle: "shA", ids: [301, 302], features: [lineA, lineB] }] },
+  { name: "L2r0", kind: "line", depth: 10, radius: 0, outlineWidth: 0, first: origin0, second: [25, 0],
+    batches: [{ handle: "shA", ids: [301, 302], features: [lineA, lineB] }] },
+  { name: "L2b", kind: "line", depth: 10, radius: pickingRadiusFor("line"), outlineWidth: 0, first: origin0, second: [25, 0],
+    batches: [
+      { handle: "shA", ids: [311], features: [lineA] },
+      { handle: "shB", ids: [312], features: [lineB] },
+    ] },
+  { name: "L2br0", kind: "line", depth: 10, radius: 0, outlineWidth: 0, first: origin0, second: [25, 0],
+    batches: [
+      { handle: "shA", ids: [311], features: [lineA] },
+      { handle: "shB", ids: [312], features: [lineB] },
+    ] },
+  { name: "G2", kind: "polygonal", depth: 10, radius: undefined, outlineWidth: 0, first: origin0, second: [-8, 0],
+    batches: [{ handle: "shA", ids: [401, 402], features: [polyA, polyB] }] },
+  { name: "G2b", kind: "polygonal", depth: 10, radius: undefined, outlineWidth: 0, first: origin0, second: [-8, 0],
+    batches: [
+      { handle: "shA", ids: [411], features: [polyA] },
+      { handle: "shB", ids: [412], features: [polyB] },
+    ] },
+  { name: "G2o", kind: "polygonal", depth: 10, radius: undefined, outlineWidth: 2, first: origin0, second: [-8, 0],
+    batches: [{ handle: "shA", ids: [421, 422], features: [polyA, polyB] }] },
+  // One feature (row 0, id 501x) with two overlapping parts, a second feature (row 1) lying below it on screen, alone.
+  { name: "GM", kind: "polygonal", depth: 10, radius: undefined, outlineWidth: 0, first: origin0, second: [0, -30],
+    batches: [{ handle: "shA", ids: [5001, 5002], features: [[square(-10, -10, 10, 10), square(-5, -10, 15, 10)], [square(-10, -40, 10, -20)]] }] },
+];
+
+// ---- console capture: every warn/error on this page, drained per run ----
+const consoleBuffer: string[] = [];
+for (const level of ["warn", "error"] as const) {
+  const orig = console[level].bind(console);
+  console[level] = (...args: unknown[]) => {
+    consoleBuffer.push(`${level}: ${args.map((a) => (a instanceof Error ? `${a.name}: ${a.message}` : String(a))).join(" ")}`);
+    orig(...args);
+  };
+}
+window.addEventListener("error", (e) => consoleBuffer.push(`window.error: ${e.message}`));
+window.addEventListener("unhandledrejection", (e) => consoleBuffer.push(`unhandledrejection: ${String(e.reason)}`));
+
+interface PickedObj {
+  layer: string;
+  index: number;
+  id: string;
+}
+
+const hex = (buf: ArrayBuffer): string => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+
+async function runCase(name: string): Promise<unknown> {
+  const spec = CASES.find((c) => c.name === name);
+  if (!spec) throw new Error(`no case ${name}`);
+  const stage = document.getElementById("stage") as HTMLElement;
+  stage.innerHTML = "";
+  const canvas = document.createElement("canvas");
+  canvas.style.width = "800px";
+  canvas.style.height = "600px";
+  stage.appendChild(canvas);
+
+  const frame = new OffsetFrame(131_072);
+  frame.forceRecenter(ORIGIN[0], ORIGIN[1]);
+  const batches = spec.batches.map((b) => toBatch(b, spec.kind));
+  const draw: ResolvedDrawParams = toResolvedDrawParams({
+    fillColor: "#4285f4",
+    fillOpacity: 0.7,
+    outlineColor: "#000000",
+    outlineWidth: spec.outlineWidth,
+  } as never);
+  const layers = buildLayers(batches, frame, draw, spec.kind);
+  const productRadius = pickingRadiusFor(spec.kind);
+
+  let afterRender: () => void = () => {};
+  const deck = new Deck({
+    canvas,
+    ...(productRadius === undefined ? {} : { pickingRadius: productRadius }),
+    views: new OrthographicView({ id: "working", flipY: false }),
+    initialViewState: { target: [TARGET[0], TARGET[1], 0], zoom: ZOOM },
+    controller: false,
+    layers: [],
+    onAfterRender: () => afterRender(),
+  });
+  try {
+    // One frame at a time: ask for a redraw, resolve at the next onAfterRender (optionally reading the canvas in that callback, as capturePixels does).
+    const nextFrame = (read: boolean): Promise<string | null> =>
+      new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("no frame within 5000 ms")), 5000);
+        afterRender = () => {
+          clearTimeout(timer);
+          afterRender = () => {};
+          if (!read) return resolve(null);
+          const gl = canvas.getContext("webgl2");
+          if (!gl) return reject(new Error("getContext webgl2 returned null"));
+          const w = gl.drawingBufferWidth;
+          const h = gl.drawingBufferHeight;
+          const buf = new Uint8Array(w * h * 4);
+          gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+          crypto.subtle.digest("SHA-256", buf).then((d) => resolve(`${w}x${h}:${hex(d)}`), reject);
+        };
+        deck.redraw("probe");
+      });
+
+    deck.setProps({ layers });
+    await nextFrame(false);
+    await nextFrame(false);
+    // Round 3: give the canvas's own size observer time to size the drawing buffer to the CSS box, as it does in the product's long-lived canvas.
+    let sizeFrames = 0;
+    while ((canvas.width !== Math.round(800 * window.devicePixelRatio) || canvas.height !== Math.round(600 * window.devicePixelRatio)) && sizeFrames < 60) {
+      await new Promise((r) => setTimeout(r, 50));
+      await nextFrame(false);
+      sizeFrames++;
+    }
+
+    const viewport = deck.getViewports()[0];
+    const px = (p: XY): [number, number] => {
+      const [sx, sy] = viewport.project([p[0], p[1], 0]);
+      return [Math.round(sx), Math.round(sy)];
+    };
+    const callOpts = (x: number, y: number, extra: Record<string, unknown> = {}) => ({
+      x,
+      y,
+      ...(spec.radius === undefined ? {} : { radius: spec.radius }),
+      ...extra,
+    });
+    const describe = (info: { layer?: { id: string } | null; index?: number } | null): PickedObj | null => {
+      if (!info || !info.layer || info.index === undefined) return null;
+      const b = batchForLayerId(batches, info.layer.id);
+      let id = "unresolved";
+      if (b !== undefined && info.index >= 0 && info.index < b.partToRow.length) id = b.ids[b.partToRow[info.index]].toString();
+      return { layer: info.layer.id, index: info.index, id };
+    };
+    const same = (a: PickedObj | null, b: PickedObj | null) => (a === null || b === null ? a === b : a.layer === b.layer && a.index === b.index);
+
+    const [fx, fy] = px(spec.first);
+    const second = spec.second === null ? null : px(spec.second);
+    const setup = {
+      pixelFirst: [fx, fy],
+      pixelSecond: second,
+      canvasCss: [canvas.clientWidth, canvas.clientHeight],
+      canvasBuffer: [canvas.width, canvas.height],
+      devicePixelRatio: window.devicePixelRatio,
+      layerIds: layers.map((l) => `${l.id}${l.props.pickable ? "" : "(not pickable)"}`),
+      depth: spec.depth,
+      radius: spec.radius === undefined ? "none" : spec.radius,
+      deckPickingRadiusProp: productRadius === undefined ? "unset" : productRadius,
+      userAgent: navigator.userAgent,
+      visibility: document.visibilityState,
+      viewportSize: [viewport.width, viewport.height],
+      glDrawingBuffer: (() => { const g = canvas.getContext("webgl2"); return g ? [g.drawingBufferWidth, g.drawingBufferHeight] : null; })(),
+      pickingFbo: (() => { const f = (deck as unknown as { deckPicker?: { pickingFBO?: { width: number; height: number } } }).deckPicker?.pickingFBO; return f ? [f.width, f.height] : null; })(),
+      windowInner: [window.innerWidth, window.innerHeight],
+      sizeWaitFrames: sizeFrames,
+    };
+    consoleBuffer.length = 0;
+    const runs: unknown[] = [];
+    for (let run = 1; run <= 2; run++) {
+      const hashBefore = await nextFrame(true);
+      const s1 = describe(deck.pickObject(callOpts(fx, fy)));
+      const s2 = deck.pickMultipleObjects(callOpts(fx, fy, { depth: spec.depth })).map(describe);
+      const s3 = deck.pickMultipleObjects(callOpts(fx, fy, { depth: spec.depth })).map(describe);
+      const s4 = describe(deck.pickObject(callOpts(fx, fy)));
+      const s5 = second === null ? "none" : describe(deck.pickObject(callOpts(second[0], second[1])));
+      const hashAfter = await nextFrame(true);
+      runs.push({ run, s1, s2, s3, s4, s4EqualsS1: same(s1, s4), s5, hashBefore, hashAfter, console: consoleBuffer.splice(0) });
+    }
+    return { name, setup, runs };
+  } finally {
+    deck.finalize();
+  }
+}
+
+(window as unknown as { runCase: typeof runCase }).runCase = runCase;
+(window as unknown as { pickProbeCases: string[] }).pickProbeCases = CASES.map((c) => c.name);
+(window as unknown as { pickProbeReady: boolean }).pickProbeReady = true;

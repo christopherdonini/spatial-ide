@@ -1,0 +1,290 @@
+# The reported run (t-05-run.log), its lines that begin PICKREP, whole.
+PICKREP|P2|0|setup|pixelFirst=400,300|pixelSecond=600,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=none|deckPickingRadiusProp=unset|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0
+PICKREP|P2|1|1 pickObject|shA:0:1:id102
+PICKREP|P2|1|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id102 ; shA:0:0:id101]
+PICKREP|P2|1|3 pickMultipleObjects again|n=2 [shA:0:1:id102 ; shA:0:0:id101]
+PICKREP|P2|1|4 pickObject again|shA:0:1:id102|equalsStep1=true
+PICKREP|P2|1|5 pickObject second pixel|shA:0:2:id103
+PICKREP|P2|1|6 picture|before=800x600:91220167eb5270a520d4c9ee85a64742f165c404c404233d29231c2e6f206e39|after=800x600:91220167eb5270a520d4c9ee85a64742f165c404c404233d29231c2e6f206e39|same=true
+PICKREP|P2|1|7 console|n=0
+PICKREP|P2|2|1 pickObject|shA:0:1:id102
+PICKREP|P2|2|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id102 ; shA:0:0:id101]
+PICKREP|P2|2|3 pickMultipleObjects again|n=2 [shA:0:1:id102 ; shA:0:0:id101]
+PICKREP|P2|2|4 pickObject again|shA:0:1:id102|equalsStep1=true
+PICKREP|P2|2|5 pickObject second pixel|shA:0:2:id103
+PICKREP|P2|2|6 picture|before=800x600:91220167eb5270a520d4c9ee85a64742f165c404c404233d29231c2e6f206e39|after=800x600:91220167eb5270a520d4c9ee85a64742f165c404c404233d29231c2e6f206e39|same=true
+PICKREP|P2|2|7 console|n=0
+PICKREP|P2|END|
+PICKREP|P2b|0|setup|pixelFirst=400,300|pixelSecond=600,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=none|deckPickingRadiusProp=unset|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0,shB:0
+PICKREP|P2b|1|1 pickObject|shB:0:0:id202
+PICKREP|P2b|1|2 pickMultipleObjects depth=10|n=2 [shB:0:0:id202 ; shA:0:0:id201]
+PICKREP|P2b|1|3 pickMultipleObjects again|n=2 [shB:0:0:id202 ; shA:0:0:id201]
+PICKREP|P2b|1|4 pickObject again|shB:0:0:id202|equalsStep1=true
+PICKREP|P2b|1|5 pickObject second pixel|shA:0:1:id203
+PICKREP|P2b|1|6 picture|before=800x600:91220167eb5270a520d4c9ee85a64742f165c404c404233d29231c2e6f206e39|after=800x600:91220167eb5270a520d4c9ee85a64742f165c404c404233d29231c2e6f206e39|same=true
+PICKREP|P2b|1|7 console|n=0
+PICKREP|P2b|2|1 pickObject|shB:0:0:id202
+PICKREP|P2b|2|2 pickMultipleObjects depth=10|n=2 [shB:0:0:id202 ; shA:0:0:id201]
+PICKREP|P2b|2|3 pickMultipleObjects again|n=2 [shB:0:0:id202 ; shA:0:0:id201]
+PICKREP|P2b|2|4 pickObject again|shB:0:0:id202|equalsStep1=true
+PICKREP|P2b|2|5 pickObject second pixel|shA:0:1:id203
+PICKREP|P2b|2|6 picture|before=800x600:91220167eb5270a520d4c9ee85a64742f165c404c404233d29231c2e6f206e39|after=800x600:91220167eb5270a520d4c9ee85a64742f165c404c404233d29231c2e6f206e39|same=true
+PICKREP|P2b|2|7 console|n=0
+PICKREP|P2b|END|
+PICKREP|P5|0|setup|pixelFirst=400,300|pixelSecond=600,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=none|deckPickingRadiusProp=unset|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0
+PICKREP|P5|1|1 pickObject|shA:0:4:id505
+PICKREP|P5|1|2 pickMultipleObjects depth=10|n=5 [shA:0:4:id505 ; shA:0:3:id504 ; shA:0:2:id503 ; shA:0:1:id502 ; shA:0:0:id501]
+PICKREP|P5|1|3 pickMultipleObjects again|n=5 [shA:0:4:id505 ; shA:0:3:id504 ; shA:0:2:id503 ; shA:0:1:id502 ; shA:0:0:id501]
+PICKREP|P5|1|4 pickObject again|shA:0:4:id505|equalsStep1=true
+PICKREP|P5|1|5 pickObject second pixel|shA:0:5:id599
+PICKREP|P5|1|6 picture|before=800x600:ddd14c4ac7ba9184e4540ff4894ae59957d3ce91d5991d05e1ee85c96f962c09|after=800x600:ddd14c4ac7ba9184e4540ff4894ae59957d3ce91d5991d05e1ee85c96f962c09|same=true
+PICKREP|P5|1|7 console|n=0
+PICKREP|P5|2|1 pickObject|shA:0:4:id505
+PICKREP|P5|2|2 pickMultipleObjects depth=10|n=5 [shA:0:4:id505 ; shA:0:3:id504 ; shA:0:2:id503 ; shA:0:1:id502 ; shA:0:0:id501]
+PICKREP|P5|2|3 pickMultipleObjects again|n=5 [shA:0:4:id505 ; shA:0:3:id504 ; shA:0:2:id503 ; shA:0:1:id502 ; shA:0:0:id501]
+PICKREP|P5|2|4 pickObject again|shA:0:4:id505|equalsStep1=true
+PICKREP|P5|2|5 pickObject second pixel|shA:0:5:id599
+PICKREP|P5|2|6 picture|before=800x600:ddd14c4ac7ba9184e4540ff4894ae59957d3ce91d5991d05e1ee85c96f962c09|after=800x600:ddd14c4ac7ba9184e4540ff4894ae59957d3ce91d5991d05e1ee85c96f962c09|same=true
+PICKREP|P5|2|7 console|n=0
+PICKREP|P5|END|
+PICKREP|P20d10|0|setup|pixelFirst=400,300|pixelSecond=600,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=none|deckPickingRadiusProp=unset|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0
+PICKREP|P20d10|1|1 pickObject|shA:0:19:id2020
+PICKREP|P20d10|1|2 pickMultipleObjects depth=10|n=10 [shA:0:19:id2020 ; shA:0:18:id2019 ; shA:0:17:id2018 ; shA:0:16:id2017 ; shA:0:15:id2016 ; shA:0:14:id2015 ; shA:0:13:id2014 ; shA:0:12:id2013 ; shA:0:11:id2012 ; shA:0:10:id2011]
+PICKREP|P20d10|1|3 pickMultipleObjects again|n=10 [shA:0:19:id2020 ; shA:0:18:id2019 ; shA:0:17:id2018 ; shA:0:16:id2017 ; shA:0:15:id2016 ; shA:0:14:id2015 ; shA:0:13:id2014 ; shA:0:12:id2013 ; shA:0:11:id2012 ; shA:0:10:id2011]
+PICKREP|P20d10|1|4 pickObject again|shA:0:19:id2020|equalsStep1=true
+PICKREP|P20d10|1|5 pickObject second pixel|shA:0:20:id2099
+PICKREP|P20d10|1|6 picture|before=800x600:a3e42d68f2d0afd0876098e299b4ad9cf0d8725b93451b2e0788f3bcc26910bf|after=800x600:a3e42d68f2d0afd0876098e299b4ad9cf0d8725b93451b2e0788f3bcc26910bf|same=true
+PICKREP|P20d10|1|7 console|n=0
+PICKREP|P20d10|2|1 pickObject|shA:0:19:id2020
+PICKREP|P20d10|2|2 pickMultipleObjects depth=10|n=10 [shA:0:19:id2020 ; shA:0:18:id2019 ; shA:0:17:id2018 ; shA:0:16:id2017 ; shA:0:15:id2016 ; shA:0:14:id2015 ; shA:0:13:id2014 ; shA:0:12:id2013 ; shA:0:11:id2012 ; shA:0:10:id2011]
+PICKREP|P20d10|2|3 pickMultipleObjects again|n=10 [shA:0:19:id2020 ; shA:0:18:id2019 ; shA:0:17:id2018 ; shA:0:16:id2017 ; shA:0:15:id2016 ; shA:0:14:id2015 ; shA:0:13:id2014 ; shA:0:12:id2013 ; shA:0:11:id2012 ; shA:0:10:id2011]
+PICKREP|P20d10|2|4 pickObject again|shA:0:19:id2020|equalsStep1=true
+PICKREP|P20d10|2|5 pickObject second pixel|shA:0:20:id2099
+PICKREP|P20d10|2|6 picture|before=800x600:a3e42d68f2d0afd0876098e299b4ad9cf0d8725b93451b2e0788f3bcc26910bf|after=800x600:a3e42d68f2d0afd0876098e299b4ad9cf0d8725b93451b2e0788f3bcc26910bf|same=true
+PICKREP|P20d10|2|7 console|n=0
+PICKREP|P20d10|END|
+PICKREP|P20d30|0|setup|pixelFirst=400,300|pixelSecond=600,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=30|radius=none|deckPickingRadiusProp=unset|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0
+PICKREP|P20d30|1|1 pickObject|shA:0:19:id2020
+PICKREP|P20d30|1|2 pickMultipleObjects depth=30|n=20 [shA:0:19:id2020 ; shA:0:18:id2019 ; shA:0:17:id2018 ; shA:0:16:id2017 ; shA:0:15:id2016 ; shA:0:14:id2015 ; shA:0:13:id2014 ; shA:0:12:id2013 ; shA:0:11:id2012 ; shA:0:10:id2011 ; shA:0:9:id2010 ; shA:0:8:id2009 ; shA:0:7:id2008 ; shA:0:6:id2007 ; shA:0:5:id2006 ; shA:0:4:id2005 ; shA:0:3:id2004 ; shA:0:2:id2003 ; shA:0:1:id2002 ; shA:0:0:id2001]
+PICKREP|P20d30|1|3 pickMultipleObjects again|n=20 [shA:0:19:id2020 ; shA:0:18:id2019 ; shA:0:17:id2018 ; shA:0:16:id2017 ; shA:0:15:id2016 ; shA:0:14:id2015 ; shA:0:13:id2014 ; shA:0:12:id2013 ; shA:0:11:id2012 ; shA:0:10:id2011 ; shA:0:9:id2010 ; shA:0:8:id2009 ; shA:0:7:id2008 ; shA:0:6:id2007 ; shA:0:5:id2006 ; shA:0:4:id2005 ; shA:0:3:id2004 ; shA:0:2:id2003 ; shA:0:1:id2002 ; shA:0:0:id2001]
+PICKREP|P20d30|1|4 pickObject again|shA:0:19:id2020|equalsStep1=true
+PICKREP|P20d30|1|5 pickObject second pixel|shA:0:20:id2099
+PICKREP|P20d30|1|6 picture|before=800x600:a3e42d68f2d0afd0876098e299b4ad9cf0d8725b93451b2e0788f3bcc26910bf|after=800x600:a3e42d68f2d0afd0876098e299b4ad9cf0d8725b93451b2e0788f3bcc26910bf|same=true
+PICKREP|P20d30|1|7 console|n=0
+PICKREP|P20d30|2|1 pickObject|shA:0:19:id2020
+PICKREP|P20d30|2|2 pickMultipleObjects depth=30|n=20 [shA:0:19:id2020 ; shA:0:18:id2019 ; shA:0:17:id2018 ; shA:0:16:id2017 ; shA:0:15:id2016 ; shA:0:14:id2015 ; shA:0:13:id2014 ; shA:0:12:id2013 ; shA:0:11:id2012 ; shA:0:10:id2011 ; shA:0:9:id2010 ; shA:0:8:id2009 ; shA:0:7:id2008 ; shA:0:6:id2007 ; shA:0:5:id2006 ; shA:0:4:id2005 ; shA:0:3:id2004 ; shA:0:2:id2003 ; shA:0:1:id2002 ; shA:0:0:id2001]
+PICKREP|P20d30|2|3 pickMultipleObjects again|n=20 [shA:0:19:id2020 ; shA:0:18:id2019 ; shA:0:17:id2018 ; shA:0:16:id2017 ; shA:0:15:id2016 ; shA:0:14:id2015 ; shA:0:13:id2014 ; shA:0:12:id2013 ; shA:0:11:id2012 ; shA:0:10:id2011 ; shA:0:9:id2010 ; shA:0:8:id2009 ; shA:0:7:id2008 ; shA:0:6:id2007 ; shA:0:5:id2006 ; shA:0:4:id2005 ; shA:0:3:id2004 ; shA:0:2:id2003 ; shA:0:1:id2002 ; shA:0:0:id2001]
+PICKREP|P20d30|2|4 pickObject again|shA:0:19:id2020|equalsStep1=true
+PICKREP|P20d30|2|5 pickObject second pixel|shA:0:20:id2099
+PICKREP|P20d30|2|6 picture|before=800x600:a3e42d68f2d0afd0876098e299b4ad9cf0d8725b93451b2e0788f3bcc26910bf|after=800x600:a3e42d68f2d0afd0876098e299b4ad9cf0d8725b93451b2e0788f3bcc26910bf|same=true
+PICKREP|P20d30|2|7 console|n=0
+PICKREP|P20d30|END|
+PICKREP|PA|0|setup|pixelFirst=400,300|pixelSecond=null|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=none|deckPickingRadiusProp=unset|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0
+PICKREP|PA|1|1 pickObject|shA:0:2:id703
+PICKREP|PA|1|2 pickMultipleObjects depth=10|n=3 [shA:0:2:id703 ; shA:0:1:id702 ; shA:0:0:id701]
+PICKREP|PA|1|3 pickMultipleObjects again|n=3 [shA:0:2:id703 ; shA:0:1:id702 ; shA:0:0:id701]
+PICKREP|PA|1|4 pickObject again|shA:0:2:id703|equalsStep1=true
+PICKREP|PA|1|5 pickObject second pixel|none
+PICKREP|PA|1|6 picture|before=800x600:4ee31948a657096c5d25bdd8a6976de77a462d69547ee652ef199869219b1d31|after=800x600:4ee31948a657096c5d25bdd8a6976de77a462d69547ee652ef199869219b1d31|same=true
+PICKREP|PA|1|7 console|n=0
+PICKREP|PA|2|1 pickObject|shA:0:2:id703
+PICKREP|PA|2|2 pickMultipleObjects depth=10|n=3 [shA:0:2:id703 ; shA:0:1:id702 ; shA:0:0:id701]
+PICKREP|PA|2|3 pickMultipleObjects again|n=3 [shA:0:2:id703 ; shA:0:1:id702 ; shA:0:0:id701]
+PICKREP|PA|2|4 pickObject again|shA:0:2:id703|equalsStep1=true
+PICKREP|PA|2|5 pickObject second pixel|none
+PICKREP|PA|2|6 picture|before=800x600:4ee31948a657096c5d25bdd8a6976de77a462d69547ee652ef199869219b1d31|after=800x600:4ee31948a657096c5d25bdd8a6976de77a462d69547ee652ef199869219b1d31|same=true
+PICKREP|PA|2|7 console|n=0
+PICKREP|PA|END|
+PICKREP|L2|0|setup|pixelFirst=400,300|pixelSecond=500,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=4|deckPickingRadiusProp=4|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0
+PICKREP|L2|1|1 pickObject|shA:0:1:id302
+PICKREP|L2|1|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id302 ; shA:0:0:id301]
+PICKREP|L2|1|3 pickMultipleObjects again|n=2 [shA:0:1:id302 ; shA:0:0:id301]
+PICKREP|L2|1|4 pickObject again|shA:0:1:id302|equalsStep1=true
+PICKREP|L2|1|5 pickObject second pixel|shA:0:0:id301
+PICKREP|L2|1|6 picture|before=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|after=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|same=true
+PICKREP|L2|1|7 console|n=0
+PICKREP|L2|2|1 pickObject|shA:0:1:id302
+PICKREP|L2|2|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id302 ; shA:0:0:id301]
+PICKREP|L2|2|3 pickMultipleObjects again|n=2 [shA:0:1:id302 ; shA:0:0:id301]
+PICKREP|L2|2|4 pickObject again|shA:0:1:id302|equalsStep1=true
+PICKREP|L2|2|5 pickObject second pixel|shA:0:0:id301
+PICKREP|L2|2|6 picture|before=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|after=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|same=true
+PICKREP|L2|2|7 console|n=0
+PICKREP|L2|END|
+PICKREP|L2r0|0|setup|pixelFirst=400,300|pixelSecond=500,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=0|deckPickingRadiusProp=4|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0
+PICKREP|L2r0|1|1 pickObject|shA:0:1:id302
+PICKREP|L2r0|1|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id302 ; shA:0:0:id301]
+PICKREP|L2r0|1|3 pickMultipleObjects again|n=2 [shA:0:1:id302 ; shA:0:0:id301]
+PICKREP|L2r0|1|4 pickObject again|shA:0:1:id302|equalsStep1=true
+PICKREP|L2r0|1|5 pickObject second pixel|shA:0:0:id301
+PICKREP|L2r0|1|6 picture|before=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|after=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|same=true
+PICKREP|L2r0|1|7 console|n=0
+PICKREP|L2r0|2|1 pickObject|shA:0:1:id302
+PICKREP|L2r0|2|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id302 ; shA:0:0:id301]
+PICKREP|L2r0|2|3 pickMultipleObjects again|n=2 [shA:0:1:id302 ; shA:0:0:id301]
+PICKREP|L2r0|2|4 pickObject again|shA:0:1:id302|equalsStep1=true
+PICKREP|L2r0|2|5 pickObject second pixel|shA:0:0:id301
+PICKREP|L2r0|2|6 picture|before=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|after=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|same=true
+PICKREP|L2r0|2|7 console|n=0
+PICKREP|L2r0|END|
+PICKREP|L2b|0|setup|pixelFirst=400,300|pixelSecond=500,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=4|deckPickingRadiusProp=4|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0,shB:0
+PICKREP|L2b|1|1 pickObject|shB:0:0:id312
+PICKREP|L2b|1|2 pickMultipleObjects depth=10|n=2 [shB:0:0:id312 ; shA:0:0:id311]
+PICKREP|L2b|1|3 pickMultipleObjects again|n=2 [shB:0:0:id312 ; shA:0:0:id311]
+PICKREP|L2b|1|4 pickObject again|shB:0:0:id312|equalsStep1=true
+PICKREP|L2b|1|5 pickObject second pixel|shA:0:0:id311
+PICKREP|L2b|1|6 picture|before=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|after=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|same=true
+PICKREP|L2b|1|7 console|n=0
+PICKREP|L2b|2|1 pickObject|shB:0:0:id312
+PICKREP|L2b|2|2 pickMultipleObjects depth=10|n=2 [shB:0:0:id312 ; shA:0:0:id311]
+PICKREP|L2b|2|3 pickMultipleObjects again|n=2 [shB:0:0:id312 ; shA:0:0:id311]
+PICKREP|L2b|2|4 pickObject again|shB:0:0:id312|equalsStep1=true
+PICKREP|L2b|2|5 pickObject second pixel|shA:0:0:id311
+PICKREP|L2b|2|6 picture|before=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|after=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|same=true
+PICKREP|L2b|2|7 console|n=0
+PICKREP|L2b|END|
+PICKREP|L2br0|0|setup|pixelFirst=400,300|pixelSecond=500,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=0|deckPickingRadiusProp=4|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0,shB:0
+PICKREP|L2br0|1|1 pickObject|shB:0:0:id312
+PICKREP|L2br0|1|2 pickMultipleObjects depth=10|n=2 [shB:0:0:id312 ; shA:0:0:id311]
+PICKREP|L2br0|1|3 pickMultipleObjects again|n=2 [shB:0:0:id312 ; shA:0:0:id311]
+PICKREP|L2br0|1|4 pickObject again|shB:0:0:id312|equalsStep1=true
+PICKREP|L2br0|1|5 pickObject second pixel|shA:0:0:id311
+PICKREP|L2br0|1|6 picture|before=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|after=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|same=true
+PICKREP|L2br0|1|7 console|n=0
+PICKREP|L2br0|2|1 pickObject|shB:0:0:id312
+PICKREP|L2br0|2|2 pickMultipleObjects depth=10|n=2 [shB:0:0:id312 ; shA:0:0:id311]
+PICKREP|L2br0|2|3 pickMultipleObjects again|n=2 [shB:0:0:id312 ; shA:0:0:id311]
+PICKREP|L2br0|2|4 pickObject again|shB:0:0:id312|equalsStep1=true
+PICKREP|L2br0|2|5 pickObject second pixel|shA:0:0:id311
+PICKREP|L2br0|2|6 picture|before=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|after=800x600:ffc999d2886c2d368a74f9bc82ed10c8efbbe352a1e1d2a345bec3578b49314b|same=true
+PICKREP|L2br0|2|7 console|n=0
+PICKREP|L2br0|END|
+PICKREP|G2|0|setup|pixelFirst=400,300|pixelSecond=368,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=none|deckPickingRadiusProp=unset|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0
+PICKREP|G2|1|1 pickObject|shA:0:1:id402
+PICKREP|G2|1|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id402 ; shA:0:0:id401]
+PICKREP|G2|1|3 pickMultipleObjects again|n=2 [shA:0:1:id402 ; shA:0:0:id401]
+PICKREP|G2|1|4 pickObject again|shA:0:1:id402|equalsStep1=true
+PICKREP|G2|1|5 pickObject second pixel|shA:0:0:id401
+PICKREP|G2|1|6 picture|before=800x600:e96cb65ee60c1fcfd7b544b4f0b6abb53f766aa5f046d9905615ce9c13a81def|after=800x600:e96cb65ee60c1fcfd7b544b4f0b6abb53f766aa5f046d9905615ce9c13a81def|same=true
+PICKREP|G2|1|7 console|n=0
+PICKREP|G2|2|1 pickObject|shA:0:1:id402
+PICKREP|G2|2|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id402 ; shA:0:0:id401]
+PICKREP|G2|2|3 pickMultipleObjects again|n=2 [shA:0:1:id402 ; shA:0:0:id401]
+PICKREP|G2|2|4 pickObject again|shA:0:1:id402|equalsStep1=true
+PICKREP|G2|2|5 pickObject second pixel|shA:0:0:id401
+PICKREP|G2|2|6 picture|before=800x600:e96cb65ee60c1fcfd7b544b4f0b6abb53f766aa5f046d9905615ce9c13a81def|after=800x600:e96cb65ee60c1fcfd7b544b4f0b6abb53f766aa5f046d9905615ce9c13a81def|same=true
+PICKREP|G2|2|7 console|n=0
+PICKREP|G2|END|
+PICKREP|G2b|0|setup|pixelFirst=400,300|pixelSecond=368,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=none|deckPickingRadiusProp=unset|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0,shB:0
+PICKREP|G2b|1|1 pickObject|shB:0:0:id412
+PICKREP|G2b|1|2 pickMultipleObjects depth=10|n=2 [shB:0:0:id412 ; shA:0:0:id411]
+PICKREP|G2b|1|3 pickMultipleObjects again|n=2 [shB:0:0:id412 ; shA:0:0:id411]
+PICKREP|G2b|1|4 pickObject again|shB:0:0:id412|equalsStep1=true
+PICKREP|G2b|1|5 pickObject second pixel|shA:0:0:id411
+PICKREP|G2b|1|6 picture|before=800x600:e96cb65ee60c1fcfd7b544b4f0b6abb53f766aa5f046d9905615ce9c13a81def|after=800x600:e96cb65ee60c1fcfd7b544b4f0b6abb53f766aa5f046d9905615ce9c13a81def|same=true
+PICKREP|G2b|1|7 console|n=0
+PICKREP|G2b|2|1 pickObject|shB:0:0:id412
+PICKREP|G2b|2|2 pickMultipleObjects depth=10|n=2 [shB:0:0:id412 ; shA:0:0:id411]
+PICKREP|G2b|2|3 pickMultipleObjects again|n=2 [shB:0:0:id412 ; shA:0:0:id411]
+PICKREP|G2b|2|4 pickObject again|shB:0:0:id412|equalsStep1=true
+PICKREP|G2b|2|5 pickObject second pixel|shA:0:0:id411
+PICKREP|G2b|2|6 picture|before=800x600:e96cb65ee60c1fcfd7b544b4f0b6abb53f766aa5f046d9905615ce9c13a81def|after=800x600:e96cb65ee60c1fcfd7b544b4f0b6abb53f766aa5f046d9905615ce9c13a81def|same=true
+PICKREP|G2b|2|7 console|n=0
+PICKREP|G2b|END|
+PICKREP|G2o|0|setup|pixelFirst=400,300|pixelSecond=368,300|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=none|deckPickingRadiusProp=unset|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0,shA:0-outline(not pickable)
+PICKREP|G2o|1|1 pickObject|shA:0:1:id422
+PICKREP|G2o|1|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id422 ; shA:0:0:id421]
+PICKREP|G2o|1|3 pickMultipleObjects again|n=2 [shA:0:1:id422 ; shA:0:0:id421]
+PICKREP|G2o|1|4 pickObject again|shA:0:1:id422|equalsStep1=true
+PICKREP|G2o|1|5 pickObject second pixel|shA:0:0:id421
+PICKREP|G2o|1|6 picture|before=800x600:51e5dc14b6b64ee62f9d9f77c57d5d8b97a67ca40e3e4986601721044c46244e|after=800x600:51e5dc14b6b64ee62f9d9f77c57d5d8b97a67ca40e3e4986601721044c46244e|same=true
+PICKREP|G2o|1|7 console|n=0
+PICKREP|G2o|2|1 pickObject|shA:0:1:id422
+PICKREP|G2o|2|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id422 ; shA:0:0:id421]
+PICKREP|G2o|2|3 pickMultipleObjects again|n=2 [shA:0:1:id422 ; shA:0:0:id421]
+PICKREP|G2o|2|4 pickObject again|shA:0:1:id422|equalsStep1=true
+PICKREP|G2o|2|5 pickObject second pixel|shA:0:0:id421
+PICKREP|G2o|2|6 picture|before=800x600:51e5dc14b6b64ee62f9d9f77c57d5d8b97a67ca40e3e4986601721044c46244e|after=800x600:51e5dc14b6b64ee62f9d9f77c57d5d8b97a67ca40e3e4986601721044c46244e|same=true
+PICKREP|G2o|2|7 console|n=0
+PICKREP|G2o|END|
+PICKREP|GM|0|setup|pixelFirst=400,300|pixelSecond=400,420|canvasCss=800,600|canvasBuffer=800,600|dpr=1|depth=10|radius=none|deckPickingRadiusProp=unset|visibility=visible|viewportSize=800,600|glDrawingBuffer=800,600|pickingFbo=null|windowInner=1280,800|sizeWaitFrames=1|layers=shA:0
+PICKREP|GM|1|1 pickObject|shA:0:1:id5001
+PICKREP|GM|1|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id5001 ; shA:0:0:id5001]
+PICKREP|GM|1|3 pickMultipleObjects again|n=2 [shA:0:1:id5001 ; shA:0:0:id5001]
+PICKREP|GM|1|4 pickObject again|shA:0:1:id5001|equalsStep1=true
+PICKREP|GM|1|5 pickObject second pixel|shA:0:2:id5002
+PICKREP|GM|1|6 picture|before=800x600:b79a3c22ca48b5839469dd0cb2490f44cad3e2ec26f4f9d0dabe7865e24935fc|after=800x600:b79a3c22ca48b5839469dd0cb2490f44cad3e2ec26f4f9d0dabe7865e24935fc|same=true
+PICKREP|GM|1|7 console|n=0
+PICKREP|GM|2|1 pickObject|shA:0:1:id5001
+PICKREP|GM|2|2 pickMultipleObjects depth=10|n=2 [shA:0:1:id5001 ; shA:0:0:id5001]
+PICKREP|GM|2|3 pickMultipleObjects again|n=2 [shA:0:1:id5001 ; shA:0:0:id5001]
+PICKREP|GM|2|4 pickObject again|shA:0:1:id5001|equalsStep1=true
+PICKREP|GM|2|5 pickObject second pixel|shA:0:2:id5002
+PICKREP|GM|2|6 picture|before=800x600:b79a3c22ca48b5839469dd0cb2490f44cad3e2ec26f4f9d0dabe7865e24935fc|after=800x600:b79a3c22ca48b5839469dd0cb2490f44cad3e2ec26f4f9d0dabe7865e24935fc|same=true
+PICKREP|GM|2|7 console|n=0
+PICKREP|GM|END|
+# The first run (t-02-run.log), the cases whose names begin L2 only: the drawing buffer was smaller than the canvas.
+PICKREP|L2|0|setup|pixelFirst=400,300|pixelSecond=500,300|canvasCss=800,600|canvasBuffer=300,150|dpr=1|depth=10|radius=4|deckPickingRadiusProp=4|layers=shA:0
+PICKREP|L2|1|1 pickObject|shA:0:0:id301
+PICKREP|L2|1|2 pickMultipleObjects depth=10|n=1 [shA:0:0:id301]
+PICKREP|L2|1|3 pickMultipleObjects again|n=1 [shA:0:0:id301]
+PICKREP|L2|1|4 pickObject again|shA:0:0:id301|equalsStep1=true
+PICKREP|L2|1|5 pickObject second pixel|shA:0:0:id301
+PICKREP|L2|1|6 picture|before=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|after=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|same=true
+PICKREP|L2|1|7 console|n=0
+PICKREP|L2|2|1 pickObject|shA:0:0:id301
+PICKREP|L2|2|2 pickMultipleObjects depth=10|n=1 [shA:0:0:id301]
+PICKREP|L2|2|3 pickMultipleObjects again|n=1 [shA:0:0:id301]
+PICKREP|L2|2|4 pickObject again|shA:0:0:id301|equalsStep1=true
+PICKREP|L2|2|5 pickObject second pixel|shA:0:0:id301
+PICKREP|L2|2|6 picture|before=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|after=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|same=true
+PICKREP|L2|2|7 console|n=0
+PICKREP|L2|END|
+PICKREP|L2r0|0|setup|pixelFirst=400,300|pixelSecond=500,300|canvasCss=800,600|canvasBuffer=300,150|dpr=1|depth=10|radius=0|deckPickingRadiusProp=4|layers=shA:0
+PICKREP|L2r0|1|1 pickObject|shA:0:0:id301
+PICKREP|L2r0|1|2 pickMultipleObjects depth=10|n=1 [shA:0:0:id301]
+PICKREP|L2r0|1|3 pickMultipleObjects again|n=1 [shA:0:0:id301]
+PICKREP|L2r0|1|4 pickObject again|shA:0:0:id301|equalsStep1=true
+PICKREP|L2r0|1|5 pickObject second pixel|shA:0:0:id301
+PICKREP|L2r0|1|6 picture|before=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|after=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|same=true
+PICKREP|L2r0|1|7 console|n=0
+PICKREP|L2r0|2|1 pickObject|shA:0:0:id301
+PICKREP|L2r0|2|2 pickMultipleObjects depth=10|n=1 [shA:0:0:id301]
+PICKREP|L2r0|2|3 pickMultipleObjects again|n=1 [shA:0:0:id301]
+PICKREP|L2r0|2|4 pickObject again|shA:0:0:id301|equalsStep1=true
+PICKREP|L2r0|2|5 pickObject second pixel|shA:0:0:id301
+PICKREP|L2r0|2|6 picture|before=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|after=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|same=true
+PICKREP|L2r0|2|7 console|n=0
+PICKREP|L2r0|END|
+PICKREP|L2b|0|setup|pixelFirst=400,300|pixelSecond=500,300|canvasCss=800,600|canvasBuffer=300,150|dpr=1|depth=10|radius=4|deckPickingRadiusProp=4|layers=shA:0,shB:0
+PICKREP|L2b|1|1 pickObject|shA:0:0:id311
+PICKREP|L2b|1|2 pickMultipleObjects depth=10|n=1 [shA:0:0:id311]
+PICKREP|L2b|1|3 pickMultipleObjects again|n=1 [shA:0:0:id311]
+PICKREP|L2b|1|4 pickObject again|shA:0:0:id311|equalsStep1=true
+PICKREP|L2b|1|5 pickObject second pixel|shA:0:0:id311
+PICKREP|L2b|1|6 picture|before=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|after=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|same=true
+PICKREP|L2b|1|7 console|n=0
+PICKREP|L2b|2|1 pickObject|shA:0:0:id311
+PICKREP|L2b|2|2 pickMultipleObjects depth=10|n=1 [shA:0:0:id311]
+PICKREP|L2b|2|3 pickMultipleObjects again|n=1 [shA:0:0:id311]
+PICKREP|L2b|2|4 pickObject again|shA:0:0:id311|equalsStep1=true
+PICKREP|L2b|2|5 pickObject second pixel|shA:0:0:id311
+PICKREP|L2b|2|6 picture|before=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|after=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|same=true
+PICKREP|L2b|2|7 console|n=0
+PICKREP|L2b|END|
+PICKREP|L2br0|0|setup|pixelFirst=400,300|pixelSecond=500,300|canvasCss=800,600|canvasBuffer=300,150|dpr=1|depth=10|radius=0|deckPickingRadiusProp=4|layers=shA:0,shB:0
+PICKREP|L2br0|1|1 pickObject|shA:0:0:id311
+PICKREP|L2br0|1|2 pickMultipleObjects depth=10|n=1 [shA:0:0:id311]
+PICKREP|L2br0|1|3 pickMultipleObjects again|n=1 [shA:0:0:id311]
+PICKREP|L2br0|1|4 pickObject again|shA:0:0:id311|equalsStep1=true
+PICKREP|L2br0|1|5 pickObject second pixel|shA:0:0:id311
+PICKREP|L2br0|1|6 picture|before=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|after=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|same=true
+PICKREP|L2br0|1|7 console|n=0
+PICKREP|L2br0|2|1 pickObject|shA:0:0:id311
+PICKREP|L2br0|2|2 pickMultipleObjects depth=10|n=1 [shA:0:0:id311]
+PICKREP|L2br0|2|3 pickMultipleObjects again|n=1 [shA:0:0:id311]
+PICKREP|L2br0|2|4 pickObject again|shA:0:0:id311|equalsStep1=true
+PICKREP|L2br0|2|5 pickObject second pixel|shA:0:0:id311
+PICKREP|L2br0|2|6 picture|before=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|after=300x150:8767ea105a29d9e9c7e0865e0740233d1e9a0b7fab18d6ea10b359bbb039fa82|same=true
+PICKREP|L2br0|2|7 console|n=0
+PICKREP|L2br0|END|
