@@ -281,3 +281,9 @@ Four: two on this form, two on the build.
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-22 (written before any outcome of this piece was seen)
+
+- **What it corrects.** §0.1 names the note for ADR-028 by the size and hash of ADV-2026-12-22-31 item 4. The advisor withdrew that fence by ADV-2026-12-22-33 item 2 (`state/directives/2026-12-22-advisor-ruling-adv-2026-12-22-33-lead-a-after-its-architect-gate-the-failed-load-sentence-the-cancel-and-the-note-again.md`) and gave the note again, with one sentence replaced: the last of "What is left", on the sentence for a part of the view that failed to load, which another piece now clears.
+- **What holds now.** The note this piece appends is the fence of ADV-2026-12-22-33 item 2: 3414 bytes, sha256 09e171f8db7d1982cffa282d940c18db0f244faa476bbfdd961afce49b3b8d31. Everything else ADV-2026-12-22-31 item 4 says of the note stands: its place, its commit in this piece's own pull request, and the check of each clause by both build gates.
+- **What does not change.** No claim, no line of §2, no test, no mutation and no budget.
