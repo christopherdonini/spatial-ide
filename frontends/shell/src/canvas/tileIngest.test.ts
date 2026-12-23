@@ -808,6 +808,8 @@ describe("ingestTileBatch: where the cut rows lie (row 34, choice 1)", () => {
   const VIEW = box(-0.3, -0.1, 1.3, 1.1);
   const CAP = 7; // one row of 4 vertices fits; a second does not
 
+  // RECORDED MUTATION (M3, row 34 choice 1's form, section 4.5): the ingest judges the whole batch's extent, not the cut rows' own.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M3): the one cut row lies outside the view: expected false to be true // Object.is equality Reverted after observing.
   it("row 34, U1: a trim whose cut rows all lie outside the view says so", () => {
     const result = ingestTileBatch(
       baseParams({
@@ -822,6 +824,8 @@ describe("ingestTileBatch: where the cut rows lie (row 34, choice 1)", () => {
     expect(result.cutOnlyOutsideView, "the one cut row lies outside the view").toBe(true);
   });
 
+  // RECORDED MUTATION (M2, row 34 choice 1's form, section 4.5): the ingest answers `cutOnlyOutsideView` true whenever a trim cut a row.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M2): the last cut row lies in the view: expected true to be false // Object.is equality Reverted after observing.
   it("row 34, U2: a trim that cuts one row in the view does not say so", () => {
     const result = ingestTileBatch(
       baseParams({
@@ -836,6 +840,8 @@ describe("ingestTileBatch: where the cut rows lie (row 34, choice 1)", () => {
     expect(result.cutOnlyOutsideView, "the last cut row lies in the view").toBe(false);
   });
 
+  // RECORDED MUTATION (M5, row 34 choice 1's form, section 4.5): an unknown view (a `viewBox` that answers null) counts as outside.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M5): a view that answers null: expected true to be false // Object.is equality Reverted after observing.
   it("row 34, U3: with no view known, a trim does not say its cut rows are outside", () => {
     const cutOnly = (viewBox?: () => AuthoritativeBbox | null) =>
       ingestTileBatch(
@@ -854,6 +860,8 @@ describe("ingestTileBatch: where the cut rows lie (row 34, choice 1)", () => {
     expect(left.cutOnlyOutsideView, "a call with no viewBox").toBe(false);
   });
 
+  // RECORDED MUTATION (M4, row 34 choice 1's form, section 4.5): a cut row the map already holds counts as missing from the view.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M4): the new cut row lies outside the view; the held one is on the map: expected false to be true // Object.is equality Reverted after observing.
   it("row 34, U4: a cut row the map already holds does not count as missing from the view", () => {
     const tileSet = new TileResidentSet();
     ingestTileBatch(baseParams({ tileSet, tileKey: "0:0", batch: placed("sh_held", [{ id: 1, box: IN_VIEW }]), maxResidentVertices: CAP }));

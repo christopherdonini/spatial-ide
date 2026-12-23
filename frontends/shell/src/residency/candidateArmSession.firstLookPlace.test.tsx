@@ -293,6 +293,8 @@ async function settledOpen(rig: Rig): Promise<void> {
 }
 
 describe("row 34, choice 1: the first look judges place", () => {
+  // RECORDED MUTATION (M1, row 34 choice 1's form, section 4.5): the session ignores `cutOnlyOutsideView` and raises the flag for any over-budget ingest.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M1): no candidate-over-budget status is sent over the whole run: expected [ { …(5) } ] to deeply equal [] Reverted after observing.
   it("row 34, S1: a first look that cuts rows only outside the view shows no over-budget status", async () => {
     const rig = await openRig([ROW1, ROW2]);
     await openLook(rig);
@@ -302,6 +304,8 @@ describe("row 34, choice 1: the first look judges place", () => {
     expect(rig.mostTiles(), "setup: a plan asks for at most 160 tiles").toBeLessThanOrEqual(MOST_TILES_IN_A_PLAN);
   }, 120000);
 
+  // RECORDED MUTATION (M1, row 34 choice 1's form, section 4.5): the session ignores `cutOnlyOutsideView` and raises the flag for any over-budget ingest.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M1): no candidate-over-budget status is sent over the whole run: expected [ { …(5) } ] to deeply equal [] Reverted after observing.
   it("row 34, S2: a move onto the cut row, within the budget, ends complete with the row there", async () => {
     const rig = await openRig([ROW1, ROW2]);
     await openLook(rig);
@@ -317,6 +321,8 @@ describe("row 34, choice 1: the first look judges place", () => {
     expect(rig.mostTiles(), "setup: a plan asks for at most 160 tiles").toBeLessThanOrEqual(MOST_TILES_IN_A_PLAN);
   }, 120000);
 
+  // RECORDED MUTATION (M8, row 34 choice 1's form, section 4.5): the session never raises the flag at an ingest.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M8): the status at rest is over budget: expected 'candidate-within-budget' to be 'candidate-over-budget' // Object.is equality Reverted after observing.
   it("row 34, S3: a move onto the cut row where the view is over the budget ends on the over-budget sentence", async () => {
     const ROW3: Row = { id: 3n, box: box(11.4, 0, 12.4, 1) };
     const rig = await openRig([ROW1, ROW2, ROW3]);
@@ -333,6 +339,8 @@ describe("row 34, choice 1: the first look judges place", () => {
     expect(rig.mostTiles(), "setup: a plan asks for at most 160 tiles").toBeLessThanOrEqual(MOST_TILES_IN_A_PLAN);
   }, 120000);
 
+  // RECORDED MUTATION (M9, row 34 choice 1's form, section 4.5): `isFillComplete` skips its check of each covering tile.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M9): at rest the sentence is the some-areas-not-loaded one: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("row 34, S4: in a file with no usable covering column, a move onto the cut row ends on the some-areas-not-loaded sentence", async () => {
     const rig = await openRig([ROW1, ROW2], { refuseTiles: true });
     await openLook(rig);
@@ -346,6 +354,8 @@ describe("row 34, choice 1: the first look judges place", () => {
     expect(rig.mostTiles(), "setup: a plan asks for at most 160 tiles").toBeLessThanOrEqual(MOST_TILES_IN_A_PLAN);
   }, 120000);
 
+  // RECORDED MUTATION (M6, row 34 choice 1's form, section 4.5): the canvas passes `viewBox` for every tile key, not the first look only.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M6): an over-budget event came: expected 0 to be greater than 0 / the tile's stream was cancelled: expected [] to include 'sh_t141' Reverted after observing.
   it("row 34, S5: a covering tile that cuts a row outside the view still raises the over-budget status", async () => {
     const ROW3: Row = { id: 3n, box: box(11, 0, 12, 1) };
     const rig = await openRig([ROW1]);
@@ -380,6 +390,8 @@ describe("row 34, choice 1: the first look judges place", () => {
     expect(rig.mostTiles(), "setup: a plan asks for at most 160 tiles").toBeLessThanOrEqual(MOST_TILES_IN_A_PLAN);
   }, 120000);
 
+  // RECORDED MUTATION (M7, row 34 choice 1's form, section 4.5): the canvas answers the shown box while the auto-fit is still to come.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M7): the last event after that batch is over budget: expected undefined to be 'candidate-over-budget' // Object.is equality Reverted after observing.
   it("row 34, S6: after an Apply, a first batch cut before the auto-fit raises the over-budget status", async () => {
     const rig = await openRig([ROW1, ROW2]);
     await settledOpen(rig);
@@ -410,6 +422,8 @@ describe("row 34, choice 1: the first look judges place", () => {
     return from;
   }
 
+  // RECORDED MUTATION (M1, row 34 choice 1's form, section 4.5): the session ignores `cutOnlyOutsideView` and raises the flag for any over-budget ingest.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M1): the last sentence is the complete one: expected 'Showing 1 features — parts of this vi…' to match /^Showing all features in view\. \d+ f…/ / no candidate-over-budget status is sent from the reissue on: expected [ { …(5) }, { …(5) } ] to deeply equal [] Reverted after observing.
   it("row 34, S7: a refill whose look cuts rows outside the view after a pan ends on the tiles' own answer", async () => {
     const rig = await openRig([ROW1, ROW2]);
     const from = await refillCutOutsideTheView(rig, COMPLETED);
@@ -417,6 +431,8 @@ describe("row 34, choice 1: the first look judges place", () => {
     expect.soft(rig.overBudgetFrom(from), "no candidate-over-budget status is sent from the reissue on").toEqual([]);
   }, 120000);
 
+  // RECORDED MUTATION (M1, row 34 choice 1's form, section 4.5): the session ignores `cutOnlyOutsideView` and raises the flag for any over-budget ingest.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M1): the last sentence is the failure one: expected 'Showing 1 features — parts of this vi…' to be 'Filling has finished for this view, b…' // Object.is equality / no candidate-over-budget status is sent from the reissue on: expected [ { …(5) }, { …(5) } ] to deeply equal [] Reverted after observing.
   it("row 34, S8: a refill whose look cuts rows outside the view and then fails ends on the failure sentence", async () => {
     const rig = await openRig([ROW1, ROW2]);
     const from = await refillCutOutsideTheView(rig, PRODUCER_FAILED);
@@ -424,6 +440,8 @@ describe("row 34, choice 1: the first look judges place", () => {
     expect.soft(rig.overBudgetFrom(from), "no candidate-over-budget status is sent from the reissue on").toEqual([]);
   }, 120000);
 
+  // RECORDED MUTATION (M10, row 34 choice 1's form, section 4.5): the canvas ignores that the auto-fit replaced a reported view.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M10): the last event after that batch is over budget: expected undefined to be 'candidate-over-budget' // Object.is equality Reverted after observing.
   it("row 34, S9: after an Apply, a fit that replaced the user's own move raises the over-budget status for a later cut", async () => {
     const rig = await openRig([ROW1, ROW2]);
     await settledOpen(rig);
@@ -441,6 +459,8 @@ describe("row 34, choice 1: the first look judges place", () => {
     expect(rig.mostTiles(), "setup: a plan asks for at most 160 tiles").toBeLessThanOrEqual(MOST_TILES_IN_A_PLAN);
   }, 120000);
 
+  // RECORDED MUTATION (M2, row 34 choice 1's form, section 4.5): the ingest answers `cutOnlyOutsideView` true whenever a trim cut a row.
+  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M2): the last event after that batch is over budget: expected undefined to be 'candidate-over-budget' // Object.is equality Reverted after observing.
   it("row 34, S10: a first look that cuts a row in the shown view raises the over-budget status", async () => {
     const ROW3: Row = { id: 3n, box: box(0.2, 0.2, 0.8, 0.8) };
     const rig = await openRig([ROW1, ROW3]);
