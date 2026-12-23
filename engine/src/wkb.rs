@@ -7,8 +7,9 @@
 //! `GeometryEncoding`, fixed at open from the file's declared `geometry_types`): [`PolygonBuilder`]
 //! reads WKB type 3 only, `MultiPolygonBuilder` reads types 3 and 6, `PointBuilder` reads type 1
 //! only, `LineStringBuilder` reads type 2 only, and `MultiLineStringBuilder` reads types 2 and 5.
-//! A row of any other type is refused by name and stops the stream at that row; nothing is
-//! skipped.
+//! A row of any other type is refused by name, and a refused row appends nothing to a builder. What
+//! follows a refusal is the caller's: the live streams stop at that row, and the unplaced-rows
+//! statement counts it and goes on.
 //!
 //! Real GeoParquet in the wild stores geometry as WKB (the 1.0 encoding, and still the default in
 //! 1.1), so this is the shape the engine actually meets. The decode is deliberately strict: every
@@ -76,8 +77,25 @@ impl PolygonBuilder {
         self.coords.len() / 2
     }
 
-    /// Decode one WKB polygon and append it.
+    /// Decode one WKB polygon and append it. **A refused row appends nothing**: the three buffers
+    /// are cut back to their lengths at entry before the error is returned, so a caller that goes
+    /// on after a refusal (the unplaced-rows statement counts it and goes on) holds no partial row.
     pub fn push_wkb(&mut self, bytes: &[u8]) -> Result<()> {
+        let (coords, rings, geoms) = (
+            self.coords.len(),
+            self.ring_offsets.len(),
+            self.geom_offsets.len(),
+        );
+        let result = self.append_wkb(bytes);
+        if result.is_err() {
+            self.coords.truncate(coords);
+            self.ring_offsets.truncate(rings);
+            self.geom_offsets.truncate(geoms);
+        }
+        result
+    }
+
+    fn append_wkb(&mut self, bytes: &[u8]) -> Result<()> {
         let mut r = Reader::new(bytes)?;
 
         let raw_type = r.u32()?;
@@ -183,8 +201,27 @@ impl MultiPolygonBuilder {
         self.coords.len() / 2
     }
 
-    /// Decode one WKB Polygon (type 3, one part) or MultiPolygon (type 6) and append it.
+    /// Decode one WKB Polygon (type 3, one part) or MultiPolygon (type 6) and append it. **A refused
+    /// row appends nothing**: the four buffers are cut back to their lengths at entry before the
+    /// error is returned, the part offsets of the parts already read included.
     pub(crate) fn push_wkb(&mut self, bytes: &[u8]) -> Result<()> {
+        let (coords, rings, parts, geoms) = (
+            self.coords.len(),
+            self.ring_offsets.len(),
+            self.part_offsets.len(),
+            self.geom_offsets.len(),
+        );
+        let result = self.append_wkb(bytes);
+        if result.is_err() {
+            self.coords.truncate(coords);
+            self.ring_offsets.truncate(rings);
+            self.part_offsets.truncate(parts);
+            self.geom_offsets.truncate(geoms);
+        }
+        result
+    }
+
+    fn append_wkb(&mut self, bytes: &[u8]) -> Result<()> {
         let mut r = Reader::new(bytes)?;
 
         let raw_type = r.u32()?;
@@ -262,7 +299,8 @@ impl MultiPolygonBuilder {
 
 /// Accumulates decoded Points into the one buffer a GeoArrow point array is made of: interleaved
 /// coordinates, one pair per row, and no offsets. Coordinate bits are carried through with no
-/// arithmetic. **A refused row stops the stream at that row; none is skipped.**
+/// arithmetic. **A refused row appends nothing**; the statement that reads the builder decides
+/// whether to stop.
 #[derive(Default)]
 pub(crate) struct PointBuilder {
     /// x0, y0, x1, y1, … one pair per row.
@@ -339,8 +377,8 @@ fn read_line(r: &mut Reader<'_>, what: &str, coords: &mut Vec<f64>) -> Result<()
 
 /// Accumulates decoded LineStrings into the two buffers a GeoArrow linestring array is made of:
 /// interleaved coordinates, and the start index (in vertices) of each line. Coordinate bits are
-/// carried through with no arithmetic. **A refused row stops the stream at that row; none is
-/// skipped, and a refused row appends nothing.**
+/// carried through with no arithmetic. **A refused row appends nothing**; the statement that reads
+/// the builder decides whether to stop.
 #[derive(Default)]
 pub(crate) struct LineStringBuilder {
     /// x0, y0, x1, y1, … across every line.
@@ -1368,5 +1406,120 @@ mod tests {
         );
         assert_eq!(b.part_offsets, vec![0, 2, 4, 6]);
         assert_eq!(b.geom_offsets, vec![0, 3]);
+    }
+
+    /// V2: a refused Polygon or MultiPolygon row appends nothing. A good row is pushed first; each
+    /// refused row is then pushed (a good first ring or part, then a bad one; a good geometry with
+    /// trailing bytes, which a polygon only finds after it has pushed its offset) and every buffer
+    /// must equal what it was; a good row pushed after them must then give the buffers a fresh
+    /// builder gives for the two good rows alone.
+    #[test]
+    fn a_refused_polygon_or_multipolygon_row_appends_nothing() {
+        let good = encode_polygon(&square(0.0, 0.0, 1.0));
+        let other = encode_polygon(&square(5.0, 5.0, 1.0));
+        let open_ring = vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let mut two_rings_second_open = square(0.0, 0.0, 1.0);
+        two_rings_second_open.push(open_ring);
+        let two_rings_second_open = encode_polygon(&two_rings_second_open);
+        let mut trailing = good.clone();
+        trailing.extend_from_slice(&[0, 0, 0]);
+        let polygon_refusals = [two_rings_second_open, trailing.clone()];
+        // Every disagreement is gathered, so one run names both builders.
+        let mut failures: Vec<String> = Vec::new();
+
+        let mut b = PolygonBuilder::new();
+        b.push_wkb(&good).unwrap();
+        let snapshot = (
+            b.coords.clone(),
+            b.ring_offsets.clone(),
+            b.geom_offsets.clone(),
+        );
+        for (k, bad) in polygon_refusals.iter().enumerate() {
+            assert!(b.push_wkb(bad).is_err(), "polygon refusal {k}");
+            let now = (
+                b.coords.clone(),
+                b.ring_offsets.clone(),
+                b.geom_offsets.clone(),
+            );
+            if now != snapshot {
+                failures.push(format!(
+                    "polygon refusal {k} left something behind: {now:?}, was {snapshot:?}"
+                ));
+            }
+        }
+        b.push_wkb(&other).unwrap();
+        let mut fresh = PolygonBuilder::new();
+        fresh.push_wkb(&good).unwrap();
+        fresh.push_wkb(&other).unwrap();
+        if (bits_of(&b.coords), &b.ring_offsets, &b.geom_offsets)
+            != (
+                bits_of(&fresh.coords),
+                &fresh.ring_offsets,
+                &fresh.geom_offsets,
+            )
+        {
+            failures.push("the polygon builder after the refusals differs from a fresh one".into());
+        }
+
+        // A MultiPolygon: parts are complete polygons after the count.
+        let multi = |count: u32, parts: &[&[u8]]| {
+            let mut v = vec![1u8];
+            v.extend_from_slice(&6u32.to_le_bytes());
+            v.extend_from_slice(&count.to_le_bytes());
+            for p in parts {
+                v.extend_from_slice(p);
+            }
+            v
+        };
+        let zero_rings_part = [1u8, 3, 0, 0, 0, 0, 0, 0, 0];
+        let mut multi_trailing = multi(1, &[&good]);
+        multi_trailing.extend_from_slice(&[0, 0, 0]);
+        let multi_refusals = [
+            multi(2, &[&good, &zero_rings_part]),
+            multi(2, &[&good, &polygon_refusals[0]]),
+            multi_trailing,
+        ];
+        let mut m = MultiPolygonBuilder::new();
+        m.push_wkb(&multi(1, &[&good])).unwrap();
+        let snapshot = (
+            m.coords.clone(),
+            m.ring_offsets.clone(),
+            m.part_offsets.clone(),
+            m.geom_offsets.clone(),
+        );
+        for (k, bad) in multi_refusals.iter().enumerate() {
+            assert!(m.push_wkb(bad).is_err(), "multipolygon refusal {k}");
+            let now = (
+                m.coords.clone(),
+                m.ring_offsets.clone(),
+                m.part_offsets.clone(),
+                m.geom_offsets.clone(),
+            );
+            if now != snapshot {
+                failures.push(format!(
+                    "multipolygon refusal {k} left something behind: {now:?}, was {snapshot:?}"
+                ));
+            }
+        }
+        m.push_wkb(&multi(1, &[&other])).unwrap();
+        let mut fresh = MultiPolygonBuilder::new();
+        fresh.push_wkb(&multi(1, &[&good])).unwrap();
+        fresh.push_wkb(&multi(1, &[&other])).unwrap();
+        if (
+            bits_of(&m.coords),
+            &m.ring_offsets,
+            &m.part_offsets,
+            &m.geom_offsets,
+        ) != (
+            bits_of(&fresh.coords),
+            &fresh.ring_offsets,
+            &fresh.part_offsets,
+            &fresh.geom_offsets,
+        ) {
+            failures.push(
+                "the multipolygon builder after the refusals differs from a fresh one".into(),
+            );
+        }
+        assert!(failures.is_empty(), "{failures:#?}");
     }
 }

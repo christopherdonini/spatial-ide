@@ -73,8 +73,9 @@ pub const MAX_ROWS_PER_BATCH: usize = 65_536;
 /// `(MAX_QUEUED_BATCHES + 1) * MAX_BATCH_BYTES`, plus DuckDB's own streaming buffer, which this
 /// counter does not see and does not claim to.
 ///
-/// **On the live projected stream alone** (route (a), Amendment 5 row 5.2 — every other plan,
-/// publish's included, keeps main's own slice unconditionally and pays none of this), a batch's
+/// **On the live projected streams alone** (route (a), Amendment 5 row 5.2 — the projected entry's
+/// and the unplaced-rows statement's when it has a projection; every other plan, publish's
+/// included, keeps main's own slice unconditionally and pays none of this), a batch's
 /// attribute-carrying buffers are separately bounded by [`MAX_ATTRIBUTE_RETENTION_FACTOR`] (`flush`'s
 /// retention rule, condition (3)): each attribute column retains at most `MAX_ATTRIBUTE_RETENTION_
 /// FACTOR` × its own slice memory, **plus 64 bytes × the number of buffers it holds, its validity
@@ -578,6 +579,38 @@ pub enum RowOrdering {
     ByIdentityAscending,
 }
 
+/// **The most rows the unplaced-rows statement hands to the decoder** (ADR-010 rule 6, declared
+/// here): 100,000. The effective limit of one statement is the smaller of this and the request's
+/// `limit`. It counts rows that reached the decoder, refused ones included, and never rows a guard
+/// left out. It does not bound vertices.
+pub const UNPLACED_ROWS_ROW_LIMIT: u64 = 100_000;
+
+/// The size of a WKB Point (1 + 4 + 16), the shortest WKB any encoding of this build decodes. The
+/// unplaced-rows statement leaves out a geometry under it, without a count.
+const MIN_DECODABLE_WKB_BYTES: usize = 21;
+/// An empty Point, little-endian, both coordinates the bits 0x7FF8_0000_0000_0000: 01, then
+/// 01 00 00 00, then 00 00 00 00 00 00 F8 7F twice. The unplaced-rows statement leaves it out,
+/// without a count.
+const EMPTY_POINT_WKB_LE: [u8; 21] = [
+    0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF8, 0x7F, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0xF8, 0x7F,
+];
+/// The same empty Point, big-endian: 00, then 00 00 00 01, then 7F F8 00 00 00 00 00 00 twice.
+const EMPTY_POINT_WKB_BE: [u8; 21] = [
+    0x00, 0x00, 0x00, 0x00, 0x01, 0x7F, 0xF8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x7F, 0xF8, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00,
+];
+
+/// What the unplaced-rows statement states at its clean end (ADR-038): the rows the decoder refused,
+/// and whether its row limit stopped it before the end. Results of the read, as a row count is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct UnplacedRowsOutcome {
+    /// Rows that reached the decoder and were refused. A row a guard left out is not in it.
+    pub unread_rows: u64,
+    /// Whether a further row that passed the guards existed past the limit.
+    pub row_limit_reached: bool,
+}
+
 /// Everything one stream's plan fixes before the producer starts.
 pub(crate) struct StreamPlan {
     pub(crate) index_use: IndexUse,
@@ -588,7 +621,7 @@ pub(crate) struct StreamPlan {
     pub(crate) envelope: BatchEnvelope,
     /// Whether each batch reports its own extent. See [`BatchInfo::xy_bounds`].
     pub(crate) report_bounds: bool,
-    /// **`flush`'s retention rule (condition (3); §7), narrowed to the live projected stream alone
+    /// **`flush`'s retention rule (condition (3); §7), narrowed to the live projected streams alone
     /// (Amendment 5, row 5.2 — route (a)).** H3's second clause is false at `arrow-ipc` 58.4.0 where
     /// a sliced bitmap's padding bits differ between the slice and its compacted copy: observed for
     /// a nullable `Utf8` run carrying a NULL (Amendment 5, row 5.1, R-E1) and for a non-null
@@ -596,8 +629,13 @@ pub(crate) struct StreamPlan {
     /// declared unchanged (§5) and must equal main's by construction, so `stream_for_publish`'s plan
     /// — and every other plan — keeps main's own single-run arm (the slice, no copy) regardless of
     /// this flag. Only
-    /// [`Dataset::stream_projected_with_cancel`]'s plan sets this `true`.
+    /// [`Dataset::stream_projected_with_cancel`]'s and
+    /// [`Dataset::stream_unplaced_rows_with_cancel`]'s plans set this `true`, the second only when
+    /// it is given a projection.
     pub(crate) compact_attribute_retention: bool,
+    /// The row limit of the unplaced-rows statement, and what puts `produce` in counted mode.
+    /// `None` on every other plan.
+    pub(crate) unplaced_rows_limit: Option<u64>,
 }
 
 impl StreamPlan {
@@ -617,6 +655,7 @@ impl StreamPlan {
             // the slice, no copy — so publish bytes equal main's by construction. See
             // `StreamPlan::compact_attribute_retention`'s own doc.
             compact_attribute_retention: false,
+            unplaced_rows_limit: None,
         }
     }
 }
@@ -695,9 +734,30 @@ pub struct StreamStats {
     /// round 5 item 3), on the stats that already travel with a stream's terminal. It is a byte
     /// count, not a duration, and nothing anywhere claims a duration from it.
     post_check_bytes_read: AtomicU64,
+    /// What the unplaced-rows statement stated at its clean end: set on the producer thread just
+    /// before `produce` returns `Ok` in counted mode, and `None` on every other stream and on every
+    /// end that was not clean.
+    unplaced_rows_outcome: Mutex<Option<UnplacedRowsOutcome>>,
 }
 
 impl StreamStats {
+    fn record_unplaced_rows_outcome(&self, outcome: UnplacedRowsOutcome) {
+        *self
+            .unplaced_rows_outcome
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = Some(outcome);
+    }
+
+    /// What the unplaced-rows statement stated at its clean end, or `None` (every other stream, and
+    /// every end that was not clean). Product caller: `kernel`'s `EngineSource::completion`, which
+    /// reads it once the stream has ended.
+    pub fn unplaced_rows_outcome(&self) -> Option<UnplacedRowsOutcome> {
+        *self
+            .unplaced_rows_outcome
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+    }
+
     fn record_post_check_bytes(&self, bytes: u64) {
         self.post_check_bytes_read.store(bytes, Ordering::SeqCst);
     }
@@ -931,6 +991,7 @@ impl Dataset {
                 envelope: self.envelope().clone(),
                 report_bounds: false,
                 compact_attribute_retention: false,
+                unplaced_rows_limit: None,
             },
         )
     }
@@ -1031,9 +1092,65 @@ impl Dataset {
                 policy: BatchSizePolicy::default(),
                 envelope,
                 report_bounds: false,
-                // **The only plan this is `true` for (Amendment 5, row 5.2).** Route (a) narrows
-                // §2.3's retention rule to the live projected stream alone.
+                // **One of the two plans this is `true` for (Amendment 5, row 5.2; ADR-038).** Route
+                // (a) narrows §2.3's retention rule to the live projected streams alone: this entry's,
+                // and the unplaced-rows statement's when it is given a projection.
                 compact_attribute_retention: true,
+                unplaced_rows_limit: None,
+            },
+        )
+    }
+
+    /// The **unplaced-rows** statement: one statement over the whole file for the rows whose stored
+    /// covering box is missing, not finite or out of order, with `filter` composed ahead of its
+    /// condition and `projection`'s attributes after the geometry (ADR-038; the statement's text
+    /// is `build_unplaced_rows_sql`'s).
+    ///
+    /// Its own entry point, on [`Self::stream_projected_with_cancel`]'s precedent: it takes no area,
+    /// so an area cannot be asked of it, and it is the only entry that puts `produce` in counted
+    /// mode. A row the decoder refuses is counted and the stream goes on; the count, and whether
+    /// the row limit stopped the read, are stated at a clean end through
+    /// [`StreamStats::unplaced_rows_outcome`]. The limit is the smaller of `limit` and
+    /// [`UNPLACED_ROWS_ROW_LIMIT`]. Refused by name, before any lease, where the file has no usable
+    /// covering. Its product caller is `kernel::open_unplaced_rows_stream`.
+    pub fn stream_unplaced_rows_with_cancel(
+        &self,
+        filter: Option<AdmittedPredicate>,
+        projection: Option<&crate::attributes::AdmittedProjection>,
+        limit: Option<u64>,
+        cancel: CancelToken,
+    ) -> Result<BatchStream> {
+        let envelope = match projection {
+            Some(p) => BatchEnvelope::with_attributes(
+                self.crs().clone(),
+                self.geometry_column().to_string(),
+                self.identity().clone(),
+                p.fields().to_vec(),
+                self.geometry_encoding(),
+            ),
+            None => self.envelope().clone(),
+        };
+        // No area, and no `LIMIT` in the text: the limit is enforced in `produce`, on rows that
+        // reached the decoder.
+        let q = ViewportQuery {
+            bbox: None,
+            bbox_crs: None,
+            limit: None,
+            filter,
+        };
+        self.stream_inner(
+            &q,
+            cancel,
+            StreamPlan {
+                index_use: IndexUse::Off,
+                ordering: RowOrdering::Unordered,
+                policy: BatchSizePolicy::default(),
+                envelope,
+                report_bounds: false,
+                compact_attribute_retention: projection.is_some(),
+                unplaced_rows_limit: Some(
+                    limit.map_or(UNPLACED_ROWS_ROW_LIMIT, |n| n.min(UNPLACED_ROWS_ROW_LIMIT)),
+                ),
             },
         )
     }
@@ -1063,6 +1180,7 @@ impl Dataset {
                 envelope: self.envelope().clone(),
                 report_bounds: false,
                 compact_attribute_retention: false,
+                unplaced_rows_limit: None,
             },
         )
     }
@@ -1092,6 +1210,7 @@ impl Dataset {
                 envelope: self.envelope().clone(),
                 report_bounds: false,
                 compact_attribute_retention: false,
+                unplaced_rows_limit: None,
             },
         )
     }
@@ -1121,6 +1240,7 @@ impl Dataset {
                 envelope: self.envelope().clone(),
                 report_bounds: false,
                 compact_attribute_retention: false,
+                unplaced_rows_limit: None,
             },
         )
     }
@@ -1146,6 +1266,7 @@ impl Dataset {
                 envelope: self.envelope().clone(),
                 report_bounds: false,
                 compact_attribute_retention: false,
+                unplaced_rows_limit: None,
             },
         )
     }
@@ -1163,6 +1284,7 @@ impl Dataset {
             envelope,
             report_bounds,
             compact_attribute_retention,
+            unplaced_rows_limit,
         } = plan;
 
         // **The ADR-017 §12 protection, and it is structural rather than conventional.**
@@ -1219,7 +1341,13 @@ impl Dataset {
             }
         }
 
-        let (sql, filter_plan) = self.build_sql(q, index_use, envelope.attributes(), ordering)?;
+        // The unplaced-rows plan has its own statement and takes no area; every other plan is
+        // `build_sql`'s, unedited.
+        let (sql, filter_plan) = if unplaced_rows_limit.is_some() {
+            self.build_unplaced_rows_sql(q, envelope.attributes())?
+        } else {
+            self.build_sql(q, index_use, envelope.attributes(), ordering)?
+        };
         let float = self.float_filter(q);
         // Stamped on the caller's thread, before a lease exists — `sql_built` is outside the
         // `lease_to_first_row` window by construction (`SPAN_LEASE_BIND` reports the gap to
@@ -1281,6 +1409,7 @@ impl Dataset {
                     report_bounds,
                     compact_attribute_retention,
                     &float,
+                    unplaced_rows_limit,
                 );
                 // **Detach before the lease is decided**, so a `cancel()` arriving after this
                 // stream is over cannot reach a connection that has been handed back — the reason
@@ -1305,7 +1434,15 @@ impl Dataset {
                 // producer still computing it (P3 gate attempt 1, blocking finding 2). Splitting
                 // them costs nothing and removes the race by construction: by the time any terminal
                 // leaves this thread, the flag is already written.
+                //
+                // **A counted read that stopped at its row limit** ended before the result's end,
+                // with the statement still open. Nothing here proves that connection healthy, so
+                // its lease is dropped as an error's is, and the setting's undo is not attempted.
+                let stopped_at_the_limit = thread_stats
+                    .unplaced_rows_outcome()
+                    .is_some_and(|o| o.row_limit_reached);
                 match &outcome {
+                    Ok(()) if stopped_at_the_limit => drop(lease),
                     Ok(()) => {
                         // A statement that ran under a setting (the float-filter setting, or
                         // `AREA_SETTING_SET` for a statement with an area) undoes it here, after
@@ -1772,6 +1909,59 @@ impl Dataset {
         }
         Ok((sql, plan))
     }
+
+    /// The text of the **unplaced-rows** statement (ADR-038): the rows whose stored covering box is
+    /// missing, not finite or out of order, over the whole file. The file's own names stand for the
+    /// id's source column, the geometry and the four covering members; projected attributes follow
+    /// the geometry; the one bound value is the path. A filter, when there is one, stands directly
+    /// after `WHERE ` as `(<predicate verbatim>) AND `, as in `build_sql`. No `ORDER BY`, no
+    /// `LIMIT`: the limit is `produce`'s, on rows that reached the decoder.
+    ///
+    /// **Why each member is subtracted from itself:** the subtraction gives the optimizer no
+    /// statistics to fold on, and without it a NaN member's row is lost (the earlier covering
+    /// form's Section D). A NULL member makes `m - m = 0` NULL, which `IS DISTINCT FROM TRUE` takes
+    /// as true; a NaN or infinite member makes it false or NULL for the same reason.
+    ///
+    /// Refused by name as `NoCoveringBbox`, with an area query's own detail, where the file has no
+    /// usable covering. Built before any lease, so the refusal costs no connection.
+    fn build_unplaced_rows_sql(
+        &self,
+        q: &ViewportQuery,
+        attributes: &[arrow::datatypes::Field],
+    ) -> Result<(String, FilterPlan)> {
+        let c = self.covering().ok_or_else(|| EngineError::NoCoveringBbox {
+            detail: self.no_covering_bbox_detail(""),
+        })?;
+        let geom = quote_ident(self.geometry_column());
+        let source_column = quote_ident(self.identity().source().source_column());
+        let id = quote_ident(ID_COLUMN);
+        let mut projection = format!("{source_column} AS {id}, {geom}");
+        for f in attributes {
+            projection.push_str(", ");
+            projection.push_str(&quote_ident(f.name()));
+        }
+        let mut sql = format!(
+            "SELECT {projection} FROM {} WHERE ",
+            crate::dataset::read_parquet_file_only("?")
+        );
+        if let Some(f) = q.filter.as_ref() {
+            sql.push_str(&format!("({}) AND ", f.sql_text()));
+        }
+        let (xmin, xmax, ymin, ymax) = (
+            c.xmin.to_sql(),
+            c.xmax.to_sql(),
+            c.ymin.to_sql(),
+            c.ymax.to_sql(),
+        );
+        sql.push_str(&format!(
+            "(({xmin} - {xmin} = 0) IS DISTINCT FROM TRUE OR \
+             ({xmax} - {xmax} = 0) IS DISTINCT FROM TRUE OR \
+             ({ymin} - {ymin} = 0) IS DISTINCT FROM TRUE OR \
+             ({ymax} - {ymax} = 0) IS DISTINCT FROM TRUE OR \
+             {xmin} > {xmax} OR {ymin} > {ymax})"
+        ));
+        Ok((sql, FilterPlan::WholeFile))
+    }
 }
 
 /// The post-check's own read — R-D2 after a stream terminal, §13 C.
@@ -1966,6 +2156,7 @@ fn produce(
     report_bounds: bool,
     compact_attribute_retention: bool,
     float: &FloatFilter,
+    unplaced_rows_limit: Option<u64>,
 ) -> Result<()> {
     // First statement in the producer thread's body — separates thread-spawn/handoff cost
     // (`SPAN_PRODUCER_HANDOFF`, `lease_acquired → producer_started`) from `conn.prepare()` plus the
@@ -2089,8 +2280,13 @@ fn produce(
     // Rows appended since the budget clock was last read. Maintained only while batch 0 is
     // accumulating under an armed budget; zero cost on every other stream and every later batch.
     let mut rows_since_budget_check = 0usize;
+    // **Counted mode** (`unplaced_rows_limit` is `Some`; ADR-038): rows that reached the decoder,
+    // refused ones included, and the refused ones alone. A row a guard left out is in neither.
+    let mut rows_to_decoder: u64 = 0;
+    let mut unread_rows: u64 = 0;
+    let mut row_limit_reached = false;
 
-    loop {
+    'chunks: loop {
         if cancel.is_cancelled() {
             crate::trace::mark(crate::trace::PRODUCER_CANCELLED, 0, 0);
             return Err(EngineError::Cancelled);
@@ -2188,6 +2384,23 @@ fn produce(
                 crate::trace::mark(crate::trace::PRODUCER_CANCELLED, 0, 0);
                 return Err(EngineError::Cancelled);
             }
+            // **Counted mode, in the order of the form's 2.2:** the guards, then the limit, then
+            // (below) the batch cut and the decoder. A guard leaves the row out and cuts the
+            // attribute run around it, so no attribute of a left-out row travels with its
+            // neighbour; the row is not counted. At the limit the rows in hand are kept, and the
+            // read ends clean.
+            if let Some(limit) = unplaced_rows_limit {
+                if left_out_by_a_guard(&geoms, row)? {
+                    pending.push_attr_run(&chunk_attrs, run_start, row);
+                    run_start = row + 1;
+                    continue;
+                }
+                if rows_to_decoder >= limit {
+                    pending.push_attr_run(&chunk_attrs, run_start, row);
+                    row_limit_reached = true;
+                    break 'chunks;
+                }
+            }
             let wkb = binary_value(&geoms, row)?;
 
             // **Cut before appending, not after.**
@@ -2232,7 +2445,20 @@ fn produce(
             }
 
             let before = pending.builder.vertices();
-            pending.builder.push_wkb(wkb)?;
+            rows_to_decoder += 1;
+            match pending.builder.push_wkb(wkb) {
+                Ok(()) => {}
+                // A decoder's refusal in counted mode: one more unread row, the stream goes on. The
+                // builder appended nothing (`wkb.rs`), and the attribute run is cut around the row.
+                // Any other error, here as everywhere, ends the stream.
+                Err(EngineError::Wkb(_)) if unplaced_rows_limit.is_some() => {
+                    unread_rows += 1;
+                    pending.push_attr_run(&chunk_attrs, run_start, row);
+                    run_start = row + 1;
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
             pending.vertices += pending.builder.vertices() - before;
             pending.ids.push(*id);
             pending.attr_bytes += attr_row_bytes(&chunk_attrs, row);
@@ -2333,7 +2559,28 @@ fn produce(
             BatchCut::StreamEnd,
         )?;
     }
+    // Just before the clean end, and only in counted mode: the two facts the terminal carries.
+    if unplaced_rows_limit.is_some() {
+        stats.record_unplaced_rows_outcome(UnplacedRowsOutcome {
+            unread_rows,
+            row_limit_reached,
+        });
+    }
     Ok(())
+}
+
+/// Whether the unplaced-rows statement leaves a row out without counting it: a NULL geometry, one
+/// shorter than any WKB this build decodes, or an empty Point in either byte order. A geometry
+/// column that is not binary at all is not a guard's business: it ends the stream by name, as
+/// everywhere.
+fn left_out_by_a_guard(geoms: &ArrayRef, row: usize) -> Result<bool> {
+    if geoms.is_null(row) {
+        return Ok(true);
+    }
+    let wkb = binary_value(geoms, row)?;
+    Ok(wkb.len() < MIN_DECODABLE_WKB_BYTES
+        || wkb == EMPTY_POINT_WKB_LE.as_slice()
+        || wkb == EMPTY_POINT_WKB_BE.as_slice())
 }
 
 /// Everything accumulated toward the next batch.
@@ -3508,6 +3755,7 @@ mod tests {
             false,
             false,
             &FloatFilter::default(),
+            None,
         );
 
         assert!(matches!(result, Err(EngineError::Cancelled)));
@@ -4161,6 +4409,37 @@ mod tests {
                 format!(
                     "SELECT \"id\" AS \"id\", \"geometry\", \"zone\" FROM read_parquet(?, hive_partitioning = 0) WHERE ({odd})"
                 )
+            );
+        }
+
+        /// V1: the unplaced-rows statement is the measured text, byte for byte (the form's 2.1, copied
+        /// by script), without a filter, with one and with a projected attribute. The filter stands
+        /// directly after `WHERE ` as `(<predicate verbatim>) AND `; an attribute follows the
+        /// geometry; there is no `ORDER BY` and no `LIMIT`.
+        #[test]
+        fn the_unplaced_rows_statement_is_the_measured_text() {
+            const MEASURED: &str = r#"SELECT "id" AS "id", "geometry" FROM read_parquet(?, hive_partitioning = 0) WHERE (("bbox"."xmin" - "bbox"."xmin" = 0) IS DISTINCT FROM TRUE OR ("bbox"."xmax" - "bbox"."xmax" = 0) IS DISTINCT FROM TRUE OR ("bbox"."ymin" - "bbox"."ymin" = 0) IS DISTINCT FROM TRUE OR ("bbox"."ymax" - "bbox"."ymax" = 0) IS DISTINCT FROM TRUE OR "bbox"."xmin" > "bbox"."xmax" OR "bbox"."ymin" > "bbox"."ymax")"#;
+            let ds = test_dataset("unplaced_rows_text");
+            let zone_field = arrow::datatypes::Field::new("zone", DataType::Utf8, true);
+            let build = |q: &ViewportQuery, attributes: &[arrow::datatypes::Field]| {
+                ds.build_unplaced_rows_sql(q, attributes)
+                    .expect("build_unplaced_rows_sql")
+                    .0
+            };
+            let all = ViewportQuery::all();
+            assert_eq!(build(&all, &[]), MEASURED, "no filter, no attribute");
+            let filtered = ViewportQuery::all().with_filter(
+                AdmittedPredicate::unchecked_for_composition_test("zone = 'residential'".into()),
+            );
+            assert_eq!(
+                build(&filtered, &[]),
+                MEASURED.replacen(" WHERE ", " WHERE (zone = 'residential') AND ", 1),
+                "a filter"
+            );
+            assert_eq!(
+                build(&all, std::slice::from_ref(&zone_field)),
+                MEASURED.replacen("\"geometry\" FROM", "\"geometry\", \"zone\" FROM", 1),
+                "an attribute"
             );
         }
     }

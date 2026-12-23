@@ -164,9 +164,9 @@ pub use predicate::{
 pub use rowgroup::{RowGroupIndex, RowGroupRefusal, RowGroupSelection};
 pub use stream::{
     BatchCut, BatchCutPolicy, BatchInfo, BatchPoll, BatchSizePolicy, BatchStream, Bbox,
-    ConnectionFacts, FilterPlan, RowOrdering, StreamStats, ViewportQuery, BUDGET_CHECK_ROW_STRIDE,
-    FIRST_BATCH_TIME_BUDGET, MAX_BATCH_BYTES, MAX_PUBLISH_PARTITIONS, MAX_QUEUED_BATCHES,
-    MAX_ROWS_PER_BATCH, PUBLISH_PARTITION_ROWS, PUBLISH_PARTITION_TARGET_BYTES,
-    PUBLISH_STREAM_POLL_INTERVAL, TARGET_BATCH_BYTES,
+    ConnectionFacts, FilterPlan, RowOrdering, StreamStats, UnplacedRowsOutcome, ViewportQuery,
+    BUDGET_CHECK_ROW_STRIDE, FIRST_BATCH_TIME_BUDGET, MAX_BATCH_BYTES, MAX_PUBLISH_PARTITIONS,
+    MAX_QUEUED_BATCHES, MAX_ROWS_PER_BATCH, PUBLISH_PARTITION_ROWS, PUBLISH_PARTITION_TARGET_BYTES,
+    PUBLISH_STREAM_POLL_INTERVAL, TARGET_BATCH_BYTES, UNPLACED_ROWS_ROW_LIMIT,
 };
 pub use watch::{ArmOutcome, ArmedWatch, PlatformWatch, SourceWatchArm, WatchSignal, WatchSink};
