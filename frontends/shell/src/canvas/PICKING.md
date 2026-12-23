@@ -13,9 +13,11 @@ origin, a fixed offset no averaging or zooming touches.
 anywhere under `frontends/shell/src/` except in this file and in
 `noCoordinateLeak.test.ts` (which is the scan itself, and necessarily contains the string it is
 checking for). `WorkingCanvas.tsx`'s one pick, `pickPassAt`, asks deck.gl for the objects at a pixel
-(`pickMultipleObjects`: 2 for the hover, 21 for a click) and `pickedHere.ts` takes the distinct features among
-them; the hover, the settle re-pick and a tap all call it, and none reads deck's own `info.index` or
-`info.layer`. Each object is resolved through `resolvePick` (`pick.ts`) instead: **GPU ordinal → part → row → stable feature id → authoritative f64**, looked
+(`pickMultipleObjects`: 2 for the hover, or 1 on a polygon open below the pixel rule; 21 for a click and for
+the hover's second look) and `pickedHere.ts` takes the distinct features among them. The settle, which gives
+the hover its answer, and a tap both call it. `onHover` itself makes no pick: it reads deck's own `info.index`
+and `info.layer` only to keep, under the marker, or clear the answer that stands (`onTopOf`,
+`standingAfterMove`), never to make one. Each object is resolved through `resolvePick` (`pick.ts`) instead: **GPU ordinal → part → row → stable feature id → authoritative f64**, looked
 up from the exact same `ids`/`parts`/`partToRow` a layer was built from (`buildLayers.ts`), never
 through unprojection. The GPU ordinal is a **part** ordinal, not a row index: deck.gl's
 `SolidPolygonLayer` draws one datum per polygon part and picks by datum index, so a feature with
