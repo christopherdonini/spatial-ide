@@ -2213,7 +2213,8 @@ pub(crate) fn read_parquet_file_only(arg: &str) -> String {
 /// ([`own_row_number_column`], judged on `file`, the file's own names before any renaming), the
 /// no-field arm and a set-aside open refuse with [`row_position_not_readable`] instead of
 /// admitting. The check compares names already in memory: it issues no statement and reads no
-/// value. A usable or unusable `id` and a declared column never reach it.
+/// value. A declared column never reaches it, nor does a column read as `id`, usable or not, on
+/// an open without the choice.
 ///
 /// A declared name that the file holds but that no column is read under, and a set-aside of an
 /// `id` the file holds but that no column is read under, are refused with the name or names the

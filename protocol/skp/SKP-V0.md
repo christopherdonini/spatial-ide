@@ -1364,7 +1364,7 @@ Full design and consequences: `docs/adr/ADR-023-attribute-projection-on-viewport
 
 ### 10.1 Version
 
-`skp` is now compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.12`, `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17` and `skp/0.18` entries).
+`skp` is now compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.12`, `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18` and `skp/0.19` entries).
 
 ### 10.2 The wire shape
 
@@ -1419,7 +1419,7 @@ Five new codes, all minted by the host:
 
 ### 11.1 Version
 
-`skp` is compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17` and `skp/0.18` entries).
+`skp` is compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18` and `skp/0.19` entries).
 
 ### 11.2 The wire shape
 
@@ -1477,7 +1477,7 @@ From `skp/0.14`, one code more, which a later save can give: `skp.project_file_n
 
 ### 12.1 Version
 
-`skp` is compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17` and `skp/0.18` entries).
+`skp` is compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18` and `skp/0.19` entries).
 
 ### 12.2 The wire shape
 
@@ -1549,7 +1549,7 @@ An engine refusal at a reopen can say "the caller asserted" where the claim was 
 
 ### 13.1 Version
 
-`skp` is compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18` entry).
+`skp` is compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18` and `skp/0.19` entries).
 
 ### 13.2 The wire shape
 
@@ -1591,7 +1591,7 @@ Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no
 
 ### 14.1 Version
 
-`skp` is compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18` entry).
+`skp` is compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18` and `skp/0.19` entries).
 
 ### 14.2 The wire shape
 
@@ -1638,7 +1638,7 @@ Four new codes, all minted by the host; §15 also returns the first two:
 
 ### 15.1 Version
 
-`skp` is compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18` entry).
+`skp` is compared against `"skp/0.19"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18` and `skp/0.19` entries).
 
 ### 15.2 The wire shape
 
