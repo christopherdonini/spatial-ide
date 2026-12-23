@@ -1340,7 +1340,7 @@ mod tests {
     ///
     /// Mutation M21: the walk returns S-4 below a depth of 64. Expected failure: this test fails at
     /// the deepest list, which is then refused as unreadable.
-    /// Recorded at 7e042390b: M21 applied, this test failed.
+    /// Recorded at 43d732556: M21 applied, this test failed.
     #[test]
     fn the_walk_reads_the_deepest_and_a_very_wide_text() {
         let deep = |levels: usize| format!("{}{}", "[".repeat(levels), "]".repeat(levels));

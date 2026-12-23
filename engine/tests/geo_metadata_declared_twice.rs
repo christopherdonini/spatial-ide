@@ -282,7 +282,7 @@ fn open_with(
 /// at its own members. Expected failure: the files for `crs.id.code` and the axis. Mutation M15:
 /// lists inside `crs` not entered. Expected failure: the axis. Mutation M16: the edges cut to
 /// `xmin`. Expected failure: the file for `ymin`.
-/// Recorded at 7e042390b: M8, M13, M14, M15 and M16 each applied, this test failed.
+/// Recorded at 7e042390b: M8, M14, M15 and M16 each applied, this test failed.
 #[test]
 fn each_member_the_engine_reads_repeated_with_other_values_is_refused_by_its_path() {
     let all = cases(false);
@@ -389,7 +389,7 @@ fn a_repeated_member_the_engine_does_not_read_opens() {
 ///
 /// Mutation M12: a name with a backslash not decoded. Expected failure: this test fails, both
 /// files having opened.
-/// Recorded at 7e042390b: M8, M12 and M13 each applied, this test failed.
+/// Recorded at 7e042390b: M8 and M12 each applied, this test failed.
 #[test]
 fn two_spellings_of_one_name_are_one_member() {
     let crs_two = crs_then(&format!(r#""\u0063rs":{}"#, m3()));
@@ -412,7 +412,7 @@ fn two_spellings_of_one_name_are_one_member() {
 ///
 /// Mutation M13: only the last occurrence of a container walked. Expected failure: this test
 /// fails, the file having opened.
-/// Recorded at 7e042390b: M8 and M13 each applied, this test failed.
+/// Recorded at 43d732556: M8 and M13 each applied, this test failed.
 #[test]
 fn a_repeat_inside_an_earlier_equal_value_is_refused() {
     let anchor = format!(r#""covering":{{"bbox":{}}}"#, covbb("bbox"));
@@ -430,7 +430,7 @@ fn a_repeat_inside_an_earlier_equal_value_is_refused() {
 ///
 /// Mutation M17: the scanner called at the end of `GeoMeta::parse`. Expected failure: this test
 /// fails at the last file, which is refused for its missing coordinate system first.
-/// Recorded at 7e042390b: M8, M13 and M17 each applied, this test failed.
+/// Recorded at 7e042390b: M8 and M17 each applied, this test failed.
 #[test]
 fn the_refusal_does_not_depend_on_an_assertion_an_identity_or_another_fault() {
     let want = refusal_text("columns.geometry.crs");
@@ -481,7 +481,7 @@ fn the_refusal_does_not_depend_on_an_assertion_an_identity_or_another_fault() {
 ///
 /// Mutation M8: the scanner's call deleted. Expected failure: this test fails at the repeated
 /// file, which then ends as `Cancelled`.
-/// Recorded at 7e042390b: M8 and M13 each applied, this test failed.
+/// Recorded at 7e042390b: M8 applied, this test failed.
 #[test]
 fn a_cancelled_open_of_such_a_file_is_refused_and_of_a_sound_file_is_cancelled() {
     let cancelled = CancelToken::new();
