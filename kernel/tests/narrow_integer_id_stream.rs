@@ -74,6 +74,7 @@ fn a_narrow_integer_id_file_opened_through_the_kernel_streams_to_the_data_plane_
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         })
         .expect("viewport_query mints a ticket");
 

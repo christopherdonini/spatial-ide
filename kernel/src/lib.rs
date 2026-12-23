@@ -68,7 +68,7 @@ use std::path::Path;
 use std::sync::{Arc, RwLock};
 
 use spatial_data_plane::transport::{
-    BatchMeta, BatchSource, OpenRequest, SourceCancel, SourceFactory,
+    BatchMeta, BatchSource, Completion, OpenRequest, SourceCancel, SourceFactory,
 };
 use spatial_engine::{
     BatchStream, CancelToken, CrsAssertion, Dataset, IdentityDeclaration, PoolConfig, ViewportQuery,
@@ -306,6 +306,26 @@ pub(crate) fn open_engine_stream(
     Ok((stream, cancel))
 }
 
+/// Open the **unplaced-rows** statement (ADR-038): the rows of a file whose stored box is missing, not
+/// finite or out of order, through `Dataset::stream_unplaced_rows_with_cancel`. Beside
+/// [`open_engine_stream`], and its only caller is `SkpHost::viewport_query` for a request whose
+/// `unplaced_rows` is true. `query` carries the request's filter and limit; it never carries an
+/// area (the control plane refuses one before it gets here).
+pub(crate) fn open_unplaced_rows_stream(
+    ds: &Dataset,
+    query: &ViewportQuery,
+    projection: Option<&spatial_engine::AdmittedProjection>,
+) -> spatial_engine::Result<(BatchStream, CancelToken)> {
+    let cancel = CancelToken::new();
+    let stream = ds.stream_unplaced_rows_with_cancel(
+        query.filter.clone(),
+        projection,
+        query.limit,
+        cancel.clone(),
+    )?;
+    Ok((stream, cancel))
+}
+
 /// Erase an engine stream into the data-plane's transport-neutral shape.
 pub(crate) fn wrap_for_data_plane(
     stream: BatchStream,
@@ -314,6 +334,47 @@ pub(crate) fn wrap_for_data_plane(
     dataset_reuses_connections: bool,
     reports: Option<std::sync::mpsc::Sender<StreamConnectionRecord>>,
     invalidator: Option<Arc<skp::SessionInvalidator>>,
+) -> (Box<dyn BatchSource>, Arc<dyn SourceCancel>) {
+    wrap_with(
+        stream,
+        cancel,
+        dataset,
+        dataset_reuses_connections,
+        reports,
+        invalidator,
+        false,
+    )
+}
+
+/// [`wrap_for_data_plane`] for a stream opened by [`open_unplaced_rows_stream`]: its source ends
+/// with a completion (code 6), and a clean end without one is a failure by name.
+pub(crate) fn wrap_unplaced_rows_for_data_plane(
+    stream: BatchStream,
+    cancel: CancelToken,
+    dataset: String,
+    dataset_reuses_connections: bool,
+    reports: Option<std::sync::mpsc::Sender<StreamConnectionRecord>>,
+    invalidator: Option<Arc<skp::SessionInvalidator>>,
+) -> (Box<dyn BatchSource>, Arc<dyn SourceCancel>) {
+    wrap_with(
+        stream,
+        cancel,
+        dataset,
+        dataset_reuses_connections,
+        reports,
+        invalidator,
+        true,
+    )
+}
+
+fn wrap_with(
+    stream: BatchStream,
+    cancel: CancelToken,
+    dataset: String,
+    dataset_reuses_connections: bool,
+    reports: Option<std::sync::mpsc::Sender<StreamConnectionRecord>>,
+    invalidator: Option<Arc<skp::SessionInvalidator>>,
+    counted: bool,
 ) -> (Box<dyn BatchSource>, Arc<dyn SourceCancel>) {
     let stats = stream.stats();
     let source = EngineSource {
@@ -324,6 +385,7 @@ pub(crate) fn wrap_for_data_plane(
         stats,
         invalidator,
         session_ended: false,
+        counted,
     };
     (Box::new(source), Arc::new(EngineCancel::new(cancel)))
 }
@@ -610,7 +672,14 @@ struct EngineSource {
     /// Whether this source already ended its session. The operation is idempotent anyway; this
     /// keeps a drained-then-dropped stream from taking the registry's lock twice for nothing.
     session_ended: bool,
+    /// Whether this source was opened for the unplaced-rows statement, whose clean end is always a
+    /// completion with its two facts (ADR-038).
+    counted: bool,
 }
+
+/// The detail of the failure that ends a counted stream which ended clean with no outcome, which is
+/// what a producer that died before it set one leaves. No placeholder mark: the advisor's text.
+const COUNT_MISSING_DETAIL: &str = "the read ended without its count of unread rows";
 
 impl EngineSource {
     /// **Read the post-check's finding and end the generation if it found a change** — §13 C's
@@ -708,6 +777,14 @@ impl BatchSource for EngineSource {
             // already run and already recorded anything it found.
             None => {
                 self.end_session_if_source_changed();
+                // This statement's clean end is always a completion with its count. With none to
+                // give, the end is a failure by name, never a plain end and never code 0.
+                if self.counted && self.stats.unplaced_rows_outcome().is_none() {
+                    let e = spatial_engine::EngineError::InternalInconsistency {
+                        detail: COUNT_MISSING_DETAIL.to_string(),
+                    };
+                    return Some(Err(skp::terminal_detail_of(&e)));
+                }
                 None
             }
             Some(Ok(info)) => Some(Ok(BatchMeta {
@@ -735,6 +812,18 @@ impl BatchSource for EngineSource {
     /// binding sends its `UNKNOWN_TOTAL` sentinel and the consumer shows indeterminate progress.
     fn total_batches(&self) -> Option<u64> {
         None
+    }
+
+    /// The count of the unplaced-rows statement and whether its limit stopped it, asked once after
+    /// `next_into` gave `None`. `None` for every other stream.
+    fn completion(&self) -> Option<Completion> {
+        if !self.counted {
+            return None;
+        }
+        self.stats.unplaced_rows_outcome().map(|o| Completion {
+            unread_rows: o.unread_rows,
+            row_limit_reached: o.row_limit_reached,
+        })
     }
 }
 
@@ -830,5 +919,61 @@ mod cancel_notice_tests {
             1,
             "not run again by a later cancel"
         );
+    }
+}
+
+#[cfg(test)]
+mod counted_source_tests {
+    use super::*;
+
+    /// The branch no ordinary input reaches (ADR-038, the form's 2.5): a source opened for the
+    /// unplaced-rows statement whose stream ends clean and holds no outcome, which is what a producer
+    /// that died before it set one leaves. Here the stream is an ordinary one, whose producer never
+    /// sets an outcome, behind the counted wrap. The end is a failure by name and never a plain end,
+    /// no completion is given, and the detail is the advisor's text. Mutation: the branch removed
+    /// from `next_into`. Expected failure: this test fails by name, the stream ending plain.
+    #[test]
+    fn a_counted_stream_that_ends_without_its_count_ends_as_a_failure_never_a_plain_end() {
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/fixtures");
+        std::fs::create_dir_all(&dir).expect("fixture dir");
+        let path = dir.join("counted-source-no-outcome.parquet");
+        spatial_engine::fixture::write_geoparquet(
+            &path,
+            &spatial_engine::fixture::FixtureSpec {
+                features: 20,
+                ..Default::default()
+            },
+        )
+        .expect("write fixture");
+        let catalog = Catalog::new();
+        catalog.open("counted", &path, None).expect("open");
+        let ds = catalog.get("counted").expect("open dataset");
+        let (stream, cancel) =
+            open_engine_stream(&ds, &ViewportQuery::all(), None).expect("stream");
+        let (mut source, _) =
+            wrap_unplaced_rows_for_data_plane(stream, cancel, "counted".into(), false, None, None);
+        let mut buf = Vec::new();
+        let end = loop {
+            buf.clear();
+            match source.next_into(&mut buf) {
+                Some(Ok(_)) => {}
+                other => break other,
+            }
+        };
+        let detail = match end {
+            Some(Err(detail)) => detail,
+            None => panic!("a counted stream with no count ended plain, which reads as code 0"),
+            Some(Ok(_)) => unreachable!(),
+        };
+        let code = skp::error_of(&spatial_engine::EngineError::InternalInconsistency {
+            detail: COUNT_MISSING_DETAIL.to_string(),
+        })
+        .code;
+        assert_eq!(code, "engine.internal_inconsistency");
+        assert_eq!(
+            detail,
+            format!("{code}: internal inconsistency: {COUNT_MISSING_DETAIL}")
+        );
+        assert!(source.completion().is_none(), "no count to give");
     }
 }

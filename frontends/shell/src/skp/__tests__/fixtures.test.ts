@@ -417,7 +417,7 @@ describe("SKP v0 shared fixtures", () => {
     const req = loadFixture<ViewportQueryRequest>("v0-viewport_query-request");
     assertExactKeys(
       req,
-      ["skp", "dataset", "bbox", "bbox_crs", "limit", "filter", "columns"],
+      ["skp", "dataset", "bbox", "bbox_crs", "limit", "filter", "columns", "unplaced_rows"],
       "viewport_query request"
     );
     expect(req.bbox).not.toBeNull();
@@ -441,7 +441,7 @@ describe("SKP v0 shared fixtures", () => {
     const req = loadFixture<ViewportQueryRequest>("v0-viewport_query-request-with-filter");
     assertExactKeys(
       req,
-      ["skp", "dataset", "bbox", "bbox_crs", "limit", "filter", "columns"],
+      ["skp", "dataset", "bbox", "bbox_crs", "limit", "filter", "columns", "unplaced_rows"],
       "viewport_query request (with filter)"
     );
     expect(req.skp).toBe(SKP_VERSION);
@@ -458,7 +458,7 @@ describe("SKP v0 shared fixtures", () => {
     const req = loadFixture<ViewportQueryRequest>("v0-viewport_query-request-with-columns");
     assertExactKeys(
       req,
-      ["skp", "dataset", "bbox", "bbox_crs", "limit", "filter", "columns"],
+      ["skp", "dataset", "bbox", "bbox_crs", "limit", "filter", "columns", "unplaced_rows"],
       "viewport_query request (with columns)"
     );
     expect(req.columns).toEqual(["area", "zone"]);

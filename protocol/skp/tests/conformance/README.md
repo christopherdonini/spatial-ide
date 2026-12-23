@@ -116,3 +116,11 @@ This directory's fixtures were updated again in place, to the `skp/0.19` literal
 `skp/0.19` as an unsupported future version was renumbered to name `skp/0.20` instead. The version
 adds a value and changes three messages, with no command, member, code or field, so no row is added.
 The existing rows' `spec` citations are not rewritten.
+
+This directory's fixtures were updated again in place, to the `skp/0.20` literal of PLAN node
+`covering-rider-a-row-counted-as-unread-and-shown`; the version-refusal fixture that named `skp/0.20`
+as an unsupported future version was renumbered to name `skp/0.21` instead. The version adds one
+member to the `viewport_query` request, always present, so every accepted viewport row carries it and
+two rows are added: `req-viewport-unplaced-rows` in `requests-accept.json` and
+`rej-viewport-unplaced-rows-missing` in `refusals-at-deserialize.json`. The existing rows' `spec`
+citations are not rewritten.

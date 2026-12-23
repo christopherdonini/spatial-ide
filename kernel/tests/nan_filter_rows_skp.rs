@@ -77,6 +77,7 @@ fn delivered_ids(file: &str, predicate: &str) -> Vec<u64> {
                     .expect("the one admitted wire dialect must construct"),
             ),
             columns: None,
+            unplaced_rows: false,
         })
         .expect("viewport_query mints a ticket for a float filter");
 

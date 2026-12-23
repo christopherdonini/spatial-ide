@@ -38,8 +38,9 @@ use futures_util::{SinkExt, StreamExt};
 use spatial_data_plane::server::DataPlaneConfig;
 use spatial_data_plane::session::SUBPROTOCOL;
 use spatial_data_plane::{wire, RunningDataPlane};
-use spatial_engine::fixture::{write_geoparquet, AttributeMode, FixtureSpec};
+use spatial_engine::fixture::{write_geoparquet, AttributeMode, FixtureSpec, GeometryMode};
 use spatial_engine::trace::{self, TraceKey};
+use spatial_engine::wkb::encode_polygon;
 use spatial_kernel::skp::{session_end_channel, SkpHost, StreamRegistry};
 use spatial_kernel::{Catalog, EngineSourceFactory, StreamParams, OPERATION};
 use spatial_skp::v0::{ViewportQueryRequest, SKP_VERSION};
@@ -332,6 +333,7 @@ async fn collect_frames_via_ticket(path: &std::path::Path) -> Vec<Frame> {
             limit: None,
             filter: None,
             columns: Some(vec!["zone".to_string(), "area".to_string()]),
+            unplaced_rows: false,
         })
         .expect("a declared projection over a real Float64/Utf8 pair must admit");
 
@@ -455,6 +457,170 @@ async fn wire_bytes_invariant_holds_for_the_projected_ticket_path_case_too() {
             "frame {i} (tag {}) differs between the traced and untraced projected runs — the \
              projected schema metadata (`attribute_columns`) must ride the wire identically either \
              way",
+            a.tag
+        );
+    }
+}
+
+// ---- K6 (ADR-038): the unplaced-rows case, through the SKP ticket path -------------------------
+//
+// The same invariant over the stream that ends with a count: `viewport_query` with
+// `unplaced_rows: true` over a file whose every row has no stored box and four of whose rows the
+// decoder refuses, minted as a ticket and redeemed as the cases above redeem theirs. Every frame,
+// the counted terminal (code 6) included, is compared byte for byte with tracing on and off.
+
+const UNPLACED_DATASET_HANDLE: &str = "ds_00000000000000000000000000000002";
+
+fn unplaced_fixture() -> std::path::PathBuf {
+    let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/fixtures");
+    std::fs::create_dir_all(&dir).expect("fixture dir");
+    let path = dir.join("wire-bytes-invariant-unplaced.parquet");
+    let rows = (0..FEATURES)
+        .map(|i| {
+            if i % 3_000 == 0 {
+                return (vec![2u8; 30], [f64::NAN; 4]);
+            }
+            let ring: Vec<[f64; 2]> = (0..24)
+                .map(|k| {
+                    let t = f64::from(k % 23) * 0.27;
+                    [t.cos() + i as f64, t.sin()]
+                })
+                .collect();
+            let mut ring = ring;
+            ring.push(ring[0]);
+            (encode_polygon(&[ring]), [f64::NAN; 4])
+        })
+        .collect();
+    write_geoparquet(
+        &path,
+        &FixtureSpec {
+            geometry: GeometryMode::RowsWithBounds(rows),
+            with_covering_bbox: true,
+            ..Default::default()
+        },
+    )
+    .expect("write fixture");
+    path
+}
+
+async fn collect_unplaced_frames(path: &std::path::Path) -> Vec<Frame> {
+    let handle: spatial_skp::v0::DatasetHandle = UNPLACED_DATASET_HANDLE.parse().unwrap();
+    let catalog = Arc::new(Catalog::new());
+    catalog
+        .open(handle.as_str(), path, None)
+        .expect("open dataset");
+    let tickets = StreamRegistry::new();
+    let host = SkpHost::new(
+        catalog.clone(),
+        tickets.clone(),
+        watch_support::no_watch_arm(),
+        session_end_channel().0,
+    );
+    host.generations()
+        .mint_for_open(handle.as_str(), spatial_skp::v0::SessionRef::mint());
+    let ticket = host
+        .viewport_query(ViewportQueryRequest {
+            skp: SKP_VERSION.to_string(),
+            dataset: handle,
+            bbox: None,
+            bbox_crs: None,
+            limit: None,
+            filter: None,
+            columns: None,
+            unplaced_rows: true,
+        })
+        .expect("the unplaced rows mint a ticket");
+    let dp = spatial_data_plane::serve(DataPlaneConfig {
+        factory: Arc::new(EngineSourceFactory::ticket_only(
+            catalog,
+            tickets,
+            host.generations(),
+        )),
+        static_dir: None,
+        expected_origin: None,
+    })
+    .await
+    .expect("serve");
+    let mut c = connect(&dp).await;
+    let start = wire::frame(
+        wire::TAG_START,
+        &wire::start_payload(OPERATION, ticket.stream.as_str().as_bytes()),
+    );
+    c.send(Message::Binary(start.into())).await.expect("start");
+    let credit = wire::frame(wire::TAG_CREDIT, &u32::MAX.to_be_bytes());
+    c.send(Message::Binary(credit.into()))
+        .await
+        .expect("credit");
+    let mut frames = Vec::new();
+    loop {
+        let msg = match tokio::time::timeout(RECV_DEADLINE, c.next()).await {
+            Ok(Some(Ok(m))) => m,
+            Ok(Some(Err(_))) | Ok(None) => break,
+            Err(_) => panic!("timed out waiting for a frame"),
+        };
+        let Message::Binary(b) = msg else { continue };
+        let tag = b[0];
+        frames.push(Frame {
+            tag,
+            bytes: b.to_vec(),
+        });
+        if tag == wire::TAG_TERMINAL {
+            break;
+        }
+    }
+    frames
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[allow(clippy::await_holding_lock)]
+async fn wire_bytes_invariant_holds_for_the_unplaced_rows_case_too() {
+    let _serial = serial();
+    let path = unplaced_fixture();
+
+    let untraced = collect_unplaced_frames(&path).await;
+    let last = untraced.last().expect("a terminal frame");
+    assert_eq!(last.tag, wire::TAG_TERMINAL);
+    assert_eq!(
+        &last.bytes[wire::FRAME_PREFIX_LEN..],
+        wire::completed_counted_payload(4, false).as_slice(),
+        "the untraced run ends counted: four refused rows, no limit"
+    );
+    assert!(
+        untraced.iter().filter(|f| f.tag == wire::TAG_BATCH).count() > 1,
+        "more than one batch, so 'every frame matches' is a real claim"
+    );
+
+    let guard = trace::start(TraceKey {
+        dataset: UNPLACED_DATASET_HANDLE.into(),
+        physical_id: 0,
+        lease_generation: 0,
+        label: "wire-bytes-invariant-unplaced".into(),
+    })
+    .expect("no other trace is running");
+    let traced = collect_unplaced_frames(&path).await;
+    drop(guard);
+
+    assert_eq!(
+        untraced.len(),
+        traced.len(),
+        "tracing must not change the frame count"
+    );
+    for (i, (a, b)) in untraced.iter().zip(traced.iter()).enumerate() {
+        assert_eq!(
+            a.tag, b.tag,
+            "frame {i}: tag differs between the traced and untraced runs"
+        );
+        if a.tag == wire::TAG_OPEN {
+            assert_eq!(
+                a.bytes.len(),
+                b.bytes.len(),
+                "frame {i} (OPEN): payload length"
+            );
+            continue;
+        }
+        assert!(
+            a.bytes == b.bytes,
+            "frame {i} (tag {}) differs between the traced and untraced unplaced-rows runs",
             a.tag
         );
     }

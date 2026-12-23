@@ -475,6 +475,12 @@ pub struct ViewportQueryRequest {
     /// unchanged from every version before this one; `Some(&[])` is refused (`skp.projection_empty_list`),
     /// never read as `null`.
     pub columns: Option<Vec<String>>,
+    /// **`skp/0.20`, the unplaced rows (ADR-038).** `true` asks for the rows whose stored bounding
+    /// box is missing, not finite or out of order, through one statement over the whole file, and
+    /// the stream's clean end then carries a count (terminal code 6). It takes no area: `true`
+    /// with a `bbox` that is not `null` is refused as `skp.unplaced_rows_with_bbox`. Same
+    /// discipline as `columns`: always present on the wire, never defaulted, never omitted.
+    pub unplaced_rows: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -1326,6 +1332,7 @@ mod tests {
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         };
         let v: serde_json::Value =
             serde_json::from_str(&serde_json::to_string(&req).unwrap()).unwrap();
@@ -1353,6 +1360,7 @@ mod tests {
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         };
         let v: serde_json::Value =
             serde_json::from_str(&serde_json::to_string(&req).unwrap()).unwrap();
@@ -1367,6 +1375,41 @@ mod tests {
         );
     }
 
+    /// **S1 (`skp/0.20`, the unplaced rows).** `unplaced_rows` follows the `columns` discipline and
+    /// is never defaulted: a request without it is refused at deserialization naming the member, and
+    /// a present one, true or false, is written back as it was sent. Mutation: a serde default on the
+    /// member. Expected failure: this test fails by name, the request without it being read.
+    #[test]
+    fn a_viewport_query_without_unplaced_rows_is_refused() {
+        let with = |member: Option<bool>| {
+            let mut v = serde_json::json!({
+                "skp": SKP_VERSION,
+                "dataset": "ds_00112233445566778899aabbccddeeff",
+                "bbox": null,
+                "bbox_crs": null,
+                "limit": null,
+                "filter": null,
+                "columns": null,
+            });
+            if let Some(b) = member {
+                v["unplaced_rows"] = serde_json::Value::Bool(b);
+            }
+            v
+        };
+        let refused = serde_json::from_value::<ViewportQueryRequest>(with(None))
+            .expect_err("a request with no unplaced_rows must be refused, not read as false");
+        assert!(
+            refused.to_string().contains("unplaced_rows"),
+            "the refusal names the member: {refused}"
+        );
+        for b in [false, true] {
+            let req = serde_json::from_value::<ViewportQueryRequest>(with(Some(b)))
+                .expect("a request carrying the member decodes");
+            assert_eq!(req.unplaced_rows, b);
+            assert_eq!(serde_json::to_value(&req).unwrap()["unplaced_rows"], b);
+        }
+    }
+
     #[test]
     fn viewport_query_request_with_a_filter_round_trips() {
         let req = ViewportQueryRequest {
@@ -1379,6 +1422,7 @@ mod tests {
                 Filter::new("zone = 3 AND area > 100", FILTER_DIALECT_DUCKDB_EXPR_0).unwrap(),
             ),
             columns: None,
+            unplaced_rows: false,
         };
         let json = serde_json::to_string(&req).unwrap();
         let back: ViewportQueryRequest = serde_json::from_str(&json).unwrap();
@@ -1557,6 +1601,7 @@ mod tests {
             limit: None,
             filter: Some(Filter::new(predicate, FILTER_DIALECT_DUCKDB_EXPR_0).unwrap()),
             columns: None,
+            unplaced_rows: false,
         };
         let v0 = serde_json::to_value(&viewport).unwrap();
         serde_json::from_value::<ViewportQueryRequest>(v0.clone()).expect("V0 decodes");

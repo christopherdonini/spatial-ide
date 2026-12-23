@@ -164,4 +164,8 @@ pub use handles::{CancelKey, DatasetHandle, SessionRef, StreamHandle};
 ///
 /// `skp/0.19` (a file's own `file_row_number` column, ADR-016's note on such a file): `identity_source` gains a third
 /// value and three messages change; no command, member, code or field (`SKP-V0.md` §8's `skp/0.19` entry).
-pub const SKP_VERSION: &str = "skp/0.19";
+///
+/// `skp/0.20` (the unplaced rows, ADR-038): `ViewportQueryRequest` gains `unplaced_rows`, always present; a new
+/// protocol code `skp.unplaced_rows_with_bbox`; no command (`SKP-V0.md` §8's `skp/0.20` entry). The data plane's own
+/// change, a counted completed end (terminal code 6), is in `protocol/data-plane`.
+pub const SKP_VERSION: &str = "skp/0.20";

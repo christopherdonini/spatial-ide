@@ -132,6 +132,7 @@ fn base_request(dataset: DatasetHandle, columns: Option<Vec<String>>) -> Viewpor
         limit: None,
         filter: None,
         columns,
+        unplaced_rows: false,
     }
 }
 
