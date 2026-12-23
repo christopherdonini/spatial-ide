@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `93526afa9acf299e9b42c18f828b52eb92af38117c27bb29051946cccffcd17e`) at `2026-12-23T06:20:41.784Z`.
+Generated from `PLAN.yaml` (sha256 `a395fadfb922d42f049c5f08150665448811ed3b4f29e68092746054f859dd2d`) at `2026-12-23T06:55:47.834Z`.
 
 ## 1. Next
 
@@ -217,6 +217,7 @@ Generated from `PLAN.yaml` (sha256 `93526afa9acf299e9b42c18f828b52eb92af38117c27
 - **c3-row-34-the-partial-flag-does-not-know-place** — S2, C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
 - **apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned** — After Apply, a pan before the first look delivers, then the automatic fit: the line can say that all features in view are shown over a view that was never asked for (a lead, by reading; ADV-2026-12-22-36 item 4) (phase `prototype`) — never queued until placed
 - **after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence** — After an automatic fit, a larger window shows area that was never asked for, and the line can still say that all features in view are shown (phase `prototype`) — never queued until placed
+- **a-cancel-inside-the-wait-after-a-move-or-a-fit-does-not-hold** — A Cancel pressed inside the wait after a move or after the automatic fit does not hold: the filling starts again by itself, and a second Cancel stops it (phase `prototype`) — never queued until placed
 - **the-automatic-fit-replaces-a-move-the-user-made-while-the-look-ran** — The automatic fit replaces a move the user made while the look ran (phase `prototype`) — never queued until placed
 - **after-a-new-filter-a-failed-first-look-says-part-failed-where-every-row-is-there** — After a new filter, a first look that fails late says that part of the view failed to load though every row is there (phase `prototype`) — never queued until placed
 - **walkthrough-rows-l5-and-l6-after-the-lost-rows-repair** — Two walkthrough rows to correct in their words: L5 names one exception to the silence of a fill where there will be two, and L6 calls the failed-load sentence unreachable without fault injection (ADV-2026-12-22-33 item 5) (phase `prototype`) — never queued until placed
