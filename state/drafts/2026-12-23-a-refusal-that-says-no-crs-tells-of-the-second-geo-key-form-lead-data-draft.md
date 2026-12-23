@@ -16,7 +16,8 @@ All paths below are relative to D:/wt/read-main-ae73a95a. Nothing was run; every
 
 Path: governance/forms/engine/A-REFUSAL-THAT-SAYS-NO-CRS-TELLS-OF-THE-SECOND-GEO-KEY-PREREGISTRATION.md
 
-- **Authority:** PLAN node `a-refusal-says-the-file-declares-no-crs-while-its-second-geo-key-does`; ADV-2026-12-23-08 item 7 (graded S2, placed straight behind the two-keys piece); ADV-2026-12-23-11 items 5 to 7.
+- **Authority:** PLAN node `a-refusal-says-the-file-declares-no-crs-while-its-second-geo-key-does`; ADV-2026-12-23-08 item 7 (graded S2, placed straight behind the two-keys piece); ADV-2026-12-23-11 items 5 to 7; ADV-2026-12-23-19 items 4 to 12.
+- **Needs the human: yes, before the merge,** for the string as it is then shown (section 9).
 - **Drafted by** lead-data on the custodian's brief, by reading at main ae73a95a0121617d225f36feaa63d8793d08cfef.
 - **Base:** main after the two-keys piece (`two-geo-keys-that-differ-open-on-the-first-and-the-app-says-so`) has merged. "Today" below means that base.
 - **Committed before any code.** Append-only once committed. An amendment made after any outcome was seen says so in its first line.
@@ -41,7 +42,7 @@ Path: governance/forms/engine/A-REFUSAL-THAT-SAYS-NO-CRS-TELLS-OF-THE-SECOND-GEO
 **Whose words the two refusals are, added by the custodian, 2026-12-23, from the record.**
 - **`CrsUndeclared`:** the human's wording, by state/directives/2026-10-10-docs-lane-slot-2-order-reaim-answers-strike-crs-wording.md, item 5. The human merged it as pull request 206, by state/directives/2026-10-11-rulings-205-c1-item-39-pieces-d-e-merge-206.md, item 5. **It was sat:** the human's answer on walkthrough row P6 holds the whole message and its `detail`, by state/directives/2026-12-06-the-humans-answers-at-the-sitting-block-vi.md. The answer gives no judgement on the words.
 - **`FormatDefaultContradicted`:** the engine's text, from commit 92d87f18e of 2026-09-10. The custodian found no record in which the human worded it. **It was sat too:** row P6 again, the whole message and its `detail`, by state/directives/2026-12-16-the-humans-answers-at-the-sitting-of-2026-12-16-r1-and-the-rows-left-of-block-vi.md. Again no judgement on the words.
-- **What follows, by the advisor's word of 2026-12-23:** a sentence inside the `({detail})` slot changes how such a string is shown, so the string with that sentence goes to the human in one short draft before the piece merges. It stops neither the form nor the build. Section 9's sentence that no decision of theirs is asked, and the default of open point 1, are overtaken by this.
+- **What follows, by the advisor's word of 2026-12-23:** a sentence inside the `({detail})` slot changes how such a string is shown, so the string with that sentence goes to the human in one short draft before the piece merges. It stops neither the form nor the build. Section 9 says so.
 
 **Hypotheses**
 - H1. The compare of the two-keys piece stands after the first key's parse and before all three exits of §2.2. Discriminator: E1 to E3.
@@ -146,7 +147,7 @@ In front of a form with one field for exactly this value, the name works as an o
 
 ### 2.5 The strings
 
-They are the advisor's to rule. S-1 to S-3 state engine facts and give no advice ("Engine messages state engine facts; owners state consequences.").
+S-1 to S-4 are proposals. Each form gate says of every clause true or not for each case of 2.1, and the advisor fences them after the gates, S-4 anew in place of the text of ADV-2026-12-23-11. S-1 to S-3 state engine facts and give no advice ("Engine messages state engine facts; owners state consequences.").
 
 - **S-1:** ``; the file has {n} `geo` keys and only the first counts``
 - **S-2:** `; at least one other gives a CRS for the geometry column it names`
@@ -258,7 +259,7 @@ That these codes open the form is held by existing tests in `AdmissionPanel.test
 **Unchanged:** both codes and both `Display` texts; `describe`; the two-keys row; every message for a file with one `geo` key; what the shell does with a refusal; what is drawn and published.
 
 **Limits**
-- L1. Where another key gives its `crs` as a text, nothing is said; the engine does not read a text as a CRS. Where the first or only key does so, the refusal still says the file declares none.
+- L1. Where another key gives its `crs` as a text, nothing is said; the engine does not read a text as a CRS. Where the first or only key does so, the refusal still says the file declares none; that is the PLAN node `a-crs-given-as-a-text-is-refused-as-if-the-file-declared-none`, graded S3, and it is not repaired here.
 - L2. The refusal does not say which CRS the other key gives, nor whether it is for the same column by name.
 - L3. A reopen and a Recover cut a text at 1,024 units. The addition alone does not reach that; a very long version text in R2 could, and then the addition is cut from the message.
 - L4. What the two command-line programs print around the error is not settled here.
@@ -295,7 +296,9 @@ That these codes open the form is held by existing tests in `AdmissionPanel.test
 
 ## §9. Gates
 
-Form: architect and reviewer. Build: architect and reviewer, each saying of every clause of S-1 to S-4 whether it is true, for each case of 2.1. The strings are ruled by the advisor before the form is committed. The human's text is not changed, so no decision of theirs is asked. This form approves nothing.
+Form: architect and reviewer. Build: architect and reviewer, each saying of every clause of S-1 to S-4 whether it is true, for each case of 2.1. The form gates wait until the two-keys piece is built; lead-data reads this form again against that code before it goes to them. The strings are ruled by the advisor after the form gates.
+
+**The human:** the refusal's text is theirs of 2026-10-10 and the slot is inside their own fence, so a new sentence in it changes what their sentence shows. The advisor brings them the whole string with the new sentence, once for a second key that gives a CRS and once for one that cannot be used, in one short draft before the piece merges. The form gates and the build do not wait for it. This form approves nothing.
 
 ## §10. Order, limits and records
 
@@ -307,6 +310,8 @@ Behind the merge of the two-keys piece; it is not started on a branch without it
 -----
 
 ## Open points for the advisor, each with my default
+
+**Ruled by ADV-2026-12-23-19:** 1 is not taken by its default, it needs the human before the merge (section 9). 2, 3, 6, 7 and 8 are taken as they stand below. 4: proposals, fenced after the form gates. 5: L1, and its own PLAN node, graded S3.
 
 1. **Is a sentence inside `({detail})` a change of the human's wording?** Default: no. The slot is in their own fence, and R2 already fills it with another text. If yes, the piece needs the human.
 2. **Is `engine.format_default_contradicted` in scope?** Default: yes; same harm, same form, one more call site. Without it: minus E3 and M3, half of K1, and about 5 product lines; the S2 would stay open for R1.
@@ -349,3 +354,5 @@ No call was refused. Two reads failed on paths that do not exist, and one search
 ---
 
 *Custodian's filing note (2026-12-23): lead-data's draft (30701 bytes, sha256 f95dda7f1ae4b1ee925a7eef918ca25b1353f1d388a50f3f9f6c5c9198abb847), with one correction and one addition by the custodian in section 0, both marked as such, ordered by the advisor by message before the filing. As it arrived it had 28677 bytes, sha256 65e56a4052bf0a5ea1995b25268e72dce2e6c614fe002cec155d361040cdb63d; nothing else was changed. It is a draft and binds nothing. The advisor rules its eight open points once it is on main; the two form gates wait until the two-keys piece is built.*
+
+*Custodian's second note (2026-12-23, ledger 1223q): the draft corrected by ADV-2026-12-23-19 items 4 to 11, in seven places, by the custodian: the authority line, the line on the human under it, the last line of section 0, the first lines of section 2.5, limit L1, section 9 and the line under the open points' heading. The bytes and hashes of the note above are those of the draft before these corrections. The form is read again by lead-data against the two-keys code before its gates.*
