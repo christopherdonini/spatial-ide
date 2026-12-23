@@ -277,7 +277,8 @@ export interface CandidateArmSession {
    * no new wire, the existing `cancel` SKP command), marks every relinquish-CANCELLED tile (never the
    * dropped-queued ones, which were never resident in the first place -- `markTilePartial`'s own "a
    * no-op for a tile this set has never heard of" contract (`tileResidentSet.ts`) makes calling it on
-   * both harmless, but only the cancelled ones can possibly need it) durably partial so
+   * both harmless, but only the cancelled ones can possibly need it) durably partial (except a tile
+   * whose latest stream failed, which `tilesEndedShort` already keeps incomplete) so
    * `isFillComplete` can never read this session's fill as complete afterward (32a's own rider), then
    * re-syncs scan liveness and emits the `candidate-relinquished` status.
    *
@@ -875,9 +876,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // carried INTO the window is recorded as no longer standing the moment the relinquished status
     // replaces it -- this branch can never see a stale `true` beside a standing relinquished
     // status. Re-earning INSIDE the window is separately impossible until a fresh plan:
-    // the flag is set `true` in two places, the `settled-partial` branch above and the
-    // `settled-complete` path just below, and each requires `hasPlanned`, which the same relinquish
-    // reset; both re-earn paths
+    // the flag is set `true` in three places, the `settled-partial-failure` and `settled-partial`
+    // branches above and the `settled-complete` path just below, and each requires `hasPlanned`,
+    // which the same relinquish reset; both re-earn paths
     // (`handleViewportChange`'s fresh plan, `reissueUnrestricted`'s fresh generation) clear the
     // relinquished status honestly first. Closest-to-coexistence state pinned in
     // `candidateArmSession.test.ts`'s "the sticky-relinquished status, end-to-end" describe block.
@@ -1819,7 +1820,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       lastCoveringTruncated = false; // re-review S4: a fresh generation starts with no truncation history
       hasPlanned = false; // P6b items 1-2: a fresh generation has no plan of its own yet either
       failedCoveringTerminals.clear(); // Piece 2(ii): a fresh generation starts with no failure history either
-      tilesEndedShort.clear(); // every tile is let go here and a clean end deletes the key: this bounds the set and changes no behaviour
+      tilesEndedShort.clear(); // every tile is let go here and a clean end deletes the key: every tile is let go here, so no failure stands in the new generation; this also bounds the set
       standingWithinBudgetComplete = false; // Piece 2(i): nothing "complete" is standing for a fresh generation
       relinquishClearPending = false; // Piece 1: the explicit `query-issued` clear below already supersedes it
       // M-1 (re-reviewer gate, residency-debt cut 1b) / entry 35: swept alongside `relinquishClearPending`

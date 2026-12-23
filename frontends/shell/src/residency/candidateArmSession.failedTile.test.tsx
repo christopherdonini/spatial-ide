@@ -349,10 +349,10 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     await failAgain(rig, scene, terminal);
     expect(rig.words(), "the failure sentence").toBe(FAILED);
   };
-  // RECORDED MUTATION (M13, the failed-tile form, section 4.4): in `emitResidencyStatus`, the `settled-partial-failure` branch sets `standingWithinBudgetComplete` to false, as on the base.
   // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M13): AssertionError: the status line shows nothing while T is fetched again: expected 'Filling has finished for this view, b…' to be '(the status line shows nothing)' Reverted after observing.
-  // RECORDED MUTATION (M2, the failed-tile form, section 4.4): the `residency.isTileResident` accessor reads the canvas alone (`isTileCompleteInCandidateSet`), not `isTileWhole`.
   // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M2): AssertionError: the small move asks for T again: two queries: expected 1 to be 2 Reverted after observing.
+  // RECORDED MUTATION (M13, the failed-tile form, section 4.4): in `emitResidencyStatus`, the `settled-partial-failure` branch sets `standingWithinBudgetComplete` to false, as on the base.
+  // RECORDED MUTATION (M2, the failed-tile form, section 4.4): the `residency.isTileResident` accessor reads the canvas alone (`isTileCompleteInCandidateSet`), not `isTileWhole`.
   it("failed tile, F1: after a small move the tile is asked for again and the view does not read complete", () => askedAgainAfter(PRODUCER_FAILED));
   // RECORDED MUTATION (M6, the failed-tile form, section 4.4): in the manager's `onTerminal`, only a `ProducerFailed` end adds the tile to `tilesEndedShort`.
   // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M6): AssertionError: the small move asks for T again: two queries: expected 1 to be 2 Reverted after observing.
