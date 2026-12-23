@@ -76,6 +76,9 @@ impl Default for StreamId {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Terminal {
     Completed,
+    /// A completed end that carries the source's [`Completion`] (ADR-038). Never constructed for a
+    /// cancelled, failed or source-changed end.
+    CompletedCounted(Completion),
     Cancelled(String),
     ProducerFailed(String),
     TransportFailed(String),
@@ -118,6 +121,22 @@ pub trait BatchSource: Send {
     fn total_batches(&self) -> Option<u64> {
         None
     }
+
+    /// What the source states at its clean end (ADR-038): asked once, after `next_into` has given
+    /// `None`, and never otherwise. `None`, the default, is an ordinary end. A source that gives a
+    /// completion gives one at every clean end of that kind of stream. The interface does not
+    /// interpret the facts.
+    fn completion(&self) -> Option<Completion> {
+        None
+    }
+}
+
+/// The facts a source states once, at a clean end (ADR-038): the rows it could not read, and whether
+/// a declared row limit stopped it. Results of the read, never instrument facts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Completion {
+    pub unread_rows: u64,
+    pub row_limit_reached: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default)]

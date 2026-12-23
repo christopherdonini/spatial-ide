@@ -208,6 +208,8 @@ pub(crate) async fn drive(
 
         let payload = match item {
             PumpItem::Batch(b) => b,
+            // The source's clean end with its completion: like today's terminals it needs no credit.
+            PumpItem::Completed(c) => break Terminal::CompletedCounted(c),
             PumpItem::Failed(detail) => break Terminal::ProducerFailed(detail),
         };
 
@@ -306,12 +308,20 @@ pub(crate) async fn drive(
 
     let (code, detail) = match &terminal {
         Terminal::Completed => (wire::TERM_COMPLETED, String::new()),
+        Terminal::CompletedCounted(_) => (wire::TERM_COMPLETED_COUNTED, String::new()),
         Terminal::Cancelled(d) => (wire::TERM_CANCELLED, d.clone()),
         Terminal::ProducerFailed(d) => (wire::TERM_PRODUCER_FAILED, d.clone()),
         Terminal::TransportFailed(d) => (wire::TERM_TRANSPORT_FAILED, d.clone()),
         Terminal::DecodeFailed(d) => (wire::TERM_DECODE_FAILED, d.clone()),
     };
-    let tf = wire::frame(wire::TAG_TERMINAL, &wire::terminal_payload(code, &detail));
+    // The counted terminal is its own fixed layout, not a code and a text (ADR-038 decision 2).
+    let terminal_payload = match &terminal {
+        Terminal::CompletedCounted(c) => {
+            wire::completed_counted_payload(c.unread_rows, c.row_limit_reached)
+        }
+        _ => wire::terminal_payload(code, &detail),
+    };
+    let tf = wire::frame(wire::TAG_TERMINAL, &terminal_payload);
     note_if_json(&json_frames_seen, &tf);
     let _ = sink.send(Message::Binary(tf.into())).await;
 
@@ -380,7 +390,9 @@ async fn discard_queued(
                     state.note_discarded(b.len());
                 }
                 Some(PumpItem::Failed(detail)) => return Terminal::ProducerFailed(detail),
-                None => return Terminal::ProducerFailed(
+                // A completion left in the queue is the source's end after a discard: the same
+                // failure the closed channel gives, never a completed end (ADR-038 decision 5).
+                Some(PumpItem::Completed(_)) | None => return Terminal::ProducerFailed(
                     "[P6 placeholder] the source ended without reporting a failure after its owner cancelled the stream; batches already generated were discarded and not delivered".into(),
                 ),
             },
