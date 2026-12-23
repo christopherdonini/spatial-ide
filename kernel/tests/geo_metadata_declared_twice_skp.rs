@@ -46,6 +46,7 @@ fn host() -> SkpHost {
 /// Mutation M8: the scanner's call in `GeoMeta::parse` deleted. Expected failure: the open
 /// succeeds and this test fails at its first expectation. Mutation M20: in `error_of`, the arm for
 /// `GeoMetadata` given another code. Expected failure: this test fails at the code.
+/// Recorded at 7e042390b: M8 and M20 each applied, this test failed.
 #[test]
 fn a_repeated_geo_member_is_refused_on_the_wire_as_geo_metadata() {
     let path = dir().join("k1.parquet");

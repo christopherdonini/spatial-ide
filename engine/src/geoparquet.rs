@@ -1323,6 +1323,7 @@ mod tests {
     ///
     /// Mutation M18: a backslash in a string does not skip the next byte. Expected failure: this
     /// test fails at the first string that holds an escaped quote.
+    /// Recorded at 7e042390b: M18 applied, this test failed.
     #[test]
     fn the_walk_reads_every_form_json_allows() {
         let members = r#"§"a"§:§"q\"b\\"§,§"b"§:§[§]§,"c":{},"d":"{[,]}","e":1.5E+3,"f":-0,"g":"\ud83d\ude00 é","h":[1e2,true,false,null,[],{}],"i\"j":2§"#
@@ -1339,6 +1340,7 @@ mod tests {
     ///
     /// Mutation M21: the walk returns S-4 below a depth of 64. Expected failure: this test fails at
     /// the deepest list, which is then refused as unreadable.
+    /// Recorded at 7e042390b: M21 applied, this test failed.
     #[test]
     fn the_walk_reads_the_deepest_and_a_very_wide_text() {
         let deep = |levels: usize| format!("{}{}", "[".repeat(levels), "]".repeat(levels));
@@ -1365,6 +1367,7 @@ mod tests {
     ///
     /// Mutation M19: an unexpected byte ends the walk as if all were read. Expected failure: this
     /// test fails at the first fault that ends the walk.
+    /// Recorded at 7e042390b: M19 applied, this test failed (M18 too).
     #[test]
     fn the_walk_answers_text_that_is_not_json_with_an_error() {
         // `§` stands before the byte that is not expected; it is not part of the text.
