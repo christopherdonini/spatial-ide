@@ -601,6 +601,13 @@ const COST_FILES = [
   { name: "lines-cost-100k.parquet", kind: "line", rows: 100_000 },
   { name: "polygons-cost-100k.parquet", kind: "polygon", rows: 100_000 },
 ];
+// `--cost --dense` (Amendment 4 of the form, section B): the three made files, each with the whole file in view, and `names` the places taken from the table of its section B item 3 (`costPlaces` holds their declared answers).
+const DENSE_FILES = [
+  { name: "lines-cost-shuffled-100k.parquet", kind: "line", rows: 100_000, names: ["pile of 25", "empty place", "centre of the grid"] },
+  { name: "points-cost-shuffled-1m.parquet", kind: "point", rows: 1_000_000, names: ["pile of 25", "empty place", "centre of the grid"] },
+  { name: "lines-long-20k.parquet", kind: "long", rows: 20_000, names: ["centre of the extent"] },
+];
+let DENSE = false; // the limits of part C are marks and not stops in a dense run
 /** The grid of a cost file as the generator writes it (`write_cost_file`): side squared holds the rows that are not piles or features of several parts; the cell is 9,000 m over the side. */
 function gridOf(file) {
   const sites = COST_PILES.reduce((a, b) => a + b, 0) + (file.kind === "point" ? 0 : 2);
@@ -770,6 +777,7 @@ async function answerAt(page, pt, label, clickWaitMs = WAIT_ONE_MS) {
 
 /** The places of one file under one camera, with the answers the paper's section 6 declares (`hover` and `click`: a word or a list of words; null where the paper records and does not declare). */
 function costPlaces(file, camera) {
+  if (file.kind === "long") return [{ name: "centre of the extent", at: { x: E_LO + 4500, y: N_LO + 4500 }, hover: null, click: null }];
   const grid = gridOf(file);
   const piles = (k, name, hover, click) => ({ name, at: costSite(k), hover, click });
   const empty = { name: "empty place", at: costSite(7), hover: "nothing", click: "nothing" };
@@ -801,13 +809,16 @@ const matches = (want, got) => want === null || (Array.isArray(want) ? want.incl
 // The cost run's red marks, reported at its end.
 const costProblems = [];
 
-async function runCost(page, ch, warmup, trials, main) {
+async function runCost(page, ch, warmup, trials, main, dense, answers) {
+  DENSE = dense;
   const declaredSeries = warmup === 10 && trials === 100;
   console.log(`[cost] development build (tauri dev), window ${SIZES[0].width} x ${SIZES[0].height}; ${main ? "MAIN: answers recorded and not checked, passes, layers and the answer with every layer drawn not reported" : "the piece"}; options --warmup ${warmup} --trials ${trials}${declaredSeries ? " (the declared series)" : " (a short run: the declared series is --warmup 10 --trials 100; no limit is judged)"}`);
+  if (dense) console.log(`[cost] --dense: the limits of part C are marks and not stops; files ${DENSE_FILES.map((f) => f.name).join(", ")}; places ${DENSE_FILES.map((f) => `${f.name}: ${f.names.join(", ")}`).join("; ")}`);
+  if (answers) console.log("[cost] --answers: the answer at each place, with the filter and with every layer drawn; nothing is timed");
   await setSize(page, SIZES[0]);
   await installFrameRecorder(page);
   const hook = main ? null : (command) => page.evaluate((c) => window.__SPATIAL_E2E__.severalFeaturesCost(c), command);
-  for (const file of COST_FILES) {
+  for (const file of dense ? DENSE_FILES : COST_FILES) {
     const held = await openFile(page, ch, file.name, `cost ${file.name}`, null, 180_000);
     console.log(`[cost] ${file.name}: open held ${held?.totalResidentFeatures} of ${file.rows} rows`);
     // The hook is registered by the canvas, which is mounted once a file is open.
@@ -815,11 +826,12 @@ async function runCost(page, ch, warmup, trials, main) {
     const grid = gridOf(file);
     for (const camera of file.kind === "polygon" ? ["whole", "zoom 1"] : ["whole"]) {
       let places = costPlaces(file, camera);
+      if (dense) places = places.filter((p) => file.names.includes(p.name));
       let view = null;
       if (camera === "whole") {
         view = await setWholeView(page, ch, file, file.kind === "polygon" ? costSite(3) : null);
         console.log(`[cost] ${file.name} / whole: zoom ${view.zoom.toFixed(4)}, ${view.s.toFixed(5)} px per metre; the piles lie ${(600 * view.s).toFixed(1)} px from the grid and ${(1000 * view.s).toFixed(1)} px apart`);
-        await idleCheck(page, `${file.name} / whole`);
+        if (!answers) await idleCheck(page, `${file.name} / whole`);
       }
       for (const place of places) {
         const label = `${file.name} / ${camera} / ${place.name}`;
@@ -831,7 +843,7 @@ async function runCost(page, ch, warmup, trials, main) {
         } else {
           pt = await cameraAt(page, ch, place.at, 1);
           rect = await canvasRect(page);
-          if (place.name === "pile of 1") await idleCheck(page, `${file.name} / zoom 1`);
+          if (place.name === "pile of 1" && !answers) await idleCheck(page, `${file.name} / zoom 1`);
         }
         const rows = await waitRowsHeld(page, file.rows);
         const counts = rows.last;
@@ -870,7 +882,7 @@ async function runCost(page, ch, warmup, trials, main) {
           console.log(`[cost] ${label}: NOT MEASURED, the answer differs with every layer drawn (a stop)`);
           continue;
         }
-        await measurePlace(page, hook, label, pt, rect, place, warmup, trials, declaredSeries);
+        if (!answers) await measurePlace(page, hook, label, pt, rect, place, warmup, trials, declaredSeries);
       }
     }
   }
@@ -963,8 +975,8 @@ async function measurePlace(page, hook, label, pt, rect, place, warmup, trials, 
     if (first.length > 0 && quantile(first, 0.95) > 50) over.push(`rest, first look, p95 ${quantile(first, 0.95).toFixed(1)} ms over 50`);
     if (second.length > 0 && quantile(second, 0.95) > 100) over.push(`rest, second look, p95 ${quantile(second, 0.95).toFixed(1)} ms over 100`);
     if (quantile(clicks, 0.95) > 100) over.push(`click p95 ${quantile(clicks, 0.95).toFixed(1)} ms over 100`);
-    if (over.length > 0) costProblems.push(`${label}: ${over.join("; ")}`);
-    console.log(`[cost]   limits: ${over.length === 0 ? "within" : `OVER ${over.join("; ")}`}`);
+    if (over.length > 0 && !DENSE) costProblems.push(`${label}: ${over.join("; ")}`);
+    console.log(`[cost]   limits: ${over.length === 0 ? "within" : `OVER ${over.join("; ")}`}${DENSE ? " (a mark, not a stop)" : ""}`);
   }
 }
 
@@ -978,7 +990,7 @@ async function main() {
   try {
     for (let i = 0; i < 300 && !(await page.evaluate(() => typeof window.__SPATIAL_E2E__?.openPath === "function").catch(() => false)); i += 1) await sleep(300);
     if (argv.includes("--cost")) {
-      await runCost(page, consoleHandle, Number(arg("--warmup", 10)), Number(arg("--trials", 100)), argv.includes("--main"));
+      await runCost(page, consoleHandle, Number(arg("--warmup", 10)), Number(arg("--trials", 100)), argv.includes("--main"), argv.includes("--dense"), argv.includes("--answers"));
       console.log("[several-features] the cost run ended");
     } else {
       expect(only === null || STEPS.some(([id]) => id === only), `--only names no step: ${only}`);

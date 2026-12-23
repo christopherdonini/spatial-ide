@@ -1208,7 +1208,7 @@ fn cost_feature(kind: u8, at: [f64; 2], shifts: &[f64]) -> (Vec<u8>, [f64; 4]) {
 
 /// A cost file of `total` rows (form section 3): a square grid over about 9 km, then the piles of `COST_PILES` and, for lines and polygons, the two features of several parts, each bit-equal
 /// within its pile. Row ids are row numbers.
-fn write_cost_file(name: &str, kind: u8, total: usize, declared: &str) {
+fn cost_rows(kind: u8, total: usize) -> Vec<(Vec<u8>, [f64; 4])> {
     let sites = COST_PILES.iter().sum::<usize>() + if kind == 0 { 0 } else { 2 };
     let side = ((total - sites) as f64).sqrt().ceil() as usize;
     let cell = 9000.0 / side as f64;
@@ -1238,7 +1238,11 @@ fn write_cost_file(name: &str, kind: u8, total: usize, declared: &str) {
         rows.push(cost_feature(kind, cost_site(6), &[0.0; 25]));
     }
     assert_eq!(rows.len(), total);
-    write_rows(name, rows, declared);
+    rows
+}
+
+fn write_cost_file(name: &str, kind: u8, total: usize, declared: &str) {
+    write_rows(name, cost_rows(kind, total), declared);
 }
 
 /// The three cost files for the hover's cost run (form sections 3 and 6): measured only, no outcome declared.
@@ -1261,4 +1265,123 @@ fn generate_the_cost_lines_fixture() {
 #[ignore = "generates a real file for the cost run; not part of the default suite"]
 fn generate_the_cost_polygons_fixture() {
     write_cost_file("polygons-cost-100k.parquet", 2, 100_000, "MultiPolygon");
+}
+
+// The seeds of Amendment 4 of the several-features form (section B item 2): each order and each place comes from one splitmix generator started at one of these.
+const SHUFFLED_LINES_SEED: u64 = 0x2056_5346_4C49_0001;
+const SHUFFLED_POINTS_SEED: u64 = 0x2056_5346_5054_0001;
+const LONG_LINES_SEED: u64 = 0x2056_5346_4C4F_0001;
+
+/// The splitmix64 step of `SplitMix64` in `engine/src/fixture.rs` (private there), and the unit draw built on it.
+struct SplitMix64(u64);
+impl SplitMix64 {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+    fn unit(&mut self) -> f64 {
+        (self.next() >> 11) as f64 * (1.0 / (1u64 << 53) as f64)
+    }
+}
+
+/// The rows of a cost file, all of them and no other, in one random order fixed by `seed` (one Fisher-Yates shuffle). Row ids are row numbers, so they follow the new order.
+fn write_shuffled_cost_file(name: &str, kind: u8, total: usize, declared: &str, seed: u64) {
+    let ordered = cost_rows(kind, total);
+    let mut shuffled = ordered.clone();
+    let mut rng = SplitMix64(seed);
+    for i in (1..shuffled.len()).rev() {
+        shuffled.swap(i, (rng.next() % (i as u64 + 1)) as usize);
+    }
+    let key = |r: &(Vec<u8>, [f64; 4])| (r.0.clone(), r.1.map(f64::to_bits));
+    let (mut a, mut b): (Vec<_>, Vec<_>) = (
+        ordered.iter().map(key).collect(),
+        shuffled.iter().map(key).collect(),
+    );
+    assert!(
+        shuffled.len() == total && a.iter().zip(&b).any(|(x, y)| x != y),
+        "the order is not the ordered one"
+    );
+    a.sort();
+    b.sort();
+    assert!(
+        a == b,
+        "the shuffled rows are the ordered rows, none missing and none twice"
+    );
+    write_rows(name, shuffled, declared);
+}
+
+/// The shuffled line cost file (Amendment 4 of the form, section B item 2): the rows of `lines-cost-100k.parquet` in one random order.
+// RECORDED MUTATION for "generate_the_shuffled_cost_lines_fixture": `shuffled[0] = shuffled[1].clone();` follows the shuffle in `write_shuffled_cost_file`, so one row is written twice in place of another. OBSERVED on 2fe546498 with this change applied: the test failed at the assertion "the shuffled rows are the ordered rows, none missing and none twice", and the edit was reverted.
+#[test]
+#[ignore = "generates a real file for the cost run; not part of the default suite"]
+fn generate_the_shuffled_cost_lines_fixture() {
+    write_shuffled_cost_file(
+        "lines-cost-shuffled-100k.parquet",
+        1,
+        100_000,
+        "MultiLineString",
+        SHUFFLED_LINES_SEED,
+    );
+}
+
+/// The shuffled point cost file (Amendment 4 of the form, section B item 2): the rows of `points-cost-1m.parquet` in one random order.
+// RECORDED MUTATION for "generate_the_shuffled_cost_points_fixture": the same edit as the line file's, which `write_shuffled_cost_file` shares with it. OBSERVED on 2fe546498 with this change applied: the test failed at the assertion "the shuffled rows are the ordered rows, none missing and none twice", and the edit was reverted.
+#[test]
+#[ignore = "generates a real file for the cost run; not part of the default suite"]
+fn generate_the_shuffled_cost_points_fixture() {
+    write_shuffled_cost_file(
+        "points-cost-shuffled-1m.parquet",
+        0,
+        1_000_000,
+        "Point",
+        SHUFFLED_POINTS_SEED,
+    );
+}
+
+/// The long-lines file (Amendment 4 of the form, section B item 2): 20,000 straight lines of 50 vertices at equal steps, 900 m from the first vertex to the last, each one MultiLineString part, in a square of 9,000 m from (`E_LO`, `N_LO`).
+/// A line's middle is drawn in the square shrunk by 450 m on every side and its course is drawn from the full circle; each end lies 450 m from the middle, so at most 450 m along each axis, and every vertex lies between the ends, so the whole line lies in the square.
+/// The rows stand in the order in which they are made.
+// RECORDED MUTATION for "generate_the_long_lines_fixture": `lines[0][3][0] = E_LO + 9_100.0;` is set before the checks, so one vertex lies outside the square. OBSERVED on 2fe546498 with this change applied: the test failed at the assertion "every line lies in the square", and the edit was reverted.
+#[test]
+#[ignore = "generates a real file for the cost run; not part of the default suite"]
+fn generate_the_long_lines_fixture() {
+    use spatial_engine::fixture::encode_multilinestring;
+    let mut rng = SplitMix64(LONG_LINES_SEED);
+    let lines: Vec<Vec<[f64; 2]>> = (0..20_000)
+        .map(|_| {
+            let (cx, cy) = (
+                E_LO + 450.0 + 8_100.0 * rng.unit(),
+                N_LO + 450.0 + 8_100.0 * rng.unit(),
+            );
+            let course = std::f64::consts::TAU * rng.unit();
+            let (dx, dy) = (450.0 * course.cos(), 450.0 * course.sin());
+            (0..50)
+                .map(|i| {
+                    let t = i as f64 / 49.0;
+                    [cx - dx + 2.0 * dx * t, cy - dy + 2.0 * dy * t]
+                })
+                .collect()
+        })
+        .collect();
+    for line in &lines {
+        let length: f64 = line
+            .windows(2)
+            .map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1]))
+            .sum();
+        assert!(line.len() == 50, "every line has 50 vertices");
+        assert!(
+            line.iter().all(|p| (E_LO..=E_LO + 9_000.0).contains(&p[0])
+                && (N_LO..=N_LO + 9_000.0).contains(&p[1])),
+            "every line lies in the square"
+        );
+        assert!((length - 900.0).abs() < 1e-6, "every line is 900 m long");
+    }
+    let rows: Vec<_> = lines
+        .iter()
+        .map(|line| (encode_multilinestring(&[line.clone()]), cover(line.iter())))
+        .collect();
+    write_rows("lines-long-20k.parquet", rows, "MultiLineString");
 }
