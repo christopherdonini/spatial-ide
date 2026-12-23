@@ -1063,6 +1063,28 @@ describe("several features under the pointer: the hover and the list", () => {
     }
   });
 
+  // RECORDED MUTATION for "SF28: a camera change that armed nothing leaves its settle a pointer's, so a move over nothing at once after it says nothing (the mounted canvas)": in `scheduleHoverRepick` (WorkingCanvas.tsx) put off the settle as the camera's whichever answer `hoverRepickActionForCameraChange` gave (`hoverRepick.schedule()` for both answers, in place of `hoverRepick.schedule("pointer")` where it answered "schedule").
+  // OBSERVED AT 09bf4cf1470ebda8759ad1df485472cc9546189e (the product code of that commit, with this case added; the line then not yet changed, which is this mutation): FAILED -- "SF28": AssertionError: over nothing after a camera change that armed nothing: nothing, never the refusal: expected false to be true // Object.is equality. The line was then made.
+  it("SF28: a camera change that armed nothing leaves its settle a pointer's, so a move over nothing at once after it says nothing (the mounted canvas)", () => {
+    const onHover = vi.fn();
+    const { push } = mount({ onHover });
+    push();
+    vi.useFakeTimers();
+    try {
+      // Nothing stands: no hover has been given. The camera goes far out, below the pixel rule of a polygon open, and at once the pointer moves over empty ground and rests.
+      theDeck().pickReturns = null;
+      const callsBefore = onHover.mock.calls.length;
+      act(() => theDeck().props.onViewStateChange({ viewState: { target: [0, 0, 0], zoom: -12 }, interactionState: {} }));
+      theDeck().props.onHover({ x: 70, y: 80, index: -1, layer: null });
+      settle();
+      const given = onHover.mock.calls.slice(callsBefore).map(([readout]) => readout);
+      expect(given.every((readout) => readout === null), "over nothing after a camera change that armed nothing: nothing, never the refusal").toBe(true);
+      expect(theDeck().pickCalls.at(-1), "the look asked for one object").toMatchObject({ x: 70, y: 80, depth: 1 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // RECORDED MUTATION for "SF30: the release of a click arms one look at its own pixel, and no other release arms one": in the release listener (WorkingCanvas.tsx) drop the arming at the release (no `hoverRepick.schedule("pointer")`); applied apart: keep the stored pixel after a drag (no `lastPointerPxRef.current = null` on a release that arms nothing).
   // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93, each apart. (1) the arming at the release dropped: FAILED -- "SF30": AssertionError: one look after the release: expected +0 to be 1 // Object.is equality. (2) the stored pixel kept after a drag (no `lastPointerPxRef.current = null`): GREEN on the test of 45046beec711a631c95add41a56525257ea6fe93 and on three stronger tries that were not committed, then FAILED on the test of 9403710308094b219b5f7b82ade62763a9eff050, which counts the `camera-settle-repick` trace lines: AssertionError: and no settle look: a stored pixel would leave the trace line again, as in regression.mjs K6 (v): expected 2 to be 1 // Object.is equality. Reverted after observing.
   it("SF30: the release of a click arms one look at its own pixel, and no other release arms one", () => {

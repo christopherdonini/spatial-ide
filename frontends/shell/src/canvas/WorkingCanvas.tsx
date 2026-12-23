@@ -1545,7 +1545,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     if (action === "arm") {
       hoverRepickArmedRef.current = true;
     }
-    hoverRepick.schedule();
+    // The settle is the camera's only when this camera change armed it; an answer of "schedule" arms nothing, and leaves what marked a pending settle as it was.
+    hoverRepick.schedule(action === "arm" ? "camera" : "pointer");
   }
 
   function render(): void {
