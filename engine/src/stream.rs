@@ -751,8 +751,9 @@ impl StreamStats {
 
     /// What the unplaced-rows statement stated when its read finished, or `None` (every other
     /// stream, and a read that ended in an error). It may be set on a stream that then ends as
-    /// source-changed. Product caller: `kernel`'s `EngineSource::completion`, which is asked only
-    /// at a clean end.
+    /// source-changed. Product callers: the producer thread in this file, which drops the lease
+    /// where the row limit was reached; and `kernel`'s `EngineSource`, in `next_into` at its clean
+    /// end and in `completion`, which is asked only after that.
     pub fn unplaced_rows_outcome(&self) -> Option<UnplacedRowsOutcome> {
         *self
             .unplaced_rows_outcome
