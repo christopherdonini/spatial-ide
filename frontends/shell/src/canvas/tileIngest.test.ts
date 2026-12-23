@@ -790,3 +790,85 @@ describe("C-3's fix: the check counts what a batch would add", () => {
     atOrUnderCap(tileSet, 900);
   });
 });
+
+describe("ingestTileBatch: where the cut rows lie (row 34, choice 1)", () => {
+  /** One row per entry: 4 vertices, its own box, id as given. */
+  const placed = (streamHandle: string, rows: Array<{ id: number; box: AuthoritativeBbox }>): ResidentBatch => ({
+    streamHandle,
+    batchSeq: 0,
+    ids: new BigUint64Array(rows.map((r) => BigInt(r.id))),
+    ...partsOfPolygons(rows.map(({ box: b }) => [[[b.xmin, b.ymin], [b.xmax, b.ymin], [b.xmax, b.ymax], [b.xmin, b.ymax]] as Array<[number, number]>])),
+    totalVertices: rows.length * 4,
+    attributes: null,
+    filter: null,
+  });
+  const box = (xmin: number, ymin: number, xmax: number, ymax: number): AuthoritativeBbox => ({ xmin, ymin, xmax, ymax });
+  const IN_VIEW = box(0, 0, 1, 1);
+  const ELSEWHERE = box(10, 0, 11, 1);
+  const VIEW = box(-0.3, -0.1, 1.3, 1.1);
+  const CAP = 7; // one row of 4 vertices fits; a second does not
+
+  it("row 34, U1: a trim whose cut rows all lie outside the view says so", () => {
+    const result = ingestTileBatch(
+      baseParams({
+        tileKey: INITIAL_TILE_KEY,
+        batch: placed("sh_first", [{ id: 1, box: IN_VIEW }, { id: 2, box: ELSEWHERE }]),
+        maxResidentVertices: CAP,
+        viewBox: () => VIEW,
+      })
+    );
+    expect(result.rowsAdmitted, "setup: row 1 is kept and row 2 is cut").toBe(1);
+    expect(result.overBudget, "the trim is over budget").toBe(true);
+    expect(result.cutOnlyOutsideView, "the one cut row lies outside the view").toBe(true);
+  });
+
+  it("row 34, U2: a trim that cuts one row in the view does not say so", () => {
+    const result = ingestTileBatch(
+      baseParams({
+        tileKey: INITIAL_TILE_KEY,
+        batch: placed("sh_first", [{ id: 1, box: box(-0.2, 0, 0, 1) }, { id: 2, box: ELSEWHERE }, { id: 3, box: box(0.4, 0.4, 0.6, 0.6) }]),
+        maxResidentVertices: CAP,
+        viewBox: () => VIEW,
+      })
+    );
+    expect(result.rowsAdmitted, "setup: row 1 is kept; rows 2 and 3 are cut").toBe(1);
+    expect(result.overBudget, "the trim is over budget").toBe(true);
+    expect(result.cutOnlyOutsideView, "the last cut row lies in the view").toBe(false);
+  });
+
+  it("row 34, U3: with no view known, a trim does not say its cut rows are outside", () => {
+    const cutOnly = (viewBox?: () => AuthoritativeBbox | null) =>
+      ingestTileBatch(
+        baseParams({
+          tileKey: INITIAL_TILE_KEY,
+          batch: placed("sh_first", [{ id: 1, box: IN_VIEW }, { id: 2, box: ELSEWHERE }]),
+          maxResidentVertices: CAP,
+          ...(viewBox === undefined ? {} : { viewBox }),
+        })
+      );
+    const unknown = cutOnly(() => null);
+    expect(unknown.rowsAdmitted, "setup: row 2 is cut when the view answers null").toBe(1);
+    expect(unknown.cutOnlyOutsideView, "a view that answers null").toBe(false);
+    const left = cutOnly();
+    expect(left.rowsAdmitted, "setup: row 2 is cut when the call has no viewBox").toBe(1);
+    expect(left.cutOnlyOutsideView, "a call with no viewBox").toBe(false);
+  });
+
+  it("row 34, U4: a cut row the map already holds does not count as missing from the view", () => {
+    const tileSet = new TileResidentSet();
+    ingestTileBatch(baseParams({ tileSet, tileKey: "0:0", batch: placed("sh_held", [{ id: 1, box: IN_VIEW }]), maxResidentVertices: CAP }));
+    expect(tileSet.ownerOf(1n), "setup: row 1, in the view, is held by tile 0:0").toBe("0:0");
+    const result = ingestTileBatch(
+      baseParams({
+        tileSet,
+        tileKey: INITIAL_TILE_KEY,
+        batch: placed("sh_first", [{ id: 2, box: ELSEWHERE }, { id: 1, box: IN_VIEW }]),
+        maxResidentVertices: CAP,
+        viewBox: () => VIEW,
+      })
+    );
+    expect(result.rowsAdmitted, "setup: row 2 does not fit and row 1, held, follows it into the cut").toBe(0);
+    expect(result.overBudget, "the trim is over budget").toBe(true);
+    expect(result.cutOnlyOutsideView, "the new cut row lies outside the view; the held one is on the map").toBe(true);
+  });
+});
