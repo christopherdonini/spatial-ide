@@ -105,14 +105,15 @@ async function run(page, consoleHandle) {
   const opened = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE);
   if (opened?.kind !== "admitted") throw new Void(`openPath did not admit the fixture: ${JSON.stringify(opened)}`);
   const first = (await waitFor("a candidate-tile-terminal line of a kind other than Completed", () => terminalLines().find((l) => l.kind !== "Completed") ?? null, (l) => l !== null, FIRST_FAILURE_TIMEOUT_MS, 300));
-  const batches = batchesOf(consoleHandle, first.stream);
-  console.log(`K = ${first.tile}; first stream ${first.stream}: ${first.kind} — ${first.detail}; render-trace batch lines for that stream: ${batches.length} (${batches.reduce((n, b) => n + b.rows, 0)} rows)`);
-  if (batches.length === 0) throw new Void(`the render trace shows no batch line for stream ${first.stream}: the stream delivered nothing before it failed`);
   const quiet = async (what) => {
     const outcome = await waitForSettle(() => consoleHandle.renderTrace(), { quietMs: 2000, timeoutMs: 120_000 });
     if (!outcome.settled) throw new Void(`the render trace was not quiet for 2000ms within 120000ms (${what})`);
   };
   await quiet("before the drag");
+  const batches = batchesOf(consoleHandle, first.stream);
+  const allBatches = consoleHandle.renderTrace().filter((e) => /batch \{streamHandle/.test(e.text));
+  console.log(`K = ${first.tile}; first stream ${first.stream}: ${first.kind} — ${first.detail}; render-trace batch lines for that stream: ${batches.length} (${batches.reduce((n, b) => n + b.rows, 0)} rows); batch lines in all: ${allBatches.length}, the last: ${allBatches.length ? allBatches[allBatches.length - 1].text.slice(0, 160) : "none"}`);
+  if (batches.length === 0) throw new Void(`the render trace shows no batch line for stream ${first.stream}: the stream delivered nothing before it failed`);
   const K = first.tile;
   const lineCountBefore = terminalLines().filter((l) => l.tile === K).length;
   const before = await statusText(page);
