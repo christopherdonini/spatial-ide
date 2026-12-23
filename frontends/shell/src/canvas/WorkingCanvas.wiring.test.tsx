@@ -29,6 +29,8 @@ interface FakeDeckLike {
   /** What `pickMultipleObjects` answers when set: the whole list, in deck's order. Unset, it answers `pickReturn` as a list of one, or none. */
   pickReturns: FakePickingInfo[] | null;
   pickCalls: Array<{ x: number; y: number; radius?: number; depth?: number }>;
+  /** Run inside every `pickMultipleObjects`, as deck asks `layerFilter` once per layer in each picking pass. */
+  duringPick: (() => void) | null;
 }
 
 const decks = vi.hoisted(() => [] as unknown[]);
@@ -40,6 +42,7 @@ vi.mock("@deck.gl/core", async (importOriginal) => {
     pickReturn: unknown = null;
     pickReturns: unknown[] | null = null;
     pickCalls: Array<{ x: number; y: number; radius?: number; depth?: number }> = [];
+    duringPick: (() => void) | null = null;
     constructor(props: Record<string, unknown>) {
       this.props = { ...props };
       decks.push(this);
@@ -54,6 +57,7 @@ vi.mock("@deck.gl/core", async (importOriginal) => {
     }
     pickMultipleObjects(options: { x: number; y: number; radius?: number; depth?: number }): unknown[] {
       this.pickCalls.push(options);
+      this.duringPick?.();
       if (this.pickReturns !== null) return this.pickReturns;
       return this.pickReturn === null ? [] : [this.pickReturn];
     }
@@ -85,7 +89,10 @@ import { __resetResidencyArmForTests, setResidencyArm } from "../residency/resid
 import { FILTER_DIALECT_DUCKDB_EXPR_0 } from "../skp/types";
 import { DEFAULT_STYLE_STATE } from "../style/document";
 import { loadBatchFixture } from "../testUtils/batchFixtures";
-import { decodeBatch, ENCODING_POLYGON } from "./decodeBatch";
+import { decodeBatch, ENCODING_LINESTRING, ENCODING_POINT, ENCODING_POLYGON } from "./decodeBatch";
+import { extentOfBatch } from "./extent";
+import { HOVER_REPICK_SETTLE_MS } from "./hoverRepickConstants";
+import type { AuthoritativeBbox } from "./viewportBbox";
 import WorkingCanvas from "./WorkingCanvas";
 import type { WorkingCanvasHandle, WorkingCanvasProps } from "./WorkingCanvas";
 import { INITIAL_TILE_KEY } from "./tileGridConstants";
@@ -670,35 +677,49 @@ describe("several features under the pointer: the hover and the list", () => {
   const listIn = (): Element | null => container.querySelector(".pick-list");
   const cameraWrites = (): number => theDeck().setPropsCalls.filter((c) => c.initialViewState !== undefined).length;
 
-  // RECORDED MUTATION for "SF14: a hover over two features emits several with no id, and over one feature emits its id": in the Deck's `onHover` (WorkingCanvas.tsx) return early with null when deck's own `info.index < 0` (read deck's own `info.index`); applied apart: drop the `isPointerOnCanvas` test.
-  // OBSERVED AT 9b362baa3f630b864e7114a4e24d83e6f3766e45: FAILED -- "SF14": (a) AssertionError: expected [ null ] to deeply equal [ { kind: 'several' } ]; (b) AssertionError: a pointer off the canvas over a stack emits null: expected [ { kind: 'several' } ] to deeply equal [ null ]. Reverted after observing.
+  // RECORDED MUTATION for "SF14: a hover over two features emits several with no id, and over one feature emits its id": in the Deck's `onHover` (WorkingCanvas.tsx) give the readout of deck's own `info` at once (resolve `info.index` and `info.layer` and emit the id); applied apart: drop every on-canvas test between `onHover` and the pick (`isPointerOnCanvas` in `onHover` and in the settle).
+  // OBSERVED AT <not yet observed>
   it("SF14: a hover over two features emits several with no id, and over one feature emits its id", () => {
     const onHover = vi.fn();
     const { push } = mount({ onHover });
     push();
-    theDeck().pickReturns = twoFeatures();
-    theDeck().props.onHover({ x: 50, y: 60, index: -1, layer: null });
-    expect(onHover.mock.calls.at(-1)).toEqual([{ kind: "several" }]);
-    expect(theDeck().pickCalls.at(-1), "asked for two objects at the pointer's own pixel").toMatchObject({ x: 50, y: 60, depth: 2 });
+    vi.useFakeTimers();
+    try {
+      const picksBefore = theDeck().pickCalls.length;
+      theDeck().pickReturns = twoFeatures();
+      theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_A, layer: info(ORDINAL_A).layer });
+      expect(theDeck().pickCalls.length, "before the settle: no pick of ours").toBe(picksBefore);
+      expect(onHover.mock.calls.every(([readout]) => readout === null), "before the settle nothing but an empty readout was given").toBe(true);
+      settle();
+      expect(onHover.mock.calls.at(-1)).toEqual([{ kind: "several" }]);
+      expect(theDeck().pickCalls.at(-1), "asked for two objects at the pointer's own pixel").toMatchObject({ x: 50, y: 60, depth: 2 });
 
-    theDeck().pickReturns = [info(ORDINAL_B)];
-    theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_B, layer: info(ORDINAL_B).layer });
-    const one = onHover.mock.calls.at(-1)?.[0];
-    expect(one.id, "one feature, its id").toBe(decoded.ids[decoded.partToRow[ORDINAL_B]]);
+      theDeck().pickReturns = [info(ORDINAL_B)];
+      theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_B, layer: info(ORDINAL_B).layer });
+      settle();
+      const one = onHover.mock.calls.at(-1)?.[0];
+      expect(one.id, "one feature, its id").toBe(decoded.ids[decoded.partToRow[ORDINAL_B]]);
 
-    const picksBefore = theDeck().pickCalls.length;
-    theDeck().pickReturns = twoFeatures();
-    theDeck().props.onHover({ x: -1, y: -1, index: -1, layer: null });
-    expect(onHover.mock.calls.at(-1), "a pointer off the canvas over a stack emits null").toEqual([null]);
-    expect(theDeck().pickCalls.length, "and calls no pick").toBe(picksBefore);
+      const picksBeforeOff = theDeck().pickCalls.length;
+      theDeck().pickReturns = twoFeatures();
+      theDeck().props.onHover({ x: -1, y: -1, index: -1, layer: null });
+      expect(onHover.mock.calls.at(-1), "a pointer off the canvas over a stack emits null at once").toEqual([null]);
+      settle();
+      expect(onHover.mock.calls.at(-1), "and after the settle").toEqual([null]);
+      expect(theDeck().pickCalls.length, "and calls no pick").toBe(picksBeforeOff);
 
-    theDeck().pickReturns = [info(-1)];
-    theDeck().props.onHover({ x: 50, y: 60, index: -1, layer: null });
-    expect(onHover.mock.calls.at(-1), "an answer whose only object has index -1 emits null").toEqual([null]);
+      theDeck().pickReturns = [info(-1)];
+      theDeck().props.onHover({ x: 50, y: 60, index: -1, layer: null });
+      settle();
+      expect(onHover.mock.calls.at(-1), "an answer whose only object has index -1 emits null").toEqual([null]);
 
-    theDeck().pickReturns = [info(-1), ...twoFeatures()];
-    theDeck().props.onHover({ x: 50, y: 60, index: -1, layer: null });
-    expect(onHover.mock.calls.at(-1), "an object of index -1 on top of two features still gives several").toEqual([{ kind: "several" }]);
+      theDeck().pickReturns = [info(-1), ...twoFeatures()];
+      theDeck().props.onHover({ x: 50, y: 60, index: -1, layer: null });
+      settle();
+      expect(onHover.mock.calls.at(-1), "an object of index -1 on top of two features still gives several").toEqual([{ kind: "several" }]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   // RECORDED MUTATION for "SF15: a click on several opens the list, writes no camera and emits no feature until one is chosen": in the tap's emit (WorkingCanvas.tsx) call `fitToExtent(residentExtentRef.current, false)` on opening; applied apart: emit the choice without `bounds`.
@@ -843,5 +864,311 @@ describe("several features under the pointer: the hover and the list", () => {
     expect(onClickPick).not.toHaveBeenCalled();
     click();
     expect(listIn(), "a single click on the same pile does").not.toBeNull();
+  });
+
+  const settle = (): void => {
+    act(() => {
+      vi.advanceTimersByTime(HOVER_REPICK_SETTLE_MS);
+    });
+  };
+  const canvasEl = (): HTMLCanvasElement => container.querySelector("canvas")!;
+  const fire = (target: EventTarget, type: string, x = 0, y = 0): void => {
+    act(() => {
+      target.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }));
+    });
+  };
+  const layerAsked = (id: string, isPicking = true): boolean => theDeck().props.layerFilter({ layer: { id }, isPicking });
+  /** What the layer filter answers for `ids` during a pick of ours at (x, y): the fake deck asks it while `pickMultipleObjects` runs, and a tap picks at its own pixel. */
+  const askedDuringOurPick = (ids: string[], x: number, y: number): Record<string, boolean> => {
+    const answers: Record<string, boolean> = {};
+    theDeck().duringPick = () => {
+      for (const id of ids) answers[id] = layerAsked(id);
+    };
+    click(x, y);
+    theDeck().duringPick = null;
+    return answers;
+  };
+  const remount = (extra: Partial<WorkingCanvasProps>): ReturnType<typeof mount> => {
+    act(() => root.unmount());
+    container.remove();
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    decks.length = 0;
+    size = { w: 400, h: 300 };
+    return mount(extra);
+  };
+  interface Scene {
+    id: string;
+    box: AuthoritativeBbox;
+    /** The canvas pixel of a place of the dataset's frame, at the fitted camera. */
+    px: (x: number) => number;
+    py: (y: number) => number;
+    ref: ReturnType<typeof mount>["ref"];
+  }
+  /** One batch, small in the middle of a wide view: its box is a few pixels across, so that a pixel can lie well outside it. */
+  const scene = (encoding: string, fixture: Parameters<typeof loadBatchFixture>[0], extra: Partial<WorkingCanvasProps> = {}): Scene => {
+    const m = remount({ geometryEncoding: encoding, ...extra } as Partial<WorkingCanvasProps>);
+    act(() => {
+      m.ref.current!.pushBatch("sh_a", 0, loadBatchFixture(fixture), null);
+    });
+    const box = extentOfBatch(decodeBatch("sh_a", 0, loadBatchFixture(fixture), "geometry", encoding as never, null, null))!;
+    const cx = (box.xmin + box.xmax) / 2;
+    const cy = (box.ymin + box.ymax) / 2;
+    const half = Math.max(box.xmax - box.xmin, box.ymax - box.ymin, 1) * 60;
+    act(() => m.ref.current!.fitToBbox!({ xmin: cx - half, ymin: cy - half, xmax: cx + half, ymax: cy + half }));
+    const view = theDeck().setPropsCalls.filter((c) => c.initialViewState !== undefined).at(-1)!.initialViewState as { zoom: number };
+    const s = 2 ** view.zoom;
+    return { id: layerIdsOfLastRender()[0], box, ref: m.ref, px: (x) => Math.round(size.w / 2 + (x - cx) * s), py: (y) => Math.round(size.h / 2 - (y - cy) * s) };
+  };
+
+  // RECORDED MUTATION for "SF23: a look draws only the batches whose widened box holds the pointer, and every layer with no resident batch": in the layer filter (WorkingCanvas.tsx) let every layer through (`return true;` for a picking pass); applied apart: drop a layer with no resident batch (`if (batch === undefined) return false;`); applied apart: give the reach an outline width of 0 (`pointOutlineWidthPx: 0`); applied apart: judge a pick of ours at the last `pointermove` pixel (`place = lastMovePxRef.current ?? ours`).
+  // OBSERVED AT <not yet observed>
+  it("SF23: a look draws only the batches whose widened box holds the pointer, and every layer with no resident batch", () => {
+    // Polygons: drawn from their coordinates and no further; the margin of 2 px and nothing else.
+    const polygon = scene(ENCODING_POLYGON, "lv95-polygon-batch");
+    expect(typeof theDeck().props.layerFilter, "given once, at construction").toBe("function");
+    const rightEdge = polygon.px(polygon.box.xmax);
+    const midY = polygon.py((polygon.box.ymin + polygon.box.ymax) / 2);
+    expect(askedDuringOurPick([polygon.id], polygon.px((polygon.box.xmin + polygon.box.xmax) / 2), midY)[polygon.id], "the pointer is over the batch").toBe(true);
+    expect(askedDuringOurPick([polygon.id], rightEdge + 1, midY)[polygon.id], "one pixel beyond its box: within the margin").toBe(true);
+    expect(askedDuringOurPick([polygon.id], rightEdge + 6, midY)[polygon.id], "six pixels beyond its box: not drawn there").toBe(false);
+    expect(askedDuringOurPick([polygon.id], 2, 2)[polygon.id], "at a corner of the canvas").toBe(false);
+    // A layer with no resident batch is drawn wherever the pointer is: a pick that finds it must be able to say it left it out.
+    expect(askedDuringOurPick(["sh_gone:9"], 2, 2)["sh_gone:9"], "no resident batch: drawn").toBe(true);
+    // A pick of ours is judged at its own pixel, never at the last pointermove's; deck's own pick is judged at the last pointermove's.
+    fire(canvasEl(), "pointermove", 2, 2);
+    expect(askedDuringOurPick([polygon.id], polygon.px((polygon.box.xmin + polygon.box.xmax) / 2), midY)[polygon.id], "ours: its own pixel, though the pointer last moved far away").toBe(true);
+    expect(layerAsked(polygon.id), "deck's own pick: the pointer last moved far away").toBe(false);
+    fire(canvasEl(), "pointermove", polygon.px((polygon.box.xmin + polygon.box.xmax) / 2), midY);
+    expect(layerAsked(polygon.id), "deck's own pick: the pointer last moved over the batch").toBe(true);
+    expect(askedDuringOurPick([polygon.id], 2, 2)[polygon.id], "ours at the corner, though the pointer last moved over the batch").toBe(false);
+
+    // Points: the disc and the whole width of the outline are drawn beyond the coordinates (radius 4 px, outline 6 px, margin 2 px).
+    const outlined = scene(ENCODING_POINT, "lv95-point-batch", { style: { ...DEFAULT_STYLE_STATE, outlineWidth: 6 } });
+    const pointEdge = outlined.px(outlined.box.xmax);
+    const pointY = outlined.py((outlined.box.ymin + outlined.box.ymax) / 2);
+    expect(askedDuringOurPick([outlined.id], pointEdge + 10, pointY)[outlined.id], "ten pixels from a point with a 6 px outline: its outline is drawn there").toBe(true);
+    expect(askedDuringOurPick([outlined.id], pointEdge + 16, pointY)[outlined.id], "sixteen pixels: not").toBe(false);
+    const plain = scene(ENCODING_POINT, "lv95-point-batch");
+    expect(askedDuringOurPick([plain.id], plain.px(plain.box.xmax) + 4, plain.py((plain.box.ymin + plain.box.ymax) / 2))[plain.id], "four pixels from a point without an outline").toBe(true);
+    expect(askedDuringOurPick([plain.id], plain.px(plain.box.xmax) + 10, plain.py((plain.box.ymin + plain.box.ymax) / 2))[plain.id], "ten pixels from a point without an outline: not").toBe(false);
+
+    // Lines: half the line's width and the pick radius of 4 px, and the margin.
+    const line = scene(ENCODING_LINESTRING, "lv95-linestring-batch");
+    const lineY = line.py((line.box.ymin + line.box.ymax) / 2);
+    expect(askedDuringOurPick([line.id], line.px(line.box.xmax) + 5, lineY)[line.id], "five pixels from a line: inside the pick radius").toBe(true);
+    expect(askedDuringOurPick([line.id], line.px(line.box.xmax) + 12, lineY)[line.id], "twelve pixels: not").toBe(false);
+  });
+
+  // RECORDED MUTATION for "SF24: drawing the map lets every layer through, and a pick that is not ours draws none while a button is down": in the layer filter (WorkingCanvas.tsx) drop the test for a picking pass (remove `if (!isPicking) return true;`); applied apart: drop the test for the button (remove the `pointerButtonDownRef.current` condition).
+  // OBSERVED AT <not yet observed>
+  it("SF24: drawing the map lets every layer through, and a pick that is not ours draws none while a button is down", () => {
+    const sc = scene(ENCODING_POLYGON, "lv95-polygon-batch");
+    const overX = sc.px((sc.box.xmin + sc.box.xmax) / 2);
+    const overY = sc.py((sc.box.ymin + sc.box.ymax) / 2);
+    fire(canvasEl(), "pointermove", 2, 2);
+    expect(layerAsked(sc.id, false), "drawing the map: every layer, wherever the pointer is").toBe(true);
+    expect(layerAsked("sh_gone:9", false)).toBe(true);
+    fire(canvasEl(), "pointermove", overX, overY);
+    expect(layerAsked(sc.id), "no button: a pick that is not ours draws what lies at the pointer").toBe(true);
+    fire(canvasEl(), "pointerdown", overX, overY);
+    expect(layerAsked(sc.id), "a button is down: a pick that is not ours draws none").toBe(false);
+    expect(layerAsked("sh_gone:9"), "none, also a layer with no resident batch").toBe(false);
+    expect(layerAsked(sc.id, false), "the map is still drawn").toBe(true);
+    expect(askedDuringOurPick([sc.id], overX, overY)[sc.id], "a pick of ours is judged by its own pixel while a button is down").toBe(true);
+    fire(document.body, "pointerup", overX, overY);
+    expect(layerAsked(sc.id), "the button is up").toBe(true);
+  });
+
+  // RECORDED MUTATION for "SF26: a moving pointer makes no pick of ours, and one settle after it stops answers once": in the Deck's `onHover` (WorkingCanvas.tsx) make the look there (`hoverAnswer(readPick(...))` and `emitHoverReadout`, as before this amendment).
+  // OBSERVED AT <not yet observed>
+  it("SF26: a moving pointer makes no pick of ours, and one settle after it stops answers once", () => {
+    const onHover = vi.fn();
+    const { push } = mount({ onHover });
+    push();
+    vi.useFakeTimers();
+    try {
+      theDeck().pickReturns = twoFeatures();
+      const picksBefore = theDeck().pickCalls.length;
+      for (let i = 0; i < 12; i++) {
+        theDeck().props.onHover({ x: 50 + i, y: 60, index: ORDINAL_A, layer: info(ORDINAL_A).layer });
+        act(() => {
+          vi.advanceTimersByTime(Math.floor(HOVER_REPICK_SETTLE_MS / 3));
+        });
+      }
+      expect(theDeck().pickCalls.length, "twelve moves, each nearer than the settle time to the last: no pick of ours").toBe(picksBefore);
+      expect(onHover.mock.calls.every(([readout]) => readout === null), "and no answer").toBe(true);
+      settle();
+      expect(theDeck().pickCalls.length - picksBefore, "one settle, one look").toBe(1);
+      expect(theDeck().pickCalls.at(-1), "at the last pixel, for two objects").toMatchObject({ x: 61, y: 60, depth: 2 });
+      expect(onHover.mock.calls.filter(([readout]) => readout !== null), "answered once").toEqual([[{ kind: "several" }]]);
+      settle();
+      settle();
+      expect(theDeck().pickCalls.length - picksBefore, "and no look after it").toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // RECORDED MUTATION for "SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before" (the mounted canvas): in the Deck's `onHover` (WorkingCanvas.tsx) arm the settle as a camera change does (`hoverRepick.schedule()` in place of `hoverRepick.schedule("pointer")`).
+  // OBSERVED AT <not yet observed>
+  it("SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before (the mounted canvas)", () => {
+    const onHover = vi.fn();
+    const { push } = mount({ onHover });
+    push();
+    vi.useFakeTimers();
+    try {
+      // A feature rests under the pointer at the fitted camera: its id stands.
+      theDeck().pickReturns = [info(ORDINAL_A)];
+      theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_A, layer: info(ORDINAL_A).layer });
+      settle();
+      expect(onHover.mock.calls.at(-1)?.[0].id, "an id stands").toBeDefined();
+      const farOut = (zoom: number): void => {
+        act(() => theDeck().props.onViewStateChange({ viewState: { target: [0, 0, 0], zoom }, interactionState: {} }));
+      };
+      // The camera goes far out and settles: below the pixel rule a polygon open refuses, with no pick (as before).
+      const picksAtCamera = theDeck().pickCalls.length;
+      farOut(-12);
+      settle();
+      expect(onHover.mock.calls.at(-1), "a camera that settles there refuses").toEqual([{ kind: "below-pick-resolution" }]);
+      expect(theDeck().pickCalls.length, "before any pick").toBe(picksAtCamera);
+
+      // The pointer moves and rests over nothing: the refusal clears at once and the look says nothing.
+      theDeck().pickReturns = null;
+      const callsBefore = onHover.mock.calls.length;
+      theDeck().props.onHover({ x: 70, y: 80, index: -1, layer: null });
+      settle();
+      const given = onHover.mock.calls.slice(callsBefore).map(([readout]) => readout);
+      expect(given.length, "something was emitted").toBeGreaterThan(0);
+      expect(given.every((readout) => readout === null), "over nothing: nothing, never the refusal").toBe(true);
+      expect(theDeck().pickCalls.at(-1), "the look asked for one object").toMatchObject({ x: 70, y: 80, depth: 1 });
+
+      // Over a feature of the same open: today's refusal, from what the look found.
+      theDeck().pickReturns = [info(ORDINAL_A)];
+      theDeck().props.onHover({ x: 71, y: 80, index: ORDINAL_A, layer: info(ORDINAL_A).layer });
+      settle();
+      expect(onHover.mock.calls.at(-1)).toEqual([{ kind: "below-pick-resolution" }]);
+
+      // Both armed one settle -- a camera change, then a move over nothing: the camera's rule holds.
+      theDeck().pickReturns = null;
+      const picksBeforeBoth = theDeck().pickCalls.length;
+      farOut(-12.5);
+      theDeck().props.onHover({ x: 72, y: 80, index: -1, layer: null });
+      settle();
+      expect(onHover.mock.calls.at(-1), "both armed it: refused").toEqual([{ kind: "below-pick-resolution" }]);
+      expect(theDeck().pickCalls.length, "before any pick").toBe(picksBeforeBoth);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // RECORDED MUTATION for "SF30: the release of a click arms one look at its own pixel, and no other release arms one": in the release listener (WorkingCanvas.tsx) drop the arming at the release (no `hoverRepick.schedule("pointer")`); applied apart: keep the stored pixel after a drag (no `lastPointerPxRef.current = null` on a release that arms nothing).
+  // OBSERVED AT <not yet observed>
+  it("SF30: the release of a click arms one look at its own pixel, and no other release arms one", () => {
+    const onClickPick = vi.fn();
+    const onHover = vi.fn();
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    const { push } = mount({ onClickPick, onHover, choiceLine: CHOICE_LINE });
+    push();
+    vi.useFakeTimers();
+    try {
+      const canvas = canvasEl();
+      const tap = (x: number, y: number): void => {
+        theDeck().pickReturns = twoFeatures();
+        act(() => theDeck().props.onClick({ index: -1, layer: null }, { type: "click", srcEvent: { clientX: x, clientY: y } }));
+      };
+      // The real order: a move, a press inside the settle time, the release one pixel away -- the settle (120 ms) comes before the renderer's click (about 300 ms).
+      theDeck().pickReturns = twoFeatures();
+      theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_A, layer: info(ORDINAL_A).layer });
+      const picksBeforePress = theDeck().pickCalls.length;
+      fire(canvas, "pointerdown", 50, 60);
+      fire(canvas, "pointerup", 51, 60);
+      const picksAtRelease = theDeck().pickCalls.length;
+      expect(picksAtRelease, "the press and the release made no pick").toBe(picksBeforePress);
+      settle();
+      expect(theDeck().pickCalls.length - picksAtRelease, "one look after the release").toBe(1);
+      expect(theDeck().pickCalls.at(-1), "of depth 2, at the release's own pixel").toMatchObject({ x: 51, y: 60, depth: 2 });
+      expect(onHover.mock.calls.at(-1), "it says several").toEqual([{ kind: "several" }]);
+      tap(51, 60);
+      expect(onClickPick, "the click emits once").toHaveBeenCalledTimes(1);
+      expect(listIn(), "and the list opens").not.toBeNull();
+      expect(onHover.mock.calls.at(-1), "the readout still says several").toEqual([{ kind: "several" }]);
+      settle();
+      expect(listIn(), "the list is still open").not.toBeNull();
+      act(() => (listIn()!.querySelector("button") as HTMLButtonElement).click());
+      expect(listIn(), "a choice closes it").toBeNull();
+
+      // The renderer's click before the settle: the list opens, the look follows, and the list stays open.
+      onClickPick.mockClear();
+      theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_A, layer: info(ORDINAL_A).layer });
+      fire(canvas, "pointerdown", 50, 60);
+      fire(canvas, "pointerup", 51, 60);
+      const picksBeforeLook = theDeck().pickCalls.length;
+      tap(51, 60);
+      expect(listIn(), "the list opens").not.toBeNull();
+      const picksAfterClick = theDeck().pickCalls.length;
+      settle();
+      expect(theDeck().pickCalls.length - picksAfterClick, "one look after the click").toBe(1);
+      expect(picksAfterClick - picksBeforeLook, "the click's own pick").toBe(1);
+      expect(listIn(), "the list is still open").not.toBeNull();
+      expect(onClickPick, "the click emitted once").toHaveBeenCalledTimes(1);
+      act(() => (listIn()!.querySelector("button") as HTMLButtonElement).click());
+
+      // No other release arms a look and none emits: a drag that moved the map, a release off the canvas, a press that began elsewhere, a pointercancel.
+      const quiet = (name: string, gesture: () => void): void => {
+        settle();
+        gesture();
+        const picks = theDeck().pickCalls.length;
+        const emitted = onHover.mock.calls.length;
+        settle();
+        settle();
+        expect(theDeck().pickCalls.length, `${name}: no pick`).toBe(picks);
+        expect(onHover.mock.calls.length, `${name}: no new readout`).toBe(emitted);
+      };
+      quiet("a drag that moved the map", () => {
+        fire(canvas, "pointerdown", 50, 60);
+        act(() => theDeck().props.onViewStateChange({ viewState: { target: [0, 0, 0], zoom: 3 }, interactionState: { isDragging: true } }));
+        fire(canvas, "pointerup", 80, 90);
+      });
+      quiet("a release off the canvas", () => {
+        fire(canvas, "pointerdown", 50, 60);
+        fire(document.body, "pointerup", 50, 60);
+      });
+      quiet("a release beyond the canvas's edge", () => {
+        fire(canvas, "pointerdown", 50, 60);
+        fire(canvas, "pointerup", size.w + 40, 60);
+      });
+      quiet("a press that began elsewhere", () => {
+        fire(outside, "pointerdown", 50, 60);
+        fire(canvas, "pointerup", 50, 60);
+      });
+      quiet("a pointercancel", () => {
+        fire(canvas, "pointerdown", 50, 60);
+        fire(canvas, "pointercancel", 50, 60);
+      });
+
+      // A refusal stands; a drag moves the map and drops the stored pixel; a camera change after it makes no pick.
+      theDeck().pickReturns = [info(ORDINAL_A)];
+      theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_A, layer: info(ORDINAL_A).layer });
+      settle();
+      act(() => theDeck().props.onViewStateChange({ viewState: { target: [0, 0, 0], zoom: -12 }, interactionState: {} }));
+      settle();
+      expect(onHover.mock.calls.at(-1), "a refusal stands").toEqual([{ kind: "below-pick-resolution" }]);
+      theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_A, layer: info(ORDINAL_A).layer });
+      settle();
+      expect(onHover.mock.calls.at(-1)).toEqual([{ kind: "below-pick-resolution" }]);
+      fire(canvas, "pointerdown", 50, 60);
+      act(() => theDeck().props.onViewStateChange({ viewState: { target: [0, 0, 0], zoom: -12.5 }, interactionState: { isDragging: true } }));
+      fire(canvas, "pointerup", 90, 100);
+      const picksAfterDrag = theDeck().pickCalls.length;
+      act(() => theDeck().props.onViewStateChange({ viewState: { target: [0, 0, 0], zoom: -13 }, interactionState: {} }));
+      settle();
+      expect(theDeck().pickCalls.length, "a camera change after a drag: no pick, at no pixel").toBe(picksAfterDrag);
+    } finally {
+      vi.useRealTimers();
+      outside.remove();
+    }
   });
 });

@@ -549,14 +549,16 @@ describe("createHoverRepickScheduler (entry 47: the settle seam)", () => {
     expect(h.trace).not.toHaveBeenCalled();
   });
 
-  it("a real onHover between the camera change and the settle cancels the pending pick", () => {
+  it("a real onHover between the camera change and the settle arms the settle anew, and the one settle that follows is one look", () => {
     const h = repickHarness();
     h.scheduler.schedule();
     vi.advanceTimersByTime(HALF_GAP);
-    h.scheduler.cancel(); // what `onHover` does: the pointer path owns the readout again
+    h.scheduler.schedule("pointer"); // what `onHover` does since Amendment 3: the pointer moved, so the settle starts again
+    vi.advanceTimersByTime(HALF_GAP);
+    expect(h.pickCandidateAt, "the pointer's move restarted the timer: no look yet").not.toHaveBeenCalled();
     vi.advanceTimersByTime(HOVER_REPICK_SETTLE_MS);
-    expect(h.pickCandidateAt).not.toHaveBeenCalled();
-    expect(h.emit).not.toHaveBeenCalled();
+    expect(h.pickCandidateAt, "one settle, one look").toHaveBeenCalledTimes(1);
+    expect(h.emit).toHaveBeenCalledTimes(1);
   });
 
   it("unmount cancels: no pick fires after the instance is gone, and cancelling twice is harmless", () => {
@@ -684,6 +686,72 @@ describe("createHoverRepickScheduler: several features at settle (ADR-028 Amendm
   });
 });
 
+describe("createHoverRepickScheduler: what armed the settle (Amendment 3, part A item 6)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  // RECORDED MUTATION for "SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before": in `createHoverRepickScheduler` (WorkingCanvas.tsx) treat the rest as a camera's settle (`const byCamera = true;`); applied apart, arm in `onHover` as a camera change does (`WorkingCanvas.wiring.test.tsx`).
+  // OBSERVED AT <not yet observed>
+  it("SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before", () => {
+    const rest = (h: ReturnType<typeof repickHarness>, ...armedBy: Array<"pointer" | "camera">): void => {
+      for (const by of armedBy) h.scheduler.schedule(by);
+      vi.advanceTimersByTime(HOVER_REPICK_SETTLE_MS);
+    };
+    // A pointer that rests over nothing: the first look asks for one object, finds none and says nothing -- no refusal, and no trace line of a camera's settle.
+    const nothing = repickHarness({ kind: "polygonal", below: true, candidate: null });
+    rest(nothing, "pointer");
+    expect(nothing.pickCandidateAt, "the look is made, for one object").toHaveBeenCalledWith(ON_CANVAS.x, ON_CANVAS.y, 1);
+    expect(nothing.emit.mock.calls).toEqual([[null]]);
+    expect(nothing.trace, "only a camera change leaves the camera's trace line").not.toHaveBeenCalled();
+
+    // A pointer that rests over a feature of the same open: today's refusal, from what the look found.
+    const over = repickHarness({ kind: "polygonal", below: true });
+    rest(over, "pointer");
+    expect(over.emit.mock.calls).toEqual([[{ kind: "below-pick-resolution" }]]);
+
+    // A camera that settles there refuses as before, over nothing too, and before any pick.
+    const camera = repickHarness({ kind: "polygonal", below: true, candidate: null });
+    rest(camera, "camera");
+    expect(camera.pickCandidateAt).not.toHaveBeenCalled();
+    expect(camera.emit.mock.calls).toEqual([[{ kind: "below-pick-resolution" }]]);
+    expect(camera.trace, "the camera's trace line").toHaveBeenCalledWith({ kind: "below-pick-resolution" });
+
+    // Both armed it, in either order: the camera's rule holds.
+    for (const order of [["pointer", "camera"], ["camera", "pointer"]] as const) {
+      const both = repickHarness({ kind: "polygonal", below: true, candidate: null });
+      rest(both, ...order);
+      expect(both.emit.mock.calls, order.join(" then ")).toEqual([[{ kind: "below-pick-resolution" }]]);
+      expect(both.pickCandidateAt, order.join(" then ")).not.toHaveBeenCalled();
+    }
+
+    // What armed one settle does not carry into the next: a camera's, then a pointer's rest.
+    const next = repickHarness({ kind: "polygonal", below: true, candidate: null });
+    rest(next, "camera");
+    next.state.armed = true;
+    rest(next, "pointer");
+    expect(next.emit.mock.calls).toEqual([[{ kind: "below-pick-resolution" }], [null]]);
+
+    // A cancel forgets what armed it as well.
+    const cancelled = repickHarness({ kind: "polygonal", below: true, candidate: null });
+    cancelled.scheduler.schedule("camera");
+    cancelled.scheduler.cancel();
+    rest(cancelled, "pointer");
+    expect(cancelled.emit.mock.calls).toEqual([[null]]);
+
+    // A point or line open is not touched by the rule either way.
+    for (const by of ["pointer", "camera"] as const) {
+      const point = repickHarness({ kind: "point", below: true, candidate: null });
+      rest(point, by);
+      expect(point.emit.mock.calls, by).toEqual([[null]]);
+      expect(point.pickCandidateAt, by).toHaveBeenCalledTimes(1);
+    }
+  });
+});
+
 // D11 (preregistration section 12 Amendments 2 and 3, each recorded before its own fix): the
 // button-down guard and the release edge that invalidates the pointer capture,
 // driven exactly the way `WorkingCanvas.tsx`'s own `scheduleHoverRepick` drives it -- the pure
@@ -766,11 +834,10 @@ describe("the button-down guard and the release edge (entry 47, D11 as extended)
     expect(h.emit).not.toHaveBeenCalled();
     expect(h.trace).not.toHaveBeenCalled();
 
-    // A real `onHover` after the release re-answers where the pointer is (and disowns any pending
-    // settle, exactly as the hover site does). Only now may a settle pick again.
+    // A real `onHover` after the release re-answers where the pointer is (it captures the pixel and arms the settle anew, as the hover site does). Only now may a settle pick again.
     h.state.capture = ON_CANVAS;
-    h.state.armed = false;
-    h.scheduler.cancel();
+    h.state.armed = true;
+    h.scheduler.schedule("pointer");
 
     for (let i = 0; i < 3; i++) driveCameraChange(h, { pointerButtonDown: false });
     vi.advanceTimersByTime(HOVER_REPICK_SETTLE_MS);

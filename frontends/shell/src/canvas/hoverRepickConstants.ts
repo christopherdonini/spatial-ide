@@ -14,10 +14,10 @@ import { VIEWPORT_QUERY_MIN_INTERVAL_MS } from "../streaming/viewportStreamManag
 /**
  * **D1 -- the settle cadence, declared (ADR-010 rule 6, "declared, not discovered").**
  *
- * The quantity this bounds, exactly: **camera-change events coalesced before one re-pick.** The
- * trailing-edge debounce (`streaming/debounce.ts`) fires the re-pick only once a burst of camera
- * changes has stopped arriving for this long; a gesture that never pauses therefore runs no pick at
- * all and accumulates nothing. That is the whole of what this value governs.
+ * The quantity this bounds, exactly: **camera-change events and, since Amendment 3 of the several-features form, pointer moves (and the release of a click) coalesced before one look.** The
+ * trailing-edge debounce (`streaming/debounce.ts`) fires the look only once a burst of camera
+ * changes or pointer moves has stopped arriving for this long; a gesture that never pauses therefore runs no pick at
+ * all and accumulates nothing. That is the whole of what this value governs; its value did not change.
  *
  * **It is a declared cadence, never a latency bound.** It says nothing about how long a pick, a
  * frame, a query or a readout takes, and no such claim may be derived from it (ADR-018's class-(a)

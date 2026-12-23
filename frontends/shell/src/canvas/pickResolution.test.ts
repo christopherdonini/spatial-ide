@@ -21,11 +21,12 @@ import {
   pickResolutionExtentFor,
   reevaluateStandingHoverOnCameraChange,
   shouldArmHoverRepick,
+  standingAfterMove,
   SUB_PIXEL_PICK_REFUSAL_THRESHOLD_PX,
 } from "./pickResolution";
 import type { HoverPointerCapture } from "./pickResolution";
 import { confirmingReadout, isPickConfirming } from "./pick";
-import type { HoverReadout } from "./pick";
+import type { HoverReadout, PickResult } from "./pick";
 
 function batchOf(features: Array<Array<[number, number]>>): Pick<ResidentBatch, "parts"> {
   // One part per feature, one exterior ring, no holes -- `features[i]` is that feature's own ring
@@ -566,5 +567,51 @@ describe("several features: a point or line open answers below the pixel rule (A
     expect(reevaluateStandingHoverOnCameraChange(id, below, 1, false), "a polygon open below the rule refuses as before").toEqual({ kind: "below-pick-resolution" });
     expect(reevaluateStandingHoverOnCameraChange(id, below, 1), "the default is the polygon's").toEqual({ kind: "below-pick-resolution" });
     expect([answersBelowPickResolution("point"), answersBelowPickResolution("line"), answersBelowPickResolution("polygonal")]).toEqual([true, true, false]);
+  });
+});
+
+describe("several features: the answer that stands while the pointer moves (Amendment 3, part A item 5)", () => {
+  const idA: PickResult = { streamHandle: "sh_test", batchSeq: 1, id: 42n, anchor: [0, 0] };
+  const idB: PickResult = { streamHandle: "sh_test", batchSeq: 1, id: 43n, anchor: [1, 1] };
+  const sameIdOtherBatch: PickResult = { streamHandle: "sh_test", batchSeq: 2, id: 42n, anchor: [0, 0] };
+  const sentences: HoverReadout[] = [{ kind: "several" }, { kind: "maybe-several" }, { kind: "too-many" }];
+  const label = (r: HoverReadout): string => JSON.stringify(r, (_k, v) => (typeof v === "bigint" ? v.toString() : v));
+
+  // RECORDED MUTATION for "SF27: while the pointer moves an answer stands only with the marker, and only while what it named is still on top": in `standingAfterMove` (pickResolution.ts) return the standing answer without the marker (`return standing;` for a kept bare id and sentence); applied apart, keep it whatever is on top (skip the test of what deck's own pick found); applied apart, keep a standing refusal (`return standing;` for the refusal).
+  // OBSERVED AT <not yet observed>
+  it("SF27: while the pointer moves an answer stands only with the marker, and only while what it named is still on top", () => {
+    // A standing id stays, with the marker, while deck's own pick still finds that id on top; a bare id is never kept.
+    expect(standingAfterMove(idA, { pick: idA })).toEqual(confirmingReadout(idA));
+    expect(standingAfterMove(idA, { pick: { ...idA, anchor: [9, 9] } }), "the same feature again, whichever part is on top").toEqual(confirmingReadout(idA));
+    // Another feature on top, an id that cannot be resolved, a pick that finds nothing, or the same id of another batch: it clears.
+    expect(standingAfterMove(idA, { pick: idB })).toBeNull();
+    expect(standingAfterMove(idA, { pick: null })).toBeNull();
+    expect(standingAfterMove(idA, null)).toBeNull();
+    expect(standingAfterMove(idA, { pick: sameIdOtherBatch })).toBeNull();
+    // The marker stays as it stands, and the same rule decides whether it stays.
+    expect(standingAfterMove(confirmingReadout(idA), { pick: idA })).toEqual(confirmingReadout(idA));
+    expect(standingAfterMove(confirmingReadout(idA), { pick: idB })).toBeNull();
+    expect(standingAfterMove(confirmingReadout(idA), null)).toBeNull();
+    // A sentence without an id stays, with the marker, when deck's own pick finds anything, and clears when it finds nothing.
+    for (const sentence of sentences) {
+      const name = label(sentence);
+      expect(standingAfterMove(sentence, { pick: idA }), name).toEqual(confirmingReadout(sentence as never));
+      expect(standingAfterMove(sentence, { pick: null }), `${name}: something is on top and names no id`).toEqual(confirmingReadout(sentence as never));
+      expect(standingAfterMove(sentence, null), name).toBeNull();
+      expect(standingAfterMove(confirmingReadout(sentence as never), { pick: idB }), name).toEqual(confirmingReadout(sentence as never));
+      expect(standingAfterMove(confirmingReadout(sentence as never), null), name).toBeNull();
+    }
+    // Nothing standing stays nothing, and it never makes an answer.
+    expect(standingAfterMove(null, { pick: idA })).toBeNull();
+    expect(standingAfterMove(null, null)).toBeNull();
+    // A session that ended is left as it is.
+    const ended: HoverReadout = { kind: "session-ended", reason: "source-changed" };
+    expect(standingAfterMove(ended, { pick: idA })).toBe(ended);
+    expect(standingAfterMove(ended, null)).toBe(ended);
+    // A standing refusal of a polygon open below the pixel rule clears, whatever is under the pointer.
+    const refusal: HoverReadout = { kind: "below-pick-resolution" };
+    expect(standingAfterMove(refusal, null)).toBeNull();
+    expect(standingAfterMove(refusal, { pick: idA })).toBeNull();
+    expect(standingAfterMove(refusal, { pick: null })).toBeNull();
   });
 });

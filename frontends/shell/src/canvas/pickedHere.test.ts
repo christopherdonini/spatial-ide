@@ -132,9 +132,35 @@ describe("pickedHere (the pick the hover and the click share)", () => {
     expect(hoverAnswer(readPick(w.deps, 1, 2, HOVER_PICK_DEPTH))).toEqual({ kind: "below-pick-resolution" });
     expect(clickAnswer(readPick(w.deps, 1, 2, CLICK_PICK_DEPTH), featureOf)).toEqual({ kind: "below-pick-resolution" });
     expect(w.resolved, "no ordinal resolved").toEqual([]);
-    expect(w.depths, "no second look: one pass each").toEqual([HOVER_PICK_DEPTH, CLICK_PICK_DEPTH]);
+    expect(w.depths, "no second look: one pass each, asking for one object").toEqual([1, 1]);
     expect(hoverAt([], "polygonal", true), "nothing under the pointer is nothing, as today").toBeNull();
     expect(clickAt([], "polygonal", true)).toEqual({ kind: "nothing" });
+  });
+
+  it("SF29: a polygon open below the pixel rule refuses after asking for one object, and looks on only when that one is left out", () => {
+    const refused = world(range(25), "polygonal", true);
+    expect(hoverAnswer(readPick(refused.deps, 1, 2, HOVER_PICK_DEPTH))).toEqual({ kind: "below-pick-resolution" });
+    expect(clickAnswer(readPick(refused.deps, 1, 2, CLICK_PICK_DEPTH), featureOf)).toEqual({ kind: "below-pick-resolution" });
+    expect(refused.depths, "one object asked for, by the hover and by the click").toEqual([1, 1]);
+    expect(refused.resolved, "no ordinal resolved").toEqual([]);
+
+    // The one object is left out (its layer has no resident batch): look again at the click's depth, and refuse on what that finds.
+    const leftOut: Obj[] = [{ id: 1, resident: false }, { id: 2 }, { id: 3 }];
+    const again = world(leftOut, "polygonal", true);
+    expect(hoverAnswer(readPick(again.deps, 1, 2, HOVER_PICK_DEPTH))).toEqual({ kind: "below-pick-resolution" });
+    expect(again.depths, "asked for one, then at the click's depth").toEqual([1, CLICK_PICK_DEPTH]);
+    expect(again.resolved, "no ordinal resolved").toEqual([]);
+    const allOut = world([{ id: 1, resident: false }, { id: 2, resident: false }], "polygonal", true);
+    expect(hoverAnswer(readPick(allOut.deps, 1, 2, HOVER_PICK_DEPTH)), "left out and nothing else: nothing").toBeNull();
+    expect(allOut.depths).toEqual([1, CLICK_PICK_DEPTH]);
+
+    // Above the rule, and for points and lines below it, the first look still asks at the depth given.
+    const above = world(range(25), "polygonal", false);
+    readPick(above.deps, 1, 2, HOVER_PICK_DEPTH);
+    expect(above.depths[0]).toBe(HOVER_PICK_DEPTH);
+    const point = world(range(25), "point", true);
+    readPick(point.deps, 1, 2, HOVER_PICK_DEPTH);
+    expect(point.depths[0]).toBe(HOVER_PICK_DEPTH);
   });
 
   // RECORDED MUTATION for "SF5: below the pixel rule a point or line pile whose pick ended is answered, and a click whose pick reached its limit is refused": in `look` (pickedHere.ts) set `answers` to false for every kind (refuse by the average for points and lines too).

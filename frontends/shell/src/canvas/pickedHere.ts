@@ -81,9 +81,15 @@ function look(deps: PickedHereDeps, x: number, y: number, depth: number): PickRe
 /**
  * The distinct features at a pixel and how the pick ended. When a pass at the hover's depth reached its limit and holds fewer than two ids it picks again at
  * the click's depth, and that second look is the one the hover answers from: two objects of one id are one feature with two parts, and objects of a layer with
- * no resident batch name nothing. A polygon open below the pixel rule refuses on one object of a resident batch, resolves no ordinal and takes no second look.
+ * no resident batch name nothing. A polygon open below the pixel rule refuses on one object of a resident batch and resolves no ordinal, so its first look asks
+ * for one object only (Amendment 3 of the form, part A item 7); it looks again, at the click's depth, only when that one object is left out.
  */
 export function readPick(deps: PickedHereDeps, x: number, y: number, depth: number): PickRead {
+  if (!answersBelowPickResolution(deps.kind) && deps.belowPickResolutionNow()) {
+    const one = look(deps, x, y, 1);
+    if (one.refused || !one.leftOut) return one;
+    return look(deps, x, y, CLICK_PICK_DEPTH);
+  }
   const first = look(deps, x, y, depth);
   if (first.refused || !first.atLimit || first.features.length >= 2 || depth >= CLICK_PICK_DEPTH) return first;
   return look(deps, x, y, CLICK_PICK_DEPTH);

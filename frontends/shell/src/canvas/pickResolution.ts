@@ -8,6 +8,8 @@ import {
   isPickConfirming,
   isPickSessionEnded,
   type HoverReadout,
+  type PickResult,
+  type PickStanding,
 } from "./pick";
 
 /**
@@ -424,6 +426,37 @@ export function decideHoverReadoutAtSettle(
  */
 export function clearLabelledStateWithoutRepick(standing: HoverReadout): HoverReadout | undefined {
   return isPickConfirming(standing) ? null : undefined;
+}
+
+/**
+ * What deck's own pick found on top at the pointer's new pixel, for `standingAfterMove`: `null` when it found nothing, else the feature it resolved to --
+ * `pick: null` when something is on top whose ordinal names no feature (a layer with no resident batch, say).
+ */
+export type PickOnTop = { pick: PickResult | null } | null;
+
+const sameFeature = (a: PickResult, b: PickResult): boolean => a.id === b.id && a.streamHandle === b.streamHandle && a.batchSeq === b.batchSeq;
+
+/**
+ * **What stands while the pointer moves** (Amendment 3 of `governance/forms/frontends/SEVERAL-FEATURES-UNDER-THE-POINTER-PREREGISTRATION.md`, part A item 5).
+ * `onHover` makes no pick of its own; it keeps or clears the answer that stands, from what deck's own pick found on top at the new pixel, and arms the settle that makes
+ * the one look. An answer that stays stays **under the marker** and never bare, so that nothing the operator sees claims more than has been looked at:
+ *
+ * - a standing id stays, with the marker, when deck's own pick still finds that feature on top;
+ * - a standing sentence without an id (several, maybe several, too many) stays, with the marker, when deck's own pick finds anything;
+ * - otherwise the readout clears, and so does a standing refusal of a polygon open below the pixel rule;
+ * - a session that ended is left as it is (ADR-010 rule 5), and nothing standing stays nothing.
+ *
+ * It never makes an answer: the readout it returns is the standing one, with or without the marker, or nothing.
+ */
+export function standingAfterMove(standing: HoverReadout, top: PickOnTop): HoverReadout {
+  if (standing === null || isPickSessionEnded(standing)) return standing;
+  if (isPickBelowResolution(standing)) return null;
+  const inner: PickStanding = isPickConfirming(standing) ? standing.standing : standing;
+  if (top === null) return null;
+  if ("id" in inner) {
+    if (top.pick === null || !sameFeature(inner, top.pick)) return null;
+  }
+  return isPickConfirming(standing) ? standing : confirmingReadout(standing);
 }
 
 /**

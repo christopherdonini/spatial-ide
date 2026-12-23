@@ -30,9 +30,9 @@ import { emitMetricsLine } from "../diagnostics/stallTrace";
 import { isInstrumentedBuild } from "../isInstrumentedBuild";
 import type { StyleState } from "../style/document";
 import { parseStyleState } from "../style/document";
-import { batchForLayerId, buildLayers, toResolvedDrawParams } from "./buildLayers";
+import { batchForLayerId, buildLayers, layerId, LINE_WIDTH_PX, POINT_RADIUS_PX, toResolvedDrawParams } from "./buildLayers";
 import type { ResolvedDrawParams } from "./buildLayers";
-import { createTapHandler } from "./clickPick";
+import { createTapHandler, tapPixel } from "./clickPick";
 import type { ClickFeature, ClickPick } from "./clickPick";
 import { coalesceOncePerFrame } from "./coalesceOncePerFrame";
 import { decodeBatch, geometryKindOf } from "./decodeBatch";
@@ -56,6 +56,7 @@ import { isPickBelowResolution, isPickConfirming, isPickMaybeSeveral, isPickSess
 import PickList from "./PickList";
 import type { PickListData } from "./PickList";
 import { hoverAnswer, HOVER_PICK_DEPTH, readPick } from "./pickedHere";
+import { drawnReachPx, mayLieAt, placeAtPixel } from "./pickReach";
 import type { PickCandidate, PickPass } from "./pickedHere";
 import { HOVER_REPICK_ON_PAN, HOVER_REPICK_SETTLE_MS } from "./hoverRepickConstants";
 import {
@@ -71,8 +72,9 @@ import {
   pickingRadiusFor,
   pickResolutionExtentFor,
   reevaluateStandingHoverOnCameraChange,
+  standingAfterMove,
 } from "./pickResolution";
-import type { CanvasTool, FramebufferIdentity, HoverPointerCapture } from "./pickResolution";
+import type { CanvasTool, FramebufferIdentity, HoverPointerCapture, PickOnTop } from "./pickResolution";
 import { debounce } from "../streaming/debounce";
 import { ResidentSet } from "./residentSet";
 import { getResidencyArm } from "../residency/residencyArm";
@@ -523,18 +525,26 @@ export interface ResidentCounts {
   totalResidentFeatures: number;
 }
 
-/** The hover's cost record (form section 6, `e2e/several-features.mjs --cost`), in milliseconds: `a` our work in `onHover`, from its entry to the readout's emission; `b` one `deck.pickObject` at the same pixel with the same
- * radius, made straight after `a` ends and only while a cost run asks for it; `c` the click, from the entry of deck's `onClick` to the emission of the `ClickPick`; `batches` the resident batch count now. */
+/** One look the settle made (Amendment 3 of the several-features form, part A item 8): when it ended (`performance.now()` of the page, in milliseconds), how many picking passes it took, and how many layers the picking
+ * passes asked the layer filter about and let through, summed over its passes. */
+export interface SeveralFeaturesLook {
+  endedAt: number;
+  passes: number;
+  asked: number;
+  drawn: number;
+}
+
+/** What the development hook reports (`e2e/several-features.mjs --cost`): every look the settle made since `"on"`, the resident batch count now, and whether the layer filter lets every layer through. */
 export interface SeveralFeaturesCost {
-  a: number[];
-  b: number[];
-  c: number[];
+  looks: SeveralFeaturesLook[];
   batches: number;
+  everyLayer: boolean;
 }
 declare module "../e2e-test-surface" {
   interface E2eTestSurface {
-    /** **DEV-ONLY E2E MEASURING HOOK** (form section 6). `"on"` clears the record and starts recording, `"off"` stops, `"read"` returns what was recorded. Its only caller is `e2e/several-features.mjs --cost`. */
-    severalFeaturesCost?: (command: "on" | "off" | "read") => Promise<SeveralFeaturesCost>;
+    /** **DEV-ONLY E2E MEASURING HOOK** (form section 6, Amendment 3 part A item 8). `"on"` clears the record and starts recording, `"off"` stops, `"read"` returns what was recorded; `"every-layer"` lets every layer through the picking
+     * pass's layer filter and `"filtered"` puts the filter back. Its only caller is `e2e/several-features.mjs`. */
+    severalFeaturesCost?: (command: "on" | "off" | "read" | "every-layer" | "filtered") => Promise<SeveralFeaturesCost>;
   }
 }
 
@@ -838,43 +848,54 @@ export interface HoverRepickDeps {
   /** `HOVER_REPICK_SETTLE_MS` at the real call site; a parameter here so the test drives the same
    * declared value rather than a private copy of it. */
   settleMs: number;
+  /** The look is about to be made, and has just been made (development measuring only; the component's cost record). Not called when no look is made. */
+  beginLook?(): void;
+  endLook?(): void;
 }
 
+/** What armed a settle: a camera change at one of the three camera-change sites, or the pointer (a move, or the release of a click). */
+export type HoverRepickArmedBy = "pointer" | "camera";
+
 export interface HoverRepickScheduler {
-  /** Called at each of the three camera-change sites, after they have written the new zoom. Restarts
-   * the one outstanding settle timer -- a burst that never pauses therefore never fires. */
-  schedule(): void;
-  /** Cancel a pending settle, if any. Idempotent. Called by a real `onHover` (the pointer path owns
-   * the readout again) and on unmount. */
+  /** Called at each of the three camera-change sites, after they have written the new zoom (`"camera"`, the default), and by `onHover` and the release of a click
+   * (`"pointer"`). Restarts the one outstanding settle timer -- a burst that never pauses therefore never fires. When both armed the same settle, the camera's
+   * rule holds (Amendment 3, part A item 6). */
+  schedule(armedBy?: HoverRepickArmedBy): void;
+  /** Cancel a pending settle, if any, and forget what armed it. Idempotent. Called when a camera change under a held button drops the burst, and on unmount. */
   cancel(): void;
 }
 
 /**
- * **The settle seam (entry 47, `HOVER-REPICK-PREREGISTRATION.md` D1/D6/D7).** Exactly one
- * trailing-edge timer, the existing `streaming/debounce.ts` mechanism at the existing
+ * **The settle seam (entry 47, `HOVER-REPICK-PREREGISTRATION.md` D1/D6/D7; since Amendment 3 of the several-features form, the one place a look is made).**
+ * Exactly one trailing-edge timer, the existing `streaming/debounce.ts` mechanism at the existing
  * viewport-query value (`HOVER_REPICK_SETTLE_MS`, the human's own anchor for this piece), and at the
- * moment a burst of camera changes stops, exactly one pick, through the same three steps `onHover`
- * takes (`deck.pickObject` at the stored pixel, `batchForLayerId` against `activeBatches()`, then
- * `resolvePick`) -- but NOT with `onHover`'s own ordering in one state, deliberately: where the pick
- * finds no layer or no resident batch, `onHover` returns `null` BEFORE it ever consults the declared
- * threshold, while a settle consults the threshold first and so answers the named refusal there.
- * That difference is preregistered (section 5's "below threshold at the new camera -> the refusal
- * whatever the pick returned") and is the ADR-028 item 4 ordering, not a drift from the hover path.
+ * moment a burst stops -- of camera changes, of pointer moves, or the release of a click -- exactly one look, through `pickPassAt` (`deck.pickMultipleObjects`
+ * at the stored pixel, then `batchForLayerId` against `activeBatches()`), `readPick` and `hoverAnswer` (`pickedHere.ts`, which resolves each ordinal with `resolvePick`).
+ * `onHover` itself makes no pick.
+ *
+ * What armed the settle matters in one state. Where the look finds no layer or no resident batch on a polygon open below the pixel rule: after a **pointer's**
+ * move or rest it says nothing (section 2.4's first row); after a **camera change** the settle consults the declared threshold first and answers the named
+ * refusal, also over nothing -- the preregistered ordering of section 5 ("below threshold at the new camera -> the refusal whatever the pick returned"), ADR-028
+ * item 4. If both armed the settle, the camera's rule holds. The trace line `camera-settle-repick` is left only when a camera change armed it.
  *
  * Order, declared: the three arming conditions first -- when any of them fails **no pick runs at
  * all** and nothing is emitted, leaving the standing readout whatever the mid-gesture decision made
  * it (refusal to act; a resize between capture and settle can therefore never produce a pick aimed
- * at a framebuffer other than the one its pixel was captured against). Then `pickObject` and the
- * batch lookup, then the declared threshold, then -- only above it -- the ordinal-to-id resolution,
+ * at a framebuffer other than the one its pixel was captured against). Then, after a camera change, the declared threshold; then the look (the pick and the
+ * batch lookup) and -- only above the threshold -- the ordinal-to-id resolution,
  * so the refusal always wins over any id (ADR-028 Decision item 4) and the work of resolving an
  * answer that would be discarded is never done. The readout emitted is always a FRESH resolution
  * made at this camera, never a retained string re-asserted across the change (ADR-010 rules 2, 5).
  *
  * **It never blocks and never accumulates** (docs/01 principle 7): one outstanding timer at most,
- * superseded by any later camera change, cancelled by a real `onHover` and on unmount.
+ * superseded by any later camera change or pointer move, cancelled when a button goes down mid-burst and on unmount.
  */
 export function createHoverRepickScheduler(deps: HoverRepickDeps): HoverRepickScheduler {
+  /** A camera change armed the settle that is pending (its rule holds over a pointer's, part A item 6). Forgotten by every settle and by `cancel`. */
+  let armedByCamera = false;
   const debounced = debounce(() => {
+    const byCamera = armedByCamera;
+    armedByCamera = false;
     const capture = deps.capturedPointer();
     const framebufferAtSettle = deps.framebufferNow();
     const armed = deps.isArmed();
@@ -893,13 +914,16 @@ export function createHoverRepickScheduler(deps: HoverRepickDeps): HoverRepickSc
       return;
     }
 
-    // A polygon open below the pixel rule refuses before any pick, also with nothing under the pointer (as before this piece); a point or line open picks
-    // and answers by what it found (`pickedHere.ts`, ADR-028 Amendment 5), so the average does not refuse it.
+    // After a camera change a polygon open below the pixel rule refuses before any pick, also with nothing under the pointer (as before this piece); after a
+    // pointer's move or rest it picks and says nothing over nothing (part A item 6). A point or line open picks and answers by what it found (`pickedHere.ts`,
+    // ADR-028 Amendment 5), so the average does not refuse it.
     const kind = deps.kind();
-    const belowThreshold = deps.belowPickResolutionNow() && !answersBelowPickResolution(kind);
+    const belowThreshold = byCamera && deps.belowPickResolutionNow() && !answersBelowPickResolution(kind);
+    if (!belowThreshold) deps.beginLook?.();
     const pickOutcome = belowThreshold
       ? null
       : hoverAnswer(readPick({ kind, pickPassAt: deps.pickPassAt, belowPickResolutionNow: deps.belowPickResolutionNow, resolveCandidate: deps.resolveCandidate }, capture.x, capture.y, HOVER_PICK_DEPTH));
+    if (!belowThreshold) deps.endLook?.();
     const next = decideHoverReadoutAtSettle(
       armed,
       onCanvas,
@@ -910,12 +934,18 @@ export function createHoverRepickScheduler(deps: HoverRepickDeps): HoverRepickSc
     );
     if (next === undefined) return;
     deps.emit(next);
-    deps.trace(next);
+    if (byCamera) deps.trace(next);
   }, deps.settleMs);
 
   return {
-    schedule: () => debounced.call(),
-    cancel: () => debounced.cancel(),
+    schedule: (armedBy = "camera") => {
+      if (armedBy === "camera") armedByCamera = true;
+      debounced.call();
+    },
+    cancel: () => {
+      armedByCamera = false;
+      debounced.cancel();
+    },
   };
 }
 
@@ -1116,9 +1146,14 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   onClickPickRef.current = onClickPick;
   const choiceLineRef = useRef(choiceLine);
   choiceLineRef.current = choiceLine;
-  // Form section 6: the cost record, written only in a dev build and only while a cost run has switched it on; `costClock()` is 0 when nothing is asking.
-  const costRef = useRef({ on: false, clickAt: 0, a: [] as number[], b: [] as number[], c: [] as number[] });
-  const costClock = (): number => (import.meta.env.DEV && costRef.current.on ? performance.now() : 0);
+  // Form section 6 and Amendment 3 part A item 8: the development measuring record, written only in a dev build. `on` is set by a cost run; `current` is the look being made (its counters), `looks` the looks made; `everyLayer` lets the
+  // picking pass's layer filter through every layer.
+  const costRef = useRef({
+    on: false,
+    everyLayer: false,
+    looks: [] as SeveralFeaturesLook[],
+    current: null as null | { passes: number; asked: number; drawn: number; firstId: string | null },
+  });
   // The pick list a click on several features opens (`PickList.tsx`, form section 2.5): `pickListRef` is what is true now, `pickList` what is drawn. `closeList` is the one way it closes.
   const [pickList, setPickList] = useState<PickListData | null>(null);
   const pickListRef = useRef<PickListData | null>(null);
@@ -1274,9 +1309,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   /** Entry 47, D6(a): was a readout actually standing when this burst's FIRST camera change arrived.
    * Only that first change can see one -- `reevaluateHoverForZoom` above clears or refuses it
    * immediately after -- so this stays set for the rest of the burst and is cleared at settle (one
-   * settle answers exactly one burst), by a real `onHover` (the pointer path owns the readout again)
-   * and on unmount. A burst that began with nothing shown arms nothing: there is no readout whose
-   * staleness a re-pick would be answering.
+   * settle answers exactly one burst), by a press (`onPointerDown`), by a camera change under a held button, by a pointer off the canvas and on unmount. A burst that began with nothing shown arms nothing: there is no readout whose
+   * staleness a re-pick would be answering. **Since Amendment 3 of the several-features form a real `onHover` and the release of a click SET it** (a pointer's move and rest arm the settle too, whatever stands).
    *
    * **The consequence of that, named rather than left to be discovered:** a settle whose own re-pick
    * CLEARS the readout leaves nothing standing, so every camera change after it arms nothing and no
@@ -1304,6 +1338,20 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * without that, the pre-drag pixel survives the release and the first camera change after it could
    * settle at a pixel the pointer left during the drag. */
   const pointerButtonDownRef = useRef(false);
+
+  /** Amendment 3, part A item 9: did the press that is now down (or was last down) begin on the canvas, and did the camera change while it was down. A press counts as a click for the release's own look only when the first is true and the second is not. */
+  const pressBeganOnCanvasRef = useRef(false);
+  const pressSawCameraChangeRef = useRef(false);
+
+  /** Amendment 3, part A item 3: the pointer's last screen pixel, from a passive `pointermove` listener on the canvas (`tapPixel`, the basis deck gives its own hover). Nothing else of the pointer is kept, and it is read by the picking pass's
+   * layer filter and nowhere else. `null` until the pointer has moved over the canvas. */
+  const lastMovePxRef = useRef<{ x: number; y: number } | null>(null);
+  /** The pixel of the pick `pickPassAt` is making, set around its one deck call; `null` otherwise, so that the layer filter can tell a pick of ours from deck's own. */
+  const ourPickAtRef = useRef<{ x: number; y: number } | null>(null);
+  /** The box of each batch (`extentOfBatch`), worked out at the first look that needs it and kept per batch. */
+  const batchBoxRef = useRef(new WeakMap<ResidentBatch, AuthoritativeBbox | null>());
+  /** The layer id of each live batch for the filter's own use within one task: rebuilt on the first call after a microtask, so one picking pass builds it once however many layers it asks about. */
+  const liveBatchIndexRef = useRef<Map<string, ResidentBatch> | null>(null);
 
   /** D4: the framebuffer basis a screen pixel's meaning depends on (ADR-010 rule 1) -- the canvas's
    * own CSS width/height (the basis this file already uses at every other pixel site) and the device
@@ -1343,7 +1391,13 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     const deck = deckRef.current;
     if (!deck) return { candidates: [], atLimit: false, leftOut: false };
     const radius = pickingRadiusFor(geometryKindRef.current);
-    const infos = deck.pickMultipleObjects(radius === undefined ? { x, y, depth } : { x, y, radius, depth });
+    let infos: PickingInfo[];
+    ourPickAtRef.current = { x, y };
+    try {
+      infos = deck.pickMultipleObjects(radius === undefined ? { x, y, depth } : { x, y, radius, depth });
+    } finally {
+      ourPickAtRef.current = null;
+    }
     const candidates: PickCandidate[] = [];
     let leftOut = false;
     for (const info of infos) {
@@ -1353,6 +1407,70 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       else candidates.push({ batch, gpuOrdinal: info.index });
     }
     return { candidates, atLimit: infos.length >= depth, leftOut };
+  }
+
+  /** What deck's own pick found on top at the pointer's pixel, in the terms `standingAfterMove` reads: nothing, or the feature its ordinal resolves to against the batch of its layer (`null` when the layer has no resident batch or the ordinal
+   * names no feature). deck's `info.index` and `info.layer` are read for this and for nothing else (part H, sight 2). */
+  function onTopOf(info: PickingInfo): PickOnTop {
+    if (info.index === undefined || info.index < 0 || !info.layer) return null;
+    const batch = batchForLayerId(activeBatches(), info.layer.id);
+    return { pick: batch === undefined ? null : resolvePick(batch, info.index) };
+  }
+
+  function liveBatchIndex(): Map<string, ResidentBatch> {
+    let index = liveBatchIndexRef.current;
+    if (index === null) {
+      index = new Map(activeBatches().map((batch) => [layerId(batch), batch]));
+      liveBatchIndexRef.current = index;
+      queueMicrotask(() => {
+        liveBatchIndexRef.current = null;
+      });
+    }
+    return index;
+  }
+
+  /** Whether the layer `id` may draw anything at the screen pixel `px` (Amendment 3, part A items 1 and 2): its batch's box, widened by how far the kind is drawn and picked from its coordinates, holds the place under the pixel. A layer with no
+   * resident batch is drawn, so that a pick which finds one can say it left it out (`pickPassAt`'s `leftOut`); a batch with no geometry draws nothing. The place is worked out here from the canvas's own camera and never leaves it (ADR-010 rule 1). */
+  function layerMayDrawAt(id: string, px: { x: number; y: number }): boolean {
+    const camera = cameraRef.current;
+    const canvas = canvasElRef.current;
+    if (camera === null || canvas === null) return true;
+    const batch = liveBatchIndex().get(id);
+    if (batch === undefined) return true;
+    let box = batchBoxRef.current.get(batch);
+    if (box === undefined) {
+      box = extentOfBatch(batch);
+      batchBoxRef.current.set(batch, box);
+    }
+    if (box === null) return false;
+    const kind = geometryKindRef.current;
+    const reach = drawnReachPx(kind, { pointRadiusPx: POINT_RADIUS_PX, pointOutlineWidthPx: drawParamsRef.current.outlineWidth, lineWidthPx: LINE_WIDTH_PX, pickRadiusPx: pickingRadiusFor(kind) });
+    const scale = pixelsPerWorldUnitAtZoom(camera.zoom);
+    const at = placeAtPixel(camera, scale, canvas.clientWidth, canvas.clientHeight, px.x, px.y);
+    return mayLieAt(box, reach, scale, at.x, at.y);
+  }
+
+  /** deck's `layerFilter`, given once at construction (Amendment 3, part A item 2). deck asks it for each layer, in each pass it draws; the map's own drawing lets every layer through. In a picking pass a layer passes when it may draw at the place
+   * the pick is for -- in a pick of ours the pixel `pickPassAt` was asked for, in deck's own pick (its hover) the pointer's last pixel (`lastMovePxRef`) -- so that a look draws only the batches that lie at the pointer. While a button is down a pick
+   * that `pickPassAt` did not ask for draws no layer: deck's pick on a press is not read (`onClick` picks afresh). Never a pick that gives a wrong answer: a layer left out here is one no object of which is drawn at the place. */
+  function layerFilter({ layer, isPicking }: { layer: { id: string }; isPicking: boolean }): boolean {
+    if (!isPicking) return true;
+    const ours = ourPickAtRef.current;
+    let draws: boolean;
+    if (import.meta.env.DEV && costRef.current.everyLayer) draws = true;
+    else if (ours === null && pointerButtonDownRef.current) draws = false;
+    else {
+      const place = ours ?? lastMovePxRef.current;
+      draws = place === null || layerMayDrawAt(layer.id, place);
+    }
+    const look = import.meta.env.DEV && costRef.current.on ? costRef.current.current : null;
+    if (look !== null) {
+      if (look.firstId === null) look.firstId = layer.id;
+      if (layer.id === look.firstId) look.passes += 1;
+      look.asked += 1;
+      if (draws) look.drawn += 1;
+    }
+    return draws;
   }
 
   if (hoverRepickRef.current === null) {
@@ -1378,6 +1496,15 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       emit: (readout) => emitHoverReadout(readout),
       trace: (readout) => traceReadoutConfirmed(hoverReadoutTraceLabel(readout), currentZoomRef.current),
       settleMs: HOVER_REPICK_SETTLE_MS,
+      beginLook: () => {
+        if (import.meta.env.DEV && costRef.current.on) costRef.current.current = { passes: 0, asked: 0, drawn: 0, firstId: null };
+      },
+      endLook: () => {
+        const cost = costRef.current;
+        if (!import.meta.env.DEV || !cost.on || cost.current === null) return;
+        cost.looks.push({ endedAt: performance.now(), passes: cost.current.passes, asked: cost.current.asked, drawn: cost.current.drawn });
+        cost.current = null;
+      },
     });
   }
   const hoverRepick: HoverRepickScheduler = hoverRepickRef.current;
@@ -1407,6 +1534,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     if (action === "cancel") {
       // D11: a camera change under a held button -- the stored pixel is from before the drag began
       // and nothing will refresh it until the button comes up, so the whole burst is dropped.
+      pressSawCameraChangeRef.current = true; // part A item 9: the release of this press is not a click's
       hoverRepickArmedRef.current = false;
       hoverRepick.cancel();
       // M4: the mid-gesture decision has just marked the standing id (this runs after
@@ -2080,16 +2208,38 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   useEffect(() => {
     const canvas = canvasElRef.current;
     if (!canvas) return;
+    // Amendment 3, part A item 3: the pointer's last screen pixel, for the layer filter of deck's own pick, and nothing else.
+    const onPointerMove = (e: PointerEvent) => {
+      lastMovePxRef.current = tapPixel(e, canvas);
+    };
     const onPointerDown = () => {
       pointerButtonDownRef.current = true;
+      pressBeganOnCanvasRef.current = true;
+      pressSawCameraChangeRef.current = false;
       hoverRepickArmedRef.current = false;
       hoverRepick.cancel();
       // M4, the second cancel site: a settle already pending from an earlier wheel burst is dropped
       // here, so a labelled state standing at this instant would outlive it. Cleared, never stranded.
       clearStandingLabelledState();
     };
-    const onPointerRelease = () => {
+    const onPointerRelease = (e: PointerEvent) => {
       pointerButtonDownRef.current = false;
+      // Amendment 3, part A item 9: the release of a CLICK counts as the pointer's rest. A press counts as a click when it began on the canvas, is released on it by `pointerup`, and saw no camera change while the button was down: wider than
+      // the renderer's click (a long press, and a drag with the right button or a modifier key that does not move the map count too). Its release stores the pixel of that `pointerup` (`tapPixel`) and arms the settle as a pointer's rest;
+      // it makes no pick and clears no answer. A click made while the map still moves, as in the zoom of a double click, saw camera changes while the button was down and arms nothing. The settle (120 ms) comes before the renderer's click
+      // (deck's click recogniser waits for a double click to fail, about 300 ms), so the look at the release runs first; after a click that opens a list, the answer it gives is the readout only and leaves the list open.
+      const clickLike = e.type === "pointerup" && pressBeganOnCanvasRef.current && !pressSawCameraChangeRef.current && e.target === canvas;
+      pressBeganOnCanvasRef.current = false;
+      if (clickLike) {
+        const at = tapPixel(e, canvas);
+        if (at.x >= 0 && at.y >= 0 && at.x < canvas.clientWidth && at.y < canvas.clientHeight) {
+          captureHoverPointer(at.x, at.y);
+          hoverRepickArmedRef.current = true;
+          hoverRepick.schedule("pointer");
+          return;
+        }
+      }
+      // Every other release -- a drag that moved the map, a release off the canvas or on something that lies over it, a press that began elsewhere (a choice in the list among them), a `pointercancel` -- arms nothing and drops the stored pixel:
       // D11 as EXTENDED (section 12 Amendment 3): the release edge invalidates the pointer capture.
       // Nothing has answered "where is the pointer" since the button went down -- deck.gl delivered
       // no `onHover` for the whole gesture -- so the stored pixel is the pre-drag one and must not
@@ -2100,10 +2250,12 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       lastPointerPxRef.current = null;
     };
     canvas.addEventListener("pointerdown", onPointerDown, { passive: true });
+    canvas.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerRelease, { passive: true });
     window.addEventListener("pointercancel", onPointerRelease, { passive: true });
     return () => {
       canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerRelease);
       window.removeEventListener("pointercancel", onPointerRelease);
     };
@@ -2178,7 +2330,6 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       },
       (result, pixel) => {
         // The click's answer is emitted once, whether or not a list opens; the list opens only for several features and only while App has a line for it (a session that ended has none).
-        if (costRef.current.clickAt > 0) costRef.current.c.push(performance.now() - costRef.current.clickAt);
         onClickPickRef.current?.(result);
         if (result.kind === "several" && choiceLineRef.current !== null) {
           openList({ features: result.features, complete: result.complete, moreThanListed: result.moreThanListed, anchor: pixel });
@@ -2189,6 +2340,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     const deck = new Deck({
       canvas,
       ...(pickingRadius === undefined ? {} : { pickingRadius }),
+      // Amendment 3, part A item 2: a picking pass draws only the layers that lie at the pointer; given once, and reading its state from refs at each call.
+      layerFilter,
       views: new OrthographicView({ id: "working", flipY: false }),
       initialViewState: { target: [0, 0, 0], zoom: INITIAL_ZOOM },
       controller: true,
@@ -2207,7 +2360,6 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       // (`event.type`; `tapCount` is not the tell, since the click recogniser counts taps close together), so a `dblclick` neither picks nor emits, and a single click arrives as before.
       onClick: (_info, event) => {
         if (event.type === "dblclick") return;
-        costRef.current.clickAt = costClock();
         onTap(event);
       },
       onLoad: () => end("deck-init"),
@@ -2317,44 +2469,25 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         return rebased;
       },
       onHover: (info: PickingInfo) => {
-        const costStart = costClock();
         // rule 1: deck.gl's own unprojected pick coordinate is never read, here or anywhere else.
-        // Entry 47, D5/D7: the pointer moved for real, so it owns the readout again -- capture the
-        // screen pixel (and the framebuffer basis it means anything against) on EVERY branch below,
-        // including this one and deck.gl's own pointerleave sentinel, and drop any pending settle
-        // re-pick: whatever this handler emits in a moment is fresher than anything that timer
-        // could have produced.
+        // Amendment 3, part A item 4: `onHover` makes no pick of ours. The pointer moved for real, so capture its screen pixel (and the framebuffer basis it means anything against) on EVERY branch, keep or clear the answer that stands by what
+        // deck's own pick found on top (`standingAfterMove`: never to make an answer), and arm the settle as a pointer's move: the one look is made there, when the pointer rests (`createHoverRepickScheduler`, `pickedHere.ts`).
+        // A pointer off the canvas (deck's pointerleave sentinel) asks nothing, and clears. The value of `HOVER_REPICK_SETTLE_MS` now also bounds pointer moves.
         captureHoverPointer(info.x, info.y);
-        hoverRepickArmedRef.current = false;
-        hoverRepick.cancel();
-        // ADR-028 Amendment 5: deck's own `info.index` and `info.layer` are not read. The hover asks the one shared pick (`pickedHere.ts`) at the pointer's own pixel, and a pointer off the canvas
-        // (deck's pointerleave sentinel) asks nothing. Decision 24(c) stays inside it: a polygon open below the pixel rule is refused by name, with no ordinal resolved.
         const capture = lastPointerPxRef.current;
         if (capture === null || !isPointerOnCanvas(capture)) {
+          hoverRepickArmedRef.current = false;
+          hoverRepick.cancel();
           emitHoverReadout(null);
           return;
         }
-        const readout = hoverAnswer(
-          readPick(
-            {
-              kind: geometryKindRef.current,
-              pickPassAt,
-              belowPickResolutionNow: () => isBelowPickResolution(averageFeatureExtentRef.current, pixelsPerWorldUnitAtZoom(currentZoomRef.current)),
-              resolveCandidate: (candidate) => resolvePick(candidate.batch, candidate.gpuOrdinal),
-            },
-            capture.x,
-            capture.y,
-            HOVER_PICK_DEPTH
-          )
-        );
-        if (costStart > 0) costRef.current.a.push(performance.now() - costStart);
-        emitHoverReadout(readout);
-        if (costStart > 0) {
-          // Form section 6: the one measuring call, standing for deck's own pick at this pixel; made only while a cost run asks.
-          const pickStart = performance.now();
-          deck.pickObject(pickingRadius === undefined ? { x: capture.x, y: capture.y } : { x: capture.x, y: capture.y, radius: pickingRadius });
-          costRef.current.b.push(performance.now() - pickStart);
+        const standing = lastHoverReadoutRef.current;
+        if (standing !== null) {
+          const next = standingAfterMove(standing, onTopOf(info));
+          if (next !== standing) emitHoverReadout(next);
         }
+        hoverRepickArmedRef.current = true;
+        hoverRepick.schedule("pointer");
       },
       onError: (error: Error) => {
         // ADR-010 rule 7: deck.gl's own render-loop failures must not vanish into the console --
@@ -2537,9 +2670,10 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
 
     registerE2eHook("severalFeaturesCost", async (command) => {
       const cost = costRef.current;
-      if (command !== "read") cost.on = command === "on";
-      if (command === "on") Object.assign(cost, { a: [], b: [], c: [] });
-      return { a: cost.a, b: cost.b, c: cost.c, batches: activeBatches().length };
+      if (command === "on" || command === "off") cost.on = command === "on";
+      if (command === "on") Object.assign(cost, { looks: [], current: null });
+      if (command === "every-layer" || command === "filtered") cost.everyLayer = command === "every-layer";
+      return { looks: cost.looks, batches: activeBatches().length, everyLayer: cost.everyLayer };
     });
     registerE2eHook("e2eSetViewState", applyDeterministicE2eViewState);
     registerE2eHook("e2eSetViewStateCallCount", async () => e2eSetViewStateCallCount);
