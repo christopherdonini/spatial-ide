@@ -1,0 +1,934 @@
+// Two-geo-keys probe (advisor word of 2026-12-22): one run, nothing asserted.
+// Every printed line begins `TWO|<case>|`, and every case ends with `TWO|<case>|END`.
+#![allow(dead_code, unused_imports)]
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use arrow::array::{
+    Array, ArrayRef, BinaryArray, FixedSizeListArray, Float64Array, Int64Array, ListArray,
+    StringArray, StructArray, TimestampMicrosecondArray, TimestampNanosecondArray, UInt64Array,
+};
+use arrow::record_batch::RecordBatch;
+use arrow::util::display::array_value_to_string;
+use parquet::file::reader::{FileReader, SerializedFileReader};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+
+use spatial_engine::fixture;
+use spatial_engine::geoparquet::GeoMeta;
+use spatial_engine::{Bbox, CancelToken, Dataset, PoolConfig, ViewportQuery};
+
+const LV95_RAW: &str = fixture::LV95_PROJJSON;
+
+type Col = (String, ArrayRef);
+
+#[derive(Clone)]
+struct Ctx {
+    case: String,
+    dir: PathBuf,
+    tokens: Arc<Mutex<Vec<CancelToken>>>,
+}
+
+impl Ctx {
+    fn p(&self, tag: &str, text: &str) {
+        for line in text.split('\n') {
+            println!("TWO|{}|{}|{}", self.case, tag, line);
+        }
+    }
+    fn token(&self) -> CancelToken {
+        let t = CancelToken::new();
+        self.tokens.lock().unwrap().push(t.clone());
+        t
+    }
+    fn path(&self, name: &str) -> PathBuf {
+        self.dir.join(name)
+    }
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+fn sha_hex(b: &[u8]) -> String {
+    hex(&Sha256::digest(b))
+}
+
+fn sql_path(p: &Path) -> String {
+    p.to_string_lossy().replace('\\', "/")
+}
+
+fn val(a: &ArrayRef, i: usize) -> String {
+    if let Some(x) = a.as_any().downcast_ref::<TimestampMicrosecondArray>() {
+        return format!("{}", x.value(i));
+    }
+    if let Some(x) = a.as_any().downcast_ref::<TimestampNanosecondArray>() {
+        return format!("{}", x.value(i));
+    }
+    if let Some(x) = a.as_any().downcast_ref::<BinaryArray>() {
+        let b = x.value(i);
+        return format!("bin(len={},sha256={})", b.len(), &sha_hex(b)[..16]);
+    }
+    if let Some(s) = a.as_any().downcast_ref::<StructArray>() {
+        let parts: Vec<String> = s
+            .columns()
+            .iter()
+            .zip(s.fields().iter())
+            .map(|(c, f)| format!("{}={}", f.name(), val(c, i)))
+            .collect();
+        return format!("{{{}}}", parts.join(","));
+    }
+    array_value_to_string(a, i).unwrap_or_else(|e| format!("<{e}>"))
+}
+
+fn col_values(a: &ArrayRef) -> String {
+    (0..a.len())
+        .map(|i| val(a, i))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+type SchemaRow = (String, Option<i64>, String);
+
+fn parquet_schema_rows(path: &Path) -> Result<Vec<SchemaRow>, String> {
+    let conn = fixture::configured_connection().map_err(|e| format!("{e}"))?;
+    let sql = format!(
+        "SELECT CAST(name AS BLOB), num_children, COALESCE(type, '') FROM parquet_schema('{}')",
+        sql_path(path)
+    );
+    let mut st = conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let rows = st
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, Vec<u8>>(0)?,
+                r.get::<_, Option<i64>>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })
+        .map_err(|e| e.to_string())?;
+    let v = rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?;
+    Ok(v
+        .into_iter()
+        .map(|(n, c, t)| (String::from_utf8_lossy(&n).to_string(), c, t))
+        .collect())
+}
+fn describe_rows(path: &Path) -> Result<Vec<(String, String)>, String> {
+    let conn = fixture::configured_connection().map_err(|e| format!("{e}"))?;
+    let sql = format!(
+        "DESCRIBE SELECT * FROM read_parquet('{}', hive_partitioning = 0) LIMIT 0",
+        sql_path(path)
+    );
+    let mut st = conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let rows = st
+        .query_map([], |r| {
+            Ok((r.get::<_, Vec<u8>>(0).or_else(|_| r.get::<_, String>(0).map(|s| s.into_bytes()))?, r.get::<_, String>(1)?))
+        })
+        .map_err(|e| e.to_string())?;
+    let v = rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?;
+    Ok(v
+        .into_iter()
+        .map(|(n, t)| (String::from_utf8_lossy(&n).to_string(), t))
+        .collect())
+}
+
+fn facts_string(ds: &Dataset) -> String {
+    format!(
+        "geometry_column={:?} geometry_encoding={:?} crs.identifier={:?} crs.source={:?} \
+         declared_geometry_types={:?} covering={:?} version={:?} admission={:?}",
+        ds.geometry_column(),
+        ds.geometry_encoding(),
+        ds.crs().identifier(),
+        ds.crs().source(),
+        ds.declared_geometry_types(),
+        ds.covering(),
+        ds.geoparquet_version(),
+        ds.admission()
+    )
+}
+
+/// Opens through the product's public call. Returns the dataset and the one facts string (on a
+/// refusal, the refusal whole).
+fn open_ds(ctx: &Ctx, path: &Path) -> (Option<Dataset>, String) {
+    let tok = ctx.token();
+    match Dataset::open_cancellable(path, None, None, &tok, PoolConfig::default()) {
+        Ok(ds) => {
+            ctx.p("OPEN", "Ok");
+            let facts = facts_string(&ds);
+            ctx.p("FACT", &facts);
+            ctx.p(
+                "FACT",
+                &format!(
+                    "identity.source={} uniqueness={:?} verified_rows={:?}",
+                    ds.identity().source().as_envelope_value(),
+                    ds.identity().uniqueness(),
+                    ds.identity().verified_rows()
+                ),
+            );
+            for (i, f) in ds.file_schema().fields().iter().enumerate() {
+                ctx.p(
+                    "OPEN-SCHEMA",
+                    &format!(
+                        "pos={i} name={} type={:?} metadata={:?}",
+                        nm(f.name()),
+                        f.data_type(),
+                        f.metadata()
+                    ),
+                );
+            }
+            (Some(ds), facts)
+        }
+        Err(e) => {
+            let s = format!("Err Display={e}\nDebug={e:?}");
+            ctx.p("OPEN", &s);
+            (None, format!("REFUSED {s}"))
+        }
+    }
+}
+
+struct Row {
+    id: String,
+    attrs: Vec<(String, String)>,
+    wkb: Option<Vec<u8>>,
+}
+
+struct Out {
+    batches: usize,
+    rows: Vec<Row>,
+    end: String,
+}
+
+fn wkb_of(b: &RecordBatch, gname: &str, row: usize) -> Option<Vec<u8>> {
+    let c = b.column_by_name(gname).or_else(|| b.column_by_name("geometry"))?;
+    let polys = c.as_any().downcast_ref::<ListArray>()?;
+    let rings = polys.value(row);
+    let rings = rings.as_any().downcast_ref::<ListArray>()?;
+    let mut out: Vec<Vec<[f64; 2]>> = Vec::new();
+    for r in 0..rings.len() {
+        let xy = rings.value(r);
+        let xy = xy.as_any().downcast_ref::<FixedSizeListArray>()?;
+        let xy = xy.values().as_any().downcast_ref::<Float64Array>()?.clone();
+        out.push(xy.values().chunks(2).map(|c| [c[0], c[1]]).collect());
+    }
+    Some(spatial_engine::wkb::encode_polygon(&out))
+}
+
+fn run_stream(
+    ctx: &Ctx,
+    ds: &Dataset,
+    q: &ViewportQuery,
+    proj: Option<&spatial_engine::AdmittedProjection>,
+    attrs: &[String],
+    keep_wkb: bool,
+) -> Out {
+    let mut out = Out {
+        batches: 0,
+        rows: Vec::new(),
+        end: String::new(),
+    };
+    let s = match proj {
+        Some(p) => ds.stream_projected_with_cancel(q, p, ctx.token()),
+        None => ds.stream_with_cancel(q, ctx.token()),
+    };
+    let mut stream = match s {
+        Ok(s) => s,
+        Err(e) => {
+            out.end = format!("REFUSED Display={e}\nDebug={e:?}");
+            return out;
+        }
+    };
+    let gname = ds.geometry_column().to_string();
+    let mut buf: Vec<u8> = Vec::new();
+    loop {
+        match stream.next_into(&mut buf) {
+            None => {
+                out.end = "END clean".to_string();
+                break;
+            }
+            Some(Err(e)) => {
+                out.end = format!("END Err Display={e}\nDebug={e:?}");
+                break;
+            }
+            Some(Ok(_info)) => {
+                out.batches += 1;
+                match arrow::ipc::reader::StreamReader::try_new(std::io::Cursor::new(&buf), None) {
+                    Ok(reader) => {
+                        for b in reader {
+                            match b {
+                                Ok(b) => {
+                                    for row in 0..b.num_rows() {
+                                        let id = b
+                                            .column_by_name("id")
+                                            .map(|c| val(c, row))
+                                            .unwrap_or_else(|| "<no id column>".to_string());
+                                        let at = attrs
+                                            .iter()
+                                            .map(|n| {
+                                                (
+                                                    n.clone(),
+                                                    b.column_by_name(n)
+                                                        .map(|c| val(c, row))
+                                                        .unwrap_or_else(|| {
+                                                            "<not in batch>".to_string()
+                                                        }),
+                                                )
+                                            })
+                                            .collect();
+                                        let wkb = if keep_wkb {
+                                            wkb_of(&b, &gname, row)
+                                        } else {
+                                            None
+                                        };
+                                        out.rows.push(Row { id, attrs: at, wkb });
+                                    }
+                                }
+                                Err(e) => out.end = format!("DECODE Err {e}"),
+                            }
+                        }
+                    }
+                    Err(e) => out.end = format!("DECODE Err {e}"),
+                }
+                buf.clear();
+            }
+        }
+    }
+    out
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// the probe's own code
+
+fn sha_str(s: &str) -> String {
+    sha_hex(s.as_bytes())
+}
+
+fn show(v: &Value) -> String {
+    let s = serde_json::to_string(v).unwrap_or_default();
+    if s.len() > 200 {
+        format!("<len={} sha256={}>", s.len(), sha_str(&s))
+    } else {
+        s
+    }
+}
+
+fn jdiff(a: &Value, b: &Value, path: &str, out: &mut Vec<(String, String, String)>) {
+    match (a, b) {
+        (Value::Object(x), Value::Object(y)) => {
+            let mut keys: Vec<&String> = x.keys().collect();
+            for k in y.keys() {
+                if !x.contains_key(k) {
+                    keys.push(k);
+                }
+            }
+            for k in keys {
+                let p = if path.is_empty() { k.clone() } else { format!("{path}.{k}") };
+                match (x.get(k), y.get(k)) {
+                    (Some(l), Some(r)) => jdiff(l, r, &p, out),
+                    (Some(l), None) => out.push((p, show(l), "missing".into())),
+                    (None, Some(r)) => out.push((p, "missing".into(), show(r))),
+                    (None, None) => {}
+                }
+            }
+        }
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
+            for (i, (l, r)) in x.iter().zip(y.iter()).enumerate() {
+                jdiff(l, r, &format!("{path}[{i}]"), out);
+            }
+        }
+        _ => {
+            if a != b {
+                out.push((path.to_string(), show(a), show(b)));
+            }
+        }
+    }
+}
+
+fn primary_of(v: &Value) -> String {
+    v.get("primary_column").and_then(Value::as_str).unwrap_or("").to_string()
+}
+
+fn classify(path: &str, p0: &str, p1: &str) -> String {
+    let segs: Vec<&str> = path.split('.').collect();
+    let base = |s: &str| s.split('[').next().unwrap_or("").to_string();
+    match base(segs[0]).as_str() {
+        "version" => "version (one of the eight)".into(),
+        "primary_column" => "primary_column (one of the eight)".into(),
+        "columns" => {
+            if segs.len() < 2 {
+                return "columns as a whole".into();
+            }
+            let c = base(segs[1]);
+            let which = format!(
+                "column {c:?} is the primary of key0: {}, of key1: {}",
+                c == p0,
+                c == p1
+            );
+            if segs.len() == 2 {
+                return format!("a whole column entry; {which}");
+            }
+            let m = base(segs[2]);
+            let r = match m.as_str() {
+                "encoding" => "encoding (one of the eight)".to_string(),
+                "geometry_types" => "geometry_types (one of the eight)".to_string(),
+                "crs" => "declared_crs and crs_key (two of the eight)".to_string(),
+                "covering" => {
+                    if segs.len() >= 4 && base(segs[3]) == "bbox" {
+                        "covering (one of the eight; read from covering.bbox)".to_string()
+                    } else {
+                        "covering member other than bbox: not kept".to_string()
+                    }
+                }
+                "bbox" => "bbox (one of the eight)".to_string(),
+                other => format!("{other:?}: not one of the eight"),
+            };
+            format!("{r}; {which}")
+        }
+        other => format!("{other:?}: not one of the eight"),
+    }
+}
+
+fn eight(g: &Result<GeoMeta, spatial_engine::EngineError>) -> Option<Vec<(&'static str, String)>> {
+    match g {
+        Ok(m) => Some(vec![
+            ("version", format!("{:?}", m.version)),
+            ("primary_column", format!("{:?}", m.primary_column)),
+            ("encoding", format!("{:?}", m.encoding)),
+            ("geometry_types", format!("{:?}", m.geometry_types)),
+            ("declared_crs", format!("{:?}", m.declared_crs)),
+            ("covering", format!("{:?}", m.covering)),
+            ("crs_key", format!("{:?}", m.crs_key)),
+            ("bbox", format!("{:?}", m.bbox)),
+        ]),
+        Err(_) => None,
+    }
+}
+
+fn parse_err(g: &Result<GeoMeta, spatial_engine::EngineError>) -> String {
+    match g {
+        Ok(_) => "Ok".into(),
+        Err(e) => format!("Err Display={e} Debug={e:?}"),
+    }
+}
+
+/// The footer's own order, by the parquet crate: (key, whole value).
+fn footer_whole(path: &Path) -> Result<Vec<(String, String)>, String> {
+    let f = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let r = SerializedFileReader::new(f).map_err(|e| e.to_string())?;
+    let kv = r.metadata().file_metadata().key_value_metadata();
+    Ok(kv
+        .map(|v| {
+            v.iter()
+                .map(|k| (k.key.clone(), k.value.clone().unwrap_or_default()))
+                .collect()
+        })
+        .unwrap_or_default())
+}
+
+/// The same, by parquet_kv_metadata over an engine connection.
+fn footer_engine(path: &Path) -> Result<Vec<(String, String)>, String> {
+    let conn = fixture::configured_connection().map_err(|e| format!("{e}"))?;
+    let sql = format!(
+        "SELECT CAST(key AS BLOB), CAST(value AS BLOB) FROM parquet_kv_metadata('{}')",
+        sql_path(path)
+    );
+    let mut st = conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let rows = st
+        .query_map([], |r| Ok((r.get::<_, Vec<u8>>(0)?, r.get::<_, Vec<u8>>(1)?)))
+        .map_err(|e| e.to_string())?;
+    let v = rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?;
+    Ok(v.into_iter()
+        .map(|(k, v)| {
+            (
+                String::from_utf8_lossy(&k).to_string(),
+                String::from_utf8_lossy(&v).to_string(),
+            )
+        })
+        .collect())
+}
+
+fn schema_detail(path: &Path) -> Result<Vec<String>, String> {
+    let conn = fixture::configured_connection().map_err(|e| format!("{e}"))?;
+    let sql = format!(
+        "SELECT CAST(name AS VARCHAR), COALESCE(CAST(type AS VARCHAR),''), COALESCE(CAST(converted_type AS VARCHAR),''), COALESCE(CAST(logical_type AS VARCHAR),'') FROM parquet_schema('{}')",
+        sql_path(path)
+    );
+    let mut st = conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let rows = st
+        .query_map([], |r| {
+            Ok(format!(
+                "name={:?} type={:?} converted_type={:?} logical_type={:?}",
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?
+            ))
+        })
+        .map_err(|e| e.to_string())?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())
+}
+
+struct Shared {
+    d0_key: Mutex<Option<String>>,
+    crs_printed: Mutex<bool>,
+}
+
+/// Prints a `geo` text whole; the long crs object is printed whole once (the first time it is
+/// met) and by its sha256 and length after that.
+fn geo_text_for_print(sh: &Shared, text: &str) -> String {
+    if let Ok(v) = serde_json::from_str::<Value>(text) {
+        if let Some(cols) = v.get("columns").and_then(Value::as_object) {
+            for (_, c) in cols {
+                if let Some(crs) = c.get("crs") {
+                    if crs.is_object() {
+                        let cs = serde_json::to_string(crs).unwrap_or_default();
+                        if text.contains(&cs) {
+                            let mut done = sh.crs_printed.lock().unwrap();
+                            if *done {
+                                return text.replace(
+                                    &cs,
+                                    &format!("<crs len={} sha256={}>", cs.len(), sha_str(&cs)),
+                                );
+                            }
+                            *done = true;
+                            return text.to_string();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    text.to_string()
+}
+
+fn report(ctx: &Ctx, sh: &Shared, pre: &str, path: &Path, full: bool) {
+    let t = |s: &str| format!("{pre}{s}");
+    match std::fs::read(path) {
+        Ok(b) => ctx.p(&t("FILE"), &format!("{} bytes={} sha256={}", sql_path(path), b.len(), sha_hex(&b))),
+        Err(e) => ctx.p(&t("FILE"), &format!("{} read error {e}", sql_path(path))),
+    }
+    // 1. footer by the parquet crate
+    let crate_kv = match footer_whole(path) {
+        Ok(v) => v,
+        Err(e) => {
+            ctx.p(&t("FOOTER"), &format!("ERR {e}"));
+            return;
+        }
+    };
+    ctx.p(&t("FOOTER"), &format!("by the parquet crate, in its order: {} keys", crate_kv.len()));
+    let mut geos: Vec<String> = Vec::new();
+    for (i, (k, v)) in crate_kv.iter().enumerate() {
+        if k == "geo" {
+            ctx.p(
+                &t("GEO"),
+                &format!(
+                    "entry={i} key={k:?} len={} sha256={} text={}",
+                    v.len(),
+                    sha_str(v),
+                    geo_text_for_print(sh, v)
+                ),
+            );
+            geos.push(v.clone());
+        } else {
+            ctx.p(&t("FOOTER"), &format!("entry={i} key={k:?} len={} sha256={}", v.len(), sha_str(v)));
+        }
+    }
+    // the same by parquet_kv_metadata
+    match footer_engine(path) {
+        Ok(ev) => {
+            ctx.p(
+                &t("FOOTER-ENGINE"),
+                &format!(
+                    "by parquet_kv_metadata over an engine connection: {}",
+                    ev.iter()
+                        .enumerate()
+                        .map(|(i, (k, v))| format!("entry={i} key={k:?} len={} sha256={}", v.len(), sha_str(v)))
+                        .collect::<Vec<_>>()
+                        .join(" ; ")
+                ),
+            );
+            let same = ev.len() == crate_kv.len()
+                && ev.iter().zip(crate_kv.iter()).all(|(a, b)| a.0 == b.0 && sha_str(&a.1) == sha_str(&b.1));
+            ctx.p(&t("FOOTER-ORDER"), &format!("same keys, values and order as the parquet crate: {same}"));
+        }
+        Err(e) => ctx.p(&t("FOOTER-ENGINE"), &format!("ERR {e}")),
+    }
+    // 2. compare
+    ctx.p(&t("GEO-KEYS"), &format!("number of `geo` keys in the footer: {}", geos.len()));
+    if geos.len() >= 2 {
+        let a: Result<Value, _> = serde_json::from_str(&geos[0]);
+        let b: Result<Value, _> = serde_json::from_str(&geos[1]);
+        match (a, b) {
+            (Ok(a), Ok(b)) => {
+                let mut d = Vec::new();
+                jdiff(&a, &b, "", &mut d);
+                ctx.p(
+                    &t("COMPARE"),
+                    &format!("key0 (first) against key1 (second), as parsed JSON: {} differing paths", d.len()),
+                );
+                let (p0, p1) = (primary_of(&a), primary_of(&b));
+                for (p, l, r) in &d {
+                    ctx.p(
+                        &t("COMPARE"),
+                        &format!("path={p:?} key0={l} key1={r} | {}", classify(p, &p0, &p1)),
+                    );
+                }
+            }
+            (a, b) => ctx.p(&t("COMPARE"), &format!("not JSON: key0 ok={} key1 ok={}", a.is_ok(), b.is_ok())),
+        }
+        let g0 = GeoMeta::parse(&geos[0]);
+        let g1 = GeoMeta::parse(&geos[1]);
+        ctx.p(&t("PARSE"), &format!("GeoMeta::parse key0: {} ; key1: {}", parse_err(&g0), parse_err(&g1)));
+        if let (Some(x), Some(y)) = (eight(&g0), eight(&g1)) {
+            for ((n, l), (_, r)) in x.iter().zip(y.iter()) {
+                ctx.p(
+                    &t("PARSED-FIELD"),
+                    &format!("{n}: equal={} key0={} key1={}", l == r, l, r),
+                );
+            }
+        }
+    }
+    if !full {
+        return;
+    }
+    // 3. geometry column in the file
+    match schema_detail(path) {
+        Ok(rows) => {
+            for (i, r) in rows.iter().enumerate() {
+                ctx.p("PARQUET-SCHEMA", &format!("row={i} {r}"));
+            }
+        }
+        Err(e) => ctx.p("PARQUET-SCHEMA", &format!("ERR {e}")),
+    }
+    match describe_rows(path) {
+        Ok(rows) => ctx.p(
+            "DESCRIBE",
+            &format!(
+                "over an engine connection: [{}]",
+                rows.iter().map(|(n, t)| format!("{n} {t}")).collect::<Vec<_>>().join(", ")
+            ),
+        ),
+        Err(e) => ctx.p("DESCRIBE", &format!("ERR {e}")),
+    }
+    // 4. the product's open
+    let (ds, _facts) = open_ds(ctx, path);
+    if let Some(ds) = ds {
+        let gname = ds.geometry_column().to_string();
+        let cov = ds.covering().is_some();
+        let ver = ds.geoparquet_version().to_string();
+        let mut took = Vec::new();
+        for (i, g) in geos.iter().enumerate() {
+            if let Ok(m) = GeoMeta::parse(g) {
+                let m_ok = m.primary_column == gname && m.covering.is_some() == cov && m.version == ver;
+                ctx.p(
+                    "TOOK",
+                    &format!(
+                        "key{i}: primary_column={:?} covering={} version={:?} -> matches the opened facts on these three: {m_ok}",
+                        m.primary_column,
+                        m.covering.is_some(),
+                        m.version
+                    ),
+                );
+                if m_ok {
+                    took.push(i);
+                }
+            }
+        }
+        ctx.p("TOOK", &format!("keys matching the opened facts: {took:?} (of {} keys)", geos.len()));
+        let crs_id = ds.crs().identifier().to_string();
+        let out = run_stream(ctx, &ds, &ViewportQuery::all(), None, &[], false);
+        let mut ids: Vec<usize> = out.rows.iter().filter_map(|r| r.id.parse().ok()).collect();
+        ids.sort();
+        ctx.p(
+            "STREAM",
+            &format!("Q0 all rows={} batches={} ids={ids:?} | {}", out.rows.len(), out.batches, out.end),
+        );
+        if ctx.case == "D3" {
+            let b = [2_599_999.0, 1_199_999.0, 2_600_011.0, 1_200_011.0];
+            let q = ViewportQuery::viewport(
+                Bbox { xmin: b[0], ymin: b[1], xmax: b[2], ymax: b[3] },
+                crs_id.clone(),
+            );
+            let out = run_stream(ctx, &ds, &q, None, &[], false);
+            let mut ids: Vec<usize> = out.rows.iter().filter_map(|r| r.id.parse().ok()).collect();
+            ids.sort();
+            ctx.p(
+                "STREAM",
+                &format!(
+                    "QN area {b:?} (holds the rows of `geometry`, ids 0..9; none of `geom_far`) bbox_crs={crs_id:?} rows={} batches={} ids={ids:?} | {}",
+                    out.rows.len(),
+                    out.batches,
+                    out.end
+                ),
+            );
+        }
+    }
+}
+
+fn user_conn(ctx: &Ctx) -> Result<duckdb::Connection, String> {
+    let c = duckdb::Connection::open_in_memory().map_err(|e| e.to_string())?;
+    c.execute_batch("SET autoinstall_known_extensions=false; SET autoload_known_extensions=false;")
+        .map_err(|e| format!("SET: {e}"))?;
+    let g: String = c
+        .query_row("SELECT CAST(current_setting('enable_geoparquet_conversion') AS VARCHAR)", [], |r| r.get(0))
+        .map_err(|e| e.to_string())?;
+    let v: String = c.query_row("SELECT version()", [], |r| r.get(0)).map_err(|e| e.to_string())?;
+    ctx.p("WRITER", &format!("duckdb::Connection::open_in_memory (not configured_connection); autoinstall/autoload off; enable_geoparquet_conversion={g} version()={v}"));
+    Ok(c)
+}
+
+fn make_table(ctx: &Ctx, c: &duckdb::Connection, far: bool) -> Result<(), String> {
+    let mut parts = Vec::new();
+    for i in 0..10u32 {
+        let e = 2_600_000 + i;
+        let n = 1_200_000 + i;
+        let ring = |de: u32| {
+            format!(
+                "POLYGON(({} {n}, {} {n}, {} {}, {} {}, {} {n}))",
+                e + de, e + de + 1, e + de + 1, n + 1, e + de, n + 1, e + de
+            )
+        };
+        let mut s = format!("SELECT CAST({i} AS BIGINT) AS id, CAST('{}' AS GEOMETRY) AS geometry", ring(0));
+        if far {
+            s += &format!(", CAST('{}' AS GEOMETRY) AS geom_far", ring(100_000));
+        }
+        s += &format!(
+            ", {{'xmin': CAST({e} AS DOUBLE), 'ymin': CAST({n} AS DOUBLE), 'xmax': CAST({} AS DOUBLE), 'ymax': CAST({} AS DOUBLE)}} AS bbox, 'c{i}' AS cell",
+            e + 1,
+            n + 1
+        );
+        parts.push(s);
+    }
+    let sql = format!("CREATE TABLE t AS {}", parts.join(" UNION ALL "));
+    c.execute_batch(&sql).map_err(|e| format!("CREATE TABLE: {e}"))?;
+    ctx.p("WRITER", "geometry column made by CAST('POLYGON((...))' AS GEOMETRY) over text; GEOMETRY is a core type, no extension");
+    let ty: Vec<String> = {
+        let mut st = c.prepare("DESCRIBE t").map_err(|e| e.to_string())?;
+        let rows = st
+            .query_map([], |r| Ok(format!("{} {}", r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+            .map_err(|e| e.to_string())?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?
+    };
+    ctx.p("WRITER", &format!("table t: [{}]", ty.join(", ")));
+    Ok(())
+}
+
+fn write_copy(ctx: &Ctx, file: &str, far: bool, geo: Option<&str>, none_version: bool) -> Option<PathBuf> {
+    let c = match user_conn(ctx) {
+        Ok(c) => c,
+        Err(e) => {
+            ctx.p("COPY", &format!("connection ERR {e}"));
+            return None;
+        }
+    };
+    if let Err(e) = make_table(ctx, &c, far) {
+        ctx.p("COPY", &format!("ERR {e}"));
+        return None;
+    }
+    let path = ctx.path(file);
+    let mut opts = String::from("FORMAT parquet");
+    if let Some(g) = geo {
+        opts += &format!(", KV_METADATA {{geo: '{}'}}", g.replace('\'', "''"));
+    }
+    if none_version {
+        opts += ", GEOPARQUET_VERSION 'NONE'";
+    }
+    let head: String = opts.chars().take(120).collect();
+    ctx.p("COPY", &format!("COPY t TO {:?} ({head}...) options_len={}", sql_path(&path), opts.len()));
+    match c.execute_batch(&format!("COPY t TO '{}' ({opts})", sql_path(&path))) {
+        Ok(()) => {
+            ctx.p("COPY", "Ok");
+            Some(path)
+        }
+        Err(e) => {
+            ctx.p("COPY", &format!("REFUSED Display={e} Debug={e:?}"));
+            None
+        }
+    }
+}
+
+fn d1_key() -> String {
+    let crs: Value = serde_json::from_str(LV95_RAW).expect("LV95_PROJJSON is JSON");
+    let v = serde_json::json!({
+        "version": "1.1.0",
+        "primary_column": "geometry",
+        "columns": {
+            "geometry": {
+                "encoding": "WKB",
+                "geometry_types": ["Polygon"],
+                "crs": crs,
+                "covering": {"bbox": {
+                    "xmin": ["bbox", "xmin"], "ymin": ["bbox", "ymin"],
+                    "xmax": ["bbox", "xmax"], "ymax": ["bbox", "ymax"]
+                }}
+            }
+        }
+    });
+    serde_json::to_string(&v).unwrap()
+}
+
+fn own_key_of(ctx: &Ctx, path: &Path) -> Option<String> {
+    match footer_whole(path) {
+        Ok(v) => {
+            let g: Vec<String> = v.into_iter().filter(|(k, _)| k == "geo").map(|(_, v)| v).collect();
+            ctx.p("OWN", &format!("`geo` keys read from the file just written: {}", g.len()));
+            g.into_iter().next()
+        }
+        Err(e) => {
+            ctx.p("OWN", &format!("ERR {e}"));
+            None
+        }
+    }
+}
+
+fn run_case(name: String, dir: &Path, sh: Arc<Shared>, f: Box<dyn Fn(&Ctx, &Shared) + Send + 'static>) {
+    let ctx = Ctx {
+        case: name.clone(),
+        dir: dir.to_path_buf(),
+        tokens: Arc::new(Mutex::new(Vec::new())),
+    };
+    println!("TWO|{name}|BEGIN");
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    let c2 = ctx.clone();
+    let spawned = std::thread::Builder::new()
+        .name(format!("two-{name}"))
+        .stack_size(32 << 20)
+        .spawn(move || {
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&c2, &sh)));
+            if let Err(p) = r {
+                let m = p
+                    .downcast_ref::<&str>()
+                    .map(|s| s.to_string())
+                    .or_else(|| p.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "<non-string panic>".to_string());
+                c2.p("PANIC", &m);
+            }
+            let _ = tx.send(());
+        });
+    if let Err(e) = spawned {
+        ctx.p("PANIC", &format!("could not start the case thread: {e}"));
+        println!("TWO|{name}|END");
+        return;
+    }
+    if rx.recv_timeout(Duration::from_secs(120)).is_err() {
+        for t in ctx.tokens.lock().unwrap().iter() {
+            t.cancel();
+        }
+        ctx.p("HUNG", "the case did not end within 120 s; every token cancelled");
+        let _ = rx.recv_timeout(Duration::from_secs(10));
+    }
+    println!("TWO|{name}|END");
+}
+
+fn replace_once(ctx: &Ctx, text: &str, from: &[&str], to: &[&str]) -> Option<String> {
+    for (f, t) in from.iter().zip(to.iter()) {
+        let n = text.matches(f).count();
+        ctx.p("EDIT", &format!("occurrences of {f:?} in the text: {n}"));
+        if n >= 1 {
+            let out = text.replacen(f, t, 1);
+            if let (Ok(a), Ok(b)) = (serde_json::from_str::<Value>(text), serde_json::from_str::<Value>(&out)) {
+                let mut d = Vec::new();
+                jdiff(&a, &b, "", &mut d);
+                ctx.p("EDIT", &format!("the edited text differs from the original in {} paths: {d:?}", d.len()));
+            }
+            return Some(out);
+        }
+    }
+    None
+}
+
+#[test]
+fn two_keys_probe() {
+    let dir = PathBuf::from(std::env::var("TWOKEYS_FILES").expect("TWOKEYS_FILES is set"));
+    assert!(dir.is_dir(), "the files folder exists");
+    let sh = Arc::new(Shared { d0_key: Mutex::new(None), crs_printed: Mutex::new(false) });
+    let mut cases: Vec<(String, Box<dyn Fn(&Ctx, &Shared) + Send + 'static>)> = Vec::new();
+
+    cases.push(("D0".into(), Box::new(|c: &Ctx, sh: &Shared| {
+        c.p("FIELDS", "the eight fields GeoMeta keeps (engine/src/geoparquet.rs, GeoMeta::parse): version <- root `version`; primary_column <- root `primary_column`; encoding <- `columns.<primary>.encoding`; geometry_types <- `columns.<primary>.geometry_types` (absent / empty list / names); declared_crs <- `columns.<primary>.crs` when an object (identifier, definition text, axis order); covering <- `columns.<primary>.covering.bbox`; crs_key <- state of `columns.<primary>.crs` (Declared / ExplicitNull / Absent); bbox <- `columns.<primary>.bbox` as 4 (or 6) numbers");
+        if let Some(p) = write_copy(c, "d0.parquet", false, None, false) {
+            *sh.d0_key.lock().unwrap() = own_key_of(c, &p);
+            report(c, sh, "", &p, true);
+        }
+    })));
+    cases.push(("D1".into(), Box::new(|c: &Ctx, sh: &Shared| {
+        if let Some(p) = write_copy(c, "d1.parquet", false, Some(&d1_key()), false) {
+            report(c, sh, "", &p, true);
+        }
+    })));
+    cases.push(("D2".into(), Box::new(|c: &Ctx, sh: &Shared| {
+        let k = sh.d0_key.lock().unwrap().clone();
+        match k {
+            Some(k) => {
+                if let Some(p) = write_copy(c, "d2.parquet", false, Some(&k), false) {
+                    report(c, sh, "", &p, true);
+                }
+            }
+            None => c.p("SKIP", "no key was read from D0"),
+        }
+    })));
+    cases.push(("D3".into(), Box::new(|c: &Ctx, sh: &Shared| {
+        let pre = match write_copy(c, "d3-pre.parquet", true, None, false) {
+            Some(p) => p,
+            None => return,
+        };
+        let own = own_key_of(c, &pre);
+        report(c, sh, "PRE-", &pre, false);
+        let own = match own {
+            Some(o) => o,
+            None => return,
+        };
+        let edited = replace_once(
+            c,
+            &own,
+            &["\"primary_column\":\"geometry\"", "\"primary_column\": \"geometry\""],
+            &["\"primary_column\":\"geom_far\"", "\"primary_column\": \"geom_far\""],
+        );
+        if let Some(e) = edited {
+            if let Some(p) = write_copy(c, "d3.parquet", true, Some(&e), false) {
+                report(c, sh, "", &p, true);
+            }
+        }
+    })));
+    cases.push(("D4".into(), Box::new(|c: &Ctx, sh: &Shared| {
+        let k = sh.d0_key.lock().unwrap().clone();
+        match k {
+            Some(k) => {
+                let e = replace_once(c, &k, &["\"version\":\"1.0.0\"", "\"version\": \"1.0.0\""], &["\"version\":\"1.1.0\"", "\"version\": \"1.1.0\""]);
+                if let Some(e) = e {
+                    if let Some(p) = write_copy(c, "d4.parquet", false, Some(&e), false) {
+                        report(c, sh, "", &p, true);
+                    }
+                }
+            }
+            None => c.p("SKIP", "no key was read from D0"),
+        }
+    })));
+    cases.push(("D5".into(), Box::new(|c: &Ctx, sh: &Shared| {
+        if let Some(p) = write_copy(c, "d5.parquet", false, Some(&d1_key()), true) {
+            report(c, sh, "", &p, true);
+        }
+    })));
+
+    for (name, f) in cases {
+        run_case(name, &dir, sh.clone(), f);
+    }
+}
+
+/// A name shown so that nothing is lost: Debug text, byte length, and the bytes (or their sha256
+/// when long).
+fn nm(s: &str) -> String {
+    let b = s.as_bytes();
+    let h = if b.len() <= 48 {
+        hex(b)
+    } else {
+        format!("sha256:{}", &sha_hex(b)[..16])
+    };
+    let dbg = if s.chars().count() > 60 {
+        format!("{:?}...", s.chars().take(20).collect::<String>())
+    } else {
+        format!("{s:?}")
+    };
+    format!("{dbg}[bytes={} {h}]", b.len())
+}
+

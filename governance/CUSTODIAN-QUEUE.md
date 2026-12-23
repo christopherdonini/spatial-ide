@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `166dcb6dc5c7289bad8e215d41c000a7d78c92a56c411cde19728016579e478b`) at `2026-12-22T22:58:04.874Z`.
+Generated from `PLAN.yaml` (sha256 `8af0221deac226fbd33f14ee8b82ab3180c42283e36297cd5ded0dc7e16be13e`) at `2026-12-22T23:38:47.463Z`.
 
 ## 1. Next
 
@@ -212,7 +212,6 @@ Generated from `PLAN.yaml` (sha256 `166dcb6dc5c7289bad8e215d41c000a7d78c92a56c41
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-the-partial-flag-does-not-know-place** — S2, C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
 - **apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned** — After Apply, a pan before the first look delivers, then the automatic fit: the line can say that all features in view are shown over a view that was never asked for (a lead, by reading; ADV-2026-12-22-36 item 4) (phase `prototype`) — never queued until placed
-- **a-streaming-tile-that-loses-rows-still-reads-complete** — Leads B and C beside row 34: a tile whose stream is still running loses rows from the resident set and is still read as complete (ADV-2026-12-22-07) (phase `prototype`) — never queued until placed
 - **walkthrough-rows-l5-and-l6-after-the-lost-rows-repair** — Two walkthrough rows to correct in their words: L5 names one exception to the silence of a fill where there will be two, and L6 calls the failed-load sentence unreachable without fault injection (ADV-2026-12-22-33 item 5) (phase `prototype`) — never queued until placed
 - **status-line-pan-or-zoom-to-load-them-untrue-for-a-file-with-no-usable-covering** — The status line tells the user to pan or zoom to load what is missing, and for a file with no usable covering column no pan or zoom loads it (ADV-2026-12-22-07 item 5; the wording is the human's) (phase `prototype`) — never queued until placed
 - **a-row-lost-with-its-owner-comes-back-by-itself-without-a-pan** — A row lost with its owner comes back by itself, without a pan or a zoom: choice 5 of the form for leads B and C (ADV-2026-12-22-11 item 7) (phase `prototype`) — never queued until placed
