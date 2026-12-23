@@ -310,6 +310,10 @@ function expectFilled(rig: Rig): void {
 }
 
 describe("the fit after a move is planned", () => {
+  // RECORDED MUTATION (M1, this form, section 4): in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts) make the condition `false && (hasPlanned || pendingViewportChange)`. Expected failure: the fitted view is not asked for.
+  // OBSERVED AT afd87d0ea9f83c38581712d22aebef59ffc78a1f: FAILED -- "fit after a move, P1: after an Apply, a planned move that the first batch's fit replaces ends with the fitted view filled": AssertionError: row 3 is resident: expected [ 1, 2 ] to include 3 Reverted after observing.
+  // RECORDED MUTATION (M8, this form, section 4): in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts) give the wait `outcome.fitAnchor ?? box` and not the shown box. Expected failure: the tiles of the shown view are not whole.
+  // OBSERVED AT afd87d0ea9f83c38581712d22aebef59ffc78a1f: FAILED -- "fit after a move, P1: after an Apply, a planned move that the first batch's fit replaces ends with the fitted view filled": AssertionError: every tile of the shown view is whole at rest: expected [ '4:3', '4:4', '4:5', '4:6', …(58) ] to deeply equal [] Reverted after observing.
   it("fit after a move, P1: after an Apply, a planned move that the first batch's fit replaces ends with the fitted view filled", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     await rig.settled(null, false);
@@ -324,6 +328,8 @@ describe("the fit after a move is planned", () => {
     expect.soft(rig.viewShown.mock.calls.length, "no fit after that batch").toBe(fitsAtFit);
   }, 120000);
 
+  // RECORDED MUTATION (M2, this form, section 4): in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts) make the condition `outcome.cameraFitted === true && hasPlanned`. Expected failure: row 3 is not resident.
+  // OBSERVED AT afd87d0ea9f83c38581712d22aebef59ffc78a1f: FAILED -- "fit after a move, P2: a move still waiting when the fit comes does not bring back the old view's plan": AssertionError: row 3 is resident: expected [ 1, 2 ] to include 3 Reverted after observing.
   it("fit after a move, P2: a move still waiting when the fit comes does not bring back the old view's plan", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     await rig.settled(null, false);
@@ -341,6 +347,8 @@ describe("the fit after a move is planned", () => {
     expect.soft(rig.planBoxes().at(-1), "the plan asked for the view the fit showed, not V").toEqual(rig.canvas.shownViewportBbox!());
   }, 120000);
 
+  // RECORDED MUTATION (M6, this form, section 4): in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts) delete `pendingViewportChange = true;` in the block. Expected failure: a complete sentence comes while row 3 is missing.
+  // OBSERVED AT afd87d0ea9f83c38581712d22aebef59ffc78a1f: FAILED -- "fit after a move, P3: after a Clear, the same order ends with the fitted view filled": AssertionError: no complete event came while row 3 was missing: expected [ 'candidate-within-budget' ] to deeply equal [] Reverted after observing.
   it("fit after a move, P3: after a Clear, the same order ends with the fitted view filled", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     await rig.settled(null, false);
@@ -359,6 +367,8 @@ describe("the fit after a move is planned", () => {
     expect.soft(after.length > 0 && after.every((q) => q.filter === null), "the tile queries carry no filter").toBe(true);
   }, 120000);
 
+  // RECORDED MUTATION (M3, this form, section 4): in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts) make the condition `outcome.cameraFitted === true && pendingViewportChange`. Expected failure: row 3 is not resident.
+  // OBSERVED AT afd87d0ea9f83c38581712d22aebef59ffc78a1f: FAILED -- "fit after a move, P4: after a Cancel before any batch, a move whose tile fits the map ends with the fitted view filled": AssertionError: row 3 is resident: expected [ 1, 4 ] to include 3 Reverted after observing.
   it("fit after a move, P4: after a Cancel before any batch, a move whose tile fits the map ends with the fitted view filled", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3, ROW4]);
     await rig.settled(null, false);
@@ -384,6 +394,8 @@ describe("the fit after a move is planned", () => {
     expect.soft(rig.viewShown.mock.calls.length, "no fit after that batch").toBe(fitsAtFit);
   }, 120000);
 
+  // RECORDED MUTATION (M2, this form, section 4): in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts) make the condition `outcome.cameraFitted === true && hasPlanned`. Expected failure: row 3 is not resident.
+  // OBSERVED AT afd87d0ea9f83c38581712d22aebef59ffc78a1f: FAILED -- "fit after a move, P5: on a first open, a move waiting when the look delivers and ends does not leave the fitted view unasked": AssertionError: row 3 is resident: expected [ 1, 2 ] to include 3 Reverted after observing.
   it("fit after a move, P5: on a first open, a move waiting when the look delivers and ends does not leave the fitted view unasked", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     const look = await rig.reissue(null, false);
@@ -401,6 +413,8 @@ describe("the fit after a move is planned", () => {
     expect.soft(rig.planBoxes().at(-1), "the plan asked for the view the fit showed, not V").toEqual(rig.canvas.shownViewportBbox!());
   }, 120000);
 
+  // RECORDED MUTATION (M4, this form, section 4): in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts) make the condition `outcome.cameraFitted === true` alone. Expected failure: no plan comes at the look's end.
+  // OBSERVED AT f241b61e8856def28c9b088166900134f0b76bbf: FAILED -- "fit after a move, P6: with no move, the look's end plans the fitted view once": AssertionError: one plan: expected +0 to be 1 // Object.is equality Reverted after observing.
   it("fit after a move, P6: with no move, the look's end plans the fitted view once", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     const look = await rig.reissue(null, false);
@@ -414,6 +428,8 @@ describe("the fit after a move is planned", () => {
     expect.soft(rig.words(), "the last sentence is the complete one").toMatch(COMPLETE);
   }, 120000);
 
+  // RECORDED MUTATION (M7, this form, section 4): in `pushTileBatch` (WorkingCanvas.tsx) answer `cameraFitted: true` for every batch. Expected failure: a later batch starts a plan.
+  // OBSERVED AT f241b61e8856def28c9b088166900134f0b76bbf: FAILED -- "fit after a move, P7: a later batch that does not fit the map starts no plan": AssertionError: no more calls of applyTileViewportContext after a full wait: expected 4 to be 3 // Object.is equality Reverted after observing.
   it("fit after a move, P7: a later batch that does not fit the map starts no plan", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     await rig.settled(null, false);
@@ -430,6 +446,8 @@ describe("the fit after a move is planned", () => {
     expect(rig.applies(), "no more calls of applyTileViewportContext after a full wait").toBe(appliesBefore);
   }, 120000);
 
+  // RECORDED MUTATION (M8, this form, section 4): in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts) give the wait `outcome.fitAnchor ?? box` and not the shown box. Expected failure: the tiles of the shown view are not whole.
+  // OBSERVED AT afd87d0ea9f83c38581712d22aebef59ffc78a1f: FAILED -- "fit after a move, P8: after a Cancel inside the wait, the complete sentence comes only when the fitted view is filled": AssertionError: every tile of the shown view is whole at rest: expected [ '4:3', '4:4', '4:5', '4:6', …(58) ] to deeply equal [] Reverted after observing.
   it("fit after a move, P8: after a Cancel inside the wait, the complete sentence comes only when the fitted view is filled", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     await rig.settled(null, false);

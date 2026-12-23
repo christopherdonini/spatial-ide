@@ -646,7 +646,8 @@ describe("the producer passes the ceiling's kind (SHELL-MIGRATION-MILESTONE-5-PR
 });
 
 describe("the fit after a move is planned: the canvas says which batch fitted the map (the form's section 4, U1)", () => {
-  // RECORDED MUTATION: see the form's section 4 (M7). OBSERVED AT: not yet.
+  // RECORDED MUTATION (M7, this form, section 4): in `pushTileBatch` (WorkingCanvas.tsx) answer `cameraFitted: true` for every batch. Expected failure: the second batch reads true.
+  // OBSERVED AT afd87d0ea9f83c38581712d22aebef59ffc78a1f: FAILED -- "cameraFitted is true for the batch that fits the map and for no other": AssertionError: a second batch does not: expected true to be false // Object.is equality Reverted after observing.
   it("cameraFitted is true for the batch that fits the map and for no other", () => {
     __resetResidencyArmForTests();
     setResidencyArm("candidate");
