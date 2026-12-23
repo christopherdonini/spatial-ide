@@ -250,6 +250,8 @@ async function openRig(scene: Row[]) {
     lookBatch(look);
     lookEnd(look);
     await drain();
+    await afterWait(); // a plan the session's wait still holds comes now, so that a session that waits after every batch reaches rest here
+    await drain();
     expect(words(), "setup: the settled view reads complete").toMatch(COMPLETE);
     expect(ids(), "setup: row 3 is resident").toContain(3);
   };
