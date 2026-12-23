@@ -73,7 +73,7 @@ import type { RequestOutcome } from "../streaming/viewportStreamManager";
  * real "current viewport" bbox -- and at the moment the initial untiled stream first delivers,
  * `lastViewportBboxRef`/deck's own `onViewStateChange` has not necessarily fired at all (baseline's
  * own auto-fit is `notifyViewport: false`, precisely so it does not race the very stream that is
- * still delivering). Tile-keyed planning therefore begins at the first of two moments
+ * still delivering). Tile-keyed planning therefore begins at the first of these moments
  * (open-first-look-fills-fit-view, its form's §2.1):
  * - a genuine `onViewportChanged` once the frame exists -- a real pan/zoom, or the `.zoom-to-layer`
  *   click (`WorkingCanvas.fitToBounds`, which fits `fitAnchorRef` and DOES notify);
@@ -87,6 +87,9 @@ import type { RequestOutcome } from "../streaming/viewportStreamManager";
  * With no input, and when the look admitted geometry, that box is the look's own auto-fit, so the
  * fit view's tiles are planned without a pan; when it admitted none, no fit runs and the box is the
  * view left standing.
+ * A third moment (the fit after a move): a batch whose automatic fit replaces a view a move planned or is
+ * waiting to plan (`outcome.cameraFitted`, in `ingestAndMaybeEstablishFrame`) puts the view the fit now shows
+ * into the ordinary debounce wait and marks a change pending, so no complete sentence comes before that plan.
  */
 
 /** Reserved tile key for the initial, untiled "first look" query's own batches -- never a real
@@ -317,6 +320,8 @@ export interface CandidateArmSession {
    * desync this session's own `scanActive` bookkeeping from what `syncScanLiveness` believes, silently
    * swallowing the very next genuine `{kind:"issued"}` transition once tiling resumes -- so this is the
    * ONE place that dispatch happens for this lever, not the call site.
+   *
+   * It does not stop the plan of a fitted view that is waiting (the fit after a move, `ingestAndMaybeEstablishFrame`): a Cancel inside that wait leaves the wait running, and the plan comes when it ends, if a tile frame then exists.
    */
   relinquishFill: () => { cancelledInFlight: string[]; droppedQueued: string[] };
   /** M2 (reviewer gate, residency-debt cut 1b): a pure, read-only view of whether this session's own
@@ -429,7 +434,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * `debounced.cancel()`, used by `cancelPendingViewportChange`/`reissueUnrestricted`/`stop`). Read by
    * `settledState` (`residencyStatus.ts`) via `emitResidencyStatus` below -- BS5's own text: "never
    * declared while `trackedTileCount > 0` or a re-plan is pending." A scheduled-but-not-yet-run
-   * re-plan is exactly that pending re-plan; this flag is this session's own honest record of it. */
+   * re-plan is exactly that pending re-plan; this flag is this session's own honest record of it. A second place sets it: `ingestAndMaybeEstablishFrame`, when a batch's automatic fit replaced a
+   * planned or waiting move, with the shown view given to the same wait. */
   let pendingViewportChange = false;
   /** P5f complex-gate should-fix 4: the running union of every batch `ingestAndMaybeEstablishFrame`
    * has admitted since the last reset (`outcome.fitAnchor`, fed from EVERY tile key that function is
@@ -1248,6 +1254,17 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       }
     }
     evictedTileCountSession += outcome.evictedTileKeys.length;
+    // The automatic fit just replaced the view a move planned or is waiting to plan (`hasPlanned`: planned; `pendingViewportChange`: waiting): the view now shown goes into the ordinary wait, the last box wins.
+    // A Cancel (`relinquishFill`) inside that wait does not stop it: the debounce is not cancelled there, and its plan comes when the wait ends, if a tile frame then exists.
+    // A later move or a new look takes its place. A canvas of no size gives no box, and this block then plans nothing. After a Cancel between a reissue and its mint, or a first look that fails, the fitted view may stay
+    // unplanned until the next move; the line then says that filling stopped or that loading failed, and never the complete sentence.
+    if (outcome.cameraFitted === true && (hasPlanned || pendingViewportChange)) {
+      const box = canvas.shownViewportBbox?.() ?? null;
+      if (box !== null) {
+        pendingViewportChange = true;
+        debounced.call(box);
+      }
+    }
     // Viewport-residency cut P4: every ingest may have moved `manager.overBudget` or the resident
     // feature count -- recompute and forward the declared-partial-view status after each one.
     emitResidencyStatus();
