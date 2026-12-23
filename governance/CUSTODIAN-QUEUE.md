@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `66d8c11bf84a9fca8b091f43a70132022226e1b109efff1a7b33439965a74427`) at `2026-12-23T09:18:31.860Z`.
+Generated from `PLAN.yaml` (sha256 `158277eec9498d7517cd6272a830ccb1296da8354ce4abbf0eb88cc10d6d35fc`) at `2026-12-23T09:44:23.367Z`.
 
 ## 1. Next
 
@@ -168,6 +168,7 @@ Generated from `PLAN.yaml` (sha256 `66d8c11bf84a9fca8b091f43a70132022226e1b109ef
 - **a-pasted-crs-definition-that-gives-a-member-twice-is-read-by-its-last-value** — A coordinate system definition pasted by the user that gives a member twice is read by its last value, without a word (phase `prototype`) — never queued until placed
 - **two-geo-keys-that-differ-open-on-the-first-and-the-app-says-so** — Two geo keys that differ: the file opens on the first and the app says so (phase `prototype`) — never queued until placed
 - **a-refusal-says-the-file-declares-no-crs-while-its-second-geo-key-does** — A refusal says that the file declares no reference system while its second geo key declares one (phase `prototype`) — never queued until placed
+- **a-crs-given-as-a-text-is-refused-as-if-the-file-declared-none** — A crs given as a text in the geo metadata is refused with the words that the file declares no reference system (phase `prototype`) — never queued until placed
 - **the-layout-reader-takes-the-first-of-two-geo-keys** — Test support in the engine's layout module takes the first of two geo keys (phase `prototype`) — never queued until placed
 - **file-repeated-license-attribution-and-redistribution-keys-the-first-wins-unsaid** — A file with repeated license, attribution or redistribution keys: the first of each wins and nothing says so (ADV-2026-12-22-15 item 3, point 5) (phase `prototype`) — never queued until placed
 - **wrong-values-file-two-columns-both-named-name** — A file that a reader opens with wrong values: two columns both named name, which DuckDB renames to name_1 and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
