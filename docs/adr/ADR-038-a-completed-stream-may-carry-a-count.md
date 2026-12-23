@@ -1,6 +1,6 @@
 # ADR-038 — A completed stream may carry a count
 
-**Status:** Proposed
+**Status:** Accepted 2026-12-23, by the advisor's ruling ADV-2026-12-23-32 under the human's delegation of 2026-11-13. The words are the architect's; none of them are the human's. Two things stand beside this acceptance. No reader of code 6 exists in the shell yet: it comes with the piece that makes the shell ask for the statement, and until that piece is merged nothing in the app asks for it. And a tile asked for beside one running statement gave its first batch later, by more than the declared comparison allows, on two files of three (`kernel/RESULTS.md`); whether a client lets the statement run beside tiles is the client's to settle and is not decided here.
 
 **Drafted by:** the architect agent, 2026-12-22, by reading at main 3e6e5ffc; corrected at the form gate, by reading at main fe42488c.
 

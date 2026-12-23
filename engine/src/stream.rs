@@ -734,9 +734,10 @@ pub struct StreamStats {
     /// round 5 item 3), on the stats that already travel with a stream's terminal. It is a byte
     /// count, not a duration, and nothing anywhere claims a duration from it.
     post_check_bytes_read: AtomicU64,
-    /// What the unplaced-rows statement stated at its clean end: set on the producer thread just
-    /// before `produce` returns `Ok` in counted mode, and `None` on every other stream and on every
-    /// end that was not clean.
+    /// What the unplaced-rows statement stated: set on the producer thread just before `produce`
+    /// returns `Ok` in counted mode. `None` on every other stream, and where `produce` returned an
+    /// error. A source found changed after that leaves it set: the stream then ends with that
+    /// error, and no completion is asked of it.
     unplaced_rows_outcome: Mutex<Option<UnplacedRowsOutcome>>,
 }
 
@@ -748,9 +749,10 @@ impl StreamStats {
             .unwrap_or_else(|e| e.into_inner()) = Some(outcome);
     }
 
-    /// What the unplaced-rows statement stated at its clean end, or `None` (every other stream, and
-    /// every end that was not clean). Product caller: `kernel`'s `EngineSource::completion`, which
-    /// reads it once the stream has ended.
+    /// What the unplaced-rows statement stated when its read finished, or `None` (every other
+    /// stream, and a read that ended in an error). It may be set on a stream that then ends as
+    /// source-changed. Product caller: `kernel`'s `EngineSource::completion`, which is asked only
+    /// at a clean end.
     pub fn unplaced_rows_outcome(&self) -> Option<UnplacedRowsOutcome> {
         *self
             .unplaced_rows_outcome

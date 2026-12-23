@@ -120,7 +120,8 @@ resource contention.
 
 ```
 { skp, dataset, bbox: Option<{xmin,ymin,xmax,ymax: HexF64}>, bbox_crs: Option<String>,
-  limit: Option<DecU64> }
+  limit: Option<DecU64>, filter: Option<{ predicate: String, dialect: String }>,
+  columns: Option<Vec<String>>, unplaced_rows: bool }
   →  { stream: StreamHandle, expires_in_ms: u32 }
 ```
 
@@ -135,7 +136,7 @@ WebSocket data plane.
 request as it was. `true` asks for the rows whose stored bounding box is missing, not finite or out
 of order, through one statement over the whole file, with the request's `filter`, `columns` and
 `limit`; the stream's clean end is then terminal code 6, which carries the count of rows the file's
-geometry decoder refused and whether a row limit stopped the read (the data plane's README). `true`
+geometry decoder refused and whether a row limit stopped the read (the data plane's README). That limit is 100,000 rows handed to the decoder, or the request's `limit` where that is smaller; it does not bound vertices. `true`
 asks for no area: with a `bbox` that is not `null` the request is refused as
 `skp.unplaced_rows_with_bbox`, after the check that the dataset is open and before the columns, the
 filter, a connection or a ticket.

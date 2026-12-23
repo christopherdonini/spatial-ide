@@ -351,7 +351,7 @@ const REFUSAL: &str = "[P6 placeholder] refused: `unplaced_rows` is true and `bb
 /// K3: the member beside an area is refused by name, with no field, before anything is built, and
 /// first among the refusals: with an unknown column and a filter that is not admitted in the same
 /// request the answer is this one. A dataset with no live generation is answered as unknown, the
-/// check that stands before it. No lease of either class is held and no ticket is pending after.
+/// check that stands before it. No lease of either class is held after, and a pending ticket would hold one.
 /// RECORDED MUTATION (M19), observed at commit 291101fb3; one edit, this test run by name, then reverted:
 /// the refusal's condition made `if false && req.unplaced_rows && req.bbox.is_some()`. Red: "refused:
 /// ViewportQueryResponse { stream: StreamHandle(...), expires_in_ms: 30000 }", a ticket was minted.
