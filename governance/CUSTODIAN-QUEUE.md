@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `5a7d86a31bf35bfa2576d109836f1fc462fd681a8cfa8a13c761feaee74dd6d4`) at `2026-12-23T03:39:47.748Z`.
+Generated from `PLAN.yaml` (sha256 `96a91e12dcc128e2b3e37a9e3f8f43b45465a6c0c8d5e9dc90c2398451c59fe7`) at `2026-12-23T04:06:10.544Z`.
 
 ## 1. Next
 
@@ -197,6 +197,7 @@ Generated from `PLAN.yaml` (sha256 `5a7d86a31bf35bfa2576d109836f1fc462fd681a8cfa
 - **e2e-view-hook-hands-deck-a-view-equal-to-the-last-one** — The test hook e2eSetViewState does not move the map after a wheel or a drag when it is given the zoom it was given last (phase `prototype`) — never queued until placed
 - **zoom-in-refusal-where-every-point-lies-at-the-same-coordinates** — The refusal that tells the user to zoom in where every point lies at the same coordinates and no zoom helps (ADV-2026-12-22-06 item 6) (phase `prototype`) — never queued until placed
 - **click-in-navigate-shows-nothing-when-the-inspector-is-closed** — S3: a click in Navigate shows nothing the user can read when the Inspector is closed or on another tab (ADV-2026-12-22-06 item 6) (phase `prototype`) — never queued until placed
+- **a-click-refused-because-the-selection-is-full-says-so-in-the-feature-tab-only** — A click that is refused because the selection is full says so in the Feature tab only (phase `prototype`) — never queued until placed
 - **t4-line-width-control-in-the-style-tab** — T4: a Line width control in the Style tab, per layer, shown on the map at once, apart from Outline width (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **a-line-width-carried-onto-another-line-file-is-not-recorded-as-a-step** — A line width carried onto another line file is not recorded as a step until the next change is committed (phase `prototype`) — never queued until placed
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
