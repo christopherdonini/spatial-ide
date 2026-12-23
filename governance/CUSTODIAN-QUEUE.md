@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `df37920ee4f78d7096627dd5966692df0edf9233116044498ca71ce76e22a49f`) at `2026-12-23T14:36:30.814Z`.
+Generated from `PLAN.yaml` (sha256 `4b13ca84180f742117a283658807b5e38b9b991cd622f7a2faea26f72ed38271`) at `2026-12-23T15:19:47.036Z`.
 
 ## 1. Next
 
@@ -195,6 +195,7 @@ Generated from `PLAN.yaml` (sha256 `df37920ee4f78d7096627dd5966692df0edf92331160
 - **ac9-hover-fields-chosen-per-layer** — AC9 (hover fields chosen per layer) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **every-plan-issued-nearest-first** — Whether every plan should be issued nearest first is a proposed node with no slot (ADV-2026-12-06-02 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **p2-t2-several-features-under-the-pointer-hover-and-click** — P2 and T2: One proposed node for both, product, with a consult first: the hover says that several features are under the pointer, and a click lets them inspect any of them, also where points share the same coordinates (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **an-id-shown-unmarked-for-a-place-the-pointer-has-left-while-a-button-is-held** — An id already confirmed stands without its marker while a button is held and the pointer has moved away (phase `prototype`) — never queued until placed
 - **a-hover-over-a-large-file-costs-more-than-one-frame-on-main** — What a hover costs on main with a large file in view (phase `prototype`) — never queued until placed
 - **a-pick-with-more-than-255-batches-on-the-map** — What a pick on main answers while the map holds more batches than deck tells apart in one pass (phase `prototype`) — never queued until placed
 - **e2e-view-hook-hands-deck-a-view-equal-to-the-last-one** — The test hook e2eSetViewState does not move the map after a wheel or a drag when it is given the zoom it was given last (phase `prototype`) — never queued until placed
@@ -217,7 +218,6 @@ Generated from `PLAN.yaml` (sha256 `df37920ee4f78d7096627dd5966692df0edf92331160
 - **admission-suite-stops-its-app-before-removing-its-store** — the admission suite stops the app it launched before it removes that app's store, as `project.mjs` does (ADV-2026-12-10-26 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-the-partial-flag-does-not-know-place** — S2, C-3's row 34, the two place-blind cases the count fix leaves, where the first look's trim and a trim that falls only outside the view still mark a tile partial (ADV-2026-12-16-39 item 3.1) (phase `prototype`) — never queued until placed
-- **apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned** — After Apply, a pan before the first look delivers, then the automatic fit: the line can say that all features in view are shown over a view that was never asked for (a lead, by reading; ADV-2026-12-22-36 item 4) (phase `prototype`) — never queued until placed
 - **after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence** — After an automatic fit, a larger window shows area that was never asked for, and the line can still say that all features in view are shown (phase `prototype`) — never queued until placed
 - **a-cancel-inside-the-wait-after-a-move-or-a-fit-does-not-hold** — A Cancel pressed inside the wait after a move or after the automatic fit does not hold: the filling starts again by itself, and a second Cancel stops it (phase `prototype`) — never queued until placed
 - **the-automatic-fit-replaces-a-move-the-user-made-while-the-look-ran** — The automatic fit replaces a move the user made while the look ran (phase `prototype`) — never queued until placed
