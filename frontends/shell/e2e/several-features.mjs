@@ -751,12 +751,12 @@ async function resetClick(page, rect) {
   if ((await readList(page)) !== null) await page.keyboard.press("Escape");
 }
 
-/** The answer at a pixel, read once and not timed: the hover after the pointer rests, then the click without moving. The ids of a list are kept in their order. */
-async function answerAt(page, pt, label) {
+/** The answer at a pixel, read once and not timed: the hover after the pointer rests, then the click without moving; the click's change is waited for up to `clickWaitMs` (30 s, the bound of one click: with every layer drawn a click takes many passes over every layer; a place that declares nothing waits 1.5 s, since nothing is no change). The ids of a list are kept in their order. */
+async function answerAt(page, pt, label, clickWaitMs = WAIT_ONE_MS) {
   const hover = await hoverAt(page, pt, label);
   const prior = (await readTab(page)).lastClick;
   await clickHere(page);
-  const left = await pollUntil(async () => ({ list: await readList(page), tab: await readTab(page) }), (r) => r.list !== null || r.tab.lastClick !== prior, 1_500, 20);
+  const left = await pollUntil(async () => ({ list: await readList(page), tab: await readTab(page) }), (r) => r.list !== null || r.tab.lastClick !== prior, clickWaitMs, 20);
   // The last-click line can change a moment before the list is drawn: when it says several features, the list is waited for.
   const listed = left.last.list === null && (left.last.tab.lastClick ?? "").includes("several features there") ? await pollUntil(() => readList(page), (l) => l !== null, READ_TIMEOUT_MS, 20) : { last: left.last.list };
   const list = listed.last;
@@ -807,10 +807,11 @@ async function runCost(page, ch, warmup, trials, main) {
   await setSize(page, SIZES[0]);
   await installFrameRecorder(page);
   const hook = main ? null : (command) => page.evaluate((c) => window.__SPATIAL_E2E__.severalFeaturesCost(c), command);
-  if (!main) expect(await page.evaluate(() => typeof window.__SPATIAL_E2E__.severalFeaturesCost === "function"), "the development hook severalFeaturesCost is absent: this is main, or not a development build; run with --main on main");
   for (const file of COST_FILES) {
     const held = await openFile(page, ch, file.name, `cost ${file.name}`, null, 180_000);
     console.log(`[cost] ${file.name}: open held ${held?.totalResidentFeatures} of ${file.rows} rows`);
+    // The hook is registered by the canvas, which is mounted once a file is open.
+    if (!main) expect(await page.evaluate(() => typeof window.__SPATIAL_E2E__.severalFeaturesCost === "function"), "the development hook severalFeaturesCost is absent: this is main, or not a development build; run with --main on main");
     const grid = gridOf(file);
     for (const camera of file.kind === "polygon" ? ["whole", "zoom 1"] : ["whole"]) {
       let places = costPlaces(file, camera);
@@ -844,14 +845,15 @@ async function runCost(page, ch, warmup, trials, main) {
         // The answer first, with the filter and again with every layer drawn, then the clock.
         if (hook !== null) await hook("off");
         await resetClick(page, rect);
-        const answer = await answerAt(page, pt, label);
+        const clickWait = place.click === "nothing" ? 1_500 : WAIT_ONE_MS;
+        const answer = await answerAt(page, pt, label, clickWait);
         let every = "not reported (main)";
         if (hook !== null) {
           if (batches > 255) every = `not made (${batches} batches held, over the 255 that deck tells apart in one pass)`;
           else {
             await hook("every-layer");
             await resetClick(page, rect);
-            const other = await answerAt(page, pt, `${label} (every layer drawn)`);
+            const other = await answerAt(page, pt, `${label} (every layer drawn)`, clickWait);
             await hook("filtered");
             every = JSON.stringify(other) === JSON.stringify(answer) ? "equal" : `DIFFERENT: ${JSON.stringify(other)}`;
           }
