@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `28bb0d26427e6f8a6bff7ed4007cf92e6df54e465b7b06836d7f14de2c522478`) at `2026-12-23T20:15:00.339Z`.
+Generated from `PLAN.yaml` (sha256 `17addcb072993bc981864e9c75d4ff7275f5cd1002a2a998950a1375421cbd7f`) at `2026-12-23T20:54:02.601Z`.
 
 ## 1. Next
 
@@ -159,6 +159,7 @@ Generated from `PLAN.yaml` (sha256 `28bb0d26427e6f8a6bff7ed4007cf92e6df54e465b7b
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
+- **a-request-refused-for-want-of-a-connection-what-the-shell-does-and-shows** — A request refused for want of a connection: what the shell does and shows (phase `prototype`) — never queued until placed
 - **the-over-budget-and-the-failure-sentences-can-stand-for-rows-outside-the-view** — With the unplaced rows held across views, the over-budget sentence and the failure sentence can stand for rows that lie outside the view (phase `prototype`) — never queued until placed
 - **the-stopped-sentence-after-a-cancel-of-the-unplaced-rows-statement-alone** — After a Cancel that stops only the statement for the unplaced rows, the status says that the rest of the view was not loaded, though every tile of it was (phase `prototype`) — never queued until placed
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
@@ -195,6 +196,7 @@ Generated from `PLAN.yaml` (sha256 `28bb0d26427e6f8a6bff7ed4007cf92e6df54e465b7b
 - **ac9-hover-fields-chosen-per-layer** — AC9 (hover fields chosen per layer) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **every-plan-issued-nearest-first** — Whether every plan should be issued nearest first is a proposed node with no slot (ADV-2026-12-06-02 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **p2-t2-several-features-under-the-pointer-hover-and-click** — P2 and T2: One proposed node for both, product, with a consult first: the hover says that several features are under the pointer, and a click lets them inspect any of them, also where points share the same coordinates (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **a-click-on-a-dense-place-can-hold-the-map-longer-than-a-tenth-of-a-second** — A click on a dense place can hold the map longer than a tenth of a second (phase `prototype`) — never queued until placed
 - **an-id-shown-unmarked-for-a-place-the-pointer-has-left-while-a-button-is-held** — An id already confirmed stands without its marker while a button is held and the pointer has moved away (phase `prototype`) — never queued until placed
 - **a-hover-over-a-large-file-costs-more-than-one-frame-on-main** — What a hover costs on main with a large file in view (phase `prototype`) — never queued until placed
 - **a-pick-with-more-than-255-batches-on-the-map** — What a pick on main answers while the map holds more batches than deck tells apart in one pass (phase `prototype`) — never queued until placed

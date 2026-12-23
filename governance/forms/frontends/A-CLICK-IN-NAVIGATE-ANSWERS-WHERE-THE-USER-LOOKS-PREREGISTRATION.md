@@ -270,3 +270,18 @@ Eight files, 430 lines. Ceiling: 495 lines, insertions and deletions together. O
 ## 10. Amendments
 
 None yet.
+
+
+### Amendment 1 (2026-12-23, class 2, before any code): the base is the head of several features, and not main after its merge
+
+**Authority:** ADV-2026-12-23-31. Written by the custodian. The merge of several features waits for the human; both of its build gates have passed at that head (reviewer: `state/consults/gates/2026-12-23-several-features-under-the-pointer-build-gate-2-reviewer.md`; architect: `state/consults/gates/2026-12-23-several-features-under-the-pointer-build-gate-2-architect-second-message.md`).
+
+1. **The base** is 2fe54649896ad26a4d18b0f813111ca0a40fb762, the head of `cut/several-features-under-the-pointer` at which both of that piece's build gates passed. It takes the place of "main after the piece for several features under the pointer is merged" in the base paragraph. The branch is `cut/a-click-is-answered-in-the-status-bar`.
+2. **Section 0.2 at the base.** The custodian read every symbol of it at that head on 2026-12-23, by name: each stands as section 0.2 states it. The type `LastClick` holds the six kinds section 2.1 speaks of: a feature, with the feature kept pinned beside it, nothing, below the pick resolution, several with their number, too many, and the session's end. The worker reads all of them again before the first line of code; a symbol that is not as stated is stop 1.
+3. **The ceilings** of section 7 are counted against that base and not against main, `e2e/several-features.mjs` included: `git diff --numstat 2fe54649896ad26a4d18b0f813111ca0a40fb762...HEAD`.
+4. **What a click answers can still change.** The parts the base paragraph names are read again, and done again where needed, if a change of the click is built in several features after this build starts, or if the human's word on that piece's draft changes an answer: `clickAnswerOf`; S1, S2, S3a, S3b and S6; the coarse zoom in section 3; C1 and C7; `CA1`, `CA6` and `CA7`; E-CA-CLOSED. That cost is taken knowingly (ADV-2026-12-23-31 item 2 (d)). What is found is recorded here.
+5. **The pull request** is a draft until several features is on main. Then the branch takes main in once, by a merge commit, with the reviewer's narrow read. The walkthrough's Part letter and the number of the limitation item are taken at that main-in; until then both stand in the branch as the next free ones at the base, and the main-in changes them where they are taken.
+6. **Section 9 item 5.** Both build gates read the bar's sentence for a click on nothing against clause 5 of Amendment 5 of ADR-028 as the base holds it, and say so. That one clause is signed only by a short second word of each gate, given after the advisor's last fence of that amendment is on main and this branch has taken main in. The merge check asks for both second words.
+7. **Places:** this build takes no reading place from the build gates of P-A or of several features, nor from the narrow reads of P-B's Amendment 2.
+
+Not changed: section 1, the strings, the seams, the tests, the mutations, the stops and the ceilings themselves.
