@@ -313,11 +313,15 @@ async fn the_unplaced_rows_and_their_count_arrive_through_a_ticket_and_a_real_so
         "a clean end of this statement is code 6"
     );
     assert_eq!(a.payload, wire::completed_counted_payload(1, false));
+    // The bytes as written, never only as the data plane's own helper writes them: code 6, the
+    // count as eight bytes big-endian, then the limit flag.
+    assert_eq!(a.payload, vec![6, 0, 0, 0, 0, 0, 0, 0, 1, 0]);
 
     let limited = run(&file_a("k1-limit"), Some(2)).await;
     assert_eq!(limited.ids, vec![1, 2]);
     assert_eq!(limited.code, wire::TERM_COMPLETED_COUNTED);
     assert_eq!(limited.payload, wire::completed_counted_payload(0, true));
+    assert_eq!(limited.payload, vec![6, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
 
     let none = run(&file_b("k1"), None).await;
     assert_eq!((none.ids.len(), none.batches), (0, 0));
