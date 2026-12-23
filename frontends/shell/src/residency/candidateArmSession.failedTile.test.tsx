@@ -349,8 +349,16 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     await failAgain(rig, scene, terminal);
     expect(rig.words(), "the failure sentence").toBe(FAILED);
   };
+  // RECORDED MUTATION (M13, the failed-tile form, section 4.4): in `emitResidencyStatus`, the `settled-partial-failure` branch sets `standingWithinBudgetComplete` to false, as on the base.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M13): AssertionError: the status line shows nothing while T is fetched again: expected 'Filling has finished for this view, b…' to be '(the status line shows nothing)' Reverted after observing.
+  // RECORDED MUTATION (M2, the failed-tile form, section 4.4): the `residency.isTileResident` accessor reads the canvas alone (`isTileCompleteInCandidateSet`), not `isTileWhole`.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M2): AssertionError: the small move asks for T again: two queries: expected 1 to be 2 Reverted after observing.
   it("failed tile, F1: after a small move the tile is asked for again and the view does not read complete", () => askedAgainAfter(PRODUCER_FAILED));
+  // RECORDED MUTATION (M6, the failed-tile form, section 4.4): in the manager's `onTerminal`, only a `ProducerFailed` end adds the tile to `tilesEndedShort`.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M6): AssertionError: the small move asks for T again: two queries: expected 1 to be 2 Reverted after observing.
   it("failed tile, F2: a lost connection after rows is treated the same way", () => askedAgainAfter(TRANSPORT_FAILED));
+  // RECORDED MUTATION (M11, the failed-tile form, section 4.4): a failure of the last tracked tile plans the shown view again by itself (`handleViewportChange`).
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M11): AssertionError: setup: the failure sentence stands: expected '(the status line shows nothing)' to be 'Filling has finished for this view, b…' Reverted after observing.
   it("failed tile, F3: a tile that fails every time is asked for once per camera change and the failure sentence returns", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -365,6 +373,8 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     }
     expect(rig.queries(T), "four queries in all").toBe(4);
   });
+  // RECORDED MUTATION (M5, the failed-tile form, section 4.4): a `Completed` end no longer deletes the tile from `tilesEndedShort`.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M5): AssertionError: the status line says the view is complete: expected 'Filling has finished for this view — …' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
   it("failed tile, F4: a clean end makes the view complete with every row there, and the tile is not asked for again", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -381,6 +391,8 @@ describe("a tile whose stream failed after it had delivered rows", () => {
       expect(rig.queries(T), "no further query for T").toBe(2);
     }
   });
+  // RECORDED MUTATION (M10, the failed-tile form, section 4.4): a failed end also calls `canvas.clearTile` for the tile.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M10): AssertionError: setup: rows 1, 2 and 3 are resident: expected [ 1 ] to deeply equal [ 1, 2, 3 ] Reverted after observing.
   it("failed tile, F5: the rows it delivered stay on the map through the next ask and a second failure", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -392,6 +404,8 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     await failAgain(rig, scene);
     expect(rig.ids(), "rows 2 and 3 after the second failure").toEqual([1, 2, 3]);
   });
+  // RECORDED MUTATION (M4, the failed-tile form, section 4.4): a failed end calls `canvas.markTilePartial` in place of adding the tile to `tilesEndedShort`.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M4): AssertionError: no over-budget status over the run: expected [ { …(5) }, { …(5) }, { …(5) } ] to deeply equal [] Reverted after observing.
   it("failed tile, F6: a failure raises no over-budget status", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -401,6 +415,8 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     await failAgain(rig, scene);
     expect(overBudgetEvents(rig.events), "no over-budget status over the run").toEqual([]);
   });
+  // RECORDED MUTATION (M8, the failed-tile form, section 4.4): `emitResidencyStatus` tests `settled-partial-failure` before the over-budget flag.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M8): AssertionError: the over-budget sentence with its settled ending: expected 'Filling has finished for this view, b…' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
   it("failed tile, F7: a tile the budget had cut, whose next stream fails, shows the over-budget sentence", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -415,6 +431,8 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(rig.queries(T), "two queries for T").toBe(2);
     expect(rig.words(), "the over-budget sentence with its settled ending").toMatch(OVER_BUDGET_SETTLED);
   });
+  // RECORDED MUTATION (M1, the failed-tile form, section 4.4): `handleViewportChange` clears `tilesEndedShort` beside `failedCoveringTerminals`.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M1): AssertionError: the return to S asks for T again: two queries: expected 1 to be 2 Reverted after observing.
   it("failed tile, F8: a tile that failed, left the view and came back is asked for again", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -431,6 +449,8 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     await failAgain(rig, scene);
     expect(rig.words(), "the failure sentence").toBe(FAILED);
   });
+  // RECORDED MUTATION (M3, the failed-tile form, section 4.4): `isFillComplete` reads the canvas alone (`isTileCompleteInCandidateSet`), not `isTileWhole`.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M3): AssertionError: the status line says some areas were not loaded: expected 'Showing all features in view. 3 featu…' to be 'Filling has finished for this view — …' Reverted after observing.
   it("failed tile, F9: when the new ask is refused before a stream starts, the view does not read complete", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -441,6 +461,8 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(rig.words(), "the status line says some areas were not loaded").toBe(NOT_LOADED);
     expect(rig.session.isFillComplete(), "the fill does not read complete").toBe(false);
   });
+  // RECORDED MUTATION (M9, the failed-tile form, section 4.4): `isFillComplete` reads `tilesEndedShort` alone, not the canvas, while the accessor still calls `isTileWhole`.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M9): AssertionError: the status line says some areas were not loaded: expected 'Showing all features in view. 4 featu…' to be 'Filling has finished for this view — …' Reverted after observing.
   it("failed tile, F10: a clean end after a failure does not hide another tile's lost row", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -460,6 +482,8 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(rig.queries(V), "two queries for V").toBe(2);
     expect(rig.words(), "the status line says some areas were not loaded").toBe(NOT_LOADED);
   });
+  // RECORDED MUTATION (M7, the failed-tile form, section 4.4): every terminal adds the tile to `tilesEndedShort` and none deletes it.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M7): AssertionError: one query for T: expected 2 to be 1 Reverted after observing.
   it("failed tile, F11: a tile that ended clean is not asked for again", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -471,6 +495,8 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(rig.queries(T), "one query for T").toBe(1);
     expect(rig.words(), "the status line says the view is complete").toMatch(COMPLETE);
   });
+  // RECORDED MUTATION (M12, the failed-tile form, section 4.4): `relinquishFill` marks every stopped tile partial, as on the base.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M12): AssertionError: the failure sentence: expected 'Showing 3 features — parts of this vi…' to be 'Filling has finished for this view, b…' Reverted after observing.
   it("failed tile, F12: a Cancel during the new ask does not turn the failure into the over-budget sentence", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -486,6 +512,8 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(rig.ids(), "rows 2 and 3 are resident").toEqual([1, 2, 3]);
     expect(overBudgetEvents(rig.events), "no over-budget status over the run").toEqual([]);
   });
+  // RECORDED MUTATION (M14, the failed-tile form, section 4.4): the first look's send of the failure sentence does not set `firstLookFailureStanding`.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M14): AssertionError: the status line shows nothing while T is fetched: expected 'Filling has finished for this view, b…' to be '(the status line shows nothing)' Reverted after observing.
   it("failed tile, F13: the failure sentence of a first look goes when the next plan starts a fill", async () => {
     const rig = await openRig({ lookTerminal: PRODUCER_FAILED });
     const scene = makeScene(rig);
