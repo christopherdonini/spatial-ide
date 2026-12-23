@@ -31,9 +31,10 @@ parts or points. A pick returns up to its depth in objects, so a feature with se
 it alone: `pickedHere.ts` counts distinct features, and says that the pick "ended" only when deck
 returned fewer objects than it was asked for and every object belongs to a batch the map holds.
 A look draws only the batches that lie at the pixel (`pickReach.ts`, asked through the canvas's
-`layerFilter` while deck picks). A hover is looked at when the pointer comes to rest over the map and
-after a click on it; after a drag of the map it is looked at once the pointer has moved again, and
-while the pointer moves no look is made.
+`layerFilter` while deck picks). A hover is looked at when the pointer comes to rest over the map
+and after a click on it; after a wheel zoom with the pointer still, an answer that stood is looked
+at again; after a drag of the map it is looked at once the pointer has moved again, and while the
+pointer moves no look is made.
 The pixel is passed to deck and read back inside `WorkingCanvas.tsx` and never reaches `App.tsx` (rule 1);
 what leaves is the pick, or a list of picks (`PickList.tsx`), each already resolved. A drawing buffer smaller
 than the map can make the pick miss a feature (KNOWN-LIMITATIONS item 106).

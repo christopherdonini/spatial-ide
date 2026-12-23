@@ -53,8 +53,9 @@ the top right of the canvas.
 
 ## 3. Look at it
 
-Pan and zoom. Hover a feature and the readout reads `id <value>`; where several points or lines lie
-under the pointer it reads *"Several features are here."* instead, and a click lists them. Zoom out
+Pan and zoom. Hover a feature and the readout reads `id <value>`; where several features are drawn
+under the pointer it reads *"Several features are here."* instead, and a click lists up to 20 of
+them. Zoom out
 past the point where polygons are smaller than the pick can resolve and the readout is replaced,
 never blanked, by *"Features here are below pick resolution — zoom in to inspect them."* Points and
 lines are not refused for being small. The readout survives a zoom-out with the

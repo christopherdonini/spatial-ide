@@ -71,7 +71,7 @@ export function sessionEndedText(reason: SessionEndReason): string {
 }
 
 /**
- * The hover readout, all four of its states, in one place -- extracted verbatim from `App.tsx`'s
+ * The hover readout, all six of its renders (nothing for null, the session-ended refusal, the below-resolution refusal, a standing answer with its marker, one sentence for several, maybe-several and too many, and the bare id), in one place -- extracted verbatim from `App.tsx`'s
  * own two inline branches (same slot, same classes, same text) so that the LABELLED state's render
  * is a single return that emits the id and its marker **together** and nothing can render one
  * without the other (`HOVER-CONFIRMING-MARKER-PREREGISTRATION.md` M2, invariants 1 and 3;

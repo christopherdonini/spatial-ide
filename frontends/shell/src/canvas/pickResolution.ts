@@ -18,7 +18,7 @@ import {
  * cover many resident features; `resolvePick` (`pick.ts`) always returns SOME feature under a raw GPU
  * pick ordinal, but which one is arbitrary once features are smaller than a pixel -- a
  * plausible-but-arbitrary answer, not an honest one. This module names the threshold and the pure
- * comparison; `WorkingCanvas.tsx` calls it from the settle after a camera change and from the camera-change decision (the same accessor `render()` uses, Defect B),
+ * comparison; `WorkingCanvas.tsx` calls it from the settle after a camera change, from the camera-change decision, and through `readPick` in every look and click (the same accessor `render()` uses, Defect B),
  * for both arms alike -- the check needs only the batches already resident and the
  * current zoom, neither of which is arm-specific.
  *
