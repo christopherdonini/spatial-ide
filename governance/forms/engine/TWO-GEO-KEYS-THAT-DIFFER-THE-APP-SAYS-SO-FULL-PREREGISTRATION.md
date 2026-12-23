@@ -445,3 +445,7 @@ Both owners' indexes gain pointers only.
 ## §11. Amendments
 
 None.
+
+### Amendment 1, 2026-12-23 (class 1, before any code): the order
+
+This piece no longer waits for the covering fix. ADV-2026-12-23-40 (`state/directives/2026-12-23-advisor-ruling-adv-2026-12-23-40-the-order-of-the-protocol-pieces.md`) puts it straight behind piece 3 of the names group, and the covering fix, P-A with P-B, after it. The sentence of this form that it waits for the whole of the covering fix, and the row of its table of other pieces, are superseded on that point alone. It is built from main after piece 3 has merged, and its section on the code is read again there before the build starts. A request type or a file that P-A's range also changes is named in the worker's report.

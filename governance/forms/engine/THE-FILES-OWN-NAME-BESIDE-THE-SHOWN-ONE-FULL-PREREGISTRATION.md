@@ -348,3 +348,7 @@ Append only. An overrun of section 7 is a class 8 amendment and section 7 is not
 ### Amendment 1, 2026-12-23 (class 1, before any code)
 
 The words of the new limitation item of 2.9 are the fence of ADV-2026-12-23-11 item 1 (`state/directives/2026-12-23-advisor-ruling-adv-2026-12-23-11-names-piece-3-its-limitation-item-and-two-geo-keys-the-fences-again.md`): 2302 bytes, sha256 6fbd9244b41a73767d469bf41137b972cd493a68108f92f5c5b229f77fd73322, with no line break at its end. The item takes the next free number when the branch last takes main in, and does not say which version it is true of. Both build gates say of every clause true or not, and a clause found untrue goes back to the advisor before the merge.
+
+### Amendment 2, 2026-12-23 (class 1, before any code): the order
+
+Piece P-A of the covering fix no longer merges before this piece. ADV-2026-12-23-40 (`state/directives/2026-12-23-advisor-ruling-adv-2026-12-23-40-the-order-of-the-protocol-pieces.md`) puts this piece ahead of it: it is built from main, which holds pieces 1 and 2 of the names group, and it merges first. The line "Drafted at" at the head and section 10 name P-A as merging first, in the sentence on what must merge first and in the table's row; both are superseded on that point alone. The covering branch takes main in later and takes the next free literal then. Section 2 is read again against main before the build starts, as the head of the form says. A request type or a file that P-A's range also changes is named in the worker's report (item 5 of the ruling).
