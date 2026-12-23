@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `a395fadfb922d42f049c5f08150665448811ed3b4f29e68092746054f859dd2d`) at `2026-12-23T06:55:47.834Z`.
+Generated from `PLAN.yaml` (sha256 `16a2d81ea39e587a4bde6882f3cc213fddc6fad6a7013ab209d150022ab58b48`) at `2026-12-23T08:07:46.213Z`.
 
 ## 1. Next
 
@@ -164,6 +164,8 @@ Generated from `PLAN.yaml` (sha256 `a395fadfb922d42f049c5f08150665448811ed3b4f29
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-at-the-open-group-probe** — The wrong-values group's probe: lead-data's form run as written by a tester, its report and the test file as run filed byte for byte; the seven nodes graded by the advisor's ruling on what it prints (phase `prototype`) — never queued until placed
 - **wrong-values-file-duplicate-keys-inside-the-geo-json** — A file that a reader opens with wrong values: duplicate keys inside the geo JSON; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **the-json-readers-reserved-name-hides-a-repeated-geo-member-in-the-shipped-app** — In the shipped app a reserved name of the JSON reader hides a repeated geo member from the new check (phase `prototype`) — never queued until placed
+- **a-pasted-crs-definition-that-gives-a-member-twice-is-read-by-its-last-value** — A coordinate system definition pasted by the user that gives a member twice is read by its last value, without a word (phase `prototype`) — never queued until placed
 - **two-geo-keys-that-differ-open-on-the-first-and-the-app-says-so** — Two geo keys that differ: the file opens on the first and the app says so (phase `prototype`) — never queued until placed
 - **a-refusal-says-the-file-declares-no-crs-while-its-second-geo-key-does** — A refusal says that the file declares no reference system while its second geo key declares one (phase `prototype`) — never queued until placed
 - **the-layout-reader-takes-the-first-of-two-geo-keys** — Test support in the engine's layout module takes the first of two geo keys (phase `prototype`) — never queued until placed
