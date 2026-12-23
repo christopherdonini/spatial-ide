@@ -18,8 +18,8 @@ import {
  * cover many resident features; `resolvePick` (`pick.ts`) always returns SOME feature under a raw GPU
  * pick ordinal, but which one is arbitrary once features are smaller than a pixel -- a
  * plausible-but-arbitrary answer, not an honest one. This module names the threshold and the pure
- * comparison; `WorkingCanvas.tsx`'s shared hover site (the same accessor `render()` uses, Defect B)
- * is the one caller, for both arms alike -- the check needs only the batches already resident and the
+ * comparison; `WorkingCanvas.tsx` calls it from the settle after a camera change and from the camera-change decision (the same accessor `render()` uses, Defect B),
+ * for both arms alike -- the check needs only the batches already resident and the
  * current zoom, neither of which is arm-specific.
  *
  * **The threshold, declared:** `SUB_PIXEL_PICK_REFUSAL_THRESHOLD_PX` below, sighted by the human at
@@ -29,7 +29,7 @@ import {
  * the measured figure it records beside itself, and the only thing that may revise it.
  *
  * **The mechanic, kept simple and honest:** rather than sizing every individual feature under the
- * cursor (expensive, and picking already resolved to exactly one candidate feature by then), this
+ * cursor (expensive), this
  * compares the AVERAGE resident feature's own on-screen extent at the current zoom against the
  * threshold -- "average feature's on-screen extent at the current zoom, computed from resident data"
  * is the whole rule. When the average is below the line, individual features are, on the whole, too
@@ -37,7 +37,7 @@ import {
  * treated as meaningful exactly as it always has been. This is a coarser signal than a per-feature
  * check would be (a handful of oversized features could pull the average up even in a genuinely dense
  * area, or vice versa) -- an honest simplification, not a precise one, consistent with "keep the
- * mechanic simple."
+ * mechanic simple." That is the rule for a polygon open. For a point or line open the average decides nothing: the pick answers by what it found (`answersBelowPickResolution`, ADR-028 Amendment 5).
  *
  * **Declared limitation (architect re-verification, viewport-residency cut P6b, item 6b).** This
  * threshold is style-independent: `averageFeatureExtent` measures each feature's own GEOMETRIC
@@ -52,7 +52,7 @@ import {
  */
 /**
  * **The declared refusal threshold: 9 CSS pixels of average on-screen feature extent.** Below it a
- * hover is refused by name instead of answered.
+ * pick on a polygon open is refused by name instead of answered; a point or line open is not refused by it (`answersBelowPickResolution`).
  *
  * **Rationale (the human's own, RULED 2026-09-14, question set B, B2, verbatim):** *"human pointer
  * targeting, not pixel resolution, decides whether "which feature" is answerable."* That is the
@@ -127,12 +127,12 @@ export function averageFeatureExtent(batches: readonly Pick<ResidentBatch, "part
  * - n <= 1: `+Infinity` -- there is nothing to confuse, so a hover is never refused for spacing;
  * - w x h > 0: the square root of (w x h) / n -- the side of the cell each point holds on average;
  * - otherwise (all points on one line, or all coincident): the larger of w and h over (n - 1). Fully
- *   coincident points give `0`, which the unchanged 9 px threshold refuses by name.
+ *   coincident points give `0`, which is below the unchanged 9 px threshold; a point open is not refused by it (`answersBelowPickResolution`).
  *
  * It is the **average**, never a per-pair nearest neighbour: clustered or coincident points among
- * widely spread ones can leave the average above the threshold, and a hover there names the topmost
- * symbol (KNOWN-LIMITATIONS item 36, for the human's P6 sight). Pure, O(resident points), computed
- * once per render by the same site as `averageFeatureExtent`, never per hover event. Every vertex of
+ * widely spread ones can leave the average above the threshold; the average decides nothing for a point open, whose pick answers by what it found
+ * (`pickedHere.ts`, ADR-028 Amendment 5). Pure, O(resident points), computed
+ * once per render by the same site as `averageFeatureExtent`, never per pointer event. Every vertex of
  * every resident part counts as a point (`decodeBatch.ts`: one point is one single-position ring).
  */
 export function averagePointSpacing(batches: readonly Pick<ResidentBatch, "parts">[]): number {
@@ -166,10 +166,9 @@ export function averagePointSpacing(batches: readonly Pick<ResidentBatch, "parts
 /**
  * The one value `WorkingCanvas.tsx` compares with the threshold, chosen by the open's kind: the
  * average feature extent for a polygonal or a line open (unchanged -- ADR-028 item 4 as written, so a
- * line's extent is its bounding box over all its parts, and where many long lines cross the average can
- * stay above the threshold while a hover names the topmost line, KNOWN-LIMITATIONS item 38), the
- * average point spacing for a point open. The threshold (`SUB_PIXEL_PICK_REFUSAL_THRESHOLD_PX`), the
- * refusal state and its text are the same for all.
+ * line's extent is its bounding box over all its parts), the
+ * average point spacing for a point open. The threshold (`SUB_PIXEL_PICK_REFUSAL_THRESHOLD_PX`) is the same for all; what it decides is not:
+ * only a polygon open is refused by it, a point or line open answers by what the pick found (`answersBelowPickResolution`).
  */
 export function pickResolutionExtentFor(kind: GeometryKind, batches: readonly Pick<ResidentBatch, "parts">[]): number {
   return kind === "point" ? averagePointSpacing(batches) : averageFeatureExtent(batches);
@@ -179,8 +178,8 @@ export function pickResolutionExtentFor(kind: GeometryKind, batches: readonly Pi
  * **The line open's pick tolerance: 4 CSS pixels** (the lines cut, OPEN-4 ruled (A) in question round
  * 63; `engine/GEOMETRY-LINES-PREREGISTRATION.md` SH-L4). A line is 2 CSS pixels wide
  * (`buildLayers.ts`'s `LINE_WIDTH_PX`), so a hover that must land exactly on it is hard to make. The
- * value is deck's `pickingRadius` for the hover and the radius of the settle re-pick's `pickObject`,
- * which returns the drawn pixel closest to the pointer within it. It is declared, not fitted: a
+ * value is deck's `pickingRadius` (for deck's own pick at a move, which `onHover` reads only to keep or clear the standing answer) and the radius
+ * `pickPassAt` passes to `deck.pickMultipleObjects` for a line open. It is declared, not fitted: a
  * walkthrough verdict (Part T, row T2) may revise it.
  */
 export const LINE_PICK_RADIUS_PX = 4;
@@ -188,7 +187,7 @@ export const LINE_PICK_RADIUS_PX = 4;
 /**
  * The pick radius `WorkingCanvas.tsx` passes for an open of this kind, or `undefined` when it passes
  * none: the radius for a line open, `undefined` for a polygonal or a point one, whose `Deck`
- * `pickingRadius` stays unset and whose `pickObject` is given no radius (round 62, item 4, for points;
+ * `pickingRadius` stays unset and whose `pickMultipleObjects` is given no radius (round 62, item 4, for points;
  * the polygonal hover path is unchanged). The caller sets the prop and the argument only when the
  * value is defined.
  */
@@ -224,8 +223,8 @@ export function isBelowPickResolution(averageFeatureExtentWorldUnits: number, pi
  *
  * K6's repro: hover a feature fully zoomed in (its id shows), keep the pointer stationary, zoom OUT
  * past this module's declared threshold -- `WorkingCanvas.tsx`'s `onHover` only fires on pointer
- * MOVE, so without this function the stale id readout would persist past the zoom where a fresh
- * hover would refuse by name. It re-runs the same pure threshold comparison `isBelowPickResolution`
+ * MOVE, so without this function the stale id readout would persist past the zoom where a look at the
+ * pointer, on a polygon open, would refuse by name. It re-runs the same pure threshold comparison `isBelowPickResolution`
  * already makes on a fresh pointer move, against the SAME `averageFeatureExtentWorldUnits`
  * (unaffected by a camera move -- it is the resident set's own geometric average,
  * `WorkingCanvas.tsx`'s `averageFeatureExtentRef`) but the NEW zoom's `pixelsPerWorldUnit`.
@@ -234,8 +233,8 @@ export function isBelowPickResolution(averageFeatureExtentWorldUnits: number, pi
  * this piece's own choice, stated as one. A GPU re-pick per camera-change event is per-frame
  * picking during a gesture, which entry 47's preregistration declares a non-goal; the re-pick
  * belongs to the settle instant instead (`decideHoverReadoutAtSettle` below), where exactly one
- * pick answers the whole burst. Mid-gesture the honest answer is therefore the threshold's own:
- * refuse by name below it, and above it show the id the operator already had **under a marker that
+ * pick answers the whole burst. Mid-gesture the honest answer is therefore the threshold's own on a polygon open:
+ * refuse by name below it, and above it (or at any zoom on a point or line open, which the average never refuses, `answersBelow`) show the answer the operator already had **under a marker that
  * says nothing has re-confirmed it** -- never a bare id.
  *
  * **CHANGED by DECISIONS-PENDING entry 88 / 75 (3), RULED 2026-09-14 (question set B, B1;
@@ -251,11 +250,11 @@ export function isBelowPickResolution(averageFeatureExtentWorldUnits: number, pi
  *
  * - `standing === null` (nothing shown): `undefined` -- a later real `onHover` evaluates normally
  *   once the pointer actually moves; there is nothing standing to go stale.
- * - Below the new threshold: the named refusal (`PickBelowResolution`) -- UNLESS `standing` is
+ * - Below the new threshold, `answersBelow` false (a polygon open): the named refusal (`PickBelowResolution`) -- UNLESS `standing` is
  *   already that same refusal, in which case `undefined` (no redundant re-emit, test case (d)). A
  *   standing LABELLED state is replaced by the refusal here: crossing the threshold is exactly the
  *   ruling's "below-threshold -> the readout becomes the refusal", and the refusal names no id.
- * - Not below the new threshold, `standing` a resolved feature id (test case (b)): the **labelled
+ * - Not below the new threshold (or `answersBelow` true), `standing` a resolved feature id (test case (b)): the **labelled
  *   state** carrying that id. A previously-shown id still cannot be confirmed to sit under the
  *   pointer without a fresh GPU pick, and mid-gesture this piece still declines to run one -- so it
  *   is shown as what it is, unconfirmed at this camera, until the settle's re-pick result replaces
@@ -295,7 +294,7 @@ export function reevaluateStandingHoverOnCameraChange(
  * **D5 -- what a pending re-pick stores about the pointer: screen x/y and nothing else.** No
  * unprojected renderer-local value is ever read or kept (ADR-010 rule 1; `PICKING.md`, and the scan
  * `noCoordinateLeak.test.ts` runs). `x`/`y` are deck's own screen pixel values as delivered to
- * `onHover`, in the same CSS-pixel basis `deck.pickObject` takes back.
+ * `onHover`, in the same CSS-pixel basis `deck.pickMultipleObjects` takes back.
  *
  * **D4 -- the framebuffer identity captured WITH the pixel, and part of its meaning.** ADR-010 rule
  * 1 makes framebuffer identity and dimensions part of what a screen pixel means, so the three
@@ -378,19 +377,21 @@ export function mayRepickAtSettle(armed: boolean, onCanvas: boolean, framebuffer
  * the instant a burst of camera changes has stopped. Returns the readout to emit, or `undefined`
  * for "emit nothing".
  *
- * Order is load-bearing and declared: **the threshold decides first, and the refusal always wins
+ * Order is load-bearing and declared: **on a polygon open after a camera change, the threshold decides first, and the refusal always wins
  * over any id** (ADR-028 Decision item 4; 24(c)) -- a fresh pick can perfectly well return a
  * feature at a camera where naming any single feature would be arbitrary, and that answer is
- * refused by name, not shown. Only above the threshold does the pick's own outcome speak:
+ * refused by name, not shown. `belowThreshold` is true only there: the settle (`createHoverRepickScheduler`) sets it only after a camera change and only for a polygon open, so a pointer's move or rest and a point or line open
+ * never reach the refusal by the average. Otherwise the pick's own outcome speaks:
  *
  * - `pickOutcome` a `PickResult`: that id -- always a FRESH GPU-ordinal to stable-id resolution made
  *   at this camera by the caller (ADR-010 rule 2), never a retained string re-asserted across the
  *   change (rule 5). The same id as before is a legitimate result and means the pick confirmed it.
+ * - `pickOutcome` one of the answers that name no one id (`several`, `maybe-several`, `too-many`, `pickedHere.ts`'s `hoverAnswer`), or the refusal of a polygon open below the rule on an object of a resident batch: that answer.
  * - `pickOutcome` `null`: clear. Nothing resolved under that pixel -- including over a tile that is
  *   not resident (D8: the re-pick only ever resolves against the batches actually resident; nothing
  *   is guessed, and a later ingest does not re-arm it).
  *
- * All three of those outcomes are re-pick RESULTS, and each of them removes the labelled state
+ * Each of those outcomes is a re-pick RESULT, and each of them removes the labelled state
  * (`HOVER-CONFIRMING-MARKER-PREREGISTRATION.md` M1) -- the id bare, a different id bare, or the
  * refusal/clear. `standing` is what the operator currently sees, and it is read for exactly one
  * thing: the no-re-pick branch below (M4).

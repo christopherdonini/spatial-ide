@@ -15,7 +15,7 @@ export interface PickResult {
 }
 
 /**
- * Viewport-residency cut P6a, decision 24(c) (ADR-028 item 4): the typed refusal a hover shows when
+ * Viewport-residency cut P6a, decision 24(c) (ADR-028 item 4): the typed refusal a hover shows, on a polygon open only (`answersBelowPickResolution`), when
  * the cursor resolves to a real GPU pick ordinal but the resident data's own average feature size at
  * the current zoom is below `pickResolution.ts`'s declared threshold -- a distinct hover-readout
  * state, never null-silence (a plausible-but-arbitrary single feature would otherwise be shown, or
@@ -88,8 +88,10 @@ export interface PickSessionEnded {
 }
 
 /** `WorkingCanvasProps.onHover`'s own full result type -- `null` (nothing under the cursor),
- * `PickResult` (an ordinary, above-threshold pick, confirmed at the camera it was picked at),
- * `PickBelowResolution` (24(c)'s refusal), `PickConfirming` (B1's labelled state), or
+ * `PickResult` (one feature, named only when the pick ended, confirmed at the camera it was picked at),
+ * `PickSeveral` (several features are there, none named), `PickMaybeSeveral` (one feature found, the pick did not end: there may be several),
+ * `PickTooMany` (points or lines below the pixel rule, the pick reached its limit),
+ * `PickBelowResolution` (24(c)'s refusal, a polygon open), `PickConfirming` (B1's labelled state, holding any of the answers above that is not a refusal), or
  * `PickSessionEnded` (boundary 4's refusal).
  * Discriminate with the guards below, never a bare `"kind" in value` at a call site. */
 export type HoverReadout = PickStanding | PickBelowResolution | PickConfirming<PickStanding> | PickSessionEnded | null;

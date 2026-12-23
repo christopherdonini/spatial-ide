@@ -18,9 +18,10 @@ import type { AuthoritativeBbox } from "./viewportBbox";
  *
  * **Its dependencies have no readout member, by design (OPEN-1 (A)):** a click never reads the hover readout, which
  * may be stale or labelled, and never reads deck's pointer-down info. It picks afresh at the tap's pixel against the
- * current framebuffer, the way the settle re-pick does, through the same `pickCandidateAt` (deck's `pickObject`, then
- * the batch the picked layer was built from). Its steps are the settle re-pick's, in `onHover`'s order: no candidate is
- * `nothing`; then the threshold, which refuses by name; only above it are the pick and the row's bounds computed.
+ * current framebuffer, the way the settle's look does, through the same `readPick` (`pickedHere.ts`), which asks `pickPassAt` (deck's
+ * `pickMultipleObjects`, then the batch each picked layer was built from) for the click's depth, `CLICK_PICK_DEPTH` (on a polygon open below the 9 px rule, one object first).
+ * `clickAnswer` answers from what it read: no feature is `nothing`; a polygon open below the rule is refused by name on an object of a resident batch; a point or line open
+ * below it is refused only where the pick reached its limit; otherwise one feature is acted on alone only when the pick ended, and several are listed. `featureClick` builds each feature's bounds and row.
  */
 export interface ClickPickDeps {
   /** The open's kind: whether a pick below the 9 px rule answers by what it found (points, lines) or refuses (polygons). */

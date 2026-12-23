@@ -591,7 +591,8 @@ export interface WorkingCanvasProps {
    * call sites; the tile grid frame reads it separately, at `establishGridFrame`. */
   crsUnit: CrsUnit;
   /** Viewport-residency cut P6a, decision 24(c): `HoverReadout`, not merely `PickResult | null` --
-   * a below-threshold pick reports the typed refusal (`PickBelowResolution`), never null-silence. */
+   * a polygon open below the threshold reports the typed refusal (`PickBelowResolution`), never null-silence, and a pick that names no one feature reports
+   * `several`, `maybe-several` or `too-many` (ADR-028 Amendment 5). */
   onHover: (pick: HoverReadout) => void;
   /** A declared ceiling (`ResidentVertexCeilingExceeded`, `PickCeilingExceeded`) refused a batch for
    * `streamHandle`. This is a report, not an action: `limits.ts`'s own contract says the offending
@@ -782,8 +783,8 @@ export function applyStyleChange(style: StyleState, deps: ApplyStyleChangeDeps):
   deps.render();
 }
 
-/** D9: the readout a settle re-pick produced, in the operator's own terms -- the same three states
- * `App.tsx` renders (`id <stable id>`, the named below-pick-resolution refusal, or nothing at all).
+/** D9: the readout a settle re-pick produced, in the operator's own terms -- the same states
+ * `App.tsx` renders (`id <stable id>`, the named below-pick-resolution refusal, nothing at all, and the three answers that name no id).
  * Formatting lives here, at the one place the trace line is built, so the diagnostic can never
  * disagree with what was emitted: both come from the same `HoverReadout` value. */
 function hoverReadoutTraceLabel(readout: HoverReadout): string {
@@ -1119,13 +1120,12 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * update, standing in for "what the operator currently sees" so a camera move -- with the pointer
    * stationary, no fresh `onHover` fires -- can still re-run the declared pick-resolution threshold
    * at the NEW zoom (K6's repro: hover fully zoomed in, keep the pointer still, zoom OUT past the
-   * threshold; a fresh hover would refuse by name, but nothing re-evaluates the standing readout
+   * threshold; a look at the pointer on a polygon open would refuse by name, but nothing re-evaluates the standing readout
    * without this). */
   const lastHoverReadoutRef = useRef<HoverReadout>(null);
 
   /** The one place `onHoverRef.current(...)` is called and `lastHoverReadoutRef` is written --
-   * routes every hover emission (the real `onHover` callback's own four call sites, and the
-   * camera-change re-evaluation below) through a single choke point so the ref always mirrors
+   * routes every hover emission (`onHover`'s, the settle's, the camera-change re-evaluation below and the two cancel sites') through a single choke point so the ref always mirrors
    * exactly what was last shown. */
   function emitHoverReadout(readout: HoverReadout): void {
     lastHoverReadoutRef.current = readout;
@@ -1300,9 +1300,9 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * **`null` means exactly "nothing has answered that question yet", and a settle reading it picks
    * nothing at all** -- which is the state before the pointer has ever been over this canvas AND,
    * since section 12 Amendment 3, the state the RELEASE edge of a pointer button puts this ref back
-   * into (`onPointerRelease` below, D11 as extended): deck.gl delivers no `onHover` while a button
+   * into (`onPointerRelease` below, D11 as extended), except at the release of a click, which stores that release's own pixel (`captureHoverPointer`): deck.gl delivers no `onHover` while a button
    * is down, so after a drag the pixel stored here is the pre-drag one and the capture is dropped
-   * rather than picked at. A settle after a release emits nothing until a real `onHover` has
+   * rather than picked at. A settle after such a release emits nothing until a real `onHover` has
    * re-captured; the first camera change after the release still arms as D1/D3 say. */
   const lastPointerPxRef = useRef<HoverPointerCapture | null>(null);
 
@@ -1334,7 +1334,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * first reports a drag.
    *
    * **Extended by section 12 Amendment 3:** this flag closes arming only WHILE a button is held. The
-   * release edge additionally invalidates the pointer capture itself (`lastPointerPxRef`, D5) --
+   * release edge of a press that is not a click additionally invalidates the pointer capture itself (`lastPointerPxRef`, D5) --
    * without that, the pre-drag pixel survives the release and the first camera change after it could
    * settle at a pixel the pointer left during the drag. */
   const pointerButtonDownRef = useRef(false);
@@ -1368,8 +1368,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
 
   /** D5: the one place a pointer POSITION is written into `lastPointerPxRef` -- the pixel and the
    * basis it was captured against, always together, so the two can never be compared across
-   * different moments. (The only other writer, `onPointerRelease` below, never stores a position: it
-   * CLEARS the capture at the release edge, D11 as extended by section 12 Amendment 3.) */
+   * different moments. (`onHover` calls it at every move and `onPointerRelease` below at the release of a click; at every other release `onPointerRelease` stores no position: it
+   * CLEARS the capture, D11 as extended by section 12 Amendment 3.) */
   function captureHoverPointer(x: number, y: number): void {
     const basis = framebufferIdentityNow();
     lastPointerPxRef.current = basis === null ? null : { x, y, ...basis };
@@ -1483,12 +1483,11 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       },
       belowPickResolutionNow: () =>
         isBelowPickResolution(averageFeatureExtentRef.current, pixelsPerWorldUnitAtZoom(currentZoomRef.current)),
-      // The SAME two steps `onHover` takes, in the same order, against the SAME arm-selected batch
-      // list (`activeBatches()`, Defect B's one accessor): `deck.pickObject` at the stored pixel,
-      // then the batch the picked layer was actually built from. The radius is the line open's
-      // tolerance (`pickingRadiusFor`, the lines cut, SH-L4) -- the same value deck's own hover
+      // The settle's one look (`createHoverRepickScheduler`) is `pickPassAt`, above, which a tap shares: `deck.pickMultipleObjects` at the stored pixel, then the batch the picked layer was actually built from,
+      // against the arm-selected batch list (`activeBatches()`, Defect B's one accessor). `onHover` takes none of these steps: it makes no pick. The radius is the line open's
+      // tolerance (`pickingRadiusFor`, the lines cut, SH-L4) -- the same value deck's own
       // `pickingRadius` carries -- and is passed only when defined, so a polygonal or point open
-      // calls the pick with no radius, as before. The body is `pickPassAt`, above, which a tap shares.
+      // calls the pick with no radius, as before.
       pickPassAt,
       kind: () => geometryKindRef.current,
       resolveCandidate: (candidate) => resolvePick(candidate.batch, candidate.gpuOrdinal),
@@ -2199,11 +2198,11 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   // the button is held -- a burst that was already pending when the button came down was aimed at a
   // pixel the drag is about to invalidate.
   //
-  // And at the UP edge (section 12 Amendment 3) the stored pointer pixel itself is dropped: the guard
+  // And at the UP edge of every release but a click's (section 12 Amendment 3; the release of a click stores its own pixel, below) the stored pointer pixel itself is dropped: the guard
   // above closes arming WHILE a button is held, but the pre-drag pixel would otherwise survive the
   // release, and a standing below-pick-resolution refusal is exactly the readout the mid-gesture rule
   // leaves standing across a drag -- so the first camera change after release could arm and settle at
-  // a pixel the pointer left long ago. A settle after release therefore emits NOTHING until a real
+  // a pixel the pointer left long ago. A settle after such a release therefore emits NOTHING until a real
   // `onHover` has re-captured; the release is observed on the WINDOW, so a button released off-canvas
   // clears the capture too.
   useEffect(() => {
