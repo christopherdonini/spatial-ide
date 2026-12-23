@@ -1305,3 +1305,184 @@ declared differences between the two runs (the eviction fixes removed the re-req
 run ran under; per-stream trace on; a 60-min per-step bound) are listed, labelled conjecture, in
 `spikes/entry40-producer-hang-diagnosis/README.md` §5. The instrument stays in place for any later
 5 GB run; the pass is closed.
+
+## The cost of the hover and the click beside main, the second run - 2026-12-23
+
+What this is. The second cost run of the form's section 6 as Amendment 3 part F has it (`governance/forms/frontends/SEVERAL-FEATURES-UNDER-THE-POINTER-PREREGISTRATION.md`), main first and then the piece, timed on one laptop on 2026-12-23. The piece is at commit 310d1cf22a5f310fcb3bf29e8b4c45ac91c18957 (branch cut/several-features-under-the-pointer); main is the detached tree at b5c0c7c9dab386e415b81835494516b2bfee50f4, the commit the piece was last merged with, with this one e2e file and the three cost files copied in and no product file changed. Both are **development builds** (`tauri dev`, a debug build, real WebView2, window 1280 x 801); **these are no figures of the installed app**, and no docs/08 budget is claimed as met.
+
+What was timed, in the form's words (Amendment 3, part F item 5 and the harness's own head): each figure is the longest gap between two frames of the page, taken by a `requestAnimationFrame` recorder the e2e file installs. At each place: a path of 200 moves of one pixel; 10 to warm up and 100 rests (from the pointer's arrival to the end of its look; on main, to the readout's arrival); 10 to warm up and 100 clicks (from the end of the look the click's release arms, which the development hook shows, to the end of a fixed window after it; on main, from the release). The camera holds the whole file; polygons also at zoom 1. Declared series: --warmup 10 --trials 100. The limits are part C's: moving pointer p50 at most half a refresh and p95 at most one refresh (16.67 ms) above main's at the same place in the same turn; a look at rest answered by its first look 50 ms at p95; one that needs the second look 100 ms at p95; a click, every answer, 100 ms at p95.
+
+Shape: two holds on one day, because a hold of this project was queued behind the run (the form's part F item 8). Hold one: main's full run (2026-12-23T16:54:26Z to 18:27:00Z). Hold two: main's moving series again (--warmup 0 --trials 1, whose moving figure alone is used, 18:29:07Z to 18:36:43Z), then the piece's full run (18:36:46Z to 20:08:58Z). The moving-pointer comparison is made only within hold two, against main's repeated series; main's rests and clicks are from hold one and are not compared with the piece's.
+
+Files (the three cost files and the e2e file, byte for byte the same in both trees):
+- target/fixtures/manual-walkthrough/points-cost-1m.parquet, 10794041 bytes, sha256 822a7de2e31208661ffe4132845860fe74e79bdb41efc23432e0646d7253c238
+- target/fixtures/manual-walkthrough/lines-cost-100k.parquet, 8724437 bytes, sha256 7c016adeacca4b03cb36a49812ebda8779042a23066249c750747abee725f6ca
+- target/fixtures/manual-walkthrough/polygons-cost-100k.parquet, 6991960 bytes, sha256 0982942751a17bb0f088d86298164e04d66157696131ccd9899ada4f35169fc3
+- frontends/shell/e2e/several-features.mjs, sha256 8a9007160f51f83b7b1c43f524d983511bc520361c9d5b8f290208fabd9d0e5d
+
+Tables and limit lines below are printed by a script from the runs' own logs (not typed). Times are ms. Where main has no count for a column the cell says "not reported".
+
+rows measured: main hold one 22; main moving series again (hold two) 22; piece 22
+
+#### Main (hold one: moving, rest and click, 10 warm-up and 100 trials)
+| file / camera / place | answer (hover; click) | moving p50/p95/max ms | look at rest, first p50/p95/max ms | second look | click p50/p95/max ms | passes | layers drawn/asked | batches held | rows held |
+|---|---|---|---|---|---|---|---|---|---|
+| points-cost-1m.parquet / whole / pile of 1 | refusal; below-resolution (recorded, not checked) | 66.7 / 83.4 / 100.1 | 50.0 / 66.8 / 100.0 | none | 50.0 / 83.3 / 100.1 | not reported | not reported | not reported | 1000000 of 1000000 |
+| points-cost-1m.parquet / whole / pile of 2 | refusal; below-resolution (recorded, not checked) | 66.6 / 83.4 / 149.9 | 66.6 / 83.4 / 100.0 | none | 49.9 / 66.7 / 83.4 | not reported | not reported | not reported | 1000000 of 1000000 |
+| points-cost-1m.parquet / whole / pile of 20 | refusal; below-resolution (recorded, not checked) | 50.0 / 66.8 / 83.3 | 50.0 / 83.4 / 117.0 | none | 33.3 / 50.0 / 99.9 | not reported | not reported | not reported | 1000000 of 1000000 |
+| points-cost-1m.parquet / whole / pile of 25 | refusal; below-resolution (recorded, not checked) | 49.9 / 50.2 / 166.8 | 33.3 / 50.2 / 66.8 | none | 33.1 / 33.6 / 200.0 | not reported | not reported | not reported | 1000000 of 1000000 |
+| points-cost-1m.parquet / whole / empty place | nothing; nothing (recorded, not checked) | 33.4 / 50.1 / 66.7 | 33.3 / 33.5 / 49.9 | none | 17.5 / 33.4 / 33.5 | not reported | not reported | not reported | 1000000 of 1000000 |
+| points-cost-1m.parquet / whole / centre of the grid | refusal; below-resolution (recorded, not checked) | 49.9 / 50.1 / 150.0 | 33.3 / 33.5 / 50.1 | none | 17.9 / 33.4 / 33.5 | not reported | not reported | not reported | 1000000 of 1000000 |
+| lines-cost-100k.parquet / whole / pile of 1 | refusal; below-resolution (recorded, not checked) | 66.6 / 83.3 / 233.3 | 83.4 / 100.1 / 100.2 | none | 83.3 / 99.9 / 449.9 | not reported | not reported | not reported | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / pile of 2 | refusal; below-resolution (recorded, not checked) | 66.6 / 66.9 / 266.6 | 99.8 / 100.1 / 266.7 | none | 83.3 / 100.0 / 266.5 | not reported | not reported | not reported | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / pile of 20 | refusal; below-resolution (recorded, not checked) | 66.6 / 83.3 / 116.5 | 83.3 / 100.0 / 100.1 | none | 83.3 / 100.0 / 100.6 | not reported | not reported | not reported | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / pile of 25 | refusal; below-resolution (recorded, not checked) | 66.7 / 83.4 / 100.3 | 83.4 / 100.1 / 100.1 | none | 83.3 / 100.1 / 266.8 | not reported | not reported | not reported | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / empty place | nothing; nothing (recorded, not checked) | 66.7 / 83.4 / 215.5 | 100.0 / 100.1 / 100.3 | none | 83.3 / 100.1 / 283.3 | not reported | not reported | not reported | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / centre of the grid | refusal; below-resolution (recorded, not checked) | 83.3 / 100.1 / 116.8 | 83.5 / 100.1 / 116.6 | none | 83.4 / 133.3 / 349.9 | not reported | not reported | not reported | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / feature of two overlapping parts | refusal; below-resolution (recorded, not checked) | 66.7 / 83.4 / 83.5 | 83.4 / 100.1 / 100.2 | none | 83.3 / 100.1 / 266.5 | not reported | not reported | not reported | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / feature of 25 parts | refusal; below-resolution (recorded, not checked) | 66.7 / 83.4 / 250.0 | 83.4 / 100.1 / 116.7 | none | 83.3 / 100.0 / 233.4 | not reported | not reported | not reported | 100000 of 100000 |
+| polygons-cost-100k.parquet / whole / pile of 20 | refusal; below-resolution (recorded, not checked) | 50.0 / 50.1 / 66.8 | 33.3 / 50.0 / 51.3 | none | 33.3 / 50.0 / 66.8 | not reported | not reported | not reported | 100000 of 100000 |
+| polygons-cost-100k.parquet / whole / centre of the grid | refusal; below-resolution (recorded, not checked) | 50.0 / 66.5 / 66.8 | 33.3 / 50.0 / 50.1 | none | 33.3 / 50.0 / 50.2 | not reported | not reported | not reported | 100000 of 100000 |
+| polygons-cost-100k.parquet / whole / empty place | nothing; nothing (recorded, not checked) | 50.0 / 66.6 / 66.8 | 50.0 / 66.6 / 66.8 | none | 33.3 / 33.5 / 66.8 | not reported | not reported | not reported | 100000 of 100000 |
+| polygons-cost-100k.parquet / zoom 1 / pile of 1 | id (id 99945); id (recorded, not checked) | 50.0 / 50.1 / 66.7 | 49.8 / 50.1 / 66.6 | none | 33.3 / 33.5 / 49.7 | not reported | not reported | not reported | 100000 of 100000 |
+| polygons-cost-100k.parquet / zoom 1 / pile of 20 | id (id 99972); id (recorded, not checked) | 50.0 / 50.1 / 66.7 | 33.4 / 50.0 / 66.6 | none | 33.3 / 49.9 / 50.1 | not reported | not reported | not reported | 100000 of 100000 |
+| polygons-cost-100k.parquet / zoom 1 / pile of 25 | id (id 99997); id (recorded, not checked) | 49.9 / 66.7 / 83.5 | 33.4 / 50.0 / 66.6 | none | 33.3 / 50.0 / 50.1 | not reported | not reported | not reported | 100000 of 100000 |
+| polygons-cost-100k.parquet / zoom 1 / feature of 25 parts | id (id 99999); id (recorded, not checked) | 50.0 / 66.5 / 66.8 | 33.4 / 50.1 / 50.3 | none | 33.3 / 49.9 / 83.3 | not reported | not reported | not reported | 100000 of 100000 |
+| polygons-cost-100k.parquet / zoom 1 / empty place | nothing; nothing (recorded, not checked) | 50.0 / 50.1 / 66.7 | 33.4 / 50.1 / 66.5 | none | 33.3 / 33.5 / 49.9 | not reported | not reported | not reported | 100000 of 100000 |
+
+#### Main's moving series again (hold two, 0 warm-up and 1 trial: the moving figure only is used)
+| place | moving p50/p95/max ms |
+|---|---|
+| points-cost-1m.parquet / whole / pile of 1 | 33.4 / 50.0 / 50.5 |
+| points-cost-1m.parquet / whole / pile of 2 | 50.0 / 50.1 / 233.3 |
+| points-cost-1m.parquet / whole / pile of 20 | 33.4 / 50.1 / 233.1 |
+| points-cost-1m.parquet / whole / pile of 25 | 49.9 / 50.1 / 66.8 |
+| points-cost-1m.parquet / whole / empty place | 49.9 / 50.1 / 216.6 |
+| points-cost-1m.parquet / whole / centre of the grid | 50.0 / 66.6 / 83.4 |
+| lines-cost-100k.parquet / whole / pile of 1 | 83.2 / 99.8 / 266.6 |
+| lines-cost-100k.parquet / whole / pile of 2 | 66.7 / 83.4 / 250.1 |
+| lines-cost-100k.parquet / whole / pile of 20 | 66.7 / 83.5 / 183.4 |
+| lines-cost-100k.parquet / whole / pile of 25 | 83.3 / 100.0 / 116.6 |
+| lines-cost-100k.parquet / whole / empty place | 66.8 / 116.6 / 283.4 |
+| lines-cost-100k.parquet / whole / centre of the grid | 83.3 / 100.0 / 199.6 |
+| lines-cost-100k.parquet / whole / feature of two overlapping parts | 83.2 / 83.7 / 116.7 |
+| lines-cost-100k.parquet / whole / feature of 25 parts | 66.7 / 83.4 / 116.5 |
+| polygons-cost-100k.parquet / whole / pile of 20 | 50.0 / 50.2 / 99.9 |
+| polygons-cost-100k.parquet / whole / centre of the grid | 50.0 / 66.7 / 100.1 |
+| polygons-cost-100k.parquet / whole / empty place | 50.0 / 66.5 / 66.8 |
+| polygons-cost-100k.parquet / zoom 1 / pile of 1 | 50.0 / 66.5 / 66.8 |
+| polygons-cost-100k.parquet / zoom 1 / pile of 20 | 50.0 / 66.7 / 116.5 |
+| polygons-cost-100k.parquet / zoom 1 / pile of 25 | 50.0 / 100.0 / 150.0 |
+| polygons-cost-100k.parquet / zoom 1 / feature of 25 parts | 50.0 / 66.7 / 116.7 |
+| polygons-cost-100k.parquet / zoom 1 / empty place | 50.0 / 66.7 / 116.7 |
+
+#### The piece (hold two)
+| file / camera / place | answer (hover; click) | moving p50/p95/max ms | look at rest, first p50/p95/max ms | second look | click p50/p95/max ms | passes | layers drawn/asked | batches held | rows held |
+|---|---|---|---|---|---|---|---|---|---|
+| points-cost-1m.parquet / whole / pile of 1 | id (id 999947); id (declared) | 16.7 / 16.8 / 17.4 | 16.8 / 17.2 / 33.4 | none | 16.9 / 17.5 / 18.6 | {"2":100} | 2/422 | 211 | 1000000 of 1000000 |
+| points-cost-1m.parquet / whole / pile of 2 | several; list 2 ("2 features found here") (declared) | 16.7 / 16.8 / 17.9 | 16.8 / 17.3 / 17.8 | none | 16.9 / 17.4 / 18.5 | {"2":100} | 2/422 | 211 | 1000000 of 1000000 |
+| points-cost-1m.parquet / whole / pile of 20 | several; list 20 ("20 features found here") (declared) | 16.7 / 16.8 / 17.6 | 16.8 / 17.2 / 18.1 | none | 49.9 / 66.7 / 83.4 | {"2":100} | 2/422 | 211 | 1000000 of 1000000 |
+| points-cost-1m.parquet / whole / pile of 25 | several; too-many (declared) | 16.7 / 16.8 / 16.9 | 16.8 / 16.9 / 18.4 | none | 49.9 / 50.1 / 83.3 | {"2":100} | 2/422 | 211 | 1000000 of 1000000 |
+| points-cost-1m.parquet / whole / empty place | nothing; nothing (declared) | 16.7 / 16.8 / 16.9 | 16.8 / 16.9 / 16.9 | none | 16.9 / 17.1 / 18.2 | {"1":100} | 0/211 | 211 | 1000000 of 1000000 |
+| points-cost-1m.parquet / whole / centre of the grid | several; too-many (declared) | 16.7 / 16.8 / 17.2 | 16.8 / 16.9 / 17.0 | none | 65.5 / 83.4 / 133.4 | {"2":100} | 8/422 | 211 | 1000000 of 1000000 |
+| lines-cost-100k.parquet / whole / pile of 1 | id (id 99945); id (declared) | 16.7 / 16.8 / 17.4 | 16.8 / 16.9 / 150.0 | none | 16.9 / 17.4 / 18.3 | {"2":100} | 2/390 | 195 | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / pile of 2 | several; list 2 ("2 features found here") (declared) | 16.7 / 16.8 / 16.9 | 16.8 / 17.0 / 17.7 | none | 16.9 / 17.7 / 18.3 | {"2":100} | 2/390 | 195 | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / pile of 20 | several; list 20 ("20 features found here") (declared) | 16.7 / 16.8 / 17.2 | 16.8 / 16.9 / 18.3 | none | 33.3 / 49.8 / 166.6 | {"2":100} | 2/390 | 195 | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / pile of 25 | several; too-many (declared) | 16.7 / 16.8 / 16.9 | 16.8 / 17.3 / 17.8 | none | 33.2 / 33.4 / 50.1 | {"2":100} | 2/390 | 195 | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / empty place | nothing; nothing (declared) | 16.7 / 16.8 / 18.1 | 16.8 / 17.3 / 17.8 | none | 16.9 / 17.7 / 18.4 | {"1":100} | 0/195 | 195 | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / centre of the grid | several; too-many (declared) | 16.7 / 16.8 / 17.9 | 16.8 / 17.1 / 18.5 | none | 83.3 / 100.1 / 116.7 | {"2":100} | 4/390 | 195 | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / feature of two overlapping parts | id (id 99998); id (declared) | 16.7 / 16.8 / 17.0 | none | 16.8 / 17.2 / 18.2 | 16.9 / 17.8 / 18.0 | {"5":100} | 5/975 | 195 | 100000 of 100000 |
+| lines-cost-100k.parquet / whole / feature of 25 parts | too-many; too-many (declared) | 16.7 / 16.8 / 18.9 | none | 33.3 / 50.1 / 166.7 | 33.4 / 66.7 / 216.4 | {"23":100} | 23/4485 | 195 | 100000 of 100000 |
+| polygons-cost-100k.parquet / whole / pile of 20 | refusal; below-resolution (declared) | 16.7 / 16.8 / 17.5 | 16.8 / 16.9 / 50.0 | none | 17.0 / 17.8 / 19.8 | {"1":100} | 1/194 | 194 | 100000 of 100000 |
+| polygons-cost-100k.parquet / whole / centre of the grid | refusal; below-resolution (declared) | 16.7 / 16.8 / 17.5 | 16.8 / 17.1 / 17.5 | none | 16.9 / 17.8 / 18.1 | {"1":100} | 1/194 | 194 | 100000 of 100000 |
+| polygons-cost-100k.parquet / whole / empty place | nothing; nothing (declared) | 16.7 / 16.8 / 17.4 | 16.8 / 17.1 / 17.6 | none | 16.9 / 18.0 / 66.5 | {"1":100} | 0/194 | 194 | 100000 of 100000 |
+| polygons-cost-100k.parquet / zoom 1 / pile of 1 | id (id 99945); id (declared) | 16.7 / 16.8 / 183.3 | 16.8 / 17.0 / 18.1 | none | 16.9 / 17.5 / 18.7 | {"2":100} | 2/388 | 194 | 100000 of 100000 |
+| polygons-cost-100k.parquet / zoom 1 / pile of 20 | several; list 20 ("20 features found here") (declared) | 16.7 / 16.8 / 18.0 | 16.8 / 17.8 / 18.3 | none | 33.2 / 33.4 / 50.1 | {"2":100} | 2/388 | 194 | 100000 of 100000 |
+| polygons-cost-100k.parquet / zoom 1 / pile of 25 | several; list 20 more ("There are more features here than this list shows.") (declared) | 16.7 / 16.8 / 17.4 | 16.8 / 17.0 / 18.1 | none | 33.1 / 33.4 / 533.4 | {"2":100} | 2/388 | 194 | 100000 of 100000 |
+| polygons-cost-100k.parquet / zoom 1 / feature of 25 parts | other "There may be several features here."; list 1 ("There may be more features here than this list shows.") (declared) | 16.7 / 16.8 / 17.6 | none | 33.3 / 33.5 / 49.9 | 33.3 / 33.5 / 233.4 | {"23":100} | 23/4462 | 194 | 100000 of 100000 |
+| polygons-cost-100k.parquet / zoom 1 / empty place | nothing; nothing (declared) | 16.7 / 16.8 / 17.1 | 16.8 / 16.9 / 17.5 | none | 17.0 / 18.1 / 18.7 | {"1":100} | 0/194 | 194 | 100000 of 100000 |
+
+#### Limits of part C, each printed from its comparison
+
+- points-cost-1m.parquet / whole / pile of 1: moving: p50 16.7 vs main 33.4 (diff -16.70, limit 8.33); p95 16.8 vs main 50.0 (diff -33.20, limit 16.67): met; first look p95 17.2 <= 50: met; second look: none at this place, not compared; click p95 17.5 <= 100: met
+  G2: answer with every layer drawn: compared (211 batches held, at most 255): equal
+- points-cost-1m.parquet / whole / pile of 2: moving: p50 16.7 vs main 50.0 (diff -33.30, limit 8.33); p95 16.8 vs main 50.1 (diff -33.30, limit 16.67): met; first look p95 17.3 <= 50: met; second look: none at this place, not compared; click p95 17.4 <= 100: met
+  G2: answer with every layer drawn: compared (211 batches held, at most 255): equal
+- points-cost-1m.parquet / whole / pile of 20: moving: p50 16.7 vs main 33.4 (diff -16.70, limit 8.33); p95 16.8 vs main 50.1 (diff -33.30, limit 16.67): met; first look p95 17.2 <= 50: met; second look: none at this place, not compared; click p95 66.7 <= 100: met
+  G2: answer with every layer drawn: compared (211 batches held, at most 255): equal
+- points-cost-1m.parquet / whole / pile of 25: moving: p50 16.7 vs main 49.9 (diff -33.20, limit 8.33); p95 16.8 vs main 50.1 (diff -33.30, limit 16.67): met; first look p95 16.9 <= 50: met; second look: none at this place, not compared; click p95 50.1 <= 100: met
+  G2: answer with every layer drawn: compared (211 batches held, at most 255): equal
+- points-cost-1m.parquet / whole / empty place: moving: p50 16.7 vs main 49.9 (diff -33.20, limit 8.33); p95 16.8 vs main 50.1 (diff -33.30, limit 16.67): met; first look p95 16.9 <= 50: met; second look: none at this place, not compared; click p95 17.1 <= 100: met
+  G2: answer with every layer drawn: compared (211 batches held, at most 255): equal
+- points-cost-1m.parquet / whole / centre of the grid: moving: p50 16.7 vs main 50.0 (diff -33.30, limit 8.33); p95 16.8 vs main 66.6 (diff -49.80, limit 16.67): met; first look p95 16.9 <= 50: met; second look: none at this place, not compared; click p95 83.4 <= 100: met
+  G2: answer with every layer drawn: compared (211 batches held, at most 255): equal
+- lines-cost-100k.parquet / whole / pile of 1: moving: p50 16.7 vs main 83.2 (diff -66.50, limit 8.33); p95 16.8 vs main 99.8 (diff -83.00, limit 16.67): met; first look p95 16.9 <= 50: met; second look: none at this place, not compared; click p95 17.4 <= 100: met
+  G2: answer with every layer drawn: compared (195 batches held, at most 255): equal
+- lines-cost-100k.parquet / whole / pile of 2: moving: p50 16.7 vs main 66.7 (diff -50.00, limit 8.33); p95 16.8 vs main 83.4 (diff -66.60, limit 16.67): met; first look p95 17.0 <= 50: met; second look: none at this place, not compared; click p95 17.7 <= 100: met
+  G2: answer with every layer drawn: compared (195 batches held, at most 255): equal
+- lines-cost-100k.parquet / whole / pile of 20: moving: p50 16.7 vs main 66.7 (diff -50.00, limit 8.33); p95 16.8 vs main 83.5 (diff -66.70, limit 16.67): met; first look p95 16.9 <= 50: met; second look: none at this place, not compared; click p95 49.8 <= 100: met
+  G2: answer with every layer drawn: compared (195 batches held, at most 255): equal
+- lines-cost-100k.parquet / whole / pile of 25: moving: p50 16.7 vs main 83.3 (diff -66.60, limit 8.33); p95 16.8 vs main 100.0 (diff -83.20, limit 16.67): met; first look p95 17.3 <= 50: met; second look: none at this place, not compared; click p95 33.4 <= 100: met
+  G2: answer with every layer drawn: compared (195 batches held, at most 255): equal
+- lines-cost-100k.parquet / whole / empty place: moving: p50 16.7 vs main 66.8 (diff -50.10, limit 8.33); p95 16.8 vs main 116.6 (diff -99.80, limit 16.67): met; first look p95 17.3 <= 50: met; second look: none at this place, not compared; click p95 17.7 <= 100: met
+  G2: answer with every layer drawn: compared (195 batches held, at most 255): equal
+- lines-cost-100k.parquet / whole / centre of the grid: moving: p50 16.7 vs main 83.3 (diff -66.60, limit 8.33); p95 16.8 vs main 100.0 (diff -83.20, limit 16.67): met; first look p95 17.1 <= 50: met; second look: none at this place, not compared; click p95 100.1 <= 100: MISSED (answer too-many)
+  G2: answer with every layer drawn: compared (195 batches held, at most 255): equal
+- lines-cost-100k.parquet / whole / feature of two overlapping parts: moving: p50 16.7 vs main 83.2 (diff -66.50, limit 8.33); p95 16.8 vs main 83.7 (diff -66.90, limit 16.67): met; first look: not compared (no first look); second look p95 17.2 <= 100: met; click p95 17.8 <= 100: met
+  G2: answer with every layer drawn: compared (195 batches held, at most 255): equal
+- lines-cost-100k.parquet / whole / feature of 25 parts: moving: p50 16.7 vs main 66.7 (diff -50.00, limit 8.33); p95 16.8 vs main 83.4 (diff -66.60, limit 16.67): met; first look: not compared (no first look); second look p95 50.1 <= 100: met; click p95 66.7 <= 100: met
+  G2: answer with every layer drawn: compared (195 batches held, at most 255): equal
+- polygons-cost-100k.parquet / whole / pile of 20: moving: p50 16.7 vs main 50.0 (diff -33.30, limit 8.33); p95 16.8 vs main 50.2 (diff -33.40, limit 16.67): met; first look p95 16.9 <= 50: met; second look: none at this place, not compared; click p95 17.8 <= 100: met
+  G2: answer with every layer drawn: compared (194 batches held, at most 255): equal
+- polygons-cost-100k.parquet / whole / centre of the grid: moving: p50 16.7 vs main 50.0 (diff -33.30, limit 8.33); p95 16.8 vs main 66.7 (diff -49.90, limit 16.67): met; first look p95 17.1 <= 50: met; second look: none at this place, not compared; click p95 17.8 <= 100: met
+  G2: answer with every layer drawn: compared (194 batches held, at most 255): equal
+- polygons-cost-100k.parquet / whole / empty place: moving: p50 16.7 vs main 50.0 (diff -33.30, limit 8.33); p95 16.8 vs main 66.5 (diff -49.70, limit 16.67): met; first look p95 17.1 <= 50: met; second look: none at this place, not compared; click p95 18.0 <= 100: met
+  G2: answer with every layer drawn: compared (194 batches held, at most 255): equal
+- polygons-cost-100k.parquet / zoom 1 / pile of 1: moving: p50 16.7 vs main 50.0 (diff -33.30, limit 8.33); p95 16.8 vs main 66.5 (diff -49.70, limit 16.67): met; first look p95 17.0 <= 50: met; second look: none at this place, not compared; click p95 17.5 <= 100: met
+  G2: answer with every layer drawn: compared (194 batches held, at most 255): equal
+- polygons-cost-100k.parquet / zoom 1 / pile of 20: moving: p50 16.7 vs main 50.0 (diff -33.30, limit 8.33); p95 16.8 vs main 66.7 (diff -49.90, limit 16.67): met; first look p95 17.8 <= 50: met; second look: none at this place, not compared; click p95 33.4 <= 100: met
+  G2: answer with every layer drawn: compared (194 batches held, at most 255): equal
+- polygons-cost-100k.parquet / zoom 1 / pile of 25: moving: p50 16.7 vs main 50.0 (diff -33.30, limit 8.33); p95 16.8 vs main 100.0 (diff -83.20, limit 16.67): met; first look p95 17.0 <= 50: met; second look: none at this place, not compared; click p95 33.4 <= 100: met
+  G2: answer with every layer drawn: compared (194 batches held, at most 255): equal
+- polygons-cost-100k.parquet / zoom 1 / feature of 25 parts: moving: p50 16.7 vs main 50.0 (diff -33.30, limit 8.33); p95 16.8 vs main 66.7 (diff -49.90, limit 16.67): met; first look: not compared (no first look); second look p95 33.5 <= 100: met; click p95 33.5 <= 100: met
+  G2: answer with every layer drawn: compared (194 batches held, at most 255): equal
+- polygons-cost-100k.parquet / zoom 1 / empty place: moving: p50 16.7 vs main 50.0 (diff -33.30, limit 8.33); p95 16.8 vs main 66.7 (diff -49.90, limit 16.67): met; first look p95 16.9 <= 50: met; second look: none at this place, not compared; click p95 18.1 <= 100: met
+  G2: answer with every layer drawn: compared (194 batches held, at most 255): equal
+
+Missed at: moving pointer 0 rows; first look 0; second look 0; click 1 (of which a list opens 0)
+Rows not measured (answer not declared or rows not all held): none
+Places in the form's list: 22; main 22
+
+
+**The result.** The piece missed one limit: at lines-cost-100k.parquet / whole / centre of the grid the click's p95 is over 100 ms, and the answer there is "too-many" (a refusal, not a list), so by part G item 4 a click over its limit where the answer is a refusal stops the piece; it is recorded here and nothing was tuned or run again. All 22 places were measured on both, and the answer with every layer drawn was compared at every place (at most 255 batches were held at each) and was equal. The run ended red for that one row (rc 1 on the piece, rc 0 on main).
+
+What it does not show: docs/08's target scales (the files hold 1,000,000 points, 100,000 lines and 100,000 polygons); another machine, another GPU or another refresh rate than this laptop's 60 Hz; the installed app; a machine that was quiet (the machine's status before the runs read average CPU over 10 percent with other heavy runs of this project queued, so the figures include whatever else ran); macOS and Linux.
+
+### The first run of 2026-12-22 (stopped after nine of 22 places)
+
+These are nine readings of **one dense place**, not nine places: that run aimed every place of the camera "all in view" at the centre of the file by a wrong argument to `cameraAt` (Amendment 3, "What the rows are"). Their place names are therefore **void**. Six of the nine did not hold every row of the file on the map (marked "not every row"); the reason, in one sentence: the app held fewer rows than the file when the row was timed (the report gives no cause). Hypothesis H2 is false by the three that held every row: at each of them the hover's a + b p95 was over the limit it was declared against. Source: `state/consults/gates/2026-12-22-several-features-the-suites-and-the-cost-run-tester-report.md` (table and limit lines taken from it by script); options --warmup 20 --trials 200; a + b p50 / p95 / max, b alone and c in ms.
+
+| place name (VOID) | rows held | batches | a + b | b alone | c (click) | every row held? |
+|---|---|---|---|---|---|---|
+| points-cost-1m / all in view / pile of 1 (void) | 938500 of 1000000 | 197 | 125.700 / 157.100 / 248.100 | 42.000 / 48.200 / 90.300 | 876.600 / 1012.800 / 1104.300 | not every row |
+| points-cost-1m / all in view / pile of 2 (void) | 969250 of 1000000 | 203 | 126.300 / 146.400 / 359.000 | 42.400 / 48.400 / 218.600 | 888.600 / 1038.900 / 1087.500 | not every row |
+| points-cost-1m / all in view / pile of 5 (void) | 969250 of 1000000 | 203 | 126.300 / 152.200 / 290.600 | 42.300 / 48.600 / 83.000 | 885.500 / 1076.500 / 1325.700 | not every row |
+| points-cost-1m / all in view / pile of 20 (void) | 1000000 of 1000000 | 209 | 129.600 / 140.800 / 246.800 | 43.000 / 46.600 / 156.600 | 912.500 / 967.100 / 1103.300 | every row |
+| points-cost-1m / all in view / pile of 25 (void) | 1000000 of 1000000 | 209 | 127.900 / 138.600 / 328.700 | 42.200 / 47.000 / 244.800 | 900.600 / 957.600 / 1107.900 | every row |
+| points-cost-1m / all in view / empty place (void) | 1000000 of 1000000 | 209 | 129.400 / 146.200 / 335.000 | 43.200 / 48.000 / 74.800 | 912.200 / 1085.600 / 1187.600 | every row |
+| lines-cost-100k / all in view / pile of 1 (void) | 91942 of 100000 | 177 | 189.500 / 236.000 / 434.900 | 62.900 / 75.300 / 256.800 | 1345.300 / 1582.700 / 1777.200 | not every row |
+| lines-cost-100k / all in view / pile of 2 (void) | 95920 of 100000 | 185 | 188.800 / 232.700 / 359.800 | 62.000 / 74.200 / 227.500 | 1381.900 / 1583.900 / 1759.700 | not every row |
+| lines-cost-100k / all in view / pile of 5 (void) | 95920 of 100000 | 185 | 197.800 / 236.000 / 404.300 | 65.700 / 79.900 / 264.900 | 1407.800 / 1594.400 / 1729.900 | not every row |
+
+Limit lines of that report, taken by script (void place names):
+```
+points-cost-1m.parquet / all in view / pile of 1: a+b p95 157.100 vs 16.7 ms: missed; c p95 1012.800 vs 100 ms: missed; resident 938500 vs 1000000: NOT every row
+points-cost-1m.parquet / all in view / pile of 2: a+b p95 146.400 vs 16.7 ms: missed; c p95 1038.900 vs 100 ms: missed; resident 969250 vs 1000000: NOT every row
+points-cost-1m.parquet / all in view / pile of 5: a+b p95 152.200 vs 16.7 ms: missed; c p95 1076.500 vs 100 ms: missed; resident 969250 vs 1000000: NOT every row
+points-cost-1m.parquet / all in view / pile of 20: a+b p95 140.800 vs 16.7 ms: missed; c p95 967.100 vs 100 ms: missed; resident 1000000 vs 1000000: every row
+points-cost-1m.parquet / all in view / pile of 25: a+b p95 138.600 vs 16.7 ms: missed; c p95 957.600 vs 100 ms: missed; resident 1000000 vs 1000000: every row
+points-cost-1m.parquet / all in view / empty place: a+b p95 146.200 vs 16.7 ms: missed; c p95 1085.600 vs 100 ms: missed; resident 1000000 vs 1000000: every row
+lines-cost-100k.parquet / all in view / pile of 1: a+b p95 236.000 vs 16.7 ms: missed; c p95 1582.700 vs 100 ms: missed; resident 91942 vs 100000: NOT every row
+lines-cost-100k.parquet / all in view / pile of 2: a+b p95 232.700 vs 16.7 ms: missed; c p95 1583.900 vs 100 ms: missed; resident 95920 vs 100000: NOT every row
+lines-cost-100k.parquet / all in view / pile of 5: a+b p95 236.000 vs 16.7 ms: missed; c p95 1594.400 vs 100 ms: missed; resident 95920 vs 100000: NOT every row
+```
