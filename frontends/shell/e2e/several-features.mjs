@@ -196,7 +196,7 @@ async function openListAt(page, pt, label) {
 const expectSeveral = (readout, label) => expect(readout !== null && readout.id === null && readout.text === SEVERAL && !readout.marker && !readout.refusal, `${label}: the hover said ${JSON.stringify(readout)}, not ${JSON.stringify(SEVERAL)}`);
 const expectIds = (list, want, label) => expect(JSON.stringify([...list.ids].sort()) === JSON.stringify([...want].sort()), `${label}: the list names ${JSON.stringify(list.ids)}, expected ${JSON.stringify(want)}`);
 
-// RECORDED MUTATION for "E-SF-SAME-PLACE": the hover of `WorkingCanvas.tsx` reads deck's own `info.index` and `info.layer` for its one candidate instead of the shared pick. OBSERVED at commit 7523db8ae: the step failed as "E-SF-SAME-PLACE 1280x801 pair: the hover said {"text":"id 12 @ (2600005.123, 1200005.988)", ...}, not "Several features are here." (the same at 1600x900)", and the edit was reverted.
+// RECORDED MUTATION for "E-SF-SAME-PLACE": the settle gives the first feature its look read, in place of `hoverAnswer` (in `createHoverRepickScheduler` of `WorkingCanvas.tsx`, `hoverAnswer(readPick(...))` becomes `readPick(...).features[0]?.pick ?? null`). OBSERVED at commit f3697528c55ba4e5df599180c424bf6322a50ee1: the step failed at both sizes, as "E-SF-SAME-PLACE 1280x801 pair: the hover said {"text":"id 12 @ (2600005.123, 1200005.988)","marker":false,"id":"12","refusal":false}, not "Several features are here."" and the same at 1600x900, and the edit was reverted; the same command was then green at both sizes.
 async function stepSamePlace(page, ch, size, step) {
   await setSize(page, size);
   await openFile(page, ch, F.same, step, 33);
