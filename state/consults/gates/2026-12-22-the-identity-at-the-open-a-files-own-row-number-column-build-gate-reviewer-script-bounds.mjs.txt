@@ -1,0 +1,195 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+
+const T = "D:/wt/p1-build-1222";
+const M = "D:/wt/read-main-46ec6f02";
+const BASE = "c10de44766b329f2b0715d677d84e19b9b3cceea";
+const HEAD = "020dacee31f32f575405ec995cdb924a2741f574";
+const git = (...a) => execFileSync("git", ["-C", T, ...a], { maxBuffer: 1 << 28 });
+const at = (rev, p) => git("show", `${rev}:${p}`).toString("utf8");
+const bytesAt = (rev, p) => git("show", `${rev}:${p}`);
+const sha = (s) => createHash("sha256").update(s).digest("hex");
+let fails = 0;
+let overs = 0;
+function check(name, got, want) {
+  const g = JSON.stringify(got), w = JSON.stringify(want);
+  const ok = g === w;
+  if (!ok) fails += 1;
+  console.log(`${ok ? "EQUAL" : "DIFFERS"} | ${name} | got ${g.slice(0, 400)} | want ${w.slice(0, 400)}`);
+}
+
+// 1. files and ceilings
+const OLD = "skp/0.18", NEW = "skp/0.19", NEXT = "skp/0.20";
+const stat = git("diff", "--numstat", `${BASE}...${HEAD}`).toString().trim().split("\n").map((l) => {
+  const [a, d, p] = l.split("\t");
+  return { p, n: Number(a) + Number(d), a: Number(a), d: Number(d) };
+});
+const form = readFileSync(`${M}/governance/forms/engine/THE-IDENTITY-AT-THE-OPEN-A-FILES-OWN-ROW-NUMBER-COLUMN-FULL-PREREGISTRATION.md`, "utf8");
+const sec7 = form.slice(form.indexOf("## §7."), form.indexOf("## §8."));
+const table1 = [...sec7.matchAll(/^\| `([^`]+)`[^|]*\| ([0-9]+) \|$/gm)].map((m) => ({ key: m[1].replace("…", ""), cap: Number(m[2]) }));
+check("rows of table one", table1.length, 16);
+check("sum of table one", table1.reduce((s, r) => s + r.cap, 0), 1050);
+const shared = ["protocol/skp/src/v0/mod.rs", "protocol/skp/tests/fixtures.rs", "protocol/skp/SKP-V0.md"];
+const groups = [
+  { name: "conformance fixtures and README", files: 4, cap: 150, hit: (p) => p.startsWith("protocol/skp/tests/conformance/") },
+  { name: "request fixtures", files: 12, cap: 24, hit: (p) => /^protocol\/skp\/tests\/data\/v0-.*request.*\.json$/.test(p) },
+  { name: "shell types.ts and four tests", files: 5, cap: 40, hit: (p) => ["frontends/shell/src/skp/types.ts", "frontends/shell/src/skp/client.test.ts", "frontends/shell/src/admission/admitDataset.test.ts", "frontends/shell/src/admission/RefusalBlock.test.tsx", "frontends/shell/src/project/saveProject.test.ts"].includes(p) },
+];
+const seen = new Set();
+for (const r of table1) {
+  const hits = stat.filter((s) => s.p.startsWith(r.key));
+  check(`one changed file for ${r.key}`, hits.length, 1);
+  for (const h of hits) {
+    seen.add(h.p);
+    if (shared.includes(h.p)) { console.log(`SHARED | ${h.p} | ${h.n} | row ${r.cap}, judged with the 58 below`); continue; }
+    const over = h.n > r.cap;
+    if (over) overs += 1;
+    console.log(`${over ? "OVER" : "WITHIN"} | ${h.p} | ${h.n} of ${r.cap}${over ? " by " + (h.n - r.cap) : ""}`);
+  }
+}
+const sharedSum = stat.filter((s) => shared.includes(s.p)).reduce((n, s) => n + s.n, 0);
+const sharedCap = table1.filter((r) => shared.includes(r.key)).reduce((n, r) => n + r.cap, 0) + 58;
+if (sharedSum > sharedCap) overs += 1;
+console.log(`${sharedSum > sharedCap ? "OVER" : "WITHIN"} | mod.rs, fixtures.rs and SKP-V0.md together | ${sharedSum} of ${sharedCap}`);
+for (const g of groups) {
+  const hits = stat.filter((s) => g.hit(s.p));
+  hits.forEach((h) => seen.add(h.p));
+  const n = hits.reduce((s, h) => s + h.n, 0);
+  check(`files of ${g.name}`, hits.length, g.files);
+  if (n > g.cap) overs += 1;
+  console.log(`${n > g.cap ? "OVER" : "WITHIN"} | ${g.name} | ${n} of ${g.cap}`);
+}
+check("files outside both tables", stat.filter((s) => !seen.has(s.p)).map((s) => s.p), []);
+check("files", stat.length, 37);
+const total = stat.reduce((n, s) => n + s.n, 0);
+console.log(`${total > 1322 ? "OVER" : "WITHIN"} | total | ${total} of 1322`);
+if (total > 1322) overs += 1;
+
+// 2. sights
+const files = stat.map((s) => s.p);
+check("sight 1: Cargo.toml, lockfile, workflow, release files changed", files.filter((p) => /Cargo\.(toml|lock)$|package(-lock)?\.json$|^\.github\/|RELEASE/i.test(p)), []);
+check("sight 1: the branch the head is on", git("branch", "--contains", HEAD, "--format=%(refname:short)").toString().trim().split("\n"), ["cut/a-files-own-row-number-column"]);
+const noComments = (t) => t.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
+const pubs = (t) => [...noComments(t).matchAll(/^\s*pub(?:\([a-z]+\))? .*$/gm)].map((m) => m[0].trim().replaceAll(NEW, OLD)).sort();
+const rust = ["engine/src/dataset.rs", "engine/src/error.rs", "engine/src/identity.rs", "kernel/src/skp.rs", "protocol/skp/src/v0/mod.rs", "protocol/skp/src/v0/commands.rs"];
+for (const p of rust) check(`sight 8: pub lines of ${p}`, sha(pubs(at(HEAD, p)).join("\n")), sha(pubs(at(BASE, p)).join("\n")));
+const enumBody = (t) => { const s = noComments(t); const i = s.indexOf("pub enum EngineError"); return s.slice(i, s.indexOf("\n}\n", i)); };
+check("sight 8: EngineError without comments", sha(enumBody(at(HEAD, "engine/src/error.rs"))), sha(enumBody(at(BASE, "engine/src/error.rs"))));
+for (const p of ["kernel/src/skp.rs", "engine/src/identity.rs", "protocol/skp/src/v0/commands.rs"]) check(`sight 8: ${p} without comment lines`, sha(noComments(at(HEAD, p))), sha(noComments(at(BASE, p))));
+check("sight 8: mod.rs without comment lines but the literal", sha(noComments(at(HEAD, "protocol/skp/src/v0/mod.rs")).replaceAll(NEW, OLD)), sha(noComments(at(BASE, "protocol/skp/src/v0/mod.rs"))));
+
+function literals(src) {
+  const out = [];
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (src.startsWith("//", i)) { const e = src.indexOf("\n", i); i = e < 0 ? src.length : e; continue; }
+    if (src.startsWith("/*", i)) { i = src.indexOf("*/", i) + 2; continue; }
+    if (c === "'") { const m = /^'(\\[^\n]{1,10}?|[^\\'\n])'/u.exec(src.slice(i, i + 16)); if (m) { i += m[0].length; continue; } i += 1; continue; }
+    if (c === "r" && !/[A-Za-z0-9_]/.test(src[i - 1] ?? " ")) { const m = /^r(#*)"/.exec(src.slice(i, i + 8)); if (m) { const end = src.indexOf(`"${m[1]}`, i + m[0].length); out.push(src.slice(i + m[0].length, end)); i = end + 1 + m[1].length; continue; } }
+    if (c === '"') { let j = i + 1; while (src[j] !== '"') j += src[j] === "\\" ? 2 : 1; out.push(src.slice(i + 1, j)); i = j + 1; continue; }
+    i += 1;
+  }
+  return out;
+}
+for (const p of ["engine/src/dataset.rs", "engine/src/error.rs", "kernel/src/skp.rs", "engine/src/identity.rs"]) {
+  const h = literals(at(HEAD, p)), b = literals(at(BASE, p));
+  const left = [...h];
+  const gone = [];
+  for (const s of b) { const k = left.indexOf(s); if (k < 0) gone.push(s); else left.splice(k, 1); }
+  check(`sight 9: string literals of ${p} (${b.length} at the base) gone or changed`, gone, []);
+  console.log(`NEW LITERALS | ${p} | ${left.length}`);
+  left.forEach((s) => console.log(`  + ${s.slice(0, 200)}`));
+}
+const shellProduct = files.filter((p) => p.startsWith("frontends/") && !/\.test\.tsx?$/.test(p));
+check("sight 11: shell product files", shellProduct, ["frontends/shell/src/skp/types.ts"]);
+const constLine = (v) => `export const SKP_VERSION = "${v}";`;
+check("sight 11: types.ts but its constant", sha(at(HEAD, "frontends/shell/src/skp/types.ts").replace(constLine(NEW), constLine(OLD))), sha(at(BASE, "frontends/shell/src/skp/types.ts")));
+for (const p of ["frontends/shell/src/skp/client.test.ts", "frontends/shell/src/admission/admitDataset.test.ts", "frontends/shell/src/admission/RefusalBlock.test.tsx", "frontends/shell/src/project/saveProject.test.ts"]) check(`sight 12: ${p} but the literal`, sha(at(HEAD, p)), sha(at(BASE, p).replaceAll(OLD, NEW)));
+const removed = (p) => git("diff", "-U0", `${BASE}...${HEAD}`, "--", p).toString().split("\n").filter((l) => /^-(?!-- )/.test(l)).map((l) => l.slice(1));
+check("sight 12: lines removed from fixtures.test.ts", removed("frontends/shell/src/skp/__tests__/fixtures.test.ts"), ['import { identityDeclarationOffer, rowPositionOffer, type State } from "../../admission/AdmissionPanel";']);
+const step = (t) => t.replaceAll(NEW, NEXT).replaceAll("skp_0_19", "skp_0_20").replaceAll(OLD, NEW).replaceAll("skp_0_18", "skp_0_19");
+let hf = noComments(at(HEAD, "protocol/skp/tests/fixtures.rs"));
+const p1 = hf.indexOf("#[test]\nfn the_row_number_refusal_fixture_carries_the_session_value()");
+const p1end = hf.indexOf("\n}\n", p1) + 3;
+hf = hf.slice(0, p1) + hf.slice(p1end).replace(/^\n/, "");
+check("sight 12: fixtures.rs code but P1, the literal and the next version", sha(hf), sha(step(noComments(at(BASE, "protocol/skp/tests/fixtures.rs")))));
+check("sight 12: existing engine and kernel test files changed", files.filter((p) => /^(engine|kernel)\/tests\//.test(p) && git("ls-tree", BASE, "--", p).toString() !== ""), ["engine/tests/lod_tier_builder.rs"]);
+const ds = at(BASE, "engine/src/dataset.rs");
+const testsText = ds.slice(ds.indexOf("\nmod tests {"));
+const goneInTests = removed("engine/src/dataset.rs").filter((l) => testsText.includes(`\n${l}\n`) && !ds.slice(0, ds.indexOf("\nmod tests {")).includes(`\n${l}\n`));
+check("sight 12: lines removed from dataset.rs's tests that are no call of the two functions", goneInTests.filter((l) => !/admit_identity\(|set_aside_outcome\(/.test(l)), []);
+console.log(`REMOVED | dataset.rs tests | ${goneInTests.length}`);
+goneInTests.forEach((l) => console.log(`  - ${l.trim()}`));
+const adr = "docs/adr/ADR-016-stable-feature-identity-admission.md";
+const ob = bytesAt(BASE, adr), nb = bytesAt(HEAD, adr);
+check("sight 13: ADR-016's old bytes begin the new file", nb.subarray(0, ob.length).equals(ob), true);
+const blob = (rev, p) => git("rev-parse", `${rev}:${p}`).toString().trim();
+check("sight 13: session_identity.rs blob", blob(HEAD, "engine/tests/session_identity.rs"), blob(BASE, "engine/tests/session_identity.rs"));
+const commits = git("rev-list", "--reverse", `${BASE}..${HEAD}`).toString().trim().split("\n");
+const touching = commits.filter((c) => git("show", "-U0", "--format=", c).toString().split("\n").some((l) => /^[-+].*"?skp"?.*skp\/0\.1[89]"/.test(l) || /SKP_VERSION.*=.*"skp/.test(l) && /^[-+]/.test(l)));
+check("sight 15: commits that change a carried literal", touching, ["6e663433583d07819bb9010f911bc6f61d881b52"]);
+const carriers = git("grep", "-l", "-F", `"${OLD}"`, BASE, "--", "protocol/skp/tests/data", "protocol/skp/tests/conformance/fixtures").toString().trim().split("\n").map((l) => l.replace(`${BASE}:`, ""));
+const inCommit = git("show", "--name-only", "--format=", "6e663433583d07819bb9010f911bc6f61d881b52").toString().trim().split("\n");
+check(`sight 15: the ${carriers.length} fixtures that carried the literal at the base, not in that commit`, carriers.filter((p) => !inCommit.includes(p)), []);
+check("sight 15: fixtures at the head with the old literal", carriers.filter((p) => at(HEAD, p).includes(OLD)), []);
+check("sight 15: the fifteen carriers", carriers.length, 15);
+
+// 3. the ruled texts
+const dir = `${M}/state/directives/`;
+const rulingName = readdirSync(dir).filter((f) => f.startsWith("2026-12-22-advisor-ruling-adv-2026-12-22-38-"));
+check("one ruling 38", rulingName.length, 1);
+const rl = readFileSync(dir + rulingName[0], "utf8").split("\n");
+const ruled = [];
+for (let i = 0; i < rl.length; i += 1) {
+  if (rl[i] !== "```") continue;
+  let j = i + 1;
+  while (rl[j] !== "```") j += 1;
+  let k = i - 1;
+  while (!/bytes, sha256/.test(rl[k])) k -= 1;
+  const m = /([0-9]+) bytes, sha256 ([0-9a-f]{64})/.exec(rl[k]);
+  ruled.push({ text: rl.slice(i + 1, j).join("\n"), size: Number(m[1]), hash: m[2] });
+  i = j;
+}
+check("eight fences", ruled.length, 8);
+ruled.forEach((r, i) => check(`fence ${i + 1} has the size and hash the ruling gives`, [Buffer.byteLength(r.text), sha(r.text)], [r.size, r.hash]));
+const [s1, s2, s3, s4, s5, sentence, s6, note] = ruled;
+let equalTexts = 0;
+function text(name, got, r) {
+  const ok = got === r.text && sha(got) === r.hash && Buffer.byteLength(got) === r.size;
+  if (ok) equalTexts += 1; else fails += 1;
+  console.log(`${ok ? "EQUAL" : "DIFFERS"} | ruled ${name} | tree ${Buffer.byteLength(got)} ${sha(got)} | ruling ${r.size} ${r.hash}`);
+}
+const dh = literals(at(HEAD, "engine/src/dataset.rs"));
+const one = (start) => { const f = dh.filter((s) => s.startsWith(start)); check(`one literal beginning "${start}"`, f.length, 1); return f[0] ?? ""; };
+const plural = (s) => s.replace("{read}", "`{read 1}`, `{read 2}`");
+text("S-1", one("the file holds a column of its own named"), s1);
+text("S-2", one("the file holds `{declared}`, but that column") + "\n" + plural(one("the file holds `{declared}`, but those columns")), s2);
+text("S-3", one("the file holds `id`, but that column") + "\n" + plural(one("the file holds `id`, but those columns")), s3);
+const kl = at(HEAD, "KNOWN-LIMITATIONS.md").split("\n");
+const ki = kl.findIndex((l) => /^[0-9]+\. \*\*A file with a column of its own named `file_row_number`/.test(l));
+text("S-4", kl[ki].replace(/^[0-9]+\. /, "") + "\n" + kl[ki + 1].replace(/^ {4}/, ""), s4);
+const nums = kl.map((l) => /^([0-9]+)\. \*\*/.exec(l)).filter(Boolean).map((m) => Number(m[1]));
+const mainNums = readFileSync(`${M}/KNOWN-LIMITATIONS.md`, "utf8").split("\n").map((l) => /^([0-9]+)\. \*\*/.exec(l)).filter(Boolean).map((m) => Number(m[1]));
+check("S-4's number is main's highest and one", Number(/^([0-9]+)/.exec(kl[ki])[1]), Math.max(...mainNums) + 1);
+check("S-4 is the last item", nums[nums.length - 1], Number(/^([0-9]+)/.exec(kl[ki])[1]));
+check("KNOWN-LIMITATIONS old bytes begin the new file", at(HEAD, "KNOWN-LIMITATIONS.md").startsWith(at(BASE, "KNOWN-LIMITATIONS.md")), true);
+const sk = at(HEAD, "protocol/skp/SKP-V0.md");
+const a5 = sk.indexOf(`### ${NEW} `), b5 = sk.indexOf("\n\n## 9.");
+text("S-5", sk.slice(a5, b5).replace(`### ${NEW} `, "### <literal> "), s5);
+const para = (t) => t.split("\n").find((l) => l.startsWith("**`set_aside_file_id` (from"));
+text("sentence in section 1", para(sk).slice(para(at(BASE, "protocol/skp/SKP-V0.md")).length + 1), sentence);
+check("section 1's paragraph is the old one, a space, the sentence", para(sk) === para(at(BASE, "protocol/skp/SKP-V0.md")) + " " + sentence.text, true);
+const cm = at(HEAD, "protocol/skp/src/v0/commands.rs").split("\n");
+const ci = cm.findIndex((l) => l.includes("/// Over a file with a top-level column"));
+text("sentence in commands.rs", cm.slice(ci, cm.findIndex((l, i) => i > ci && l.includes("pub set_aside_file_id"))).map((l) => l.trim().replace(/^\/\/\/ /, "")).join(" "), sentence);
+const rd = at(HEAD, "engine/README.md").replace(/\n +/g, " ");
+const ri = rd.indexOf("Such a source with a column of its own");
+text("S-6", rd.slice(ri, rd.indexOf(" A declared mapping", ri)), s6);
+const tail = nb.subarray(ob.length).toString("utf8");
+text("the note", tail.replace(/^\n/, "").replace(/\n$/, ""), note);
+check("the note's frame: one empty line before, one line end after", tail, "\n" + note.text + "\n");
+console.log(`RULED TEXTS EQUAL ${equalTexts} of 9 places (8 texts, the sentence in two places)`);
+console.log(`COMPARISONS THAT DIFFER ${fails}; CEILINGS OVER ${overs}`);
+process.exit(fails === 0 ? 0 : 1);

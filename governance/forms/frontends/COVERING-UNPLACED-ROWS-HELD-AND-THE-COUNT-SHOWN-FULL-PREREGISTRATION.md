@@ -393,3 +393,288 @@ No prior art recorded for "tile cache pin". Research it before planning an imple
 ## §10. Amendments
 
 None yet.
+
+### Amendment 1, 2026-12-23 (class 9, before any code of this piece)
+
+By ADV-2026-12-22-48, items 1 to 6. At its share the shell stops holding rows and lets the statement run to its end, so the count arrives and is shown. The human's rider on ADR-034 adds this work.
+
+- **Where the texts come from:** the fifteen blocks K1 to K15 of the architect's paper (`state/consults/2026-12-22-covering-piece-p-b-the-statement-at-its-share-and-the-count-shown-architect-paper.md`) and the eleven pairs N1 to N11 of the reviewer's narrow read (`state/consults/gates/2026-12-22-covering-piece-p-b-the-share-blocks-and-the-note-narrow-read-reviewer.md`). N5 is inside K12 and N3 is inside K14, so 24 changes stand below.
+- **How to read them:** each OLD stands once in the sections above as committed, and NEW stands in its place. With all of them made, the sections above and the line that opens this one are 45363 bytes, sha256 d6eafc14ac7b2c672bee95d4e8341f681917ab5c0638a43dac0b2c631741ec82. The worker gets that text as a file.
+- **Q4 also uses BA.** There the statement is asked again after each plan of the camera trace. The results file says in one sentence that these frame times are therefore not taken at rest and stand as a worst case. The run is unchanged.
+- **The note for ADR-028:** the fence of ADV-2026-12-22-45 is appended nowhere. The advisor gives a new one, from the paper and the narrow read.
+- **The new item in KNOWN-LIMITATIONS** names, as built, the cases that §5 and §9 name after this amendment, and the rows the guards leave out.
+- **Both build gates** open docs/09, ADR-019 and ADR-020 for their three posture lines.
+- **What does not change:** the ceilings of §7, the one shared hold, the order in which the pieces merge.
+
+**K1**, Terms
+
+OLD
+```
+**Terms:** as P-A's form. *Rest:* a plan has run and nothing is outstanding. *Answered:* a code 6 end arrived, or the stream was stopped at the share; in the second case no count is known.
+```
+NEW
+```
+**Terms:** as P-A's form. *Rest:* a plan has run and nothing is outstanding. *Answered:* a code 6 end arrived, so the count is known.
+```
+
+**N7**, §1, C1
+
+OLD
+```
+every unplaced row the statement returned within the share and the render budget is drawn
+```
+NEW
+```
+every unplaced row the statement returned before a cut at the share or at the render budget is drawn
+```
+
+**N8**, §1, C6
+
+OLD
+```
+the count, where it is known, and the limit fact stand in every reading at rest
+```
+NEW
+```
+the count, where it is above zero, and the limit fact, where a limit was reached, stand in every reading at rest
+```
+
+**K2**, §1
+
+OLD
+```
+| C7 | The held rows never pass their share; a cut there is said and stops the stream | I1, I2, S6 |
+```
+NEW
+```
+| C7 | The held rows never pass their share; a cut there is said, and the rest of the statement is read to its end for its count and not held | I1, I2, S6 |
+```
+
+**K3**, §2.4
+
+OLD
+```
+  | { kind: "running"; stream: string | null }              // null while the ticket is minted
+  | { kind: "answered"; unread: bigint | null; more: boolean } // null: stopped at the share, no count
+```
+NEW
+```
+  | { kind: "running"; stream: string | null; atShare: boolean } // stream null while the ticket is minted; atShare: the rest is read and not held
+  | { kind: "answered"; unread: bigint; more: boolean }     // more: the share or the row limit was reached
+```
+
+**K4**, §2.5
+
+OLD
+```
+- **The sink.** A batch of another stream, generation or attempt is dropped. A batch goes to `pushTileBatch` under the key with the filter it was asked with. It writes neither `latestUnionedExtent`, `firstLookRunningExtent` nor `tileGenerationUntrimmed`. `overBudget` is tested first: it cancels the stream and gives `cut-by-budget`, also where `overTileLimit` stands beside it. `overTileLimit` alone cancels the stream and gives `answered` with no count and `more`. The manager's budget flag is not touched.
+```
+NEW
+```
+- **The sink.** A batch of another stream, generation or attempt is dropped. A batch goes to `pushTileBatch` under the key with the filter it was asked with. It writes neither `latestUnionedExtent`, `firstLookRunningExtent` nor `tileGenerationUntrimmed`. `overBudget` is tested first: it cancels the stream and gives `cut-by-budget`, also where `overTileLimit` stands beside it. `overTileLimit` alone sets `atShare` and leaves the state `running`: the stream is not cancelled, and each later batch of it is dropped before `pushTileBatch`, neither decoded nor held, while credit is given as for any batch. The manager's budget flag is not touched.
+```
+
+**K5**, §2.5
+
+OLD
+```
+- **Its terminal.** The session-ended test comes first, as in the look's sink. `CompletedCounted` gives `answered`. With `more` the key is marked partial; without it the key is marked complete. Any other kind that the session did not cause gives `failed`. A terminal of an earlier attempt changes no state.
+```
+NEW
+```
+- **Its terminal.** The session-ended test comes first, as in the look's sink. `CompletedCounted` gives `answered` with its count; `more` is true where `atShare` was set or the terminal says that the row limit was reached. With `more` the key is marked partial; without it the key is marked complete. Any other kind that the session did not cause gives `failed`, also past the share. A terminal of an earlier attempt changes no state.
+```
+
+**K6**, §2.5
+
+OLD
+```
+- **After each change of state,** by its terminal, by either cut or by a refusal, the session calls `syncScanLiveness` and `emitResidencyStatus`: this is the settling moment, and no tile will bring another.
+```
+NEW
+```
+- **After each change of state,** by its terminal, by the cut at the render budget or by a refusal, the session calls `syncScanLiveness` and `emitResidencyStatus`: this is the settling moment, and no tile will bring another. The cut at the share is not one: the state stays `running` until the terminal.
+```
+
+**N9**, §2.5, the log lines
+
+OLD
+```
+They state facts of the stream only.
+```
+NEW
+```
+They state facts of the stream only: at the share, that the stream goes on and that its later batches are not decoded.
+```
+
+**K7**, §2.6
+
+OLD
+```
+**2.6 `residency/residencyStatus.ts`.** The within-budget and over-budget kinds gain `unplaced?: { unread: bigint | null; more: boolean }`, absent when there is nothing to say. `nextResidencyStatus` carries it. `residencyStatusText` gives S1 in place of the complete sentence and adds S2a or S2b, and S3.
+```
+NEW
+```
+**2.6 `residency/residencyStatus.ts`.** The within-budget and over-budget kinds gain `unplaced?: { unread: bigint; more: boolean }`, absent when there is nothing to say. `nextResidencyStatus` carries it. `residencyStatusText` gives S1 in place of the complete sentence and adds S2a or S2b, and S3.
+```
+
+**N11**, §2.10
+
+OLD
+```
+ruled as a fence before the merge request from the architect's report with the joined list.
+```
+NEW
+```
+ruled again as a fence before the merge request, from the architect's paper on the share and the narrow read of it (ADV-2026-12-22-48 item 4).
+```
+
+**N2**, §3, the fixtures
+
+OLD
+```
+| BA, S and P of the trial | made again by the filed probe, accepted only when their sha256 equal the trial report's | §6 |
+```
+NEW
+```
+| BA, S and P of the trial | made again by the filed probe, accepted only when their sha256 equal the trial report's | §6 |
+| `unplaced-share.parquet` | made by a third ignored generator beside the two of the end-to-end files: 100,000 polygons with the writer and the settings of S, but `avg_vertices` 40, and the smallest x of every box NaN, as in BA. By the writer's arithmetic the first look's rows hold 419,885 vertices, and the share is passed near row 34,000, before the render budget | count 0; no row limit; the limit fact, from the share |
+```
+
+**K8**, §4
+
+OLD
+```
+| S6 | `the unplaced rows are cut at their share, stopped and said to be more than are held` | red |
+```
+NEW
+```
+| S6 | `the unplaced rows are cut at their share, read to their end, counted and said to be more than are held` | red |
+```
+
+**K9**, §4
+
+OLD
+```
+- S5 and S6 assert the new reading with the limit fact, and not the sentence on areas not loaded.
+```
+NEW
+```
+- S5 and S6 assert the new reading with the limit fact, and not the sentence on areas not loaded.
+- S6: after the cut comes one more batch, with a row small enough for the room left under the share; it is not drawn. No cancel is sent, and no sentence at rest comes before the terminal. The terminal gives a count of 2 and no row limit; the count and the limit fact then both stand, and a later plan asks nothing. In a second part a Cancel comes between the cut and the terminal: the stream is cancelled, and the next plan asks again. In a third part the stream fails there: it reads as a failed load, and the next plan asks again.
+```
+
+**K10**, §4
+
+OLD
+```
+| M11 | the stream not cancelled at the share | S6 |
+```
+NEW
+```
+| M11 | the stream cancelled at the share | S6 |
+```
+
+**K11**, §4
+
+OLD
+```
+| M30 | after a plan that took the over-budget flag down, the clearing send tests the tracked tiles alone | S17, second part |
+```
+NEW
+```
+| M30 | after a plan that took the over-budget flag down, the clearing send tests the tracked tiles alone | S17, second part |
+| M31 | a batch after the cut at the share still handed to `pushTileBatch` | S6 |
+| M32 | `more` taken from the terminal's row limit alone | S6 |
+```
+
+**N1**, §5, prediction P3
+
+OLD
+```
+- P3. BA ends on the new reading with the limit fact: its rows pass the share.
+```
+NEW
+```
+- P3. BA ends on the over-budget reading: the first look's rows are held already, and the render budget then leaves less than the share. `unplaced-share.parquet` ends on the new reading with the limit fact: its rows pass the share.
+```
+
+**K12 with N5**, §5
+
+OLD
+```
+- where the statement ends without its counted end, no count is shown of the rows the decoder had refused up to then: at the share, where the user is told only that more such rows were found than are loaded; at a cut by the render budget; on a Cancel; and on a failure. ADR-034 Decision 4 (b) is not kept in its letter there. The exception is the human's to make, not the advisor's (ADV-2026-12-22-42 item 1);
+```
+NEW
+```
+- where the statement ends without its counted end, no count is shown of the rows the decoder had refused up to then: at a cut by the render budget; and on a Cancel or a failure, also past the share. After a Cancel of later work a count already known is not shown either, until the next reading at rest. ADR-034 Decision 4 (b) is not kept in its letter there. The exception is the human's to make, not the advisor's (ADV-2026-12-22-42 item 1);
+- past P-A's row limit no further row is read, so a row there that the decoder would refuse is neither refused nor counted; the count is of the rows read, and the limit fact stands beside it;
+- past the share the statement is read to its end for its count alone: the rows are sent and thrown away, the view comes to rest later, and the connection is held as long. P-A's row limit bounds those rows and not their bytes. What this costs a tile is not measured;
+- a failure past the share, as at a NULL id there, reads as a failed load, and the statement is read again after each plan;
+```
+
+**N10**, §5, the gap on the four connections
+
+OLD
+```
+the Table or an export may then be refused by name, and so may the first look of an Apply pressed at that moment.
+```
+NEW
+```
+the Table or an export may then be refused by name; a tile of a further camera change may be refused while the streams that change cancelled still hold theirs (it is asked for at most once more, and then the view ends on the sentence for areas not loaded); and so may the first look of an Apply pressed at that moment.
+```
+
+**N6**, §5, the gap on a loss at a limit
+
+OLD
+```
+- a loss after the limit was reached is not asked for again; the limit fact already stands;
+```
+NEW
+```
+- once the statement has ended with a limit reached, a row lost from the map is not asked for again, whenever it was lost; the limit fact stands;
+```
+
+**K13**, §6
+
+OLD
+```
+**Before the build gates:** the shell's tests, type check and build; the 30 mutations; `verify-cites` and `verify-test-claims`; the new suite; and these suites again, because each reads the status line, counts queries or waits for a quiet trace: `open-fills-fit-view`, `layout`, `regression`, `jobs`, `selection`, `table`, `console`, `colour-refill`, `source-changed`, `wide-decimal`, `broken-row`, and `residency-harness --wire-identity --arm candidate`. In `console.mjs` the helper `isResidentialUntiled` takes any query with no area as the Apply's own. It must also ask for `unplaced_rows` false.
+```
+NEW
+```
+**Before the build gates:** the shell's tests, type check and build; the 32 mutations; `verify-cites` and `verify-test-claims`; the new suite; and these suites again, because each reads the status line, counts queries or waits for a quiet trace: `open-fills-fit-view`, `layout`, `regression`, `jobs`, `selection`, `table`, `console`, `colour-refill`, `source-changed`, `wide-decimal`, `broken-row`, and `residency-harness --wire-identity --arm candidate`. In `console.mjs` the helper `isResidentialUntiled` takes any query with no area as the Apply's own. It must also ask for `unplaced_rows` false.
+```
+
+**K14 with N3**, §6
+
+OLD
+```
+| Q2 stable view | S, P | open, to the first sentence at rest; head against base | head's p95 is above base's by more than 150 ms on S or 600 ms on P |
+```
+NEW
+```
+| Q2 stable view | S, P; `unplaced-share.parquet` | open, to the first sentence at rest; S and P head against base; the third file at the head alone, where the statement is read past the share to its end. A trial of it counts only where the limit fact stands at that rest and no over-budget sentence was sent | head's p95 is above base's by more than 150 ms on S or 600 ms on P; the third file has no stop and is reported |
+```
+
+**N4**, §9, the waiting line on the human's answer
+
+OLD
+```
+put to them in the one draft named below. Nothing is appended to ADR-034
+```
+NEW
+```
+put to them in the one draft named below: the three endings in which the count is lost and not shown (a cut by the render budget, a Cancel, a failure), each with the sentence the user then sees; a count already known that is not shown after a later Cancel until the next reading at rest; and the rows past P-A's row limit, which are never read and so neither refused nor counted (ADV-2026-12-22-48 item 5). Nothing is appended to ADR-034
+```
+
+**K15**, §9
+
+OLD
+```
+- **The new item says:** the row limit and the vertex share; that where every box is broken the same first rows show whatever the view; that where the statement ends without its counted end (§5's gaps) no count is shown of the rows already refused; the geometries left out without a count; and that the over-budget and the failure sentences can stand for rows outside the view.
+```
+NEW
+```
+- **The new item says:** the row limit and the vertex share; that where every box is broken the same first rows show whatever the view; that where the statement ends without its counted end (§5's gaps) no count is shown of the rows already refused; that after a Cancel a count already known is not shown until the next reading at rest; the geometries left out without a count; and that the over-budget and the failure sentences can stand for rows outside the view.
+```
