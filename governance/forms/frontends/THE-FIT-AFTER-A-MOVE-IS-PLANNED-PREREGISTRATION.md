@@ -147,3 +147,18 @@ An overrun is class 8. Past 600, stop. No new constant.
 **§9 Operator's sight.** Optional, one row: apply a filter, drag at once, let the map fit itself, and see that the view fills without another move.
 
 **§10 Amendments.** *Opens empty.*
+
+### Amendment 1, 2026-12-23 (the closing amendment, before the merge request; no claim, test, mutation or ceiling changes)
+
+- **The head** is 6aa0b8edf98b5caf086fb57c81990e2f3d1b1613, on pull request 472. After both build gates it takes one commit of comment lines, in the words of ADV-2026-12-23-22 (`state/directives/2026-12-23-advisor-ruling-adv-2026-12-23-22-the-fit-after-a-move-two-texts-after-its-build-gates.md`); no gate reads again (its item 6). The worker's report on it: `state/consults/gates/2026-12-23-the-fit-after-a-move-is-planned-the-words-of-both-gates-worker-report.md`.
+- **The gates,** both at 1ebb48a2ac20dbeb04558a3175f4d9d55f356ab2, both pass with notes:
+  - the architect: `state/consults/gates/2026-12-23-the-fit-after-a-move-is-planned-build-gate-architect.md`;
+  - the reviewer: `state/consults/gates/2026-12-23-the-fit-after-a-move-is-planned-build-gate-reviewer.md`.
+- **R6, what the worker's report left out.** Of the twenty attempts in the app, the moved view was planned when the fit came in fourteen (g01, g05, g08, g09, g11 to g16, z1 to z4) and still waiting in six (g02, g03, g04, g06, g07, g10). Both gates read this from the worker's log; the reviewer's table in its check 7 gives each attempt's requests.
+- **P8 can fail:** the reviewer turned it red at its own claim with M8.
+- **The reviewer's search with three acts of the user stopped at its own cap** and is not complete: it reached 4,063,189 states, without a false complete sentence. The search with two acts closed.
+- **The reviewer's bounds script ended red on a comparison of its own that was too wide:** it took in five files of `engine/` and `kernel/` that came from main with pull request 471. Every bound of this form holds.
+- **Beyond the named tests,** M7 also turns P1 to P6 and P8 red, since every batch then starts a new wait. Recorded as section 4 has it.
+- **Lines,** by section 7's own command at the head: 530 of 579, six files; `candidateArmSession.ts` 21 of 26. No overrun.
+- **What stays open** has its own nodes: a Cancel pressed inside the wait (ADV-2026-12-23-16 item 4), and a window enlarged, or a map without a size, after an automatic fit (items 7 of that ruling and 8 of ADV-2026-12-23-13).
+- **CI at the head:** every job is green. Runs 51356064683 and 51356052586 (Product CI — shell, for the pull request and the branch), 51356064304 (Governance CI — plan, queue, site), 51356064593 (DCO sign-off), 51356064346 (Exposure scan), 51356064956 and 51356052552 (Ported notices).
