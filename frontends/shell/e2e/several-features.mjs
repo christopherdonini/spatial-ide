@@ -460,7 +460,7 @@ async function stepClose(page, ch, size, step) {
   return "no list after Escape, a press elsewhere, a wheel notch beside the list, a pan, an applied filter and another open";
 }
 
-// RECORDED MUTATION for "E-SF-MOVE": `standingAfterMove` (pickResolution.ts) returns the standing answer without the marker. OBSERVED AT <not yet observed>
+// RECORDED MUTATION for "E-SF-MOVE": `standingAfterMove` (pickResolution.ts) returns the standing answer without the marker (`return standing;` for a kept answer). OBSERVED at commit c30dc1831c5cdc8d189f9dfe415a780ec75e1e76: the step failed at both sizes as "E-SF-MOVE 1280x801: before the first bare state the page showed something other than id 3 with the marker, or no marked state at all (states [{"t":12124.8,"state":null}])" (1600x900 the same), and the edit was reverted.
 /** The page records the readout itself, each state it shows, with the time of each pointer move, so that what stands between two moves is read from the page and not inferred from a poll. */
 const installReadoutRecorder = (page) =>
   page.evaluate(() => {
@@ -530,7 +530,7 @@ async function stepMove(page, ch, size, step) {
   return `${MOVES} moves of 3 px, each nearer than the settle to the one before: id 3 with the marker between them, no other state; a bare id 3 once they stopped; nothing once the pointer was 20 px beyond the feature`;
 }
 
-// RECORDED MUTATION for "E-SF-DRAWN": the layer filter lets every layer through (the development hook's "every-layer" left on). OBSERVED AT <not yet observed>
+// RECORDED MUTATION for "E-SF-DRAWN": the layer filter lets every layer through (the development hook's "every-layer" left on). OBSERVED at commit c30dc1831c5cdc8d189f9dfe415a780ec75e1e76, two forms, each apart: (1) `return true;` at the head of the layer filter: the step failed as "E-SF-DRAWN 1280x801 pile of 2: a look with the filter drew every layer it asked about" with every look at asked 0 and drawn 0, because the counters were skipped too; (2) `draws = place === null || layerMayDrawAt(layer.id, place) || true;`, the counters kept: the same failure with looks of "asked":212,"drawn":212 and "asked":424,"drawn":424 (212 batches), and each edit was reverted.
 async function stepDrawn(page, ch, size, step) {
   await setSize(page, size);
   const file = COST_FILES[0];
