@@ -597,3 +597,19 @@ attaches no number and no duration to anything.
 **Consequences.** Such a view, at rest, reads as filled with some areas not loaded, and no longer as complete, nor as over budget for that reason alone. The "not loaded" sentence, for every cause, is cleared when a plan leaves tiles to fetch, as the complete sentence is, so it does not outlive its premise (Amendment 2(c)); nothing takes its place until the fill comes to rest or another status is sent. ADR-006 class 1; no wire change; no performance claim. Any later comparison of arms across this change declares it, by Amendment 3's consequence 5.
 
 **Reopen.** The complete sentence over a view in which a covering tile has lost a row that is not in the resident set, the "not loaded" sentence over a view whose only shortfall was a lost row that is back in it, or the over-budget sentence raised by a lost row alone, reopens this as a defect.
+
+## Appended note, 2026-12-22 (the advisor's ruling under the delegation of 2026-11-13): a tile whose stream failed stays incomplete until one ends clean, and stopping its new stream is not counted as the render budget
+
+*Appended under the advisor's ruling, by the delegation of 2026-11-13. ADR-028 is accepted and immutable; this is an appended note, and nothing above it is edited.*
+
+**Trigger.** Amendment 2's reopen condition (2) is met. The probe of 2026-12-22 (`state/consults/2026-12-22-two-leads-beside-row-34-a-false-complete-sentence-probe-tester-report.md`, case A2) showed the complete sentence over a view in which a tile's stream had delivered rows and then failed: the next plan did not ask for the tile again. The piece `a-failed-tile-stream-that-delivered-rows-reads-complete-at-the-next-plan` is the answer.
+
+**Completeness.** A tile whose stream failed is incomplete, and is asked for again as any incomplete tile is, until a later stream of it ends clean or a reissue lets every tile go. The session keeps this beside the resident set. It is not a partial mark, and a failure by itself does not reach the over-budget latch.
+
+**The latch.** The note on a row lost with its owner says that the latch counts tiles trimmed at the budget or stopped before their end. From this note on, a tile the user stopped while a failure of it stood is not counted for that stop. A partial mark it already carried stays, and is counted.
+
+**The failed-load sentence.** Within the render budget, the sentence for a part of the view that failed to load is cleared when a plan leaves tiles to fetch, as the complete and "not loaded" sentences are, so it does not outlive its premise (Amendment 2(c)). Nothing takes its place until the fill comes to rest or another status is sent.
+
+**Consequences.** ADR-006 class 1; no wire change; no performance claim. A tile that always fails is asked for at each camera change over it, unless the over-budget flag or the queue's limit holds it back. Any later comparison of arms across this change declares it, by Amendment 3's consequence 5.
+
+**Reopen.** The complete sentence over a view with a covering tile whose stream failed and has not since ended clean, or the over-budget sentence raised by a failure or by stopping such a tile alone, reopens this as a defect.
