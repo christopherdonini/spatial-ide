@@ -1,0 +1,245 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.70s
+     Running tests\two_keys_probe.rs (D:/wt-targets/i90-build-1220\release\deps\two_keys_probe-a48c8452262d0fe4.exe)
+
+running 1 test
+test two_keys_probe ... TWO|D0|BEGIN
+TWO|D0|FIELDS|the eight fields GeoMeta keeps (engine/src/geoparquet.rs, GeoMeta::parse): version <- root `version`; primary_column <- root `primary_column`; encoding <- `columns.<primary>.encoding`; geometry_types <- `columns.<primary>.geometry_types` (absent / empty list / names); declared_crs <- `columns.<primary>.crs` when an object (identifier, definition text, axis order); covering <- `columns.<primary>.covering.bbox`; crs_key <- state of `columns.<primary>.crs` (Declared / ExplicitNull / Absent); bbox <- `columns.<primary>.bbox` as 4 (or 6) numbers
+TWO|D0|WRITER|duckdb::Connection::open_in_memory (not configured_connection); autoinstall/autoload off; enable_geoparquet_conversion=true version()=v1.5.5
+TWO|D0|WRITER|geometry column made by CAST('POLYGON((...))' AS GEOMETRY) over text; GEOMETRY is a core type, no extension
+TWO|D0|WRITER|table t: [id BIGINT, geometry GEOMETRY, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D0|COPY|COPY t TO "D:/wt-data/twokeys-1222/files/d0.parquet" (FORMAT parquet...) options_len=14
+TWO|D0|COPY|Ok
+TWO|D0|OWN|`geo` keys read from the file just written: 1
+TWO|D0|FILE|D:/wt-data/twokeys-1222/files/d0.parquet bytes=1625 sha256=a58846c3949e767be520abe63762d39a1fde22f6c696058928a6251d63a25561
+TWO|D0|FOOTER|by the parquet crate, in its order: 1 keys
+TWO|D0|GEO|entry=0 key="geo" len=167 sha256=5e510e8d63057cb4c007349f8aaace4e823647a40f6e7fbc02eb6db9008df920 text={"version":"1.0.0","primary_column":"geometry","columns":{"geometry":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2600000.0,1200000.0,2600010.0,1200010.0]}}}
+TWO|D0|FOOTER-ENGINE|by parquet_kv_metadata over an engine connection: entry=0 key="geo" len=167 sha256=5e510e8d63057cb4c007349f8aaace4e823647a40f6e7fbc02eb6db9008df920
+TWO|D0|FOOTER-ORDER|same keys, values and order as the parquet crate: true
+TWO|D0|GEO-KEYS|number of `geo` keys in the footer: 1
+TWO|D0|PARQUET-SCHEMA|row=0 name="duckdb_schema" type="" converted_type="" logical_type=""
+TWO|D0|PARQUET-SCHEMA|row=1 name="id" type="INT64" converted_type="INT_64" logical_type=""
+TWO|D0|PARQUET-SCHEMA|row=2 name="geometry" type="BYTE_ARRAY" converted_type="" logical_type=""
+TWO|D0|PARQUET-SCHEMA|row=3 name="bbox" type="" converted_type="" logical_type=""
+TWO|D0|PARQUET-SCHEMA|row=4 name="xmin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D0|PARQUET-SCHEMA|row=5 name="ymin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D0|PARQUET-SCHEMA|row=6 name="xmax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D0|PARQUET-SCHEMA|row=7 name="ymax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D0|PARQUET-SCHEMA|row=8 name="cell" type="BYTE_ARRAY" converted_type="UTF8" logical_type=""
+TWO|D0|DESCRIBE|over an engine connection: [id BIGINT, geometry BLOB, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D0|OPEN|Err Display=refused: the file declares no CRS, so GeoParquet's absent-key rule supplied OGC:CRS84 — and the file's own coordinates contradict it (at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1200000, 2600010, 1200010] under the format rule geoparquet:1.0.0#crs-absent-default: [2600000, 1200000, 2600010, 1200010] leaves ±180/±90). A coordinate outside ±180/±90 is not longitude/latitude on WGS84. Assert the CRS this file is actually in to open it
+TWO|D0|OPEN|Debug=FormatDefaultContradicted { detail: "at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1200000, 2600010, 1200010] under the format rule geoparquet:1.0.0#crs-absent-default: [2600000, 1200000, 2600010, 1200010] leaves ±180/±90" }
+TWO|D0|END
+TWO|D1|BEGIN
+TWO|D1|WRITER|duckdb::Connection::open_in_memory (not configured_connection); autoinstall/autoload off; enable_geoparquet_conversion=true version()=v1.5.5
+TWO|D1|WRITER|geometry column made by CAST('POLYGON((...))' AS GEOMETRY) over text; GEOMETRY is a core type, no extension
+TWO|D1|WRITER|table t: [id BIGINT, geometry GEOMETRY, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D1|COPY|COPY t TO "D:/wt-data/twokeys-1222/files/d1.parquet" (FORMAT parquet, KV_METADATA {geo: '{"columns":{"geometry":{"covering":{"bbox":{"xmax":["bbox","xmax"],"xmin":["bbox","xm...) options_len=2009
+TWO|D1|COPY|Ok
+TWO|D1|FILE|D:/wt-data/twokeys-1222/files/d1.parquet bytes=3606 sha256=457b47a4bfbe3de13c0599f35f794fb625fba6e70648eb52cb6f7b3ac328adde
+TWO|D1|FOOTER|by the parquet crate, in its order: 2 keys
+TWO|D1|GEO|entry=0 key="geo" len=1972 sha256=2d3e8eb6e092f25f498bb9e47a6d26b838df68960b9b2900f9173aa7b6bf314e text={"columns":{"geometry":{"covering":{"bbox":{"xmax":["bbox","xmax"],"xmin":["bbox","xmin"],"ymax":["bbox","ymax"],"ymin":["bbox","ymin"]}},"crs":{"$schema":"https://proj.org/schemas/v0.5/projjson.schema.json","base_crs":{"coordinate_system":{"axis":[{"abbreviation":"Lat","direction":"north","name":"Geodetic latitude","unit":"degree"},{"abbreviation":"Lon","direction":"east","name":"Geodetic longitude","unit":"degree"}],"subtype":"ellipsoidal"},"datum":{"ellipsoid":{"inverse_flattening":299.1528128,"name":"Bessel 1841","semi_major_axis":6377397.155},"name":"CH1903+","type":"GeodeticReferenceFrame"},"id":{"authority":"EPSG","code":4150},"name":"CH1903+"},"conversion":{"method":{"id":{"authority":"EPSG","code":9815},"name":"Hotine Oblique Mercator (variant B)"},"name":"Swiss Oblique Mercator 1995","parameters":[{"id":{"authority":"EPSG","code":8811},"name":"Latitude of projection centre","unit":"degree","value":46.9524055555556},{"id":{"authority":"EPSG","code":8812},"name":"Longitude of projection centre","unit":"degree","value":7.43958333333333},{"id":{"authority":"EPSG","code":8813},"name":"Azimuth of initial line","unit":"degree","value":90},{"id":{"authority":"EPSG","code":8814},"name":"Angle from Rectified to Skew Grid","unit":"degree","value":90},{"id":{"authority":"EPSG","code":8815},"name":"Scale factor on initial line","unit":"unity","value":1},{"id":{"authority":"EPSG","code":8816},"name":"Easting at projection centre","unit":"metre","value":2600000},{"id":{"authority":"EPSG","code":8817},"name":"Northing at projection centre","unit":"metre","value":1200000}]},"coordinate_system":{"axis":[{"abbreviation":"E","direction":"east","name":"Easting","unit":"metre"},{"abbreviation":"N","direction":"north","name":"Northing","unit":"metre"}],"subtype":"Cartesian"},"id":{"authority":"EPSG","code":2056},"name":"CH1903+ / LV95","type":"ProjectedCRS"},"encoding":"WKB","geometry_types":["Polygon"]}},"primary_column":"geometry","version":"1.1.0"}
+TWO|D1|GEO|entry=1 key="geo" len=167 sha256=5e510e8d63057cb4c007349f8aaace4e823647a40f6e7fbc02eb6db9008df920 text={"version":"1.0.0","primary_column":"geometry","columns":{"geometry":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2600000.0,1200000.0,2600010.0,1200010.0]}}}
+TWO|D1|FOOTER-ENGINE|by parquet_kv_metadata over an engine connection: entry=0 key="geo" len=1972 sha256=2d3e8eb6e092f25f498bb9e47a6d26b838df68960b9b2900f9173aa7b6bf314e ; entry=1 key="geo" len=167 sha256=5e510e8d63057cb4c007349f8aaace4e823647a40f6e7fbc02eb6db9008df920
+TWO|D1|FOOTER-ORDER|same keys, values and order as the parquet crate: true
+TWO|D1|GEO-KEYS|number of `geo` keys in the footer: 2
+TWO|D1|COMPARE|key0 (first) against key1 (second), as parsed JSON: 4 differing paths
+TWO|D1|COMPARE|path="columns.geometry.covering" key0={"bbox":{"xmax":["bbox","xmax"],"xmin":["bbox","xmin"],"ymax":["bbox","ymax"],"ymin":["bbox","ymin"]}} key1=missing | covering member other than bbox: not kept; column "geometry" is the primary of key0: true, of key1: true
+TWO|D1|COMPARE|path="columns.geometry.crs" key0=<len=1733 sha256=56cb44261ea2f11df573787d51642481763cf70996a3e2ed8b8def1a6188a6e2> key1=missing | declared_crs and crs_key (two of the eight); column "geometry" is the primary of key0: true, of key1: true
+TWO|D1|COMPARE|path="columns.geometry.bbox" key0=missing key1=[2600000.0,1200000.0,2600010.0,1200010.0] | bbox (one of the eight); column "geometry" is the primary of key0: true, of key1: true
+TWO|D1|COMPARE|path="version" key0="1.1.0" key1="1.0.0" | version (one of the eight)
+TWO|D1|PARSE|GeoMeta::parse key0: Ok ; key1: Ok
+TWO|D1|PARSED-FIELD|version: equal=false key0="1.1.0" key1="1.0.0"
+TWO|D1|PARSED-FIELD|primary_column: equal=true key0="geometry" key1="geometry"
+TWO|D1|PARSED-FIELD|encoding: equal=true key0="WKB" key1="WKB"
+TWO|D1|PARSED-FIELD|geometry_types: equal=true key0=Some(["Polygon"]) key1=Some(["Polygon"])
+TWO|D1|PARSED-FIELD|declared_crs: equal=false key0=Some(("EPSG:2056", Some("{\"$schema\":\"https://proj.org/schemas/v0.5/projjson.schema.json\",\"base_crs\":{\"coordinate_system\":{\"axis\":[{\"abbreviation\":\"Lat\",\"direction\":\"north\",\"name\":\"Geodetic latitude\",\"unit\":\"degree\"},{\"abbreviation\":\"Lon\",\"direction\":\"east\",\"name\":\"Geodetic longitude\",\"unit\":\"degree\"}],\"subtype\":\"ellipsoidal\"},\"datum\":{\"ellipsoid\":{\"inverse_flattening\":299.1528128,\"name\":\"Bessel 1841\",\"semi_major_axis\":6377397.155},\"name\":\"CH1903+\",\"type\":\"GeodeticReferenceFrame\"},\"id\":{\"authority\":\"EPSG\",\"code\":4150},\"name\":\"CH1903+\"},\"conversion\":{\"method\":{\"id\":{\"authority\":\"EPSG\",\"code\":9815},\"name\":\"Hotine Oblique Mercator (variant B)\"},\"name\":\"Swiss Oblique Mercator 1995\",\"parameters\":[{\"id\":{\"authority\":\"EPSG\",\"code\":8811},\"name\":\"Latitude of projection centre\",\"unit\":\"degree\",\"value\":46.9524055555556},{\"id\":{\"authority\":\"EPSG\",\"code\":8812},\"name\":\"Longitude of projection centre\",\"unit\":\"degree\",\"value\":7.43958333333333},{\"id\":{\"authority\":\"EPSG\",\"code\":8813},\"name\":\"Azimuth of initial line\",\"unit\":\"degree\",\"value\":90},{\"id\":{\"authority\":\"EPSG\",\"code\":8814},\"name\":\"Angle from Rectified to Skew Grid\",\"unit\":\"degree\",\"value\":90},{\"id\":{\"authority\":\"EPSG\",\"code\":8815},\"name\":\"Scale factor on initial line\",\"unit\":\"unity\",\"value\":1},{\"id\":{\"authority\":\"EPSG\",\"code\":8816},\"name\":\"Easting at projection centre\",\"unit\":\"metre\",\"value\":2600000},{\"id\":{\"authority\":\"EPSG\",\"code\":8817},\"name\":\"Northing at projection centre\",\"unit\":\"metre\",\"value\":1200000}]},\"coordinate_system\":{\"axis\":[{\"abbreviation\":\"E\",\"direction\":\"east\",\"name\":\"Easting\",\"unit\":\"metre\"},{\"abbreviation\":\"N\",\"direction\":\"north\",\"name\":\"Northing\",\"unit\":\"metre\"}],\"subtype\":\"Cartesian\"},\"id\":{\"authority\":\"EPSG\",\"code\":2056},\"name\":\"CH1903+ / LV95\",\"type\":\"ProjectedCRS\"}"), EastingNorthing)) key1=None
+TWO|D1|PARSED-FIELD|covering: equal=false key0=Some(CoveringBbox { xmin: FieldPath(["bbox", "xmin"]), ymin: FieldPath(["bbox", "ymin"]), xmax: FieldPath(["bbox", "xmax"]), ymax: FieldPath(["bbox", "ymax"]) }) key1=None
+TWO|D1|PARSED-FIELD|crs_key: equal=false key0=Declared key1=Absent
+TWO|D1|PARSED-FIELD|bbox: equal=false key0=None key1=Some([2600000.0, 1200000.0, 2600010.0, 1200010.0])
+TWO|D1|PARQUET-SCHEMA|row=0 name="duckdb_schema" type="" converted_type="" logical_type=""
+TWO|D1|PARQUET-SCHEMA|row=1 name="id" type="INT64" converted_type="INT_64" logical_type=""
+TWO|D1|PARQUET-SCHEMA|row=2 name="geometry" type="BYTE_ARRAY" converted_type="" logical_type=""
+TWO|D1|PARQUET-SCHEMA|row=3 name="bbox" type="" converted_type="" logical_type=""
+TWO|D1|PARQUET-SCHEMA|row=4 name="xmin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D1|PARQUET-SCHEMA|row=5 name="ymin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D1|PARQUET-SCHEMA|row=6 name="xmax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D1|PARQUET-SCHEMA|row=7 name="ymax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D1|PARQUET-SCHEMA|row=8 name="cell" type="BYTE_ARRAY" converted_type="UTF8" logical_type=""
+TWO|D1|DESCRIBE|over an engine connection: [id BIGINT, geometry BLOB, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D1|OPEN|Ok
+TWO|D1|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File declared_geometry_types=Some(["Polygon"]) covering=Some(CoveringBbox { xmin: FieldPath(["bbox", "xmin"]), ymin: FieldPath(["bbox", "ymin"]), xmax: FieldPath(["bbox", "xmax"]), ymax: FieldPath(["bbox", "ymax"]) }) version="1.1.0" admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+TWO|D1|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+TWO|D1|OPEN-SCHEMA|pos=0 name="id"[bytes=2 6964] type=Int64 metadata={}
+TWO|D1|OPEN-SCHEMA|pos=1 name="geometry"[bytes=8 67656f6d65747279] type=Binary metadata={}
+TWO|D1|OPEN-SCHEMA|pos=2 name="bbox"[bytes=4 62626f78] type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+TWO|D1|OPEN-SCHEMA|pos=3 name="cell"[bytes=4 63656c6c] type=Utf8 metadata={}
+TWO|D1|TOOK|key0: primary_column="geometry" covering=true version="1.1.0" -> matches the opened facts on these three: true
+TWO|D1|TOOK|key1: primary_column="geometry" covering=false version="1.0.0" -> matches the opened facts on these three: false
+TWO|D1|TOOK|keys matching the opened facts: [0] (of 2 keys)
+TWO|D1|STREAM|Q0 all rows=10 batches=1 ids=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] | END clean
+TWO|D1|END
+TWO|D2|BEGIN
+TWO|D2|WRITER|duckdb::Connection::open_in_memory (not configured_connection); autoinstall/autoload off; enable_geoparquet_conversion=true version()=v1.5.5
+TWO|D2|WRITER|geometry column made by CAST('POLYGON((...))' AS GEOMETRY) over text; GEOMETRY is a core type, no extension
+TWO|D2|WRITER|table t: [id BIGINT, geometry GEOMETRY, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D2|COPY|COPY t TO "D:/wt-data/twokeys-1222/files/d2.parquet" (FORMAT parquet, KV_METADATA {geo: '{"version":"1.0.0","primary_column":"geometry","columns":{"geometry":{"encoding":"WKB...) options_len=204
+TWO|D2|COPY|Ok
+TWO|D2|FILE|D:/wt-data/twokeys-1222/files/d2.parquet bytes=1801 sha256=7c48585bf86c48beefe82397698b1ed3796423fc06037711faab6f76a2793035
+TWO|D2|FOOTER|by the parquet crate, in its order: 2 keys
+TWO|D2|GEO|entry=0 key="geo" len=167 sha256=5e510e8d63057cb4c007349f8aaace4e823647a40f6e7fbc02eb6db9008df920 text={"version":"1.0.0","primary_column":"geometry","columns":{"geometry":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2600000.0,1200000.0,2600010.0,1200010.0]}}}
+TWO|D2|GEO|entry=1 key="geo" len=167 sha256=5e510e8d63057cb4c007349f8aaace4e823647a40f6e7fbc02eb6db9008df920 text={"version":"1.0.0","primary_column":"geometry","columns":{"geometry":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2600000.0,1200000.0,2600010.0,1200010.0]}}}
+TWO|D2|FOOTER-ENGINE|by parquet_kv_metadata over an engine connection: entry=0 key="geo" len=167 sha256=5e510e8d63057cb4c007349f8aaace4e823647a40f6e7fbc02eb6db9008df920 ; entry=1 key="geo" len=167 sha256=5e510e8d63057cb4c007349f8aaace4e823647a40f6e7fbc02eb6db9008df920
+TWO|D2|FOOTER-ORDER|same keys, values and order as the parquet crate: true
+TWO|D2|GEO-KEYS|number of `geo` keys in the footer: 2
+TWO|D2|COMPARE|key0 (first) against key1 (second), as parsed JSON: 0 differing paths
+TWO|D2|PARSE|GeoMeta::parse key0: Ok ; key1: Ok
+TWO|D2|PARSED-FIELD|version: equal=true key0="1.0.0" key1="1.0.0"
+TWO|D2|PARSED-FIELD|primary_column: equal=true key0="geometry" key1="geometry"
+TWO|D2|PARSED-FIELD|encoding: equal=true key0="WKB" key1="WKB"
+TWO|D2|PARSED-FIELD|geometry_types: equal=true key0=Some(["Polygon"]) key1=Some(["Polygon"])
+TWO|D2|PARSED-FIELD|declared_crs: equal=true key0=None key1=None
+TWO|D2|PARSED-FIELD|covering: equal=true key0=None key1=None
+TWO|D2|PARSED-FIELD|crs_key: equal=true key0=Absent key1=Absent
+TWO|D2|PARSED-FIELD|bbox: equal=true key0=Some([2600000.0, 1200000.0, 2600010.0, 1200010.0]) key1=Some([2600000.0, 1200000.0, 2600010.0, 1200010.0])
+TWO|D2|PARQUET-SCHEMA|row=0 name="duckdb_schema" type="" converted_type="" logical_type=""
+TWO|D2|PARQUET-SCHEMA|row=1 name="id" type="INT64" converted_type="INT_64" logical_type=""
+TWO|D2|PARQUET-SCHEMA|row=2 name="geometry" type="BYTE_ARRAY" converted_type="" logical_type=""
+TWO|D2|PARQUET-SCHEMA|row=3 name="bbox" type="" converted_type="" logical_type=""
+TWO|D2|PARQUET-SCHEMA|row=4 name="xmin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D2|PARQUET-SCHEMA|row=5 name="ymin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D2|PARQUET-SCHEMA|row=6 name="xmax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D2|PARQUET-SCHEMA|row=7 name="ymax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D2|PARQUET-SCHEMA|row=8 name="cell" type="BYTE_ARRAY" converted_type="UTF8" logical_type=""
+TWO|D2|DESCRIBE|over an engine connection: [id BIGINT, geometry BLOB, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D2|OPEN|Err Display=refused: the file declares no CRS, so GeoParquet's absent-key rule supplied OGC:CRS84 — and the file's own coordinates contradict it (at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1200000, 2600010, 1200010] under the format rule geoparquet:1.0.0#crs-absent-default: [2600000, 1200000, 2600010, 1200010] leaves ±180/±90). A coordinate outside ±180/±90 is not longitude/latitude on WGS84. Assert the CRS this file is actually in to open it
+TWO|D2|OPEN|Debug=FormatDefaultContradicted { detail: "at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1200000, 2600010, 1200010] under the format rule geoparquet:1.0.0#crs-absent-default: [2600000, 1200000, 2600010, 1200010] leaves ±180/±90" }
+TWO|D2|END
+TWO|D3|BEGIN
+TWO|D3|WRITER|duckdb::Connection::open_in_memory (not configured_connection); autoinstall/autoload off; enable_geoparquet_conversion=true version()=v1.5.5
+TWO|D3|WRITER|geometry column made by CAST('POLYGON((...))' AS GEOMETRY) over text; GEOMETRY is a core type, no extension
+TWO|D3|WRITER|table t: [id BIGINT, geometry GEOMETRY, geom_far GEOMETRY, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D3|COPY|COPY t TO "D:/wt-data/twokeys-1222/files/d3-pre.parquet" (FORMAT parquet...) options_len=14
+TWO|D3|COPY|Ok
+TWO|D3|OWN|`geo` keys read from the file just written: 1
+TWO|D3|PRE-FILE|D:/wt-data/twokeys-1222/files/d3-pre.parquet bytes=2082 sha256=a025632bc073b12eab29c4a77c1517ab372933f179c8ce3e9340dbb0e3794ae9
+TWO|D3|PRE-FOOTER|by the parquet crate, in its order: 1 keys
+TWO|D3|PRE-GEO|entry=0 key="geo" len=275 sha256=b079e20b2980237c6af41bab10cf9b72dd7c89fa5ac44e77eae3d0dc438ebc59 text={"version":"1.0.0","primary_column":"geometry","columns":{"geometry":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2600000.0,1200000.0,2600010.0,1200010.0]},"geom_far":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2700000.0,1200000.0,2700010.0,1200010.0]}}}
+TWO|D3|PRE-FOOTER-ENGINE|by parquet_kv_metadata over an engine connection: entry=0 key="geo" len=275 sha256=b079e20b2980237c6af41bab10cf9b72dd7c89fa5ac44e77eae3d0dc438ebc59
+TWO|D3|PRE-FOOTER-ORDER|same keys, values and order as the parquet crate: true
+TWO|D3|PRE-GEO-KEYS|number of `geo` keys in the footer: 1
+TWO|D3|EDIT|occurrences of "\"primary_column\":\"geometry\"" in the text: 1
+TWO|D3|EDIT|the edited text differs from the original in 1 paths: [("primary_column", "\"geometry\"", "\"geom_far\"")]
+TWO|D3|WRITER|duckdb::Connection::open_in_memory (not configured_connection); autoinstall/autoload off; enable_geoparquet_conversion=true version()=v1.5.5
+TWO|D3|WRITER|geometry column made by CAST('POLYGON((...))' AS GEOMETRY) over text; GEOMETRY is a core type, no extension
+TWO|D3|WRITER|table t: [id BIGINT, geometry GEOMETRY, geom_far GEOMETRY, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D3|COPY|COPY t TO "D:/wt-data/twokeys-1222/files/d3.parquet" (FORMAT parquet, KV_METADATA {geo: '{"version":"1.0.0","primary_column":"geom_far","columns":{"geometry":{"encoding":"WKB...) options_len=312
+TWO|D3|COPY|Ok
+TWO|D3|FILE|D:/wt-data/twokeys-1222/files/d3.parquet bytes=2366 sha256=6eca40eeb6501b27da1ff6e36c996469fff7d8672d8a408e5456601680b38cb7
+TWO|D3|FOOTER|by the parquet crate, in its order: 2 keys
+TWO|D3|GEO|entry=0 key="geo" len=275 sha256=488452b74ec61931015c2df58f565687cf4ff89f95121bbb4ea0eeef70a415a4 text={"version":"1.0.0","primary_column":"geom_far","columns":{"geometry":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2600000.0,1200000.0,2600010.0,1200010.0]},"geom_far":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2700000.0,1200000.0,2700010.0,1200010.0]}}}
+TWO|D3|GEO|entry=1 key="geo" len=275 sha256=b079e20b2980237c6af41bab10cf9b72dd7c89fa5ac44e77eae3d0dc438ebc59 text={"version":"1.0.0","primary_column":"geometry","columns":{"geometry":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2600000.0,1200000.0,2600010.0,1200010.0]},"geom_far":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2700000.0,1200000.0,2700010.0,1200010.0]}}}
+TWO|D3|FOOTER-ENGINE|by parquet_kv_metadata over an engine connection: entry=0 key="geo" len=275 sha256=488452b74ec61931015c2df58f565687cf4ff89f95121bbb4ea0eeef70a415a4 ; entry=1 key="geo" len=275 sha256=b079e20b2980237c6af41bab10cf9b72dd7c89fa5ac44e77eae3d0dc438ebc59
+TWO|D3|FOOTER-ORDER|same keys, values and order as the parquet crate: true
+TWO|D3|GEO-KEYS|number of `geo` keys in the footer: 2
+TWO|D3|COMPARE|key0 (first) against key1 (second), as parsed JSON: 1 differing paths
+TWO|D3|COMPARE|path="primary_column" key0="geom_far" key1="geometry" | primary_column (one of the eight)
+TWO|D3|PARSE|GeoMeta::parse key0: Ok ; key1: Ok
+TWO|D3|PARSED-FIELD|version: equal=true key0="1.0.0" key1="1.0.0"
+TWO|D3|PARSED-FIELD|primary_column: equal=false key0="geom_far" key1="geometry"
+TWO|D3|PARSED-FIELD|encoding: equal=true key0="WKB" key1="WKB"
+TWO|D3|PARSED-FIELD|geometry_types: equal=true key0=Some(["Polygon"]) key1=Some(["Polygon"])
+TWO|D3|PARSED-FIELD|declared_crs: equal=true key0=None key1=None
+TWO|D3|PARSED-FIELD|covering: equal=true key0=None key1=None
+TWO|D3|PARSED-FIELD|crs_key: equal=true key0=Absent key1=Absent
+TWO|D3|PARSED-FIELD|bbox: equal=false key0=Some([2700000.0, 1200000.0, 2700010.0, 1200010.0]) key1=Some([2600000.0, 1200000.0, 2600010.0, 1200010.0])
+TWO|D3|PARQUET-SCHEMA|row=0 name="duckdb_schema" type="" converted_type="" logical_type=""
+TWO|D3|PARQUET-SCHEMA|row=1 name="id" type="INT64" converted_type="INT_64" logical_type=""
+TWO|D3|PARQUET-SCHEMA|row=2 name="geometry" type="BYTE_ARRAY" converted_type="" logical_type=""
+TWO|D3|PARQUET-SCHEMA|row=3 name="geom_far" type="BYTE_ARRAY" converted_type="" logical_type=""
+TWO|D3|PARQUET-SCHEMA|row=4 name="bbox" type="" converted_type="" logical_type=""
+TWO|D3|PARQUET-SCHEMA|row=5 name="xmin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D3|PARQUET-SCHEMA|row=6 name="ymin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D3|PARQUET-SCHEMA|row=7 name="xmax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D3|PARQUET-SCHEMA|row=8 name="ymax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D3|PARQUET-SCHEMA|row=9 name="cell" type="BYTE_ARRAY" converted_type="UTF8" logical_type=""
+TWO|D3|DESCRIBE|over an engine connection: [id BIGINT, geometry BLOB, geom_far BLOB, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D3|OPEN|Err Display=refused: the file declares no CRS, so GeoParquet's absent-key rule supplied OGC:CRS84 — and the file's own coordinates contradict it (at level `metadata`, read from the `geo` metadata's own `bbox` member [2700000, 1200000, 2700010, 1200010] under the format rule geoparquet:1.0.0#crs-absent-default: [2700000, 1200000, 2700010, 1200010] leaves ±180/±90). A coordinate outside ±180/±90 is not longitude/latitude on WGS84. Assert the CRS this file is actually in to open it
+TWO|D3|OPEN|Debug=FormatDefaultContradicted { detail: "at level `metadata`, read from the `geo` metadata's own `bbox` member [2700000, 1200000, 2700010, 1200010] under the format rule geoparquet:1.0.0#crs-absent-default: [2700000, 1200000, 2700010, 1200010] leaves ±180/±90" }
+TWO|D3|END
+TWO|D4|BEGIN
+TWO|D4|EDIT|occurrences of "\"version\":\"1.0.0\"" in the text: 1
+TWO|D4|EDIT|the edited text differs from the original in 1 paths: [("version", "\"1.0.0\"", "\"1.1.0\"")]
+TWO|D4|WRITER|duckdb::Connection::open_in_memory (not configured_connection); autoinstall/autoload off; enable_geoparquet_conversion=true version()=v1.5.5
+TWO|D4|WRITER|geometry column made by CAST('POLYGON((...))' AS GEOMETRY) over text; GEOMETRY is a core type, no extension
+TWO|D4|WRITER|table t: [id BIGINT, geometry GEOMETRY, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D4|COPY|COPY t TO "D:/wt-data/twokeys-1222/files/d4.parquet" (FORMAT parquet, KV_METADATA {geo: '{"version":"1.1.0","primary_column":"geometry","columns":{"geometry":{"encoding":"WKB...) options_len=204
+TWO|D4|COPY|Ok
+TWO|D4|FILE|D:/wt-data/twokeys-1222/files/d4.parquet bytes=1801 sha256=507952f002b8d53e4bfd3cea4d809b6dd456e3ad32d0a637b52c800994ceec74
+TWO|D4|FOOTER|by the parquet crate, in its order: 2 keys
+TWO|D4|GEO|entry=0 key="geo" len=167 sha256=f689cdf0c33e6833262c561b015ced8aef9705326ea399c9d744a6b2457897d9 text={"version":"1.1.0","primary_column":"geometry","columns":{"geometry":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2600000.0,1200000.0,2600010.0,1200010.0]}}}
+TWO|D4|GEO|entry=1 key="geo" len=167 sha256=5e510e8d63057cb4c007349f8aaace4e823647a40f6e7fbc02eb6db9008df920 text={"version":"1.0.0","primary_column":"geometry","columns":{"geometry":{"encoding":"WKB","geometry_types":["Polygon"],"bbox":[2600000.0,1200000.0,2600010.0,1200010.0]}}}
+TWO|D4|FOOTER-ENGINE|by parquet_kv_metadata over an engine connection: entry=0 key="geo" len=167 sha256=f689cdf0c33e6833262c561b015ced8aef9705326ea399c9d744a6b2457897d9 ; entry=1 key="geo" len=167 sha256=5e510e8d63057cb4c007349f8aaace4e823647a40f6e7fbc02eb6db9008df920
+TWO|D4|FOOTER-ORDER|same keys, values and order as the parquet crate: true
+TWO|D4|GEO-KEYS|number of `geo` keys in the footer: 2
+TWO|D4|COMPARE|key0 (first) against key1 (second), as parsed JSON: 1 differing paths
+TWO|D4|COMPARE|path="version" key0="1.1.0" key1="1.0.0" | version (one of the eight)
+TWO|D4|PARSE|GeoMeta::parse key0: Ok ; key1: Ok
+TWO|D4|PARSED-FIELD|version: equal=false key0="1.1.0" key1="1.0.0"
+TWO|D4|PARSED-FIELD|primary_column: equal=true key0="geometry" key1="geometry"
+TWO|D4|PARSED-FIELD|encoding: equal=true key0="WKB" key1="WKB"
+TWO|D4|PARSED-FIELD|geometry_types: equal=true key0=Some(["Polygon"]) key1=Some(["Polygon"])
+TWO|D4|PARSED-FIELD|declared_crs: equal=true key0=None key1=None
+TWO|D4|PARSED-FIELD|covering: equal=true key0=None key1=None
+TWO|D4|PARSED-FIELD|crs_key: equal=true key0=Absent key1=Absent
+TWO|D4|PARSED-FIELD|bbox: equal=true key0=Some([2600000.0, 1200000.0, 2600010.0, 1200010.0]) key1=Some([2600000.0, 1200000.0, 2600010.0, 1200010.0])
+TWO|D4|PARQUET-SCHEMA|row=0 name="duckdb_schema" type="" converted_type="" logical_type=""
+TWO|D4|PARQUET-SCHEMA|row=1 name="id" type="INT64" converted_type="INT_64" logical_type=""
+TWO|D4|PARQUET-SCHEMA|row=2 name="geometry" type="BYTE_ARRAY" converted_type="" logical_type=""
+TWO|D4|PARQUET-SCHEMA|row=3 name="bbox" type="" converted_type="" logical_type=""
+TWO|D4|PARQUET-SCHEMA|row=4 name="xmin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D4|PARQUET-SCHEMA|row=5 name="ymin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D4|PARQUET-SCHEMA|row=6 name="xmax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D4|PARQUET-SCHEMA|row=7 name="ymax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D4|PARQUET-SCHEMA|row=8 name="cell" type="BYTE_ARRAY" converted_type="UTF8" logical_type=""
+TWO|D4|DESCRIBE|over an engine connection: [id BIGINT, geometry BLOB, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D4|OPEN|Err Display=refused: the file declares no CRS, so GeoParquet's absent-key rule supplied OGC:CRS84 — and the file's own coordinates contradict it (at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1200000, 2600010, 1200010] under the format rule geoparquet:1.1.0#crs-absent-default: [2600000, 1200000, 2600010, 1200010] leaves ±180/±90). A coordinate outside ±180/±90 is not longitude/latitude on WGS84. Assert the CRS this file is actually in to open it
+TWO|D4|OPEN|Debug=FormatDefaultContradicted { detail: "at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1200000, 2600010, 1200010] under the format rule geoparquet:1.1.0#crs-absent-default: [2600000, 1200000, 2600010, 1200010] leaves ±180/±90" }
+TWO|D4|END
+TWO|D5|BEGIN
+TWO|D5|WRITER|duckdb::Connection::open_in_memory (not configured_connection); autoinstall/autoload off; enable_geoparquet_conversion=true version()=v1.5.5
+TWO|D5|WRITER|geometry column made by CAST('POLYGON((...))' AS GEOMETRY) over text; GEOMETRY is a core type, no extension
+TWO|D5|WRITER|table t: [id BIGINT, geometry GEOMETRY, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D5|COPY|COPY t TO "D:/wt-data/twokeys-1222/files/d5.parquet" (FORMAT parquet, KV_METADATA {geo: '{"columns":{"geometry":{"covering":{"bbox":{"xmax":["bbox","xmax"],"xmin":["bbox","xm...) options_len=2036
+TWO|D5|COPY|Ok
+TWO|D5|FILE|D:/wt-data/twokeys-1222/files/d5.parquet bytes=3478 sha256=41adf426809ff429bcb770440190beee3e9ec989dcda8b041d8c3207f580c955
+TWO|D5|FOOTER|by the parquet crate, in its order: 1 keys
+TWO|D5|GEO|entry=0 key="geo" len=1972 sha256=2d3e8eb6e092f25f498bb9e47a6d26b838df68960b9b2900f9173aa7b6bf314e text={"columns":{"geometry":{"covering":{"bbox":{"xmax":["bbox","xmax"],"xmin":["bbox","xmin"],"ymax":["bbox","ymax"],"ymin":["bbox","ymin"]}},"crs":<crs len=1733 sha256=56cb44261ea2f11df573787d51642481763cf70996a3e2ed8b8def1a6188a6e2>,"encoding":"WKB","geometry_types":["Polygon"]}},"primary_column":"geometry","version":"1.1.0"}
+TWO|D5|FOOTER-ENGINE|by parquet_kv_metadata over an engine connection: entry=0 key="geo" len=1972 sha256=2d3e8eb6e092f25f498bb9e47a6d26b838df68960b9b2900f9173aa7b6bf314e
+TWO|D5|FOOTER-ORDER|same keys, values and order as the parquet crate: true
+TWO|D5|GEO-KEYS|number of `geo` keys in the footer: 1
+TWO|D5|PARQUET-SCHEMA|row=0 name="duckdb_schema" type="" converted_type="" logical_type=""
+TWO|D5|PARQUET-SCHEMA|row=1 name="id" type="INT64" converted_type="INT_64" logical_type=""
+TWO|D5|PARQUET-SCHEMA|row=2 name="geometry" type="BYTE_ARRAY" converted_type="" logical_type="GeometryType(crs=<null>)"
+TWO|D5|PARQUET-SCHEMA|row=3 name="bbox" type="" converted_type="" logical_type=""
+TWO|D5|PARQUET-SCHEMA|row=4 name="xmin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D5|PARQUET-SCHEMA|row=5 name="ymin" type="DOUBLE" converted_type="" logical_type=""
+TWO|D5|PARQUET-SCHEMA|row=6 name="xmax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D5|PARQUET-SCHEMA|row=7 name="ymax" type="DOUBLE" converted_type="" logical_type=""
+TWO|D5|PARQUET-SCHEMA|row=8 name="cell" type="BYTE_ARRAY" converted_type="UTF8" logical_type=""
+TWO|D5|DESCRIBE|over an engine connection: [id BIGINT, geometry GEOMETRY, bbox STRUCT(xmin DOUBLE, ymin DOUBLE, xmax DOUBLE, ymax DOUBLE), cell VARCHAR]
+TWO|D5|OPEN|Ok
+TWO|D5|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File declared_geometry_types=Some(["Polygon"]) covering=Some(CoveringBbox { xmin: FieldPath(["bbox", "xmin"]), ymin: FieldPath(["bbox", "ymin"]), xmax: FieldPath(["bbox", "xmax"]), ymax: FieldPath(["bbox", "ymax"]) }) version="1.1.0" admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+TWO|D5|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+TWO|D5|OPEN-SCHEMA|pos=0 name="id"[bytes=2 6964] type=Int64 metadata={}
+TWO|D5|OPEN-SCHEMA|pos=1 name="geometry"[bytes=8 67656f6d65747279] type=Binary metadata={"ARROW:extension:metadata": "{}", "ARROW:extension:name": "geoarrow.wkb"}
+TWO|D5|OPEN-SCHEMA|pos=2 name="bbox"[bytes=4 62626f78] type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+TWO|D5|OPEN-SCHEMA|pos=3 name="cell"[bytes=4 63656c6c] type=Utf8 metadata={}
+TWO|D5|TOOK|key0: primary_column="geometry" covering=true version="1.1.0" -> matches the opened facts on these three: true
+TWO|D5|TOOK|keys matching the opened facts: [0] (of 1 keys)
+TWO|D5|STREAM|Q0 all rows=10 batches=1 ids=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] | END clean
+TWO|D5|END
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+
+rc=0

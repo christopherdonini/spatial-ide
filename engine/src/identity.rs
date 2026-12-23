@@ -74,6 +74,9 @@ pub enum IdSource {
 /// deleted under the caller rule — it had no product caller and, because it ran two queries, the
 /// instrument-accessor exemption did not cover it (Amendment 4 (iii)). The corpus-wide form runs at
 /// **P4** and nothing here claims its result in advance.
+///
+/// The name is the row position only in a file with no top-level column of that name in any ASCII
+/// letter case; the open checks it (`dataset::own_row_number_column`).
 pub const FILE_ROW_NUMBER_COLUMN: &str = "file_row_number";
 
 impl IdSource {

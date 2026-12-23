@@ -315,3 +315,11 @@ Note 2026-11-23 — Amendment 1 item 5's "existing declared-mapping route" is th
 **Not decided here.** Composite and non-integer keys; the data doctor's proposal; a declaration route for a dataset that a project reopened (Amendment 2); the choice for a dataset that Recover opened.
 
 *Acceptance, 2026-11-26: the human's approval as filed at `state/directives/2026-11-26-the-humans-message-adv-2026-11-23-34-and-adv-2026-11-26-01-approved-two-additions-release-v0-2-into-main-once-the-architect-reads-what-assumes-main-two-text-id-lab-facts.md`; ADV-2026-11-23-34 as filed at `state/consults/2026-11-23-advisor-draft-adv-2026-11-23-34-for-the-humans-approval-adr-016-amendment-3-every-case-and-c2-not-the-humans-words.md`; the architect's draft, `state/consults/2026-11-23-text-id-opens-for-the-session-by-row-position-adr-016-amendment-architect-draft.md` (23103 bytes, sha256 3d1e6181d7f5918a581ec0ae92a529938aece3f53d312eec1a3ea92f184eb668); and the advisor's ruling ADV-2026-11-26-20, `state/directives/2026-11-26-advisor-ruling-adv-2026-11-26-20-text-id-five-corrections-of-wording-the-form-records-them-by-an-amendment-the-build-ahead-of-b.md`.*
+
+## Note 2026-12-22: a file with a `file_row_number` column of its own
+
+*The advisor's words under the human's delegation of 2026-11-13, not the human's. Nothing above this heading is changed.*
+
+Amendment 1, item 1 identifies a feature of a single file with no admissible identity and no declaration by its physical row position, read under the name `file_row_number`. When such a file has a column of its own with that name, in any letter case (A to Z), a read of the name returns that column and not the position, and DuckDB's own row-number option refuses such a file. So the session tier does not serve it. The open is refused, whatever the column's type or values. The user can declare a column of the file as its identity, that column included, if it passes the checks every declared column passes.
+
+The same holds for an open that sets aside the file's own `id` (Amendment 3): once the checks of its Decision 2 have refused the `id`, the open is refused for this reason too. The refusal carries the candidate list of the Note 2026-11-26, less the column set aside when that choice was made. A file whose own `id` serves, or whose declared column passes, opens as before.

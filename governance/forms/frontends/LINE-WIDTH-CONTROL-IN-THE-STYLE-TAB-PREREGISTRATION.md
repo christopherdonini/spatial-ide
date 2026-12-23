@@ -700,3 +700,41 @@ The advisor answered three of the points of the joined list and of its narrow re
 - **S9 and the notice O-18.** When a saved colour rule is left out at the same time as the saved width, both notices show, and each says that the rest of the saved style was applied. The advisor gives S9 again so that it is exact alone. O-18 is the human's wording, so the case goes to the human in one short draft, and **the merge request waits for their word on it**; no code and no gate waits. Both build gates state the case exactly for that draft: which two notices show, in which order, each whole.
 - **The two limits of section 1.1** stand on their nodes and get no item in `KNOWN-LIMITATIONS.md`.
 - **Still to come, before the merge request:** the words of S4 to S8, of S10 to S17 and of the last sentences of item 65; S9 again; and the texts of the three amendments of section 10.1 again, where the narrow read found a clause untrue. No worker appends the three fences of ADV-2026-12-22-41 item 4 before that ruling is on main.
+
+### Amendment 2, 2026-12-22 (before any code of this piece)
+
+By ADV-2026-12-22-49, item 7. The texts are the advisor's fences in `state/directives/2026-12-22-advisor-ruling-adv-2026-12-22-49-the-line-width-the-three-amendments-again-s9-again-and-the-other-strings-as-fences.md`. Each fence is the text between its two lines of three backticks, with no line break at its end.
+
+| Text | Bytes | sha256 |
+|---|---|---|
+| ADR-017, Amendment 1 | 3030 | 62db699ecdb20f402e1eacbb2e2afbe5b57aa4dbe43802ae7f979c987328ccc3 |
+| ADR-022, Amendment 3 | 2754 | d8255996a817a6c5bf3245272ad7f831ff4a8f83666ad233d8f31286535a9797 |
+| ADR-036, Amendment 5 | 2682 | f89a939f92080261dd91b9e26e28d1d31ec087d8674d96f5f396777a37b90569 |
+| S9 | 139 | 7afb16b995bf2c1e044de7631298d069d36fc685b7042d85c715353cc2e38b71 |
+| S4 | 131 | dc321f28b1f8f5cc98f49c82aeb4f533afb9aea9a66797210ff4e944f59d3cbe |
+| S5 | 103 | dda37d5e91794488842afcc3d9527845ea19dd6d7e9456542354c2a8e115d1cf |
+| S6 | 85 | d2f95fa41db714aa27fd83f77ed05dc1c6f5a5b36d209bf498b81735950dacad |
+| S7, text 1 | 146 | 3ca359547e956f4e80c4ba61dcb2e0deb34006ab1610e5b19fedd41bfabb6a03 |
+| S7, text 2 | 53 | 3a10110f4707d69fef80ce0fd5f21dc10f049c06e267a6cb83955da387e3cab5 |
+| S7, text 3 | 201 | 3bad33e65ef528ceed3fb4f0e40b72dc5a6eef6ddbbccc2ce6483d05e60f3b82 |
+| S7, text 4 | 57 | dfabfbc8b28669888b4873b41fd06c896c2dfdf6b41fe13a7703920f4f25a99b |
+| S7, text 5 | 49 | 1386b8a8ecace90ecfbf0effdaa3c214f6f58d889e9485336a9cec0121f0ad63 |
+| S7, text 6 | 150 | 9b23914d767a99f6872ce1e45a372e438ce5ed9e96504ac9b56f71f5e985a8f1 |
+| S7, text 7 | 74 | 606bdaa970e94474aab2088980805b7ee3f4efb7919800e1098ce8dcfd5a4064 |
+| S7, text 8 | 116 | 59f3039e22a9d0f6f3b08c3568825eb88bbe391850581c7ae5001327636a2910 |
+| S8 | 72 | e5f3f3c01ae7c31aa0727e62b56e95ca62db99a2c4d5d1b1869238ca553cd969 |
+| S10, the detail in the unchanged frame | 59 | c99d530a5d77cb7e057255b555229390220e7bcc6673defb9eeb2adbddabe257 |
+| S11, the detail in the unchanged frame | 87 | de1d077ac4072f497b3819e50740fb9021d8934b4ffbcf7885c965765f3ab6a9 |
+| S12 | 131 | 4eb980abbe003a5ebdb046b198398c6c6f9601d53fb053bf42dea41c66195e4f |
+| S13, KNOWN-LIMITATIONS item 37 | 1072 | fcd1283d8e94b54b8e66a85a3531697e61c5f35ef5520371356acb55d779a22c |
+| S14, KNOWN-LIMITATIONS item 35 | 549 | 9c4da14652437d70de4a2ba68ff4a20a2fac61f8302388ab414811a4e35e84ed |
+| S15, a new item in KNOWN-LIMITATIONS | 715 | 10c9054882ba211d24458e878f0a0f8f2dd7d5451251ae5a6012ce51d9a04879 |
+| KNOWN-LIMITATIONS item 65, its last two sentences | 316 | cdeb70aab71777f680bc606ef3b840994b70d29677cc4cc1c8b8004c98332b36 |
+| S16, the rows of the walkthrough's new Part | 1504 | 80b6800ed8c9b2b4499d22bc1356f9bbc9421338db60e984e82efd975c3a22d0 |
+| S17, the dated note under Part T's result log | 524 | 4990f0c725df04cdbaf00965581da4a8523c5c7029b7f841863b24db150d4db3 |
+
+- **What they replace:** the first three replace the fences of ADV-2026-12-22-41, item 4, and S9 replaces that ruling's S9. S1, S2 and S3 stay as that ruling fences them. No placeholder stays in the code.
+- **What the worker writes in:** the names in braces, which the code fills; in S16 and S17 the walkthrough Part's letter and the date; for S15 the next free number when the branch last takes main in.
+- **Both build gates** check every fence against the code, clause by clause. A clause found untrue goes back to the advisor before the merge.
+- **`LW-P1`:** its case on when S2 shows and where S3 stands is in Amendment 1 and is unchanged.
+- **The merge waits for the human's word on the notice O-18,** as Amendment 1 says: at one reopen a saved colour rule and a saved line width can both be left out, and the notice's sentence that the rest of the saved style was applied is then not exact. No code and no gate waits. The build gates give the case from the code: which notices show, in which order, each whole.
