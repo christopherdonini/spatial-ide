@@ -469,7 +469,7 @@ fn form(kind: &str, i: usize, id: i64) -> [Option<f64>; 4] {
 /// U1: the statement's text selects every first-kind row and no other, for every member type that
 /// can hold the form. Rows 1, 17 and 18 are placed (18 with a real extent, 17 a point-sized box);
 /// every other row is of the first kind, each in one of its forms, and every geometry decodes.
-/// RECORDED MUTATION (M1, M2, M3), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// RECORDED MUTATION (M1, M2, M3) of `the_unplaced_rows_statement_returns_every_first_kind_row_and_no_other`, observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
 /// - M1: the xmax finite-test line removed from the statement. Red at "the double members' file": left
 ///   [2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16], ids 5, 9 and 13 missing.
 /// - M2: the term ` OR {ymin} > {ymax}` removed. Red at the same assertion: left [2, 3, ..., 15].
@@ -1091,7 +1091,7 @@ fn many(test: &str, count: i64) -> Dataset {
 /// 5 delivered; 6 refused; 7 and 8 delivered. Six rows reach the decoder; the guarded rows do not
 /// count. A request limit of 6 or more ends complete; below it stops after that many rows, with the
 /// refused row counted where it came before the stop.
-/// RECORDED MUTATION (M11, M12, M21), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// RECORDED MUTATION (M11, M12, M21) of `the_row_limit_stops_the_unplaced_rows_and_says_so_and_a_file_of_exactly_the_limit_does_not`, observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
 /// - M11: the limit said at exactly n, applied as `row_limit_reached || rows_to_decoder >= limit` in
 ///   the outcome recorded at the clean end (not as an earlier stop). Red at `limit Some(6)`: left
 ///   Some(UnplacedRowsOutcome { unread_rows: 1, row_limit_reached: true }).

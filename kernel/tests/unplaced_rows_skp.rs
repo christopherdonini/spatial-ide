@@ -302,7 +302,7 @@ async fn run(path: &Path, limit: Option<u64>) -> Ended {
 /// K1: file A delivers its three unplaced rows that decode and ends code 6, counting the one it
 /// refused; with a limit of 2 it delivers two and says the limit stopped it; file B, with no
 /// unplaced row, ends code 6 with both facts zero and no batch.
-/// RECORDED MUTATIONS (M16, M21), one edit each, this test run by name, then reverted:
+/// RECORDED MUTATIONS (M16, M21) of `the_unplaced_rows_and_their_count_arrive_through_a_ticket_and_a_real_socket`, one edit each, this test run by name, then reverted:
 /// - M16, the count written little-endian: at commit 291101fb3 this test stayed GREEN, because its expected
 ///   payload came from `wire::completed_counted_payload`, the function the mutation changes. The test now
 ///   also compares the payload with the bytes written out in full. Observed again at commit 4f0abd950: red at
