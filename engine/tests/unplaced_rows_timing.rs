@@ -173,13 +173,18 @@ fn first_batch(ds: &Dataset, area: [f64; 4]) -> f64 {
         .stream_with_cancel(&q, CancelToken::new())
         .expect("the tile opens");
     let mut buf = Vec::new();
-    let _ = s.next_into(&mut buf);
+    match s.next_into(&mut buf) {
+        Some(Ok(_)) => {}
+        Some(Err(e)) => panic!("the tile over {area:?} gave an error, not a batch: {e}"),
+        None => panic!("the tile over {area:?} ended without a batch"),
+    }
     ms(t.elapsed())
 }
 
 /// One cancel trial: the stream of the statement over `ds`, cancelled `after` its entry was
-/// called. `None` when the stream ended before the request, which is made again by the caller.
-fn cancel_latency(ds: &Dataset, after: Duration) -> Option<f64> {
+/// called. `Ok` is the latency. `Err(None)`: the stream ended complete before the request.
+/// `Err(Some(ms))`: the request was made and it still ended complete, `ms` after it.
+fn cancel_latency(ds: &Dataset, after: Duration) -> Result<f64, Option<f64>> {
     let cancel = CancelToken::new();
     let at: Arc<Mutex<Option<Instant>>> = Arc::new(Mutex::new(None));
     let t0 = Instant::now();
@@ -195,17 +200,24 @@ fn cancel_latency(ds: &Dataset, after: Duration) -> Option<f64> {
         c.cancel();
     });
     let mut buf = Vec::new();
-    let observed = loop {
+    let (end, cancelled) = loop {
         match s.next_into(&mut buf) {
             Some(Ok(_)) => buf.clear(),
-            Some(Err(EngineError::Cancelled)) => break Some(Instant::now()),
+            Some(Err(EngineError::Cancelled)) => break (Instant::now(), true),
             Some(Err(e)) => panic!("an unexpected end: {e}"),
-            None => break None,
+            None => break (Instant::now(), false),
         }
     };
     asker.join().unwrap();
-    let requested = (*at.lock().unwrap())?;
-    observed.map(|o| ms(o.saturating_duration_since(requested)))
+    let requested = (*at.lock().unwrap()).expect("the request was made");
+    let l = ms(end.saturating_duration_since(requested));
+    if cancelled {
+        Ok(l)
+    } else if end < requested {
+        Err(None)
+    } else {
+        Err(Some(l))
+    }
 }
 
 #[test]
@@ -299,6 +311,8 @@ fn the_unplaced_rows_timed_series() {
             }
         }
         let (pa, pb) = (pct(&alone, 0.95), pct(&beside, 0.95));
+        let (cell, p50) = (format!("first batch, S, {name}, alone"), pct(&alone, 0.5));
+        table.row(&cell, p50, pa, "no stop", None);
         let met = pb > pa * 1.1 && pb - pa > 50.0;
         table.row(&format!("first batch, S, {name}, beside"), pct(&beside, 0.5), pb, &format!("stop when p95 beside {pb:.3} exceeds p95 alone {pa:.3} by over a tenth and over 50 ms"), Some(met));
     }
@@ -306,18 +320,22 @@ fn the_unplaced_rows_timed_series() {
     // Cancel on P and BA, requested at half of the same series' p50 drain of that file.
     for (name, ds) in [("P", &p), ("BA", &ba)] {
         let after = Duration::from_secs_f64(p50s[name] / 2000.0);
-        let (mut v, mut again) = (vec![], 0);
+        let _ = cancel_latency(ds, after); // the uncounted run
+        let (mut v, mut before, mut late, mut late_max) = (vec![], 0, 0, 0.0_f64);
         while v.len() < f.trials {
             match cancel_latency(ds, after) {
-                Some(l) => v.push(l),
-                None => again += 1,
+                Ok(l) => v.push(l),
+                Err(None) => before += 1,
+                // Ended after the request, cancel never seen: counted, a lower bound.
+                Err(Some(l)) => {
+                    v.push(l);
+                    (late, late_max) = (late + 1, late_max.max(l));
+                }
             }
-            assert!(again < 1000, "the stream always ended before the request");
+            assert!(before < 1000, "the stream always ended before the request");
         }
         let p95 = pct(&v, 0.95);
-        println!(
-            "R1 | cancel {name}: {again} trial(s) ended before the request and were made again"
-        );
+        println!("R1 | cancel {name}: {before} trial(s) ended before the request, made again; {late} ended after it with no cancel seen, counted and not made again, longest {late_max:.3} ms (lower bounds of the cancel's time)");
         table.row(
             &format!("cancel on {name}"),
             pct(&v, 0.5),
@@ -329,7 +347,7 @@ fn the_unplaced_rows_timed_series() {
 
     // Lease held: the entry called, to the lease given back. Reported.
     for (name, ds) in [("S", &s), ("P", &p), ("BA", &ba)] {
-        let v: Vec<f64> = (0..f.trials)
+        let mut v: Vec<f64> = (0..=f.trials)
             .map(|_| {
                 let t = Instant::now();
                 drain_statement(ds);
@@ -339,6 +357,7 @@ fn the_unplaced_rows_timed_series() {
                 ms(t.elapsed())
             })
             .collect();
+        v.remove(0); // the first run is the uncounted one
         table.row(
             &format!("lease held, {name}"),
             pct(&v, 0.5),
