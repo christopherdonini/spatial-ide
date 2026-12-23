@@ -344,3 +344,7 @@ Of two open together, the later one takes main in, reruns its suites and has a n
 ## 11. Amendments
 
 Append only. An overrun of section 7 is a class 8 amendment and section 7 is not edited. The closing amendment carries E2's printed names, the literal taken, and any HYPOTHESIS that proved wrong.
+
+### Amendment 1, 2026-12-23 (class 1, before any code)
+
+The words of the new limitation item of 2.9 are the fence of ADV-2026-12-23-11 item 1 (`state/directives/2026-12-23-advisor-ruling-adv-2026-12-23-11-names-piece-3-its-limitation-item-and-two-geo-keys-the-fences-again.md`): 2302 bytes, sha256 6fbd9244b41a73767d469bf41137b972cd493a68108f92f5c5b229f77fd73322, with no line break at its end. The item takes the next free number when the branch last takes main in, and does not say which version it is true of. Both build gates say of every clause true or not, and a clause found untrue goes back to the advisor before the merge.

@@ -258,3 +258,12 @@ Four: two on this form, two on the build.
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-23 (class 3, pointers and tense, before any code; ADV-2026-12-23-13 item 5)
+
+No claim, test, mutation or ceiling changes.
+
+- **§0.3.** The two merges are made: the repair of leads B and C is `cb9498560` (pull request 467), the repair of lead A is `cf85993b2` (pull request 470). A third goes between them and this piece: the piece of node `apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned`, whose merge commit is entered here before the first commit of code. The architect re-reads §0.4 at the latest of the three, and the base check of §5 names that one as the later merge.
+- **§2.3, "Why the second half of the guard".** With that piece beneath, the view the automatic fit shows is asked for after the session's ordinary wait. The sentence that the fit moves the camera elsewhere without a plan is then true only until that wait has run. The guard stays as written; by the architect's reading it is then stricter than needed and never claims too much.
+- **§2.6, "An auto-fit after a plan".** It says what main does without that piece. Its last statement stands: this piece neither repairs that case nor adds to it.
+- **Unchanged by the same reading, and confirmed at the re-read:** F1 to F9; S9 passes and M10 fails it.
