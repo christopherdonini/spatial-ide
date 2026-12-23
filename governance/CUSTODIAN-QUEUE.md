@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d128384abc73c93d301414322aa9f02a10181a6293114f71215e3bf18aa37f16`) at `2026-12-23T01:13:15.654Z`.
+Generated from `PLAN.yaml` (sha256 `525d07fb7e40f2596374f486e2b952b3954aeb51354edf9fbfef4d1e95b13791`) at `2026-12-23T03:06:36.306Z`.
 
 ## 1. Next
 
@@ -192,6 +192,7 @@ Generated from `PLAN.yaml` (sha256 `d128384abc73c93d301414322aa9f02a10181a629311
 - **ac9-hover-fields-chosen-per-layer** — AC9 (hover fields chosen per layer) (the human's own request or sighting, ADV-2026-12-06-01 item 12; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **every-plan-issued-nearest-first** — Whether every plan should be issued nearest first is a proposed node with no slot (ADV-2026-12-06-02 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **p2-t2-several-features-under-the-pointer-hover-and-click** — P2 and T2: One proposed node for both, product, with a consult first: the hover says that several features are under the pointer, and a click lets them inspect any of them, also where points share the same coordinates (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **a-hover-over-a-large-file-costs-more-than-one-frame-on-main** — What a hover costs on main with a large file in view (phase `prototype`) — never queued until placed
 - **e2e-view-hook-hands-deck-a-view-equal-to-the-last-one** — The test hook e2eSetViewState does not move the map after a wheel or a drag when it is given the zoom it was given last (phase `prototype`) — never queued until placed
 - **zoom-in-refusal-where-every-point-lies-at-the-same-coordinates** — The refusal that tells the user to zoom in where every point lies at the same coordinates and no zoom helps (ADV-2026-12-22-06 item 6) (phase `prototype`) — never queued until placed
 - **click-in-navigate-shows-nothing-when-the-inspector-is-closed** — S3: a click in Navigate shows nothing the user can read when the Inspector is closed or on another tab (ADV-2026-12-22-06 item 6) (phase `prototype`) — never queued until placed
