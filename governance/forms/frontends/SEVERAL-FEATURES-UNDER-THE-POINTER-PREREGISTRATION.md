@@ -395,3 +395,84 @@ None yet.
 - **Its mutation,** `pointer-events: none` on the list, turns the step red at all three sizes.
 - **Nineteen step runs, not eighteen.** No other row, no product line, no string, no claim and no budget changes.
 - **The gates.** Both build gates read this amendment and say whether the three-size step holds the human's second rule of 2026-12-17 at least as well as the registered row did. They also say whether any line over a row of §7 is outside what this form describes; the overrun is recorded as class 8 in the closing amendment.
+
+### Amendment 3, 2026-12-23 (class 1, made after a result was seen)
+
+- **The result.** The cost run of section 6 stopped after nine of its 22 places. At all nine the hover's a + b and the click missed their limits, and b alone was over the hover's limit: `state/consults/gates/2026-12-22-several-features-the-suites-and-the-cost-run-tester-report.md`. **Hypothesis H2 is shown false.**
+- **What the rows are.** `runCost` aimed every place of the camera "all in view" at the centre of the file, by a wrong argument to `cameraAt`. The nine rows are nine readings of one dense place. They go into `frontends/shell/RESULTS.md` as nine readings of one dense place, their place names marked void, the six that did not hold every row marked so, with one sentence on why. That H2 is false stands on the three that held every row.
+- **The rulings.** ADV-2026-12-23-05, and ADV-2026-12-23-10 on the paper `state/consults/gates/2026-12-23-several-features-after-the-cost-run-the-paper-on-the-pick-and-the-forms-amendment-architect.md`. No code of this amendment is written before that second ruling. ADV-2026-12-23-12 and ADV-2026-12-23-15 settle what the narrow read of this text and the two answers on the release of a click left open. Sections 0 to 9 are not edited; where this amendment differs, it holds.
+
+**A. The change**
+1. `canvas/pickReach.ts`, new, pure. `drawnReachPx` gives how far a kind is drawn from its coordinates, taking the outline width of a point and the width of a line as arguments, plus the pick radius and a margin of 2 px. `mayLieAt` says whether a batch's box, widened by that reach at the current zoom, holds a place.
+2. `WorkingCanvas.tsx`, the prop `layerFilter`, given once at construction. When the map is drawn, every layer passes. In a picking pass a layer passes when `mayLieAt` holds for its batch, or when it has no resident batch. The place is, in a pick of ours, the pixel `pickPassAt` was asked for, and in deck's own pick the pixel of item 3. While a button is down, a pick that `pickPassAt` did not ask for draws no layer. A batch's box is `extentOfBatch`, kept per batch.
+3. `WorkingCanvas.tsx`, a passive `pointermove` listener on the canvas, beside the `pointerdown` one. It keeps the pointer's screen pixel and nothing else.
+4. `WorkingCanvas.tsx`, `onHover` makes no pick. It captures the pixel, keeps or clears the standing answer by item 5, and arms the existing settle timer. The settle makes the one look, through `pickPassAt`, `readPick` and `hoverAnswer`, unchanged. The value of `HOVER_REPICK_SETTLE_MS` does not change; its comment says that it now also bounds pointer moves.
+5. `pickResolution.ts`, `standingAfterMove`, pure. While the pointer moves, a standing id stays, with the "confirming" marker, when deck's own pick still finds that id on top. A standing sentence without an id stays, with the marker, when deck's own pick finds anything. Otherwise the readout clears. A standing refusal of a polygon open below the pixel rule clears. It never makes an answer.
+6. The settle scheduler is told whether a pointer move or a camera change armed it. After a pointer move the first row of section 2.4 applies to a polygon open too: nothing under the pointer says nothing. The exception of section 2.4 stays for a camera change. If both armed it, the camera's rule holds. The release of a click counts as a pointer's move here. The trace line of a settle says `camera-settle-repick` only when a camera change armed it.
+7. `pickedHere.ts`, `readPick`: on a polygon open below the pixel rule the first look asks for one object. If that object is left out, it looks again at the click's depth.
+8. The measuring call `deck.pickObject` in `onHover` goes. The development hook reports, for the last look, its passes and the layers drawn, and can let every layer through.
+9. `WorkingCanvas.tsx`, the release of a button. A press counts here as a click when it began on the canvas, was released on it by `pointerup`, and saw no camera change while the button was down. That is wider than the renderer's click: a long press, and a drag with the right button or a modifier key, which does not move the map, count too. The release of such a press stores the pixel of that `pointerup`, as `tapPixel` gives it, and arms the settle as a pointer's rest. It makes no pick and clears no answer. After every other release the stored pixel is dropped, as before, and nothing is armed: a drag that moved the map, a release off the canvas or on something that lies over it, a press that began elsewhere, a choice in the list among them, and a `pointercancel`. The source comment says that a click made while the map still moves, as in the zoom of a double click, arms nothing.
+
+**B. What the user sees.** The hover answers when the pointer rests, also after a click. After a drag of the map it answers once the pointer has moved again, as before. While it moves, the last answer stands only with the marker. No string of section 2.9 changes. The marker is the human's wording and is now also shown while the pointer moves, so section 9's wait for their word covers this too. The advisor puts it to them in one draft, in place of ADV-2026-12-22-28, once both build gates have read the built behaviour (ADV-2026-12-23-10 item 2).
+
+**C. Declared values, in place of the last two rows of section 7's table**
+
+| Value | Declared | Reason |
+|---|---|---|
+| A moving pointer: gaps between frames | p50 at most half a refresh above main's, p95 at most one refresh above main's, at the same place in the same turn | not slower than main; gaps come in whole refreshes |
+| A look at rest answered by its first look | 50 ms at p95 | this form's own, three refreshes at 60 Hz |
+| A look at rest that needs the second look | 100 ms at p95 | up to 23 passes, only where one id reaches the limit |
+| A click, every answer | 100 ms at p95 | as declared before |
+
+Each is the longest gap between two frames of the page, taken by the harness. What main costs is measured first, by the same file, and recorded as main's. The limit of 16.7 ms goes with hypothesis H2, as a recorded result and not as a tuning: it was declared without knowing what main costs. No docs/08 budget is claimed as met.
+
+**D. Claims.** C12 is withdrawn. Added:
+
+| # | Claim | Falsified when |
+|---|---|---|
+| C12a | Every limit of part C is held | a figure over its limit, on a row with every row held |
+| C13 | Drawing only the batches at the pointer changes no answer | a place where the answer differs with every layer drawn |
+| C14 | While the pointer moves the canvas makes no pick of its own and shows no bare id | a call of `pickPassAt`, or an id without the marker, between a move and its settle |
+
+**E. Tests.** SF14 changes: each answer is read after the settle, and before it `pickMultipleObjects` was not called and nothing but an empty readout was given. Its two mutations become: `onHover` gives the id of deck's own `info`; applied apart, drop every on-canvas test between `onHover` and the pick. The mutation of E-SF-SAME-PLACE becomes: the settle gives the first feature its look read, in place of `hoverAnswer`. Each is seen red again. SF4 also asserts that one object was asked for. Added, each with its mutation, recorded as section 4.2 has it:
+
+| Test | File | Mutation that turns it red |
+|---|---|---|
+| `SF23: a look draws only the batches whose widened box holds the pointer, and every layer with no resident batch` | `WorkingCanvas.wiring.test.tsx` | let every layer through; applied apart, drop a layer with no resident batch; applied apart, give the reach an outline width of 0; applied apart, judge a pick of ours at the last `pointermove` pixel |
+| `SF24: drawing the map lets every layer through, and a pick that is not ours draws none while a button is down` | same | drop the test for a picking pass; applied apart, drop the test for the button |
+| `SF25: the widened box never leaves out a batch drawn at the pointer, for points with an outline, for lines and for polygons, at a coarse and a fine zoom` | `pickReach.test.ts` | take the reach as 0 |
+| `SF26: a moving pointer makes no pick of ours, and one settle after it stops answers once` | `WorkingCanvas.wiring.test.tsx` | make the look in `onHover` |
+| `SF27: while the pointer moves an answer stands only with the marker, and only while what it named is still on top` | `pickResolution.test.ts` | return the standing answer without the marker; applied apart, keep it whatever is on top; applied apart, keep a standing refusal |
+| `SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before` | `WorkingCanvas.test.ts`, and the mounted canvas in `WorkingCanvas.wiring.test.tsx`, with the case where both armed it | treat the rest as a camera's settle; applied apart, arm in `onHover` as a camera change does |
+| `SF29: a polygon open below the pixel rule refuses after asking for one object, and looks on only when that one is left out` | `pickedHere.test.ts` | ask at the depth given |
+| `SF30: the release of a click arms one look at its own pixel, and no other release arms one`; the renderer's click is called after the settle, the real order, and once before it | `WorkingCanvas.wiring.test.tsx` | drop the arming at the release |
+
+End to end, in `e2e/several-features.mjs`: E-SF-MOVE at 1280 x 801 and 1600 x 900: on a large polygon the id stays with the marker during small moves, is bare at rest, and is gone once the pointer has moved off (mutation: return the standing answer without the marker). The moves come closer together than the settle time, and the page itself records each state of the readout between them. E-SF-DRAWN at 1280 x 801, on `points-cost-1m.parquet`: at the pile of 2 and at the centre of the grid a look draws fewer layers than the map holds, and gives the same answer as with every layer drawn (mutation: let every layer through). Twenty-two step runs, not nineteen.
+
+**F. The next run, in place of section 6's measurement**
+1. The cost files are unchanged. `runCost` aims at the pile.
+2. One camera that holds the whole file, its zoom worked out from the canvas; the pointer moves, the camera does not. Polygons also at zoom 1, centred on each place. The run stops if a pile lies less than 20 px from the grid.
+3. A row is timed only when the features held equal the rows of the file, within 120 s, and only when the place gives its declared answer. Otherwise it is printed as not measured, with the reason, and the run ends red. The answers are those of section 6 of the paper. On main the answer is recorded and not checked.
+4. Places: points and lines, the piles of 1, 2, 20 and 25, an empty place and the centre of the grid; lines also the features of two and of 25 parts; polygons whole, the pile of 20, the centre of the grid and an empty place; polygons at zoom 1, the piles of 1, 20 and 25, the feature of 25 parts and an empty place. The pile of 5 is dropped. On polygons whole, the camera is moved by less than one pixel so that the pile of 20 lies on a pixel's centre, and the centre of the grid is the polygon nearest to it that covers a pixel's centre; the harness works both out from the coordinates of the file. This moves a declared place by a few pixels (ADV-2026-12-23-12 item 2); it was written before any figure of the new run.
+5. At each place: the answer with the filter and with every layer drawn; a path of 200 moves; 10 to warm up and 100 rests; 10 to warm up and 100 clicks. The look that a click's release arms runs before the click's answer, because the renderer waits for a second press before it reports a click. The click's longest gap is taken from the end of that look, which the development hook shows, to the frame that shows the answer.
+6. Reported for each place: p50, p95 and max of each figure; the passes; the layers drawn against the batches held; the rows held.
+7. A wait of 30 s for one rest or click; two hours for each build; a log of at most 20 MB. The run stops if 60 idle frames show a p95 over two refreshes.
+8. Main first, at the commit the piece was last merged with, with this one e2e file and the three cost files copied in and no product file changed. Main has no `severalFeaturesCost`: there the passes, the layers and the answer with every layer drawn are printed as not reported. Then the piece. Both development builds, in one hold where nothing else waits for the machine in that time; otherwise in two holds on one day, with main's moving series repeated at the start of the second. The comparison with main is made only within one hold.
+
+**G. Stops, each to the advisor, with nothing tuned**
+1. Before the rest of the code: the worker reads deck's picking pass and shows by a run that `layerFilter` is asked in it and that a layer it refuses is not drawn. If not, the piece stops.
+2. The answer differs with every layer drawn: stop. The comparison is made only while at most 255 batches are held, the most deck tells apart in one pass; above that it is printed as not made.
+3. A moving pointer over its limit, or a look at rest over its limit: stop.
+4. A click over its limit where the answer is nothing, one feature or a refusal: stop, and the piece is not merged. Prepared for that case and not built: a count, before any pick, of the objects certain to be drawn at the place.
+5. A click over its limit only where a list opens: recorded, to the advisor, and by itself it stops nothing.
+6. A row not measured: no figure of it is used. The run is not repeated without the advisor's word.
+
+**H. Section 8, three exceptions.** Sight 2: `standingAfterMove` may read what deck's own pick found, to keep or clear a labelled answer and never to make one. Sight 3: the exception for the measuring call is gone. Sight 10: the one settle timer is now armed by a pointer move and by the release of a click as well. `HOVER-REPICK-PREREGISTRATION.md` section 12 Amendment 3, by which a release drops the stored pixel, holds for every release but a click's. C7 and sight 9 hold for the answer a polygon open gives; that the hover gives it at rest is this amendment's change. The cases of `WorkingCanvas.test.ts` that say a real `onHover` cancels the pending pick are reworded: it arms the settle anew.
+
+**I. Lines.** About 175 product lines and about 460 test lines more. At the head of the build gate the sums were 740 and 1,678 against 640 and 1,530, so about 915 and 2,140 are expected. That is over section 7. The final count is a class 8 row in the closing amendment, and section 7 is not edited.
+
+**J. Documents.** Amendment 5 of ADR-028 is now the fence of ADV-2026-12-23-15 item 3: 4574 bytes, sha256 7b2826caf2f094ca7f8e55b42b6d9f9ad7cc4c1fe59fa826c248acd70b042931. It replaces the text that Amendment 1 names. The piece's own item of KNOWN-LIMITATIONS, which takes the next free number when the branch last takes main in, `PICKING.md`, `QUICKSTART.md` and the walkthrough part say that a hover answers when the pointer rests and after a click, and after a drag of the map once the pointer has moved again. The advisor fences the limitation texts after the build gates (ADV-2026-12-23-10 item 8).
+
+**K. Not changed.** The rule table's answers, the depths 2 and 21, the list of 20, the 9 px threshold, both averages, the 4 px radius, the settle time, the fifteen strings, the list and its life, what a choice does, the fixtures, the picture drawn, every request the page sends.
+
+**L. Gates.** Both build gates read the piece at its new head, with this amendment. The suites of section 9 run again, with `e2e:table`, `e2e:command-bar`, `e2e:wide-decimal` and `e2e:source-changed` added. If a script has another name, the worker names it in the report. Case (v) of K6 in `e2e/regression.mjs` can still pass, but the move that starts its drag now clears the refusal it needs, so its mutation is no longer seen there. SF30 takes that edge over: a refusal stands, a drag, a camera change, no look; and the mutation of case (v), keep the stored pixel after a drag, is seen red on SF30.
