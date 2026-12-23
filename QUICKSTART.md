@@ -59,7 +59,9 @@ past the point where polygons are smaller than the pick can resolve and the read
 never blanked, by *"Features here are below pick resolution — zoom in to inspect them."* Points and
 lines are not refused for being small. The readout survives a zoom-out with the
 pointer held still, and it clears and comes back at each camera change while you are zooming (the
-hover row Part M re-ran on this build — Part L's L7 and L8).
+hover row Part M re-ran on this build — Part L's L7 and L8). A hover answers when the pointer
+comes to rest over the map and after a click on it; after a drag of the map it answers once the
+pointer has moved again, and while the pointer moves no look is made.
 
 A status line above the canvas says what is drawn. Within the render budget it reads *"Showing all
 `<N>` features in view"*; past it, *"Showing `<N>` features — the farthest areas of this view are
