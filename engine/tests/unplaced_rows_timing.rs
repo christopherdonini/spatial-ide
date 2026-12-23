@@ -258,10 +258,11 @@ fn the_unplaced_rows_timed_series() {
         outcome.unread_rows, outcome.row_limit_reached
     );
 
-    // The tile's first batch on S, alone and beside the statement: near a quarter, three of 1/64.
+    // The tile's first batch on S, alone and beside the statement: the near quarter (the quarter at
+    // the corner of xmin and ymin, as in the trial) and three of 1/64.
     let [x0, y0, x1, y1] = f.extent;
     let (w, h) = (x1 - x0, y1 - y0);
-    let quarter = [x0 + w * 0.5, y0 + h * 0.5, x1, y1];
+    let quarter = [x0, y0, x0 + w * 0.5, y0 + h * 0.5];
     let small = |fx: f64, fy: f64| {
         [
             x0 + w * fx,
@@ -271,7 +272,7 @@ fn the_unplaced_rows_timed_series() {
         ]
     };
     let tiles = [
-        ("quarter", quarter),
+        ("near quarter", quarter),
         ("1/64 a", small(0.1, 0.1)),
         ("1/64 b", small(0.5, 0.3)),
         ("1/64 c", small(0.7, 0.8)),
