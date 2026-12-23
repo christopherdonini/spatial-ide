@@ -1068,6 +1068,7 @@ describe("several features under the pointer: the hover and the list", () => {
   it("SF30: the release of a click arms one look at its own pixel, and no other release arms one", () => {
     const onClickPick = vi.fn();
     const onHover = vi.fn();
+    const debug = vi.spyOn(console, "debug").mockImplementation(() => undefined);
     const outside = document.createElement("button");
     document.body.appendChild(outside);
     const { push } = mount({ onClickPick, onHover, choiceLine: CHOICE_LINE });
@@ -1150,11 +1151,14 @@ describe("several features under the pointer: the hover and the list", () => {
       });
 
       // A refusal stands; a drag moves the map and drops the stored pixel; a camera change after it makes no pick.
+      const settleLines = (): number => debug.mock.calls.filter((c) => c.includes("camera-settle-repick")).length;
       theDeck().pickReturns = [info(ORDINAL_A)];
       theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_A, layer: info(ORDINAL_A).layer });
       settle();
+      const linesBeforeCamera = settleLines();
       act(() => theDeck().props.onViewStateChange({ viewState: { target: [0, 0, 0], zoom: -12 }, interactionState: {} }));
       settle();
+      expect(settleLines() - linesBeforeCamera, "a camera change with a pixel stored by a move: its settle leaves its trace line").toBe(1);
       expect(onHover.mock.calls.at(-1), "a refusal stands").toEqual([{ kind: "below-pick-resolution" }]);
       theDeck().props.onHover({ x: 50, y: 60, index: ORDINAL_A, layer: info(ORDINAL_A).layer });
       settle();
@@ -1163,11 +1167,14 @@ describe("several features under the pointer: the hover and the list", () => {
       act(() => theDeck().props.onViewStateChange({ viewState: { target: [0, 0, 0], zoom: -12.5 }, interactionState: { isDragging: true } }));
       fire(canvas, "pointerup", 90, 100);
       const picksAfterDrag = theDeck().pickCalls.length;
+      const linesAfterDrag = settleLines();
       act(() => theDeck().props.onViewStateChange({ viewState: { target: [0, 0, 0], zoom: -13 }, interactionState: {} }));
       settle();
       expect(theDeck().pickCalls.length, "a camera change after a drag: no pick, at no pixel").toBe(picksAfterDrag);
+      expect(settleLines(), "and no settle look: a stored pixel would leave the trace line again, as in regression.mjs K6 (v)").toBe(linesAfterDrag);
     } finally {
       vi.useRealTimers();
+      debug.mockRestore();
       outside.remove();
     }
   });
