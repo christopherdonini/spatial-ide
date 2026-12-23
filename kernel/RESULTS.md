@@ -4976,3 +4976,42 @@ These figures are set beside docs/08's first-pixels line (docs/08_Testing.md, se
 The form's section 2.4, its second sentence as its Amendment 2 item 8 reads it (paraphrase): the area's SET runs after the `PRODUCER_STARTED` mark and before `SQL_PREPARED`, inside `SPAN_STATEMENT_PREPARE`, for every stream with an area under which `AREA_SETTING_SET` runs, case (c) and case (d) at step 4; both R6 measures carry an area and no filter, case (c).
 
 Nothing is claimed: no docs/08 budget is met or missed by this entry, and no cost or speed is claimed for the setting. A 95th percentile of 31 trials is the 30th value and is a coarse figure. One file, one area, a warm file cache; a larger file and a cold cache are not timed. Each series' log is the tester's own and is not committed.
+
+## Piece P-A, R1: the timed series of the unplaced rows (the tester, 2026-12-23)
+
+**Commit and build.** `73de59225952b664aeeb2f2da296bac100562ce5` of branch `cut/covering-unplaced-rows`; a release build of the test `the_unplaced_rows_timed_series` in `engine/tests/unplaced_rows_timing.rs` (not the installed app), run once, inside one shared hold, nothing else of the project running beside it, warm cache. Run 16:08:22Z to 16:09:22Z, 59.26 s.
+
+**What was timed** (the form's section 6 words): drain = the entry called, to the end of the stream; tile first batch = the entry called, to the first batch; cancel = cancel requested, to cancel observed, requested at half of the same series' p50 drain of that file, counted from the call of the entry; each cell had one uncounted run, then 20 trials (p50, p95 nearest rank).
+
+**Files** (read only, equal to the trial's report): S.parquet 151629665 bytes, sha256 `fe61e704fcc01d40b0e453d81a4987fc23862dcc38d62bd1f9635d124433ac7a`; P.parquet 391650294 bytes, sha256 `58a93667fe7c4d302ccb8140df11b3f5f4c5bb685e0b11679125083d91f84f60`; BA.parquet 151782711 bytes, sha256 `ecd374021e32b099a6360f7383ca5be6fd0f349c5e4f09041ff34cb10ed149c1`. Extent of S: 2600003.2,1200003.2,2612676.8,1212636.8.
+
+**Stops met: three, all in the tile cell.** The piece stops and the figures go to the advisor (form section 6). The drain, cancel and lease cells met none.
+
+| Cell | p50 ms | p95 ms | Stop rule | Stop met |
+|---|---|---|---|---|
+| drain S | 17.527 | 19.069 | p95 above 61.8 | no |
+| drain P | 164.524 | 187.231 | p95 above 501.3 | no |
+| drain BA (100,000 rows decoded) | 460.732 | 524.139 | p95 above 1563.8 | no |
+| first batch S, near quarter, alone | 92.032 | 104.645 | no stop | |
+| first batch S, near quarter, beside | 147.858 | 170.313 | beside over alone by over a tenth and over 50 ms | **yes** |
+| first batch S, 1/64 a, alone | 64.524 | 84.030 | no stop | |
+| first batch S, 1/64 a, beside | 124.464 | 134.526 | same | **yes** |
+| first batch S, 1/64 b, alone | 68.658 | 79.196 | no stop | |
+| first batch S, 1/64 b, beside | 118.417 | 128.744 | same | no |
+| first batch S, 1/64 c, alone | 67.723 | 85.373 | no stop | |
+| first batch S, 1/64 c, beside | 125.223 | 138.113 | same | **yes** |
+| cancel on P | 6.166 | 7.700 | p95 at or above 100 | no |
+| cancel on BA | 14.699 | 23.097 | p95 at or above 100 | no |
+| lease cell S (entry called, to lease given back) | 15.243 | 17.688 | none | |
+| lease cell P | 165.410 | 211.115 | none | |
+| lease cell BA | 491.960 | 600.977 | none | |
+
+**Cancel trials.** P: 0 ended before the request and were made again; 0 ended after the request with no cancel seen (so p50 and p95 contain no lower bounds); longest such 0.000 ms. BA: the same, 0, 0, 0.000 ms. Trials counted: 20 in every cell.
+
+**P3 and P4.** P3: S drain p50 17.527, p95 19.069 ms, against the trial's B p95 of 30.890 ms: lower than the trial's, and the drain stop of 61.8 ms was not met. P4: BA ended complete with count 0 and limit reached false (the test's line: BA ends with count 0 and limit reached false). The count and limit were printed for BA only.
+
+**The lease cell is a recorded departure** (ADV-2026-12-23-21). The form's span is "lease acquired, to producer finished". The measured span is the entry called, to the lease given back, found by asking again in a loop with no fixed interval (the test yields its turn between two questions). The measured span contains the form's span, so each figure is an upper bound of it. By the script, lease p95 against the drain p95 of the same file: S 17.688 against 19.069 (not longer by more than one tenth); P 211.115 against 187.231 (longer by more than one tenth); BA 600.977 against 524.139 (longer by more than one tenth). No stop.
+
+**Beside the tile** the statement runs on a second handle of S; the engine's limit of leases is not exercised by that cell.
+
+**Not shown.** Not docs/08's target scales, not a cold cache, not a file in no spatial order, not another machine. The engine's stream thread in the cancel on BA printed a duckdb "INTERRUPT Error: Interrupted!" panic message in its log at the cancel; the test itself saw the cancel. No docs/08 claim is made from these figures.
