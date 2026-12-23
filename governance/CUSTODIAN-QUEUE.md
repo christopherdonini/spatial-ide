@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `002a4e9b31815c7d01e51ea98d3fadf0407b9afc91788db6f0e20121de4ade36`) at `2026-12-23T00:14:59.583Z`.
+Generated from `PLAN.yaml` (sha256 `629d88d6867b96d720de82b49e9daee99444a01d14087f7e1a45d05876fca9d5`) at `2026-12-23T00:46:40.995Z`.
 
 ## 1. Next
 
@@ -163,7 +163,6 @@ Generated from `PLAN.yaml` (sha256 `002a4e9b31815c7d01e51ea98d3fadf0407b9afc9178
 - **the-stopped-sentence-after-a-cancel-of-the-unplaced-rows-statement-alone** — After a Cancel that stops only the statement for the unplaced rows, the status says that the rest of the view was not loaded, though every tile of it was (phase `prototype`) — never queued until placed
 - **covering-value-export-rows-judged-by-decoded-geometry-bounds-read** — Read, lead-data's: whether an export with an area, the Current view export or publish-bundle --bbox, can judge a row with an unsound covering box by the bounds of its decoded geometry, so that the export carries exactly the rows that meet the extent (ADV-2026-12-16-03 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-at-the-open-group-probe** — The wrong-values group's probe: lead-data's form run as written by a tester, its report and the test file as run filed byte for byte; the seven nodes graded by the advisor's ruling on what it prints (phase `prototype`) — never queued until placed
-- **wrong-values-file-two-geo-keys-that-disagree** — A file that a reader opens with wrong values: two geo keys that disagree; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **wrong-values-file-duplicate-keys-inside-the-geo-json** — A file that a reader opens with wrong values: duplicate keys inside the geo JSON; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **two-geo-keys-that-differ-open-on-the-first-and-the-app-says-so** — Two geo keys that differ: the file opens on the first and the app says so (phase `prototype`) — never queued until placed
 - **the-layout-reader-takes-the-first-of-two-geo-keys** — Test support in the engine's layout module takes the first of two geo keys (phase `prototype`) — never queued until placed
@@ -267,3 +266,4 @@ Generated from `PLAN.yaml` (sha256 `002a4e9b31815c7d01e51ea98d3fadf0407b9afc9178
 - **sitting-wording-n1-to-n7** — The sitting script's seven wording findings, N1 to N7: each string's clause untrue at main replaced in the architect's words, prepared as pieces for the human's yes at the sitting (phase `prototype`) — ambition, never queued
 - **shell-test-executables-carry-the-common-controls-manifest** — The shell crate test executables carry the Common Controls v6 manifest, so that the tauri mock runtime can be used in its tests (ADV-2026-11-20-22 item 4) (phase `prototype`) — ambition, never queued
 - **e2e-launched-app-webview-data-folder** — Where a launched app's webview data lives for each kind of store in the e2e harness, when it is removed, and what a series then costs on C: (ADV-2026-12-01-06 item 5) (phase `prototype`) — ambition, never queued
+- **wrong-values-file-two-geo-keys-that-disagree** — A file that a reader opens with wrong values: two geo keys that disagree; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — ambition, never queued
