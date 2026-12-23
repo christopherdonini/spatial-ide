@@ -1079,6 +1079,11 @@ fn a_failure_that_is_not_a_decoders_refusal_stops_the_unplaced_rows_by_name() {
 // U9, U10: the limit.
 // ---------------------------------------------------------------------------------------------
 
+/// The names `first` gives the rows `ids`, in that order.
+fn own_names(ids: &[u64]) -> Vec<Option<String>> {
+    ids.iter().map(|id| Some(format!("row-{id}"))).collect()
+}
+
 /// A file of `count` rows of the first kind, every geometry decoding.
 fn many(test: &str, count: i64) -> Dataset {
     let rows: Vec<Row> = (1..=count)
@@ -1097,6 +1102,10 @@ fn many(test: &str, count: i64) -> Dataset {
 ///   Some(UnplacedRowsOutcome { unread_rows: 1, row_limit_reached: true }).
 /// - M12: `rows_to_decoder += 1;` added to the guard arm. Red at `limit Some(3)`: left [2, 3].
 /// - M21: the outcome's recording made `if false && ...`. Red at `limit Some(3)`: left None.
+/// - M23, observed at commit a1d9ed8a5: in `produce`, in the arm where `rows_to_decoder >= limit`, the line
+///   `pending.push_attr_run(&chunk_attrs, run_start, row);` removed. Red at the projected cases, the first of
+///   them (the test panics at its first failure; the cases without columns do not fail on it): "the stream
+///   ended with Some(EncodingMismatch { claimed: \"attribute `name` has 3 row(s)\", found: \"2 row(s)\" })".
 #[test]
 fn the_row_limit_stops_the_unplaced_rows_and_says_so_and_a_file_of_exactly_the_limit_does_not() {
     assert_eq!(UNPLACED_ROWS_ROW_LIMIT, 100_000);
@@ -1124,6 +1133,23 @@ fn the_row_limit_stops_the_unplaced_rows_and_says_so_and_a_file_of_exactly_the_l
         (Some(300_000), vec![2, 3, 5, 7, 8], 1, false),
         (None, vec![2, 3, 5, 7, 8], 1, false),
     ];
+    // The same file with `name` and `n` projected: every row delivered carries its own columns.
+    for i in [0, 1, 2, 6] {
+        let (limit, ids, unread, reached) = cases[i].clone();
+        let got = run(&ds, None, &["name", "n"], limit);
+        assert_clean(&got);
+        assert_eq!(sorted(got.ids.clone()), ids, "projected, limit {limit:?}");
+        assert_eq!(
+            got.outcome,
+            outcome(unread, reached),
+            "projected, limit {limit:?}"
+        );
+        assert_eq!(
+            got.ns,
+            got.ids.iter().map(|id| 10 * *id as i64).collect::<Vec<_>>()
+        );
+        assert_eq!(got.names, own_names(&got.ids), "projected, limit {limit:?}");
+    }
     for (limit, ids, unread, reached) in cases {
         let got = run(&ds, None, &[], limit);
         assert_clean(&got);
@@ -1150,6 +1176,17 @@ fn the_row_limit_stops_the_unplaced_rows_and_says_so_and_a_file_of_exactly_the_l
             "limit {limit:?}"
         );
     }
+    // Past the first chunks, with `name` projected: every name is its own row's.
+    let named: Vec<Row> = (1..=100_001).map(|id| first(Enc::Point, id)).collect();
+    let got = run(
+        &open_f64("u9-over-named", Enc::Point, &named),
+        None,
+        &["name"],
+        None,
+    );
+    assert_clean(&got);
+    assert_eq!((got.ids.len(), got.outcome), (100_000, outcome(0, true)));
+    assert_eq!(got.names, own_names(&got.ids));
     let got = run(&over, None, &[], Some(10));
     assert_eq!(
         (got.ids.len(), got.outcome),
@@ -1351,12 +1388,15 @@ fn first_error(ds: &Dataset, stream: spatial_engine::BatchStream) -> Option<Engi
     drain(ds, stream).terminal
 }
 
-/// U14: a tile, the first look and the projected entry still stop by name at a row they cannot
-/// read; and rows before it are not made a complete answer. A placed row 2 has bytes the point
-/// decoder refuses.
+/// U14: a tile, the first look, the projected entry and the publish entry (`stream_for_publish`, its
+/// projection from `resolve_projection`) still stop by name at a row they cannot read; and rows
+/// before it are not made a complete answer. A placed row 2 has bytes the point decoder refuses.
 /// RECORDED MUTATION (M9), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
 /// - M9: counted mode on for every plan, applied as the refusal arm's guard `if
 ///   unplaced_rows_limit.is_some()` removed (so every plan counts and goes on). Red: "a tile: None".
+/// - M24, observed at commit a1d9ed8a5: the refusal arm's guard `if unplaced_rows_limit.is_some()` made
+///   `if unplaced_rows_limit.is_some() || report_bounds`. Red at "the publish entry: None", the first failing
+///   case (the three before it end with the named error).
 #[test]
 fn every_other_stream_still_stops_at_a_row_it_cannot_read() {
     let enc = Enc::Point;
@@ -1383,6 +1423,9 @@ fn every_other_stream_still_stops_at_a_row_it_cannot_read() {
         limit: None,
         filter: None,
     };
+    let for_publish = ds
+        .resolve_projection(&["name".to_string()])
+        .expect("admitted");
     let streams = [
         ("a tile", ds.stream_with_cancel(&tile, CancelToken::new())),
         (
@@ -1392,6 +1435,10 @@ fn every_other_stream_still_stops_at_a_row_it_cannot_read() {
         (
             "the projected entry",
             ds.stream_projected_with_cancel(&tile, &projection, CancelToken::new()),
+        ),
+        (
+            "the publish entry",
+            ds.stream_for_publish(&tile, &for_publish, CancelToken::new()),
         ),
     ];
     for (what, stream) in streams {
