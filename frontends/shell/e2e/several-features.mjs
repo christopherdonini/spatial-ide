@@ -4,14 +4,16 @@
 
 // E2E for several features under the pointer (`governance/forms/frontends/SEVERAL-FEATURES-UNDER-THE-POINTER-PREREGISTRATION.md` section 4.3; ADR-028 Amendment 5), on real WebView2.
 //
-// Nine steps, each at the two window sizes (E-SF-WHEEL also at 1280 x 600, form amendment 2: nineteen step runs) 1280 x 801 and 1600 x 900 (`page.setViewportSize`): E-SF-SAME-PLACE, E-SF-CROSSING, E-SF-POLYGONS, E-SF-COARSE, E-SF-ALL-SAME, E-SF-MORE, E-SF-WHEEL, E-SF-STILL and
-// E-SF-CLOSE. A step first waits until the drawing buffer equals the canvas's CSS size times the device pixel ratio; if it does not within its bound the step fails by that name and picks nothing. Each opens its
+// Eleven steps, each at the two window sizes (E-SF-WHEEL also at 1280 x 600, form amendment 2; E-SF-DRAWN at 1280 x 801 only, form amendment 3: twenty-two step runs) 1280 x 801 and 1600 x 900 (`page.setViewportSize`): E-SF-SAME-PLACE, E-SF-CROSSING, E-SF-POLYGONS, E-SF-COARSE, E-SF-ALL-SAME, E-SF-MORE, E-SF-WHEEL, E-SF-STILL,
+// E-SF-CLOSE, E-SF-MOVE (while the pointer moves an answer stands only with the marker, is bare at rest and is gone once the pointer has moved off; the page records each state of the readout) and E-SF-DRAWN (on the million-point cost file, a look
+// draws fewer layers than the map holds and gives the answer it gives with every layer drawn). A step first waits until the drawing buffer equals the canvas's CSS size times the device pixel ratio; if it does not within its bound the step fails by that name and picks nothing. Each opens its
 // own file (a fresh session), sets the deterministic camera (`e2eSetViewState`, a dev-build seam) so that the place lies at a computed pixel, leaves the canvas, waits for the readout to clear, moves to the pixel
 // and reads the readout (the barrier `hoverIdAfterBarrier` in lib.mjs uses, for a sentence in place of an id), and clicks there without moving. What the page shows is read from the DOM (the readout, the list, the
 // Feature tab, the status bar's scale); what the app holds is read through `residentCounts`.
 //
-// `--only <step id>` runs one step. `--cost` runs the hover's cost (form section 6) in place of the steps: `--warmup <n>` and `--trials <n>` set the runs (declared: 20 and 200); it prints figures, claims no
-// docs/08 budget, and is for the development build (`tauri dev`) only. Fixtures come from the kernel's generators (`kernel/tests/manual_walkthrough_fixtures.rs`), looked for under this checkout's own `target/`;
+// `--only <step id>` runs one step. `--cost` runs the hover's cost (form section 6 as amended in Amendment 3, part F) in place of the steps: `--warmup <n>` and `--trials <n>` set the runs (declared: 10 and 100); `--main` is for main, where the
+// answer is recorded and not checked and no hook that main lacks is asked for. It prints figures, claims no docs/08 budget, and is for the development build (`tauri dev`) only. Each figure is the longest gap between two frames of the page, taken by a
+// `requestAnimationFrame` recorder that this file installs (the app has no line for it). Fixtures come from the kernel's generators (`kernel/tests/manual_walkthrough_fixtures.rs`), looked for under this checkout's own `target/`;
 // the suite never writes them.
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -458,6 +460,120 @@ async function stepClose(page, ch, size, step) {
   return "no list after Escape, a press elsewhere, a wheel notch beside the list, a pan, an applied filter and another open";
 }
 
+// RECORDED MUTATION for "E-SF-MOVE": `standingAfterMove` (pickResolution.ts) returns the standing answer without the marker. OBSERVED AT <not yet observed>
+/** The page records the readout itself, each state it shows, with the time of each pointer move, so that what stands between two moves is read from the page and not inferred from a poll. */
+const installReadoutRecorder = (page) =>
+  page.evaluate(() => {
+    const states = [];
+    const moves = [];
+    const read = () => {
+      const el = document.querySelector(".hover-readout");
+      return el === null ? null : { text: el.textContent ?? "", marker: el.querySelector(".hover-readout-confirming-marker") !== null, refusal: el.classList.contains("hover-readout-below-resolution") };
+    };
+    let last = JSON.stringify(read());
+    const note = () => {
+      const now = read();
+      const key = JSON.stringify(now);
+      if (key === last) return;
+      last = key;
+      states.push({ t: performance.now(), state: now });
+    };
+    const observer = new MutationObserver(note);
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+    const onMove = () => moves.push(performance.now());
+    window.addEventListener("pointermove", onMove, { capture: true, passive: true });
+    window.__sfReadoutRecorder = { states, moves, stop: () => { observer.disconnect(); window.removeEventListener("pointermove", onMove, true); } };
+  });
+const stopReadoutRecorder = (page) =>
+  page.evaluate(() => {
+    const r = window.__sfReadoutRecorder;
+    r.stop();
+    return { states: r.states, moves: r.moves };
+  });
+
+async function stepMove(page, ch, size, step) {
+  await setSize(page, size);
+  await openFile(page, ch, F.polygons, step, 4);
+  // Zoom 4: the two-part feature (row 3, 16 m by 10 m) is 256 by 160 px, centred on the pixel the camera puts under the pointer.
+  const pt = await cameraAt(page, ch, POLY_ONE, 4);
+  const rest = await hoverAt(page, pt, `${step} rest`);
+  expect(rest !== null && rest.id === "3" && !rest.marker, `${step}: at rest over the feature the readout said ${JSON.stringify(rest)}, not a bare id 3`);
+  await installReadoutRecorder(page);
+  const MOVES = 8;
+  try {
+    // Eight moves of 3 px across the feature, one after the other with nothing between them, each nearer in time than the settle's 120 ms to the one before.
+    for (let i = 1; i <= MOVES; i += 1) await page.mouse.move(pt.x + 3 * i, pt.y);
+  } catch (e) {
+    await stopReadoutRecorder(page).catch(() => {});
+    throw e;
+  }
+  const bare = await pollUntil(() => readReadout(page), (r) => r !== null && !r.marker && r.id === "3", READ_TIMEOUT_MS);
+  // Off the feature: 100 px below its centre lies 20 px beyond its lower edge.
+  await page.mouse.move(pt.x + 3 * MOVES, pt.y + 100);
+  const gone = await pollUntil(() => readReadout(page), (r) => r === null, READ_TIMEOUT_MS);
+  const { states, moves } = await stopReadoutRecorder(page);
+  expect(bare.ok, `${step}: after the moves stopped the readout did not come back to a bare id 3 within ${READ_TIMEOUT_MS}ms (last ${JSON.stringify(bare.last)})`);
+  expect(moves.length >= MOVES + 1, `${step}: the page saw ${moves.length} pointer moves, expected at least ${MOVES + 1}`);
+  const gaps = moves.slice(1, MOVES).map((t, i) => t - moves[i]);
+  expect(Math.max(...gaps) < 100, `${step}: the harness's moves lay ${Math.max(...gaps).toFixed(0)} ms apart, not nearer than the settle's 120 ms (a harness fault, not a product one)`);
+  const first = moves[0];
+  const last = moves[MOVES - 1];
+  const idOf = (st) => /^id (\d+)/.exec(st.text)?.[1] ?? null;
+  // What the page showed from the first move on, in order: the id with the marker, once or more, then a bare id 3 that came after the last move, then nothing. deck reports a hover once a frame, so the first state may come after the last move; none may be bare before it.
+  const seen = states.filter((st) => st.t >= first);
+  const firstBare = seen.findIndex((st) => st.state !== null && !st.state.marker);
+  const marked = firstBare < 0 ? seen : seen.slice(0, firstBare);
+  expect(marked.length >= 1 && marked.every((st) => st.state !== null && st.state.marker && idOf(st.state) === "3"), `${step}: before the first bare state the page showed something other than id 3 with the marker, or no marked state at all (states ${JSON.stringify(seen)})`);
+  expect(firstBare >= 0 && seen[firstBare].t > last && idOf(seen[firstBare].state) === "3", `${step}: the bare id 3 did not come after the last move (states ${JSON.stringify(seen)}; last move at ${last})`);
+  expect(seen.at(-1).state === null, `${step}: the last state the page showed was not nothing (states ${JSON.stringify(seen)})`);
+  expect(gone.ok, `${step}: the readout still stood ${READ_TIMEOUT_MS}ms after the pointer moved off the feature (last ${JSON.stringify(gone.last)})`);
+  return `${MOVES} moves of 3 px, each nearer than the settle to the one before: id 3 with the marker between them, no other state; a bare id 3 once they stopped; nothing once the pointer was 20 px beyond the feature`;
+}
+
+// RECORDED MUTATION for "E-SF-DRAWN": the layer filter lets every layer through (the development hook's "every-layer" left on). OBSERVED AT <not yet observed>
+async function stepDrawn(page, ch, size, step) {
+  await setSize(page, size);
+  const file = COST_FILES[0];
+  await openFile(page, ch, file.name, step, null, 180_000);
+  const hook = (command) => page.evaluate((c) => window.__SPATIAL_E2E__.severalFeaturesCost(c), command);
+  const view = await setWholeView(page, ch, file, null);
+  const rows = await waitRowsHeld(page, file.rows);
+  expect(rows.ok, `${step}: the app holds ${rows.last?.totalResidentFeatures} of ${file.rows} rows after ${ROWS_TIMEOUT_MS / 1000} s; nothing was compared`);
+  await hook("filtered");
+  const batches = (await hook("read")).batches;
+  expect(batches <= 255, `${step}: the app holds ${batches} batches, more than the 255 that deck tells apart in one pass; the comparison is not made`);
+  const grid = gridOf(file);
+  const notes = [];
+  for (const [name, at, hoverWant, clickWant] of [
+    ["pile of 2", costSite(1), "several", "list 2"],
+    ["centre of the grid", gridCentre(grid), "several", "too-many"],
+  ]) {
+    const label = `${step} ${name}`;
+    const pt = view.project(at);
+    const taken = {};
+    for (const mode of ["filtered", "every-layer"]) {
+      await hook(mode);
+      await hook("on");
+      await resetClick(page, view.rect);
+      taken[mode] = await answerAt(page, pt, `${label} ${mode}`);
+      taken[`${mode}Looks`] = (await hook("read")).looks;
+    }
+    await hook("filtered");
+    await hook("off");
+    const f = taken.filtered;
+    const e = taken["every-layer"];
+    expect(f.hover === hoverWant && f.click === clickWant, `${label}: the answer with the filter was hover ${JSON.stringify(f.hover)}, click ${JSON.stringify(f.click)}; declared ${hoverWant} and ${clickWant}`);
+    expect(JSON.stringify(f) === JSON.stringify(e), `${label}: the answer with the filter ${JSON.stringify(f)} differs from the answer with every layer drawn ${JSON.stringify(e)}`);
+    const fl = taken.filteredLooks;
+    const el = taken["every-layerLooks"];
+    expect(fl.length >= 1 && el.length >= 1, `${label}: no look was recorded (with the filter ${fl.length}, with every layer ${el.length})`);
+    expect(fl.every((l) => l.passes >= 1 && l.drawn < l.asked), `${label}: a look with the filter drew every layer it asked about (${JSON.stringify(fl)}, ${batches} batches)`);
+    expect(el.every((l) => l.asked > 0 && l.drawn === l.asked), `${label}: with every layer let through a look still left layers out (${JSON.stringify(el)}, ${batches} batches)`);
+    notes.push(`${name}: ${f.hover} and ${f.click}, the same with every layer drawn; with the filter ${fl.map((l) => `${l.drawn} of ${l.asked}`).join(", ")} layers drawn, with every layer ${el.map((l) => `${l.drawn} of ${l.asked}`).join(", ")}`);
+  }
+  return `${batches} batches held, every row held; ${notes.join("; ")}`;
+}
+
 const STEPS = [
   ["E-SF-SAME-PLACE", stepSamePlace],
   ["E-SF-CROSSING", stepCrossing],
@@ -468,72 +584,385 @@ const STEPS = [
   ["E-SF-WHEEL", stepWheel, [...SIZES, WHEEL_LOW_SIZE]],
   ["E-SF-STILL", stepStill],
   ["E-SF-CLOSE", stepClose],
+  ["E-SF-MOVE", stepMove],
+  ["E-SF-DRAWN", stepDrawn, [SIZES[0]]],
 ];
 
-// --- The hover's cost (form section 6): the cost files' places, as the generator lays them out. ---
+// --- The hover's cost (form section 6, Amendment 3 part F): the cost files' places, as the generator lays them out. ---
+const REFRESH_MS = 1000 / 60; // the refresh the form's figures are declared against (three refreshes at 60 Hz are 50 ms)
+const ROWS_TIMEOUT_MS = 120_000;
+const WAIT_ONE_MS = 30_000; // one rest or one click: a slow answer is recorded and not lost
+const CLICK_WINDOW_MS = 1_000; // harness bound, not a measurement: holds the renderer's click (about 300 ms after the release) and its answer
+const PATH_MOVES = 200;
 const COST_PILES = [1, 2, 5, 20, 25];
 const costSite = (k) => ({ x: E_LO + 500 + 1000 * k, y: N_LO - 600 });
 const COST_FILES = [
-  { name: "points-cost-1m.parquet", places: [0, 1, 2, 3, 4, 7], cameras: ["all in view"] },
-  { name: "lines-cost-100k.parquet", places: [0, 1, 2, 3, 4, 5, 6, 7], cameras: ["all in view"] },
-  { name: "polygons-cost-100k.parquet", places: [0, 1, 2, 3, 4, 5, 6, 7], cameras: ["all in view", "above the rule"] },
+  { name: "points-cost-1m.parquet", kind: "point", rows: 1_000_000 },
+  { name: "lines-cost-100k.parquet", kind: "line", rows: 100_000 },
+  { name: "polygons-cost-100k.parquet", kind: "polygon", rows: 100_000 },
 ];
-const placeName = (k) => (k < 5 ? `pile of ${COST_PILES[k]}` : k === 5 ? "feature of two overlapping parts" : k === 6 ? "feature of 25 parts" : "empty place");
-const quantile = (xs, q) => [...xs].sort((a, b) => a - b)[Math.max(0, Math.ceil(q * xs.length) - 1)];
-const figures = (xs) => `p50 ${quantile(xs, 0.5).toFixed(3)} p95 ${quantile(xs, 0.95).toFixed(3)} max ${Math.max(...xs).toFixed(3)} ms (n ${xs.length})`;
+/** The grid of a cost file as the generator writes it (`write_cost_file`): side squared holds the rows that are not piles or features of several parts; the cell is 9,000 m over the side. */
+function gridOf(file) {
+  const sites = COST_PILES.reduce((a, b) => a + b, 0) + (file.kind === "point" ? 0 : 2);
+  const side = Math.ceil(Math.sqrt(file.rows - sites));
+  return { side, cell: 9000 / side };
+}
+const gridCentre = (grid) => ({ x: E_LO + ((grid.side - 1) / 2) * grid.cell, y: N_LO + ((grid.side - 1) / 2) * grid.cell });
+// The file's extent, about 9 km by 9.6 km: the grid, and the strip of piles 600 m south of it.
+const WHOLE = { width: 9000, height: 9600, centre: { x: E_LO + 4500, y: N_LO + 4200 } };
 
-async function runCost(page, ch, warmup, trials) {
-  console.log(`[cost] development build (tauri dev), window ${SIZES[0].width} x ${SIZES[0].height}; options --warmup ${warmup} --trials ${trials}${warmup === 20 && trials === 200 ? " (the declared series)" : " (a short run: the declared series is --warmup 20 --trials 200)"}`);
-  await setSize(page, SIZES[0]);
-  const hook = (command) => page.evaluate((c) => window.__SPATIAL_E2E__.severalFeaturesCost(c), command);
-  for (const file of COST_FILES) {
-    const held = await openFile(page, ch, file.name, `cost ${file.name}`, null, 180_000);
-    for (const camera of file.cameras) {
-      for (const k of file.places) {
-        const label = `${file.name} / ${camera} / ${placeName(k)}`;
-        const site = costSite(k);
-        // "all in view": the file's whole extent (about 9 km by 9.6 km) at zoom -4 centred on it; "above the rule": zoom 1, centred on the place.
-        const zoom = camera === "all in view" ? -4 : 1;
-        const centre = camera === "all in view" ? { x: E_LO + 4500, y: N_LO + 4200 } : site;
-        const s = 2 ** zoom;
-        const pt = await cameraAt(page, ch, centre, zoom, { dx: (site.x - centre.x) * s, dy: -(site.y - centre.y) * s });
-        const counts = await page.evaluate(() => window.__SPATIAL_E2E__.residentCounts());
-        const rect = await canvasRect(page);
-        const leave = rect.top >= 4 ? { x: pt.x, y: rect.top - 4 } : { x: rect.left - 4, y: pt.y };
-        const closeList = async () => {
-          if ((await readList(page)) !== null) await page.keyboard.press("Escape");
-          await expectNoList(page, label);
-        };
-        // One hover and one click at the place: the recorded times (a, b, c) of exactly that hover and click.
-        const trial = async () => {
-          await hook("on");
-          await page.mouse.move(leave.x, leave.y);
-          await page.mouse.move(pt.x, pt.y);
-          const hovered = await pollUntil(() => hook("read"), (r) => r.a.length >= 1 && r.b.length >= 1, READ_TIMEOUT_MS, 20);
-          expect(hovered.ok, `${label}: no hover was recorded within ${READ_TIMEOUT_MS}ms`);
-          await clickHere(page);
-          const clicked = await pollUntil(() => hook("read"), (r) => r.c.length >= 1, READ_TIMEOUT_MS, 20);
-          expect(clicked.ok, `${label}: no click was recorded within ${READ_TIMEOUT_MS}ms`);
-          await closeList();
-          const r = clicked.last;
-          return { ab: r.a[0] + r.b[0], b: r.b[0], c: r.c[0], batches: r.batches };
-        };
-        // The answer the place gave, read once and not timed: what the readout says, and what the click left (the list's header, or the last-click line once it changed; 1.5 s without a change is reported as such).
-        await hook("off");
-        const hovered = await hoverAt(page, pt, label);
-        const prior = (await readTab(page)).lastClick;
-        await clickHere(page);
-        const left = await pollUntil(async () => ({ list: await readList(page), tab: await readTab(page) }), (r) => r.list !== null || r.tab.lastClick !== prior, 1_500, 20);
-        const click = left.last.list !== null ? `${left.last.list.header} (${left.last.list.items.length} buttons)` : left.ok ? left.last.tab.lastClick : `no change: ${left.last.tab.lastClick}`;
-        await closeList();
-        for (let i = 0; i < warmup; i += 1) await trial();
-        const runs = [];
-        for (let i = 0; i < trials; i += 1) runs.push(await trial());
-        await hook("off");
-        console.log(`[cost] ${label}: resident ${counts?.totalResidentFeatures} features, ${counts?.totalResidentVertices} vertices, ${runs.at(-1).batches} batches (open held ${held?.totalResidentFeatures}); hover answered ${JSON.stringify(hovered?.text ?? "nothing")}, click answered ${JSON.stringify(click)}`);
-        console.log(`[cost]   a + b: ${figures(runs.map((r) => r.ab))}; b alone: ${figures(runs.map((r) => r.b))}; c: ${figures(runs.map((r) => r.c))}`);
+const quantile = (xs, q) => [...xs].sort((a, b) => a - b)[Math.max(0, Math.ceil(q * xs.length) - 1)];
+const figures = (xs) => (xs.length === 0 ? "none" : `p50 ${quantile(xs, 0.5).toFixed(3)} p95 ${quantile(xs, 0.95).toFixed(3)} max ${Math.max(...xs).toFixed(3)} ms (n ${xs.length})`);
+
+/** The frame recorder the harness installs: `requestAnimationFrame` stamps, on the page's own clock (`performance.now()`, the clock the development hook's looks use). The app has no line for it. */
+const installFrameRecorder = (page) =>
+  page.evaluate(() => {
+    if (window.__sfFrames) return;
+    const frames = [];
+    window.__sfFrames = frames;
+    const tick = (t) => {
+      frames.push(t);
+      if (frames.length > 60_000) frames.splice(0, 30_000);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+const pageNow = (page) => page.evaluate(() => performance.now());
+const oneFrame = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
+/** The gaps between two frames of which the first is not after `t1` and the second is not before `t0`: the gaps that overlap the window. */
+const frameGaps = (page, t0, t1) =>
+  page.evaluate(
+    ([a, b]) => {
+      const f = window.__sfFrames ?? [];
+      const out = [];
+      for (let i = 0; i + 1 < f.length; i += 1) if (f[i + 1] >= a && f[i] <= b) out.push(f[i + 1] - f[i]);
+      return out;
+    },
+    [t0, t1]
+  );
+
+/** 60 idle frames; the run stops if their p95 is over two refreshes (a covered window, say). */
+async function idleCheck(page, label) {
+  const gaps = await Promise.race([
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const stamps = [];
+          const tick = (t) => {
+            stamps.push(t);
+            if (stamps.length < 61) requestAnimationFrame(tick);
+            else resolve(stamps.slice(1).map((x, i) => x - stamps[i]));
+          };
+          requestAnimationFrame(tick);
+        })
+    ),
+    sleep(30_000).then(() => null),
+  ]);
+  expect(gaps !== null, `${label}: 60 idle frames were not drawn within 30 s; the run stops`);
+  const p95 = quantile(gaps, 0.95);
+  console.log(`[cost] ${label}: 60 idle frames, p95 gap ${p95.toFixed(2)} ms (two refreshes are ${(2 * REFRESH_MS).toFixed(2)} ms)`);
+  expect(p95 <= 2 * REFRESH_MS, `${label}: the idle frames' p95 gap is ${p95.toFixed(2)} ms, over two refreshes (${(2 * REFRESH_MS).toFixed(2)} ms); the window may be covered; the run stops`);
+}
+
+/** Waits until the app holds every row of the file (a feature count equal to the file's rows). */
+const waitRowsHeld = (page, rows) => pollUntil(() => page.evaluate(() => window.__SPATIAL_E2E__.residentCounts()), (h) => h !== null && h.totalResidentFeatures === rows, ROWS_TIMEOUT_MS, 1000);
+
+/** One camera for the whole file, its zoom worked out from the canvas (the extent fits with a margin of a tenth); the pointer moves and the camera does not. `nudgeSite` moves the camera by less than one pixel so that the place lies on a pixel's centre.
+ * Returns the projection of a place to the page's pixel under that camera. Fails by name when the piles lie less than 20 px from the grid (four times the longest reach). */
+async function setWholeView(page, ch, file, nudgeSite) {
+  const rect0 = await canvasRect(page);
+  const zoom = Math.log2(Math.min(rect0.width / WHOLE.width, rect0.height / WHOLE.height) * 0.9);
+  const s = 2 ** zoom;
+  expect(600 * s >= 20, `${file.name}: the piles lie ${(600 * s).toFixed(1)} px from the grid at zoom ${zoom.toFixed(3)}, under 20 px; the run stops`);
+  let target = { ...WHOLE.centre };
+  if (nudgeSite !== null) {
+    const u = rect0.width / 2 + (nudgeSite.x - target.x) * s;
+    const v = rect0.height / 2 - (nudgeSite.y - target.y) * s;
+    target = { x: target.x - (Math.floor(u) + 0.5 - u) / s, y: target.y + (Math.floor(v) + 0.5 - v) / s };
+  }
+  await cameraAt(page, ch, target, zoom);
+  const rect = await canvasRect(page);
+  expect(rect.width === rect0.width && rect.height === rect0.height, `${file.name}: the canvas changed size while the camera was set`);
+  return { zoom, s, rect, target, project: (p) => ({ x: rect.left + rect.width / 2 + (p.x - target.x) * s, y: rect.top + rect.height / 2 - (p.y - target.y) * s }) };
+}
+
+/** On polygons, the centre of the grid is the polygon nearest to it that covers a pixel's centre under the camera; the pointer goes to that pixel's centre. Worked out from the file's own coordinates (the generator's ring of 9 positions, radius 3 m). */
+function polygonGridCentre(view, grid) {
+  const mid = (grid.side - 1) / 2;
+  const centre = gridCentre(grid);
+  const ring = (at) => Array.from({ length: 9 }, (_, i) => [at.x + 3 * Math.cos((2 * Math.PI * i) / 9), at.y + 3 * Math.sin((2 * Math.PI * i) / 9)]);
+  const inside = (poly, x, y) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i, i += 1) {
+      const [xi, yi] = poly[i];
+      const [xj, yj] = poly[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  let best = null;
+  for (let di = -30; di <= 30; di += 1) {
+    for (let dj = -30; dj <= 30; dj += 1) {
+      const at = { x: E_LO + Math.round(mid + di) * grid.cell, y: N_LO + Math.round(mid + dj) * grid.cell };
+      const poly = ring(at);
+      const lo = view.project({ x: at.x - 3, y: at.y + 3 });
+      const hi = view.project({ x: at.x + 3, y: at.y - 3 });
+      for (let m = Math.floor(lo.x - view.rect.left) - 1; m <= Math.ceil(hi.x - view.rect.left) + 1; m += 1) {
+        for (let n = Math.floor(lo.y - view.rect.top) - 1; n <= Math.ceil(hi.y - view.rect.top) + 1; n += 1) {
+          const x = view.target.x + (m + 0.5 - view.rect.width / 2) / view.s;
+          const y = view.target.y - (n + 0.5 - view.rect.height / 2) / view.s;
+          if (!inside(poly, x, y)) continue;
+          const d = Math.hypot(at.x - centre.x, at.y - centre.y);
+          if (best === null || d < best.d) best = { d, at, pt: { x: view.rect.left + m + 0.5, y: view.rect.top + n + 0.5 } };
+        }
       }
     }
+  }
+  expect(best !== null, "no polygon near the centre of the grid covers a pixel's centre under this camera");
+  return best;
+}
+
+/** What the readout said, as a word: nothing, the refusal, several, too many, an id, or other (its text). */
+function classifyHover(readout) {
+  if (readout === null) return "nothing";
+  if (readout.refusal) return "refusal";
+  if (readout.text === SEVERAL) return "several";
+  if (readout.text === TOO_MANY) return "too-many";
+  if (readout.id !== null) return "id";
+  return `other ${JSON.stringify(readout.text)}`;
+}
+/** What the click left, as a word: a list of n (and "more"), nothing, the refusal, too many, an id, or other (its text). */
+function classifyClick(list, tab) {
+  if (list !== null) return `list ${list.items.length}${list.header === MORE ? " more" : ""}`;
+  const text = tab.lastClick ?? "";
+  if (text.includes("no feature there")) return "nothing";
+  if (text.includes(BELOW_RESOLUTION)) return "below-resolution";
+  if (text === TOO_MANY) return "too-many";
+  if (/Last click: id \d+/.test(text)) return "id";
+  return `other ${JSON.stringify(text)}`;
+}
+
+/** A click on nothing (the canvas's top left corner, where no file lies under any camera of this file), so that the next click's answer is a change of the last-click line. */
+async function resetClick(page, rect) {
+  await page.mouse.move(rect.left + 3, rect.top + 3);
+  await sleep(400);
+  await clickHere(page);
+  await sleep(500);
+  if ((await readList(page)) !== null) await page.keyboard.press("Escape");
+}
+
+/** The answer at a pixel, read once and not timed: the hover after the pointer rests, then the click without moving. The ids of a list are kept in their order. */
+async function answerAt(page, pt, label) {
+  const hover = await hoverAt(page, pt, label);
+  const prior = (await readTab(page)).lastClick;
+  await clickHere(page);
+  const left = await pollUntil(async () => ({ list: await readList(page), tab: await readTab(page) }), (r) => r.list !== null || r.tab.lastClick !== prior, 1_500, 20);
+  // The last-click line can change a moment before the list is drawn: when it says several features, the list is waited for.
+  const listed = left.last.list === null && (left.last.tab.lastClick ?? "").includes("several features there") ? await pollUntil(() => readList(page), (l) => l !== null, READ_TIMEOUT_MS, 20) : { last: left.last.list };
+  const list = listed.last;
+  const answer = { hover: classifyHover(hover), hoverId: hover?.id ?? null, click: classifyClick(list, left.last.tab), ids: list === null ? null : list.ids, header: list === null ? null : list.header, tabId: /Last click: id (\d+)/.exec(left.last.tab.lastClick ?? "")?.[1] ?? null };
+  if (list !== null) {
+    await page.keyboard.press("Escape");
+    await expectNoList(page, label);
+  }
+  return answer;
+}
+
+/** The places of one file under one camera, with the answers the paper's section 6 declares (`hover` and `click`: a word or a list of words; null where the paper records and does not declare). */
+function costPlaces(file, camera) {
+  const grid = gridOf(file);
+  const piles = (k, name, hover, click) => ({ name, at: costSite(k), hover, click });
+  const empty = { name: "empty place", at: costSite(7), hover: "nothing", click: "nothing" };
+  if (file.kind === "point" || file.kind === "line") {
+    const six = [
+      piles(0, "pile of 1", "id", "id"),
+      piles(1, "pile of 2", "several", "list 2"),
+      piles(3, "pile of 20", "several", "list 20"),
+      piles(4, "pile of 25", "several", "too-many"),
+      empty,
+      { name: "centre of the grid", at: gridCentre(grid), hover: "several", click: file.kind === "line" ? null : "too-many" },
+    ];
+    if (file.kind === "point") return six;
+    return [...six, piles(5, "feature of two overlapping parts", "id", "id"), piles(6, "feature of 25 parts", "too-many", "too-many")];
+  }
+  if (camera === "whole") {
+    return [piles(3, "pile of 20", "refusal", "below-resolution"), { name: "centre of the grid", at: gridCentre(grid), polygonCentre: true, hover: "refusal", click: "below-resolution" }, empty];
+  }
+  return [
+    piles(0, "pile of 1", "id", "id"),
+    piles(3, "pile of 20", "several", "list 20"),
+    piles(4, "pile of 25", "several", "list 20 more"),
+    { name: "feature of 25 parts", at: costSite(6), hover: null, click: ["id", "list 1"] },
+    empty,
+  ];
+}
+const matches = (want, got) => want === null || (Array.isArray(want) ? want.includes(got) : want === got);
+
+// The cost run's red marks, reported at its end.
+const costProblems = [];
+
+async function runCost(page, ch, warmup, trials, main) {
+  const declaredSeries = warmup === 10 && trials === 100;
+  console.log(`[cost] development build (tauri dev), window ${SIZES[0].width} x ${SIZES[0].height}; ${main ? "MAIN: answers recorded and not checked, passes, layers and the answer with every layer drawn not reported" : "the piece"}; options --warmup ${warmup} --trials ${trials}${declaredSeries ? " (the declared series)" : " (a short run: the declared series is --warmup 10 --trials 100; no limit is judged)"}`);
+  await setSize(page, SIZES[0]);
+  await installFrameRecorder(page);
+  const hook = main ? null : (command) => page.evaluate((c) => window.__SPATIAL_E2E__.severalFeaturesCost(c), command);
+  if (!main) expect(await page.evaluate(() => typeof window.__SPATIAL_E2E__.severalFeaturesCost === "function"), "the development hook severalFeaturesCost is absent: this is main, or not a development build; run with --main on main");
+  for (const file of COST_FILES) {
+    const held = await openFile(page, ch, file.name, `cost ${file.name}`, null, 180_000);
+    console.log(`[cost] ${file.name}: open held ${held?.totalResidentFeatures} of ${file.rows} rows`);
+    const grid = gridOf(file);
+    for (const camera of file.kind === "polygon" ? ["whole", "zoom 1"] : ["whole"]) {
+      let places = costPlaces(file, camera);
+      let view = null;
+      if (camera === "whole") {
+        view = await setWholeView(page, ch, file, file.kind === "polygon" ? costSite(3) : null);
+        console.log(`[cost] ${file.name} / whole: zoom ${view.zoom.toFixed(4)}, ${view.s.toFixed(5)} px per metre; the piles lie ${(600 * view.s).toFixed(1)} px from the grid and ${(1000 * view.s).toFixed(1)} px apart`);
+        await idleCheck(page, `${file.name} / whole`);
+      }
+      for (const place of places) {
+        const label = `${file.name} / ${camera} / ${place.name}`;
+        let pt;
+        let rect;
+        if (camera === "whole") {
+          rect = view.rect;
+          pt = place.polygonCentre ? polygonGridCentre(view, grid).pt : view.project(place.at);
+        } else {
+          pt = await cameraAt(page, ch, place.at, 1);
+          rect = await canvasRect(page);
+          if (place.name === "pile of 1") await idleCheck(page, `${file.name} / zoom 1`);
+        }
+        const rows = await waitRowsHeld(page, file.rows);
+        const counts = rows.last;
+        if (!rows.ok) {
+          const why = `${counts?.totalResidentFeatures} of ${file.rows} rows held after ${ROWS_TIMEOUT_MS / 1000} s`;
+          console.log(`[cost] ${label}: NOT MEASURED, ${why}`);
+          costProblems.push(`${label}: ${why}`);
+          continue;
+        }
+        const batches = hook === null ? null : (await hook("filtered"), (await hook("read")).batches);
+        // The answer first, with the filter and again with every layer drawn, then the clock.
+        if (hook !== null) await hook("off");
+        await resetClick(page, rect);
+        const answer = await answerAt(page, pt, label);
+        let every = "not reported (main)";
+        if (hook !== null) {
+          if (batches > 255) every = `not made (${batches} batches held, over the 255 that deck tells apart in one pass)`;
+          else {
+            await hook("every-layer");
+            await resetClick(page, rect);
+            const other = await answerAt(page, pt, `${label} (every layer drawn)`);
+            await hook("filtered");
+            every = JSON.stringify(other) === JSON.stringify(answer) ? "equal" : `DIFFERENT: ${JSON.stringify(other)}`;
+          }
+        }
+        const declaredNote = main ? "recorded, not checked" : matches(place.hover, answer.hover) && matches(place.click, answer.click) ? `as declared${place.hover === null ? " (hover recorded, not declared)" : ""}${place.click === null ? " (click recorded, not declared)" : ""}` : `DIFFERENT from declared (hover ${JSON.stringify(place.hover)}, click ${JSON.stringify(place.click)})`;
+        console.log(`[cost] ${label}: rows held ${counts.totalResidentFeatures} of ${file.rows}${batches === null ? "" : `, ${batches} batches`}; hover ${answer.hover}${answer.hoverId === null ? "" : ` (id ${answer.hoverId})`}, click ${answer.click}${answer.header === null ? "" : ` (${JSON.stringify(answer.header)})`}; ${declaredNote}; with every layer drawn: ${every}`);
+        if (!main && declaredNote.startsWith("DIFFERENT")) {
+          costProblems.push(`${label}: ${declaredNote}; the answer was ${JSON.stringify(answer)}`);
+          console.log(`[cost] ${label}: NOT MEASURED, the answer is not the declared one`);
+          continue;
+        }
+        if (!main && every.startsWith("DIFFERENT")) {
+          costProblems.push(`${label}: the answer differs with every layer drawn: ${every}`);
+          console.log(`[cost] ${label}: NOT MEASURED, the answer differs with every layer drawn (a stop)`);
+          continue;
+        }
+        await measurePlace(page, hook, label, pt, rect, place, warmup, trials, declaredSeries);
+      }
+    }
+  }
+  if (costProblems.length > 0) {
+    console.log(`[cost] THE RUN ENDS RED: ${costProblems.length} problems`);
+    for (const p of costProblems) console.log(`[cost]   ${p}`);
+    process.exitCode = 1;
+  } else console.log("[cost] every place gave its declared answer (or was recorded, on main) and every row was held");
+}
+
+/** The three figures at one place, each the longest gap between two frames of the page: along a path of 200 moves across the place; at rest, from the pointer's arrival to the end of its look; at a click, from the end of the look its release arms for one second. */
+async function measurePlace(page, hook, label, pt, rect, place, warmup, trials, declaredSeries) {
+  const leave = rect.top >= 4 ? { x: pt.x, y: rect.top - 4 } : { x: rect.left - 4, y: pt.y };
+  const closeList = async () => {
+    if ((await readList(page)) !== null) await page.keyboard.press("Escape");
+    await expectNoList(page, label);
+  };
+  // A path of 200 moves of one pixel across the place, along a row.
+  const x0 = Math.min(Math.max(pt.x - PATH_MOVES / 2, rect.left + 1), rect.left + rect.width - PATH_MOVES - 1);
+  await page.mouse.move(x0, pt.y);
+  await sleep(600);
+  if (hook !== null) await hook("on");
+  const tPath0 = await pageNow(page);
+  for (let i = 1; i <= PATH_MOVES; i += 1) await page.mouse.move(x0 + i, pt.y);
+  const tPath1 = await pageNow(page);
+  await oneFrame(page);
+  const pathGaps = await frameGaps(page, tPath0, tPath1);
+  const pathLooks = hook === null ? null : (await hook("read")).looks.length;
+  // At rest: from the arrival at the place to the end of its look (the development hook shows when it ended); on main, to the readout's arrival, or, where nothing is to be said, a harness wait of 600 ms.
+  const rest = async () => {
+    if (hook !== null) await hook("on");
+    await page.mouse.move(leave.x, leave.y);
+    await sleep(150);
+    const t0 = await pageNow(page);
+    await page.mouse.move(pt.x, pt.y);
+    let look = null;
+    let t1;
+    if (hook !== null) {
+      const got = await pollUntil(() => hook("read"), (r) => r.looks.length >= 1, WAIT_ONE_MS, 10);
+      look = got.ok ? got.last.looks.at(-1) : null;
+      t1 = look !== null ? look.endedAt : await pageNow(page);
+    } else {
+      if (place.hover === "nothing") await sleep(600);
+      else await pollUntil(() => readReadout(page), (r) => r !== null && !r.marker, WAIT_ONE_MS, 10);
+      t1 = await pageNow(page);
+    }
+    await oneFrame(page);
+    await oneFrame(page);
+    const gaps = await frameGaps(page, t0, t1);
+    return { max: gaps.length === 0 ? WAIT_ONE_MS : Math.max(...gaps), slow: hook !== null && look === null, look };
+  };
+  const rests = [];
+  for (let i = 0; i < warmup; i += 1) await rest();
+  for (let i = 0; i < trials; i += 1) rests.push(await rest());
+  // At a click: the pointer rests, then presses and releases without moving; from the end of the look the release arms (main: from the release) for the window.
+  const click = async () => {
+    await page.mouse.move(leave.x, leave.y);
+    await sleep(150);
+    await page.mouse.move(pt.x, pt.y);
+    await sleep(400);
+    if (hook !== null) await hook("on");
+    await page.mouse.down();
+    await page.mouse.up();
+    const tUp = await pageNow(page);
+    let t0 = tUp;
+    if (hook !== null) {
+      const got = await pollUntil(() => hook("read"), (r) => r.looks.length >= 1, WAIT_ONE_MS, 10);
+      if (got.ok) t0 = got.last.looks.at(-1).endedAt;
+    }
+    const t1 = t0 + CLICK_WINDOW_MS;
+    while ((await pageNow(page)) < t1 + 50) await sleep(25);
+    const gaps = await frameGaps(page, t0, t1);
+    await closeList();
+    return gaps.length === 0 ? WAIT_ONE_MS : Math.max(...gaps);
+  };
+  const clicks = [];
+  for (let i = 0; i < warmup; i += 1) await click();
+  for (let i = 0; i < trials; i += 1) clicks.push(await click());
+  if (hook !== null) await hook("off");
+  const first = rests.filter((r) => r.look === null || r.look.passes <= 2).map((r) => r.max);
+  const second = rests.filter((r) => r.look !== null && r.look.passes > 2).map((r) => r.max);
+  const passes = {};
+  for (const r of rests) if (r.look !== null) passes[r.look.passes] = (passes[r.look.passes] ?? 0) + 1;
+  const drawn = rests.filter((r) => r.look !== null).map((r) => `${r.look.drawn}/${r.look.asked}`);
+  console.log(`[cost]   moves (${PATH_MOVES}), frame gaps: ${figures(pathGaps)}${pathLooks === null ? "; looks during the path not reported (main)" : `; looks during the path ${pathLooks}`}`);
+  console.log(`[cost]   rests, longest gap each: first look ${figures(first)}; second look ${figures(second)}${hook === null ? " (main: to the readout; passes not reported)" : `; passes ${JSON.stringify(passes)}; layers drawn of asked, per look: ${[...new Set(drawn)].slice(0, 6).join(" ")}; slow (no look within ${WAIT_ONE_MS / 1000} s) ${rests.filter((r) => r.slow).length}`}`);
+  console.log(`[cost]   clicks, longest gap each: ${figures(clicks)}`);
+  if (declaredSeries && hook !== null) {
+    const over = [];
+    if (first.length > 0 && quantile(first, 0.95) > 50) over.push(`rest, first look, p95 ${quantile(first, 0.95).toFixed(1)} ms over 50`);
+    if (second.length > 0 && quantile(second, 0.95) > 100) over.push(`rest, second look, p95 ${quantile(second, 0.95).toFixed(1)} ms over 100`);
+    if (quantile(clicks, 0.95) > 100) over.push(`click p95 ${quantile(clicks, 0.95).toFixed(1)} ms over 100`);
+    if (over.length > 0) costProblems.push(`${label}: ${over.join("; ")}`);
+    console.log(`[cost]   limits: ${over.length === 0 ? "within" : `OVER ${over.join("; ")}`}`);
   }
 }
 
@@ -547,7 +976,7 @@ async function main() {
   try {
     for (let i = 0; i < 300 && !(await page.evaluate(() => typeof window.__SPATIAL_E2E__?.openPath === "function").catch(() => false)); i += 1) await sleep(300);
     if (argv.includes("--cost")) {
-      await runCost(page, consoleHandle, Number(arg("--warmup", 20)), Number(arg("--trials", 200)));
+      await runCost(page, consoleHandle, Number(arg("--warmup", 10)), Number(arg("--trials", 100)), argv.includes("--main"));
       console.log("[several-features] the cost run ended");
     } else {
       expect(only === null || STEPS.some(([id]) => id === only), `--only names no step: ${only}`);
