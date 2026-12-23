@@ -5017,3 +5017,61 @@ In these four cells the test started the statement again and again, on a second 
 **Beside the tile** the statement runs on a second handle of S; the engine's limit of leases is not exercised by that cell.
 
 **Not shown.** Not docs/08's target scales, not a cold cache, not a file in no spatial order, not another machine. The engine's stream thread in the cancel on BA printed a duckdb "INTERRUPT Error: Interrupted!" panic message in its log at the cancel; the test itself saw the cancel. No docs/08 claim is made from these figures.
+
+## A tile beside one statement, and the lease after the stream's end and after a cancel (covering, piece P-A) (the tester, 2026-12-23)
+
+**What the first section's tile rows were.** In the first section's rows of a tile "beside", the test started the statement again and again on a second handle of S for as long as the tile's first batch took (since its first commit); those four rows are the rows of a tile beside the statement started again and again, and their figures stand as recorded. This section is the run of the cells registered in Amendment 2 of the form, once, by `the_unplaced_rows_beside_one_statement_timed_series`.
+
+**Test and build.** Commit `88515cf696c655ec94ab2e218030b0b354d838e7` of branch `cut/covering-unplaced-rows`, a release build of `engine/tests/unplaced_rows_timing.rs`, one shared hold for build and run, warm cache, run 18:27:47Z to 18:28:35Z (47.26 s), exit 0, 20 trials counted after one uncounted in every cell.
+
+**Files** (read only, hashes read before and after the run, equal): S.parquet 151629665 bytes, sha256 `fe61e704fcc01d40b0e453d81a4987fc23862dcc38d62bd1f9635d124433ac7a`; P.parquet 391650294 bytes, sha256 `58a93667fe7c4d302ccb8140df11b3f5f4c5bb685e0b11679125083d91f84f60`; BA.parquet 151782711 bytes, sha256 `ecd374021e32b099a6360f7383ca5be6fd0f349c5e4f09041ff34cb10ed149c1`; BF.parquet 152745984 bytes, sha256 `06be02324e021be8194380aacd823a130fd498e837085fdbd53fafae6d855bee` (the trial's, as the form requires).
+
+**Extents** (xmin,ymin,xmax,ymax, as the run printed them): S and BF 2600003.2,1200003.2,2612676.8,1212636.8; P 2600000,1200000,2726480,1326440. The extent of P was not read back from the file.
+
+**Rows as printed** (ms; `(a)` stop rule, `(b)` mark rule: beside p95 over alone p95 by over a tenth and over 50 ms):
+
+```
+R1 | (a) first batch, S, near quarter, alone | p50 94.276 ms | p95 113.233 ms | no stop | no stop, reported
+R1 | (a) first batch, S, near quarter, beside one statement | p50 106.477 ms | p95 132.318 ms | stop when p95 beside over p95 alone 113.233 by over a tenth and over 50 ms | stop met: false
+R1 | (a) first batch, S, near quarter | the statement's own p50 21.508 ms | it ended before the tile's first batch in 20 of 20 trials
+R1 | (a) first batch, S, 1/64 a, alone | p50 66.746 ms | p95 79.473 ms | no stop | no stop, reported
+R1 | (a) first batch, S, 1/64 a, beside one statement | p50 76.140 ms | p95 85.835 ms | stop when p95 beside over p95 alone 79.473 by over a tenth and over 50 ms | stop met: false
+R1 | (a) first batch, S, 1/64 a | the statement's own p50 21.069 ms | it ended before the tile's first batch in 20 of 20 trials
+R1 | (a) first batch, S, 1/64 b, alone | p50 64.904 ms | p95 76.400 ms | no stop | no stop, reported
+R1 | (a) first batch, S, 1/64 b, beside one statement | p50 75.296 ms | p95 87.437 ms | stop when p95 beside over p95 alone 76.400 by over a tenth and over 50 ms | stop met: false
+R1 | (a) first batch, S, 1/64 b | the statement's own p50 20.728 ms | it ended before the tile's first batch in 20 of 20 trials
+R1 | (a) first batch, S, 1/64 c, alone | p50 67.719 ms | p95 89.065 ms | no stop | no stop, reported
+R1 | (a) first batch, S, 1/64 c, beside one statement | p50 75.821 ms | p95 96.713 ms | stop when p95 beside over p95 alone 89.065 by over a tenth and over 50 ms | stop met: false
+R1 | (a) first batch, S, 1/64 c | the statement's own p50 20.573 ms | it ended before the tile's first batch in 20 of 20 trials
+R1 | (b) first batch, P, near quarter, alone | p50 49.041 ms | p95 59.200 ms | no stop | no stop, reported
+R1 | (b) first batch, P, near quarter, beside one statement | p50 109.885 ms | p95 137.120 ms | mark when p95 beside over p95 alone 59.200 by over a tenth and over 50 ms | mark met: true
+R1 | (b) first batch, P, near quarter | the statement's own p50 187.185 ms | it ended before the tile's first batch in 0 of 20 trials
+R1 | (b) first batch, BF, near quarter, alone | p50 95.948 ms | p95 110.736 ms | no stop | no stop, reported
+R1 | (b) first batch, BF, near quarter, beside one statement | p50 171.998 ms | p95 183.083 ms | mark when p95 beside over p95 alone 110.736 by over a tenth and over 50 ms | mark met: true
+R1 | (b) first batch, BF, near quarter | the statement's own p50 140.862 ms | it ended before the tile's first batch in 20 of 20 trials
+R1 | (c) lease held, S, entry called to lease given back | p50 16.307 ms | p95 20.098 ms | no stop | no stop, reported
+R1 | (c) lease held, S, end of stream to lease given back | p50 0.005 ms | p95 0.007 ms | no stop; p50 above 20 ms (goes to the advisor): false | no stop, reported
+R1 | (c) lease held, P, entry called to lease given back | p50 166.160 ms | p95 209.442 ms | no stop | no stop, reported
+R1 | (c) lease held, P, end of stream to lease given back | p50 0.005 ms | p95 0.006 ms | no stop; p50 above 20 ms (goes to the advisor): false | no stop, reported
+R1 | (c) lease held, BA, entry called to lease given back | p50 477.930 ms | p95 594.908 ms | no stop | no stop, reported
+R1 | (c) lease held, BA, end of stream to lease given back | p50 0.135 ms | p95 0.170 ms | no stop; p50 above 20 ms (goes to the advisor): false | no stop, reported
+R1 | (d) P: requested at 83.078 ms (half of (c)'s p50 drain 166.156 ms) | 0 trial(s) ended before the request, made again | 0 ended after it with no cancel seen, no figure, not made again | 20 figures
+R1 | (d) lease after cancel, P, cancel observed to lease given back (upper bound by the asking loop, stream still held) | p50 0.001 ms | p95 0.001 ms | no stop | no stop, reported
+R1 | (d) BA: requested at 238.904 ms (half of (c)'s p50 drain 477.808 ms) | 0 trial(s) ended before the request, made again | 0 ended after it with no cancel seen, no figure, not made again | 20 figures
+R1 | (d) lease after cancel, BA, cancel observed to lease given back (upper bound by the asking loop, stream still held) | p50 0.001 ms | p95 0.001 ms | no stop | no stop, reported
+```
+
+**Differences, beside minus alone, by script (ms):**
+
+| Cell | p50 diff | p95 diff | rule | statement's own p50 | statement ended before the tile's first batch |
+|---|---|---|---|---|---|
+| (a) first batch, S, near quarter | 12.201 | 19.085 | stop not met | 21.508 | 20 of 20 |
+| (a) first batch, S, 1/64 a | 9.394 | 6.362 | stop not met | 21.069 | 20 of 20 |
+| (a) first batch, S, 1/64 b | 10.392 | 11.037 | stop not met | 20.728 | 20 of 20 |
+| (a) first batch, S, 1/64 c | 8.102 | 7.648 | stop not met | 20.573 | 20 of 20 |
+| (b) first batch, P, near quarter | 60.844 | 77.920 | mark met | 187.185 | 0 of 20 |
+| (b) first batch, BF, near quarter | 76.050 | 72.347 | mark met | 140.862 | 20 of 20 |
+
+Stops met in (a): 0 of 4. Marks met in (b): 2 of 2. In (a) the rule was not met in any cell; the differences are in the table. In (b) the rule was met in P and in BF.
+
+**The lease figures, in the test's own words.** In (c) the stream object is dropped as the drain returns, before the lease is asked for; in (d) the stream is still held when the lease is asked for. In both the figure is an upper bound, because the asking loop (`active_leases()` again with no fixed interval) can only see the lease given back after it asks. The (c) end-of-stream figures have p50 not above 20 ms on any file (S 0.005, P 0.005, BA 0.135 ms). No docs/08 claim is made. Not measured: a tile beside a statement that decodes many rows, a cold cache, a file in no spatial order, another machine. The engine's stream thread printed a duckdb "INTERRUPT Error: Interrupted!" panic message once in the log, after the last (a) row and before the first (b) row; the test went on and passed (exit 0).
