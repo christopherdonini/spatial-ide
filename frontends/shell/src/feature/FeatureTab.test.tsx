@@ -19,7 +19,7 @@ import { HOVER_BELOW_RESOLUTION_TEXT, idLine, sessionEndedText } from "../canvas
 import { attributeBatchIpc } from "../testUtils/attributeBatchIpc";
 import type { SelectionCounts, SelectionNotice } from "../workspace/selection";
 import type { InspectedFeature } from "../workspace/workspaceState";
-import { FeatureTab } from "./FeatureTab";
+import { clickAnswerOf, FeatureTab } from "./FeatureTab";
 import type { FeatureTabProps, LastClick } from "./FeatureTab";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -272,5 +272,25 @@ describe("FeatureTab", () => {
     expect(line({ kind: "several", found: 1 })).toBe("Last click: there may be several features there.");
     expect(line({ kind: "too-many" })).toBe("Too many features or parts are drawn here for the app to list them. Zooming in can help where they lie apart.");
     expect(line({ kind: "too-many" })).not.toBe(HOVER_BELOW_RESOLUTION_TEXT);
+  });
+
+  it("CA1: the click's answer names the feature by id and no coordinate, says every other kind in words, and is none once the session ended", () => {
+    const a = (click: LastClick) => clickAnswerOf(click);
+    expect(a({ kind: "feature", pick: PICK_A, keptPinned: null }), "one feature, whose pick has an anchor").toEqual({ text: "Last click: id 42.", more: true });
+    expect(a({ kind: "feature", pick: PICK_B, keptPinned: PICK_A }), "one while another is kept").toEqual({ text: "Last click: id 77. Id 42 was pinned and stayed inspected.", more: true });
+    expect(a({ kind: "feature", pick: PICK_A, keptPinned: PICK_A }), "the kept one clicked itself").toEqual({ text: "Last click: id 42.", more: true });
+    expect(a({ kind: "nothing" }), "nothing").toEqual({ text: "Last click: no drawn feature was found there.", more: false });
+    expect(a({ kind: "several", found: 2 }), "several, 2 found").toEqual({ text: "Last click: several features there.", more: false });
+    expect(a({ kind: "several", found: 1 }), "several, 1 found").toEqual({ text: "Last click: there may be several features there.", more: false });
+    expect(a({ kind: "below-pick-resolution" }), "below the pixel rule").toEqual({
+      text: "Last click: nothing was picked. At that zoom the features the map holds were, on average, too small on the screen. Zooming in helps.",
+      more: false,
+    });
+    expect(a({ kind: "too-many" }), "too many").toEqual({
+      text: "Last click: too many features or parts were drawn there for the app to list them. Zooming in can help where they lie apart.",
+      more: false,
+    });
+    expect(a({ kind: "session-ended", reason: "source-changed" }), "session ended, source changed").toBeNull();
+    expect(a({ kind: "session-ended", reason: "coverage-lost" }), "session ended, coverage lost").toBeNull();
   });
 });

@@ -93,6 +93,41 @@ function attributesSection(row: AttributeRow | "not-held" | null, summary: Proje
   );
 }
 
+/** The tab's two sentences for a click on several features, held once: the tab's last-click line and the status bar's answer both read them. */
+const SEVERAL_TEXT = "Last click: several features there.";
+const MAYBE_SEVERAL_TEXT = "Last click: there may be several features there.";
+
+/** The status bar's answer to the last click while the Feature tab is out of sight, and whether the button that opens the tab stands beside it. */
+export interface ClickAnswer {
+  readonly text: string;
+  readonly more: boolean;
+}
+
+/**
+ * The words of the status bar's answer to the last click (the click's answer preregistration, section 2.1): the id alone, no coordinate; past tense where a later pin, pan or zoom would change
+ * what is true. `null` once the session ended: the typed status says it. `more` is true only where the Feature tab shows what the answer names.
+ */
+export function clickAnswerOf(click: LastClick): ClickAnswer | null {
+  switch (click.kind) {
+    case "feature": {
+      const id = click.pick.id.toString();
+      const kept = click.keptPinned;
+      if (kept === null || kept.id === click.pick.id) return { text: `Last click: id ${id}.`, more: true };
+      return { text: `Last click: id ${id}. Id ${kept.id.toString()} was pinned and stayed inspected.`, more: true };
+    }
+    case "nothing":
+      return { text: "Last click: no drawn feature was found there.", more: false };
+    case "several":
+      return { text: click.found >= 2 ? SEVERAL_TEXT : MAYBE_SEVERAL_TEXT, more: false };
+    case "below-pick-resolution":
+      return { text: "Last click: nothing was picked. At that zoom the features the map holds were, on average, too small on the screen. Zooming in helps.", more: false };
+    case "too-many":
+      return { text: "Last click: too many features or parts were drawn there for the app to list them. Zooming in can help where they lie apart.", more: false };
+    case "session-ended":
+      return null;
+  }
+}
+
 function lastClickLine(click: LastClick): JSX.Element {
   switch (click.kind) {
     case "feature":
@@ -108,7 +143,7 @@ function lastClickLine(click: LastClick): JSX.Element {
     case "below-pick-resolution":
       return <p className="feature-last-click feature-last-click-below-resolution">{HOVER_BELOW_RESOLUTION_TEXT}</p>;
     case "several":
-      return <p className="feature-last-click">{click.found >= 2 ? "Last click: several features there." : "Last click: there may be several features there."}</p>;
+      return <p className="feature-last-click">{click.found >= 2 ? SEVERAL_TEXT : MAYBE_SEVERAL_TEXT}</p>;
     case "too-many":
       return <p className="feature-last-click feature-last-click-too-many">{HOVER_TOO_MANY_TEXT}</p>;
     case "session-ended":

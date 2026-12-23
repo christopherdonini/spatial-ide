@@ -150,6 +150,9 @@ export interface StudioLayoutProps {
   onOpenProject?: () => "started" | "busy";
   /** Milestone 4 PR C (section 2.4 (b)): called with whether the Table tab is shown (Activity open and the Table tab selected), on mount and on each change. Consumer: App, which hands it to the Table tab so the first scope issues only while shown. */
   onTableShownChange?: (shown: boolean) => void;
+  /** The click's answer in the status bar (the click's answer preregistration, section 2.1): App's words for the last click, shown while the Feature tab is out of sight, with `more` telling whether the
+   * button that opens the tab stands beside it. `null` shows nothing. The type is written here: the layout imports nothing from `feature/`. */
+  clickAnswer?: { readonly text: string; readonly more: boolean } | null;
 }
 
 export default function StudioLayout({
@@ -170,9 +173,11 @@ export default function StudioLayout({
   onSaveProject,
   onOpenProject,
   onTableShownChange,
+  clickAnswer,
 }: StudioLayoutProps) {
   const [state, dispatch] = useReducer(layoutReducer, undefined, initialLayoutState);
   const tableShown = state.activity.open && state.activity.tab === "table";
+  const featureShown = state.inspector.open && state.inspector.tab === "feature";
   useEffect(() => onTableShownChange?.(tableShown), [onTableShownChange, tableShown]);
   const viewport = useViewport();
   const platform = currentPlatform();
@@ -312,6 +317,19 @@ export default function StudioLayout({
     if (!state.activity.open) apply({ kind: "toggle", region: "activity" });
     if (state.activity.tab !== "problems") apply({ kind: "selectTab", region: "activity", tab: "problems" });
   };
+  /** The click answer's button: the strip's two steps for the Inspector and its Feature tab. The pressed button leaves the page, so once the frame shows the tab the focus goes to the tab's head. */
+  const focusFeatureTab = useRef(false);
+  useEffect(() => {
+    if (!featureShown || !focusFeatureTab.current) return;
+    focusFeatureTab.current = false;
+    document.getElementById("inspector-tab-feature")?.focus();
+  }, [featureShown]);
+  const revealFeature = () => {
+    focusFeatureTab.current = true;
+    if (!state.inspector.open) apply({ kind: "toggle", region: "inspector" });
+    if (state.inspector.tab !== "feature") apply({ kind: "selectTab", region: "inspector", tab: "feature" });
+  };
+  const answerText = !featureShown && clickAnswer != null ? clickAnswer.text : "";
   const attentionHasItems = ATTENTION_SLOT_IDS.some((id) => hasContent(slots[id]));
   const emptyInspectorText = !INSPECTOR_SLOT_IDS.some((id) => hasContent(slots[id])) ? (
     <p className="inspector-empty">Nothing to show until a dataset is on the map.</p>
@@ -471,6 +489,16 @@ export default function StudioLayout({
         {STATUS_ITEMS.map((item) => (
           <Fragment key={item.id}>{slots[`status.${item.id}`]}</Fragment>
         ))}
+        <div className="click-answer-group">
+          <span className="click-answer" role="status">
+            {answerText}
+          </span>
+          {answerText !== "" && clickAnswer?.more === true && (
+            <button type="button" className="click-answer-button" onClick={revealFeature}>
+              Open the Feature tab
+            </button>
+          )}
+        </div>
       </footer>
     </div>
   );

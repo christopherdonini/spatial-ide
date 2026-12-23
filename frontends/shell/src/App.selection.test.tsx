@@ -1261,4 +1261,56 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
       expect(viaList, name).toEqual(alone);
     }
   });
+
+  /** The text of the status bar's answer to the last click: "" while none stands, and a sentence naming a missing element when there is none. */
+  const answer = () => text(".status-bar .click-answer") ?? "(no answer element in the status bar)";
+
+  it("CA6: a Navigate click is answered in the status bar on the Layer tab and with the Inspector closed, and neither changes", async () => {
+    await open("C:/data/a.parquet");
+    expect(answer(), "before any click").toBe("");
+    await clickFeature(7n);
+    expect(answer(), "one, on the Layer tab").toBe("Last click: id 7.");
+    expect(q("#inspector-tab-layer")!.getAttribute("aria-selected")).toBe("true");
+    key(window, "i", { ctrlKey: true });
+    expect(q(".region-inspector")!.hasAttribute("hidden"), "closed").toBe(true);
+    click(q(".feature-pin"));
+    await clickFeature(8n);
+    expect(answer(), "one, with a pin").toBe("Last click: id 8. Id 7 was pinned and stayed inspected.");
+    await clickNothing();
+    expect(answer(), "nothing").toBe("Last click: no drawn feature was found there.");
+    await act(() => props().onClickPick!({ kind: "several", features: [{}, {}] } as never));
+    expect(answer(), "several").toBe("Last click: several features there.");
+    await act(() => props().onClickPick!({ kind: "too-many" }));
+    expect(answer(), "too many").toBe("Last click: too many features or parts were drawn there for the app to list them. Zooming in can help where they lie apart.");
+    await act(() => props().onClickPick!({ kind: "below-pick-resolution" }));
+    expect(answer(), "below the pixel rule").toBe("Last click: nothing was picked. At that zoom the features the map holds were, on average, too small on the screen. Zooming in helps.");
+    expect(q(".region-inspector")!.hasAttribute("hidden"), "still closed").toBe(true);
+    expect([q("#inspector-tab-layer")!.getAttribute("aria-selected"), q("#inspector-tab-feature")!.getAttribute("aria-selected")], "the tab is as it was").toEqual(["true", "false"]);
+  });
+
+  it("CA7: a Select click is answered in the status bar and leaves the inspected feature as it was", async () => {
+    await open("C:/data/a.parquet");
+    await clickFeature(1n);
+    useTool("Select");
+    await clickFeature(2n);
+    expect(answer(), "one").toBe("Last click: id 2.");
+    expect([selected(), inspectedLine()], "what the click does is unchanged").toEqual([[2n], "id 1"]);
+    await clickNothing();
+    expect(answer(), "nothing").toBe("Last click: no drawn feature was found there.");
+    expect([selected(), inspectedLine()]).toEqual([[2n], "id 1"]);
+  });
+
+  it("CA8: a new open and the end of the session each take the click's answer out of the status bar", async () => {
+    await open("C:/data/a.parquet");
+    await clickFeature(1n);
+    expect(answer(), "an answer stands").toBe("Last click: id 1.");
+    await open("C:/data/b.parquet");
+    expect(answer(), "after a reopen").toBe("");
+    await clickFeature(2n);
+    expect(answer(), "an answer stands again").toBe("Last click: id 2.");
+    await inAct(() => mocks.sessionEnded!({ session: sessionOf(2), reason: "observed-change" }));
+    expect(answer(), "after the session ended, by the real route").toBe("");
+    await clickFeature(3n);
+    expect(answer(), "a click after it").toBe("");
+  });
 });

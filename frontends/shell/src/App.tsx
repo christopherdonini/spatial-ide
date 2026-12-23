@@ -27,7 +27,7 @@ import { logSessionEvent } from "./diagnostics/log";
 import { choiceConsequence, clickEffect } from "./feature/clickEffect";
 import type { ClickInput } from "./feature/clickEffect";
 import { createViewBoxStore, FeaturePanel } from "./feature/FeaturePanel";
-import { noticeText } from "./feature/FeatureTab";
+import { clickAnswerOf, noticeText } from "./feature/FeatureTab";
 import type { LastClick } from "./feature/FeatureTab";
 import { lateCancelOutcome, LateCancelStatement, OpenDuringExportAsk } from "./feature/OpenDuringExportAsk";
 import type { FinishedOutcome } from "./feature/OpenDuringExportAsk";
@@ -2454,6 +2454,7 @@ export default function App() {
       clausePending={clausePending}
       filterFields={admitted ? { schema: admitted.describe.schema, geometryColumn: admitted.describe.geometry.column } : null}
       onTableShownChange={setTableShown}
+      clickAnswer={admitted && lastClick !== null && sessionEnded === null ? clickAnswerOf(lastClick) : null}
       /* Milestone 1 (SHELL-MIGRATION-MILESTONE-1-PREREGISTRATION.md section 2.2): every panel below keeps
        * its keys and its props and now lives in a slot of the Map Studio frame (`layout/`). A comment
        * below that speaks of `.app-main`, `.app-rail-top`, `.app-rail-bottom`, a flex column, or a

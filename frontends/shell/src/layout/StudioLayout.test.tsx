@@ -18,6 +18,7 @@ import type { Tool } from "../workspace/workspaceState";
 import type { Slots } from "./contributions";
 import { STATUS_BAR_HEIGHT_PX } from "./layoutConstants";
 import StudioLayout from "./StudioLayout";
+import type { StudioLayoutProps } from "./StudioLayout";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -373,5 +374,105 @@ describe("StudioLayout: the attention strip's one slot, and the count of the oth
     mount(0, false);
     const tabs = [...container.querySelectorAll('#region-activity [role="tab"]')].map((tab) => tab.textContent);
     expect(tabs).toEqual(["Console", "Notices", "[P6 placeholder] Table", PROBLEMS_LABEL, "Jobs"]);
+  });
+});
+
+describe("StudioLayout: the click's answer in the status bar", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+  const ANSWER = { text: "Last click: id 7.", more: true };
+  const SLOTS: Slots = { ...NO_SLOTS, "status.residency": <span>residency</span>, "status.scale": <span>scale</span> };
+
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  function mount(clickAnswer: StudioLayoutProps["clickAnswer"]): void {
+    act(() => {
+      root.render(<StudioLayout overlays={null} attentionOthers={0} slots={SLOTS} layersRow={null} onZoomToLayer={() => {}} clickAnswer={clickAnswer} />);
+    });
+  }
+
+  const q = <T extends Element = HTMLElement>(selector: string): T | null => container.querySelector<T>(selector);
+  const answerText = () => q(".click-answer")?.textContent ?? "(no answer element)";
+  const answerButton = () => [...container.querySelectorAll("button")].find((b) => b.textContent === "Open the Feature tab") ?? null;
+  const tab = (id: string) => act(() => q(`#inspector-tab-${id}`)!.click());
+  const toggleInspector = () => act(() => q('button.top-bar-toggle[aria-controls="region-inspector"]')!.click());
+  const rowsSince = (mark: number) => consoleRecorder.entries().slice(mark).filter(isGuiActionEntry).map((entry) => entry.action);
+  const frameSizes = () => {
+    const style = q(".app")!.style;
+    return Array.from({ length: style.length }, (_, i) => style.item(i)).filter((name) => name.startsWith("--")).map((name) => `${name}=${style.getPropertyValue(name)}`);
+  };
+
+  it("CA2: the status bar shows the click's answer while the Feature tab is out of sight, and neither answer nor button while it shows", () => {
+    mount(ANSWER);
+    const states: Array<[string, () => void, boolean]> = [
+      ["open on Layer", () => {}, true],
+      ["open on Style", () => tab("style"), true],
+      ["closed on Style", toggleInspector, true],
+      ["closed on Layer", () => tab("layer"), true],
+      ["closed with Feature selected", () => tab("feature"), true],
+      ["open on Feature", toggleInspector, false],
+    ];
+    for (const [name, step, shown] of states) {
+      step();
+      expect(answerText(), `${name}: the answer`).toBe(shown ? ANSWER.text : "");
+      expect(answerButton() !== null, `${name}: the button`).toBe(shown);
+    }
+    tab("style");
+    mount({ text: "Last click: no drawn feature was found there.", more: false });
+    expect(answerText(), "more false: the text").toBe("Last click: no drawn feature was found there.");
+    expect(answerButton(), "more false: no button").toBeNull();
+  });
+
+  it("CA3: the answer's button opens a closed Inspector, selects the Feature tab, records the layout rows and takes the focus to the tab", () => {
+    mount(ANSWER);
+    toggleInspector();
+    expect(q(".region-inspector")!.hasAttribute("hidden")).toBe(true);
+    const closed = consoleRecorder.entries().length;
+    act(() => answerButton()!.focus());
+    act(() => answerButton()!.click());
+    expect(rowsSince(closed), "closed: two rows").toEqual(["layout.toggleInspector", "layout.selectInspectorTab"]);
+    expect(q(".region-inspector")!.hasAttribute("hidden"), "the Inspector is open").toBe(false);
+    expect(q("#inspector-tab-feature")!.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement, "the focus is on the Feature tab's head").toBe(q("#inspector-tab-feature"));
+
+    tab("style");
+    const onStyle = consoleRecorder.entries().length;
+    act(() => answerButton()!.click());
+    expect(rowsSince(onStyle), "open on Style: one row").toEqual(["layout.selectInspectorTab"]);
+    expect(document.activeElement).toBe(q("#inspector-tab-feature"));
+  });
+
+  it("CA4: the answer's live region is on the page before the first answer, empty, and is the same element when the answer comes", () => {
+    mount(null);
+    const region = q('.click-answer[role="status"]')!;
+    const group = () => q(".status-bar")!.lastElementChild!;
+    expect([region.textContent, group().contains(region), answerButton()], "before the first answer").toEqual(["", true, null]);
+    mount(ANSWER);
+    expect(q(".click-answer"), "the same element").toBe(region);
+    expect([region.textContent, group().contains(region), group().contains(answerButton()), region.contains(answerButton())], "with an answer").toEqual([ANSWER.text, true, true, false]);
+    mount(null);
+    expect([q(".click-answer") === region, region.textContent, group().contains(region), answerButton()], "none again").toEqual([true, "", true, null]);
+  });
+
+  it("CA5: the answer coming and going changes none of the frame's sizes", () => {
+    mount(null);
+    const before = frameSizes();
+    expect(before).toContain("--status-h=48px");
+    mount(ANSWER);
+    expect(answerText(), "during, the answer is on the page").toBe(ANSWER.text);
+    expect(frameSizes(), "during").toEqual(before);
+    mount(null);
+    expect(frameSizes(), "after").toEqual(before);
   });
 });
