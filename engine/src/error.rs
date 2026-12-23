@@ -97,7 +97,8 @@ pub enum EngineError {
     /// (Brief A settled boundary 2).
     FormatDefaultContradicted { detail: String },
 
-    /// The `geo` metadata is present but not usable.
+    /// The `geo` metadata is present but not usable. One cause is a member the open reads, given
+    /// more than once with values that differ (`geoparquet::check_repeated_members`).
     GeoMetadata(String),
 
     /// A viewport filter was requested but the file declares no covering bbox column.
@@ -227,9 +228,11 @@ pub enum EngineError {
     /// **Not `Source`** — retyped at Brief A P3, on this reasoning and on no cited authority:
     /// `Source` is "the file could not be opened or read at all", and a caller shown that for an
     /// internal inconsistency would go looking at its own file for a defect that is in this code.
-    /// The only construction site is `dataset::open_inner`'s provenance arm, which a
+    /// It has two construction sites. One is `dataset::open_inner`'s provenance arm, which a
     /// `debug_assert` already calls unreachable: a provenance class is a recorded fact and is never
     /// substituted for a missing one, so the alternative to this variant is filling one in.
+    /// The other is `geoparquet::check_repeated_members`, for a byte it cannot read in text that
+    /// `serde_json` accepted, which no accepted text reaches.
     ///
     /// It mints a **fifth** typed SKP code for this cut (`engine.internal_inconsistency`) beyond
     /// boundary 9's three and boundary 8's publish-class one — recorded so an A3/A5 reviewer reads

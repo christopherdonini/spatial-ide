@@ -22,8 +22,12 @@
 //! version whose governing text is not pinned in this tree takes **no** format rule at all: reading
 //! a rule and remembering one are different things (`docs/01` principle 8).
 
+use std::borrow::Cow;
+use std::collections::HashMap;
+
 use serde_json::Value;
 
+use crate::addressability::render_visible_escape;
 use crate::crs::AxisOrder;
 use crate::error::{EngineError, Result};
 
@@ -372,6 +376,9 @@ impl GeoMeta {
     pub fn parse(json: &str) -> Result<Self> {
         let root: Value = serde_json::from_str(json)
             .map_err(|e| EngineError::GeoMetadata(format!("`geo` is not JSON: {e}")))?;
+        // A member the open reads, given twice with values that differ, is refused here, before
+        // any member is judged: `root` keeps the last of such members and says nothing.
+        check_repeated_members(json, root.get("primary_column").and_then(Value::as_str))?;
 
         let version = root
             .get("version")
@@ -467,6 +474,254 @@ impl GeoMeta {
             crs_key,
             bbox,
         })
+    }
+}
+
+/// Refuses a `geo` text that gives a member the open reads more than once with values that differ
+/// (the form's §2.3 and §2.4, `governance/forms/engine/WHAT-THE-GEO-METADATA-DECLARES-A-REPEATED-MEMBER-IS-REFUSED-FULL-PREREGISTRATION.md`):
+/// `serde_json`'s `Value` keeps the last of them and says nothing. `text` is what `serde_json` has
+/// accepted; `primary` is the primary column's name from the parsed value, or `None`, and then only
+/// the root's members are checked. One pass over the bytes: it enters only the objects of §2.3 and
+/// everything inside an object `crs`, and skips other values by counting brackets outside strings.
+/// Two values are equal when they parse as equal, parsed only where their bytes differ. A byte it
+/// does not expect is [`EngineError::InternalInconsistency`], which no accepted text reaches.
+fn check_repeated_members(text: &str, primary: Option<&str>) -> Result<()> {
+    let mut walk = Walk {
+        text,
+        bytes: text.as_bytes(),
+        pos: 0,
+        primary,
+        path: String::new(),
+    };
+    walk.space();
+    match walk.bytes.get(walk.pos) {
+        Some(b'{') => walk.object(Part::Root),
+        _ => Ok(()),
+    }
+}
+
+/// The object the walk is in; every member of [`Part::Crs`] counts, a [`Part::Leaf`] counts whole.
+#[derive(Clone, Copy, PartialEq)]
+enum Part {
+    Root,
+    Columns,
+    Column,
+    Covering,
+    CoveringBbox,
+    Crs,
+    Leaf,
+}
+
+/// What a member of `part` is, or `None` where the open does not read it.
+fn member_of(part: Part, name: &str, primary: Option<&str>) -> Option<Part> {
+    Some(match (part, name) {
+        (Part::Root, "version" | "primary_column") => Part::Leaf,
+        (Part::Root, "columns") => Part::Columns,
+        (Part::Columns, n) if Some(n) == primary => Part::Column,
+        (Part::Column, "encoding" | "geometry_types" | "bbox") => Part::Leaf,
+        (Part::Column, "crs") => Part::Crs,
+        (Part::Column, "covering") => Part::Covering,
+        (Part::Covering, "bbox") => Part::CoveringBbox,
+        (Part::CoveringBbox, "xmin" | "ymin" | "xmax" | "ymax") => Part::Leaf,
+        (Part::Crs, _) => Part::Crs,
+        _ => return None,
+    })
+}
+
+/// The refusal for a repeat; `path` runs from the root, joined by dots, a list place as `[0]`.
+fn repeated_member(path: &str) -> EngineError {
+    EngineError::GeoMetadata(format!("the file's `geo` metadata, which describes its geometry, gives `{path}` more than once, with values that differ. The engine does not choose between them, and it cannot tell which one is right. To end the refusal for this entry, write the file again with it given once. The file can still be refused for another entry"))
+}
+
+/// The refusal for a byte the walk does not expect, `n` being its place counted from 0.
+fn unreadable(n: usize) -> EngineError {
+    EngineError::InternalInconsistency {
+        detail: format!("the JSON reader accepted the `geo` metadata, but the check for repeated members could not read it at byte {n}"),
+    }
+}
+
+struct Walk<'a> {
+    text: &'a str,
+    bytes: &'a [u8],
+    pos: usize,
+    primary: Option<&'a str>,
+    path: String,
+}
+
+impl<'a> Walk<'a> {
+    fn unexpected(&self) -> EngineError {
+        unreadable(self.pos.min(self.bytes.len()))
+    }
+
+    fn space(&mut self) {
+        while matches!(self.bytes.get(self.pos), Some(b' ' | b'\t' | b'\n' | b'\r')) {
+            self.pos += 1;
+        }
+    }
+
+    fn expect(&mut self, byte: u8) -> Result<()> {
+        match self.bytes.get(self.pos) {
+            Some(b) if *b == byte => {
+                self.pos += 1;
+                Ok(())
+            }
+            _ => Err(self.unexpected()),
+        }
+    }
+
+    /// At a `"`: past the closing one, giving the text's place. A backslash skips the byte after it.
+    fn string(&mut self) -> Result<(usize, usize)> {
+        self.expect(b'"')?;
+        let start = self.pos;
+        loop {
+            match self.bytes.get(self.pos) {
+                Some(b'"') => {
+                    self.pos += 1;
+                    return Ok((start, self.pos - 1));
+                }
+                Some(b'\\') => self.pos += 2,
+                Some(_) => self.pos += 1,
+                None => return Err(self.unexpected()),
+            }
+        }
+    }
+
+    /// A member's name as JSON reads it, so that two spellings of one name are one name.
+    fn name(&mut self) -> Result<Cow<'a, str>> {
+        let (start, end) = self.string()?;
+        let text = self.text;
+        let raw = text.get(start..end).ok_or_else(|| self.unexpected())?;
+        if !raw.contains('\\') {
+            return Ok(Cow::Borrowed(raw));
+        }
+        let quoted = text.get(start - 1..=end).ok_or_else(|| self.unexpected())?;
+        serde_json::from_str::<String>(quoted)
+            .map(Cow::Owned)
+            .map_err(|_| self.unexpected())
+    }
+
+    /// Past one value, reading nothing in it: brackets are counted outside strings.
+    fn skip(&mut self) -> Result<()> {
+        let (from, mut depth) = (self.pos, 0usize);
+        loop {
+            let at = self.bytes.get(self.pos).copied();
+            match at {
+                Some(b'"') => {
+                    self.string()?;
+                    continue;
+                }
+                Some(b'{' | b'[') => depth += 1,
+                Some(b'}' | b']') if depth > 0 => depth -= 1,
+                Some(b',' | b'}' | b']' | b' ' | b'\t' | b'\n' | b'\r') | None if depth == 0 => {
+                    return if self.pos == from {
+                        Err(self.unexpected())
+                    } else {
+                        Ok(())
+                    };
+                }
+                None => return Err(self.unexpected()),
+                Some(_) => {}
+            }
+            self.pos += 1;
+        }
+    }
+
+    /// After the opening byte and white space: true if the container is empty, its end read.
+    fn empty(&mut self, close: u8) -> bool {
+        self.space();
+        let at_end = self.bytes.get(self.pos) == Some(&close);
+        self.pos += usize::from(at_end);
+        at_end
+    }
+
+    /// After an element: true at the closing byte, false after a comma.
+    fn last(&mut self, close: u8) -> Result<bool> {
+        self.space();
+        match self.bytes.get(self.pos) {
+            Some(b',') => self.pos += 1,
+            Some(b) if *b == close => self.pos += 1,
+            _ => return Err(self.unexpected()),
+        }
+        Ok(self.bytes[self.pos - 1] == close)
+    }
+
+    /// At a `{`: past its `}`. Each member that counts is walked, then compared with the one of
+    /// its name before it, so a repeat inside an earlier occurrence is found.
+    fn object(&mut self, part: Part) -> Result<()> {
+        self.expect(b'{')?;
+        let mut seen: HashMap<String, (usize, usize)> = HashMap::new();
+        if self.empty(b'}') {
+            return Ok(());
+        }
+        loop {
+            self.space();
+            let name = self.name()?;
+            self.space();
+            self.expect(b':')?;
+            self.space();
+            let (from, kept) = (self.pos, self.path.len());
+            match member_of(part, &name, self.primary) {
+                None => self.skip()?,
+                Some(inner) => {
+                    if !self.path.is_empty() {
+                        self.path.push('.');
+                    }
+                    self.path.push_str(&render_visible_escape(&name));
+                    match (inner, self.bytes.get(self.pos)) {
+                        (Part::Leaf, _) => self.skip()?,
+                        (_, Some(b'{')) => self.object(inner)?,
+                        (_, Some(b'[')) if part == Part::Crs => self.array()?,
+                        _ => self.skip()?,
+                    }
+                    if let Some(before) = seen.get(&*name) {
+                        self.same(*before, (from, self.pos))?;
+                    }
+                    seen.insert(name.into_owned(), (from, self.pos));
+                    self.path.truncate(kept);
+                }
+            }
+            if self.last(b'}')? {
+                return Ok(());
+            }
+        }
+    }
+
+    /// At a `[` inside `crs`: past its `]`; an element's place in the path is `[i]`.
+    fn array(&mut self) -> Result<()> {
+        self.expect(b'[')?;
+        if self.empty(b']') {
+            return Ok(());
+        }
+        let mut i = 0usize;
+        loop {
+            self.space();
+            let kept = self.path.len();
+            self.path.push_str(&format!("[{i}]"));
+            match self.bytes.get(self.pos) {
+                Some(b'{') => self.object(Part::Crs)?,
+                Some(b'[') => self.array()?,
+                _ => self.skip()?,
+            }
+            self.path.truncate(kept);
+            if self.last(b']')? {
+                return Ok(());
+            }
+            i += 1;
+        }
+    }
+
+    /// Two occurrences of one member, by the places of their values: equal as parsed, or refused.
+    fn same(&self, before: (usize, usize), now: (usize, usize)) -> Result<()> {
+        let slice =
+            |(from, to): (usize, usize)| self.text.get(from..to).ok_or_else(|| self.unexpected());
+        let (a, b) = (slice(before)?, slice(now)?);
+        let parse = |text: &str| serde_json::from_str::<Value>(text).map_err(|_| self.unexpected());
+        let equal = a == b || parse(a)? == parse(b)?;
+        if equal {
+            Ok(())
+        } else {
+            Err(repeated_member(&self.path))
+        }
     }
 }
 
@@ -1042,5 +1297,99 @@ mod tests {
         let c = m.covering.unwrap();
         assert_eq!(c.xmin.to_sql(), "\"bbox\".\"xmin\"");
         assert_eq!(FieldPath(vec!["we\"ird".into()]).to_sql(), "\"we\"\"ird\"");
+    }
+
+    /// The `geo` text of a file whose geometry column holds `crs_members` inside its `crs` object.
+    fn walk_doc(crs_members: &str) -> String {
+        format!(
+            r#"{{"version":"1.1.0","primary_column":"geometry","columns":{{"geometry":{{"encoding":"WKB","crs":{{{crs_members}}}}}}}}}"#
+        )
+    }
+
+    fn walk(text: &str) -> String {
+        match check_repeated_members(text, Some("geometry")) {
+            Ok(()) => "no repeat".to_string(),
+            Err(e) => e.to_string(),
+        }
+    }
+
+    fn repeat_of(path: &str) -> String {
+        repeated_member(path).to_string()
+    }
+
+    /// **U1.** Quotes, backslashes, brackets and commas inside strings, surrogate pairs,
+    /// exponents, empty containers and every white space: no repeat is found, and a repeat placed
+    /// after them is, by its path.
+    ///
+    /// Mutation M18: a backslash in a string does not skip the next byte. Expected failure: this
+    /// test fails at the first string that holds an escaped quote.
+    #[test]
+    fn the_walk_reads_every_form_json_allows() {
+        let members = r#"§"a"§:§"q\"b\\"§,§"b"§:§[§]§,"c":{},"d":"{[,]}","e":1.5E+3,"f":-0,"g":"\ud83d\ude00 é","h":[1e2,true,false,null,[],{}],"i\"j":2§"#
+            .replace('§', " \t\r\n");
+        assert_eq!(walk(&walk_doc(&members)), "no repeat");
+        let later = |tail: &str| walk(&walk_doc(&format!("{members},{tail}")));
+        assert_eq!(later(r#""a":3"#), repeat_of("columns.geometry.crs.a"));
+        assert_eq!(later(r#""i\"j":3"#), repeat_of("columns.geometry.crs.i\"j"));
+    }
+
+    /// **U2.** Lists nested to the deepest text `serde_json` accepts, inside `crs`, and an object of
+    /// 100,000 members whose last repeats the first: each is walked to the end, and the repeat after
+    /// them is found.
+    ///
+    /// Mutation M21: the walk returns S-4 below a depth of 64. Expected failure: this test fails at
+    /// the deepest list, which is then refused as unreadable.
+    #[test]
+    fn the_walk_reads_the_deepest_and_a_very_wide_text() {
+        let deep = |levels: usize| format!("{}{}", "[".repeat(levels), "]".repeat(levels));
+        let at_most = walk_doc(&format!(r#""a":{}"#, deep(123)));
+        assert!(serde_json::from_str::<Value>(&at_most).is_ok());
+        assert_eq!(walk(&at_most), "no repeat");
+        let repeated = walk_doc(&format!(r#""a":{},"a":1"#, deep(123)));
+        assert_eq!(walk(&repeated), repeat_of("columns.geometry.crs.a"));
+        let wide = (0..100_000)
+            .map(|i| format!(r#""k{i}":0"#))
+            .collect::<Vec<_>>()
+            .join(",");
+        assert_eq!(walk(&walk_doc(&format!(r#"{wide},"k0":0"#))), "no repeat");
+        assert_eq!(
+            walk(&walk_doc(&format!(r#"{wide},"k0":1"#))),
+            repeat_of("columns.geometry.crs.k0")
+        );
+    }
+
+    /// **U3.** Text that is not JSON, with no repeat before the fault: a cut, a name that is not
+    /// text, a missing colon, a missing comma, a bracket where a comma stands. Each is
+    /// `InternalInconsistency` with S-4 and the byte's place, and none panics, whichever byte the
+    /// text is cut at. A fault inside a number or a word is not the walk's to find.
+    ///
+    /// Mutation M19: an unexpected byte ends the walk as if all were read. Expected failure: this
+    /// test fails at the first fault that ends the walk.
+    #[test]
+    fn the_walk_answers_text_that_is_not_json_with_an_error() {
+        // `§` stands before the byte that is not expected; it is not part of the text.
+        let faults = [
+            r#"{"version":"1.1.0",§"#,
+            r#"{"version":"1.1.0§"#,
+            r#"{"version" §"1.1.0"}"#,
+            r#"{"a"§,"b":1}"#,
+            r#"{"version":"1.1.0" §"primary_column":"x"}"#,
+            r#"{"version":"1.1.0"§]"#,
+            r#"{"version":"1.1.0","columns":{"geometry":{"crs":{"a":1 §"b":2}}}}"#,
+        ];
+        for fault in faults {
+            let n = fault.find('§').unwrap();
+            let text = fault.replace('§', "");
+            let want = unreadable(n).to_string();
+            let primary = Some("geometry");
+            let got = check_repeated_members(&text, primary).map(|_| "read".to_string());
+            assert_eq!(got.unwrap_err().to_string(), want, "{text}");
+        }
+        let doc = walk_doc(r#""a":"é\"","b":[1,{"c":null}]"#);
+        for cut in (1..doc.len()).filter(|k| doc.is_char_boundary(*k)) {
+            let got = check_repeated_members(&doc[..cut], Some("geometry"));
+            assert!(got.is_err(), "cut at {cut}");
+        }
+        assert!(check_repeated_members(&doc, Some("geometry")).is_ok());
     }
 }
