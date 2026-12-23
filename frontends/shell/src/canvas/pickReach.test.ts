@@ -60,12 +60,16 @@ describe("pick reach (the widened box of a look's layer filter)", () => {
     expect(compared, "places compared").toBe(2 * 7 * 6);
   });
 
+  // RECORDED MUTATION for "a polygon is drawn from its coordinates and no further, a point with an outline further than one without, and every reach holds the margin": in `drawnReachPx` (pickReach.ts) give a polygon one pixel of drawn extent (`: 1;` in place of `: 0;` at the end of the `drawn` line).
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED -- "a polygon is drawn from its coordinates and no further, a point with an outline further than one without, and every reach holds the margin": AssertionError: expected 3 to be 2 // Object.is equality. Reverted after observing.
   it("a polygon is drawn from its coordinates and no further, a point with an outline further than one without, and every reach holds the margin", () => {
     expect(drawnReachPx("polygonal", widthsFor("polygonal", 3))).toBe(PICK_REACH_MARGIN_PX);
     expect(drawnReachPx("point", widthsFor("point", 6))).toBeGreaterThan(drawnReachPx("point", widthsFor("point", 0)));
     expect(drawnReachPx("line", widthsFor("line", 0))).toBe(LINE_WIDTH_PX / 2 + (pickingRadiusFor("line") ?? 0) + PICK_REACH_MARGIN_PX);
   });
 
+  // RECORDED MUTATION for "the place under a pixel follows the camera: the canvas centre is the target, a pixel further down is a smaller y, the origin is added": in `placeAtPixel` (pickReach.ts) add the pixel's offset to y in place of subtracting it.
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED -- "the place under a pixel follows the camera: the canvas centre is the target, a pixel further down is a smaller y, the origin is added": AssertionError: expected { x: 2600012, y: 1199981 } to deeply equal { x: 2600012, y: 1199979 }. Reverted after observing.
   it("the place under a pixel follows the camera: the canvas centre is the target, a pixel further down is a smaller y, the origin is added", () => {
     const camera = { targetX: 10, targetY: -20, originX: 2_600_000, originY: 1_200_000 };
     expect(placeAtPixel(camera, 4, 800, 600, 400, 300)).toEqual({ x: 2_600_010, y: 1_199_980 });

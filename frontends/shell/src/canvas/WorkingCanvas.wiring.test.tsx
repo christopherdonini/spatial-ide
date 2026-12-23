@@ -1011,7 +1011,7 @@ describe("several features under the pointer: the hover and the list", () => {
     }
   });
 
-  // RECORDED MUTATION for "SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before" (the mounted canvas): in the Deck's `onHover` (WorkingCanvas.tsx) arm the settle as a camera change does (`hoverRepick.schedule()` in place of `hoverRepick.schedule("pointer")`).
+  // RECORDED MUTATION for "SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before (the mounted canvas)": in the Deck's `onHover` (WorkingCanvas.tsx) arm the settle as a camera change does (`hoverRepick.schedule()` in place of `hoverRepick.schedule("pointer")`).
   // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED -- "SF28": AssertionError: over nothing: nothing, never the refusal: expected false to be true // Object.is equality. Reverted after observing.
   it("SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before (the mounted canvas)", () => {
     const onHover = vi.fn();

@@ -549,6 +549,8 @@ describe("createHoverRepickScheduler (entry 47: the settle seam)", () => {
     expect(h.trace).not.toHaveBeenCalled();
   });
 
+  // RECORDED MUTATION for "a real onHover between the camera change and the settle arms the settle anew, and the one settle that follows is one look": in `createHoverRepickScheduler` (WorkingCanvas.tsx) let a pointer's move not restart the timer once a camera change has armed it (`if (armedBy === "camera" || !armedByCamera) debounced.call();` in place of `debounced.call();`).
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED -- "a real onHover between the camera change and the settle arms the settle anew, and the one settle that follows is one look": AssertionError: the pointer's move restarted the timer: no look yet: expected "vi.fn()" to not be called at all, but actually been called 1 times. Reverted after observing.
   it("a real onHover between the camera change and the settle arms the settle anew, and the one settle that follows is one look", () => {
     const h = repickHarness();
     h.scheduler.schedule();
