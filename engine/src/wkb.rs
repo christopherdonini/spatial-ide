@@ -1413,6 +1413,10 @@ mod tests {
     /// trailing bytes, which a polygon only finds after it has pushed its offset) and every buffer
     /// must equal what it was; a good row pushed after them must then give the buffers a fresh
     /// builder gives for the two good rows alone.
+    /// RECORDED MUTATION (M5, M6), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+    /// - M5: `PolygonBuilder::push_wkb`'s cut-back made `if false {`. Red: "polygon refusal 0 left
+    ///   something behind: ..." and the next refusals, in the one list this test asserts empty.
+    /// - M6: the same in `MultiPolygonBuilder`. Red: "multipolygon refusal 0 left something behind: ...".
     #[test]
     fn a_refused_polygon_or_multipolygon_row_appends_nothing() {
         let good = encode_polygon(&square(0.0, 0.0, 1.0));

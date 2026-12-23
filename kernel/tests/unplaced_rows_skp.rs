@@ -270,6 +270,9 @@ async fn grant_all_credit(c: &mut Client) {
 
 /// K2: a query without the member is the stream it was: every row, then the plain completed frame,
 /// code 0 with the code alone as its payload. No count rides it.
+/// RECORDED MUTATION (M18), observed at commit 291101fb3; one edit, this test run by name, then reverted:
+/// `EngineSource::completion` returning a zero completion for a stream that is not counted. Red at
+/// `left == right`, left 6: the ordinary stream ended with the counted terminal.
 #[tokio::test(flavor = "multi_thread")]
 async fn an_ordinary_viewport_query_ends_with_the_plain_completed_frame() {
     let r = rig(&file_b("k2"), true);
@@ -299,6 +302,15 @@ async fn run(path: &Path, limit: Option<u64>) -> Ended {
 /// K1: file A delivers its three unplaced rows that decode and ends code 6, counting the one it
 /// refused; with a limit of 2 it delivers two and says the limit stopped it; file B, with no
 /// unplaced row, ends code 6 with both facts zero and no batch.
+/// RECORDED MUTATIONS (M16, M21), one edit each, this test run by name, then reverted:
+/// - M16, the count written little-endian: at commit 291101fb3 this test stayed GREEN, because its expected
+///   payload came from `wire::completed_counted_payload`, the function the mutation changes. The test now
+///   also compares the payload with the bytes written out in full. Observed again at commit 4f0abd950: red at
+///   `left == right`, left [6, 1, 0, 0, 0, 0, 0, 0, 0, 0], right [6, 0, 0, 0, 0, 0, 0, 0, 1, 0].
+/// - M21, the outcome not set at the clean end, observed at commit 291101fb3: red at the first assertion ("the
+///   placed rows 0 and 5 and the refused 3 are not delivered", left []). The terminal is the failure of
+///   the form's 2.5; a plain end (code 0) would have delivered [1, 2, 4] and failed at the code instead
+///   (paraphrase: the reason the ids are empty was not read from a log).
 #[tokio::test(flavor = "multi_thread")]
 async fn the_unplaced_rows_and_their_count_arrive_through_a_ticket_and_a_real_socket() {
     let a = run(&file_a("k1"), None).await;
@@ -340,6 +352,9 @@ const REFUSAL: &str = "[P6 placeholder] refused: `unplaced_rows` is true and `bb
 /// first among the refusals: with an unknown column and a filter that is not admitted in the same
 /// request the answer is this one. A dataset with no live generation is answered as unknown, the
 /// check that stands before it. No lease of either class is held and no ticket is pending after.
+/// RECORDED MUTATION (M19), observed at commit 291101fb3; one edit, this test run by name, then reverted:
+/// the refusal's condition made `if false && req.unplaced_rows && req.bbox.is_some()`. Red: "refused:
+/// ViewportQueryResponse { stream: StreamHandle(...), expires_in_ms: 30000 }", a ticket was minted.
 #[test]
 fn unplaced_rows_with_an_area_are_refused_by_name_before_any_ticket() {
     let r = rig(&file_b("k3"), true);

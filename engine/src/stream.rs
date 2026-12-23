@@ -4416,6 +4416,9 @@ mod tests {
         /// by script), without a filter, with one and with a projected attribute. The filter stands
         /// directly after `WHERE ` as `(<predicate verbatim>) AND `; an attribute follows the
         /// geometry; there is no `ORDER BY` and no `LIMIT`.
+        /// RECORDED MUTATION (M1, M2, M3, M4), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+        /// Each of the four, applied as in `unplaced_rows_statement.rs`'s U1 (M4: U3), is red here at
+        /// `left == right: no filter, no attribute`, the statement differing from the measured text.
         #[test]
         fn the_unplaced_rows_statement_is_the_measured_text() {
             const MEASURED: &str = r#"SELECT "id" AS "id", "geometry" FROM read_parquet(?, hive_partitioning = 0) WHERE (("bbox"."xmin" - "bbox"."xmin" = 0) IS DISTINCT FROM TRUE OR ("bbox"."xmax" - "bbox"."xmax" = 0) IS DISTINCT FROM TRUE OR ("bbox"."ymin" - "bbox"."ymin" = 0) IS DISTINCT FROM TRUE OR ("bbox"."ymax" - "bbox"."ymax" = 0) IS DISTINCT FROM TRUE OR "bbox"."xmin" > "bbox"."xmax" OR "bbox"."ymin" > "bbox"."ymax")"#;

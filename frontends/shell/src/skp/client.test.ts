@@ -55,6 +55,10 @@ describe("viewportQuery request shape", () => {
   /** T1 (`skp/0.20`): `unplaced_rows` is sent as an explicit `false` on every request, with a filter, with
    * columns and with neither, never omitted and never `true`. Mutation: omit the key from
    * `client.ts::viewportQuery`. Expected failure: this test fails by name. */
+  // RECORDED MUTATION for T1 (an extra: none of the form's 22 names it), observed at commit 4f0abd950: the line
+  // `unplaced_rows: false,` removed from `client.ts::viewportQuery`, this file run by name. Red:
+  // "expected { skp: 'skp/0.20', ...(6) } to have property \"unplaced_rows\" with value false". Three other
+  // tests of this file go red with it (the request-shape and key-set ones).
   it("viewportQuery sends unplaced_rows false on every request", async () => {
     await viewportQuery("ds_x", null, null, null, null, null);
     await viewportQuery("ds_x", null, null, null, { predicate: "zone = 3", dialect: FILTER_DIALECT_DUCKDB_EXPR_0 }, ["zone"]);

@@ -1379,6 +1379,9 @@ mod tests {
     /// is never defaulted: a request without it is refused at deserialization naming the member, and
     /// a present one, true or false, is written back as it was sent. Mutation: a serde default on the
     /// member. Expected failure: this test fails by name, the request without it being read.
+    /// RECORDED MUTATION (M20), observed at commit 291101fb3; one edit, this test run by name, then reverted:
+    /// `#[serde(default)]` on the member. Red: "a request with no unplaced_rows must be refused, not read
+    /// as false: ViewportQueryRequest { ... }".
     #[test]
     fn a_viewport_query_without_unplaced_rows_is_refused() {
         let with = |member: Option<bool>| {

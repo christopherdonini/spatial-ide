@@ -932,6 +932,9 @@ mod counted_source_tests {
     /// sets an outcome, behind the counted wrap. The end is a failure by name and never a plain end,
     /// no completion is given, and the detail is the advisor's text. Mutation: the branch removed
     /// from `next_into`. Expected failure: this test fails by name, the stream ending plain.
+    /// RECORDED MUTATION (an extra, not one of the form's 22), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+    /// - The branch made `if false && self.counted && ...`. Red: "a counted stream with no count ended plain,
+    ///   which reads as code 0".
     #[test]
     fn a_counted_stream_that_ends_without_its_count_ends_as_a_failure_never_a_plain_end() {
         let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target/fixtures");

@@ -1110,7 +1110,10 @@ async fn terminal_payload_of(c: &mut Client) -> (usize, Vec<u8>) {
     panic!("the connection ended with no terminal frame");
 }
 
-/// RECORDED MUTATIONS: see the notes beside M15, M16 and M17 in `wire.rs` and `adapter_ws.rs`.
+/// RECORDED MUTATION (an extra: none of the form's 22 names this test), observed at commit 4f0abd950:
+/// in `pump.rs` the completion asked as `source.completion().filter(|_| false)`. Red at `left ==
+/// right`, left [0]: the stream ends with the plain completed payload. M15 and M16 are red at D1
+/// (`wire.rs`), not here.
 #[tokio::test]
 async fn a_source_with_a_completion_ends_counted_and_one_without_ends_as_before() {
     // A source that states a completion ends with code 6 and the 10-byte layout, big-endian count.
@@ -1166,7 +1169,9 @@ async fn a_source_with_a_completion_ends_counted_and_one_without_ends_as_before(
     dp.shutdown().await;
 }
 
-/// RECORDED MUTATION: see the note beside M17 in `adapter_ws.rs`.
+/// RECORDED MUTATION (M17), observed at commit 291101fb3: `discard_queued` gives `CompletedCounted` for a
+/// completion left in the queue. Red at "a completion behind a discard is a failure, never code 0
+/// or 6" (`left == right`, left 6).
 #[tokio::test]
 async fn a_completion_left_in_the_queue_after_a_cancel_is_never_completed() {
     // The owner cancels the stream while a batch is held and the queue is full. The source then ends

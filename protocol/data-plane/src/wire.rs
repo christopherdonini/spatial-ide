@@ -205,6 +205,10 @@ mod tests {
         assert!(!looks_like_json(&frame(TAG_TERMINAL, &t)));
     }
 
+    /// RECORDED MUTATION (M15, M16), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+    /// - M15: `TERM_COMPLETED_COUNTED` made 5. Red at `left == right`, left 5.
+    /// - M16: the count written with `to_le_bytes`. Red: left [6, 8, 7, 6, 5, 4, 3, 2, 1, 1], right
+    ///   [6, 1, 2, 3, 4, 5, 6, 7, 8, 1].
     #[test]
     fn the_counted_completion_is_code_six_in_a_fixed_layout_and_code_five_stays_reserved() {
         assert_eq!(TERM_COMPLETED_COUNTED, 6);

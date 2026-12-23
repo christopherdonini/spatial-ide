@@ -469,6 +469,13 @@ fn form(kind: &str, i: usize, id: i64) -> [Option<f64>; 4] {
 /// U1: the statement's text selects every first-kind row and no other, for every member type that
 /// can hold the form. Rows 1, 17 and 18 are placed (18 with a real extent, 17 a point-sized box);
 /// every other row is of the first kind, each in one of its forms, and every geometry decodes.
+/// RECORDED MUTATION (M1, M2, M3), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// - M1: the xmax finite-test line removed from the statement. Red at "the double members' file": left
+///   [2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16], ids 5, 9 and 13 missing.
+/// - M2: the term ` OR {ymin} > {ymax}` removed. Red at the same assertion: left [2, 3, ..., 15].
+/// - M3: `IS DISTINCT FROM TRUE` made `= FALSE`, applied at all four members in the one statement
+///   (the form says it once; the four lines are one change). Red at the same assertion: left
+///   [7, 8, ..., 16], the rows with a NULL member missing.
 #[test]
 fn the_unplaced_rows_statement_returns_every_first_kind_row_and_no_other() {
     // (member, the rows' forms in id order from 1, the ids the statement must deliver)
@@ -622,6 +629,10 @@ fn an_area_over_the_whole_file_and_the_unplaced_rows_together_miss_no_row_that_d
 /// U3: the user's filter is applied, and a NULL answer leaves a row out. Rows 2 and 6 are the only
 /// first-kind rows whose `name` is 'a'. Row 5's box is inverted: without the paren pair round the
 /// statement's six terms its inverted-order term would keep it whatever the filter says.
+/// RECORDED MUTATION (M4), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// - M4: the parentheses round the six terms removed (both characters, the opening and the closing
+///   one, as one change). Red at `left == right`: left [2, 3, 4, 5, 6], the user's filter binding to
+///   the first term only.
 #[test]
 fn the_users_filter_is_applied_to_the_unplaced_rows_and_a_null_answer_leaves_a_row_out() {
     let enc = Enc::Point;
@@ -857,6 +868,12 @@ fn refusals() -> Vec<(u32, Enc, Vec<u8>)> {
 /// U5: every one of the 31 refusals is counted once, and the row after it arrives whole, with the
 /// coordinates the decoder would have given it alone. One file per encoding: a delivered row, a
 /// refused one, and so on, and a delivered row last.
+/// RECORDED MUTATION (M5, M6), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// - M5: `PolygonBuilder::push_wkb`'s cut-back made `if false {`. Red: "the stream ended with
+///   Some(Arrow(\"record batch: Invalid argument error: all columns in a record batch must have the
+///   same length\"))".
+/// - M6: `MultiPolygonBuilder::push_wkb`'s cut-back made `if false {`. Red at "MultiPolygon: no
+///   coordinate of a refused row is carried".
 #[test]
 fn a_refused_row_is_counted_and_the_next_row_arrives_whole_for_every_refusal() {
     let all = refusals();
@@ -913,6 +930,11 @@ fn a_refused_row_is_counted_and_the_next_row_arrives_whole_for_every_refusal() {
 /// U6: a counted or left-out row moves no attribute to another row. Every row carries `row-<id>` and
 /// `10 * id`; the rows between delivered ones are refused (counted) or left out by a guard, and a
 /// delivered row's attributes are those of its own id.
+/// RECORDED MUTATION (M7, M8), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// - M7: in the decoder-refusal arm, the two lines that cut the attribute run (`push_attr_run` and
+///   `run_start = row + 1`) removed. Red: "the stream ended with Some(EncodingMismatch { claimed:
+///   \"attribute `name` has 6 row(s)\", found: \"10 row(s)\" })".
+/// - M8: the same two lines removed from the guard arm. Red with the same error, found 9 rows.
 #[test]
 fn a_counted_or_left_out_row_moves_no_attribute_to_another_row() {
     let enc = Enc::Point;
@@ -951,6 +973,9 @@ fn a_counted_or_left_out_row_moves_no_attribute_to_another_row() {
 /// U7: a NULL geometry, one under 21 bytes and an empty Point in either byte order are left out and
 /// not counted, in a point file and in a polygon file (the empty Point is not a refusal of the
 /// polygon's own reading, because the guard comes first).
+/// RECORDED MUTATION (M10), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// - M10: `unread_rows += 1;` added to the guard arm. Red at `left == right: Point`: left
+///   Some(UnplacedRowsOutcome { unread_rows: 5, row_limit_reached: false }).
 #[test]
 fn a_null_a_short_and_an_empty_point_geometry_are_left_out_and_not_counted() {
     let empty_le = cat(&[hdr(1), pos(NAN, NAN)]);
@@ -1066,6 +1091,12 @@ fn many(test: &str, count: i64) -> Dataset {
 /// 5 delivered; 6 refused; 7 and 8 delivered. Six rows reach the decoder; the guarded rows do not
 /// count. A request limit of 6 or more ends complete; below it stops after that many rows, with the
 /// refused row counted where it came before the stop.
+/// RECORDED MUTATION (M11, M12, M21), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// - M11: the limit said at exactly n, applied as `row_limit_reached || rows_to_decoder >= limit` in
+///   the outcome recorded at the clean end (not as an earlier stop). Red at `limit Some(6)`: left
+///   Some(UnplacedRowsOutcome { unread_rows: 1, row_limit_reached: true }).
+/// - M12: `rows_to_decoder += 1;` added to the guard arm. Red at `limit Some(3)`: left [2, 3].
+/// - M21: the outcome's recording made `if false && ...`. Red at `limit Some(3)`: left None.
 #[test]
 fn the_row_limit_stops_the_unplaced_rows_and_says_so_and_a_file_of_exactly_the_limit_does_not() {
     assert_eq!(UNPLACED_ROWS_ROW_LIMIT, 100_000);
@@ -1129,6 +1160,9 @@ fn the_row_limit_stops_the_unplaced_rows_and_says_so_and_a_file_of_exactly_the_l
 
 /// U10: a statement stopped at its limit gives up its connection, and the next query runs. A control
 /// first: two statements that end complete use one physical connection.
+/// RECORDED MUTATION (M13), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// - M13: the arm `Ok(()) if stopped_at_the_limit => drop(lease),` removed. Red: "the connection that
+///   stopped at the limit was given up" (`left != right` failed, left 1, right 1).
 #[test]
 fn a_statement_stopped_at_its_limit_gives_up_its_connection_and_the_next_query_runs() {
     let ds = many("u10", 50);
@@ -1225,6 +1259,9 @@ fn cancelling_the_unplaced_rows_ends_them_cancelled_with_no_outcome() {
 /// U12: a source changed under the statement ends it `source_changed`, as for every stream. The
 /// modification time alone is moved, with the batches in flight (as `session_identity.rs`'s own test
 /// does); the terminal is the typed refusal and carries no count.
+/// RECORDED MUTATION (M14), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// - M14: the post-check's error not sent for this statement, applied as `if let (Err(e), true) =
+///   (post, unplaced_rows_limit.is_none())`. Red: "expected the typed source-changed refusal, got None".
 #[test]
 fn a_source_changed_under_the_unplaced_rows_ends_them_source_changed() {
     let (ds, path) = heavy("u12");
@@ -1317,6 +1354,9 @@ fn first_error(ds: &Dataset, stream: spatial_engine::BatchStream) -> Option<Engi
 /// U14: a tile, the first look and the projected entry still stop by name at a row they cannot
 /// read; and rows before it are not made a complete answer. A placed row 2 has bytes the point
 /// decoder refuses.
+/// RECORDED MUTATION (M9), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+/// - M9: counted mode on for every plan, applied as the refusal arm's guard `if
+///   unplaced_rows_limit.is_some()` removed (so every plan counts and goes on). Red: "a tile: None".
 #[test]
 fn every_other_stream_still_stops_at_a_row_it_cannot_read() {
     let enc = Enc::Point;

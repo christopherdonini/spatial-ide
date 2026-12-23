@@ -571,6 +571,9 @@ async fn collect_unplaced_frames(path: &std::path::Path) -> Vec<Frame> {
     frames
 }
 
+/// RECORDED MUTATION (M22), observed at commit 291101fb3; one edit, this test run by name, then reverted:
+/// `EngineSource::completion` returning `None` while `spatial_engine::trace::is_enabled()`. Red:
+/// "frame 17 (tag 18) differs between the traced and untraced unplaced-rows runs".
 #[tokio::test(flavor = "multi_thread")]
 #[allow(clippy::await_holding_lock)]
 async fn wire_bytes_invariant_holds_for_the_unplaced_rows_case_too() {
