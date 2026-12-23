@@ -678,7 +678,7 @@ describe("several features under the pointer: the hover and the list", () => {
   const cameraWrites = (): number => theDeck().setPropsCalls.filter((c) => c.initialViewState !== undefined).length;
 
   // RECORDED MUTATION for "SF14: a hover over two features emits several with no id, and over one feature emits its id": in the Deck's `onHover` (WorkingCanvas.tsx) give the readout of deck's own `info` at once (resolve `info.index` and `info.layer` and emit the id); applied apart: drop every on-canvas test between `onHover` and the pick (`isPointerOnCanvas` in `onHover` and in the settle).
-  // OBSERVED AT <not yet observed>
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED, each apart. (1) the readout of deck's own `info` emitted in `onHover`: "SF14": AssertionError: before the settle nothing but an empty readout was given: expected false to be true // Object.is equality (and "SF26" fails too). (2) the on-canvas tests kept in their places and made always true (`isPointerOnCanvas(capture) || true` at both; the plain removal did not compile: `isPointerOnCanvas` was then never read): "SF14": AssertionError: and after the settle: expected [ { kind: 'several' } ] to deeply equal [ null ]. Reverted after observing.
   it("SF14: a hover over two features emits several with no id, and over one feature emits its id", () => {
     const onHover = vi.fn();
     const { push } = mount({ onHover });
@@ -923,7 +923,7 @@ describe("several features under the pointer: the hover and the list", () => {
   };
 
   // RECORDED MUTATION for "SF23: a look draws only the batches whose widened box holds the pointer, and every layer with no resident batch": in the layer filter (WorkingCanvas.tsx) let every layer through (`return true;` for a picking pass); applied apart: drop a layer with no resident batch (`if (batch === undefined) return false;`); applied apart: give the reach an outline width of 0 (`pointOutlineWidthPx: 0`); applied apart: judge a pick of ours at the last `pointermove` pixel (`place = lastMovePxRef.current ?? ours`).
-  // OBSERVED AT <not yet observed>
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED, each apart, "SF23". (1) `draws = place === null || layerMayDrawAt(layer.id, place) || true;` (a plain `draws = true;` did not compile: two names were then never read): AssertionError: six pixels beyond its box: not drawn there: expected true to be false // Object.is equality. (2) `return false` for a layer with no resident batch: AssertionError: no resident batch: drawn: expected false to be true // Object.is equality. (3) `pointOutlineWidthPx: 0`: AssertionError: ten pixels from a point with a 6 px outline: its outline is drawn there: expected false to be true // Object.is equality. (4) `place = lastMovePxRef.current ?? ours`: AssertionError: ours: its own pixel, though the pointer last moved far away: expected false to be true // Object.is equality. Reverted after observing.
   it("SF23: a look draws only the batches whose widened box holds the pointer, and every layer with no resident batch", () => {
     // Polygons: drawn from their coordinates and no further; the margin of 2 px and nothing else.
     const polygon = scene(ENCODING_POLYGON, "lv95-polygon-batch");
@@ -962,7 +962,7 @@ describe("several features under the pointer: the hover and the list", () => {
   });
 
   // RECORDED MUTATION for "SF24: drawing the map lets every layer through, and a pick that is not ours draws none while a button is down": in the layer filter (WorkingCanvas.tsx) drop the test for a picking pass (remove `if (!isPicking) return true;`); applied apart: drop the test for the button (remove the `pointerButtonDownRef.current` condition).
-  // OBSERVED AT <not yet observed>
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED, each apart, "SF24". (1) the line `if (!isPicking) return true;` replaced by `void isPicking;` (its plain removal did not compile: `isPicking` was then never read): AssertionError: drawing the map: every layer, wherever the pointer is: expected false to be true // Object.is equality. (2) the button condition removed: AssertionError: a button is down: a pick that is not ours draws none: expected true to be false // Object.is equality. Reverted after observing.
   it("SF24: drawing the map lets every layer through, and a pick that is not ours draws none while a button is down", () => {
     const sc = scene(ENCODING_POLYGON, "lv95-polygon-batch");
     const overX = sc.px((sc.box.xmin + sc.box.xmax) / 2);
@@ -982,7 +982,7 @@ describe("several features under the pointer: the hover and the list", () => {
   });
 
   // RECORDED MUTATION for "SF26: a moving pointer makes no pick of ours, and one settle after it stops answers once": in the Deck's `onHover` (WorkingCanvas.tsx) make the look there (`hoverAnswer(readPick(...))` and `emitHoverReadout`, as before this amendment).
-  // OBSERVED AT <not yet observed>
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED -- "SF26": AssertionError: twelve moves, each nearer than the settle time to the last: no pick of ours: expected 12 to be +0 // Object.is equality; also "SF14": AssertionError: before the settle: no pick of ours: expected 1 to be +0, and "SF28": AssertionError: before any pick: expected 7 to be 6. Reverted after observing.
   it("SF26: a moving pointer makes no pick of ours, and one settle after it stops answers once", () => {
     const onHover = vi.fn();
     const { push } = mount({ onHover });
@@ -1012,7 +1012,7 @@ describe("several features under the pointer: the hover and the list", () => {
   });
 
   // RECORDED MUTATION for "SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before" (the mounted canvas): in the Deck's `onHover` (WorkingCanvas.tsx) arm the settle as a camera change does (`hoverRepick.schedule()` in place of `hoverRepick.schedule("pointer")`).
-  // OBSERVED AT <not yet observed>
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED -- "SF28": AssertionError: over nothing: nothing, never the refusal: expected false to be true // Object.is equality. Reverted after observing.
   it("SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before (the mounted canvas)", () => {
     const onHover = vi.fn();
     const { push } = mount({ onHover });
@@ -1064,7 +1064,7 @@ describe("several features under the pointer: the hover and the list", () => {
   });
 
   // RECORDED MUTATION for "SF30: the release of a click arms one look at its own pixel, and no other release arms one": in the release listener (WorkingCanvas.tsx) drop the arming at the release (no `hoverRepick.schedule("pointer")`); applied apart: keep the stored pixel after a drag (no `lastPointerPxRef.current = null` on a release that arms nothing).
-  // OBSERVED AT <not yet observed>
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93, each apart. (1) the arming at the release dropped: FAILED -- "SF30": AssertionError: one look after the release: expected +0 to be 1 // Object.is equality. (2) the stored pixel kept after a drag (no `lastPointerPxRef.current = null`): GREEN on the test of 45046beec711a631c95add41a56525257ea6fe93 and on three stronger tries that were not committed, then FAILED on the test of 9403710308094b219b5f7b82ade62763a9eff050, which counts the `camera-settle-repick` trace lines: AssertionError: and no settle look: a stored pixel would leave the trace line again, as in regression.mjs K6 (v): expected 2 to be 1 // Object.is equality. Reverted after observing.
   it("SF30: the release of a click arms one look at its own pixel, and no other release arms one", () => {
     const onClickPick = vi.fn();
     const onHover = vi.fn();

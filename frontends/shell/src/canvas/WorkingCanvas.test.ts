@@ -695,7 +695,7 @@ describe("createHoverRepickScheduler: what armed the settle (Amendment 3, part A
   });
 
   // RECORDED MUTATION for "SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before": in `createHoverRepickScheduler` (WorkingCanvas.tsx) treat the rest as a camera's settle (`const byCamera = true;`); applied apart, arm in `onHover` as a camera change does (`WorkingCanvas.wiring.test.tsx`).
-  // OBSERVED AT <not yet observed>
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED -- "SF28" with `const byCamera = armedByCamera || true;` in place of `const byCamera = armedByCamera;` (the plain `const byCamera = true;` did not compile: the name `armedByCamera` was then never read): AssertionError: the look is made, for one object: expected "vi.fn()" to be called with arguments: [ 120, 340, 1 ]. Reverted after observing.
   it("SF28: a pointer that rests over nothing on a polygon open below the pixel rule says nothing, and a camera that settles there refuses as before", () => {
     const rest = (h: ReturnType<typeof repickHarness>, ...armedBy: Array<"pointer" | "camera">): void => {
       for (const by of armedBy) h.scheduler.schedule(by);

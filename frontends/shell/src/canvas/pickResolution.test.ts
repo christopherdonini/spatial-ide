@@ -578,7 +578,7 @@ describe("several features: the answer that stands while the pointer moves (Amen
   const label = (r: HoverReadout): string => JSON.stringify(r, (_k, v) => (typeof v === "bigint" ? v.toString() : v));
 
   // RECORDED MUTATION for "SF27: while the pointer moves an answer stands only with the marker, and only while what it named is still on top": in `standingAfterMove` (pickResolution.ts) return the standing answer without the marker (`return standing;` for a kept bare id and sentence); applied apart, keep it whatever is on top (skip the test of what deck's own pick found); applied apart, keep a standing refusal (`return standing;` for the refusal).
-  // OBSERVED AT <not yet observed>
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED, each of the three apart, "SF27": (1) `return standing;` for a kept bare id: AssertionError: expected { streamHandle: 'sh_test', …(3) } to deeply equal { kind: 'confirming', …(1) }; (2) the test of what deck's own pick found skipped: AssertionError: expected { kind: 'confirming', …(1) } to be null; (3) `return standing;` for the refusal: AssertionError: expected { kind: 'below-pick-resolution' } to be null. Reverted after observing.
   it("SF27: while the pointer moves an answer stands only with the marker, and only while what it named is still on top", () => {
     // A standing id stays, with the marker, while deck's own pick still finds that id on top; a bare id is never kept.
     expect(standingAfterMove(idA, { pick: idA })).toEqual(confirmingReadout(idA));

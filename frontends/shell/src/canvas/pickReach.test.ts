@@ -26,7 +26,7 @@ function farthestPickablePx(kind: GeometryKind, outline: number): number {
 
 describe("pick reach (the widened box of a look's layer filter)", () => {
   // RECORDED MUTATION for "SF25: the widened box never leaves out a batch drawn at the pointer, for points with an outline, for lines and for polygons, at a coarse and a fine zoom": in `drawnReachPx` (pickReach.ts) take the reach as 0 (`return 0;`).
-  // OBSERVED AT <not yet observed>
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED -- with `return 0 * (drawn + pick + PICK_REACH_MARGIN_PX);` (a reach of 0, the tree compiling): "SF25": AssertionError: point, outline 0: the reach is the drawn extent, the pick radius and the margin: expected 0 to be greater than or equal to 6; and the test "a polygon is drawn from its coordinates and no further, a point with an outline further than one without, and every reach holds the margin": AssertionError: expected +0 to be 2 // Object.is equality. Reverted after observing.
   it("SF25: the widened box never leaves out a batch drawn at the pointer, for points with an outline, for lines and for polygons, at a coarse and a fine zoom", () => {
     const box = { xmin: 2_600_000, ymin: 1_200_000, xmax: 2_600_300, ymax: 1_200_120 };
     let compared = 0;

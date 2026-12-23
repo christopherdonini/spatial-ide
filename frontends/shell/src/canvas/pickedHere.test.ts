@@ -137,6 +137,8 @@ describe("pickedHere (the pick the hover and the click share)", () => {
     expect(clickAt([], "polygonal", true)).toEqual({ kind: "nothing" });
   });
 
+  // RECORDED MUTATION for "SF29: a polygon open below the pixel rule refuses after asking for one object, and looks on only when that one is left out": in `readPick` (pickedHere.ts) make the first look ask for the depth given (`look(deps, x, y, depth)` in place of `look(deps, x, y, 1)`).
+  // OBSERVED AT 45046beec711a631c95add41a56525257ea6fe93 (the product code of that commit): FAILED -- "SF29": AssertionError: one object asked for, by the hover and by the click: expected [ 2, 21 ] to deeply equal [ 1, 1 ]; also "SF4": AssertionError: no second look: one pass each, asking for one object: expected [ 2, 21 ] to deeply equal [ 1, 1 ]. Reverted after observing.
   it("SF29: a polygon open below the pixel rule refuses after asking for one object, and looks on only when that one is left out", () => {
     const refused = world(range(25), "polygonal", true);
     expect(hoverAnswer(readPick(refused.deps, 1, 2, HOVER_PICK_DEPTH))).toEqual({ kind: "below-pick-resolution" });
