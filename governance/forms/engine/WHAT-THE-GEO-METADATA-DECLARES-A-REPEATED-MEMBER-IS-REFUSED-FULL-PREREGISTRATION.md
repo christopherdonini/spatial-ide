@@ -328,3 +328,20 @@ The new code declares no constant and no limit of its own.
 ## §11. Amendments
 
 None.
+
+### Amendment 1: budget overrun, §7 not edited (class 8), with the closing record of the build
+
+Written by the custodian after the outcome was seen. References and figures only; sections 0 to 10 are not edited.
+
+- **The piece:** branch `cut/a-repeated-geo-member-is-refused`, pull request 471, head 1b9d077fffb69251c8ca2be803ade3e0eb36f758, over main 7fd44e88416a28574b0168f242f120042dd310a4. Commits: 8ae6d5e8c, 7e042390b, 0262e2205, 43d732556 (main taken in), 74b97b361 (words only), 1b9d077ff (one word of one comment).
+- **Class 8, the ceilings of section 7.**
+  - The total: declared 950, final 951, by `git diff --numstat 7fd44e884...1b9d077ff`. The build stood at 952 and passed the form's own stop without stopping, because the worker's report added its six figures up to 948. The reviewer's build gate found it. ADV-2026-12-23-17 item 1 sets the stop to 960.
+  - `engine/src/geoparquet.rs`: declared 310, final 352. The reason: the product part is 255 lines where about 200 were declared, and the tests in the file are 97 of 110. The scanner of section 2.4, with a refusal at every byte it does not expect, took more lines than the form counted.
+  - No other row is passed, and no test was thinned.
+- **Class 2, the mutations M13 and M21.** The worker's M13 entered a container only where its name had been seen before, which is wider than section 4's words, and its M21 counted the path's length and not the depth. The reviewer applied both as section 4 words them, at 43d732556: M13 turns R5 red alone, M21 turns U2 red at the deepest list. The recorded lines beside the tests name those runs.
+- **A limit found by the gates, for section 5.** L13: in the shipped app the JSON reader's raw-value feature is on, and an object whose only member has the reserved name `$serde_json::private::RawValue` is read as the JSON inside that member's text. The check sees only a text there, so a repeat inside it is taken by its last value without a word. The PLAN node is `the-json-readers-reserved-name-hides-a-repeated-geo-member-in-the-shipped-app`. By reading; no file of this kind was run.
+- **A second reading of the same kind.** A coordinate system definition that the user pastes, and that gives a member twice, is read by its last value. The PLAN node is `a-pasted-crs-definition-that-gives-a-member-twice-is-read-by-its-last-value`. Both nodes stand by ADV-2026-12-23-17 item 6.
+- **Cases no test holds,** by the reviewer's gate, part 8: `1` and `1.0` given for one entry; a `crs` that is a list with a repeat inside, opened with an assertion; a repeat inside a column while `primary_column` is missing; `crs` twice, both text or both lists; three occurrences. The reviewer's port of the walk covered the five.
+- **And by the architect's build gate, part 7:** rows 31 to 34 of section 2.1 and the exception of its row 29; S-4 on the wire, which no accepted text reaches; the engine with the feature set the shell builds it with.
+- **The gates:** the two build gates, each PASS WITH NOTES at 43d732556 (state/consults/gates/2026-12-23-what-the-geo-metadata-declares-names-piece-2-build-gate-architect.md and state/consults/gates/2026-12-23-what-the-geo-metadata-declares-names-piece-2-build-gate-reviewer.md); the narrow read of 74b97b361, PASS WITH NOTES (state/consults/gates/2026-12-23-what-the-geo-metadata-declares-names-piece-2-narrow-read-reviewer.md), whose one word is the commit 1b9d077ff. That commit got no further read, by the advisor's word. The worker's two reports are state/consults/gates/2026-12-23-what-the-geo-metadata-declares-names-piece-2-build-worker-report.md and state/consults/gates/2026-12-23-what-the-geo-metadata-declares-names-piece-2-main-in-worker-report.md.
+- **CI at the head:** all twelve checks green on 1b9d077ff, each at its first attempt. The Rust workspace is run 51295559212: Windows job 158457292659, macOS job 158457293266 and Ubuntu job 158457293369, each with 12 steps. The others are the runs 51295559072, 51295559238, 51295558844, 51295558888, 51295559111, 51295559253, 51295546437.

@@ -258,3 +258,24 @@ Four: two on this form, two on the build.
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-23 (class 3, pointers and tense, before any code; ADV-2026-12-23-13 item 5)
+
+No claim, test, mutation or ceiling changes.
+
+- **§0.3.** The two merges are made: the repair of leads B and C is `cb9498560` (pull request 467), the repair of lead A is `cf85993b2` (pull request 470). A third goes between them and this piece: the piece of node `apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned`, whose merge commit is entered here before the first commit of code. The architect re-reads §0.4 at the latest of the three, and the base check of §5 names that one as the later merge.
+- **§2.3, "Why the second half of the guard".** With that piece beneath, the view the automatic fit shows is asked for after the session's ordinary wait. The sentence that the fit moves the camera elsewhere without a plan is then true only until that wait has run. The guard stays as written; by the architect's reading it is then stricter than needed and never claims too much.
+- **§2.6, "An auto-fit after a plan".** It says what main does without that piece. Its last statement stands: this piece neither repairs that case nor adds to it.
+- **Unchanged by the same reading, and confirmed at the re-read:** F1 to F9; S9 passes and M10 fails it.
+
+### Amendment 2, 2026-12-23 (class 3, what is read again before any code; ADV-2026-12-23-16 item 6)
+
+No claim, test, mutation or ceiling changes here. The list is topic 8 of the architect's form gate of the piece named in Amendment 1 (`state/consults/gates/2026-12-23-the-fit-after-a-move-is-planned-form-gate-architect.md`), which found Amendment 1's list not whole. "The wait" is the session's ordinary wait before a plan. Each entry is by reading, and is confirmed or corrected at the re-read of §0.4, at that piece's merge.
+
+- **F4, last sentence.** Untrue when the fitted view is still in the wait at the look's end: its plan sets the flag again.
+- **F9, the pending change whose plan still runs.** Untrue when the first batch comes inside that wait: the fitted view takes the move's place.
+- **§2.6, a cut judged while the view is not known.** That it stands until the next camera change becomes conditional, for the same reason.
+- **§0.5, no third way between F3 and F4.** Read again against the merged code.
+- **§5.** R2 also runs that piece's session test file. The base check and the last stop name that piece's merge beside the two of §0.3, and so does §8 item 6. That piece changes `TileBatchIngestOutcome`, `pushTileBatch` and `ingestAndMaybeEstablishFrame`.
+- **S9** is read directly after the look's batch, since the fitted view's plan comes one wait later and can clear the flag. M10 is still predicted to fail it.
+- **The second half of the guard** (C4's second half, the three-valued ref of §2.3, the assignment in `reportViewport`, S9 and M10) stays for now. At the re-read the architect names each order in which a fitted view stays unplanned: a map with no size at the fit, a Cancel between a reissue and its mint, a first look that fails, and any other. Of each the architect says whether that half is what keeps the line true there. The advisor rules on keeping or dropping it from that paper, before the first commit of code.
