@@ -476,3 +476,43 @@ End to end, in `e2e/several-features.mjs`: E-SF-MOVE at 1280 x 801 and 1600 x 90
 **K. Not changed.** The rule table's answers, the depths 2 and 21, the list of 20, the 9 px threshold, both averages, the 4 px radius, the settle time, the fifteen strings, the list and its life, what a choice does, the fixtures, the picture drawn, every request the page sends.
 
 **L. Gates.** Both build gates read the piece at its new head, with this amendment. The suites of section 9 run again, with `e2e:table`, `e2e:command-bar`, `e2e:wide-decimal` and `e2e:source-changed` added. If a script has another name, the worker names it in the report. Case (v) of K6 in `e2e/regression.mjs` can still pass, but the move that starts its drag now clears the refusal it needs, so its mutation is no longer seen there. SF30 takes that edge over: a refusal stands, a drag, a camera change, no look; and the mutation of case (v), keep the stored pixel after a drag, is seen red on SF30.
+
+### Amendment 4, 2026-12-23 (class 1, made after a result was seen; section B is written before any figure of its cells exists)
+
+- **The rulings.** ADV-2026-12-23-30 (`state/directives/2026-12-23-advisor-ruling-adv-2026-12-23-30-several-features-the-stop-of-the-second-cost-run.md`) and ADV-2026-12-23-34 (`state/directives/2026-12-23-advisor-ruling-adv-2026-12-23-34-several-features-the-fenced-words-and-one-more-timed-run.md`), each the advisor's under the delegation of 2026-11-13. Sections 0 to 9 and Amendments 1 to 3 are not edited; where this amendment differs, it holds.
+
+**A. The stop met, and what follows**
+1. The second cost run, on the piece at 310d1cf22a5f310fcb3bf29e8b4c45ac91c18957, measured all 22 places. At one of them the click missed its limit: `lines-cost-100k.parquet`, the whole file in view, the centre of the grid, p95 100.1 ms against 100 ms, with the refusal for too many as its answer. That is part G item 4. The record: `state/consults/gates/2026-12-23-several-features-the-second-cost-run-main-and-the-piece-tester-report.md`.
+2. **Claim C12a is falsified, at one row of 22.** Every other limit of part C held at every place, and no row is unmeasured. The figure stays; no run replaces it; no limit changes.
+3. **The count before a pick is not built.** At the centre of the grid only about 9 lines are certain to be drawn at the place, so the full depth would still be paid there, and the row that missed is that row. It stays prepared and unbuilt.
+4. **The merge waits for the human's word on the miss,** put to them once, in the draft that takes the place of ADV-2026-12-22-28.
+5. Both build gates ended PASS WITH NOTES at 2fe54649896ad26a4d18b0f813111ca0a40fb762. Neither lifts item 1.
+
+**B. One more timed run, before the human is asked**
+1. **Why.** The architect predicts, by reading, that three kinds of place cost more than any place measured: a file whose rows lie in no order of place, a file of long lines, and dense points where many boxes meet. The three cost files are the best case, since their rows lie in the order of their place. No figure is predicted, only that they cost more.
+2. **Three files,** each from an ignored generator beside the others in `kernel/tests/manual_walkthrough_fixtures.rs`. Each order and each place comes from a generator of numbers with a seed written in the code.
+   - `lines-cost-shuffled-100k.parquet`: the rows of `lines-cost-100k.parquet`, all of them and no other, in one random order.
+   - `points-cost-shuffled-1m.parquet`: the rows of `points-cost-1m.parquet`, the same way.
+   - `lines-long-20k.parquet`: 20,000 lines of 50 vertices. The extent is a square of 9,000 m from the same corner as the others. Each line runs over 900 m, its middle at a random place and its course in a random direction, so that it lies whole inside the extent. The rows are written in the order in which they are made.
+3. **Seven places,** each with the whole file in view. The declared answers are those of the same places in the ordered files.
+
+| File | Place | Hover | Click |
+|---|---|---|---|
+| `lines-cost-shuffled-100k.parquet` | the pile of 25 | several | too many |
+| the same | an empty place | nothing | nothing |
+| the same | the centre of the grid | several | recorded, not declared |
+| `points-cost-shuffled-1m.parquet` | the pile of 25 | several | too many |
+| the same | an empty place | nothing | nothing |
+| the same | the centre of the grid | several | too many |
+| `lines-long-20k.parquet` | the centre of the extent | recorded, not declared | recorded, not declared |
+
+4. **At each place** the run is part F item 5's, with part F items 3, 6 and 7 as they stand. The answer with every layer drawn is compared only while at most 255 batches are held (part G item 2). Main runs first, at b5c0c7c9dab386e415b81835494516b2bfee50f4, the commit of the second cost run, and then the piece; in one hold if the machine allows it, and otherwise as part F item 8 says.
+5. **The limits of part C are printed as marks and not as stops.** C12a is not widened to these cells. Part G items 1, 2 and 6 hold for them: a different answer with every layer drawn is still a stop, and a row that is not measured has no outcome and goes to the advisor.
+6. **Decided now, before any figure.** If on the piece a click's p95 is above 200 ms at any of the seven places, or a look at rest is over its limit of part C, or the moving pointer is over its limit against main, the human is not asked about the miss: the architect first names a repair, by a probe, and it goes to the advisor. Otherwise the draft goes to the human with these figures beside the miss.
+7. **The record** goes into `frontends/shell/RESULTS.md`, in a part of its own beside the second run, with the limit lines as marks.
+
+**C. Words.** The advisor fences in ADV-2026-12-23-34 the sentences of items 36, 38 and 52, those of the piece's own item but one, the QUICKSTART clause, the sentence of the picking note, Part AM and its two dated notes, and nine additions or corrections to the results section, with no figure changed. Part J of Amendment 3 gives way to that ruling where it says when a hover answers. Two source comments are corrected without a fence. Amendment 5 of ADR-028, the sentence on what a refused click can cost and item 60 wait for the run of section B and one later ruling.
+
+**D. What does not change.** No product line but the two comments; no rule, no string, no claim but C12a's outcome, no limit, no mutation.
+
+**E. Lines and gates.** The generators and the harness's places come on top of the count of Amendment 3 part I and are in the class 8 row of the closing amendment; section 7 is not edited. After the run and the later ruling the branch takes main in, and both gates read the final head narrowly, each with a verdict at that head.

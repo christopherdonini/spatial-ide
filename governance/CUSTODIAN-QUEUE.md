@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `173bc4b44a2b76277b949bd9b052ce5e7f0e384cf96d0becfd84c029406f74b0`) at `2026-12-23T21:22:42.459Z`.
+Generated from `PLAN.yaml` (sha256 `67594db882dcf9e22acc2eee873b8996ba62d6520669ec9d40eda532419b41ee`) at `2026-12-23T21:55:47.557Z`.
 
 ## 1. Next
 
@@ -197,6 +197,7 @@ Generated from `PLAN.yaml` (sha256 `173bc4b44a2b76277b949bd9b052ce5e7f0e384cf96d
 - **every-plan-issued-nearest-first** — Whether every plan should be issued nearest first is a proposed node with no slot (ADV-2026-12-06-02 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **p2-t2-several-features-under-the-pointer-hover-and-click** — P2 and T2: One proposed node for both, product, with a consult first: the hover says that several features are under the pointer, and a click lets them inspect any of them, also where points share the same coordinates (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **a-click-on-a-dense-place-can-hold-the-map-longer-than-a-tenth-of-a-second** — A click on a dense place can hold the map longer than a tenth of a second (phase `prototype`) — never queued until placed
+- **after-a-choice-in-the-list-of-features-the-keyboard-focus-falls-to-the-page** — After a choice in the list of features at a place, the keyboard focus falls to the page and not to the map or the Feature tab (phase `prototype`) — never queued until placed
 - **an-id-shown-unmarked-for-a-place-the-pointer-has-left-while-a-button-is-held** — An id already confirmed stands without its marker while a button is held and the pointer has moved away (phase `prototype`) — never queued until placed
 - **a-hover-over-a-large-file-costs-more-than-one-frame-on-main** — What a hover costs on main with a large file in view (phase `prototype`) — never queued until placed
 - **a-pick-with-more-than-255-batches-on-the-map** — What a pick on main answers while the map holds more batches than deck tells apart in one pass (phase `prototype`) — never queued until placed
