@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `629d88d6867b96d720de82b49e9daee99444a01d14087f7e1a45d05876fca9d5`) at `2026-12-23T00:46:40.995Z`.
+Generated from `PLAN.yaml` (sha256 `d128384abc73c93d301414322aa9f02a10181a6293114f71215e3bf18aa37f16`) at `2026-12-23T01:13:15.654Z`.
 
 ## 1. Next
 
@@ -165,6 +165,7 @@ Generated from `PLAN.yaml` (sha256 `629d88d6867b96d720de82b49e9daee99444a01d1408
 - **wrong-values-at-the-open-group-probe** — The wrong-values group's probe: lead-data's form run as written by a tester, its report and the test file as run filed byte for byte; the seven nodes graded by the advisor's ruling on what it prints (phase `prototype`) — never queued until placed
 - **wrong-values-file-duplicate-keys-inside-the-geo-json** — A file that a reader opens with wrong values: duplicate keys inside the geo JSON; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **two-geo-keys-that-differ-open-on-the-first-and-the-app-says-so** — Two geo keys that differ: the file opens on the first and the app says so (phase `prototype`) — never queued until placed
+- **a-refusal-says-the-file-declares-no-crs-while-its-second-geo-key-does** — A refusal says that the file declares no reference system while its second geo key declares one (phase `prototype`) — never queued until placed
 - **the-layout-reader-takes-the-first-of-two-geo-keys** — Test support in the engine's layout module takes the first of two geo keys (phase `prototype`) — never queued until placed
 - **file-repeated-license-attribution-and-redistribution-keys-the-first-wins-unsaid** — A file with repeated license, attribution or redistribution keys: the first of each wins and nothing says so (ADV-2026-12-22-15 item 3, point 5) (phase `prototype`) — never queued until placed
 - **wrong-values-file-two-columns-both-named-name** — A file that a reader opens with wrong values: two columns both named name, which DuckDB renames to name_1 and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
