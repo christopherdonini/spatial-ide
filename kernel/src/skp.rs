@@ -2366,7 +2366,9 @@ pub fn error_of(e: &EngineError) -> SkpError {
                 // one string field. Empty when the file has no column the engine lists.
                 ("candidate_columns", candidate_columns.join(",")),
                 // `skp/0.17`: the source the engine checked, `file:id` or `mapped:<column>`, as the
-                // engine built it. Passed through as `column` is; the kernel composes nothing.
+                // engine built it; from `skp/0.19`, a third value,
+                // `session-ordinal:file_row_number`, for a file whose own column takes the place of
+                // the row number. Passed through as `column` is; the kernel composes nothing.
                 ("identity_source", identity_source.clone()),
             ],
         ),

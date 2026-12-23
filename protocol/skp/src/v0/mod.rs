@@ -161,4 +161,7 @@ pub use handles::{CancelKey, DatasetHandle, SessionRef, StreamHandle};
 /// `recoverable_record_refused` and `recoverable_record_not_for_this_open`. The other eight commands keep their requests
 /// and replies; `protocol/data-plane/` has an empty diff. Same discipline again: `deny_unknown_fields` both directions,
 /// `==` unchanged, the fixtures updated in the same commit as the literal bump (`SKP-V0.md` §8's `skp/0.18` entry).
-pub const SKP_VERSION: &str = "skp/0.18";
+///
+/// `skp/0.19` (a file's own `file_row_number` column, ADR-016's note on such a file): `identity_source` gains a third
+/// value and three messages change; no command, member, code or field (`SKP-V0.md` §8's `skp/0.19` entry).
+pub const SKP_VERSION: &str = "skp/0.19";
