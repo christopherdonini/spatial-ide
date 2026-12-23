@@ -460,6 +460,118 @@ async function stepClose(page, ch, size, step) {
   return "no list after Escape, a press elsewhere, a wheel notch beside the list, a pan, an applied filter and another open";
 }
 
+// The click's answer in the status bar (`governance/forms/frontends/A-CLICK-IN-NAVIGATE-ANSWERS-WHERE-THE-USER-LOOKS-PREREGISTRATION.md` section 4.3): E-CA-CLOSED, E-CA-TAB and E-CA-OPEN, each at the two sizes on
+// `polygons-overlap.parquet`. The layout stands from step to step and the open selects the Feature tab, so each step reads the Inspector's state, sets its case's, and puts back what it found, also after a failure.
+const CA_STEP_MS = 60_000; // the step's own timer: this suite has none for a step
+const CA_TEXT = { nothing: "Last click: no drawn feature was found there.", several: "Last click: several features there.", below: "Last click: nothing was picked. At that zoom the features the map holds were, on average, too small on the screen. Zooming in helps." };
+const readInspector = (page) => page.evaluate(() => ({ open: !document.getElementById("region-inspector").hidden, tab: document.querySelector('#region-inspector [role="tab"][aria-selected="true"]')?.id.replace("inspector-tab-", "") ?? null }));
+async function setInspector(page, want) {
+  const have = await readInspector(page);
+  if (have.tab !== want.tab && want.tab !== null) await page.evaluate((t) => document.getElementById(`inspector-tab-${t}`)?.click(), want.tab);
+  if (have.open !== want.open) await page.keyboard.press("Control+i");
+  const got = await pollUntil(() => readInspector(page), (s) => s.open === want.open && (want.tab === null || s.tab === want.tab), READ_TIMEOUT_MS);
+  expect(got.ok, `the Inspector did not reach ${JSON.stringify(want)} (last ${JSON.stringify(got.last)})`);
+}
+async function caStep(page, step, body) {
+  let timer;
+  const budget = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${step}: more than ${CA_STEP_MS} ms`)), CA_STEP_MS); });
+  const found = await readInspector(page);
+  const work = (async () => { try { return await body(); } finally { await setInspector(page, found).catch(() => {}); } })();
+  try { return await Promise.race([work, budget]); } catch (e) { await work.catch(() => {}); throw e; } finally { clearTimeout(timer); }
+}
+const readBar = (page) => page.evaluate(() => {
+  const rect = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height }; };
+  const bar = document.querySelector(".status-bar"), group = bar.querySelector(".click-answer-group"), answer = bar.querySelector(".click-answer"), button = bar.querySelector(".click-answer-button");
+  return { bar: rect(bar), group: rect(group), last: bar.lastElementChild === group, answer: answer?.textContent ?? null, answerRect: rect(answer), buttonRect: rect(button), scale: document.querySelector(".status-scale")?.textContent ?? null,
+    items: [...bar.children].filter((c) => c !== group).map((c) => ({ key: String(c.className || c.tagName), rect: rect(c) })), inspector: { open: !document.getElementById("region-inspector").hidden, tab: document.querySelector('#region-inspector [role="tab"][aria-selected="true"]')?.id ?? null } };
+});
+const whole = (r, bar) => r !== null && r.left >= bar.left - 0.5 && r.right <= bar.right + 0.5 && r.top >= bar.top - 0.5 && r.bottom <= bar.bottom + 0.5;
+const box = (r) => (r === null ? "none" : `[${r.left.toFixed(1)},${r.top.toFixed(1)},${r.right.toFixed(1)},${r.bottom.toFixed(1)}]`);
+/** One click of a case: the bar read before, the click, then the answer, its rectangles, the status items, the Inspector, the canvas, the scale and the camera. Returns the note. */
+async function clickAndCheck(page, ch, label, want, inspector) {
+  const before = await readBar(page), canvas = await canvasRect(page), mark = ch.renderTrace().length;
+  await clickHere(page);
+  const got = await pollUntil(() => readBar(page), (b) => b.answer === want.text, READ_TIMEOUT_MS);
+  expect(got.ok, `${label}: the bar's answer reads ${JSON.stringify(got.last?.answer)}, not ${JSON.stringify(want.text)}`);
+  const after = got.last;
+  expect(after.last && whole(after.answerRect, after.bar), `${label}: the answer ${box(after.answerRect)} is not whole inside the bar ${box(after.bar)} as its last child`);
+  expect(want.button ? whole(after.buttonRect, after.bar) : after.buttonRect === null, `${label}: the button ${box(after.buttonRect)} against the bar ${box(after.bar)}, button expected ${want.button}`);
+  for (const item of before.items) {
+    if (item.rect.width === 0 || !whole(item.rect, before.bar)) continue;
+    const now = after.items.find((i) => i.key === item.key);
+    expect(now !== undefined && whole(now.rect, after.bar), `${label}: the status item ${item.key} was whole in the bar and is ${now ? box(now.rect) : "gone"} after the click (bar ${box(after.bar)})`);
+  }
+  expect(after.inspector.open === inspector.open && after.inspector.tab === `inspector-tab-${inspector.tab}` && after.scale === before.scale, `${label}: the Inspector ${JSON.stringify(after.inspector)} or the scale ${JSON.stringify(after.scale)} changed (scale was ${JSON.stringify(before.scale)})`);
+  await waitForSettle(() => ch.renderTrace(), { quietMs: 1500, timeoutMs: 30_000 });
+  const canvasAfter = await canvasRect(page);
+  expect(JSON.stringify(canvasAfter) === JSON.stringify(canvas) && !hasFreshRenderTraceMotion(ch.renderTrace(), mark), `${label}: the canvas ${JSON.stringify(canvas)} became ${JSON.stringify(canvasAfter)}, or the camera moved`);
+  return `${label}: ${JSON.stringify(want.text.slice(0, 40))} answer ${box(after.answerRect)} button ${box(after.buttonRect)} bar ${box(after.bar)}`;
+}
+const oneFeature = async (page, ch, label) => {
+  const pt = await cameraAt(page, ch, POLY_ONE, 3);
+  const hover = await hoverAt(page, pt, label);
+  expect(hover !== null && hover.id === "3", `${label}: the hover said ${JSON.stringify(hover)}, not id 3`);
+  return pt;
+};
+async function stepCaClosed(page, ch, size, step) {
+  return caStep(page, step, async () => {
+    await setSize(page, size);
+    await openFile(page, ch, F.polygons, step, 4);
+    await setInspector(page, { open: false, tab: "layer" });
+    await waitBuffer(page, step);
+    const closed = { open: false, tab: "layer" }, notes = [];
+    await oneFeature(page, ch, `${step} one`);
+    notes.push(await clickAndCheck(page, ch, `${step} one`, { text: "Last click: id 3.", button: true }, closed));
+    const again = await pollUntil(() => readReadout(page), (r) => r !== null && r.id === "3", READ_TIMEOUT_MS);
+    expect(again.ok, `${step}: after the click the hover at the same pixel said ${JSON.stringify(again.last)}, not id 3`);
+    const empty = await cameraAt(page, ch, { x: E_LO - 10, y: N_LO + 5 }, 3);
+    await page.mouse.move(empty.x, empty.y);
+    await sleep(600);
+    notes.push(await clickAndCheck(page, ch, `${step} nothing`, { text: CA_TEXT.nothing, button: false }, closed));
+    expectSeveral(await hoverAt(page, await cameraAt(page, ch, POLY_TWO, 3), `${step} several`), `${step} several`);
+    notes.push(await clickAndCheck(page, ch, `${step} several`, { text: CA_TEXT.several, button: false }, closed));
+    await page.keyboard.press("Escape");
+    await expectNoList(page, `${step} after Escape`);
+    const refused = await hoverAt(page, await cameraAt(page, ch, POLY_TWO, -2), `${step} refusal`);
+    expect(refused !== null && refused.refusal, `${step}: the hover said ${JSON.stringify(refused)}, not the refusal`);
+    notes.push(await clickAndCheck(page, ch, `${step} refusal`, { text: CA_TEXT.below, button: false }, closed));
+    return notes.join("; ");
+  });
+}
+async function stepCaTab(page, ch, size, step) {
+  return caStep(page, step, async () => {
+    await setSize(page, size);
+    await openFile(page, ch, F.polygons, step, 4);
+    await setInspector(page, { open: true, tab: "style" });
+    await waitBuffer(page, step);
+    await oneFeature(page, ch, `${step} one`);
+    return clickAndCheck(page, ch, `${step} one`, { text: "Last click: id 3.", button: true }, { open: true, tab: "style" });
+  });
+}
+async function stepCaOpen(page, ch, size, step) {
+  return caStep(page, step, async () => {
+    await setSize(page, size);
+    await openFile(page, ch, F.polygons, step, 4);
+    await setInspector(page, { open: false, tab: "layer" });
+    await waitBuffer(page, step);
+    const pt = await oneFeature(page, ch, `${step} one`);
+    await clickHere(page);
+    const shown = await pollUntil(() => readBar(page), (b) => b.answer === "Last click: id 3." && b.buttonRect !== null, READ_TIMEOUT_MS);
+    expect(shown.ok, `${step}: the bar's answer reads ${JSON.stringify(shown.last?.answer)}, with button ${box(shown.last?.buttonRect ?? null)}`);
+    const before = { canvas: await canvasRect(page), scale: shown.last.scale };
+    expect(await page.evaluate(() => { const b = document.querySelector(".click-answer-button"); b.focus(); return document.activeElement === b; }), `${step}: the button did not take the focus`);
+    await page.keyboard.press("Enter");
+    const opened = await pollUntil(() => page.evaluate(() => ({ open: !document.getElementById("region-inspector").hidden, tab: document.querySelector('#region-inspector [role="tab"][aria-selected="true"]')?.id ?? null, focus: document.activeElement?.id ?? null, id: /^id (\d+)/.exec(document.querySelector(".feature-id")?.textContent ?? "")?.[1] ?? null, answer: document.querySelector(".click-answer")?.textContent ?? null, button: document.querySelector(".click-answer-button") !== null, scale: document.querySelector(".status-scale")?.textContent ?? null })),
+      (s) => s.open && s.tab === "inspector-tab-feature", READ_TIMEOUT_MS);
+    const s = opened.last;
+    expect(opened.ok && s.focus === "inspector-tab-feature" && s.id === "3" && s.answer === "" && !s.button && s.scale === before.scale, `${step}: after Enter the page shows ${JSON.stringify(s)} (scale was ${JSON.stringify(before.scale)})`);
+    await waitForSettle(() => ch.renderTrace(), { quietMs: 1500, timeoutMs: 30_000 });
+    await page.mouse.move(pt.x, pt.y);
+    const hoverAfter = await pollUntil(() => readReadout(page), (r) => r !== null, 1500);
+    return `Enter on the button: Inspector open, Feature tab selected and focused, id 3, answer and button gone; recorded, not asserted: canvas width ${before.canvas.width} before, ${(await canvasRect(page)).width} after; the hover at the old pixel then reads ${JSON.stringify(hoverAfter.last?.text ?? null)}`;
+  });
+}
+
 // RECORDED MUTATION for "E-SF-MOVE": `standingAfterMove` (pickResolution.ts) returns the standing answer without the marker (`return standing;` for a kept answer). OBSERVED at commit c30dc1831c5cdc8d189f9dfe415a780ec75e1e76: the step failed at both sizes as "E-SF-MOVE 1280x801: before the first bare state the page showed something other than id 3 with the marker, or no marked state at all (states [{"t":12124.8,"state":null}])" (1600x900 the same), and the edit was reverted.
 /** The page records the readout itself, each state it shows, with the time of each pointer move, so that what stands between two moves is read from the page and not inferred from a poll. */
 const installReadoutRecorder = (page) =>
@@ -584,6 +696,9 @@ const STEPS = [
   ["E-SF-WHEEL", stepWheel, [...SIZES, WHEEL_LOW_SIZE]],
   ["E-SF-STILL", stepStill],
   ["E-SF-CLOSE", stepClose],
+  ["E-CA-CLOSED", stepCaClosed],
+  ["E-CA-TAB", stepCaTab],
+  ["E-CA-OPEN", stepCaOpen],
   ["E-SF-MOVE", stepMove],
   ["E-SF-DRAWN", stepDrawn, [SIZES[0]]],
 ];

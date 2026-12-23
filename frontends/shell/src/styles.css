@@ -195,6 +195,24 @@ body,
   border-width: 0 2px 2px 2px;
 }
 
+/* The click's answer and its button: the bar's last item, one group that does not wrap inside. Empty, the group is out of the flow (no width, no gap, no line) and its live region stays on the page: no display none, visibility hidden or hidden attribute. */
+.click-answer-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.click-answer-group:has(> .click-answer:empty) {
+  position: absolute;
+}
+
+.click-answer-button {
+  font: inherit;
+  padding: 0 0.4rem;
+}
+
 #splitter-layers {
   grid-area: split-layers;
 }
