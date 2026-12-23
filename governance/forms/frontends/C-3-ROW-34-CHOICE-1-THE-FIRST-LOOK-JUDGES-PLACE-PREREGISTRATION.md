@@ -279,3 +279,22 @@ No claim, test, mutation or ceiling changes here. The list is topic 8 of the arc
 - **§5.** R2 also runs that piece's session test file. The base check and the last stop name that piece's merge beside the two of §0.3, and so does §8 item 6. That piece changes `TileBatchIngestOutcome`, `pushTileBatch` and `ingestAndMaybeEstablishFrame`.
 - **S9** is read directly after the look's batch, since the fitted view's plan comes one wait later and can clear the flag. M10 is still predicted to fail it.
 - **The second half of the guard** (C4's second half, the three-valued ref of §2.3, the assignment in `reportViewport`, S9 and M10) stays for now. At the re-read the architect names each order in which a fitted view stays unplanned: a map with no size at the fit, a Cancel between a reissue and its mint, a first look that fails, and any other. Of each the architect says whether that half is what keeps the line true there. The advisor rules on keeping or dropping it from that paper, before the first commit of code.
+
+### Amendment 3, 2026-12-23 (class 3, lines of record and words, before any code; the re-read of §0.4 that §0.3 and Amendment 2 order)
+
+No claim, test, mutation, ceiling or shown string changes here. Everything is by reading, at main e9d80ef0580261bbd34d91743aa4e7101c7869ca.
+
+- **The merges beneath this branch (§0.3).**
+  - The repair of leads B and C: cb949856091a0d3374d894c5a0d9bda27dc46135 (pull request 467).
+  - The repair of lead A: cf85993b26586b15e91ab1a8b8c4c597e649f537 (pull request 470).
+  - The fit after a move is planned: e9d80ef0580261bbd34d91743aa4e7101c7869ca (pull request 472). It is the latest, and the later merge of §5's base check.
+- **F1, F2, F3, F5, F6, F7 and F8 hold as written.** Beside F3: the latch reads `isTileCutShort`, a tile trimmed or stopped before its end. Beside F8: `isFillComplete` and the residency accessor read each tile through `isTileWhole`.
+- **F4, last sentence, holds in these words:** the flag then stands until the next plan: that of the next camera change, or that of a fitted view still in the wait when the look ends.
+- **F9, the end of its fourth sentence, holds in these words:** and its plan still runs, unless the first batch that fits the map comes inside the wait on a map with a size: the fitted view then takes the move's place in the wait.
+- **§0.5.** The hypothesis stands. The fitted view's plan is one more way for the flag to be set again on a reissue. It is no way for the false sentence to outlast the look on a first open, where no plan runs before the look ends.
+- **§2.3, "Why the second half of the guard", and Amendment 1's word on it.** The fitted view is now planned when the wait ends, on a map that had a size at the fit. In most orders the second half is stricter than needed. In one it is what keeps the over-budget sentence up: a map made larger after such a fit, and a row cut after the fitted view's plan, outside the area then shown.
+- **§2.6, two entries.** A look's cut inside the view on a reissue after a plan, and a cut judged while the view is not known: where the cut comes before the plan of a fitted view in the wait, the flag stands until that plan. Otherwise it stands until the next camera change, as written.
+- **§2.6, "An auto-fit after a plan".** The third merge answers it for a map that has a size at the fit. What is left has its own node: a map with no size at the fit, and a map made larger after it. This piece repairs neither.
+- **§5.** R2 runs, of the three pieces beneath, `candidateArmSession.lostRows.test.tsx`, `candidateArmSession.failedTile.test.tsx` and `candidateArmSession.fitAfterMove.test.tsx`. Lead A and the repair of leads B and C changed no symbol that §2 edits. The third merge changed `TileBatchIngestOutcome`, `pushTileBatch` and `ingestAndMaybeEstablishFrame`; §2 holds for each of them as written.
+- **§4.3 and §4.5.** The base predictions stand. Each mutation has its line.
+- **ADV-2026-12-23-25, the ruling on this re-read.** The second half of the guard stays, with S9 and M10 (item 1). The last stop of §5 is recorded as closed (item 4), on two grounds: Amendment 2 already names the three symbols that the third merge, e9d80ef0580261bbd34d91743aa4e7101c7869ca, changed, and by the architect's reading §2 holds for each as written. Both build gates read the form with this amendment and say whether the nine facts of §0.4 hold at their head (item 5).
