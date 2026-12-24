@@ -256,14 +256,14 @@ describe("App: a column's own name in the file, beside the name the app reads it
     act(() => props().onClickPick!(pick));
   }
   /** The Table tab, shown, with one complete batch of ids 1 and 2 on its stream. */
-  async function showTable(columns: AttributeColumn[]): Promise<void> {
-    click(q('.top-bar-toggle[aria-controls="region-activity"]'));
+  async function showTable(columns: AttributeColumn[], handle = "st_t1", toggleRegion = true): Promise<void> {
+    if (toggleRegion) click(q('.top-bar-toggle[aria-controls="region-activity"]'));
     click(q("#activity-tab-table"));
     await flush();
     const { ipc } = attributeBatchIpc([1n, 2n], columns);
     act(() => {
-      mocks.sinks.get("st_t1")!.onBatch(ipc, true);
-      mocks.sinks.get("st_t1")!.onTerminal({ kind: "Completed", detail: "" });
+      mocks.sinks.get(handle)!.onBatch(ipc, true);
+      mocks.sinks.get(handle)!.onTerminal({ kind: "Completed", detail: "" });
     });
     await flush();
   }
@@ -451,5 +451,33 @@ describe("App: a column's own name in the file, beside the name the app reads it
         expect(markup(`${scenario}-6-identity-candidate-list`), `place 6, the list, ${where}`).toBe(ref(`${scenario}-6-identity-candidate-list`).markup);
       }
     }
+  });
+
+  // RECORDED MUTATION for "W10 a second file with nothing renamed, opened after the seam file: no note in the Feature tab and none in the Table's heads" (M20): in `App` (App.tsx) the lookup is not refreshed at the second open, the dependency `[admitted === null]` in place of `[admitted]` on `fileNames`.
+  // Expected failure: the second file's field names and heads carry the notes of the first file's lookup.
+  it("W10 a second file with nothing renamed, opened after the seam file: no note in the Feature tab and none in the Table's heads", async () => {
+    mocks.describe = SEAM;
+    await open("C:/data/a.parquet");
+    click(q("#inspector-tab-feature"));
+    clickFeature(SEAM_COLUMNS);
+    expect(qa(".feature-attribute-name .file-name-note").length, "setup: the seam file's Feature tab carries notes").toBe(4);
+    await showTable(SEAM_COLUMNS);
+    expect(qa('.table-grid-head [role="columnheader"]').map((h) => h.textContent), "setup: the seam file's heads carry notes").toEqual(["id", "name", `name_1 ${s1("name")}`, `name_1_1 ${s1("name_1")}`, `C5 ${S2}`, "cell", `CELL_1 ${s1("CELL")}`]);
+    // The second file really writes the same shown names, each with `name_in_file` null.
+    mocks.describe = () => {
+      const d = SEAM();
+      return { ...d, schema: d.schema.map((f) => ({ ...f, name_in_file: null })) };
+    };
+    await open("C:/data/second.parquet");
+    expect(mocks.opened.length, "the second file was opened").toBe(2);
+    click(q("#inspector-tab-feature"));
+    clickFeature(SEAM_COLUMNS);
+    expect(texts(".feature-attribute-name"), "second file: the names shown are the names alone").toEqual(["name", "name_1", "name_1_1", "C5", "cell", "CELL_1"]);
+    expect(qa(".feature-attribute-name .file-name-note"), "second file: no note in the Feature tab").toEqual([]);
+    await showTable(SEAM_COLUMNS, "st_t2", false);
+    const heads = qa('.table-grid-head [role="columnheader"]');
+    expect(heads.map((h) => h.textContent), "second file: the heads are the names alone").toEqual(["id", "name", "name_1", "name_1_1", "C5", "cell", "CELL_1"]);
+    expect(qa(".table-grid-head .file-name-note"), "second file: no note in the Table's heads").toEqual([]);
+    expect(heads.map((h) => h.getAttribute("title")), "second file: no head has a title").toEqual([null, null, null, null, null, null, null]);
   });
 });
