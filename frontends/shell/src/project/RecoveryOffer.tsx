@@ -9,7 +9,7 @@
  * - **The list** is asked for at mount with no dataset (the sessions an earlier run left), and, for a reopen, once with the reopen's dataset (that project's
  *   record, shown after the reopen's notices). It is non-modal, and an entry no one answers stays in the kernel's store. Every string is the advisor's wording
  *   under the human's delegation of 2026-11-13, ADV-2026-11-23-39 item 1, copied by script and under the P6 marking; none is the human's.
- * - **Recover** runs through `runAdmitPath` (`admission/AdmissionPanel.tsx`, not edited) with `admitRecovered` as its `admit`: `recover_session`, then `describe`.
+ * - **Recover** runs through `runAdmitPath` (`admission/AdmissionPanel.tsx`) with `admitRecovered` as its `admit`: `recover_session`, then `describe`.
  *   For a project's record it is `recover_session` with that open's handle, which opens nothing. What comes back is applied by `App.tsx`'s `handleRecovered`,
  *   which records no step.
  * - **Discard** is `discardEntry`. A `not-found` or `cannot-be-offered` entry offers Discard only.
@@ -127,14 +127,18 @@ interface Props {
   /** The open a reopen returned, for that project's record; `null` for the sessions an earlier run left. */
   projectDataset: string | null;
   confirmOpen: () => Promise<boolean>;
-  /** A recover's result: the admission it made (`null` for a project's record) and what to apply. */
-  onRecovered: (admitted: Admitted | null, recovery: Recovery, fileName: string) => void;
+  /** A recover's result: the admission it made (`null` for a project's record), what to apply, and the open the recover was asked for (`projectDataset`; `null` for the start offer). */
+  onRecovered: (admitted: Admitted | null, recovery: Recovery, fileName: string, askedFor: string | null) => void;
+  /** Whether an open is in flight elsewhere on the page (`App` gives it for the project's offer): Recover is not enabled while it is. Read only when `projectDataset !== null`. */
+  openInFlight: boolean;
+  /** Called with `isOpenInFlight(state)` of this offer's own `runAdmitPath` whenever it changes. */
+  onOpenInFlightChange: (inFlight: boolean) => void;
   formatTime?: (date: Date, options: Intl.DateTimeFormatOptions) => string;
 }
 
 const defaultTime = (date: Date, options: Intl.DateTimeFormatOptions): string => date.toLocaleString(undefined, options);
 
-export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered, formatTime = defaultTime }: Props) {
+export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered, openInFlight, onOpenInFlightChange, formatTime = defaultTime }: Props) {
   const [listed, setListed] = useState<{ entries: Entry[]; more: boolean } | null>(null);
   const [state, setState] = useState<State>({ kind: "idle", note: null });
   const [shown, setShown] = useState<FormattedRefusal | null>(null);
@@ -163,6 +167,11 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the list is asked for once for each open
   }, [projectDataset]);
 
+  const ownOpenInFlight = isOpenInFlight(state);
+  useEffect(() => {
+    onOpenInFlightChange(ownOpenInFlight);
+  }, [ownOpenInFlight, onOpenInFlightChange]);
+
   const key = openCancelKey(state);
   useEffect(() => {
     setLive(false);
@@ -176,12 +185,13 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
   async function recover(entry: Entry): Promise<void> {
     setShown(null);
     if (projectDataset !== null) {
+      if (openInFlight) return;
       // A failure that is not a typed refusal (the page cannot reach the host) is rethrown by `admitRecovered` and leaves `busy` set, so this offer stays busy. Nothing here corrects that: what the shell does with such a failure is one question for every panel, the plan node `shell-failure-that-is-not-a-typed-refusal` (ADV-2026-11-28-17 item 4).
       setBusy(true);
       const outcome = await admitRecovered(entry.record, newCancelKey(), projectDataset);
       setBusy(false);
       if (outcome.kind === "applied") {
-        onRecovered(null, outcome.recovery, entry.file);
+        onRecovered(null, outcome.recovery, entry.file, projectDataset);
         drop(entry.record);
       } else if (outcome.kind === "refused") setShown(outcome.refusal);
       return;
@@ -196,7 +206,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
       },
       setState,
       onAdmitted: (admitted) => {
-        if (recovery !== null) onRecovered(admitted, recovery, entry.file);
+        if (recovery !== null) onRecovered(admitted, recovery, entry.file, null);
       },
       confirmOpen,
       makeCancelKey: newCancelKey,
@@ -226,7 +236,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
           <li key={entry.record} className="recovery-entry">
             <span className="recovery-entry-text">{entry.text}</span>
             {entry.recoverable && (
-              <button type="button" className="recovery-recover" disabled={!idle} onClick={() => void recover(entry)}>
+              <button type="button" className="recovery-recover" disabled={!idle || (projectDataset !== null && openInFlight)} onClick={() => void recover(entry)}>
                 {RECOVER_LABEL}
               </button>
             )}
