@@ -681,4 +681,23 @@ describe("the status line reads the view shown", () => {
     rig.lookBatch(look, [ROW2]);
     await endLetGoLookAndEnlarge(rig, look, scene);
   }, 120000);
+  // RECORDED MUTATION (M8, a-failed-first-look form, section 4): in the look's `onTerminal` (candidateArmSession.ts) `lookDeliveredAll` ignores the terminal's kind (`terminal.kind === "Completed"` is dropped from its test).
+  // Expected failure: the larger map keeps the complete sentence, where "some areas were not loaded" is expected. (On the base, the first sentence fails: the look's failure gives the failed-load sentence.)
+  it("view shown, L7: a look that fails after its plan was filled reads complete, and a map made larger past that plan reads not loaded", async () => {
+    const scene = [ROW1, ROW2];
+    const rig = await settledOpen(scene);
+    const look = await rig.reissue(F, false);
+    rig.lookBatch(look, [ROW1]);
+    rig.moveTo(AROUND_ROW1);
+    await afterWait();
+    await rig.drain();
+    act(() => rig.canvas.applyView!(rig.canvas.currentView!()!)); // the view shown is written back, not asked for: no area is last asked for, as after a first look's fit
+    expect(rig.words(), "setup: the look still runs, so the complete sentence does not stand over its plan").not.toMatch(COMPLETE);
+    rig.lookEnd(look, PRODUCER_FAILED);
+    await settle();
+    await rig.drain();
+    expect(rig.words(), "the look failed and every tile of its plan is whole: the complete sentence").toMatch(COMPLETE);
+    enlarge(rig, scene);
+    expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
+  }, 120000);
 });

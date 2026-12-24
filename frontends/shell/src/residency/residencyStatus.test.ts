@@ -596,3 +596,24 @@ describe("RS-F1: candidate-first-look-failed", () => {
     }
   });
 });
+
+// A failed first load, repair A (`governance/forms/frontends/A-FAILED-FIRST-LOOK-THE-THREE-UNTRUE-SENTENCES-PREREGISTRATION.md` §2.1, §4 RS-F2): in an open that came from a project, with no frame, the line reads PS, the sentence of
+// ADV-2026-12-06-19 item 2 (its apostrophe the curved one of W1); every other open reads W1 there; with a frame the line is W2 in both.
+// RECORDED MUTATION (M1, this form, section 4): `residencyStatusText` ignores its second parameter (the no-frame case answers W1 whatever the flag); this test fails at the project case.
+// RECORDED MUTATION (M2, this form, section 4): the case answers PS also when `frame` is true; this test fails at the frame case, which reads PS where W2 is expected.
+describe("RS-F2: the first load failed, in an open that came from a project", () => {
+  const W1 = "The map couldn’t load data from this file. Reopen the file to try again.";
+  const W2 = "The map couldn’t load data for this view. Pan or zoom to try again.";
+  const PS = "The map couldn’t load data from this file. To try again, open another file or project, then open this project again.";
+
+  it("reads PS only with no frame and the flag; W1 without the flag; W2 with a frame, flag or not", () => {
+    const noFrame = { kind: "candidate-first-look-failed", frame: false } as const;
+    const frame = { kind: "candidate-first-look-failed", frame: true } as const;
+    expect(residencyStatusText(noFrame, true)).toBe(PS);
+    expect(residencyStatusText(noFrame, false)).toBe(W1);
+    expect(residencyStatusText(noFrame)).toBe(W1);
+    expect(residencyStatusText(frame, true)).toBe(W2);
+    expect(residencyStatusText(frame, false)).toBe(W2);
+    expect(residencyStatusText(frame)).toBe(W2);
+  });
+});

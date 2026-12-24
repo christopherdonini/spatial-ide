@@ -8,6 +8,8 @@
  * `openPath` hook. The harness is `App.table.test.tsx`'s: the SKP transport (with a `SkpCallError` class carrying `skpError`, the
  * shape the manager reads), the data plane (each stream's sink kept), the baseline stream manager, the publish panel and the
  * WebGL canvas are mocked. The canvas stand-in reports one admitted row per batch and keeps the grid frame the session gives it.
+ * APP-FL1 to APP-FL3 (`governance/forms/frontends/A-FAILED-FIRST-LOOK-THE-THREE-UNTRUE-SENTENCES-PREREGISTRATION.md` §4) add the stand-ins
+ * `openProject`, `saveProject`, `recordStep` and `./skp/dialog` of `App.reopen.test.tsx`: which sentence a failed first look gets, by how the open began.
  */
 
 import { act, forwardRef, useImperativeHandle } from "react";
@@ -27,7 +29,18 @@ const mocks = vi.hoisted(() => ({
   sinks: new Map<string, { onBatch: (payload: Uint8Array, contiguous: boolean) => void; onTerminal: (terminal: { kind: string; detail: string }) => void }>(),
   canvas: { props: null as import("./canvas/WorkingCanvas").WorkingCanvasProps | null },
   grid: null as null | { frame: import("./canvas/tileGrid").TileGridFrame; level: import("./canvas/tileGridConstants").TileGridLevel },
+  /** The `saveProject` calls the client stand-in received. */
+  saves: 0,
 }));
+
+function workspaceFixture(): import("./skp/types").ProjectWorkspace {
+  return {
+    filter: null,
+    clauses: [],
+    style: { ...toStyleDocument(DEFAULT_STYLE_STATE) },
+    view: { centre: [encodeHexF64(2_600_321.5), encodeHexF64(1_200_654.5)], zoom: encodeHexF64(6.5) },
+  };
+}
 
 function describeFixture(): import("./skp/types").DescribeResponse {
   const field = (name: string, arrow_type: string, projectable: boolean) => ({ name, arrow_type, nullable: projectable, projectable });
@@ -72,6 +85,21 @@ vi.mock("./skp/client", () => {
     describe: async (): Promise<import("./skp/types").DescribeResponse> => describeFixture(),
     closeDataset: async (): Promise<import("./skp/types").CloseDatasetResponse> => ({ cancelled_streams: 0 }),
     cancel: async (): Promise<import("./skp/types").CancelResponse> => ({ state: "requested" }),
+    openProject: async (): Promise<import("./skp/types").OpenProjectResponse> => {
+      mocks.mintCounter += 1;
+      const hex = mocks.mintCounter.toString(16).padStart(32, "0");
+      return {
+        opened: {
+          project: "spatial://project/0000000000000000000000000000000a", dataset: `ds_${hex}`, session: `sr_${hex}`, workspace: workspaceFixture(), view: { state: "applies" },
+          check: { observed: [], admission: [] }, lineage: { folder_file: "absent", previous_file: null },
+        },
+      };
+    },
+    recordStep: async (): Promise<Record<string, never>> => ({}),
+    saveProject: async (): Promise<import("./skp/types").SaveProjectResponse> => {
+      mocks.saves += 1;
+      return { project: "spatial://project/0000000000000000000000000000000a", history_mark: "written", project_relative: "carried" };
+    },
     viewportQuery: (...args: unknown[]): Promise<import("./skp/types").ViewportQueryResponse> => {
       mocks.queries.push(args);
       if (args[1] !== null) return new Promise((_, reject) => void mocks.tileRejects.push(reject)); // a tile: the test answers it
@@ -82,6 +110,11 @@ vi.mock("./skp/client", () => {
 
 vi.mock("./skp/events", () => ({
   listenDatasetSessionEnded: async () => () => {},
+}));
+
+vi.mock("./skp/dialog", () => ({
+  pickProjectFolder: async (): Promise<string | null> => "C:/projects/parcels",
+  pickFile: async (): Promise<string | null> => null,
 }));
 
 vi.mock("./streaming/dataPlaneClient", () => ({ dataPlaneAttach: async () => ({ url: "ws://127.0.0.1:1/stream", subprotocols: ["spatial-dp.v0", "tok.x"] }) }));
@@ -141,6 +174,8 @@ vi.mock("./canvas/WorkingCanvas", () => {
           mocks.grid = { frame, level };
         },
         applyTileViewportContext: () => true,
+        currentView: () => ({ centre: [2_600_050.5, 1_200_050.25], zoom: 7.5 }),
+        applyView: () => {},
       }),
       []
     );
@@ -153,11 +188,15 @@ import App from "./App";
 import { tileBbox } from "./canvas/tileGrid";
 import { __resetResidencyArmForTests } from "./residency/residencyArm";
 import { SkpCallError } from "./skp/client";
+import { encodeHexF64 } from "./skp/codec";
+import { DEFAULT_STYLE_STATE, toStyleDocument } from "./style/document";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /** W1, the human's line W1 of the block (iii) filing, approved by ADV-2026-12-06-14 item 4, copied byte for byte from the form of strings-g-st-status-line-words by script. */
 const W1 = "The map couldn’t load data from this file. Reopen the file to try again.";
+/** PS, the sentence of an open that came from a project, bytes as in ADV-2026-12-06-19 item 2. */
+const PS = "The map couldn’t load data from this file. To try again, open another file or project, then open this project again.";
 /** The app's existing within-budget partial sentence, unchanged (`residencyStatus.ts`). */
 const PARTIAL = "Filling has finished for this view — some areas were not loaded; pan or zoom to load them.";
 
@@ -176,6 +215,7 @@ describe("App: a refused tile or a failed first look on the tiled arm leaves a s
     mocks.sinks.clear();
     mocks.canvas.props = null;
     mocks.grid = null;
+    mocks.saves = 0;
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -208,6 +248,15 @@ describe("App: a refused tile or a failed first look on the tiled arm leaves a s
     });
     await flush();
   }
+
+  /** The Open project control, as `App.reopen.test.tsx` drives it: the folder picker and the client's `openProject` are stand-ins. */
+  async function openProjectFolder(): Promise<void> {
+    const button = q(".admission-open-project") as HTMLButtonElement | null;
+    if (button === null) throw new Error("no element matches .admission-open-project");
+    await act(async () => button.click());
+    await flush();
+  }
+  const FAILED_LOOK = { kind: "ProducerFailed", detail: "engine.stream_failed" };
 
   it("APP-SR1: at open, the first look's stream fails before any batch: the status bar reads W1, and no Cancel or scan line shows", async () => {
     await open("C:/data/a.parquet");
@@ -247,5 +296,46 @@ describe("App: a refused tile or a failed first look on the tiled arm leaves a s
     expect(mocks.tileRejects).toHaveLength(0);
     expect(q(".residency-status")?.textContent).toBe(PARTIAL);
     expect(q(".filter-cancel")).toBeNull();
+  });
+
+  // RECORDED MUTATION (M9, a-failed-first-look form, section 4): in `App.tsx` the sentence's source is passed as `false` where it passes `projectOffer === admitted.dataset`.
+  // Expected failure: the status bar reads W1, where PS is expected.
+  it("APP-FL1: a project opened, its first look fails before any batch: the status bar reads PS and W1 shows nowhere", async () => {
+    await openProjectFolder();
+    expect(mocks.sinks.has("st_t1"), "setup: the open's first look started").toBe(true);
+    act(() => sinkOf("st_t1").onTerminal(FAILED_LOOK));
+    await flush();
+
+    expect(q(".residency-status")?.textContent).toBe(PS);
+    expect(container.textContent, "W1 shows nowhere").not.toContain(W1);
+    expect(q(".filter-cancel")).toBeNull();
+    expect(q(".scan-liveness")).toBeNull();
+  });
+
+  // RECORDED MUTATION (M10, a-failed-first-look form, section 4): in `App.tsx` the sentence's source is `heldProjectRef.current?.dataset === admitted.dataset`.
+  // Expected failure: after the save the status bar reads PS, where W1 is expected.
+  it("APP-FL2: a file opened directly and its project saved, its first look fails before any batch: the status bar reads W1", async () => {
+    await open("C:/data/a.parquet");
+    await act(async () => (q(".save-project") as HTMLButtonElement).click());
+    await flush();
+    expect(mocks.saves, "setup: the project was saved").toBe(1);
+    act(() => sinkOf("st_t1").onTerminal(FAILED_LOOK));
+    await flush();
+
+    expect(q(".residency-status")?.textContent).toBe(W1);
+    expect(container.textContent, "PS shows nowhere").not.toContain(PS);
+  });
+
+  // RECORDED MUTATION (M11, a-failed-first-look form, section 4): in `App.tsx` the sentence's source is `projectOffer !== null`.
+  // Expected failure: the file's failed look reads PS, where W1 is expected.
+  it("APP-FL3: a project opened, then a file opened directly whose first look fails: the status bar reads W1", async () => {
+    await openProjectFolder();
+    await open("C:/data/b.parquet");
+    expect(mocks.sinks.has("st_t2"), "setup: the file's first look started").toBe(true);
+    act(() => sinkOf("st_t2").onTerminal(FAILED_LOOK));
+    await flush();
+
+    expect(q(".residency-status")?.textContent).toBe(W1);
+    expect(container.textContent, "PS shows nowhere").not.toContain(PS);
   });
 });

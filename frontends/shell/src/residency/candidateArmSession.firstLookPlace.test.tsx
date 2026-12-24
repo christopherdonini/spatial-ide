@@ -82,8 +82,6 @@ const PRODUCER_FAILED: Terminal = { kind: "ProducerFailed", detail: "engine.wkb:
 const NOTHING = "(the status line shows nothing)";
 /** `SETTLED_PARTIAL_WITHIN_BUDGET_TEXT`, as shown. */
 const NOT_LOADED = "Filling has finished for this view — some areas were not loaded; pan or zoom to load them.";
-/** `SETTLED_PARTIAL_FAILURE_TEXT`, as shown. */
-const FAILED = "Filling has finished for this view, but part of this view failed to load; pan or zoom to retry.";
 const COMPLETE = /^Showing all features in view\. \d+ features loaded, including any outside the view\.$/;
 const F: Filter = { predicate: "zone = 'residential'", dialect: "duckdb-expr/0" };
 const MOST_TILES_IN_A_PLAN = 160;
@@ -433,10 +431,10 @@ describe("row 34, choice 1: the first look judges place", () => {
 
   // RECORDED MUTATION (M1, row 34 choice 1's form, section 4.5): the session ignores `cutOnlyOutsideView` and raises the flag for any over-budget ingest.
   // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M1): the last sentence is the failure one: expected 'Showing 1 features — parts of this vi…' to be 'Filling has finished for this view, b…' // Object.is equality / no candidate-over-budget status is sent from the reissue on: expected [ { …(5) }, { …(5) } ] to deeply equal [] Reverted after observing.
-  it("row 34, S8: a refill whose look cuts rows outside the view and then fails ends on the failure sentence", async () => {
+  it("row 34, S8: a refill whose look cuts rows outside the view and then fails ends on the complete sentence, the plan's own tiles deciding", async () => {
     const rig = await openRig([ROW1, ROW2]);
     const from = await refillCutOutsideTheView(rig, PRODUCER_FAILED);
-    expect.soft(rig.words(), "the last sentence is the failure one").toBe(FAILED);
+    expect.soft(rig.words(), "the last sentence is the complete one").toMatch(COMPLETE);
     expect.soft(rig.overBudgetFrom(from), "no candidate-over-budget status is sent from the reissue on").toEqual([]);
   }, 120000);
 
