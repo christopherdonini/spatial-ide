@@ -924,7 +924,8 @@ export default function App() {
   // are for the dataset they were made on and end with it, as `recordNotice` does.
   /** The project identity this window holds and the open it is for (Amendment 54 item 5 (f)), from `SaveProjectResponse.project` and `opened.project`. */
   const heldProjectRef = useRef<{ dataset: string; project: string } | null>(null);
-  /** The open a reopen returned, while the recovery offer for that project's record stands (`project/RecoveryOffer.tsx`); it shows only while that open is the one on the map. */
+  /** The open a reopen returned, while the recovery offer for that project's record stands (`project/RecoveryOffer.tsx`); it shows only while that open is the one on the map.
+   * A second reader: the status bar's sentence for a failed first load, which says "open this project again" only when the open on the map is this one (`heldProjectRef` is not used: a save also sets it). */
   const [projectOffer, setProjectOffer] = useState<string | null>(null);
   /** Whether `AdmissionPanel`, and whether the start offer (`projectDataset === null`), has an open in flight; the project's offer does not enable Recover while either has. */
   const [panelOpenInFlight, setPanelOpenInFlight] = useState(false);
@@ -2443,6 +2444,9 @@ export default function App() {
     void managerRef.current?.cancelStream(handle);
   };
 
+  // The residency line goes when the open has ended, by whatever route, until the next admission (a-failed-first-look form, section 2.4): one test here covers every route, a status that arrives after the end included.
+  const shownResidencyStatus = sessionEnded === null ? residencyStatus : null;
+
   return (
     <StudioLayout
       overlays={<ErrorBanner />}
@@ -2667,14 +2671,14 @@ export default function App() {
         /* The status bar, in section 2.5 order. Rider 1 (DECISIONS-PENDING.md entry 0, option (a)): the residency
          * status is NOT dismissible -- no close control, deliberately; dismissing a `.canvas-refusal` must never
          * remove it. It only clears via `nextResidencyStatus`'s own "delivery-complete" / "dataset-changed" /
-         * "query-issued" transitions, and `residencyStatusText` (`residency/residencyStatus.ts`) is the ONE place
+         * "query-issued" transitions, or by the end of the open (`sessionEnded`), and `residencyStatusText` (`residency/residencyStatus.ts`) is the ONE place
          * that renders any of its variants.
          * The attributes-not-held item (milestone 4 PR A, section 2.2 (d)) shares this slot: the canvas's onAttributesNotHeld report sets it, and it stays until the next dataset is opened. */
-        "status.residency": admitted && (residencyStatus || attributesNotHeld === admitted.dataset) && (
+        "status.residency": admitted && (shownResidencyStatus || attributesNotHeld === admitted.dataset) && (
           <>
-            {residencyStatus && (
+            {shownResidencyStatus && (
               <div className="residency-status" role="status">
-                {residencyStatusText(residencyStatus)}
+                {residencyStatusText(shownResidencyStatus, projectOffer === admitted.dataset)}
               </div>
             )}
             {attributesNotHeld === admitted.dataset && (

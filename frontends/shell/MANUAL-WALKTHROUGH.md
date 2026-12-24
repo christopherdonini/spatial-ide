@@ -2368,3 +2368,31 @@ Fill in after running AM1 (the Part AM). Put each answer under its line as whole
 - **AM1, the `@` list's entries for `name_1` and `CELL_1`, and what the bar held after choosing `name_1` (verbatim):**
 - **AM1, the Colour by list's entries (verbatim):**
 - **AM1, how the long name wrapped in the Feature tab and was cut in the Table's head:**
+
+## Part AN — what the status bar says after a first load that failed: a file opened directly, the same data in a project, and a file that changed on disk (a-failed-first-look-the-three-untrue-sentences)
+
+This Part is the Operator gate of `governance/forms/frontends/A-FAILED-FIRST-LOOK-THE-THREE-UNTRUE-SENTENCES-PREREGISTRATION.md` §7, with a blank result log. **No duration appears in the rows or expected outcomes** (`docs/08_Testing.md`; ADR-018). The failed-load sentences of AN1 and AN2 are the human's (ADV-2026-12-06-14 item 4). The sentence of AN3 has the human's first sentence and the advisor's second (ADV-2026-12-06-19 item 2), shown there by the human's approval ADV-2026-12-24-31. This Part is run on Windows.
+
+**Before AN1:** read the form's section 10, the last amendment first, and record its number below. The fixture is `broken-first-row.parquet`: 5,000 points, the first one cut short so that the app cannot read it. Make it once with `cargo test --locked -p spatial-kernel --test manual_walkthrough_fixtures generate_the_broken_first_row_fixture -- --ignored --nocapture`; it lands in `C:\dev\spatial-ide\target\fixtures\manual-walkthrough\`. Make a new folder `C:\dev\spatial-ide\target\scratch-partAN\project` and copy the fixture into it as `first-row.parquet`. Use the copy in every row. The other file is `filter-zoned.parquet` in the fixtures folder. The order of AN2 and AN3 matters. By reading, a save straight after AN1's line finds no view of the map to save and answers only that the project was not saved, so the filter is applied first; and a project saved with `id > 0` still in it loads whole and never shows AN3's line, so the filter is cleared before the save.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AN1 | Click **Open GeoParquet…** and select the copy, `first-row.parquet`. Read the status bar. | **Watch:** nothing is drawn, and the line reads "The map couldn’t load data from this file. Reopen the file to try again." |
+| AN2 | Open the same file again in the same way, as the line says. Then type `id > 0` in the Filter section and press Apply. Wait until the map is still. Press Clear. | **Watch:** the second open is admitted and shows AN1's line again, because the row is still broken. After Apply the points are drawn and the line reads "Showing all features in view. 4999 features loaded, including any outside the view." After Clear it reads "The map couldn’t load data for this view. Pan or zoom to try again." |
+| AN3 | Do not pan. Click Save project and choose the folder `project`. When the strip shows the saved line, which begins `The project was saved.`, open `filter-zoned.parquet` with **Open GeoParquet…**. Then click **Open project…** and choose the folder `project`. | **Watch:** the project opens, nothing is drawn, and the line reads "The map couldn’t load data from this file. To try again, open another file or project, then open this project again." **The finding:** the line says to reopen the file. |
+| AN4 | Click **Open project…** and choose the same folder again. Then do what the line says: open `filter-zoned.parquet`, then open the project. | **Watch:** the first try is refused with "This project is already open in this window. It was left unchanged.", and AN3's line still stands. After the other file, the project opens. **Recorded, not the finding:** AN3's line comes back, because the row is still broken; the line promises a new try, not that it will work. |
+| AN5 | With AN3's line standing, and without touching the map, run in PowerShell: `(Get-Item 'C:\dev\spatial-ide\target\scratch-partAN\project\first-row.parquet').LastWriteTime = (Get-Date).AddMinutes(2)`. Wait until the attention strip shows a block with the code `engine.source_changed`. | **Watch:** that block says the file changed and must be opened again, and the status bar's sentence on loading is gone. **The finding:** a sentence on loading still stands beside the block. |
+
+## Result log
+
+Fill in after running Part AN. Put each answer under its line as whole fenced lines.
+
+- **Date run:**
+- **Run by:**
+- **Build/commit:**
+- **Last amendment read (its number):**
+- **AN1:**
+- **AN2:**
+- **AN3:**
+- **AN4:**
+- **AN5:**

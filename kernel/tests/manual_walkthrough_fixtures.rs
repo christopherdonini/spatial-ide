@@ -1051,6 +1051,52 @@ fn generate_the_broken_last_row_fixture() {
     );
 }
 
+/// The broken-first-row file of the failed-first-look form (repair A, section 3's fixture, the e2e suite `failed-first-look`): LV95, declared `["Point"]`, a covering, a native `id` from 0, 5,000 rows.
+/// Row 0 is a point cut to 9 bytes, its covering box 1 m wide and 1 km west of every other row; the other 4,999 points lie evenly in a 5 km by 5 km box. A first look over the whole file
+/// ends `engine.wkb` at row 0 with no row taken in; a look that leaves row 0 out (`id > 0`) reads whole.
+#[test]
+#[ignore = "generates a real file for the e2e suite failed-first-look; not part of the default suite"]
+fn generate_the_broken_first_row_fixture() {
+    use spatial_engine::fixture::{encode_point, DeclaredTypes, GeometryMode, E_LO, N_LO};
+    let point = |x: f64, y: f64| (encode_point(x, y), [x, y, x, y]);
+    let mut rows: Vec<(Vec<u8>, [f64; 4])> = Vec::with_capacity(5_000);
+    let (bx, by) = (E_LO - 1_000.0, N_LO + 2_500.0);
+    let mut cut = encode_point(bx, by);
+    cut.truncate(9);
+    rows.push((cut, [bx - 0.5, by - 0.5, bx + 0.5, by + 0.5]));
+    let step = 5_000.0 / 70.0;
+    for k in 0..4_999u32 {
+        let (i, j) = (f64::from(k % 71), f64::from(k / 71));
+        rows.push(point(E_LO + i * step, N_LO + j * step));
+    }
+    let broken = rows.iter().filter(|(wkb, _)| wkb.len() != 21).count();
+    assert_eq!(rows.len(), 5_000, "one cut row, then 4,999 evenly spread");
+    assert!(broken == 1 && rows[0].0.len() == 9, "only row 0 is broken");
+    assert!(
+        rows[1..]
+            .iter()
+            .all(|(_, b)| b[0] > rows[0].1[2] || b[2] < rows[0].1[0]),
+        "row 0's box meets no other row's box"
+    );
+    let path = dir().join("broken-first-row.parquet");
+    let facts = write_geoparquet(
+        &path,
+        &FixtureSpec {
+            geometry: GeometryMode::RowsWithBounds(rows),
+            with_covering_bbox: true,
+            declared_types: DeclaredTypes::Json(r#"["Point"]"#.to_string()),
+            ..Default::default()
+        },
+    )
+    .expect("write the broken first row fixture");
+    println!(
+        "wrote {} ({} features, {} bytes)",
+        path.display(),
+        facts.features,
+        facts.bytes
+    );
+}
+
 /// The two files of `frontends/shell/MANUAL-WALKTHROUGH.md` Part AM (`governance/forms/engine/THE-FILES-OWN-NAME-BESIDE-THE-SHOWN-ONE-FULL-PREREGISTRATION.md`
 /// §3): LV95, a unique native `id`, ten features, columns the app reads under other names. `names-seam.parquet` is the writer's own seam file
 /// (`write_names_seam_file`: `name`, `name`, `name_1`, an empty name, `cell`, `CELL`, and the struct columns `s` and `S`, so that the line on fields
