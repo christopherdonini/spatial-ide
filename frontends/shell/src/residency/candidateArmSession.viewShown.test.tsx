@@ -3,8 +3,8 @@
 
 /**
  * The status line reads the view shown (`governance/forms/frontends/THE-LINE-READS-THE-VIEW-SHOWN-PREREGISTRATION.md`, sections 3 and 4.2): the REAL session, manager and canvas (deck's `Deck` alone replaced), with the mock set
- * of `candidateArmSession.fitAfterMove.test.tsx`; canvas 400 by 300 until a test changes its size (deck's `onResize`, as the app's layout does). `UNTILED_FIRST_LOOK_ROW_LIMIT` is 2 here, and the vertex cap is the shipped one
- * except in V11 and V18. Rows of 4 vertices: row 1 (0..1, 0..1), row 2 (10..11, 0..1), row W (0..11, 0..1), row 4 (0.5..9, 0.2..0.4). The canvas tells the session what `App.tsx` tells it, by an optional call. Not the app.
+ * of `candidateArmSession.fitAfterMove.test.tsx`; canvas 400 by 300 until a test changes its size (deck's `onResize`, as the app's layout does). `UNTILED_FIRST_LOOK_ROW_LIMIT` is 2 here except in V20a and V20b, which raise it to 10, and the vertex cap is the shipped one
+ * except in V11, V18 and V20b. Rows of 4 vertices: row 1 (0..1, 0..1), row 2 (10..11, 0..1), row W (0..11, 0..1), row 4 (0.5..9, 0.2..0.4). The canvas tells the session what `App.tsx` tells it, by an optional call. Not the app.
  */
 
 import { Field, FixedSizeList, Float64, List, Table, tableToIPC, Uint64, vectorFromArray } from "apache-arrow";
@@ -650,6 +650,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
   }, 120000);
   // RECORDED MUTATION (M20, this form, Amendment 2): the check before a look's batch goes to the map, that earlier rows were taken in and the map holds no entry for the look, is left out.
+  // OBSERVED AT fedc2b08c076ef65f061a2044ba12f793c518816 (mutation M20): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // O … Reverted after observing.
   it("view shown, V20a: a look whose earlier rows were let go between two of its batches gives no exemption", async () => {
     limit.raised = 10;
     const scene = [ROW1, ROW2];
@@ -662,6 +663,7 @@ describe("the status line reads the view shown", () => {
     await endLetGoLookAndEnlarge(rig, look, scene);
   }, 120000);
   // RECORDED MUTATION (M21, this form, Amendment 2): the check of the keys that a look's batch made the map let go, for the look's own, is left out.
+  // OBSERVED AT fedc2b08c076ef65f061a2044ba12f793c518816 (mutation M21): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // O … Reverted after observing.
   it("view shown, V20b: a look whose own batch made the map let its earlier rows go gives no exemption", async () => {
     limit.raised = 10;
     const scene = [ROW1, ROW2];

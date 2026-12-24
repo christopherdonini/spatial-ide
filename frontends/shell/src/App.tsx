@@ -2541,7 +2541,7 @@ export default function App() {
               const showBox = (bbox: AuthoritativeBbox) => {
                 if (admitted.dataset === admittedDatasetRef.current) viewBox.set(bbox);
               };
-              // The candidate session judges its status by the view shown too (the view-shown form, section 2.1); the same guard as the box.
+              // The candidate session judges its status by the view shown too (the view-shown form, section 2.3); the same guard as the box.
               const tellSession = (bbox: AuthoritativeBbox) => {
                 if (admitted.dataset === admittedDatasetRef.current) candidateSessionRef.current?.viewShown(bbox);
               };

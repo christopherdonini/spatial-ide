@@ -325,7 +325,7 @@ export interface CandidateArmSession {
    * alone any more since Item B narrowed that gate (residency-debt cut 1b) -- there is still no second
    * copy of this function's own covering-tile loop anywhere else in this module. */
   isFillComplete: () => boolean;
-  /** The canvas's shown view changed without a query (the view-shown form, section 2.1): the status is judged again by that view. */
+  /** The canvas's shown view changed without a query (the view-shown form, section 2.2): the status is judged again by that view. */
   viewShown: (bbox: AuthoritativeBbox) => void;
 }
 
@@ -495,7 +495,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * `reissueUnrestricted`, exactly like `latestUnionedExtent` above -- a fresh generation's own
    * untiled query starts this count over. */
   let untiledRowsSeen = 0;
-  /** The view last planned, the view the canvas last showed, and whether the first look delivered every row (view-shown form, section 2.1). */
+  /** The view last planned, the view the canvas last showed, and whether the first look delivered every row (view-shown form, section 2.2). */
   let plannedBox: AuthoritativeBbox | null = null;
   let shownBox: AuthoritativeBbox | null = null;
   /** Rows of the running first look were let go (Amendment 2 of the view-shown form): its next batch started an entry that would read whole. Set where a batch of the look is taken in, cleared by `reissueUnrestricted`. */
@@ -666,6 +666,15 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     return canvas !== null && canvas.isTileCompleteInCandidateSet(tileKey) && !tilesEndedShort.has(tileKey);
   }
 
+  /** Whether the shown view lies inside the cover of the last plan, or the first look held every row (the view-shown form, section 2.2). */
+  function shownViewIsPlanned(): boolean {
+    if (canvas === null || shownBox === null || plannedBox === null || manager.gridFrame === null) return true;
+    if (coverContains(manager.gridFrame, manager.activeLevel, plannedBox, shownBox)) return true;
+    if (!lookDeliveredAll) return false;
+    return canvas.isTileCompleteInCandidateSet(INITIAL_TILE_KEY) ||
+      (untiledRowsSeen === 0 && !canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY));
+  }
+
   /** Viewport-residency cut P4 (decisions 24(a)/(b)): recomputes the declared-partial-view status
    * from this session's own current truth -- `manager.overBudget` (item D's own "callback/state
    * field only" seam, set exclusively by `ingestAndMaybeEstablishFrame`'s over-budget batch outcome
@@ -716,15 +725,6 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * tile the grid frame covers) still reaches the loop below and returns `true` from it exactly as
    * before -- `hasPlanned` gates only whether planning ever had the chance to disagree, never
    * re-derives "complete" from the covering set's own size. */
-  /** Whether the shown view lies inside the cover of the last plan, or the first look held every row (the view-shown form, section 2.1). */
-  function shownViewIsPlanned(): boolean {
-    if (canvas === null || shownBox === null || plannedBox === null || manager.gridFrame === null) return true;
-    if (coverContains(manager.gridFrame, manager.activeLevel, plannedBox, shownBox)) return true;
-    if (!lookDeliveredAll) return false;
-    return canvas.isTileCompleteInCandidateSet(INITIAL_TILE_KEY) ||
-      (untiledRowsSeen === 0 && !canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY));
-  }
-
   function isFillComplete(): boolean {
     if (!hasPlanned) return false;
     if (manager.overBudget) return false;
@@ -862,7 +862,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // `MAX_QUEUED_TILES` without ever going over budget, and the operator saw rendering stop with no
     // status at all. Mirrors the `settled-partial-failure` branch immediately above, placed AFTER it
     // so a genuine failure keeps its own distinct sentence (never this one).
-    // A shown view past the last plan's cover also settles here (the view-shown form, section 2.1).
+    // A shown view past the last plan's cover also settles here (the view-shown form, section 2.2).
     if (settled === "settled-partial") {
       deps.onResidencyStatusChange?.({
         kind: "candidate-within-budget",

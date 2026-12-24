@@ -439,7 +439,7 @@ const SETTLED_PARTIAL_FAILURE_TEXT = "Filling has finished for this view, but pa
  * sentence on the WITHIN-budget event (never appended as a suffix -- there is no "ordinary sentence"
  * to append to on this branch, matching `SETTLED_PARTIAL_FAILURE_TEXT`'s own shape, not
  * `SETTLED_PARTIAL_SUFFIX`'s).
- * A third cause (the view-shown form, section 2.3): the view the canvas shows lies past the cover of the last plan, so
+ * A third cause (the view-shown form, section 2.7): the view the canvas shows lies past the cover of the last plan, so
  * ground never asked for is on the screen. The sentence is unchanged; the session decides when it applies. */
 const SETTLED_PARTIAL_WITHIN_BUDGET_TEXT =
   "Filling has finished for this view — some areas were not loaded; pan or zoom to load them.";
