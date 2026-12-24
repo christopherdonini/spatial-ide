@@ -386,7 +386,8 @@ describe("the status line reads the view shown", () => {
     await rig.drain();
     await afterWait();
     await rig.drain();
-    enlarge(rig, scene);
+    const planned = new Set(coverKeys(rig, rig.planBoxes().at(-1)!)); // no second resize: the box stored in the wait is the one judged
+    expect(tilesCoveringBbox(rig.frame(), rig.level(), rig.canvas.shownViewportBbox!()!).some((k) => !planned.has(tileKeyToString(k))), "setup: the shown view needs a cell outside the filled plan's cover").toBe(true);
     expect(rig.words(), "the plan was filled and the line reads not loaded").toBe(NOT_LOADED);
   }, 120000);
   it("view shown, V7: a look that asked for an area gives no exemption, although it ended clean below its limit", async () => {
