@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9a746b98823e71fe2d534254f947fd6945996acdc1e0d896c5defe15109307bf`) at `2026-12-24T07:18:00.525Z`.
+Generated from `PLAN.yaml` (sha256 `afa7ac570429de42d0e3653ba3b730543f4aeacbbbfd4a1c28c2b83b9549cebf`) at `2026-12-24T07:52:07.017Z`.
 
 ## 1. Next
 
@@ -171,9 +171,9 @@ Generated from `PLAN.yaml` (sha256 `9a746b98823e71fe2d534254f947fd6945996acdc1e0
 - **a-crs-given-as-a-text-is-refused-as-if-the-file-declared-none** — A crs given as a text in the geo metadata is refused with the words that the file declares no reference system (phase `prototype`) — never queued until placed
 - **the-layout-reader-takes-the-first-of-two-geo-keys** — Test support in the engine's layout module takes the first of two geo keys (phase `prototype`) — never queued until placed
 - **file-repeated-license-attribution-and-redistribution-keys-the-first-wins-unsaid** — A file with repeated license, attribution or redistribution keys: the first of each wins and nothing says so (ADV-2026-12-22-15 item 3, point 5) (phase `prototype`) — never queued until placed
-- **wrong-values-file-two-columns-both-named-name** — A file that a reader opens with wrong values: two columns both named name, which DuckDB renames to name_1 and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **a-file-with-an-empty-column-name-beside-a-column-called-c2-does-not-open** — A file with an empty column name beside a column of its own called C2 does not open (phase `prototype`) — never queued until placed
 - **a-filter-by-the-files-own-spelling-is-refused-as-no-column-of-the-file** — A filter typed with the spelling the file itself uses for a renamed column is refused as naming no column the dataset carries (phase `prototype`) — never queued until placed
+- **a-fields-name-in-the-files-own-spelling-is-refused-as-if-the-file-held-none** — The refusal of a field named in a projection or in a publish says that no such field or column is there, also where the file itself holds the name typed (phase `prototype`) — never queued until placed
 - **wrong-values-file-a-data-page-with-a-wrong-checksum** — A file that a reader opens with wrong values: a data page with a wrong checksum, which both readers accept by default; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **limit-file-256-mib-of-key-value-metadata** — A file for limits: 256 MiB of key-value metadata, which DuckDB opens and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **limit-file-2148000000-rows-in-a-99-mb-file** — A file for limits: 2,148,000,000 rows in a 99 MB file; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
@@ -232,6 +232,7 @@ Generated from `PLAN.yaml` (sha256 `9a746b98823e71fe2d534254f947fd6945996acdc1e0
 - **status-line-pan-or-zoom-to-load-them-untrue-for-a-file-with-no-usable-covering** — The status line tells the user to pan or zoom to load what is missing, and for a file with no usable covering column no pan or zoom loads it (ADV-2026-12-22-07 item 5; the wording is the human's) (phase `prototype`) — never queued until placed
 - **a-row-lost-with-its-owner-comes-back-by-itself-without-a-pan** — A row lost with its owner comes back by itself, without a pan or a zoom: choice 5 of the form for leads B and C (ADV-2026-12-22-11 item 7) (phase `prototype`) — never queued until placed
 - **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
+- **pan-or-zoom-to-retry-is-said-where-the-same-row-stops-the-request-every-time** — The app says to pan or zoom to retry, or to reopen the file, where the same row stops the same request every time (phase `prototype`) — never queued until placed
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
