@@ -18,12 +18,14 @@ export interface TableGridProps {
   /** The grid's accessible name. */
   readonly label: string;
   readonly columns: readonly string[];
+  /** The note beside each column's shown name, in step with `columns`: the file's own name where it differs, else `null` (`attributes/fileName.ts`). Absent draws no note and no title. */
+  readonly notes?: readonly (string | null)[];
   readonly rowCount: number;
   /** The text of one cell. A NULL is its marker here, never an empty string. */
   readonly cellAt: (row: number, column: number) => string;
 }
 
-export default function TableGrid({ label, columns, rowCount, cellAt }: TableGridProps) {
+export default function TableGrid({ label, columns, notes, rowCount, cellAt }: TableGridProps) {
   const scroller = useRef<HTMLDivElement>(null);
   const focusAfterRender = useRef(false);
   const [scrollTop, setScrollTop] = useState(0);
@@ -90,11 +92,20 @@ export default function TableGrid({ label, columns, rowCount, cellAt }: TableGri
   return (
     <div role="grid" aria-label={label} aria-rowcount={rowCount + 1} aria-colcount={columns.length} className="table-grid" ref={scroller} onKeyDown={onKeyDown} onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}>
       <div role="row" aria-rowindex={1} className="table-grid-row table-grid-head" style={{ gridTemplateColumns: `repeat(${Math.max(1, columns.length)}, ${COLUMN_REM}rem)`, width }}>
-        {columns.map((name, c) => (
-          <div key={name} role="columnheader" aria-colindex={c + 1} className="table-grid-cell">
-            {name}
-          </div>
-        ))}
+        {columns.map((name, c) => {
+          const note = notes?.[c] ?? null;
+          return (
+            <div key={name} role="columnheader" aria-colindex={c + 1} className="table-grid-cell" {...(note === null ? {} : { title: `${name} ${note}` })}>
+              {name}
+              {note !== null && (
+                <>
+                  {" "}
+                  <span className="file-name-note">{note}</span>
+                </>
+              )}
+            </div>
+          );
+        })}
       </div>
       <div role="rowgroup" className="table-grid-body" style={{ height: rowCount * TABLE_ROW_HEIGHT_PX, width }}>
         {rendered.map((r) => (

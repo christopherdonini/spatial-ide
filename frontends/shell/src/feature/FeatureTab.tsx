@@ -9,6 +9,8 @@ import {
 import type { SessionEndReason } from "../canvas/pick";
 import { ATTRIBUTE_PROJECTION_MAX } from "../attributes/projection";
 import type { ProjectionSummary } from "../attributes/projection";
+import { noteOf } from "../attributes/fileName";
+import type { FileNames } from "../attributes/fileName";
 import { displayValue } from "../attributes/values";
 import type { AttributeRow } from "../attributes/values";
 import { actionEntry } from "../layout/actionRegistry";
@@ -68,7 +70,7 @@ function unprojectedLine(summary: ProjectionSummary): string | null {
   return parts.length === 0 ? null : parts.join(" ");
 }
 
-function attributesSection(row: AttributeRow | "not-held" | null, summary: ProjectionSummary): JSX.Element {
+function attributesSection(row: AttributeRow | "not-held" | null, summary: ProjectionSummary, fileNames: FileNames | null): JSX.Element {
   const unprojected = unprojectedLine(summary);
   return (
     <section className="feature-attributes" aria-label="Attributes">
@@ -76,12 +78,23 @@ function attributesSection(row: AttributeRow | "not-held" | null, summary: Proje
       {row === null && <p className="feature-attributes-none">{NO_COLUMN_PROJECTED_TEXT}</p>}
       {row !== null && row !== "not-held" && (
         <dl className="feature-attributes-list">
-          {row.map((cell) => (
+          {row.map((cell) => {
+            const note = noteOf(fileNames, cell.name);
+            return (
             <div className="feature-attribute" key={cell.name}>
-              <dt className="feature-attribute-name">{cell.name}</dt>
+              <dt className="feature-attribute-name">
+                {cell.name}
+                {note !== null && (
+                  <>
+                    {" "}
+                    <span className="file-name-note">{note}</span>
+                  </>
+                )}
+              </dt>
               <dd className="feature-attribute-value">{displayValue(cell.value)}</dd>
             </div>
-          ))}
+            );
+          })}
         </dl>
       )}
       {unprojected !== null && <p className="feature-attributes-unprojected">{unprojected}</p>}
@@ -128,6 +141,8 @@ export interface FeatureTabProps {
   inspected: InspectedFeature | null;
   /** What the open projects and leaves out (`attributes/projection.ts`'s `projectionSummary`), fixed for the open. */
   projection: ProjectionSummary;
+  /** The columns of this dataset that are read under another name (`attributes/fileName.ts`); the tab draws the file's own name beside each such field's name. The line on fields not shown does not (the human's sentence). */
+  fileNames?: FileNames | null;
   pinned: boolean;
   inspectedStatus: InspectedStatus | null;
   lastClick: LastClick | null;
@@ -141,6 +156,7 @@ export interface FeatureTabProps {
 export function FeatureTab({
   inspected,
   projection,
+  fileNames = null,
   pinned,
   inspectedStatus,
   lastClick,
@@ -165,7 +181,7 @@ export function FeatureTab({
               Pin
             </button>
             {inspectedStatus !== null && <p className="feature-status">{STATUS_TEXT[inspectedStatus]}</p>}
-            {attributesSection(inspected.row, projection)}
+            {attributesSection(inspected.row, projection, fileNames)}
           </>
         )}
         {lastClick !== null && lastClickLine(lastClick)}

@@ -16,6 +16,7 @@ import { jobsFrom } from "./jobs/jobs";
 import type { ExportJob } from "./jobs/jobs";
 import { attentionOf, conditionsReducer, initialConditionsState, visibleFor } from "./conditions/conditions";
 import type { Condition, ConditionTarget } from "./conditions/conditions";
+import { fileNamesOf } from "./attributes/fileName";
 import { projectionFor, projectionSummary } from "./attributes/projection";
 import type { AuthoritativeBbox } from "./canvas/viewportBbox";
 import WorkingCanvas, { WorkingCanvasHandle } from "./canvas/WorkingCanvas";
@@ -883,6 +884,8 @@ export default function App() {
     () => (admitted === null || projection === null ? [] : admitted.describe.schema.filter((f) => projection.includes(f.name)).map((f) => ({ name: f.name, arrowType: f.arrow_type }))),
     [admitted, projection]
   );
+  // The columns of the admitted dataset that are read under another name (`attributes/fileName.ts`), from its own `describe`: the Feature tab, the Table, the `@` list and the Colour by list draw the file's own name beside each.
+  const fileNames = useMemo(() => (admitted === null ? null : fileNamesOf(admitted.describe)), [admitted]);
   // The dataset whose batches the canvas has kept without attributes (`limits.ts`'s ceiling), for the status item; a new open is a new dataset, so it clears itself.
   const [attributesNotHeld, setAttributesNotHeld] = useState<string | null>(null);
   // NEXT-CUT.md (style-panel cut) P3: App-owned, ephemeral live state (ADR-022's consequences -- no undo; binding note 4;
@@ -2452,7 +2455,7 @@ export default function App() {
       onSaveProject={() => void handleSaveProject()}
       onAddClause={(condition) => changeClauses({ kind: "add", text: condition })}
       clausePending={clausePending}
-      filterFields={admitted ? { schema: admitted.describe.schema, geometryColumn: admitted.describe.geometry.column } : null}
+      filterFields={admitted ? { schema: admitted.describe.schema, geometryColumn: admitted.describe.geometry.column, fileNames } : null}
       onTableShownChange={setTableShown}
       /* Milestone 1 (SHELL-MIGRATION-MILESTONE-1-PREREGISTRATION.md section 2.2): every panel below keeps
        * its keys and its props and now lives in a slot of the Map Studio frame (`layout/`). A comment
@@ -2714,7 +2717,7 @@ export default function App() {
           * **Key prefixed, not the bare `admitted.dataset` string (reviewer gate, style-panel cut
           * P7 fixes).** `FilterPanel` above uses the identical dataset value as its own key -- see
           * its own comment for the duplicate-sibling-key finding this fixes on both ends. */
-        "inspector.style": admitted && <StylePanel key={`style-${admitted.dataset}`} style={style} onChange={handleStyleChange} onCommit={handleStyleCommit} columns={colourColumns} source={tableSource} filter={activeFilter} exportHeld={exportHeld} />,
+        "inspector.style": admitted && <StylePanel key={`style-${admitted.dataset}`} style={style} onChange={handleStyleChange} onCommit={handleStyleCommit} columns={colourColumns} fileNames={fileNames} source={tableSource} filter={activeFilter} exportHeld={exportHeld} />,
         /* Milestone 2's slots (SHELL-MIGRATION-MILESTONE-2-PREREGISTRATION.md §2.2, §2.6): the tool switch in the top bar (never over the
          * map) and the Feature tab, whose summary subscribes to the view box. The ended-selection notice is also a status bar item
          * (§2.3); the ceiling's refusal shows in the Feature tab only. */
@@ -2731,6 +2734,7 @@ export default function App() {
             facts={{ filterApplied: activeFilter !== null, viewComplete: scanState.kind === "complete" }}
             inspected={inspected}
             projection={projectionSummary(admitted.describe)}
+            fileNames={fileNames}
             pinned={pinned}
             lastClick={lastClick}
             notice={notice}
@@ -2801,6 +2805,7 @@ export default function App() {
             viewFilter={activeFilter}
             members={selection}
             columns={projection ?? []}
+            fileNames={fileNames}
             residentIdsStreamedUnder={residentIdsStreamedUnder}
             mapSettled={!isScanInFlight(scanState)}
             recordScopeSet={() => recordNamed("gui-action", "table.scopeSet")}
