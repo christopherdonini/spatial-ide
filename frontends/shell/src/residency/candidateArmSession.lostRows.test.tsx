@@ -6,8 +6,9 @@
  * its twin on release/v0.2, `governance/forms/frontends/V0-2-TWIN-A-TILE-THAT-LOSES-ROWS-READS-INCOMPLETE-PREREGISTRATION.md`, section 4.2): the REAL
  * `startCandidateArmSession` and `TileViewportStreamManager` drive the REAL `WorkingCanvas` (deck's `Deck` alone replaced), through the real decode, `ingestTileBatch`, `TileResidentSet`,
  * `planTileEviction`, `protectionSetFor` and `anyPartialInView`. Only the kernel's boundary, the session log and the residency instrument are mocked, and `MAX_RESIDENT_VERTICES` is lowered, through the
- * holder `cap` that the mock reads at each call, to 19 in `mount()`: with rows 1, 2 and 5 resident (12 vertices) a batch of 8 passes the cap and lets A go; rows 1 to 4 (16) fit. It is 24 where a second
- * fetch of T must fit: on this branch the budget check counts a whole batch on top of what is resident, rows it already holds included (limitation item 98), so T's second fetch of 8 counts 12 on 12, which fits at 24.
+ * holder `cap` that the mock reads at each call, to 19 in `mount()`: with rows 1, 2 and 5 resident (12 vertices) a batch of 8 passes the cap and lets A go; rows 1 to 4 (16) fit. It is 24 where the scene tests a
+ * camera change and must not meet the budget: on this branch the budget check counts a whole batch on top of what is resident, rows it already holds included (limitation item 98), so T's first batch of 8 on 12 counts
+ * 20, and T's second fetch of rows 2, 3 and 4 counts 12 on 12, which fits at 24.
  * Scene: A is tile 7:7, T is 7:8, V is 7:9, in one grid row. Each row is one ring of 4 vertices filling its own box. Row 1 is the first look's, (0..1, 0..1). Row 2 lies across the edge of A and T,
  * row 5 in A only, rows 3 and 4 in T only, rows 7 and 8 in V only. The view S lies inside T only; S2 meets T and V and not A. Not the app: one jsdom process, a fake `Deck`, hand-scripted streams.
  */
