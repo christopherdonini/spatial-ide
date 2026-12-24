@@ -3,7 +3,8 @@
 *Windows only in this release. Every sentence here can be checked against a file in the repository;
 where the app shows you text, it is quoted as the app shows it. What the installed application does
 is written from the operator's own walkthrough of this build — `frontends/shell/MANUAL-WALKTHROUGH.md`
-Part M, rows cited as they are used — and from nothing else.*
+Part M, rows cited as they are used — and from nothing else, except two places corrected from
+`KNOWN-LIMITATIONS.md`: opening a file (entry 4) and publishing with a filter (entries 8 and 42).*
 
 ## 1. Install
 
@@ -106,9 +107,10 @@ whole dataset; each is one plain line, of this shape (M9, as the operator's own 
 shell dialog and SUCCEEDED (84 rows, 1 partition)`.
 
 A filter is never part of what is published. The bundle format cannot record a row filter, so the
-app does not send one: with a filter applied, publishing still writes the current view or the whole
-file, unfiltered, and the rows your filter hides are in the bundle when they fall in the chosen scope
-(`KNOWN-LIMITATIONS.md`, entry 8).
+app does not send one: with a filter applied, publishing still writes the scope you choose, **Current
+view** or **Whole dataset**, unfiltered, and the rows your filter hides are in the bundle when they
+fall in it (`KNOWN-LIMITATIONS.md`, entry 8). **Current view** is the map's area at your last pan or
+zoom; applying a filter does not update it, even when the map then moves by itself (entry 42).
 
 If the app predicts the bundle would exceed the bundled viewer's declared ceilings, it refuses
 **before** hashing or writing anything, and names the alternative (`KNOWN-LIMITATIONS.md`,
