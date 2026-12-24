@@ -721,6 +721,7 @@ fn a_reopen_whose_describe_is_refused_holds_its_lock_until_the_opened_handle_is_
 ///
 /// RECORDED MUTATION (M14, the form of a-failed-first-look, section 4): `self.release_ended()` is removed from `open_project`
 /// (`project/mod.rs`). Expected failure: the reopen after the close is refused as open elsewhere.
+/// OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M14): a_project_reopens_after_another_open_was_made_and_its_own_was_closed fails (the reopen after the close: skp.project_open_elsewhere), and a_saved_project_reopens_through_the_command_from_its_wire_request fails with it. Reverted after observing.
 #[test]
 fn a_project_reopens_after_another_open_was_made_and_its_own_was_closed() {
     let rig = rig("w-9");

@@ -600,7 +600,9 @@ describe("RS-F1: candidate-first-look-failed", () => {
 // A failed first load, repair A (`governance/forms/frontends/A-FAILED-FIRST-LOOK-THE-THREE-UNTRUE-SENTENCES-PREREGISTRATION.md` §2.1, §4 RS-F2): in an open that came from a project, with no frame, the line reads PS, the sentence of
 // ADV-2026-12-06-19 item 2 (its apostrophe the curved one of W1); every other open reads W1 there; with a frame the line is W2 in both.
 // RECORDED MUTATION (M1, this form, section 4): `residencyStatusText` ignores its second parameter (the no-frame case answers W1 whatever the flag); this test fails at the project case.
+// OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M1): RS-F2 fails at the project case: expected 'The map couldn’t load data from this …' to be 'The map couldn’t load data from this …' // Object.is equality. Reverted after observing.
 // RECORDED MUTATION (M2, this form, section 4): the case answers PS also when `frame` is true; this test fails at the frame case, which reads PS where W2 is expected.
+// OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M2): RS-F2 fails at the frame case: expected 'The map couldn’t load data from this …' to be 'The map couldn’t load data for this v…' // Object.is equality. Reverted after observing.
 describe("RS-F2: the first load failed, in an open that came from a project", () => {
   const W1 = "The map couldn’t load data from this file. Reopen the file to try again.";
   const W2 = "The map couldn’t load data for this view. Pan or zoom to try again.";

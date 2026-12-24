@@ -531,6 +531,7 @@ describe("case A-apply: the tile ends while an Apply's first look runs, then the
   // RECORDED MUTATION (M3, this form, section 4): in the look's `onTerminal` (candidateArmSession.ts), inside `if (!wasSelfCancelled)`, put back the write
   // `if (wasCurrent && terminal.kind !== "Completed") { failedCoveringTerminals.set(INITIAL_TILE_KEY, terminal.kind); }`.
   // Expected failure: the last status after the mark is the failure sentence's event, not the complete one.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M3): L1, L2 and L4 fail (L1: expected { …(3) } to deeply equal { …(3) }); the changed untiled-failure test of candidateArmSession.test.ts fails too (expected false to be true). Reverted after observing.
   it("L1: the look fails after every tile is whole: the complete sentence, and the scan ends", async () => {
     const p = makeProbe();
     const mark = await panDuringApply(p, "sh_t00b");
@@ -562,6 +563,7 @@ describe("case A-apply: the tile ends while an Apply's first look runs, then the
 
   // RECORDED MUTATION (M4, this form, section 4): in the manager's `onTerminal` (candidateArmSession.ts) a tile's failure is no longer recorded in
   // `failedCoveringTerminals`. Expected failure: the last status is the complete sentence's event, not the failure sentence's.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M4): L3 (both orders) and SR-A-apply-failed fail: expected { …(3) } to deeply equal { …(3) }. Reverted after observing.
   it("L3: the look fails first and the tile fails after it: the failure sentence", async () => {
     const p = makeProbe();
     const mark = await panDuringApply(p, "sh_t00b");
@@ -589,6 +591,7 @@ describe("case A-apply: the tile ends while an Apply's first look runs, then the
 
   // RECORDED MUTATION (M5, this form, section 4): in `isFillComplete` (candidateArmSession.ts) the loop over `lastCoveringTileKeys` is skipped.
   // Expected failure: the last status is the complete sentence's event, not "some areas were not loaded".
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M5): L4 fails with SR-A1, SR-A2, SR-A3, SR-A4, SR-A-control and SR-A-apply-refused: expected { …(3) } to deeply equal { …(3) } (SR-A3: expected 'Showing all features in view. 3 featu…' to be 'Filling has finished for this view — …'). Reverted after observing.
   it("L4: the look fails and the only tile was refused twice: the sentence that some areas were not loaded", async () => {
     const p = makeProbe();
     const [first, second] = [deferred<{ stream: string }>(), deferred<{ stream: string }>()];
@@ -604,6 +607,7 @@ describe("case A-apply: the tile ends while an Apply's first look runs, then the
 
   // RECORDED MUTATION (M6, this form, section 4): in `emitResidencyStatus` (candidateArmSession.ts) the first branch, `if (overBudget) { ... }`, is skipped.
   // Expected failure: the last status is not the over-budget event.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M6): L5 fails with SR-A3, SR-C and SR-C2: the budget is over before the look fails: expected undefined to be 'candidate-over-budget'. Reverted after observing.
   it("L5: the look fails while the view is over the render budget: the over-budget sentence, settled", async () => {
     let batches = 0;
     const p = makeProbe({ pushTileBatch: vi.fn(() => ({ ...OK_INGEST, overBudget: ++batches === 3 })) });
@@ -620,6 +624,7 @@ describe("case A-apply: the tile ends while an Apply's first look runs, then the
 
   // RECORDED MUTATION (M7, this form, section 4): in `currentSettledState` (candidateArmSession.ts) `pendingViewportChange` is passed as `false`.
   // Expected failure: a within-budget status is sent at the look's failure, while a move still waits.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M7): L6 fails alone: the move has not planned: nothing settles: expected [ { …(3) } ] to deeply equal []. Reverted after observing.
   it("L6: the look fails while a move waits: nothing settles at the failure, and the move's tiles then decide", async () => {
     const p = makeProbe();
     await panDuringApply(p, "sh_t00b");

@@ -3271,6 +3271,7 @@ describe("the untiled sink's failed terminal is logged and adds nothing to the c
   // still reads complete after it. The log line is unchanged. RECORDED MUTATION (M3, that form's section 4): in the look's `onTerminal`
   // (candidateArmSession.ts) put back the write `failedCoveringTerminals.set(INITIAL_TILE_KEY, terminal.kind)`. Expected failure: the
   // `isFillComplete()` after the failure reads false.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M3): the test fails: expected false to be true // Object.is equality. Reverted after observing.
   it("a GENUINE untiled failure (never self-cancelled), recorded after the last plan, is logged and leaves the fill complete: the plan's own tiles decide", async () => {
     vi.useFakeTimers();
     try {

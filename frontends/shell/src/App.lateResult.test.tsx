@@ -1608,6 +1608,7 @@ describe("App: a late old-generation viewport outcome, after a reopen, through t
 
   // RECORDED MUTATION (M12, a-failed-first-look form, section 4): in `App.tsx` the slot `"status.residency"` is shown whenever `residencyStatus` is set, without the test on `sessionEnded`.
   // Expected failure: the status line still stands after the host's event.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M12): APP-FL4 and APP-FL5 fail (APP-FL4: the failed-load sentence is gone: expected 'The map couldn’t load data from this …' to be null). Reverted after observing.
   it("APP-FL4: a sentence stands and the open ends by the host's event: the line is gone and the ended strip shows, for the failed-load sentence and for the complete one", async () => {
     const file = join(dirname(fileURLToPath(import.meta.url)), "../../../protocol/skp/tests/data/v0-dataset_session_ended-event.json");
     const endBy = (handle: string): Promise<void> =>
@@ -1633,6 +1634,7 @@ describe("App: a late old-generation viewport outcome, after a reopen, through t
 
   // RECORDED MUTATION (M13, a-failed-first-look form, section 4): in `App.tsx` the test at the render is taken out and `endSession` clears `residencyStatus` once, where it ends the open.
   // Expected failure: a status that arrives after the end shows.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M13): APP-FL5 fails alone: a status that arrives after the end shows nothing: expected 'The map couldn’t load data from this …' to be null. Reverted after observing.
   it("APP-FL5: the open ends by deps.onSessionEnded, then a status arrives, then an open is refused, then one is admitted with a status: nothing, nothing, the new open's sentence", async () => {
     viewportMockState.openRefusals.length = 0;
     const a = await openPathAndCaptureCandidateHandle();

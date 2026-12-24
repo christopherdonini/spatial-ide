@@ -683,6 +683,7 @@ describe("the status line reads the view shown", () => {
   }, 120000);
   // RECORDED MUTATION (M8, a-failed-first-look form, section 4): in the look's `onTerminal` (candidateArmSession.ts) `lookDeliveredAll` ignores the terminal's kind (`terminal.kind === "Completed"` is dropped from its test).
   // Expected failure: the larger map keeps the complete sentence, where "some areas were not loaded" is expected. (On the base, the first sentence fails: the look's failure gives the failed-load sentence.)
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M8): L7 fails, and V16 with it: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality. Reverted after observing.
   it("view shown, L7: a look that fails after its plan was filled reads complete, and a map made larger past that plan reads not loaded", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);

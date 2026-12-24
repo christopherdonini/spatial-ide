@@ -300,6 +300,7 @@ describe("App: a refused tile or a failed first look on the tiled arm leaves a s
 
   // RECORDED MUTATION (M9, a-failed-first-look form, section 4): in `App.tsx` the sentence's source is passed as `false` where it passes `projectOffer === admitted.dataset`.
   // Expected failure: the status bar reads W1, where PS is expected.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M9): APP-FL1 fails alone: expected 'The map couldn’t load data from this …' to be 'The map couldn’t load data from this …' // Object.is equality. Reverted after observing.
   it("APP-FL1: a project opened, its first look fails before any batch: the status bar reads PS and W1 shows nowhere", async () => {
     await openProjectFolder();
     expect(mocks.sinks.has("st_t1"), "setup: the open's first look started").toBe(true);
@@ -314,6 +315,7 @@ describe("App: a refused tile or a failed first look on the tiled arm leaves a s
 
   // RECORDED MUTATION (M10, a-failed-first-look form, section 4): in `App.tsx` the sentence's source is `heldProjectRef.current?.dataset === admitted.dataset`.
   // Expected failure: after the save the status bar reads PS, where W1 is expected.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M10): APP-FL2 fails alone: expected 'The map couldn’t load data from this …' to be 'The map couldn’t load data from this …' // Object.is equality. Reverted after observing.
   it("APP-FL2: a file opened directly and its project saved, its first look fails before any batch: the status bar reads W1", async () => {
     await open("C:/data/a.parquet");
     await act(async () => (q(".save-project") as HTMLButtonElement).click());
@@ -328,6 +330,7 @@ describe("App: a refused tile or a failed first look on the tiled arm leaves a s
 
   // RECORDED MUTATION (M11, a-failed-first-look form, section 4): in `App.tsx` the sentence's source is `projectOffer !== null`.
   // Expected failure: the file's failed look reads PS, where W1 is expected.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M11): APP-FL3 fails alone: expected 'The map couldn’t load data from this …' to be 'The map couldn’t load data from this …' // Object.is equality. Reverted after observing.
   it("APP-FL3: a project opened, then a file opened directly whose first look fails: the status bar reads W1", async () => {
     await openProjectFolder();
     await open("C:/data/b.parquet");

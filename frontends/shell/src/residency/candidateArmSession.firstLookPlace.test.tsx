@@ -430,7 +430,7 @@ describe("row 34, choice 1: the first look judges place", () => {
   }, 120000);
 
   // RECORDED MUTATION (M1, row 34 choice 1's form, section 4.5): the session ignores `cutOnlyOutsideView` and raises the flag for any over-budget ingest.
-  // OBSERVED AT 19be24792b81ebfdff5219c81fd9d3a9107483b8 (mutation M1): the last sentence is the failure one: expected 'Showing 1 features — parts of this vi…' to be 'Filling has finished for this view, b…' // Object.is equality / no candidate-over-budget status is sent from the reissue on: expected [ { …(5) }, { …(5) } ] to deeply equal [] Reverted after observing.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M1 of row 34's form, run again): S1, S2, S4, S7 and S8 fail (S8: the last sentence is the complete one: expected 'Showing 1 features — parts of this vi…' to match /^Showing all features in view\. \d+ f…/; no candidate-over-budget status is sent from the reissue on: expected [ { …(5) }, { …(5) } ] to deeply equal []) Reverted after observing.
   it("row 34, S8: a refill whose look cuts rows outside the view and then fails ends on the complete sentence, the plan's own tiles deciding", async () => {
     const rig = await openRig([ROW1, ROW2]);
     const from = await refillCutOutsideTheView(rig, PRODUCER_FAILED);
