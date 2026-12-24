@@ -118,6 +118,10 @@ fn describe_of_an_ordinary_file_has_the_key_as_null_on_every_row() {
 /// `skp.filter_unknown_column`, the ruled message for one column, and `column` as its only field.
 ///
 /// Mutation M6: `read_under` sent as a second field. Also M1.
+///
+/// RECORDED MUTATIONS of `a_condition_in_the_files_own_spelling_is_refused_on_the_wire_with_the_shown_name`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M1: this test failed at the message, left `refused: `CELL` is not a column this dataset carries`.
+/// - M6 (`read_under` sent as a second field `read_under`): this test failed, `assertion `left == right` failed: `column` is the only field`, left `["column", "read_under"]`, right `["column"]`.
 #[test]
 fn a_condition_in_the_files_own_spelling_is_refused_on_the_wire_with_the_shown_name() {
     let path = dir().join("seam-own-spelling.parquet");

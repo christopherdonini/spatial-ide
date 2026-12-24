@@ -449,6 +449,9 @@ fn a_renamed_field_inside_a_struct_is_not_reported() {
 ///
 /// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
 /// - M16 (a requested name that equals a column's `name_in_file` is rewritten to that column's shown name before the projection is admitted, in `Dataset::admit_projection` of `engine/src/stream.rs`): this test failed (a panic at its unwrap of the projection).
+///
+/// RECORDED MUTATIONS of `the_shown_name_1_reads_the_same_column_in_a_projection_and_in_a_filter`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M5 (the same lookup placed before the find of the shown name) and M7: this test failed, `admitted: Filter(UnknownColumn { column: "name_1", read_under: ["name_1_1"] })`, as the form of this piece predicts (the whole of the engine's tests were run for both; these three tests were the red ones).
 #[test]
 fn the_shown_name_1_reads_the_same_column_in_a_projection_and_in_a_filter() {
     let f = fixture(
@@ -558,6 +561,9 @@ fn is_admitted(ds: &Dataset, text: &str) -> bool {
 /// reference.
 ///
 /// Mutation M1: `read_under` is left empty.
+///
+/// RECORDED MUTATIONS of `a_condition_in_the_files_own_spelling_is_refused_with_the_shown_name`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M1 (`read_under` left empty, by `.filter(|_| false)` in `namespace_admit`): this test failed, `assertion `left == right` failed: id = 1`, left `refused: `id` is not a column this dataset carries`, right the ruled message for one column, `id` and `id_1`.
 #[test]
 fn a_condition_in_the_files_own_spelling_is_refused_with_the_shown_name() {
     // Row 1: `ID` first, `id` last, read as `ID` and `id_1`.
@@ -620,6 +626,12 @@ fn a_condition_in_the_files_own_spelling_is_refused_with_the_shown_name() {
 ///
 /// Mutation M3: only the first position is taken. Mutation M4: the bound of three is removed. Also
 /// M1.
+///
+/// RECORDED MUTATIONS of `a_name_several_columns_have_in_the_file_is_refused_with_their_shown_names`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M1: this test failed, `assertion `left == right` failed: CELL = 1`, left `refused: `CELL` is not a column this dataset carries`.
+/// - M3 (`.take(1)` after the filter): this test failed at the same assertion, left the message for one column, `CELL_1`, right the message for two columns.
+/// - M4 (`MAX_READ_UNDER_SHOWN` set to `usize::MAX`): this test failed at the file with five of `CELL`, left the five names `CELL_1` to `CELL_5` with no count, right the first three and `, and 2 more`.
+/// - M5 and M7 (a lookup of the file's own names placed before the shown names, or before the ambiguity rule): this test failed at `CELL = 1`, left the message for one column, since the mutation gave one name.
 #[test]
 fn a_name_several_columns_have_in_the_file_is_refused_with_their_shown_names() {
     let c = Kind::Int;
@@ -665,6 +677,9 @@ fn a_name_several_columns_have_in_the_file_is_refused_with_their_shown_names() {
 /// file's `zone`, and `ä` is not the file's `Ä`.
 ///
 /// Mutation M2: the file's name compared with the case ignored. Expected red at `Id`.
+///
+/// RECORDED MUTATIONS of `a_name_neither_shown_nor_the_files_is_refused_in_todays_words`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M2 (the file's name compared with `eq_ignore_ascii_case`): this test failed at `Id = 1`, left the ruled message for one column with `Id` and `id_1`, right `refused: `Id` is not a column this dataset carries`.
 #[test]
 fn a_name_neither_shown_nor_the_files_is_refused_in_todays_words() {
     let todays = |name: &str| format!("refused: `{name}` is not a column this dataset carries");
@@ -705,6 +720,9 @@ fn a_name_neither_shown_nor_the_files_is_refused_in_todays_words() {
 ///
 /// Mutation M7: the file's own names are looked up before the ambiguity rule. Expected red here, and
 /// in `the_shown_name_1_reads_the_same_column_in_a_projection_and_in_a_filter` for M5.
+///
+/// RECORDED MUTATIONS of `an_ambiguous_id_keeps_its_refusal_where_the_file_also_holds_a_renamed_id`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M7 (the lookup of the file's own names at the top of the loop in `namespace_admit`, before the ambiguity rule, refusing with one name): this test failed, `the ambiguity refusal was expected, got UnknownColumn { column: "id", read_under: ["id_1"] }`.
 #[test]
 fn an_ambiguous_id_keeps_its_refusal_where_the_file_also_holds_a_renamed_id() {
     let f = fixture("o4", "id", &[("id", Kind::Int), ("fid", Kind::Int)]);
