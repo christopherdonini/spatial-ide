@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `015dc6338d5957ebd9a2d2d8a1bf9e1901e0e8b913e8013d9691b9f58cf112ca`) at `2026-12-24T09:53:34.702Z`.
+Generated from `PLAN.yaml` (sha256 `32b24eeaa5c626a7158641574b4e8222a67f644e5192d919e4828bd406c99ebc`) at `2026-12-24T10:24:22.025Z`.
 
 ## 1. Next
 
@@ -167,6 +167,7 @@ Generated from `PLAN.yaml` (sha256 `015dc6338d5957ebd9a2d2d8a1bf9e1901e0e8b913e8
 - **the-json-readers-reserved-name-hides-a-repeated-geo-member-in-the-shipped-app** — In the shipped app a reserved name of the JSON reader hides a repeated geo member from the new check (phase `prototype`) — never queued until placed
 - **a-pasted-crs-definition-that-gives-a-member-twice-is-read-by-its-last-value** — A coordinate system definition pasted by the user that gives a member twice is read by its last value, without a word (phase `prototype`) — never queued until placed
 - **two-geo-keys-that-differ-open-on-the-first-and-the-app-says-so** — Two geo keys that differ: the file opens on the first and the app says so (phase `prototype`) — never queued until placed
+- **the-check-of-mutations-does-not-see-that-a-forms-mutation-was-never-made** — The check of mutations does not see that a mutation the form names was never made (phase `prototype`) — never queued until placed
 - **a-refusal-says-the-file-declares-no-crs-while-its-second-geo-key-does** — A refusal says that the file declares no reference system while its second geo key declares one (phase `prototype`) — never queued until placed
 - **a-crs-given-as-a-text-is-refused-as-if-the-file-declared-none** — A crs given as a text in the geo metadata is refused with the words that the file declares no reference system (phase `prototype`) — never queued until placed
 - **the-layout-reader-takes-the-first-of-two-geo-keys** — Test support in the engine's layout module takes the first of two geo keys (phase `prototype`) — never queued until placed
@@ -222,7 +223,6 @@ Generated from `PLAN.yaml` (sha256 `015dc6338d5957ebd9a2d2d8a1bf9e1901e0e8b913e8
 - **admission-suite-stops-its-app-before-removing-its-store** — the admission suite stops the app it launched before it removes that app's store, as `project.mjs` does (ADV-2026-12-10-26 item 4; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-choice-2-a-tiles-own-cut-outside-the-view-still-raises-the-over-budget-sentence** — Row 34 of C-3, choice 2: a tile's own cut that falls only outside the shown view still raises the over-budget sentence (ADV-2026-12-22-36 item 5) (phase `prototype`) — never queued until placed
-- **after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence** — After an automatic fit, a larger window shows area that was never asked for, and the line can still say that all features in view are shown (phase `prototype`) — never queued until placed
 - **a-larger-map-asks-for-the-added-ground-by-itself** — A larger map asks for the added ground by itself, so that it does not stay empty until a pan or zoom (phase `prototype`) — never queued until placed
 - **twin-v0-2-a-tile-that-loses-rows-reads-incomplete** — v0.2, first of five repairs: a tile that loses rows, or a full render budget, does not read complete (twin of a-streaming-tile-that-loses-rows-still-reads-complete) (phase `prototype`) — never queued until placed
 - **twin-v0-2-a-failed-tile-is-asked-for-again** — v0.2, second of five repairs: a tile whose load failed part-way is asked for again (twin of a-failed-tile-stream-that-delivered-rows-reads-complete-at-the-next-plan) (phase `prototype`) — never queued until placed
