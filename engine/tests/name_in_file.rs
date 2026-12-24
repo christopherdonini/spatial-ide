@@ -228,7 +228,7 @@ fn ids_of(ds: &Dataset, q: &ViewportQuery) -> Vec<u64> {
 /// Mutation M1: the engine gives the file's name also where it is equal. Mutation M2: paired by a
 /// lookup of the name. Mutation M3: an empty name is given as `None`.
 ///
-/// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
+/// RECORDED MUTATIONS of `each_column_not_shown_under_its_own_name_carries_the_files_name`, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
 /// - M1 (`names_in_file` returns `Some(own.name.clone())` for every column): this test failed, `assertion `left == right` failed`, left `[Some("id"), Some("geometry"), Some("name"), Some("name")]`, right `[None, None, None, Some("name")]`.
 /// - M2 (a member only where no file column is already called the shown name): this test failed, left `[None, None, None, None, Some("name_1")]`, right `[None, None, None, Some("name"), Some("name_1")]`.
 /// - M3 (an empty own name gets no member): this test failed, left `[None, None, None]`, right `[None, None, Some("")]`.
