@@ -1057,6 +1057,7 @@ fn generate_the_broken_last_row_fixture() {
 /// not shown has a renamed entry, `S_1`). `names-long.parquet` holds two text columns of one long name, shown as that name and that name with `_1`
 /// after it, for the way a long name wraps and a table head is cut. The seam file's names are short, and the writer takes no names for a struct
 /// column, so the long pair is a second file by `write_hostile_names`.
+// RECORDED MUTATION for "generate_the_names_seam_and_long_names_fixtures" (M20): wrap the `write_hostile_names` call of this test in `if false { ... }`. OBSERVED AT d8a39a608 with `cargo test --locked -p spatial-kernel --test manual_walkthrough_fixtures generate_the_names_seam_and_long_names_fixtures -- --ignored`: FAILED "generate_the_names_seam_and_long_names_fixtures": the assertion "names-long.parquet was written by this run, not left from an earlier one". Reverted after observing.
 #[test]
 #[ignore = "generates real files for the manual walkthrough; not part of the default suite"]
 fn generate_the_names_seam_and_long_names_fixtures() {
