@@ -282,3 +282,28 @@ Estimate, not a ceiling: product about 60 lines, of them about 12 of code; tests
 (empty)
 
 **The base line, a line of record (2026-12-24; no amendment):** the piece is cut from main at `2b025fd5f8099ee463084bbc71ff5d0cdb8eaa27`, the merge of pull request 478, on the branch `cut/a-failed-first-look`. The human's approval of the sentences is on main with ledger 1224y.
+
+### Amendment 1, 2026-12-24 (the closing amendment; pull request 485 at `5bbe124e3e9612bc65b9dbaaecc07f22c783eb9d`)
+
+References and hashes only. The piece's text is not changed by this amendment.
+
+**Commits.** The build: 936c0c0cd, 88e0c97fa, 461c9a174, 02864a26f, 35a09b311. Main taken in at d6792c344 by f7cf3154c. The words: e74883d7c and, for ADR-028's note, 01afe060e; after the narrow reads b15cea96c and, for the note, 5bbe124e3.
+
+**Gate records,** all in `state/consults/gates/`, each name beginning `2026-12-24-a-failed-first-look-the-three-untrue-sentences-`:
+- `form-gate-architect.md` and `form-gate-reviewer.md`;
+- `build-gate-architect.md` and `build-gate-reviewer.md`, both PASS WITH NOTES at 35a09b311, nothing blocking;
+- `words-narrow-read-reviewer.md` and `the-adr-note-narrow-read-architect.md`, both PASS WITH NOTES at 01afe060e, nothing blocking.
+
+**Run 1 and Run 2** of §5: `build-worker-report.md` in the same place. Run 1 ran at 88e0c97fa, with the product files of the base, all five steps as predicted in three tries; Run 2 at 35a09b311, the same; the five suites of the regression green once each. The app was not run again after main was taken in; no line of code changed with the words.
+
+**The words** are those of ADV-2026-12-24-51 with the five places of ADV-2026-12-24-60 (`state/directives/`). Item 113: 5020 bytes, sha256 491dfbf57948c8e3fb679fa015649c231a082af70587d0c251b8889ed45fe3ef. The walkthrough's Part AN: 4198 bytes, sha256 6aa03b8970ce4043b9c96ecd891ef627131cab59993f03b0b75ed162e06c35d6. ADR-028's note: 2248 bytes, sha256 1c0f4be7f948bd822f74d7e2691fe709c272287ef5bfea8282e015194122435d, an append to that file as it stands on main.
+
+**"And the Console".** Places of this form say that after a plan a failed first load is told in the session log and the Console: "Not claimed", the end of §2.2 and §7, and "What is left" in its head. Item 1 of ADV-2026-12-24-51 corrects them, counting the first three: the Console shows that a line was written to that log, and not what it says.
+
+**Size,** against main at d6792c344: 829 lines added and 75 removed, 904 together, in 18 files; no row of §7 is passed. Class 2, one row: `KNOWN-LIMITATIONS.md`, 8 added and 8 removed, has no row in §7. The advisor fenced its texts.
+
+**The checks at the head.** Product CI for the shell, run 51657457181: green. The Rust workspace, run 51657457252: Windows, Ubuntu and macOS green. The macOS job is green in its second attempt: its first got a machine and ended, at the step that builds the workspace, on the look-up of the package registry's host, with no crate compiled and no test run; ADV-2026-12-24-62 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-62-a-job-that-fails-at-the-registry-before-anything-is-compiled-may-run-again.md`) let it run again. Governance CI, runs 51657457548 and 51657452117, green. All 14 checks at that head are green. `verify-mutation` names one test without a recorded mutation, the ignored generator of the fixture.
+
+**Whichever of this piece and pull request 481 lands second** takes main in and gives its Part of the walkthrough the next free letters: both call theirs AN.
+
+**Left as a lead under the node:** the architect's two timing cases inside one request's round trip (ADV-2026-12-24-60 item 6).

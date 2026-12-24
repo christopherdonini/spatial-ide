@@ -516,4 +516,132 @@ describe("case A-apply: the tile ends while an Apply's first look runs, then the
     expect(p.scanEvents.slice(mark.sc).at(-1)).toEqual({ kind: "reset" });
     expect(p.scanKind()).toBe("idle");
   });
+
+  // A failed first look after a plan (a-failed-first-look, section 4, L1 to L6): once a plan has run, the planned tiles alone decide
+  // failed, not loaded or complete; the look's own failure adds nothing to that count (section 2.3). The look is the Apply's own.
+  const COMPLETE = "Showing all features in view. 3 features loaded, including any outside the view.";
+  const FAILURE_EVENT: ResidencyStatusEvent = { kind: "candidate-within-budget", residentFeatureCount: 3, settled: "partial-failure" };
+  const COMPLETE_EVENT: ResidencyStatusEvent = { kind: "candidate-within-budget", residentFeatureCount: 3, settled: "complete" };
+  async function lookFails(): Promise<void> {
+    sinkFor("sh_apply").onTerminal({ kind: "ProducerFailed", detail: "engine.stream_failed" });
+    await flush();
+  }
+  const withinBudgetEvents = (p: Probe, from: number) => p.statusEvents.slice(from).filter((e) => e.kind === "candidate-within-budget");
+
+  // RECORDED MUTATION (M3, this form, section 4): in the look's `onTerminal` (candidateArmSession.ts), inside `if (!wasSelfCancelled)`, put back the write
+  // `if (wasCurrent && terminal.kind !== "Completed") { failedCoveringTerminals.set(INITIAL_TILE_KEY, terminal.kind); }`.
+  // Expected failure: the last status after the mark is the failure sentence's event, not the complete one.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M3): L1, L2 and L4 fail (L1: expected { …(3) } to deeply equal { …(3) }); the changed untiled-failure test of candidateArmSession.test.ts fails too (expected false to be true). Reverted after observing.
+  it("L1: the look fails after every tile is whole: the complete sentence, and the scan ends", async () => {
+    const p = makeProbe();
+    const mark = await panDuringApply(p, "sh_t00b");
+    complete("sh_t00b");
+    expect(p.session.manager.trackedTileCount).toBe(0);
+    await lookFails();
+
+    expect(p.statusEvents.slice(mark.s).at(-1)).toEqual(COMPLETE_EVENT);
+    expect(p.text()).toBe(COMPLETE);
+    expect(p.scanEvents.slice(mark.sc).at(-1)).toEqual({ kind: "reset" });
+    expect(p.scanKind()).toBe("idle");
+  });
+
+  // RECORDED MUTATION (M3, as for L1). Expected failure: after the tile ends, the last status is the failure sentence's event.
+  it("L2: the look fails while the tile runs, then the tile is whole: nothing settled at the failure, the complete sentence at the tile's end", async () => {
+    const p = makeProbe();
+    const mark = await panDuringApply(p, "sh_t00b");
+    expect(p.session.manager.trackedTileCount).toBe(1);
+    await lookFails();
+    expect(withinBudgetEvents(p, mark.s), "nothing settles while the tile runs").toEqual([]);
+    expect(p.text()).toBeNull();
+    complete("sh_t00b");
+    await flush();
+
+    expect(p.statusEvents.slice(mark.s).at(-1)).toEqual(COMPLETE_EVENT);
+    expect(p.text()).toBe(COMPLETE);
+    expect(p.scanKind()).toBe("idle");
+  });
+
+  // RECORDED MUTATION (M4, this form, section 4): in the manager's `onTerminal` (candidateArmSession.ts) a tile's failure is no longer recorded in
+  // `failedCoveringTerminals`. Expected failure: the last status is the complete sentence's event, not the failure sentence's.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M4): L3 (both orders) and SR-A-apply-failed fail: expected { …(3) } to deeply equal { …(3) }. Reverted after observing.
+  it("L3: the look fails first and the tile fails after it: the failure sentence", async () => {
+    const p = makeProbe();
+    const mark = await panDuringApply(p, "sh_t00b");
+    await lookFails();
+    sinkFor("sh_t00b").onTerminal({ kind: "ProducerFailed", detail: "engine.stream_failed" });
+    await flush();
+
+    expect(p.statusEvents.slice(mark.s).at(-1)).toEqual(FAILURE_EVENT);
+    expect(p.text()).toBe(PARTIAL_FAILURE);
+    expect(p.scanKind()).toBe("idle");
+  });
+
+  // RECORDED MUTATION (M4, as above). Expected failure: as for the one above.
+  it("L3: the tile fails first and the look fails after it: the failure sentence", async () => {
+    const p = makeProbe();
+    const mark = await panDuringApply(p, "sh_t00b");
+    sinkFor("sh_t00b").onTerminal({ kind: "ProducerFailed", detail: "engine.stream_failed" });
+    await flush();
+    await lookFails();
+
+    expect(p.statusEvents.slice(mark.s).at(-1)).toEqual(FAILURE_EVENT);
+    expect(p.text()).toBe(PARTIAL_FAILURE);
+    expect(p.scanKind()).toBe("idle");
+  });
+
+  // RECORDED MUTATION (M5, this form, section 4): in `isFillComplete` (candidateArmSession.ts) the loop over `lastCoveringTileKeys` is skipped.
+  // Expected failure: the last status is the complete sentence's event, not "some areas were not loaded".
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M5): L4 fails with SR-A1, SR-A2, SR-A3, SR-A4, SR-A-control and SR-A-apply-refused: expected { …(3) } to deeply equal { …(3) } (SR-A3: expected 'Showing all features in view. 3 featu…' to be 'Filling has finished for this view — …'). Reverted after observing.
+  it("L4: the look fails and the only tile was refused twice: the sentence that some areas were not loaded", async () => {
+    const p = makeProbe();
+    const [first, second] = [deferred<{ stream: string }>(), deferred<{ stream: string }>()];
+    const mark = await panDuringApply(p, first, second);
+    await refuseTwice(first, second, 2);
+    expect(p.session.manager.trackedTileCount).toBe(0);
+    await lookFails();
+
+    expect(p.statusEvents.slice(mark.s).at(-1)).toEqual(WITHIN_PARTIAL);
+    expect(p.text()).toBe(PARTIAL);
+    expect(p.scanKind()).toBe("idle");
+  });
+
+  // RECORDED MUTATION (M6, this form, section 4): in `emitResidencyStatus` (candidateArmSession.ts) the first branch, `if (overBudget) { ... }`, is skipped.
+  // Expected failure: the last status is not the over-budget event.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M6): L5 fails with SR-A3, SR-C and SR-C2: the budget is over before the look fails: expected undefined to be 'candidate-over-budget'. Reverted after observing.
+  it("L5: the look fails while the view is over the render budget: the over-budget sentence, settled", async () => {
+    let batches = 0;
+    const p = makeProbe({ pushTileBatch: vi.fn(() => ({ ...OK_INGEST, overBudget: ++batches === 3 })) });
+    const mark = await panDuringApply(p, "sh_t00b");
+    sinkFor("sh_t00b").onBatch(new Uint8Array([2]), true);
+    await flush();
+    expect(p.statusEvents.slice(mark.s).at(-1)?.kind, "the budget is over before the look fails").toBe("candidate-over-budget");
+    await lookFails();
+
+    expect(p.statusEvents.slice(mark.s).at(-1)?.kind).toBe("candidate-over-budget");
+    expect(p.text()).toBe(OVER_BUDGET + SETTLED_SUFFIX);
+    expect(withinBudgetEvents(p, mark.s)).toEqual([]);
+  });
+
+  // RECORDED MUTATION (M7, this form, section 4): in `currentSettledState` (candidateArmSession.ts) `pendingViewportChange` is passed as `false`.
+  // Expected failure: a within-budget status is sent at the look's failure, while a move still waits.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M7): L6 fails alone: the move has not planned: nothing settles: expected [ { …(3) } ] to deeply equal []. Reverted after observing.
+  it("L6: the look fails while a move waits: nothing settles at the failure, and the move's tiles then decide", async () => {
+    const p = makeProbe();
+    await panDuringApply(p, "sh_t00b");
+    complete("sh_t00b");
+    tileQueries("sh_move");
+    p.session.onViewportChanged(inner(tile(p, 0, 5)));
+    const mark = p.mark();
+    await lookFails();
+    expect(withinBudgetEvents(p, mark.s), "the move has not planned: nothing settles").toEqual([]);
+    expect(p.text()).toBeNull();
+
+    await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
+    await flush();
+    complete("sh_move");
+    await flush();
+    expect(p.statusEvents.slice(mark.s).at(-1)).toEqual(COMPLETE_EVENT);
+    expect(p.text()).toBe(COMPLETE);
+    expect(p.scanKind()).toBe("idle");
+  });
 });

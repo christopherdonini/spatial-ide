@@ -384,3 +384,9 @@ As the piece's form, §6: assertions, the session log and the render trace, all 
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-24 (before any code; it names the base, as this form's head and §9 item 2 order, and carries one ruling)
+
+1. **The base** is `d1769d5cc11063c04f0d6bf8fdf111ebdc01d922`, the tip of `release/v0.2`: the merge of the first twin, pull request 482 (`state/consults/merge-checks/PR-482-0433bcbf8da8.md`). Its first parent is `514f9e11f640ec9a53b3dcfa6528020263ee4bed`, so nothing else came onto the branch.
+2. **The ground is as this form read it.** The first twin's product files and its note stand at the base as both of its build gates read them; the two commits after those gates are words. A merge of git's, of the piece on main onto this base, ends the two product files as the blobs 8ad7abdc2 and 383bc5c8a, the two that §2.1 names, and conflicts in the four files that §2.2 has as D8 to D10. The ADR's file is blob 1604d8fa5 at the base, as §2.3 says.
+3. **The body of the pull request,** by ADV-2026-12-24-47 item 5 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-47-the-fourth-v0-2-twin-the-one-ruling-after-both-form-gates.md`), says of item 68 that the fourth twin, when it merges, answers the first half, by reading and not run. This stands in place of the sentence of §9 item 6 that no twin answers item 68.
