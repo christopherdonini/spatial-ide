@@ -247,6 +247,8 @@ describe("App: the status line reads the view shown, through the real App, canva
     expect(cover.size, "setup: a plan asks for at most 160 tiles").toBeLessThanOrEqual(MOST_TILES_IN_A_PLAN);
   }
 
+  // RECORDED MUTATION (M4, this form, section 4.5): App's onViewShown does not tell the session.
+  // OBSERVED AT 710c099ec2d8a473f06464c8c0c5fb47d8b52091 (mutation M4): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view — …' // O … Reverted after observing.
   it("view shown, A1: in the app, a larger map after the automatic fit changes the complete sentence to the not-loaded one and asks for nothing", async () => {
     await settledOpen();
     const [planned, asked] = [shown(), tileRequests()];
@@ -256,6 +258,8 @@ describe("App: the status line reads the view shown, through the real App, canva
     expect(tileRequests(), "no tile was asked for").toBe(asked);
   }, 120000);
 
+  // RECORDED MUTATION (M4, this form, section 4.5): App's onViewShown does not tell the session.
+  // OBSERVED AT 710c099ec2d8a473f06464c8c0c5fb47d8b52091 (mutation M4): AssertionError: the wider map reads not loaded: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view — …' // Ob … Reverted after observing.
   it("view shown, A2: in the app, a map that grows in width alone after the automatic fit does the same", async () => {
     await settledOpen();
     const [planned, asked] = [shown(), tileRequests()];
@@ -265,6 +269,8 @@ describe("App: the status line reads the view shown, through the real App, canva
     expect(tileRequests(), "no tile was asked for").toBe(asked);
   }, 120000);
 
+  // RECORDED MUTATION (M4, this form, section 4.5): App's onViewShown does not tell the session.
+  // OBSERVED AT 710c099ec2d8a473f06464c8c0c5fb47d8b52091 (mutation M4): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view — …' // O … Reverted after observing.
   it("view shown, A3: in the app, after a Colour-by refill that kept the camera, a larger map gives the not-loaded sentence", async () => {
     await settledOpen();
     act(() => mocks.canvas.props!.onAttributesNotHeld!()); // the not-held fact: the refill keeps the camera
@@ -292,6 +298,8 @@ describe("App: the status line reads the view shown, through the real App, canva
     expect(tileRequests(), "no tile was asked for").toBe(asked);
   }, 120000);
 
+  // RECORDED MUTATION (M5, this form, section 4.5): App's onViewportWithinLastQuery does not tell the session.
+  // OBSERVED AT 710c099ec2d8a473f06464c8c0c5fb47d8b52091 (mutation M5): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view — …' // O … Reverted after observing.
   it("view shown, A4: in the app, a map made smaller and then larger inside an area reported but never planned gives the not-loaded sentence", async () => {
     await open("C:/data/a.parquet");
     const look = lookHandle();
