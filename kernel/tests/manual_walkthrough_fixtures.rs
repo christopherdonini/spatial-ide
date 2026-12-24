@@ -1061,6 +1061,7 @@ fn generate_the_broken_last_row_fixture() {
 #[ignore = "generates real files for the manual walkthrough; not part of the default suite"]
 fn generate_the_names_seam_and_long_names_fixtures() {
     use spatial_engine::fixture::{write_hostile_names, write_names_seam_file, HostileColumn};
+    let started = std::time::SystemTime::now();
     let seam = dir().join("names-seam.parquet");
     write_names_seam_file(&seam);
     const LONG: &str = "a_column_whose_name_is_long_enough_to_be_cut_in_a_table_head_and_to_wrap_in_the_feature_tab";
@@ -1080,10 +1081,12 @@ fn generate_the_names_seam_and_long_names_fixtures() {
         ],
     );
     for path in [&seam, &long] {
-        println!(
-            "wrote {} ({} bytes)",
-            path.display(),
-            std::fs::metadata(path).expect("the written file").len()
+        let facts = std::fs::metadata(path).expect("the written file");
+        assert!(
+            facts.modified().expect("the file's time") >= started,
+            "{} was written by this run, not left from an earlier one",
+            path.display()
         );
+        println!("wrote {} ({} bytes)", path.display(), facts.len());
     }
 }
