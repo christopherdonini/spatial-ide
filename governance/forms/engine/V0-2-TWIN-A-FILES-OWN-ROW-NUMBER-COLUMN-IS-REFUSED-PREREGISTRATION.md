@@ -369,3 +369,8 @@ An overrun is recorded as class 8, and this section is not edited. Past 900 in a
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-24 (before any code; it names the base, as the Base line of this form's head orders)
+
+1. **The base** is `b4ce48ea49fb838d2a75999988086c60863b69d7`, the tip of `release/v0.2`: the merge of the second twin, pull request 487 (`state/consults/merge-checks/PR-487-d3461de2f905.md`). Its first parent is `d1769d5cc11063c04f0d6bf8fdf111ebdc01d922`, the merge of the first twin, so nothing else came onto the branch.
+2. **The ground is as this form read it.** By a script: from `514f9e11f640ec9a53b3dcfa6528020263ee4bed` to the base, no file differs in `engine/src`, `kernel/src`, `protocol/`, `frontends/shell/src/admission` or `frontends/shell/src/skp`. The two twins before this one changed 14 files; of the files that §7 lists for this one they changed `KNOWN-LIMITATIONS.md` alone, as §7 says of them. One of the 14 is a test file of the kernel, `kernel/tests/manual_walkthrough_fixtures.rs`, which gained the generator of the second twin's fixture; this form names no line of it.
