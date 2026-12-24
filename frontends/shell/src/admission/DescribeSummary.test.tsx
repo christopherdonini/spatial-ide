@@ -113,8 +113,9 @@ const secondLine = (describe: DescribeResponse): string | null => {
 };
 
 describe("DescribeSummary: the Schema row names the columns that are read under another name (W7)", () => {
-  // RECORDED MUTATION for "W7 Schema row, S-3, S-4, the 20 limit and S-5" (M15): in `renamedColumnsLine` (attributes/fileName.ts) remove the limit of 20 (list every column and never say "and m more").
+  // RECORDED MUTATION for "W7 Schema row: S-3 for one column, S-4 for two or more, at most 20 listed, then S-5 with the exact rest" (M15): in `renamedColumnsLine` (attributes/fileName.ts) remove the limit of 20 (list every column and never say "and m more").
   // Expected failure: the 23-column line lists all 23 and has no S-5.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED "W7 Schema row: S-3 for one column, S-4 for two or more, at most 20 listed, then S-5 with the exact rest": AssertionError: twenty-one: twenty listed, then S-5 with 1: expected '21 columns are shown under names that ...' to be '21 columns are shown under names that ...'. Reverted after observing.
   it("W7 Schema row: S-3 for one column, S-4 for two or more, at most 20 listed, then S-5 with the exact rest", () => {
     const fixture = renamedDescribe();
     expect(rows(fixture).get("Schema")!.startsWith("10 columns"), "the count is the row's own").toBe(true);
@@ -137,6 +138,9 @@ describe("DescribeSummary: the Schema row names the columns that are read under 
     expect(secondLine(mixed), "a column with the member null and one with it absent are not counted").toBe(`${S3[0]}${entry("c0_1", s1("c0"))}${S3[1]}`);
   });
 
+  // RECORDED MUTATION for "W7 Schema row: a file with no renamed column has the count alone, with no second line" (M14): in `DescribeSummary` (admission/DescribeSummary.tsx) draw the second line's `<p>` always, empty when nothing is renamed.
+  // Expected failure: the count is followed by an empty element.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED "W7 Schema row: a file with no renamed column has the count alone, with no second line": AssertionError: expected '2 columns<p class="describe-summary-f...' to be '2 columns'. Reverted after observing.
   it("W7 Schema row: a file with no renamed column has the count alone, with no second line", () => {
     const plain = describeWith("geoarrow.polygon", ["Polygon"]);
     expect(schemaDd(plain)).toBe("2 columns");

@@ -277,8 +277,9 @@ describe("App: a column's own name in the file, beside the name the app reads it
   }
   const options = () => qa(".command-list [role=option]");
 
-  // RECORDED MUTATION for "W2 Feature tab: the field names carry S-1 or S-2, the line on fields not shown holds the shown names alone, and the values are unchanged" (M7): in `FeatureTab` (feature/FeatureTab.tsx) draw no note beside a field's name.
+  // RECORDED MUTATION for "W2 Feature tab: the field names carry S-1 or S-2, the line on fields not shown holds the shown names alone, a renamed column among them, and the values are unchanged" (M7): in `FeatureTab` (feature/FeatureTab.tsx) draw no note beside a field's name.
   // Expected failure: the field names are the shown names alone.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED "W2 Feature tab: the field names carry S-1 or S-2, the line on fields not shown holds the shown names alone, a renamed column among them, and the values are unchanged": AssertionError: the shown name, a space, then S-1 or S-2 where the names differ: expected [ 'name', 'name_1', 'name_1_1', ...(3) ] to deeply equal [ 'name', ...(5) ]. Reverted after observing.
   it("W2 Feature tab: the field names carry S-1 or S-2, the line on fields not shown holds the shown names alone, a renamed column among them, and the values are unchanged", async () => {
     mocks.describe = SEAM;
     await open("C:/data/a.parquet");
@@ -295,12 +296,14 @@ describe("App: a column's own name in the file, beside the name the app reads it
     ]);
     expect(qa(".feature-attribute-name").map((dt) => dt.querySelector(".file-name-note")?.textContent ?? null), "the note is its own span").toEqual([null, s1("name"), s1("name_1"), S2, null, s1("CELL")]);
     expect(texts(".feature-attribute-value"), "no value changed").toEqual(["name-r0", "name_1-r0", "name_1_1-r0", "C5-r0", "10", "20"]);
-    // RECORDED MUTATION for this assertion (M8): in `unprojectedLine` (feature/FeatureTab.tsx) give an entry the note. Expected failure: `S_1` carries S-1.
+    // RECORDED MUTATION for "W2 Feature tab: the field names carry S-1 or S-2, the line on fields not shown holds the shown names alone, a renamed column among them, and the values are unchanged" (M8): in `unprojectedLine` (feature/FeatureTab.tsx) give the entry `S_1` the note (`" (in the file: `S`)"` after it). Expected failure: the line on fields not shown names `S_1` with a note.
+    // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED "W2 Feature tab: the field names carry S-1 or S-2, the line on fields not shown holds the shown names alone, a renamed column among them, and the values are unchanged": AssertionError: the line on fields not shown: the shown names alone, a renamed column (S_1) among them: expected [ Array(1) ] to deeply equal [ Array(1) ]. Reverted after observing.
     expect(texts(".feature-attributes-unprojected"), "the line on fields not shown: the shown names alone, a renamed column (S_1) among them").toEqual(["Fields not shown in this view: s, S_1."]);
   });
 
   // RECORDED MUTATION for "W3 Table heads: text and title; the cells under name_1 are that column's" (M10): in `App` (App.tsx) give the Table no lookup.
   // Expected failure: the heads are the shown names alone.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED "W3 Table heads: text and title; the cells under name_1 are that column's": AssertionError: the shown name, a space, then S-1 or S-2: expected [ 'id', 'name', 'name_1', ...(4) ] to deeply equal [ 'id', 'name', ...(5) ]. Reverted after observing.
   it("W3 Table heads: text and title; the cells under name_1 are that column's", async () => {
     mocks.describe = SEAM;
     await open("C:/data/a.parquet");
@@ -308,13 +311,15 @@ describe("App: a column's own name in the file, beside the name the app reads it
     const heads = qa('.table-grid-head [role="columnheader"]');
     expect(heads.map((h) => h.textContent), "the shown name, a space, then S-1 or S-2").toEqual(["id", "name", `name_1 ${s1("name")}`, `name_1_1 ${s1("name_1")}`, `C5 ${S2}`, "cell", `CELL_1 ${s1("CELL")}`]);
     expect(heads.map((h) => h.getAttribute("title")), "the title holds the whole text where a note is drawn, and no title is set otherwise").toEqual([null, null, `name_1 ${s1("name")}`, `name_1_1 ${s1("name_1")}`, `C5 ${S2}`, null, `CELL_1 ${s1("CELL")}`]);
-    // RECORDED MUTATION for this assertion (M9): in `TableTab` (table/TableTab.tsx) look a cell up by the long text. Expected failure: the cells under name_1 are not its values.
+    // RECORDED MUTATION for "W3 Table heads: text and title; the cells under name_1 are that column's" (M9): in `TableTab` (table/TableTab.tsx) look a cell up by the shown name plus the note's text. Expected failure: the cells under name_1 are not its values.
+    // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED "W3 Table heads: text and title; the cells under name_1 are that column's": AssertionError: the cells under name_1 are that column's: expected [ '', '' ] to deeply equal [ 'name_1-r0', 'name_1-r1' ]. Reverted after observing.
     expect(["0:2", "1:2"].map((cell) => q(`[data-cell="${cell}"]`)!.textContent), "the cells under name_1 are that column's").toEqual(["name_1-r0", "name_1-r1"]);
     expect(["0:1", "0:3", "0:4", "0:5", "0:6"].map((cell) => q(`[data-cell="${cell}"]`)!.textContent), "the other columns' cells").toEqual(["name-r0", "name_1_1-r0", "C5-r0", "10", "20"]);
   });
 
-  // RECORDED MUTATION for "W4 the @ list: the option's text, and choosing it inserts the shown name" (M11): in `CommandBar` (command/CommandBar.tsx) complete with the long text.
+  // RECORDED MUTATION for "W4 the @ list: the option's text, and choosing a renamed column inserts the shown name, double-quoted" (M11): in `CommandBar` (command/CommandBar.tsx) complete with the long text.
   // Expected failure: the bar holds the long text.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED "W4 the @ list: the option's text, and choosing a renamed column inserts the shown name, double-quoted": AssertionError: choosing the option inserts the shown name: expected '/filter "name_1 (in the file: `name`)"' to be '/filter "name_1"'. Reverted after observing.
   it("W4 the @ list: the option's text, and choosing a renamed column inserts the shown name, double-quoted", async () => {
     mocks.describe = SEAM;
     await open("C:/data/a.parquet");
@@ -339,6 +344,7 @@ describe("App: a column's own name in the file, beside the name the app reads it
 
   // RECORDED MUTATION for "W5 Colour by: the option's text, its value is the shown name, and the applied style names name_1" (M12): in `StylePanel` (style/StylePanel.tsx) give the option the long text as its value.
   // Expected failure: the option's value is the long text, and the applied style names it.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED "W5 Colour by: the option's text, its value is the shown name, and the applied style names name_1": AssertionError: each value is the shown name: expected [ 'name', ...(3) ] to deeply equal [ 'name', 'name_1', 'name_1_1', 'C5' ]. Reverted after observing.
   it("W5 Colour by: the option's text, its value is the shown name, and the applied style names name_1", async () => {
     mocks.describe = SEAM;
     await open("C:/data/a.parquet");
@@ -365,6 +371,7 @@ describe("App: a column's own name in the file, beside the name the app reads it
 
   // RECORDED MUTATION for "W6 identity choice after a session-tier open: the label for CELL_1, and the declaration sends CELL_1" (M13): in `AdmissionPanel` (admission/AdmissionPanel.tsx) give the identity form no lookup.
   // Expected failure: the label is the shown name alone.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED "W6 identity choice after a session-tier open: the label for CELL_1, and the declaration sends CELL_1": AssertionError: the list is the engine's, the label of a renamed column carries its note: expected [ 'cell', 'CELL_1' ] to deeply equal [ 'cell', ...(1) ]. Reverted after observing.
   it("W6 identity choice after a session-tier open: the label for CELL_1, and the declaration sends CELL_1", async () => {
     mocks.describe = () => SEAM_SESSION_TIER(["cell", "CELL_1"]);
     await open("C:/data/a.parquet");
@@ -376,8 +383,9 @@ describe("App: a column's own name in the file, beside the name the app reads it
     expect(mocks.opened.map((o) => o.identity), "the first open declares nothing; the declaration sends the shown name").toEqual([null, { column: "CELL_1" }]);
   });
 
-  // RECORDED MUTATION for "W9 identity choice of a refused open: each label is the shown name alone" (M17): in `AdmissionPanel` (admission/AdmissionPanel.tsx) give the refused open's identity form the lookup of the dataset on the map.
-  // Expected failure: the labels of `name_1` and `CELL_1` carry notes.
+  // RECORDED MUTATION for "W9 identity choice of a refused open: with the seam file on the map, each label is the shown name alone" (M17): in `AdmissionPanel` (admission/AdmissionPanel.tsx) give the refused open's identity form the lookup of the dataset on the map.
+  // Expected failure: the labels of `name_1` and `CELL_1` carry notes. The mutation hands that form a lookup built by hand (`name_1` to `name`, `CELL_1` to `CELL`), since the panel holds no lookup of the map's dataset.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED "W9 identity choice of a refused open: with the seam file on the map, each label is the shown name alone": AssertionError: no lookup: the refused file's names are not the file on the map's: expected [ Array(2) ] to deeply equal [ 'name_1', 'CELL_1' ]. Reverted after observing.
   it("W9 identity choice of a refused open: with the seam file on the map, each label is the shown name alone", async () => {
     mocks.describe = SEAM;
     await open("C:/data/a.parquet");
@@ -388,8 +396,15 @@ describe("App: a column's own name in the file, beside the name the app reads it
     expect(qa(".identity-declaration-candidate .file-name-note")).toEqual([]);
   });
 
-  // RECORDED MUTATION for "W8 nothing renamed: the markup of the six places and of the line on fields not shown is the base's" (M18): one of the six places draws its note's element empty when nothing was renamed; applied to each place in turn and once as a `title` on a Table head.
+  // RECORDED MUTATION for "W8 nothing renamed: the markup of the six places and of the line on fields not shown is the base's, with the member null and with it absent" (M18): one of the six places draws its note's element empty when nothing was renamed; applied to each place in turn and once as a `title` on a Table head.
   // Expected failure: the place's markup differs from its reference string.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: M18 place 1 (FeatureTab): FAILED "W8 nothing renamed: the markup of the six places and of the line on fields not shown is the base's, with the member null and with it absent" (and "W2 Feature tab: the field names carry S-1 or S-2, the line on fields not shown holds the shown names alone, a renamed column among them, and the values are unchanged" where named): AssertionError: place 1 and the line on fields not shown, rich describe, member null: expected '<section class="feature-attributes" a...' to be '<section class="feature-attributes" a...'. Reverted after observing.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: M18 place 3 (TableGrid): FAILED "W8 nothing renamed: the markup of the six places and of the line on fields not shown is the base's, with the member null and with it absent" (and "W3 Table heads: text and title; the cells under name_1 are that column's" where named): AssertionError: place 3, the heads, fixture describe, member null: expected '<div role="row" aria-rowindex="1" cla...' to be '<div role="row" aria-rowindex="1" cla...'. Reverted after observing.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: M18 place 3 as a title on a head: FAILED "W8 nothing renamed: the markup of the six places and of the line on fields not shown is the base's, with the member null and with it absent" (and "W3 Table heads: text and title; the cells under name_1 are that column's" where named): AssertionError: the title holds the whole text where a note is drawn, and no title is set otherwise: expected [ '', '', ...(5) ] to deeply equal [ null, null, ...(5) ]; and W8's place 3, the heads, fixture describe, member null: expected '<div role="row" aria-rowindex="1" cla...' to be '<div role="row" aria-rowindex="1" cla...'. Reverted after observing.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: M18 place 4 (CommandBar): FAILED "W8 nothing renamed: the markup of the six places and of the line on fields not shown is the base's, with the member null and with it absent" (and "W4 the @ list: the option's text, and choosing a renamed column inserts the shown name, double-quoted" where named): AssertionError: place 4, fixture describe, member null: expected '<ul id="command-list" class="command-...' to be '<ul id="command-list" class="command-...'. Reverted after observing.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: M18 place 5 (StylePanel): FAILED "W8 nothing renamed: the markup of the six places and of the line on fields not shown is the base's, with the member null and with it absent" (and "W5 Colour by: the option's text, its value is the shown name, and the applied style names name_1" where named): AssertionError: place 5, the section, rich describe, member null: expected '<div class="style-colour-by"><label>[...' to be '<div class="style-colour-by"><label>[...'. Reverted after observing.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: M18 place 6 (IdentityDeclarationForm): FAILED "W8 nothing renamed: the markup of the six places and of the line on fields not shown is the base's, with the member null and with it absent" (and "W6 identity choice after a session-tier open: the label for CELL_1, and the declaration sends CELL_1" where named): AssertionError: place 6, the form, fixture describe, member null: expected '<details class="admission-declare-ide...' to be '<details class="admission-declare-ide...'. Reverted after observing.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: M18 place 7 (DescribeSummary): FAILED "W8 nothing renamed: the markup of the six places and of the line on fields not shown is the base's, with the member null and with it absent" (and "W7 Schema row: a file with no renamed column has the count alone, with no second line" where named): AssertionError: place 7, fixture describe, member null: expected '<div class="describe-summary"><dl><dt...' to be '<div class="describe-summary"><dl><dt...'. Reverted after observing.
   it("W8 nothing renamed: the markup of the six places and of the line on fields not shown is the base's, with the member null and with it absent", async () => {
     const ref = (key: string) => REFERENCE[key];
     const markup = (key: string): string => q(ref(key).selector!)?.outerHTML ?? "(absent)";

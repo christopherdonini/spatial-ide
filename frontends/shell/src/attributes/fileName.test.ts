@@ -22,6 +22,9 @@ const field = (name: string, name_in_file?: string | null): FieldInfo => ({ name
 describe("fileName: the wording and the lookup for a column's own name in the file", () => {
   // RECORDED MUTATION for "W1 the wording for null, absent, empty and a name; the lookup for columns named constructor and __proto__ that were not renamed" (M6): in `fileNameNote` (attributes/fileName.ts) test the member for a falsy value (`if (!nameInFile) return null;`).
   // Expected failure: the empty name has no wording.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED -- "W1 the wording for null, absent, empty and a name; the lookup for columns named constructor and __proto__ that were not renamed": AssertionError: an empty name is a real answer: expected null to be '(its name in the file is empty)'. Reverted after observing.
+  // RECORDED MUTATION for "W1 the wording for null, absent, empty and a name; the lookup for columns named constructor and __proto__ that were not renamed" (M19): in `fileNamesOf` and `noteOf` (attributes/fileName.ts) the lookup is a plain object that holds the renamed columns only, not a Map. Expected failure: the lookup is not a Map.
+  // OBSERVED AT 71cb4fe704adf3438b4d5ec7392a2c2eec1d6b4e: FAILED -- "W1 the wording for null, absent, empty and a name; the lookup for columns named constructor and __proto__ that were not renamed": AssertionError: a Map, never a plain object: expected false to be true. Reverted after observing.
   it("W1 the wording for null, absent, empty and a name; the lookup for columns named constructor and __proto__ that were not renamed", () => {
     expect(fileNameNote(null), "null: the two names are the same").toBeNull();
     expect(fileNameNote(undefined), "absent reads as null").toBeNull();
