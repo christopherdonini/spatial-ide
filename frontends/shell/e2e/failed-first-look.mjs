@@ -140,7 +140,7 @@ async function openProject(page, consoleHandle, what) {
 }
 
 async function run(page, consoleHandle) {
-  await waitFor("the app header and the hooks", () => page.evaluate(() => document.querySelector(".app-header") !== null && ["openPath", "e2eSaveProjectToFolder", "e2eOpenProjectFolder", "capturePixels"].every((h) => typeof window.__SPATIAL_E2E__?.[h] === "function")), (r) => r === true, MOUNT_READY_TIMEOUT_MS, 300)
+  await waitFor("the app header and the hooks", () => page.evaluate(() => document.querySelector(".app-header") !== null && ["openPath", "e2eSaveProjectToFolder", "e2eOpenProjectFolder"].every((h) => typeof window.__SPATIAL_E2E__?.[h] === "function")), (r) => r === true, MOUNT_READY_TIMEOUT_MS, 300)
     .then((w) => must(w, "the app header and the hooks", MOUNT_READY_TIMEOUT_MS));
   // E1
   const outcome = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), COPY);
