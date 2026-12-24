@@ -51,8 +51,12 @@ vi.mock("../diagnostics/log", async (importOriginal) => {
   return { ...actual, logSessionEvent: logSessionEventMock };
 });
 
-// The first look's row limit, lowered for this file; and the vertex cap, lowered by V11 and V18 alone (a getter, since a mock holds for the whole file).
-vi.mock("../canvas/tileGridConstants", async (importOriginal) => ({ ...(await importOriginal<typeof import("../canvas/tileGridConstants")>()), UNTILED_FIRST_LOOK_ROW_LIMIT: 2 }));
+// The first look's row limit, lowered to 2 for this file and raised by V20a and V20b alone, and the vertex cap, lowered by V11, V18 and V20b alone (getters, since a mock holds for the whole file).
+const limit = vi.hoisted(() => ({ raised: null as number | null }));
+vi.mock("../canvas/tileGridConstants", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../canvas/tileGridConstants")>();
+  return { ...actual, get UNTILED_FIRST_LOOK_ROW_LIMIT(): number { return limit.raised ?? 2; } };
+});
 const cap = vi.hoisted(() => ({ lowered: null as number | null }));
 vi.mock("../canvas/limits", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../canvas/limits")>();
@@ -128,6 +132,7 @@ let size = { w: 400, h: 300 };
 beforeEach(() => {
   size = { w: 400, h: 300 };
   cap.lowered = null;
+  limit.raised = null;
   Object.defineProperty(HTMLCanvasElement.prototype, "clientWidth", { configurable: true, get: () => size.w });
   Object.defineProperty(HTMLCanvasElement.prototype, "clientHeight", { configurable: true, get: () => size.h });
   __resetResidencyArmForTests();
@@ -314,6 +319,20 @@ function enlarge(rig: Rig, scene: Row[], w = 800, h = 600): AuthoritativeBbox {
   expect(meets(margin.box, view), "setup: a row that passes lies in the larger view").toBe(true);
   expect(rig.ids(), "setup: that row is not resident").not.toContain(99);
   return view;
+}
+
+/** V20's ending: the look (limit raised to 10, two rows sent, row 1 let go before row 2) ends clean, its entry holds row 2 alone, and a larger map reads not loaded. */
+async function endLetGoLookAndEnlarge(rig: Rig, look: string, scene: Row[]): Promise<void> {
+  rig.lookEnd(look);
+  await rig.drain();
+  await afterWait();
+  await rig.drain();
+  expect(rig.words(), "setup: the complete sentence stands at the first size").toMatch(COMPLETE);
+  expect(rig.canvas.isTileCompleteInCandidateSet(INITIAL_TILE_KEY), "setup: the look ended clean below its row limit and the map holds an entry for it, not marked partial").toBe(true);
+  expect(rig.ids(), "setup: the entry holds row 2 and not the earlier row 1").toEqual([2]);
+  expect(rig.events.map((e) => e.kind), "setup: no over-budget sentence was raised").not.toContain("candidate-over-budget");
+  enlarge(rig, scene);
+  expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
 }
 
 describe("the status line reads the view shown", () => {
@@ -629,5 +648,35 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "setup: the fitted view reads complete").toMatch(COMPLETE);
     enlarge(rig, scene);
     expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
+  }, 120000);
+  // RECORDED MUTATION (M20, this form, Amendment 2): the check before a look's batch goes to the map, that earlier rows were taken in and the map holds no entry for the look, is left out.
+  it("view shown, V20a: a look whose earlier rows were let go between two of its batches gives no exemption", async () => {
+    limit.raised = 10;
+    const scene = [ROW1, ROW2];
+    const rig = await openRig(scene);
+    const look = await rig.reissue(null, false);
+    act(() => rig.canvas.applyView!({ centre: [2.2, 0.5], zoom: Math.log2(400 / 1.5) })); // a view beside row 1: the look's first batch does not fit the camera
+    rig.lookBatch(look, [ROW1]);
+    act(() => rig.canvas.clearTile(INITIAL_TILE_KEY)); // the cascade of a tile's eviction
+    rig.lookBatch(look, [ROW2]);
+    await endLetGoLookAndEnlarge(rig, look, scene);
+  }, 120000);
+  // RECORDED MUTATION (M21, this form, Amendment 2): the check of the keys that a look's batch made the map let go, for the look's own, is left out.
+  it("view shown, V20b: a look whose own batch made the map let its earlier rows go gives no exemption", async () => {
+    limit.raised = 10;
+    const scene = [ROW1, ROW2];
+    const rig = await settledOpen(scene);
+    rig.moveTo(FAR); // the last plan lies elsewhere: the look's key is not protected
+    await afterWait();
+    await rig.drain();
+    await afterWait();
+    await rig.drain();
+    expect(meets(rig.planBoxes().at(-1)!, ROWW.box), "setup: the last plan does not meet the look's rows").toBe(false);
+    const look = await rig.reissue(null, false);
+    act(() => rig.canvas.applyView!({ centre: [2.2, 0.5], zoom: Math.log2(400 / 1.5) }));
+    cap.lowered = 7; // two rows of 4 vertices do not fit
+    rig.lookBatch(look, [ROW1]);
+    rig.lookBatch(look, [ROW2]);
+    await endLetGoLookAndEnlarge(rig, look, scene);
   }, 120000);
 });
