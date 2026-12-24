@@ -116,3 +116,9 @@ This directory's fixtures were updated again in place, to the `skp/0.19` literal
 `skp/0.19` as an unsupported future version was renumbered to name `skp/0.20` instead. The version
 adds a value and changes three messages, with no command, member, code or field, so no row is added.
 The existing rows' `spec` citations are not rewritten.
+
+This directory's fixtures were updated again in place, to the `skp/0.20` literal of PLAN node
+`wrong-values-file-two-columns-both-named-name`; the version-refusal fixture that named
+`skp/0.20` as an unsupported future version was renumbered to name `skp/0.21` instead. The version
+adds one member to the `describe` reply's `schema` rows and nothing else, and `describe` has no row here, so no row is added.
+The existing rows' `spec` citations are not rewritten.

@@ -89,7 +89,7 @@ identity { source: "file:id"|"mapped:<col>"|"session-ordinal:file_row_number",
            verified_rows: Option<DecU64>, max_value: Option<DecU64>, js_exact: Option<bool>,
            class: "native"|"mapped"|"session-ordinal", session_statement: Option<String>,
            candidate_columns: Option<[String]>, set_aside_column: Option<String> }
-schema   [ { name, arrow_type, nullable, projectable } ]
+schema   [ { name, arrow_type, nullable, projectable, name_in_file: Option<String> } ]
 covering_bbox: bool
 row_count { basis, value: Option<DecU64> }
 extent    { basis: "not-established-at-open", value: null }
@@ -103,6 +103,8 @@ session_end: "observed-change"|"coverage-lost"|null
 **`identity.candidate_columns` (from `skp/0.15`).** On the session tier alone (`class` `"session-ordinal"`) it is the engine's candidate list for a declaration: every column whose type `open_dataset` admits as an identity column, less the columns the engine leaves out of the list: a name that holds a comma, a name nothing can address (§8's skp/0.15 entry) and, on an open made by `set_aside_file_id`, the file's own `id` column, in schema order, unranked and unpreselected, and it may be empty. On a native or a mapped identity it is `null`, and the key is always present. It is the same list, from the same engine function, that `engine.identity_unusable` carries in its `candidate_columns` field, less the file's own `id` column on an open made by `set_aside_file_id`. It names what a caller may declare; it is never a declaration and never a recommendation (ADR-016, Amendment 2 and the Note 2026-11-26).
 
 **`identity.set_aside_column` (from `skp/0.16`).** `"id"` exactly when the dataset is on the session tier by the caller's choice (`open_dataset`'s `set_aside_file_id`, ADR-016 Amendment 3), and `null` on every other open, a file with no `id` column included. The key is always present. A client that shows the identity says beside the session statement that this member is set, so that the summary says the user chose row position. On such an open the candidate list is the list a file with no `id` column would carry, and the file's own `id` column is not projected.
+
+**`schema[].name_in_file` (from `skp/0.20`).** The file's own name for this column, where `name` is not it. The key is always present on every row: `null` means that the file's own name equals `name`, byte for byte; an empty text means that the column's name in the file is empty, so a client tests for `null` and never for an empty or falsy value. It is set for top-level columns only: no name inside a struct is on the wire except inside `arrow_type`. `name` stays the bound name and is the only name a request takes (§8's `skp/0.20` entry).
 
 `duckdb_version()` is deliberately **not** in `describe`: it runs a query and can fail on connection
 pressure (`ConnectionsExhausted`), which would make a command described as pure able to fail on
@@ -248,8 +250,8 @@ absent — a v0 that goes silent on an item is not a smaller spec, it is an unst
    unchanged** — still no ranges, min/max, capability set, or handshake. A `skp/0.1` client and a
    `skp/0.2` host fail on the first call. **`skp/0.3` and `skp/0.4` each bumped the compared
    literal again**, and `==` is unchanged. **`skp/0.5` and `skp/0.6` (§9) each bumped the literal
-   again in turn, `==` still unchanged**. `skp/0.7` to `skp/0.19` each bumped the literal again in turn
-   (§8), `==` unchanged, and the literal the host compares today is `skp/0.19`.
+   again in turn, `==` still unchanged**. `skp/0.7` to `skp/0.20` each bumped the literal again in turn
+   (§8), `==` unchanged, and the literal the host compares today is `skp/0.20`.
 4. **Capability discovery** — none. No `capabilities` command. The client hardcodes v0's eleven
    commands and cannot adapt to a future kernel.
 5. **Cancellation and progress** — cancellation: yes, for streams, for `open_dataset`, for `open_project` and for `recover_session` (§2, C3; §12.3; §14.3).
@@ -1245,6 +1247,16 @@ comparison retained; `deny_unknown_fields` kept both directions. `skp/1` stays R
 - **For a client.** As before, the row-position choice is offered beside `file:id` only, so it is not offered beside the new value.
 
 §1's `open_dataset` block is brought current in place.
+
+`protocol/data-plane/` has an empty diff.
+
+### skp/0.20 — a column's own name in the file (`name_in_file`)
+
+**The version's full field set: one new member on one reply. No command, no request member, no error code and no message.**
+
+- **`describe`'s `schema` rows gain `name_in_file: Option<String>`,** on every row, always present: `null` where the file's own name for the column equals `name` byte for byte, the file's own name where it does not, and an empty text for a column whose name in the file is empty. The engine pairs the file's footer with the resident schema by position at the open and never by name, so a shown name that the file holds for another column still says its own. Top-level columns only.
+- **`name` is unchanged.** It stays the bound name (§1's dated note of `skp/0.7`) and the only name a request takes: a projection, a filter and an identity declaration go by `name`.
+- **Mechanics.** The literal moves from `skp/0.19` to `skp/0.20` with its fixtures in one commit: the three conformance files and their README, the twelve request fixtures, `protocol/skp/tests/fixtures.rs`, the shell's TypeScript literal and four shell tests. The four `describe` reply fixtures gain the key on their rows; `v0-describe-response-renamed-columns.json` is new and holds what the host answers for a file with renamed columns. The version-refusal fixture that named `skp/0.20` as an unsupported future version is renumbered to name `skp/0.21`. Plain `==` retained; `deny_unknown_fields` kept both directions; `skp/1` stays RESERVED. An old reader is refused as `skp.version_unsupported`, as at every literal.
 
 `protocol/data-plane/` has an empty diff.
 

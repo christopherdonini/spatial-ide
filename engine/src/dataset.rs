@@ -167,6 +167,11 @@ pub struct Dataset {
     covering_unusable_reason: Option<String>,
     geo: GeoMeta,
     file_schema: SchemaRef,
+    /// For each top-level column of `file_schema`, at the same position, the name the file's own
+    /// footer gives it where that name is not the shown one, else `None` (`names_in_file`). Read once
+    /// at open, from the same footer read as the checks above; never a key, a value or a name a
+    /// request takes. Only [`Self::name_in_file`] reads it.
+    names_in_file: Vec<Option<String>>,
     /// This dataset's own bounded DuckDB connections.
     ///
     /// **Owned here and nowhere else.** A process-wide, path-keyed connection cache would outlive
@@ -483,6 +488,9 @@ impl Dataset {
         // below, never a replacement for a resident field.
         let file_names = read_file_names(conn, &path_str, cancel)?;
         check_names_align(&file_names, &file_schema)?;
+        // Which shown names are not the file's own, by position (`check_names_align` has matched
+        // the counts), before `record_declared_decimals` rebuilds the fields.
+        let names_in_file = names_in_file(&file_names, &file_schema);
         // A decimal the file declares above precision 38 is recorded by its declaration (the
         // wide-decimal form, §2.3), before any check or admission reads the resident type.
         let file_schema = record_declared_decimals(&file_schema, &file_names);
@@ -668,6 +676,7 @@ impl Dataset {
             covering_unusable_reason,
             geo,
             file_schema,
+            names_in_file,
             pool,
             pin: std::sync::Mutex::new(None),
             nan_facts: Arc::default(),
@@ -1121,6 +1130,16 @@ impl Dataset {
 
     pub fn file_schema(&self) -> &SchemaRef {
         &self.file_schema
+    }
+
+    /// The name the file's own footer gives top-level column `column` (its position in
+    /// [`Self::file_schema`]), where that is not the name the schema shows it under; `None` where
+    /// the two are the same byte for byte, or where `column` is out of range. `Some("")` is a column
+    /// whose name in the file is empty. Paired by position at the open, never by name, so a shown
+    /// name that the file holds for another column still says its own. Top-level columns only.
+    /// The one product caller is the kernel's `describe_dataset`.
+    pub fn name_in_file(&self, column: usize) -> Option<&str> {
+        self.names_in_file.get(column).and_then(|n| n.as_deref())
     }
 }
 
@@ -1638,6 +1657,18 @@ fn read_file_names(conn: &Connection, path: &str, cancel: &CancelToken) -> Resul
     } else {
         Err(not_a_tree())
     }
+}
+
+/// For each top-level column, by position, the file's own name where it differs byte for byte
+/// from the name the resident schema shows it under, else `None`; an empty name is `Some("")`.
+/// Run after [`check_names_align`], which has matched the counts, so every column is paired.
+/// Never a lookup by name: a shown name may be another column's name in the file.
+fn names_in_file(file: &NameNode, schema: &SchemaRef) -> Vec<Option<String>> {
+    file.children
+        .iter()
+        .zip(schema.fields().iter())
+        .map(|(own, shown)| (own.name != *shown.name()).then(|| own.name.clone()))
+        .collect()
 }
 
 /// The file's n columns are the n resident fields, no more and no fewer. The engine reads only a

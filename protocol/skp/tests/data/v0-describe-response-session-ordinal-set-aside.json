@@ -33,9 +33,9 @@
     "set_aside_column": "id"
   },
   "schema": [
-    { "name": "id", "arrow_type": "Utf8", "nullable": false, "projectable": false },
-    { "name": "parcel_key", "arrow_type": "UInt64", "nullable": false, "projectable": true },
-    { "name": "geometry", "arrow_type": "Binary", "nullable": false, "projectable": false }
+    { "name": "id", "arrow_type": "Utf8", "nullable": false, "projectable": false, "name_in_file": null },
+    { "name": "parcel_key", "arrow_type": "UInt64", "nullable": false, "projectable": true, "name_in_file": null },
+    { "name": "geometry", "arrow_type": "Binary", "nullable": false, "projectable": false, "name_in_file": null }
   ],
   "covering_bbox": true,
   "row_count": { "basis": "not-established", "value": null },
