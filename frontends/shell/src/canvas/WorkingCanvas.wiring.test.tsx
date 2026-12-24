@@ -1328,8 +1328,8 @@ describe("several features under the pointer: the hover and the list", () => {
     expect(theDeck().setPropsCalls.some((c) => (c.layers as Array<{ id: string }> | undefined)?.some((l) => l.id === SMALL)), "and no small layer").toBe(false);
   });
 
-  // RECORDED MUTATION for "SF35: the installed library has layerManager, updateLayers and needsUpdate": give the check a class without `updateLayers` (`class { needsUpdate() {} }`); applied apart: a class without `needsUpdate`; applied apart: a text that sets no `layerManager`.
-  // OBSERVED AT a484029dbf00d54b7d7d52f82f40ec031638aec3: FAILED -- class without updateLayers and class without needsUpdate: "deck 9.3.9: the names the look reads: expected false to be true"; a text with no layerManager set (every occurrence renamed): the same message. Reverted after observing (each applied apart, on the uncommitted tree).
+  // RECORDED MUTATION for "SF35: the installed library has layerManager, updateLayers and needsUpdate, on the real LayerManager class and on the text of deck.js, since a Deck needs a graphics context": give the check a class without `updateLayers` (`class { needsUpdate() {} }`); applied apart: a class without `needsUpdate`; applied apart: a text that sets no `layerManager`.
+  // OBSERVED AT a484029dbf00d54b7d7d52f82f40ec031638aec3: FAILED -- class without updateLayers and class without needsUpdate: the assertion labelled "deck 9.3.9: the names the look reads" expected true and got false; a text with no layerManager set (every occurrence renamed): the same assertion with the same label, expected true and got false. Reverted after observing (each applied apart, on the uncommitted tree).
   it("SF35: the installed library has layerManager, updateLayers and needsUpdate, on the real LayerManager class and on the text of deck.js, since a Deck needs a graphics context", async () => {
     const { LayerManager } = await import("@deck.gl/core");
     const text = fs.readFileSync(path.resolve(__dirname, "../../node_modules/@deck.gl/core/dist/lib/deck.js"), "utf8");
