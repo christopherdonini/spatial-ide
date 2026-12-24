@@ -1488,3 +1488,70 @@ lines-cost-100k.parquet / all in view / pile of 1: a+b p95 236.000 vs 16.7 ms: m
 lines-cost-100k.parquet / all in view / pile of 2: a+b p95 232.700 vs 16.7 ms: missed; c p95 1583.900 vs 100 ms: missed; resident 95920 vs 100000: NOT every row
 lines-cost-100k.parquet / all in view / pile of 5: a+b p95 236.000 vs 16.7 ms: missed; c p95 1594.400 vs 100 ms: missed; resident 95920 vs 100000: NOT every row
 ```
+
+## The cost of the hover and the click at seven dense places, beside main - 2026-12-24
+
+What this is. One more timed run, in the form's Amendment 4 section B (`governance/forms/frontends/SEVERAL-FEATURES-UNDER-THE-POINTER-PREREGISTRATION.md`), made on one laptop on 2026-12-24, main first and then the piece. The piece is at commit 2231d8dde768297f77443ad89b384360f99d2cbb (branch cut/several-features-under-the-pointer); main is the detached tree at b5c0c7c9dab386e415b81835494516b2bfee50f4, the commit the piece was last merged with and of the second cost run, with this one e2e file and the three files below copied in and no product file changed. Both are **development builds** (`tauri dev`, unoptimised): they are no figure of the installed app.
+
+Why it was made, in the form's words (Amendment 4, section B item 1): the architect predicts, by reading, that three kinds of place cost more than any place measured: a file whose rows lie in no order of place, a file of long lines, and dense points where many boxes meet; the three cost files are the best case, since their rows lie in the order of their place. No figure was predicted, only that they cost more. The limits of part C of Amendment 3 are printed here as marks and not as stops (section B item 5).
+
+Method (the harness's own head and Amendment 3 part F item 5): each figure is the longest gap between two frames of the page, taken by a `requestAnimationFrame` recorder that the e2e file installs. At each place: the answer with the filter and with every layer drawn (compared while at most 255 batches are held); a path of 200 moves of one pixel; 10 to warm up and 100 rests (from the pointer's arrival to the end of its look; on main, to the readout's arrival, or a fixed 600 ms where nothing is to be said); 10 to warm up and 100 clicks (from the end of the look the click's release arms, which the development hook shows, to the end of a fixed window after it; on main, from the release). The whole file is in view, window 1280 x 801. Series: --warmup 10 --trials 100 (the declared series). Command on each tree: `node e2e/several-features.mjs --cost --dense --warmup 10 --trials 100`, with `--main` added on main. One warm-up launch of each app (2 warm-up, 3 trials) came first; no figure of it is used.
+
+Shape: one hold, with nothing queued behind it when it began (the machine's status just before read one hold of this project, no queued hold, no booking, and average CPU 31.7 percent with 41 samples above 25 percent, not quiet). Main's run 2026-12-24T02:22:12Z to 02:53:19Z, the piece's run 02:53:22Z to 03:24:02Z, both inside that hold. The comparison with main is therefore made within one hold. The machine's status just after the hold read another hold of this project and one queued: the figures include whatever else ran.
+
+Files (byte for byte the same in both trees; the generators are the ignored ones of `kernel/tests/manual_walkthrough_fixtures.rs`):
+- target/fixtures/manual-walkthrough/lines-cost-shuffled-100k.parquet, 9651902 bytes, sha256 29507e463a2d4d9d2641fa9b57caf230705444e55b7f413745556a9e1cae5524
+- target/fixtures/manual-walkthrough/points-cost-shuffled-1m.parquet, 16824639 bytes, sha256 b9dfd5307bbd067e0e93cf1e210e3900632b75e326d5e09c27df087d5a481a0d
+- target/fixtures/manual-walkthrough/lines-long-20k.parquet, 17285842 bytes, sha256 5c643c4a391663b10da0d0aacbe1819320bda242c46b98459d0771448f4cbf67
+- frontends/shell/e2e/several-features.mjs, sha256 5b10a431fcaebc5a3ecd10edb28b3fca1a995dd461c52894d69d851be3ec02c1
+
+Tables and limit lines below are printed by a script from the two runs' own logs (not typed). Times are ms. Where main has no count for a column the cell says "not reported". The columns on passes and layers are those of the look at rest. The limits: moving pointer p50 at most half a refresh (8.33) and p95 at most one refresh (16.67) above main's at the same place; look at rest answered by its first look 50 ms at p95; one that needs a second look 100 ms; click 100 ms at p95. The 60 idle frames at each of the three files: p95 gap 16.80 ms on both main and the piece (limit two refreshes, 33.33). Rows held: all of the file at every row on both. Answer with every layer drawn: compared at all seven places (180, 191 and 103 batches held, at most 255): equal at 7, not made at 0, differ at 0.
+
+Main's answers are recorded and not checked; the piece's answers are those declared in section B item 3 (the two places recorded and not declared were recorded: lines-cost-shuffled centre of the grid click too-many, lines-long-20k hover several and click a list with "There are more features here than this list shows."). Main's hover at the places where the piece says several is the refusal "below pick resolution"; that difference of answer is recorded, not judged here.
+
+#### Main at b5c0c7c9dab3 (rest = to the readout; figures p50 / p95 / max)
+
+| File | Camera | Place | Answer | Moving p50/p95/max ms | Rest p50/p95/max ms | Click p50/p95/max ms | Passes | Layers drawn of asked, per look | Batches held | Rows held | Every layer drawn |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| lines-cost-shuffled-100k.parquet | whole file | pile of 25 | hover refusal, click below-resolution | 83.2 / 83.4 / 117.1 | 99.8 / 100.1 / 116.7 | 83.4 / 100.6 / 116.7 | not reported | not reported | not reported | 100000 of 100000 | not reported |
+| lines-cost-shuffled-100k.parquet | whole file | empty place | hover nothing, click nothing | 66.7 / 83.4 / 266.5 | 100.0 / 100.2 / 233.4 | 83.4 / 100.1 / 249.9 | not reported | not reported | not reported | 100000 of 100000 | not reported |
+| lines-cost-shuffled-100k.parquet | whole file | centre of the grid | hover refusal, click below-resolution | 66.7 / 99.9 / 283.3 | 84.1 / 100.1 / 266.6 | 83.3 / 100.2 / 283.3 | not reported | not reported | not reported | 100000 of 100000 | not reported |
+| points-cost-shuffled-1m.parquet | whole file | pile of 25 | hover refusal, click below-resolution | 33.4 / 50.1 / 50.7 | 33.3 / 33.5 / 50.0 | 33.2 / 33.5 / 150.0 | not reported | not reported | not reported | 1000000 of 1000000 | not reported |
+| points-cost-shuffled-1m.parquet | whole file | empty place | hover nothing, click nothing | 50.0 / 66.7 / 100.0 | 33.3 / 33.5 / 50.1 | 33.3 / 33.4 / 33.5 | not reported | not reported | not reported | 1000000 of 1000000 | not reported |
+| points-cost-shuffled-1m.parquet | whole file | centre of the grid | hover refusal, click below-resolution | 50.0 / 50.1 / 51.4 | 33.3 / 33.5 / 66.8 | 33.2 / 33.4 / 50.3 | not reported | not reported | not reported | 1000000 of 1000000 | not reported |
+| lines-long-20k.parquet | whole file | centre of the extent | hover id (id 17015), click id | 66.7 / 83.4 / 249.9 | 83.4 / 100.1 / 100.2 | 83.3 / 100.1 / 116.6 | not reported | not reported | not reported | 20000 of 20000 | not reported |
+
+#### The piece at 2231d8dde768 (figures p50 / p95 / max)
+
+| File | Camera | Place | Answer | Moving p50/p95/max ms | Rest p50/p95/max ms | Click p50/p95/max ms | Passes | Layers drawn of asked, per look | Batches held | Rows held | Every layer drawn |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| lines-cost-shuffled-100k.parquet | whole file | pile of 25 | hover several, click too-many | 16.7 / 16.8 / 16.9 | 16.8 / 16.9 / 18.1 | 200.1 / 233.3 / 266.5 | {"2":100} | 6/360 | 180 | 100000 of 100000 | equal |
+| lines-cost-shuffled-100k.parquet | whole file | empty place | hover nothing, click nothing | 16.7 / 16.8 / 16.9 | 16.8 / 16.9 / 19.1 | 16.8 / 17.3 / 18.5 | {"1":100} | 2/180 | 180 | 100000 of 100000 | equal |
+| lines-cost-shuffled-100k.parquet | whole file | centre of the grid | hover several, click too-many | 16.7 / 16.8 / 18.0 | 16.8 / 16.9 / 33.3 | 316.6 / 350.0 / 483.3 | {"2":100} | 20/360 | 180 | 100000 of 100000 | equal |
+| points-cost-shuffled-1m.parquet | whole file | pile of 25 | hover several, click too-many | 16.7 / 16.8 / 17.0 | 16.8 / 17.2 / 50.0 | 33.3 / 50.1 / 166.7 | {"2":100} | 4/382 | 191 | 1000000 of 1000000 | equal |
+| points-cost-shuffled-1m.parquet | whole file | empty place | hover nothing, click nothing | 16.7 / 16.8 / 17.7 | 16.8 / 17.3 / 18.2 | 16.9 / 17.7 / 18.8 | {"1":100} | 1/191 | 191 | 1000000 of 1000000 | equal |
+| points-cost-shuffled-1m.parquet | whole file | centre of the grid | hover several, click too-many | 16.7 / 16.8 / 16.9 | 16.8 / 17.5 / 18.4 | 83.3 / 100.0 / 183.6 | {"2":100} | 16/382 | 191 | 1000000 of 1000000 | equal |
+| lines-long-20k.parquet | whole file | centre of the extent | hover several, click list 20 more ("There are more features here than this list shows.") | 33.3 / 50.1 / 50.2 | 83.3 / 100.1 / 266.7 | 700.0 / 899.9 / 999.9 | {"2":100} | 32/206 | 103 | 20000 of 20000 | equal |
+
+#### Limit marks (piece)
+
+- lines-cost-shuffled-100k.parquet / pile of 25: click p95 233.3 ms vs 100: over; click p95 vs 200: over; look at rest, first look p95 16.9 ms vs 50: met; second look vs 100: not compared, no look needed a second look (none); moving pointer vs main: met (piece p50 16.7 vs main 83.2 + 8.33; p95 16.8 vs main 83.4 + 16.67)
+- lines-cost-shuffled-100k.parquet / empty place: click p95 17.3 ms vs 100: met; click p95 vs 200: met; look at rest, first look p95 16.9 ms vs 50: met; second look vs 100: not compared, no look needed a second look (none); moving pointer vs main: met (piece p50 16.7 vs main 66.7 + 8.33; p95 16.8 vs main 83.4 + 16.67)
+- lines-cost-shuffled-100k.parquet / centre of the grid: click p95 350 ms vs 100: over; click p95 vs 200: over; look at rest, first look p95 16.9 ms vs 50: met; second look vs 100: not compared, no look needed a second look (none); moving pointer vs main: met (piece p50 16.7 vs main 66.7 + 8.33; p95 16.8 vs main 99.9 + 16.67)
+- points-cost-shuffled-1m.parquet / pile of 25: click p95 50.1 ms vs 100: met; click p95 vs 200: met; look at rest, first look p95 17.2 ms vs 50: met; second look vs 100: not compared, no look needed a second look (none); moving pointer vs main: met (piece p50 16.7 vs main 33.4 + 8.33; p95 16.8 vs main 50.1 + 16.67)
+- points-cost-shuffled-1m.parquet / empty place: click p95 17.7 ms vs 100: met; click p95 vs 200: met; look at rest, first look p95 17.3 ms vs 50: met; second look vs 100: not compared, no look needed a second look (none); moving pointer vs main: met (piece p50 16.7 vs main 50 + 8.33; p95 16.8 vs main 66.7 + 16.67)
+- points-cost-shuffled-1m.parquet / centre of the grid: click p95 100 ms vs 100: met; click p95 vs 200: met; look at rest, first look p95 17.5 ms vs 50: met; second look vs 100: not compared, no look needed a second look (none); moving pointer vs main: met (piece p50 16.7 vs main 50 + 8.33; p95 16.8 vs main 50.1 + 16.67)
+- lines-long-20k.parquet / centre of the extent: click p95 899.9 ms vs 100: over; click p95 vs 200: over; look at rest, first look p95 100.1 ms vs 50: over; second look vs 100: not compared, no look needed a second look (none); moving pointer vs main: met (piece p50 33.3 vs main 66.7 + 8.33; p95 50.1 vs main 83.4 + 16.67)
+
+- Test 6a, a click over 200 ms at p95: lines-cost-shuffled-100k.parquet / pile of 25; lines-cost-shuffled-100k.parquet / centre of the grid; lines-long-20k.parquet / centre of the extent
+- Test 6b, a look at rest over its limit: lines-long-20k.parquet / centre of the extent
+- Test 6c, a moving pointer over its limit against main: at none
+- Click over its limit of 100 ms at p95: lines-cost-shuffled-100k.parquet / pile of 25; lines-cost-shuffled-100k.parquet / centre of the grid; lines-long-20k.parquet / centre of the extent (3 of 7)
+- Rows measured: piece 7 of 7, main 7 of 7; not measured: none
+- Answers with every layer drawn: {"equal":7,"not made":0,"differ":0}
+
+Rows measured: piece 7 of 7, main 7 of 7; not measured: none. Rows not measured and reasons: none.
+
+The result, in the order of the form's section B item 6. On the piece a click's p95 is above 200 ms at three of the seven places (lines-cost-shuffled-100k.parquet at the pile of 25, 233.3 ms, and at the centre of the grid, 350.0 ms; lines-long-20k.parquet at the centre of the extent, 899.9 ms). A look at rest is over its limit at one place (lines-long-20k.parquet, first look p95 100.1 ms against 50). The moving pointer is over its limit against main at none. The click is over its 100 ms limit at the same three places; at points-cost-shuffled-1m.parquet at the centre of the grid it is at 100.0 ms, which the comparison reads as met. These are marks, not stops, and nothing was tuned or run again. What follows from the form's item 6 is the advisor's.
+
+What it does not show: docs/08's target scales (1,000,000 points, 100,000 lines and 20,000 long lines of 50 vertices, not the target scale); another machine, another GPU or another refresh rate than this laptop's 60 Hz; the installed app; a user's own files; a machine that was quiet (the status before the hold read not quiet, and another hold of this project ran beside the end); macOS and Linux. Main's rest and click figures are not compared with the piece's: main's rest ends at the readout and its click is read from the release.
