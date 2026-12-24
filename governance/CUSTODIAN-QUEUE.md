@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b3076c29832369b831d3cb186d3f83bfb39fa27d6821bd72ebe49baa696a14b6`) at `2026-12-24T16:54:06.177Z`.
+Generated from `PLAN.yaml` (sha256 `cb2c1447823de24c37fae43f5d68a13fa4fb642553f1e24a284580c54646baaa`) at `2026-12-24T17:19:36.374Z`.
 
 ## 1. Next
 
@@ -239,6 +239,7 @@ Generated from `PLAN.yaml` (sha256 `b3076c29832369b831d3cb186d3f83bfb39fa27d6821
 - **a-row-lost-with-its-owner-comes-back-by-itself-without-a-pan** — A row lost with its owner comes back by itself, without a pan or a zoom: choice 5 of the form for leads B and C (ADV-2026-12-22-11 item 7) (phase `prototype`) — never queued until placed
 - **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
 - **pan-or-zoom-to-retry-is-said-where-the-same-row-stops-the-request-every-time** — The app says to pan or zoom to retry, or to reopen the file, where the same row stops the same request every time (phase `prototype`) — never queued until placed
+- **the-row-number-of-a-null-geometry-is-not-the-row-of-the-file** — The engine names a null geometry by a row number that is not the row of the file (phase `prototype`) — never queued until placed
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed

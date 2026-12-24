@@ -999,3 +999,10 @@ the counted terminal, the session's `hasUsableCovering` and the tile manager's `
 **Read again and unchanged:** F6 and H2 of §0; §2.4; the five rest points and the readers of §2.5; the order of §2.6; S7, S10, S13 and S17; E3; the gaps on the render budget; Q1, Q2 and Q4.
 
 **Size, against §7's ceilings.** Product: about 30 lines more and one file, `tileViewportStreamManager.ts`: about 487 of 520 lines, 12 files. Tests: 225 to 290 lines more and one existing file, `tileViewportStreamManager.test.ts`: 2,210 to 2,275 by §7's table, to which Amendment 1's third generator and the longer S6 come. So the ceiling of 2,200 will be passed; that is class 8, as §7 says, and §7 is not edited. Files: 45 of 46, with `protocol/skp/SKP-V0.md`.
+
+### Amendment 3, 2026-12-24 (before any code of the session; one test that stands in this piece or in another)
+
+By ADV-2026-12-24-53 item 4 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-53-a-failed-load-says-its-cause-the-one-ruling-after-both-form-gates.md`). The piece of the form `governance/forms/frontends/A-FAILED-LOAD-SAYS-ITS-CAUSE-FULL-PREREGISTRATION.md`, a failed load says its cause, gives the session a callback `onLoadFailed` for a failed first look and a failed tile. The failure of this piece's own statement is neither and makes no call of it.
+
+- **Test LB7,** in `candidateArmSession.loadFailed.test.ts`: a statement that starts and fails makes no call of `onLoadFailed`. Mutation: put the call in the statement's sink. It is written by whichever of the two pieces lands second, so it is this piece's only if that one has merged first.
+- **Whether the statement's own failure is told with its cause** is not settled here. When both pieces stand, the build gates of the later one say what the screen shows for that failure, and the advisor rules then. This piece's node keeps the point.
