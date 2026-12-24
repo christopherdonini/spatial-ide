@@ -331,3 +331,8 @@ The title stays true: the status bar still does not say why. The item needs a ne
 ## 13. Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-24 (before any code; it names the base, as this form's head orders)
+
+1. **The base** is main at `b847a1832b437dbdf5ae276483052c6df84df8ce`, the merge of repair A, pull request 485 (`state/consults/merge-checks/PR-485-5bbe124e3e96.md`). The branch is cut at the commit of main that holds this amendment; between the two stand records alone.
+2. **The ground is as this form read it.** From `35a09b3110089b863a1b62aa9050584bac3eec9f`, where it was read, to the base three files change under the shell's source, its suites and its package file: `src/residency/candidateArmSession.ts` in three lines of comment, `src/residency/residencyStatus.test.ts` in the indent of four lines of comment, and `src/notices/duckdbAmalgamation.test.ts`, which this piece does not touch (pull request 486). No line of product code differs. The words of item 113, of the walkthrough's Part AN and of ADR-028's note on repair A came in with the same merge.
