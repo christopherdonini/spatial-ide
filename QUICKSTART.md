@@ -89,7 +89,7 @@ no "colour by attribute" in the shell yet — that is a named limit (ADR-023;
 edit re-renders what is already resident; nothing round-trips through the kernel. Part M styled the
 packaged build this way (M6), and the bundle it then published rendered in the browser with the same
 fill, opacity and outline (M11). The style is held in memory only — it is not written to any project
-file, and reopening the dataset starts from the default.
+file. Opening a file, the same one or another, keeps the style and clears the applied filter.
 
 ## 6. Publish
 
@@ -105,11 +105,10 @@ whole dataset; each is one plain line, of this shape (M9, as the operator's own 
 `2026-09-13 12:24 — publish to C:/Users/Public/spatial-ide-fixtures/100k-happy-path — APPROVED via
 shell dialog and SUCCEEDED (84 rows, 1 partition)`.
 
-With a row filter applied, publishing is refused by name instead: *"refused: this query carries a row
-predicate (`query.filter`), and a `bundle_version` 1 manifest cannot record one…"* — the bundle
-format has no way to say "these rows", so the app declines rather than write a manifest that would
-claim more than the bundle holds (ADR-017; Part M M8). Clear the filter and publish the whole file,
-or publish the viewport bbox instead.
+A filter is never part of what is published. The bundle format cannot record a row filter, so the
+app does not send one: with a filter applied, publishing still writes the current view or the whole
+file, unfiltered, and the rows your filter hides are in the bundle when they fall in the chosen scope
+(`KNOWN-LIMITATIONS.md`, entry 8).
 
 If the app predicts the bundle would exceed the bundled viewer's declared ceilings, it refuses
 **before** hashing or writing anything, and names the alternative (`KNOWN-LIMITATIONS.md`,
