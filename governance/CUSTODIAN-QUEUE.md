@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `54b2312191e737bd96c67ee87dfd45c1a3958f3afe1a2f5c726ffcb8bd6c3d00`) at `2026-12-24T08:39:22.835Z`.
+Generated from `PLAN.yaml` (sha256 `bfd48773617b5a74568ba29c1201a4f815f9f5b81cf7da3bad35e1c8d0117c00`) at `2026-12-24T09:05:23.703Z`.
 
 ## 1. Next
 
@@ -242,7 +242,7 @@ Generated from `PLAN.yaml` (sha256 `54b2312191e737bd96c67ee87dfd45c1a3958f3afe1a
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **dates-times-and-timestamps-are-neither-shown-nor-filtered** — Dates, times of day and timestamps: a column the app neither shows nor filters, by the reading of an architect (ADV-2026-12-24-11 item 6); above the unit of a duration column (phase `prototype`) — never queued until placed
-- **type-names-and-units-shown-otherwise-than-written** — Lead, S3: a duration column shown as integers with no unit, and type names shown otherwise than written: a half-precision float, an all-null column, a timestamp's unit and zone, a fixed-size binary; the values are exact (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
+- **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **known-limitations-a-duration-without-its-unit-and-dates-not-shown** — KNOWN-LIMITATIONS.md on main gains two items: a column of durations shown without its unit, and dates, times of day and timestamps not shown (phase `prototype`) — never queued until placed
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
