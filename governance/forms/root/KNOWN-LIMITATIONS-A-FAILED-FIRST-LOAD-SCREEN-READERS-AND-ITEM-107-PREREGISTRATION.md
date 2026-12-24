@@ -13,3 +13,10 @@ Change: a script takes every text out of the ruling's file at its size and hash;
 Tests+mutation: no test reads the items, and none is added; no mutation is named. The script prints each of its comparisons, the change undone among them. The gate is the reviewer's alone, narrow, at the head: the texts equal the fences and every other line of the file is main's; each clause of the three comments of the ruling's item 8 is signed or named as one that cannot be; the numbers and every cross-reference; whether pull request 466 makes a clause of item 113 untrue; the three posture sentences. It is the later verdict on the finding F1 of the reviewer's read of item 107's draft. A clause found untrue goes to the advisor before the merge request.
 
 Out-of-scope: every other item, item 31 and its wording among them; `release/v0.2`; the repair of the three untrue sentences after a failed first load, which replaces three points of item 113 and one sentence of item 107 in its own pull request (ADV-2026-12-24-32 item 2, ADV-2026-12-24-33 item 12). No code, ADR, CRS, persistence, wire or seam; no security surface (docs/09, ADR-019 and ADR-020, the page's calls and `capabilities/`, all unchanged); no figure of docs/08 is claimed.
+
+## Amendment 1, 2026-12-24 (the closing amendment, references only)
+
+1. Pull request 483 was merged at `83bf0bba037a2d13e83f45d71a6acd380819b2a7`, head `a6e0e9ef8876408e1c92ebe01872020f69e29f95`; the merge check is `state/consults/merge-checks/PR-483-a6e0e9ef8876.md`.
+2. The Scope line holds: one file, 19 lines added and 5 removed against main at the merge base.
+3. The reviewer's gate, PASS WITH NOTES at 800654a0d, gave five corrections, all in item 113 and its comment. ADV-2026-12-24-43 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-43-the-three-limitation-texts-the-five-corrections-of-item-113.md`) rules them, six pairs in item 113 alone, and commit a6e0e9ef8 holds them. Items 107 and 114 stand as ADV-2026-12-24-33 fences them.
+4. The numbers 113 and 114 were free at the merge. No other promise of this form is open.
