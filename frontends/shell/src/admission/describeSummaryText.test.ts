@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import type { CrsInfo, IdentityInfo, SourceChecks, SourceCoverage } from "../skp/types";
+import type { CrsInfo, IdentityInfo, SourceChecks, SourceCoverage, SourceInfo } from "../skp/types";
 import {
   checksOnlyStatusLine,
   crsProvenanceLine,
@@ -11,6 +11,7 @@ import {
   degradedChecksLine,
   displayConventionLine,
   identitySummaryLine,
+  otherGeoKeysText,
   SET_ASIDE_CHOICE_LINE,
   sessionStatementLine,
   setAsideChoiceLine,
@@ -230,5 +231,46 @@ describe("setAsideChoiceLine (text-id-opens-for-the-session-by-row-position, S-3
       set_aside_column: null,
     };
     expect(setAsideChoiceLine(native)).toBeNull();
+  });
+});
+
+
+// S-6 and S-7, put here by a script from the advisor's fences (ADV-2026-12-23-11 item 4, ADV-2026-12-23-08 item 4); independent of the module's own copy.
+const S6_LABEL = "geo keys in the file";
+const S6_L2 = (n: number): string => String(n) + "; the app uses the first one.";
+const S6_L3 = (names: string): string => "What differs from it in at least one other key: " + names + ".";
+const S6_L4 = "The keys do not all name the same geometry column, so a difference listed after it can be one between two columns.";
+const S6_L5 = "At least one other key cannot be used by the app.";
+const S6_L6 = "The first key gives no CRS the app can use; another may give one.";
+const S7: Record<string, string> = {
+  version: "format version",
+  primary_column: "geometry column",
+  encoding: "geometry encoding",
+  geometry_types: "geometry types",
+  crs: "CRS",
+  covering: "columns that hold each row's box",
+  bbox: "box around the whole file",
+};
+
+const sourceWith = (other_geo_keys: SourceInfo["other_geo_keys"]): SourceInfo => ({ path_display: "C:/d.parquet", geoparquet_version: "1.1.0", other_geo_keys });
+
+describe("otherGeoKeysText (S-T3, skp/0.21)", () => {
+  it("is null for a null member, an absent member and a record that tells nothing", () => {
+    expect(otherGeoKeysText(sourceWith(null), fileCrs())).toBeNull();
+    expect(otherGeoKeysText({ path_display: "p", geoparquet_version: "1.1.0" }, fileCrs())).toBeNull();
+    expect(otherGeoKeysText(sourceWith({ keys: 2, differs_in: [], some_unusable: false }), fileCrs())).toBeNull();
+  });
+
+  it("gives each shown name of the seven, in the order of the record, parted by a comma and a space", () => {
+    const names = ["version", "primary_column", "encoding", "geometry_types", "crs", "covering", "bbox"] as const;
+    for (const name of names) {
+      expect(otherGeoKeysText(sourceWith({ keys: 2, differs_in: [name], some_unusable: false }), fileCrs())).toBe(`${S6_L2(2)} ${S6_L3(S7[name])}`);
+    }
+    const all = otherGeoKeysText(sourceWith({ keys: 4, differs_in: [...names], some_unusable: true }), fileCrs({ source: "format-rule" }));
+    expect(all).toBe(`${S6_L2(4)} ${S6_L3(names.map((n) => S7[n]).join(", "))} ${S6_L4} ${S6_L5} ${S6_L6}`);
+  });
+
+  it("carries the label of the row and nothing of a file", () => {
+    expect(S6_LABEL).toBe("geo keys in the file");
   });
 });

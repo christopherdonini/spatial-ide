@@ -149,3 +149,76 @@ describe("DescribeSummary: the Schema row names the columns that are read under 
     expect(schemaDd(absent as DescribeResponse), "with the member absent").toBe("2 columns");
   });
 });
+
+
+// S-6 and S-7, put here by a script from the advisor's fences (ADV-2026-12-23-11 item 4, ADV-2026-12-23-08 item 4); independent of the module's own copy.
+const S6_LABEL = "geo keys in the file";
+const S6_L2 = (n: number): string => String(n) + "; the app uses the first one.";
+const S6_L3 = (names: string): string => "What differs from it in at least one other key: " + names + ".";
+const S6_L4 = "The keys do not all name the same geometry column, so a difference listed after it can be one between two columns.";
+const S6_L5 = "At least one other key cannot be used by the app.";
+const S6_L6 = "The first key gives no CRS the app can use; another may give one.";
+const S7: Record<string, string> = {
+  version: "format version",
+  primary_column: "geometry column",
+  encoding: "geometry encoding",
+  geometry_types: "geometry types",
+  crs: "CRS",
+  covering: "columns that hold each row's box",
+  bbox: "box around the whole file",
+};
+
+const GEO_FIXTURE = path.resolve(__dirname, "../../../../protocol/skp/tests/data/v0-describe-response-geo-keys-differ.json");
+const ALL_SEVEN = ["version", "primary_column", "encoding", "geometry_types", "crs", "covering", "bbox"] as const;
+
+/** The fixture of the host's own member, with `record` in its place and the CRS source as given. */
+function geoDescribe(record: DescribeResponse["source"]["other_geo_keys"], crsSource = "file"): DescribeResponse {
+  const base = JSON.parse(fs.readFileSync(GEO_FIXTURE, "utf-8")) as DescribeResponse;
+  return { ...base, source: { ...base.source, other_geo_keys: record }, crs: { ...base.crs, source: crsSource } };
+}
+const rec = (differs: string[], some_unusable = false, keys = 2) => ({ keys, differs_in: differs as never, some_unusable });
+const shownNames = (names: string[]): string => names.map((n) => S7[n]).join(", ");
+
+/** The row's text as a reader sees it: the markup writes an apostrophe as an entity. */
+const geoRow = (d: DescribeResponse): string | undefined => rows(d).get(S6_LABEL)?.replaceAll("&#x27;", "'");
+
+describe("DescribeSummary: the row of the other geo keys (S-T3, skp/0.21)", () => {
+  it("the row stands with the new fixture, its label and its sentences, in the order of the form", () => {
+    const fixtureRecord = (JSON.parse(fs.readFileSync(GEO_FIXTURE, "utf-8")) as DescribeResponse).source.other_geo_keys;
+    expect(fixtureRecord).toEqual(rec([...ALL_SEVEN]));
+    expect(geoRow(geoDescribe(fixtureRecord))).toBe(`${S6_L2(2)} ${S6_L3(shownNames([...ALL_SEVEN]))} ${S6_L4}`);
+  });
+
+  it("no row where the member is null or absent, and the row stands after the geometry rows", () => {
+    expect(rows(geoDescribe(null)).has(S6_LABEL)).toBe(false);
+    const absent = geoDescribe(null);
+    delete (absent.source as { other_geo_keys?: unknown }).other_geo_keys;
+    expect(rows(absent).has(S6_LABEL)).toBe(false);
+    const html = renderToStaticMarkup(<DescribeSummary describe={geoDescribe(rec(["version"]))} />);
+    expect(html.indexOf(DECLARED_LABEL)).toBeGreaterThan(-1);
+    expect(html.indexOf(S6_LABEL)).toBeGreaterThan(html.indexOf(DECLARED_LABEL));
+    expect(html.indexOf(S6_LABEL)).toBeLessThan(html.indexOf("<dt>Identity</dt>"));
+  });
+
+  it("the words: names alone, an unusable key alone, both, and line 4 only where a name follows the geometry column", () => {
+    const text = (record: ReturnType<typeof rec>, source = "file") => geoRow(geoDescribe(record, source));
+    expect(text(rec(["version"]))).toBe(`${S6_L2(2)} ${S6_L3(S7.version)}`);
+    expect(text(rec([], true))).toBe(`${S6_L2(2)} ${S6_L5}`);
+    expect(text(rec(["bbox"], true, 3))).toBe(`${S6_L2(3)} ${S6_L3(S7.bbox)} ${S6_L5}`);
+    expect(text(rec(["primary_column", "bbox"]))).toBe(`${S6_L2(2)} ${S6_L3(shownNames(["primary_column", "bbox"]))} ${S6_L4}`);
+    expect(text(rec(["primary_column"]))).toBe(`${S6_L2(2)} ${S6_L3(S7.primary_column)}`);
+    expect(text(rec(["version", "primary_column"]))).toBe(`${S6_L2(2)} ${S6_L3(shownNames(["version", "primary_column"]))}`);
+  });
+
+  it("line 6 stands for each of the two sources that are not the file, and not where the file gives the CRS or crs is not listed", () => {
+    const text = (record: ReturnType<typeof rec>, source: string) => geoRow(geoDescribe(record, source));
+    for (const source of ["caller_asserted", "format-rule"]) {
+      expect(text(rec(["crs"]), source)).toBe(`${S6_L2(2)} ${S6_L3(S7.crs)} ${S6_L6}`);
+    }
+    expect(text(rec(["crs"]), "file")).toBe(`${S6_L2(2)} ${S6_L3(S7.crs)}`);
+    expect(text(rec(["version"]), "caller_asserted")).toBe(`${S6_L2(2)} ${S6_L3(S7.version)}`);
+    expect(text(rec([...ALL_SEVEN], true), "caller_asserted")).toBe(
+      `${S6_L2(2)} ${S6_L3(shownNames([...ALL_SEVEN]))} ${S6_L4} ${S6_L5} ${S6_L6}`,
+    );
+  });
+});
