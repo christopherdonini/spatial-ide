@@ -413,6 +413,8 @@ describe("StudioLayout: the click's answer in the status bar", () => {
     return Array.from({ length: style.length }, (_, i) => style.item(i)).filter((name) => name.startsWith("--")).map((name) => `${name}=${style.getPropertyValue(name)}`);
   };
 
+  // RECORDED MUTATION M2: in StudioLayout.tsx `featureShown` drops its first term (`state.inspector.tab === "feature"` alone). OBSERVED AT 8f9ab892f: FAILED -- "CA2": AssertionError: closed with Feature selected: the answer: expected '' to be 'Last click: id 7.'. Reverted after observing.
+  // RECORDED MUTATION M13: `featureShown` is the constant `false`. OBSERVED AT 8f9ab892f: FAILED -- "CA2": AssertionError: open on Feature: the answer: expected 'Last click: id 7.' to be ''. Reverted after observing.
   it("CA2: the status bar shows the click's answer while the Feature tab is out of sight, and neither answer nor button while it shows", () => {
     mount(ANSWER);
     const states: Array<[string, () => void, boolean]> = [
@@ -434,6 +436,8 @@ describe("StudioLayout: the click's answer in the status bar", () => {
     expect(answerButton(), "more false: no button").toBeNull();
   });
 
+  // RECORDED MUTATION M3: the effect that focuses the Feature tab's head (`document.getElementById("inspector-tab-feature")?.focus();`) is removed. OBSERVED AT 8f9ab892f: FAILED -- "CA3": AssertionError: the focus is on the Feature tab's head: expected <body><div>…(1)</div></body> to be <button type="button" …(5)></button> // Object.is equality. Reverted after observing.
+  // RECORDED MUTATION M11: the button's reveal no longer opens a closed Inspector (`if (!state.inspector.open) apply({ kind: "toggle", region: "inspector" });` removed). OBSERVED AT 8f9ab892f: FAILED -- "CA3": AssertionError: closed: two rows: expected [ 'layout.selectInspectorTab' ] to deeply equal [ 'layout.toggleInspector', …(1) ]. Reverted after observing.
   it("CA3: the answer's button opens a closed Inspector, selects the Feature tab, records the layout rows and takes the focus to the tab", () => {
     mount(ANSWER);
     toggleInspector();
@@ -453,6 +457,8 @@ describe("StudioLayout: the click's answer in the status bar", () => {
     expect(document.activeElement).toBe(q("#inspector-tab-feature"));
   });
 
+  // RECORDED MUTATION M4: the answer's live region is rendered only when `answerText !== ""`. OBSERVED AT 8f9ab892f: FAILED -- "CA4": TypeError: Cannot read properties of null (reading 'textContent'); CA2 also failed: open on Feature: the answer: expected '(no answer element)' to be ''. Reverted after observing.
+  // RECORDED MUTATION M12: the answer group is rendered before the STATUS_ITEMS map and not after it. OBSERVED AT 8f9ab892f: FAILED -- "CA4": AssertionError: before the first answer: expected [ '', false, null ] to deeply equal [ '', true, null ]. Reverted after observing.
   it("CA4: the answer's live region is on the page before the first answer, empty, and is the same element when the answer comes", () => {
     mount(null);
     const region = q('.click-answer[role="status"]')!;
@@ -465,6 +471,7 @@ describe("StudioLayout: the click's answer in the status bar", () => {
     expect([q(".click-answer") === region, region.textContent, group().contains(region), answerButton()], "none again").toEqual([true, "", true, null]);
   });
 
+  // RECORDED MUTATION M5: `--status-h` is 72 px while an answer stands (`${answerText === "" ? STATUS_BAR_HEIGHT_PX : 72}px`). OBSERVED AT 8f9ab892f: FAILED -- "CA5": AssertionError: during: expected [ '--layers-w=226px', …(8) ] to deeply equal [ '--layers-w=226px', …(8) ]. Reverted after observing.
   it("CA5: the answer coming and going changes none of the frame's sizes", () => {
     mount(null);
     const before = frameSizes();

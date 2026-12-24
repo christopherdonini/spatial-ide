@@ -513,6 +513,7 @@ const oneFeature = async (page, ch, label) => {
   expect(hover !== null && hover.id === "3", `${label}: the hover said ${JSON.stringify(hover)}, not id 3`);
   return pt;
 };
+// RECORDED MUTATIONS for "E-CA-CLOSED", each applied alone. OBSERVED AT 8f9ab892f, each FAILED at both sizes and was reverted after observing. (M5) `--status-h` is 72 px while an answer stands: "E-CA-CLOSED 1280x801 one: the canvas {"left":266,"top":40,"width":1014,"height":713} became {"left":266,"top":40,"width":1014,"height":689}, or the camera moved". (M9) `.click-answer { margin-top: 48px; }` in `styles.css`: "E-CA-CLOSED 1280x801 one: the answer [12.0,825.0,92.3,842.0] is not whole inside the bar [0.0,753.0,1280.0,801.0] as its last child". (M6) the `clickAnswer` prop is `null`: "E-CA-CLOSED 1280x801 one: the bar's answer reads "", not "Last click: id 3."".
 async function stepCaClosed(page, ch, size, step) {
   return caStep(page, step, async () => {
     await setSize(page, size);
@@ -538,6 +539,7 @@ async function stepCaClosed(page, ch, size, step) {
     return notes.join("; ");
   });
 }
+// RECORDED MUTATIONS for "E-CA-TAB", each applied alone. OBSERVED AT 8f9ab892f, each FAILED at both sizes and was reverted after observing. (M5) `--status-h` 72 px: "E-CA-TAB 1280x801 one: the canvas {"left":266,"top":40,"width":668,"height":713} became {"left":266,"top":40,"width":668,"height":689}, or the camera moved". (M9) the margin on `.click-answer`: "E-CA-TAB 1280x801 one: the answer [12.0,825.0,92.3,842.0] is not whole inside the bar [0.0,753.0,1280.0,801.0] as its last child". (M10) an inspect effect clicks the Feature tab: "E-CA-TAB 1280x801 one: the bar's answer reads "", not "Last click: id 3."". (M6) the `clickAnswer` prop is `null`: the same message.
 async function stepCaTab(page, ch, size, step) {
   return caStep(page, step, async () => {
     await setSize(page, size);
@@ -548,6 +550,7 @@ async function stepCaTab(page, ch, size, step) {
     return clickAndCheck(page, ch, `${step} one`, { text: "Last click: id 3.", button: true }, { open: true, tab: "style" });
   });
 }
+// RECORDED MUTATIONS for "E-CA-OPEN", each applied alone. OBSERVED AT 8f9ab892f, each FAILED at both sizes and was reverted after observing. (M3) the focus effect removed: "E-CA-OPEN 1280x801: after Enter the page shows {"open":true,"tab":"inspector-tab-feature","focus":"","id":"3","answer":"","button":false,"scale":"10 m (CRS)"} (scale was "10 m (CRS)")". (M11) the reveal does not open a closed Inspector: the same step, with "open":false and the answer and button still standing. (M13) `featureShown` is `false`: the same step, with "open":true and the answer and button still standing. (M6) the `clickAnswer` prop is `null`: "E-CA-OPEN 1280x801: the bar's answer reads "", with button none".
 async function stepCaOpen(page, ch, size, step) {
   return caStep(page, step, async () => {
     await setSize(page, size);

@@ -1265,6 +1265,8 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   /** The text of the status bar's answer to the last click: "" while none stands, and a sentence naming a missing element when there is none. */
   const answer = () => text(".status-bar .click-answer") ?? "(no answer element in the status bar)";
 
+  // RECORDED MUTATION M6: in App.tsx the `clickAnswer` prop is the constant `null`. OBSERVED AT 8f9ab892f: FAILED -- "CA6": AssertionError: one, on the Layer tab: expected '' to be 'Last click: id 7.'; CA7 (one: expected '' to be 'Last click: id 2.') and CA8 (an answer stands: expected '' to be 'Last click: id 1.') also failed. Reverted after observing.
+  // RECORDED MUTATION M10: in App.tsx an inspect effect also clicks the Feature tab (`if (effect.row === "feature.inspect") document.getElementById("inspector-tab-feature")?.click();`). OBSERVED AT 8f9ab892f: FAILED -- "RB14": AssertionError: the Layer tab stays active: expected 'false' to be 'true'; CA6 (one, on the Layer tab: expected '' to be 'Last click: id 7.'), CA7 and CA8 also failed. Reverted after observing.
   it("CA6: a Navigate click is answered in the status bar on the Layer tab and with the Inspector closed, and neither changes", async () => {
     await open("C:/data/a.parquet");
     expect(answer(), "before any click").toBe("");
@@ -1288,6 +1290,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     expect([q("#inspector-tab-layer")!.getAttribute("aria-selected"), q("#inspector-tab-feature")!.getAttribute("aria-selected")], "the tab is as it was").toEqual(["true", "false"]);
   });
 
+  // RECORDED MUTATION M7: the App condition gains `&& tool === "navigate"`. OBSERVED AT 8f9ab892f: FAILED -- "CA7": AssertionError: one: expected '' to be 'Last click: id 2.'. Reverted after observing.
   it("CA7: a Select click is answered in the status bar and leaves the inspected feature as it was", async () => {
     await open("C:/data/a.parquet");
     await clickFeature(1n);
@@ -1300,6 +1303,8 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     expect([selected(), inspectedLine()]).toEqual([[2n], "id 1"]);
   });
 
+  // RECORDED MUTATION M8: the App condition drops `&& sessionEnded === null`. OBSERVED AT 8f9ab892f: FAILED -- "CA8": AssertionError: after the session ended, by the real route: expected 'Last click: id 2.' to be ''. Reverted after observing.
+  // RECORDED MUTATION M14: `setLastClick(null);` is removed from the open path. OBSERVED AT 8f9ab892f: FAILED -- "CA8": AssertionError: after a reopen: expected 'Last click: id 1.' to be ''. Reverted after observing.
   it("CA8: a new open and the end of the session each take the click's answer out of the status bar", async () => {
     await open("C:/data/a.parquet");
     await clickFeature(1n);

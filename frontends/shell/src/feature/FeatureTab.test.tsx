@@ -274,6 +274,9 @@ describe("FeatureTab", () => {
     expect(line({ kind: "too-many" })).not.toBe(HOVER_BELOW_RESOLUTION_TEXT);
   });
 
+  // RECORDED MUTATION M1: in `clickAnswerOf` (FeatureTab.tsx) `const id = click.pick.id.toString();` becomes `const id = idLine(click.pick);`. OBSERVED AT 8f9ab892f: FAILED -- "CA1": AssertionError: one feature, whose pick has an anchor: expected { …(2) } to deeply equal { text: 'Last click: id 42.', …(1) }. Reverted after observing.
+  // RECORDED MUTATION M15: the S6 text becomes "Last click: no feature there.". OBSERVED AT 8f9ab892f: FAILED -- "CA1": AssertionError: nothing: expected { …(2) } to deeply equal { …(2) }. Reverted after observing.
+  // RECORDED MUTATION M16: the S3a and S3b texts are exchanged. OBSERVED AT 8f9ab892f: FAILED -- "CA1": AssertionError: below the pixel rule: expected { …(2) } to deeply equal { …(2) }. Reverted after observing.
   it("CA1: the click's answer names the feature by id and no coordinate, says every other kind in words, and is none once the session ended", () => {
     const a = (click: LastClick) => clickAnswerOf(click);
     expect(a({ kind: "feature", pick: PICK_A, keptPinned: null }), "one feature, whose pick has an anchor").toEqual({ text: "Last click: id 42.", more: true });
