@@ -278,6 +278,7 @@ describe("ConditionView: the lead of a refusal (V1, a-failed-load-says-its-cause
   };
 
   // RECORDED MUTATION for V1: in `ShownDisplay` (ConditionView.tsx) draw the lead after the message. Expected failure: the element's children read code, message, lead, Dismiss.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): V1 fails, with AB1, AB2 and AB3 of App.loadFailed.test.tsx: strip: expected [ 'engine.query', …(3) ] to deeply equal [ …(4) ]. Reverted after observing.
   it("V1: the lead, then the code, then the message, then Dismiss, in the strip and in Problems", () => {
     for (const place of ["strip", "problems"] as const) {
       act(() => root.render(<ConditionView condition={withLead(LEAD)} place={place} onDismiss={() => {}} />));

@@ -167,6 +167,7 @@ afterEach(() => {
 
 describe("onLoadFailed: the look (LB1 to LB3)", () => {
   // RECORDED MUTATION for LB1: in the look's sink (`issueUntiledQuery`, candidateArmSession.ts) drop the call of the function that tells `onLoadFailed`. Expected failure: no call is made.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LB1, LB2 and LB3 fail; AB1 and AB3 of App.loadFailed.test.tsx fail too: LB1: expected [] to deeply equal [ { code: 'engine.wkb', …(2) } ]. Reverted after observing.
   it("LB1: the look fails before any plan: one call, with the code and the message", async () => {
     const p = makeProbe(true);
     await p.session.reissueUnrestricted(null, null);
@@ -176,6 +177,7 @@ describe("onLoadFailed: the look (LB1 to LB3)", () => {
   });
 
   // RECORDED MUTATION for LB2: put the call behind `hasPlanned` being false (`!hasPlanned`). Expected failure: the look that fails after a plan makes no call.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LB2 fails alone: after a plan: expected [] to deeply equal [ 'engine.wkb' ]. Reverted after observing.
   it("LB2: the look fails after a plan, and over the render budget: one call each, the status events those of a session with no callback", async () => {
     const scenes: Array<[string, (withCallback: boolean) => Promise<Probe>]> = [
       [
@@ -210,6 +212,7 @@ describe("onLoadFailed: the look (LB1 to LB3)", () => {
   });
 
   // RECORDED MUTATION for LB3: put the call behind `!relinquishedReEmitted`. Expected failure: the look that fails after a Cancel makes no call.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LB3 fails alone, the condition written `wasCurrent && !lastEmittedRelinquishedUntiled`, which is the definition of `relinquishedReEmitted` (that constant is declared after the call's line): expected [] to deeply equal [ 'engine.wkb' ]. Reverted after observing.
   it("LB3: Cancel before the first row, then the look fails: one call, the Cancel's sentence sent as without the callback", async () => {
     const scene = async (withCallback: boolean): Promise<Probe> => {
       const p = makeProbe(withCallback);
@@ -228,6 +231,7 @@ describe("onLoadFailed: the look (LB1 to LB3)", () => {
 
 describe("onLoadFailed: a tile (LB4, LB5)", () => {
   // RECORDED MUTATION for LB4: drop the set of told codes (`toldLoadFailures`), so that the function tells every failure. Expected failure: the second tile with the same code makes a call.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LB4 and AB2 fail: the second tile, the same code: expected [ 'engine.wkb', 'engine.wkb' ] to deeply equal [ 'engine.wkb' ]. Reverted after observing.
   it("LB4: a tile fails: one call; a second tile with the same code: none; with another code: a second call", async () => {
     const p = makeProbe(true);
     await openFirstLook(p);
@@ -248,6 +252,7 @@ describe("onLoadFailed: a tile (LB4, LB5)", () => {
   });
 
   // RECORDED MUTATION for LB5: do not clear the set of told codes in `reissueUnrestricted`. Expected failure: the same code after a new look makes no call.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LB5 and AB3 fail: expected [ 'engine.wkb' ] to deeply equal [ 'engine.wkb', 'engine.wkb' ]. Reverted after observing.
   it("LB5: after a new look the same code is told again", async () => {
     const p = makeProbe(true);
     await openFirstLook(p);
@@ -265,7 +270,9 @@ describe("onLoadFailed: a tile (LB4, LB5)", () => {
 
 describe("onLoadFailed: what is not told (LB6)", () => {
   // RECORDED MUTATION for LB6: drop `wasCurrent` from the call's condition in the look's sink. Expected failure: scenes 1 and 2 each make a call.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LB6 fails alone: scene 1: an earlier look's late failure: expected [ { code: 'engine.wkb', …(2) } ] to deeply equal []. Reverted after observing.
   // RECORDED MUTATION for LB6: drop the stopped return of the function that tells the failure. Expected failure: scene 3 makes a call.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LB6 fails alone: scene 3: after stop: expected [ { code: 'engine.wkb', …(2) } ] to deeply equal []. Reverted after observing.
   it("LB6: an earlier look's late failure; a look the app cancelled itself while its map has a grid; a failure delivered after stop is called and before its wait ends: none", async () => {
     // Scene 1: an earlier look's late failure, after a later one was issued.
     const a = makeProbe(true);

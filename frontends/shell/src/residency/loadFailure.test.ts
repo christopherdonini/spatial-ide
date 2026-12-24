@@ -22,6 +22,7 @@ const failed = (detail: string, kind: TerminalKind = "ProducerFailed"): Terminal
 
 describe("loadFailureLead (LF-U1)", () => {
   // RECORDED MUTATION for LF-U1: in `loadFailure.ts` add `engine.query` to the codes that give the first lead. Expected failure: `engine.query` gets LF-1.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LF-U1 fails, both of its tests: engine.query: expected 'A load of the map’s data stopped, bec…' to be 'A load of the map’s data stopped. The…' // Object.is equality. Reverted after observing.
   it("LF-U1: LF-1 for exactly engine.wkb and engine.feature_too_large, LF-2 for every other code of section 2.5", () => {
     expect(loadFailureLead("engine.wkb")).toBe(LF1);
     expect(loadFailureLead("engine.feature_too_large")).toBe(LF1);
@@ -49,6 +50,7 @@ describe("reportableLoadFailure (LF-U2, LF-U3)", () => {
   });
 
   // RECORDED MUTATION for LF-U2: in `loadFailure.ts` write the test of kinds as "not Completed". Expected failure: `Cancelled` and the kind outside the list give a refusal.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LF-U2 fails alone: expected { code: 'engine.wkb', …(2) } to be null. Reverted after observing.
   it("LF-U2: none for Completed, Cancelled, engine.cancelled, both session-ended codes, and a kind outside the list", () => {
     expect(reportableLoadFailure({ kind: "Completed", detail: "" })).toBeNull();
     expect(reportableLoadFailure({ kind: "Cancelled", detail: "engine.wkb: wkb: truncated" })).toBeNull();
@@ -59,6 +61,7 @@ describe("reportableLoadFailure (LF-U2, LF-U3)", () => {
   });
 
   // RECORDED MUTATION for LF-U3: in `loadFailure.ts` return `formatTerminalRefusal(detail)` without `shownRefusal`. Expected failure: the hidden character stands and the long message is not cut.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LF-U3 fails alone: expected 'query: a\u202eb\u0007c' to be 'query: a\ufffdb\ufffdc' // Object.is equality. Reverted after observing.
   it("LF-U3: a hidden character is replaced, a long message is cut, and a text with no code keeps stream-failed", () => {
     const hidden = reportableLoadFailure(failed("engine.query: query: a‮b\u0007c"))!;
     expect(hidden.message).toBe("query: a�b�c");

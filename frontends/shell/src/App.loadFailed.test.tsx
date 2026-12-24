@@ -294,6 +294,7 @@ describe("App: a failed load says its cause (AB1 to AB4)", () => {
   }
 
   // RECORDED MUTATION for AB1: in `loadFailureLead` (loadFailure.ts) pass LF-2 for every code. Expected failure: the strip's text begins with LF-2, where LF-1 is expected.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): AB1, AB2, AB3 and LF-U1 (both) fail: expected 'A load of the map’s data stopped. The…' to be 'A load of the map’s data stopped, bec…' // Object.is equality (LF-U1). Reverted after observing.
   it("AB1: a look fails with engine.wkb: the strip shows LF-1, the code and the message, the status line is today's, and Problems lists one row", async () => {
     await open("C:/data/a.parquet");
     act(() => sinkOf("st_t1").onTerminal(WKB));
@@ -307,6 +308,7 @@ describe("App: a failed load says its cause (AB1 to AB4)", () => {
   });
 
   // RECORDED MUTATION for AB2: in `candidateArmSession.ts` tell every failure the tiles report, without the session's set of told codes. Expected failure: after Dismiss the second tile's failure shows the report again.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): LB4 and AB2 fail: expected [ Array(1) ] to deeply equal []. Reverted after observing.
   it("AB2: Dismiss, then another tile fails with that code: the strip stays empty", async () => {
     await open("C:/data/a.parquet");
     await lookCompletes("st_t1");
@@ -328,6 +330,7 @@ describe("App: a failed load says its cause (AB1 to AB4)", () => {
   });
 
   // RECORDED MUTATION for AB3: in `App.tsx` do not send `ownerClear` at `query-issued`. Expected failure: the report stands after the Apply.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): AB3 fails alone, the condition written `event.kind === "never-issued"`: the Apply took the report away before the new outcome: expected [ Array(1) ] to deeply equal []. Reverted after observing.
   it("AB3: an Apply takes the report away before the new outcome; a refused Apply too, and the earlier filter's look failing again shows it once; a failure with no code shows LF-2", async () => {
     await open("C:/data/a.parquet");
     act(() => sinkOf("st_t1").onTerminal(WKB));
@@ -361,6 +364,7 @@ describe("App: a failed load says its cause (AB1 to AB4)", () => {
   });
 
   // RECORDED MUTATION for AB4: in `App.tsx` take the generation of the raise from the ref of the open now shown (`admittedDatasetRef.current`), not the open that made the session. Expected failure: the first open's late call shows the report.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): AB4 fails alone: expected [ Array(1) ] to deeply equal []. Reverted after observing.
   it("AB4: the first open's own onLoadFailed, called after a second open was admitted: nothing shows", async () => {
     await open("C:/data/a.parquet");
     const first = mocks.sessionDeps[mocks.sessionDeps.length - 1];
