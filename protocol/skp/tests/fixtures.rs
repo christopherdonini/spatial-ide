@@ -327,7 +327,8 @@ fn viewport_query_request_with_columns_fixture_reads_in_declared_order() {
 /// Mutation M4: `skip_serializing_if` on a `None` `name_in_file`. Expected failure: this test fails by
 /// name; the rows' key would silently disappear.
 ///
-/// RECORDED MUTATIONS: none yet.
+/// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
+/// - M4 (`skip_serializing_if = "Option::is_none"` on `FieldInfo.name_in_file`): this test failed, `v0-describe-response: round trip changed the JSON shape`; so did six other round-trip tests of the describe fixtures.
 #[test]
 fn describe_fixtures_carry_name_in_file_on_every_schema_row() {
     for name in [

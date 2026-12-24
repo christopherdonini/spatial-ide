@@ -55,7 +55,8 @@ fn open_and_describe(path: &std::path::Path, cancel_key: &str) -> DescribeRespon
 /// Mutation M5: `describe_dataset` always gives `None`. Expected failure: this test fails at the
 /// equality with the fixture's schema.
 ///
-/// RECORDED MUTATIONS: none yet.
+/// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
+/// - M1 (every column carries its own name), M2, M3, M4 (`skip_serializing_if = "Option::is_none"` on `FieldInfo.name_in_file`) and M5 (`describe_dataset` sets `name_in_file: None`): this test failed under each, `the host's schema is the fixture's`.
 #[test]
 fn describe_of_the_seam_file_answers_the_wire_fixtures_schema() {
     let path = dir().join("seam.parquet");
@@ -79,7 +80,8 @@ fn describe_of_the_seam_file_answers_the_wire_fixtures_schema() {
 /// Mutation M4: the key is skipped when null (`skip_serializing_if`). Expected failure: this test
 /// fails at the presence of the key.
 ///
-/// RECORDED MUTATIONS: none yet.
+/// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
+/// - M1 (every column carries its own name) and M4: this test failed under each; under M1 a row carried a member, under M4 the key was absent.
 #[test]
 fn describe_of_an_ordinary_file_has_the_key_as_null_on_every_row() {
     let path = dir().join("ordinary.parquet");

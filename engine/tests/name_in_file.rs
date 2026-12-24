@@ -228,7 +228,10 @@ fn ids_of(ds: &Dataset, q: &ViewportQuery) -> Vec<u64> {
 /// Mutation M1: the engine gives the file's name also where it is equal. Mutation M2: paired by a
 /// lookup of the name. Mutation M3: an empty name is given as `None`.
 ///
-/// RECORDED MUTATIONS: none yet.
+/// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
+/// - M1 (`names_in_file` returns `Some(own.name.clone())` for every column): this test failed, `assertion `left == right` failed`, left `[Some("id"), Some("geometry"), Some("name"), Some("name")]`, right `[None, None, None, Some("name")]`.
+/// - M2 (a member only where no file column is already called the shown name): this test failed, left `[None, None, None, None, Some("name_1")]`, right `[None, None, None, Some("name"), Some("name_1")]`.
+/// - M3 (an empty own name gets no member): this test failed, left `[None, None, None]`, right `[None, None, Some("")]`.
 #[test]
 fn each_column_not_shown_under_its_own_name_carries_the_files_name() {
     let t = Kind::Text;
@@ -351,7 +354,8 @@ fn each_column_not_shown_under_its_own_name_carries_the_files_name() {
 ///
 /// Mutation M1: the engine gives the file's name also where it is equal.
 ///
-/// RECORDED MUTATIONS: none yet.
+/// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
+/// - M1 (every column carries its own name): this test failed, `e2-umlaut: no column carries a member`, left `[Some("id"), Some("geometry"), Some("Ä"), Some("ä")]`, right all `None`.
 #[test]
 fn the_files_own_names_for_letters_outside_a_to_z_are_the_shown_names() {
     let t = Kind::Text;
@@ -386,7 +390,9 @@ fn the_files_own_names_for_letters_outside_a_to_z_are_the_shown_names() {
 /// Mutation M2: paired by a lookup of the name. Expected: this test stays green (the shown names `ID`
 /// and `id_1` are neither a name the file holds).
 ///
-/// RECORDED MUTATIONS: none yet.
+/// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
+/// - M1 (every column carries its own name): this test failed, `assertion `left == right` failed`, left `[Some("ID"), Some("geometry"), Some("id")]`, right `[None, None, Some("id")]`.
+/// - M2 (see the first test): this test stayed green, which is its job: the column read as `id_1` still carries `id` where a file column called `id` exists.
 #[test]
 fn the_files_own_id_read_as_id_1_carries_the_name_id() {
     let f = fixture("e3", "ID", &[("id", Kind::Int)]);
@@ -414,7 +420,8 @@ fn the_files_own_id_read_as_id_1_carries_the_name_id() {
 ///
 /// Mutation M1: the engine gives the file's name also where it is equal.
 ///
-/// RECORDED MUTATIONS: none yet.
+/// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
+/// - M1 (every column carries its own name): this test failed, left `[Some("id"), Some("geometry"), Some("s")]`, right `[None, None, None]`.
 #[test]
 fn a_renamed_field_inside_a_struct_is_not_reported() {
     let f = fixture("e4", "id", &[("s", Kind::Struct(&["f", "f"]))]);
@@ -438,7 +445,8 @@ fn a_renamed_field_inside_a_struct_is_not_reported() {
 /// this test, and `hostile_names_colliding_after_case_folding_bind_one_column_each` in
 /// `b1_projection_hostile_names.rs`.
 ///
-/// RECORDED MUTATIONS: none yet.
+/// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
+/// - M16 (a requested name that equals a column's `name_in_file` is rewritten to that column's shown name before the projection is admitted, in `Dataset::admit_projection` of `engine/src/stream.rs`): this test failed (a panic at its unwrap of the projection).
 #[test]
 fn the_shown_name_1_reads_the_same_column_in_a_projection_and_in_a_filter() {
     let f = fixture(
