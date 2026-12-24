@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 /**
- * W2 to W6, W8 and W9 of `governance/forms/engine/THE-FILES-OWN-NAME-BESIDE-THE-SHOWN-ONE-FULL-PREREGISTRATION.md` section 4: the six places that show a column's own name in the file beside the name the app reads it under, through the REAL `App`. The harness is
+ * W2 to W6 and W8 to W10 of `governance/forms/engine/THE-FILES-OWN-NAME-BESIDE-THE-SHOWN-ONE-FULL-PREREGISTRATION.md` section 4: the six places that show a column's own name in the file beside the name the app reads it under, through the REAL `App`. The harness is
  * `App.colour.test.tsx`'s (the SKP transport, the baseline stream manager, the WebGL canvas and the export panel are the stand-ins), with the transport's `describe` answering what the test sets, its `openDataset` keeping the identity it was sent
  * and refusing when the test queues a refusal. The describe answer of W2 to W6 and W9 is the wire fixture of a file whose columns are read under other names, `v0-describe-response-renamed-columns.json`, the bytes the Rust host is held to in
  * `kernel/tests/name_in_file_skp.rs`. The Feature tab, the table source, `decodeBatch`, `readRow` and the identity form are the real ones (I5), and the batches are the helper's IPC.
