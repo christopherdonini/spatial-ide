@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6684568a1f1428659b3cf3601bd42c83ca3e6841a0e2863ea3204ea6be530f8a`) at `2026-12-24T05:17:52.359Z`.
+Generated from `PLAN.yaml` (sha256 `7ee15c41d09e27aab6faf822d20b04f0b1909d0351848b0afd371cb6ea182551`) at `2026-12-24T06:55:12.798Z`.
 
 ## 1. Next
 
@@ -235,12 +235,12 @@ Generated from `PLAN.yaml` (sha256 `6684568a1f1428659b3cf3601bd42c83ca3e6841a0e2
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
-- **quickstart-on-main-two-places-untrue-of-v0-1-0** — Docs on main: QUICKSTART.md's two places untrue of v0.1.0 as released, reopening and publishing with a filter, replaced by the advisor's words (ADV-2026-12-18-26 items 2 and 3); behind the v0.2 work; nothing to release/v0.2 (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **autonomy-wording-of-the-directive-of-2026-11-16** — Governance, S3, after the tag: the directive of 2026-11-16 worded into AUTONOMY in one docs pull request (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
+- **dates-times-and-timestamps-are-neither-shown-nor-filtered** — Dates, times of day and timestamps: a column the app neither shows nor filters, by the reading of an architect (ADV-2026-12-24-11 item 6); above the unit of a duration column (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — Lead, S3: a duration column shown as integers with no unit, and type names shown otherwise than written: a half-precision float, an all-null column, a timestamp's unit and zone, a fixed-size binary; the values are exact (ADV-2026-12-18-35 item 6) (phase `prototype`) — never queued until placed
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
