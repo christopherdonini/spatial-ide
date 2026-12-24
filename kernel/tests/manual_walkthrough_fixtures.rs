@@ -1050,3 +1050,40 @@ fn generate_the_broken_last_row_fixture() {
         facts.bytes
     );
 }
+
+/// The two files of `frontends/shell/MANUAL-WALKTHROUGH.md` Part AM (`governance/forms/engine/THE-FILES-OWN-NAME-BESIDE-THE-SHOWN-ONE-FULL-PREREGISTRATION.md`
+/// §3): LV95, a unique native `id`, ten features, columns the app reads under other names. `names-seam.parquet` is the writer's own seam file
+/// (`write_names_seam_file`: `name`, `name`, `name_1`, an empty name, `cell`, `CELL`, and the struct columns `s` and `S`, so that the line on fields
+/// not shown has a renamed entry, `S_1`). `names-long.parquet` holds two text columns of one long name, shown as that name and that name with `_1`
+/// after it, for the way a long name wraps and a table head is cut. The seam file's names are short, and the writer takes no names for a struct
+/// column, so the long pair is a second file by `write_hostile_names`.
+#[test]
+#[ignore = "generates real files for the manual walkthrough; not part of the default suite"]
+fn generate_the_names_seam_and_long_names_fixtures() {
+    use spatial_engine::fixture::{write_hostile_names, write_names_seam_file, HostileColumn};
+    let seam = dir().join("names-seam.parquet");
+    write_names_seam_file(&seam);
+    const LONG: &str = "a_column_whose_name_is_long_enough_to_be_cut_in_a_table_head_and_to_wrap_in_the_feature_tab";
+    let long = dir().join("names-long.parquet");
+    write_hostile_names(
+        &long,
+        "id",
+        &[
+            HostileColumn {
+                name: LONG,
+                int: false,
+            },
+            HostileColumn {
+                name: LONG,
+                int: false,
+            },
+        ],
+    );
+    for path in [&seam, &long] {
+        println!(
+            "wrote {} ({} bytes)",
+            path.display(),
+            std::fs::metadata(path).expect("the written file").len()
+        );
+    }
+}

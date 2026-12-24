@@ -2343,3 +2343,28 @@ Fill in after running AL1 (the C-3 Part AL). Put each answer under its line as w
 - **AL1, after Zoom to layer, how many shapes drew and how they lay, and the status line when features stopped appearing (verbatim):**
 - **AL1, any status line seen at any point that said parts of the view are not drawn (verbatim), or "none":**
 - **AL1, anything recorded under "Recorded, not the finding" (which case, and the sentence verbatim):**
+
+## Part AM — a column's own name in the file beside the name the app reads it under: the Feature tab, the Table's heads, the `@` list, the Colour by list and the Schema row, and the line on fields not shown that does not say it (wrong-values-file-two-columns-both-named-name)
+
+This Part is the one row of `governance/forms/engine/THE-FILES-OWN-NAME-BESIDE-THE-SHOWN-ONE-FULL-PREREGISTRATION.md` §3 and §4 (End to end), with a blank result log. **No duration appears in the row or its expected outcome** (`docs/08_Testing.md`; ADR-018). The row is the worker's wording, for the custodian, and not the human's or the advisor's. This Part is run on Windows.
+
+**Before AM1:** read the form's §11, the last amendment first, and record the number of the last amendment you read. Run a dev build of the branch that carries this Part (`npm run tauri dev`, the Prerequisites). Launch it fresh, with no dataset open. The fixtures are `C:\dev\spatial-ide\target\fixtures\manual-walkthrough\names-seam.parquet` and `names-long.parquet`. The first holds, in order, `id`, `geometry`, `name`, `name`, `name_1`, a column whose name is empty, `cell`, `CELL`, and two struct columns `s` and `S`; the app reads them as `id`, `geometry`, `name`, `name_1`, `name_1_1`, `C5`, `cell`, `CELL_1`, `s` and `S_1`. The second holds `id`, `geometry` and two text columns of one long name, read as that name and that name with `_1` after it. Make them from a checkout that carries this Part: `cargo test -p spatial-kernel --test manual_walkthrough_fixtures generate_the_names_seam_and_long_names_fixtures -- --ignored --nocapture`.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AM1 | Open `names-seam.parquet`. In the Inspector, read the Source section's Schema row. Click a feature on the map with the Navigate tool and read the Feature tab. Open the Table tab in Activity and read its heads. Type `/filter @` in the command bar and read its list, then choose the entry `name_1`. Open the Style tab and read the Colour by list. Then open `names-long.parquet` and read the Feature tab after a click and the Table's heads. | Beside each shown name that is not the column's own name in the file, the app gives the column's own name: for `name_1`, `name`; for `name_1_1`, `name_1`; for `CELL_1`, `CELL`; for `S_1`, `S`; and for `C5`, that its name in the file is empty. This is so in the Feature tab (for the columns the open shows), in the Table's heads (a long head is cut, and its tooltip holds the whole text), in the `@` list, and in the Colour by list (which offers the text columns). The Schema row says `10 columns` and, on a second line, that 5 columns are shown under names that are not their own in the file, each by its shown name and its own name. Choosing `name_1` in the `@` list puts `"name_1"` in the bar. The Feature tab's line on fields not shown names `s` and `S_1` and nothing beside them. In the second file the second long name is the long name with `_1` after it and says the long name; it wraps in the Feature tab and is cut in the Table's head. **Watch:** no column that is not renamed has a note, and a value is never changed. **The finding:** a renamed column in one of the places above with no note beside its name, a note beside a column the file calls by the name shown, a note on an entry of the line on fields not shown, or `"name_1"` not what the bar holds after the choice; record what you saw, and stop. |
+
+## Result log
+
+Fill in after running AM1 (the Part AM). Put each answer under its line as whole fenced lines.
+
+- **Date run:**
+- **Run by:**
+- **Build/commit:**
+- **Last amendment read (its number):**
+- **AM1, the Schema row's second line (verbatim):**
+- **AM1, the Feature tab's field names and the line on fields not shown, for the seam file (verbatim):**
+- **AM1, the Table's heads and a head's tooltip, for both files (verbatim):**
+- **AM1, the `@` list's entries for `name_1` and `CELL_1`, and what the bar held after choosing `name_1` (verbatim):**
+- **AM1, the Colour by list's entries (verbatim):**
+- **AM1, how the long name wrapped in the Feature tab and was cut in the Table's head:**
