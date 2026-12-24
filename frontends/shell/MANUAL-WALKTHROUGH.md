@@ -2399,15 +2399,15 @@ Fill in after running the rows above (the several-features Part AM). Put each an
 
 ## Part AN — a click is answered in the status bar when the Feature tab is out of sight: the Inspector closed, the Style tab in front, and the button (click-in-navigate-shows-nothing-when-the-inspector-is-closed)
 
-This Part is the Operator gate of `governance/forms/frontends/A-CLICK-IN-NAVIGATE-ANSWERS-WHERE-THE-USER-LOOKS-PREREGISTRATION.md`, with a blank result log. **No duration appears in any row or expected outcome** (`docs/08_Testing.md`; ADR-018). The rows are the architect's words (S5 of that form's architect gate), and the Part is the worker's draft for the advisor's ruling, not the human's or the advisor's. This Part is run on Windows.
+This Part is the Operator gate of `governance/forms/frontends/A-CLICK-IN-NAVIGATE-ANSWERS-WHERE-THE-USER-LOOKS-PREREGISTRATION.md`, with a blank result log. **No duration appears in any row or expected outcome** (`docs/08_Testing.md`; ADR-018). The rows are the architect's words from the build gate, ruled by the advisor in ADV-2026-12-24-05 under the delegation of 2026-11-13, and not the human's. This Part is run on Windows.
 
 **Before AN1:** read the form's §10, the last amendment first, and record the number of the last amendment you read. Run a dev build of `main` at or after that piece's merge (`npm run tauri dev`, the Prerequisites). The fixture is in `C:\dev\spatial-ide\target\fixtures\manual-walkthrough\`; make it from a checkout of `main` that carries its entry: `cargo test -p spatial-kernel --test manual_walkthrough_fixtures -- --ignored --nocapture generate_the_polygons_overlap_fixture`. Open `polygons-overlap.parquet` before AN1, click **Zoom to layer**, and use the Navigate tool.
 
 | # | Step | Expected outcome |
 |---|---|---|
-| AN1 | Do: in Navigate, with nothing pinned, close the Inspector (Ctrl+I) and click one feature. | Expect: the status bar names the feature of the last click by its id, with a button beside it. The Inspector stays closed and the map stays where it was. Did you see the answer? Where did you look first? |
-| AN2 | Do: open the Inspector on Style. Click one feature, then an empty place. | Expect: the status bar answers each click, and Style stays in front. Did you see each answer? Where did you look first? |
-| AN3 | Do: in Navigate, with nothing pinned, click one feature, then press the button beside the answer. | Expect: the Inspector shows the Feature tab with that feature, and the answer leaves the status bar. If you have a screen reader at hand: was the answer spoken after the click? Did you see the button without looking for it? |
+| AN1 | In Navigate, with nothing pinned, close the Inspector (Ctrl+I). Click the square that lies apart from the others. | The status bar names the clicked feature by its id, with the button **Open the Feature tab** beside it. The Inspector stays closed and the map stays where it was. **Record:** did you see the answer? Where did you look first? |
+| AN2 | Open the Inspector (Ctrl+I) and choose Style. Click the square that lies apart, then an empty place on the map. | The status bar answers each click: first the feature's id, with the button beside it, then that no drawn feature was found there, with no button. Style stays in front. **Record:** did you see each answer? Where did you look first? |
+| AN3 | Close the Inspector again (Ctrl+I). In Navigate, with nothing pinned, click the square that lies apart, then press the button beside the answer. | The Inspector opens on the Feature tab and shows that feature, and the answer and its button leave the status bar. The map becomes narrower, as it does when you open the Inspector with Ctrl+I. **Record:** did you see the button without looking for it? If you have a screen reader at hand: was the answer spoken after the click? |
 
 ---
 

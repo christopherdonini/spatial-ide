@@ -106,6 +106,7 @@ export interface ClickAnswer {
 /**
  * The words of the status bar's answer to the last click (the click's answer preregistration, section 2.1): the id alone, no coordinate; past tense where a later pin, pan or zoom would change
  * what is true. `null` once the session ended: the typed status says it. `more` is true only where the Feature tab shows what the answer names.
+ * Not covered (AUTONOMY section 31): between a batch leaving the map and the next draw, a feature still on the screen can give the sentence for nothing (the comment of `hoverAnswer`, canvas/pickedHere.ts).
  */
 export function clickAnswerOf(click: LastClick): ClickAnswer | null {
   switch (click.kind) {
