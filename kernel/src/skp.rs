@@ -2181,7 +2181,8 @@ fn describe_dataset(ds: &Dataset) -> DescribeResponse {
             .file_schema()
             .fields()
             .iter()
-            .map(|f| FieldInfo {
+            .enumerate()
+            .map(|(index, f)| FieldInfo {
                 name: f.name().clone(),
                 arrow_type: f.data_type().to_string(),
                 nullable: f.is_nullable(),
@@ -2194,6 +2195,9 @@ fn describe_dataset(ds: &Dataset) -> DescribeResponse {
                     ds.identity().source().source_column(),
                 )
                 .is_ok(),
+                // **`skp/0.20`.** The file's own name, from the engine's pairing by position at the
+                // open (`Dataset::name_in_file`); a present `null` where it is the shown name.
+                name_in_file: ds.name_in_file(index).map(str::to_string),
             })
             .collect(),
         covering_bbox: ds.covering().is_some(),

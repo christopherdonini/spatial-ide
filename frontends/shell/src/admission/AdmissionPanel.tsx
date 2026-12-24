@@ -12,6 +12,7 @@ import { crsCatalog } from "../skp/crsCatalog";
 import { pickFile, pickProjectFolder } from "../skp/dialog";
 import type { IdentityDeclaration, ReopenAnswer } from "../skp/types";
 import { admitDataset, AdmitOptions, Admitted, AdmissionOutcome } from "./admitDataset";
+import { fileNamesOf } from "../attributes/fileName";
 import { splitCandidateColumns } from "./candidateColumns";
 import CrsAssertionForm from "./CrsAssertionForm";
 import { fieldValue, FormattedRefusal } from "./formatRefusal";
@@ -655,6 +656,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
           <p className="admission-declare-identity-first-line">{DECLARE_IDENTITY_FIRST_LINE}</p>
           <IdentityDeclarationForm
             candidateColumns={declareOffer.candidateColumns}
+            fileNames={state.kind === "admitted" ? fileNamesOf(state.admitted.describe) : null}
             disabled={false}
             onSubmit={(identity) => void admitPath(declareOffer.path, declarationOptions(declareOffer, identity))}
           />

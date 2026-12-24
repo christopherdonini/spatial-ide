@@ -1496,3 +1496,14 @@ body,
   margin: 0;
   font-size: 0.85rem;
 }
+
+/* A column's own name in the file, beside the name the app reads it under (`attributes/fileName.ts`): drawn only where the two names differ. The text wraps anywhere in the places that wrap; a Table head is cut by its own cell's ellipsis. */
+.file-name-note {
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+
+.describe-summary-file-names {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
