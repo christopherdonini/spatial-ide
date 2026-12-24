@@ -274,3 +274,5 @@ describe("otherGeoKeysText (S-T3, skp/0.21)", () => {
     expect(S6_LABEL).toBe("geo keys in the file");
   });
 });
+
+// Recorded mutation: before otherGeoKeysText existed (red run, head d026bdbe9's parent), "is null for a null member, an absent member and a record that tells nothing", "gives each shown name of the seven, in the order of the record, parted by a comma and a space" and "carries the label of the row and nothing of a file" failed with otherGeoKeysText is not a function.

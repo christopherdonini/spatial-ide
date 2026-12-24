@@ -614,3 +614,5 @@ describe("SKP v0 shared fixtures", () => {
     }
   });
 });
+
+// Recorded mutation, observed at head d026bdbe9: M24 (the member renamed in one fixture) fails "every describe fixture's source has the three keys, and the new fixture carries the record (skp/0.21)".

@@ -3111,3 +3111,6 @@ mod tests {
         assert_eq!(other_geo_keys_of(&kv(sound.clone()), &first), None);
     }
 }
+
+// Recorded mutation, observed at head d026bdbe9: M7 (an unusable key not counted) and M11 (a value that is not UTF-8
+// skipped) each fail a_geo_value_that_is_not_utf8_beside_a_sound_first_is_unusable.

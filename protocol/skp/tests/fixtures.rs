@@ -1529,3 +1529,6 @@ fn describe_fixtures_carry_other_geo_keys_and_an_unknown_name_is_refused() {
         "a name outside the seven deserialized"
     );
 }
+
+// Recorded mutations, observed at head d026bdbe9: mutation M14 (an unknown name accepted by GeoKeyName) and mutation M24
+// (the member renamed in one fixture) fail describe_fixtures_carry_other_geo_keys_and_an_unknown_name_is_refused.

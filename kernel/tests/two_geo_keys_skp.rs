@@ -162,3 +162,7 @@ fn describe_of_an_ordinary_file_carries_a_present_null() {
         assert!(source["other_geo_keys"].is_null(), "{cancel_key}: and null");
     }
 }
+
+// Recorded mutations, observed at head d026bdbe9: mutation M12 (None in describe_dataset) fails
+// describe_of_two_keys_carries_the_fixtures_member_and_no_text_of_the_second; mutation M13 (skip_serializing_if on the
+// member) fails describe_of_an_ordinary_file_carries_a_present_null.
