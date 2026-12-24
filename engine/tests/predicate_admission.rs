@@ -148,7 +148,7 @@ fn the_adversarial_corpus_each_row_refused_with_its_specific_code() {
         refusal!(
             "unknown column",
             "nonexistent_column_xyz = 1",
-            FilterError::UnknownColumn { column } if column == "nonexistent_column_xyz",
+            FilterError::UnknownColumn { column, .. } if column == "nonexistent_column_xyz",
             "UnknownColumn"
         ),
         refusal!(

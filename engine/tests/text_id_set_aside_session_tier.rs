@@ -260,7 +260,7 @@ fn a_predicate_naming_id_on_a_set_aside_open_is_refused_as_ambiguous() {
     let no_id = write("ambiguous-control", IdentityMode::ForeignKeyColumn);
     let plain = Dataset::open(&no_id).expect("a file with no `id` column opens");
     match AdmittedPredicate::admit("id = 'key-1'", &plain) {
-        Err(PredicateAdmitError::Filter(FilterError::UnknownColumn { column })) => {
+        Err(PredicateAdmitError::Filter(FilterError::UnknownColumn { column, .. })) => {
             assert_eq!(column, "id")
         }
         other => panic!("expected an unknown column: {:?}", other.err()),

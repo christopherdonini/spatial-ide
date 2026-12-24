@@ -2468,7 +2468,7 @@ pub fn filter_error_of(e: &FilterError) -> SkpError {
             message,
             [("construct", construct.clone())],
         ),
-        FilterError::UnknownColumn { column } => SkpError::protocol_with_fields(
+        FilterError::UnknownColumn { column, .. } => SkpError::protocol_with_fields(
             "filter_unknown_column",
             message,
             [("column", column.clone())],
@@ -2998,6 +2998,7 @@ mod tests {
     fn filter_unknown_column_maps_to_its_code_and_field() {
         let e = filter_error_of(&FilterError::UnknownColumn {
             column: "zzz".into(),
+            read_under: Vec::new(),
         });
         assert_eq!(e.code, "skp.filter_unknown_column");
         assert_eq!(e.fields.get("column").map(String::as_str), Some("zzz"));
