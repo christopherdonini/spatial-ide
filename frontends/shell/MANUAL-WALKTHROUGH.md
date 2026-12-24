@@ -1913,6 +1913,8 @@ Fill in after running the rows above (the milestone-2 Part W).
 - **W10a (the point edge, a real mouse; the scale factor):**
 - **W11:**
 
+**Dated note, 2026-12-24 (the click's answer in the status bar, `governance/forms/frontends/A-CLICK-IN-NAVIGATE-ANSWERS-WHERE-THE-USER-LOOKS-PREREGISTRATION.md`; appended under this result log, not edited into W7).** From that piece's merge, at row W7, with the Feature tab out of sight, the click's answer comes in the status bar, and the selection does not change. Part AN runs the new behaviour.
+
 ## Part Y — Export's Current view after the map moves by itself: the numbers in the summary's row-scope sentence, and the wording of the new strings (export-current-view-after-unreported-fit)
 
 This Part is the Operator gate of `frontends/shell/EXPORT-CURRENT-VIEW-AFTER-UNREPORTED-FIT-PREREGISTRATION.md` §9 (its rows X0 to X4 are this Part's Y0 to Y4, per its Amendment 3 item 7), run only on a build after that piece's merge, with a blank result log. It is the human's felt verdict on whether Current view sends the area the map shows, and is discharged only once it has been run and its result log filled in. **No duration appears in any row or expected outcome** (`docs/08_Testing.md`; ADR-018). **If anything deviates:** stop, record the exact step, and report it, as in every earlier Part. *Draft for the human's sight (the form's §9 and item 2e): the rows are the form's, and their sentences are not the human's wording.*
@@ -2392,3 +2394,31 @@ Fill in after running the rows above (the several-features Part AM). Put each an
 - **AM6, what a click gave at each zoom:**
 - **AM7, the list's first line and the number of buttons, above and below the threshold, and whether 20 are enough:**
 - **AM8, what the readout said at rest, during the small moves, off the polygon, after the click and after the drag:**
+
+---
+
+## Part AN — a click is answered in the status bar when the Feature tab is out of sight: the Inspector closed, the Style tab in front, and the button (click-in-navigate-shows-nothing-when-the-inspector-is-closed)
+
+This Part is the Operator gate of `governance/forms/frontends/A-CLICK-IN-NAVIGATE-ANSWERS-WHERE-THE-USER-LOOKS-PREREGISTRATION.md`, with a blank result log. **No duration appears in any row or expected outcome** (`docs/08_Testing.md`; ADR-018). The rows are the architect's words (S5 of that form's architect gate), and the Part is the worker's draft for the advisor's ruling, not the human's or the advisor's. This Part is run on Windows.
+
+**Before AN1:** read the form's §10, the last amendment first, and record the number of the last amendment you read. Run a dev build of `main` at or after that piece's merge (`npm run tauri dev`, the Prerequisites). The fixture is in `C:\dev\spatial-ide\target\fixtures\manual-walkthrough\`; make it from a checkout of `main` that carries its entry: `cargo test -p spatial-kernel --test manual_walkthrough_fixtures -- --ignored --nocapture generate_the_polygons_overlap_fixture`. Open `polygons-overlap.parquet` before AN1, click **Zoom to layer**, and use the Navigate tool.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AN1 | Do: in Navigate, with nothing pinned, close the Inspector (Ctrl+I) and click one feature. | Expect: the status bar names the feature of the last click by its id, with a button beside it. The Inspector stays closed and the map stays where it was. Did you see the answer? Where did you look first? |
+| AN2 | Do: open the Inspector on Style. Click one feature, then an empty place. | Expect: the status bar answers each click, and Style stays in front. Did you see each answer? Where did you look first? |
+| AN3 | Do: in Navigate, with nothing pinned, click one feature, then press the button beside the answer. | Expect: the Inspector shows the Feature tab with that feature, and the answer leaves the status bar. If you have a screen reader at hand: was the answer spoken after the click? Did you see the button without looking for it? |
+
+---
+
+## Result log
+
+Fill in after running the rows above (the click's answer, Part AN). Put each answer under its line as whole fenced lines.
+
+- **Date run:**
+- **Run by:**
+- **Build/commit:**
+- **Last amendment read (its number):**
+- **AN1, whether you saw the answer and where you looked first:**
+- **AN2, whether you saw each answer and where you looked first, and which tab stood in front:**
+- **AN3, what the Inspector showed after the button, whether the answer left, whether the answer was spoken (if a screen reader is at hand), and whether you saw the button without looking for it:**
