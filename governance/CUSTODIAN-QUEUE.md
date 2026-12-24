@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `1ebd48bd16f37f2bc5acdff4334cc44f35599fc6edb15c63ace590f438c69ecf`) at `2026-12-24T16:29:50.827Z`.
+Generated from `PLAN.yaml` (sha256 `b3076c29832369b831d3cb186d3f83bfb39fa27d6821bd72ebe49baa696a14b6`) at `2026-12-24T16:54:06.177Z`.
 
 ## 1. Next
 
@@ -224,7 +224,6 @@ Generated from `PLAN.yaml` (sha256 `1ebd48bd16f37f2bc5acdff4334cc44f35599fc6edb1
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-choice-2-a-tiles-own-cut-outside-the-view-still-raises-the-over-budget-sentence** — Row 34 of C-3, choice 2: a tile's own cut that falls only outside the shown view still raises the over-budget sentence (ADV-2026-12-22-36 item 5) (phase `prototype`) — never queued until placed
 - **a-larger-map-asks-for-the-added-ground-by-itself** — A larger map asks for the added ground by itself, so that it does not stay empty until a pan or zoom (phase `prototype`) — never queued until placed
-- **twin-v0-2-a-tile-that-loses-rows-reads-incomplete** — v0.2, first of five repairs: a tile that loses rows, or a full render budget, does not read complete (twin of a-streaming-tile-that-loses-rows-still-reads-complete) (phase `prototype`) — never queued until placed
 - **the-notice-determinism-test-runs-past-its-own-time-limit** — Finding: the test of the notice generator that runs cargo twice can run past its own time limit while other work runs (phase `prototype`) — never queued until placed
 - **twin-v0-2-a-failed-tile-is-asked-for-again** — v0.2, second of five repairs: a tile whose load failed part-way is asked for again (twin of a-failed-tile-stream-that-delivered-rows-reads-complete-at-the-next-plan) (phase `prototype`) — never queued until placed
 - **twin-v0-2-a-files-own-row-number-column-is-refused** — v0.2, third of five repairs: a file whose own column is named as the row-number column of the engine is refused with a word (twin of file-column-named-as-the-engines-row-number-column) (phase `prototype`) — never queued until placed
@@ -234,6 +233,7 @@ Generated from `PLAN.yaml` (sha256 `1ebd48bd16f37f2bc5acdff4334cc44f35599fc6edb1
 - **a-cancel-inside-the-wait-after-a-move-or-a-fit-does-not-hold** — A Cancel pressed inside the wait after a move or after the automatic fit does not hold: the filling starts again by itself, and a second Cancel stops it (phase `prototype`) — never queued until placed
 - **the-automatic-fit-replaces-a-move-the-user-made-while-the-look-ran** — The automatic fit replaces a move the user made while the look ran (phase `prototype`) — never queued until placed
 - **after-a-new-filter-a-failed-first-look-says-part-failed-where-every-row-is-there** — After a new filter, a first look that fails late says that part of the view failed to load though every row is there (phase `prototype`) — never queued until placed
+- **words-rows-on-the-map-when-the-first-load-fails** — Words on main: rows that reached the map before a failed first load, and walkthrough rows that say what is no longer so (phase `prototype`) — never queued until placed
 - **walkthrough-rows-l5-and-l6-after-the-lost-rows-repair** — Two walkthrough rows to correct in their words: L5 names one exception to the silence of a fill where there will be two, and L6 calls the failed-load sentence unreachable without fault injection (ADV-2026-12-22-33 item 5) (phase `prototype`) — never queued until placed
 - **status-line-pan-or-zoom-to-load-them-untrue-for-a-file-with-no-usable-covering** — The status line tells the user to pan or zoom to load what is missing, and for a file with no usable covering column no pan or zoom loads it (ADV-2026-12-22-07 item 5; the wording is the human's) (phase `prototype`) — never queued until placed
 - **a-row-lost-with-its-owner-comes-back-by-itself-without-a-pan** — A row lost with its owner comes back by itself, without a pan or a zoom: choice 5 of the form for leads B and C (ADV-2026-12-22-11 item 7) (phase `prototype`) — never queued until placed
