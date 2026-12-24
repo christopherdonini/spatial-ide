@@ -12,7 +12,11 @@ import {
   buildLayers,
   layerId,
   LINE_WIDTH_PX,
+  pathsForBatch,
+  PICK_PARTS_ID,
+  pickPartsLayer,
   POINT_RADIUS_PX,
+  pointsForBatch,
   toResolvedDrawParams,
 } from "./buildLayers";
 import type { ResolvedDrawParams } from "./buildLayers";
@@ -761,5 +765,32 @@ describe("buildLayers -- a fill by category (milestone 4 PR B, section 2.3 (c))"
       },
       `deck.gl's view of the ${accessor} change for ${kind}`
     ).toEqual({ matchToOneColour: true, oneColourToMatch: true, matchToOtherMatch: true, oneColourToOtherColour: true, samePaintAgain: false });
+  });
+});
+
+describe("buildLayers -- the small layer of a look (Amendment 5 of the several-features form, part B item 3)", () => {
+  // RECORDED MUTATION for "SF40: the small layer has the widths, outline and opacity of the drawn one": in `pickPartsLayer` (buildLayers.ts), after the shared spread, give the line another width (`getWidth: LINE_WIDTH_PX + 1`); applied apart: the point another radius.
+  // OBSERVED AT a484029dbf00d54b7d7d52f82f40ec031638aec3: FAILED -- another line width: "line, outline 0: getWidth: expected 3 to deeply equal 2"; another point radius: "point, outline 0: getRadius: expected 5 to deeply equal 4". Reverted after observing (each applied apart, on the uncommitted tree).
+  it("SF40: the small layer has the widths, outline and opacity of the drawn one", () => {
+    const frame = new OffsetFrame(100);
+    frame.maybeRecenter(2_600_000, 1_200_000);
+    const draws: ResolvedDrawParams[] = [FIXED_DRAW, { ...FIXED_DRAW, fillColor: [10, 20, 30, 77], outlineColor: [9, 8, 7, 255], outlineWidth: 5 }];
+    const cases = [
+      ["line", ENCODING_LINESTRING, "lv95-linestring-batch", ["pickable", "coordinateSystem", "widthUnits", "getWidth", "jointRounded", "capRounded", "getColor"]],
+      ["point", ENCODING_POINT, "lv95-point-batch", ["pickable", "coordinateSystem", "filled", "radiusUnits", "getRadius", "getFillColor", "stroked", "lineWidthUnits", "getLineColor", "getLineWidth"]],
+    ] as const;
+    for (const [kind, encoding, fixture, keys] of cases) {
+      const b = decodeBatch("sh_s", 0, loadBatchFixture(fixture), "geometry", encoding, null, null);
+      for (const draw of draws) {
+        const drawn = buildLayers([b], frame, draw, kind).find((l) => l.id === layerId(b))!;
+        const data = kind === "line" ? pathsForBatch(b, frame).paths : pointsForBatch(b, frame).points;
+        const small = pickPartsLayer(kind, data, draw, () => true);
+        expect(small.id).toBe(PICK_PARTS_ID);
+        const of = (layer: Layer, key: string): unknown => (layer.props as unknown as Record<string, unknown>)[key];
+        for (const key of keys) expect(of(small, key), `${kind}, outline ${draw.outlineWidth}: ${key}`).toEqual(of(drawn, key));
+        expect(of(small, kind === "line" ? "getColor" : "getFillColor"), "the style's one colour, opacity included").toBe(draw.fillColor);
+        expect(of(small, "data"), "the very positions of the drawn layer's").toBe(of(drawn, "data"));
+      }
+    }
   });
 });

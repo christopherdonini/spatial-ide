@@ -530,48 +530,53 @@ async function stepMove(page, ch, size, step) {
   return `${MOVES} moves of 3 px, each nearer than the settle to the one before: id 3 with the marker between them, no other state; a bare id 3 once they stopped; nothing once the pointer was 20 px beyond the feature`;
 }
 
-// RECORDED MUTATION for "E-SF-DRAWN": the layer filter lets every layer through (the development hook's "every-layer" left on). OBSERVED at commit c30dc1831c5cdc8d189f9dfe415a780ec75e1e76, two forms, each apart: (1) `return true;` at the head of the layer filter: the step failed as "E-SF-DRAWN 1280x801 pile of 2: a look with the filter drew every layer it asked about" with every look at asked 0 and drawn 0, because the counters were skipped too; (2) `draws = place === null || layerMayDrawAt(layer.id, place) || true;`, the counters kept: the same failure with looks of "asked":212,"drawn":212 and "asked":424,"drawn":424 (212 batches), and each edit was reverted.
+// RECORDED MUTATION for "E-SF-DRAWN": the layer filter lets every layer through (the development hook's "every-layer" left on). OBSERVED at commit c30dc1831c5cdc8d189f9dfe415a780ec75e1e76, two forms, each apart: (1) `return true;` at the head of the layer filter: the step failed as "E-SF-DRAWN 1280x801 pile of 2: a look with the filter drew every layer it asked about" with every look at asked 0 and drawn 0, because the counters were skipped too; (2) `draws = place === null || layerMayDrawAt(layer.id, place) || true;`, the counters kept: the same failure with looks of "asked":212,"drawn":212 and "asked":424,"drawn":424 (212 batches), and each edit was reverted. Two more, each apart, OBSERVED at commit a484029dbf00d54b7d7d52f82f40ec031638aec3 on the uncommitted tree (Amendment 5, part G): (3) the table never set, `table = rows;` in `pickPassAt` taken as `table = null;`: the step failed as "E-SF-DRAWN 1280x801 points-cost-1m.parquet pile of 2: a look with the filter did not draw exactly one layer in each pass" with looks of "passes":1,"asked":212,"drawn":0; (4) the table and its data reversed, `rows.reverse(); data.reverse();` before `checkPickCeiling(rows.length)` in `pickPassAt`: the step failed as "E-SF-DRAWN 1280x801 points-cost-1m.parquet pile of 2: the answer with the filter ... differs from the answer with every layer drawn" with the ids ["999948","999949"] against ["999949","999948"]; each edit was reverted.
 async function stepDrawn(page, ch, size, step) {
   await setSize(page, size);
-  const file = COST_FILES[0];
-  await openFile(page, ch, file.name, step, null, 180_000);
   const hook = (command) => page.evaluate((c) => window.__SPATIAL_E2E__.severalFeaturesCost(c), command);
-  const view = await setWholeView(page, ch, file, null);
-  const rows = await waitRowsHeld(page, file.rows);
-  expect(rows.ok, `${step}: the app holds ${rows.last?.totalResidentFeatures} of ${file.rows} rows after ${ROWS_TIMEOUT_MS / 1000} s; nothing was compared`);
-  await hook("filtered");
-  const batches = (await hook("read")).batches;
-  expect(batches <= 255, `${step}: the app holds ${batches} batches, more than the 255 that deck tells apart in one pass; the comparison is not made`);
-  const grid = gridOf(file);
   const notes = [];
-  for (const [name, at, hoverWant, clickWant] of [
-    ["pile of 2", costSite(1), "several", "list 2"],
-    ["centre of the grid", gridCentre(grid), "several", "too-many"],
+  // Amendment 5 of the form: a look with the filter draws one layer in each pass (the small layer), so the pile of 2 and the centre of the grid of the points file, and the pile of 20 of the shuffled line file, must each show it.
+  for (const [file, places] of [
+    [COST_FILES[0], [["pile of 2", costSite(1), "several", "list 2"], ["centre of the grid", null, "several", "too-many"]]],
+    [DENSE_FILES[0], [["pile of 20", costSite(3), "several", "list 20"]]],
   ]) {
-    const label = `${step} ${name}`;
-    const pt = view.project(at);
-    const taken = {};
-    for (const mode of ["filtered", "every-layer"]) {
-      await hook(mode);
-      await hook("on");
-      await resetClick(page, view.rect);
-      taken[mode] = await answerAt(page, pt, `${label} ${mode}`);
-      taken[`${mode}Looks`] = (await hook("read")).looks;
-    }
+    await openFile(page, ch, file.name, step, null, 180_000);
+    const view = await setWholeView(page, ch, file, null);
+    const rows = await waitRowsHeld(page, file.rows);
+    expect(rows.ok, `${step}: the app holds ${rows.last?.totalResidentFeatures} of ${file.rows} rows after ${ROWS_TIMEOUT_MS / 1000} s; nothing was compared`);
     await hook("filtered");
-    await hook("off");
-    const f = taken.filtered;
-    const e = taken["every-layer"];
-    expect(f.hover === hoverWant && f.click === clickWant, `${label}: the answer with the filter was hover ${JSON.stringify(f.hover)}, click ${JSON.stringify(f.click)}; declared ${hoverWant} and ${clickWant}`);
-    expect(JSON.stringify(f) === JSON.stringify(e), `${label}: the answer with the filter ${JSON.stringify(f)} differs from the answer with every layer drawn ${JSON.stringify(e)}`);
-    const fl = taken.filteredLooks;
-    const el = taken["every-layerLooks"];
-    expect(fl.length >= 1 && el.length >= 1, `${label}: no look was recorded (with the filter ${fl.length}, with every layer ${el.length})`);
-    expect(fl.every((l) => l.passes >= 1 && l.drawn < l.asked), `${label}: a look with the filter drew every layer it asked about (${JSON.stringify(fl)}, ${batches} batches)`);
-    expect(el.every((l) => l.asked > 0 && l.drawn === l.asked), `${label}: with every layer let through a look still left layers out (${JSON.stringify(el)}, ${batches} batches)`);
-    notes.push(`${name}: ${f.hover} and ${f.click}, the same with every layer drawn; with the filter ${fl.map((l) => `${l.drawn} of ${l.asked}`).join(", ")} layers drawn, with every layer ${el.map((l) => `${l.drawn} of ${l.asked}`).join(", ")}`);
+    const batches = (await hook("read")).batches;
+    expect(batches <= 255, `${step}: the app holds ${batches} batches, more than the 255 that deck tells apart in one pass; the comparison is not made`);
+    const grid = gridOf(file);
+    notes.push(`${file.name}: ${batches} batches held, every row held`);
+    for (const [name, site, hoverWant, clickWant] of places) {
+      const at = site ?? gridCentre(grid);
+      const label = `${step} ${file.name} ${name}`;
+      const pt = view.project(at);
+      const taken = {};
+      for (const mode of ["filtered", "every-layer"]) {
+        await hook(mode);
+        await hook("on");
+        await resetClick(page, view.rect);
+        taken[mode] = await answerAt(page, pt, `${label} ${mode}`);
+        taken[`${mode}Looks`] = (await hook("read")).looks;
+      }
+      await hook("filtered");
+      await hook("off");
+      const f = taken.filtered;
+      const e = taken["every-layer"];
+      expect(f.hover === hoverWant && f.click === clickWant, `${label}: the answer with the filter was hover ${JSON.stringify(f.hover)}, click ${JSON.stringify(f.click)}; declared ${hoverWant} and ${clickWant}`);
+      expect(JSON.stringify(f) === JSON.stringify(e), `${label}: the answer with the filter ${JSON.stringify(f)} differs from the answer with every layer drawn ${JSON.stringify(e)}`);
+      const fl = taken.filteredLooks;
+      const el = taken["every-layerLooks"];
+      expect(fl.length >= 1 && el.length >= 1, `${label}: no look was recorded (with the filter ${fl.length}, with every layer ${el.length})`);
+      expect(fl.every((l) => l.passes >= 1 && l.drawn < l.asked), `${label}: a look with the filter drew every layer it asked about (${JSON.stringify(fl)}, ${batches} batches)`);
+      expect(fl.every((l) => l.drawn === l.passes), `${label}: a look with the filter did not draw exactly one layer in each pass (${JSON.stringify(fl)}, ${batches} batches)`);
+      expect(el.every((l) => l.asked > 0 && l.drawn === l.asked), `${label}: with every layer let through a look still left layers out (${JSON.stringify(el)}, ${batches} batches)`);
+      notes.push(`${name}: ${f.hover} and ${f.click}, the same with every layer drawn; with the filter ${fl.map((l) => `${l.drawn} of ${l.asked}`).join(", ")} layers drawn, with every layer ${el.map((l) => `${l.drawn} of ${l.asked}`).join(", ")}`);
+    }
   }
-  return `${batches} batches held, every row held; ${notes.join("; ")}`;
+  return notes.join("; ");
 }
 
 const STEPS = [
@@ -606,6 +611,8 @@ const DENSE_FILES = [
   { name: "lines-cost-shuffled-100k.parquet", kind: "line", rows: 100_000, names: ["pile of 25", "empty place", "centre of the grid"] },
   { name: "points-cost-shuffled-1m.parquet", kind: "point", rows: 1_000_000, names: ["pile of 25", "empty place", "centre of the grid"] },
   { name: "lines-long-20k.parquet", kind: "long", rows: 20_000, names: ["centre of the extent"] },
+  // Amendment 5, part H: 2,000 closed lines, one part of 500 vertices each, nested round the centre of the square; the answers there are recorded and not declared.
+  { name: "lines-nested-2k.parquet", kind: "nested", rows: 2_000, names: ["half way out", "centre"] },
 ];
 let DENSE = false; // the limits of part C are marks and not stops in a dense run
 /** The grid of a cost file as the generator writes it (`write_cost_file`): side squared holds the rows that are not piles or features of several parts; the cell is 9,000 m over the side. */
@@ -778,6 +785,7 @@ async function answerAt(page, pt, label, clickWaitMs = WAIT_ONE_MS) {
 /** The places of one file under one camera, with the answers the paper's section 6 declares (`hover` and `click`: a word or a list of words; null where the paper records and does not declare). */
 function costPlaces(file, camera) {
   if (file.kind === "long") return [{ name: "centre of the extent", at: { x: E_LO + 4500, y: N_LO + 4500 }, hover: null, click: null }];
+  if (file.kind === "nested") return [{ name: "half way out", at: { x: E_LO + 4500 + 2325, y: N_LO + 4500 }, hover: null, click: null }, { name: "centre", at: { x: E_LO + 4500, y: N_LO + 4500 }, hover: null, click: null }];
   const grid = gridOf(file);
   const piles = (k, name, hover, click) => ({ name, at: costSite(k), hover, click });
   const empty = { name: "empty place", at: costSite(7), hover: "nothing", click: "nothing" };

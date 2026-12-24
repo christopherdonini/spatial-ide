@@ -105,6 +105,24 @@ export function toResolvedDrawParams(draw: DrawParameters, style?: Style): Resol
  */
 const ONE_COLOUR_TRIGGER = "one-colour";
 
+/** What a line is drawn with beyond its colour: the width in pixels, its units and its rounding. The one place these are written, spread into the pickable layer of `buildLayers` and into the small layer of `pickPartsLayer`. */
+function linePaintProps() {
+  return { widthUnits: "pixels" as const, getWidth: LINE_WIDTH_PX, jointRounded: true, capRounded: true };
+}
+
+/** What a point is drawn with beyond its fill colour: the disc's radius in pixels, and the stroke only when the style has an outline. The one place these are written (as `linePaintProps` is for lines). */
+function pointPaintProps(draw: ResolvedDrawParams) {
+  return {
+    filled: true,
+    radiusUnits: "pixels" as const,
+    getRadius: POINT_RADIUS_PX,
+    stroked: draw.outlineWidth > 0,
+    lineWidthUnits: "pixels" as const,
+    getLineColor: draw.outlineColor,
+    getLineWidth: draw.outlineWidth,
+  };
+}
+
 /** The fill props of one batch's layer: today's constant colour with `ONE_COLOUR_TRIGGER`, or, under a match, a colour per datum (the
  * datum's row through `partToRow`, its group from `rowGroups`) with the style revision as the only trigger that re-evaluates it. */
 function fillProps(batch: ResidentBatch, draw: ResolvedDrawParams) {
@@ -251,7 +269,7 @@ interface CachedPointGeometry {
 
 const pointGeometryCache = new WeakMap<ResidentBatch, CachedPointGeometry>();
 
-function pointsForBatch(batch: ResidentBatch, frame: OffsetFrame): CachedPointGeometry {
+export function pointsForBatch(batch: ResidentBatch, frame: OffsetFrame): CachedPointGeometry {
   const cached = pointGeometryCache.get(batch);
   if (cached && cached.originX === frame.originX && cached.originY === frame.originY) {
     return cached;
@@ -292,7 +310,7 @@ interface CachedLineGeometry {
 
 const lineGeometryCache = new WeakMap<ResidentBatch, CachedLineGeometry>();
 
-function pathsForBatch(batch: ResidentBatch, frame: OffsetFrame): CachedLineGeometry {
+export function pathsForBatch(batch: ResidentBatch, frame: OffsetFrame): CachedLineGeometry {
   const cached = lineGeometryCache.get(batch);
   if (cached && cached.originX === frame.originX && cached.originY === frame.originY) {
     return cached;
@@ -318,12 +336,12 @@ export type PolygonalLayer = SolidPolygonLayer<Position[][]> | PathLayer<Positio
 export type LineLayer = PathLayer<Position[]>;
 
 /**
- * One deck.gl layer per resident batch. **Never one layer for everything** -- a batch's own
+ * One deck.gl layer per resident batch in the drawn map. **Never one layer for everything** there -- a batch's own
  * part count (one deck.gl datum, one pick ordinal, per polygon part, per line part, or per point
  * for a `point` open, whose `kind` the caller derives once from the open's encoding) is what the 24-bit pick
  * ceiling (ADR-010 rule 6) is checked against, and a batch is
  * bounded by the data plane's frame-size ceiling, so per-layer counts sit orders of magnitude below
- * 16,777,215 by construction.
+ * 16,777,215 by construction. (The small layer of a look, `pickPartsLayer` below, is never drawn in the map: it holds only the parts at one pixel, and `pickPassAt` checks its table against the same ceiling.)
  *
  * Coordinates cross into `getPolygon` **already offset-relative** (`frame.toLocal`, an f64
  * subtraction, via `geometryForBatch` above): deck.gl's own attribute-buffer construction is what
@@ -482,12 +500,9 @@ export function buildLayers(
           getPath: (d) => d,
           coordinateSystem: COORDINATE_SYSTEM.CARTESIAN,
           pickable: true,
-          widthUnits: "pixels",
           getColor: fill.color,
           ...triggersOf("getColor", fill),
-          getWidth: LINE_WIDTH_PX,
-          jointRounded: true,
-          capRounded: true,
+          ...linePaintProps(),
         })
       );
       continue;
@@ -506,15 +521,9 @@ export function buildLayers(
           getPosition: (d) => d,
           coordinateSystem: COORDINATE_SYSTEM.CARTESIAN,
           pickable: true,
-          filled: true,
-          radiusUnits: "pixels",
-          getRadius: POINT_RADIUS_PX,
           getFillColor: fill.color,
           ...triggersOf("getFillColor", fill),
-          stroked: draw.outlineWidth > 0,
-          lineWidthUnits: "pixels",
-          getLineColor: draw.outlineColor,
-          getLineWidth: draw.outlineWidth,
+          ...pointPaintProps(draw),
         })
       );
       continue;
@@ -581,4 +590,37 @@ export function buildLayers(
     }
   }
   return layers;
+}
+
+/** The id of the one small layer a look of ours draws (`WorkingCanvas.tsx`, `pickPassAt`; Amendment 5 of the several-features form, part B item 3): never drawn in the map. */
+export const PICK_PARTS_ID = "pick-parts";
+
+/**
+ * The small layer a look draws in place of the whole batches: one `PathLayer` or `ScatterplotLayer` holding only the parts at the pointer, with the widths, radius, outline, units and rounding
+ * of the pickable layer of `buildLayers` (one function each, `linePaintProps` and `pointPaintProps`) and one constant colour, `draw.fillColor`, which carries the style's one opacity as every
+ * category's colour does. `data` are the very positions of `pathsForBatch` and `pointsForBatch` (ADR-010 rule 3). `onError` is the layer's own, called when deck could not start or draw it.
+ */
+export function pickPartsLayer(kind: "point" | "line", data: Position[] | Position[][], draw: ResolvedDrawParams, onError: (error: Error) => boolean): PathLayer<Position[]> | ScatterplotLayer<Position> {
+  if (kind === "line") {
+    return new PathLayer<Position[]>({
+      id: PICK_PARTS_ID,
+      data: data as Position[][],
+      getPath: (d) => d,
+      coordinateSystem: COORDINATE_SYSTEM.CARTESIAN,
+      pickable: true,
+      getColor: draw.fillColor,
+      ...linePaintProps(),
+      onError,
+    });
+  }
+  return new ScatterplotLayer<Position>({
+    id: PICK_PARTS_ID,
+    data: data as Position[],
+    getPosition: (d) => d,
+    coordinateSystem: COORDINATE_SYSTEM.CARTESIAN,
+    pickable: true,
+    getFillColor: draw.fillColor,
+    ...pointPaintProps(draw),
+    onError,
+  });
 }

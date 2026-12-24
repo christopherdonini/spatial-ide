@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-import { Deck, OrthographicView, PickingInfo } from "@deck.gl/core";
+import { Deck, OrthographicView, PickingInfo, Position } from "@deck.gl/core";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 
 import { registerE2eHook, unregisterE2eHook } from "../e2e-test-surface";
@@ -30,7 +30,7 @@ import { emitMetricsLine } from "../diagnostics/stallTrace";
 import { isInstrumentedBuild } from "../isInstrumentedBuild";
 import type { StyleState } from "../style/document";
 import { parseStyleState } from "../style/document";
-import { batchForLayerId, buildLayers, layerId, LINE_WIDTH_PX, POINT_RADIUS_PX, toResolvedDrawParams } from "./buildLayers";
+import { batchForLayerId, buildLayers, layerId, LINE_WIDTH_PX, pathsForBatch, PICK_PARTS_ID, pickPartsLayer, POINT_RADIUS_PX, pointsForBatch, toResolvedDrawParams } from "./buildLayers";
 import type { ResolvedDrawParams } from "./buildLayers";
 import { createTapHandler, tapPixel } from "./clickPick";
 import type { ClickFeature, ClickPick } from "./clickPick";
@@ -41,6 +41,7 @@ import { bboxForFit, chooseFitTarget, extentOfBatch, fitViewStateForBbox, unionB
 import type { FitViewState } from "./extent";
 import {
   ceilingKindOf,
+  checkPickCeiling,
   DECKGL_PICK_INDEX_CEILING,
   MAX_RESIDENT_VERTICES,
   residentAttributeBytes,
@@ -56,6 +57,7 @@ import { isPickBelowResolution, isPickConfirming, isPickMaybeSeveral, isPickSess
 import PickList from "./PickList";
 import type { PickListData } from "./PickList";
 import { hoverAnswer, HOVER_PICK_DEPTH, readPick } from "./pickedHere";
+import { partsAt } from "./pickParts";
 import { drawnReachPx, mayLieAt, placeAtPixel } from "./pickReach";
 import type { PickCandidate, PickPass } from "./pickedHere";
 import { HOVER_REPICK_ON_PAN, HOVER_REPICK_SETTLE_MS } from "./hoverRepickConstants";
@@ -526,7 +528,7 @@ export interface ResidentCounts {
 }
 
 /** One look the settle made (Amendment 3 of the several-features form, part A item 8): when it ended (`performance.now()` of the page, in milliseconds), how many picking passes it took, and how many layers the picking
- * passes asked the layer filter about and let through, summed over its passes. */
+ * passes asked the layer filter about and let through, summed over its passes. With the small layer (Amendment 5, part B) a pass draws that one layer, and any layer with no resident batch; with whole batches, every layer that lies at the pointer. */
 export interface SeveralFeaturesLook {
   endedAt: number;
   passes: number;
@@ -534,7 +536,7 @@ export interface SeveralFeaturesLook {
   drawn: number;
 }
 
-/** What the development hook reports (`e2e/several-features.mjs --cost`): every look the settle made since `"on"`, the resident batch count now, and whether the layer filter lets every layer through. */
+/** What the development hook reports (`e2e/several-features.mjs --cost`): every look the settle made since `"on"`, the resident batch count now, and whether the layer filter lets every layer through (the small layer is never one of them). */
 export interface SeveralFeaturesCost {
   looks: SeveralFeaturesLook[];
   batches: number;
@@ -543,7 +545,7 @@ export interface SeveralFeaturesCost {
 declare module "../e2e-test-surface" {
   interface E2eTestSurface {
     /** **DEV-ONLY E2E MEASURING HOOK** (form section 6, Amendment 3 part A item 8). `"on"` clears the record and starts recording, `"off"` stops, `"read"` returns what was recorded; `"every-layer"` lets every layer through the picking
-     * pass's layer filter and `"filtered"` puts the filter back. Its only caller is `e2e/several-features.mjs`. */
+     * pass's layer filter, and a look then draws whole batches, never the small layer; `"filtered"` puts the filter back. Its only caller is `e2e/several-features.mjs`. */
     severalFeaturesCost?: (command: "on" | "off" | "read" | "every-layer" | "filtered") => Promise<SeveralFeaturesCost>;
   }
 }
@@ -1147,7 +1149,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   const choiceLineRef = useRef(choiceLine);
   choiceLineRef.current = choiceLine;
   // Form section 6 and Amendment 3 part A item 8: the development measuring record, written only in a dev build. `on` is set by a cost run; `current` is the look being made (its counters), `looks` the looks made; `everyLayer` lets the
-  // picking pass's layer filter through every layer.
+  // picking pass's layer filter through every layer (never the small layer of a look: `pickPassAt` then draws whole batches).
   const costRef = useRef({
     on: false,
     everyLayer: false,
@@ -1344,10 +1346,12 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
   const pressSawCameraChangeRef = useRef(false);
 
   /** Amendment 3, part A item 3: the pointer's last screen pixel, from a passive `pointermove` listener on the canvas (`tapPixel`, the basis deck gives its own hover). Nothing else of the pointer is kept, and it is read by the picking pass's
-   * layer filter and nowhere else. `null` until the pointer has moved over the canvas. */
+   * layer filter and nowhere else, to judge deck's own pick while a hover answer stands (while none does, that pick draws no layer on points and lines). `null` until the pointer has moved over the canvas. */
   const lastMovePxRef = useRef<{ x: number; y: number } | null>(null);
   /** The pixel of the pick `pickPassAt` is making, set around its one deck call; `null` otherwise, so that the layer filter can tell a pick of ours from deck's own. */
   const ourPickAtRef = useRef<{ x: number; y: number } | null>(null);
+  /** The table of a look that draws the small layer, one `{ batch, gpuOrdinal }` for each datum of it, set around its one deck call with the pixel and dropped in the same `finally`; `null` otherwise, and then the small layer is refused. */
+  const pickTableRef = useRef<PickCandidate[] | null>(null);
   /** The box of each batch (`extentOfBatch`), worked out at the first look that needs it and kept per batch. */
   const batchBoxRef = useRef(new WeakMap<ResidentBatch, AuthoritativeBbox | null>());
   /** The layer id of each live batch for the filter's own use within one task: rebuilt on the first call after a microtask, so one picking pass builds it once however many layers it asks about. */
@@ -1384,24 +1388,84 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * time, so there is nothing here for a stale closure to go stale on. */
   const hoverRepickRef = useRef<HoverRepickScheduler | null>(null);
 
-  /** The one pick the hover, its settle re-pick and a tap share (`pickedHere.ts`; ADR-028 Amendment 5): `deck.pickMultipleObjects` at a pixel for at most `depth` objects, then for each the batch its layer
-   * was built from, against `activeBatches()`. The line open's radius (`pickingRadiusFor`) is passed only when defined. An object with no index or no layer is neither a candidate nor left out; an object whose layer has
-   * no resident batch is left out. `atLimit` is read before either is dropped: deck returned as many objects as were asked for. */
+  /** The one pick the hover, its settle re-pick and a tap share (`pickedHere.ts`; ADR-028 Amendment 5): deck's `pickMultipleObjects` at a pixel for at most `depth` objects, then for each the batch it came from. The line open's radius (`pickingRadiusFor`) is passed only when defined. An object with no index or no layer is neither a candidate nor left
+   * out; an object whose layer has no resident batch is left out. `atLimit` is read before either is dropped: deck returned as many objects as were asked for.
+   *
+   * On points and lines (Amendment 5 of the several-features form, part B item 4) the look draws one small layer, `pick-parts`, holding only the parts at the pixel, in place of the whole batches that lie there; an object of it is the entry of the table made with it. It takes the whole batches (the layer filter's own path,
+   * `layerMayDrawAt`) when deck's internal is missing (third fallback), when a change is already given to deck and not yet taken up or there is no camera (first), and when the small layer cannot be started or drawn (second); a polygon open and the development hook's every-layer case never take the small layer. The table and the pixel are
+   * made, used and dropped inside this one synchronous call. */
   function pickPassAt(x: number, y: number, depth: number): PickPass {
     const deck = deckRef.current;
     if (!deck) return { candidates: [], atLimit: false, leftOut: false };
-    const radius = pickingRadiusFor(geometryKindRef.current);
+    const kind = geometryKindRef.current;
+    const radius = pickingRadiusFor(kind);
+    const pickWith = (table: PickCandidate[] | null): PickingInfo[] => {
+      pickTableRef.current = table;
+      ourPickAtRef.current = { x, y };
+      try {
+        return deck.pickMultipleObjects(radius === undefined ? { x, y, depth } : { x, y, radius, depth });
+      } finally {
+        ourPickAtRef.current = null;
+        pickTableRef.current = null;
+      }
+    };
+    let table: PickCandidate[] | null = null;
+    const state = { failed: false, touched: false, redrawWasDue: false };
     let infos: PickingInfo[];
-    ourPickAtRef.current = { x, y };
     try {
-      infos = deck.pickMultipleObjects(radius === undefined ? { x, y, depth } : { x, y, radius, depth });
+      // @deck.gl/core 9.3.9, `dist/lib/deck.js` and `dist/lib/layer-manager.js` (read, not run): `Deck.layerManager` (protected in the types) is a `LayerManager`; `needsUpdate()` is truthy while deck holds a list of layers it has not yet taken up, and `updateLayers()`
+      // takes it up now, as `Deck._onRenderFrame` does each frame. It matches layers by id, so a drawn layer that is in both lists as the same object uploads nothing again, and only the small layer is started or takes new data (SF35 reads these names in the installed library). The one cast of the internal is here.
+      const manager = (deck as unknown as { layerManager?: { needsUpdate?: () => unknown; updateLayers?: () => void } }).layerManager;
+      const camera = cameraRef.current;
+      const canvas = canvasElRef.current;
+      if (kind !== "polygonal" && !(import.meta.env.DEV && costRef.current.everyLayer) && manager && typeof manager.needsUpdate === "function" && typeof manager.updateLayers === "function" && !manager.needsUpdate() && camera !== null && canvas !== null) {
+        const redrawWasDue = Boolean(deck.needsRedraw({ clearRedrawFlags: false }));
+        const scale = pixelsPerWorldUnitAtZoom(camera.zoom);
+        const at = placeAtPixel(camera, scale, canvas.clientWidth, canvas.clientHeight, x, y);
+        const reach = drawnReachPx(kind, drawnWidthsNow(kind));
+        const rows: PickCandidate[] = [];
+        const data: Array<Position | Position[]> = [];
+        const present = (deck.props.layers as unknown as Array<{ id?: string }>).filter((layer) => layer.id !== PICK_PARTS_ID);
+        for (const layer of present) {
+          const batch = layer.id === undefined ? undefined : liveBatchIndex().get(layer.id);
+          if (layer.id === undefined || batch === undefined || !layerMayDrawAt(layer.id, { x, y })) continue;
+          const geometry: Array<Position | Position[]> = kind === "line" ? pathsForBatch(batch, frameRef.current).paths : pointsForBatch(batch, frameRef.current).points;
+          for (const ordinal of partsAt(batch, kind, reach, scale, at.x, at.y)) {
+            rows.push({ batch, gpuOrdinal: ordinal });
+            data.push(geometry[ordinal]);
+          }
+        }
+        checkPickCeiling(rows.length);
+        // The layers' vertices of the small layer stay with deck until the canvas next hands deck its layers (`render`), and `limits.ts` does not count them: they are the parts at one pixel.
+        const onError = (error: Error): boolean => {
+          logSessionEvent("deckgl-error", error.message);
+          state.failed = true;
+          return true;
+        };
+        state.touched = true;
+        state.redrawWasDue = redrawWasDue;
+        deck.setProps({ layers: [...present, pickPartsLayer(kind, data as Position[] | Position[][], drawParamsRef.current, onError)] as never });
+        manager.updateLayers();
+        if (!state.failed && !manager.needsUpdate()) table = rows;
+      }
+      infos = pickWith(table);
+      if (state.failed && table !== null) {
+        // deck reported the small layer while it picked: that answer is thrown away, and the pick is made once more with the whole batches.
+        table = null;
+        infos = pickWith(null);
+      }
     } finally {
-      ourPickAtRef.current = null;
+      if (state.touched && !state.redrawWasDue) deck.needsRedraw({ clearRedrawFlags: true });
     }
     const candidates: PickCandidate[] = [];
     let leftOut = false;
     for (const info of infos) {
       if (info.index === undefined || info.index < 0 || !info.layer) continue;
+      if (table !== null && info.layer.id === PICK_PARTS_ID) {
+        const row = table[info.index];
+        if (row !== undefined) candidates.push(row);
+        continue;
+      }
       const batch = batchForLayerId(activeBatches(), info.layer.id);
       if (batch === undefined) leftOut = true;
       else candidates.push({ batch, gpuOrdinal: info.index });
@@ -1429,8 +1493,13 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     return index;
   }
 
-  /** Whether the layer `id` may draw anything at the screen pixel `px` (Amendment 3, part A items 1 and 2): its batch's box, widened by how far the kind is drawn and picked from its coordinates, holds the place under the pixel. A layer with no
-   * resident batch is drawn, so that a pick which finds one can say it left it out (`pickPassAt`'s `leftOut`); a batch with no geometry draws nothing. The place is worked out here from the canvas's own camera and never leaves it (ADR-010 rule 1). */
+  /** The four widths a layer is drawn and picked with, the one source of the reach: `layerMayDrawAt` (the whole-batch path) and `pickPassAt` (the small layer) both read it (Amendment 5, part B item 2). */
+  function drawnWidthsNow(kind: GeometryKind) {
+    return { pointRadiusPx: POINT_RADIUS_PX, pointOutlineWidthPx: drawParamsRef.current.outlineWidth, lineWidthPx: LINE_WIDTH_PX, pickRadiusPx: pickingRadiusFor(kind) };
+  }
+
+  /** Whether the layer `id` may draw anything at the screen pixel `px` (Amendment 3, part A items 1 and 2): its batch's box, widened by how far the kind is drawn and picked from its coordinates, holds the place under the pixel. This is the whole-batch path: the one a polygon open takes, and a look on points and lines
+   * when the small layer cannot be used. A layer with no resident batch is drawn, so that a pick which finds one can say it left it out (`pickPassAt`'s `leftOut`), also in a look with the small layer, until the next drawing; a batch with no geometry draws nothing. The place is worked out here from the canvas's own camera and never leaves it (ADR-010 rule 1). */
   function layerMayDrawAt(id: string, px: { x: number; y: number }): boolean {
     const camera = cameraRef.current;
     const canvas = canvasElRef.current;
@@ -1444,21 +1513,25 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     }
     if (box === null) return false;
     const kind = geometryKindRef.current;
-    const reach = drawnReachPx(kind, { pointRadiusPx: POINT_RADIUS_PX, pointOutlineWidthPx: drawParamsRef.current.outlineWidth, lineWidthPx: LINE_WIDTH_PX, pickRadiusPx: pickingRadiusFor(kind) });
+    const reach = drawnReachPx(kind, drawnWidthsNow(kind));
     const scale = pixelsPerWorldUnitAtZoom(camera.zoom);
     const at = placeAtPixel(camera, scale, canvas.clientWidth, canvas.clientHeight, px.x, px.y);
     return mayLieAt(box, reach, scale, at.x, at.y);
   }
 
-  /** deck's `layerFilter`, given once at construction (Amendment 3, part A item 2). deck asks it for each layer, in each pass it draws; the map's own drawing lets every layer through. In a picking pass a layer passes when it may draw at the place
-   * the pick is for -- in a pick of ours the pixel `pickPassAt` was asked for, in deck's own pick (its hover) the pointer's last pixel (`lastMovePxRef`) -- so that a look draws only the batches that lie at the pointer. While a button is down a pick
-   * that `pickPassAt` did not ask for draws no layer: deck's pick on a press is not read (`onClick` picks afresh). Never a pick that gives a wrong answer: a layer left out here is one no object of which is drawn at the place. */
+  /** deck's `layerFilter`, given once at construction (Amendment 3, part A item 2; Amendment 5, parts B item 5 and E). deck asks it for each layer, in each pass it draws; the map's own drawing lets every layer through but the small layer, `pick-parts`, which passes only in a pick of ours with a table
+   * and is otherwise refused before the counters. In a pick of ours with a table, beside the small layer only layers with no resident batch pass. In any other picking pass a layer passes when it may draw at the place the pick is for -- in a pick of ours the pixel `pickPassAt` was asked for, in deck's own pick (its hover) the pointer's
+   * last pixel (`lastMovePxRef`) -- so that a look draws only the batches that lie at the pointer. While a button is down a pick that `pickPassAt` did not ask for draws no layer: deck's pick on a press is not read (`onClick` picks afresh). So does it on points and lines while no hover answer stands (`lastHoverReadoutRef`),
+   * since its result is read only to keep or clear a standing answer. Never a pick that gives a wrong answer: a layer left out here is one no object of which is drawn at the place. */
   function layerFilter({ layer, isPicking }: { layer: { id: string }; isPicking: boolean }): boolean {
-    if (!isPicking) return true;
     const ours = ourPickAtRef.current;
+    const table = pickTableRef.current;
+    if (layer.id === PICK_PARTS_ID && !(isPicking && ours !== null && table !== null)) return false;
+    if (!isPicking) return true;
     let draws: boolean;
     if (import.meta.env.DEV && costRef.current.everyLayer) draws = true;
-    else if (ours === null && pointerButtonDownRef.current) draws = false;
+    else if (ours === null && (pointerButtonDownRef.current || (geometryKindRef.current !== "polygonal" && lastHoverReadoutRef.current === null))) draws = false;
+    else if (ours !== null && table !== null) draws = layer.id === PICK_PARTS_ID || liveBatchIndex().get(layer.id) === undefined;
     else {
       const place = ours ?? lastMovePxRef.current;
       draws = place === null || layerMayDrawAt(layer.id, place);
@@ -2340,7 +2413,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
     const deck = new Deck({
       canvas,
       ...(pickingRadius === undefined ? {} : { pickingRadius }),
-      // Amendment 3, part A item 2: a picking pass draws only the layers that lie at the pointer; given once, and reading its state from refs at each call.
+      // Amendment 3, part A item 2 and Amendment 5: a picking pass draws the small layer of a look, or only the layers that lie at the pointer, and a pick of deck's own none while no answer stands on points and lines; given once, and reading its state from refs at each call.
       layerFilter,
       views: new OrthographicView({ id: "working", flipY: false }),
       initialViewState: { target: [0, 0, 0], zoom: INITIAL_ZOOM },
@@ -2599,8 +2672,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
           // GPU BUFFERS, reading back the previous colour. `layerManager` is `protected` in the
           // installed type declarations (an internal API, not exposed for general use) but is a
           // real, safely-idempotent method at runtime (`updateLayers()`'s own source: a no-op unless
-          // `needsUpdate()` finds a real reason) -- reached here, narrowly, only in this dev-only E2E
-          // instrument, not anywhere in product code.
+          // `needsUpdate()` finds a real reason) -- reached here, narrowly, in this dev-only E2E
+          // instrument, and in the product only in `pickPassAt` (Amendment 5, part B item 4).
           (deck as unknown as { layerManager: { updateLayers: () => void } }).layerManager.updateLayers();
           // A non-empty reason bypasses `needsRedraw` and draws synchronously (`@deck.gl/core`'s
           // `redraw()`), so in the common case `onAfterRender` above has already fired by the time

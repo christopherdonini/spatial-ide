@@ -7,7 +7,8 @@ import type { AuthoritativeBbox } from "./viewportBbox";
 /**
  * How far from its coordinates a feature is drawn, and so how far from them a pick can still find it (Amendment 3 of
  * `governance/forms/frontends/SEVERAL-FEATURES-UNDER-THE-POINTER-PREREGISTRATION.md`, part A items 1 and 2). Pure: it is the one judgement the picking pass's
- * `layerFilter` (`WorkingCanvas.tsx`) makes for a batch, so that a look draws only the batches that lie at the pointer.
+ * `layerFilter` (`WorkingCanvas.tsx`) makes for a batch, so that a look draws only the batches that lie at the pointer, on polygons and when the small layer cannot be used. On points and lines
+ * `partsAt` (`pickParts.ts`) asks `mayLieAt` for each part with the same reach, so that a look draws only the parts that lie there (Amendment 5, part B).
  *
  * The widened box is a **superset** of what a pick can find in the batch, never a measure of it: a batch left out is a batch no object of which is drawn at the
  * place. Every term below errs wide, and the margin is declared, not fitted (ADR-010 rule 6).

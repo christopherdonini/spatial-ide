@@ -14,6 +14,8 @@
  * by the e2e suites; here only the WebGL boundary is replaced (`Deck`), and the engine's own committed batch is decoded for real.
  */
 
+import fs from "node:fs";
+import path from "node:path";
 import { act, createRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,6 +33,9 @@ interface FakeDeckLike {
   pickCalls: Array<{ x: number; y: number; radius?: number; depth?: number }>;
   /** Run inside every `pickMultipleObjects`, as deck asks `layerFilter` once per layer in each picking pass. */
   duringPick: (() => void) | null;
+  layerManager: unknown;
+  redrawDue: unknown;
+  redrawCalls: Array<{ clearRedrawFlags: boolean }>;
 }
 
 const decks = vi.hoisted(() => [] as unknown[]);
@@ -43,6 +48,10 @@ vi.mock("@deck.gl/core", async (importOriginal) => {
     pickReturns: unknown[] | null = null;
     pickCalls: Array<{ x: number; y: number; radius?: number; depth?: number }> = [];
     duringPick: (() => void) | null = null;
+    /** The stand-in for deck's `layerManager` and for `needsRedraw`, set only by the tests that name them (Amendment 5, part G): unset, a look takes the whole batches. */
+    layerManager: unknown = undefined;
+    redrawDue: unknown = false;
+    redrawCalls: Array<{ clearRedrawFlags: boolean }> = [];
     constructor(props: Record<string, unknown>) {
       this.props = { ...props };
       decks.push(this);
@@ -60,6 +69,10 @@ vi.mock("@deck.gl/core", async (importOriginal) => {
       this.duringPick?.();
       if (this.pickReturns !== null) return this.pickReturns;
       return this.pickReturn === null ? [] : [this.pickReturn];
+    }
+    needsRedraw(options: { clearRedrawFlags: boolean }): unknown {
+      this.redrawCalls.push(options);
+      return this.redrawDue;
     }
     finalize(): void {}
   }
@@ -85,13 +98,18 @@ vi.mock("./limits", async (importOriginal) => {
   };
 });
 
+const logged = vi.hoisted(() => [] as Array<[string, string]>);
+vi.mock("../diagnostics/log", () => ({ logSessionEvent: (level: string, message: string): void => void logged.push([level, message]) }));
+
 import { __resetResidencyArmForTests, setResidencyArm } from "../residency/residencyArm";
 import { FILTER_DIALECT_DUCKDB_EXPR_0 } from "../skp/types";
 import { DEFAULT_STYLE_STATE } from "../style/document";
 import { loadBatchFixture } from "../testUtils/batchFixtures";
-import { decodeBatch, ENCODING_LINESTRING, ENCODING_POINT, ENCODING_POLYGON } from "./decodeBatch";
+import { PICK_PARTS_ID as SMALL } from "./buildLayers";
+import { decodeBatch, ENCODING_LINESTRING, ENCODING_MULTILINESTRING, ENCODING_POINT, ENCODING_POLYGON } from "./decodeBatch";
 import { extentOfBatch } from "./extent";
 import { HOVER_REPICK_SETTLE_MS } from "./hoverRepickConstants";
+import { partsAt } from "./pickParts";
 import type { AuthoritativeBbox } from "./viewportBbox";
 import WorkingCanvas from "./WorkingCanvas";
 import type { WorkingCanvasHandle, WorkingCanvasProps } from "./WorkingCanvas";
@@ -112,6 +130,7 @@ let root: Root;
 
 beforeEach(() => {
   ceilingArm.next = null;
+  logged.length = 0;
   decks.length = 0;
   size = { w: 400, h: 300 };
   Object.defineProperty(HTMLCanvasElement.prototype, "clientWidth", { configurable: true, get: () => size.w });
@@ -1198,6 +1217,268 @@ describe("several features under the pointer: the hover and the list", () => {
       vi.useRealTimers();
       debug.mockRestore();
       outside.remove();
+    }
+  });
+
+  // ---------------------------------------------------------------------------------------------
+  // The parts at the pointer (Amendment 5 of the form, part B): a look of ours on points and lines draws one small layer. The stand-in for deck's `layerManager` is set only here.
+  // ---------------------------------------------------------------------------------------------
+  const FA = { predicate: "a", dialect: FILTER_DIALECT_DUCKDB_EXPR_0 };
+  const FB = { predicate: "b", dialect: FILTER_DIALECT_DUCKDB_EXPR_0 };
+  const ML = decodeBatch("sh_a", 0, loadBatchFixture("lv95-multilinestring-batch"), "geometry", ENCODING_MULTILINESTRING, null, null);
+  const mlPart = (ordinal: number): [number, number] => ML.parts.flat()[ordinal][0][0];
+  interface StandIn {
+    due: unknown;
+    updates: number;
+    onUpdate: (() => void) | null;
+    needsUpdate: () => unknown;
+    updateLayers: () => void;
+  }
+  const standIn = (): StandIn => {
+    const st: StandIn = { due: false, updates: 0, onUpdate: null, needsUpdate: (): unknown => st.due, updateLayers: (): void => { st.updates += 1; st.onUpdate?.(); } };
+    theDeck().layerManager = st;
+    return st;
+  };
+  type SmallLayer = { id: string; props: { data: number[][][]; onError: (error: Error) => boolean } };
+  const smallLayer = (): SmallLayer | undefined => (theDeck().props.layers as SmallLayer[]).find((l) => l.id === SMALL);
+  /** Two batches of the multilinestring fixture under two filters, the camera fitted to a window of `windowM` metres round their middle. */
+  const world = (windowM: number) => {
+    const onClickPick = vi.fn();
+    const m = remount({ geometryEncoding: ENCODING_MULTILINESTRING, onClickPick } as Partial<WorkingCanvasProps>);
+    act(() => {
+      m.ref.current!.pushBatch("sh_a", 0, loadBatchFixture("lv95-multilinestring-batch"), FA);
+      m.ref.current!.pushBatch("sh_b", 0, loadBatchFixture("lv95-multilinestring-batch"), FB);
+    });
+    const box = extentOfBatch(ML)!;
+    const cx = (box.xmin + box.xmax) / 2;
+    const cy = (box.ymin + box.ymax) / 2;
+    act(() => m.ref.current!.fitToBbox!({ xmin: cx - windowM / 2, ymin: cy - windowM / 2, xmax: cx + windowM / 2, ymax: cy + windowM / 2 }));
+    const s = 2 ** (theDeck().setPropsCalls.filter((c) => c.initialViewState !== undefined).at(-1)!.initialViewState as { zoom: number }).zoom;
+    const px = (x: number): number => Math.round(size.w / 2 + (x - cx) * s);
+    const py = (y: number): number => Math.round(size.h / 2 - (y - cy) * s);
+    return { onClickPick, s, cx, cy, px, py };
+  };
+  /** A deck that answers what the layer filter lets it draw: the first part of the small layer when that is drawn, else the part 3 of the first batch's own layer: the same feature either way. */
+  const drawing = { small: false, whole: false, sawSmall: false, passes: 0 };
+  const smartDeck = (): void => {
+    drawing.passes = 0;
+    theDeck().duringPick = () => {
+      drawing.passes += 1;
+      drawing.small = layerAsked(SMALL);
+      drawing.sawSmall ||= drawing.small;
+      drawing.whole = layerAsked("sh_a:0");
+      theDeck().pickReturns = drawing.small ? [{ index: 0, layer: { id: SMALL } }] : [{ index: 3, layer: { id: "sh_a:0" } }];
+    };
+  };
+
+  // RECORDED MUTATION for "SF33: a look finds the batch and ordinal of each part across batches and rows of several parts, and its table is checked against the pick ceiling": in `pickPassAt` (WorkingCanvas.tsx) take the small layer's index as the ordinal (`gpuOrdinal: info.index`); applied apart: drop the `checkPickCeiling` call.
+  // OBSERVED AT a484029dbf00d54b7d7d52f82f40ec031638aec3: FAILED -- index as ordinal: "part 3 is the first part of row 2: its ordinal is not its row: expected [ 0n, 0n ] to deeply equal [ 2n, 2n ]"; no ceiling check: "the table was checked against the ceiling: expected 'pick' to be null". Reverted after observing (each applied apart, on the uncommitted tree).
+  it("SF33: a look finds the batch and ordinal of each part across batches and rows of several parts, and its table is checked against the pick ceiling", () => {
+    const w = world(200);
+    const st = standIn();
+    const [x3, y3] = mlPart(3);
+    const pickIndex = (index: number) => {
+      w.onClickPick.mockClear();
+      theDeck().pickReturns = [{ index, layer: { id: SMALL } }];
+      click(w.px(x3), w.py(y3));
+      return w.onClickPick.mock.calls.at(-1)?.[0];
+    };
+    const a = pickIndex(0);
+    const b = pickIndex(1);
+    expect(st.updates, "the small layer was made").toBeGreaterThan(0);
+    expect([a?.kind, b?.kind]).toEqual(["feature", "feature"]);
+    expect(a.filter, "entry 0 of the table is the first batch's").toBe(FA);
+    expect(b.filter, "entry 1 is the second batch's").toBe(FB);
+    expect([a.pick.id, b.pick.id], "part 3 is the first part of row 2: its ordinal is not its row").toEqual([ML.ids[2], ML.ids[2]]);
+    expect(smallLayer()?.props.data, "one datum for each part of the table").toHaveLength(2);
+    const picks = theDeck().pickCalls.length;
+    ceilingArm.next = "pick";
+    try {
+      click(w.px(x3), w.py(y3));
+    } catch {
+      // the refusal may reach the caller; what is asked is that the table was checked
+    }
+    expect(ceilingArm.next, "the table was checked against the ceiling").toBeNull();
+    expect(theDeck().pickCalls.length, "and a refused table made no pick").toBe(picks);
+  });
+
+  // RECORDED MUTATION for "SF34: the small layer is drawn in a look of ours and nowhere else, and a polygon open makes none": in the layer filter (WorkingCanvas.tsx) let `pick-parts` through in the map's drawing; applied apart: in deck's own pick; applied apart: with every layer let through; applied apart: refuse a layer with no resident batch beside it.
+  // OBSERVED AT a484029dbf00d54b7d7d52f82f40ec031638aec3: FAILED -- in the map: "the map's drawing: not the small layer: expected true to be false"; in deck's own pick: "deck's own pick: not the small layer: expected true to be false"; every layer let through: "every layer let through: not the small layer: expected { 'pick-parts': true, ... } to deeply equal { 'pick-parts': false, ... }"; a layer with no resident batch refused: "a look of ours: the small layer and a layer with no resident batch: expected { 'pick-parts': true, ... } to deeply equal { 'pick-parts': true, ... }". Reverted after observing (each applied apart, on the uncommitted tree).
+  it("SF34: the small layer is drawn in a look of ours and nowhere else, and a polygon open makes none", () => {
+    const w = world(200);
+    standIn();
+    const [x3, y3] = mlPart(3);
+    const ids = [SMALL, "sh_a:0", "sh_b:0", "sh_gone:9"];
+    expect(askedDuringOurPick(ids, w.px(x3), w.py(y3)), "a look of ours: the small layer and a layer with no resident batch").toEqual({ [SMALL]: true, "sh_a:0": false, "sh_b:0": false, "sh_gone:9": true });
+    expect(layerAsked(SMALL, false), "the map's drawing: not the small layer").toBe(false);
+    expect(layerAsked("sh_a:0", false), "and every other").toBe(true);
+    fire(canvasEl(), "pointermove", w.px(x3), w.py(y3));
+    expect(layerAsked(SMALL), "deck's own pick: not the small layer").toBe(false);
+    const hook = (window as unknown as { __SPATIAL_E2E__: { severalFeaturesCost: (c: string) => Promise<unknown> } }).__SPATIAL_E2E__.severalFeaturesCost;
+    void hook("every-layer");
+    expect(askedDuringOurPick(ids, w.px(x3), w.py(y3)), "every layer let through: not the small layer").toEqual({ [SMALL]: false, "sh_a:0": true, "sh_b:0": true, "sh_gone:9": true });
+    void hook("filtered");
+    expect(layerAsked(SMALL), "and not between looks").toBe(false);
+
+    const polygon = scene(ENCODING_POLYGON, "lv95-polygon-batch");
+    const st = standIn();
+    theDeck().pickReturns = [];
+    click(polygon.px((polygon.box.xmin + polygon.box.xmax) / 2), polygon.py((polygon.box.ymin + polygon.box.ymax) / 2));
+    expect(st.updates, "a polygon open: no update").toBe(0);
+    expect(theDeck().setPropsCalls.some((c) => (c.layers as Array<{ id: string }> | undefined)?.some((l) => l.id === SMALL)), "and no small layer").toBe(false);
+  });
+
+  // RECORDED MUTATION for "SF35: the installed library has layerManager, updateLayers and needsUpdate": give the check a class without `updateLayers` (`class { needsUpdate() {} }`); applied apart: a class without `needsUpdate`; applied apart: a text that sets no `layerManager`.
+  // OBSERVED AT a484029dbf00d54b7d7d52f82f40ec031638aec3: FAILED -- class without updateLayers and class without needsUpdate: "deck 9.3.9: the names the look reads: expected false to be true"; a text with no layerManager set (every occurrence renamed): the same message. Reverted after observing (each applied apart, on the uncommitted tree).
+  it("SF35: the installed library has layerManager, updateLayers and needsUpdate, on the real LayerManager class and on the text of deck.js, since a Deck needs a graphics context", async () => {
+    const { LayerManager } = await import("@deck.gl/core");
+    const text = fs.readFileSync(path.resolve(__dirname, "../../node_modules/@deck.gl/core/dist/lib/deck.js"), "utf8");
+    const holds = (cls: { prototype: object }, source: string): boolean =>
+      typeof (cls.prototype as { needsUpdate?: unknown }).needsUpdate === "function" &&
+      typeof (cls.prototype as { updateLayers?: unknown }).updateLayers === "function" &&
+      /this\.layerManager\s*=\s*new LayerManager\(/.test(source);
+    expect(holds(LayerManager as unknown as { prototype: object }, text), "deck 9.3.9: the names the look reads").toBe(true);
+  });
+
+  // RECORDED MUTATION for "SF36: a look takes the whole batches when an update is due, when there is no camera, when the small layer fails to start or to draw, when an update still stands after it was made, and when the internal is missing, and gives their answer; a whole-batch look made after a look with parts gives it too": in `pickPassAt` (WorkingCanvas.tsx) drop each of the five conditions, each apart; applied apart: keep the first answer when the failure comes while deck picks; applied apart: keep the table after the look.
+  // OBSERVED AT a484029dbf00d54b7d7d52f82f40ec031638aec3: FAILED -- internal-missing dropped: "TypeError: manager.needsUpdate is not a function"; update-due dropped: "and the look set no layers: expected 6 to be 5"; no-camera dropped: "no camera: no throw: expected [Function] to not throw an error"; small-layer-failed dropped (after the one strengthening, which adds what was drawn in any pass): "the small layer fails to start: which layers were drawn, and in no pass the small layer when it is not to be used: expected [ false, true, true ] to deeply equal [ false, true, false ]"; still-due dropped: "an update still stands after it was made: ... expected [ true, false, true ] to deeply equal [ false, true, false ]"; failure while deck picks kept: "TypeError: Cannot read properties of undefined (reading 'id')". The table kept after the look stayed green: the table is read only while a pick of ours stands and each pick sets it, so no pick can tell it (equivalent; one assertion added, still green). Reverted after observing (each applied apart, on the uncommitted tree).
+  it("SF36: a look takes the whole batches when an update is due, when there is no camera, when the small layer fails to start or to draw, when an update still stands after it was made, and when the internal is missing, and gives their answer; a whole-batch look made after a look with parts gives it too", () => {
+    const w = world(200);
+    const st = standIn();
+    smartDeck();
+    const [x3, y3] = mlPart(3);
+    const look = (): { small: boolean; whole: boolean; sawSmall: boolean; passes: number; feature: { filter: unknown; pick: { id: bigint } } | undefined } => {
+      w.onClickPick.mockClear();
+      drawing.small = false;
+      drawing.whole = false;
+      drawing.sawSmall = false;
+      click(w.px(x3), w.py(y3));
+      return { small: drawing.small, whole: drawing.whole, sawSmall: drawing.sawSmall, passes: drawing.passes, feature: w.onClickPick.mock.calls.at(-1)?.[0] };
+    };
+    const same = (name: string, r: ReturnType<typeof look>, small: boolean): void => {
+      expect([r.small, r.whole, r.sawSmall], `${name}: which layers were drawn, and in no pass the small layer when it is not to be used`).toEqual([small, !small, small]);
+      expect([r.feature?.filter, r.feature?.pick.id], `${name}: the answer`).toEqual([FA, ML.ids[2]]);
+    };
+    same("nothing wrong", look(), true);
+    st.due = "layers changed";
+    const layersBefore = theDeck().setPropsCalls.filter((c) => c.layers).length;
+    same("an update is due", look(), false);
+    expect(theDeck().setPropsCalls.filter((c) => c.layers).length, "and the look set no layers").toBe(layersBefore);
+    st.due = false;
+    same("nothing wrong again, after a look with whole batches", look(), true);
+    st.onUpdate = () => smallLayer()!.props.onError(new Error("the small layer would not start"));
+    same("the small layer fails to start", look(), false);
+    expect(logged.at(-1), "the failure is logged").toEqual(["deckgl-error", "the small layer would not start"]);
+    st.onUpdate = () => {
+      st.due = "stuck";
+    };
+    same("an update still stands after it was made", look(), false);
+    st.onUpdate = null;
+    st.due = false;
+    // It fails while deck picks: the answer of that pick is thrown away and the pick is made once more with the whole batches.
+    theDeck().duringPick = () => {
+      drawing.passes += 1;
+      drawing.small = layerAsked(SMALL);
+      drawing.whole = layerAsked("sh_a:0");
+      if (drawing.small) {
+        smallLayer()!.props.onError(new Error("the small layer would not draw"));
+        theDeck().pickReturns = [];
+      } else theDeck().pickReturns = [{ index: 3, layer: { id: "sh_a:0" } }];
+    };
+    const picks = theDeck().pickCalls.length;
+    const late = look();
+    expect([late.whole, late.feature?.filter, late.feature?.pick.id], "it fails while deck picks: the pick is made again with whole batches").toEqual([true, FA, ML.ids[2]]);
+    expect(theDeck().pickCalls.length - picks, "two picks for one look").toBeGreaterThanOrEqual(2);
+    smartDeck();
+    theDeck().layerManager = { needsUpdate: 1 };
+    same("the internal is missing", look(), false);
+    theDeck().layerManager = undefined;
+    same("no internal at all", look(), false);
+    expect(layerAsked(SMALL), "after the looks no pick that is not ours draws the small layer").toBe(false);
+
+    remount({ geometryEncoding: ENCODING_MULTILINESTRING } as Partial<WorkingCanvasProps>);
+    const bareStand = standIn();
+    theDeck().pickReturns = [];
+    smartDeck();
+    expect(() => click(200, 150), "no camera: no throw").not.toThrow();
+    expect([bareStand.updates, drawing.small], "no camera: the whole batches").toEqual([0, false]);
+  });
+
+  // RECORDED MUTATION for "SF37: a look leaves the redraw flag as it found it": in `pickPassAt` (WorkingCanvas.tsx) clear the flags whether or not a redraw was due; applied apart: never clear them.
+  // OBSERVED AT a484029dbf00d54b7d7d52f82f40ec031638aec3: FAILED -- always cleared: "one due: nothing is cleared: expected 1 to be 0"; never cleared: "none due: the flags the look set are cleared, once for each pass: expected 0 to be 1". Reverted after observing (each applied apart, on the uncommitted tree).
+  it("SF37: a look leaves the redraw flag as it found it", () => {
+    const w = world(200);
+    const st = standIn();
+    smartDeck();
+    const [x3, y3] = mlPart(3);
+    const count = (clear: boolean): number => theDeck().redrawCalls.filter((c) => c.clearRedrawFlags === clear).length;
+    click(w.px(x3), w.py(y3));
+    expect(count(false), "none due: it was read before the look").toBeGreaterThan(0);
+    expect(count(true), "none due: the flags the look set are cleared, once for each pass").toBe(count(false));
+    theDeck().redrawCalls.length = 0;
+    theDeck().redrawDue = true;
+    click(w.px(x3), w.py(y3));
+    expect(count(false), "one due: read").toBeGreaterThan(0);
+    expect(count(true), "one due: nothing is cleared").toBe(0);
+    theDeck().redrawCalls.length = 0;
+    theDeck().redrawDue = false;
+    st.onUpdate = () => smallLayer()!.props.onError(new Error("would not start"));
+    click(w.px(x3), w.py(y3));
+    expect(count(true), "the second fallback clears them as well").toBe(count(false));
+  });
+
+  // RECORDED MUTATION for "SF38: the small layer holds its parts in the order the map draws them": in `pickPassAt` (WorkingCanvas.tsx) go through the layers in the reverse order.
+  // OBSERVED AT a484029dbf00d54b7d7d52f82f40ec031638aec3: FAILED -- batches reversed: "table entry 0: expected [ { predicate: 'b', ... }, 0n ] to deeply equal [ { predicate: 'a', ... }, 0n ]". Reverted after observing (each applied apart, on the uncommitted tree).
+  it("SF38: the small layer holds its parts in the order the map draws them", () => {
+    const w = world(2000);
+    standIn();
+    const [cx, cy] = [w.cx, w.cy];
+    const reach = 7; // 1 (half the width) + 4 (the pick radius) + 2 (the margin), as SF31 works it out
+    const chosen = partsAt(ML, "line", reach, w.s, cx, cy);
+    expect(chosen.length, "several parts at the middle").toBeGreaterThanOrEqual(4);
+    const expected = [FA, FB].flatMap((filter) => chosen.map((ordinal) => ({ filter, ordinal })));
+    theDeck().pickReturns = [];
+    click(w.px(cx), w.py(cy));
+    const data = smallLayer()!.props.data;
+    expect(data, "one datum for each part, over both batches").toHaveLength(expected.length);
+    const origin = data[0][0][0] - mlPart(expected[0].ordinal)[0];
+    expected.forEach(({ filter, ordinal }, k) => {
+      expect(data[k][0][0] - mlPart(ordinal)[0], `datum ${k} is part ${ordinal}`).toBeCloseTo(origin, 6);
+      w.onClickPick.mockClear();
+      theDeck().pickReturns = [{ index: k, layer: { id: SMALL } }];
+      click(w.px(cx), w.py(cy));
+      const feature = w.onClickPick.mock.calls.at(-1)?.[0];
+      expect([feature.filter, feature.pick.id], `table entry ${k}`).toEqual([filter, ML.ids[ML.partToRow[ordinal]]]);
+    });
+  });
+
+  // RECORDED MUTATION for "SF39: on points and lines deck's own pick draws no layer while no answer stands, and draws as before while one stands or on polygons": in the layer filter (WorkingCanvas.tsx) drop the `lastHoverReadoutRef.current === null` condition; applied apart: apply it also while an answer stands (drop the `=== null`); applied apart: apply it to polygons (drop the kind test).
+  // OBSERVED AT a484029dbf00d54b7d7d52f82f40ec031638aec3: FAILED -- condition dropped: "geoarrow.linestring, no answer stands: deck's own pick draws none: expected true to be false"; also while an answer stands: "geoarrow.linestring, an answer stands: as before: expected false to be true"; on polygons: "a polygon open: as before, with no answer standing: expected false to be true". Reverted after observing (each applied apart, on the uncommitted tree).
+  it("SF39: on points and lines deck's own pick draws no layer while no answer stands, and draws as before while one stands or on polygons", () => {
+    vi.useFakeTimers();
+    try {
+      for (const [encoding, fixture] of [[ENCODING_LINESTRING, "lv95-linestring-batch"], [ENCODING_POINT, "lv95-point-batch"]] as const) {
+        const sc = scene(encoding, fixture);
+        const x = sc.px((sc.box.xmin + sc.box.xmax) / 2);
+        const y = sc.py((sc.box.ymin + sc.box.ymax) / 2);
+        fire(canvasEl(), "pointermove", x, y);
+        expect(layerAsked(sc.id), `${encoding}, no answer stands: deck's own pick draws none`).toBe(false);
+        expect(layerAsked(sc.id, false), "the map is still drawn").toBe(true);
+        expect(askedDuringOurPick([sc.id], x, y)[sc.id], "a pick of ours is as it was").toBe(true);
+        theDeck().pickReturns = [{ index: 0, layer: { id: sc.id } }];
+        theDeck().props.onHover({ x, y, index: 0, layer: { id: sc.id } });
+        settle();
+        expect(layerAsked(sc.id), `${encoding}, an answer stands: as before`).toBe(true);
+        theDeck().pickReturns = [];
+        theDeck().props.onHover({ x, y, index: -1, layer: null });
+        settle();
+        expect(layerAsked(sc.id), `${encoding}, the answer cleared: none again`).toBe(false);
+      }
+      const polygon = scene(ENCODING_POLYGON, "lv95-polygon-batch");
+      fire(canvasEl(), "pointermove", polygon.px((polygon.box.xmin + polygon.box.xmax) / 2), polygon.py((polygon.box.ymin + polygon.box.ymax) / 2));
+      expect(layerAsked(polygon.id), "a polygon open: as before, with no answer standing").toBe(true);
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

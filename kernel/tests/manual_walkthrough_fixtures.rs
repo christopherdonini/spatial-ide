@@ -1246,21 +1246,21 @@ fn write_cost_file(name: &str, kind: u8, total: usize, declared: &str) {
 }
 
 /// The three cost files for the hover's cost run (form sections 3 and 6): measured only, no outcome declared.
-// RECORDED MUTATION for "generate_the_cost_points_fixture": the pile loop of `write_cost_file` takes `cost_site(k)[0] + (j % 2) as f64 * 1e-6` for the row `j` of a pile, so a pile of 2 or more is no longer bit-equal. OBSERVED at commit 7523db8ae: the test failed at the assertion "the pile of 2 is bit-equal", and the edit was reverted.
+// RECORDED MUTATION for "generate_the_cost_points_fixture": the pile loop of `cost_rows` takes `cost_site(k)[0] + (j % 2) as f64 * 1e-6` for the row `j` of a pile, so a pile of 2 or more is no longer bit-equal. OBSERVED at commit 7523db8ae: the test failed at the assertion "the pile of 2 is bit-equal", and the edit was reverted.
 #[test]
 #[ignore = "generates a real file for the cost run; not part of the default suite"]
 fn generate_the_cost_points_fixture() {
     write_cost_file("points-cost-1m.parquet", 0, 1_000_000, "Point");
 }
 
-// RECORDED MUTATION for "generate_the_cost_lines_fixture": the same mutation as the points file's, which `write_cost_file` shares with the line file. OBSERVED at commit 7523db8ae: the line file's test failed at the assertion "the pile of 2 is bit-equal", and the edit was reverted.
+// RECORDED MUTATION for "generate_the_cost_lines_fixture": the same mutation as the points file's, which `cost_rows` shares with the line file. OBSERVED at commit 7523db8ae: the line file's test failed at the assertion "the pile of 2 is bit-equal", and the edit was reverted.
 #[test]
 #[ignore = "generates a real file for the cost run; not part of the default suite"]
 fn generate_the_cost_lines_fixture() {
     write_cost_file("lines-cost-100k.parquet", 1, 100_000, "MultiLineString");
 }
 
-// RECORDED MUTATION for "generate_the_cost_polygons_fixture": the same mutation as the points file's, which `write_cost_file` shares with the polygon file. OBSERVED at commit 7523db8ae: the polygon file's test failed at the assertion "the pile of 2 is bit-equal", and the edit was reverted.
+// RECORDED MUTATION for "generate_the_cost_polygons_fixture": the same mutation as the points file's, which `cost_rows` shares with the polygon file. OBSERVED at commit 7523db8ae: the polygon file's test failed at the assertion "the pile of 2 is bit-equal", and the edit was reverted.
 #[test]
 #[ignore = "generates a real file for the cost run; not part of the default suite"]
 fn generate_the_cost_polygons_fixture() {
@@ -1384,4 +1384,80 @@ fn generate_the_long_lines_fixture() {
         .map(|line| (encode_multilinestring(&[line.clone()]), cover(line.iter())))
         .collect();
     write_rows("lines-long-20k.parquet", rows, "MultiLineString");
+}
+
+// The seed of the nested file of Amendment 5 of the several-features form (part H): the waviness phase and the order of the rows come from one splitmix generator started at it.
+const NESTED_LINES_SEED: u64 = 0x2056_5346_4E45_0001;
+
+/// The nested long-lines file (Amendment 5 of the form, part H): 2,000 closed lines, each one MultiLineString part of 500 vertices, the last equal to the first, so 1,000,000 vertices, round the centre of the square of 9,000 m from (`E_LO`, `N_LO`).
+/// The other 499 stand at the same equal angles in every line. The radii rise in equal steps from 300 m to 4,350 m, and one waviness, the radius times 1 + 0.03 sin(8 x angle + phase) with its phase from the seed, is the same for all, so that no two lines meet.
+/// The rows stand in one random order from the seed.
+// RECORDED MUTATION for "generate_the_nested_lines_fixture": the radius of line 7 is taken as the radius of line 6 (`let line = if line == 7 { 6 } else { line };` first in the `radius` closure), so that two lines lie on each other. OBSERVED at a484029dbf00d54b7d7d52f82f40ec031638aec3 on the uncommitted tree: FAILED -- the assertion "each line lies outside the one before at every angle" panicked. Reverted after observing.
+#[test]
+#[ignore = "generates a real file for the cost run; not part of the default suite"]
+fn generate_the_nested_lines_fixture() {
+    use spatial_engine::fixture::encode_multilinestring;
+    const LINES: usize = 2_000;
+    const DISTINCT: usize = 499;
+    let centre = [E_LO + 4_500.0, N_LO + 4_500.0];
+    let mut rng = SplitMix64(NESTED_LINES_SEED);
+    let phase = std::f64::consts::TAU * rng.unit();
+    let angle = |i: usize| std::f64::consts::TAU * i as f64 / DISTINCT as f64;
+    let radius = |line: usize, i: usize| {
+        let base = 300.0 + (4_350.0 - 300.0) * line as f64 / (LINES - 1) as f64;
+        base * (1.0 + 0.03 * (8.0 * angle(i) + phase).sin())
+    };
+    let ordered: Vec<Vec<[f64; 2]>> = (0..LINES)
+        .map(|line| {
+            let mut ring: Vec<[f64; 2]> = (0..DISTINCT)
+                .map(|i| {
+                    let r = radius(line, i);
+                    [centre[0] + r * angle(i).cos(), centre[1] + r * angle(i).sin()]
+                })
+                .collect();
+            ring.push(ring[0]);
+            ring
+        })
+        .collect();
+    let from_centre = |p: &[f64; 2]| (p[0] - centre[0]).hypot(p[1] - centre[1]);
+    assert_eq!(ordered.len(), LINES, "2,000 lines");
+    assert!(
+        ordered.iter().all(|l| l.len() == DISTINCT + 1),
+        "every line has 500 vertices"
+    );
+    assert_eq!(
+        ordered.iter().map(Vec::len).sum::<usize>(),
+        1_000_000,
+        "1,000,000 vertices"
+    );
+    assert!(
+        ordered.iter().all(|l| l[0].map(f64::to_bits) == l[DISTINCT].map(f64::to_bits)),
+        "every line is closed"
+    );
+    assert!(
+        ordered.iter().flatten().all(|p| (E_LO..=E_LO + 9_000.0).contains(&p[0])
+            && (N_LO..=N_LO + 9_000.0).contains(&p[1])),
+        "every line lies in the square"
+    );
+    assert!(
+        ordered
+            .windows(2)
+            .all(|w| (0..DISTINCT).all(|i| from_centre(&w[1][i]) > from_centre(&w[0][i]))),
+        "each line lies outside the one before at every angle"
+    );
+    let rows: Vec<_> = ordered
+        .iter()
+        .map(|line| (encode_multilinestring(&[line.clone()]), cover(line.iter())))
+        .collect();
+    let mut shuffled = rows.clone();
+    for i in (1..shuffled.len()).rev() {
+        shuffled.swap(i, (rng.next() % (i as u64 + 1)) as usize);
+    }
+    let key = |r: &(Vec<u8>, [f64; 4])| (r.0.clone(), r.1.map(f64::to_bits));
+    let (mut a, mut b): (Vec<_>, Vec<_>) = (rows.iter().map(key).collect(), shuffled.iter().map(key).collect());
+    assert!(a.iter().zip(&b).any(|(x, y)| x != y), "the order is not the ordered one");
+    a.sort();
+    b.sort();
+    assert!(a == b, "every row is written once");
+    write_rows("lines-nested-2k.parquet", shuffled, "MultiLineString");
 }
