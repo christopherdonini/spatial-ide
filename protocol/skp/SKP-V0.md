@@ -74,7 +74,9 @@ Pure, in-memory, no IO beyond what `Dataset::open` already did, no lease taken, 
 below carries every member the host sends at the literal §4 item 3 states.**
 
 ```
-source   { path_display, geoparquet_version }
+source   { path_display, geoparquet_version,
+           other_geo_keys: null|{ keys: u32, differs_in: [name], some_unusable: bool } }
+           name: "version"|"primary_column"|"encoding"|"geometry_types"|"crs"|"covering"|"bbox"
 crs      { identifier, definition_json, source: "file"|"caller_asserted"|"format-rule",
            asserted_by, asserted_at, definition_provenance,
            axis_order, axis_normalization: "none-performed",
@@ -105,6 +107,8 @@ session_end: "observed-change"|"coverage-lost"|null
 **`identity.set_aside_column` (from `skp/0.16`).** `"id"` exactly when the dataset is on the session tier by the caller's choice (`open_dataset`'s `set_aside_file_id`, ADR-016 Amendment 3), and `null` on every other open, a file with no `id` column included. The key is always present. A client that shows the identity says beside the session statement that this member is set, so that the summary says the user chose row position. On such an open the candidate list is the list a file with no `id` column would carry, and the file's own `id` column is not projected.
 
 **`schema[].name_in_file` (from `skp/0.20`).** The file's own name for this column, where `name` is not it. The key is always present on every row: `null` means that the file's own name equals `name`, byte for byte; an empty text means that the column's name in the file is empty, so a client tests for `null` and never for an empty or falsy value. It is set for top-level columns only: no name inside a struct is on the wire except inside `arrow_type`. `name` stays the bound name and is the only name a request takes (§8's `skp/0.20` entry).
+
+**`source.other_geo_keys` (from `skp/0.21`).** What the open recorded of the file's other `geo` keys beside the first, which is the one the engine reads. The key is always present: `null` where there is nothing to tell, which is every file with one `geo` key and every file whose other keys say the same in all that the engine reads. Otherwise `keys` is the number of `geo` keys in the file, `differs_in` holds each of the seven names at most once, in the order above, over all other keys that can be read, and `some_unusable` is true where at least one other key cannot be used; `differs_in` is not empty or `some_unusable` is true. It carries no text from the file: no metadata text, no column name, no CRS and no parse fault of another key. The names are a closed set: a client built for `skp/0.21` refuses another.
 
 `duckdb_version()` is deliberately **not** in `describe`: it runs a query and can fail on connection
 pressure (`ConnectionsExhausted`), which would make a command described as pure able to fail on
@@ -250,8 +254,8 @@ absent — a v0 that goes silent on an item is not a smaller spec, it is an unst
    unchanged** — still no ranges, min/max, capability set, or handshake. A `skp/0.1` client and a
    `skp/0.2` host fail on the first call. **`skp/0.3` and `skp/0.4` each bumped the compared
    literal again**, and `==` is unchanged. **`skp/0.5` and `skp/0.6` (§9) each bumped the literal
-   again in turn, `==` still unchanged**. `skp/0.7` to `skp/0.20` each bumped the literal again in turn
-   (§8), `==` unchanged, and the literal the host compares today is `skp/0.20`.
+   again in turn, `==` still unchanged**. `skp/0.7` to `skp/0.21` each bumped the literal again in turn
+   (§8), `==` unchanged, and the literal the host compares today is `skp/0.21`.
 4. **Capability discovery** — none. No `capabilities` command. The client hardcodes v0's eleven
    commands and cannot adapt to a future kernel.
 5. **Cancellation and progress** — cancellation: yes, for streams, for `open_dataset`, for `open_project` and for `recover_session` (§2, C3; §12.3; §14.3).
@@ -1259,6 +1263,17 @@ comparison retained; `deny_unknown_fields` kept both directions. `skp/1` stays R
 - **Mechanics.** The literal moves from `skp/0.19` to `skp/0.20` with its fixtures in one commit: the three conformance files and their README, the twelve request fixtures, `protocol/skp/tests/fixtures.rs`, the shell's TypeScript literal and four shell tests. The four `describe` reply fixtures gain the key on their rows; `v0-describe-response-renamed-columns.json` is new, and its `schema` is what the host answers for a file with renamed columns; its other blocks are copied from `v0-describe-response.json`. The version-refusal fixture that named `skp/0.20` as an unsupported future version is renumbered to name `skp/0.21`. Plain `==` retained; `deny_unknown_fields` kept both directions; `skp/1` stays RESERVED. An old reader is refused as `skp.version_unsupported`, as at every literal.
 
 `protocol/data-plane/` has an empty diff.
+
+### skp/0.21 — the other `geo` keys of a file (`source.other_geo_keys`), 2026-12-24
+
+**The version's full field set: one new member on one reply. No command, no request member, no error code and no message.**
+
+- **`describe`'s `source` gains `other_geo_keys`,** always present: `null` where there is nothing to tell, otherwise `{ keys, differs_in, some_unusable }` as the block in §1 gives it. The engine reads the first `geo` key in the file's order and compares each later one with it, member by member, after parsing it once where its bytes differ; a difference in `version`, `primary_column`, `encoding`, `geometry_types`, `crs` (its key state and its definition's text together), `covering` or `bbox` is named, and a key that is no UTF-8, no JSON or no sound `geo` value sets `some_unusable`. A difference in a member the engine does not read is not recorded.
+- **Nothing else changes.** Which key is read does not change, no open is refused or admitted that was not, and nothing of the other key crosses the wire.
+- **Mechanics.** The literal moves from `skp/0.20` to `skp/0.21` with its fixtures in one commit: the three conformance files and their README, the twelve request fixtures, `protocol/skp/tests/fixtures.rs`, the shell's TypeScript literal and four shell tests. The five `describe` reply fixtures gain the key as `null`; `v0-describe-response-geo-keys-differ.json` is new and holds the member a file whose second key differs in all seven facts is answered with. The version-refusal fixture that named `skp/0.21` as an unsupported future version is renumbered to name `skp/0.22`. Plain `==` retained; `deny_unknown_fields` kept both directions; `skp/1` stays RESERVED. An old reader is refused as `skp.version_unsupported`, as at every literal.
+
+`protocol/data-plane/` has an empty diff.
+
 
 ## 9. Attribute projection on `viewport_query`
 

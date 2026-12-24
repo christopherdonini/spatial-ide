@@ -2368,3 +2368,25 @@ Fill in after running AM1 (the Part AM). Put each answer under its line as whole
 - **AM1, the `@` list's entries for `name_1` and `CELL_1`, and what the bar held after choosing `name_1` (verbatim):**
 - **AM1, the Colour by list's entries (verbatim):**
 - **AM1, how the long name wrapped in the Feature tab and was cut in the Table's head:**
+
+
+## Part AN — a file with two `geo` keys that differ in the CRS: the Source section's row (two-geo-keys-that-differ-open-on-the-first-and-the-app-says-so)
+
+This Part is the one row of `governance/forms/engine/TWO-GEO-KEYS-THAT-DIFFER-THE-APP-SAYS-SO-FULL-PREREGISTRATION.md` §4 (End to end), with a blank result log. **No duration appears in the row or its expected outcome** (`docs/08_Testing.md`; ADR-018). The row is the worker's wording, for the custodian, and not the human's or the advisor's. This Part is run on Windows.
+
+**Before AN1:** read the form's §11, the last amendment first, and record the number of the last amendment you read. Run a dev build of the branch that carries this Part (`npm run tauri dev`, the Prerequisites), launched fresh with no dataset open. The fixture is `C:\dev\spatial-ide\target\fixtures\manual-walkthrough\two-geo-keys-crs.parquet`: ten features in EPSG:2056 and two `geo` keys, the second giving EPSG:3857 in place of the first's CRS. Make it from a checkout that carries this Part: `cargo test -p spatial-kernel --test manual_walkthrough_fixtures generate_the_two_geo_keys_fixture -- --ignored --nocapture`.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AN1 | Open `two-geo-keys-crs.parquet`. In the Inspector, read the Source section: its CRS row, and the row after the geometry rows. | The file opens, and the CRS row gives EPSG:2056, the first key's CRS. The row labelled `geo keys in the file` says: `2; the app uses the first one. What differs from it in at least one other key: CRS.`. It says nothing of EPSG:3857 and shows no text of the second key. No notice is raised at the open. |
+
+## Result log
+
+Fill in after running AN1 (the Part AN). Put each answer under its line as whole fenced lines.
+
+- **Date run:**
+- **Run by:**
+- **Build/commit:**
+- **Last amendment read (its number):**
+- **AN1, the CRS row and the row after the geometry rows (verbatim):**
+- **AN1, anything seen at the open that was not the row (verbatim), or "none":**
