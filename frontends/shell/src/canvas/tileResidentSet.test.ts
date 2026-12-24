@@ -849,6 +849,7 @@ describe("TileResidentSet: a row lost with its owner", () => {
   }
 
   // RECORDED MUTATION (M1, the lost-rows form, section 4.4): in `TileResidentSet.evictTile`, a protected suppressor of a cascaded id is marked partial with `markTilePartial` and no loss is recorded in its `lostIds`.
+  // OBSERVED AT bbb3f4d62958b0fbfb288c3cc284b9ba98052c1c (mutation M1): AssertionError: T lost row 2 with A, and the clean end of its stream does not make it complete: expected true to be false Reverted after observing.
   it("lost rows, U1: a row lost under the tile's latest stream outlives that stream's completion, and the tile's own later delivery of it ends the loss", () => {
     const set = lostUnderT();
     set.markTileComplete("T");
@@ -860,6 +861,7 @@ describe("TileResidentSet: a row lost with its owner", () => {
   });
 
   // RECORDED MUTATION (M6, the lost-rows form, section 4.4): in `TileResidentSet.markTileComplete`, it returns before clearing the partial mark while a lost row is not on the map.
+  // OBSERVED AT bbb3f4d62958b0fbfb288c3cc284b9ba98052c1c (mutation M6): AssertionError: the clean end cleared the trim: expected true to be false Reverted after observing.
   it("lost rows, U2: a clean end clears a trim while a lost row keeps the tile incomplete, and a lost row alone is not cut short", () => {
     const set = lostUnderT(true);
     expect(set.isTileCutShort("T"), "T's first batch was trimmed: cut short before the end").toBe(true);
@@ -870,6 +872,7 @@ describe("TileResidentSet: a row lost with its owner", () => {
   });
 
   // RECORDED MUTATION (M7, the lost-rows form, section 4.4): in `TileResidentSet.addBatch`, a delivered id is taken off the `lostIds` of every tile, not only of the tile it is delivered for.
+  // OBSERVED AT bbb3f4d62958b0fbfb288c3cc284b9ba98052c1c (mutation M7): AssertionError: B was let go with T protected: row 2 is missing again: expected true to be false Reverted after observing.
   it("lost rows, U3: a lost row that another tile brings back leaves the tile complete, and is lost again when that tile is let go", () => {
     const set = lostUnderT();
     set.markTileComplete("T");
