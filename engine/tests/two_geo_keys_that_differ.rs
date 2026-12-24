@@ -457,3 +457,18 @@ fn with_different_primary_columns_each_keys_own_column_is_compared() {
     );
     assert_eq!(ds.geometry_column(), "geometry");
 }
+
+// Mutations observed by applying each edit alone, running the tests, recording the failures by name and
+// reverting (head d026bdbe9; the diffs are in the worker's report). Failing tests named, M1 to M11 in this file:
+// M1 geo_from_kv returns the last key: all nine. M2 ORDER BY value in read_kv_metadata: six, among them
+// each_fact_that_differs_is_named_alone and the_first_geo_key_in_the_file_is_taken_across_more_than_one_chunk.
+// M3 bbox left out of the compare: each_fact_that_differs_is_named_alone, keys_that_say_the_same_give_no_record,
+// with_different_primary_columns_each_keys_own_column_is_compared. M4 texts compared in place of facts: five, among
+// them keys_that_say_the_same_give_no_record. M5 crs_key left out: an_absent_crs_and_a_null_crs_differ_and_so_do_order_and_case_of_types.
+// M6 a parse fault of another key not held back: another_key_that_cannot_be_used_is_told_and_the_file_opens and
+// three_keys_give_one_list_in_the_fixed_order. M7 an unusable key not counted: those two and dataset::tests::a_geo_value_that_is_not_utf8_beside_a_sound_first_is_unusable.
+// M8 stop after the second key: three_keys_give_one_list_in_the_fixed_order. M9 return at once when primary_column differs:
+// with_different_primary_columns_each_keys_own_column_is_compared. M10 covering taken from the last key: the_other_key_changes_nothing_else_of_the_open.
+// M11 a value that is not UTF-8 skipped: dataset::tests::a_geo_value_that_is_not_utf8_beside_a_sound_first_is_unusable alone.
+// M12 to M14, M17 and M24 are on the wire and the row: kernel/tests/two_geo_keys_skp.rs, protocol/skp/tests/fixtures.rs
+// and frontends/shell/src/admission/DescribeSummary.test.tsx, observed in the same way.
