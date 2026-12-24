@@ -4,7 +4,7 @@
 import type { WorkingCanvasHandle } from "../canvas/WorkingCanvas";
 import { bboxesIntersect, chooseFitTarget, unionBbox } from "../canvas/extent";
 import { MAX_RESIDENT_VERTICES } from "../canvas/limits";
-import { coverMembershipFor } from "../canvas/tileGrid";
+import { coverContains, coverMembershipFor } from "../canvas/tileGrid";
 import { INITIAL_TILE_KEY, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
 import type { TileGridLevel } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
@@ -325,6 +325,8 @@ export interface CandidateArmSession {
    * alone any more since Item B narrowed that gate (residency-debt cut 1b) -- there is still no second
    * copy of this function's own covering-tile loop anywhere else in this module. */
   isFillComplete: () => boolean;
+  /** The canvas's shown view changed without a query (the view-shown form, section 2.2): the status is judged again by that view. */
+  viewShown: (bbox: AuthoritativeBbox) => void;
 }
 
 /**
@@ -493,6 +495,13 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * `reissueUnrestricted`, exactly like `latestUnionedExtent` above -- a fresh generation's own
    * untiled query starts this count over. */
   let untiledRowsSeen = 0;
+  /** The view last planned; and the view the canvas last told without a request, null once a newer view is reported (view-shown form, section 2.2). */
+  let plannedBox: AuthoritativeBbox | null = null;
+  let shownBox: AuthoritativeBbox | null = null;
+  /** Rows of the running first look were let go (Amendment 2 of the view-shown form): its next batch started an entry that would read whole. Set where a batch of the look is taken in, cleared by `reissueUnrestricted`. */
+  let lookRowsLetGo = false;
+  /** Whether the first look asked for no area and ended clean with fewer rows counted than its limit (view-shown form, section 2.2); never true in a generation where `lookRowsLetGo` is. A row cut for want of room is not counted. */
+  let lookDeliveredAll = false;
   /** The initial/reissued untiled stream's own handle, if one is currently running -- so `stop()`
    * can cancel it (mirrors `ViewportStreamManager.stop`'s own `supersedeCurrent`, simplified). A
    * reissue neither cancels nor clears it: it is reassigned only at the new look's mint, so between a
@@ -658,6 +667,15 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     return canvas !== null && canvas.isTileCompleteInCandidateSet(tileKey) && !tilesEndedShort.has(tileKey);
   }
 
+  /** Whether the shown view lies inside the cover of the last plan, or the first look held every row (the view-shown form, section 2.2). */
+  function shownViewIsPlanned(): boolean {
+    if (canvas === null || shownBox === null || plannedBox === null || manager.gridFrame === null) return true;
+    if (coverContains(manager.gridFrame, manager.activeLevel, plannedBox, shownBox)) return true;
+    if (!lookDeliveredAll) return false;
+    return canvas.isTileCompleteInCandidateSet(INITIAL_TILE_KEY) ||
+      (untiledRowsSeen === 0 && !canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY));
+  }
+
   /** Viewport-residency cut P4 (decisions 24(a)/(b)): recomputes the declared-partial-view status
    * from this session's own current truth -- `manager.overBudget` (item D's own "callback/state
    * field only" seam, set exclusively by `ingestAndMaybeEstablishFrame`'s over-budget batch outcome
@@ -725,6 +743,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // "complete."
     if (failedCoveringTerminals.size > 0) return false;
     if (!canvas) return false;
+    // A shown view past the cover of the last plan is ground never asked for: not complete (view-shown form).
+    if (!shownViewIsPlanned()) return false;
     for (const tileKey of lastCoveringTileKeys) {
       if (!isTileWhole(tileKey)) return false;
     }
@@ -843,6 +863,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // `MAX_QUEUED_TILES` without ever going over budget, and the operator saw rendering stop with no
     // status at all. Mirrors the `settled-partial-failure` branch immediately above, placed AFTER it
     // so a genuine failure keeps its own distinct sentence (never this one).
+    // A shown view past the last plan's cover also settles here (the view-shown form, section 2.2).
     if (settled === "settled-partial") {
       deps.onResidencyStatusChange?.({
         kind: "candidate-within-budget",
@@ -1162,7 +1183,10 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     filter: Filter | null
   ): void {
     if (!canvas) return;
+    // The look's earlier rows were taken in and its entry is gone (a cascade): the map starts a new entry with this batch.
+    if (tileKey === INITIAL_TILE_KEY && untiledRowsSeen > 0 && !canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY)) lookRowsLetGo = true;
     const outcome = canvas.pushTileBatch(tileKey, streamHandle, _batchSeq, payload, filter);
+    if (tileKey === INITIAL_TILE_KEY && outcome.evictedTileKeys.includes(INITIAL_TILE_KEY)) lookRowsLetGo = true; // this batch made the map let the look's entry go
     // Item C/D evidence (this piece's own smoke-validation criterion): dedupe/eviction counters are
     // console-visible via `WorkingCanvas.tsx`'s own `traceTileIngest` call, right where `pushTileBatch`
     // computes `outcome` -- `diagnostics/renderTrace.ts` is this codebase's own "console-only
@@ -1499,6 +1523,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         if (untiledRowsSeen >= UNTILED_FIRST_LOOK_ROW_LIMIT) {
           canvas?.markTilePartial(INITIAL_TILE_KEY);
         }
+        if (wasCurrent) lookDeliveredAll = bbox === null && terminal.kind === "Completed" && untiledRowsSeen < UNTILED_FIRST_LOOK_ROW_LIMIT && !lookRowsLetGo;
         // M-1 (re-reviewer gate, residency-debt cut 1b) / entry 35, RULED 2026-09-05: the stale-status
         // fix. The sticky rule (`nextResidencyStatus`, `residencyStatus.ts`) keeps a standing
         // `candidate-relinquished` status alive until a query-issued-class transition -- which also
@@ -1621,6 +1646,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // out to be (even legitimately empty). See that function's own doc comment for the vacuous-true
     // bug this closes.
     hasPlanned = true;
+    plannedBox = bbox;
     // Piece 2(ii) (residency-debt cut 1b, entry 36): a fresh plan starts a new accounting window --
     // `failedCoveringTerminals`'s own doc comment has the full account of why this is cleared per-plan,
     // never per-terminal.
@@ -1786,7 +1812,14 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // full lifecycle this flag tracks (paraphrased, not quoted: true from the moment it is accepted
       // here until the handler runs or is cancelled).
       pendingViewportChange = true;
+      shownBox = null;
       debounced.call(bbox);
+    },
+    viewShown: (bbox) => {
+      if (stopped || sessionEnded) return;
+      const before = shownViewIsPlanned();
+      shownBox = bbox;
+      if (hasPlanned && shownViewIsPlanned() !== before) emitResidencyStatus();
     },
     /** P5f complex-gate must-fix 4 (the double-debounce fix): exposes this session's OWN internal
      * debounce's `cancel()` -- `App.tsx` no longer wraps `onViewportChanged` in a SECOND debounce of
@@ -1841,6 +1874,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       latestUnionedExtent = null; // a fresh generation's own untiled query starts its own union over
       firstLookRunningExtent = null; // entry 48 (a) third attempt: reset alongside, for the identical reason -- the OLD generation's extent is gone before the new one's first admitted batch
       untiledRowsSeen = 0; // P6b item 2b: a fresh generation's own untiled query starts this count over
+      lookDeliveredAll = false;
+      lookRowsLetGo = false;
       evictedTileCountSession = 0; // a fresh generation starts a fresh eviction history
       // P5f complex-gate should-fix 5: before this fix, `countedIssuedTileKeys` survived a full clear
       // untouched -- a tile key counted "issued" in a PRIOR generation stayed in this set forever, so

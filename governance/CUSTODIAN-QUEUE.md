@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `bfd48773617b5a74568ba29c1201a4f815f9f5b81cf7da3bad35e1c8d0117c00`) at `2026-12-24T09:05:23.703Z`.
+Generated from `PLAN.yaml` (sha256 `015dc6338d5957ebd9a2d2d8a1bf9e1901e0e8b913e8013d9691b9f58cf112ca`) at `2026-12-24T09:53:34.702Z`.
 
 ## 1. Next
 
@@ -224,6 +224,12 @@ Generated from `PLAN.yaml` (sha256 `bfd48773617b5a74568ba29c1201a4f815f9f5b81cf7
 - **c3-row-34-choice-2-a-tiles-own-cut-outside-the-view-still-raises-the-over-budget-sentence** — Row 34 of C-3, choice 2: a tile's own cut that falls only outside the shown view still raises the over-budget sentence (ADV-2026-12-22-36 item 5) (phase `prototype`) — never queued until placed
 - **after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence** — After an automatic fit, a larger window shows area that was never asked for, and the line can still say that all features in view are shown (phase `prototype`) — never queued until placed
 - **a-larger-map-asks-for-the-added-ground-by-itself** — A larger map asks for the added ground by itself, so that it does not stay empty until a pan or zoom (phase `prototype`) — never queued until placed
+- **twin-v0-2-a-tile-that-loses-rows-reads-incomplete** — v0.2, first of five repairs: a tile that loses rows, or a full render budget, does not read complete (twin of a-streaming-tile-that-loses-rows-still-reads-complete) (phase `prototype`) — never queued until placed
+- **twin-v0-2-a-failed-tile-is-asked-for-again** — v0.2, second of five repairs: a tile whose load failed part-way is asked for again (twin of a-failed-tile-stream-that-delivered-rows-reads-complete-at-the-next-plan) (phase `prototype`) — never queued until placed
+- **twin-v0-2-a-files-own-row-number-column-is-refused** — v0.2, third of five repairs: a file whose own column is named as the row-number column of the engine is refused with a word (twin of file-column-named-as-the-engines-row-number-column) (phase `prototype`) — never queued until placed
+- **twin-v0-2-the-fit-after-a-move-is-planned** — v0.2, fourth of five repairs: the view the map fits itself to after a move is asked for (twin of apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned) (phase `prototype`) — never queued until placed
+- **twin-v0-2-the-line-reads-the-view-shown** — v0.2, fifth of five repairs: the status line does not say that all is shown where the map shows more than was asked for after a fit (twin of after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence) (phase `prototype`) — never queued until placed
+- **known-limitations-item-39-gains-the-colour-by-sentence** — KNOWN-LIMITATIONS.md: item 39 gains the sentence the human approved in ADV-2026-12-24-02, and the first sentence of the larger window's item follows it (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
 - **a-cancel-inside-the-wait-after-a-move-or-a-fit-does-not-hold** — A Cancel pressed inside the wait after a move or after the automatic fit does not hold: the filling starts again by itself, and a second Cancel stops it (phase `prototype`) — never queued until placed
 - **the-automatic-fit-replaces-a-move-the-user-made-while-the-look-ran** — The automatic fit replaces a move the user made while the look ran (phase `prototype`) — never queued until placed
