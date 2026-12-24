@@ -29,3 +29,9 @@ The reviewer's narrow check at 287eca82f is PASS WITH NOTES, with one finding in
 ## Amendment 3, 2026-12-24 (main taken in, by the standing rule of ADV-2026-12-12-25 item 8)
 
 Pull request 466 changed KNOWN-LIMITATIONS.md after the branch was cut. Main at 764d3ff1354ad0eca5e5a031d9ffe492ab3227ae was merged into the branch by git alone, with no conflict and no hand edit, as f291e6442e216a30d9c1db276979a95899ce35f2. The reviewer read the merge narrowly, a PASS with no finding: `state/consults/gates/2026-12-24-known-limitations-a-duration-without-its-unit-and-dates-not-shown-main-taken-in-after-466-narrow-reviewer.md`. The two items are unchanged, and the numbers 111 and 112 stand.
+
+## Amendment 4, 2026-12-24 (the closing amendment, references only)
+
+1. Pull request 478 was merged at `2b025fd5f8099ee463084bbc71ff5d0cdb8eaa27`, head `f291e6442e216a30d9c1db276979a95899ce35f2`; the merge check is `state/consults/merge-checks/PR-478-f291e6442e21.md`.
+2. The Scope line holds: one file, 13 lines added and none removed against main at the merge base. The numbers 111 and 112 stand.
+3. No other promise of this form is open.
