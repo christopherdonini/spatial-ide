@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6d66be8d0ab27f05c323ce3e6d4e3c29836de15186bc4df300cc1b8ff09f9752`) at `2026-12-24T21:11:27.418Z`.
+Generated from `PLAN.yaml` (sha256 `7939d8c0b4d43738aa5bd2490943f69bf9fdb08926b6daf33eec1a29b4f9d834`) at `2026-12-24T21:57:18.783Z`.
 
 ## 1. Next
 
@@ -231,6 +231,7 @@ Generated from `PLAN.yaml` (sha256 `6d66be8d0ab27f05c323ce3e6d4e3c29836de15186bc
 - **twin-v0-2-the-line-reads-the-view-shown** — v0.2, fifth of five repairs: the status line does not say that all is shown where the map shows more than was asked for after a fit (twin of after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence) (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
 - **a-cancel-inside-the-wait-after-a-move-or-a-fit-does-not-hold** — A Cancel pressed inside the wait after a move or after the automatic fit does not hold: the filling starts again by itself, and a second Cancel stops it (phase `prototype`) — never queued until placed
+- **a-move-made-after-a-cancel-before-the-first-load-has-ended-is-not-filled** — After a Cancel during a file's first load, a move made before that load has ended is not filled; the next move after it is (phase `prototype`) — never queued until placed
 - **the-automatic-fit-replaces-a-move-the-user-made-while-the-look-ran** — The automatic fit replaces a move the user made while the look ran (phase `prototype`) — never queued until placed
 - **walkthrough-rows-l5-and-l6-after-the-lost-rows-repair** — Two walkthrough rows to correct in their words: L5 names one exception to the silence of a fill where there will be two, and L6 calls the failed-load sentence unreachable without fault injection (ADV-2026-12-22-33 item 5) (phase `prototype`) — never queued until placed
 - **status-line-pan-or-zoom-to-load-them-untrue-for-a-file-with-no-usable-covering** — The status line tells the user to pan or zoom to load what is missing, and for a file with no usable covering column no pan or zoom loads it (ADV-2026-12-22-07 item 5; the wording is the human's) (phase `prototype`) — never queued until placed
