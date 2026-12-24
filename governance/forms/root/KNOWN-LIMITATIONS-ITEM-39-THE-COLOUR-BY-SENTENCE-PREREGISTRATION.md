@@ -13,3 +13,9 @@ Change: the first commit makes item 39 the approved text, byte for byte, taken b
 Tests+mutation: no test reads the items, and none is added; no mutation is named. The script prints each of its comparisons, the change undone among them. The gate is the reviewer's alone, narrow, at the head: item 39 equals the approved draft's fence; the paragraph equals the ruling's; each of the two comment sentences is true against the code and the records; every other line of the file is main's; the three posture sentences.
 
 Out-of-scope: every other item; `release/v0.2`, whose item 39 does not gain the sentence and whose later twin keeps the paragraph as it was fenced (ADV-2026-12-24-21 item 15, ADV-2026-12-24-22 item 4); the piece that would make a larger map ask by itself. No code, ADR, CRS, persistence, wire or seam; no security surface (docs/09, ADR-019 and ADR-020, the page's calls and `capabilities/`, all unchanged); no figure of docs/08 is claimed.
+
+## Amendment 1, 2026-12-24 (the closing amendment, references only)
+
+1. Pull request 480 was merged at `214af36f96c80408f59e087b3fa559ce34ffe05f`, head `27f0f090dd09b1ec79c62a62de56259ce7bf33e2`; the merge check is `state/consults/merge-checks/PR-480-27f0f090dd09.md`.
+2. The Scope line holds: one file, four lines added and four removed against main at the merge base.
+3. No other promise of this form is open.

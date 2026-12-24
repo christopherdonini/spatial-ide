@@ -101,7 +101,7 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
   const texts = (selector: string): string[] => [...container.querySelectorAll(selector)].map((el) => el.textContent ?? "");
   async function mount(formatTime?: (date: Date, options: Intl.DateTimeFormatOptions) => string): Promise<void> {
     await act(async () => {
-      root.render(<RecoveryOffer projectDataset={null} confirmOpen={async () => true} onRecovered={(...args) => void recovered.push(args)} formatTime={formatTime} />);
+      root.render(<RecoveryOffer projectDataset={null} confirmOpen={async () => true} onRecovered={(...args) => void recovered.push(args)} openInFlight={false} onOpenInFlightChange={() => undefined} formatTime={formatTime} />);
     });
     await settle();
   }
@@ -212,7 +212,7 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
       Object.assign(mocks, { listed: [], logs: [] });
       n += 1;
       await act(async () => {
-        root.render(<RecoveryOffer key={n} projectDataset={projectDataset} confirmOpen={async () => true} onRecovered={() => undefined} />);
+        root.render(<RecoveryOffer key={n} projectDataset={projectDataset} confirmOpen={async () => true} onRecovered={() => undefined} openInFlight={false} onOpenInFlightChange={() => undefined} />);
       });
       await settle();
     };
@@ -251,7 +251,7 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
     await act(async () => {
       root.render(
         <StrictMode>
-          <RecoveryOffer projectDataset={null} confirmOpen={async () => true} onRecovered={() => undefined} />
+          <RecoveryOffer projectDataset={null} confirmOpen={async () => true} onRecovered={() => undefined} openInFlight={false} onOpenInFlightChange={() => undefined} />
         </StrictMode>
       );
     });
