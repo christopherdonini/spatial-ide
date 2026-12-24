@@ -495,12 +495,12 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * `reissueUnrestricted`, exactly like `latestUnionedExtent` above -- a fresh generation's own
    * untiled query starts this count over. */
   let untiledRowsSeen = 0;
-  /** The view last planned, and the view the canvas last showed (view-shown form, section 2.2). */
+  /** The view last planned; and the view the canvas last told without a request, null once a newer view is reported (view-shown form, section 2.2). */
   let plannedBox: AuthoritativeBbox | null = null;
   let shownBox: AuthoritativeBbox | null = null;
   /** Rows of the running first look were let go (Amendment 2 of the view-shown form): its next batch started an entry that would read whole. Set where a batch of the look is taken in, cleared by `reissueUnrestricted`. */
   let lookRowsLetGo = false;
-  /** Whether the first look delivered every row (view-shown form, section 2.2); never true in a generation where `lookRowsLetGo` is. */
+  /** Whether the first look asked for no area and ended clean with fewer rows counted than its limit (view-shown form, section 2.2); never true in a generation where `lookRowsLetGo` is. A row cut for want of room is not counted. */
   let lookDeliveredAll = false;
   /** The initial/reissued untiled stream's own handle, if one is currently running -- so `stop()`
    * can cancel it (mirrors `ViewportStreamManager.stop`'s own `supersedeCurrent`, simplified). A
