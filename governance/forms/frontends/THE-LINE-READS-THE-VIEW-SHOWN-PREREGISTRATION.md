@@ -343,3 +343,46 @@ Above this heading the form stands byte for byte as draft 2 (36646 bytes, sha256
 - **The words** of the ADR-028 note (§2.8) and of the new limitation (§2.9) are the fences of its items 3 and 4, each with its size and hash there: the note's heading and text, the limitation's title, paragraph and the line on how it was found. The item is laid out as item 108 of KNOWN-LIMITATIONS.md is, and its source comment is written as §2.9 says, with the two additions of item 4. Both build gates say of every clause true or not.
 - **The base** that the head of this form leaves blank: the commit of main that adds this form. It comes after 89014c8ed1b296901b419a1114b75224e690ce84, the merge of the first-look piece. The branch is cut from it, so it is the parent of the branch's first commit; its full id is written in the worker's report and in the closing amendment.
 - **The display scale** (§5, R6): recorded as not made. No agent changes a setting of the whole machine (item 8). What a change of the scale does stays among the things §1 does not claim.
+
+### Amendment 2, 2026-12-24 (class 1, before any line of the repair; for the tests class 8, budget overrun, §7 not edited): the rows of a running look that were let go
+
+Ordered by ADV-2026-12-24-07 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-07-a-larger-window-the-exemption-repaired-in-the-piece-after-the-architects-build-gate.md`) after the architect's build gate at 16237d748113a09d46638430b85f4e6b774b0293 ended FAIL on its finding F1 (`state/consults/gates/2026-12-24-a-larger-window-the-line-reads-the-view-shown-build-gate-architect.md`). Nothing above this heading is edited.
+
+**The finding,** the gate's words, verbatim:
+
+````text
+**Mechanism.**
+- `evictTile` deletes the look's entry, and its partial mark with it.
+- The look's next batch reaches `addBatch`. That calls `markTileResidentEmpty`, which creates a new entry with `partial: false` and no lost ids.
+- `untiledRowsSeen` still counts every row. A clean end below the limit sets `lookDeliveredAll`.
+- `isTileComplete` then answers true for an entry that holds only the later rows.
+````
+
+It was found by reading; nothing was run. By it, claim C1 and one clause of the ADR-028 note (§2.8), that no such need stands only where the look's rows are whole, are falsified at 16237d748. Main shows the same false sentence in the same order, so nothing got worse. The words of §2.2, that the clause is false after an eviction, hold for an eviction after the look's end and not for one during it.
+
+**The repair,** in `residency/candidateArmSession.ts` alone: one more variable of the session, `lookRowsLetGo`.
+- It is set in two places, where a batch of the running look is taken in: before the batch goes to the map, if earlier rows of that look were taken in and the map holds no entry for the look any more; and after it, if the look's own key is among the keys which that batch made the map let go.
+- It is cleared in `reissueUnrestricted`, beside `lookDeliveredAll`.
+- It is read in the look's terminal, as one more condition of `lookDeliveredAll`. The exemption of §2.2 then does not hold for such a look, and the line is judged by the cover.
+- Nothing else changes: no request, no eviction, no partial mark, no string.
+
+**Two tests,** V20, added to `residency/candidateArmSession.viewShown.test.tsx`. The row limit is raised for these two alone, through a getter as `MAX_RESIDENT_VERTICES` has one (§3): with the limit of 2 a look below it holds one row, which is why no test saw this.
+- **V20a** `view shown, V20a: a look whose earlier rows were let go between two of its batches gives no exemption`. `clearTile` of the look's key, between two batches of the look, stands for the cascade.
+- **V20b** `view shown, V20b: a look whose own batch made the map let its earlier rows go gives no exemption`. The vertex ceiling is lowered and the look's key is not protected when its second batch comes, because the last plan lies elsewhere.
+- Setup assertions of both: the look ended clean below its row limit; the map holds an entry for the look, not marked partial, without the earlier rows; no over-budget sentence was raised; the complete sentence stands at the first size; a passing row that is not resident lies in the larger view and outside the planned cells.
+- Both end at the larger size with the not-loaded sentence.
+
+**Predicted at 16237d748, before the repair:** both red at their last sentence, with the complete sentence standing. Both are seen red there before the repair is committed. One that is green there, or red at a setup line, is a stop.
+
+**Two mutations,** each applied alone, observed, reverted:
+
+| # | Mutation | Must fail |
+|---|---|---|
+| M20 | the check before the batch goes to the map is left out | V20a |
+| M21 | the check of the keys that the batch made the map let go is left out | V20b |
+
+M10 of §4.5 may now turn V20a or V20b red too, or not; that is recorded and is no stop. A reissue that leaves the variable set is held by no mutation: it would make the line too cautious and never falsely complete.
+
+**The size,** by §7's command. At 16237d748: product 53 of 72, the session's test file 633 of 620, the tests 981 of 990, in all 1044 of 1076. The repair adds at most 10 product lines and at most 85 test lines. The tests then pass their ceiling and the whole passes 1076; both are this class 8, and the final figures at the head are in the closing amendment. The two stops of §7 stand as they are: past 85 product lines or 1150 in all, stop.
+
+**The order.** This amendment on main. One commit of the repair with V20, both cases seen red first and both mutations seen red after. One commit of words: the two comments' places the gate names (its F4 and F5), and the words of the note and of the limitation's source comment, once the advisor has fenced them (its F2 and F6). Then the reviewer's build gate at that head, whole, as its first read, which reads this amendment with the code; the architect's narrow read at that head, with a verdict there; then the runs of the app of §5, at that head only.
