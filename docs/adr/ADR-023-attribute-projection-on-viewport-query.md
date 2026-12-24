@@ -191,3 +191,10 @@ than in the shell. Each of those is a named limit, never presented as a product 
 3. **What follows through the one function.** §2's rule of one admission function is unchanged. So `describe`'s `projectable` is false for such a column, a `viewport_query` naming it is refused `skp.projection_type_not_admitted`, and publish refuses it at projection admission.
 4. **Unchanged.** Nothing is cast, widened or stringified. Every other type §2 admits stays admitted, a dictionary over `Utf8` among them. No refusal code, field or text changes, and no wire field is added. ADR-017 §4 and the bundle-format check are untouched.
 5. **Not decided here:** the filter namespace, which ADR-021's Note 2026-09-24 item 1 takes from §2's list (ADR-021's own record); and whether a later piece admits either type again, which would be a new note.
+
+## Note 2026-12-23 (Proposed; its words ruled by the advisor under the delegation of 2026-11-13) — `describe` also gives a column's own name in the file
+
+1. Each row of `describe.schema` carries `name_in_file`, a text or `null`, always present. It is `null` where the file's own name for the column equals `name`, byte for byte. Otherwise it is the file's own name, and an empty text means that the column's name in the file is empty.
+2. `name` stays the bound name (Amendment 2026-09-29, item 4). It is the only name a projection, a filter, a style or an identity declaration uses. No request takes `name_in_file`.
+3. The engine pairs the two names by position when the file is opened, for top-level columns only. A renamed field inside a struct is not reported.
+4. Unchanged: the admission function, `projectable`, every refusal code, and the data plane.

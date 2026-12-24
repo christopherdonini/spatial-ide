@@ -2034,6 +2034,94 @@ pub fn write_zone_texts(path: &Path, zones: &[&str]) {
     w.close().unwrap();
 }
 
+/// Write the seam file of `THE-FILES-OWN-NAME-BESIDE-THE-SHOWN-ONE-FULL-PREREGISTRATION.md` §3, ten
+/// features: `id`, `geometry`, `name`, `name`, `name_1` and a column with an empty name (all `Utf8`),
+/// `cell` and `CELL` (`Int64`), `s` (a struct of `f`, `f`) and `S` (a struct of `f`), in that order.
+/// A text value is [`hostile_value`] of the column's place among the columns after `geometry`; an
+/// `Int64` value is `k * 100 + i`. GeoParquet metadata as in [`write_hostile_names`]. Its callers are
+/// the kernel's `name_in_file_skp.rs` and `manual_walkthrough_fixtures.rs`, which cannot write a
+/// struct column themselves (`parquet` is no dependency of the kernel).
+pub fn write_names_seam_file(path: &Path) {
+    const FEATURES: u64 = 10;
+    let child = |n: &str| Field::new(n, DataType::Int64, false);
+    let struct_of = |children: &[&str]| -> (DataType, ArrayRef) {
+        let fields: Fields = children.iter().map(|c| child(c)).collect();
+        let arrays: Vec<ArrayRef> = children
+            .iter()
+            .enumerate()
+            .map(|(j, _)| {
+                let mut b = Int64Builder::new();
+                for i in 0..FEATURES {
+                    b.append_value(j as i64 * 100 + i as i64);
+                }
+                Arc::new(b.finish()) as ArrayRef
+            })
+            .collect();
+        (
+            DataType::Struct(fields.clone()),
+            Arc::new(StructArray::new(fields, arrays, None)),
+        )
+    };
+    let (mut ids, mut geoms) = (UInt64Builder::new(), BinaryBuilder::new());
+    for i in 0..FEATURES {
+        ids.append_value(i);
+        let (e, n) = (2_600_000.0 + i as f64, 1_200_000.0 + i as f64);
+        geoms.append_value(encode_polygon(&[vec![
+            [e, n],
+            [e + 1.0, n],
+            [e + 1.0, n + 1.0],
+            [e, n],
+        ]]));
+    }
+    let mut fields = vec![
+        Field::new("id", DataType::UInt64, false),
+        Field::new("geometry", DataType::Binary, false),
+    ];
+    let mut arrays: Vec<ArrayRef> = vec![Arc::new(ids.finish()), Arc::new(geoms.finish())];
+    let named: [(&str, bool); 6] = [
+        ("name", false),
+        ("name", false),
+        ("name_1", false),
+        ("", false),
+        ("cell", true),
+        ("CELL", true),
+    ];
+    for (k, (name, int)) in named.iter().enumerate() {
+        if *int {
+            let mut b = Int64Builder::new();
+            for i in 0..FEATURES {
+                b.append_value(k as i64 * 100 + i as i64);
+            }
+            fields.push(Field::new(*name, DataType::Int64, true));
+            arrays.push(Arc::new(b.finish()));
+        } else {
+            let mut b = StringBuilder::new();
+            for i in 0..FEATURES {
+                b.append_value(hostile_value(k, i));
+            }
+            fields.push(Field::new(*name, DataType::Utf8, true));
+            arrays.push(Arc::new(b.finish()));
+        }
+    }
+    for (name, children) in [("s", &["f", "f"][..]), ("S", &["f"][..])] {
+        let (data_type, array) = struct_of(children);
+        fields.push(Field::new(name, data_type, true));
+        arrays.push(array);
+    }
+    let schema = Arc::new(Schema::new(fields));
+    let batch = RecordBatch::try_new(schema.clone(), arrays).unwrap();
+    let geo = format!(
+        "{{\"version\":\"1.1.0\",\"primary_column\":\"geometry\",\"columns\":{{\"geometry\":{{\
+          \"encoding\":\"WKB\",\"geometry_types\":[\"Polygon\"],\"crs\":{LV95_PROJJSON}}}}}}}"
+    );
+    let props = WriterProperties::builder()
+        .set_key_value_metadata(Some(vec![KeyValue::new("geo".to_string(), geo)]))
+        .build();
+    let mut w = ArrowWriter::try_new(File::create(path).unwrap(), schema, Some(props)).unwrap();
+    w.write(&batch).unwrap();
+    w.close().unwrap();
+}
+
 /// Write a GeoParquet file declaring a covering `bbox` struct column under `struct_name`, with
 /// child names `children` (`[xmin, ymin, xmax, ymax]`) and a declared covering path of
 /// `(declared_struct_name, declared_children)` -- the P0 covering probe's own writer

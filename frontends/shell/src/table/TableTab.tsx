@@ -8,6 +8,8 @@ import { displayValue } from "../attributes/values";
 import type { AttributeRow } from "../attributes/values";
 import type { Filter } from "../skp/types";
 import type { CapturedRow, SelectionMembers } from "../workspace/selection";
+import { noteOf } from "../attributes/fileName";
+import type { FileNames } from "../attributes/fileName";
 import TableGrid from "./TableGrid";
 import { sameFilter, secondScope, selectionLine, TABLE_SCOPES, thirdScope } from "./tableScope";
 import type { TableScope } from "./tableScope";
@@ -38,6 +40,8 @@ export interface TableTabProps {
   readonly members: SelectionMembers;
   /** The open's projection set: the columns after `id`. */
   readonly columns: readonly string[];
+  /** The columns of this dataset that are read under another name (`attributes/fileName.ts`): the heads say the file's own name. Cells are looked up by the shown name. */
+  readonly fileNames?: FileNames | null;
   /** The canvas handle's `residentIdsStreamedUnder` (App passes it through): the second scope's "an id in a resident batch streamed under the view's filter". */
   readonly residentIdsStreamedUnder: (streamedUnder: (filter: Filter | null) => boolean) => ReadonlySet<bigint>;
   /** True while the map has no scan in flight: the second scope reads the resident set again when this changes. */
@@ -56,7 +60,7 @@ function capturedText(row: CapturedRow, name: string): string {
   return Array.isArray(row) ? "" : CUT_TEXT;
 }
 
-export default function TableTab({ source, shown, exportHeld, sessionEnded, viewFilter, members, columns, residentIdsStreamedUnder, mapSettled, recordScopeSet, recordCancel }: TableTabProps) {
+export default function TableTab({ source, shown, exportHeld, sessionEnded, viewFilter, members, columns, fileNames = null, residentIdsStreamedUnder, mapSettled, recordScopeSet, recordCancel }: TableTabProps) {
   const [scope, setScope] = useState<TableScope>("filtered");
   const snapshot = useSyncExternalStore(source?.subscribe ?? NO_SUBSCRIBE, source?.getSnapshot ?? (() => EMPTY_TABLE));
 
@@ -143,7 +147,7 @@ export default function TableTab({ source, shown, exportHeld, sessionEnded, view
         </p>
       )}
       {scope === "filtered" && snapshot.refusal !== null && <RefusalBlock refusal={snapshot.refusal} />}
-      <TableGrid label="[P6 placeholder] features" columns={["id", ...columns]} rowCount={scope === "filtered" ? snapshot.count : listed.length} cellAt={cellAt} />
+      <TableGrid label="[P6 placeholder] features" columns={["id", ...columns]} notes={[null, ...columns.map((column) => noteOf(fileNames, column))]} rowCount={scope === "filtered" ? snapshot.count : listed.length} cellAt={cellAt} />
     </div>
   );
 }

@@ -172,7 +172,7 @@ describe("SKP v0 shared fixtures", () => {
     for (const [i, field] of res.schema.entries()) {
       assertExactKeys(
         field,
-        ["name", "arrow_type", "nullable", "projectable"],
+        ["name", "arrow_type", "nullable", "projectable", "name_in_file"],
         `describe response .schema[${i}]`
       );
     }

@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 
 import { admitsMatchKeyType } from "../../../../renderer/style-ts/src/style";
+import { noteOf } from "../attributes/fileName";
+import type { FileNames } from "../attributes/fileName";
 import { recordNamed } from "../console/recorder";
 import type { Filter } from "../skp/types";
 import { sameFilter } from "../table/tableScope";
@@ -40,6 +42,8 @@ interface StylePanelProps {
   onCommit: (next: StyleState, source?: "reset") => void;
   /** The open's projected columns with their Arrow types (`projectionFor` over `describe`). The Colour by chooser lists those whose type `renderer/style-ts` admits as a match key; this panel writes no type rule. */
   columns: readonly { readonly name: string; readonly arrowType: string }[];
+  /** The columns of this dataset that are read under another name (`attributes/fileName.ts`): an option's text says the file's own name; its value stays the shown name. */
+  fileNames?: FileNames | null;
   /** The table's first scope for this open, where the cases are read from (`categoryCases.ts`); `null` before one exists. */
   source: TableSource | null;
   /** The view's filter, the first scope's. */
@@ -89,7 +93,7 @@ const LINE_NOT_APPLIED: Record<"cancelled" | "refused" | "ended" | "abandoned" |
  * text is read-only, selectable, and copyable -- the hero round-trip is "copy this text, paste it
  * at `publish-bundle --style`," never a button anywhere in this tree.
  */
-export default function StylePanel({ style, onChange, onCommit, columns, source, filter, exportHeld }: StylePanelProps) {
+export default function StylePanel({ style, onChange, onCommit, columns, fileNames = null, source, filter, exportHeld }: StylePanelProps) {
   const [expanded, setExpanded] = useState(false);
   const candidates = columns.filter((c) => admitsMatchKeyType(c.arrowType));
   const [column, setColumn] = useState(style.fillMatch?.column ?? "");
@@ -319,7 +323,7 @@ export default function StylePanel({ style, onChange, onCommit, columns, source,
             <option value="">[P6 placeholder] Choose a column</option>
             {candidates.map((c) => (
               <option key={c.name} value={c.name}>
-                {c.name}
+                {noteOf(fileNames, c.name) === null ? c.name : `${c.name} ${noteOf(fileNames, c.name)}`}
               </option>
             ))}
           </select>

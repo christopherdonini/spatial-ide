@@ -164,4 +164,9 @@ pub use handles::{CancelKey, DatasetHandle, SessionRef, StreamHandle};
 ///
 /// `skp/0.19` (a file's own `file_row_number` column, ADR-016's note on such a file): `identity_source` gains a third
 /// value and three messages change; no command, member, code or field (`SKP-V0.md` §8's `skp/0.19` entry).
-pub const SKP_VERSION: &str = "skp/0.19";
+///
+/// `skp/0.20` (a column's own name in the file, `name_in_file`): `FieldInfo` gains `name_in_file: Option<String>` on every
+/// `describe` schema row, always present, `null` where the file's own name is the shown one. One member of one reply: no
+/// command, request member, code or message changes; `protocol/data-plane/` has an empty diff (`SKP-V0.md` §8's `skp/0.20`
+/// entry).
+pub const SKP_VERSION: &str = "skp/0.20";

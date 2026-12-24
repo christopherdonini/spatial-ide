@@ -3,6 +3,8 @@
 
 import { useState } from "react";
 
+import { noteOf } from "../attributes/fileName";
+import type { FileNames } from "../attributes/fileName";
 import type { IdentityDeclaration } from "../skp/types";
 import {
   buildIdentityDeclaration,
@@ -15,6 +17,8 @@ interface Props {
    * field, for a refused file, and `describe.identity.candidate_columns`, for a file opened on the session tier (`skp/0.15`; ADR-016 Amendment 2). May be empty (the
    * file carries no integer column the engine lists at all); the free-text route stays available either way. */
   candidateColumns: string[];
+  /** The columns of the dataset the offer is made for that are read under another name (`attributes/fileName.ts`): a label says the file's own name beside the shown one; the declaration sends the shown name. Never given for a refused open, where no file name is on the wire. */
+  fileNames?: FileNames | null;
   disabled: boolean;
   onSubmit: (identity: IdentityDeclaration) => void;
 }
@@ -31,7 +35,7 @@ interface Props {
  * what the engine happened to suggest") -- a name that is not a real column is left for the engine
  * to refuse honestly on the next open, not rejected client-side.
  */
-export default function IdentityDeclarationForm({ candidateColumns, disabled, onSubmit }: Props) {
+export default function IdentityDeclarationForm({ candidateColumns, fileNames = null, disabled, onSubmit }: Props) {
   const [state, setState] = useState<IdentityFormState>(initialIdentityFormState());
 
   const declaration = buildIdentityDeclaration(state);
@@ -70,6 +74,12 @@ export default function IdentityDeclarationForm({ candidateColumns, disabled, on
                 onChange={() => setState((s) => ({ ...s, route: "candidate", selectedColumn: column }))}
               />
               {column}
+              {noteOf(fileNames, column) !== null && (
+                <>
+                  {" "}
+                  <span className="file-name-note">{noteOf(fileNames, column)}</span>
+                </>
+              )}
             </label>
           ))}
         </fieldset>

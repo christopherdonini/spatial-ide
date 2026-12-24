@@ -261,6 +261,9 @@ pub struct FieldInfo {
     /// projectable `Float32` or dictionary-encoded column is still refused at publish preflight by
     /// the bundle-format restriction (`kernel/src/publish`), which this fact knows nothing about.
     pub projectable: bool,
+    /// The file's own name for this column, where `name` is not it. `None` when the two are the same.
+    /// `Some("")` is a column whose name in the file is empty. Top-level columns only.
+    pub name_in_file: Option<String>,
 }
 
 /// **C2** (SKP-V0.md §2): never a bare integer. `basis` names what was actually established.
