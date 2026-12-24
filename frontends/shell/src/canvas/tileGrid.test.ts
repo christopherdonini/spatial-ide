@@ -12,6 +12,7 @@ import {
 } from "./tileGridConstants";
 import {
   cellSizeForLevel,
+  coverContains,
   coverMembershipFor,
   coveringCellCount,
   deriveTileGridFrame,
@@ -632,5 +633,19 @@ describe("coverMembershipFor: totality (entry 66 (b), block-on-sight 7)", () => 
     expect(membership.has("-5:12")).toBe(false);
     // Matching `tileCoverForBbox`'s own empty-keys outcome for the same bbox.
     expect(tileCoverForBbox(frame, "medium", nonFinite).keys).toEqual([]);
+  });
+});
+
+describe("coverContains", () => {
+  // The frame of ANCHOR: baseSpan 200, origin -50, medium cell 12.5. The planned box covers cells 4 to 6 on both axes, that is, up to 37.5.
+  const frame = deriveTileGridFrame(ANCHOR, "metre");
+  const planned: AuthoritativeBbox = { xmin: 0, ymin: 0, xmax: 30, ymax: 30 };
+  const contains = (shown: Partial<AuthoritativeBbox>): boolean => coverContains(frame, "medium", planned, { ...planned, ...shown });
+  it("coverContains compares whole cells: a box past the planned box and inside its cells is contained, one cell more is not", () => {
+    expect([contains({}), contains({ xmax: 37 }), contains({ xmax: 37.5 }), contains({ ymax: 37 }), contains({ xmin: 0.5, ymin: 12 })], "inside the cells").toEqual([true, true, true, true, true]);
+    expect([contains({ xmax: 38 }), contains({ ymax: 38 }), contains({ xmin: -0.5 }), contains({ ymin: -0.5 })], "one cell more, on each edge").toEqual([false, false, false, false]);
+  });
+  it("coverContains answers false for a shown box that is not finite", () => {
+    expect([contains({ xmax: Number.NaN }), contains({ ymin: Number.NaN }), contains({ xmax: Infinity }), contains({ xmin: -Infinity })], "a NaN and an infinite coordinate").toEqual([false, false, false, false]);
   });
 });
