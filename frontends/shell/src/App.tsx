@@ -2544,6 +2544,10 @@ export default function App() {
               const showBox = (bbox: AuthoritativeBbox) => {
                 if (admitted.dataset === admittedDatasetRef.current) viewBox.set(bbox);
               };
+              // The candidate session judges its status by the view shown too (the view-shown form, section 2.3); the same guard as the box.
+              const tellSession = (bbox: AuthoritativeBbox) => {
+                if (admitted.dataset === admittedDatasetRef.current) candidateSessionRef.current?.viewShown(bbox);
+              };
               return (
                 <WorkingCanvas
                   key={admitted.dataset}
@@ -2565,9 +2569,9 @@ export default function App() {
                   onSelectionDrawnChange={(ids) => {
                     if (admitted.dataset === admittedDatasetRef.current) setDrawnState({ resource: admitted.dataset, ids });
                   }}
-                  /* A view shown without a report (the auto-fit, a resize before any area was asked): it writes the box and nothing else --
+                  /* A view shown without a report (the auto-fit, a resize before any area was asked): it writes the box and tells the session --
                    * no query, no `lastViewportBboxRef` (Amendment 3 item 2; RB18). */
-                  onViewShown={showBox}
+                  onViewShown={(bbox) => { showBox(bbox); tellSession(bbox); }}
                   /* P3b §2a(iv): the ONE pick-latch site, covering both arms, because hover is
                    * arm-independent. Once the session has ended, every readout the canvas resolves --
                    * including `null` and a standing `PickConfirming` id -- becomes the named refusal;
@@ -2638,6 +2642,7 @@ export default function App() {
                   onViewportWithinLastQuery={(bbox) => {
                     lastViewportBboxRef.current = toWireBbox(bbox);
                     showBox(bbox);
+                    tellSession(bbox);
                   }}
                 />
               );
