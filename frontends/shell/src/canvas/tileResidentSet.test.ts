@@ -837,3 +837,51 @@ describe("TileResidentSet: the empty resident tile (entry 84)", () => {
     expect(set.isTileComplete("2:2")).toBe(true);
   });
 });
+
+describe("TileResidentSet: a row lost with its owner", () => {
+  /** `A` owns id 2; `T` gives it up as a duplicate and delivers id 3; `A` is let go while `T` is protected, so `T` loses row 2. `trimmed` marks `T`'s first batch as trimmed to the budget. */
+  function lostUnderT(trimmed = false): TileResidentSet {
+    const set = new TileResidentSet();
+    set.addBatch("A", batch("sh_a", 0, [2]));
+    set.addBatch("T", batch("sh_t1", 0, [2, 3]), trimmed);
+    set.evictTile("A", new Set(["T"]));
+    return set;
+  }
+
+  // RECORDED MUTATION (M1, the lost-rows form, section 4.4): in `TileResidentSet.evictTile`, a protected suppressor of a cascaded id is marked partial with `markTilePartial` and no loss is recorded in its `lostIds`.
+  it("lost rows, U1: a row lost under the tile's latest stream outlives that stream's completion, and the tile's own later delivery of it ends the loss", () => {
+    const set = lostUnderT();
+    set.markTileComplete("T");
+    expect(set.isTileComplete("T"), "T lost row 2 with A, and the clean end of its stream does not make it complete").toBe(false);
+    expect(set.isTilePartial("T"), "T reads partial while row 2 is not on the map").toBe(true);
+    set.addBatch("T", batch("sh_t2", 0, [2, 3]));
+    set.markTileComplete("T");
+    expect(set.isTileComplete("T"), "T delivered row 2 itself, so the loss is over").toBe(true);
+  });
+
+  // RECORDED MUTATION (M6, the lost-rows form, section 4.4): in `TileResidentSet.markTileComplete`, it returns before clearing the partial mark while a lost row is not on the map.
+  it("lost rows, U2: a clean end clears a trim while a lost row keeps the tile incomplete, and a lost row alone is not cut short", () => {
+    const set = lostUnderT(true);
+    expect(set.isTileCutShort("T"), "T's first batch was trimmed: cut short before the end").toBe(true);
+    set.markTileComplete("T");
+    expect(set.isTileCutShort("T"), "the clean end cleared the trim").toBe(false);
+    expect(set.isTilePartial("T"), "row 2 is still lost").toBe(true);
+    expect(set.isTileComplete("T"), "a lost row keeps the tile incomplete after the clean end").toBe(false);
+  });
+
+  // RECORDED MUTATION (M7, the lost-rows form, section 4.4): in `TileResidentSet.addBatch`, a delivered id is taken off the `lostIds` of every tile, not only of the tile it is delivered for.
+  it("lost rows, U3: a lost row that another tile brings back leaves the tile complete, and is lost again when that tile is let go", () => {
+    const set = lostUnderT();
+    set.markTileComplete("T");
+    expect(set.isTileComplete("T"), "T lost row 2 and nothing has brought it back").toBe(false);
+    set.addBatch("B", batch("sh_b", 0, [2]));
+    expect(set.isTileComplete("T"), "B delivered row 2: it is on the map, so T is complete").toBe(true);
+    set.evictTile("B", new Set(["T"]));
+    expect(set.isTileComplete("T"), "B was let go with T protected: row 2 is missing again").toBe(false);
+    set.addBatch("B", batch("sh_b", 1, [2]));
+    set.addBatch("T", batch("sh_t2", 0, [2, 3]));
+    set.evictTile("B", new Set(["T"]));
+    set.markTileComplete("T");
+    expect(set.isTileComplete("T"), "T delivered row 2 again, then B was let go with T protected: lost again, whatever the clean end says").toBe(false);
+  });
+});
