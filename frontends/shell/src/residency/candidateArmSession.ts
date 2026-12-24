@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 import type { WorkingCanvasHandle } from "../canvas/WorkingCanvas";
-import { chooseFitTarget, unionBbox } from "../canvas/extent";
+import { bboxesIntersect, chooseFitTarget, unionBbox } from "../canvas/extent";
 import { MAX_RESIDENT_VERTICES } from "../canvas/limits";
 import { coverMembershipFor } from "../canvas/tileGrid";
 import { INITIAL_TILE_KEY, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
@@ -221,16 +221,8 @@ const HEADROOM_REFETCH_FRACTION = 0.9;
  * varies. */
 const FIRST_LOOK_PROTECTED_KEYS: ReadonlySet<string> = new Set([INITIAL_TILE_KEY]);
 
-/** Residency-debt cut 1b sub-amendment (entry 48 (a)): plain AABB overlap between two authoritative
- * bboxes -- a touching edge counts as intersecting (`<=`/`>=`, not a strict `<`/`>`), matching the
- * sub-amendment's own declared predicate. The one product caller (`handleViewportChange`, below)
- * tests `firstLookRunningExtent` -- the running union of every batch actually admitted under
- * `INITIAL_TILE_KEY` (entry 48 (a) THIRD attempt; see that field's own doc comment) -- against the
- * current viewport bbox. Exported (NIT (ii), reviewer gate, fix batch) so
- * `candidateArmSession.test.ts` can pin the touching-edge case directly. */
-export function bboxesIntersect(a: AuthoritativeBbox, b: AuthoritativeBbox): boolean {
-  return a.xmin <= b.xmax && a.xmax >= b.xmin && a.ymin <= b.ymax && a.ymax >= b.ymin;
-}
+/** `bboxesIntersect` now lives in `canvas/extent.ts` (the ingest uses it too); still exported here for `candidateArmSession.test.ts`. */
+export { bboxesIntersect };
 
 export interface CandidateArmSession {
   manager: TileViewportStreamManager;
@@ -1210,7 +1202,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       const carriedOver = existingGeneration?.streamHandle === streamHandle ? existingGeneration.allUntrimmed : true;
       tileGenerationUntrimmed.set(tileKey, { streamHandle, allUntrimmed: carriedOver && !outcome.overBudget });
     }
-    if (outcome.overBudget) {
+    // Row 34, choice 1: a first look whose cut rows all lie outside the known shown view raises no flag (`cutOnlyOutsideView`; only `INITIAL_TILE_KEY` ever sets it).
+    if (outcome.overBudget && outcome.cutOnlyOutsideView !== true) {
       // S2 (reviewer gate, close-out fix piece): a THUNK, not an eagerly-computed array -- see
       // `TileViewportStreamManager.setOverBudget`'s own doc comment. This filter's own result feeds
       // ONLY `unrequestedTilesOverBudget`, whose sole reader anywhere in this codebase is that
