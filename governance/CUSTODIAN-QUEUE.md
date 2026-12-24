@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `0011d466343a246afdba8f81898be7bdd2d9d3ba30a09d2eb0698fd71e7168e7`) at `2026-12-24T18:10:43.308Z`.
+Generated from `PLAN.yaml` (sha256 `d8598e429161e66841e9cbee815255d4fae7b30359522a8aae27f0f6597a4c04`) at `2026-12-24T18:50:07.397Z`.
 
 ## 1. Next
 
@@ -233,7 +233,6 @@ Generated from `PLAN.yaml` (sha256 `0011d466343a246afdba8f81898be7bdd2d9d3ba30a0
 - **a-cancel-inside-the-wait-after-a-move-or-a-fit-does-not-hold** — A Cancel pressed inside the wait after a move or after the automatic fit does not hold: the filling starts again by itself, and a second Cancel stops it (phase `prototype`) — never queued until placed
 - **the-automatic-fit-replaces-a-move-the-user-made-while-the-look-ran** — The automatic fit replaces a move the user made while the look ran (phase `prototype`) — never queued until placed
 - **after-a-new-filter-a-failed-first-look-says-part-failed-where-every-row-is-there** — After a new filter, a first look that fails late says that part of the view failed to load though every row is there (phase `prototype`) — never queued until placed
-- **words-rows-on-the-map-when-the-first-load-fails** — Words on main: rows that reached the map before a failed first load, and walkthrough rows that say what is no longer so (phase `prototype`) — never queued until placed
 - **walkthrough-rows-l5-and-l6-after-the-lost-rows-repair** — Two walkthrough rows to correct in their words: L5 names one exception to the silence of a fill where there will be two, and L6 calls the failed-load sentence unreachable without fault injection (ADV-2026-12-22-33 item 5) (phase `prototype`) — never queued until placed
 - **status-line-pan-or-zoom-to-load-them-untrue-for-a-file-with-no-usable-covering** — The status line tells the user to pan or zoom to load what is missing, and for a file with no usable covering column no pan or zoom loads it (ADV-2026-12-22-07 item 5; the wording is the human's) (phase `prototype`) — never queued until placed
 - **a-row-lost-with-its-owner-comes-back-by-itself-without-a-pan** — A row lost with its owner comes back by itself, without a pan or a zoom: choice 5 of the form for leads B and C (ADV-2026-12-22-11 item 7) (phase `prototype`) — never queued until placed
