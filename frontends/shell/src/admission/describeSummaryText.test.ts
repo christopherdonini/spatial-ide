@@ -236,7 +236,6 @@ describe("setAsideChoiceLine (text-id-opens-for-the-session-by-row-position, S-3
 
 
 // S-6 and S-7, put here by a script from the advisor's fences (ADV-2026-12-23-11 item 4, ADV-2026-12-23-08 item 4); independent of the module's own copy.
-const S6_LABEL = "geo keys in the file";
 const S6_L2 = (n: number): string => String(n) + "; the app uses the first one.";
 const S6_L3 = (names: string): string => "What differs from it in at least one other key: " + names + ".";
 const S6_L4 = "The keys do not all name the same geometry column, so a difference listed after it can be one between two columns.";
@@ -269,10 +268,6 @@ describe("otherGeoKeysText (S-T3, skp/0.21)", () => {
     const all = otherGeoKeysText(sourceWith({ keys: 4, differs_in: [...names], some_unusable: true }), fileCrs({ source: "format-rule" }));
     expect(all).toBe(`${S6_L2(4)} ${S6_L3(names.map((n) => S7[n]).join(", "))} ${S6_L4} ${S6_L5} ${S6_L6}`);
   });
-
-  it("carries the label of the row and nothing of a file", () => {
-    expect(S6_LABEL).toBe("geo keys in the file");
-  });
 });
 
-// Recorded mutation: before otherGeoKeysText existed (red run, head d026bdbe9's parent), "is null for a null member, an absent member and a record that tells nothing", "gives each shown name of the seven, in the order of the record, parted by a comma and a space" and "carries the label of the row and nothing of a file" failed with otherGeoKeysText is not a function.
+// Recorded mutation: before otherGeoKeysText existed (red run, head d026bdbe9's parent), "is null for a null member, an absent member and a record that tells nothing" and "gives each shown name of the seven, in the order of the record, parted by a comma and a space" failed with otherGeoKeysText is not a function.

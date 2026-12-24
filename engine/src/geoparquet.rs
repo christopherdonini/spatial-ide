@@ -501,18 +501,6 @@ impl GeoFact {
         Self::Covering,
         Self::Bbox,
     ];
-
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Version => "version",
-            Self::PrimaryColumn => "primary_column",
-            Self::Encoding => "encoding",
-            Self::GeometryTypes => "geometry_types",
-            Self::Crs => "crs",
-            Self::Covering => "covering",
-            Self::Bbox => "bbox",
-        }
-    }
 }
 
 /// What the open recorded of the other `geo` keys of a file, made only where there is something to

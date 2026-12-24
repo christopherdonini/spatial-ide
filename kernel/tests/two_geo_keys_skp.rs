@@ -77,8 +77,8 @@ fn open_and_describe(path: &std::path::Path, cancel_key: &str) -> DescribeRespon
 
 /// **K1.** A file whose second key differs from the first in all seven facts, opened and described
 /// through the host: the member `source.other_geo_keys` serialized equals the member of
-/// `v0-describe-response-geo-keys-differ.json`, and nothing the second key says is in the reply: not
-/// its CRS code, its column, its version.
+/// `v0-describe-response-geo-keys-differ.json`, and neither the second key's CRS code nor its version
+/// is in the reply. Its column `geom_far` is, in the schema, as a column of the file.
 ///
 /// Mutation M12: `describe_dataset` always gives `None`. Expected failure: this test fails at the
 /// equality with the fixture's member.

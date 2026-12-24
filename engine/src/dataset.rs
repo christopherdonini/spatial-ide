@@ -3112,5 +3112,5 @@ mod tests {
     }
 }
 
-// Recorded mutation, observed at head d026bdbe9: M7 (an unusable key not counted) and M11 (a value that is not UTF-8
+// Recorded mutation, observed at head d026bdbe9: M7b (an unusable key not counted) and M11 (a value that is not UTF-8
 // skipped) each fail a_geo_value_that_is_not_utf8_beside_a_sound_first_is_unusable.

@@ -108,7 +108,7 @@ session_end: "observed-change"|"coverage-lost"|null
 
 **`schema[].name_in_file` (from `skp/0.20`).** The file's own name for this column, where `name` is not it. The key is always present on every row: `null` means that the file's own name equals `name`, byte for byte; an empty text means that the column's name in the file is empty, so a client tests for `null` and never for an empty or falsy value. It is set for top-level columns only: no name inside a struct is on the wire except inside `arrow_type`. `name` stays the bound name and is the only name a request takes (§8's `skp/0.20` entry).
 
-**`source.other_geo_keys` (from `skp/0.21`).** What the open recorded of the file's other `geo` keys beside the first, which is the one the engine reads. The key is always present: `null` where there is nothing to tell, which is every file with one `geo` key and every file whose other keys say the same in all that the engine reads. Otherwise `keys` is the number of `geo` keys in the file, `differs_in` holds each of the seven names at most once, in the order above, over all other keys that can be read, and `some_unusable` is true where at least one other key cannot be used; `differs_in` is not empty or `some_unusable` is true. It carries no text from the file: no metadata text, no column name, no CRS and no parse fault of another key. The names are a closed set: a client built for `skp/0.21` refuses another.
+**`source.other_geo_keys` (from `skp/0.21`).** What the open recorded of the file's other `geo` keys beside the first, which is the one the engine reads. The key is always present: `null` where there is nothing to tell, which is every file with one `geo` key and every file whose other keys say the same in all that the engine reads. Otherwise `keys` is the number of `geo` keys in the file, `differs_in` holds each of the seven names at most once, in the order above, over all other keys that can be read, and `some_unusable` is true where at least one other key cannot be used; `differs_in` is not empty or `some_unusable` is true. It carries no text from the file: no metadata text, no column name, no CRS and no parse fault of another key. The names are a closed set: a reader that uses this crate's types refuses another at deserialize; the shell's TypeScript type is checked when the shell is built, not when a reply arrives.
 
 `duckdb_version()` is deliberately **not** in `describe`: it runs a query and can fail on connection
 pressure (`ConnectionsExhausted`), which would make a command described as pure able to fail on
@@ -1391,7 +1391,7 @@ Full design and consequences: `docs/adr/ADR-023-attribute-projection-on-viewport
 
 ### 10.1 Version
 
-`skp` is now compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.12`, `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is now compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.12`, `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
 
 ### 10.2 The wire shape
 
@@ -1446,7 +1446,7 @@ Five new codes, all minted by the host:
 
 ### 11.1 Version
 
-`skp` is compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
 
 ### 11.2 The wire shape
 
@@ -1504,7 +1504,7 @@ From `skp/0.14`, one code more, which a later save can give: `skp.project_file_n
 
 ### 12.1 Version
 
-`skp` is compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
 
 ### 12.2 The wire shape
 
@@ -1576,7 +1576,7 @@ An engine refusal at a reopen can say "the caller asserted" where the claim was 
 
 ### 13.1 Version
 
-`skp` is compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
 
 ### 13.2 The wire shape
 
@@ -1618,7 +1618,7 @@ Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no
 
 ### 14.1 Version
 
-`skp` is compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
 
 ### 14.2 The wire shape
 
@@ -1665,7 +1665,7 @@ Four new codes, all minted by the host; §15 also returns the first two:
 
 ### 15.1 Version
 
-`skp` is compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
 
 ### 15.2 The wire shape
 
