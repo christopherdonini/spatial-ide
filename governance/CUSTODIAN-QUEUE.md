@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ac695c6bee5526fc72b3a0db7b0fa8ad6ba72c040350f1556730648ef794d98d`) at `2026-12-24T00:28:01.346Z`.
+Generated from `PLAN.yaml` (sha256 `977f58e53e3a79d7ac691223f27e4adf7e888866b50e5266b937dd00b5b06d5c`) at `2026-12-24T03:28:29.508Z`.
 
 ## 1. Next
 
@@ -172,6 +172,7 @@ Generated from `PLAN.yaml` (sha256 `ac695c6bee5526fc72b3a0db7b0fa8ad6ba72c040350
 - **the-layout-reader-takes-the-first-of-two-geo-keys** — Test support in the engine's layout module takes the first of two geo keys (phase `prototype`) — never queued until placed
 - **file-repeated-license-attribution-and-redistribution-keys-the-first-wins-unsaid** — A file with repeated license, attribution or redistribution keys: the first of each wins and nothing says so (ADV-2026-12-22-15 item 3, point 5) (phase `prototype`) — never queued until placed
 - **wrong-values-file-two-columns-both-named-name** — A file that a reader opens with wrong values: two columns both named name, which DuckDB renames to name_1 and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **a-file-with-an-empty-column-name-beside-a-column-called-c2-does-not-open** — A file with an empty column name beside a column of its own called C2 does not open (phase `prototype`) — never queued until placed
 - **a-filter-by-the-files-own-spelling-is-refused-as-no-column-of-the-file** — A filter typed with the spelling the file itself uses for a renamed column is refused as naming no column the dataset carries (phase `prototype`) — never queued until placed
 - **wrong-values-file-a-data-page-with-a-wrong-checksum** — A file that a reader opens with wrong values: a data page with a wrong checksum, which both readers accept by default; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **limit-file-256-mib-of-key-value-metadata** — A file for limits: 256 MiB of key-value metadata, which DuckDB opens and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
@@ -222,6 +223,8 @@ Generated from `PLAN.yaml` (sha256 `ac695c6bee5526fc72b3a0db7b0fa8ad6ba72c040350
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-choice-2-a-tiles-own-cut-outside-the-view-still-raises-the-over-budget-sentence** — Row 34 of C-3, choice 2: a tile's own cut that falls only outside the shown view still raises the over-budget sentence (ADV-2026-12-22-36 item 5) (phase `prototype`) — never queued until placed
 - **after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence** — After an automatic fit, a larger window shows area that was never asked for, and the line can still say that all features in view are shown (phase `prototype`) — never queued until placed
+- **a-larger-map-asks-for-the-added-ground-by-itself** — A larger map asks for the added ground by itself, so that it does not stay empty until a pan or zoom (phase `prototype`) — never queued until placed
+- **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
 - **a-cancel-inside-the-wait-after-a-move-or-a-fit-does-not-hold** — A Cancel pressed inside the wait after a move or after the automatic fit does not hold: the filling starts again by itself, and a second Cancel stops it (phase `prototype`) — never queued until placed
 - **the-automatic-fit-replaces-a-move-the-user-made-while-the-look-ran** — The automatic fit replaces a move the user made while the look ran (phase `prototype`) — never queued until placed
 - **after-a-new-filter-a-failed-first-look-says-part-failed-where-every-row-is-there** — After a new filter, a first look that fails late says that part of the view failed to load though every row is there (phase `prototype`) — never queued until placed
