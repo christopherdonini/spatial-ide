@@ -26,7 +26,9 @@ import { startStream } from "../streaming/adapterWs";
 import { dataPlaneAttach } from "../streaming/dataPlaneClient";
 import { debounce } from "../streaming/debounce";
 import { isSessionEndedTerminal } from "../streaming/liveTicketSet";
-import type { StreamSink, TerminalKind } from "../streaming/transport";
+import { reportableLoadFailure } from "./loadFailure";
+import type { FormattedRefusal } from "../admission/formatRefusal";
+import type { StreamSink, Terminal, TerminalKind } from "../streaming/transport";
 import { TileViewportStreamManager } from "../streaming/tileViewportStreamManager";
 import type { TilePlanOutcome } from "../streaming/tileViewportStreamManager";
 import { VIEWPORT_QUERY_MIN_INTERVAL_MS } from "../streaming/viewportStreamManager";
@@ -189,6 +191,12 @@ export interface CandidateArmSessionDeps {
    */
   onSessionEnded?: (detail: string) => void;
   /**
+   * A load of the map that started stopped with a failure, and its cause (the engine's code and message, bounded) was not yet told since the last first look began: once for each code. Called for the first look and
+   * for a tile, never for a stream this session or the app cancelled, a stream of an earlier look, the end of the session, or after `stop`. `App.tsx` raises it on the strip and in Problems.
+   * What this session states by calling it is the cause it received. Optional, as `onSessionEnded` is.
+   */
+  onLoadFailed?: (refusal: FormattedRefusal) => void;
+  /**
    * **A tile request of this session was issued: the kernel admitted it.** The session sees that as the first batch of the tile's stream or its terminal (a request that is only planned, queued or refused delivers neither), so it is called for each batch and each terminal, with the filter
    * the request carried: the batch's own, or, for a terminal, `currentFilter`, which is that of every stream that can still reach one (`reissueUnrestricted` sets it and cancels the earlier streams, whose terminals are not passed on). Subscribed by `App.tsx`, which ends the not-applied mark
    * of that filter, as an issued untiled outcome does. Optional, so every pre-existing test/call site of this function keeps compiling and behaving unchanged.
@@ -340,6 +348,20 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   const { dataset, canvas } = deps;
   let frameEstablished = false;
   let stopped = false;
+  /** The codes of the failures told to `deps.onLoadFailed` since the last first look began (`reissueUnrestricted` empties it). */
+  const toldLoadFailures = new Set<string>();
+  /**
+   * Tells the App the cause of a load that stopped, once for each code. Its two callers are the first look's sink (a look that is still current) and the manager's `onTerminal`. It has no test for the session's end:
+   * `endCandidateSession` cancels the look and the manager's `endSession` every tile, in one turn, so no failure of theirs comes to it afterwards.
+   * Not covered: a file rewritten while a stream reads it can end that stream with `engine.wkb`, and the session's end is told after it.
+   */
+  function tellLoadFailure(terminal: Terminal): void {
+    if (stopped) return;
+    const refusal = reportableLoadFailure(terminal);
+    if (refusal === null || toldLoadFailures.has(refusal.code)) return;
+    toldLoadFailures.add(refusal.code);
+    deps.onLoadFailed?.(refusal);
+  }
   /** Brief A boundary 4 (P3b §2a(iii)): latched the moment this session learns the source changed,
    * on any of its three routes. Permanent for this session -- reopening the dataset builds a new
    * one. Distinct from `stopped`, which is an ordinary teardown. */
@@ -1065,10 +1087,11 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       deps.onTileRequestIssued?.(currentFilter);
       countTileStreamEndedOnce(tileKey);
       // Item B's own scope: the candidate arm's over-budget state is maintained elsewhere in this
-      // module; a genuine stream FAILURE (as opposed to a declared-ceiling condition, which this arm
-      // never raises) has no dedicated UI wiring yet -- P4's own job ("P4 renders the state"), not
-      // this piece's. Logged so it is at least visible, not silently dropped (ADR-010 rule 8).
+      // module. A genuine stream FAILURE (as opposed to a declared-ceiling condition, which this arm
+      // never raises) is logged here, and its cause is told to the App once for each code (`tellLoadFailure`),
+      // which shows it on the strip and in Problems (ADR-010 rule 8).
       logSessionEvent("candidate-tile-terminal", `${tileKey} ${streamHandle}: ${terminal.kind} — ${terminal.detail}`);
+      tellLoadFailure(terminal);
       // Viewport-residency cut P6d (the sticky-partial exit): `manager.onTerminal` is never called
       // for a self-cancel (`TileViewportStreamManager.mintAndStart`'s own `selfCancelledHandles`
       // short-circuit) -- every terminal reaching HERE is a genuine one, never one this session
@@ -1482,6 +1505,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
               : `${INITIAL_TILE_KEY} ${stream}: ${terminal.kind} — ${terminal.detail} (superseded -- a later generation is already current, no accounting)`
           );
         }
+        // The cause of this look's failure goes to the App. A look the app cancelled itself, and a superseded one, are never current (`cancelUntiledStream` clears the handle first).
+        if (wasCurrent) tellLoadFailure(terminal);
         // Entry 48 (a) THIRD attempt: no terminal-time snapshot is taken here any more --
         // `firstLookRunningExtent` (above) is already correct at every instant a batch is admitted,
         // including a self-cancelled stream's own already-admitted batches (nothing about how the
@@ -1862,6 +1887,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       lastCoveringTruncated = false; // re-review S4: a fresh generation starts with no truncation history
       hasPlanned = false; // P6b items 1-2: a fresh generation has no plan of its own yet either
       failedCoveringTerminals.clear(); // Piece 2(ii): a fresh generation starts with no failure history either
+      toldLoadFailures.clear(); // a first look begins: each code is told again if it fails again
       tilesEndedShort.clear(); // every tile is let go here and a clean end deletes the key: every tile is let go here, so no failure stands in the new generation; this also bounds the set
       standingWithinBudgetComplete = false; // Piece 2(i): nothing "complete" is standing for a fresh generation
       relinquishClearPending = false; // Piece 1: the explicit `query-issued` clear below already supersedes it

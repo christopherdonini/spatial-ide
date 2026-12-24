@@ -43,11 +43,12 @@ describe("conditions: the routes table (C-U1)", () => {
   // Expected failure: the table is not whole, and an urgency-2 route declares a replacement. Also fails C-U6 (a stream-terminal batch is then accepted, not refused whole).
   // OBSERVED AT a17db128abecd0764977cf0ba5bfc44e48ae898f: FAILED -- "C-U1: the routes table is whole, as section 2.2; no urgency 1 or 2 route declares replaced-by-owner; Condition has no remedy member": AssertionError: expected [ [ 'session-ended', …(4) ], …(6) ] to deeply equal [ [ 'session-ended', …(4) ], …(6) ]. Also failed: C-U6. Reverted after observing.
   // OBSERVED 2026-11-24 at 7c18e29f, the same mutation run again at the head that holds the fix of C-1 (ADV-2026-11-24-06 item 2): FAILED -- this test; also failed: C-U6; C-U3 did not fail. Reverted after observing.
+  // RECORDED MUTATION for C-U1 (a-failed-load-says-its-cause): in `conditions.ts`'s routes table take `owner-cleared` out of the `stream-terminal` route's `ends`. Expected failure: the table is not whole. Also fails C-U6 (the owner's clear then ends nothing on that route).
   it("C-U1: the routes table is whole, as section 2.2; no urgency 1 or 2 route declares replaced-by-owner; Condition has no remedy member", () => {
     expect(CONDITION_ROUTES.map((entry) => [entry.route, entry.owner, entry.target, entry.urgency, [...entry.ends]])).toEqual([
       ["session-ended", "session", "resource", 1, ["next-open"]],
       ["canvas-ceiling", "canvas", "view", 2, ["dismissed", "next-open"]],
-      ["stream-terminal", "stream", "view", 2, ["dismissed", "next-open"]],
+      ["stream-terminal", "stream", "view", 2, ["dismissed", "owner-cleared", "next-open"]],
       ["viewport-refusal", "viewport", "view", 2, ["dismissed", "owner-cleared", "next-open"]],
       ["record-notice", "recording", "view", 3, ["replaced-by-owner", "next-open"]],
       ["save-notice", "project", "resource", 3, ["replaced-by-owner", "next-open"]],
@@ -171,7 +172,8 @@ describe("conditions: no merge by display text (C-U5)", () => {
 describe("conditions: how a condition ends (C-U6)", () => {
   // RECORDED MUTATION for C-U6: in `opened` end nothing (keep every condition). Expected failure: the conditions of the earlier open stand after the next one.
   // OBSERVED AT a17db128abecd0764977cf0ba5bfc44e48ae898f: FAILED -- "C-U6: dismiss ends one; opened(R2) ends all not in R2; owner-clear only on viewport-refusal; replacement only on notice routes": AssertionError: expected [ { id: 'condition-1', …(9) }, …(3) ] to deeply equal []. Also failed: C-U7a. Reverted after observing.
-  it("C-U6: dismiss ends one; opened(R2) ends all not in R2; owner-clear only on viewport-refusal; replacement only on notice routes", () => {
+  // RECORDED MUTATION for C-U6 (a-failed-load-says-its-cause): in `conditions.ts`'s routes table take `owner-cleared` out of the `stream-terminal` route's `ends`. Expected failure: the stream-terminal conditions stand after the owner's clear.
+  it("C-U6: dismiss ends one; opened(R2) ends all not in R2; owner-clear only on viewport-refusal and stream-terminal, each ending its own route alone for its view and open; replacement only on notice routes", () => {
     const base = fold([opened(R), raise("stream-terminal", "a"), raise("stream-terminal", "b"), raise("viewport-refusal", "v"), sessionEnded()]);
     const idOf = (state: ConditionsState, code: string) => all(state).find((condition) => condition.reason.code === code)!.id;
 
@@ -182,9 +184,12 @@ describe("conditions: how a condition ends (C-U6)", () => {
 
     const cleared = conditionsReducer(base, { type: "ownerClear", route: "viewport-refusal", target: VIEW_1, generation: R });
     expect(codesOf(all(cleared))).toEqual(["a", "b", "engine.source_changed"]);
-    const clearedOther = conditionsReducer(base, { type: "ownerClear", route: "stream-terminal", target: VIEW_1, generation: R });
-    expect(all(clearedOther), "stream-terminal declares no owner-clear").toHaveLength(4);
+    const clearedStream = conditionsReducer(base, { type: "ownerClear", route: "stream-terminal", target: VIEW_1, generation: R });
+    expect(codesOf(all(clearedStream)), "stream-terminal declares owner-clear: its two end, no other route's").toEqual(["v", "engine.source_changed"]);
+    expect(all(conditionsReducer(base, { type: "ownerClear", route: "session-ended", target: VIEW_1, generation: R })), "session-ended declares no owner-clear").toHaveLength(4);
     expect(all(conditionsReducer(base, { type: "ownerClear", route: "viewport-refusal", target: VIEW_2, generation: R })), "another view's clear ends nothing").toHaveLength(4);
+    expect(all(conditionsReducer(base, { type: "ownerClear", route: "stream-terminal", target: VIEW_2, generation: R })), "another view's clear ends nothing on stream-terminal either").toHaveLength(4);
+    expect(all(conditionsReducer(base, { type: "ownerClear", route: "stream-terminal", target: VIEW_1, generation: R2 })), "another open's clear ends nothing").toHaveLength(4);
 
     const replaced = conditionsReducer(base, { type: "replaceBatch", route: "stream-terminal", code: "x", target: VIEW_1, generation: R, displays: [text("x")] });
     expect(all(replaced), "stream-terminal declares no replacement: the batch is refused whole").toHaveLength(4);

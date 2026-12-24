@@ -20,11 +20,12 @@ import { raisedTimesText } from "./conditionsConstants";
 
 export type ConditionPlace = "strip" | "problems";
 
-/** The viewport refusal's own body: its code, then its message, as the owner showed it. */
+/** A refusal's own body: the owner's lead line when it has one, then its code, then its message, as the owner showed it. */
 function ShownDisplay({ display }: { display: ConditionDisplay }) {
   if (display.kind === "text") return <>{display.text}</>;
   return (
     <>
+      {display.lead !== undefined && <div>{display.lead}</div>}
       <div className="admission-refusal-code">{display.refusal.code}</div>
       {display.refusal.message}
     </>

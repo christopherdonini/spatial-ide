@@ -29,8 +29,8 @@ export type ConditionUrgency = 1 | 2 | 3;
 /** What a condition is about: one view of the resource, or the resource itself. */
 export type ConditionTarget = { readonly kind: "view"; readonly view: ViewId } | { readonly kind: "resource" };
 
-/** What is shown for a raise: the owner's text, or its typed refusal (rendered as the owner rendered it). */
-export type ConditionDisplay = { readonly kind: "text"; readonly text: string } | { readonly kind: "refusal"; readonly refusal: FormattedRefusal };
+/** What is shown for a raise: the owner's text, or its typed refusal (rendered as the owner rendered it), with the owner's own line above it when it has one (`lead`). */
+export type ConditionDisplay = { readonly kind: "text"; readonly text: string } | { readonly kind: "refusal"; readonly refusal: FormattedRefusal; readonly lead?: string };
 
 /** The static row of one route: who owns it, what it is about, how urgent it is, and the only ways it ends. */
 export interface RouteDeclaration {
@@ -45,7 +45,7 @@ export interface RouteDeclaration {
 export const CONDITION_ROUTES = [
   { route: "session-ended", owner: "session", target: "resource", urgency: 1, ends: ["next-open"] },
   { route: "canvas-ceiling", owner: "canvas", target: "view", urgency: 2, ends: ["dismissed", "next-open"] },
-  { route: "stream-terminal", owner: "stream", target: "view", urgency: 2, ends: ["dismissed", "next-open"] },
+  { route: "stream-terminal", owner: "stream", target: "view", urgency: 2, ends: ["dismissed", "owner-cleared", "next-open"] },
   { route: "viewport-refusal", owner: "viewport", target: "view", urgency: 2, ends: ["dismissed", "owner-cleared", "next-open"] },
   { route: "record-notice", owner: "recording", target: "view", urgency: 3, ends: ["replaced-by-owner", "next-open"] },
   { route: "save-notice", owner: "project", target: "resource", urgency: 3, ends: ["replaced-by-owner", "next-open"] },
