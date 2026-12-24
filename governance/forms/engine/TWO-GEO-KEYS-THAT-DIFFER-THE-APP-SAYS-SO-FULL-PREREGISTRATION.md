@@ -449,3 +449,30 @@ None.
 ### Amendment 1, 2026-12-23 (class 1, before any code): the order
 
 This piece no longer waits for the covering fix. ADV-2026-12-23-40 (`state/directives/2026-12-23-advisor-ruling-adv-2026-12-23-40-the-order-of-the-protocol-pieces.md`) puts it straight behind piece 3 of the names group, and the covering fix, P-A with P-B, after it. The sentence of this form that it waits for the whole of the covering fix, and the row of its table of other pieces, are superseded on that point alone. It is built from main after piece 3 has merged, and its section on the code is read again there before the build starts. A request type or a file that P-A's range also changes is named in the worker's report.
+
+### Amendment 2, 2026-12-24 (the closing amendment; pull request 481 at `960f3f02c9e654650c16637d4494c17e155b11d1`)
+
+References and hashes only. The piece's text is not changed by this amendment.
+
+**Commits.** The build: 33ec50166, efc3374ec, d026bdbe9, 344a1fc2a, 938818949, 35c3108a8. The repair after both build gates: d40b943f3 and 09eaa10cf. Main taken in at ed77f4345 by 6731cf8a2, one word of a test comment at aa28f23c0, and main taken in at 83bf0bba0 by the head. The merge keeps them all: rows of two module READMEs name d40b943f3.
+
+**Gate records,** all in `state/consults/gates/`, each name beginning `2026-12-24-two-geo-keys-that-differ-the-app-says-so-`:
+- `build-gate-architect.md` and `build-gate-reviewer.md`, both FAIL at 35c3108a8;
+- `the-repair-narrow-read-architect.md` and `the-repair-narrow-read-reviewer.md`, both PASS WITH NOTES at 09eaa10cf, which close them (ADV-2026-12-24-23 item 6);
+- `main-taken-in-twice-narrow-read-reviewer.md`, PASS WITH NOTES at the head.
+
+**R1's output:** `build-worker-report.md` in the same place, its run R1: E1, E6 and E9 green on the base. **The literal taken:** skp/0.21, main's being skp/0.20. **The limitation item's number:** 108, as main has it. **The walkthrough's Part:** AN, 2040 bytes, sha256 9c1c2de2b60cf009293ae39f398c252f58a4d902e15a2f3b0fcc83f41345ecf4 (ADV-2026-12-24-23 item 8).
+
+**Class 8, budget overrun, §7 not edited.** At the head against main at 83bf0bba0: 1481 lines added and 148 removed, 1629 together against 1,527 declared, in 49 files of at most 52. Before the repair it was 1637. The files past their row, counted against declared: `engine/src/geoparquet.rs` 116 against 75; `engine/src/lib.rs` 4 against 2; `describeSummaryText.ts` 52 against 45; `kernel/tests/two_geo_keys_skp.rs` 168 against 115; `kernel/tests/manual_walkthrough_fixtures.rs` 28 against 25; `protocol/skp/tests/fixtures.rs` 83 against 35; `skp/__tests__/fixtures.test.ts` 26 against 25; the six describe fixtures 65 against 49; the two summary tests together 116 against 70; ADR-015 14 against 12; `kernel/README.md` 4 against 2; the walkthrough 22 against 6. `engine/src/dataset.rs` is inside its two rows together, 52 of 60; its test part alone is 25 against 20. The reason: most of it is tests and the recorded mutations beside them. ADV-2026-12-24-20 ruled that the gates start.
+
+**Class 2, two rows.**
+1. The worker counted added lines alone, where §7 counts added and removed, and so did not stop at the total. The build was complete when the custodian counted it.
+2. The worker's report gave sixteen of sixteen mutations while M7 was not made: another change ran under its number. And a comment said that a test had been seen red that had not. Both were found by the gates.
+
+**The mutations.** Sixteen of sixteen are made as §4 writes them. M7 was made in the repair, at 35c3108a8 with the repair's other corrections still uncommitted in the tree, and turns its test red. M6 and M14, which the worker took in the nearest form that compiles, are cited by the reviewer's own runs in `build-gate-reviewer.md`: M6 turns E5 and E7 red, M14 turns P1 red.
+
+**Why the check of mutations did not show that M7 was missing.** `verify-mutation.mjs` looks for the word near a new test's name and runs nothing; E6, the test M7 is for, was also named by another line. The node `the-check-of-mutations-does-not-see-that-a-forms-mutation-was-never-made` holds it, with no work before the tag.
+
+**The checks at the head.** The shell's suite: 152 files, 1888 tests, by the worker. The Rust workspace on Windows and on Ubuntu: green, run 51625658731. The macOS job of the same run was given no machine at its first two attempts and ran no step, so it says nothing either way. The piece changes Rust files, so its merge waits for that job's result (ADV-2026-12-22-16 item 3), which the merge check names.
+
+**Not run:** the app on such a file; Part AN of the walkthrough is that step.

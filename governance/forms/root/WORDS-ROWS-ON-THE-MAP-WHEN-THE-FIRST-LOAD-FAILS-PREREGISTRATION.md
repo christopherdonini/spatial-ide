@@ -17,3 +17,14 @@ Out-of-scope: every other sentence of item 107 and every other item; `release/v0
 ## Amendment 1, 2026-12-24 (class 3, a cite fix, before the gate)
 
 ADV-2026-12-24-55 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-55-one-path-in-walkthrough-row-n6-follows-its-form.md`). The pair P5 changes the line of walkthrough row N6, and further on in that line stands the old path of a form that has moved. The cite check lets an old path stand in a line written before the move and refuses it in a line changed after it. So a second commit, 5620d33ff, puts the new path there, its line number unchanged, and nothing else. The count of the Scope line is as before: 6 lines added and 6 removed in the two files.
+
+## Amendment 2, 2026-12-24 (the closing amendment; pull request 484 at `d8c08d9ac28538a6259e6a03726e080b0bc85b39`)
+
+References and hashes only.
+
+- **Commits:** 16b5d25bf, the seven pairs; 5620d33ff, the path of Amendment 1; d8c08d9ac, three pairs after the gate.
+- **The gate,** the reviewer's alone: `state/consults/gates/2026-12-24-words-rows-on-the-map-when-the-first-load-fails-narrow-gate-reviewer.md`, PASS WITH NOTES at 5620d33ff, nothing blocking.
+- **The three pairs of the third commit** are the gate's own words, F1, F2 and its first lead, taken by ADV-2026-12-24-56 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-56-pull-request-484-three-pairs-after-the-narrow-gate.md`), which asks for no second gate. The script that put them in took them from the gate's report and stopped unless each old text stood exactly once.
+- **Size:** 6 lines added and 6 removed in the two files, against 9 and 9.
+- **The cite check** of the walkthrough passes at the head.
+- **Left for the next sitting,** by the gate and by item 5 of the ruling: two older places of row L6.
