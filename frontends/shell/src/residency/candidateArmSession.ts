@@ -400,10 +400,11 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let hasPlanned = false;
   /** Piece 2(ii) (residency-debt cut 1b, entry 36): the typed-partiality accounting that REPLACES B1's
    * blunt `hasPlanned = false` latch (see that flag's own doc comment, immediately above, for the full
-   * account of what this replaces and why). Keyed by tile key (`INITIAL_TILE_KEY` included, Piece
-   * 2(iii)), valued by the terminal's own `TerminalKind` -- populated by `manager`'s own `onTerminal`
-   * callback for any non-`Completed` terminal, and by the untiled sink's own `onTerminal` (below) for
-   * the identical reason. Cleared at the top of every fresh `handleViewportChange` plan (a NEW plan
+   * account of what this replaces and why). Keyed by tile key, valued by the terminal's own
+   * `TerminalKind` -- populated by `manager`'s own `onTerminal` callback for any non-`Completed`
+   * terminal. The first look's own failure is not written here (a-failed-first-look form, sections 2.2
+   * and 2.3): once a plan has run, that plan's own tiles decide failed, not loaded or complete; the
+   * look's failure is told by its log line `candidate-untiled-terminal`. Cleared at the top of every fresh `handleViewportChange` plan (a NEW plan
    * starts a new accounting window -- a failure recorded against a PRIOR covering set no longer bears
    * on this one, the same per-generation reset every other per-plan field here already gets) --
    * NEVER cleared by a terminal itself (a failure stays recorded until a real plan has had the chance
@@ -520,8 +521,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * set (`tileViewportStreamManager.ts`), reused in SHAPE (not literally shared -- the untiled stream
    * is owned by this session, never by `manager`) so a self-issued cancel's own eventual, asynchronous
    * terminal is never misreported: the untiled sink's `onTerminal` (below) consults this set and, for a
-   * self-cancelled handle, skips BOTH the new `logSessionEvent` call and the typed-partiality
-   * accounting (Piece 2(iii)) -- an operator cancel or a dataset teardown is not a producer/transport/
+   * self-cancelled handle, skips the `logSessionEvent` call (and, until a-failed-first-look ended the
+   * look's part in it, the typed-partiality accounting of Piece 2(iii); the plan's own tiles decide now,
+   * form section 2.3) -- an operator cancel or a dataset teardown is not a producer/transport/
    * decode failure, and is already recorded honestly through its own path (`candidate-relinquished`, or
    * simply torn down). */
   const selfCancelledUntiledStreams = new Set<string>();
@@ -734,7 +736,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // never-even-attempted tiles exist beyond this round's own issuing/queueing capacity -- "truncated
     // ⇒ never all," regardless of how complete every ATTEMPTED tile is.
     if (lastCoveringTruncated) return false;
-    // Piece 2(ii) (residency-debt cut 1b, entry 36): a covering-tile (or untiled) terminal that failed
+    // Piece 2(ii) (residency-debt cut 1b, entry 36): a covering-tile terminal that failed
     // since the last plan means the fill did not complete as planned, full stop -- the SAME fact B1's
     // own `hasPlanned = false` latch used to force via a blunter route (`hasPlanned`'s own doc comment
     // above has the full account of the replacement). Checked here, not merely folded into
@@ -836,7 +838,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // features in view" a re-plan was about to revise.
     //
     // Piece 2(ii) (residency-debt cut 1b, entry 36): `"settled-partial-failure"` is no longer folded
-    // into the silent "absence is honest" branch below -- a genuine covering-tile (or untiled) failure
+    // into the silent "absence is honest" branch below -- a genuine covering-tile failure (the first look's own failure is not counted: the plan's own tiles decide, a-failed-first-look form, section 2.3)
     // is honestly surfaced, its OWN wording (`SETTLED_PARTIAL_FAILURE_TEXT`, `residencyStatus.ts`),
     // never `"complete"` (BS6).
     if (settled === "settled-partial-failure") {
@@ -1457,31 +1459,28 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
           recordResidencyStreamEnded();
         }
         // Piece 2(iii) (residency-debt cut 1b, entry 36): no longer silent -- logged with the terminal
-        // kind, and a non-`Completed` terminal feeds the SAME typed-partiality accounting a covering
-        // tile's own failure does (`failedCoveringTerminals`'s own doc comment above), so an untiled
-        // failure means the view's base load is incomplete and at minimum prevents settled-complete
-        // until a new plan/reissue. Piece 1 (entry 35): a SELF-cancelled terminal (`relinquishFill`'s
-        // own frame-exists cancel, or `stop()`'s teardown cancel -- both add to
-        // `selfCancelledUntiledStreams` BEFORE calling `skpCancel`, the same discipline
-        // `tileViewportStreamManager.ts`'s own `selfCancelledHandles` uses for tile streams) is
-        // deliberately EXCLUDED from both the log line and the accounting here -- an operator cancel or
-        // a dataset teardown is not a producer/transport/decode failure, and misreporting it as one
-        // would corrupt the very accounting this piece exists to make honest.
+        // kind. A failure of this look is NOT written into `failedCoveringTerminals` (a-failed-first-look
+        // form, sections 2.2 and 2.3): once a plan has run, that plan's own tiles decide failed, not
+        // loaded or complete, and before any plan the look's own sentences below speak. Piece 1 (entry
+        // 35): a SELF-cancelled terminal (`relinquishFill`'s own frame-exists cancel, or `stop()`'s
+        // teardown cancel -- both add to `selfCancelledUntiledStreams` BEFORE calling `skpCancel`, the
+        // same discipline `tileViewportStreamManager.ts`'s own `selfCancelledHandles` uses for tile
+        // streams) is deliberately EXCLUDED from the log line here -- an operator cancel or a dataset
+        // teardown is not a producer/transport/decode failure, and misreporting it as one would corrupt
+        // the very record this piece exists to make honest.
         const wasSelfCancelled = selfCancelledUntiledStreams.delete(stream);
         if (!wasSelfCancelled) {
           // S-1: the log line still fires either way (an orphaned terminal is still worth a
-          // session-log record) -- but it now names a superseded terminal by name, and the
-          // typed-partiality accounting right below is gated on `wasCurrent` alone, never fired for an
-          // orphan (a stale generation's own failure says nothing about the CURRENT generation's view).
+          // session-log record) -- but it now names a superseded terminal by name. No accounting
+          // follows it: no look's failure is written into `failedCoveringTerminals` (a-failed-first-look
+          // form, section 2.3), so a stale generation's failure can say nothing about the CURRENT
+          // generation's view, and the plan's own tiles decide.
           logSessionEvent(
             "candidate-untiled-terminal",
             wasCurrent
               ? `${INITIAL_TILE_KEY} ${stream}: ${terminal.kind} — ${terminal.detail}`
               : `${INITIAL_TILE_KEY} ${stream}: ${terminal.kind} — ${terminal.detail} (superseded -- a later generation is already current, no accounting)`
           );
-          if (wasCurrent && terminal.kind !== "Completed") {
-            failedCoveringTerminals.set(INITIAL_TILE_KEY, terminal.kind);
-          }
         }
         // Entry 48 (a) THIRD attempt: no terminal-time snapshot is taken here any more --
         // `firstLookRunningExtent` (above) is already correct at every instant a batch is admitted,
@@ -1528,8 +1527,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // fix. The sticky rule (`nextResidencyStatus`, `residencyStatus.ts`) keeps a standing
         // `candidate-relinquished` status alive until a query-issued-class transition -- which also
         // keeps a STALE `untiledStreamStillRunning: true` reading alive past the exact instant THIS
-        // stream's own terminal makes that claim false. `wasCurrent` (S-1, gated the same way as the
-        // accounting above -- an orphan's terminal says nothing about whether the CURRENT generation's
+        // stream's own terminal makes that claim false. `wasCurrent` (S-1, which tells an orphan
+        // from the current look -- an orphan's terminal says nothing about whether the CURRENT generation's
         // relinquished status is still honest) and `lastEmittedRelinquishedUntiled` (this module's own
         // doc comment on it, above) together identify exactly the one case that needs a re-emit: THIS
         // generation's own frameless-bootstrap relinquish is standing, and THIS is the stream it was
@@ -1551,7 +1550,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // else would ever settle the bar, so it says what is left.
         // An earlier look is never read as current once a reissue has begun: `wasCurrent` also compares
         // the look's own generation with `untiledLookGeneration`, so its terminal, before or after the new
-        // look's mint, plans nothing, emits no status and records no failure here. Not covered (AUTONOMY
+        // look's mint, plans nothing, emits no status here, and no look records a failure (the plan's own tiles decide, a-failed-first-look form, section 2.3). Not covered (AUTONOMY
         // §31), timing inside one request round trip: with a frame, a Cancel between a reissue and its
         // mint cancels the earlier look, which the session still holds, and not the new one (it is
         // `relinquishFill`'s frame-gated `cancelUntiledStream()`, which reads `untiledStreamHandle`).
