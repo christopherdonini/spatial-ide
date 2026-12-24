@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9618027e5fcdf02e00996d9fd7e4e52014dbafde36e3afe27f3ed1c87ee976bd`) at `2026-12-24T08:16:38.511Z`.
+Generated from `PLAN.yaml` (sha256 `54b2312191e737bd96c67ee87dfd45c1a3958f3afe1a2f5c726ffcb8bd6c3d00`) at `2026-12-24T08:39:22.835Z`.
 
 ## 1. Next
 
@@ -182,7 +182,7 @@ Generated from `PLAN.yaml` (sha256 `9618027e5fcdf02e00996d9fd7e4e52014dbafde36e3
 - **limit-file-bad-geometry-bytes-in-the-last-row-of-100000** — A file for limits: bad geometry bytes in the last row of 100,000, which DuckDB refuses and pyarrow reads; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **kernel-approval-module-source-comment-for-the-debug-only-case** — Lead, S3, words only: a plain source comment in the kernel approval module recording the debug-only case beside the sentence of change 4, as the rule of AUTONOMY section 31 asks (ADV-2026-12-18-24) (phase `prototype`) — never queued until placed
 - **kernel-module-docs-other-altered-quotations-of-docs-09** — Proposed, lead, S3, words only, no slot: three other kernel module docs (permission/mod.rs, publish/mod.rs, publish/error.rs) quote docs/09 altered as the approval module doc did; read by the architect after that piece merges (ADV-2026-12-16-49 item 6) (phase `prototype`) — never queued until placed
-- **project-session-no-way-to-try-again-after-a-first-look-failed-before-any-batch** — S3: after a first look that failed before any batch, a session opened from a project has no way on screen to try again that keeps the project (ADV-2026-12-06-17 item 3, kept by ADV-2026-12-06-19 item 4; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
+- **project-session-no-way-to-try-again-after-a-first-look-failed-before-any-batch** — S3: after a first look that failed before any batch, a session opened from a project has a way to try again that keeps the project, Clear in the Filter section, and nothing on screen says so (ADV-2026-12-06-17 item 3, kept by ADV-2026-12-06-19 item 4; ADV-2026-12-16-06 item 2; the title corrected by ADV-2026-12-24-18 item 6) (phase `prototype`) — never queued until placed
 - **reset-line-newest-action-first** — the Reset line with the newest action first (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **replace-at-w2-what-it-does** — what Replace does at W2 (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **feature-tab-inspecting-and-selecting-at-w3** — the Feature tab's difference between inspecting and selecting at W3 (the human's own request or sighting, ADV-2026-12-07-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
