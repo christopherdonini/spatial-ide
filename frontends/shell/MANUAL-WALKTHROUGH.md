@@ -2378,7 +2378,7 @@ This Part is the one row of `governance/forms/engine/TWO-GEO-KEYS-THAT-DIFFER-TH
 
 | # | Step | Expected outcome |
 |---|---|---|
-| AN1 | Open `two-geo-keys-crs.parquet`. In the Inspector, read the Source section: its CRS row, and the row after the geometry rows. | The file opens, and the CRS row gives EPSG:2056, the first key's CRS. The row labelled `geo keys in the file` says: `2; the app uses the first one. What differs from it in at least one other key: CRS.`. It says nothing of EPSG:3857 and shows no text of the second key. No notice is raised at the open. |
+| AN1 | Open `two-geo-keys-crs.parquet`. In the Inspector, read the Source section: its CRS row, and the row after the geometry rows. | The file opens, and the CRS row gives EPSG:2056, the first key's CRS. The row labelled `geo keys in the file` says, in the fence's words with the count filled in: 2; the app uses the first one. What differs from it in at least one other key: CRS. It says nothing of EPSG:3857 and shows no text of the second key. No notice is raised at the open. |
 
 ## Result log
 
