@@ -926,6 +926,9 @@ export default function App() {
   const heldProjectRef = useRef<{ dataset: string; project: string } | null>(null);
   /** The open a reopen returned, while the recovery offer for that project's record stands (`project/RecoveryOffer.tsx`); it shows only while that open is the one on the map. */
   const [projectOffer, setProjectOffer] = useState<string | null>(null);
+  /** Whether `AdmissionPanel`, and whether the start offer (`projectDataset === null`), has an open in flight; the project's offer does not enable Recover while either has. */
+  const [panelOpenInFlight, setPanelOpenInFlight] = useState(false);
+  const [startOfferOpenInFlight, setStartOfferOpenInFlight] = useState(false);
   /** A reopen's saved view (O-17), held for its open's `[admitted]` effect, which writes it to the canvas once. */
   const reopenViewRef = useRef<{ dataset: string; view: { centre: [number, number]; zoom: number } } | null>(null);
   /** The one-shot slot of the DEV-only `e2eSaveProjectToFolder` hook (`e2e-test-surface.ts`): a folder it supplies for the save it starts. Always `null` in a plain build. */
@@ -1320,12 +1323,13 @@ export default function App() {
   /**
    * The recovery offer's Recover (the recovery offer's preregistration, section 2.7): what a recover returns goes through the same transitions `handleReopened` uses, and **no step is recorded** for any of
    * it (the record already holds them). `next` is the open `recover_session` made, which `handleAdmitted` adopts as for any open and the first look then runs under the recovered filter; `null` is a
-   * project's record, whose steps apply to the open on the map (the filter becomes the view's active filter as in the other arm, and its query is issued through `issueQueryRef` and reported by `reportViewportOutcome`, the route the open's first look takes, so a refused filter stands as the `viewport-refusal` condition; nothing is recorded. Not covered, AUTONOMY section 31: an open admitted while Recover's call is in flight can get these steps in place of the record's open, and the open's first look answered after the refusal can clear it; nor the baseline arm, a dev-only switch, whose 120 ms throttle can leave this query unissued). In both arms each filter step also writes the not-applied mark (`notAppliedMark`, origin "recovery") for its filter and the dataset the steps apply to, or ends it when the step's filter is null or no dataset is open; the mark ends as a reopen's does (a map request carrying that filter is issued, a filter change commits, another open is admitted), so a recovered filter whose request is refused is shown as not applied. The style goes as `styleTransitions` from the style the view has to the one
+   * project's record, whose steps apply to the open on the map only while it is the open they were asked for (`askedFor`, read against `admittedDatasetRef`); a reply that lands after another open is admitted applies nothing, and the offer does not enable Recover while an open is in flight (`openInFlight`); where they apply (the filter becomes the view's active filter as in the other arm, and its query is issued through `issueQueryRef` and reported by `reportViewportOutcome`, the route the open's first look takes, so a refused filter stands as the `viewport-refusal` condition; nothing is recorded. Not covered, AUTONOMY section 31: when another open is admitted before the reply lands, having started before Recover's click while the offer had not yet shown it in flight, or after the click and inside Recover's call, a reply the kernel gave after binding the project's record to that project's open is dropped, so the record is not offered again in the run and a normal end removes it; the first look of the open on the map, answered after this query's refusal, can clear that refusal; nor the baseline arm, a dev-only switch, whose 120 ms throttle can leave this query unissued). In both arms each filter step also writes the not-applied mark (`notAppliedMark`, origin "recovery") for its filter and the dataset the steps apply to, or ends it when the step's filter is null or no dataset is open; the mark ends as a reopen's does (a map request carrying that filter is issued, a filter change commits, another open is admitted), so a recovered filter whose request is refused is shown as not applied. The style goes as `styleTransitions` from the style the view has to the one
    * the steps give, and becomes the baseline the next committed edit diffs from. When the check names a difference, R-S4 is shown where the reopen's notices show, its components the check's `observed` words and then its
    * `admission` words, joined by a comma and a space.
    */
   const handleRecovered = useCallback(
-    (next: Admitted | null, recovery: Recovery, fileName: string): void => {
+    (next: Admitted | null, recovery: Recovery, fileName: string, askedFor: string | null): void => {
+      if (next === null && askedFor !== admittedDatasetRef.current) return;
       const before = workspaceRef.current;
       const prior = before.drawOrder[0] === undefined ? undefined : before.views[before.drawOrder[0]];
       const viewId: ViewId = prior === undefined ? `view-${before.nextViewNumber}` : prior.id;
@@ -2465,15 +2469,15 @@ export default function App() {
       slots={{
         "region.layers": (
           <>
-            <AdmissionPanel ref={admissionRef} onAdmitted={handleAdmitted} confirmOpen={confirmOpen} onReopened={handleReopened} heldProject={heldProject} datasetOnMap={admitted === null ? null : admitted.dataset} />
+            <AdmissionPanel ref={admissionRef} onAdmitted={handleAdmitted} confirmOpen={confirmOpen} onReopened={handleReopened} heldProject={heldProject} datasetOnMap={admitted === null ? null : admitted.dataset} onOpenInFlightChange={setPanelOpenInFlight} />
             {/* B2 piece 1c: App's own control for the one save, with the entry's label; shown only while a dataset is admitted. */}
             {admitted && (
               <button type="button" className="save-project" onClick={() => void handleSaveProject()}>
                 {actionEntry("project.save").label}
               </button>
             )}
-            <RecoveryOffer projectDataset={null} confirmOpen={confirmOpen} onRecovered={handleRecovered} />
-            {admitted && projectOffer === admitted.dataset && <RecoveryOffer key={projectOffer} projectDataset={projectOffer} confirmOpen={confirmOpen} onRecovered={handleRecovered} />}
+            <RecoveryOffer projectDataset={null} confirmOpen={confirmOpen} onRecovered={handleRecovered} openInFlight={false} onOpenInFlightChange={setStartOfferOpenInFlight} />
+            {admitted && projectOffer === admitted.dataset && <RecoveryOffer key={projectOffer} projectDataset={projectOffer} confirmOpen={confirmOpen} onRecovered={handleRecovered} openInFlight={panelOpenInFlight || startOfferOpenInFlight} onOpenInFlightChange={() => undefined} />}
             {asking && <OpenDuringExportAsk onKeep={() => answerOpenAsk(false)} onCancelAndGo={() => answerOpenAsk(true)} />}
             {lateCancel.map((outcome, index) => (
               <LateCancelStatement key={index} outcome={outcome} />
