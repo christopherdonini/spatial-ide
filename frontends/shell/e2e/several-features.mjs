@@ -14,7 +14,7 @@
 // `--only <step id>` runs one step. `--cost` runs the hover's cost (form section 6 as amended in Amendment 3, part F) in place of the steps: `--warmup <n>` and `--trials <n>` set the runs (declared: 10 and 100); `--main` is for main, where the
 // answer is recorded and not checked and no hook that main lacks is asked for. It prints figures, claims no docs/08 budget, and is for the development build (`tauri dev`) only. Each figure is the longest gap between two frames of the page, taken by a
 // `requestAnimationFrame` recorder that this file installs (the app has no line for it). Fixtures come from the kernel's generators (`kernel/tests/manual_walkthrough_fixtures.rs`), looked for under this checkout's own `target/`;
-// the suite never writes them.
+// the suite never writes them. Every timed figure prints its longest value and the number of the trial it came from (the trial's own number, counted from 1 in the order the trials were made; for the path of 200 moves, the number of the frame gap in the path).
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -626,7 +626,9 @@ const gridCentre = (grid) => ({ x: E_LO + ((grid.side - 1) / 2) * grid.cell, y: 
 const WHOLE = { width: 9000, height: 9600, centre: { x: E_LO + 4500, y: N_LO + 4200 } };
 
 const quantile = (xs, q) => [...xs].sort((a, b) => a - b)[Math.max(0, Math.ceil(q * xs.length) - 1)];
-const figures = (xs) => (xs.length === 0 ? "none" : `p50 ${quantile(xs, 0.5).toFixed(3)} p95 ${quantile(xs, 0.95).toFixed(3)} max ${Math.max(...xs).toFixed(3)} ms (n ${xs.length})`);
+const figures = (xs, name = (n) => `frame gap ${n} of the path, counted from 1`, nums = xs.map((_, i) => i + 1)) =>
+  xs.length === 0 ? "none" : `p50 ${quantile(xs, 0.5).toFixed(3)} p95 ${quantile(xs, 0.95).toFixed(3)} max ${Math.max(...xs).toFixed(3)} ms (n ${xs.length}); longest: ${name(nums[xs.indexOf(Math.max(...xs))])}`;
+const trialName = (n) => `trial ${n}, its own number from 1 in the order the trials were made`;
 
 /** The frame recorder the harness installs: `requestAnimationFrame` stamps, on the page's own clock (`performance.now()`, the clock the development hook's looks use). The app has no line for it. */
 const installFrameRecorder = (page) =>
@@ -970,14 +972,17 @@ async function measurePlace(page, hook, label, pt, rect, place, warmup, trials, 
   for (let i = 0; i < warmup; i += 1) await click();
   for (let i = 0; i < trials; i += 1) clicks.push(await click());
   if (hook !== null) await hook("off");
-  const first = rests.filter((r) => r.look === null || r.look.passes <= 2).map((r) => r.max);
-  const second = rests.filter((r) => r.look !== null && r.look.passes > 2).map((r) => r.max);
+  const isFirst = (r) => r.look === null || r.look.passes <= 2;
+  const isSecond = (r) => r.look !== null && r.look.passes > 2;
+  const first = rests.filter(isFirst).map((r) => r.max);
+  const second = rests.filter(isSecond).map((r) => r.max);
+  const trialsOf = (keep) => rests.flatMap((r, i) => (keep(r) ? [i + 1] : []));
   const passes = {};
   for (const r of rests) if (r.look !== null) passes[r.look.passes] = (passes[r.look.passes] ?? 0) + 1;
   const drawn = rests.filter((r) => r.look !== null).map((r) => `${r.look.drawn}/${r.look.asked}`);
   console.log(`[cost]   moves (${PATH_MOVES}), frame gaps: ${figures(pathGaps)}${pathLooks === null ? "; looks during the path not reported (main)" : `; looks during the path ${pathLooks}`}`);
-  console.log(`[cost]   rests, longest gap each: first look ${figures(first)}; second look ${figures(second)}${hook === null ? " (main: to the readout; passes not reported)" : `; passes ${JSON.stringify(passes)}; layers drawn of asked, per look: ${[...new Set(drawn)].slice(0, 6).join(" ")}; slow (no look within ${WAIT_ONE_MS / 1000} s) ${rests.filter((r) => r.slow).length}`}`);
-  console.log(`[cost]   clicks, longest gap each: ${figures(clicks)}`);
+  console.log(`[cost]   rests, longest gap each: first look ${figures(first, trialName, trialsOf(isFirst))}; second look ${figures(second, trialName, trialsOf(isSecond))}${hook === null ? " (main: to the readout; passes not reported)" : `; passes ${JSON.stringify(passes)}; layers drawn of asked, per look: ${[...new Set(drawn)].slice(0, 6).join(" ")}; slow (no look within ${WAIT_ONE_MS / 1000} s) ${rests.filter((r) => r.slow).length}`}`);
+  console.log(`[cost]   clicks, longest gap each: ${figures(clicks, trialName)}`);
   if (declaredSeries && hook !== null) {
     const over = [];
     if (first.length > 0 && quantile(first, 0.95) > 50) over.push(`rest, first look, p95 ${quantile(first, 0.95).toFixed(1)} ms over 50`);
