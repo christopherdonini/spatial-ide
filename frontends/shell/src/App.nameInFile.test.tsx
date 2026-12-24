@@ -455,6 +455,7 @@ describe("App: a column's own name in the file, beside the name the app reads it
 
   // RECORDED MUTATION for "W10 a second file with nothing renamed, opened after the seam file: no note in the Feature tab and none in the Table's heads" (M20): in `App` (App.tsx) the lookup is not refreshed at the second open, the dependency `[admitted === null]` in place of `[admitted]` on `fileNames`.
   // Expected failure: the second file's field names and heads carry the notes of the first file's lookup.
+  // OBSERVED AT 0ce2edaf4a568434f96f3de3a99e69242668b40d: FAILED "W10 a second file with nothing renamed, opened after the seam file: no note in the Feature tab and none in the Table's heads": AssertionError: second file: the names shown are the names alone: expected [ 'name', …(5) ] to deeply equal [ 'name', 'name_1', 'name_1_1', …(3) ]. Reverted after observing.
   it("W10 a second file with nothing renamed, opened after the seam file: no note in the Feature tab and none in the Table's heads", async () => {
     mocks.describe = SEAM;
     await open("C:/data/a.parquet");
