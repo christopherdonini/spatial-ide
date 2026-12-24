@@ -339,7 +339,7 @@ impl FieldPath {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct CoveringBbox {
     pub xmin: FieldPath,
     pub ymin: FieldPath,
@@ -473,6 +473,132 @@ impl GeoMeta {
             covering,
             crs_key,
             bbox,
+        })
+    }
+}
+
+/// The seven facts in which another `geo` key can differ from the one the open reads, in the order
+/// the record lists them (the form's §2.4). `crs_key` and the definition text of `declared_crs`
+/// count together as [`Self::Crs`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GeoFact {
+    Version,
+    PrimaryColumn,
+    Encoding,
+    GeometryTypes,
+    Crs,
+    Covering,
+    Bbox,
+}
+
+impl GeoFact {
+    const ALL: [GeoFact; 7] = [
+        Self::Version,
+        Self::PrimaryColumn,
+        Self::Encoding,
+        Self::GeometryTypes,
+        Self::Crs,
+        Self::Covering,
+        Self::Bbox,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Version => "version",
+            Self::PrimaryColumn => "primary_column",
+            Self::Encoding => "encoding",
+            Self::GeometryTypes => "geometry_types",
+            Self::Crs => "crs",
+            Self::Covering => "covering",
+            Self::Bbox => "bbox",
+        }
+    }
+}
+
+/// What the open recorded of the other `geo` keys of a file, made only where there is something to
+/// tell: another key differs from the first in a fact the engine reads, or cannot be used. It holds
+/// no text from the file. Its one product caller is `kernel::skp::describe_dataset`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OtherGeoKeys {
+    /// The number of `geo` keys in the file, the first included.
+    pub keys: u32,
+    /// Each fact in which at least one other key that can be read differs, once, in [`GeoFact`]'s
+    /// order.
+    pub differs_in: Vec<GeoFact>,
+    /// At least one other key cannot be used: no value, not UTF-8, no JSON, or a `GeoMeta::parse`
+    /// refusal.
+    pub some_unusable: bool,
+}
+
+impl OtherGeoKeys {
+    /// Compares each of `others` (the values of the file's later `geo` keys, in order) with `first`,
+    /// the key the open reads, whose value is `first_bytes`. A value whose bytes equal the first's
+    /// is skipped; any other is parsed once, and a fault in it is never an error of the open.
+    /// Values are compared as the engine stores them, member by member.
+    pub(crate) fn of(first_bytes: &[u8], first: &GeoMeta, others: &[&[u8]]) -> Option<Self> {
+        let mut differs = [false; 7];
+        let mut some_unusable = false;
+        for other in others {
+            if *other == first_bytes {
+                continue;
+            }
+            let parsed = std::str::from_utf8(other)
+                .ok()
+                .and_then(|text| GeoMeta::parse(text).ok());
+            let Some(o) = parsed else {
+                some_unusable = true;
+                continue;
+            };
+            // Both patterns name all eight fields: a field added to `GeoMeta` does not compile
+            // until it is judged here.
+            let GeoMeta {
+                version,
+                primary_column,
+                encoding,
+                geometry_types,
+                declared_crs,
+                covering,
+                crs_key,
+                bbox,
+            } = first;
+            let GeoMeta {
+                version: o_version,
+                primary_column: o_primary_column,
+                encoding: o_encoding,
+                geometry_types: o_geometry_types,
+                declared_crs: o_declared_crs,
+                covering: o_covering,
+                crs_key: o_crs_key,
+                bbox: o_bbox,
+            } = &o;
+            let definition = |c: &Option<(String, Option<String>, AxisOrder)>| {
+                c.as_ref().and_then(|(_, def, _)| def.clone())
+            };
+            let found = [
+                version != o_version,
+                primary_column != o_primary_column,
+                encoding != o_encoding,
+                geometry_types != o_geometry_types,
+                crs_key != o_crs_key || definition(declared_crs) != definition(o_declared_crs),
+                covering != o_covering,
+                bbox != o_bbox,
+            ];
+            for (d, f) in differs.iter_mut().zip(found) {
+                *d |= f;
+            }
+        }
+        let differs_in: Vec<GeoFact> = GeoFact::ALL
+            .iter()
+            .zip(differs)
+            .filter_map(|(f, d)| d.then_some(*f))
+            .collect();
+        if differs_in.is_empty() && !some_unusable {
+            return None;
+        }
+        Some(Self {
+            keys: others.len() as u32 + 1,
+            differs_in,
+            some_unusable,
         })
     }
 }

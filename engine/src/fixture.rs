@@ -2442,3 +2442,74 @@ pub fn write_wide_decimal_low(path: &Path, fixed: Option<i32>, precision: u8) {
     group.close().unwrap();
     w.close().unwrap();
 }
+
+/// Writes a GeoParquet file whose footer holds one key named `geo` for each entry of `geos`, in the
+/// given order: `Some(text)` writes that text, `None` writes the key with no value. `between` other
+/// footer keys, named `filler_<k>_<j>`, stand between each two `geo` keys. The file has ten rows and
+/// the columns `id`, `geometry`, `geom_far`, `bbox` and `bbox_far`, in EPSG:2056, as the tests of
+/// `geo_metadata_declared_twice.rs` write them; the text of a `geo` key is the caller's own and is
+/// never read or corrected here. `ArrowWriter` writes it directly: a DuckDB copy would write its own
+/// key, and `layout::rewrite` names every footer key in one struct. Test support only.
+pub fn write_with_geo_keys(path: &Path, geos: &[Option<&str>], between: usize) {
+    const N: u64 = 10;
+    let polys = |dx: f64| -> ArrayRef {
+        let mut b = BinaryBuilder::new();
+        for i in 0..N {
+            let (e, n) = (2_600_000.0 + i as f64 + dx, 1_200_000.0 + i as f64);
+            b.append_value(encode_polygon(&[vec![
+                [e, n],
+                [e + 1.0, n],
+                [e + 1.0, n + 1.0],
+                [e, n],
+            ]]));
+        }
+        Arc::new(b.finish())
+    };
+    let boxes = |dx: f64| -> ArrayRef {
+        let col = |base: f64, d: f64| -> ArrayRef {
+            Arc::new(Float64Array::from_iter_values(
+                (0..N).map(|i| base + i as f64 + d),
+            ))
+        };
+        let fields: Fields = ["xmin", "ymin", "xmax", "ymax"]
+            .iter()
+            .map(|n| Field::new(*n, DataType::Float64, false))
+            .collect();
+        let arrays = vec![
+            col(2_600_000.0, dx),
+            col(1_200_000.0, 0.0),
+            col(2_600_001.0, dx),
+            col(1_200_001.0, 0.0),
+        ];
+        Arc::new(StructArray::new(fields, arrays, None))
+    };
+    let cols: Vec<(&str, ArrayRef)> = vec![
+        ("id", Arc::new(UInt64Array::from_iter_values(0..N))),
+        ("geometry", polys(0.0)),
+        ("geom_far", polys(10_000.0)),
+        ("bbox", boxes(0.0)),
+        ("bbox_far", boxes(1_000_000.0)),
+    ];
+    let fields: Vec<Field> = cols
+        .iter()
+        .map(|(n, a)| Field::new(*n, a.data_type().clone(), false))
+        .collect();
+    let schema = Arc::new(Schema::new(fields));
+    let arrays = cols.into_iter().map(|(_, a)| a).collect();
+    let batch = RecordBatch::try_new(schema.clone(), arrays).unwrap();
+    let mut kv = Vec::new();
+    for (k, geo) in geos.iter().enumerate() {
+        if k > 0 {
+            for j in 0..between {
+                kv.push(KeyValue::new(format!("filler_{k}_{j}"), format!("v{j}")));
+            }
+        }
+        kv.push(KeyValue::new("geo".to_string(), geo.map(str::to_string)));
+    }
+    let props = WriterProperties::builder()
+        .set_key_value_metadata(Some(kv))
+        .build();
+    let mut w = ArrowWriter::try_new(File::create(path).unwrap(), schema, Some(props)).unwrap();
+    w.write(&batch).unwrap();
+    w.close().unwrap();
+}
