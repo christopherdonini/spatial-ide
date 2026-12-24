@@ -737,7 +737,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // ⇒ never all," regardless of how complete every ATTEMPTED tile is.
     if (lastCoveringTruncated) return false;
     // Piece 2(ii) (residency-debt cut 1b, entry 36): a covering-tile terminal that failed
-    // since the last plan means the fill did not complete as planned, full stop -- the SAME fact B1's
+    // since the last plan (the first look's own failure is not counted: the plan's own tiles decide, a-failed-first-look form, section 2.3) means the fill did not complete as planned, full stop -- the SAME fact B1's
     // own `hasPlanned = false` latch used to force via a blunter route (`hasPlanned`'s own doc comment
     // above has the full account of the replacement). Checked here, not merely folded into
     // `settledState`'s own classification, so every OTHER reader of `isFillComplete()` (this session's
@@ -1428,7 +1428,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // below -- an ORPHANED previous-generation untiled stream (`reissueUnrestricted` deliberately
         // does not cancel this stream, this function's own top doc comment) can deliver its own late
         // terminal here with `untiledStreamHandle` already pointing at a DIFFERENT, newer generation's
-        // stream. `wasCurrent` is what lets the accounting below (and the M-1 re-emit) tell "this
+        // stream. `wasCurrent` is what lets the log line, `lookDeliveredAll` and the M-1 re-emit below tell "this
         // generation's own terminal" apart from "a superseded generation's late arrival" -- gated on
         // it, per the reviewer, rather than only on the self-cancel set (which never held this handle
         // in the orphan case either). The generation term covers the window before the new look's
@@ -1528,7 +1528,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // `candidate-relinquished` status alive until a query-issued-class transition -- which also
         // keeps a STALE `untiledStreamStillRunning: true` reading alive past the exact instant THIS
         // stream's own terminal makes that claim false. `wasCurrent` (S-1, which tells an orphan
-        // from the current look -- an orphan's terminal says nothing about whether the CURRENT generation's
+        // from the current look; no look's failure is counted, a-failed-first-look form, section 2.3 -- an orphan's terminal says nothing about whether the CURRENT generation's
         // relinquished status is still honest) and `lastEmittedRelinquishedUntiled` (this module's own
         // doc comment on it, above) together identify exactly the one case that needs a re-emit: THIS
         // generation's own frameless-bootstrap relinquish is standing, and THIS is the stream it was
