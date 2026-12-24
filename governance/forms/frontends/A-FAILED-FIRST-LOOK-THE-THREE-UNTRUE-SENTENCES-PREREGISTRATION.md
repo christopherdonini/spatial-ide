@@ -280,3 +280,5 @@ Estimate, not a ceiling: product about 60 lines, of them about 12 of code; tests
 ## §10 Amendments
 
 (empty)
+
+**The base line, a line of record (2026-12-24; no amendment):** the piece is cut from main at `2b025fd5f8099ee463084bbc71ff5d0cdb8eaa27`, the merge of pull request 478, on the branch `cut/a-failed-first-look`. The human's approval of the sentences is on main with ledger 1224y.
