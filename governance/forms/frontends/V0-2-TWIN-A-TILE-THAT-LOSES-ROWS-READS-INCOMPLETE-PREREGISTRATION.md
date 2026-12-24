@@ -302,3 +302,13 @@ As the piece's form, §6, and R6's two probe files, which print lines and stay o
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-24 (written after the results of R1, R2, R3 and R6 were seen, and before the build gates; class 2, deviations recorded, with class 1)
+
+By ADV-2026-12-24-30 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-30-the-first-v0-2-twin-the-stop-at-the-probe-runs.md`). No line above it is edited. The worker's report: `state/consults/gates/2026-12-24-v0-2-twin-1-a-tile-that-loses-rows-reads-incomplete-build-worker-report.md`.
+
+| What the form said | What was found | What was done |
+|---|---|---|
+| §5, R6: in both probe files line 2 becomes the copyright line; in the second, leadC, that line is an empty line | The file whose empty line is replaced does not have the hash the table gives. The file with the copyright line put in as line 2, and the empty line left below it as line 3, has it | The hash decides. The runs were made on the file with the table's hash, in both pairs. The recipe for leadC is: the copyright line goes in as line 2, and the empty line stays below it |
+| §5, after R6's table: at caps 7 and 15 each of C1, C3 and C4 prints one line more than in P1, the over-budget event of the camera change, with feature count 1 | C1 and C3 do. C4 prints two: the event of its first camera change, and the same event with the same count after its second, small camera change. C4 is the only case with a second one. No case shows the complete sentence with a delivered row missing | Taken as predicted in kind. The architect's build gate says from the code why the second camera change sends the event again; another cause than the miscount goes to the advisor before the merge check |
+| §4.1: `tileResidentSet.test.ts` ends as main's blob, eca3a8224; beside it §0.2 and item 9 of §8: no OBSERVED line is copied from main | Both cannot hold | The three OBSERVED lines of that file are the branch's own, each from a run at bbb3f4d62; the file differs from main's blob in those three lines and in nothing else |

@@ -25,3 +25,7 @@ ADV-2026-12-24-24 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-24
 ## Amendment 2, 2026-12-24 (after the gate; class 3: one clause of a source comment)
 
 The reviewer's narrow check at 287eca82f is PASS WITH NOTES, with one finding in the source comment of item 111. ADV-2026-12-24-26 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-26-one-clause-in-the-source-comment-of-item-111.md`) takes the reviewer's words and orders no further read. The fence of item 111 is changed in that one place: 5763 bytes, sha256 668a0ccde1505892d4d99e19cb9855463df0ac26b256b3cead5059442ebc8333. Item 112 stays as fenced. The one commit is bf23dea1220ff33f962450ad656c8615739ce4c8; a script put the pair in and checked both hashes. No visible sentence changes.
+
+## Amendment 3, 2026-12-24 (main taken in, by the standing rule of ADV-2026-12-12-25 item 8)
+
+Pull request 466 changed KNOWN-LIMITATIONS.md after the branch was cut. Main at 764d3ff1354ad0eca5e5a031d9ffe492ab3227ae was merged into the branch by git alone, with no conflict and no hand edit, as f291e6442e216a30d9c1db276979a95899ce35f2. The reviewer read the merge narrowly, a PASS with no finding: `state/consults/gates/2026-12-24-known-limitations-a-duration-without-its-unit-and-dates-not-shown-main-taken-in-after-466-narrow-reviewer.md`. The two items are unchanged, and the numbers 111 and 112 stand.

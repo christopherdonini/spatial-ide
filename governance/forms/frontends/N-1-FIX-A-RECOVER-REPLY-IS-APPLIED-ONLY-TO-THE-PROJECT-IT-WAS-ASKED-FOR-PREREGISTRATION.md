@@ -299,3 +299,11 @@ The second and third main-in, by the standing rule of ADV-2026-12-12-25 item 8 a
 2. The reviewer read the two merges as one, a PASS with no finding: `state/consults/gates/2026-12-24-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-main-in-after-479-narrow-read-reviewer.md`.
 3. At b3b637edd the shell's build, its typecheck, its whole suite, the recover suite and the reopen suite are green, and the custodian ran the three checks of section 5 there once each: the citations of KNOWN-LIMITATIONS.md, the test claims, and the mutation check with main's 096831fba as the base. Each exited 0.
 4. The piece changes no Rust, Cargo or workflow file, so the human's approval of ADV-2026-12-22-16 governs its macOS job. The Rust files at b3b637edd are the same as at main's 00c2be8e3, whose Rust run is green on macOS, Windows and Ubuntu.
+
+### Amendment 7
+
+The closing amendment, references only; none of it is the human's wording. No line above it is edited.
+
+1. Pull request 466 was merged at `764d3ff1354ad0eca5e5a031d9ffe492ab3227ae` on 2026-12-24, head `b3b637edd728c69075a78dfca4daecca08445acc`; the merge check is `state/consults/merge-checks/PR-466-b3b637edd728.md`.
+2. Item 4 of Amendment 6 was not used. The Rust workflow was started twice by hand at the head: in run 51574596713 the macOS job ended with no machine and no step run, and in run 51578235288 Windows, Ubuntu and macOS are green, twelve steps each.
+3. §7 holds: six files, 109 lines added and 23 removed against main at the merge base, no overrun.

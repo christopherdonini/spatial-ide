@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ef3d44905fc346f2d3e07da98ef30b0545787dce217acb12f01e283407ff2b40`) at `2026-12-24T11:41:43.487Z`.
+Generated from `PLAN.yaml` (sha256 `c7b7c212bcc9de2479571a94562cebb5806e8bfe4a8bbdfbb415daa2daf94fa3`) at `2026-12-24T12:24:34.719Z`.
 
 ## 1. Next
 
@@ -216,7 +216,6 @@ Generated from `PLAN.yaml` (sha256 `ef3d44905fc346f2d3e07da98ef30b0545787dce217a
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **row-position-offered-where-the-file-has-its-own-column-of-that-name** — The shell offers the row position after a first refusal to a file whose own column has the row number's name, and that choice is then refused (ADV-2026-12-22-29 item 4) (phase `prototype`) — never queued until placed
 - **published-bundle-page-opened-from-the-file-system** — Lead, S3, after the tag: a published bundle's page opened from the file system in the browser the walkthrough uses, and what shows (ADV-2026-12-16-29 items 6 and 7) (phase `prototype`) — never queued until placed
-- **n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for** — N-1: the fix: a Recover reply applies only to the project it was asked for (ADV-2026-12-17-07 item 2; S2) (phase `prototype`) — never queued until placed
 - **n1-lead-a-reopened-projects-record-continued-after-a-recover** — A lead outside N-1, S3 (ADV-2026-12-21-11): after a Recover applied, the project closed and reopened in the run, its reopen continues the held record (ADV-2026-12-21-09 item 6) (phase `prototype`) — never queued until placed
 - **known-limitations-n1-recover-clicked-while-another-file-opens-on-main** — KNOWN-LIMITATIONS item 89, what stays after N-1's fix: carried by the fix's pull request in the advisor's words; ADV-2026-12-17-07 item 3's words not landed (ADV-2026-12-21-09 item 4; ADV-2026-12-21-15 item 4) (phase `prototype`) — never queued until placed
 - **refusal-after-an-opened-reply-record-given-back-or-user-told** — after a refusal that follows an `opened` reply: after such a refusal the record is given back, or the user is told (ADV-2026-12-07-18 item 14; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
@@ -251,6 +250,7 @@ Generated from `PLAN.yaml` (sha256 `ef3d44905fc346f2d3e07da98ef30b0545787dce217a
 - **dates-times-and-timestamps-are-neither-shown-nor-filtered** — Dates, times of day and timestamps: a column the app neither shows nor filters, by the reading of an architect (ADV-2026-12-24-11 item 6); above the unit of a duration column (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **known-limitations-a-duration-without-its-unit-and-dates-not-shown** — KNOWN-LIMITATIONS.md on main gains two items: a column of durations shown without its unit, and dates, times of day and timestamps not shown (phase `prototype`) — never queued until placed
+- **known-limitations-a-failed-first-load-screen-readers-and-item-107-as-it-grows** — KNOWN-LIMITATIONS.md on main gains an item on a first load of the map that fails and one on screen readers, and item 107 grows (phase `prototype`) — never queued until placed
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
 - **public-documents-written-for-the-reader-a-direction** — The public documents written for the reader, public but quiet until the finishing pass: a direction, not an order to open pieces; no order, no schedule (ADV-2026-12-19-31 item 2) (phase `prototype`) — never queued until placed
