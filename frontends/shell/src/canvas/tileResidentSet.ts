@@ -46,8 +46,13 @@ interface TileEntry {
    * tracking that a refetch's every batch arrived untrimmed AND the stream reached its own natural
    * `Completed` terminal. This class still never decides that FOR itself (it has no notion of streams
    * or terminals); it only supplies the flag and the explicit method that clears it, so a caller with
-   * genuine proof is not stuck waiting for an eviction that structurally can never happen. */
+   * genuine proof is not stuck waiting for an eviction that structurally can never happen.
+   *
+   * This mark is one of two ways a tile reads incomplete; the other is a lost row (`lostIds`), which never sets it. */
   partial: boolean;
+  /** The ids of rows this tile gave up as duplicates and then lost when their owner was let go while this tile was protected (`evictTile`'s cascade), and has not itself delivered
+   * again since (`addBatch`). Read at the call by `isTilePartial`: the tile is incomplete while one of them is not on the map, whichever tile brings it back. */
+  lostIds: Set<bigint>;
 }
 
 /**
@@ -133,14 +138,22 @@ export class TileResidentSet {
    * complete about) -- callers that need to distinguish "missing" from "partial" read `isTileResident`/
    * `isTilePartial` directly. */
   isTileComplete(tileKey: string): boolean {
-    const entry = this.tiles.get(tileKey);
-    return entry !== undefined && !entry.partial;
+    return this.tiles.has(tileKey) && !this.isTilePartial(tileKey);
   }
 
   /** Whether `tileKey` is currently tracked as durably partial -- `false` for a tile that was never
    * ingested at all, exactly like `isTileResident` would be (there is nothing partial about a tile
-   * this set has never heard of). */
+   * this set has never heard of). True for the partial mark (`isTileCutShort`) **or** while an id in the tile's `lostIds` is not in `knownIds`, read at the call. */
   isTilePartial(tileKey: string): boolean {
+    const entry = this.tiles.get(tileKey);
+    if (!entry) return false;
+    if (entry.partial) return true;
+    for (const id of entry.lostIds) if (!this.knownIds.has(id)) return true;
+    return false;
+  }
+
+  /** True for the partial mark alone: a trimmed batch, or a stream stopped before its end. A row lost with its owner does not count here. Its one product caller is the over-budget latch (`WorkingCanvas.tsx`). */
+  isTileCutShort(tileKey: string): boolean {
     return this.tiles.get(tileKey)?.partial ?? false;
   }
 
@@ -217,6 +230,9 @@ export class TileResidentSet {
     }
 
     this.markTileResidentEmpty(tileKey, partial); // ingesting at all makes this tile resident, even if trimmed to nothing
+    // This tile's own delivery of a row, kept or dropped as a duplicate, ends its loss of it: it owns the row now, or is recorded above as its suppressor once more.
+    const lostIds = this.tiles.get(tileKey)!.lostIds;
+    if (lostIds.size > 0) for (const id of batch.ids) lostIds.delete(id);
 
     if (keepIdx.length === 0) {
       return { accepted: null, duplicatesDropped };
@@ -288,7 +304,7 @@ export class TileResidentSet {
   markTileResidentEmpty(tileKey: string, partial = false): void {
     const existing = this.tiles.get(tileKey);
     if (!existing) {
-      this.tiles.set(tileKey, { batches: [], vertices: 0, features: 0, partial });
+      this.tiles.set(tileKey, { batches: [], vertices: 0, features: 0, partial, lostIds: new Set() });
       return;
     }
     if (partial) existing.partial = true;
@@ -314,7 +330,7 @@ export class TileResidentSet {
    * batches-per-generation, or terminals to verify it WITH -- the caller supplies the fact, this method
    * only applies it. A no-op for a tile this set has never heard of, exactly like `markTilePartial`'s
    * own contract -- there is nothing to complete for a tile that was never even resident. Also a no-op
-   * (harmlessly) for a tile that was never partial in the first place. */
+   * (harmlessly) for a tile that was never partial in the first place. It clears the partial mark alone: a tile with a lost row (`lostIds`) still reads incomplete after it. */
   markTileComplete(tileKey: string): void {
     const entry = this.tiles.get(tileKey);
     if (entry) entry.partial = false;
@@ -346,7 +362,7 @@ export class TileResidentSet {
    * even recorded it happened. `protectedTileKeys` (typically the caller's own current viewport
    * membership -- a `TileKeyMembership`, which any `ReadonlySet<string>` also satisfies) is the fix: a suppressor named in it is never evicted by the cascade -- only its own suppression
    * RECORD for the one id being cascaded is dropped (it may still legitimately suppress other ids
-   * whose owner survives), and the tile itself is marked `partial` (Defect A's own machinery) so the
+   * whose owner survives), and the id is added to the tile's `lostIds` (it reads incomplete, `isTilePartial`, while that row is not on the map) so the
    * very next planning pass re-fetches it once headroom allows, recovering that id's geometry under
    * its own delivery this time -- geometry is never re-attributed in place (this class's own top doc
    * comment: design A was rejected), so a fresh delivery is the only honest way to recover it. The
@@ -385,7 +401,7 @@ export class TileResidentSet {
 
     // (2) Ids THIS tile owned -- gone from the dedupe set; any still-resident suppressor of one of
     // them must be evicted too (cascade), collected first so mutating `this.tiles` mid-loop is safe.
-    // A PROTECTED suppressor is diverted into `markTilePartial` instead of the cascade set (B1).
+    // A PROTECTED suppressor is kept: the id is added to its `lostIds`, and it does not join the cascade set (B1).
     const evicted: string[] = [tileKey];
     const cascadeTiles = new Set<string>();
     for (const b of entry.batches) {
@@ -401,7 +417,7 @@ export class TileResidentSet {
                 suppressedByT.delete(id);
                 if (suppressedByT.size === 0) this.suppressedIdsByTile.delete(t);
               }
-              this.markTilePartial(t);
+              this.tiles.get(t)?.lostIds.add(id); // the loss is recorded as its own fact, not as the partial mark (`isTilePartial`, `isTileCutShort`)
             } else {
               cascadeTiles.add(t);
             }
