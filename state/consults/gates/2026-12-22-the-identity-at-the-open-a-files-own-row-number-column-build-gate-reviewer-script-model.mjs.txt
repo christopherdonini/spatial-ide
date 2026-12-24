@@ -1,0 +1,124 @@
+// The open's choice as built at 020dacee3, as I read admit_identity and set_aside_outcome, against an
+// oracle written from the form's sections 2.4 and 2.5. A column is { name, type, values, children }.
+const FRN = "file_row_number";
+const SESSION = `session-ordinal:${FRN}`;
+const lower = (s) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
+const eqi = (a, b) => lower(a) === lower(b);
+const isInt = (t) => t === "u64" || t === "i64";
+
+// DuckDB's renaming of names that differ only in case: the later one gains _1, _2 and so on.
+function readNames(file) {
+  const used = new Map();
+  return file.map((c) => {
+    const low = lower(c.name);
+    if (!used.has(low)) { used.set(low, 1); return c.name; }
+    let n = used.get(low);
+    let name = `${c.name}_${n}`;
+    while (used.has(lower(name))) { n += 1; name = `${c.name}_${n}`; }
+    used.set(low, n + 1);
+    used.set(lower(name), 1);
+    return name;
+  });
+}
+const why = (c) => !isInt(c.type) ? "type" : c.values === "negative" ? "negative" : c.values === "null" ? "null" : c.values === "repeats" ? "repeats" : null;
+
+// As built.
+function built(file, open) {
+  const read = readNames(file);
+  const cands = () => read.filter((n, i) => isInt(file[i].type) && !n.includes(","));
+  const own = file.find((c) => eqi(c.name, FRN))?.name;
+  const under = (name) => read.filter((_, i) => file[i].name === name);
+  const s1 = (list) => ({ end: "refused", cause: "S-1", column: own, source: SESSION, cands: list });
+  if (open.aside) {
+    if (open.declared !== undefined) return { end: "refused", cause: "aside-with-declaration" };
+    if (!read.includes("id")) return { end: "refused", cause: under("id").length ? "S-3" : "no-id-to-set-aside", names: under("id") };
+    const native = built(file, {});
+    if (native.end === "open") return { end: "refused", cause: "id-serves" };
+    const list = cands().filter((c) => c !== "id");
+    return own !== undefined ? s1(list) : { end: "open", source: SESSION, cands: list };
+  }
+  const column = open.declared ?? "id";
+  const source = open.declared !== undefined ? `mapped:${column}` : "file:id";
+  const at = read.indexOf(column);
+  if (at < 0) {
+    if (open.declared !== undefined) return { end: "refused", cause: under(column).length ? "S-2" : "no-such-column", source, names: under(column) };
+    return own !== undefined ? s1(cands()) : { end: "open", source: SESSION, cands: cands() };
+  }
+  const bad = why(file[at]);
+  return bad ? { end: "refused", cause: bad, source, column } : { end: "open", source, column };
+}
+
+// The oracle, from the form's words.
+function oracle(file, open) {
+  const read = readNames(file);
+  const hasColumn = file.some((c) => lower(c.name) === FRN);
+  const idAt = read.findIndex((n) => n === "id");
+  const idBad = idAt >= 0 ? why(file[idAt]) : undefined;
+  if (open.aside && open.declared !== undefined) return "aside-with-declaration";
+  if (open.aside && idAt < 0) return file.some((c) => c.name === "id") ? "S-3" : "no-id-to-set-aside";
+  if (open.aside && idBad === null) return "id-serves";
+  if (open.aside) return hasColumn ? "S-1" : `open ${SESSION}`;
+  if (open.declared !== undefined) {
+    const at = read.indexOf(open.declared);
+    if (at >= 0) return why(file[at]) ?? `open mapped:${open.declared}`;
+    return file.some((c) => c.name === open.declared) ? "S-2" : "no-such-column";
+  }
+  if (idAt >= 0) return idBad ?? "open file:id";
+  return hasColumn ? "S-1" : `open ${SESSION}`;
+}
+
+const kinds = [["u64", "unique"], ["u64", "repeats"], ["i64", "negative"], ["i64", "null"], ["text", "unique"], ["f64", "unique"]];
+const idKinds = kinds.slice(0, 2).concat([["text", "unique"]]);
+const col = (name, [type, values], children = []) => ({ name, type, values, children });
+const idSets = [[]];
+for (const k of idKinds) { idSets.push([col("id", k)], [col("ID", k)]); for (const j of idKinds) idSets.push([col("ID", j), col("id", k)], [col("id", k), col("ID", j)], [col("id", k), col("id", j)]); }
+idSets.push([col("id", idKinds[0]), col("ID", idKinds[0]), col("ID_1", idKinds[0])]);
+const spell = [FRN, "FILE_ROW_NUMBER", "File_Row_Number"];
+const ownSets = [[]];
+for (const s of spell) for (const k of kinds) ownSets.push([col(s, k)]);
+for (const a of spell) for (const b of spell) ownSets.push([col(a, kinds[0]), col(b, kinds[1])]);
+ownSets.push([col("props", ["struct", "unique"], [FRN])], [col(`${FRN}_1`, kinds[0]), col(`my_${FRN}`, kinds[0])], [col(`${FRN}_1`, kinds[0]), col(FRN, kinds[0]), col("FILE_ROW_NUMBER", kinds[0])]);
+const others = [[], [col("parcel_key", kinds[0])]];
+const orders = (a, b, c) => [[...a, ...b, ...c], [...b, ...a, ...c], [...c, ...b, ...a]];
+
+let files = 0, cases = 0;
+const count = {};
+const bad = { falsifier: [], readsColumn: [], usableRefused: [], order: [], source: [], asideListsId: [], renamedToIt: [] };
+for (const i of idSets) for (const o of ownSets) for (const x of others) for (const cols of orders(i, o, x)) {
+  files += 1;
+  const file = [col("geometry", ["binary", "unique"]), ...cols];
+  const read = readNames(file);
+  const top = file.some((c) => lower(c.name) === FRN);
+  if (!top && read.some((n) => eqi(n, FRN))) bad.renamedToIt.push(read);
+  const declared = new Set([...file.map((c) => c.name), ...read, "id", "ID", FRN, "absent"]);
+  const opens = [{}, { aside: true }, { aside: true, declared: "parcel_key" }, ...[...declared].map((d) => ({ declared: d }))];
+  for (const open of opens) {
+    cases += 1;
+    const b = built(file, open);
+    const got = b.end === "open" ? `open ${b.source}` : b.cause;
+    const want = oracle(file, open);
+    const key = `${open.aside ? "set aside" : open.declared !== undefined ? "declared" : "no choice"} -> ${b.end === "open" ? "opens " + b.source.replace(/^mapped:.*/, "mapped") : "refused " + b.cause}`;
+    count[key] = (count[key] ?? 0) + 1;
+    const say = () => ({ file: cols.map((c) => `${c.name}:${c.type}/${c.values}`), open, got, want });
+    if (b.end === "open" && b.source === SESSION && top) bad.falsifier.push(say());
+    if (b.end === "open" && b.source === SESSION && read.some((n) => eqi(n, FRN))) bad.readsColumn.push(say());
+    const usable = open.declared === undefined && !open.aside && read.includes("id") && why(file[read.indexOf("id")]) === null;
+    const goodDeclared = open.declared !== undefined && !open.aside && read.includes(open.declared) && why(file[read.indexOf(open.declared)]) === null;
+    if ((usable || goodDeclared) && b.end !== "open") bad.usableRefused.push(say());
+    if (got !== want) bad.order.push(say());
+    if (b.cause === "S-1" && b.source !== SESSION || b.cause !== "S-1" && b.end === "refused" && b.source === SESSION) bad.source.push(say());
+    if (open.aside && b.cands?.includes("id")) bad.asideListsId.push(say());
+  }
+}
+console.log(`files ${files}; opens ${cases}`);
+for (const k of Object.keys(count).sort()) console.log(`  ${k}: ${count[k]}`);
+const line = (name, list) => { console.log(`${name}: ${list.length}`); list.slice(0, 5).forEach((x) => console.log("  " + JSON.stringify(x))); };
+line("C1's falsifier, session tier while the top level holds the name", bad.falsifier);
+line("session tier while a read of the name binds a column", bad.readsColumn);
+line("C5, refused with a usable id or a good declared column", bad.usableRefused);
+line("another end than sections 2.4 and 2.5 give", bad.order);
+line("S-1 without the session value, or another cause with it", bad.source);
+line("a set-aside refusal or open that lists id", bad.asideListsId);
+line("a renamed column that takes the name though the file has none", bad.renamedToIt);
+const show = (names) => { const f = names.map((n) => col(n, kinds[0])); console.log(`${names.join(", ")} -> read as ${readNames(f).join(", ")} | no choice: ${JSON.stringify(built(f, {}))}`); };
+show([FRN, "FILE_ROW_NUMBER"]); show(["ID", "id", FRN]); show(["id", "ID", "ID_1"]); show([`${FRN}_1`, FRN, "FILE_ROW_NUMBER"]);

@@ -1,0 +1,10 @@
+{
+  "code": "engine.identity_unusable",
+  "message": "refused: the file holds a column of its own named `file_row_number`, and a read of `file_row_number` returns that column in place of the row position, so the file cannot be identified by row position",
+  "fields": {
+    "column": "file_row_number",
+    "detail": "the file holds a column of its own named `file_row_number`, and a read of `file_row_number` returns that column in place of the row position, so the file cannot be identified by row position",
+    "candidate_columns": "file_row_number,parcel_key",
+    "identity_source": "session-ordinal:file_row_number"
+  }
+}

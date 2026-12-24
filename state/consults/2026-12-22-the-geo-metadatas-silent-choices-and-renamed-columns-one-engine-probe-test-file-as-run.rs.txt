@@ -1,0 +1,1248 @@
+// Names-and-geo probe (ADV-2026-12-22-25): one run, nothing asserted about any outcome.
+// Group K: two `geo` keys. Group M: a member repeated inside one `geo` value. Group C: column names.
+// Every printed line begins `N23|<case>|`, and every case ends with `N23|<case>|END`.
+// Files go under NAMES_FILES.
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use arrow::array::{
+    Array, ArrayRef, BinaryArray, FixedSizeListArray, Float64Array, Int64Array, ListArray,
+    StringArray, StructArray, TimestampMicrosecondArray, TimestampNanosecondArray, UInt64Array,
+};
+use arrow::datatypes::{DataType, Field, Fields, Schema};
+use arrow::record_batch::RecordBatch;
+use arrow::util::display::array_value_to_string;
+use parquet::arrow::ArrowWriter;
+use parquet::file::metadata::KeyValue;
+use parquet::file::properties::WriterProperties;
+use parquet::file::reader::{FileReader, SerializedFileReader};
+use sha2::{Digest, Sha256};
+
+use spatial_engine::fixture;
+use spatial_engine::{Bbox, CancelToken, Dataset, PoolConfig, ViewportQuery};
+
+const LV95_RAW: &str = fixture::LV95_PROJJSON;
+const M3857_RAW: &str = include_str!("data/epsg3857.projjson");
+
+type Col = (String, ArrayRef);
+
+// ---------------------------------------------------------------------------------------------
+// plumbing
+
+#[derive(Clone)]
+struct Ctx {
+    case: String,
+    dir: PathBuf,
+    tokens: Arc<Mutex<Vec<CancelToken>>>,
+}
+
+impl Ctx {
+    fn p(&self, tag: &str, text: &str) {
+        for line in text.split('\n') {
+            println!("N23|{}|{}|{}", self.case, tag, line);
+        }
+    }
+    fn token(&self) -> CancelToken {
+        let t = CancelToken::new();
+        self.tokens.lock().unwrap().push(t.clone());
+        t
+    }
+    fn path(&self, name: &str) -> PathBuf {
+        self.dir.join(name)
+    }
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+fn sha_hex(b: &[u8]) -> String {
+    hex(&Sha256::digest(b))
+}
+
+fn sql_path(p: &Path) -> String {
+    p.to_string_lossy().replace('\\', "/")
+}
+
+fn val(a: &ArrayRef, i: usize) -> String {
+    if let Some(x) = a.as_any().downcast_ref::<TimestampMicrosecondArray>() {
+        return format!("{}", x.value(i));
+    }
+    if let Some(x) = a.as_any().downcast_ref::<TimestampNanosecondArray>() {
+        return format!("{}", x.value(i));
+    }
+    if let Some(x) = a.as_any().downcast_ref::<BinaryArray>() {
+        let b = x.value(i);
+        return format!("bin(len={},sha256={})", b.len(), &sha_hex(b)[..16]);
+    }
+    if let Some(s) = a.as_any().downcast_ref::<StructArray>() {
+        let parts: Vec<String> = s
+            .columns()
+            .iter()
+            .zip(s.fields().iter())
+            .map(|(c, f)| format!("{}={}", f.name(), val(c, i)))
+            .collect();
+        return format!("{{{}}}", parts.join(","));
+    }
+    array_value_to_string(a, i).unwrap_or_else(|e| format!("<{e}>"))
+}
+
+fn col_values(a: &ArrayRef) -> String {
+    (0..a.len())
+        .map(|i| val(a, i))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn col(name: &str, a: ArrayRef) -> Col {
+    (name.to_string(), a)
+}
+
+/// A name shown so that nothing is lost: Debug text, byte length, and the bytes (or their sha256
+/// when long).
+fn nm(s: &str) -> String {
+    let b = s.as_bytes();
+    let h = if b.len() <= 48 {
+        hex(b)
+    } else {
+        format!("sha256:{}", &sha_hex(b)[..16])
+    };
+    let dbg = if s.chars().count() > 60 {
+        format!("{:?}...", s.chars().take(20).collect::<String>())
+    } else {
+        format!("{s:?}")
+    };
+    format!("{dbg}[bytes={} {h}]", b.len())
+}
+
+fn poly(e: f64, n: f64) -> Vec<u8> {
+    spatial_engine::wkb::encode_polygon(&[vec![[e, n], [e + 1.0, n], [e + 1.0, n + 1.0], [e, n]]])
+}
+
+fn geoms(de: f64) -> ArrayRef {
+    let v: Vec<Vec<u8>> = (0..10)
+        .map(|i| poly(2_600_000.0 + i as f64 + de, 1_200_000.0 + i as f64))
+        .collect();
+    Arc::new(BinaryArray::from_iter_values(v))
+}
+
+fn u64s(base: u64) -> ArrayRef {
+    Arc::new(UInt64Array::from((0..10).map(|i| base + i).collect::<Vec<u64>>()))
+}
+
+fn utf8s(prefix: &str) -> ArrayRef {
+    Arc::new(StringArray::from(
+        (0..10).map(|i| format!("{prefix}{i}")).collect::<Vec<String>>(),
+    ))
+}
+
+fn bbox_struct(dx: f64) -> ArrayRef {
+    let mk = |f: &dyn Fn(usize) -> f64| -> ArrayRef {
+        Arc::new(Float64Array::from((0..10).map(f).collect::<Vec<f64>>()))
+    };
+    let e = |i: usize| 2_600_000.0 + i as f64 + dx;
+    let n = |i: usize| 1_200_000.0 + i as f64;
+    let fields: Fields = ["xmin", "ymin", "xmax", "ymax"]
+        .iter()
+        .map(|n| Field::new(*n, DataType::Float64, false))
+        .collect();
+    let arrays = vec![
+        mk(&|i| e(i)),
+        mk(&|i| n(i)),
+        mk(&|i| e(i) + 1.0),
+        mk(&|i| n(i) + 1.0),
+    ];
+    Arc::new(StructArray::new(fields, arrays, None))
+}
+
+fn write_raw(path: &Path, cols: &[Col], kv: &[(String, String)]) -> Result<(), String> {
+    let fields: Vec<Field> = cols
+        .iter()
+        .map(|(n, a)| Field::new(n.as_str(), a.data_type().clone(), false))
+        .collect();
+    let schema = Arc::new(Schema::new(fields));
+    let arrays: Vec<ArrayRef> = cols.iter().map(|(_, a)| a.clone()).collect();
+    let batch = RecordBatch::try_new(schema.clone(), arrays).map_err(|e| format!("batch: {e}"))?;
+    let kvs: Vec<KeyValue> = kv
+        .iter()
+        .map(|(k, v)| KeyValue::new(k.clone(), v.clone()))
+        .collect();
+    let props = WriterProperties::builder()
+        .set_key_value_metadata(Some(kvs))
+        .build();
+    let f = std::fs::File::create(path).map_err(|e| format!("create: {e}"))?;
+    let mut w =
+        ArrowWriter::try_new(f, schema, Some(props)).map_err(|e| format!("writer: {e}"))?;
+    w.write(&batch).map_err(|e| format!("write: {e}"))?;
+    w.close().map_err(|e| format!("close: {e}"))?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------------------------
+// the file's own footer and names, by plain SQL and by the parquet crate
+
+/// (key, sha256 of value bytes) in the order DuckDB's `parquet_kv_metadata` returns them.
+fn kv_seq(conn: &duckdb::Connection, path: &Path) -> Result<Vec<(String, String)>, String> {
+    let sql = format!(
+        "SELECT CAST(key AS BLOB), CAST(value AS BLOB) FROM parquet_kv_metadata('{}')",
+        sql_path(path)
+    );
+    let mut st = conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let rows = st
+        .query_map([], |r| Ok((r.get::<_, Vec<u8>>(0)?, r.get::<_, Vec<u8>>(1)?)))
+        .map_err(|e| e.to_string())?;
+    let v = rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?;
+    Ok(v
+        .into_iter()
+        .map(|(k, v)| (String::from_utf8_lossy(&k).to_string(), sha_hex(&v)))
+        .collect())
+}
+
+/// The footer's own order, by the parquet crate (not DuckDB).
+fn kv_seq_file(path: &Path) -> Result<Vec<(String, String)>, String> {
+    let f = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let r = SerializedFileReader::new(f).map_err(|e| e.to_string())?;
+    let kv = r.metadata().file_metadata().key_value_metadata();
+    Ok(kv
+        .map(|v| {
+            v.iter()
+                .map(|k| {
+                    (
+                        k.key.clone(),
+                        sha_hex(k.value.clone().unwrap_or_default().as_bytes()),
+                    )
+                })
+                .collect()
+        })
+        .unwrap_or_default())
+}
+
+type SchemaRow = (String, Option<i64>, String);
+
+fn parquet_schema_rows(path: &Path) -> Result<Vec<SchemaRow>, String> {
+    let conn = fixture::configured_connection().map_err(|e| format!("{e}"))?;
+    let sql = format!(
+        "SELECT CAST(name AS BLOB), num_children, COALESCE(type, '') FROM parquet_schema('{}')",
+        sql_path(path)
+    );
+    let mut st = conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let rows = st
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, Vec<u8>>(0)?,
+                r.get::<_, Option<i64>>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })
+        .map_err(|e| e.to_string())?;
+    let v = rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?;
+    Ok(v
+        .into_iter()
+        .map(|(n, c, t)| (String::from_utf8_lossy(&n).to_string(), c, t))
+        .collect())
+}
+
+fn skip_rows(rows: &[SchemaRow], i: usize) -> usize {
+    let mut j = i + 1;
+    let n = rows[i].1.unwrap_or(0);
+    for _ in 0..n {
+        if j >= rows.len() {
+            break;
+        }
+        j = skip_rows(rows, j);
+    }
+    j
+}
+
+fn top_level(rows: &[SchemaRow]) -> Vec<String> {
+    if rows.is_empty() {
+        return vec![];
+    }
+    let n = rows[0].1.unwrap_or(0);
+    let mut i = 1;
+    let mut v = vec![];
+    for _ in 0..n {
+        if i >= rows.len() {
+            break;
+        }
+        v.push(rows[i].0.clone());
+        i = skip_rows(rows, i);
+    }
+    v
+}
+
+fn describe_rows(path: &Path) -> Result<Vec<(String, String)>, String> {
+    let conn = fixture::configured_connection().map_err(|e| format!("{e}"))?;
+    let sql = format!(
+        "DESCRIBE SELECT * FROM read_parquet('{}', hive_partitioning = 0) LIMIT 0",
+        sql_path(path)
+    );
+    let mut st = conn.prepare(&sql).map_err(|e| e.to_string())?;
+    let rows = st
+        .query_map([], |r| {
+            Ok((r.get::<_, Vec<u8>>(0).or_else(|_| r.get::<_, String>(0).map(|s| s.into_bytes()))?, r.get::<_, String>(1)?))
+        })
+        .map_err(|e| e.to_string())?;
+    let v = rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?;
+    Ok(v
+        .into_iter()
+        .map(|(n, t)| (String::from_utf8_lossy(&n).to_string(), t))
+        .collect())
+}
+
+/// FILE, WROTE, KV, FILE-NAMES and DESCRIBE lines. Returns the file's own top-level names, or None.
+fn describe(ctx: &Ctx, path: &Path, cols: &[Col]) -> Option<Vec<String>> {
+    match std::fs::read(path) {
+        Ok(b) => ctx.p(
+            "FILE",
+            &format!("{} bytes={} sha256={}", sql_path(path), b.len(), sha_hex(&b)),
+        ),
+        Err(e) => ctx.p("FILE", &format!("{} read error {e}", sql_path(path))),
+    }
+    for (pos, (n, a)) in cols.iter().enumerate() {
+        let vals = if matches!(a.data_type(), DataType::Binary) {
+            "<geometry bytes>".to_string()
+        } else {
+            col_values(a)
+        };
+        ctx.p(
+            "WROTE",
+            &format!(
+                "pos={pos} name={} type={:?} values=[{}]",
+                nm(n),
+                a.data_type(),
+                vals
+            ),
+        );
+    }
+    match fixture::configured_connection() {
+        Ok(conn) => match kv_seq(&conn, path) {
+            Ok(v) => {
+                for (i, (k, h)) in v.iter().enumerate() {
+                    ctx.p("KV", &format!("entry={i} key={k:?} value_sha256={h}"));
+                }
+            }
+            Err(e) => ctx.p("KV", &format!("ERR {e}")),
+        },
+        Err(e) => ctx.p("KV", &format!("connection ERR {e}")),
+    }
+    let top = match parquet_schema_rows(path) {
+        Ok(rows) => {
+            for (i, (n, c, t)) in rows.iter().enumerate() {
+                ctx.p(
+                    "PARQUET-SCHEMA",
+                    &format!("row={i} name={} num_children={c:?} type={t:?}", nm(n)),
+                );
+            }
+            let top = top_level(&rows);
+            ctx.p(
+                "FILE-NAMES",
+                &format!(
+                    "the file's own top-level names (parquet_schema) = [{}]",
+                    top.iter().map(|n| nm(n)).collect::<Vec<_>>().join(", ")
+                ),
+            );
+            Some(top)
+        }
+        Err(e) => {
+            ctx.p("PARQUET-SCHEMA", &format!("ERR {e}"));
+            None
+        }
+    };
+    match describe_rows(path) {
+        Ok(rows) => ctx.p(
+            "DESCRIBE",
+            &format!(
+                "DESCRIBE gives [{}]",
+                rows.iter()
+                    .map(|(n, t)| format!("{} {t}", nm(n)))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        ),
+        Err(e) => ctx.p("DESCRIBE", &format!("ERR {e}")),
+    }
+    top
+}
+
+// ---------------------------------------------------------------------------------------------
+// open and streams
+
+fn facts_string(ds: &Dataset) -> String {
+    format!(
+        "geometry_column={:?} geometry_encoding={:?} crs.identifier={:?} crs.source={:?} \
+         declared_geometry_types={:?} covering={:?} version={:?} admission={:?}",
+        ds.geometry_column(),
+        ds.geometry_encoding(),
+        ds.crs().identifier(),
+        ds.crs().source(),
+        ds.declared_geometry_types(),
+        ds.covering(),
+        ds.geoparquet_version(),
+        ds.admission()
+    )
+}
+
+/// Opens through the product's public call. Returns the dataset and the one facts string (on a
+/// refusal, the refusal whole).
+fn open_ds(ctx: &Ctx, path: &Path) -> (Option<Dataset>, String) {
+    let tok = ctx.token();
+    match Dataset::open_cancellable(path, None, None, &tok, PoolConfig::default()) {
+        Ok(ds) => {
+            ctx.p("OPEN", "Ok");
+            let facts = facts_string(&ds);
+            ctx.p("FACT", &facts);
+            ctx.p(
+                "FACT",
+                &format!(
+                    "identity.source={} uniqueness={:?} verified_rows={:?}",
+                    ds.identity().source().as_envelope_value(),
+                    ds.identity().uniqueness(),
+                    ds.identity().verified_rows()
+                ),
+            );
+            for (i, f) in ds.file_schema().fields().iter().enumerate() {
+                ctx.p(
+                    "OPEN-SCHEMA",
+                    &format!(
+                        "pos={i} name={} type={:?} metadata={:?}",
+                        nm(f.name()),
+                        f.data_type(),
+                        f.metadata()
+                    ),
+                );
+            }
+            (Some(ds), facts)
+        }
+        Err(e) => {
+            let s = format!("Err Display={e}\nDebug={e:?}");
+            ctx.p("OPEN", &s);
+            (None, format!("REFUSED {s}"))
+        }
+    }
+}
+
+struct Row {
+    id: String,
+    attrs: Vec<(String, String)>,
+    wkb: Option<Vec<u8>>,
+}
+
+struct Out {
+    batches: usize,
+    rows: Vec<Row>,
+    end: String,
+}
+
+fn wkb_of(b: &RecordBatch, gname: &str, row: usize) -> Option<Vec<u8>> {
+    let c = b.column_by_name(gname).or_else(|| b.column_by_name("geometry"))?;
+    let polys = c.as_any().downcast_ref::<ListArray>()?;
+    let rings = polys.value(row);
+    let rings = rings.as_any().downcast_ref::<ListArray>()?;
+    let mut out: Vec<Vec<[f64; 2]>> = Vec::new();
+    for r in 0..rings.len() {
+        let xy = rings.value(r);
+        let xy = xy.as_any().downcast_ref::<FixedSizeListArray>()?;
+        let xy = xy.values().as_any().downcast_ref::<Float64Array>()?.clone();
+        out.push(xy.values().chunks(2).map(|c| [c[0], c[1]]).collect());
+    }
+    Some(spatial_engine::wkb::encode_polygon(&out))
+}
+
+fn run_stream(
+    ctx: &Ctx,
+    ds: &Dataset,
+    q: &ViewportQuery,
+    proj: Option<&spatial_engine::AdmittedProjection>,
+    attrs: &[String],
+    keep_wkb: bool,
+) -> Out {
+    let mut out = Out {
+        batches: 0,
+        rows: Vec::new(),
+        end: String::new(),
+    };
+    let s = match proj {
+        Some(p) => ds.stream_projected_with_cancel(q, p, ctx.token()),
+        None => ds.stream_with_cancel(q, ctx.token()),
+    };
+    let mut stream = match s {
+        Ok(s) => s,
+        Err(e) => {
+            out.end = format!("REFUSED Display={e}\nDebug={e:?}");
+            return out;
+        }
+    };
+    let gname = ds.geometry_column().to_string();
+    let mut buf: Vec<u8> = Vec::new();
+    loop {
+        match stream.next_into(&mut buf) {
+            None => {
+                out.end = "END clean".to_string();
+                break;
+            }
+            Some(Err(e)) => {
+                out.end = format!("END Err Display={e}\nDebug={e:?}");
+                break;
+            }
+            Some(Ok(_info)) => {
+                out.batches += 1;
+                match arrow::ipc::reader::StreamReader::try_new(std::io::Cursor::new(&buf), None) {
+                    Ok(reader) => {
+                        for b in reader {
+                            match b {
+                                Ok(b) => {
+                                    for row in 0..b.num_rows() {
+                                        let id = b
+                                            .column_by_name("id")
+                                            .map(|c| val(c, row))
+                                            .unwrap_or_else(|| "<no id column>".to_string());
+                                        let at = attrs
+                                            .iter()
+                                            .map(|n| {
+                                                (
+                                                    n.clone(),
+                                                    b.column_by_name(n)
+                                                        .map(|c| val(c, row))
+                                                        .unwrap_or_else(|| {
+                                                            "<not in batch>".to_string()
+                                                        }),
+                                                )
+                                            })
+                                            .collect();
+                                        let wkb = if keep_wkb {
+                                            wkb_of(&b, &gname, row)
+                                        } else {
+                                            None
+                                        };
+                                        out.rows.push(Row { id, attrs: at, wkb });
+                                    }
+                                }
+                                Err(e) => out.end = format!("DECODE Err {e}"),
+                            }
+                        }
+                    }
+                    Err(e) => out.end = format!("DECODE Err {e}"),
+                }
+                buf.clear();
+            }
+        }
+    }
+    out
+}
+
+fn true_ids(gname: &str, b: Option<[f64; 4]>) -> Option<Vec<usize>> {
+    let off = match gname {
+        "geometry" => 0.0,
+        "geom_far" => 10_000.0,
+        _ => return None,
+    };
+    Some(
+        (0..10usize)
+            .filter(|i| {
+                let e = 2_600_000.0 + *i as f64 + off;
+                let n = 1_200_000.0 + *i as f64;
+                match b {
+                    None => true,
+                    Some(b) => e <= b[2] && e + 1.0 >= b[0] && n <= b[3] && n + 1.0 >= b[1],
+                }
+            })
+            .collect(),
+    )
+}
+
+/// Q0, then an area on `geometry`, an area on `geom_far`, an area on `bbox_far`'s covering; the
+/// ids streamed beside the ids the written geometry of the column taken holds in that area.
+fn streams(ctx: &Ctx, ds: &Dataset, cols: &[Col]) {
+    let gname = ds.geometry_column().to_string();
+    let crs_id = ds.crs().identifier().to_string();
+    let queries: [(&str, Option<[f64; 4]>); 4] = [
+        ("Q0", None),
+        ("QN", Some([2_599_999.0, 1_199_999.0, 2_600_011.0, 1_200_011.0])),
+        ("QF", Some([2_609_999.0, 1_199_999.0, 2_610_011.0, 1_200_011.0])),
+        ("QB", Some([3_599_999.0, 1_199_999.0, 3_600_011.0, 1_200_011.0])),
+    ];
+    for (label, b) in queries {
+        let q = match b {
+            None => ViewportQuery::all(),
+            Some(b) => ViewportQuery::viewport(
+                Bbox {
+                    xmin: b[0],
+                    ymin: b[1],
+                    xmax: b[2],
+                    ymax: b[3],
+                },
+                crs_id.clone(),
+            ),
+        };
+        let out = run_stream(ctx, ds, &q, None, &[], false);
+        let mut ids: Vec<usize> = out.rows.iter().filter_map(|r| r.id.parse().ok()).collect();
+        ids.sort();
+        let truth = true_ids(&gname, b);
+        let eq = match &truth {
+            Some(t) => format!("{}", *t == ids),
+            None => "unknown".to_string(),
+        };
+        ctx.p(
+            "STREAM",
+            &format!(
+                "{label} bbox={b:?} bbox_crs={crs_id:?} rows={} batches={} ids_streamed={ids:?} \
+                 ids_the_written_geometry_of_{gname:?}_holds_there={truth:?} equal={eq} | {}",
+                out.rows.len(),
+                out.batches,
+                out.end
+            ),
+        );
+    }
+    // which written geometry column each streamed geometry equals
+    match ds.resolve_projection(&[]) {
+        Ok(p) => {
+            let out = run_stream(ctx, ds, &ViewportQuery::all(), Some(&p), &[], true);
+            let g = cols.iter().find(|(n, _)| n == "geometry");
+            let f = cols.iter().find(|(n, _)| n == "geom_far");
+            let (mut eg, mut ef, mut other) = (0, 0, 0);
+            for r in &out.rows {
+                let idx = r.id.parse::<usize>().ok();
+                match (idx, &r.wkb) {
+                    (Some(i), Some(w)) if i < 10 => {
+                        let a = g
+                            .and_then(|(_, a)| a.as_any().downcast_ref::<BinaryArray>())
+                            .map(|a| w.as_slice() == a.value(i))
+                            .unwrap_or(false);
+                        let b = f
+                            .and_then(|(_, a)| a.as_any().downcast_ref::<BinaryArray>())
+                            .map(|a| w.as_slice() == a.value(i))
+                            .unwrap_or(false);
+                        if a {
+                            eg += 1
+                        } else if b {
+                            ef += 1
+                        } else {
+                            other += 1
+                        }
+                    }
+                    _ => other += 1,
+                }
+            }
+            ctx.p(
+                "GEOMETRY-OF-STREAM",
+                &format!(
+                    "empty projection Ok; rows={} equal to written geometry={eg} equal to written geom_far={ef} neither/unreadable={other} | {}",
+                    out.rows.len(),
+                    out.end
+                ),
+            );
+        }
+        Err(e) => ctx.p(
+            "GEOMETRY-OF-STREAM",
+            &format!("resolve_projection(&[]) Err Display={e}\nDebug={e:?}"),
+        ),
+    }
+}
+
+fn winner(ctx: &Ctx, facts: &str, first: &str, last: &str) {
+    if first.is_empty() {
+        ctx.p("WINNER", "not decided by a marker (equal values, or a member the engine does not read)");
+        return;
+    }
+    let f = facts.contains(first);
+    let l = facts.contains(last);
+    let w = match (f, l) {
+        (true, false) => "first",
+        (false, true) => "last",
+        (true, true) => "both markers present",
+        (false, false) => "neither marker present",
+    };
+    ctx.p(
+        "WINNER",
+        &format!("which value won: {w} (first marker {first:?} found={f}; last marker {last:?} found={l})"),
+    );
+}
+
+// ---------------------------------------------------------------------------------------------
+// names after the open
+
+/// Compare the file's own top-level names with the open's, by position. Returns the changed
+/// positions.
+fn names_after_open(ctx: &Ctx, file_top: &Option<Vec<String>>, ds: &Dataset) -> Vec<usize> {
+    let open: Vec<String> = ds
+        .file_schema()
+        .fields()
+        .iter()
+        .map(|f| f.name().clone())
+        .collect();
+    ctx.p(
+        "OPEN-NAMES",
+        &format!(
+            "the open's names = [{}]",
+            open.iter().map(|n| nm(n)).collect::<Vec<_>>().join(", ")
+        ),
+    );
+    let mut changed = vec![];
+    match file_top {
+        Some(top) => {
+            if top.len() != open.len() {
+                ctx.p(
+                    "NAMES-COMPARE",
+                    &format!("file has {} top-level names, the open {}", top.len(), open.len()),
+                );
+            }
+            for (i, (a, b)) in top.iter().zip(open.iter()).enumerate() {
+                if a != b {
+                    changed.push(i);
+                    ctx.p(
+                        "NAMES-COMPARE",
+                        &format!("CHANGED pos={i} file={} open={}", nm(a), nm(b)),
+                    );
+                }
+            }
+            if changed.is_empty() {
+                ctx.p("NAMES-COMPARE", "no name changed (equal by position)");
+            }
+        }
+        None => ctx.p("NAMES-COMPARE", "the file's own names could not be read"),
+    }
+    changed
+}
+
+// ---------------------------------------------------------------------------------------------
+// geo text pieces
+
+fn compact(raw: &str) -> String {
+    serde_json::from_str::<serde_json::Value>(raw)
+        .map(|v| v.to_string())
+        .unwrap_or_else(|_| raw.to_string())
+}
+
+fn lv95() -> String {
+    compact(LV95_RAW)
+}
+fn m3857() -> String {
+    compact(M3857_RAW)
+}
+
+fn obj(members: &[String]) -> String {
+    format!("{{{}}}", members.join(","))
+}
+
+fn covbb(b: &str) -> String {
+    format!(
+        "{{\"xmin\":[\"{b}\",\"xmin\"],\"ymin\":[\"{b}\",\"ymin\"],\"xmax\":[\"{b}\",\"xmax\"],\"ymax\":[\"{b}\",\"ymax\"]}}"
+    )
+}
+
+fn cov(b: &str) -> String {
+    format!("\"covering\":{{\"bbox\":{}}}", covbb(b))
+}
+
+fn enc() -> String {
+    "\"encoding\":\"WKB\"".to_string()
+}
+fn types() -> String {
+    "\"geometry_types\":[\"Polygon\"]".to_string()
+}
+fn crs(x: &str) -> String {
+    format!("\"crs\":{x}")
+}
+fn ver() -> String {
+    "\"version\":\"1.1.0\"".to_string()
+}
+fn prim(n: &str) -> String {
+    format!("\"primary_column\":\"{n}\"")
+}
+fn columns(cs: &[(&str, String)]) -> String {
+    let m: Vec<String> = cs.iter().map(|(n, o)| format!("\"{n}\":{o}")).collect();
+    format!("\"columns\":{}", obj(&m))
+}
+
+/// The standard column object's members: encoding, types, covering near, CRS LV95.
+fn std_col_members() -> Vec<String> {
+    vec![enc(), types(), cov("bbox"), crs(&lv95())]
+}
+
+fn std_geo() -> String {
+    obj(&[
+        ver(),
+        prim("geometry"),
+        columns(&[("geometry", obj(&[enc(), types(), crs(&lv95())]))]),
+    ])
+}
+
+fn key_x() -> String {
+    obj(&[
+        ver(),
+        prim("geometry"),
+        columns(&[("geometry", obj(&[enc(), types(), cov("bbox"), crs(&lv95())]))]),
+    ])
+}
+
+fn key_y() -> String {
+    obj(&[
+        ver(),
+        prim("geom_far"),
+        columns(&[(
+            "geom_far",
+            obj(&[enc(), types(), cov("bbox_far"), crs(&m3857())]),
+        )]),
+    ])
+}
+
+fn geo_cols() -> Vec<Col> {
+    vec![
+        col("id", u64s(0)),
+        col("geometry", geoms(0.0)),
+        col("geom_far", geoms(10_000.0)),
+        col("bbox", bbox_struct(0.0)),
+        col("bbox_far", bbox_struct(1_000_000.0)),
+        col("cell", utf8s("c")),
+    ]
+}
+
+fn geo_kv(v: &str) -> (String, String) {
+    ("geo".to_string(), v.to_string())
+}
+
+/// The geo-bearing files of K and M: write, describe, open, names, streams.
+fn geo_file(ctx: &Ctx, file: &str, kvs: Vec<(String, String)>, first: &str, last: &str) -> Option<(PathBuf, Vec<Col>, Option<Vec<String>>)> {
+    let path = ctx.path(file);
+    let cols = geo_cols();
+    for (i, (k, v)) in kvs.iter().enumerate() {
+        ctx.p("GEO-AS-WRITTEN", &format!("kv#{i} key={k:?} len={} text={v}", v.len()));
+    }
+    if let Err(e) = write_raw(&path, &cols, &kvs) {
+        ctx.p("NOT WRITTEN", &format!("writer error: {e}"));
+        return None;
+    }
+    let top = describe(ctx, &path, &cols);
+    // the repeat is in the file's bytes
+    match kv_seq_file(&path) {
+        Ok(seq) => {
+            let want: Vec<String> = kvs.iter().map(|(_, v)| sha_hex(v.as_bytes())).collect();
+            let got: Vec<String> = seq.iter().filter(|(k, _)| k == "geo").map(|(_, h)| h.clone()).collect();
+            ctx.p(
+                "READBACK",
+                &format!(
+                    "the footer by the parquet crate holds {} geo entries; their values equal the text as written, in order: {}",
+                    got.len(),
+                    got == want
+                ),
+            );
+        }
+        Err(e) => ctx.p("READBACK", &format!("ERR {e}")),
+    }
+    let (ds, facts) = open_ds(ctx, &path);
+    winner(ctx, &facts, first, last);
+    if let Some(ds) = ds {
+        names_after_open(ctx, &top, &ds);
+        streams(ctx, &ds, &cols);
+    }
+    Some((path, cols, top))
+}
+
+// ---------------------------------------------------------------------------------------------
+// group K
+
+fn k_series(ctx: &Ctx, path: &Path) {
+    let expected = match kv_seq_file(path) {
+        Ok(s) => s,
+        Err(e) => {
+            ctx.p("K-SERIES", &format!("the file's own order could not be read: {e}"));
+            return;
+        }
+    };
+    ctx.p(
+        "K-FILE-ORDER",
+        &format!(
+            "the file's own order by the parquet crate = {:?}",
+            expected
+                .iter()
+                .map(|(k, h)| format!("{k}:{}", &h[..12]))
+                .collect::<Vec<_>>()
+        ),
+    );
+    let report = |label: &str, ok: usize, total: usize, first_bad: Option<(usize, String)>| {
+        ctx.p(
+            "K-SERIES",
+            &format!(
+                "series={label} reads={total} in_file_order={ok} first_not_in_file_order={}",
+                match first_bad {
+                    Some((i, s)) => format!("read {i} gave {s}"),
+                    None => "none".to_string(),
+                }
+            ),
+        );
+    };
+    let fmt = |v: &Result<Vec<(String, String)>, String>| match v {
+        Ok(v) => format!(
+            "{:?}",
+            v.iter().map(|(k, h)| format!("{k}:{}", &h[..12])).collect::<Vec<_>>()
+        ),
+        Err(e) => format!("ERR {e}"),
+    };
+    // 200 fresh connections
+    let (mut ok, mut bad) = (0usize, None);
+    for i in 0..200 {
+        let r = fixture::configured_connection()
+            .map_err(|e| format!("{e}"))
+            .and_then(|c| kv_seq(&c, path));
+        if r.as_ref().map(|v| *v == expected).unwrap_or(false) {
+            ok += 1;
+        } else if bad.is_none() {
+            bad = Some((i, fmt(&r)));
+        }
+    }
+    report("fresh-connection-each-read", ok, 200, bad);
+    for threads in [1, 16] {
+        let conn = match fixture::configured_connection() {
+            Ok(c) => c,
+            Err(e) => {
+                ctx.p("K-SERIES", &format!("connection ERR {e}"));
+                continue;
+            }
+        };
+        if let Err(e) = conn.execute_batch(&format!("SET threads = {threads}")) {
+            ctx.p("K-SERIES", &format!("SET threads={threads} ERR {e}"));
+        }
+        let (mut ok, mut bad) = (0usize, None);
+        for i in 0..200 {
+            let r = kv_seq(&conn, path);
+            if r.as_ref().map(|v| *v == expected).unwrap_or(false) {
+                ok += 1;
+            } else if bad.is_none() {
+                bad = Some((i, fmt(&r)));
+            }
+        }
+        report(&format!("one-connection-threads-{threads}"), ok, 200, bad);
+    }
+}
+
+fn k_case(ctx: &Ctx, file: &str, kvs: Vec<(String, String)>, first: &str, last: &str) {
+    let path = ctx.path(file);
+    let cols = geo_cols();
+    // series first, on the file as written
+    for (i, (k, v)) in kvs.iter().enumerate() {
+        ctx.p("GEO-AS-WRITTEN", &format!("kv#{i} key={k:?} len={} text={v}", v.len()));
+    }
+    if let Err(e) = write_raw(&path, &cols, &kvs) {
+        ctx.p("NOT WRITTEN", &format!("writer error: {e}"));
+        return;
+    }
+    k_series(ctx, &path);
+    // then the same as every geo file
+    let top = describe(ctx, &path, &cols);
+    let (ds, facts) = open_ds(ctx, &path);
+    winner(ctx, &facts, first, last);
+    if let Some(ds) = ds {
+        names_after_open(ctx, &top, &ds);
+        streams(ctx, &ds, &cols);
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// group M
+
+struct M {
+    id: String,
+    text: String,
+    first: &'static str,
+    last: &'static str,
+}
+
+fn geo_with_col(col_members: Vec<String>) -> String {
+    obj(&[ver(), prim("geometry"), columns(&[("geometry", obj(&col_members))])])
+}
+
+fn m_cases() -> Vec<M> {
+    let lv = lv95();
+    let m3 = m3857();
+    let mut v: Vec<M> = Vec::new();
+    let mut add = |id: &str, text: String, first: &'static str, last: &'static str| {
+        v.push(M { id: id.to_string(), text, first, last });
+    };
+    let std_columns = || columns(&[("geometry", obj(&std_col_members()))]);
+
+    // version
+    add("version-U", obj(&["\"version\":\"1.1.0\"".into(), "\"version\":\"1.0.0\"".into(), prim("geometry"), std_columns()]),
+        "version=\"1.1.0\"", "version=\"1.0.0\"");
+    add("version-E", obj(&[ver(), ver(), prim("geometry"), std_columns()]), "", "");
+    // primary_column
+    let two_cols = columns(&[
+        ("geometry", obj(&[enc(), types(), cov("bbox"), crs(&lv)])),
+        ("geom_far", obj(&[enc(), types(), cov("bbox_far"), crs(&lv)])),
+    ]);
+    add("primary_column-U", obj(&[ver(), prim("geometry"), prim("geom_far"), two_cols.clone()]),
+        "geometry_column=\"geometry\"", "geometry_column=\"geom_far\"");
+    add("primary_column-E", obj(&[ver(), prim("geometry"), prim("geometry"), two_cols.clone()]), "", "");
+    // columns member twice at the root
+    let c_near = columns(&[("geometry", obj(&[enc(), types(), cov("bbox"), crs(&lv)]))]);
+    let c_far = columns(&[("geometry", obj(&[enc(), types(), cov("bbox_far"), crs(&lv)]))]);
+    add("columns-U", obj(&[ver(), prim("geometry"), c_near.clone(), c_far.clone()]),
+        "FieldPath([\"bbox\", \"xmin\"])", "FieldPath([\"bbox_far\", \"xmin\"])");
+    add("columns-E", obj(&[ver(), prim("geometry"), c_near.clone(), c_near.clone()]), "", "");
+    // the same column name twice inside columns
+    let near_obj = obj(&[enc(), types(), cov("bbox"), crs(&lv)]);
+    let far_obj = obj(&[enc(), types(), cov("bbox_far"), crs(&lv)]);
+    add("column-name-U", obj(&[ver(), prim("geometry"), columns(&[("geometry", near_obj.clone()), ("geometry", far_obj.clone())])]),
+        "FieldPath([\"bbox\", \"xmin\"])", "FieldPath([\"bbox_far\", \"xmin\"])");
+    add("column-name-E", obj(&[ver(), prim("geometry"), columns(&[("geometry", near_obj.clone()), ("geometry", near_obj.clone())])]), "", "");
+    // inside one column
+    add("encoding-U", geo_with_col(vec![enc(), "\"encoding\":\"geoarrow.polygon\"".into(), types(), cov("bbox"), crs(&lv)]),
+        "geometry_encoding=", "geoarrow.polygon");
+    add("encoding-E", geo_with_col(vec![enc(), enc(), types(), cov("bbox"), crs(&lv)]), "", "");
+    add("geometry_types-U", geo_with_col(vec![enc(), "\"geometry_types\":[\"Polygon\"]".into(), "\"geometry_types\":[\"Point\"]".into(), cov("bbox"), crs(&lv)]),
+        "Some([\"Polygon\"])", "Some([\"Point\"])");
+    add("geometry_types-E", geo_with_col(vec![enc(), types(), types(), cov("bbox"), crs(&lv)]), "", "");
+    add("crs-U", geo_with_col(vec![enc(), types(), cov("bbox"), crs(&lv), crs(&m3)]),
+        "crs.identifier=\"EPSG:2056\"", "crs.identifier=\"EPSG:3857\"");
+    add("crs-E", geo_with_col(vec![enc(), types(), cov("bbox"), crs(&lv), crs(&lv)]), "", "");
+    // a repeat inside the CRS definition: id twice (the second appended before the closing brace)
+    let lv_dup = |code: u32| -> String {
+        let t = lv.trim_end();
+        let t = t.strip_suffix('}').unwrap_or(t);
+        format!("{t},\"id\":{{\"authority\":\"EPSG\",\"code\":{code}}}}}")
+    };
+    add("crs.id-U", geo_with_col(vec![enc(), types(), cov("bbox"), crs(&lv_dup(3857))]),
+        "crs.identifier=\"EPSG:2056\"", "crs.identifier=\"EPSG:3857\"");
+    add("crs.id-E", geo_with_col(vec![enc(), types(), cov("bbox"), crs(&lv_dup(2056))]), "", "");
+    // not read by the engine: one unequal case each
+    add("edges-U", geo_with_col(vec![enc(), types(), "\"edges\":\"planar\"".into(), "\"edges\":\"spherical\"".into(), cov("bbox"), crs(&lv)]), "", "");
+    add("orientation-U", geo_with_col(vec![enc(), types(), "\"orientation\":\"counterclockwise\"".into(), "\"orientation\":\"clockwise\"".into(), cov("bbox"), crs(&lv)]), "", "");
+    add("epoch-U", geo_with_col(vec![enc(), types(), "\"epoch\":2020.5".into(), "\"epoch\":2000.0".into(), cov("bbox"), crs(&lv)]), "", "");
+    // bbox
+    let bb_near = "\"bbox\":[2600000,1200000,2600011,1200011]".to_string();
+    let bb_far = "\"bbox\":[3600000,1200000,3600011,1200011]".to_string();
+    add("bbox-U", geo_with_col(vec![enc(), types(), bb_near.clone(), bb_far.clone(), cov("bbox"), crs(&lv)]),
+        "[2600000, 1200000", "[3600000, 1200000");
+    add("bbox-E", geo_with_col(vec![enc(), types(), bb_near.clone(), bb_near.clone(), cov("bbox"), crs(&lv)]), "", "");
+    // covering
+    add("covering-U", geo_with_col(vec![enc(), types(), cov("bbox"), cov("bbox_far"), crs(&lv)]),
+        "FieldPath([\"bbox\", \"xmin\"])", "FieldPath([\"bbox_far\", \"xmin\"])");
+    add("covering-E", geo_with_col(vec![enc(), types(), cov("bbox"), cov("bbox"), crs(&lv)]), "", "");
+    // covering.bbox
+    let cov_bb_twice = |a: &str, b: &str| format!("\"covering\":{{\"bbox\":{},\"bbox\":{}}}", covbb(a), covbb(b));
+    add("covering.bbox-U", geo_with_col(vec![enc(), types(), cov_bb_twice("bbox", "bbox_far"), crs(&lv)]),
+        "FieldPath([\"bbox\", \"xmin\"])", "FieldPath([\"bbox_far\", \"xmin\"])");
+    add("covering.bbox-E", geo_with_col(vec![enc(), types(), cov_bb_twice("bbox", "bbox"), crs(&lv)]), "", "");
+    // one member inside covering.bbox: xmin twice
+    let xmin_twice = |a: &str, b: &str| {
+        format!(
+            "\"covering\":{{\"bbox\":{{\"xmin\":[\"{a}\",\"xmin\"],\"xmin\":[\"{b}\",\"xmin\"],\"ymin\":[\"bbox\",\"ymin\"],\"xmax\":[\"bbox\",\"xmax\"],\"ymax\":[\"bbox\",\"ymax\"]}}}}"
+        )
+    };
+    add("covering.bbox.xmin-U", geo_with_col(vec![enc(), types(), xmin_twice("bbox", "bbox_far"), crs(&lv)]),
+        "FieldPath([\"bbox\", \"xmin\"])", "FieldPath([\"bbox_far\", \"xmin\"])");
+    add("covering.bbox.xmin-E", geo_with_col(vec![enc(), types(), xmin_twice("bbox", "bbox"), crs(&lv)]), "", "");
+    v
+}
+
+// ---------------------------------------------------------------------------------------------
+// group C
+
+fn project_names(ctx: &Ctx, ds: &Dataset, cols: &[Col], top: &Option<Vec<String>>) {
+    let gname = ds.geometry_column().to_string();
+    let open: Vec<String> = ds
+        .file_schema()
+        .fields()
+        .iter()
+        .map(|f| f.name().clone())
+        .collect();
+    for (pos, n) in open.iter().enumerate() {
+        if *n == gname || n == "id" {
+            continue;
+        }
+        let file_name = top.as_ref().and_then(|t| t.get(pos).cloned());
+        let changed = file_name.as_deref().map(|f| f != n).unwrap_or(false);
+        let label = format!(
+            "asked-for open name {} at pos {pos} ({})",
+            nm(n),
+            if changed { "CHANGED" } else { "same as the file's" }
+        );
+        match ds.resolve_projection(&[n.clone()]) {
+            Ok(p) => {
+                let out = run_stream(ctx, ds, &ViewportQuery::all(), Some(&p), &[n.clone()], false);
+                let mut streamed: Vec<(usize, String)> = out
+                    .rows
+                    .iter()
+                    .filter_map(|r| r.id.parse::<usize>().ok().map(|i| (i, r.attrs[0].1.clone())))
+                    .collect();
+                streamed.sort();
+                let written: Option<Vec<String>> =
+                    cols.get(pos).map(|(_, a)| (0..a.len()).map(|i| val(a, i)).collect());
+                let eq = written.as_ref().map(|w| {
+                    streamed.len() == w.len()
+                        && streamed.iter().all(|(i, s)| w.get(*i).map(|x| x == s).unwrap_or(false))
+                });
+                ctx.p(
+                    "PROJECTED",
+                    &format!(
+                        "{label}: projection Ok names={:?}; rows={} streamed(id=value)={:?}; written column at the same position (named {}) = [{}]; streamed equals that written column: {eq:?} | {}",
+                        p.names(),
+                        out.rows.len(),
+                        streamed.iter().map(|(i, s)| format!("{i}={s}")).collect::<Vec<_>>(),
+                        cols.get(pos).map(|(n, _)| nm(n)).unwrap_or_default(),
+                        cols.get(pos).map(|(_, a)| col_values(a)).unwrap_or_default(),
+                        out.end
+                    ),
+                );
+            }
+            Err(e) => ctx.p(
+                "PROJECTED",
+                &format!("{label}: resolve_projection Err Display={e}\nDebug={e:?}"),
+            ),
+        }
+    }
+}
+
+fn c_case(ctx: &Ctx, file: &str, extra: Vec<Col>, add_cell: bool) {
+    let path = ctx.path(file);
+    let mut cols: Vec<Col> = vec![col("id", u64s(0)), col("geometry", geoms(0.0))];
+    cols.extend(extra);
+    if add_cell {
+        cols.push(col("cell", utf8s("c")));
+    }
+    let geo = std_geo();
+    if let Err(e) = write_raw(&path, &cols, &[geo_kv(&geo)]) {
+        ctx.p("NOT WRITTEN", &format!("writer error: {e}"));
+        // the writer could not write it; nothing else to read
+        return;
+    }
+    let top = describe(ctx, &path, &cols);
+    let (ds, _facts) = open_ds(ctx, &path);
+    if let Some(ds) = ds {
+        names_after_open(ctx, &top, &ds);
+        let out = run_stream(ctx, &ds, &ViewportQuery::all(), None, &[], false);
+        let ids: Vec<&str> = out.rows.iter().map(|r| r.id.as_str()).collect();
+        ctx.p("STREAM", &format!("Q0 rows={} ids={ids:?} | {}", out.rows.len(), out.end));
+        project_names(ctx, &ds, &cols, &top);
+    }
+}
+
+fn struct_col(name: &str, f1: &str, f2: &str) -> Col {
+    let fields: Fields = vec![
+        Field::new(f1, DataType::Int64, false),
+        Field::new(f2, DataType::Int64, false),
+    ]
+    .into();
+    let a: ArrayRef = Arc::new(Int64Array::from((0..10).map(|i| 100 + i).collect::<Vec<i64>>()));
+    let b: ArrayRef = Arc::new(Int64Array::from((0..10).map(|i| 200 + i).collect::<Vec<i64>>()));
+    (name.to_string(), Arc::new(StructArray::new(fields, vec![a, b], None)) as ArrayRef)
+}
+
+// ---------------------------------------------------------------------------------------------
+
+type CaseFn = Box<dyn Fn(&Ctx) + Send + 'static>;
+
+fn run_case(name: String, dir: &Path, f: CaseFn) {
+    let ctx = Ctx {
+        case: name.clone(),
+        dir: dir.to_path_buf(),
+        tokens: Arc::new(Mutex::new(Vec::new())),
+    };
+    println!("N23|{name}|BEGIN");
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    let c2 = ctx.clone();
+    let spawned = std::thread::Builder::new()
+        .name(format!("n23-{name}"))
+        .stack_size(32 << 20)
+        .spawn(move || {
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&c2)));
+            if let Err(p) = r {
+                let m = p
+                    .downcast_ref::<&str>()
+                    .map(|s| s.to_string())
+                    .or_else(|| p.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "<non-string panic>".to_string());
+                c2.p("PANIC", &m);
+            }
+            let _ = tx.send(());
+        });
+    if let Err(e) = spawned {
+        ctx.p("PANIC", &format!("could not start the case thread: {e}"));
+        println!("N23|{name}|END");
+        return;
+    }
+    if rx.recv_timeout(Duration::from_secs(120)).is_err() {
+        for t in ctx.tokens.lock().unwrap().iter() {
+            t.cancel();
+        }
+        ctx.p("HUNG", "the case did not end within 120 s; every token cancelled");
+        let _ = rx.recv_timeout(Duration::from_secs(10));
+    }
+    println!("N23|{name}|END");
+}
+
+#[test]
+fn names23_probe() {
+    let dir = PathBuf::from(std::env::var("NAMES_FILES").expect("NAMES_FILES is set"));
+    assert!(dir.is_dir(), "the files folder exists");
+    let mut cases: Vec<(String, CaseFn)> = Vec::new();
+
+    // group K
+    let (x, y) = (key_x(), key_y());
+    {
+        let (x, y) = (x.clone(), y.clone());
+        cases.push(("K1".into(), Box::new(move |c: &Ctx| {
+            k_case(c, "k1-x-then-y.parquet", vec![geo_kv(&x), geo_kv(&y)],
+                "geometry_column=\"geometry\"", "geometry_column=\"geom_far\"")
+        })));
+    }
+    {
+        let (x, y) = (x.clone(), y.clone());
+        cases.push(("K2".into(), Box::new(move |c: &Ctx| {
+            k_case(c, "k2-y-then-x.parquet", vec![geo_kv(&y), geo_kv(&x)],
+                "geometry_column=\"geom_far\"", "geometry_column=\"geometry\"")
+        })));
+    }
+    {
+        let x = x.clone();
+        cases.push(("K3".into(), Box::new(move |c: &Ctx| {
+            k_case(c, "k3-x-twice.parquet", vec![geo_kv(&x), geo_kv(&x)], "", "")
+        })));
+    }
+
+    // group M
+    for m in m_cases() {
+        let name = format!("M-{}", m.id);
+        let file = format!("m-{}.parquet", m.id);
+        cases.push((name, Box::new(move |c: &Ctx| {
+            geo_file(c, &file, vec![geo_kv(&m.text)], m.first, m.last);
+        })));
+    }
+
+    // group C
+    let long_name: String = "a".repeat(300);
+    let e_one = "\u{00C9}".to_string();
+    let e_two = "E\u{0301}".to_string();
+    let cs: Vec<(&str, Vec<(String, String)>, bool)> = vec![
+        ("C-empty", vec![("".into(), "e".into())], true),
+        ("C-space-and-two-spaces", vec![(" ".into(), "s".into()), ("  ".into(), "t".into())], true),
+        ("C-cell-and-cell-space", vec![("cell".into(), "a".into()), ("cell ".into(), "b".into())], false),
+        ("C-A-umlaut-pair", vec![("\u{00C4}".into(), "u".into()), ("\u{00E4}".into(), "l".into())], true),
+        ("C-strasse", vec![("stra\u{00DF}e".into(), "u".into()), ("STRASSE".into(), "l".into())], true),
+        ("C-E-acute-one-and-two-code-points", vec![(e_one, "o".into()), (e_two, "w".into())], true),
+        ("C-a.b", vec![("a.b".into(), "d".into())], true),
+        ("C-double-quote", vec![("q\"uote".into(), "d".into())], true),
+        ("C-single-quote", vec![("it's".into(), "s".into())], true),
+        ("C-cell-and-CELL-control", vec![("cell".into(), "a".into()), ("CELL".into(), "b".into())], false),
+        ("C-300-letters", vec![(long_name, "l".into())], true),
+    ];
+    for (i, (name, extra, add_cell)) in cs.into_iter().enumerate() {
+        let file = format!("c{:02}.parquet", i + 1);
+        cases.push((name.to_string(), Box::new(move |c: &Ctx| {
+            let cols: Vec<Col> = extra.iter().map(|(n, p)| col(n, utf8s(p))).collect();
+            c_case(c, &file, cols, add_cell)
+        })));
+    }
+    cases.push(("C-struct-two-fields-f-f".into(), Box::new(|c: &Ctx| {
+        c_case(c, "c12.parquet", vec![struct_col("s", "f", "f")], true)
+    })));
+    cases.push(("C-struct-fields-x-X".into(), Box::new(|c: &Ctx| {
+        c_case(c, "c13.parquet", vec![struct_col("s", "x", "X")], true)
+    })));
+
+    for (name, f) in cases {
+        run_case(name, &dir, f);
+    }
+}

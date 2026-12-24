@@ -45,6 +45,9 @@ pub struct OpenDatasetRequest {
     /// it is recorded in a project file, a session history or a bundle. It is refused by name
     /// (`engine.identity_set_aside_refused`) beside a declared `identity`, over a file with no
     /// `id` column, and over a file whose own `id` column serves.
+    /// Over a file with a top-level column of its own named `file_row_number`, in any ASCII letter
+    /// case, the choice is refused as `engine.identity_unusable` once the file's own `id` has been
+    /// refused, because a read of that name returns the column and not the row position.
     pub set_aside_file_id: bool,
 }
 
@@ -258,6 +261,9 @@ pub struct FieldInfo {
     /// projectable `Float32` or dictionary-encoded column is still refused at publish preflight by
     /// the bundle-format restriction (`kernel/src/publish`), which this fact knows nothing about.
     pub projectable: bool,
+    /// The file's own name for this column, where `name` is not it. `None` when the two are the same.
+    /// `Some("")` is a column whose name in the file is empty. Top-level columns only.
+    pub name_in_file: Option<String>,
 }
 
 /// **C2** (SKP-V0.md §2): never a bare integer. `basis` names what was actually established.

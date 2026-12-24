@@ -1,0 +1,42 @@
+SEVERAL FEATURES, PLACES AND WORDS: PUBLISHED 2231d8dde768297f77443ad89b384360f99d2cbb; files made 3 of 3; ordered files unchanged yes; places answered as declared or recorded 7 of 7; equal with every layer drawn 7 equal, 0 not made; fences placed 20 of 20; shell tests green
+
+COMMIT 1 82db5e98e81c1b55fe8c87e47a2d0542ca7e7173, numstat: README 1/1, several-features.mjs 20/8, manual_walkthrough_fixtures.rs 125/2 (the test file shows 127 insertions in stat with the mutation comments; budgets 150/60/6 held).
+Cost rows now come from `cost_rows` (taken out of `write_cost_file`). Seeds are constants SHUFFLED_LINES_SEED=0x2056_5346_4C49_0001, SHUFFLED_POINTS_SEED=0x2056_5346_5054_0001, LONG_LINES_SEED=0x2056_5346_4C4F_0001, with a local copy of the splitmix step; fixture.rs untouched. Fisher-Yates index is `next() % (i+1)`, a small modulo bias, stated. Ids are row numbers so they follow the new order.
+Made files (bytes, sha256):
+- lines-cost-shuffled-100k.parquet, 100,000 rows, seed 0x2056534 6 4C49 0001 (as above), 9651902, 29507e463a2d4d9d2641fa9b57caf230705444e55b7f413745556a9e1cae5524
+- points-cost-shuffled-1m.parquet, 1,000,000 rows, 16824639, b9dfd5307bbd067e0e93cf1e210e3900632b75e326d5e09c27df087d5a481a0d
+- lines-long-20k.parquet, 20,000 rows of 50 vertices, 17285842, 5c643c4a391663b10da0d0aacbe1819320bda242c46b98459d0771448f4cbf67
+Ordered files before and after (identical): lines-cost-100k 8724437 bytes 7c016adeacca4b03cb36a49812ebda8779042a23066249c750747abee725f6ca; points-cost-1m 10794041 bytes 822a7de2e31208661ffe4132845860fe74e79bdb41efc23432e0646d7253c238.
+Long lines stay inside: middle drawn in the square shrunk by 450 m, half-extent 450 m per axis at most, vertices lie between the ends. Asserts per line: 50 vertices, in the square, length 900 +-1e-6.
+Mutations (each applied, run in a hold, red, reverted from a saved copy; commented in house form with "OBSERVED on 2fe546498 with this change applied"):
+- shuffles: `shuffled[0] = shuffled[1].clone();` after the shuffle; both tests failed: "the shuffled rows are the ordered rows, none missing and none twice" (rc 101 each).
+- long: `let mut lines = lines; lines[0][3][0] = E_LO + 9_100.0;` before the checks; failed: "every line lies in the square" (rc 101). I put the square assert before the length assert so this mutation is caught by the square check.
+Runs: five generators ok (rc 0 each), rustfmt --check rc 0, node --check ok; floor ok at start and end of every hold.
+Harness: `--dense` (DENSE_FILES, names filter on costPlaces, long file place centre (E_LO+4500, N_LO+4500), head line), `--answers` (no measurePlace, no idle check). Departure: two lines of the limit report in measurePlace changed so that under --dense an OVER is printed "(a mark, not a stop)" and not pushed to costProblems (needed for "marks, not stops"); the measurement itself is untouched.
+App run (suite --cost --dense --answers, rc 0, one hold, tauri dev, fresh store): all rows held (100000, 1000000, 20000). Seven places, hover/click, batches, every layer drawn:
+1 lines-shuffled pile of 25: several/too-many, 180, equal
+2 lines-shuffled empty place: nothing/nothing, 180, equal
+3 lines-shuffled centre of grid: several/too-many (click recorded, not declared), 180, equal
+4 points-shuffled pile of 25: several/too-many, 191, equal
+5 points-shuffled empty place: nothing/nothing, 191, equal
+6 points-shuffled centre of grid: several/too-many, 191, equal
+7 lines-long centre of extent: several / list 20 more ("There are more features here than this list shows."), 104 batches, equal (both recorded, not declared).
+The app's tree (shell processes, vite) was stopped by PID; no listener on 5180/9223 afterwards. One console 404 entry printed by the suite (resource load), no stop.
+
+COMMIT 2 2231d8dde768297f77443ad89b384360f99d2cbb, numstat: KNOWN-LIMITATIONS 11/11, QUICKSTART 3/2, WALKTHROUGH 1/1, RESULTS 9/7, HoverReadoutView.tsx 1/1, PICKING.md 4/3, pickResolution.ts 1/1.
+Script y-10-words.mjs first compared all 20 fence files to the ruling's own fences and header byte counts/sha256: all EQUAL; every old text checked to stand once. Where each fence stands: 1-2 item 36 paragraphs 1/2; 3-4 item 38 paragraphs 1/2; 5 item 52 last sentence; 6 item 106 right after its first sentence; 7 item 106 parts sentence; 8+9 item 106 hover sentence then the button sentence; 10 QUICKSTART clause (2 lines became 3, rewrapped at 100); 11 PICKING.md (3 lines became 4); 12 RESULTS lines-file centre cell; 13 polygons zoom-1 25-parts cell; 14 end of the "Tables and limit lines" paragraph; 15 end of the "What was timed" paragraph; 16 and 17 first run's paragraph (16 appended, 17 replaces the words after "the reason, in one sentence:"; note the fence's "also" now reads oddly there, the ruling's text kept); 18 own paragraph after the last table row, before "Limits of part C"; 19 end of the "Shape" paragraph; 20 end of "What it does not show". Placement of 14, 15, 16, 18, 19, 20 is my reading of the ruling's phrases.
+Four KL comments changed per item 4 ("worker and the architect", "ruled by the advisor in ADV-2026-12-23-34 under the delegation of 2026-11-13, and not the human's words", merge-request clause gone, 36/38 last sentence, 52 "one sentence is added and one is extended"). Item 106's refused-click sentence: there is none on the branch, so nothing to keep; item 60 bytes unchanged (script). The 106 comment's phrase on Amendment 3 part J (when a hover answers) is left as is, now partly stale: not touched, flagging.
+Part AM 8777 bytes sha256 2791f16df2656096f1af924590492bac49c7a6bb24fa7e8a55387e8160e8f2e1; Part P note 1110 bytes 39047af2ae8033537903e9bc410373c650c53eff71ea7c63cb478e977c27d897; Part T note 953 bytes 4de107dfea682d8c5017f47d8dbf287eacbe1f947114449db1affdce53858a89; all three equal item 6's pairs. RESULTS script: 284 table rows, only the two cells changed; all 47 limit/G2/missed lines stand.
+Comments: pickResolution.ts old "calls it from the settle after a camera change and from the camera-change decision (the same accessor" new "... after a camera change, from the camera-change decision, and through `readPick` in every look and click (the same accessor" (readPick calls belowPickResolutionNow in pickedHere.ts). HoverReadoutView.tsx old "all four of its states" new "all six of its renders (nothing for null, the session-ended refusal, the below-resolution refusal, a standing answer with its marker, one sentence for several, maybe-several and too many, and the bare id)"; the six are the branches of HoverReadoutView. Script: all 2+2 changed source lines are comments.
+Checks: typecheck rc 0, shell vitest 147 files, 1823 passed, 1 expected fail, rc 0 (ran npm run build first since dist was absent; no tracked file changed). verify-cites --files on each of the 10 changed files: rc 0 each (walkthrough: 1 loose reference advised). verify-quotes (all 10 files, --show-cites): rc 1, 20 "quote not found", all in MANUAL-WALKTHROUGH.md, before 20, after 20. verify-test-claims rc 0 (1388 claimed tests).
+Off-scope, not done: the existing "RECORDED MUTATION" comments for the cost generators still name `write_cost_file` for the pile loop, which now lives in `cost_rows`. Push done in its own call; ls-remote shows 2231d8dde768297f77443ad89b384360f99d2cbb for the branch; HEAD equal; git status --porcelain empty. Model: Sonnet 5.5, no override, no handoff.
+Fresh class-check: interfaces read (several-features.mjs costPlaces/openFile, fixture.rs SplitMix64, write_rows); claims point to the logs in D:/wt-data/sf-build-1222/y (y-03, y-06, y-08-app-out, y-10, y-11, y-12, y-14, y-15); no new user-facing message beyond harness lines; each test reached its assertion (mutations red at the named assertion).
+Caller grep: the three generators are called by the README sentence and by --dense (files named in DENSE_FILES); no pub item added.
+
+REPORT PATH: state/consults/gates/2026-12-23-several-features-the-seven-places-and-the-fenced-words-worker-report.md
+
+No call was refused.
+
+---
+
+The custodian's note, not the worker's words: the report of the two commits that ADV-2026-12-23-34 item 12 orders before the timed run, whole, as it arrived (7986 bytes, sha256 a00df88ccf8b3955528dbdd2a1be3a036fc440f5cb8a459cab0a5bca2d352b82). One seed is printed there with spaces inside a number; the constant above it is the one in the code. No time was measured. Two comments it leaves stale, on `write_cost_file` and on item 106, wait for the branch's last commit of words.

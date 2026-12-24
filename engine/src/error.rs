@@ -98,6 +98,7 @@ pub enum EngineError {
     FormatDefaultContradicted { detail: String },
 
     /// The `geo` metadata is present but not usable.
+    /// One cause is a member the open reads, given more than once with values that differ.
     GeoMetadata(String),
 
     /// A viewport filter was requested but the file declares no covering bbox column.
@@ -151,10 +152,11 @@ pub enum EngineError {
     /// The declared or native identity column cannot serve as stable feature identity.
     ///
     /// ADR-016. Covers a missing column, a column whose name cannot be addressed, a type that
-    /// cannot widen into `u64` without a transform, a negative value, a null in the column and a
-    /// column that is not unique. All six are the same failure from a consumer's side — the id it
-    /// is handed does not identify one feature — so they share a variant and are distinguished by
-    /// `detail`.
+    /// cannot widen into `u64` without a transform, a negative value, a null in the column, a
+    /// column that is not unique and, the seventh, a file whose own column is named like the row
+    /// position, which the session tier would read in its place. All seven are the same failure
+    /// from a consumer's side — the id it is handed does not identify one feature — so they share
+    /// a variant and are distinguished by `detail`.
     ///
     /// `candidate_columns` (NEXT-CUT.md P0): the file's integer columns of every width admission
     /// takes (`Int8` to `Int64` and `UInt8` to `UInt64`, ADR-016's Note 2026-11-26), in schema
@@ -165,7 +167,9 @@ pub enum EngineError {
     ///
     /// `identity_source` (ADR-016 Amendment 3, Decision 1) is `IdSource::as_envelope_value` of the
     /// source the engine checked when it refused: `file:id` for the file's own `id` column, checked
-    /// with no declaration, and `mapped:<column>` for a column a declaration named. It carries the
+    /// with no declaration, `mapped:<column>` for a column a declaration named, and the session
+    /// value `session-ordinal:file_row_number` for the seventh cause, where the file's own column
+    /// takes the place of the row number (its `Display` is `refused: ` and the detail). It carries the
     /// engine's own fact, under the wire's name, and the kernel passes it through. Like
     /// `candidate_columns` it rides only in this structured field: `Display` below does not mention
     /// it.
@@ -177,8 +181,9 @@ pub enum EngineError {
     },
 
     /// The caller's choice to set aside the file's own `id` column (ADR-016 Amendment 3) cannot be
-    /// taken: it was sent beside a declared identity column, the file has no column named `id`, or
-    /// the file's own `id` column serves as its identity.
+    /// taken: it was sent beside a declared identity column, the file has no column named `id` (or
+    /// holds one that no column is read under, which the detail says), or the file's own `id` column
+    /// serves as its identity.
     ///
     /// **Refused by name, and nothing opens.** The choice answers a refusal of the file's own `id`
     /// column; the engine never makes it, infers it or falls back to it. Each case states a fact
@@ -223,9 +228,10 @@ pub enum EngineError {
     /// **Not `Source`** — retyped at Brief A P3, on this reasoning and on no cited authority:
     /// `Source` is "the file could not be opened or read at all", and a caller shown that for an
     /// internal inconsistency would go looking at its own file for a defect that is in this code.
-    /// The only construction site is `dataset::open_inner`'s provenance arm, which a
+    /// One construction site is `dataset::open_inner`'s provenance arm, which a
     /// `debug_assert` already calls unreachable: a provenance class is a recorded fact and is never
     /// substituted for a missing one, so the alternative to this variant is filling one in.
+    /// Another is `geoparquet::check_repeated_members`, at a byte it does not expect.
     ///
     /// It mints a **fifth** typed SKP code for this cut (`engine.internal_inconsistency`) beyond
     /// boundary 9's three and boundary 8's publish-class one — recorded so an A3/A5 reviewer reads
@@ -385,6 +391,13 @@ impl fmt::Display for EngineError {
             }
             Self::LodRefused { refusal, detail } => {
                 write!(f, "refused ({refusal}): {detail}")
+            }
+            // The session value has its own form: the prefix below says the named column cannot
+            // serve as identity, and a column of that name can serve once it is declared.
+            Self::IdentityUnusable { detail, identity_source, .. }
+                if *identity_source == crate::identity::IdSource::SessionOrdinal.as_envelope_value() =>
+            {
+                write!(f, "refused: {detail}")
             }
             Self::IdentityUnusable { column, detail, candidate_columns: _, identity_source: _ } => write!(
                 f,

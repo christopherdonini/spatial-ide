@@ -1,0 +1,660 @@
+warning: unused variable: `attrs`
+   --> engine\tests\wrong_values_probe.rs:463:71
+    |
+463 | fn show(ctx: &Ctx, label: &str, out: &Out, cols: &[Col], gname: &str, attrs: &[String]) {
+    |                                                                       ^^^^^ help: if this is intentional, prefix it with an underscore: `_attrs`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `spatial-engine` (test "wrong_values_probe") generated 1 warning (run `cargo fix --test "wrong_values_probe" -p spatial-engine` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running tests\wrong_values_probe.rs (D:/wt-targets/wv-probe-1222\debug\deps\wrong_values_probe-69dda4e2785b0e7e.exe)
+
+running 1 test
+test wrong_values_probe ... WV|N1-a|BEGIN|
+WV|N1-a|FILE|D:/wt-data/wv-probe-1222/files/n1a-two-geo-keys-x-then-y.parquet bytes=12784 sha256=233600e2a6d2a5b479e53d689d45a1b6ec53c319abb1f631f54dd0957457c7bb
+WV|N1-a|WROTE|pos=0 name="id" type=UInt64 values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N1-a|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N1-a|WROTE|pos=2 name="geom_far" type=Binary values=[bin(len=77,sha256=ef4623135227ef5e), bin(len=77,sha256=3c63b0d66ed0e4c8), bin(len=77,sha256=f00ffa8205d3e8c3), bin(len=77,sha256=d46ea0dcb42b16f2), bin(len=77,sha256=c8851569b1c4de1f), bin(len=77,sha256=6ca2148cda06424e), bin(len=77,sha256=2ea900310357e4cd), bin(len=77,sha256=a741281f8e6d53b1), bin(len=77,sha256=7b618beb631b8850), bin(len=77,sha256=72edb568e21f41aa)]
+WV|N1-a|WROTE|pos=3 name="bbox" type=Struct([Field { name: "xmin", data_type: Float64 }, Field { name: "ymin", data_type: Float64 }, Field { name: "xmax", data_type: Float64 }, Field { name: "ymax", data_type: Float64 }]) values=[{xmin=2600000.0,ymin=1200000.0,xmax=2600001.0,ymax=1200001.0}, {xmin=2600001.0,ymin=1200001.0,xmax=2600002.0,ymax=1200002.0}, {xmin=2600002.0,ymin=1200002.0,xmax=2600003.0,ymax=1200003.0}, {xmin=2600003.0,ymin=1200003.0,xmax=2600004.0,ymax=1200004.0}, {xmin=2600004.0,ymin=1200004.0,xmax=2600005.0,ymax=1200005.0}, {xmin=2600005.0,ymin=1200005.0,xmax=2600006.0,ymax=1200006.0}, {xmin=2600006.0,ymin=1200006.0,xmax=2600007.0,ymax=1200007.0}, {xmin=2600007.0,ymin=1200007.0,xmax=2600008.0,ymax=1200008.0}, {xmin=2600008.0,ymin=1200008.0,xmax=2600009.0,ymax=1200009.0}, {xmin=2600009.0,ymin=1200009.0,xmax=2600010.0,ymax=1200010.0}]
+WV|N1-a|WROTE|pos=4 name="bbox_far" type=Struct([Field { name: "xmin", data_type: Float64 }, Field { name: "ymin", data_type: Float64 }, Field { name: "xmax", data_type: Float64 }, Field { name: "ymax", data_type: Float64 }]) values=[{xmin=3600000.0,ymin=1200000.0,xmax=3600001.0,ymax=1200001.0}, {xmin=3600001.0,ymin=1200001.0,xmax=3600002.0,ymax=1200002.0}, {xmin=3600002.0,ymin=1200002.0,xmax=3600003.0,ymax=1200003.0}, {xmin=3600003.0,ymin=1200003.0,xmax=3600004.0,ymax=1200004.0}, {xmin=3600004.0,ymin=1200004.0,xmax=3600005.0,ymax=1200005.0}, {xmin=3600005.0,ymin=1200005.0,xmax=3600006.0,ymax=1200006.0}, {xmin=3600006.0,ymin=1200006.0,xmax=3600007.0,ymax=1200007.0}, {xmin=3600007.0,ymin=1200007.0,xmax=3600008.0,ymax=1200008.0}, {xmin=3600008.0,ymin=1200008.0,xmax=3600009.0,ymax=1200009.0}, {xmin=3600009.0,ymin=1200009.0,xmax=3600010.0,ymax=1200010.0}]
+WV|N1-a|KV|entry=0 key="geo" value_len=2404 value_sha256=0e7d5293e0631aa2e6634f522081376e4917ffaa947228e4a622c6ec4fa8a22c template=X
+WV|N1-a|KV|entry=1 key="geo" value_len=4176 value_sha256=a25a8fb91dc8f094005307009694e6ceceb4d1587e284bfbdb55be31b3c50204 template=Y
+WV|N1-a|KV|entry=2 key="ARROW:schema" value_len=968 value_sha256=eb500d6c533cf327d820cfab07d302103979363363f016fa51990278ed5cfbfb template=-
+WV|N1-a|OPEN|Ok
+WV|N1-a|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N1-a|FACT|covering=Some(CoveringBbox { xmin: FieldPath(["bbox", "xmin"]), ymin: FieldPath(["bbox", "ymin"]), xmax: FieldPath(["bbox", "xmax"]), ymax: FieldPath(["bbox", "ymax"]) })
+WV|N1-a|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N1-a|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N1-a|FACT|file_schema pos=0 name="id" type=UInt64 metadata={}
+WV|N1-a|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N1-a|FACT|file_schema pos=2 name="geom_far" type=Binary metadata={}
+WV|N1-a|FACT|file_schema pos=3 name="bbox" type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+WV|N1-a|FACT|file_schema pos=4 name="bbox_far" type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+WV|N1-a|QUERY|Q0 bbox=None bbox_crs="EPSG:2056" true ids by the written geometry of "geometry"=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N1-a|STREAM|Q0 batches=1 rows=10 batch_fields=["id", "geometry"] after_end_next_into_none=Some(true)
+WV|N1-a|STREAM|Q0 ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N1-a|STREAM|Q0 row=0 id=0 file_row=0 (by stream order, geometry not matched) | file row: pos0:id=0
+WV|N1-a|STREAM|Q0 row=1 id=1 file_row=1 (by stream order, geometry not matched) | file row: pos0:id=1
+WV|N1-a|STREAM|Q0 row=2 id=2 file_row=2 (by stream order, geometry not matched) | file row: pos0:id=2
+WV|N1-a|STREAM|Q0 row=3 id=3 file_row=3 (by stream order, geometry not matched) | file row: pos0:id=3
+WV|N1-a|STREAM|Q0 row=4 id=4 file_row=4 (by stream order, geometry not matched) | file row: pos0:id=4
+WV|N1-a|STREAM|Q0 row=5 id=5 file_row=5 (by stream order, geometry not matched) | file row: pos0:id=5
+WV|N1-a|STREAM|Q0 row=6 id=6 file_row=6 (by stream order, geometry not matched) | file row: pos0:id=6
+WV|N1-a|STREAM|Q0 row=7 id=7 file_row=7 (by stream order, geometry not matched) | file row: pos0:id=7
+WV|N1-a|STREAM|Q0 row=8 id=8 file_row=8 (by stream order, geometry not matched) | file row: pos0:id=8
+WV|N1-a|STREAM|Q0 row=9 id=9 file_row=9 (by stream order, geometry not matched) | file row: pos0:id=9
+WV|N1-a|STREAM|Q0 END clean
+WV|N1-a|QUERY|QN bbox=Some([2599999.0, 1199999.0, 2600011.0, 1200011.0]) bbox_crs="EPSG:2056" true ids by the written geometry of "geometry"=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N1-a|STREAM|QN batches=1 rows=10 batch_fields=["id", "geometry"] after_end_next_into_none=Some(true)
+WV|N1-a|STREAM|QN ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N1-a|STREAM|QN row=0 id=0 file_row=0 (by stream order, geometry not matched) | file row: pos0:id=0
+WV|N1-a|STREAM|QN row=1 id=1 file_row=1 (by stream order, geometry not matched) | file row: pos0:id=1
+WV|N1-a|STREAM|QN row=2 id=2 file_row=2 (by stream order, geometry not matched) | file row: pos0:id=2
+WV|N1-a|STREAM|QN row=3 id=3 file_row=3 (by stream order, geometry not matched) | file row: pos0:id=3
+WV|N1-a|STREAM|QN row=4 id=4 file_row=4 (by stream order, geometry not matched) | file row: pos0:id=4
+WV|N1-a|STREAM|QN row=5 id=5 file_row=5 (by stream order, geometry not matched) | file row: pos0:id=5
+WV|N1-a|STREAM|QN row=6 id=6 file_row=6 (by stream order, geometry not matched) | file row: pos0:id=6
+WV|N1-a|STREAM|QN row=7 id=7 file_row=7 (by stream order, geometry not matched) | file row: pos0:id=7
+WV|N1-a|STREAM|QN row=8 id=8 file_row=8 (by stream order, geometry not matched) | file row: pos0:id=8
+WV|N1-a|STREAM|QN row=9 id=9 file_row=9 (by stream order, geometry not matched) | file row: pos0:id=9
+WV|N1-a|STREAM|QN END clean
+WV|N1-a|QUERY|QF bbox=Some([2609999.0, 1199999.0, 2610011.0, 1200011.0]) bbox_crs="EPSG:2056" true ids by the written geometry of "geometry"=[]
+WV|N1-a|STREAM|QF batches=0 rows=0 batch_fields=[] after_end_next_into_none=Some(true)
+WV|N1-a|STREAM|QF ids_streamed=[]
+WV|N1-a|STREAM|QF END clean
+WV|N1-a|PROJECTED-Q0|empty projection Ok; rows=10 END clean
+WV|N1-a|PROJECTED-Q0|id=0 equals written geometry=true equals written geom_far=false
+WV|N1-a|PROJECTED-Q0|id=1 equals written geometry=true equals written geom_far=false
+WV|N1-a|PROJECTED-Q0|id=2 equals written geometry=true equals written geom_far=false
+WV|N1-a|PROJECTED-Q0|id=3 equals written geometry=true equals written geom_far=false
+WV|N1-a|PROJECTED-Q0|id=4 equals written geometry=true equals written geom_far=false
+WV|N1-a|PROJECTED-Q0|id=5 equals written geometry=true equals written geom_far=false
+WV|N1-a|PROJECTED-Q0|id=6 equals written geometry=true equals written geom_far=false
+WV|N1-a|PROJECTED-Q0|id=7 equals written geometry=true equals written geom_far=false
+WV|N1-a|PROJECTED-Q0|id=8 equals written geometry=true equals written geom_far=false
+WV|N1-a|PROJECTED-Q0|id=9 equals written geometry=true equals written geom_far=false
+WV|N1-a|END|
+WV|N1-b|BEGIN|
+WV|N1-b|FILE|D:/wt-data/wv-probe-1222/files/n1b-two-geo-keys-y-then-x.parquet bytes=12784 sha256=c08851197d97f99505fa17f11123c550ebe776fbb69b819c3f75259c3c911f7f
+WV|N1-b|WROTE|pos=0 name="id" type=UInt64 values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N1-b|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N1-b|WROTE|pos=2 name="geom_far" type=Binary values=[bin(len=77,sha256=ef4623135227ef5e), bin(len=77,sha256=3c63b0d66ed0e4c8), bin(len=77,sha256=f00ffa8205d3e8c3), bin(len=77,sha256=d46ea0dcb42b16f2), bin(len=77,sha256=c8851569b1c4de1f), bin(len=77,sha256=6ca2148cda06424e), bin(len=77,sha256=2ea900310357e4cd), bin(len=77,sha256=a741281f8e6d53b1), bin(len=77,sha256=7b618beb631b8850), bin(len=77,sha256=72edb568e21f41aa)]
+WV|N1-b|WROTE|pos=3 name="bbox" type=Struct([Field { name: "xmin", data_type: Float64 }, Field { name: "ymin", data_type: Float64 }, Field { name: "xmax", data_type: Float64 }, Field { name: "ymax", data_type: Float64 }]) values=[{xmin=2600000.0,ymin=1200000.0,xmax=2600001.0,ymax=1200001.0}, {xmin=2600001.0,ymin=1200001.0,xmax=2600002.0,ymax=1200002.0}, {xmin=2600002.0,ymin=1200002.0,xmax=2600003.0,ymax=1200003.0}, {xmin=2600003.0,ymin=1200003.0,xmax=2600004.0,ymax=1200004.0}, {xmin=2600004.0,ymin=1200004.0,xmax=2600005.0,ymax=1200005.0}, {xmin=2600005.0,ymin=1200005.0,xmax=2600006.0,ymax=1200006.0}, {xmin=2600006.0,ymin=1200006.0,xmax=2600007.0,ymax=1200007.0}, {xmin=2600007.0,ymin=1200007.0,xmax=2600008.0,ymax=1200008.0}, {xmin=2600008.0,ymin=1200008.0,xmax=2600009.0,ymax=1200009.0}, {xmin=2600009.0,ymin=1200009.0,xmax=2600010.0,ymax=1200010.0}]
+WV|N1-b|WROTE|pos=4 name="bbox_far" type=Struct([Field { name: "xmin", data_type: Float64 }, Field { name: "ymin", data_type: Float64 }, Field { name: "xmax", data_type: Float64 }, Field { name: "ymax", data_type: Float64 }]) values=[{xmin=3600000.0,ymin=1200000.0,xmax=3600001.0,ymax=1200001.0}, {xmin=3600001.0,ymin=1200001.0,xmax=3600002.0,ymax=1200002.0}, {xmin=3600002.0,ymin=1200002.0,xmax=3600003.0,ymax=1200003.0}, {xmin=3600003.0,ymin=1200003.0,xmax=3600004.0,ymax=1200004.0}, {xmin=3600004.0,ymin=1200004.0,xmax=3600005.0,ymax=1200005.0}, {xmin=3600005.0,ymin=1200005.0,xmax=3600006.0,ymax=1200006.0}, {xmin=3600006.0,ymin=1200006.0,xmax=3600007.0,ymax=1200007.0}, {xmin=3600007.0,ymin=1200007.0,xmax=3600008.0,ymax=1200008.0}, {xmin=3600008.0,ymin=1200008.0,xmax=3600009.0,ymax=1200009.0}, {xmin=3600009.0,ymin=1200009.0,xmax=3600010.0,ymax=1200010.0}]
+WV|N1-b|KV|entry=0 key="geo" value_len=4176 value_sha256=a25a8fb91dc8f094005307009694e6ceceb4d1587e284bfbdb55be31b3c50204 template=Y
+WV|N1-b|KV|entry=1 key="geo" value_len=2404 value_sha256=0e7d5293e0631aa2e6634f522081376e4917ffaa947228e4a622c6ec4fa8a22c template=X
+WV|N1-b|KV|entry=2 key="ARROW:schema" value_len=968 value_sha256=eb500d6c533cf327d820cfab07d302103979363363f016fa51990278ed5cfbfb template=-
+WV|N1-b|OPEN|Ok
+WV|N1-b|FACT|geometry_column="geom_far" geometry_encoding=Polygon crs.identifier="EPSG:3857" crs.source=File
+WV|N1-b|FACT|covering=Some(CoveringBbox { xmin: FieldPath(["bbox_far", "xmin"]), ymin: FieldPath(["bbox_far", "ymin"]), xmax: FieldPath(["bbox_far", "xmax"]), ymax: FieldPath(["bbox_far", "ymax"]) })
+WV|N1-b|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N1-b|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N1-b|FACT|file_schema pos=0 name="id" type=UInt64 metadata={}
+WV|N1-b|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N1-b|FACT|file_schema pos=2 name="geom_far" type=Binary metadata={}
+WV|N1-b|FACT|file_schema pos=3 name="bbox" type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+WV|N1-b|FACT|file_schema pos=4 name="bbox_far" type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+WV|N1-b|QUERY|Q0 bbox=None bbox_crs="EPSG:3857" true ids by the written geometry of "geom_far"=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N1-b|STREAM|Q0 batches=1 rows=10 batch_fields=["id", "geom_far"] after_end_next_into_none=Some(true)
+WV|N1-b|STREAM|Q0 ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N1-b|STREAM|Q0 row=0 id=0 file_row=0 (by stream order, geometry not matched) | file row: pos0:id=0
+WV|N1-b|STREAM|Q0 row=1 id=1 file_row=1 (by stream order, geometry not matched) | file row: pos0:id=1
+WV|N1-b|STREAM|Q0 row=2 id=2 file_row=2 (by stream order, geometry not matched) | file row: pos0:id=2
+WV|N1-b|STREAM|Q0 row=3 id=3 file_row=3 (by stream order, geometry not matched) | file row: pos0:id=3
+WV|N1-b|STREAM|Q0 row=4 id=4 file_row=4 (by stream order, geometry not matched) | file row: pos0:id=4
+WV|N1-b|STREAM|Q0 row=5 id=5 file_row=5 (by stream order, geometry not matched) | file row: pos0:id=5
+WV|N1-b|STREAM|Q0 row=6 id=6 file_row=6 (by stream order, geometry not matched) | file row: pos0:id=6
+WV|N1-b|STREAM|Q0 row=7 id=7 file_row=7 (by stream order, geometry not matched) | file row: pos0:id=7
+WV|N1-b|STREAM|Q0 row=8 id=8 file_row=8 (by stream order, geometry not matched) | file row: pos0:id=8
+WV|N1-b|STREAM|Q0 row=9 id=9 file_row=9 (by stream order, geometry not matched) | file row: pos0:id=9
+WV|N1-b|STREAM|Q0 END clean
+WV|N1-b|QUERY|QN bbox=Some([2599999.0, 1199999.0, 2600011.0, 1200011.0]) bbox_crs="EPSG:3857" true ids by the written geometry of "geom_far"=[]
+WV|N1-b|STREAM|QN batches=0 rows=0 batch_fields=[] after_end_next_into_none=Some(true)
+WV|N1-b|STREAM|QN ids_streamed=[]
+WV|N1-b|STREAM|QN END clean
+WV|N1-b|QUERY|QF bbox=Some([2609999.0, 1199999.0, 2610011.0, 1200011.0]) bbox_crs="EPSG:3857" true ids by the written geometry of "geom_far"=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N1-b|STREAM|QF batches=0 rows=0 batch_fields=[] after_end_next_into_none=Some(true)
+WV|N1-b|STREAM|QF ids_streamed=[]
+WV|N1-b|STREAM|QF END clean
+WV|N1-b|PROJECTED-Q0|empty projection Ok; rows=10 END clean
+WV|N1-b|PROJECTED-Q0|id=0 equals written geometry=false equals written geom_far=true
+WV|N1-b|PROJECTED-Q0|id=1 equals written geometry=false equals written geom_far=true
+WV|N1-b|PROJECTED-Q0|id=2 equals written geometry=false equals written geom_far=true
+WV|N1-b|PROJECTED-Q0|id=3 equals written geometry=false equals written geom_far=true
+WV|N1-b|PROJECTED-Q0|id=4 equals written geometry=false equals written geom_far=true
+WV|N1-b|PROJECTED-Q0|id=5 equals written geometry=false equals written geom_far=true
+WV|N1-b|PROJECTED-Q0|id=6 equals written geometry=false equals written geom_far=true
+WV|N1-b|PROJECTED-Q0|id=7 equals written geometry=false equals written geom_far=true
+WV|N1-b|PROJECTED-Q0|id=8 equals written geometry=false equals written geom_far=true
+WV|N1-b|PROJECTED-Q0|id=9 equals written geometry=false equals written geom_far=true
+WV|N1-b|END|
+WV|N2-a|BEGIN|
+WV|N2-a|FILE|D:/wt-data/wv-probe-1222/files/n2a-duplicate-members-in-geo.parquet bytes=12657 sha256=97d0037c2c3348e61fd1e10f4db6a7cfe0a1a56b2021eb266821342bff98596f
+WV|N2-a|WROTE|pos=0 name="id" type=UInt64 values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N2-a|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N2-a|WROTE|pos=2 name="geom_far" type=Binary values=[bin(len=77,sha256=ef4623135227ef5e), bin(len=77,sha256=3c63b0d66ed0e4c8), bin(len=77,sha256=f00ffa8205d3e8c3), bin(len=77,sha256=d46ea0dcb42b16f2), bin(len=77,sha256=c8851569b1c4de1f), bin(len=77,sha256=6ca2148cda06424e), bin(len=77,sha256=2ea900310357e4cd), bin(len=77,sha256=a741281f8e6d53b1), bin(len=77,sha256=7b618beb631b8850), bin(len=77,sha256=72edb568e21f41aa)]
+WV|N2-a|WROTE|pos=3 name="bbox" type=Struct([Field { name: "xmin", data_type: Float64 }, Field { name: "ymin", data_type: Float64 }, Field { name: "xmax", data_type: Float64 }, Field { name: "ymax", data_type: Float64 }]) values=[{xmin=2600000.0,ymin=1200000.0,xmax=2600001.0,ymax=1200001.0}, {xmin=2600001.0,ymin=1200001.0,xmax=2600002.0,ymax=1200002.0}, {xmin=2600002.0,ymin=1200002.0,xmax=2600003.0,ymax=1200003.0}, {xmin=2600003.0,ymin=1200003.0,xmax=2600004.0,ymax=1200004.0}, {xmin=2600004.0,ymin=1200004.0,xmax=2600005.0,ymax=1200005.0}, {xmin=2600005.0,ymin=1200005.0,xmax=2600006.0,ymax=1200006.0}, {xmin=2600006.0,ymin=1200006.0,xmax=2600007.0,ymax=1200007.0}, {xmin=2600007.0,ymin=1200007.0,xmax=2600008.0,ymax=1200008.0}, {xmin=2600008.0,ymin=1200008.0,xmax=2600009.0,ymax=1200009.0}, {xmin=2600009.0,ymin=1200009.0,xmax=2600010.0,ymax=1200010.0}]
+WV|N2-a|WROTE|pos=4 name="bbox_far" type=Struct([Field { name: "xmin", data_type: Float64 }, Field { name: "ymin", data_type: Float64 }, Field { name: "xmax", data_type: Float64 }, Field { name: "ymax", data_type: Float64 }]) values=[{xmin=3600000.0,ymin=1200000.0,xmax=3600001.0,ymax=1200001.0}, {xmin=3600001.0,ymin=1200001.0,xmax=3600002.0,ymax=1200002.0}, {xmin=3600002.0,ymin=1200002.0,xmax=3600003.0,ymax=1200003.0}, {xmin=3600003.0,ymin=1200003.0,xmax=3600004.0,ymax=1200004.0}, {xmin=3600004.0,ymin=1200004.0,xmax=3600005.0,ymax=1200005.0}, {xmin=3600005.0,ymin=1200005.0,xmax=3600006.0,ymax=1200006.0}, {xmin=3600006.0,ymin=1200006.0,xmax=3600007.0,ymax=1200007.0}, {xmin=3600007.0,ymin=1200007.0,xmax=3600008.0,ymax=1200008.0}, {xmin=3600008.0,ymin=1200008.0,xmax=3600009.0,ymax=1200009.0}, {xmin=3600009.0,ymin=1200009.0,xmax=3600010.0,ymax=1200010.0}]
+WV|N2-a|KV|entry=0 key="geo" value_len=6462 value_sha256=7594f328a28fdd56be7981d4e5fdfe6778c396dfa2e7ea5c9ce04f23a68c3e42 template=duplicate-members
+WV|N2-a|KV|entry=1 key="ARROW:schema" value_len=968 value_sha256=eb500d6c533cf327d820cfab07d302103979363363f016fa51990278ed5cfbfb template=-
+WV|N2-a|OPEN|Ok
+WV|N2-a|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:3857" crs.source=File
+WV|N2-a|FACT|covering=Some(CoveringBbox { xmin: FieldPath(["bbox_far", "xmin"]), ymin: FieldPath(["bbox_far", "ymin"]), xmax: FieldPath(["bbox_far", "xmax"]), ymax: FieldPath(["bbox_far", "ymax"]) })
+WV|N2-a|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N2-a|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N2-a|FACT|file_schema pos=0 name="id" type=UInt64 metadata={}
+WV|N2-a|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N2-a|FACT|file_schema pos=2 name="geom_far" type=Binary metadata={}
+WV|N2-a|FACT|file_schema pos=3 name="bbox" type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+WV|N2-a|FACT|file_schema pos=4 name="bbox_far" type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+WV|N2-a|QUERY|Q0 bbox=None bbox_crs="EPSG:3857" true ids by the written geometry of "geometry"=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N2-a|STREAM|Q0 batches=1 rows=10 batch_fields=["id", "geometry"] after_end_next_into_none=Some(true)
+WV|N2-a|STREAM|Q0 ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N2-a|STREAM|Q0 row=0 id=0 file_row=0 (by stream order, geometry not matched) | file row: pos0:id=0
+WV|N2-a|STREAM|Q0 row=1 id=1 file_row=1 (by stream order, geometry not matched) | file row: pos0:id=1
+WV|N2-a|STREAM|Q0 row=2 id=2 file_row=2 (by stream order, geometry not matched) | file row: pos0:id=2
+WV|N2-a|STREAM|Q0 row=3 id=3 file_row=3 (by stream order, geometry not matched) | file row: pos0:id=3
+WV|N2-a|STREAM|Q0 row=4 id=4 file_row=4 (by stream order, geometry not matched) | file row: pos0:id=4
+WV|N2-a|STREAM|Q0 row=5 id=5 file_row=5 (by stream order, geometry not matched) | file row: pos0:id=5
+WV|N2-a|STREAM|Q0 row=6 id=6 file_row=6 (by stream order, geometry not matched) | file row: pos0:id=6
+WV|N2-a|STREAM|Q0 row=7 id=7 file_row=7 (by stream order, geometry not matched) | file row: pos0:id=7
+WV|N2-a|STREAM|Q0 row=8 id=8 file_row=8 (by stream order, geometry not matched) | file row: pos0:id=8
+WV|N2-a|STREAM|Q0 row=9 id=9 file_row=9 (by stream order, geometry not matched) | file row: pos0:id=9
+WV|N2-a|STREAM|Q0 END clean
+WV|N2-a|QUERY|QN bbox=Some([2599999.0, 1199999.0, 2600011.0, 1200011.0]) bbox_crs="EPSG:3857" true ids by the written geometry of "geometry"=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N2-a|STREAM|QN batches=0 rows=0 batch_fields=[] after_end_next_into_none=Some(true)
+WV|N2-a|STREAM|QN ids_streamed=[]
+WV|N2-a|STREAM|QN END clean
+WV|N2-a|QUERY|QF bbox=Some([2609999.0, 1199999.0, 2610011.0, 1200011.0]) bbox_crs="EPSG:3857" true ids by the written geometry of "geometry"=[]
+WV|N2-a|STREAM|QF batches=0 rows=0 batch_fields=[] after_end_next_into_none=Some(true)
+WV|N2-a|STREAM|QF ids_streamed=[]
+WV|N2-a|STREAM|QF END clean
+WV|N2-a|PROJECTED-Q0|empty projection Ok; rows=10 END clean
+WV|N2-a|PROJECTED-Q0|id=0 equals written geometry=true equals written geom_far=false
+WV|N2-a|PROJECTED-Q0|id=1 equals written geometry=true equals written geom_far=false
+WV|N2-a|PROJECTED-Q0|id=2 equals written geometry=true equals written geom_far=false
+WV|N2-a|PROJECTED-Q0|id=3 equals written geometry=true equals written geom_far=false
+WV|N2-a|PROJECTED-Q0|id=4 equals written geometry=true equals written geom_far=false
+WV|N2-a|PROJECTED-Q0|id=5 equals written geometry=true equals written geom_far=false
+WV|N2-a|PROJECTED-Q0|id=6 equals written geometry=true equals written geom_far=false
+WV|N2-a|PROJECTED-Q0|id=7 equals written geometry=true equals written geom_far=false
+WV|N2-a|PROJECTED-Q0|id=8 equals written geometry=true equals written geom_far=false
+WV|N2-a|PROJECTED-Q0|id=9 equals written geometry=true equals written geom_far=false
+WV|N2-a|END|
+WV|N2-b|BEGIN|
+WV|N2-b|FILE|D:/wt-data/wv-probe-1222/files/n2b-duplicate-primary-column.parquet bytes=10858 sha256=525d0e080187e9da63ba6a91ed924f88def1528c6278c1f1a72b17f68b1fe3e4
+WV|N2-b|WROTE|pos=0 name="id" type=UInt64 values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N2-b|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N2-b|WROTE|pos=2 name="geom_far" type=Binary values=[bin(len=77,sha256=ef4623135227ef5e), bin(len=77,sha256=3c63b0d66ed0e4c8), bin(len=77,sha256=f00ffa8205d3e8c3), bin(len=77,sha256=d46ea0dcb42b16f2), bin(len=77,sha256=c8851569b1c4de1f), bin(len=77,sha256=6ca2148cda06424e), bin(len=77,sha256=2ea900310357e4cd), bin(len=77,sha256=a741281f8e6d53b1), bin(len=77,sha256=7b618beb631b8850), bin(len=77,sha256=72edb568e21f41aa)]
+WV|N2-b|WROTE|pos=3 name="bbox" type=Struct([Field { name: "xmin", data_type: Float64 }, Field { name: "ymin", data_type: Float64 }, Field { name: "xmax", data_type: Float64 }, Field { name: "ymax", data_type: Float64 }]) values=[{xmin=2600000.0,ymin=1200000.0,xmax=2600001.0,ymax=1200001.0}, {xmin=2600001.0,ymin=1200001.0,xmax=2600002.0,ymax=1200002.0}, {xmin=2600002.0,ymin=1200002.0,xmax=2600003.0,ymax=1200003.0}, {xmin=2600003.0,ymin=1200003.0,xmax=2600004.0,ymax=1200004.0}, {xmin=2600004.0,ymin=1200004.0,xmax=2600005.0,ymax=1200005.0}, {xmin=2600005.0,ymin=1200005.0,xmax=2600006.0,ymax=1200006.0}, {xmin=2600006.0,ymin=1200006.0,xmax=2600007.0,ymax=1200007.0}, {xmin=2600007.0,ymin=1200007.0,xmax=2600008.0,ymax=1200008.0}, {xmin=2600008.0,ymin=1200008.0,xmax=2600009.0,ymax=1200009.0}, {xmin=2600009.0,ymin=1200009.0,xmax=2600010.0,ymax=1200010.0}]
+WV|N2-b|WROTE|pos=4 name="bbox_far" type=Struct([Field { name: "xmin", data_type: Float64 }, Field { name: "ymin", data_type: Float64 }, Field { name: "xmax", data_type: Float64 }, Field { name: "ymax", data_type: Float64 }]) values=[{xmin=3600000.0,ymin=1200000.0,xmax=3600001.0,ymax=1200001.0}, {xmin=3600001.0,ymin=1200001.0,xmax=3600002.0,ymax=1200002.0}, {xmin=3600002.0,ymin=1200002.0,xmax=3600003.0,ymax=1200003.0}, {xmin=3600003.0,ymin=1200003.0,xmax=3600004.0,ymax=1200004.0}, {xmin=3600004.0,ymin=1200004.0,xmax=3600005.0,ymax=1200005.0}, {xmin=3600005.0,ymin=1200005.0,xmax=3600006.0,ymax=1200006.0}, {xmin=3600006.0,ymin=1200006.0,xmax=3600007.0,ymax=1200007.0}, {xmin=3600007.0,ymin=1200007.0,xmax=3600008.0,ymax=1200008.0}, {xmin=3600008.0,ymin=1200008.0,xmax=3600009.0,ymax=1200009.0}, {xmin=3600009.0,ymin=1200009.0,xmax=3600010.0,ymax=1200010.0}]
+WV|N2-b|KV|entry=0 key="geo" value_len=4663 value_sha256=039620ad5c952da399e30180b3c77eeda84bd33c47d773f0ea527a21a5f1f992 template=duplicate-primary
+WV|N2-b|KV|entry=1 key="ARROW:schema" value_len=968 value_sha256=eb500d6c533cf327d820cfab07d302103979363363f016fa51990278ed5cfbfb template=-
+WV|N2-b|OPEN|Ok
+WV|N2-b|FACT|geometry_column="geom_far" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N2-b|FACT|covering=None
+WV|N2-b|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N2-b|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N2-b|FACT|file_schema pos=0 name="id" type=UInt64 metadata={}
+WV|N2-b|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N2-b|FACT|file_schema pos=2 name="geom_far" type=Binary metadata={}
+WV|N2-b|FACT|file_schema pos=3 name="bbox" type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+WV|N2-b|FACT|file_schema pos=4 name="bbox_far" type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+WV|N2-b|QUERY|Q0 bbox=None bbox_crs="EPSG:2056" true ids by the written geometry of "geom_far"=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N2-b|STREAM|Q0 batches=1 rows=10 batch_fields=["id", "geom_far"] after_end_next_into_none=Some(true)
+WV|N2-b|STREAM|Q0 ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N2-b|STREAM|Q0 row=0 id=0 file_row=0 (by stream order, geometry not matched) | file row: pos0:id=0
+WV|N2-b|STREAM|Q0 row=1 id=1 file_row=1 (by stream order, geometry not matched) | file row: pos0:id=1
+WV|N2-b|STREAM|Q0 row=2 id=2 file_row=2 (by stream order, geometry not matched) | file row: pos0:id=2
+WV|N2-b|STREAM|Q0 row=3 id=3 file_row=3 (by stream order, geometry not matched) | file row: pos0:id=3
+WV|N2-b|STREAM|Q0 row=4 id=4 file_row=4 (by stream order, geometry not matched) | file row: pos0:id=4
+WV|N2-b|STREAM|Q0 row=5 id=5 file_row=5 (by stream order, geometry not matched) | file row: pos0:id=5
+WV|N2-b|STREAM|Q0 row=6 id=6 file_row=6 (by stream order, geometry not matched) | file row: pos0:id=6
+WV|N2-b|STREAM|Q0 row=7 id=7 file_row=7 (by stream order, geometry not matched) | file row: pos0:id=7
+WV|N2-b|STREAM|Q0 row=8 id=8 file_row=8 (by stream order, geometry not matched) | file row: pos0:id=8
+WV|N2-b|STREAM|Q0 row=9 id=9 file_row=9 (by stream order, geometry not matched) | file row: pos0:id=9
+WV|N2-b|STREAM|Q0 END clean
+WV|N2-b|QUERY|QN bbox=Some([2599999.0, 1199999.0, 2600011.0, 1200011.0]) bbox_crs="EPSG:2056" true ids by the written geometry of "geom_far"=[]
+WV|N2-b|STREAM|QN batches=0 rows=0 batch_fields=[] after_end_next_into_none=None
+WV|N2-b|STREAM|QN ids_streamed=[]
+WV|N2-b|STREAM|QN REFUSED Display=refused: viewport filter needs a covering bbox column (the file's `geo` metadata declares no covering.bbox); this slice has no spatial index (docs/07 open gate)
+WV|N2-b|STREAM|Debug=NoCoveringBbox { detail: "the file's `geo` metadata declares no covering.bbox" }
+WV|N2-b|QUERY|QF bbox=Some([2609999.0, 1199999.0, 2610011.0, 1200011.0]) bbox_crs="EPSG:2056" true ids by the written geometry of "geom_far"=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N2-b|STREAM|QF batches=0 rows=0 batch_fields=[] after_end_next_into_none=None
+WV|N2-b|STREAM|QF ids_streamed=[]
+WV|N2-b|STREAM|QF REFUSED Display=refused: viewport filter needs a covering bbox column (the file's `geo` metadata declares no covering.bbox); this slice has no spatial index (docs/07 open gate)
+WV|N2-b|STREAM|Debug=NoCoveringBbox { detail: "the file's `geo` metadata declares no covering.bbox" }
+WV|N2-b|PROJECTED-Q0|empty projection Ok; rows=10 END clean
+WV|N2-b|PROJECTED-Q0|id=0 equals written geometry=false equals written geom_far=true
+WV|N2-b|PROJECTED-Q0|id=1 equals written geometry=false equals written geom_far=true
+WV|N2-b|PROJECTED-Q0|id=2 equals written geometry=false equals written geom_far=true
+WV|N2-b|PROJECTED-Q0|id=3 equals written geometry=false equals written geom_far=true
+WV|N2-b|PROJECTED-Q0|id=4 equals written geometry=false equals written geom_far=true
+WV|N2-b|PROJECTED-Q0|id=5 equals written geometry=false equals written geom_far=true
+WV|N2-b|PROJECTED-Q0|id=6 equals written geometry=false equals written geom_far=true
+WV|N2-b|PROJECTED-Q0|id=7 equals written geometry=false equals written geom_far=true
+WV|N2-b|PROJECTED-Q0|id=8 equals written geometry=false equals written geom_far=true
+WV|N2-b|PROJECTED-Q0|id=9 equals written geometry=false equals written geom_far=true
+WV|N2-b|END|
+WV|N3-a|BEGIN|
+WV|N3-a|FILE|D:/wt-data/wv-probe-1222/files/n3a-two-columns-named-name.parquet bytes=4751 sha256=f881e036b5b788ff1ae616c33351c53b67fb5af1ebab8c0c43bb0db02cf18e02
+WV|N3-a|WROTE|pos=0 name="id" type=UInt64 values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N3-a|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N3-a|WROTE|pos=2 name="name" type=Utf8 values=[a0, a1, a2, a3, a4, a5, a6, a7, a8, a9]
+WV|N3-a|WROTE|pos=3 name="name" type=Utf8 values=[b0, b1, b2, b3, b4, b5, b6, b7, b8, b9]
+WV|N3-a|KV|entry=0 key="geo" value_len=2290 value_sha256=c95df4be3c29f9255eeeaa665910b81e7d8c65f6bb3ef7bbd39a89cc613f38dc template=standard
+WV|N3-a|KV|entry=1 key="ARROW:schema" value_len=376 value_sha256=5a759ea01fc52ec3011f13b7d10377b718bf736f575cfb74057fa52275847d8c template=-
+WV|N3-a|OPEN|Ok
+WV|N3-a|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N3-a|FACT|covering=None
+WV|N3-a|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N3-a|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N3-a|FACT|file_schema pos=0 name="id" type=UInt64 metadata={}
+WV|N3-a|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N3-a|FACT|file_schema pos=2 name="name" type=Utf8 metadata={}
+WV|N3-a|FACT|file_schema pos=3 name="name_1" type=Utf8 metadata={}
+WV|N3-a|PROJECT|Q0 resident attributes projected=["name", "name_1"] left out=["id", "geometry"]
+WV|N3-a|PROJECT|Q0 joint projection Ok names=["name", "name_1"]
+WV|N3-a|STREAM|Q0 joint batches=1 rows=10 batch_fields=["id", "geometry", "name", "name_1"] after_end_next_into_none=Some(true)
+WV|N3-a|STREAM|Q0 joint ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N3-a|STREAM|Q0 joint row=0 id=0 file_row=0 (by geometry) | name: streamed=a0 file=[pos2=a0 ; pos3=b0] | name_1: streamed=b0 file=[the file holds no column named name_1] | file row: pos0:id=0 pos2:name=a0 pos3:name=b0
+WV|N3-a|STREAM|Q0 joint row=1 id=1 file_row=1 (by geometry) | name: streamed=a1 file=[pos2=a1 ; pos3=b1] | name_1: streamed=b1 file=[the file holds no column named name_1] | file row: pos0:id=1 pos2:name=a1 pos3:name=b1
+WV|N3-a|STREAM|Q0 joint row=2 id=2 file_row=2 (by geometry) | name: streamed=a2 file=[pos2=a2 ; pos3=b2] | name_1: streamed=b2 file=[the file holds no column named name_1] | file row: pos0:id=2 pos2:name=a2 pos3:name=b2
+WV|N3-a|STREAM|Q0 joint row=3 id=3 file_row=3 (by geometry) | name: streamed=a3 file=[pos2=a3 ; pos3=b3] | name_1: streamed=b3 file=[the file holds no column named name_1] | file row: pos0:id=3 pos2:name=a3 pos3:name=b3
+WV|N3-a|STREAM|Q0 joint row=4 id=4 file_row=4 (by geometry) | name: streamed=a4 file=[pos2=a4 ; pos3=b4] | name_1: streamed=b4 file=[the file holds no column named name_1] | file row: pos0:id=4 pos2:name=a4 pos3:name=b4
+WV|N3-a|STREAM|Q0 joint row=5 id=5 file_row=5 (by geometry) | name: streamed=a5 file=[pos2=a5 ; pos3=b5] | name_1: streamed=b5 file=[the file holds no column named name_1] | file row: pos0:id=5 pos2:name=a5 pos3:name=b5
+WV|N3-a|STREAM|Q0 joint row=6 id=6 file_row=6 (by geometry) | name: streamed=a6 file=[pos2=a6 ; pos3=b6] | name_1: streamed=b6 file=[the file holds no column named name_1] | file row: pos0:id=6 pos2:name=a6 pos3:name=b6
+WV|N3-a|STREAM|Q0 joint row=7 id=7 file_row=7 (by geometry) | name: streamed=a7 file=[pos2=a7 ; pos3=b7] | name_1: streamed=b7 file=[the file holds no column named name_1] | file row: pos0:id=7 pos2:name=a7 pos3:name=b7
+WV|N3-a|STREAM|Q0 joint row=8 id=8 file_row=8 (by geometry) | name: streamed=a8 file=[pos2=a8 ; pos3=b8] | name_1: streamed=b8 file=[the file holds no column named name_1] | file row: pos0:id=8 pos2:name=a8 pos3:name=b8
+WV|N3-a|STREAM|Q0 joint row=9 id=9 file_row=9 (by geometry) | name: streamed=a9 file=[pos2=a9 ; pos3=b9] | name_1: streamed=b9 file=[the file holds no column named name_1] | file row: pos0:id=9 pos2:name=a9 pos3:name=b9
+WV|N3-a|STREAM|Q0 joint END clean
+WV|N3-a|END|
+WV|N3-b|BEGIN|
+WV|N3-b|FILE|D:/wt-data/wv-probe-1222/files/n3b-two-name-and-a-name-1.parquet bytes=5044 sha256=9d879667975c0f15b8c733981c6b9b5935041bf586bcdec9061b9e328aa7e5fe
+WV|N3-b|WROTE|pos=0 name="id" type=UInt64 values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N3-b|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N3-b|WROTE|pos=2 name="name" type=Utf8 values=[a0, a1, a2, a3, a4, a5, a6, a7, a8, a9]
+WV|N3-b|WROTE|pos=3 name="name" type=Utf8 values=[b0, b1, b2, b3, b4, b5, b6, b7, b8, b9]
+WV|N3-b|WROTE|pos=4 name="name_1" type=Utf8 values=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+WV|N3-b|KV|entry=0 key="geo" value_len=2290 value_sha256=c95df4be3c29f9255eeeaa665910b81e7d8c65f6bb3ef7bbd39a89cc613f38dc template=standard
+WV|N3-b|KV|entry=1 key="ARROW:schema" value_len=432 value_sha256=0e2b5def0970d133b730600fa68558dd6a16da9ca8723d3313bbb51017630de8 template=-
+WV|N3-b|OPEN|Ok
+WV|N3-b|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N3-b|FACT|covering=None
+WV|N3-b|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N3-b|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N3-b|FACT|file_schema pos=0 name="id" type=UInt64 metadata={}
+WV|N3-b|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N3-b|FACT|file_schema pos=2 name="name" type=Utf8 metadata={}
+WV|N3-b|FACT|file_schema pos=3 name="name_1" type=Utf8 metadata={}
+WV|N3-b|FACT|file_schema pos=4 name="name_1_1" type=Utf8 metadata={}
+WV|N3-b|PROJECT|Q0 resident attributes projected=["name", "name_1", "name_1_1"] left out=["id", "geometry"]
+WV|N3-b|PROJECT|Q0 joint projection Ok names=["name", "name_1", "name_1_1"]
+WV|N3-b|STREAM|Q0 joint batches=1 rows=10 batch_fields=["id", "geometry", "name", "name_1", "name_1_1"] after_end_next_into_none=Some(true)
+WV|N3-b|STREAM|Q0 joint ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N3-b|STREAM|Q0 joint row=0 id=0 file_row=0 (by geometry) | name: streamed=a0 file=[pos2=a0 ; pos3=b0] | name_1: streamed=b0 file=[pos4=c0] | name_1_1: streamed=c0 file=[the file holds no column named name_1_1] | file row: pos0:id=0 pos2:name=a0 pos3:name=b0 pos4:name_1=c0
+WV|N3-b|STREAM|Q0 joint row=1 id=1 file_row=1 (by geometry) | name: streamed=a1 file=[pos2=a1 ; pos3=b1] | name_1: streamed=b1 file=[pos4=c1] | name_1_1: streamed=c1 file=[the file holds no column named name_1_1] | file row: pos0:id=1 pos2:name=a1 pos3:name=b1 pos4:name_1=c1
+WV|N3-b|STREAM|Q0 joint row=2 id=2 file_row=2 (by geometry) | name: streamed=a2 file=[pos2=a2 ; pos3=b2] | name_1: streamed=b2 file=[pos4=c2] | name_1_1: streamed=c2 file=[the file holds no column named name_1_1] | file row: pos0:id=2 pos2:name=a2 pos3:name=b2 pos4:name_1=c2
+WV|N3-b|STREAM|Q0 joint row=3 id=3 file_row=3 (by geometry) | name: streamed=a3 file=[pos2=a3 ; pos3=b3] | name_1: streamed=b3 file=[pos4=c3] | name_1_1: streamed=c3 file=[the file holds no column named name_1_1] | file row: pos0:id=3 pos2:name=a3 pos3:name=b3 pos4:name_1=c3
+WV|N3-b|STREAM|Q0 joint row=4 id=4 file_row=4 (by geometry) | name: streamed=a4 file=[pos2=a4 ; pos3=b4] | name_1: streamed=b4 file=[pos4=c4] | name_1_1: streamed=c4 file=[the file holds no column named name_1_1] | file row: pos0:id=4 pos2:name=a4 pos3:name=b4 pos4:name_1=c4
+WV|N3-b|STREAM|Q0 joint row=5 id=5 file_row=5 (by geometry) | name: streamed=a5 file=[pos2=a5 ; pos3=b5] | name_1: streamed=b5 file=[pos4=c5] | name_1_1: streamed=c5 file=[the file holds no column named name_1_1] | file row: pos0:id=5 pos2:name=a5 pos3:name=b5 pos4:name_1=c5
+WV|N3-b|STREAM|Q0 joint row=6 id=6 file_row=6 (by geometry) | name: streamed=a6 file=[pos2=a6 ; pos3=b6] | name_1: streamed=b6 file=[pos4=c6] | name_1_1: streamed=c6 file=[the file holds no column named name_1_1] | file row: pos0:id=6 pos2:name=a6 pos3:name=b6 pos4:name_1=c6
+WV|N3-b|STREAM|Q0 joint row=7 id=7 file_row=7 (by geometry) | name: streamed=a7 file=[pos2=a7 ; pos3=b7] | name_1: streamed=b7 file=[pos4=c7] | name_1_1: streamed=c7 file=[the file holds no column named name_1_1] | file row: pos0:id=7 pos2:name=a7 pos3:name=b7 pos4:name_1=c7
+WV|N3-b|STREAM|Q0 joint row=8 id=8 file_row=8 (by geometry) | name: streamed=a8 file=[pos2=a8 ; pos3=b8] | name_1: streamed=b8 file=[pos4=c8] | name_1_1: streamed=c8 file=[the file holds no column named name_1_1] | file row: pos0:id=8 pos2:name=a8 pos3:name=b8 pos4:name_1=c8
+WV|N3-b|STREAM|Q0 joint row=9 id=9 file_row=9 (by geometry) | name: streamed=a9 file=[pos2=a9 ; pos3=b9] | name_1: streamed=b9 file=[pos4=c9] | name_1_1: streamed=c9 file=[the file holds no column named name_1_1] | file row: pos0:id=9 pos2:name=a9 pos3:name=b9 pos4:name_1=c9
+WV|N3-b|STREAM|Q0 joint END clean
+WV|N3-b|END|
+WV|N4|BEGIN|
+WV|N4|SOURCE|D:/wt-data/wv-probe-1222/files/n4-source.parquet bytes=4557 sha256=290e82770af100a259020870bd42a013c03a81918b95aebe1693d02ab26fbbd1
+WV|N4|N4-LAYOUT|v chunk byte_range=(944,105) compression=UNCOMPRESSED encodings=[PLAIN] dictionary_page_offset=None data_page_offset=944
+WV|N4|N4-LAYOUT|offsets of row 5's 8 value bytes in C0: [1009]
+WV|N4|N4-PAGE|page at 944: header_len=19 type=0 uncompressed=86 compressed=86 crc_present=false crc_value=None first32=150015ac0115ac012c151415001506150600000200000014015a5a5a5a5a5a5a
+WV|N4|N4-PAGE|the page holding row 5's bytes starts at 944; crc found=false
+WV|N4|NOT WRITTEN|no crc in the page header; first 32 bytes = 150015ac0115ac012c151415001506150600000200000014015a5a5a5a5a5a5a
+WV|N4|FILE-NOTE|C0: WROTE lines below show the formula values the unpatched copy holds
+WV|N4|FILE|D:/wt-data/wv-probe-1222/files/n4-c0.parquet bytes=3971 sha256=5998462f0557b45c0eb7a7fcb59bee182c32406369e52d55524f8d5d4b6383e0
+WV|N4|WROTE|pos=0 name="id" type=UInt64 values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N4|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N4|WROTE|pos=2 name="v" type=Int64 values=[6510615555426900570, 6510615555427900573, 6510615555428900576, 6510615555429900579, 6510615555430900582, 6510615555431900585, 6510615555432900588, 6510615555433900591, 6510615555434900594, 6510615555435900597]
+WV|N4|KV|entry=0 key="geo" value_len=2290 value_sha256=c95df4be3c29f9255eeeaa665910b81e7d8c65f6bb3ef7bbd39a89cc613f38dc template=no template matches
+WV|N4|ARROW-READBACK|C0 v by arrow-rs (no crc check compiled in) = Ok([6510615555426900570, 6510615555427900573, 6510615555428900576, 6510615555429900579, 6510615555430900582, 6510615555431900585, 6510615555432900588, 6510615555433900591, 6510615555434900594, 6510615555435900597])
+WV|N4|OPEN|Ok
+WV|N4|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N4|FACT|covering=None
+WV|N4|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N4|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N4|FACT|file_schema pos=0 name="id" type=UInt64 metadata={}
+WV|N4|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N4|FACT|file_schema pos=2 name="v" type=Int64 metadata={}
+WV|N4|STREAM|C0 Q0 batches=1 rows=10 batch_fields=["id", "geometry", "v"] after_end_next_into_none=Some(true)
+WV|N4|STREAM|C0 Q0 ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N4|STREAM|C0 Q0 row=0 id=0 file_row=0 (by geometry) | v: streamed=6510615555426900570 file=[pos2=6510615555426900570] | file row: pos0:id=0 pos2:v=6510615555426900570
+WV|N4|STREAM|C0 Q0 row=1 id=1 file_row=1 (by geometry) | v: streamed=6510615555427900573 file=[pos2=6510615555427900573] | file row: pos0:id=1 pos2:v=6510615555427900573
+WV|N4|STREAM|C0 Q0 row=2 id=2 file_row=2 (by geometry) | v: streamed=6510615555428900576 file=[pos2=6510615555428900576] | file row: pos0:id=2 pos2:v=6510615555428900576
+WV|N4|STREAM|C0 Q0 row=3 id=3 file_row=3 (by geometry) | v: streamed=6510615555429900579 file=[pos2=6510615555429900579] | file row: pos0:id=3 pos2:v=6510615555429900579
+WV|N4|STREAM|C0 Q0 row=4 id=4 file_row=4 (by geometry) | v: streamed=6510615555430900582 file=[pos2=6510615555430900582] | file row: pos0:id=4 pos2:v=6510615555430900582
+WV|N4|STREAM|C0 Q0 row=5 id=5 file_row=5 (by geometry) | v: streamed=6510615555431900585 file=[pos2=6510615555431900585] | file row: pos0:id=5 pos2:v=6510615555431900585
+WV|N4|STREAM|C0 Q0 row=6 id=6 file_row=6 (by geometry) | v: streamed=6510615555432900588 file=[pos2=6510615555432900588] | file row: pos0:id=6 pos2:v=6510615555432900588
+WV|N4|STREAM|C0 Q0 row=7 id=7 file_row=7 (by geometry) | v: streamed=6510615555433900591 file=[pos2=6510615555433900591] | file row: pos0:id=7 pos2:v=6510615555433900591
+WV|N4|STREAM|C0 Q0 row=8 id=8 file_row=8 (by geometry) | v: streamed=6510615555434900594 file=[pos2=6510615555434900594] | file row: pos0:id=8 pos2:v=6510615555434900594
+WV|N4|STREAM|C0 Q0 row=9 id=9 file_row=9 (by geometry) | v: streamed=6510615555435900597 file=[pos2=6510615555435900597] | file row: pos0:id=9 pos2:v=6510615555435900597
+WV|N4|STREAM|C0 Q0 END clean
+WV|N4|END|
+WV|N5-a|BEGIN|
+WV|N5-a|FILE|D:/wt-data/wv-probe-1222/files/n5a-case-sibling-id-and-extreme-timestamps.parquet bytes=5893 sha256=5657e96c5e8b7724ad755e1a41edc051592a06fd9271eb18cc08dd492d196967
+WV|N5-a|WROTE|pos=0 name="id" type=UInt64 values=[500, 501, 502, 503, 504, 505, 506, 507, 508, 509]
+WV|N5-a|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N5-a|WROTE|pos=2 name="ID" type=Int64 values=[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]
+WV|N5-a|WROTE|pos=3 name="zone" type=Utf8 values=[za0, za1, za2, za3, za4, za5, za6, za7, za8, za9]
+WV|N5-a|WROTE|pos=4 name="Zone" type=Utf8 values=[zb0, zb1, zb2, zb3, zb4, zb5, zb6, zb7, zb8, zb9]
+WV|N5-a|WROTE|pos=5 name="ts_us" type=Timestamp(Microsecond, None) values=[9223372036854775807, -9223372036854775807, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000]
+WV|N5-a|WROTE|pos=6 name="ts_ns" type=Timestamp(Nanosecond, None) values=[9223372036854775807, -9223372036854775807, 2000000000, 3000000000, 4000000000, 5000000000, 6000000000, 7000000000, 8000000000, 9000000000]
+WV|N5-a|KV|entry=0 key="geo" value_len=2290 value_sha256=c95df4be3c29f9255eeeaa665910b81e7d8c65f6bb3ef7bbd39a89cc613f38dc template=standard
+WV|N5-a|KV|entry=1 key="ARROW:schema" value_len=608 value_sha256=8eea68971e9964d19556064554bbd89023fb8bd7004ddfe2165ccf0658ed67a6 template=-
+WV|N5-a|OPEN|Ok
+WV|N5-a|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N5-a|FACT|covering=None
+WV|N5-a|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N5-a|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N5-a|FACT|file_schema pos=0 name="id" type=UInt64 metadata={}
+WV|N5-a|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N5-a|FACT|file_schema pos=2 name="ID_1" type=Int64 metadata={}
+WV|N5-a|FACT|file_schema pos=3 name="zone" type=Utf8 metadata={}
+WV|N5-a|FACT|file_schema pos=4 name="Zone_1" type=Utf8 metadata={}
+WV|N5-a|FACT|file_schema pos=5 name="ts_us" type=Timestamp(Microsecond, None) metadata={}
+WV|N5-a|FACT|file_schema pos=6 name="ts_ns" type=Timestamp(Nanosecond, None) metadata={}
+WV|N5-a|PROJECT|Q0 resident attributes projected=["ID_1", "zone", "Zone_1"] left out=["id", "geometry", "ts_us", "ts_ns"]
+WV|N5-a|PROJECT|Q0 joint projection Ok names=["ID_1", "zone", "Zone_1"]
+WV|N5-a|STREAM|Q0 joint batches=1 rows=10 batch_fields=["id", "geometry", "ID_1", "zone", "Zone_1"] after_end_next_into_none=Some(true)
+WV|N5-a|STREAM|Q0 joint ids_streamed=["500", "501", "502", "503", "504", "505", "506", "507", "508", "509"]
+WV|N5-a|STREAM|Q0 joint row=0 id=500 file_row=0 (by geometry) | ID_1: streamed=1000 file=[the file holds no column named ID_1] | zone: streamed=za0 file=[pos3=za0] | Zone_1: streamed=zb0 file=[the file holds no column named Zone_1] | file row: pos0:id=500 pos2:ID=1000 pos3:zone=za0 pos4:Zone=zb0 pos5:ts_us=9223372036854775807 pos6:ts_ns=9223372036854775807
+WV|N5-a|STREAM|Q0 joint row=1 id=501 file_row=1 (by geometry) | ID_1: streamed=1001 file=[the file holds no column named ID_1] | zone: streamed=za1 file=[pos3=za1] | Zone_1: streamed=zb1 file=[the file holds no column named Zone_1] | file row: pos0:id=501 pos2:ID=1001 pos3:zone=za1 pos4:Zone=zb1 pos5:ts_us=-9223372036854775807 pos6:ts_ns=-9223372036854775807
+WV|N5-a|STREAM|Q0 joint row=2 id=502 file_row=2 (by geometry) | ID_1: streamed=1002 file=[the file holds no column named ID_1] | zone: streamed=za2 file=[pos3=za2] | Zone_1: streamed=zb2 file=[the file holds no column named Zone_1] | file row: pos0:id=502 pos2:ID=1002 pos3:zone=za2 pos4:Zone=zb2 pos5:ts_us=2000000 pos6:ts_ns=2000000000
+WV|N5-a|STREAM|Q0 joint row=3 id=503 file_row=3 (by geometry) | ID_1: streamed=1003 file=[the file holds no column named ID_1] | zone: streamed=za3 file=[pos3=za3] | Zone_1: streamed=zb3 file=[the file holds no column named Zone_1] | file row: pos0:id=503 pos2:ID=1003 pos3:zone=za3 pos4:Zone=zb3 pos5:ts_us=3000000 pos6:ts_ns=3000000000
+WV|N5-a|STREAM|Q0 joint row=4 id=504 file_row=4 (by geometry) | ID_1: streamed=1004 file=[the file holds no column named ID_1] | zone: streamed=za4 file=[pos3=za4] | Zone_1: streamed=zb4 file=[the file holds no column named Zone_1] | file row: pos0:id=504 pos2:ID=1004 pos3:zone=za4 pos4:Zone=zb4 pos5:ts_us=4000000 pos6:ts_ns=4000000000
+WV|N5-a|STREAM|Q0 joint row=5 id=505 file_row=5 (by geometry) | ID_1: streamed=1005 file=[the file holds no column named ID_1] | zone: streamed=za5 file=[pos3=za5] | Zone_1: streamed=zb5 file=[the file holds no column named Zone_1] | file row: pos0:id=505 pos2:ID=1005 pos3:zone=za5 pos4:Zone=zb5 pos5:ts_us=5000000 pos6:ts_ns=5000000000
+WV|N5-a|STREAM|Q0 joint row=6 id=506 file_row=6 (by geometry) | ID_1: streamed=1006 file=[the file holds no column named ID_1] | zone: streamed=za6 file=[pos3=za6] | Zone_1: streamed=zb6 file=[the file holds no column named Zone_1] | file row: pos0:id=506 pos2:ID=1006 pos3:zone=za6 pos4:Zone=zb6 pos5:ts_us=6000000 pos6:ts_ns=6000000000
+WV|N5-a|STREAM|Q0 joint row=7 id=507 file_row=7 (by geometry) | ID_1: streamed=1007 file=[the file holds no column named ID_1] | zone: streamed=za7 file=[pos3=za7] | Zone_1: streamed=zb7 file=[the file holds no column named Zone_1] | file row: pos0:id=507 pos2:ID=1007 pos3:zone=za7 pos4:Zone=zb7 pos5:ts_us=7000000 pos6:ts_ns=7000000000
+WV|N5-a|STREAM|Q0 joint row=8 id=508 file_row=8 (by geometry) | ID_1: streamed=1008 file=[the file holds no column named ID_1] | zone: streamed=za8 file=[pos3=za8] | Zone_1: streamed=zb8 file=[the file holds no column named Zone_1] | file row: pos0:id=508 pos2:ID=1008 pos3:zone=za8 pos4:Zone=zb8 pos5:ts_us=8000000 pos6:ts_ns=8000000000
+WV|N5-a|STREAM|Q0 joint row=9 id=509 file_row=9 (by geometry) | ID_1: streamed=1009 file=[the file holds no column named ID_1] | zone: streamed=za9 file=[pos3=za9] | Zone_1: streamed=zb9 file=[the file holds no column named Zone_1] | file row: pos0:id=509 pos2:ID=1009 pos3:zone=za9 pos4:Zone=zb9 pos5:ts_us=9000000 pos6:ts_ns=9000000000
+WV|N5-a|STREAM|Q0 joint END clean
+WV|N5-a|ADMIT-PROJECTION|[ts_us] Err Display=refused: “ts_us” has type Timestamp(µs), which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, or a dictionary over one of those types.
+WV|N5-a|ADMIT-PROJECTION|Debug=TypeNotAdmitted { column: "ts_us", arrow_type: "Timestamp(µs)", source_type: Timestamp(Microsecond, None), detail: "[B1 close placeholder] type is Timestamp(µs); not in the admissible set for a live projection (utf8, boolean, the 8/16/32/64-bit integers, float32, float64, or a dictionary over one of those)" }
+WV|N5-a|ADMIT-PROJECTION|[ts_ns] Err Display=refused: “ts_ns” has type Timestamp(ns), which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, or a dictionary over one of those types.
+WV|N5-a|ADMIT-PROJECTION|Debug=TypeNotAdmitted { column: "ts_ns", arrow_type: "Timestamp(ns)", source_type: Timestamp(Nanosecond, None), detail: "[B1 close placeholder] type is Timestamp(ns); not in the admissible set for a live projection (utf8, boolean, the 8/16/32/64-bit integers, float32, float64, or a dictionary over one of those)" }
+WV|N5-a|ADMIT-PREDICATE|ts_us > 0 Err Display=refused: `ts_us` cannot be filtered on — refused: `ts_us` cannot be published as an attribute — type is Timestamp(µs), which is not in the admissible set for a published attribute (utf8, boolean, the 8/16/32/64-bit integers, float64). Nothing is cast, widened or stringified to make a column fit; a conversion the caller did not ask for is the silent conversion docs/01 principle 8 forbids
+WV|N5-a|ADMIT-PREDICATE|Debug=Filter(ColumnNotFilterable { column: "ts_us", reason: "refused: `ts_us` cannot be published as an attribute — type is Timestamp(µs), which is not in the admissible set for a published attribute (utf8, boolean, the 8/16/32/64-bit integers, float64). Nothing is cast, widened or stringified to make a column fit; a conversion the caller did not ask for is the silent conversion docs/01 principle 8 forbids" })
+WV|N5-a|STREAM|Q0 unprojected batches=1 rows=10 batch_fields=["id", "geometry"] after_end_next_into_none=Some(true)
+WV|N5-a|STREAM|Q0 unprojected ids_streamed=["500", "501", "502", "503", "504", "505", "506", "507", "508", "509"]
+WV|N5-a|STREAM|Q0 unprojected row=0 id=500 file_row=0 (by geometry) | file row: pos0:id=500 pos2:ID=1000 pos3:zone=za0 pos4:Zone=zb0 pos5:ts_us=9223372036854775807 pos6:ts_ns=9223372036854775807
+WV|N5-a|STREAM|Q0 unprojected row=1 id=501 file_row=1 (by geometry) | file row: pos0:id=501 pos2:ID=1001 pos3:zone=za1 pos4:Zone=zb1 pos5:ts_us=-9223372036854775807 pos6:ts_ns=-9223372036854775807
+WV|N5-a|STREAM|Q0 unprojected row=2 id=502 file_row=2 (by geometry) | file row: pos0:id=502 pos2:ID=1002 pos3:zone=za2 pos4:Zone=zb2 pos5:ts_us=2000000 pos6:ts_ns=2000000000
+WV|N5-a|STREAM|Q0 unprojected row=3 id=503 file_row=3 (by geometry) | file row: pos0:id=503 pos2:ID=1003 pos3:zone=za3 pos4:Zone=zb3 pos5:ts_us=3000000 pos6:ts_ns=3000000000
+WV|N5-a|STREAM|Q0 unprojected row=4 id=504 file_row=4 (by geometry) | file row: pos0:id=504 pos2:ID=1004 pos3:zone=za4 pos4:Zone=zb4 pos5:ts_us=4000000 pos6:ts_ns=4000000000
+WV|N5-a|STREAM|Q0 unprojected row=5 id=505 file_row=5 (by geometry) | file row: pos0:id=505 pos2:ID=1005 pos3:zone=za5 pos4:Zone=zb5 pos5:ts_us=5000000 pos6:ts_ns=5000000000
+WV|N5-a|STREAM|Q0 unprojected row=6 id=506 file_row=6 (by geometry) | file row: pos0:id=506 pos2:ID=1006 pos3:zone=za6 pos4:Zone=zb6 pos5:ts_us=6000000 pos6:ts_ns=6000000000
+WV|N5-a|STREAM|Q0 unprojected row=7 id=507 file_row=7 (by geometry) | file row: pos0:id=507 pos2:ID=1007 pos3:zone=za7 pos4:Zone=zb7 pos5:ts_us=7000000 pos6:ts_ns=7000000000
+WV|N5-a|STREAM|Q0 unprojected row=8 id=508 file_row=8 (by geometry) | file row: pos0:id=508 pos2:ID=1008 pos3:zone=za8 pos4:Zone=zb8 pos5:ts_us=8000000 pos6:ts_ns=8000000000
+WV|N5-a|STREAM|Q0 unprojected row=9 id=509 file_row=9 (by geometry) | file row: pos0:id=509 pos2:ID=1009 pos3:zone=za9 pos4:Zone=zb9 pos5:ts_us=9000000 pos6:ts_ns=9000000000
+WV|N5-a|STREAM|Q0 unprojected END clean
+WV|N5-a|DUCKDB-DIRECT|(DuckDB direct, not a product path) Ok([("infinity", "infinity"), ("-infinity", "-infinity"), ("1970-01-01 00:00:02", "1970-01-01 00:00:02"), ("1970-01-01 00:00:03", "1970-01-01 00:00:03"), ("1970-01-01 00:00:04", "1970-01-01 00:00:04"), ("1970-01-01 00:00:05", "1970-01-01 00:00:05"), ("1970-01-01 00:00:06", "1970-01-01 00:00:06"), ("1970-01-01 00:00:07", "1970-01-01 00:00:07"), ("1970-01-01 00:00:08", "1970-01-01 00:00:08"), ("1970-01-01 00:00:09", "1970-01-01 00:00:09")])
+WV|N5-a|END|
+WV|N5-b|BEGIN|
+WV|N5-b|FILE|D:/wt-data/wv-probe-1222/files/n5b-id-first-then-id.parquet bytes=5893 sha256=0367e9957c49a33b8e6c5dbd045fa400a31ef031c3cf236ecf5e89f000f1ff29
+WV|N5-b|WROTE|pos=0 name="ID" type=Int64 values=[1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]
+WV|N5-b|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N5-b|WROTE|pos=2 name="id" type=UInt64 values=[500, 501, 502, 503, 504, 505, 506, 507, 508, 509]
+WV|N5-b|WROTE|pos=3 name="zone" type=Utf8 values=[za0, za1, za2, za3, za4, za5, za6, za7, za8, za9]
+WV|N5-b|WROTE|pos=4 name="Zone" type=Utf8 values=[zb0, zb1, zb2, zb3, zb4, zb5, zb6, zb7, zb8, zb9]
+WV|N5-b|WROTE|pos=5 name="ts_us" type=Timestamp(Microsecond, None) values=[9223372036854775807, -9223372036854775807, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000, 9000000]
+WV|N5-b|WROTE|pos=6 name="ts_ns" type=Timestamp(Nanosecond, None) values=[9223372036854775807, -9223372036854775807, 2000000000, 3000000000, 4000000000, 5000000000, 6000000000, 7000000000, 8000000000, 9000000000]
+WV|N5-b|KV|entry=0 key="geo" value_len=2290 value_sha256=c95df4be3c29f9255eeeaa665910b81e7d8c65f6bb3ef7bbd39a89cc613f38dc template=standard
+WV|N5-b|KV|entry=1 key="ARROW:schema" value_len=608 value_sha256=1fa6d2b29dfe47075472a84a2cb24529c6970e812ed3129950bb0d07ac0e82bb template=-
+WV|N5-b|OPEN|Ok
+WV|N5-b|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N5-b|FACT|covering=None
+WV|N5-b|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N5-b|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+WV|N5-b|FACT|file_schema pos=0 name="ID" type=Int64 metadata={}
+WV|N5-b|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N5-b|FACT|file_schema pos=2 name="id_1" type=UInt64 metadata={}
+WV|N5-b|FACT|file_schema pos=3 name="zone" type=Utf8 metadata={}
+WV|N5-b|FACT|file_schema pos=4 name="Zone_1" type=Utf8 metadata={}
+WV|N5-b|FACT|file_schema pos=5 name="ts_us" type=Timestamp(Microsecond, None) metadata={}
+WV|N5-b|FACT|file_schema pos=6 name="ts_ns" type=Timestamp(Nanosecond, None) metadata={}
+WV|N5-b|PROJECT|Q0 resident attributes projected=["ID", "id_1", "zone", "Zone_1"] left out=["geometry", "ts_us", "ts_ns"]
+WV|N5-b|PROJECT|Q0 joint projection Ok names=["ID", "id_1", "zone", "Zone_1"]
+WV|N5-b|STREAM|Q0 joint batches=1 rows=10 batch_fields=["id", "geometry", "ID", "id_1", "zone", "Zone_1"] after_end_next_into_none=Some(true)
+WV|N5-b|STREAM|Q0 joint ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N5-b|STREAM|Q0 joint row=0 id=0 file_row=0 (by geometry) | ID: streamed=1000 file=[pos0=1000] | id_1: streamed=500 file=[the file holds no column named id_1] | zone: streamed=za0 file=[pos3=za0] | Zone_1: streamed=zb0 file=[the file holds no column named Zone_1] | file row: pos0:ID=1000 pos2:id=500 pos3:zone=za0 pos4:Zone=zb0 pos5:ts_us=9223372036854775807 pos6:ts_ns=9223372036854775807
+WV|N5-b|STREAM|Q0 joint row=1 id=1 file_row=1 (by geometry) | ID: streamed=1001 file=[pos0=1001] | id_1: streamed=501 file=[the file holds no column named id_1] | zone: streamed=za1 file=[pos3=za1] | Zone_1: streamed=zb1 file=[the file holds no column named Zone_1] | file row: pos0:ID=1001 pos2:id=501 pos3:zone=za1 pos4:Zone=zb1 pos5:ts_us=-9223372036854775807 pos6:ts_ns=-9223372036854775807
+WV|N5-b|STREAM|Q0 joint row=2 id=2 file_row=2 (by geometry) | ID: streamed=1002 file=[pos0=1002] | id_1: streamed=502 file=[the file holds no column named id_1] | zone: streamed=za2 file=[pos3=za2] | Zone_1: streamed=zb2 file=[the file holds no column named Zone_1] | file row: pos0:ID=1002 pos2:id=502 pos3:zone=za2 pos4:Zone=zb2 pos5:ts_us=2000000 pos6:ts_ns=2000000000
+WV|N5-b|STREAM|Q0 joint row=3 id=3 file_row=3 (by geometry) | ID: streamed=1003 file=[pos0=1003] | id_1: streamed=503 file=[the file holds no column named id_1] | zone: streamed=za3 file=[pos3=za3] | Zone_1: streamed=zb3 file=[the file holds no column named Zone_1] | file row: pos0:ID=1003 pos2:id=503 pos3:zone=za3 pos4:Zone=zb3 pos5:ts_us=3000000 pos6:ts_ns=3000000000
+WV|N5-b|STREAM|Q0 joint row=4 id=4 file_row=4 (by geometry) | ID: streamed=1004 file=[pos0=1004] | id_1: streamed=504 file=[the file holds no column named id_1] | zone: streamed=za4 file=[pos3=za4] | Zone_1: streamed=zb4 file=[the file holds no column named Zone_1] | file row: pos0:ID=1004 pos2:id=504 pos3:zone=za4 pos4:Zone=zb4 pos5:ts_us=4000000 pos6:ts_ns=4000000000
+WV|N5-b|STREAM|Q0 joint row=5 id=5 file_row=5 (by geometry) | ID: streamed=1005 file=[pos0=1005] | id_1: streamed=505 file=[the file holds no column named id_1] | zone: streamed=za5 file=[pos3=za5] | Zone_1: streamed=zb5 file=[the file holds no column named Zone_1] | file row: pos0:ID=1005 pos2:id=505 pos3:zone=za5 pos4:Zone=zb5 pos5:ts_us=5000000 pos6:ts_ns=5000000000
+WV|N5-b|STREAM|Q0 joint row=6 id=6 file_row=6 (by geometry) | ID: streamed=1006 file=[pos0=1006] | id_1: streamed=506 file=[the file holds no column named id_1] | zone: streamed=za6 file=[pos3=za6] | Zone_1: streamed=zb6 file=[the file holds no column named Zone_1] | file row: pos0:ID=1006 pos2:id=506 pos3:zone=za6 pos4:Zone=zb6 pos5:ts_us=6000000 pos6:ts_ns=6000000000
+WV|N5-b|STREAM|Q0 joint row=7 id=7 file_row=7 (by geometry) | ID: streamed=1007 file=[pos0=1007] | id_1: streamed=507 file=[the file holds no column named id_1] | zone: streamed=za7 file=[pos3=za7] | Zone_1: streamed=zb7 file=[the file holds no column named Zone_1] | file row: pos0:ID=1007 pos2:id=507 pos3:zone=za7 pos4:Zone=zb7 pos5:ts_us=7000000 pos6:ts_ns=7000000000
+WV|N5-b|STREAM|Q0 joint row=8 id=8 file_row=8 (by geometry) | ID: streamed=1008 file=[pos0=1008] | id_1: streamed=508 file=[the file holds no column named id_1] | zone: streamed=za8 file=[pos3=za8] | Zone_1: streamed=zb8 file=[the file holds no column named Zone_1] | file row: pos0:ID=1008 pos2:id=508 pos3:zone=za8 pos4:Zone=zb8 pos5:ts_us=8000000 pos6:ts_ns=8000000000
+WV|N5-b|STREAM|Q0 joint row=9 id=9 file_row=9 (by geometry) | ID: streamed=1009 file=[pos0=1009] | id_1: streamed=509 file=[the file holds no column named id_1] | zone: streamed=za9 file=[pos3=za9] | Zone_1: streamed=zb9 file=[the file holds no column named Zone_1] | file row: pos0:ID=1009 pos2:id=509 pos3:zone=za9 pos4:Zone=zb9 pos5:ts_us=9000000 pos6:ts_ns=9000000000
+WV|N5-b|STREAM|Q0 joint END clean
+WV|N5-b|ADMIT-PROJECTION|[ts_us] Err Display=refused: “ts_us” has type Timestamp(µs), which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, or a dictionary over one of those types.
+WV|N5-b|ADMIT-PROJECTION|Debug=TypeNotAdmitted { column: "ts_us", arrow_type: "Timestamp(µs)", source_type: Timestamp(Microsecond, None), detail: "[B1 close placeholder] type is Timestamp(µs); not in the admissible set for a live projection (utf8, boolean, the 8/16/32/64-bit integers, float32, float64, or a dictionary over one of those)" }
+WV|N5-b|ADMIT-PROJECTION|[ts_ns] Err Display=refused: “ts_ns” has type Timestamp(ns), which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, or a dictionary over one of those types.
+WV|N5-b|ADMIT-PROJECTION|Debug=TypeNotAdmitted { column: "ts_ns", arrow_type: "Timestamp(ns)", source_type: Timestamp(Nanosecond, None), detail: "[B1 close placeholder] type is Timestamp(ns); not in the admissible set for a live projection (utf8, boolean, the 8/16/32/64-bit integers, float32, float64, or a dictionary over one of those)" }
+WV|N5-b|ADMIT-PREDICATE|ts_us > 0 Err Display=refused: `ts_us` cannot be filtered on — refused: `ts_us` cannot be published as an attribute — type is Timestamp(µs), which is not in the admissible set for a published attribute (utf8, boolean, the 8/16/32/64-bit integers, float64). Nothing is cast, widened or stringified to make a column fit; a conversion the caller did not ask for is the silent conversion docs/01 principle 8 forbids
+WV|N5-b|ADMIT-PREDICATE|Debug=Filter(ColumnNotFilterable { column: "ts_us", reason: "refused: `ts_us` cannot be published as an attribute — type is Timestamp(µs), which is not in the admissible set for a published attribute (utf8, boolean, the 8/16/32/64-bit integers, float64). Nothing is cast, widened or stringified to make a column fit; a conversion the caller did not ask for is the silent conversion docs/01 principle 8 forbids" })
+WV|N5-b|STREAM|Q0 unprojected batches=1 rows=10 batch_fields=["id", "geometry"] after_end_next_into_none=Some(true)
+WV|N5-b|STREAM|Q0 unprojected ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N5-b|STREAM|Q0 unprojected row=0 id=0 file_row=0 (by geometry) | file row: pos0:ID=1000 pos2:id=500 pos3:zone=za0 pos4:Zone=zb0 pos5:ts_us=9223372036854775807 pos6:ts_ns=9223372036854775807
+WV|N5-b|STREAM|Q0 unprojected row=1 id=1 file_row=1 (by geometry) | file row: pos0:ID=1001 pos2:id=501 pos3:zone=za1 pos4:Zone=zb1 pos5:ts_us=-9223372036854775807 pos6:ts_ns=-9223372036854775807
+WV|N5-b|STREAM|Q0 unprojected row=2 id=2 file_row=2 (by geometry) | file row: pos0:ID=1002 pos2:id=502 pos3:zone=za2 pos4:Zone=zb2 pos5:ts_us=2000000 pos6:ts_ns=2000000000
+WV|N5-b|STREAM|Q0 unprojected row=3 id=3 file_row=3 (by geometry) | file row: pos0:ID=1003 pos2:id=503 pos3:zone=za3 pos4:Zone=zb3 pos5:ts_us=3000000 pos6:ts_ns=3000000000
+WV|N5-b|STREAM|Q0 unprojected row=4 id=4 file_row=4 (by geometry) | file row: pos0:ID=1004 pos2:id=504 pos3:zone=za4 pos4:Zone=zb4 pos5:ts_us=4000000 pos6:ts_ns=4000000000
+WV|N5-b|STREAM|Q0 unprojected row=5 id=5 file_row=5 (by geometry) | file row: pos0:ID=1005 pos2:id=505 pos3:zone=za5 pos4:Zone=zb5 pos5:ts_us=5000000 pos6:ts_ns=5000000000
+WV|N5-b|STREAM|Q0 unprojected row=6 id=6 file_row=6 (by geometry) | file row: pos0:ID=1006 pos2:id=506 pos3:zone=za6 pos4:Zone=zb6 pos5:ts_us=6000000 pos6:ts_ns=6000000000
+WV|N5-b|STREAM|Q0 unprojected row=7 id=7 file_row=7 (by geometry) | file row: pos0:ID=1007 pos2:id=507 pos3:zone=za7 pos4:Zone=zb7 pos5:ts_us=7000000 pos6:ts_ns=7000000000
+WV|N5-b|STREAM|Q0 unprojected row=8 id=8 file_row=8 (by geometry) | file row: pos0:ID=1008 pos2:id=508 pos3:zone=za8 pos4:Zone=zb8 pos5:ts_us=8000000 pos6:ts_ns=8000000000
+WV|N5-b|STREAM|Q0 unprojected row=9 id=9 file_row=9 (by geometry) | file row: pos0:ID=1009 pos2:id=509 pos3:zone=za9 pos4:Zone=zb9 pos5:ts_us=9000000 pos6:ts_ns=9000000000
+WV|N5-b|STREAM|Q0 unprojected END clean
+WV|N5-b|IDS|the file holds column "ID" = [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]
+WV|N5-b|IDS|the file holds column "id" = [500, 501, 502, 503, 504, 505, 506, 507, 508, 509]
+WV|N5-b|IDS|ids streamed (batch id column) = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N5-b|DUCKDB-DIRECT|(DuckDB direct, not a product path) Ok([("infinity", "infinity"), ("-infinity", "-infinity"), ("1970-01-01 00:00:02", "1970-01-01 00:00:02"), ("1970-01-01 00:00:03", "1970-01-01 00:00:03"), ("1970-01-01 00:00:04", "1970-01-01 00:00:04"), ("1970-01-01 00:00:05", "1970-01-01 00:00:05"), ("1970-01-01 00:00:06", "1970-01-01 00:00:06"), ("1970-01-01 00:00:07", "1970-01-01 00:00:07"), ("1970-01-01 00:00:08", "1970-01-01 00:00:08"), ("1970-01-01 00:00:09", "1970-01-01 00:00:09")])
+WV|N5-b|END|
+WV|N6-a|BEGIN|
+WV|N6-a|FILE|D:/wt-data/wv-probe-1222/files/n6a-case-siblings-zone.parquet bytes=5044 sha256=99076d0fd6cc506921981e873eb49374f7c529d96c1f391adb5601da3b0c1dab
+WV|N6-a|WROTE|pos=0 name="id" type=UInt64 values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N6-a|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N6-a|WROTE|pos=2 name="zone" type=Utf8 values=[p0, p1, p2, p3, p4, p5, p6, p7, p8, p9]
+WV|N6-a|WROTE|pos=3 name="Zone" type=Utf8 values=[q0, q1, q2, q3, q4, q5, q6, q7, q8, q9]
+WV|N6-a|WROTE|pos=4 name="Zone_1" type=Utf8 values=[r0, r1, r2, r3, r4, r5, r6, r7, r8, r9]
+WV|N6-a|KV|entry=0 key="geo" value_len=2290 value_sha256=c95df4be3c29f9255eeeaa665910b81e7d8c65f6bb3ef7bbd39a89cc613f38dc template=standard
+WV|N6-a|KV|entry=1 key="ARROW:schema" value_len=432 value_sha256=786e47de0d1e4b5012dba9ef71a54228e7b85d1a3d81b57b830ce11743f8f50a template=-
+WV|N6-a|OPEN|Ok
+WV|N6-a|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N6-a|FACT|covering=None
+WV|N6-a|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N6-a|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N6-a|FACT|file_schema pos=0 name="id" type=UInt64 metadata={}
+WV|N6-a|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N6-a|FACT|file_schema pos=2 name="zone" type=Utf8 metadata={}
+WV|N6-a|FACT|file_schema pos=3 name="Zone_1" type=Utf8 metadata={}
+WV|N6-a|FACT|file_schema pos=4 name="Zone_1_1" type=Utf8 metadata={}
+WV|N6-a|PROJECT|Q0 resident attributes projected=["zone", "Zone_1", "Zone_1_1"] left out=["id", "geometry"]
+WV|N6-a|PROJECT|Q0 joint projection Ok names=["zone", "Zone_1", "Zone_1_1"]
+WV|N6-a|STREAM|Q0 joint batches=1 rows=10 batch_fields=["id", "geometry", "zone", "Zone_1", "Zone_1_1"] after_end_next_into_none=Some(true)
+WV|N6-a|STREAM|Q0 joint ids_streamed=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+WV|N6-a|STREAM|Q0 joint row=0 id=0 file_row=0 (by geometry) | zone: streamed=p0 file=[pos2=p0] | Zone_1: streamed=q0 file=[pos4=r0] | Zone_1_1: streamed=r0 file=[the file holds no column named Zone_1_1] | file row: pos0:id=0 pos2:zone=p0 pos3:Zone=q0 pos4:Zone_1=r0
+WV|N6-a|STREAM|Q0 joint row=1 id=1 file_row=1 (by geometry) | zone: streamed=p1 file=[pos2=p1] | Zone_1: streamed=q1 file=[pos4=r1] | Zone_1_1: streamed=r1 file=[the file holds no column named Zone_1_1] | file row: pos0:id=1 pos2:zone=p1 pos3:Zone=q1 pos4:Zone_1=r1
+WV|N6-a|STREAM|Q0 joint row=2 id=2 file_row=2 (by geometry) | zone: streamed=p2 file=[pos2=p2] | Zone_1: streamed=q2 file=[pos4=r2] | Zone_1_1: streamed=r2 file=[the file holds no column named Zone_1_1] | file row: pos0:id=2 pos2:zone=p2 pos3:Zone=q2 pos4:Zone_1=r2
+WV|N6-a|STREAM|Q0 joint row=3 id=3 file_row=3 (by geometry) | zone: streamed=p3 file=[pos2=p3] | Zone_1: streamed=q3 file=[pos4=r3] | Zone_1_1: streamed=r3 file=[the file holds no column named Zone_1_1] | file row: pos0:id=3 pos2:zone=p3 pos3:Zone=q3 pos4:Zone_1=r3
+WV|N6-a|STREAM|Q0 joint row=4 id=4 file_row=4 (by geometry) | zone: streamed=p4 file=[pos2=p4] | Zone_1: streamed=q4 file=[pos4=r4] | Zone_1_1: streamed=r4 file=[the file holds no column named Zone_1_1] | file row: pos0:id=4 pos2:zone=p4 pos3:Zone=q4 pos4:Zone_1=r4
+WV|N6-a|STREAM|Q0 joint row=5 id=5 file_row=5 (by geometry) | zone: streamed=p5 file=[pos2=p5] | Zone_1: streamed=q5 file=[pos4=r5] | Zone_1_1: streamed=r5 file=[the file holds no column named Zone_1_1] | file row: pos0:id=5 pos2:zone=p5 pos3:Zone=q5 pos4:Zone_1=r5
+WV|N6-a|STREAM|Q0 joint row=6 id=6 file_row=6 (by geometry) | zone: streamed=p6 file=[pos2=p6] | Zone_1: streamed=q6 file=[pos4=r6] | Zone_1_1: streamed=r6 file=[the file holds no column named Zone_1_1] | file row: pos0:id=6 pos2:zone=p6 pos3:Zone=q6 pos4:Zone_1=r6
+WV|N6-a|STREAM|Q0 joint row=7 id=7 file_row=7 (by geometry) | zone: streamed=p7 file=[pos2=p7] | Zone_1: streamed=q7 file=[pos4=r7] | Zone_1_1: streamed=r7 file=[the file holds no column named Zone_1_1] | file row: pos0:id=7 pos2:zone=p7 pos3:Zone=q7 pos4:Zone_1=r7
+WV|N6-a|STREAM|Q0 joint row=8 id=8 file_row=8 (by geometry) | zone: streamed=p8 file=[pos2=p8] | Zone_1: streamed=q8 file=[pos4=r8] | Zone_1_1: streamed=r8 file=[the file holds no column named Zone_1_1] | file row: pos0:id=8 pos2:zone=p8 pos3:Zone=q8 pos4:Zone_1=r8
+WV|N6-a|STREAM|Q0 joint row=9 id=9 file_row=9 (by geometry) | zone: streamed=p9 file=[pos2=p9] | Zone_1: streamed=q9 file=[pos4=r9] | Zone_1_1: streamed=r9 file=[the file holds no column named Zone_1_1] | file row: pos0:id=9 pos2:zone=p9 pos3:Zone=q9 pos4:Zone_1=r9
+WV|N6-a|STREAM|Q0 joint END clean
+WV|N6-a|END|
+WV|N6-b|BEGIN|
+WV|N6-b|FILE|D:/wt-data/wv-probe-1222/files/n6b-key-key-key_1-no-id.parquet bytes=4841 sha256=507ff6bff8db10fd4f43d63857d1a2245ce196b1cada1b97938c654918416469
+WV|N6-b|WROTE|pos=0 name="key" type=UInt64 values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N6-b|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N6-b|WROTE|pos=2 name="Key" type=UInt64 values=[100, 101, 102, 103, 104, 105, 106, 107, 108, 109]
+WV|N6-b|WROTE|pos=3 name="Key_1" type=UInt64 values=[200, 201, 202, 203, 204, 205, 206, 207, 208, 209]
+WV|N6-b|KV|entry=0 key="geo" value_len=2290 value_sha256=c95df4be3c29f9255eeeaa665910b81e7d8c65f6bb3ef7bbd39a89cc613f38dc template=standard
+WV|N6-b|KV|entry=1 key="ARROW:schema" value_len=380 value_sha256=dc91db36e1fa4232b87b5d401f6ccc3efc5e4ae75602e1e2ee1dc169570b4adc template=-
+WV|N6-b|DECLARE|declaring "Key_1"
+WV|N6-b|OPEN|Ok
+WV|N6-b|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N6-b|FACT|covering=None
+WV|N6-b|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N6-b|FACT|identity.source=mapped:Key_1 uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N6-b|FACT|file_schema pos=0 name="key" type=UInt64 metadata={}
+WV|N6-b|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N6-b|FACT|file_schema pos=2 name="Key_1" type=UInt64 metadata={}
+WV|N6-b|FACT|file_schema pos=3 name="Key_1_1" type=UInt64 metadata={}
+WV|N6-b|STREAM|declared Key_1 Q0 batches=1 rows=10 batch_fields=["id", "geometry"] after_end_next_into_none=Some(true)
+WV|N6-b|STREAM|declared Key_1 Q0 ids_streamed=["100", "101", "102", "103", "104", "105", "106", "107", "108", "109"]
+WV|N6-b|STREAM|declared Key_1 Q0 row=0 id=100 file_row=0 (by geometry) | file row: pos0:key=0 pos2:Key=100 pos3:Key_1=200
+WV|N6-b|STREAM|declared Key_1 Q0 row=1 id=101 file_row=1 (by geometry) | file row: pos0:key=1 pos2:Key=101 pos3:Key_1=201
+WV|N6-b|STREAM|declared Key_1 Q0 row=2 id=102 file_row=2 (by geometry) | file row: pos0:key=2 pos2:Key=102 pos3:Key_1=202
+WV|N6-b|STREAM|declared Key_1 Q0 row=3 id=103 file_row=3 (by geometry) | file row: pos0:key=3 pos2:Key=103 pos3:Key_1=203
+WV|N6-b|STREAM|declared Key_1 Q0 row=4 id=104 file_row=4 (by geometry) | file row: pos0:key=4 pos2:Key=104 pos3:Key_1=204
+WV|N6-b|STREAM|declared Key_1 Q0 row=5 id=105 file_row=5 (by geometry) | file row: pos0:key=5 pos2:Key=105 pos3:Key_1=205
+WV|N6-b|STREAM|declared Key_1 Q0 row=6 id=106 file_row=6 (by geometry) | file row: pos0:key=6 pos2:Key=106 pos3:Key_1=206
+WV|N6-b|STREAM|declared Key_1 Q0 row=7 id=107 file_row=7 (by geometry) | file row: pos0:key=7 pos2:Key=107 pos3:Key_1=207
+WV|N6-b|STREAM|declared Key_1 Q0 row=8 id=108 file_row=8 (by geometry) | file row: pos0:key=8 pos2:Key=108 pos3:Key_1=208
+WV|N6-b|STREAM|declared Key_1 Q0 row=9 id=109 file_row=9 (by geometry) | file row: pos0:key=9 pos2:Key=109 pos3:Key_1=209
+WV|N6-b|STREAM|declared Key_1 Q0 END clean
+WV|N6-b|DECLARE|declaring "Key_1_1"
+WV|N6-b|OPEN|Ok
+WV|N6-b|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N6-b|FACT|covering=None
+WV|N6-b|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N6-b|FACT|identity.source=mapped:Key_1_1 uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N6-b|FACT|file_schema pos=0 name="key" type=UInt64 metadata={}
+WV|N6-b|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N6-b|FACT|file_schema pos=2 name="Key_1" type=UInt64 metadata={}
+WV|N6-b|FACT|file_schema pos=3 name="Key_1_1" type=UInt64 metadata={}
+WV|N6-b|STREAM|declared Key_1_1 Q0 batches=1 rows=10 batch_fields=["id", "geometry"] after_end_next_into_none=Some(true)
+WV|N6-b|STREAM|declared Key_1_1 Q0 ids_streamed=["200", "201", "202", "203", "204", "205", "206", "207", "208", "209"]
+WV|N6-b|STREAM|declared Key_1_1 Q0 row=0 id=200 file_row=0 (by geometry) | file row: pos0:key=0 pos2:Key=100 pos3:Key_1=200
+WV|N6-b|STREAM|declared Key_1_1 Q0 row=1 id=201 file_row=1 (by geometry) | file row: pos0:key=1 pos2:Key=101 pos3:Key_1=201
+WV|N6-b|STREAM|declared Key_1_1 Q0 row=2 id=202 file_row=2 (by geometry) | file row: pos0:key=2 pos2:Key=102 pos3:Key_1=202
+WV|N6-b|STREAM|declared Key_1_1 Q0 row=3 id=203 file_row=3 (by geometry) | file row: pos0:key=3 pos2:Key=103 pos3:Key_1=203
+WV|N6-b|STREAM|declared Key_1_1 Q0 row=4 id=204 file_row=4 (by geometry) | file row: pos0:key=4 pos2:Key=104 pos3:Key_1=204
+WV|N6-b|STREAM|declared Key_1_1 Q0 row=5 id=205 file_row=5 (by geometry) | file row: pos0:key=5 pos2:Key=105 pos3:Key_1=205
+WV|N6-b|STREAM|declared Key_1_1 Q0 row=6 id=206 file_row=6 (by geometry) | file row: pos0:key=6 pos2:Key=106 pos3:Key_1=206
+WV|N6-b|STREAM|declared Key_1_1 Q0 row=7 id=207 file_row=7 (by geometry) | file row: pos0:key=7 pos2:Key=107 pos3:Key_1=207
+WV|N6-b|STREAM|declared Key_1_1 Q0 row=8 id=208 file_row=8 (by geometry) | file row: pos0:key=8 pos2:Key=108 pos3:Key_1=208
+WV|N6-b|STREAM|declared Key_1_1 Q0 row=9 id=209 file_row=9 (by geometry) | file row: pos0:key=9 pos2:Key=109 pos3:Key_1=209
+WV|N6-b|STREAM|declared Key_1_1 Q0 END clean
+WV|N6-b|DECLARE|declaring "Key"
+WV|N6-b|OPEN|Err Display=refused: `Key` cannot serve as stable feature identity — the file has no such column
+WV|N6-b|OPEN|Debug=IdentityUnusable { column: "Key", detail: "the file has no such column", candidate_columns: ["key", "Key_1", "Key_1_1"], identity_source: "mapped:Key" }
+WV|N6-b|END|
+WV|N6-c|BEGIN|
+WV|N6-c|FILE|D:/wt-data/wv-probe-1222/files/n6c-file-row-number-column.parquet bytes=4411 sha256=c9b0faece9fe94c50e4961ebe609f54a2e6c4849fba16a33114cefa6946bbe70
+WV|N6-c|WROTE|pos=0 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N6-c|WROTE|pos=1 name="file_row_number" type=Int64 values=[7, 7, 7, 7, 7, 7, 7, 7, 7, 7]
+WV|N6-c|WROTE|pos=2 name="zone" type=Utf8 values=[s0, s1, s2, s3, s4, s5, s6, s7, s8, s9]
+WV|N6-c|KV|entry=0 key="geo" value_len=2290 value_sha256=c95df4be3c29f9255eeeaa665910b81e7d8c65f6bb3ef7bbd39a89cc613f38dc template=standard
+WV|N6-c|KV|entry=1 key="ARROW:schema" value_len=316 value_sha256=7b85656a82359287758c88bd6d44ae9f8e5e0a28d1f390acf49c8c651c34275d template=-
+WV|N6-c|OPEN|Ok
+WV|N6-c|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N6-c|FACT|covering=None
+WV|N6-c|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N6-c|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+WV|N6-c|FACT|file_schema pos=0 name="geometry" type=Binary metadata={}
+WV|N6-c|FACT|file_schema pos=1 name="file_row_number" type=Int64 metadata={}
+WV|N6-c|FACT|file_schema pos=2 name="zone" type=Utf8 metadata={}
+WV|N6-c|STREAM|Q0 unprojected batches=1 rows=10 batch_fields=["id", "geometry"] after_end_next_into_none=Some(true)
+WV|N6-c|STREAM|Q0 unprojected ids_streamed=["7", "7", "7", "7", "7", "7", "7", "7", "7", "7"]
+WV|N6-c|STREAM|Q0 unprojected row=0 id=7 file_row=0 (by geometry) | file row: pos1:file_row_number=7 pos2:zone=s0
+WV|N6-c|STREAM|Q0 unprojected row=1 id=7 file_row=1 (by geometry) | file row: pos1:file_row_number=7 pos2:zone=s1
+WV|N6-c|STREAM|Q0 unprojected row=2 id=7 file_row=2 (by geometry) | file row: pos1:file_row_number=7 pos2:zone=s2
+WV|N6-c|STREAM|Q0 unprojected row=3 id=7 file_row=3 (by geometry) | file row: pos1:file_row_number=7 pos2:zone=s3
+WV|N6-c|STREAM|Q0 unprojected row=4 id=7 file_row=4 (by geometry) | file row: pos1:file_row_number=7 pos2:zone=s4
+WV|N6-c|STREAM|Q0 unprojected row=5 id=7 file_row=5 (by geometry) | file row: pos1:file_row_number=7 pos2:zone=s5
+WV|N6-c|STREAM|Q0 unprojected row=6 id=7 file_row=6 (by geometry) | file row: pos1:file_row_number=7 pos2:zone=s6
+WV|N6-c|STREAM|Q0 unprojected row=7 id=7 file_row=7 (by geometry) | file row: pos1:file_row_number=7 pos2:zone=s7
+WV|N6-c|STREAM|Q0 unprojected row=8 id=7 file_row=8 (by geometry) | file row: pos1:file_row_number=7 pos2:zone=s8
+WV|N6-c|STREAM|Q0 unprojected row=9 id=7 file_row=9 (by geometry) | file row: pos1:file_row_number=7 pos2:zone=s9
+WV|N6-c|STREAM|Q0 unprojected END clean
+WV|N6-c|PROJECT|Q0 resident attributes projected=["file_row_number", "zone"] left out=["geometry"]
+WV|N6-c|PROJECT|Q0 joint projection Err Display=refused: `file_row_number` cannot be published as an attribute — this is the dataset's identity column; it already travels as `id`, and a second identity-shaped column is two names for one fact. Nothing is cast, widened or stringified to make a column fit; a conversion the caller did not ask for is the silent conversion docs/01 principle 8 forbids
+WV|N6-c|PROJECT|Debug=AttributeUnpublishable { column: "file_row_number", detail: "this is the dataset's identity column; it already travels as `id`, and a second identity-shaped column is two names for one fact" }
+WV|N6-c|PROJECT|Q0 alone "file_row_number" Err Display=refused: `file_row_number` cannot be published as an attribute — this is the dataset's identity column; it already travels as `id`, and a second identity-shaped column is two names for one fact. Nothing is cast, widened or stringified to make a column fit; a conversion the caller did not ask for is the silent conversion docs/01 principle 8 forbids
+WV|N6-c|PROJECT|Debug=AttributeUnpublishable { column: "file_row_number", detail: "this is the dataset's identity column; it already travels as `id`, and a second identity-shaped column is two names for one fact" }
+WV|N6-c|STREAM|Q0 alone "zone" batches=1 rows=10 batch_fields=["id", "geometry", "zone"] after_end_next_into_none=Some(true)
+WV|N6-c|STREAM|Q0 alone "zone" ids_streamed=["7", "7", "7", "7", "7", "7", "7", "7", "7", "7"]
+WV|N6-c|STREAM|Q0 alone "zone" row=0 id=7 file_row=0 (by geometry) | zone: streamed=s0 file=[pos2=s0] | file row: pos1:file_row_number=7 pos2:zone=s0
+WV|N6-c|STREAM|Q0 alone "zone" row=1 id=7 file_row=1 (by geometry) | zone: streamed=s1 file=[pos2=s1] | file row: pos1:file_row_number=7 pos2:zone=s1
+WV|N6-c|STREAM|Q0 alone "zone" row=2 id=7 file_row=2 (by geometry) | zone: streamed=s2 file=[pos2=s2] | file row: pos1:file_row_number=7 pos2:zone=s2
+WV|N6-c|STREAM|Q0 alone "zone" row=3 id=7 file_row=3 (by geometry) | zone: streamed=s3 file=[pos2=s3] | file row: pos1:file_row_number=7 pos2:zone=s3
+WV|N6-c|STREAM|Q0 alone "zone" row=4 id=7 file_row=4 (by geometry) | zone: streamed=s4 file=[pos2=s4] | file row: pos1:file_row_number=7 pos2:zone=s4
+WV|N6-c|STREAM|Q0 alone "zone" row=5 id=7 file_row=5 (by geometry) | zone: streamed=s5 file=[pos2=s5] | file row: pos1:file_row_number=7 pos2:zone=s5
+WV|N6-c|STREAM|Q0 alone "zone" row=6 id=7 file_row=6 (by geometry) | zone: streamed=s6 file=[pos2=s6] | file row: pos1:file_row_number=7 pos2:zone=s6
+WV|N6-c|STREAM|Q0 alone "zone" row=7 id=7 file_row=7 (by geometry) | zone: streamed=s7 file=[pos2=s7] | file row: pos1:file_row_number=7 pos2:zone=s7
+WV|N6-c|STREAM|Q0 alone "zone" row=8 id=7 file_row=8 (by geometry) | zone: streamed=s8 file=[pos2=s8] | file row: pos1:file_row_number=7 pos2:zone=s8
+WV|N6-c|STREAM|Q0 alone "zone" row=9 id=7 file_row=9 (by geometry) | zone: streamed=s9 file=[pos2=s9] | file row: pos1:file_row_number=7 pos2:zone=s9
+WV|N6-c|STREAM|Q0 alone "zone" END clean
+WV|N6-c|END|
+WV|N6-d|BEGIN|
+WV|N6-d|FILE|D:/wt-data/wv-probe-1222/files/n6d-parcel-key-and-ID.parquet bytes=4551 sha256=7d243d2267908444f7bbfb8ca6d3eef0514b8806463b5fae778632a66f6514a1
+WV|N6-d|WROTE|pos=0 name="parcel_key" type=UInt64 values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+WV|N6-d|WROTE|pos=1 name="geometry" type=Binary values=[bin(len=77,sha256=67fc71aa545c06df), bin(len=77,sha256=ecafe28041535d82), bin(len=77,sha256=c2a2a7bdfc94b848), bin(len=77,sha256=54d1d8c9c8ec60d9), bin(len=77,sha256=2f573d308ed1af47), bin(len=77,sha256=8120970002767183), bin(len=77,sha256=1d6bfd5048bd8a84), bin(len=77,sha256=60cfb6580f9123bf), bin(len=77,sha256=62062114ffe80529), bin(len=77,sha256=1c25a02ec56b00ae)]
+WV|N6-d|WROTE|pos=2 name="ID" type=Int64 values=[109, 108, 107, 106, 105, 104, 103, 102, 101, 100]
+WV|N6-d|KV|entry=0 key="geo" value_len=2290 value_sha256=c95df4be3c29f9255eeeaa665910b81e7d8c65f6bb3ef7bbd39a89cc613f38dc template=standard
+WV|N6-d|KV|entry=1 key="ARROW:schema" value_len=344 value_sha256=78afc40fe41fc9ca7a43137c0562a300636dc6ff6f5733d78d220a57db4497c1 template=-
+WV|N6-d|OPEN|Ok
+WV|N6-d|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|N6-d|FACT|covering=None
+WV|N6-d|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|N6-d|FACT|identity.source=mapped:parcel_key uniqueness=VerifiedAtOpenFullFile verified_rows=Some(10)
+WV|N6-d|FACT|file_schema pos=0 name="parcel_key" type=UInt64 metadata={}
+WV|N6-d|FACT|file_schema pos=1 name="geometry" type=Binary metadata={}
+WV|N6-d|FACT|file_schema pos=2 name="ID" type=Int64 metadata={}
+WV|N6-d|ADMIT-PREDICATE|F1 "ID >= 105" Ok AdmittedPredicate { text: "ID >= 105", columns: ["ID"] }
+WV|N6-d|STREAM|F1 batches=1 rows=5 batch_fields=["id", "geometry", "ID"] after_end_next_into_none=Some(true)
+WV|N6-d|STREAM|F1 ids_streamed=["0", "1", "2", "3", "4"]
+WV|N6-d|STREAM|F1 row=0 id=0 file_row=0 (by geometry) | ID: streamed=109 file=[pos2=109] | file row: pos0:parcel_key=0 pos2:ID=109
+WV|N6-d|STREAM|F1 row=1 id=1 file_row=1 (by geometry) | ID: streamed=108 file=[pos2=108] | file row: pos0:parcel_key=1 pos2:ID=108
+WV|N6-d|STREAM|F1 row=2 id=2 file_row=2 (by geometry) | ID: streamed=107 file=[pos2=107] | file row: pos0:parcel_key=2 pos2:ID=107
+WV|N6-d|STREAM|F1 row=3 id=3 file_row=3 (by geometry) | ID: streamed=106 file=[pos2=106] | file row: pos0:parcel_key=3 pos2:ID=106
+WV|N6-d|STREAM|F1 row=4 id=4 file_row=4 (by geometry) | ID: streamed=105 file=[pos2=105] | file row: pos0:parcel_key=4 pos2:ID=105
+WV|N6-d|STREAM|F1 END clean
+WV|N6-d|ADMIT-PREDICATE|F2 "id >= 5" Err Display=refused: `id` is not a column this dataset carries
+WV|N6-d|ADMIT-PREDICATE|Debug=Filter(UnknownColumn { column: "id" })
+WV|N6-d|END|
+WV|L|BEGIN|
+WV|L|WRITER|write_geoparquet Ok facts=FixtureFacts { features: 100000, vertices: 0, rings: 0, bytes: 609211, coord_bits_xor: 0, min_vertices_per_feature: 18446744073709551615, max_vertices_per_feature: 0, zone_counts: [0, 0, 0, 0], zone_nulls: 0, extent: [inf, inf, -inf, -inf] }
+WV|L|FILE|D:/wt-data/wv-probe-1222/files/limit-100000-rows-bad-last-row.parquet bytes=609211 sha256=6e8cd5cfe01f4c6528c26fd6e6be7a51181fd85ddc50705b583e8c383322b924
+WV|L|KV|entry=0 key="geo" value_len=2404 value_sha256=2bd6b580fd27f845c94f3ca2ca3b6737f6172ddd59af12df94d8a70fac43151c
+WV|L|KV|entry=1 key="ARROW:schema" value_len=584 value_sha256=e6484ff0769dea1b74e254de362db9c7affd147ac0a260dd7f6e7bb0a4f575d2
+WV|L|LAST-ROW|written id=99999 bytes(21)=010300000001000000040000000000000020d64341 bounds=[2700000.0, 1300000.0, 2700001.0, 1300001.0]
+WV|L|LAST-ROW|arrow-rs read-back of the last row: Ok("id=99999 geometry bytes=010300000001000000040000000000000020d64341")
+WV|L|OPEN|Ok
+WV|L|FACT|geometry_column="geometry" geometry_encoding=Polygon crs.identifier="EPSG:2056" crs.source=File
+WV|L|FACT|covering=Some(CoveringBbox { xmin: FieldPath(["bbox", "xmin"]), ymin: FieldPath(["bbox", "ymin"]), xmax: FieldPath(["bbox", "xmax"]), ymax: FieldPath(["bbox", "ymax"]) })
+WV|L|FACT|admission=Some(AdmissionRecord { crs_provenance: Declared, axis_provenance: Declared, declared_axis_order: Some(EastingNorthing), format_rule_reference: None, coordinate_unit: Metre, coordinate_unit_source: Some(Definition), sanity_level: NotChecked, sanity_reason: "no format rule was applied, so nothing about the coordinates was assumed and there is nothing to convict" })
+WV|L|FACT|identity.source=file:id uniqueness=VerifiedAtOpenFullFile verified_rows=Some(100000)
+WV|L|FACT|file_schema pos=0 name="id" type=UInt64 metadata={}
+WV|L|FACT|file_schema pos=1 name="bbox" type=Struct([Field { name: "xmin", data_type: Float64, nullable: true }, Field { name: "ymin", data_type: Float64, nullable: true }, Field { name: "xmax", data_type: Float64, nullable: true }, Field { name: "ymax", data_type: Float64, nullable: true }]) metadata={}
+WV|L|FACT|file_schema pos=2 name="geometry" type=Binary metadata={}
+WV|L|LQUERY|L0 bbox=None batches=10 rows=94737 first_id=Some("0") last_id=Some("94736") id_99999_streamed=false after_end_next_into_none=Some(true)
+WV|L|LQUERY|L0 END Err Display=wkb: truncated: wanted 8 bytes at 21
+WV|L|LQUERY|Debug=Wkb("truncated: wanted 8 bytes at 21")
+WV|L|LQUERY|L1 bbox=Some(Bbox { xmin: 2599999.0, ymin: 1199999.0, xmax: 2600002.0, ymax: 1200002.0 }) batches=11 rows=99999 first_id=Some("0") last_id=Some("99998") id_99999_streamed=false after_end_next_into_none=Some(true)
+WV|L|LQUERY|L1 END clean
+WV|L|LQUERY|L2 bbox=Some(Bbox { xmin: 2699999.0, ymin: 1299999.0, xmax: 2700002.0, ymax: 1300002.0 }) batches=0 rows=0 first_id=None last_id=None id_99999_streamed=false after_end_next_into_none=Some(true)
+WV|L|LQUERY|L2 END Err Display=wkb: truncated: wanted 8 bytes at 21
+WV|L|LQUERY|Debug=Wkb("truncated: wanted 8 bytes at 21")
+WV|L|END|
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.96s
+
+rc=0

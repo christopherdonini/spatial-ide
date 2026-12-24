@@ -13,6 +13,7 @@ import type { ClauseResult } from "../workspace/filterClauses";
 import { COMMAND_LIST_MAX_HEIGHT_PX } from "./commandConstants";
 import { commandBarKey, completionOf, resolveDraft, typeDraft } from "./commandDraft";
 import type { BarPos, Draft } from "./commandDraft";
+import { noteOf } from "../attributes/fileName";
 import { completeField, fieldOptions } from "./fieldCompletion";
 import type { FieldSource } from "./fieldCompletion";
 
@@ -245,6 +246,12 @@ const CommandBar = forwardRef<CommandBarHandle, CommandBarProps>(function Comman
             ? fieldList.options.map((option, index) => (
                 <li key={option.name} id={optionId(index)} className="command-option" role="option" aria-selected={index === pos.active} onMouseDown={(event) => event.preventDefault()} onClick={() => complete(completions[index] as string)}>
                   <span className="command-field-name">{option.name}</span>
+                  {noteOf(fields?.fileNames, option.name) !== null && (
+                    <>
+                      {" "}
+                      <span className="file-name-note">{noteOf(fields?.fileNames, option.name)}</span>
+                    </>
+                  )}
                   <span className="command-field-type">{option.arrowType}</span>
                 </li>
               ))

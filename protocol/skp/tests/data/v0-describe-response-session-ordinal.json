@@ -33,8 +33,8 @@
     "set_aside_column": null
   },
   "schema": [
-    { "name": "parcel_id", "arrow_type": "Int64", "nullable": false, "projectable": true },
-    { "name": "geometry", "arrow_type": "Binary", "nullable": false, "projectable": false }
+    { "name": "parcel_id", "arrow_type": "Int64", "nullable": false, "projectable": true, "name_in_file": null },
+    { "name": "geometry", "arrow_type": "Binary", "nullable": false, "projectable": false, "name_in_file": null }
   ],
   "covering_bbox": true,
   "row_count": { "basis": "not-established", "value": null },

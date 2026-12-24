@@ -12,7 +12,7 @@ import type { DecU64, HexF64 } from "./codec";
  * See `protocol/skp/SKP-V0.md` for the design note and the mandatory named-deferral list this
  * client must not silently exceed (no capability discovery, no idempotency, no subscriptions, …).
  */
-export const SKP_VERSION = "skp/0.18";
+export const SKP_VERSION = "skp/0.20";
 
 /** The single dialect `skp/0.1` admits for `Filter.predicate` (see `Filter` below). `skp/1` is
  * RESERVED (docs/07's 1.0 freeze); a second dialect, if one is ever added, gets its own version
@@ -176,6 +176,12 @@ export interface FieldInfo {
    * projectable `Float32` or dictionary column is still refused at publish preflight by the
    * bundle-format restriction. */
   projectable: boolean;
+  /** `skp/0.20`, a column's own name in the file. The file's own name for this column, where `name`
+   * is not it; `null` when the two are the same, byte for byte. `""` is a column whose name in the
+   * file is empty, so a client tests for `null` or `undefined` and never for a falsy value. Top-level
+   * columns only. `name` stays the bound name and the only name a request takes. Absent reads as
+   * `null`. */
+  name_in_file?: string | null;
 }
 
 export interface RowCount {

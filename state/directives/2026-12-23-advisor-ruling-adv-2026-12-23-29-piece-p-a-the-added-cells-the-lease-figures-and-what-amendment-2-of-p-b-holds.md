@@ -1,0 +1,34 @@
+Advisor's ruling under the delegation of 2026-11-13.
+
+ADV-2026-12-23-29. The covering fix: the outcome of piece P-A's added cells, the two lease figures, and what P-B's Amendment 2 must hold. It adds to ADV-2026-12-23-26 and ADV-2026-12-23-28, which stand.
+
+Read by me: on the branch at d63d2fc16f000b4e95a81e3792bd8de5541dc799, the section the run added to the kernel's results file, whole, and the form's Amendment 2 with its corrections, whole; in the engine's stream file at that commit, the block of the producer thread from the detach of the cancel token to the sending of the terminal; on main, P-B's form: the disclosure's facts and hypotheses on leases, sections 2.4, 2.5 and 2.9, and the table of the timed runs. Not read: the run's log, the new cells of the timed test, the reviewer's narrow read of Amendment 2, and the first series' cancel cell again.
+
+1. The outcome. The rule is met in both cells of (b). On P the tile's first batch beside one statement is later by 60.844 ms at p50 and by 77.920 ms at p95; on BF by 76.050 and 72.347. It is met in no cell of (a); the differences there are 8.102 to 12.201 ms at p50 and 6.362 to 19.085 ms at p95, and the record gives them. No cell is missing and no second stop is met. By ADV-2026-12-23-26 item 5, P-B makes the statement give way to tiles. The figures of the results section equal those of the custodian's message.
+
+2. What the BF cell shows, in my reading. The statement had ended before the tile's first batch in 20 of 20 trials, and the tile was still late. So the tile loses the time in which the two run together, and not a wait at the end. For P-B it follows that the cancel is sent before the plan asks for its first tile.
+
+3. The two lease figures. I read the block: on every path the producer thread decides the lease first and sends the terminal after, and on a clean end the terminal is the closing of the channel, later still. So the second figure of (c) and the figure of (d) are both near zero by the order of the code, and what they time is the asking loop. The record says that beside both, and not beside (d) alone. Both stay as reported figures. The custodian's proposal is taken: for a request made after a cancel is asked for, the record and P-B's form use the first series' figures, cancel requested to cancel observed, p95 7.700 ms on P and 23.097 ms on BA, as the bound of the time the lease can still be out, with the sentence that the lease is back before the consumer sees the cancel. No further run. This is my reading of one block. Both build gates answer the questions of ADV-2026-12-23-26 item 7 and ADV-2026-12-23-28 item 4 by their own reading, and their answer holds where it differs from mine.
+
+4. P-A's two build gates start at d63d2fc16f000b4e95a81e3792bd8de5541dc799. They get ADV-2026-12-23-26, -27, -28 and this ruling as copies whose sha256 the custodian has checked against my messages, and each report says so. Three questions more, beside those already asked:
+   (1) Is the end point of the first series' cancel cell the consumer's sight of the cancelled terminal, so that it bounds the lease's return as item 3 uses it?
+   (2) The database crate's panic line came once in this run, between the last row of (a) and the first row of (b). Which path printed it, and why once among the trials of a cell?
+   (3) Does the new results section say, anywhere, more than its cells measured?
+
+5. P-B's Amendment 2, written by the custodian, holds these:
+   (a) The rule. A plan that leaves tiles to fetch cancels a statement that is running or being minted, before the first tile of that plan is asked for. The tiles do not wait for the cancel to end. The state goes back to due, and the statement is asked again at the rest points the form already has. A plan that leaves no tile to fetch cancels nothing.
+   (b) The ground: the differences measured in P-A's cells (a) and (b), at p50 and at p95, with the statement's own p50 in each.
+   (c) Every place of the form that speaks of a statement running beside tiles, each with what holds now. By my reading these are at least the disclosure's fact on leases, section 2.9, runs Q3 and Q5, and Amendment 1's sentence on Q4. The custodian searches the form; the reviewer checks the list against its own search.
+   (d) The leases during the cancel. The statement's lease can still be out, for the time of item 3, while three tiles ask. The amendment says from the code whether a tile can then be refused for want of a lease, and with what holding the fourth; and what the shell does with a tile so refused: whether it is asked again, and what the status line says at rest. A tile so refused never ends in the complete sentence.
+   (e) A cancelled statement's connection is discarded and not handed back; that is in the block I read. The amendment says so as a fact, and says what the next lease then needs. The architect says in its narrow read whether any run of the form shows that cost, and names one if none does.
+   (f) Run Q3 keeps its file, its rule and its place as a stop. It is reworded to: a camera change that leaves tiles to fetch, to the first tile batch, with a statement running at the change and so cancelled by the plan, and with none. It also reports, with no stop, the time from that camera change to the count at rest. The prediction is written in the amendment before the run. A stop met there comes to me, as the form already says.
+   (g) What is seen. A statement cancelled by a plan shows what a statement not yet answered shows, and the count comes when the map rests. The amendment adds no string and changes none. If that cannot be done without one, the string comes to me before the amendment is committed. A map that is moved again and again shows no count until it rests; the draft of the limitation says so, in words I rule with the others.
+   (h) The tests and the mutations that hold (a) and (d), by name, and what they add against the ceilings of section 7.
+
+6. The way of it. The architect and the reviewer each read the amendment narrowly. Then it comes to me once, with the points of both reads as one list, before it is committed, and I answer once. Meanwhile P-B's commits that come before the session's go on, where they are not made yet. The session's commit waits for the amendment.
+
+7. The three conditions of ADV-2026-12-23-26 item 8 stand for P-A's merge. The third is met when P-B's Amendment 2 is committed.
+
+Nothing here goes to the human now. The one draft owed to them before P-B merges takes in whatever item 5 (d) and (g) change in a line they have sat. It is in the day's digest.
+
+Work this ruling orders: the sentence of item 3 beside both lease figures in the results section; P-A's two build gates with the three questions of item 4; the draft of P-B's Amendment 2 with the eight points of item 5; the two narrow reads of it; the amendment and the joined list sent to the advisor before it is committed.

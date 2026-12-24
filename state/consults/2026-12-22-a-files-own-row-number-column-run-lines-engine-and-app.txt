@@ -1,0 +1,381 @@
+The engine's run: the lines of its log that begin FRN, test or rc, byte for byte.
+
+test file_row_number_probe ... FRN|F0|BEGIN|
+FRN|F0|FILE|D:/wt-data/frn-1222/files/f0-no-column.parquet bytes=4255 sha256=0fcbd9b709977fb345085b408f0d0276b20a90ac9e0f6e645c98a080a45e57ec row_groups=1 rows=10
+FRN|F0|WROTE|pos=0 name="geometry" type=Binary (10 geometries)
+FRN|F0|WROTE|pos=1 name="cell" type=Utf8 values=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F0|SQL|S1 "file_row_number" no option statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F0|SQL|S1 "file_row_number" no option Ok rows=10 type={"BIGINT"} values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F0|SQL|S2 "file_row_number" option on statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F0|SQL|S2 "file_row_number" option on Ok rows=10 type={"BIGINT"} values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F0|SQL|S3 "FILE_ROW_NUMBER" no option statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F0|SQL|S3 "FILE_ROW_NUMBER" no option Ok rows=10 type={"BIGINT"} values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F0|SQL|S4 "FILE_ROW_NUMBER" option on statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F0|SQL|S4 "FILE_ROW_NUMBER" option on Ok rows=10 type={"BIGINT"} values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F0|SQL|DESCRIBE statement: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f0-no-column.parquet', hive_partitioning = 0, file_row_number = true)
+FRN|F0|SQL|DESCRIBE Ok columns=["geometry":BLOB, "cell":VARCHAR, "file_row_number":BIGINT]
+FRN|F0|SQL|W2 "file_row_number" option on, cell >= 'c5' statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) WHERE cell >= 'c5'
+FRN|F0|SQL|W2 "file_row_number" option on, cell >= 'c5' Ok rows=5 type={"BIGINT"} values=[5, 6, 7, 8, 9] cells=[c5, c6, c7, c8, c9]
+FRN|F0|SQL|W4 "FILE_ROW_NUMBER" option on, cell >= 'c5' statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) WHERE cell >= 'c5'
+FRN|F0|SQL|W4 "FILE_ROW_NUMBER" option on, cell >= 'c5' Ok rows=5 type={"BIGINT"} values=[5, 6, 7, 8, 9] cells=[c5, c6, c7, c8, c9]
+FRN|F0|OPEN|Ok
+FRN|F0|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+FRN|F0|STREAM|batches=1 rows_per_batch=[10] rows=10 batch_fields=["id", "geometry", "cell"]
+FRN|F0|STREAM|ids=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+FRN|F0|STREAM|cells=["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"]
+FRN|F0|STREAM|END clean
+FRN|F0|END
+FRN|F1|BEGIN|
+FRN|F1|FILE|D:/wt-data/frn-1222/files/f1-frn-seven.parquet bytes=4571 sha256=4f30febd5f6a1f7464121fb067baf34f609d1c84b984a7723ce1df47ffa01903 row_groups=1 rows=10
+FRN|F1|WROTE|pos=0 name="geometry" type=Binary (10 geometries)
+FRN|F1|WROTE|pos=1 name="cell" type=Utf8 values=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F1|WROTE|pos=2 name="file_row_number" type=Int64 values=[7, 7, 7, 7, 7, 7, 7, 7, 7, 7]
+FRN|F1|SQL|S1 "file_row_number" no option statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F1|SQL|S1 "file_row_number" no option Ok rows=10 type={"BIGINT"} values=[7, 7, 7, 7, 7, 7, 7, 7, 7, 7] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F1|SQL|S2 "file_row_number" option on statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F1|SQL|S2 "file_row_number" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f1-frn-seven.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F1|SQL|
+FRN|F1|SQL|LINE 1: ..._number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F1|SQL|                                                                      ^
+FRN|F1|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f1-frn-seven.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._number\" AS VARCHAR), typeof(\"file_row_number\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F1|SQL|S3 "FILE_ROW_NUMBER" no option statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F1|SQL|S3 "FILE_ROW_NUMBER" no option Ok rows=10 type={"BIGINT"} values=[7, 7, 7, 7, 7, 7, 7, 7, 7, 7] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F1|SQL|S4 "FILE_ROW_NUMBER" option on statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F1|SQL|S4 "FILE_ROW_NUMBER" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f1-frn-seven.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F1|SQL|
+FRN|F1|SQL|LINE 1: ..._NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F1|SQL|                                                                      ^
+FRN|F1|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f1-frn-seven.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._NUMBER\" AS VARCHAR), typeof(\"FILE_ROW_NUMBER\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F1|SQL|DESCRIBE statement: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f1-frn-seven.parquet', hive_partitioning = 0, file_row_number = true)
+FRN|F1|SQL|DESCRIBE prepare Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f1-frn-seven.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F1|SQL|
+FRN|F1|SQL|LINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f1-frn-seven.parquet...
+FRN|F1|SQL|                               ^
+FRN|F1|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f1-frn-seven.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f1-frn-seven.parquet...\n                               ^"))
+FRN|F1|OPEN|Ok
+FRN|F1|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+FRN|F1|STREAM|batches=1 rows_per_batch=[10] rows=10 batch_fields=["id", "geometry", "cell"]
+FRN|F1|STREAM|ids=["7", "7", "7", "7", "7", "7", "7", "7", "7", "7"]
+FRN|F1|STREAM|cells=["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"]
+FRN|F1|STREAM|END clean
+FRN|F1|END
+FRN|F2|BEGIN|
+FRN|F2|FILE|D:/wt-data/frn-1222/files/f2-frn-nine-down.parquet bytes=4655 sha256=013d9659a5063c7712ff9ed7bb087311010450dd64f0e050a2130f0d24418c7c row_groups=1 rows=10
+FRN|F2|WROTE|pos=0 name="geometry" type=Binary (10 geometries)
+FRN|F2|WROTE|pos=1 name="cell" type=Utf8 values=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F2|WROTE|pos=2 name="file_row_number" type=Int64 values=[9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+FRN|F2|SQL|S1 "file_row_number" no option statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F2|SQL|S1 "file_row_number" no option Ok rows=10 type={"BIGINT"} values=[9, 8, 7, 6, 5, 4, 3, 2, 1, 0] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F2|SQL|S2 "file_row_number" option on statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F2|SQL|S2 "file_row_number" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f2-frn-nine-down.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F2|SQL|
+FRN|F2|SQL|LINE 1: ..._number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F2|SQL|                                                                      ^
+FRN|F2|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f2-frn-nine-down.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._number\" AS VARCHAR), typeof(\"file_row_number\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F2|SQL|S3 "FILE_ROW_NUMBER" no option statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F2|SQL|S3 "FILE_ROW_NUMBER" no option Ok rows=10 type={"BIGINT"} values=[9, 8, 7, 6, 5, 4, 3, 2, 1, 0] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F2|SQL|S4 "FILE_ROW_NUMBER" option on statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F2|SQL|S4 "FILE_ROW_NUMBER" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f2-frn-nine-down.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F2|SQL|
+FRN|F2|SQL|LINE 1: ..._NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F2|SQL|                                                                      ^
+FRN|F2|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f2-frn-nine-down.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._NUMBER\" AS VARCHAR), typeof(\"FILE_ROW_NUMBER\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F2|SQL|DESCRIBE statement: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f2-frn-nine-down.parquet', hive_partitioning = 0, file_row_number = true)
+FRN|F2|SQL|DESCRIBE prepare Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f2-frn-nine-down.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F2|SQL|
+FRN|F2|SQL|LINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f2-frn-nine-down...
+FRN|F2|SQL|                               ^
+FRN|F2|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f2-frn-nine-down.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f2-frn-nine-down...\n                               ^"))
+FRN|F2|OPEN|Ok
+FRN|F2|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+FRN|F2|STREAM|batches=1 rows_per_batch=[10] rows=10 batch_fields=["id", "geometry", "cell"]
+FRN|F2|STREAM|ids=["9", "8", "7", "6", "5", "4", "3", "2", "1", "0"]
+FRN|F2|STREAM|cells=["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"]
+FRN|F2|STREAM|END clean
+FRN|F2|END
+FRN|F3|BEGIN|
+FRN|F3|FILE|D:/wt-data/frn-1222/files/f3-FRN-upper-seven.parquet bytes=4571 sha256=7e0acc163012844e0fecd252c81f03995dbfd373695b47caf66e62613393f08f row_groups=1 rows=10
+FRN|F3|WROTE|pos=0 name="geometry" type=Binary (10 geometries)
+FRN|F3|WROTE|pos=1 name="cell" type=Utf8 values=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F3|WROTE|pos=2 name="FILE_ROW_NUMBER" type=Int64 values=[7, 7, 7, 7, 7, 7, 7, 7, 7, 7]
+FRN|F3|SQL|S1 "file_row_number" no option statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F3|SQL|S1 "file_row_number" no option Ok rows=10 type={"BIGINT"} values=[7, 7, 7, 7, 7, 7, 7, 7, 7, 7] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F3|SQL|S2 "file_row_number" option on statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F3|SQL|S2 "file_row_number" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f3-FRN-upper-seven.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F3|SQL|
+FRN|F3|SQL|LINE 1: ..._number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F3|SQL|                                                                      ^
+FRN|F3|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f3-FRN-upper-seven.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._number\" AS VARCHAR), typeof(\"file_row_number\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F3|SQL|S3 "FILE_ROW_NUMBER" no option statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F3|SQL|S3 "FILE_ROW_NUMBER" no option Ok rows=10 type={"BIGINT"} values=[7, 7, 7, 7, 7, 7, 7, 7, 7, 7] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F3|SQL|S4 "FILE_ROW_NUMBER" option on statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F3|SQL|S4 "FILE_ROW_NUMBER" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f3-FRN-upper-seven.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F3|SQL|
+FRN|F3|SQL|LINE 1: ..._NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F3|SQL|                                                                      ^
+FRN|F3|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f3-FRN-upper-seven.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._NUMBER\" AS VARCHAR), typeof(\"FILE_ROW_NUMBER\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F3|SQL|DESCRIBE statement: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f3-FRN-upper-seven.parquet', hive_partitioning = 0, file_row_number = true)
+FRN|F3|SQL|DESCRIBE prepare Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f3-FRN-upper-seven.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F3|SQL|
+FRN|F3|SQL|LINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f3-FRN-upper-seven...
+FRN|F3|SQL|                               ^
+FRN|F3|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f3-FRN-upper-seven.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f3-FRN-upper-seven...\n                               ^"))
+FRN|F3|OPEN|Ok
+FRN|F3|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+FRN|F3|STREAM|batches=1 rows_per_batch=[10] rows=10 batch_fields=["id", "geometry", "cell"]
+FRN|F3|STREAM|ids=["7", "7", "7", "7", "7", "7", "7", "7", "7", "7"]
+FRN|F3|STREAM|cells=["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"]
+FRN|F3|STREAM|END clean
+FRN|F3|END
+FRN|F4|BEGIN|
+FRN|F4|FILE|D:/wt-data/frn-1222/files/f4-frn-text.parquet bytes=4582 sha256=a5cbfcbe80f1db98633b1e4aba02d01aec1ece11b75940cde68c0fbf561b175b row_groups=1 rows=10
+FRN|F4|WROTE|pos=0 name="geometry" type=Binary (10 geometries)
+FRN|F4|WROTE|pos=1 name="cell" type=Utf8 values=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F4|WROTE|pos=2 name="file_row_number" type=Utf8 values=[t0, t1, t2, t3, t4, t5, t6, t7, t8, t9]
+FRN|F4|SQL|S1 "file_row_number" no option statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F4|SQL|S1 "file_row_number" no option Ok rows=10 type={"VARCHAR"} values=[t0, t1, t2, t3, t4, t5, t6, t7, t8, t9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F4|SQL|S2 "file_row_number" option on statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F4|SQL|S2 "file_row_number" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f4-frn-text.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F4|SQL|
+FRN|F4|SQL|LINE 1: ..._number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F4|SQL|                                                                      ^
+FRN|F4|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f4-frn-text.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._number\" AS VARCHAR), typeof(\"file_row_number\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F4|SQL|S3 "FILE_ROW_NUMBER" no option statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F4|SQL|S3 "FILE_ROW_NUMBER" no option Ok rows=10 type={"VARCHAR"} values=[t0, t1, t2, t3, t4, t5, t6, t7, t8, t9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F4|SQL|S4 "FILE_ROW_NUMBER" option on statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F4|SQL|S4 "FILE_ROW_NUMBER" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f4-frn-text.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F4|SQL|
+FRN|F4|SQL|LINE 1: ..._NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F4|SQL|                                                                      ^
+FRN|F4|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f4-frn-text.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._NUMBER\" AS VARCHAR), typeof(\"FILE_ROW_NUMBER\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F4|SQL|DESCRIBE statement: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f4-frn-text.parquet', hive_partitioning = 0, file_row_number = true)
+FRN|F4|SQL|DESCRIBE prepare Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f4-frn-text.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F4|SQL|
+FRN|F4|SQL|LINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f4-frn-text.parquet...
+FRN|F4|SQL|                               ^
+FRN|F4|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f4-frn-text.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f4-frn-text.parquet...\n                               ^"))
+FRN|F4|OPEN|Ok
+FRN|F4|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+FRN|F4|STREAM|batches=0 rows_per_batch=[] rows=0 batch_fields=[]
+FRN|F4|STREAM|ids=[]
+FRN|F4|STREAM|cells=[]
+FRN|F4|STREAM|END Err Display=query: `id` is Utf8; expected a 64-bit integer
+FRN|F4|STREAM|Debug=Query("`id` is Utf8; expected a 64-bit integer")
+FRN|F4|END
+FRN|F5|BEGIN|
+FRN|F5|FILE|D:/wt-data/frn-1222/files/f5-frn-negative.parquet bytes=4655 sha256=3f87a31325ff710c7b06d5c76e6d77cd17617448d76ec037ab77c034d1a20ceb row_groups=1 rows=10
+FRN|F5|WROTE|pos=0 name="geometry" type=Binary (10 geometries)
+FRN|F5|WROTE|pos=1 name="cell" type=Utf8 values=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F5|WROTE|pos=2 name="file_row_number" type=Int64 values=[-1, -2, -3, -4, -5, -6, -7, -8, -9, -10]
+FRN|F5|SQL|S1 "file_row_number" no option statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F5|SQL|S1 "file_row_number" no option Ok rows=10 type={"BIGINT"} values=[-1, -2, -3, -4, -5, -6, -7, -8, -9, -10] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F5|SQL|S2 "file_row_number" option on statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F5|SQL|S2 "file_row_number" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f5-frn-negative.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F5|SQL|
+FRN|F5|SQL|LINE 1: ..._number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F5|SQL|                                                                      ^
+FRN|F5|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f5-frn-negative.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._number\" AS VARCHAR), typeof(\"file_row_number\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F5|SQL|S3 "FILE_ROW_NUMBER" no option statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F5|SQL|S3 "FILE_ROW_NUMBER" no option Ok rows=10 type={"BIGINT"} values=[-1, -2, -3, -4, -5, -6, -7, -8, -9, -10] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F5|SQL|S4 "FILE_ROW_NUMBER" option on statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F5|SQL|S4 "FILE_ROW_NUMBER" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f5-frn-negative.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F5|SQL|
+FRN|F5|SQL|LINE 1: ..._NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F5|SQL|                                                                      ^
+FRN|F5|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f5-frn-negative.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._NUMBER\" AS VARCHAR), typeof(\"FILE_ROW_NUMBER\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F5|SQL|DESCRIBE statement: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f5-frn-negative.parquet', hive_partitioning = 0, file_row_number = true)
+FRN|F5|SQL|DESCRIBE prepare Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f5-frn-negative.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F5|SQL|
+FRN|F5|SQL|LINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f5-frn-negative...
+FRN|F5|SQL|                               ^
+FRN|F5|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f5-frn-negative.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f5-frn-negative...\n                               ^"))
+FRN|F5|OPEN|Ok
+FRN|F5|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+FRN|F5|STREAM|batches=0 rows_per_batch=[] rows=0 batch_fields=[]
+FRN|F5|STREAM|ids=[]
+FRN|F5|STREAM|cells=[]
+FRN|F5|STREAM|END Err Display=query: `id` holds a negative value: -1
+FRN|F5|STREAM|Debug=Query("`id` holds a negative value: -1")
+FRN|F5|END
+FRN|F6|BEGIN|
+FRN|F6|FILE|D:/wt-data/frn-1222/files/f6-frn-one-null.parquet bytes=4684 sha256=1d34aea8ad02b5f41836517c9330b8dbccfb5cb2d74ea71543141b1902e7fa5b row_groups=1 rows=10
+FRN|F6|WROTE|pos=0 name="geometry" type=Binary (10 geometries)
+FRN|F6|WROTE|pos=1 name="cell" type=Utf8 values=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F6|WROTE|pos=2 name="file_row_number" type=Int64 values=[0, 1, 2, 3, NULL, 5, 6, 7, 8, 9]
+FRN|F6|SQL|S1 "file_row_number" no option statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F6|SQL|S1 "file_row_number" no option Ok rows=10 type={"BIGINT"} values=[0, 1, 2, 3, NULL, 5, 6, 7, 8, 9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F6|SQL|S2 "file_row_number" option on statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F6|SQL|S2 "file_row_number" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f6-frn-one-null.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F6|SQL|
+FRN|F6|SQL|LINE 1: ..._number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F6|SQL|                                                                      ^
+FRN|F6|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f6-frn-one-null.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._number\" AS VARCHAR), typeof(\"file_row_number\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F6|SQL|S3 "FILE_ROW_NUMBER" no option statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F6|SQL|S3 "FILE_ROW_NUMBER" no option Ok rows=10 type={"BIGINT"} values=[0, 1, 2, 3, NULL, 5, 6, 7, 8, 9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F6|SQL|S4 "FILE_ROW_NUMBER" option on statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F6|SQL|S4 "FILE_ROW_NUMBER" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f6-frn-one-null.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F6|SQL|
+FRN|F6|SQL|LINE 1: ..._NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F6|SQL|                                                                      ^
+FRN|F6|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f6-frn-one-null.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._NUMBER\" AS VARCHAR), typeof(\"FILE_ROW_NUMBER\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F6|SQL|DESCRIBE statement: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f6-frn-one-null.parquet', hive_partitioning = 0, file_row_number = true)
+FRN|F6|SQL|DESCRIBE prepare Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f6-frn-one-null.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F6|SQL|
+FRN|F6|SQL|LINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f6-frn-one-null...
+FRN|F6|SQL|                               ^
+FRN|F6|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f6-frn-one-null.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f6-frn-one-null...\n                               ^"))
+FRN|F6|OPEN|Ok
+FRN|F6|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+FRN|F6|STREAM|batches=0 rows_per_batch=[] rows=0 batch_fields=[]
+FRN|F6|STREAM|ids=[]
+FRN|F6|STREAM|cells=[]
+FRN|F6|STREAM|END Err Display=query: `id` holds 1 null value(s); every feature must carry a stable identity
+FRN|F6|STREAM|Debug=Query("`id` holds 1 null value(s); every feature must carry a stable identity")
+FRN|F6|END
+FRN|F7|BEGIN|
+FRN|F7|FILE|D:/wt-data/frn-1222/files/f7-frn-nine-down-two-row-groups.parquet bytes=5403 sha256=c5826de419f7e6a08372761bdc1cb0872bac2502ca1daa3ca805fd638377de82 row_groups=2 rows=10
+FRN|F7|WROTE|pos=0 name="geometry" type=Binary (10 geometries)
+FRN|F7|WROTE|pos=1 name="cell" type=Utf8 values=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F7|WROTE|pos=2 name="file_row_number" type=Int64 values=[9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+FRN|F7|SQL|S1 "file_row_number" no option statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F7|SQL|S1 "file_row_number" no option Ok rows=10 type={"BIGINT"} values=[9, 8, 7, 6, 5, 4, 3, 2, 1, 0] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F7|SQL|S2 "file_row_number" option on statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F7|SQL|S2 "file_row_number" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f7-frn-nine-down-two-row-groups.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F7|SQL|
+FRN|F7|SQL|LINE 1: ..._number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F7|SQL|                                                                      ^
+FRN|F7|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f7-frn-nine-down-two-row-groups.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._number\" AS VARCHAR), typeof(\"file_row_number\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F7|SQL|S3 "FILE_ROW_NUMBER" no option statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F7|SQL|S3 "FILE_ROW_NUMBER" no option Ok rows=10 type={"BIGINT"} values=[9, 8, 7, 6, 5, 4, 3, 2, 1, 0] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F7|SQL|S4 "FILE_ROW_NUMBER" option on statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F7|SQL|S4 "FILE_ROW_NUMBER" option on query Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f7-frn-nine-down-two-row-groups.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F7|SQL|
+FRN|F7|SQL|LINE 1: ..._NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...
+FRN|F7|SQL|                                                                      ^
+FRN|F7|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f7-frn-nine-down-two-row-groups.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: ..._NUMBER\" AS VARCHAR), typeof(\"FILE_ROW_NUMBER\"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number ...\n                                                                      ^"))
+FRN|F7|SQL|DESCRIBE statement: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f7-frn-nine-down-two-row-groups.parquet', hive_partitioning = 0, file_row_number = true)
+FRN|F7|SQL|DESCRIBE prepare Err Binder Error: Failed to read Parquet file "D:/wt-data/frn-1222/files/f7-frn-nine-down-two-row-groups.parquet": Using file_row_number option on file with column named file_row_number is not supported
+FRN|F7|SQL|
+FRN|F7|SQL|LINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f7-frn-nine-down...
+FRN|F7|SQL|                               ^
+FRN|F7|SQL|Debug=DuckDBFailure(Error { code: Unknown, extended_code: 1 }, Some("Binder Error: Failed to read Parquet file \"D:/wt-data/frn-1222/files/f7-frn-nine-down-two-row-groups.parquet\": Using file_row_number option on file with column named file_row_number is not supported\n\nLINE 1: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f7-frn-nine-down...\n                               ^"))
+FRN|F7|OPEN|Ok
+FRN|F7|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+FRN|F7|STREAM|batches=1 rows_per_batch=[10] rows=10 batch_fields=["id", "geometry", "cell"]
+FRN|F7|STREAM|ids=["9", "8", "7", "6", "5", "4", "3", "2", "1", "0"]
+FRN|F7|STREAM|cells=["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"]
+FRN|F7|STREAM|END clean
+FRN|F7|END
+FRN|F8|BEGIN|
+FRN|F8|FILE|D:/wt-data/frn-1222/files/f8-no-column-two-row-groups.parquet bytes=4814 sha256=3458115502bbbbef614ac3466fa228f885640fad42810d8a6cd928cab0ddf487 row_groups=2 rows=10
+FRN|F8|WROTE|pos=0 name="geometry" type=Binary (10 geometries)
+FRN|F8|WROTE|pos=1 name="cell" type=Utf8 values=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F8|SQL|S1 "file_row_number" no option statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F8|SQL|S1 "file_row_number" no option Ok rows=10 type={"BIGINT"} values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F8|SQL|S2 "file_row_number" option on statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F8|SQL|S2 "file_row_number" option on Ok rows=10 type={"BIGINT"} values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F8|SQL|S3 "FILE_ROW_NUMBER" no option statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0) 
+FRN|F8|SQL|S3 "FILE_ROW_NUMBER" no option Ok rows=10 type={"BIGINT"} values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F8|SQL|S4 "FILE_ROW_NUMBER" option on statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) 
+FRN|F8|SQL|S4 "FILE_ROW_NUMBER" option on Ok rows=10 type={"BIGINT"} values=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] cells=[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9]
+FRN|F8|SQL|DESCRIBE statement: DESCRIBE SELECT * FROM read_parquet('D:/wt-data/frn-1222/files/f8-no-column-two-row-groups.parquet', hive_partitioning = 0, file_row_number = true)
+FRN|F8|SQL|DESCRIBE Ok columns=["geometry":BLOB, "cell":VARCHAR, "file_row_number":BIGINT]
+FRN|F8|SQL|W2 "file_row_number" option on, cell >= 'c5' statement: SELECT CAST("file_row_number" AS VARCHAR), typeof("file_row_number"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) WHERE cell >= 'c5'
+FRN|F8|SQL|W2 "file_row_number" option on, cell >= 'c5' Ok rows=5 type={"BIGINT"} values=[5, 6, 7, 8, 9] cells=[c5, c6, c7, c8, c9]
+FRN|F8|SQL|W4 "FILE_ROW_NUMBER" option on, cell >= 'c5' statement: SELECT CAST("FILE_ROW_NUMBER" AS VARCHAR), typeof("FILE_ROW_NUMBER"), cell FROM read_parquet(?, hive_partitioning = 0, file_row_number = true) WHERE cell >= 'c5'
+FRN|F8|SQL|W4 "FILE_ROW_NUMBER" option on, cell >= 'c5' Ok rows=5 type={"BIGINT"} values=[5, 6, 7, 8, 9] cells=[c5, c6, c7, c8, c9]
+FRN|F8|OPEN|Ok
+FRN|F8|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+FRN|F8|STREAM|batches=1 rows_per_batch=[10] rows=10 batch_fields=["id", "geometry", "cell"]
+FRN|F8|STREAM|ids=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+FRN|F8|STREAM|cells=["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"]
+FRN|F8|STREAM|END clean
+FRN|F8|END
+FRN|APP|BEGIN|
+FRN|APP|APPFILE|name=A1-grid-no-column.parquet bytes=452554 sha256=7cbf4f3edf3d313bfcefd34caf62ac29bb8324ea78e4f177673834b3b5dcf394 row_groups=1 rows=4096
+FRN|APP|APPFILE|name=A2-grid-frn-seven.parquet bytes=452878 sha256=8978d2f388fbab806ac33f6088674f07ae4aabc5bd1c8a25c51b459546f87619 row_groups=1 rows=4096
+FRN|APP|OPEN|Ok
+FRN|APP|FACT|identity.source=session-ordinal:file_row_number uniqueness=ByConstructionWithinGeneration verified_rows=None
+FRN|APP|STREAM|A2 unprojected: batches=3 rows_per_batch=[585, 2340, 1171] rows=4096 distinct_ids=1 first_ids=["7", "7", "7"] batch_fields=["id", "geometry"]
+FRN|APP|STREAM|END clean
+FRN|APP|END
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.54s
+rc=0
+
+The app's run after the correction round: its log, byte for byte, but for two lists of log names and two lines of the script runner's own warning, left out by the custodian.
+
+PRE|tasklist spatial-ide-shell=0|listen5180=0|listen9223=0
+LOGFOLDER|before|count=2285|names=[the list of bare names is left out by the custodian]
+ENV|SPATIAL_IDE_AUDIT_LOG=D:/wt-data/frn-1222/audit/publish.jsonl|LOCALAPPDATA=D:/wt-data/frn-1222/store|TMP=D:\wt-data\frn-1222\tmp
+START|dev server pid=24804
+START|dev server answers on 5180
+START|app pid=68044
+START|attached|web view=159.0.4402.72
+START|page ready|url=http://localhost:5180/
+FRNAPP|A1|1 open|openPath answer whole|{"kind":"admitted"}
+FRNAPP|A1|1 open|settled|status bar stable=true
+FRNAPP|A1|1 open|status bar text whole|"Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n2,000 m (CRS)"
+FRNAPP|A1|1 open|status item|class="residency-status"|text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them."|numbers=[]
+FRNAPP|A1|1 open|status item|class="status-source-watch"|text="[P6 placeholder] source watch: watching"|numbers=[6]
+FRNAPP|A1|1 open|status item|class="status-scale"|text="2,000 m (CRS)"|numbers=[2,000]
+FRNAPP|A1|1 open|Layer tab text whole|"▾ Source\nCRS\nEPSG:2056 — file, axis order easting,northing\n[P6 placeholder] Geometry (encoding chosen by the engine)\ngeometry (geoarrow.polygon)\n[P6 placeholder] Geometry types declared by the file\nPolygon\nIdentity\nsession-ordinal:file_row_number — by-construction-within-generation\nRow count\nnot established (not-established)\nExtent\nnot established at open — the map fits itself to the first features that arrive after an open, and again after an Apply or a Clear; a reopened project shows the view it was saved with, when that view applies (a dataset-extent operation is not part of this build)\nSchema\n2 columns\nLicense\nnot declared\nCRS provenance\ncrs:declared, axis:declared\nSession identity\nthis dataset has no admissible identity column, so features are identified for this session only, by their position in the file. The identity does not survive this open, a reopen, or a change to the source, and it is never saved or published. Declare an identity column to get an identity that does.\n▾ Filter\nApply\nClear\n▸ Export"|numbers=[2056 6 6 2]
+FRNAPP|A1|2 canvas|canvas|css rect={"left":266,"top":40,"width":668,"height":712}|buffer=668x712|view={"centre":[2604775,1200650],"zoom":-4.159508820223784}|non-background pixels=120182|opaque (alpha 255) pixels=0
+FRNAPP|A1|2 canvas|cells|in the view=3008|drawn=3008|not drawn=0
+FRNAPP|A1|2 canvas|cells|rows with at least one drawn cell=47 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46); rows with undrawn in-view cells=0; 
+FRNAPP|A1|2 canvas|picture|A1-open.png|bytes=10385
+FRNAPP|A1|3 inspect|camera (round 1)|notch 0|zoom=-4.160|test click on r4c32 at css (604, 396)|last click="Features here are below pick resolution — zoom in to inspect them."|id line=null
+FRNAPP|A1|3 inspect|camera (round 1)|notch 1|zoom=-3.230|test click on r4c32 at css (604, 396)|last click="[P6 placeholder] Last click: id 288 @ (2604800.000, 1200600.000)."|id line="id 288 @ (2604800.000, 1200600.000)"
+FRNAPP|A1|3 inspect|camera (round 1)|camera used|view={"centre":[2604808.9615774592,1200650],"zoom":-3.2296055513891497}|cells in view=1134|drawn=1134|not drawn=0
+FRNAPP|A1|3 inspect|clicked cell r15c21 (wanted view fraction 0.25,0.25) at css (428, 220)|Feature tab id line="id 981 @ (2603150.000, 1202250.000)"|attributes=["cell=r15c21"]|other text=["Drawn in the view."]|last click="[P6 placeholder] Last click: id 981 @ (2603150.000, 1202250.000)."|selected=0
+FRNAPP|A1|3 inspect|clicked cell r4c32 (wanted view fraction 0.5,0.5) at css (604, 396)|Feature tab id line="id 288 @ (2604800.000, 1200600.000)"|attributes=["cell=r4c32"]|other text=["Drawn in the view."]|last click="[P6 placeholder] Last click: id 288 @ (2604800.000, 1200600.000)."|selected=0
+FRNAPP|A1|3 inspect|clicked cell r0c42 (wanted view fraction 0.75,0.75) at css (764, 460)|Feature tab id line="id 42 @ (2606300.000, 1200000.000)"|attributes=["cell=r0c42"]|other text=["Drawn in the view."]|last click="[P6 placeholder] Last click: id 42 @ (2606300.000, 1200000.000)."|selected=0
+FRNAPP|A1|4 select|cells chosen|A=r4c25|B=r4c38
+FRNAPP|A1|4 select|table|activity Table tab found=true|scope Selected set=selected
+FRNAPP|A1|4 select|click 1: mode Replace, cell A=r4c25|Feature tab selected count=1 (line "id 42 @ (2606300.000, 1200000.000)"; outside=0; not drawn=0; notice=null)|status bar text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n1,000 m (CRS)"|table line="[P6 placeholder] Showing 1 of 1 selected features that pass the filter."|Selected rows=["id | cell","281 | r4c25"]|opaque pixels (frame)=176|picture blue pixels=93|cells with >=4 outline-colour pixels=1 [r4c25:93]
+FRNAPP|A1|4 select|click 2: mode Add / remove, cell B=r4c38|Feature tab selected count=2 (line "id 42 @ (2606300.000, 1200000.000)"; outside=0; not drawn=0; notice=null)|status bar text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n1,000 m (CRS)"|table line="[P6 placeholder] Showing 2 of 2 selected features that pass the filter."|Selected rows=["id | cell","281 | r4c25","294 | r4c38"]|opaque pixels (frame)=260|picture blue pixels=186|cells with >=4 outline-colour pixels=2 [r4c25:93 r4c38:93]
+FRNAPP|A1|4 select|click 3: mode Add / remove, cell B=r4c38|Feature tab selected count=1 (line "id 42 @ (2606300.000, 1200000.000)"; outside=0; not drawn=0; notice=null)|status bar text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n1,000 m (CRS)"|table line="[P6 placeholder] Showing 1 of 1 selected features that pass the filter."|Selected rows=["id | cell","281 | r4c25"]|opaque pixels (frame)=176|picture blue pixels=93|cells with >=4 outline-colour pixels=1 [r4c25:93]
+FRNAPP|A1|4 select|click 4: mode Add / remove, cell A=r4c25|Feature tab selected count=0 (line "id 42 @ (2606300.000, 1200000.000)"; outside=0; not drawn=0; notice=null)|status bar text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n1,000 m (CRS)"|table line="[P6 placeholder] Showing 0 of 0 selected features that pass the filter."|Selected rows=["id | cell"]|opaque pixels (frame)=92|picture blue pixels=0|cells with >=4 outline-colour pixels=0 []
+FRNAPP|A1|5 zoom|back to the layer view (Zoom to layer clicked=true)|view={"centre":[2604775,1204775],"zoom":-4.159508820223784}|in view=4096|drawn=4096|not drawn=0
+FRNAPP|A1|5 zoom|no place where nothing was drawn: every one of the 4096 cells in the view was drawn; nothing done
+FRNAPP|A2|1 open|openPath answer whole|{"kind":"admitted"}
+FRNAPP|A2|1 open|settled|status bar stable=true
+FRNAPP|A2|1 open|status bar text whole|"Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n2,000 m (CRS)"
+FRNAPP|A2|1 open|status item|class="residency-status"|text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them."|numbers=[]
+FRNAPP|A2|1 open|status item|class="status-source-watch"|text="[P6 placeholder] source watch: watching"|numbers=[6]
+FRNAPP|A2|1 open|status item|class="status-scale"|text="2,000 m (CRS)"|numbers=[2,000]
+FRNAPP|A2|1 open|Layer tab text whole|"▾ SourceCRSEPSG:2056 — file, axis order easting,northing[P6 placeholder] Geometry (encoding chosen by the engine)geometry (geoarrow.polygon)[P6 placeholder] Geometry types declared by the filePolygonIdentitysession-ordinal:file_row_number — by-construction-within-generationRow countnot established (not-established)Extentnot established at open — the map fits itself to the first features that arrive after an open, and again after an Apply or a Clear; a reopened project shows the view it was saved with, when that view applies (a dataset-extent operation is not part of this build)Schema3 columnsLicensenot declaredCRS provenancecrs:declared, axis:declaredSession identitythis dataset has no admissible identity column, so features are identified for this session only, by their position in the file. The identity does not survive this open, a reopen, or a change to the source, and it is never saved or published. Declare an identity column to get an identity that does.▾ FilterApplyClear▸ Export"|numbers=[2056 6 6 3]
+FRNAPP|A2|2 canvas|canvas|css rect={"left":266,"top":40,"width":668,"height":712}|buffer=668x712|view={"centre":[2604775,1200650],"zoom":-4.159508820223784}|non-background pixels=21491|opaque (alpha 255) pixels=0
+FRNAPP|A2|2 canvas|cells|in the view=3008|drawn=537|not drawn=2471
+FRNAPP|A2|2 canvas|cells|rows with at least one drawn cell=9 (0,1,2,3,4,5,6,7,8); rows with undrawn in-view cells=39; r8:undrawn c25-63 ; r9:undrawn c0-63 ; r10:undrawn c0-63 ; r11:undrawn c0-63 ; r12:undrawn c0-63 ; r13:undrawn c0-63 ; r14:undrawn c0-63 ; r15:undrawn c0-63 ; r16:undrawn c0-63 ; r17:undrawn c0-63 ; r18:undrawn c0-63 ; r19:undrawn c0-63 ; r20:undrawn c0-63 ; r21:undrawn c0-63 ; r22:undrawn c0-63 ; r23:undrawn c0-63 ; r24:undrawn c0-63 ; r25:undrawn c0-63 ; r26:undrawn c0-63 ; r27:undrawn c0-63 ; r28:undrawn c0-63 ; r29:undrawn c0-63 ; r30:undrawn c0-63 ; r31:undrawn c0-63 ; r32:undrawn c0-63 ; r33:undrawn c0-63 ; r34:undrawn c0-63 ; r35:undrawn c0-63 ; r36:undrawn c0-63 ; r37:undrawn c0-63 ; r38:undrawn c0-63 ; r39:undrawn c0-63 ; r40:undrawn c0-63 ; r41:undrawn c0-63 ; r42:undrawn c0-63 ; r43:undrawn c0-63 ; r44:undrawn c0-63 ; r45:undrawn c0-63 ; r46:undrawn c0-63
+FRNAPP|A2|2 canvas|picture|A2-open.png|bytes=4686
+FRNAPP|A2|3 inspect|camera (round 1)|notch 0|zoom=-4.160|test click on r4c32 at css (604, 396)|last click="Features here are below pick resolution — zoom in to inspect them."|id line=null
+FRNAPP|A2|3 inspect|camera (round 1)|notch 1|zoom=-3.230|test click on r4c32 at css (604, 396)|last click="[P6 placeholder] Last click: id 7 @ (2604800.000, 1200600.000)."|id line="id 7 @ (2604800.000, 1200600.000)"
+FRNAPP|A2|3 inspect|camera (round 1)|camera used|view={"centre":[2604808.9615774592,1200650],"zoom":-3.2296055513891497}|cells in view=1134|drawn=350|not drawn=784
+FRNAPP|A2|3 inspect|clicked cell r8c21 (wanted view fraction 0.25,0.25) at css (428, 332)|Feature tab id line="id 7 @ (2603150.000, 1201200.000)"|attributes=["cell=r8c21"]|other text=["Drawn in the view.","Fields not shown in this view: file_row_number."]|last click="[P6 placeholder] Last click: id 7 @ (2603150.000, 1201200.000)."|selected=0
+FRNAPP|A2|3 inspect|clicked cell r4c32 (wanted view fraction 0.5,0.5) at css (604, 396)|Feature tab id line="id 7 @ (2604800.000, 1200600.000)"|attributes=["cell=r4c32"]|other text=["Drawn in the view.","Fields not shown in this view: file_row_number."]|last click="[P6 placeholder] Last click: id 7 @ (2604800.000, 1200600.000)."|selected=0
+FRNAPP|A2|3 inspect|clicked cell r0c42 (wanted view fraction 0.75,0.75) at css (764, 460)|Feature tab id line="id 7 @ (2606300.000, 1200000.000)"|attributes=["cell=r0c42"]|other text=["Drawn in the view.","Fields not shown in this view: file_row_number."]|last click="[P6 placeholder] Last click: id 7 @ (2606300.000, 1200000.000)."|selected=0
+FRNAPP|A2|4 select|cells chosen|A=r4c25|B=r4c38
+FRNAPP|A2|4 select|table|activity Table tab found=true|scope Selected set=selected
+FRNAPP|A2|4 select|click 1: mode Replace, cell A=r4c25|Feature tab selected count=1 (line "id 7 @ (2606300.000, 1200000.000)"; outside=0; not drawn=0; notice=null)|status bar text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n1,000 m (CRS)"|table line="[P6 placeholder] Showing 1 of 1 selected features that pass the filter."|Selected rows=["id | cell","7 | r4c25"]|opaque pixels (frame)=82391|picture blue pixels=29247|cells with >=4 outline-colour pixels=350 [r0c11:35 r0c12:45 r0c13:48 r0c14:48 r0c15:48 r0c16:48 r0c17:48 r0c18:48 r0c19:48 r0c20:48 r0c21:48 r0c22:48 r0c23:45 r0c24:45 r0c25:45 r0c26:45 r0c27:45 r0c28:45 r0c29:45 r0c30:45 r0c31:45 r0c32:45 r0c33:45 r0c34:45 r0c35:45 r0c36:45 r0c37:45 r0c38:48 r0c39:48 r0c40:48 r0c41:58 r0c42:58 r0c43:58 r0c44:59 r0c45:59 r0c46:59 r0c47:59 r0c48:59 r0c49:59 r0c50:59 r0c51:59 r0c52:58 r1c11:35 r1c12:45 r1c13:48 r1c14:48 r1c15:48 r1c16:48 r1c17:48 r1c18:48 r1c19:48 r1c20:48 r1c21:48 r1c22:48 r1c23:45 r1c24:45 r1c25:45 r1c26:45 r1c27:45 r1c28:45 r1c29:45 r1c30:45 r1c31:45 r1c32:45 r1c33:45 r1c34:45 r1c35:...(cut, 3149 chars)]
+FRNAPP|A2|4 select|click 2: mode Add / remove, cell B=r4c38|Feature tab selected count=0 (line "id 7 @ (2606300.000, 1200000.000)"; outside=0; not drawn=0; notice=null)|status bar text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n1,000 m (CRS)"|table line="[P6 placeholder] Showing 0 of 0 selected features that pass the filter."|Selected rows=["id | cell"]|opaque pixels (frame)=29880|picture blue pixels=0|cells with >=4 outline-colour pixels=0 []
+FRNAPP|A2|4 select|click 3: mode Add / remove, cell B=r4c38|Feature tab selected count=1 (line "id 7 @ (2606300.000, 1200000.000)"; outside=0; not drawn=0; notice=null)|status bar text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n1,000 m (CRS)"|table line="[P6 placeholder] Showing 1 of 1 selected features that pass the filter."|Selected rows=["id | cell","7 | r4c38"]|opaque pixels (frame)=82391|picture blue pixels=29247|cells with >=4 outline-colour pixels=350 [r0c11:35 r0c12:45 r0c13:48 r0c14:48 r0c15:48 r0c16:48 r0c17:48 r0c18:48 r0c19:48 r0c20:48 r0c21:48 r0c22:48 r0c23:45 r0c24:45 r0c25:45 r0c26:45 r0c27:45 r0c28:45 r0c29:45 r0c30:45 r0c31:45 r0c32:45 r0c33:45 r0c34:45 r0c35:45 r0c36:45 r0c37:45 r0c38:48 r0c39:48 r0c40:48 r0c41:58 r0c42:58 r0c43:58 r0c44:59 r0c45:59 r0c46:59 r0c47:59 r0c48:59 r0c49:59 r0c50:59 r0c51:59 r0c52:58 r1c11:35 r1c12:45 r1c13:48 r1c14:48 r1c15:48 r1c16:48 r1c17:48 r1c18:48 r1c19:48 r1c20:48 r1c21:48 r1c22:48 r1c23:45 r1c24:45 r1c25:45 r1c26:45 r1c27:45 r1c28:45 r1c29:45 r1c30:45 r1c31:45 r1c32:45 r1c33:45 r1c34:45 r1c35:...(cut, 3149 chars)]
+FRNAPP|A2|4 select|click 4: mode Add / remove, cell A=r4c25|Feature tab selected count=0 (line "id 7 @ (2606300.000, 1200000.000)"; outside=0; not drawn=0; notice=null)|status bar text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n1,000 m (CRS)"|table line="[P6 placeholder] Showing 0 of 0 selected features that pass the filter."|Selected rows=["id | cell"]|opaque pixels (frame)=29880|picture blue pixels=0|cells with >=4 outline-colour pixels=0 []
+FRNAPP|A2|5 zoom|back to the layer view (Zoom to layer clicked=true)|view={"centre":[2604775,1204775],"zoom":-4.159508820223784}|in view=4096|drawn=537|not drawn=3559
+FRNAPP|A2|5 zoom|target|undrawn cell r31c31 at css (596, 400)|of 3559 undrawn
+FRNAPP|A2|5 zoom|settled|status bar stable=true
+FRNAPP|A2|5 zoom|status bar text whole|"Filling has finished for this view — some areas were not loaded; pan or zoom to load them.\n[P6 placeholder] source watch: watching\n50 m (CRS)"
+FRNAPP|A2|5 zoom|status item|class="residency-status"|text="Filling has finished for this view — some areas were not loaded; pan or zoom to load them."|numbers=[]
+FRNAPP|A2|5 zoom|status item|class="status-source-watch"|text="[P6 placeholder] source watch: watching"|numbers=[6]
+FRNAPP|A2|5 zoom|status item|class="status-scale"|text="50 m (CRS)"|numbers=[50]
+FRNAPP|A2|5 zoom|Layer tab text whole|"▾ SourceCRSEPSG:2056 — file, axis order easting,northing[P6 placeholder] Geometry (encoding chosen by the engine)geometry (geoarrow.polygon)[P6 placeholder] Geometry types declared by the filePolygonIdentitysession-ordinal:file_row_number — by-construction-within-generationRow countnot established (not-established)Extentnot established at open — the map fits itself to the first features that arrive after an open, and again after an Apply or a Clear; a reopened project shows the view it was saved with, when that view applies (a dataset-extent operation is not part of this build)Schema3 columnsLicensenot declaredCRS provenancecrs:declared, axis:declaredSession identitythis dataset has no admissible identity column, so features are identified for this session only, by their position in the file. The identity does not survive this open, a reopen, or a change to the source, and it is never saved or published. Declare an identity column to get an identity that does.▾ FilterApplyClear▸ Export"|numbers=[2056 6 6 3]
+FRNAPP|A2|5 zoom|canvas|css rect={"left":266,"top":40,"width":668,"height":712}|buffer=668x712|view={"centre":[2604687.5161321945,1204705.0129057555],"zoom":1.4199107927840204}|non-background pixels=0|opaque (alpha 255) pixels=0
+FRNAPP|A2|5 zoom|cells|in the view=1|drawn=0|not drawn=1
+FRNAPP|A2|5 zoom|cells|rows with at least one drawn cell=0 (); rows with undrawn in-view cells=1; r31:undrawn c31
+FRNAPP|A2|5 zoom|picture|A2-zoomed.png|bytes=3169
+FRNAPP|A2|5 zoom|the target cell r31c31 after the zoom|in view=true|drawn=false
+PAGECONSOLE|n=1|error: Failed to load resource: the server responded with a status of 404 (Not Found)
+STOP|app|pid=68044|descendants=52588:msedgewebview2.exe;58716:msedgewebview2.exe;60228:msedgewebview2.exe;84324:msedgewebview2.exe;17356:msedgewebview2.exe;7580:msedgewebview2.exe
+STOP|dev server|pid=24804|descendants=40016:node.exe;51892:cmd.exe;31988:node.exe;84808:esbuild.exe
+STOP|after|shellProcs=0|listen5180=0|listen9223=0
+LOGFOLDER|after|count=2286|names=[the list of bare names is left out by the custodian]
+rc=0

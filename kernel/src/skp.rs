@@ -2181,7 +2181,8 @@ fn describe_dataset(ds: &Dataset) -> DescribeResponse {
             .file_schema()
             .fields()
             .iter()
-            .map(|f| FieldInfo {
+            .enumerate()
+            .map(|(index, f)| FieldInfo {
                 name: f.name().clone(),
                 arrow_type: f.data_type().to_string(),
                 nullable: f.is_nullable(),
@@ -2194,6 +2195,9 @@ fn describe_dataset(ds: &Dataset) -> DescribeResponse {
                     ds.identity().source().source_column(),
                 )
                 .is_ok(),
+                // **`skp/0.20`.** The file's own name, from the engine's pairing by position at the
+                // open (`Dataset::name_in_file`); a present `null` where it is the shown name.
+                name_in_file: ds.name_in_file(index).map(str::to_string),
             })
             .collect(),
         covering_bbox: ds.covering().is_some(),
@@ -2366,7 +2370,9 @@ pub fn error_of(e: &EngineError) -> SkpError {
                 // one string field. Empty when the file has no column the engine lists.
                 ("candidate_columns", candidate_columns.join(",")),
                 // `skp/0.17`: the source the engine checked, `file:id` or `mapped:<column>`, as the
-                // engine built it. Passed through as `column` is; the kernel composes nothing.
+                // engine built it; from `skp/0.19`, a third value,
+                // `session-ordinal:file_row_number`, for a file whose own column takes the place of
+                // the row number. Passed through as `column` is; the kernel composes nothing.
                 ("identity_source", identity_source.clone()),
             ],
         ),

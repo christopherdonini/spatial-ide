@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 import type { WorkingCanvasHandle } from "../canvas/WorkingCanvas";
-import { chooseFitTarget, unionBbox } from "../canvas/extent";
+import { bboxesIntersect, chooseFitTarget, unionBbox } from "../canvas/extent";
 import { MAX_RESIDENT_VERTICES } from "../canvas/limits";
 import { coverMembershipFor } from "../canvas/tileGrid";
 import { INITIAL_TILE_KEY, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
@@ -73,7 +73,7 @@ import type { RequestOutcome } from "../streaming/viewportStreamManager";
  * real "current viewport" bbox -- and at the moment the initial untiled stream first delivers,
  * `lastViewportBboxRef`/deck's own `onViewStateChange` has not necessarily fired at all (baseline's
  * own auto-fit is `notifyViewport: false`, precisely so it does not race the very stream that is
- * still delivering). Tile-keyed planning therefore begins at the first of two moments
+ * still delivering). Tile-keyed planning therefore begins at the first of these moments
  * (open-first-look-fills-fit-view, its form's §2.1):
  * - a genuine `onViewportChanged` once the frame exists -- a real pan/zoom, or the `.zoom-to-layer`
  *   click (`WorkingCanvas.fitToBounds`, which fits `fitAnchorRef` and DOES notify);
@@ -87,6 +87,9 @@ import type { RequestOutcome } from "../streaming/viewportStreamManager";
  * With no input, and when the look admitted geometry, that box is the look's own auto-fit, so the
  * fit view's tiles are planned without a pan; when it admitted none, no fit runs and the box is the
  * view left standing.
+ * A third moment (the fit after a move): a batch whose automatic fit replaces a view a move planned or is
+ * waiting to plan (`outcome.cameraFitted`, in `ingestAndMaybeEstablishFrame`) puts the view the fit now shows
+ * into the ordinary debounce wait and marks a change pending, so no complete sentence comes before that plan.
  */
 
 /** Reserved tile key for the initial, untiled "first look" query's own batches -- never a real
@@ -218,16 +221,8 @@ const HEADROOM_REFETCH_FRACTION = 0.9;
  * varies. */
 const FIRST_LOOK_PROTECTED_KEYS: ReadonlySet<string> = new Set([INITIAL_TILE_KEY]);
 
-/** Residency-debt cut 1b sub-amendment (entry 48 (a)): plain AABB overlap between two authoritative
- * bboxes -- a touching edge counts as intersecting (`<=`/`>=`, not a strict `<`/`>`), matching the
- * sub-amendment's own declared predicate. The one product caller (`handleViewportChange`, below)
- * tests `firstLookRunningExtent` -- the running union of every batch actually admitted under
- * `INITIAL_TILE_KEY` (entry 48 (a) THIRD attempt; see that field's own doc comment) -- against the
- * current viewport bbox. Exported (NIT (ii), reviewer gate, fix batch) so
- * `candidateArmSession.test.ts` can pin the touching-edge case directly. */
-export function bboxesIntersect(a: AuthoritativeBbox, b: AuthoritativeBbox): boolean {
-  return a.xmin <= b.xmax && a.xmax >= b.xmin && a.ymin <= b.ymax && a.ymax >= b.ymin;
-}
+/** `bboxesIntersect` now lives in `canvas/extent.ts` (the ingest uses it too); still exported here for `candidateArmSession.test.ts`. */
+export { bboxesIntersect };
 
 export interface CandidateArmSession {
   manager: TileViewportStreamManager;
@@ -277,7 +272,8 @@ export interface CandidateArmSession {
    * no new wire, the existing `cancel` SKP command), marks every relinquish-CANCELLED tile (never the
    * dropped-queued ones, which were never resident in the first place -- `markTilePartial`'s own "a
    * no-op for a tile this set has never heard of" contract (`tileResidentSet.ts`) makes calling it on
-   * both harmless, but only the cancelled ones can possibly need it) durably partial so
+   * both harmless, but only the cancelled ones can possibly need it) durably partial (except a tile
+   * whose latest stream failed, which `tilesEndedShort` already keeps incomplete) so
    * `isFillComplete` can never read this session's fill as complete afterward (32a's own rider), then
    * re-syncs scan liveness and emits the `candidate-relinquished` status.
    *
@@ -316,6 +312,8 @@ export interface CandidateArmSession {
    * desync this session's own `scanActive` bookkeeping from what `syncScanLiveness` believes, silently
    * swallowing the very next genuine `{kind:"issued"}` transition once tiling resumes -- so this is the
    * ONE place that dispatch happens for this lever, not the call site.
+   *
+   * It does not stop the plan of a fitted view that is waiting (the fit after a move, `ingestAndMaybeEstablishFrame`): a Cancel inside that wait leaves the wait running, and the plan comes when it ends, if a tile frame then exists.
    */
   relinquishFill: () => { cancelledInFlight: string[]; droppedQueued: string[] };
   /** M2 (reviewer gate, residency-debt cut 1b): a pure, read-only view of whether this session's own
@@ -414,8 +412,12 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * `hasCoveringFailure: size > 0` through as `settledState`'s own dedicated input, so the
    * classification can tell "not complete because of budget/truncation" apart from "not complete
    * because something genuinely failed" (`residencyStatus.ts`'s own doc comments have the full
-   * account). */
+   * account). A plan clears this record, so it cannot keep a failed tile incomplete: `tilesEndedShort` (below) does. */
   const failedCoveringTerminals = new Map<string, TerminalKind>();
+  /** Tiles whose latest stream to end did not end `Completed`, written by `manager`'s `onTerminal`. `isTileWhole` reads it, so a tile that failed after it delivered rows is asked for again and
+   * keeps the view from reading complete. Cleared by a clean end of that tile's stream or by `reissueUnrestricted`, never by a plan. It is not a partial mark and never reaches the canvas's marks:
+   * the over-budget latch counts those (`isTileCutShort`), and a failure alone is not the render budget. */
+  const tilesEndedShort = new Set<string>();
   /** Item B (residency-debt cut 1b): `true` from the moment a viewport change is accepted for
    * debouncing (`onViewportChanged` below, at the `debounced.call` call site) until its debounced
    * handler actually runs (`handleViewportChange`'s own first line clears it, before any early return
@@ -424,7 +426,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * `debounced.cancel()`, used by `cancelPendingViewportChange`/`reissueUnrestricted`/`stop`). Read by
    * `settledState` (`residencyStatus.ts`) via `emitResidencyStatus` below -- BS5's own text: "never
    * declared while `trackedTileCount > 0` or a re-plan is pending." A scheduled-but-not-yet-run
-   * re-plan is exactly that pending re-plan; this flag is this session's own honest record of it. */
+   * re-plan is exactly that pending re-plan; this flag is this session's own honest record of it. A second place sets it: `ingestAndMaybeEstablishFrame`, when a batch's automatic fit replaced a
+   * planned or waiting move, with the shown view given to the same wait. */
   let pendingViewportChange = false;
   /** P5f complex-gate should-fix 4: the running union of every batch `ingestAndMaybeEstablishFrame`
    * has admitted since the last reset (`outcome.fitAnchor`, fed from EVERY tile key that function is
@@ -540,18 +543,18 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * already-superseded relinquish never mistakenly re-emits a status nothing is standing for any more. */
   let lastEmittedRelinquishedUntiled = false;
   /** The stream-refusal piece S1 (§2.2 (b), (c)): `true` while a `candidate-first-look-failed` status
-   * this session emitted is standing. Consumed by the next fresh plan (`handleViewportChange`), which
+   * this session emitted, or the failure sentence of a first look that had drawn rows, is standing. Consumed by the next fresh plan (`handleViewportChange`), which
    * clears that status as its fill starts; reset by `reissueUnrestricted`, whose `query-issued` clears it. */
   let firstLookFailureStanding = false;
   /** Piece 2(i) (residency-debt cut 1b, entry 36 rule (i)): `true` exactly when the LAST thing
    * `emitResidencyStatus` actually dispatched was `candidate-within-budget` with `settled: "complete"`
-   * (C-1, "Showing all features in view. N features loaded, including any outside the view.") -- read by that same function to decide whether a later silent
+   * (C-1, "Showing all features in view. N features loaded, including any outside the view."), `settled: "partial"` (the "not loaded" sentence) or `settled: "partial-failure"` (the failure sentence) -- true while any stands; read by that same function to decide whether a later silent
    * "not settled-complete" hit needs to actively CLEAR that claim (`"candidate-fill-progress"`) rather
    * than simply staying silent, so a stale "Showing all N" is never left standing by inertia once the
    * covering set genuinely stops reading complete (BS6, the twice-convicted class). Set `false` by
-   * every OTHER outcome `emitResidencyStatus` can dispatch (over-budget, within-budget-failure, or the
+   * every OTHER outcome `emitResidencyStatus` can dispatch (over-budget, or the
    * clearing dispatch itself) and by a fresh generation (`reissueUnrestricted`) -- always an accurate
-   * record of "is a complete-looking claim currently standing," never a stale snapshot. */
+   * record of whether the complete, "not loaded" or failure sentence is standing, never a stale snapshot. */
   let standingWithinBudgetComplete = false;
   /** S2 (reviewer gate, residency-debt cut 1b): `true` only for the duration of a manager call that can
    * SYNCHRONOUSLY cancel a tracked tile and trigger `onTileSuperseded` (this module's own manager
@@ -649,6 +652,12 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * doc comment). */
   let evictedTileCountSession = 0;
 
+  /** Whether a tile is whole: complete on the canvas and not among the tiles whose latest stream ended short (`tilesEndedShort`). Read by `isFillComplete` and by planning's accessor. It reads the
+   * canvas's marks and never writes them: a failed stream is not a partial mark, which the over-budget latch would read as the render budget. `false` with no canvas. */
+  function isTileWhole(tileKey: string): boolean {
+    return canvas !== null && canvas.isTileCompleteInCandidateSet(tileKey) && !tilesEndedShort.has(tileKey);
+  }
+
   /** Viewport-residency cut P4 (decisions 24(a)/(b)): recomputes the declared-partial-view status
    * from this session's own current truth -- `manager.overBudget` (item D's own "callback/state
    * field only" seam, set exclusively by `ingestAndMaybeEstablishFrame`'s over-budget batch outcome
@@ -717,7 +726,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     if (failedCoveringTerminals.size > 0) return false;
     if (!canvas) return false;
     for (const tileKey of lastCoveringTileKeys) {
-      if (!canvas.isTileCompleteInCandidateSet(tileKey)) return false;
+      if (!isTileWhole(tileKey)) return false;
     }
     return true;
   }
@@ -816,7 +825,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         residentFeatureCount: totalResidentFeatures,
         settled: "partial-failure",
       });
-      standingWithinBudgetComplete = false;
+      standingWithinBudgetComplete = true; // the failure sentence is cleared when a plan leaves tiles to fetch, like the other two
       return;
     }
     // Close-out fix piece F2 (entry 43, ADR-010 rule 5 -- "staleness is signalled, never silently
@@ -840,11 +849,11 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         residentFeatureCount: totalResidentFeatures,
         settled: "partial",
       });
-      standingWithinBudgetComplete = false;
+      standingWithinBudgetComplete = true;
       return;
     }
     // Piece 2(i) (residency-debt cut 1b, entry 36 rule (i)): if a "Showing all N" claim WAS standing
-    // (the last thing this function actually emitted was `settled: "complete"`), it is now stale -- the
+    // (the last thing this function actually emitted was `settled: "complete"`), or the "not loaded" or the failure sentence was (`settled: "partial"` and `"partial-failure"`, branches above; each needs a plan, so the rule below holds for all), it is now stale -- the
     // covering set just stopped reading complete -- and must not survive by inertia (BS6, the
     // twice-convicted class). Cleared through the shared `"candidate-fill-progress"` transition exactly
     // once, right here, never repeated on every subsequent silent call while nothing was ever standing
@@ -865,8 +874,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // carried INTO the window is recorded as no longer standing the moment the relinquished status
     // replaces it -- this branch can never see a stale `true` beside a standing relinquished
     // status. Re-earning INSIDE the window is separately impossible until a fresh plan:
-    // `settled === "settled-complete"` (the ONLY way the flag is set `true`, just below) requires
-    // `hasPlanned`, which the same relinquish reset; both re-earn paths
+    // the flag is set `true` in three places, the `settled-partial-failure` and `settled-partial`
+    // branches above and the `settled-complete` path just below, and each requires `hasPlanned`,
+    // which the same relinquish reset; both re-earn paths
     // (`handleViewportChange`'s fresh plan, `reissueUnrestricted`'s fresh generation) clear the
     // relinquished status honestly first. Closest-to-coexistence state pinned in
     // `candidateArmSession.test.ts`'s "the sticky-relinquished status, end-to-end" describe block.
@@ -966,7 +976,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // the older, weaker `isTileResidentInCandidateSet` (which stays `true` for a partial tile; that
       // meaning is still needed elsewhere, e.g. `ingestAndMaybeEstablishFrame`'s own "genuinely no
       // data at all" diagnostic listing below, so it was not repurposed here).
-      isTileResident: (tileKey) => canvas?.isTileCompleteInCandidateSet(tileKey) ?? false,
+      isTileResident: isTileWhole, // a tile whose latest stream failed is asked for again too
       // Architect re-verification, viewport-residency cut P6b, item 7: tightened to a DECLARED margin
       // below the hard ceiling, not "any room at all" -- before this fix, `hasHeadroom` read `true` for
       // literally one vertex of headroom under `MAX_RESIDENT_VERTICES`, which let a partial tile back
@@ -1043,7 +1053,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // `allUntrimmed` flag (still bound to THIS `streamHandle` -- a stale, already-superseded
       // generation's tracking entry would have a DIFFERENT stored handle and is correctly ignored)
       // is exactly the proof `TileResidentSet.markTileComplete` needs: every batch this refetch
-      // delivered arrived untrimmed, and the stream reached its own natural end, never cut off by
+      // delivered arrived untrimmed, and the stream reached its own natural end (that end clears the partial mark alone: the tile still reads incomplete while a row it lost is not on the map), never cut off by
       // this session's own budget-exhaustion cancel (that path keeps the tile partial via
       // `budgetCancelledTileKeys` above, and never reaches a `Completed` terminal here at all).
       const generation = tileGenerationUntrimmed.get(tileKey);
@@ -1079,6 +1089,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // never self-cancelled (this callback's own doc comment above), so there is no "ordinary, still-
       // named covering tile" case this would be wrong to also record.
       if (terminal.kind !== "Completed") failedCoveringTerminals.set(tileKey, terminal.kind);
+      // The tile's own record, beside it: a plan clears the one above, only a clean end of this tile's stream (or a reissue) clears this one.
+      if (terminal.kind === "Completed") tilesEndedShort.delete(tileKey);
+      else tilesEndedShort.add(tileKey);
       syncScanLiveness(); // P5f should-fix 3: this tile's own stream just reached a terminal state
       // S2 (reviewer gate, residency-debt cut 1b): see `onTileSuperseded`'s own identical addition just
       // above for the full account -- the same "the settling moment itself" now-emits obligation applies
@@ -1189,7 +1202,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       const carriedOver = existingGeneration?.streamHandle === streamHandle ? existingGeneration.allUntrimmed : true;
       tileGenerationUntrimmed.set(tileKey, { streamHandle, allUntrimmed: carriedOver && !outcome.overBudget });
     }
-    if (outcome.overBudget) {
+    // Row 34, choice 1: a first look whose cut rows all lie outside the known shown view raises no flag (`cutOnlyOutsideView`; only `INITIAL_TILE_KEY` ever sets it).
+    if (outcome.overBudget && outcome.cutOnlyOutsideView !== true) {
       // S2 (reviewer gate, close-out fix piece): a THUNK, not an eagerly-computed array -- see
       // `TileViewportStreamManager.setOverBudget`'s own doc comment. This filter's own result feeds
       // ONLY `unrequestedTilesOverBudget`, whose sole reader anywhere in this codebase is that
@@ -1233,6 +1247,17 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       }
     }
     evictedTileCountSession += outcome.evictedTileKeys.length;
+    // The automatic fit just replaced the view a move planned or is waiting to plan (`hasPlanned`: planned; `pendingViewportChange`: waiting): the view now shown goes into the ordinary wait, the last box wins.
+    // A Cancel (`relinquishFill`) inside that wait does not stop it: the debounce is not cancelled there, and its plan comes when the wait ends, if a tile frame then exists.
+    // A later move or a new look takes its place. A canvas of no size gives no box, and this block then plans nothing. After a Cancel between a reissue and its mint, or a first look that fails, the fitted view may stay
+    // unplanned until the next move; the line then says that filling stopped or that loading failed, and never the complete sentence.
+    if (outcome.cameraFitted === true && (hasPlanned || pendingViewportChange)) {
+      const box = canvas.shownViewportBbox?.() ?? null;
+      if (box !== null) {
+        pendingViewportChange = true;
+        debounced.call(box);
+      }
+    }
     // Viewport-residency cut P4: every ingest may have moved `manager.overBudget` or the resident
     // feature count -- recompute and forward the declared-partial-view status after each one.
     emitResidencyStatus();
@@ -1514,6 +1539,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
               residentFeatureCount: canvas?.getResidentCounts().totalResidentFeatures ?? 0,
               settled: "partial-failure",
             });
+            firstLookFailureStanding = true; // as after the failure below: the next plan's send clears this sentence too
           } else {
             deps.onResidencyStatusChange?.({ kind: "candidate-first-look-failed", frame: manager.gridFrame !== null });
             firstLookFailureStanding = true;
@@ -1614,7 +1640,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       deps.onResidencyStatusChange?.({ kind: "candidate-fill-progress" });
     }
     // The stream-refusal piece S1 (§2.2 (c)): the retry a failed first look's sentence offered has
-    // started, so that sentence does not stand through its fill.
+    // started, so that sentence (and the failure sentence of a first look that had drawn rows) does not stand through its fill.
     if (firstLookFailureStanding) {
       firstLookFailureStanding = false;
       deps.onResidencyStatusChange?.({ kind: "candidate-fill-progress" });
@@ -1804,6 +1830,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       lastCoveringTruncated = false; // re-review S4: a fresh generation starts with no truncation history
       hasPlanned = false; // P6b items 1-2: a fresh generation has no plan of its own yet either
       failedCoveringTerminals.clear(); // Piece 2(ii): a fresh generation starts with no failure history either
+      tilesEndedShort.clear(); // every tile is let go here and a clean end deletes the key: every tile is let go here, so no failure stands in the new generation; this also bounds the set
       standingWithinBudgetComplete = false; // Piece 2(i): nothing "complete" is standing for a fresh generation
       relinquishClearPending = false; // Piece 1: the explicit `query-issued` clear below already supersedes it
       // M-1 (re-reviewer gate, residency-debt cut 1b) / entry 35: swept alongside `relinquishClearPending`
@@ -1881,7 +1908,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // heard of" contract, `tileResidentSet.ts`) -- never called for `droppedQueued` tiles here
         // since none of them could possibly be resident in the first place (queued/mid-mint tiles
         // never started a stream at all).
-        canvas?.markTilePartial(tileKey);
+        // Not for a tile whose latest stream failed: `tilesEndedShort` already keeps it incomplete and asked for again, and the mark would tell its failure as the render budget at the next plan.
+        if (!tilesEndedShort.has(tileKey)) canvas?.markTilePartial(tileKey);
       }
       for (const tileKey of [...summary.cancelledInFlight, ...summary.droppedQueued]) {
         // The same per-tile sweep every other manager-driven termination path in this module already

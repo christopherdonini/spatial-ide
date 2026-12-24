@@ -1,0 +1,637 @@
+// A file's own `file_row_number` column: two kinds of look, one run, nothing asserted about any
+// outcome. Every printed line begins `FRN|<case>|<TAG>|`. Files go under FRN_FILES.
+
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use arrow::array::{Array, ArrayRef, BinaryArray, Int64Array, StringArray};
+use arrow::datatypes::{Field, Schema};
+use arrow::record_batch::RecordBatch;
+use arrow::util::display::array_value_to_string;
+use parquet::arrow::ArrowWriter;
+use parquet::file::metadata::KeyValue;
+use parquet::file::properties::WriterProperties;
+use parquet::file::reader::{FileReader, SerializedFileReader};
+use sha2::{Digest, Sha256};
+
+use spatial_engine::fixture;
+use spatial_engine::{CancelToken, Dataset, PoolConfig, ViewportQuery};
+
+const LV95: &str = fixture::LV95_PROJJSON;
+
+type Col = (String, ArrayRef);
+
+#[derive(Clone)]
+struct Ctx {
+    case: &'static str,
+    dir: PathBuf,
+    tokens: Arc<Mutex<Vec<CancelToken>>>,
+}
+
+impl Ctx {
+    fn p(&self, tag: &str, text: &str) {
+        for line in text.split('\n') {
+            println!("FRN|{}|{}|{}", self.case, tag, line);
+        }
+    }
+    fn token(&self) -> CancelToken {
+        let t = CancelToken::new();
+        self.tokens.lock().unwrap().push(t.clone());
+        t
+    }
+    fn path(&self, name: &str) -> PathBuf {
+        self.dir.join(name)
+    }
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+fn sha_hex(b: &[u8]) -> String {
+    hex(&Sha256::digest(b))
+}
+
+fn sql_path(p: &Path) -> String {
+    p.to_string_lossy().replace('\\', "/")
+}
+
+fn val(a: &ArrayRef, i: usize) -> String {
+    array_value_to_string(a, i).unwrap_or_else(|e| format!("<{e}>"))
+}
+
+fn col(name: &str, a: ArrayRef) -> Col {
+    (name.to_string(), a)
+}
+
+/// A closed square ring, `size` metres a side, lower-left corner at (e, n).
+fn square(e: f64, n: f64, size: f64) -> Vec<u8> {
+    spatial_engine::wkb::encode_polygon(&[vec![
+        [e, n],
+        [e + size, n],
+        [e + size, n + size],
+        [e, n + size],
+        [e, n],
+    ]])
+}
+
+fn geoms10() -> ArrayRef {
+    let v: Vec<Vec<u8>> = (0..10)
+        .map(|i| square(2_600_000.0 + 10.0 * i as f64, 1_200_000.0 + 10.0 * i as f64, 5.0))
+        .collect();
+    Arc::new(BinaryArray::from_iter_values(v))
+}
+
+fn cells10() -> ArrayRef {
+    Arc::new(StringArray::from(
+        (0..10).map(|i| format!("c{i}")).collect::<Vec<String>>(),
+    ))
+}
+
+fn i64s(v: Vec<i64>) -> ArrayRef {
+    Arc::new(Int64Array::from(v))
+}
+
+fn std_geo() -> String {
+    format!(
+        "{{\"version\":\"1.1.0\",\"primary_column\":\"geometry\",\"columns\":{{\"geometry\":{{\"encoding\":\"WKB\",\"geometry_types\":[\"Polygon\"],\"crs\":{LV95}}}}}}}"
+    )
+}
+
+fn write_file(path: &Path, cols: &[Col], row_group: Option<usize>) -> Result<(), String> {
+    let fields: Vec<Field> = cols
+        .iter()
+        .map(|(n, a)| Field::new(n.as_str(), a.data_type().clone(), a.null_count() > 0))
+        .collect();
+    let schema = Arc::new(Schema::new(fields));
+    let arrays: Vec<ArrayRef> = cols.iter().map(|(_, a)| a.clone()).collect();
+    let batch = RecordBatch::try_new(schema.clone(), arrays).map_err(|e| format!("batch: {e}"))?;
+    let mut b = WriterProperties::builder()
+        .set_key_value_metadata(Some(vec![KeyValue::new("geo".to_string(), std_geo())]));
+    if let Some(n) = row_group {
+        b = b.set_max_row_group_size(n);
+    }
+    let f = std::fs::File::create(path).map_err(|e| format!("create: {e}"))?;
+    let mut w =
+        ArrowWriter::try_new(f, schema, Some(b.build())).map_err(|e| format!("writer: {e}"))?;
+    w.write(&batch).map_err(|e| format!("write: {e}"))?;
+    w.close().map_err(|e| format!("close: {e}"))?;
+    Ok(())
+}
+
+fn row_groups_and_rows(path: &Path) -> String {
+    match std::fs::File::open(path)
+        .map_err(|e| e.to_string())
+        .and_then(|f| SerializedFileReader::new(f).map_err(|e| e.to_string()))
+    {
+        Ok(r) => format!(
+            "row_groups={} rows={}",
+            r.metadata().num_row_groups(),
+            r.metadata().file_metadata().num_rows()
+        ),
+        Err(e) => format!("footer read error {e}"),
+    }
+}
+
+fn describe_file(ctx: &Ctx, path: &Path, cols: &[Col]) {
+    match std::fs::read(path) {
+        Ok(b) => ctx.p(
+            "FILE",
+            &format!(
+                "{} bytes={} sha256={} {}",
+                sql_path(path),
+                b.len(),
+                sha_hex(&b),
+                row_groups_and_rows(path)
+            ),
+        ),
+        Err(e) => ctx.p("FILE", &format!("{} read error {e}", sql_path(path))),
+    }
+    for (pos, (n, a)) in cols.iter().enumerate() {
+        if matches!(a.data_type(), arrow::datatypes::DataType::Binary) {
+            ctx.p("WROTE", &format!("pos={pos} name={n:?} type={:?} (10 geometries)", a.data_type()));
+            continue;
+        }
+        let vals: Vec<String> = (0..a.len())
+            .map(|i| if a.is_null(i) { "NULL".to_string() } else { val(a, i) })
+            .collect();
+        ctx.p(
+            "WROTE",
+            &format!("pos={pos} name={n:?} type={:?} values=[{}]", a.data_type(), vals.join(", ")),
+        );
+    }
+}
+
+/// One plain-SQL look. `expr` is the selected column; `opt` is the extra read_parquet option text;
+/// `wh` an optional WHERE clause. Prints the values as returned (no ORDER BY), their type, and the
+/// `cell` beside each. Returns whether the statement ran without error.
+fn sql_look(ctx: &Ctx, path: &Path, label: &str, expr: &str, opt: &str, wh: &str) -> bool {
+    let sql = format!(
+        "SELECT CAST({expr} AS VARCHAR), typeof({expr}), cell FROM read_parquet(?, hive_partitioning = 0{opt}) {wh}"
+    );
+    ctx.p("SQL", &format!("{label} statement: {sql}"));
+    let run = || -> Result<Vec<(Option<String>, String, Option<String>)>, String> {
+        let conn = fixture::configured_connection().map_err(|e| format!("{e}"))?;
+        let mut st = conn.prepare(&sql).map_err(|e| format!("prepare Err {e}\nDebug={e:?}"))?;
+        let p = sql_path(path);
+        let rows = st
+            .query_map([p.as_str()], |r| {
+                Ok((
+                    r.get::<_, Option<String>>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, Option<String>>(2)?,
+                ))
+            })
+            .map_err(|e| format!("query Err {e}\nDebug={e:?}"))?;
+        rows.collect::<Result<Vec<_>, _>>()
+            .map_err(|e| format!("row Err {e}\nDebug={e:?}"))
+    };
+    match run() {
+        Ok(rows) => {
+            let ty: BTreeSet<&str> = rows.iter().map(|r| r.1.as_str()).collect();
+            let vals: Vec<String> = rows
+                .iter()
+                .map(|r| r.0.clone().unwrap_or_else(|| "NULL".to_string()))
+                .collect();
+            let cells: Vec<String> = rows
+                .iter()
+                .map(|r| r.2.clone().unwrap_or_else(|| "NULL".to_string()))
+                .collect();
+            ctx.p(
+                "SQL",
+                &format!(
+                    "{label} Ok rows={} type={ty:?} values=[{}] cells=[{}]",
+                    rows.len(),
+                    vals.join(", "),
+                    cells.join(", ")
+                ),
+            );
+            true
+        }
+        Err(e) => {
+            ctx.p("SQL", &format!("{label} {e}"));
+            false
+        }
+    }
+}
+
+fn sql_describe(ctx: &Ctx, path: &Path) {
+    // The path is placed in the statement as a literal: DESCRIBE of a bound statement is not what
+    // the brief asked for, and the path holds no quote.
+    let sql = format!(
+        "DESCRIBE SELECT * FROM read_parquet('{}', hive_partitioning = 0, file_row_number = true)",
+        sql_path(path)
+    );
+    ctx.p("SQL", &format!("DESCRIBE statement: {sql}"));
+    let run = || -> Result<Vec<(String, String)>, String> {
+        let conn = fixture::configured_connection().map_err(|e| format!("{e}"))?;
+        let mut st = conn.prepare(&sql).map_err(|e| format!("prepare Err {e}\nDebug={e:?}"))?;
+        let rows = st
+            .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+            .map_err(|e| format!("query Err {e}\nDebug={e:?}"))?;
+        rows.collect::<Result<Vec<_>, _>>()
+            .map_err(|e| format!("row Err {e}\nDebug={e:?}"))
+    };
+    match run() {
+        Ok(rows) => {
+            let s: Vec<String> = rows.iter().map(|(n, t)| format!("{n:?}:{t}")).collect();
+            ctx.p("SQL", &format!("DESCRIBE Ok columns=[{}]", s.join(", ")));
+        }
+        Err(e) => ctx.p("SQL", &format!("DESCRIBE {e}")),
+    }
+}
+
+fn open_ds(ctx: &Ctx, path: &Path) -> Option<Dataset> {
+    let tok = ctx.token();
+    match Dataset::open_cancellable(path, None, None, &tok, PoolConfig::default()) {
+        Ok(ds) => {
+            ctx.p("OPEN", "Ok");
+            ctx.p(
+                "FACT",
+                &format!(
+                    "identity.source={} uniqueness={:?} verified_rows={:?}",
+                    ds.identity().source().as_envelope_value(),
+                    ds.identity().uniqueness(),
+                    ds.identity().verified_rows()
+                ),
+            );
+            Some(ds)
+        }
+        Err(e) => {
+            ctx.p("OPEN", &format!("Err Display={e}\nDebug={e:?}"));
+            None
+        }
+    }
+}
+
+struct Out {
+    batch_rows: Vec<usize>,
+    ids: Vec<String>,
+    cells: Vec<String>,
+    end: String,
+    field_names: Vec<String>,
+}
+
+fn run_stream(ctx: &Ctx, ds: &Dataset, attrs: &[String]) -> Out {
+    let mut out = Out {
+        batch_rows: Vec::new(),
+        ids: Vec::new(),
+        cells: Vec::new(),
+        end: String::new(),
+        field_names: Vec::new(),
+    };
+    let q = ViewportQuery::all();
+    let proj = if attrs.is_empty() {
+        None
+    } else {
+        match ds.resolve_projection(attrs) {
+            Ok(p) => Some(p),
+            Err(e) => {
+                ctx.p("STREAM", &format!("resolve_projection({attrs:?}) Err Display={e}\nDebug={e:?}"));
+                None
+            }
+        }
+    };
+    let s = match &proj {
+        Some(p) => ds.stream_projected_with_cancel(&q, p, ctx.token()),
+        None => ds.stream_with_cancel(&q, ctx.token()),
+    };
+    let mut stream = match s {
+        Ok(s) => s,
+        Err(e) => {
+            out.end = format!("REFUSED Display={e}\nDebug={e:?}");
+            return out;
+        }
+    };
+    let mut buf: Vec<u8> = Vec::new();
+    loop {
+        match stream.next_into(&mut buf) {
+            None => {
+                out.end = "END clean".to_string();
+                break;
+            }
+            Some(Err(e)) => {
+                out.end = format!("END Err Display={e}\nDebug={e:?}");
+                break;
+            }
+            Some(Ok(_info)) => {
+                let mut n_rows = 0usize;
+                match arrow::ipc::reader::StreamReader::try_new(std::io::Cursor::new(&buf), None) {
+                    Ok(reader) => {
+                        for b in reader {
+                            match b {
+                                Ok(b) => {
+                                    if out.field_names.is_empty() {
+                                        out.field_names = b
+                                            .schema()
+                                            .fields()
+                                            .iter()
+                                            .map(|f| f.name().clone())
+                                            .collect();
+                                    }
+                                    n_rows += b.num_rows();
+                                    for row in 0..b.num_rows() {
+                                        out.ids.push(
+                                            b.column_by_name("id")
+                                                .map(|c| val(c, row))
+                                                .unwrap_or_else(|| "<no id column>".to_string()),
+                                        );
+                                        out.cells.push(
+                                            b.column_by_name("cell")
+                                                .map(|c| val(c, row))
+                                                .unwrap_or_else(|| "<no cell>".to_string()),
+                                        );
+                                    }
+                                }
+                                Err(e) => out.end = format!("DECODE Err {e}"),
+                            }
+                        }
+                    }
+                    Err(e) => out.end = format!("DECODE Err {e}"),
+                }
+                out.batch_rows.push(n_rows);
+                buf.clear();
+            }
+        }
+    }
+    out
+}
+
+fn product_look(ctx: &Ctx, path: &Path) {
+    let ds = match open_ds(ctx, path) {
+        Some(d) => d,
+        None => return,
+    };
+    let out = run_stream(ctx, &ds, &["cell".to_string()]);
+    ctx.p(
+        "STREAM",
+        &format!(
+            "batches={} rows_per_batch={:?} rows={} batch_fields={:?}",
+            out.batch_rows.len(),
+            out.batch_rows,
+            out.ids.len(),
+            out.field_names
+        ),
+    );
+    ctx.p("STREAM", &format!("ids={:?}", out.ids));
+    ctx.p("STREAM", &format!("cells={:?}", out.cells));
+    ctx.p("STREAM", &out.end);
+}
+
+fn case_file(ctx: &Ctx, file: &str, cols: Vec<Col>, row_group: Option<usize>) {
+    let path = ctx.path(file);
+    if let Err(e) = write_file(&path, &cols, row_group) {
+        ctx.p("NOT WRITTEN", &format!("writer error: {e}"));
+        return;
+    }
+    describe_file(ctx, &path, &cols);
+    sql_look(ctx, &path, "S1 \"file_row_number\" no option", "\"file_row_number\"", "", "");
+    let a = sql_look(
+        ctx,
+        &path,
+        "S2 \"file_row_number\" option on",
+        "\"file_row_number\"",
+        ", file_row_number = true",
+        "",
+    );
+    sql_look(ctx, &path, "S3 \"FILE_ROW_NUMBER\" no option", "\"FILE_ROW_NUMBER\"", "", "");
+    let b = sql_look(
+        ctx,
+        &path,
+        "S4 \"FILE_ROW_NUMBER\" option on",
+        "\"FILE_ROW_NUMBER\"",
+        ", file_row_number = true",
+        "",
+    );
+    sql_describe(ctx, &path);
+    if a {
+        sql_look(
+            ctx,
+            &path,
+            "W2 \"file_row_number\" option on, cell >= 'c5'",
+            "\"file_row_number\"",
+            ", file_row_number = true",
+            "WHERE cell >= 'c5'",
+        );
+    }
+    if b {
+        sql_look(
+            ctx,
+            &path,
+            "W4 \"FILE_ROW_NUMBER\" option on, cell >= 'c5'",
+            "\"FILE_ROW_NUMBER\"",
+            ", file_row_number = true",
+            "WHERE cell >= 'c5'",
+        );
+    }
+    product_look(ctx, &path);
+}
+
+fn f0(ctx: &Ctx) {
+    case_file(ctx, "f0-no-column.parquet", vec![col("geometry", geoms10()), col("cell", cells10())], None);
+}
+fn f1(ctx: &Ctx) {
+    case_file(
+        ctx,
+        "f1-frn-seven.parquet",
+        vec![col("geometry", geoms10()), col("cell", cells10()), col("file_row_number", i64s(vec![7; 10]))],
+        None,
+    );
+}
+fn f2(ctx: &Ctx) {
+    case_file(
+        ctx,
+        "f2-frn-nine-down.parquet",
+        vec![
+            col("geometry", geoms10()),
+            col("cell", cells10()),
+            col("file_row_number", i64s((0..10).map(|i| 9 - i).collect())),
+        ],
+        None,
+    );
+}
+fn f3(ctx: &Ctx) {
+    case_file(
+        ctx,
+        "f3-FRN-upper-seven.parquet",
+        vec![col("geometry", geoms10()), col("cell", cells10()), col("FILE_ROW_NUMBER", i64s(vec![7; 10]))],
+        None,
+    );
+}
+fn f4(ctx: &Ctx) {
+    let t: ArrayRef = Arc::new(StringArray::from(
+        (0..10).map(|i| format!("t{i}")).collect::<Vec<String>>(),
+    ));
+    case_file(
+        ctx,
+        "f4-frn-text.parquet",
+        vec![col("geometry", geoms10()), col("cell", cells10()), col("file_row_number", t)],
+        None,
+    );
+}
+fn f5(ctx: &Ctx) {
+    case_file(
+        ctx,
+        "f5-frn-negative.parquet",
+        vec![
+            col("geometry", geoms10()),
+            col("cell", cells10()),
+            col("file_row_number", i64s((0..10).map(|i| -1 - i).collect())),
+        ],
+        None,
+    );
+}
+fn f6(ctx: &Ctx) {
+    let v: ArrayRef = Arc::new(Int64Array::from(
+        (0..10).map(|i| if i == 4 { None } else { Some(i as i64) }).collect::<Vec<Option<i64>>>(),
+    ));
+    case_file(
+        ctx,
+        "f6-frn-one-null.parquet",
+        vec![col("geometry", geoms10()), col("cell", cells10()), col("file_row_number", v)],
+        None,
+    );
+}
+fn f7(ctx: &Ctx) {
+    case_file(
+        ctx,
+        "f7-frn-nine-down-two-row-groups.parquet",
+        vec![
+            col("geometry", geoms10()),
+            col("cell", cells10()),
+            col("file_row_number", i64s((0..10).map(|i| 9 - i).collect())),
+        ],
+        Some(5),
+    );
+}
+fn f8(ctx: &Ctx) {
+    case_file(
+        ctx,
+        "f8-no-column-two-row-groups.parquet",
+        vec![col("geometry", geoms10()), col("cell", cells10())],
+        Some(5),
+    );
+}
+
+/// The app's two files: 64 x 64 squares, 100 m a side on a 150 m pitch, EPSG:2056.
+fn app_cols(with_frn: bool) -> Vec<Col> {
+    let mut g: Vec<Vec<u8>> = Vec::with_capacity(4096);
+    let mut c: Vec<String> = Vec::with_capacity(4096);
+    for r in 0..64 {
+        for k in 0..64 {
+            g.push(square(2_600_000.0 + 150.0 * k as f64, 1_200_000.0 + 150.0 * r as f64, 100.0));
+            c.push(format!("r{r}c{k}"));
+        }
+    }
+    let mut v = vec![
+        col("geometry", Arc::new(BinaryArray::from_iter_values(g))),
+        col("cell", Arc::new(StringArray::from(c))),
+    ];
+    if with_frn {
+        v.push(col("file_row_number", i64s(vec![7; 4096])));
+    }
+    v
+}
+
+fn app(ctx: &Ctx) {
+    for (file, with) in [("A1-grid-no-column.parquet", false), ("A2-grid-frn-seven.parquet", true)] {
+        let path = ctx.path(file);
+        let cols = app_cols(with);
+        if let Err(e) = write_file(&path, &cols, None) {
+            ctx.p("NOT WRITTEN", &format!("{file} writer error: {e}"));
+            continue;
+        }
+        match std::fs::read(&path) {
+            Ok(b) => ctx.p(
+                "APPFILE",
+                &format!(
+                    "name={file} bytes={} sha256={} {}",
+                    b.len(),
+                    sha_hex(&b),
+                    row_groups_and_rows(&path)
+                ),
+            ),
+            Err(e) => ctx.p("APPFILE", &format!("name={file} read error {e}")),
+        }
+    }
+    let path = ctx.path("A2-grid-frn-seven.parquet");
+    if let Some(ds) = open_ds(ctx, &path) {
+        let out = run_stream(ctx, &ds, &[]);
+        let distinct: BTreeSet<&String> = out.ids.iter().collect();
+        ctx.p(
+            "STREAM",
+            &format!(
+                "A2 unprojected: batches={} rows_per_batch={:?} rows={} distinct_ids={} first_ids={:?} batch_fields={:?}",
+                out.batch_rows.len(),
+                out.batch_rows,
+                out.ids.len(),
+                distinct.len(),
+                out.ids.iter().take(3).collect::<Vec<_>>(),
+                out.field_names
+            ),
+        );
+        ctx.p("STREAM", &out.end);
+    }
+}
+
+fn run_case(name: &'static str, dir: &Path, f: fn(&Ctx)) {
+    let ctx = Ctx {
+        case: name,
+        dir: dir.to_path_buf(),
+        tokens: Arc::new(Mutex::new(Vec::new())),
+    };
+    println!("FRN|{name}|BEGIN|");
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    let c2 = ctx.clone();
+    let spawned = std::thread::Builder::new()
+        .name(format!("frn-{name}"))
+        .stack_size(32 << 20)
+        .spawn(move || {
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&c2)));
+            if let Err(p) = r {
+                let m = p
+                    .downcast_ref::<&str>()
+                    .map(|s| s.to_string())
+                    .or_else(|| p.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "<non-string panic>".to_string());
+                c2.p("PANIC", &m);
+            }
+            let _ = tx.send(());
+        });
+    if let Err(e) = spawned {
+        ctx.p("PANIC", &format!("could not start the case thread: {e}"));
+        println!("FRN|{name}|END");
+        return;
+    }
+    if rx.recv_timeout(Duration::from_secs(120)).is_err() {
+        for t in ctx.tokens.lock().unwrap().iter() {
+            t.cancel();
+        }
+        ctx.p("HUNG", "the case did not end within 120 s; every token cancelled");
+        let _ = rx.recv_timeout(Duration::from_secs(10));
+    }
+    println!("FRN|{name}|END");
+}
+
+#[test]
+fn file_row_number_probe() {
+    let dir = PathBuf::from(std::env::var("FRN_FILES").expect("FRN_FILES is set"));
+    assert!(dir.is_dir(), "the files folder exists");
+    let cases: Vec<(&'static str, fn(&Ctx))> = vec![
+        ("F0", f0),
+        ("F1", f1),
+        ("F2", f2),
+        ("F3", f3),
+        ("F4", f4),
+        ("F5", f5),
+        ("F6", f6),
+        ("F7", f7),
+        ("F8", f8),
+        ("APP", app),
+    ];
+    for (name, f) in cases {
+        run_case(name, &dir, f);
+    }
+}

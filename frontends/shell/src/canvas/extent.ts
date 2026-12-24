@@ -56,6 +56,11 @@ export function unionBbox(
   };
 }
 
+/** Plain AABB overlap between two authoritative bboxes; a touching edge counts as meeting (`<=`/`>=`, not a strict `<`/`>`). Callers: the ingest's check of where a cut row lies, and the candidate session's viewport handling. */
+export function bboxesIntersect(a: AuthoritativeBbox, b: AuthoritativeBbox): boolean {
+  return a.xmin <= b.xmax && a.xmax >= b.xmin && a.ymin <= b.ymax && a.ymax >= b.ymin;
+}
+
 /**
  * "Zoom to layer" target selection (`WorkingCanvas.tsx`'s own `fitAnchorRef` comment has the full
  * account). **Fits ONLY the dataset-lifetime anchor -- current residency plays no part.** Two

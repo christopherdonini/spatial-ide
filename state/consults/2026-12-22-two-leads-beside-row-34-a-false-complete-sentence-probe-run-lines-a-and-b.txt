@@ -1,0 +1,41 @@
+LEADS|A1|failed tile 4:4; it delivered one batch of row 1 (untrimmed) and then ProducerFailed engine.stream_failed
+LEADS|A1|events emitted by the failing terminal call: 0
+LEADS|A1|after the drain (every other tile completed): status line shows {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"partial-failure"} words="Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."
+LEADS|A1|after the drain (every other tile completed): last settled event {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"partial-failure"} words="Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."
+LEADS|A1|tile resident=true isTileComplete=true
+LEADS|A1|session.isFillComplete=false manager.trackedTileCount=0
+LEADS|A1|resident ids [1]; row 2 (the one the stream never delivered) resident=false
+LEADS|A1|END
+LEADS|A2|before the camera change: status line shows {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"partial-failure"} words="Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."
+LEADS|A2|before the camera change: last settled event {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"partial-failure"} words="Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."
+LEADS|A2|failed tile 4:4; covering tiles before and after are the same set (140 tiles)
+LEADS|A2|the failed tile is asked for again: no (queries for it 1 -> 1)
+LEADS|A2|streams started by the plan: 0; tile queries outstanding: 0
+LEADS|A2|event after the camera change: {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"complete"} words="Showing all features in view. 1 features loaded, including any outside the view."
+LEADS|A2|after the camera change: status line shows {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"complete"} words="Showing all features in view. 1 features loaded, including any outside the view."
+LEADS|A2|after the camera change: last settled event {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"complete"} words="Showing all features in view. 1 features loaded, including any outside the view."
+LEADS|A2|isTileComplete(4:4)=true session.isFillComplete=true
+LEADS|A2|resident ids [1]; row 2 (undelivered) among them: no
+LEADS|A2|END
+LEADS|A3|failed tile 4:4; it delivered no batch; tile resident=false
+LEADS|A3|before the camera change: status line shows {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"partial-failure"} words="Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."
+LEADS|A3|before the camera change: last settled event {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"partial-failure"} words="Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."
+LEADS|A3|covering tiles before and after are the same set (140 tiles)
+LEADS|A3|the failed tile is asked for again: yes (queries for it 1 -> 2)
+LEADS|A3|streams started by the plan: 1; tile queries outstanding: 1
+LEADS|A3|after the camera change: status line shows {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"partial-failure"} words="Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."
+LEADS|A3|after the camera change: last settled event {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"partial-failure"} words="Filling has finished for this view, but part of this view failed to load; pan or zoom to retry."
+LEADS|A3|isTileComplete(4:4)=false session.isFillComplete=false
+LEADS|A3|resident ids [1]; row 2 (undelivered) among them: no
+LEADS|A3|event after the re-asked stream is answered empty by the harness: {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"complete"} words="Showing all features in view. 1 features loaded, including any outside the view."
+LEADS|A3|END
+LEADS|B1|protected tile 7:43 (stream sh_t141); row 1 is owned by the first look, which the far view does not protect
+LEADS|B1|before any batch of the tile: tile 7:43 resident=false complete=false partial-mark=false; first look resident=true; resident ids [1]; vertices 4
+LEADS|B1|after the tile's batch of row 1 (held by the first look, so suppressed, costs nothing): tile 7:43 resident=true complete=true partial-mark=false; first look resident=true; resident ids [1]; vertices 4
+LEADS|B1|after the tile's second batch, row 2 (new; 4 + 4 > 7, so the budget path runs): tile 7:43 resident=true complete=false partial-mark=true; first look resident=false; resident ids [2]; vertices 4
+LEADS|B1|after the tile's Completed terminal (nothing trimmed): tile 7:43 resident=true complete=true partial-mark=false; first look resident=false; resident ids [2]; vertices 4
+LEADS|B1|event since the far camera change: {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"complete"} words="Showing all features in view. 1 features loaded, including any outside the view."
+LEADS|B1|after every tile of the far plan completed: status line shows {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"complete"} words="Showing all features in view. 1 features loaded, including any outside the view."
+LEADS|B1|after every tile of the far plan completed: last settled event {"kind":"candidate-within-budget","residentFeatureCount":1,"settled":"complete"} words="Showing all features in view. 1 features loaded, including any outside the view."
+LEADS|B1|session.isFillComplete=true; resident ids [2]; row 1 (the shared row) resident=false
+LEADS|B1|END

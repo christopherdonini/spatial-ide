@@ -644,3 +644,28 @@ describe("the producer passes the ceiling's kind (SHELL-MIGRATION-MILESTONE-5-PR
     expect(onCanvasRefusal).not.toHaveBeenCalled();
   });
 });
+
+describe("the fit after a move is planned: the canvas says which batch fitted the map (the form's section 4, U1)", () => {
+  // RECORDED MUTATION (M7, this form, section 4): in `pushTileBatch` (WorkingCanvas.tsx) answer `cameraFitted: true` for every batch. Expected failure: the second batch reads true.
+  // OBSERVED AT afd87d0ea9f83c38581712d22aebef59ffc78a1f: FAILED -- "cameraFitted is true for the batch that fits the map and for no other": AssertionError: a second batch does not: expected true to be false // Object.is equality Reverted after observing.
+  it("cameraFitted is true for the batch that fits the map and for no other", () => {
+    __resetResidencyArmForTests();
+    setResidencyArm("candidate");
+    const { ref } = mount({ onViewShown: vi.fn() });
+    const push = (handle: string, ipc: Uint8Array): ReturnType<WorkingCanvasHandle["pushTileBatch"]> => {
+      let outcome: ReturnType<WorkingCanvasHandle["pushTileBatch"]> | undefined;
+      act(() => {
+        outcome = ref.current!.pushTileBatch(INITIAL_TILE_KEY, handle, 0, ipc, null);
+      });
+      return outcome!;
+    };
+    const batch = (): Uint8Array => attributeBatchIpc([10n], []).ipc;
+    expect(push("sh_a", loadBatchFixture("lv95-polygon-batch")).cameraFitted, "the first batch fits the map").toBe(true);
+    expect(push("sh_b", batch()).cameraFitted, "a second batch does not").toBe(false);
+    act(() => {
+      ref.current!.clearAllTiles();
+      ref.current!.resetFitForNewGeneration({ keepCamera: true });
+    });
+    expect(push("sh_c", batch()).cameraFitted, "a batch after a keepCamera reset does not").toBe(false);
+  });
+});

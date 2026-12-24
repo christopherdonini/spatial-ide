@@ -8,6 +8,7 @@ import type { TileKeyMembership } from "./tileGrid";
 import { INITIAL_TILE_KEY } from "./tileGridConstants";
 import type { TileGridLevel } from "./tileGridConstants";
 import type { AuthoritativeBbox } from "./viewportBbox";
+import { bboxesIntersect } from "./extent";
 
 /** P5f complex-gate must-fix 3: the reserved-key set every `planTileEviction` call in this module
  * passes as `reservedTileKeys` -- a module-level singleton (never mutated) rather than allocated per
@@ -68,6 +69,8 @@ export interface TileBatchIngestResult {
    * "accept up to the budget boundary" -- never the baseline's `ResidentVertexCeilingExceeded`
    * refusal, which this function never throws or references). */
   overBudget: boolean;
+  /** True only when a trim cut at least one row, the caller's `viewBox` answered a box, and no cut row this set does not hold meets that box (each row's own extent; a row with no geometry does not count). `false` otherwise, including when no `viewBox` was given or it answered `null`: an unknown view is never told as outside. */
+  cutOnlyOutsideView: boolean;
   /** The dataset-lifetime union of every batch extent this tile set has ever admitted, unioned with
    * this batch's own extent -- mirrors `WorkingCanvas.tsx`'s own `fitAnchorRef` accumulation
    * (`tileGrid.ts`'s own top doc comment: "the same anchor `WorkingCanvas.tsx`'s `fitAnchorRef`
@@ -123,6 +126,8 @@ export function ingestTileBatch(params: {
   priorExtent: AuthoritativeBbox | null;
   extentOfBatch: (batch: Pick<ResidentBatch, "parts">) => AuthoritativeBbox | null;
   unionBbox: (a: AuthoritativeBbox | null, b: AuthoritativeBbox | null) => AuthoritativeBbox | null;
+  /** The view the user is shown, or `null` when it is not known. Called at most once, and only when a trim cut a row; read for `cutOnlyOutsideView` and nothing else. */
+  viewBox?: () => AuthoritativeBbox | null;
 }): TileBatchIngestResult {
   const { tileSet, tileKey, batch, grid, viewportTileKeys, viewCentre, maxResidentVertices } = params;
 
@@ -183,6 +188,20 @@ export function ingestTileBatch(params: {
   // `toAdmit !== batch` iff `trimBatchToVertexBudget` above actually cut something (the untrimmed,
   // whole-batch case reassigns `toAdmit = batch` nowhere; it simply stays the parameter's own value).
   const trimmed = overBudget && toAdmit.ids.length < batch.ids.length;
+  // Row 34, choice 1: judged after the trim and before `addBatch`, so `ownerOf` still reads the set as the trim read it. A cut row the set already holds is not missing from any view.
+  let cutOnlyOutsideView = false;
+  const view = trimmed ? params.viewBox?.() ?? null : null;
+  if (view) {
+    cutOnlyOutsideView = true;
+    for (let i = toAdmit.ids.length; i < batch.ids.length; i++) {
+      if (tileSet.ownerOf(batch.ids[i]) !== undefined) continue;
+      const extent = params.extentOfBatch({ parts: [batch.parts[i]] });
+      if (extent && bboxesIntersect(extent, view)) {
+        cutOnlyOutsideView = false;
+        break;
+      }
+    }
+  }
   const result = tileSet.addBatch(tileKey, toAdmit, trimmed);
   const unionedExtent = params.unionBbox(params.priorExtent, params.extentOfBatch(batch));
   // Entry 48 (a) third attempt, design item 1: `result.accepted` is exactly the rows this call
@@ -194,6 +213,7 @@ export function ingestTileBatch(params: {
     duplicatesDropped: result.duplicatesDropped,
     evictedTileKeys,
     overBudget,
+    cutOnlyOutsideView,
     unionedExtent,
     batchExtent,
   };

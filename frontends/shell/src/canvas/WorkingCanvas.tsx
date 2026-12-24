@@ -152,9 +152,10 @@ export interface WorkingCanvasHandle {
   currentView?(): { centre: [number, number]; zoom: number } | null;
   /** The box the canvas shows now, in the authoritative CRS (ADR-010 rule 1): the camera last written, its target plus the offset
    * frame's origin, at the canvas's CSS client size -- the computation `onResize`'s unreported branch makes for `onViewShown`. `null`
-   * before the canvas's first camera write or at a zero client size. It changes nothing and issues nothing. Its one product caller is
-   * the candidate session's first-look terminal (`candidateArmSession.ts`'s untiled sink, through `CandidateArmSessionDeps.canvas`),
-   * which plans this box. Optional in the type only, as `currentView?` is; the component always provides it. */
+   * before the canvas's first camera write or at a zero client size. It changes nothing and issues nothing. Its two product callers are
+   * the candidate session's (`candidateArmSession.ts`, through `CandidateArmSessionDeps.canvas`): the first-look terminal, which plans
+   * this box, and `ingestAndMaybeEstablishFrame`, which gives it to the wait when a batch's fit replaced a move. Optional in the type
+   * only, as `currentView?` is; the component always provides it. */
   shownViewportBbox?(): AuthoritativeBbox | null;
   /** B2 piece 1c, Amendment 54 O-17: writes a saved view to the camera, through the frame origin (ADR-010 rule 1). `view.centre` is a dataset-space
    * point, as `currentView` answers it; the offset frame is recentred on it, as a fit recentres it, and the camera's local target is the
@@ -239,7 +240,8 @@ export interface WorkingCanvasHandle {
    */
   pushTileBatch(tileKey: string, streamHandle: string, batchSeq: number, ipcBytes: Uint8Array, filter: Filter | null): TileBatchIngestOutcome;
   /** Drops one tile's residency -- per-tile supersede-on-pan, or an explicit eviction. Mirrors
-   * `clearStream` above, tile-keyed instead of stream-keyed. */
+   * `clearStream` above, tile-keyed instead of stream-keyed. The named tile always goes. A suppressor of one of its rows that the last plan's view protects (`currentViewportTileKeysRef`,
+   * not yet replaced by this round's plan) is kept, with its loss recorded (`TileResidentSet.evictTile`); any other suppressor goes with it. */
   clearTile(tileKey: string): void;
   /** Wholesale candidate-arm residency clear (item A: "Filter changes ... still clear everything").
    * A dataset change instead remounts this whole `WorkingCanvas` instance (keyed on
@@ -271,7 +273,7 @@ export interface WorkingCanvasHandle {
    * durably-partial flag back to `false` IN PLACE -- the caller-proven counterpart to
    * `markTilePartial` above, used only once `candidateArmSession.ts`'s own per-tile generation
    * tracking has real proof (a refetch's every batch arrived untrimmed AND its stream reached its own
-   * natural `Completed` terminal). See `TileResidentSet.markTileComplete`'s own doc comment
+   * natural `Completed` terminal). It clears the partial mark alone: a tile that lost a row still reads incomplete. See `TileResidentSet.markTileComplete`'s own doc comment
    * (`tileResidentSet.ts`) for the full account of why this exists: a covering (eviction-protected)
    * tile can never reach the OTHER reset path (evict + re-ingest), so without this method a
    * once-trimmed, still-covered tile stayed durably partial forever, even after a later refetch
@@ -305,8 +307,8 @@ export interface WorkingCanvasHandle {
    * trimming exists precisely to bring residency back within budget; the caller's own `overBudget`
    * flag therefore reset on the next camera change regardless of whether the just-trimmed tile still
    * held less than its bbox actually covers. This method now ALSO returns `false` while any tile in
-   * `coveringTileKeys` is durably partial (`TileResidentSet.isTilePartial`) -- so the caller's derived
-   * over-budget state stays true for as long as a covering tile genuinely remains incomplete, and
+   * `coveringTileKeys` is cut short (`TileResidentSet.isTileCutShort`: trimmed or stopped before its end; a lost row alone does not count) -- so the caller's derived
+   * over-budget state stays true for as long as a covering tile remains cut short, and
    * clears only once every covering tile is either evicted-and-refetched-whole or was never trimmed to
    * begin with. Planning's own `TileResidencyAccessor.isTileResident`/`hasHeadroom` (`candidateArmSession
    * .ts`) is what actually lets a partial tile back into a fresh request despite this staying `false` --
@@ -374,6 +376,10 @@ export interface TileBatchIngestOutcome {
    * nothing was admitted. `candidateArmSession.ts`'s `ingestAndMaybeEstablishFrame` unions this, per
    * batch, into `firstLookRunningExtent` for `INITIAL_TILE_KEY` batches only. */
   batchExtent: AuthoritativeBbox | null;
+  /** `true` when this call's batch fitted the camera to the map (the one-shot auto-fit, an unreported write that calls `onViewShown`), `false` for every other batch. Optional in the type only. */
+  cameraFitted?: boolean;
+  /** Mirrors `TileBatchIngestResult.cutOnlyOutsideView`; only a batch under `INITIAL_TILE_KEY` can make it true (a tile's batch gets no `viewBox`). */
+  cutOnlyOutsideView?: boolean;
 }
 
 /**
@@ -437,7 +443,7 @@ export function protectionSetFor(
  * **What inverted.** It used to ITERATE the enumerated covering array and ask `isTilePartial` of each
  * key, so past `MAX_COVERING_TILES` it answered over the centred window rather than over the cover --
  * path (ii) of ADR-028's 2026-09-09 appended note (`:512`). It now iterates the RESIDENT tile keys and
- * counts `inView.has(key) && isTilePartial(key)`, where `inView` is `membership` (the round's own
+ * counts `inView.has(key) && isTilePartial(key)` (the latch passes it `isTileCutShort`), where `inView` is `membership` (the round's own
  * `coverMembershipFor(frame, level, bbox)` predicate, the SAME triple the round's plan and protection
  * set used -- never a second triple) when the caller has one, and the covering-only set otherwise.
  * Past the bound the latch therefore reads the true cover. **Operator-visible consequence, declared:**
@@ -1022,6 +1028,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * geometry -- must not consume the one-shot auto-fit and leave every later batch, geometry and
    * all, rendering at whatever the frame origin defaulted to (the empty-canvas bug this replaces). */
   const hasAutoFitRef = useRef(false);
+  /** Row 34, choice 1: whether the camera the user was shown is still the one last reported. "reported" once `reportViewport` has run; "replaced" when the one-shot auto-fit in `pushTileBatch` then moved the camera over a reported view (the shown view is then no longer what the user chose); "none" at `clearAllTiles`. `resetFitForNewGeneration` and `applyView` leave it as it is. Read only for the first look's `viewBox`. */
+  const viewReplacedRef = useRef<"none" | "reported" | "replaced">("none");
   /** Per-stream cumulative rows/vertices received -- diagnostic instrumentation only (Custodian
    * walkthrough finding), reset per stream handle since a superseded stream's batches are dropped
    * but its handle is never reused. */
@@ -1116,7 +1124,17 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * for, then reports it. Every report site (and a size growth) goes through here. */
   function reportViewport(bbox: AuthoritativeBbox): void {
     lastQueriedRef.current = bbox;
+    viewReplacedRef.current = "reported";
     onViewportChangedRef.current(bbox);
+  }
+
+  /** The box the camera shows now (`null` with no camera or no size); the body of the handle's `shownViewportBbox`. */
+  function shownViewport(): AuthoritativeBbox | null {
+    const camera = cameraRef.current;
+    const widthPx = canvasElRef.current?.clientWidth ?? 0;
+    const heightPx = canvasElRef.current?.clientHeight ?? 0;
+    if (camera === null || widthPx <= 0 || heightPx <= 0) return null;
+    return computeAuthoritativeViewportBbox({ ...camera, widthPx, heightPx });
   }
 
   /**
@@ -1658,11 +1676,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       },
 
       shownViewportBbox() {
-        const camera = cameraRef.current;
-        const widthPx = canvasElRef.current?.clientWidth ?? 0;
-        const heightPx = canvasElRef.current?.clientHeight ?? 0;
-        if (camera === null || widthPx <= 0 || heightPx <= 0) return null;
-        return computeAuthoritativeViewportBbox({ ...camera, widthPx, heightPx });
+        return shownViewport();
       },
 
       resetFitForNewGeneration(options) {
@@ -1770,6 +1784,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
           priorExtent: fitAnchorRef.current,
           extentOfBatch,
           unionBbox,
+          // Only the untiled first look is judged by place; a tile's cut is never told away. Unknown (null) before the auto-fit has run and after it replaced a reported view.
+          viewBox: tileKey === INITIAL_TILE_KEY ? () => (hasAutoFitRef.current && viewReplacedRef.current !== "replaced" ? shownViewport() : null) : undefined,
         });
         // P5f complex-gate should-fix 6: gated behind the instrument's own enable (unlike every other
         // call in this file's `traceXxx` family, which stays always-on) -- `tile-ingest` is NOT one of
@@ -1824,6 +1840,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         let renderedByAutoFit = false;
         if (!hasAutoFitRef.current && residentExtentRef.current) {
           hasAutoFitRef.current = true;
+          if (viewReplacedRef.current === "reported") viewReplacedRef.current = "replaced";
           fitToExtent(residentExtentRef.current, false); // renders synchronously, once, right here
           renderedByAutoFit = true;
         }
@@ -1847,17 +1864,22 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
           overBudget: outcome.overBudget,
           fitAnchor: outcome.unionedExtent,
           batchExtent: outcome.batchExtent,
+          cameraFitted: renderedByAutoFit,
+          cutOnlyOutsideView: outcome.cutOnlyOutsideView,
         };
       },
 
       clearTile(tileKey) {
-        tileResidentRef.current.evictTile(tileKey);
+        // The last plan's protection, except the named tile itself, which always goes.
+        const inView = currentViewportTileKeysRef.current;
+        tileResidentRef.current.evictTile(tileKey, { has: (k: string) => k !== tileKey && inView.has(k) });
         render();
       },
 
       clearAllTiles() {
         tileResidentRef.current.clear();
         residentExtentRef.current = null;
+        viewReplacedRef.current = "none";
         render();
       },
 
@@ -1951,9 +1973,10 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         // byte-for-byte the previous answer. `extraProtectedKeys` still never reaches the latch
         // (entry 48 (a), channel 2: neither the covering set nor the membership names
         // `INITIAL_TILE_KEY`) -- see `anyPartialInView`'s own doc comment for both properties.
+        // The latch counts tiles cut short (`isTileCutShort`), never a tile whose only shortfall is a row lost with its owner (`isTilePartial`): that is not the render budget.
         const anyPartialInViewNow = anyPartialInView(
           tileSet.residentTileKeys(),
-          (k) => tileSet.isTilePartial(k),
+          (k) => tileSet.isTileCutShort(k),
           coveringTileKeysRef.current,
           viewportMembership
         );

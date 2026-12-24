@@ -167,6 +167,11 @@ pub struct Dataset {
     covering_unusable_reason: Option<String>,
     geo: GeoMeta,
     file_schema: SchemaRef,
+    /// For each top-level column of `file_schema`, at the same position, the name the file's own
+    /// footer gives it where that name is not the shown one, else `None` (`names_in_file`). Read once
+    /// at open, from the same footer read as the checks above; never a key, a value or a name a
+    /// request takes. Only [`Self::name_in_file`] reads it.
+    names_in_file: Vec<Option<String>>,
     /// This dataset's own bounded DuckDB connections.
     ///
     /// **Owned here and nowhere else.** A process-wide, path-keyed connection cache would outlive
@@ -483,6 +488,9 @@ impl Dataset {
         // below, never a replacement for a resident field.
         let file_names = read_file_names(conn, &path_str, cancel)?;
         check_names_align(&file_names, &file_schema)?;
+        // Which shown names are not the file's own, by position (`check_names_align` has matched
+        // the counts), before `record_declared_decimals` rebuilds the fields.
+        let names_in_file = names_in_file(&file_names, &file_schema);
         // A decimal the file declares above precision 38 is recorded by its declaration (the
         // wide-decimal form, §2.3), before any check or admission reads the resident type.
         let file_schema = record_declared_decimals(&file_schema, &file_names);
@@ -619,6 +627,7 @@ impl Dataset {
             conn,
             &path_str,
             &file_schema,
+            &file_names,
             declared_identity,
             set_aside_file_id,
             cancel,
@@ -667,6 +676,7 @@ impl Dataset {
             covering_unusable_reason,
             geo,
             file_schema,
+            names_in_file,
             pool,
             pin: std::sync::Mutex::new(None),
             nan_facts: Arc::default(),
@@ -1120,6 +1130,16 @@ impl Dataset {
 
     pub fn file_schema(&self) -> &SchemaRef {
         &self.file_schema
+    }
+
+    /// The name the file's own footer gives top-level column `column` (its position in
+    /// [`Self::file_schema`]), where that is not the name the schema shows it under; `None` where
+    /// the two are the same byte for byte, or where `column` is out of range. `Some("")` is a column
+    /// whose name in the file is empty. Paired by position at the open, never by name, so a shown
+    /// name that the file holds for another column still says its own. Top-level columns only.
+    /// The one product caller is the kernel's `describe_dataset`.
+    pub fn name_in_file(&self, column: usize) -> Option<&str> {
+        self.names_in_file.get(column).and_then(|n| n.as_deref())
     }
 }
 
@@ -1639,6 +1659,18 @@ fn read_file_names(conn: &Connection, path: &str, cancel: &CancelToken) -> Resul
     }
 }
 
+/// For each top-level column, by position, the file's own name where it differs byte for byte
+/// from the name the resident schema shows it under, else `None`; an empty name is `Some("")`.
+/// Run after [`check_names_align`], which has matched the counts, so every column is paired.
+/// Never a lookup by name: a shown name may be another column's name in the file.
+fn names_in_file(file: &NameNode, schema: &SchemaRef) -> Vec<Option<String>> {
+    file.children
+        .iter()
+        .zip(schema.fields().iter())
+        .map(|(own, shown)| (own.name != *shown.name()).then(|| own.name.clone()))
+        .collect()
+}
+
 /// The file's n columns are the n resident fields, no more and no fewer. The engine reads only a
 /// file's own columns, so a count that differs has no cause the engine knows of; the open is
 /// refused: more resident fields would show a column the file does not hold, and fewer would leave
@@ -1674,6 +1706,61 @@ fn ticked(names: &[String]) -> String {
         .map(|n| format!("`{n}`"))
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+/// The file's own spelling of its first top-level column named `file_row_number` in any ASCII letter
+/// case, or `None`. Judged on the file's own names before any renaming, at the top level only: a
+/// name inside a struct is not a column DuckDB binds for a read of that name.
+fn own_row_number_column(file: &NameNode) -> Option<&str> {
+    case_matches(&file.children, identity::FILE_ROW_NUMBER_COLUMN)
+        .first()
+        .map(|&i| file.children[i].name.as_str())
+}
+
+/// The one builder of the refusal of a file whose own column takes the place of the row number:
+/// `own` is the file's own spelling, `candidates` the list the open reports.
+fn row_position_not_readable(own: &str, candidates: Vec<String>) -> EngineError {
+    EngineError::IdentityUnusable {
+        column: own.to_string(),
+        detail: format!("the file holds a column of its own named `{own}`, and a read of `file_row_number` returns that column in place of the row position, so the file cannot be identified by row position"),
+        candidate_columns: candidates,
+        identity_source: IdSource::SessionOrdinal.as_envelope_value(),
+    }
+}
+
+/// The names the resident schema reads the file's top-level columns named exactly `name` under,
+/// at the same positions (`check_names_align` has matched the counts), rendered visibly.
+fn read_under(file: &NameNode, schema: &SchemaRef, name: &str) -> Vec<String> {
+    file.children
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| n.name == name)
+        .filter_map(|(j, _)| schema.fields().get(j))
+        .map(|f| render_visible_escape(f.name()))
+        .collect()
+}
+
+/// What a name the file holds, read under other names, is being used for.
+enum HeldFor {
+    Declared,
+    SetAside,
+}
+
+/// A name the file holds that no column is read under: what it is read under instead.
+fn held_but_read_under(held: &str, read: &[String], used: HeldFor) -> String {
+    let declared = render_visible_escape(held);
+    match (used, read) {
+        (HeldFor::Declared, [read]) => format!("the file holds `{declared}`, but that column is read under the name `{read}`, so the declared name does not read it"),
+        (HeldFor::Declared, _) => {
+            let read = ticked(read);
+            format!("the file holds `{declared}`, but those columns are read under the names {read}, so the declared name does not read them")
+        }
+        (HeldFor::SetAside, [read]) => format!("the file holds `id`, but that column is read under the name `{read}`, so there is no column read as `id` to set aside"),
+        (HeldFor::SetAside, _) => {
+            let read = ticked(read);
+            format!("the file holds `id`, but those columns are read under the names {read}, so there is no column read as `id` to set aside")
+        }
+    }
 }
 
 /// A name path for a message.
@@ -2150,10 +2237,24 @@ pub(crate) fn read_parquet_file_only(arg: &str) -> String {
 /// function first refuses by name what the choice cannot be combined with (a declaration, then a
 /// file with no `id` column), then runs the native path below unchanged, and admits on the session
 /// tier only a refusal of the `id` column itself ([`set_aside_outcome`]).
+///
+/// **The session tier is refused where the file holds a column of its own named like the row
+/// position.** A read of `file_row_number` returns that column and not the row position, so
+/// where the file's own top level holds a column of that name in any ASCII letter case
+/// ([`own_row_number_column`], judged on `file`, the file's own names before any renaming), the
+/// no-field arm and a set-aside open refuse with [`row_position_not_readable`] instead of
+/// admitting. The check compares names already in memory: it issues no statement and reads no
+/// value. A declared column never reaches it, nor does a column read as `id`, usable or not, on
+/// an open without the choice.
+///
+/// A declared name that the file holds but that no column is read under, and a set-aside of an
+/// `id` the file holds but that no column is read under, are refused with the name or names the
+/// file's column is read under, from the same two trees.
 fn admit_identity(
     conn: &Connection,
     path: &str,
     schema: &SchemaRef,
+    file: &NameNode,
     declared: Option<IdentityDeclaration>,
     set_aside_file_id: bool,
     cancel: &CancelToken,
@@ -2171,14 +2272,18 @@ fn admit_identity(
         // (b) The set-aside answers a refusal of the file's own `id`; a file with none has no
         // such refusal, and it opens on the session tier already when the choice is not made.
         if !schema.fields().iter().any(|f| f.name() == ID_COLUMN) {
-            return Err(EngineError::IdentitySetAsideRefused {
-                detail: "the file has no column named `id` to set aside".to_string(),
-            });
+            let read = read_under(file, schema, ID_COLUMN);
+            let detail = if read.is_empty() {
+                "the file has no column named `id` to set aside".to_string()
+            } else {
+                held_but_read_under(ID_COLUMN, &read, HeldFor::SetAside)
+            };
+            return Err(EngineError::IdentitySetAsideRefused { detail });
         }
         // (c) The native path, unchanged: the type check, then for an admitted type the
         // whole-column scan, cancellable.
-        let native = admit_identity(conn, path, schema, None, false, cancel);
-        return set_aside_outcome(schema, native);
+        let native = admit_identity(conn, path, schema, file, None, false, cancel);
+        return set_aside_outcome(schema, file, native);
     }
     let (source, column, skip) = match declared {
         Some(d) => {
@@ -2211,12 +2316,29 @@ fn admit_identity(
         // would answer a different question than the one asked (ADR-016 §3, declared never
         // inferred).
         if matches!(source, IdSource::Mapped { .. }) {
+            // A name the file holds but that no column is read under (`Key` declared where the
+            // file's own `key` and `Key` are read as `key` and `Key_1`): the file does hold it.
+            let read = read_under(file, schema, &column);
+            let detail = if read.is_empty() {
+                "the file has no such column".to_string()
+            } else {
+                held_but_read_under(&column, &read, HeldFor::Declared)
+            };
             return Err(EngineError::IdentityUnusable {
                 column: column.clone(),
-                detail: "the file has no such column".to_string(),
+                detail,
                 candidate_columns: identity::candidate_identity_columns(schema),
                 identity_source: source.as_envelope_value(),
             });
+        }
+        // **A file's own column named like the row position.** The session tier would identify a
+        // feature by a read of `file_row_number`, and a read of that name returns the file's
+        // column. Names only, no statement, no value (U1).
+        if let Some(own) = own_row_number_column(file) {
+            return Err(row_position_not_readable(
+                own,
+                identity::candidate_identity_columns(schema),
+            ));
         }
         // The ADR-016 candidate list is still *reported* — on the envelope's record rather than in
         // a refusal — so an operator can still declare a mapping (R-I3's own sentence). It is
@@ -2355,20 +2477,28 @@ fn admit_identity(
 ///   case the choice exists for: the dataset opens on the session tier. Its candidate list is the
 ///   one a file with no `id` column carries, so the column just set aside is not among them: an
 ///   integer `id` refused for its values would otherwise be offered back (`candidate_identity_columns`
-///   keeps every integer column).
+///   keeps every integer column). **Unless** the file holds a column of its own named like the
+///   row position ([`own_row_number_column`]): the open is then refused by
+///   [`row_position_not_readable`], with the same candidate list, last of the refusals.
 /// - **(e)** A native identity means the column serves. The choice is refused by name and nothing
 ///   opens.
 /// - Any other error passes through unchanged: `Cancelled` and `Query` say nothing about the column.
 fn set_aside_outcome(
     schema: &SchemaRef,
+    file: &NameNode,
     native: Result<DatasetIdentity>,
 ) -> Result<DatasetIdentity> {
     match native {
         Err(EngineError::IdentityUnusable { .. }) => {
-            let candidates = identity::candidate_identity_columns(schema)
+            let candidates: Vec<String> = identity::candidate_identity_columns(schema)
                 .into_iter()
                 .filter(|c| c != ID_COLUMN)
                 .collect();
+            // The same refusal a file with no `id` meets on the session tier: where the file holds
+            // a column of its own named like the row position, the choice does not open it.
+            if let Some(own) = own_row_number_column(file) {
+                return Err(row_position_not_readable(own, candidates));
+            }
             Ok(DatasetIdentity::new_session_ordinal_set_aside(candidates))
         }
         Ok(_) => Err(EngineError::IdentitySetAsideRefused {
@@ -2567,7 +2697,16 @@ mod tests {
                 token.cancel();
             }
         });
-        let admitted = admit_identity(&conn, path, &schema, None, false, &cancel);
+        let names = NameNode {
+            name: "schema".to_string(),
+            children: vec![NameNode {
+                name: "id".to_string(),
+                children: Vec::new(),
+                declared_decimal: None,
+            }],
+            declared_decimal: None,
+        };
+        let admitted = admit_identity(&conn, path, &schema, &names, None, false, &cancel);
         let saw_window = saw_window.load(Ordering::SeqCst);
         let _ = std::fs::remove_file(&file);
 
@@ -2723,6 +2862,44 @@ mod tests {
         }
     }
 
+    /// **U1.** The refusal of a file's own row-number column reads names alone: `admit_identity` is
+    /// given the file's name tree and a path that does not exist, and ends `IdentityUnusable`; a
+    /// statement would have ended `Query`.
+    ///
+    /// Mutation M15: `run_identity_scan` called before the check in the no-field arm, its statement
+    /// five times `count(*)` from the open's path. Expected failure: this test fails with `Query`.
+    ///
+    /// RECORDED MUTATIONS, each applied alone to `968a198b85414e9aaf5acd50b6bdd0935f3ece9a`, this test run, the change reverted:
+    /// M1 (the check deleted): fails with `Ok`, the session tier. M15: fails with `Query`, "No files found that match the pattern".
+    #[test]
+    fn the_row_number_refusal_issues_no_statement() {
+        let conn = Connection::open_in_memory().unwrap();
+        let schema: SchemaRef = Arc::new(Schema::new(vec![Field::new(
+            "File_Row_Number",
+            DataType::UInt64,
+            false,
+        )]));
+        let file = NameNode {
+            name: "schema".to_string(),
+            children: vec![NameNode {
+                name: "File_Row_Number".to_string(),
+                children: Vec::new(),
+                declared_decimal: None,
+            }],
+            declared_decimal: None,
+        };
+        let cancel = CancelToken::new();
+        let missing = "D:/a-path-that-does-not-exist/none.parquet";
+        let admitted = admit_identity(&conn, missing, &schema, &file, None, false, &cancel);
+        assert!(
+            matches!(
+                &admitted,
+                Err(EngineError::IdentityUnusable { column, .. }) if column == "File_Row_Number"
+            ),
+            "the refusal reads names alone: {admitted:?}"
+        );
+    }
+
     /// **A guard**: `set_aside_outcome`'s arm (d) admits a refusal of the `id` column and nothing
     /// else. `Cancelled` and `Query` say nothing about the column, so a cancelled re-scan ends
     /// `Cancelled` and an engine failure stays a failure; neither opens a dataset. It is green
@@ -2733,13 +2910,22 @@ mod tests {
         let schema: SchemaRef =
             std::sync::Arc::new(Schema::new(vec![Field::new("id", DataType::Utf8, false)]));
 
-        let cancelled = set_aside_outcome(&schema, Err(EngineError::Cancelled));
+        let file = NameNode {
+            name: "schema".to_string(),
+            children: Vec::new(),
+            declared_decimal: None,
+        };
+        let cancelled = set_aside_outcome(&schema, &file, Err(EngineError::Cancelled));
         assert!(
             matches!(cancelled, Err(EngineError::Cancelled)),
             "a cancel is not a refusal of the column: {cancelled:?}"
         );
 
-        let failed = set_aside_outcome(&schema, Err(EngineError::Query("scan failed".into())));
+        let failed = set_aside_outcome(
+            &schema,
+            &file,
+            Err(EngineError::Query("scan failed".into())),
+        );
         assert!(
             matches!(&failed, Err(EngineError::Query(m)) if m == "scan failed"),
             "an engine failure is not a refusal of the column: {failed:?}"

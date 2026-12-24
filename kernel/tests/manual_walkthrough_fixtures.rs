@@ -996,3 +996,98 @@ fn generate_the_wide_decimal_fixture() {
         std::fs::metadata(&path).expect("the written file").len()
     );
 }
+
+/// The broken-last-row file of the failed-tile form (section 3's fixture, the e2e suite `broken-row`):
+/// LV95, declared `["Point"]`, with a covering, one row group, no attribute column. In order: 10,000
+/// points spread evenly over a 10 km by 10 km box, 40,000 points inside one 20 m square near the
+/// middle of it, and last one row whose WKB is a point cut short (the header and half of x), its
+/// covering box 1 m wide at the centre of the square. Every tile that holds the square reads the
+/// cut row last, so its stream delivers rows and then ends `engine.wkb`.
+#[test]
+#[ignore = "generates a real file for the e2e suite broken-row; not part of the default suite"]
+fn generate_the_broken_last_row_fixture() {
+    use spatial_engine::fixture::{encode_point, DeclaredTypes, GeometryMode, E_LO, N_LO};
+    let point = |x: f64, y: f64| (encode_point(x, y), [x, y, x, y]);
+    let mut rows: Vec<(Vec<u8>, [f64; 4])> = Vec::with_capacity(50_001);
+    for k in 0..10_000u32 {
+        let (i, j) = (f64::from(k % 100), f64::from(k / 100));
+        rows.push(point(E_LO + i * 100.0, N_LO + j * 100.0));
+    }
+    let (sx, sy) = (E_LO + 4_990.0, N_LO + 4_990.0);
+    for k in 0..40_000u32 {
+        let (i, j) = (f64::from(k % 200), f64::from(k / 200));
+        rows.push(point(sx + i * 0.1, sy + j * 0.1));
+    }
+    let (cx, cy) = (sx + 10.0, sy + 10.0);
+    let mut cut = encode_point(cx, cy);
+    cut.truncate(9);
+    rows.push((cut, [cx - 0.5, cy - 0.5, cx + 0.5, cy + 0.5]));
+    let broken = rows.iter().filter(|(wkb, _)| wkb.len() != 21).count();
+    assert_eq!(
+        rows.len(),
+        50_001,
+        "10,000 spread, 40,000 in the square, one cut row"
+    );
+    assert!(
+        broken == 1 && rows[50_000].0.len() == 9,
+        "only the last row is broken"
+    );
+    let path = dir().join("broken-last-row.parquet");
+    let facts = write_geoparquet(
+        &path,
+        &FixtureSpec {
+            geometry: GeometryMode::RowsWithBounds(rows),
+            with_covering_bbox: true,
+            declared_types: DeclaredTypes::Json(r#"["Point"]"#.to_string()),
+            ..Default::default()
+        },
+    )
+    .expect("write the broken last row fixture");
+    println!(
+        "wrote {} ({} features, {} bytes)",
+        path.display(),
+        facts.features,
+        facts.bytes
+    );
+}
+
+/// The two files of `frontends/shell/MANUAL-WALKTHROUGH.md` Part AM (`governance/forms/engine/THE-FILES-OWN-NAME-BESIDE-THE-SHOWN-ONE-FULL-PREREGISTRATION.md`
+/// §3): LV95, a unique native `id`, ten features, columns the app reads under other names. `names-seam.parquet` is the writer's own seam file
+/// (`write_names_seam_file`: `name`, `name`, `name_1`, an empty name, `cell`, `CELL`, and the struct columns `s` and `S`, so that the line on fields
+/// not shown has a renamed entry, `S_1`). `names-long.parquet` holds two text columns of one long name, shown as that name and that name with `_1`
+/// after it, for the way a long name wraps and a table head is cut. The seam file's names are short, and the writer takes no names for a struct
+/// column, so the long pair is a second file by `write_hostile_names`.
+// RECORDED MUTATION for "generate_the_names_seam_and_long_names_fixtures" (M20): wrap the `write_hostile_names` call of this test in `if false { ... }`. OBSERVED AT d8a39a608 with `cargo test --locked -p spatial-kernel --test manual_walkthrough_fixtures generate_the_names_seam_and_long_names_fixtures -- --ignored`: FAILED "generate_the_names_seam_and_long_names_fixtures": the assertion "names-long.parquet was written by this run, not left from an earlier one". Reverted after observing.
+#[test]
+#[ignore = "generates real files for the manual walkthrough; not part of the default suite"]
+fn generate_the_names_seam_and_long_names_fixtures() {
+    use spatial_engine::fixture::{write_hostile_names, write_names_seam_file, HostileColumn};
+    let started = std::time::SystemTime::now();
+    let seam = dir().join("names-seam.parquet");
+    write_names_seam_file(&seam);
+    const LONG: &str = "a_column_whose_name_is_long_enough_to_be_cut_in_a_table_head_and_to_wrap_in_the_feature_tab";
+    let long = dir().join("names-long.parquet");
+    write_hostile_names(
+        &long,
+        "id",
+        &[
+            HostileColumn {
+                name: LONG,
+                int: false,
+            },
+            HostileColumn {
+                name: LONG,
+                int: false,
+            },
+        ],
+    );
+    for path in [&seam, &long] {
+        let facts = std::fs::metadata(path).expect("the written file");
+        assert!(
+            facts.modified().expect("the file's time") >= started,
+            "{} was written by this run, not left from an earlier one",
+            path.display()
+        );
+        println!("wrote {} ({} bytes)", path.display(), facts.len());
+    }
+}

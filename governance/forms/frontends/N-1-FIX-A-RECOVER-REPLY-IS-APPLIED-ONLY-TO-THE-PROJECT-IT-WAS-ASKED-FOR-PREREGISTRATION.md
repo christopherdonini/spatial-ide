@@ -283,3 +283,10 @@ Made after the reviewer's narrow read was filed (`state/consults/gates/2026-12-2
 1. Item 89's text follows fence X3 of ADV-2026-12-21-25 (1468 bytes with its line feed, sha256 0401709507a843a760c33e0484c99d387a4cb4d9407b4966b05f8db79e447f71) in place of fence X2 of ADV-2026-12-21-24. Fence X3 is fence X2 with one clause in the reviewer's words (item 3). Fence H of ADV-2026-12-21-15 stands as its heading.
 2. Item 89's comment takes the reviewer's two changes to the architect's paragraph under its finding N-D1, word for word, and names ADV-2026-12-21-25 (item 4).
 3. The same build worker makes one commit with these changes and nothing else, runs the item's byte check against fences H and X3 and the three checks once each, publishes, and the pull request leaves draft. No further read by a gate (items 5 and 6).
+
+### Amendment 5
+
+The main-in, by the standing rule of ADV-2026-12-12-25 item 8; none of it is the human's wording. No line above it is edited.
+
+1. Main changed KNOWN-LIMITATIONS.md, a file of this piece, after the branch was cut. Main at 41ae429aefae4345db0ff7578dc73db5d97c4960 was merged into the branch by git alone, with no conflict and no hand edit, as 512de8fcf1701aabfe88754dc9f0faeac56463c7. The worker's report is `state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-build-worker-report-6.md`.
+2. The reviewer read the merge narrowly, a PASS with no finding: `state/consults/gates/2026-12-21-n1-fix-a-recover-reply-is-applied-only-to-the-project-it-was-asked-for-main-in-narrow-read-reviewer.md`.
