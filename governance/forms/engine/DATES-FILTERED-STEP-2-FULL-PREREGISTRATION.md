@@ -1,0 +1,342 @@
+# A filter may compare a date column with a date written in one form: preregistration (full form)
+
+*Node `dates-times-and-timestamps-are-neither-shown-nor-filtered`, step 2 of 2. Drafted by the architect at main 1341f69480db8b3045df2112b5e9e0b5a4170632, on step 1 as its form has it. Branch: `cut/dates-filtered-step-2`. Base for every count: the head of main at the branch's last main-in. Committed before any code; append-only.*
+
+## 0. Disclosure
+
+**Authority.** The human's approval of ADV-2026-12-24-25, 2026-12-24 (`state/directives/2026-12-24-the-humans-message-adv-2026-12-24-25-approved.md`; the text is in `state/consults/2026-12-24-advisor-draft-adv-2026-12-24-25-for-the-humans-approval-dates-times-and-timestamps-not-the-humans-words.md`). Its item 3 is the whole mandate, verbatim:
+
+> 3. A filter may compare a date column with a date written in one form: `DATE '2024-01-01'`, with four digits, two and two, a year from 0001 to 9999 and a day that exists. The same date written as `CAST('2024-01-01' AS DATE)` or as `'2024-01-01'::DATE` is taken too, because the database library reads all three as one thing. This changes the filter's allowlist, which docs/09 covers: one construct joins it, a cast of a text constant in this form to a date. Every other cast, every function, and plain text beside a date stay refused. docs/09 and section 7.4 of SKP-V0 say so, in words the advisor rules from the gates. If a gate finds that anything more than this one construct becomes reachable, the piece comes back to me.
+
+Also ADV-2026-12-24-16 items 1 and 3.
+
+**Gates and ruling.** Both form gates read the draft before its commit: `state/consults/gates/2026-12-24-dates-filtered-step-2-form-gate-architect.md` and `state/consults/gates/2026-12-24-dates-filtered-step-2-form-gate-reviewer.md`, each PASS WITH NOTES. ADV-2026-12-24-41 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-41-dates-filtered-step-2-the-one-ruling-after-both-form-gates.md`) takes their pairs, rules the strings of 2.5, and lets P1 and P2 run now. It reads three things as inside item 3, each to be told to the human: a cast spelled with a schema before the type's name, if P1 shows the same node for it and a schema that does not exist is refused; two date columns, or two written dates, compared with each other, and a date tested for NULL; and a filter with a date in arithmetic that is refused only after the library has looked up its own operator for it. If a run, a test or a gate finds anything beyond these, stop 1 of section 6 applies.
+
+**Evidence.** `state/consults/2026-12-24-dates-and-times-runs-1-to-5-and-empty-shapes-in-a-real-file-tester-report.md`, runs 3b and 5. The fields of a cast node, seen on a cast to BOOLEAN: `state/consults/2026-12-03-open-path-hive-key-and-footer-column-alignment-probe-part-4-tester-report.md`.
+
+**What a user sees.** After step 1 a date column is shown, and every filter that names it is refused. After this step `d >= DATE '2024-03-15' AND zone = 'a'` works.
+
+| Typed | Answer after this step |
+|---|---|
+| `d >= DATE '2024-03-15'`, `CAST('2024-03-15' AS DATE)`, `'2024-03-15'::DATE` | applied |
+| `d >= '2024-03-15'` | refused; the message shows the form to use |
+| `d >= DATE '2024-3-15'`, `DATE '2024-02-30'`, `DATE 'infinity'` | refused; the message says how a date is written |
+| `year(d) = 2024`, `d > TIMESTAMP '2024-03-15'`, `d > TRY_CAST('2024-03-15' AS DATE)` | refused with today's words |
+
+**Facts, read at the head above or seen in the runs.**
+1. The filter is admitted in stages in `engine/src/predicate.rs`: `structural_admit` (the library's own parser gives a tree, `walk_expr` walks it), `namespace_admit` (columns), `bind_admit` (the text bound to a relation of no rows), `type_walk` (types of each pair).
+2. A date literal arrives as a `CAST` node. `walk_expr` refuses every `CAST`, `TRUE` and `FALSE` among them.
+3. The three spellings give one tree. `TRY_CAST` differs only in `try_cast` (run 5).
+4. The library takes more as a date than the mandate does: `2024-1-1`, `2024/01/01`, a date with a time, `infinity`, `-infinity`, `epoch`, blanks around it, `0000-01-01`, `10000-01-01` (run 5). So our own check decides.
+5. Run 3b: 136 comparisons on `Date32`, none wrong. The plan compared the bare column with a constant of type DATE.
+6. `type_of_division` refuses only text and true-or-false operands. A date would pass it as a number.
+7. The one sentence left for a date in arithmetic speaks of floats and carries a placeholder mark. It would be untrue.
+8. `engine/tests/admission_property_campaign.rs` holds `DATE '2020-01-01' < d32` and calls any `CAST` in an admitted text a fault. Step 1 needs no edit there; this step does.
+
+**Not read.** The library's own source. macOS and Linux.
+
+## 1. Claims
+
+- **C1.** Exactly one construct joins the allowlist: a cast, not a trying one, of a text constant to a date. The functions, files, tables and settings a filter can reach are what they were. *Falsified by* any other cast, function, table or parameter that is admitted.
+- **C2.** The text of that constant is ten characters that name a day of the years 0001 to 9999. *Falsified by* another text admitted, or such a day refused.
+- **C3.** An admitted filter gives the rows whose stored day fits it, over the earliest and latest stored days, days before 1970 and a missing value. *Falsified by* one row too many or too few.
+- **C4.** The text the scan runs is the text that was checked, byte for byte, and the date column is compared as stored, without a cast. *Falsified by* a rewritten text, or a plan with a cast on the column.
+- **C5.** Every text that holds no cast of a text constant to a date gets today's answer, byte for byte, unless it names a `Date32` column. A date whose text fails 2.2 was refused as `CAST` and now reads S1. *Falsified by* a changed existing assertion outside section 3.
+
+**Not claimed, and disclosed.**
+- Timestamps, times of day, 64-bit dates, dates stored as whole numbers, a dictionary over dates; plain text beside a date; functions such as `year`; words such as today; speed; that parts of a file are skipped (run 3b did not see it); other systems.
+- In the Filter section a card with a date condition is marked as used on its own, because `recognizeSimple` in `frontends/shell/src/workspace/filterClauses.ts` knows only names, numbers and quoted text. A user joins conditions in one text. Limitation item 45 covers it.
+- A saved project keeps the filter's text and the column's type name `Date32`. An earlier build that applies it refuses it.
+- The library calls its two extreme days `infinity` and `-infinity`. A file can store them, and they compare as the numbers they are.
+
+## 2. The change
+
+One product file, `engine/src/predicate.rs`.
+
+### 2.1 The node that is admitted
+New `fn date_cast_text(node: &Value) -> Option<&str>`: the constant's text if the node has exactly this shape, else `None`.
+
+| Where | Exactly |
+|---|---|
+| the node | the keys `alias`, `cast_type`, `child`, `class`, `query_location`, `try_cast`, `type`, and no other; `class` = `CAST`; `type` = `OPERATOR_CAST`; `try_cast` present and the boolean `false` |
+| `cast_type` | the keys `id`, `type_info`; `id` = `DATE`; `type_info` null |
+| `child` | the keys `alias`, `class`, `query_location`, `type`, `value`; `class` = `CONSTANT`; `type` = `VALUE_CONSTANT` |
+| `child.value` | the keys `is_null`, `type`, `value`; `is_null` = `false`; `type` = `{id: VARCHAR, type_info: null}`; `value` a string |
+
+`alias` and `query_location` may hold anything. So the child is never NULL, a number, a parameter, a column, an expression or another cast. Spelling does not count: what the library gives as this tree is admitted, everything else is not. A later library that adds a key makes every date refused, not admitted.
+
+### 2.2 The text
+New `fn is_calendar_date_text(text: &str) -> bool`, over bytes: length 10; ASCII digits at 0-3, 5-6 and 8-9; `-` at 4 and 7; year 1 to 9999; month 1 to 12; day 1 to the month's length; February has 29 days when `y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)`. No sign, blank, `BC`, `infinity` or `epoch` can pass. It reads the constant in the library's own tree, so it is no second reader of SQL (ADR-021 decision 6).
+
+### 2.3 The walk
+- `walk_expr`, arm `CAST`: `None` gives today's refusal, construct `CAST`; a text that fails 2.2 gives `ConstructNotAdmitted` with string S1; else `Ok`.
+- `walk_expr`, arm `COMPARE_IN`: a member may be a `CONSTANT`, or a node for which `date_cast_text` is `Some`. Every other member keeps "IN with a non-literal list member".
+- The pattern of `LIKE` and `ILIKE` stays a `CONSTANT` only.
+- `walk_expr`'s doc and the module's doc name the construct and the human's item 3. Brought current with them, because this step makes them untrue: the comment on the `COMPARE_IN` arm and the doc of `check_between` where they say that every member is a literal `CONSTANT`; the doc of `bind_admit` where it lists what a walked text can hold; the doc of `literal_typed`; the doc of `sentence` (two sentences for `ConversionRounds`, and which refusals get the float one); the docs of `type_of_division` and `names_text_or_boolean`.
+
+### 2.4 Columns and types
+- `filterable_column_type`: step 1's `Date32` block goes. The dictionary exclusion stays before the gate, so a dictionary over dates keeps today's refusal.
+- `duckdb_type_name`: `D::Date32 => Some("DATE")`. `EngineType` gains `Date`, shown as `DATE`; `engine_type_of_surrogate` gains `"DATE"`.
+- `type_of_value` gains a `CAST` arm: `Some` of a text that passes 2.2 is a literal of `Date`; else the refusal of 2.3. It asks both functions again and trusts no earlier stage.
+- `type_of_division`: a `Date` on either side joins the refusal.
+- `is_admitted_comparison`, `check_pair`, `check_comparison`, `check_between`, `check_in`, `check_pattern`, `admitted_arithmetic_result`, `determine_reason`: not edited.
+
+**With which operators.**
+
+| Use | Answer, and by what |
+|---|---|
+| `=`, `<>`, `<`, `<=`, `>`, `>=`, `IS [NOT] DISTINCT FROM`, `BETWEEN`, `IN`, a date column beside a date | admitted: equal types (rule 1 of `is_admitted_comparison`) |
+| `IS [NOT] NULL`; a NULL beside a date | admitted, as for every type (rule 2) |
+| `NOT`, `AND`, `OR` around these | admitted, as today |
+| a date beside a date constant alone, two date columns | admitted by rule 1, as `1 = 1` and `a = b` are. `BETWEEN` needs it for its two ends. No construct is added by it |
+| `LIKE`, `ILIKE`, `+`, `-`, `*`, `/`, unary `-` | refused |
+| a bare date where true or false is expected | refused |
+| a date beside a column of text, numbers or true-or-false | refused by the binder or by `type_walk` |
+| a date beside a timestamp or a time column | refused at the column, with its name, as today |
+
+### 2.5 Strings (ruled in ADV-2026-12-24-41 items 2 and 3; S2 is the sentence of ADV-2026-12-24-16 item 3)
+`TypeRefusalReason::sentence` takes the construct as a second argument; its one caller is the Display of `FilterError`.
+
+| | When | Proposed |
+|---|---|---|
+| S1 | the construct of a date whose text fails 2.2; code `skp.filter_construct_not_admitted` | `a date that is not written like DATE '2024-03-15' (four digits, two and two, a day that exists, years 0001 to 9999)`, held in one constant; the Display of `ConstructNotAdmitted` tests for it and prints the whole message below |
+| S2 | `TextWithNonText`, one operand `DATE…`, the other `VARCHAR literal`, and the construct a comparison, `BETWEEN` or `IN` | `plain text beside a date; write the date as in DATE '2024-03-15'` |
+| S3 | `ConversionRounds` with an operand `DATE…`; asked before the two sentences of today | `a date in arithmetic, or beside a value that is not a date; a date is compared only with a date, written as in DATE '2024-03-15'` |
+
+Whole, as shown:
+- ``refused: a date is written like DATE '2024-03-15': four digits, two and two, a day that exists, years 0001 to 9999`` (S1; the field `construct` keeps the words of the table; no other refusal's text changes)
+- ``refused: `>` over DATE and VARCHAR literal: plain text beside a date; write the date as in DATE '2024-03-15' (docs/01 principle 8)``
+
+S1 does not repeat the user's text. "`DATE…`" means the word before the first space is `DATE`, compared whole, as `names_text_or_boolean` does. Every other sentence stays byte for byte. `reason` keeps its five wire values.
+
+### 2.6 Text and tree
+`AdmittedPredicate` keeps the caller's text; `build_sql` in `engine/src/stream.rs` puts it between one pair of brackets and changes nothing. The tree, the bind and the scan come from the same library, on connections of one pool with one set of settings, which a filter cannot change. The constant is ten digits and hyphens, so it has one reading. No code builds SQL from the checked value.
+
+### 2.7 Kernel and shell
+No product change. `filter_error_of` in `kernel/src/skp.rs` maps each variant field for field, `RefusalBlock.tsx` shows the message whole, and the `@` list already offers date columns. Step 1's gap, that the list offers a date the filter refuses, closes. `not_publishable` loses the caller in the `Date32` block and keeps every other one that step 1 leaves on main; the worker names them in the report.
+
+### 2.8 The wire
+**The literal does not move.** No key, code, command, message key or `reason` value is added; `operand_types` holds the engine's type names, which SKP-V0 does not list as closed, and can now read `DATE`; `inferred_type` can now read `Date32`, for a date column alone as a condition. A shell of the same literal, built before this step, sends the text and shows the answer as before, unlike step 1, where it would fail on the batch. The dialect stays `duckdb-expr/0`: no text admitted today changes its meaning (ADR-021 decision 3). SKP-V0 changes in words only, and the piece still counts as the one under `protocol/`.
+
+### 2.9 Documents, in the same pull request
+The words below are proposals: the advisor fences all of them after the build gates, from their clause tables and the reports of P1 to P3 (ADV-2026-12-24-41 item 5). Until then stop 7 of section 6 holds the documents commit and nothing else. Proposed, with the symbol that shows each clause:
+
+**docs/09**, "Predicate admission", a dated paragraph at its end:
+> One construct joins the predicate allowlist, by the human's approval of ADV-2026-12-24-25, item 3: a cast of a text constant to a date, as in `DATE '2024-03-15'`. The text is four digits, two and two, joined by hyphens, with a year from 0001 to 9999 and a day that exists. The engine decides by the node that DuckDB's parser returns and by the constant in it, not by how the cast is spelled, and before the predicate is bound. Every other cast stays refused, `TRY_CAST` among them; so do every function not admitted before and plain text beside a date. An admitted predicate reaches no function, file, table or setting that it could not reach without this construct.
+
+(`date_cast_text`; `is_calendar_date_text`; the order in `AdmittedPredicate::admit`; the `CAST` and `FUNCTION` arms of `walk_expr`; `determine_reason`; section 4 and T1, T2, T8.)
+
+**ADR-021**, a dated note at its end:
+> 1. The construct list of decision 6 gains one form of cast, the one that docs/09's dated paragraph names. The two function sets stand. 2. `Date32` columns join the filter's namespace. From this note on, two earlier statements hold no longer, for the filter alone: that of this ADR's note which left `Date32` out, and that of ADR-023's note which says that a filter refuses a date. Dictionary-encoded columns stay out, whatever their value type. 3. A written date may stand where a literal may, also as a member of an `IN` list, but not as a pattern of `LIKE` or `ILIKE`. 4. A date is compared with a date or with NULL and with nothing else; two date columns can therefore be compared. Arithmetic, division, `LIKE` and `ILIKE` over a date are refused. 5. No code, field or `reason` value is added, and the dialect string stays.
+
+(2.3; 2.4; the table of 2.4; 2.8.) ADR-023's note of step 1 says that the filter refuses a date. It is dated and is not edited. The ADR-021 note must name it and say that this part holds no longer, for the filter alone. Item 2 of the proposal above does so; if the advisor's fence did not, the worker would stop (stop 7).
+
+**`protocol/skp/SKP-V0.md`**, four dated notes; `<date>` is the date of the ADR note.
+
+§7.3:
+> **Dated note, no literal change (<date>; ADR-021's note of that date).** A `Date32` column is in this namespace, with the type `DATE`. Step 1's note, which left it out, holds no longer. A dictionary over dates stays out, as every dictionary-encoded column does. `Date64`, timestamps and times of day stay refused by type.
+
+§7.4:
+> **Dated note, no literal change (<date>; ADR-021's note of that date).** `CAST` stays refused by name but for one form: a cast, not a `TRY_CAST`, of a text constant to `DATE`. The text is four digits, two and two, joined by hyphens, with a year from 0001 to 9999 and a day that exists. `DATE '2024-03-15'`, `CAST('2024-03-15' AS DATE)` and `'2024-03-15'::DATE` give one and the same node and are admitted alike. The parsed node is checked, not the spelling. Such a date may stand where a literal may, also as a member of an `IN` list, but not as the pattern of `LIKE` or `ILIKE`. A text outside the form is refused with `skp.filter_construct_not_admitted`, and the message says how a date is written. A date is compared with a date or with NULL and with nothing else (§7.6).
+
+§7.5:
+> **Dated note, no literal change (<date>).** An entry of `operand_types` can read `DATE`, alone or followed by ` literal`, and `inferred_type` can read `Date32`. No code, field or `reason` value is added.
+
+§8:
+> ### Note: a filter may name a date column and a written date (<date>; no literal change)
+>
+> The texts that a filter admits widen by `Date32` columns (§7.3) and by one form of cast (§7.4). No key, command, code or `reason` value is added, and no fixture changes. A client of this literal sends the text as before and reads either answer in shapes that it has. The dialect stays `duckdb-expr/0`.
+
+**`KNOWN-LIMITATIONS.md`, the item on dates, times of day and timestamps (112), on step 1's text.** Untrue after this step: that a filter naming a date column is refused, in the title, the first sentences and the sentence on the `@` list; that a date literal is refused for its form; the advice to rewrite the file, for dates. The *Confirmed* paragraph names a refused filter with a date literal on a date column: it is dated as a run made before this step. The source comment, which says that `walk_expr` refuses a date literal, is brought current; it also names `a_filter_refusal_for_a_still_refused_type_keeps_todays_reason_byte_for_byte` as the pin for a `Date32` column, which section 3 moves to a decimal column, so it names T1 and T7 instead. Also for a timestamp column: `ts > DATE '2024-01-01'` now passes the form and is refused with the column's name, so the example of a refusal for form becomes `ts > TIMESTAMP '2024-01-01 10:00:00'`. Proposed for dates (the clause on the message is fenced after P2):
+> A filter can compare a date column with a date written as in `d >= DATE '2024-03-15'`: four digits, two and two, a day that exists, years 0001 to 9999. Compared with a date column by `=`, `<`, `>` and the like, by `BETWEEN` or by `IN`, a date written as plain text is refused, and the message shows the form to use. A function, as in `year(d) = 2024`, is refused. A card with such a condition is used on its own (item 45); to join it with others, write them as one condition.
+
+(2.4 and 2.2; S2; the `FUNCTION` arm; `recognizeSimple`.)
+
+**Item 46.** Step 1 puts in the human's approved sentence. It stays true: a function is still refused for its form without the column's name. Not touched here. If it is not on main at this branch's main-in, the approved replacement of item 5 goes in here.
+
+**The walkthrough:** nothing in it becomes untrue; no edit. **Code docs:** `date32_for` and step 1's text on `d32` where it says the filter refuses it; the headers of section 3's changed tests.
+
+### 2.10 Boundaries
+- **Seam and caller.** Shell to kernel to engine to scan. The one new input is text. `AdmittedPredicate::admit` has two product callers: `build_viewport_query` in `kernel/src/skp.rs`, for `viewport_query`, and `prepare` in `kernel/src/session_history.rs`, which admits the applied filter's text again to record it. T7 proves the first over the real socket; one new assertion in `kernel/tests/session_history.rs` proves the second: the step `d >= DATE '2024-03-15'` is recorded with `d` as its column. No `pub` item is added.
+- **Class (ADR-006):** 1, a pure read.
+- **Posture.** (a) `docs/09`: **changes**, by the human's approval of item 3: one construct joins the predicate allowlist and nothing else. (b) How the data plane admits a consumer (ADR-019, ADR-020): changes nothing; both opened. (c) What the page may call, and `frontends/shell/src-tauri/capabilities/`: changes nothing; opened.
+- **The human's three rules of 2026-12-17:** not touched. No operation is added, no control scrolls, no tool is opened; applying a filter does to the map what it does today.
+- No new dependency; no code that depends on the operating system.
+
+## 3. What of step 1, and of older tests, changes
+
+| Place | Change |
+|---|---|
+| the `Date32` block of `filterable_column_type`; its test `a_date_column_stays_out_of_the_filter_namespace_with_todays_text`; step 1's M3 | removed; T5 takes their place |
+| `a_filter_refusal_for_a_still_refused_type_keeps_todays_reason_byte_for_byte`, `kernel/tests/skp_projection.rs` | same assertion, on column `d`, `Decimal128(10, 2)`, from `write_wide_decimal(…, Plain, 10, 2)`; the column's name and the type's name in the expected text change with it; if step 1 left a dated comment on this test's recorded mutation, a second dated line says which arm answers for the decimal, and the mutation is seen red again |
+| `every_type_the_filter_namespace_admits_carries_a_surrogate`, `engine/src/predicate.rs` | `Date32` joins its list |
+| `bt1b_engine_type_as_plan_id`, same file | no edit: its last arm already gives the shown name, `DATE` |
+| `forbidden_in`, `engine/tests/admission_property_campaign.rs` | see T8; header docs too. `HOSTILE`, seeds and counts are not edited: a changed list changes every case drawn |
+| `kernel/tests/session_history` and saved-project tests | none expected |
+
+Stays unedited: every row of `filter_type_admission.rs` and `predicate_admission.rs` (`CAST(zone AS INT) = 1` and `flag = TRUE` among them), `an_untyped_node_or_literal_type_is_refused_by_the_type_walk`, `nan_filter_rows.rs`, `filter_composition.rs`, `predicate_referenced_columns.rs`.
+
+Fixtures: step 1's `write_date_column` and `date-column.parquet`. No new one.
+
+## 4. What becomes reachable (for the gates)
+
+Every way to a cast node known by the paper, the runs and the code. "Same" means today's word `CAST`.
+
+| Source | Answer | Why |
+|---|---|---|
+| `DATE '…'`, `CAST('…' AS DATE)`, `'…'::DATE`, text passes 2.2 | **admitted** | the one construct |
+| the same, text fails 2.2 | refused, S1 | 2.2 |
+| `TRY_CAST('…' AS DATE)` | same | `try_cast` true |
+| `TRUE`, `FALSE` (casts to BOOLEAN) | same | target |
+| `TIMESTAMP '…'`, `TIMESTAMPTZ '…'`, `TIME '…'`, `INTERVAL '…'`, `INTEGER '5'`, any other `type '…'` | refused | target; P1 says which arrive as a cast and which as a function |
+| `x::T`, `CAST(x AS T)` for another `T`, `DATE[]`, a type with a modifier | same | target or `type_info` |
+| `CAST(NULL AS DATE)`, `CAST(20240315 AS DATE)` | same | child is not a text constant |
+| `CAST(d AS DATE)`, `CAST(zone AS DATE)`, `CAST(? AS DATE)`, `CAST((SELECT …) AS DATE)`, `CAST(lower('…') AS DATE)` | same | child is no constant |
+| `'2024-03-15'::VARCHAR::DATE`, `(DATE '…')::DATE` | same | child is a cast |
+| `DATE '…' COLLATE …` | refused | its own class, last arm |
+| `CAST('…' AS main.date)`, and a schema or catalogue that does not exist before `date` | by reading: the tree does not carry the schema, so the first is admitted as the same date and the second is refused by the binder | P1 |
+| `'…'::BLOB::DATE`, `x'…'::DATE` | same | the child is a cast, or a constant whose type is not `VARCHAR`; P1 |
+| `current_date`, `today()`, `make_date(…)`, `date_trunc(…)`, `date('…')` | refused as today | function or unknown column; P1 shows the node of `date('…')` |
+| a passing date inside `CASE`, `COALESCE`, an array, a window, a lambda or a function's argument | refused as today | the outer node is refused before its children are walked |
+| a passing date left of `IN`, or under `IS [NOT] NULL` | **admitted** | the one construct, where any literal may stand |
+| a passing date as an operand of `+`, `-`, `*`, `/` | refused by `type_walk`, or by the binder before it | types |
+| a passing date alone, or under `NOT`, `AND`, `OR` | refused by the binder, the BOOLEAN check or `type_walk` | types |
+| a passing date as the operand or the pattern of `LIKE`, `ILIKE` | refused | the operand by types, the pattern by `walk_expr` |
+
+What runs for the admitted node is the library's own reading of ten checked characters as a day. It reads no file, loads no extension and names no function of the catalogue. Of the other arms of `walk_expr` only `COMPARE_IN` is edited, and it takes the same node alone, so nothing else can pass by this change. One thing is disclosed: a date beside `+`, `-`, `*` or `/` passes the walk and is bound over a relation of no rows before `type_walk` refuses it, so during admission the library looks up its own operator for dates. No such text is admitted, and no file or extension is touched by it.
+
+**What reading cannot settle, each a run before the build** (one tester, an uncommitted test, on the pool's own connection settings; P1 and P2 ask the library directly, P2 over a relation of `CAST(NULL AS DATE) AS d` and the other columns, and may run before step 1 is on main; P3 needs a date file and runs after it; each report is filed and named in an amendment before any code):
+- **P1.** The whole JSON of the date node for the three spellings and for `date '…'`, `CAST('…' AS "date")`, `pg_catalog.date`, `DATE $$2024-03-15$$`, `DATE E'…'`, `DATE U&'…'`, `CAST('…' AS main.date)`, `CAST('…' AS nosuch.date)`, `'…'::DATE(3)`, `'…'::BLOB::DATE`, `x'…'::DATE`; and the node of every row above. A spelling that gives 2.1's tree is admitted; each other is refused. The table test takes these answers.
+- **P2.** Which stage answers, once a `DATE` surrogate exists: `d > '2024-03-15'`, `d > 'abc'`, `d > 0`, `d > 20240315`, `d + 1 > DATE '…'`, `d - DATE '…' > 0`, `d / 2 > 0`, `-d IS NULL`, `d LIKE '2024%'`, `d AND 1 = 1`, `NOT d`, `zone > DATE '…'`, an integer column `> DATE '…'`. The library treats `=`, `<>`, `IN` and `IS [NOT] DISTINCT FROM` by another rule than `<`, `>` and `BETWEEN`, so also: `d = '2024-03-15'`, `d = 0`, `d IN (0)`, `d BETWEEN 0 AND 1`, `zone = DATE '…'`, `flag = DATE '…'`. Also: `d >= '2024-3-15'`, `d = '15.03.2024'`, `d IN ('2024-03-15')`, `d BETWEEN '2024-01-01' AND '2024-12-31'`, `d + '1' > DATE '…'`, `DATE '…' - DATE '…' > 0`, `d / NULL IS NULL`, and the node of `d NOT IN (DATE '…')`. The binder's own words are recorded.
+- **P3.** The plan of the composed statement on `Date32`, with an area and without: a constant of type DATE, no cast on `d`. And that preparing it loads no extension.
+
+## 5. Tests and mutations
+
+| # | Test | File | Holds |
+|---|---|---|---|
+| T1 | `one_table_of_date_texts_admitted_and_refused` | new `engine/tests/date_filter.rs` | section 4's table and fact 4's texts through `AdmittedPredicate::admit`; for each refusal the code and the whole construct; `zone IN (TRUE)` keeps the old `IN` words; refused also: a date inside `CASE`, `COALESCE`, an array and a function's argument, `date('…')`, a date as a pattern of `LIKE`, a date constant in `+` and `-`, a bare date; admitted also: a date constant left of `IN`, `DATE '…' IS NULL`, `NOT (d BETWEEN …)`; `NOT IN` as P2 found it. Also: `d IN (DATE '2024-03-15')` admitted, `d IN (DATE '2024-3-15')` S1; `'2024-03-15'::BLOB::DATE` refused `CAST`; `nosuch > DATE '2024-3-15'` S1 and not an unknown column, so the text is checked in the walk; and as texts, each S1: `+024-03-15`, `2024-+3-15`, `2024-03-+5`, `2024-01/01`, `2024/01-01`, the good day in full-width digits, `2024-03-é` and `202é-3-15` (ten bytes each) |
+| T2 | `a_cast_node_that_is_not_exactly_a_date_text_is_refused` | `engine/src/predicate.rs` | built nodes: `try_cast` missing, true, or a string; an extra key at each level; `type_info` not null; child NULL, INTEGER, a nested cast, a column; each node is given to `walk_expr` and to `type_of_value`, and both refuse it; one exact node is taken by both. From the good node, one change at a time: each key of 2.1 taken away; `type` of the node, `cast_type.id`, and `class` and `type` of the child changed; `is_null` true with the good text; the constant's type `BLOB` with the good text; `type_info` not null at `cast_type` and at `child.value.type`. Each gives `None`, and `type_of_value`, asked directly, refuses each, and the good node with the text `2024-3-15`, as 2.3 says |
+| T3 | `the_calendar_check_agrees_with_the_library_over_4158_texts` | same | years 1, 4, 100, 400, 1900, 2000, 2023, 2024, 9999; months 0 to 13; days 0 to 32; against `TRY_CAST(… AS DATE) IS NOT NULL`, one query |
+| T4 | `the_type_walk_refuses_a_date_in_arithmetic_division_and_beside_other_types` | same | `structural_admit` then `type_walk` with `d` as `DATE`, so the binder cannot hide it; whole messages, S2 and S3 where 2.5 says, old sentences elsewhere, none with a placeholder mark |
+| T9 | `a_badly_written_date_is_refused_with_a_sentence_of_its_own` | same | the whole message of S1 for a date whose text fails 2.2, the field `construct` beside it, and, as controls, the whole old message of `CAST`, of a subquery and of a function call |
+| T5 | `a_date_column_is_in_the_filter_namespace_and_a_dictionary_over_dates_is_not` | same | `filter_surrogate` gives `DATE`; the dictionary's whole old reason |
+| T6 | `a_date_filter_gives_the_rows_whose_stored_day_fits` | `engine/tests/date_filter.rs` | below; in the same test the plan carries no cast on `d` and a DATE constant, with a control: `CAST(d AS TIMESTAMP) >= …` asked directly shows one |
+| T7 | `a_date_filter_crosses_the_seam_and_its_refusals_keep_their_text` | `kernel/tests/skp_projection.rs` | real socket: `d >= DATE '2024-03-15'` delivers its ids; three refusals (S1, S2, `year(d) = 2024`) with code, fields and whole message, and no ticket |
+| T8 | `filter_admission_property_campaign` (changed) | `engine/tests/admission_property_campaign.rs` | `forbidden_in` forgives a `CAST` only if a check of its own finds `try_cast` false, target `DATE`, and a VARCHAR constant whose text the library, asked by `strftime(TRY_CAST(… AS DATE), '%Y-%m-%d')`, gives back unchanged in ten characters, the year not `0000` (`strftime` writes year 0 as `0000`); `forbidden_in` is given the connection for it; it shares no code with the product |
+
+**T6's rows** (`id` 1 to 16 of `write_date_column`; two witnesses: the fixture's stored days compared as numbers, and the same condition asked of the library directly):
+
+| Filter | Ids |
+|---|---|
+| `d = DATE '2024-03-15'` | 15 |
+| `d <> DATE '1970-01-01'` | all but 7 and 16 |
+| `d < DATE '1970-01-01'` | 1 to 6 |
+| `d <= DATE '0001-01-01'` | 1 to 5 |
+| `d > DATE '9999-12-31'` | 11 to 14 |
+| `d >= DATE '2024-03-15'` | 9 to 15 |
+| `d BETWEEN DATE '0001-01-01' AND DATE '9999-12-31'` | 5 to 10, 15 |
+| `d IN (DATE '1969-12-31', DATE '2024-03-15')` | 6, 15 |
+| `NOT (d < DATE '1970-01-01')` | 7 to 15 |
+| `d IS NULL` | 16 |
+| `d >= DATE '2024-03-15' AND zone = 'a'` | 9, 11, 13, 15 |
+| `d = DATE '2024-03-15' OR d IS NULL` | 15, 16 |
+| `DATE '2024-03-15' <= d` | 9 to 15 |
+| `d IS DISTINCT FROM DATE '1970-01-01'` | 1 to 6, 8 to 16 |
+| `d = d` | 1 to 15 |
+
+Each also with an area that covers the file, and the first in all three spellings.
+
+**Mutations.** Each is made once, its red test seen, and undone. The comment beside the test says `// RECORDED MUTATION (M<n>, this form, section 5): …` and, once run, `// OBSERVED AT <commit> …`. A `verify-mutation` run is never called an observation.
+
+| # | Exact change | Red |
+|---|---|---|
+| M1 | `date_cast_text`: remove the test of `try_cast` | T1, T2 |
+| M2 | `date_cast_text`: accept any `cast_type.id` | T1 (`d > TIMESTAMP '2024-03-15'`), T2, T8; and the older rows on `TRUE`, which then read S1 and not `CAST` |
+| M3 | `date_cast_text`: remove the test that the constant's type is `VARCHAR` | T2 (the constant of type `BLOB` with the text `2024-03-15`; an INTEGER constant does not show it, its value being a number) |
+| M4 | `date_cast_text`: remove the test for further keys | T2 |
+| M5 | `is_calendar_date_text`: year from 0 | T1 (`0000-01-01`) |
+| M6 | leap rule: `y % 4 == 0` alone | T3 (`1900-02-29`) |
+| M7 | `is_calendar_date_text`: remove the test of the two hyphens | T1 (`2024/01/01`) |
+| M8 | `type_of_division`: remove the `Date` test | T4 |
+| M9 | `COMPARE_IN`: only a `CONSTANT` member | T1, T6 |
+| M10 | remove `D::Date32` from `duckdb_type_name` | T1, T5, T6, T7, and `every_type_the_filter_namespace_admits_carries_a_surrogate` |
+| M11 | `sentence`: remove S2's branch | T4, T7 |
+| M12 | `sentence`: remove S3's branch | T4 |
+| M13 | `walk_expr`, arm `CAST`: `Ok` for every `Some`, without 2.2 | T1 (`nosuch > DATE '2024-3-15'`) |
+| M14 | `is_calendar_date_text`: numbers read by `parse::<u32>`, without the test of the digits | T1 (`+024-03-15`) |
+| M15 | the Display of `ConstructNotAdmitted`: remove the branch for S1 | T9, T7 |
+
+**One more witness for T8:** before its oracle is changed, the campaign is run once on the finished product and must fail by name on the `CAST` of `DATE '2020-01-01' < d32`. That shows that the oracle sees the new construct.
+
+## 6. Runs, predictions and stops
+
+- **R0:** P1 to P3 of section 4.
+- **R1, at the head:** the suites of the engine, the kernel, the protocol and the shell, lint and formatting: green. **R2:** the mutations of section 5 and the witness of T8.
+- **R3, the app, at the final head, by the tester,** through the end-to-end suites' own launch, by an untracked script whose text goes into the report. File `date-column.parquet`:
+
+| Step | Seen |
+|---|---|
+| open it; apply `d >= DATE '2024-03-15' AND zone = 'a'` in the Filter section; open the Table | the Table holds ids 9, 11, 13, 15 and no other; the card is marked as used on its own |
+| apply `d >= DATE '2024-3-15'` | refused with S1's whole text; the filter before it stays |
+| apply `d >= '2024-03-15'` | refused with S2's whole text; the same |
+| apply `year(d) = 2024` | refused with today's words; the same |
+
+**Predictions.** One product file changes. No fixture file changes a byte. No existing assertion outside section 3 changes. The three spellings give 2.1's tree. In P2 `d > '2024-03-15'` reaches `type_walk` and gets S2; `d > 'abc'` and `d > 0` may stop at the binder. If one does, its words are the binder's, the table test takes them, and no code is added for it.
+
+**Declared unchanged.** `protocol/data-plane/`, the literal and every wire fixture, `kernel/src/`, `frontends/shell/`, `docs/01`, ADR-017, ADR-023, `capabilities/`, `release/v0.2`, limitation items 45, 107, 111, 113 and 114.
+
+**Stops.**
+1. **Anything more than the one construct becomes reachable, found by a run, a test or a gate: work ends and the piece goes back to the human** (item 3's last sentence), through the advisor. It is not repaired first.
+2. A wrong row (C3).
+3. P1 shows a tree other than 2.1's for one of the three spellings.
+4. P2 shows that `d > '2024-03-15'` does not reach `type_walk`: S2 would then never be seen.
+5. P3 shows a cast on the column, or an extension loaded.
+6. A product place not named in section 2 needs an edit, or a test outside section 3 fails.
+7. The advisor's words are missing when the worker reaches them. No stand-in text is written.
+8. A hard stop of section 7.
+
+2 to 8 go to the advisor. **Falsified as a whole** if stop 1 or 2 stands.
+
+## 7. Ceilings
+
+Added plus removed, by `git diff --numstat <base> HEAD`. An overrun is class 8; this table is never edited to match.
+
+| Part | Estimate | Ceiling |
+|---|---|---|
+| Product: `engine/src/predicate.rs`, docs in it included | 165 | 205 |
+| Tests: `date_filter.rs` 230, `predicate.rs` 205, `admission_property_campaign.rs` 40, `skp_projection.rs` 90, `session_history.rs` 25 | 590 | 730 |
+| Documents: docs/09, ADR-021, `SKP-V0.md`, `KNOWN-LIMITATIONS.md`, doc of `date32_for` | 75 | 110 |
+
+Hard stops: product 240, tests 850, or a second product file (the doc line of `date32_for` in `engine/src/fixture.rs`, test support, is not one).
+
+Instruments: the repository's own test runners, the library's own `TRY_CAST`, `strftime` and plan, the end-to-end suites' launch. No timed run and no claim of speed.
+
+## 8. Block on sight
+
+1. A cast admitted that is not 2.1's node, or a node checked by its spelling and not by its tree.
+2. A function added to either function set, `strftime` and `TRY_CAST` in tests excepted.
+3. The filter's text rewritten, or SQL built from the checked value.
+4. Plain text beside a date admitted.
+5. A date column cast, or compared as text.
+6. A dictionary over dates, a timestamp or a time admitted to the filter.
+7. A sentence with a placeholder mark on any refusal that names a date.
+8. An existing refusal's text changed for a filter without a date.
+9. The campaign's oracle built from the product's own two functions, or its list, seeds or counts edited.
+10. A statement in docs/09, ADR-021 or SKP-V0 wider than item 3.
+11. A change to `release/v0.2`, or words for a user that the advisor or the human has not given.
+
+## 9. Order and gates
+
+1. Both form gates (AUTONOMY §21a: security posture, an ADR, `protocol/skp/`), then the ruling ADV-2026-12-24-41, then this form's one commit, together with the node's gate line.
+2. P1 and P2 may run at once. Step 1 is on main before P3 and before the worker. The worker starts after the amendment that names the three reports, when no other piece works under `protocol/` or in `engine/src/predicate.rs`; `state/drafts/2026-12-24-a-filter-by-the-files-own-spelling-form-lead-data-draft.md` edits that file, `kernel/src/skp.rs` and `engine/tests/admission_property_campaign.rs` too, so the two never run beside each other: whichever passes its form gates first goes first, and the other takes main in before it starts (ADV-2026-12-24-41 item 8).
+3. Commits: tests; product; the campaign's oracle, after its witness; documents.
+4. R1 and R2; both build gates; repairs; the last main-in; R3 at the final head; the pull request.
+5. The node stays open for times of day and timestamps.
+
+**Open in step 1, one line each.** The words for a day outside the years 1 to 9999 are not ruled; nothing here depends on them. The words of step 1's two ADR notes and of item 112 are not ruled; 2.9 is fenced on them as they stand on main.
+
+**For the gates to answer.** Architect: does section 4 leave out a way to a cast node, and does any text admitted reach more than the one construct? Reviewer: does T1 to T8 fail for each way 2.1 could be wrong?
+
+## 10. Amendments
+
+Append-only, classes 1 to 9 of `docs/PREREGISTRATION-TEMPLATE.md`. Opens empty.
