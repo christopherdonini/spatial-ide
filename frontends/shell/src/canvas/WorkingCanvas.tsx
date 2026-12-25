@@ -150,9 +150,10 @@ export interface WorkingCanvasHandle {
   currentView?(): { centre: [number, number]; zoom: number } | null;
   /** The box the canvas shows now, in the authoritative CRS (ADR-010 rule 1): the camera last written, its target plus the offset
    * frame's origin, at the canvas's CSS client size -- the computation `onResize`'s unreported branch makes for `onViewShown`. `null`
-   * before the canvas's first camera write or at a zero client size. It changes nothing and issues nothing. Its one product caller is
-   * the candidate session's first-look terminal (`candidateArmSession.ts`'s untiled sink, through `CandidateArmSessionDeps.canvas`),
-   * which plans this box. Optional in the type only, as `currentView?` is; the component always provides it. */
+   * before the canvas's first camera write or at a zero client size. It changes nothing and issues nothing. Its two product callers are
+   * the candidate session's (`candidateArmSession.ts`, through `CandidateArmSessionDeps.canvas`): the first-look terminal, which plans
+   * this box, and `ingestAndMaybeEstablishFrame`, which gives it to the wait when a batch's fit replaced a move. Optional in the type
+   * only, as `currentView?` is; the component always provides it. */
   shownViewportBbox?(): AuthoritativeBbox | null;
   /** B2 piece 1c, Amendment 54 O-17: writes a saved view to the camera, through the frame origin (ADR-010 rule 1). `view.centre` is a dataset-space
    * point, as `currentView` answers it; the offset frame is recentred on it, as a fit recentres it, and the camera's local target is the
@@ -368,6 +369,8 @@ export interface TileBatchIngestOutcome {
    * nothing was admitted. `candidateArmSession.ts`'s `ingestAndMaybeEstablishFrame` unions this, per
    * batch, into `firstLookRunningExtent` for `INITIAL_TILE_KEY` batches only. */
   batchExtent: AuthoritativeBbox | null;
+  /** `true` when this call's batch fitted the camera to the map (the one-shot auto-fit, an unreported write that calls `onViewShown`), `false` for every other batch. Optional in the type only. */
+  cameraFitted?: boolean;
 }
 
 /**
@@ -1840,6 +1843,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
           overBudget: outcome.overBudget,
           fitAnchor: outcome.unionedExtent,
           batchExtent: outcome.batchExtent,
+          cameraFitted: renderedByAutoFit,
         };
       },
 
