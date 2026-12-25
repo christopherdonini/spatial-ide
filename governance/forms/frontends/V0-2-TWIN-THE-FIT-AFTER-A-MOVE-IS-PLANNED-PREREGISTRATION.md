@@ -380,3 +380,11 @@ Assertions, the session log, and R6's driver, which stays out of the diff. No me
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-25 (before any code; it names the base, as the Base line of this form's head orders)
+
+1. **The base** is `319db2a22f071ae56935af4712faaacaab6e36de`, the tip of `release/v0.2`: the merge of the third twin, pull request 490 (`state/consults/merge-checks/PR-490-97de090b1b51.md`). Its first parent is `b4ce48ea49fb838d2a75999988086c60863b69d7`, the merge of the second twin, so nothing else came onto the branch.
+2. **The ground is the one this form read.** By a script: at the base `WorkingCanvas.tsx` is blob 33d0a0743, `candidateArmSession.ts` is blob 8ad7abdc2 and ADR-028 is blob 945fcbb49, the three that §2.1 and §2.3 name. `residencyStatus.ts` and `WorkingCanvas.wiring.test.tsx` are as they were at `514f9e11f640ec9a53b3dcfa6528020263ee4bed`. The third twin changed one file of the shell, the test `frontends/shell/src/skp/__tests__/fixtures.test.ts`, which this form names nowhere.
+3. **The five facts of the piece's form,** read again there by the custodian, by symbol; each holds. The guards of the first look's end read `!hasPlanned` and `!pendingViewportChange`. `fitToExtent` with `false` clears `lastQueriedRef` and tells only `onViewShown`, never `reportViewport`, so the session is told nothing. `reissueUnrestricted` sets `frameEstablished` to false and calls `manager.clearAll`, which leaves the manager's frame. `isFillComplete` reads `hasPlanned`, the budget flag, the tracked count, the truncation, the recorded failures and each tile of the last cover through `isTileWhole`. The manager's sink ends its `onBatch` with the session's `onBatch`.
+4. **D1 to D6 of §2.2,** read again there; each reads as the table has it. `TileBatchIngestOutcome` has no field for the fit (D1); `ingestAndMaybeEstablishFrame` sends the status last but for the scan's own bookkeeping (D2); `onViewportChanged` sets `pendingViewportChange` before the wait (D3); a plan comes from one camera change (D4); the comment above the first look's own plan still names the moment before the stream (D5); `shownViewportBbox` answers null with no camera or no size (D6).
+5. **R6's files are there,** checked by command: `H.parquet`, 1,025,956,625 bytes, and `drive-2.mjs`, 29,357 bytes, each with the sha256 of §3.
