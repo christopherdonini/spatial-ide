@@ -482,8 +482,8 @@ predicate never names a table.
 
 > **Dated note, `skp/0.22` (2026-12-25; ADR-021's Note 2026-12-25).** A column of Arrow type
 > `Date32` is **left out of this namespace by name** (`filterable_column_type`), as a
-> dictionary-encoded column is. A predicate that references one, unless it is refused first for its
-> form, is refused `skp.filter_column_not_filterable`, `reason` the text a date has always had; no
+> dictionary-encoded column is. A predicate that references one, unless it is refused first for another
+> reason, is refused `skp.filter_column_not_filterable`, `reason` the text a date has always had; no
 > new filter code. This holds until a later note says otherwise.
 
 ### 7.4 Admitted constructs and the refused-by-name list
@@ -1289,7 +1289,7 @@ comparison retained; `deny_unknown_fields` kept both directions. `skp/1` stays R
 - **`describe`'s `projectable` is `true` for a column of Arrow type `Date32`** (`kernel/src/skp.rs`'s `describe_dataset`, from the engine's one admission function); a dictionary over dates stays `false`.
 - **`viewport_query` with `columns` naming a date column is admitted,** and the batch carries the column as `Date32` (§9.3's dated note). The batch layout and `protocol/data-plane/` are unchanged.
 - **The `message` of `skp.projection_type_not_admitted` ends with `, a dictionary over one of those types, or dates.`** and its `detail` list ends `or date32)` (§9.5's dated note).
-- **Unchanged in outcome:** a filter naming a date column, unless it is refused first for its form, is refused `skp.filter_column_not_filterable` with the reason it always had (§7.3's dated note), and a publish that names one is refused `publish.engine` (§9.5's dated note).
+- **Unchanged in outcome:** a filter naming a date column, unless it is refused first for another reason, is refused `skp.filter_column_not_filterable` with the reason it always had (§7.3's dated note), and a publish that names one is refused `publish.engine` (§9.5's dated note).
 - **Mechanics.** The literal moves from `skp/0.21` to `skp/0.22` with its fixtures in one commit: the three conformance files and their README, the twelve request fixtures, `protocol/skp/tests/fixtures.rs`, the shell's TypeScript literal and four shell tests. `v0-error-projection_type_not_admitted.json` carries the new message. The version-refusal fixture that named `skp/0.22` as an unsupported future version is renumbered to name `skp/0.23`. Plain `==` retained; `deny_unknown_fields` kept both directions; `skp/1` stays RESERVED.
 
 `protocol/data-plane/` has an empty diff.
