@@ -58,6 +58,10 @@ use crate::pool::LeaseClass;
 /// single level to DuckDB's parsed expression tree (measured; empty JSON evidence recorded there).
 pub const MAX_PREDICATE_BYTES: usize = 4_096;
 
+/// The most shown names a refusal of a condition in the file's own spelling gives; a longer list says
+/// how many more there are.
+const MAX_READ_UNDER_SHOWN: usize = 3;
+
 /// The predicate's parsed expression tree may not descend past this depth.
 ///
 /// **Declared, not discovered.** A tree walk recurses once per nesting level, so this is the
@@ -274,7 +278,15 @@ pub enum FilterError {
     ConstructNotAdmitted { construct: String },
 
     /// A column reference names something absent from the dataset's resident schema.
-    UnknownColumn { column: String },
+    ///
+    /// `read_under` is the shown names, in file order, of the columns the file itself calls `column`
+    /// (`Dataset::name_in_file`); empty where there is none. An engine fact that is no wire field, as
+    /// `by_row_position` is on `IdentityAliasAmbiguous`. The refusal says them, and a typed name is
+    /// never taken for one of those columns.
+    UnknownColumn {
+        column: String,
+        read_under: Vec<String>,
+    },
 
     /// A column exists in the resident schema but may not be filtered on — the geometry column, or
     /// a column whose type fails [`crate::attributes::admit_attribute_type`].
@@ -347,9 +359,28 @@ impl fmt::Display for FilterError {
                 "refused: {construct} is not on the admitted construct list — the no-subquery, \
                  no-function-call rules are a docs/09 security boundary, not taste"
             ),
-            Self::UnknownColumn { column } => {
-                write!(f, "refused: `{column}` is not a column this dataset carries")
-            }
+            Self::UnknownColumn { column, read_under } => match read_under.as_slice() {
+                [] => write!(f, "refused: `{column}` is not a column this dataset carries"),
+                [shown] => {
+                    let typed = crate::addressability::render_visible_escape(column);
+                    let shown = crate::addressability::render_visible_escape(shown);
+                    write!(f, "refused: the file holds `{typed}`, but that column is read under the name `{shown}`, so a condition that names `{typed}` does not read it")
+                }
+                names => {
+                    let typed = crate::addressability::render_visible_escape(column);
+                    let mut read = names
+                        .iter()
+                        .take(MAX_READ_UNDER_SHOWN)
+                        .map(|n| format!("`{}`", crate::addressability::render_visible_escape(n)))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    if names.len() > MAX_READ_UNDER_SHOWN {
+                        let m = names.len() - MAX_READ_UNDER_SHOWN;
+                        read.push_str(&format!(", and {m} more"));
+                    }
+                    write!(f, "refused: the file holds `{typed}`, but those columns are read under the names {read}, so a condition that names `{typed}` does not read them")
+                }
+            },
             Self::ColumnNotFilterable { column, reason } => write!(
                 f,
                 "refused: `{}` cannot be filtered on — {reason}",
@@ -1229,9 +1260,16 @@ fn namespace_admit(
             .find(|f| f.name() == name)
         {
             None => {
+                // The columns the file itself calls `name`, by the shown name each is read under; the
+                // typed name is compared with them for this refusal only, never taken in their place.
+                let read_under = (0..dataset.file_schema().fields().len())
+                    .filter(|&i| dataset.name_in_file(i) == Some(name.as_str()))
+                    .map(|i| dataset.file_schema().field(i).name().clone())
+                    .collect();
                 return Err(FilterError::UnknownColumn {
                     column: name.clone(),
-                })
+                    read_under,
+                });
             }
             // The referenced column's own surrogate is required to exist (O4) — this is where a
             // "no surrogate" refusal actually fires for a column that matters to this predicate.
@@ -1914,6 +1952,7 @@ fn type_of_value(
                     .copied()
                     .ok_or_else(|| FilterError::UnknownColumn {
                         column: name.to_string(),
+                        read_under: Vec::new(),
                     })?;
             Ok(Typed::column(engine_type_of_surrogate(surrogate)))
         }

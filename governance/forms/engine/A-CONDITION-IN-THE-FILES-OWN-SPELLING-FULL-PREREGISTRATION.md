@@ -189,3 +189,16 @@ Of two open together the later takes main in, reruns its suites and has a narrow
 ## 11. Amendments
 
 None.
+
+### Amendment 1, 2026-12-25 (the closing amendment; pull request 488 at `5c66622045da528ceee5302cbb051623e1ec1609`)
+
+References and hashes only. Section 11's "None." stood until this line.
+
+- **Class 8: `budget overrun, §7 not edited`.** The tests' row of section 7: declared 300 lines, final 309 at `5c66622045da528ceee5302cbb051623e1ec1609`. The count is added plus removed over the files under engine/tests and kernel/tests, by `git diff --numstat c2c7bb365...5c6662204`. The reason: the comments that record the seven mutations stand in the test files. The product is 58 lines of 70, the documents 20 of 35, the whole 387 of 405, in the 12 files the form names.
+- **Mutations M5 and M7** were made as lookups of the file's own names that refuse, at the places section 4 gives them: in this design a lookup that finds an own name can only refuse, so one that did nothing could not be seen. Both turned their named tests red.
+- **Run R4:** `verify-quotes`, pointed by hand at the walkthrough, does not find 20 quotations there; all stand in lines this piece does not change (`state/consults/gates/2026-12-24-a-condition-in-the-files-own-spelling-build-worker-report.md`). Every other check of R4 passes at `63b164b4e`.
+- **The operator's row AM2** of the walkthrough is not run; no run of the app is owed by section 6.
+- **The words:** ADV-2026-12-24-57 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-57-a-condition-in-the-files-own-spelling-the-words-after-both-build-gates.md`), and for item 109 ADV-2026-12-25-02 and ADV-2026-12-25-03, filed with this amendment. The item's paragraph line is 3602 bytes, sha256 8789c97a565635d95ef48882f860e89c0026c8cbc03bd12c83b4b1751d9ddd66.
+- **The gates:** the reviewer PASS WITH NOTES (`state/consults/gates/2026-12-24-a-condition-in-the-files-own-spelling-build-gate-reviewer.md`); the architect FAIL on words at `48bd432e2` (`state/consults/gates/2026-12-24-a-condition-in-the-files-own-spelling-build-gate-architect.md`), closed by its narrow read at `63b164b4e`, PASS WITH NOTES (`state/consults/gates/2026-12-25-a-condition-in-the-files-own-spelling-last-words-narrow-read-architect.md`). After that head one commit changes two lines of KNOWN-LIMITATIONS.md, signed by the architect clause by clause (`state/consults/gates/2026-12-25-a-condition-in-the-files-own-spelling-last-words-the-second-refusal-architect-answer.md`).
+- **Main** is taken in at `c2c7bb365`, by `5561d422c`; the suites ran again after it, 1340 tests passed and none failed (`state/consults/gates/2026-12-25-a-condition-in-the-files-own-spelling-words-worker-report.md`).
+- **The checks at the head.** All 12 jobs are green, macOS among them (run 51713263626). The runs: DCO sign-off 51713263671; Exposure scan 51713263610; Governance CI — plan, queue, site 51713263581; Ported notices 51713257447; Ported notices 51713263594; Product CI — Rust workspace 51713263626; Product CI — shell 51713263729; Rust fmt 51713263586.

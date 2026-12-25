@@ -321,3 +321,8 @@ S1's text is a copy; K1 is the proof of the text. Neither new test writes a prot
 (none)
 
 Order: behind the merge of the two-keys piece, and not started on a branch without it. Main is taken in before the build gates. After that the places in `open_inner` that build one of the two errors are counted again, with any new error that says the file declares no CRS: one added on main would merge without a conflict and carry no addition. The closing amendment holds references and hashes only.
+
+### Amendment 1, 2026-12-25 (before any code; it names the base, as this form's head orders)
+
+1. **The base** is main at `c2c7bb365c24b7bcc4848c37494d1816945efa73`, the merge of the two-keys piece, pull request 481 (`state/consults/merge-checks/PR-481-2833e5c42b21.md`). The branch is cut at a commit of main that holds this amendment; before its build gates it takes main in, as §10 says.
+2. **The ground is as this form read it.** By a script: from `960f3f02c9e654650c16637d4494c17e155b11d1`, where the two-keys code was read, to the base, nothing differs in `engine/src`, `engine/tests`, `kernel/src`, `kernel/tests/two_geo_keys_skp.rs`, `protocol/`, `frontends/shell/src/admission` or `engine/README.md`. Of the eight files of §7, `KNOWN-LIMITATIONS.md` alone has changed, by other pieces.

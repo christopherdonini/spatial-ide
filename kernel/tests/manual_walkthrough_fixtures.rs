@@ -1137,3 +1137,31 @@ fn generate_the_names_seam_and_long_names_fixtures() {
         println!("wrote {} ({} bytes)", path.display(), facts.len());
     }
 }
+
+/// The file of `frontends/shell/MANUAL-WALKTHROUGH.md` Part AO (`governance/forms/engine/TWO-GEO-KEYS-THAT-DIFFER-THE-APP-SAYS-SO-FULL-PREREGISTRATION.md`
+/// §3, file W): `write_with_geo_keys` writes ten features in LV95 and two `geo` keys, the second giving EPSG:3857 in place of the first's CRS
+/// and saying the same in every other fact the engine reads.
+#[test]
+#[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
+fn generate_the_two_geo_keys_fixture() {
+    use spatial_engine::fixture::{write_with_geo_keys, LV95_PROJJSON};
+    let compact = |raw: &str| {
+        serde_json::from_str::<serde_json::Value>(raw)
+            .expect("PROJJSON")
+            .to_string()
+    };
+    let m3857 = compact(include_str!("../../engine/tests/data/epsg3857.projjson"));
+    let first = format!(
+        r#"{{"version":"1.1.0","primary_column":"geometry","columns":{{"geometry":{{"encoding":"WKB","geometry_types":["Polygon"],"crs":{}}}}}}}"#,
+        compact(LV95_PROJJSON)
+    );
+    let second = first.replace(&compact(LV95_PROJJSON), &m3857);
+    assert_ne!(first, second, "the second key gives another CRS");
+    let path = dir().join("two-geo-keys-crs.parquet");
+    write_with_geo_keys(&path, &[Some(&first), Some(&second)], 0);
+    println!(
+        "wrote {} ({} bytes)",
+        path.display(),
+        std::fs::metadata(&path).expect("the written file").len()
+    );
+}

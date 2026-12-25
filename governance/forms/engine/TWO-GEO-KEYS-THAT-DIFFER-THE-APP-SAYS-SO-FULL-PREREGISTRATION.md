@@ -476,3 +476,13 @@ References and hashes only. The piece's text is not changed by this amendment.
 **The checks at the head.** The shell's suite: 152 files, 1888 tests, by the worker. The Rust workspace on Windows and on Ubuntu: green, run 51625658731. The macOS job of the same run was given no machine at its first two attempts and ran no step, so it says nothing either way. The piece changes Rust files, so its merge waits for that job's result (ADV-2026-12-22-16 item 3), which the merge check names.
 
 **Not run:** the app on such a file; Part AN of the walkthrough is that step.
+
+### Amendment 3, 2026-12-24 (the closing amendment again, after main was taken in a third time; pull request 481 at `2833e5c42b21167405a49075de74418a1149dce7`)
+
+References and hashes only. Amendment 2 stands but for the lines named here.
+
+- **Main** at `b847a1832b437dbdf5ae276483052c6df84df8ce` is taken in by the head. The merge has one conflict, in the walkthrough, and the piece's change is the same but for the letters of its Part.
+- **The walkthrough's Part** is AO, and no longer AN: 2040 bytes, sha256 ca3328e979124b390e173ac48052024e72f2607e8fcbd1f5a58c373e596b931f. Part AN is main's, on a failed first look. Where Amendment 2 says of the step not run that it is Part AN, it is Part AO.
+- **The size** against main: 1480 lines added and 148 removed, 1628 together against 1,527 declared, in 49 files. The walkthrough's row is 21 lines and not 22. The class 8 paragraph of Amendment 2 stands for the rest.
+- **The records:** the worker's report (`state/consults/gates/2026-12-24-two-geo-keys-that-differ-the-app-says-so-main-taken-in-a-third-time-worker-report.md`) and the reviewer's narrow read, PASS WITH NOTES (`state/consults/gates/2026-12-24-two-geo-keys-that-differ-the-app-says-so-main-taken-in-a-third-time-narrow-read-reviewer.md`).
+- **The checks at the head.** The shell's suite: 152 files, 1902 tests, and the tests of the kernel and of the protocol, 709, by the worker. Every check at the head is green but one, among them the Rust workspace on Windows and on Ubuntu, runs 51675714670 and 51675709047. The macOS job of both runs was given no machine in its first attempt and ran no step, so it says nothing either way. The piece changes Rust files, so its merge waits for that job's result (ADV-2026-12-22-16 item 3), which the merge check names.

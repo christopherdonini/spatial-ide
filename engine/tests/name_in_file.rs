@@ -24,7 +24,9 @@ use parquet::arrow::ArrowWriter;
 use parquet::file::metadata::KeyValue;
 use parquet::file::properties::WriterProperties;
 
-use spatial_engine::{AdmittedPredicate, CancelToken, Dataset, ViewportQuery};
+use spatial_engine::{
+    AdmittedPredicate, CancelToken, Dataset, FilterError, PredicateAdmitError, ViewportQuery,
+};
 
 const FEATURES: u64 = 10;
 
@@ -447,6 +449,9 @@ fn a_renamed_field_inside_a_struct_is_not_reported() {
 ///
 /// RECORDED MUTATIONS, each applied alone to `03fff03f48519aad9e61b5af2eb1109f554d2a24`, this test run, the change reverted:
 /// - M16 (a requested name that equals a column's `name_in_file` is rewritten to that column's shown name before the projection is admitted, in `Dataset::admit_projection` of `engine/src/stream.rs`): this test failed (a panic at its unwrap of the projection).
+///
+/// RECORDED MUTATIONS of `the_shown_name_1_reads_the_same_column_in_a_projection_and_in_a_filter`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M5 (the same lookup placed before the find of the shown name) and M7: this test failed, `admitted: Filter(UnknownColumn { column: "name_1", read_under: ["name_1_1"] })`, as the form of this piece predicts (the whole of the engine's tests were run for both: M5 turned red this test and `a_name_several_columns_have_in_the_file_is_refused_with_their_shown_names`; M7 those two and `an_ambiguous_id_keeps_its_refusal_where_the_file_also_holds_a_renamed_id`).
 #[test]
 fn the_shown_name_1_reads_the_same_column_in_a_projection_and_in_a_filter() {
     let f = fixture(
@@ -505,6 +510,244 @@ fn the_shown_name_1_reads_the_same_column_in_a_projection_and_in_a_filter() {
         ids_of(&ds, &ViewportQuery::all().with_filter(predicate)),
         Vec::<u64>::new(),
         "and not the third, which the file calls name_1"
+    );
+    f.done();
+}
+
+/// The ruled refusal for a typed name the file holds for one column read under another name.
+fn f1(typed: &str, shown: &str) -> String {
+    format!("refused: the file holds `{typed}`, but that column is read under the name `{shown}`, so a condition that names `{typed}` does not read it")
+}
+
+/// The same for two or more columns; `read` is the shown names, each in backticks, as the message
+/// gives them (and the rest, where there are more than three).
+fn f2(typed: &str, read: &str) -> String {
+    format!("refused: the file holds `{typed}`, but those columns are read under the names {read}, so a condition that names `{typed}` does not read them")
+}
+
+fn more(m: usize) -> String {
+    format!(", and {m} more")
+}
+
+/// The refusal of `text` as a `FilterError`: its variant, or a panic naming what came instead.
+fn refused(ds: &Dataset, text: &str) -> FilterError {
+    match AdmittedPredicate::admit(text, ds) {
+        Err(PredicateAdmitError::Filter(e)) => e,
+        other => panic!(
+            "{text}: a filter refusal was expected, got {:?}",
+            other.err()
+        ),
+    }
+}
+
+/// The refusal of `text` as an unknown column: the variant's `column` and the whole message.
+fn unknown(ds: &Dataset, text: &str) -> (String, String) {
+    let e = refused(ds, text);
+    match &e {
+        FilterError::UnknownColumn { column, .. } => (column.clone(), e.to_string()),
+        other => panic!("{text}: UnknownColumn was expected, got {other:?}"),
+    }
+}
+
+fn is_admitted(ds: &Dataset, text: &str) -> bool {
+    AdmittedPredicate::admit(text, ds).is_ok()
+}
+
+/// **T1.** Rows 1 to 3 of the form's section 3
+/// (`governance/forms/engine/A-CONDITION-IN-THE-FILES-OWN-SPELLING-FULL-PREREGISTRATION.md`): where a
+/// condition names a column by the file's own name, no column is shown under that name and the
+/// condition has no other fault, the refusal says the name the column is read under. The shown
+/// names are admitted as they are, and `A.B` without quotes is still refused as a qualified
+/// reference.
+///
+/// Mutation M1: `read_under` is left empty.
+///
+/// RECORDED MUTATIONS of `a_condition_in_the_files_own_spelling_is_refused_with_the_shown_name`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M1 (`read_under` left empty, by `.filter(|_| false)` in `namespace_admit`): this test failed, `assertion `left == right` failed: id = 1`, left `refused: `id` is not a column this dataset carries`, right the ruled message for one column, `id` and `id_1`.
+#[test]
+fn a_condition_in_the_files_own_spelling_is_refused_with_the_shown_name() {
+    // Row 1: `ID` first, `id` last, read as `ID` and `id_1`.
+    let f = fixture("o1-r1", "ID", &[("id", Kind::Int)]);
+    let ds = f.open();
+    assert_eq!(shown(&ds), vec!["ID", "geometry", "id_1"]);
+    for text in ["id = 1", "\"id\" = 1"] {
+        let (column, message) = unknown(&ds, text);
+        assert_eq!(column, "id", "{text}");
+        assert_eq!(message, f1("id", "id_1"), "{text}");
+    }
+    assert!(is_admitted(&ds, "ID = 1"), "the shown name ID is admitted");
+    assert!(
+        is_admitted(&ds, "id_1 = 1"),
+        "the shown name id_1 is admitted"
+    );
+    f.done();
+
+    // Row 2: `cell`, `CELL`, and then `CELL`, `cell`: the later column's own spelling.
+    let f = fixture("o1-r2a", "id", &[("cell", Kind::Int), ("CELL", Kind::Int)]);
+    let ds = f.open();
+    assert_eq!(shown(&ds), vec!["id", "geometry", "cell", "CELL_1"]);
+    let (column, message) = unknown(&ds, "CELL = 1");
+    assert_eq!(column, "CELL");
+    assert_eq!(message, f1("CELL", "CELL_1"));
+    assert!(is_admitted(&ds, "cell = 1"));
+    assert!(is_admitted(&ds, "CELL_1 = 1"));
+    f.done();
+
+    let f = fixture("o1-r2b", "id", &[("CELL", Kind::Int), ("cell", Kind::Int)]);
+    let ds = f.open();
+    assert_eq!(shown(&ds), vec!["id", "geometry", "CELL", "cell_1"]);
+    let (column, message) = unknown(&ds, "\"cell\" = 1");
+    assert_eq!(column, "cell");
+    assert_eq!(message, f1("cell", "cell_1"));
+    assert!(is_admitted(&ds, "CELL = 1"));
+    f.done();
+
+    // Row 3: `a.b`, `A.B`, read as `a.b` and `A.B_1`.
+    let f = fixture("o1-r3", "id", &[("a.b", Kind::Int), ("A.B", Kind::Int)]);
+    let ds = f.open();
+    assert_eq!(shown(&ds), vec!["id", "geometry", "a.b", "A.B_1"]);
+    let (column, message) = unknown(&ds, "\"A.B\" = 1");
+    assert_eq!(column, "A.B");
+    assert_eq!(message, f1("A.B", "A.B_1"));
+    match refused(&ds, "A.B = 1") {
+        FilterError::ConstructNotAdmitted { construct } => assert!(
+            construct.contains("qualified column reference"),
+            "refused as a qualified reference, as before: {construct}"
+        ),
+        other => panic!("A.B without quotes: a qualified reference was expected, got {other:?}"),
+    }
+    assert!(is_admitted(&ds, "\"a.b\" = 1"));
+    assert!(is_admitted(&ds, "\"A.B_1\" = 1"));
+    f.done();
+}
+
+/// **T2.** Rows 4 and 5: a name the file holds for several columns is refused with the shown names of
+/// all of them, in file order, up to three, and then how many more.
+///
+/// Mutation M3: only the first position is taken. Mutation M4: the bound of three is removed. Also
+/// M1.
+///
+/// RECORDED MUTATIONS of `a_name_several_columns_have_in_the_file_is_refused_with_their_shown_names`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M1: this test failed, `assertion `left == right` failed: CELL = 1`, left `refused: `CELL` is not a column this dataset carries`.
+/// - M3 (`.take(1)` after the filter): this test failed at the same assertion, left the message for one column, `CELL_1`, right the message for two columns.
+/// - M4 (`MAX_READ_UNDER_SHOWN` set to `usize::MAX`): this test failed at the file with five of `CELL`, left the five names `CELL_1` to `CELL_5` with no count, right the first three and `, and 2 more`.
+/// - M5 and M7 (a lookup of the file's own names placed before the shown names, or before the ambiguity rule): this test failed at `CELL = 1`, left the message for one column, since the mutation gave one name.
+#[test]
+fn a_name_several_columns_have_in_the_file_is_refused_with_their_shown_names() {
+    let c = Kind::Int;
+    let f = fixture("o2-r4", "id", &[("cell", c), ("CELL", c), ("CELL", c)]);
+    let ds = f.open();
+    assert_eq!(
+        shown(&ds),
+        vec!["id", "geometry", "cell", "CELL_1", "CELL_2"]
+    );
+    for text in ["CELL = 1", "\"CELL\" = 1"] {
+        let (column, message) = unknown(&ds, text);
+        assert_eq!(column, "CELL", "{text}");
+        assert_eq!(message, f2("CELL", "`CELL_1`, `CELL_2`"), "{text}");
+    }
+    f.done();
+
+    let f = fixture(
+        "o2-r5",
+        "id",
+        &[
+            ("cell", c),
+            ("CELL", c),
+            ("CELL", c),
+            ("CELL", c),
+            ("CELL", c),
+            ("CELL", c),
+        ],
+    );
+    let ds = f.open();
+    assert_eq!(
+        shown(&ds)[3..],
+        ["CELL_1", "CELL_2", "CELL_3", "CELL_4", "CELL_5"]
+    );
+    let (column, message) = unknown(&ds, "CELL = 1");
+    assert_eq!(column, "CELL");
+    let read = format!("`CELL_1`, `CELL_2`, `CELL_3`{}", more(2));
+    assert_eq!(message, f2("CELL", &read));
+    f.done();
+}
+
+/// **T3.** A pin: a name that is neither a shown name nor the file's own name of a column is refused in
+/// today's words, byte for byte. `Id` is not the file's `ID` (the compare is exact), `ZONE` is not the
+/// file's `zone`, and `ä` is not the file's `Ä`.
+///
+/// Mutation M2: the file's name compared with the case ignored. Expected red at `Id`.
+///
+/// RECORDED MUTATIONS of `a_name_neither_shown_nor_the_files_is_refused_in_todays_words`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M2 (the file's name compared with `eq_ignore_ascii_case`): this test failed at `Id = 1`, left the ruled message for one column with `Id` and `id_1`, right `refused: `Id` is not a column this dataset carries`.
+#[test]
+fn a_name_neither_shown_nor_the_files_is_refused_in_todays_words() {
+    let todays = |name: &str| format!("refused: `{name}` is not a column this dataset carries");
+
+    let f = fixture("o3-a", "ID", &[("id", Kind::Int)]);
+    let ds = f.open();
+    let (column, message) = unknown(&ds, "Id = 1");
+    assert_eq!(column, "Id");
+    assert_eq!(message, todays("Id"));
+    f.done();
+
+    let f = fixture("o3-b", "id", &[("zone", Kind::Text)]);
+    let ds = f.open();
+    for (text, name) in [
+        ("ZONE = 'x'", "ZONE"),
+        ("nosuch = 1", "nosuch"),
+        ("\"ä\" = 1", "ä"),
+    ] {
+        let (column, message) = unknown(&ds, text);
+        assert_eq!(column, name, "{text}");
+        assert_eq!(message, todays(name), "{text}");
+    }
+    f.done();
+
+    let f = fixture("o3-c", "id", &[("Ä", Kind::Text)]);
+    let ds = f.open();
+    assert_eq!(shown(&ds), vec!["id", "geometry", "Ä"]);
+    let (column, message) = unknown(&ds, "\"ä\" = 'x'");
+    assert_eq!(column, "ä");
+    assert_eq!(message, todays("ä"));
+    assert!(is_admitted(&ds, "\"Ä\" = 'x'"));
+    f.done();
+}
+
+/// **T4.** A pin: a file with `id`, `id` and `fid`, opened with `fid` as the declared identity, reads
+/// the second `id` as `id_1`; the condition `id = 1` is refused as ambiguous, as before, and not as a
+/// condition in the file's own spelling.
+///
+/// Mutation M7: the file's own names are looked up before the ambiguity rule. Expected red here, and
+/// in `the_shown_name_1_reads_the_same_column_in_a_projection_and_in_a_filter` for M5.
+///
+/// RECORDED MUTATIONS of `an_ambiguous_id_keeps_its_refusal_where_the_file_also_holds_a_renamed_id`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
+/// - M7 (the lookup of the file's own names at the top of the loop in `namespace_admit`, before the ambiguity rule, refusing with one name): this test failed, `the ambiguity refusal was expected, got UnknownColumn { column: "id", read_under: ["id_1"] }`.
+#[test]
+fn an_ambiguous_id_keeps_its_refusal_where_the_file_also_holds_a_renamed_id() {
+    let f = fixture("o4", "id", &[("id", Kind::Int), ("fid", Kind::Int)]);
+    let declaration = spatial_engine::identity::IdentityDeclaration::new(
+        "fid",
+        "own-spelling",
+        "2026-12-24T00:00:00Z",
+    );
+    let ds = Dataset::open_with_declared_identity(&f.path, declaration, &CancelToken::new())
+        .expect("the file opens with fid declared");
+    assert_eq!(shown(&ds), vec!["id", "geometry", "id_1", "fid"]);
+    let e = refused(&ds, "id = 1");
+    assert!(
+        matches!(
+            &e,
+            FilterError::IdentityAliasAmbiguous { column, source_column, by_row_position: false }
+                if column == "id" && source_column == "fid"
+        ),
+        "the ambiguity refusal was expected, got {e:?}"
+    );
+    assert_eq!(
+        e.to_string(),
+        "refused: `id` is ambiguous — this dataset's identity is mapped from `fid`, and the file also \
+         carries its own, unrelated column literally named `id`; a predicate cannot say which one it \
+         means"
     );
     f.done();
 }
