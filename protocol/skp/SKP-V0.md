@@ -482,9 +482,9 @@ predicate never names a table.
 
 > **Dated note, `skp/0.22` (2026-12-25; ADR-021's Note 2026-12-25).** A column of Arrow type
 > `Date32` is **left out of this namespace by name** (`filterable_column_type`), as a
-> dictionary-encoded column is. A predicate that references one is refused
-> `skp.filter_column_not_filterable`, `reason` the text a date has always had; no new filter code.
-> This holds until a later note says otherwise.
+> dictionary-encoded column is. A predicate that references one, unless it is refused first for its
+> form, is refused `skp.filter_column_not_filterable`, `reason` the text a date has always had; no
+> new filter code. This holds until a later note says otherwise.
 
 ### 7.4 Admitted constructs and the refused-by-name list
 
@@ -1282,12 +1282,12 @@ comparison retained; `deny_unknown_fields` kept both directions. `skp/1` stays R
 
 ### skp/0.22 — a date column is shown, 2026-12-25
 
-**The version's full field set: no new member, no command, no request member and no error code. One value and one message change.**
+**The version's full field set: no new member, no command, no request member and no error code. What changes is which columns a projection admits, one value in `describe`, and the text of one refusal.**
 
 - **`describe`'s `projectable` is `true` for a column of Arrow type `Date32`** (`kernel/src/skp.rs`'s `describe_dataset`, from the engine's one admission function); a dictionary over dates stays `false`.
 - **`viewport_query` with `columns` naming a date column is admitted,** and the batch carries the column as `Date32` (§9.3's dated note). The batch layout and `protocol/data-plane/` are unchanged.
 - **The `message` of `skp.projection_type_not_admitted` ends with `, a dictionary over one of those types, or dates.`** and its `detail` list ends `or date32)` (§9.5's dated note).
-- **Unchanged in outcome:** a filter naming a date column is refused `skp.filter_column_not_filterable` with the reason it always had (§7.3's dated note), and a publish that names one is refused `publish.engine` (§9.5's dated note).
+- **Unchanged in outcome:** a filter naming a date column, unless it is refused first for its form, is refused `skp.filter_column_not_filterable` with the reason it always had (§7.3's dated note), and a publish that names one is refused `publish.engine` (§9.5's dated note).
 - **Mechanics.** The literal moves from `skp/0.21` to `skp/0.22` with its fixtures in one commit: the three conformance files and their README, the twelve request fixtures, `protocol/skp/tests/fixtures.rs`, the shell's TypeScript literal and four shell tests. `v0-error-projection_type_not_admitted.json` carries the new message. The version-refusal fixture that named `skp/0.22` as an unsupported future version is renumbered to name `skp/0.23`. Plain `==` retained; `deny_unknown_fields` kept both directions; `skp/1` stays RESERVED.
 
 `protocol/data-plane/` has an empty diff.
@@ -1425,7 +1425,7 @@ Full design and consequences: `docs/adr/ADR-023-attribute-projection-on-viewport
 
 ### 10.1 Version
 
-`skp` is now compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.12`, `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
+`skp` is now compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.12`, `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
 
 ### 10.2 The wire shape
 
@@ -1480,7 +1480,7 @@ Five new codes, all minted by the host:
 
 ### 11.1 Version
 
-`skp` is compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
+`skp` is compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
 
 ### 11.2 The wire shape
 
@@ -1538,7 +1538,7 @@ From `skp/0.14`, one code more, which a later save can give: `skp.project_file_n
 
 ### 12.1 Version
 
-`skp` is compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
+`skp` is compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
 
 ### 12.2 The wire shape
 
@@ -1610,7 +1610,7 @@ An engine refusal at a reopen can say "the caller asserted" where the claim was 
 
 ### 13.1 Version
 
-`skp` is compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
+`skp` is compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
 
 ### 13.2 The wire shape
 
@@ -1652,7 +1652,7 @@ Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no
 
 ### 14.1 Version
 
-`skp` is compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
+`skp` is compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
 
 ### 14.2 The wire shape
 
@@ -1699,7 +1699,7 @@ Four new codes, all minted by the host; §15 also returns the first two:
 
 ### 15.1 Version
 
-`skp` is compared against `"skp/0.21"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20` and `skp/0.21` entries).
+`skp` is compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
 
 ### 15.2 The wire shape
 

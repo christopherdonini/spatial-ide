@@ -366,8 +366,8 @@ fn how_a_float32_column_compares_with_a_numeric_literal_is_pinned() {
 /// `DATE_COLUMN_DAYS`: the two ends of the 32-bit range among them, a day beyond the years 1 to 9999 and a missing value. For the seven inside the years 1 to 9999 DuckDB's own text of the
 /// stored day, `CAST(d AS VARCHAR)`, is also compared with the text written out here, and the file's hash is the same before and after.
 // RECORDED MUTATION (M1, this form, section 4): in `engine/src/attributes.rs::admit_attribute_type`, remove `| D::Date32` from the first arm. Expected failure: `resolve_projection` refuses the column
-// OBSERVED AT baf555170 (M1, applied alone, run, reverted): T4 red on the refusal, before its comparison: "a date column is admitted: AttributeUnpublishable { column: \"d\", ... }".
 // (the test goes red on that refusal, before any comparison).
+// OBSERVED AT baf555170 (M1, applied alone, run, reverted): T4 red on the refusal, before its comparison: "a date column is admitted: AttributeUnpublishable { column: \"d\", ... }".
 #[test]
 fn a_date_column_streams_as_date32_with_the_stored_days() {
     use spatial_engine::fixture::{write_date_column, DATE_COLUMN_DAYS};

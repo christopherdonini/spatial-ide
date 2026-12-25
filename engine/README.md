@@ -393,7 +393,7 @@ reasons: `docs/09` (an unbounded projection publishes unreviewed columns into a 
 artifact), determinism (the emitted schema would become a function of the file's column order), and
 size. Admissible types are utf8 (plain `Utf8` alone: the product connection exports text only as `Utf8`,
 so `LargeUtf8`, `Utf8View` and a dictionary over either are refused), boolean, the signed and unsigned
-8/16/32/64-bit integers, float32, float64 and `Date32` (a date, emitted as `Date32` and shown as year, month and day); everything else is a typed refusal, and **nothing is
+8/16/32/64-bit integers, float32, float64 and `Date32` (a date, emitted as `Date32` and shown as year, month and day, or for a day outside the years 1 to 9999 as a sentence with its number); everything else is a typed refusal, and **nothing is
 cast, widened or stringified to make a column fit**. A dictionary-encoded column is admitted when
 its value type is, and is emitted as that value type — never as its index, an ordinal, which ADR-016
 §4 names explicitly, except that a dictionary over dates is refused although dates are admitted. Of a projection's columns, only publish preflight refuses `Float32`,

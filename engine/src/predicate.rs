@@ -12,8 +12,9 @@
 //!    returned tree is walked against a declared allowlist of construct names.
 //! 2. **Namespace admission** ([`namespace_admit`]) — every column the walk collected is checked
 //!    against the dataset's resident `file_schema()`, minus the geometry column, minus any column
-//!    whose type fails [`crate::attributes::admit_attribute_type`], plus the identity-alias rule
-//!    (see [`identity_alias_ambiguity`]).
+//!    that is dictionary-encoded or a `Date32` (both excluded by name) or whose type fails
+//!    [`crate::attributes::admit_attribute_type`], plus the identity-alias rule (see
+//!    [`identity_alias_ambiguity`]).
 //! 3. **Bind admission** ([`bind_admit`]) — the predicate is prepared against a zero-row, typed
 //!    surrogate relation built from the admitted namespace (no file I/O — the relation's rows are
 //!    `CAST(NULL AS ...)` literals, never a scan), and its inferred type is asserted `BOOLEAN`.
@@ -277,7 +278,8 @@ pub enum FilterError {
     UnknownColumn { column: String },
 
     /// A column exists in the resident schema but may not be filtered on — the geometry column, or
-    /// a column whose type fails [`crate::attributes::admit_attribute_type`].
+    /// a dictionary-encoded or `Date32` column (both excluded by name), or a column whose type fails
+    /// [`crate::attributes::admit_attribute_type`].
     ColumnNotFilterable { column: String, reason: String },
 
     /// The predicate referenced the wire's `id` name while a declared identity mapping means that
@@ -1291,7 +1293,7 @@ fn filterable_column_type(name: &str, field: &Field) -> std::result::Result<Data
 }
 
 /// The DuckDB surrogate type name for `field`, if the filter namespace admits it — one function
-/// combining [`filterable_column_type`]'s gate (the dictionary exclusion, then
+/// combining [`filterable_column_type`]'s gate (the exclusions of dictionaries and of dates, then
 /// [`crate::attributes::admit_attribute_type`]) with the DuckDB-side name ([`duckdb_type_name`]), so
 /// a column's surrogate is computed exactly once and [`namespace_admit`] can carry it (X5; O4) —
 /// [`bind_admit`] never recomputes it.

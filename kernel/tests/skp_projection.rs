@@ -367,8 +367,8 @@ async fn a_projected_viewport_query_from_the_wire_fixture_streams_the_declared_c
 /// with `["d"]` mints a ticket; the batches that come over a real data-plane WebSocket have the schema `[id, geometry, d]` with `d` of `Date32`, and the days decoded from them are
 /// `DATE_COLUMN_DAYS`, the two ends of the 32-bit range and a missing value among them. The file's hash is the same before and after.
 // RECORDED MUTATION (M1, this form, section 4): in `engine/src/attributes.rs::admit_attribute_type`, remove `| D::Date32` from the first arm. Expected failure: `describe` says `projectable` false (the
-// OBSERVED AT baf555170 (M1, applied alone, run, reverted): T5 red before its comparison: "a date column is projectable".
 // test goes red on that, before any comparison of days).
+// OBSERVED AT baf555170 (M1, applied alone, run, reverted): T5 red before its comparison: "a date column is projectable".
 #[tokio::test(flavor = "multi_thread")]
 async fn a_date_column_crosses_the_seam_with_its_stored_days() {
     let path = date_column_fixture("t5-seam");
@@ -901,6 +901,8 @@ fn every_projection_refusal_matches_its_committed_error_fixture_shape() {
 /// and every key and value of `fields` — and its `message` equals the human's wording for that
 /// case, written out here (X9, above, compares the code and the key set of `fields` only). The `column_unknown` case
 /// queries a dataset whose schema is the fixture's own `id, geometry, area, zone`.
+// RECORDED MUTATION (M6, DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md section 4): in the Display of `ProjectionError::TypeNotAdmitted`, put the old ending back. Expected failure: the live refusal differs from the committed fixture.
+// OBSERVED AT 8fcd5c480 (M6, applied alone, run, reverted): red: "v0-error-projection_type_not_admitted: the live refusal must equal the committed fixture".
 #[test]
 fn every_live_projection_refusal_equals_its_committed_error_fixture() {
     let path = multitype_fixture("k-g-ac10-live-fixture", 40);

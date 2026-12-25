@@ -119,7 +119,7 @@ pub fn admit_attribute_type(column: &str, ty: &DataType) -> Result<DataType> {
 }
 
 /// The refusal a column gets when it cannot be published, or filtered on: the `AttributeUnpublishable` value this
-/// module's final arm builds, its text kept byte for byte, and stood once here for its four callers: that final arm;
+/// module's final arm builds, its text kept byte for byte, and standing once, here, for its four callers: that final arm;
 /// `From<ProjectionError> for EngineError`'s; `predicate.rs::filterable_column_type`'s arm for dates; and
 /// `kernel/src/publish`'s `admit_bundle_format`'s arm for dates.
 ///
@@ -566,9 +566,9 @@ fn type_check(field: &Field) -> std::result::Result<Field, ProjectionError> {
 ///
 /// Shared by [`admit_projection`] and `kernel::skp::describe_dataset`'s `projectable` fact (round 17
 /// item 4, stop item 4): both ask "would this one column, alone, be admitted", and `projectable`
-/// states **live** admission only — a projectable `Float32` or dictionary column is still refused
-/// at publish by the bundle-format restriction (`kernel/src/publish`), which this function knows
-/// nothing about.
+/// states **live** admission only — a projectable `Float32`, dictionary or `Date32` column is still
+/// refused at publish by the bundle-format restriction (`kernel/src/publish`), which this function
+/// knows nothing about.
 ///
 /// Returns the field as it would be **emitted**: nullable by construction (see the module doc), and
 /// carrying the emitted type (the dictionary's value type, where the source was a dictionary).

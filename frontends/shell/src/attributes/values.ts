@@ -53,7 +53,7 @@ function readCell(vector: Vector, index: number): AttributeValue {
   if (DataType.isFloat(type) && type.precision !== Precision.HALF) {
     return { kind: type.precision === Precision.SINGLE ? "float32" : "float64", number: raw as number };
   }
-  // The library gives a `Date32` cell as milliseconds (the stored day times 86,400,000). That number is exact for every 32-bit day (86,400,000 is 1024 x 84,375, so the product stays below 2 to the power 48),
+  // The library gives a `Date32` cell as milliseconds (the stored day times 86,400,000). That number is exact for every 32-bit day (86,400,000 is 1024 x 84,375, and a 32-bit day times 84,375 stays below 2 to the power 48, so the product fits a double without rounding),
   // and dividing it as a `BigInt` gives the stored day back.
   if (DataType.isDate(type) && type.unit === DateUnit.DAY) return { kind: "date", days: Number(BigInt(raw as number) / 86_400_000n) };
   // The message: the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4).

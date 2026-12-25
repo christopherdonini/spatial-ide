@@ -551,8 +551,8 @@ fn preflight_pinless_parts(req: &PublishRequest<'_>) -> Result<PreflightPinless,
 
     let projection = ds.resolve_projection(&req.attributes)?;
     // **The bundle-format restriction (round 17 item 3; ADR-017 §4).** The live gate
-    // (`spatial_engine::attributes::admit_attribute_type`) now admits `Float32` and a
-    // dictionary-over-an-admitted-value-type; ADR-017 §4 still refuses both in a *published*
+    // (`spatial_engine::attributes::admit_attribute_type`) now admits `Float32`, a dictionary over
+    // an admitted value type and `Date32`; ADR-017 §4 still refuses all three in a *published*
     // bundle, unedited. Run after shared admission (O1), refusing by the column's own **source**
     // type, which admission carries beside each emitted field (`AdmittedProjection::source_types`;
     // C-b): no second lookup into the file schema, and so no refusal for a lookup that could miss.

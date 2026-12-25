@@ -290,8 +290,9 @@ pub struct FieldInfo {
     /// **`skp/0.6`, attribute projection on `viewport_query`.** Whether this column could be named
     /// in a `viewport_query.columns` projection **today, live** — computed from
     /// `spatial_engine::attributes::admit_projection_column`, never a claim about publishing: a
-    /// projectable `Float32` or dictionary-encoded column is still refused at publish preflight by
-    /// the bundle-format restriction (`kernel/src/publish`), which this fact knows nothing about.
+    /// projectable `Float32`, dictionary-encoded or `Date32` column is still refused at publish
+    /// preflight by the bundle-format restriction (`kernel/src/publish`), which this fact knows
+    /// nothing about.
     pub projectable: bool,
     /// The file's own name for this column, where `name` is not it. `None` when the two are the same.
     /// `Some("")` is a column whose name in the file is empty. Top-level columns only.
