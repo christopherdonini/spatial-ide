@@ -169,4 +169,8 @@ pub use handles::{CancelKey, DatasetHandle, SessionRef, StreamHandle};
 /// `describe` schema row, always present, `null` where the file's own name is the shown one. One member of one reply: no
 /// command, request member, code or message changes; `protocol/data-plane/` has an empty diff (`SKP-V0.md` §8's `skp/0.20`
 /// entry).
-pub const SKP_VERSION: &str = "skp/0.20";
+///
+/// `skp/0.21` (the other `geo` keys of a file, `source.other_geo_keys`): `SourceInfo` gains `other_geo_keys`, always present, `null` where there is
+/// nothing to tell. One member of one reply: no command, request member, code or message changes; `protocol/data-plane/` has an empty diff
+/// (`SKP-V0.md` §8's `skp/0.21` entry).
+pub const SKP_VERSION: &str = "skp/0.21";

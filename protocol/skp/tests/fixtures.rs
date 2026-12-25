@@ -553,7 +553,7 @@ fn save_project_requests_and_response_round_trip_and_its_codes_are_what_the_cons
     let request =
         |folder: serde_json::Value, filter: serde_json::Value, clauses: serde_json::Value| {
             serde_json::json!({
-                "skp": "skp/0.20", "dataset": "ds_00112233445566778899aabbccddeeff",
+                "skp": "skp/0.21", "dataset": "ds_00112233445566778899aabbccddeeff",
                 "folder": folder,
                 "workspace": {"filter": filter, "clauses": clauses, "style": style, "view": view}
             })
@@ -636,7 +636,7 @@ fn save_project_requests_and_response_round_trip_and_its_codes_are_what_the_cons
 fn open_project_requests_and_replies_round_trip_and_its_codes_are_what_the_constructors_build() {
     use serde_json::{json, Value};
     let request = |answer: Value, relink: Value| {
-        json!({"skp": "skp/0.20", "folder": "C:/Projects/parcels", "cancel_key": "reopen-1",
+        json!({"skp": "skp/0.21", "folder": "C:/Projects/parcels", "cancel_key": "reopen-1",
                "answer": answer, "relink": relink, "set_aside_file_id": false})
     };
     for (what, wire) in [
@@ -845,7 +845,7 @@ fn open_project_requests_and_replies_round_trip_and_its_codes_are_what_the_const
 fn the_open_project_closed_sets_refuse_any_other_value() {
     use serde_json::{json, Value};
     let call = |answer: Value, relink: Value| {
-        json!({"skp": "skp/0.20", "folder": "C:/Projects/parcels", "cancel_key": "reopen-1",
+        json!({"skp": "skp/0.21", "folder": "C:/Projects/parcels", "cancel_key": "reopen-1",
                "answer": answer, "relink": relink, "set_aside_file_id": false})
     };
     let bad_request = |wire: Value, what: &str| {
@@ -1075,7 +1075,8 @@ fn crs_unit_serializes_to_its_four_declared_strings_and_refuses_any_other() {
     }
 }
 
-/// `skp/0.20` (a column's own name in the file, `name_in_file`; this test was `skp_version_is_skp_0_19` before it,
+/// `skp/0.21` (the other `geo` keys of a file, `source.other_geo_keys`; this test was `skp_version_is_skp_0_20` before it,
+/// for a column's own name in the file, `skp_version_is_skp_0_19` before that piece,
 /// for a file's own `file_row_number` column, and `skp_version_is_skp_0_18` before that piece,
 /// for the recovery offer, B2 piece 1c step 3: `list_recoverable`, `recover_session` and
 /// `discard_recoverable`, and `skp_version_is_skp_0_17` before that piece,
@@ -1085,21 +1086,21 @@ fn crs_unit_serializes_to_its_four_declared_strings_and_refuses_any_other() {
 /// `identity-declaration-route-for-session-tier`, `skp_version_is_skp_0_13` before `open_project`
 /// (B2 piece 1c), `skp_version_is_skp_0_12` before piece 1c, `skp_version_is_skp_0_11` before
 /// piece 1b and `skp_version_is_skp_0_10` before the lines cut, PL-5).
-/// Mutation: the literal back to `"skp/0.19"`. Expected failure: this test fails by name.
+/// Mutation: the literal back to `"skp/0.20"`. Expected failure: this test fails by name.
 #[test]
-fn skp_version_is_skp_0_20() {
-    assert_eq!(SKP_VERSION, "skp/0.20");
+fn skp_version_is_skp_0_21() {
+    assert_eq!(SKP_VERSION, "skp/0.21");
 }
 
 /// **W-R1** (`skp/0.17`, `text-id-reopen-with-a-recorded-declaration`; its literals move with each
 /// version): both `engine.identity_unusable`
 /// fixtures deserialize and carry `identity_source` (`file:id` for the file's own `id`, `mapped:id` for a
-/// declared one, both naming the column `id`), the request fixtures are at `skp/0.20`, and the
-/// conformance fixture for a future version names `skp/0.21`, which this host refuses with `skp/0.20`
+/// declared one, both naming the column `id`), the request fixtures are at `skp/0.21`, and the
+/// conformance fixture for a future version names `skp/0.22`, which this host refuses with `skp/0.21`
 /// as the version it speaks.
 ///
 /// Mutation M-RD6: `mod.rs`'s literal stays `"skp/0.17"`. Expected failure: this test fails at the
-/// first request fixture, where its `skp` of `skp/0.20` is compared with the literal.
+/// first request fixture, where its `skp` of `skp/0.21` is compared with the literal.
 #[test]
 fn identity_unusable_fixtures_carry_identity_source_at_skp_0_17() {
     for (name, source) in [
@@ -1130,7 +1131,7 @@ fn identity_unusable_fixtures_carry_identity_source_at_skp_0_17() {
         "v0-cancel-request",
         "v0-close_dataset-request",
     ] {
-        assert_eq!(fixture(name)["skp"], "skp/0.20", "{name} is at skp/0.20");
+        assert_eq!(fixture(name)["skp"], "skp/0.21", "{name} is at skp/0.21");
         assert_eq!(
             fixture(name)["skp"],
             SKP_VERSION,
@@ -1148,15 +1149,15 @@ fn identity_unusable_fixtures_carry_identity_source_at_skp_0_17() {
         .as_array()
         .expect("an array of rows")
         .iter()
-        .find(|r| r["id"] == "any-version-skp_0_21")
-        .expect("the future-version row is named for skp/0.21");
-    assert_eq!(row["document"]["skp"], "skp/0.21");
+        .find(|r| r["id"] == "any-version-skp_0_22")
+        .expect("the future-version row is named for skp/0.22");
+    assert_eq!(row["document"]["skp"], "skp/0.22");
     assert_eq!(row["expected_refusal_code"], "skp.version_unsupported");
-    let refused = SkpError::version_unsupported("skp/0.21");
+    let refused = SkpError::version_unsupported("skp/0.22");
     assert_eq!(refused.code, "skp.version_unsupported");
     assert_eq!(
         refused.fields.get("supported").map(String::as_str),
-        Some("skp/0.20")
+        Some("skp/0.21")
     );
 }
 
@@ -1481,3 +1482,53 @@ fn recovery_commands_round_trip_and_refuse_unknown_or_missing_members() {
         assert_eq!(serde_json::to_value(&again).unwrap(), wire, "{code}");
     }
 }
+
+/// **P1** of `TWO-GEO-KEYS-THAT-DIFFER-THE-APP-SAYS-SO-FULL-PREREGISTRATION.md` §4 (`skp/0.21`): every
+/// `describe` response fixture holds `source.other_geo_keys` as a present key, the new fixture
+/// `v0-describe-response-geo-keys-differ` carries the record with all seven names in their order and
+/// round-trips, and a name outside the seven is refused at deserialize.
+/// Mutation M14: `GeoKeyName` typed as `String` in `OtherGeoKeysInfo.differs_in`. Expected failure: this
+/// test fails at the refusal of the unknown name.
+#[test]
+fn describe_fixtures_carry_other_geo_keys_and_an_unknown_name_is_refused() {
+    for name in [
+        "v0-describe-response",
+        "v0-describe-response-caller-asserted",
+        "v0-describe-response-session-ordinal",
+        "v0-describe-response-session-ordinal-set-aside",
+        "v0-describe-response-renamed-columns",
+        "v0-describe-response-geo-keys-differ",
+    ] {
+        let v = fixture(name);
+        assert!(
+            v["source"]
+                .as_object()
+                .unwrap()
+                .contains_key("other_geo_keys"),
+            "{name}: `source` is missing `other_geo_keys`"
+        );
+        round_trip::<DescribeResponse>(name);
+    }
+    let v = fixture("v0-describe-response-geo-keys-differ");
+    assert_eq!(
+        v["source"]["other_geo_keys"]["differs_in"],
+        serde_json::json!([
+            "version",
+            "primary_column",
+            "encoding",
+            "geometry_types",
+            "crs",
+            "covering",
+            "bbox"
+        ])
+    );
+    let mut unknown = v.clone();
+    unknown["source"]["other_geo_keys"]["differs_in"] = serde_json::json!(["edges"]);
+    assert!(
+        serde_json::from_value::<DescribeResponse>(unknown).is_err(),
+        "a name outside the seven deserialized"
+    );
+}
+
+// Recorded mutations, observed at head d026bdbe9: mutation M14 (an unknown name accepted by GeoKeyName) and mutation M24
+// (the member renamed in one fixture) fail describe_fixtures_carry_other_geo_keys_and_an_unknown_name_is_refused.

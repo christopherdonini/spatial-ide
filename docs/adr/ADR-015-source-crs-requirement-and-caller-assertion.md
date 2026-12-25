@@ -202,3 +202,17 @@ OPEN blocks. **The §5 OPEN block — the normalize-later question — is not an
 amendment must not be cited as answering it.
 
 **Acceptance (2026-09-23).** Amendment 1 is accepted on the human's word, as it stands: `DECISIONS-PENDING.md`, the RULED 2026-09-23 (late) block, entry 119 item (1). Its text above is appended verbatim from the Proposed text block of `docs/adr/PROPOSED-amendment-to-ADR-015-format-governed-inputs-and-provenance-classes.md` as it stood at 433413a, which this commit deletes: the blockquote markers are removed and the heading's date is filled; nothing else changes. Evidence: `frontends/shell/MANUAL-WALKTHROUGH.md` Part N rows N1, N2 and N4, operator-verified in its Part N run section; `engine/ADMISSION-RESULTS.md`.
+
+## Note 2026-12-23 — a file whose footer holds more than one `geo` key
+
+*The advisor's words under the human's delegation of 2026-11-13, ruled in ADV-2026-12-23-08; they are not the human's. Nothing above this heading is changed.*
+
+A GeoParquet file describes its geometry in a footer key named `geo`. A file can hold more than one, and this ADR did not say what "the file declares" means then.
+
+1. For such a file it means what the first `geo` key in the file's order declares: in the table and Decisions 1 to 4, and in Amendment 1.
+2. That the first counts is this engine's own declared rule. It is no rule of the format, and no finding that the first key is right or that the keys agree.
+3. The rule holds only with its record. Where another key differs in a fact the engine reads, or cannot be used, the open records it, `describe` carries it and the app shows it. A difference in something the engine does not read is not recorded.
+4. Decision 6 stands. A first key that cannot be used is refused, and no other key is taken in its place.
+5. So an assertion can be admitted, or the format's default applied, although another key declares a CRS; the record then names the CRS among the differences, or says that another key cannot be used. A refusal under Decision 2 can say that the file declares none although another key does.
+
+For a file with one `geo` key nothing changes. ADR-032 and ADR-034 Decision 3 read "declares" in the same way.

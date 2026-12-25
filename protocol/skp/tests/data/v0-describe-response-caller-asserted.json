@@ -1,5 +1,5 @@
 {
-  "source": { "path_display": "C:/data/parcels.parquet", "geoparquet_version": "1.1.0" },
+  "source": { "path_display": "C:/data/parcels.parquet", "geoparquet_version": "1.1.0", "other_geo_keys": null },
   "crs": {
     "identifier": "EPSG:2056",
     "definition_json": "{\"type\":\"ProjectedCRS\",\"id\":{\"authority\":\"EPSG\",\"code\":2056}}",
