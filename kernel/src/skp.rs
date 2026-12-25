@@ -2207,7 +2207,7 @@ fn describe_dataset(ds: &Dataset) -> DescribeResponse {
                 arrow_type: f.data_type().to_string(),
                 nullable: f.is_nullable(),
                 // **`skp/0.6`.** Live admission only (round 17 item 4, stop item 4) — a projectable
-                // `Float32` or dictionary column is still refused at publish preflight by the
+                // `Float32`, dictionary or `Date32` column is still refused at publish preflight by the
                 // bundle-format restriction, which this fact knows nothing about.
                 projectable: spatial_engine::attributes::admit_projection_column(
                     f,

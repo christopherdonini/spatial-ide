@@ -2519,8 +2519,9 @@ fn decode_dictionary_chunk_column(col: &ArrayRef, declared: &DataType) -> Result
 #[allow(clippy::if_same_then_else)]
 fn attr_row_bytes(chunk_attrs: &[ArrayRef], row: usize) -> usize {
     use arrow::array::{
-        BooleanArray, Float32Array, Float64Array, Int16Array, Int32Array, Int64Array, Int8Array,
-        LargeStringArray, StringArray, StringViewArray, UInt16Array, UInt32Array, UInt8Array,
+        BooleanArray, Date32Array, Float32Array, Float64Array, Int16Array, Int32Array, Int64Array,
+        Int8Array, LargeStringArray, StringArray, StringViewArray, UInt16Array, UInt32Array,
+        UInt8Array,
     };
     let mut total = 0usize;
     for col in chunk_attrs {
@@ -2552,6 +2553,7 @@ fn attr_row_bytes(chunk_attrs: &[ArrayRef], row: usize) -> usize {
             2
         } else if col.as_any().downcast_ref::<Int32Array>().is_some()
             || col.as_any().downcast_ref::<UInt32Array>().is_some()
+            || col.as_any().downcast_ref::<Date32Array>().is_some()
         {
             4
         } else if col.as_any().downcast_ref::<Float32Array>().is_some() {

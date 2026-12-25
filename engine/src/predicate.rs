@@ -1172,6 +1172,7 @@ fn identity_alias_ambiguity(dataset: &Dataset) -> Option<(String, String, bool)>
 /// Namespace admission (stage 2). Every name `structural_admit` collected is checked against
 /// `dataset`'s resident `file_schema()`, minus the geometry column, minus any dictionary-encoded
 /// column (excluded by name — round 17 item 3; ADR-021 Note 2026-09-24 — whatever its value type),
+/// minus any `Date32` column (excluded by name; ADR-021's note of 2026-12-25),
 /// minus any column whose type fails [`crate::attributes::admit_attribute_type`], plus the
 /// identity-alias rule above. Returns the admitted namespace (name → **surrogate**, the DuckDB type
 /// name [`filter_surrogate`] computed) for stage 3 to build its surrogate relation from.
@@ -1271,6 +1272,14 @@ fn filterable_column_type(name: &str, field: &Field) -> std::result::Result<Data
                  excluded from the filter namespace",
                 field.data_type()
             ),
+        });
+    }
+    // **Dates are left out by name until the filter learns them (DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md 2.2; ADR-021's note of 2026-12-25).** The gate admits `Date32` for display, and
+    // `duckdb_type_name` has no name for it, so without this arm the refusal would end in a placeholder mark (`filter_surrogate`). The reason is the text a date has always had here.
+    if matches!(field.data_type(), DataType::Date32) {
+        return Err(FilterError::ColumnNotFilterable {
+            column: name.to_string(),
+            reason: crate::attributes::not_publishable(name, field.data_type()).to_string(),
         });
     }
     crate::attributes::admit_attribute_type(name, field.data_type()).map_err(|e| {

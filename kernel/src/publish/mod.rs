@@ -446,12 +446,14 @@ pub struct PinlessFacts {
 /// identical, unedited by this piece).
 ///
 /// The live projection gate (`spatial_engine::attributes::admit_attribute_type`) now admits
-/// `Float32` and a dictionary over an admitted value type; a `bundle_version` 1 partition still
-/// cannot carry either. Refuses by the column's own **source** type — `ty` here is never an emitted
-/// type — rendering `admit_attribute_type`'s **former** `Float32`/`Dictionary` refusal text at
-/// c16f41d, byte for byte, until B3's `bundle_version`-2 ADR decides otherwise (O1, O2). Admits
+/// `Float32`, a dictionary over an admitted value type and `Date32`; a `bundle_version` 1 partition
+/// still cannot carry any of them. Refuses by the column's own **source** type — `ty` here is never
+/// an emitted type — rendering `admit_attribute_type`'s **former** `Float32`/`Dictionary` refusal
+/// text at c16f41d, byte for byte, until B3's `bundle_version`-2 ADR decides otherwise (O1, O2), and
+/// for a date the text it has always had (`spatial_engine::attributes::not_publishable`). Admits
 /// (returns `Ok`) for every other type: this function refuses and admits nothing else — admission
-/// stays the one function, `resolve_projection` above.
+/// stays the one function, `resolve_projection` above. **It lets through a type it does not name**,
+/// so a later admission must be considered here by name.
 fn admit_bundle_format(column: &str, ty: &arrow::datatypes::DataType) -> Result<(), PublishError> {
     use arrow::datatypes::DataType as D;
     match ty {
@@ -474,6 +476,9 @@ fn admit_bundle_format(column: &str, ty: &arrow::datatypes::DataType) -> Result<
                      reading `float64` would be told the source held one"
                         .to_string(),
             },
+        )),
+        D::Date32 => Err(PublishError::Engine(
+            spatial_engine::attributes::not_publishable(column, ty),
         )),
         _ => Ok(()),
     }
