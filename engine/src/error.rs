@@ -151,9 +151,10 @@ pub enum EngineError {
     /// The declared or native identity column cannot serve as stable feature identity.
     ///
     /// ADR-016. Covers a missing column, a type that cannot widen into `u64` without a transform,
-    /// a negative value, and a column that is not unique. All four are the same failure from a
-    /// consumer's side — the id it is handed does not identify one feature — so they share a
-    /// variant and are distinguished by `detail`.
+    /// a negative value, a column that is not unique and, the fifth, a file whose own column is
+    /// named like the row position, which the session tier would read in its place. All five are
+    /// the same failure from a consumer's side — the id it is handed does not identify one
+    /// feature — so they share a variant and are distinguished by `detail`.
     ///
     /// `candidate_columns` (NEXT-CUT.md P0): the file's 64-bit integer columns (`Int64` and
     /// `UInt64`), in schema order, unranked and unpreselected — no scoring, no "looks like an id"
@@ -355,6 +356,13 @@ impl fmt::Display for EngineError {
             }
             Self::LodRefused { refusal, detail } => {
                 write!(f, "refused ({refusal}): {detail}")
+            }
+            // The fifth cause has its own form: the prefix below says the named column cannot serve
+            // as identity, and a column of that name can serve once it is declared.
+            Self::IdentityUnusable { column, detail, .. }
+                if *detail == crate::identity::own_row_number_detail(column) =>
+            {
+                write!(f, "refused: {detail}")
             }
             Self::IdentityUnusable { column, detail, candidate_columns: _ } => write!(
                 f,

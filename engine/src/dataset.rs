@@ -562,7 +562,14 @@ impl Dataset {
 
         // Identity admission (ADR-016). Native `id` unless the caller declared a mapping; the
         // uniqueness scan runs either way, so a native column is no longer trusted without it.
-        let identity = admit_identity(conn, &path_str, &file_schema, declared_identity, cancel)?;
+        let identity = admit_identity(
+            conn,
+            &path_str,
+            &file_schema,
+            &file_names,
+            declared_identity,
+            cancel,
+        )?;
 
         // **R-D1, at open, after admission and before the dataset exists.** A file that never
         // admitted has no descriptor and can never produce `SourceChanged` — the M-2 truncated
@@ -1515,6 +1522,25 @@ fn case_matches(nodes: &[NameNode], name: &str) -> Vec<usize> {
         .collect()
 }
 
+/// The file's own spelling of its first top-level column named `file_row_number` in any ASCII letter
+/// case, or `None`. Judged on the file's own names before any renaming, at the top level only: a
+/// name inside a struct is not a column DuckDB binds for a read of that name.
+fn own_row_number_column(file: &NameNode) -> Option<&str> {
+    case_matches(&file.children, identity::FILE_ROW_NUMBER_COLUMN)
+        .first()
+        .map(|&i| file.children[i].name.as_str())
+}
+
+/// The one builder of the refusal of a file whose own column takes the place of the row number:
+/// `own` is the file's own spelling, `candidates` the list the open reports.
+fn row_position_not_readable(own: &str, candidates: Vec<String>) -> EngineError {
+    EngineError::IdentityUnusable {
+        column: own.to_string(),
+        detail: identity::own_row_number_detail(own),
+        candidate_columns: candidates,
+    }
+}
+
 /// Rendered names, each in backticks.
 fn ticked(names: &[String]) -> String {
     names
@@ -1977,10 +2003,19 @@ pub(crate) fn read_parquet_file_only(arg: &str) -> String {
 /// **Since Brief A P3 it has a third outcome**: where neither a native `id` column nor a
 /// declaration yields an admissible identity on a single file, it admits on the **session tier**
 /// (R-I3) instead of refusing — see that arm's own comment.
+///
+/// **The session tier is refused where the file holds a column of its own named like the row
+/// position.** A read of `file_row_number` returns that column and not the row position, so where
+/// the file's own top level holds a column of that name in any ASCII letter case
+/// ([`own_row_number_column`], judged on `file`, the file's own names before any renaming), the
+/// no-field arm refuses with [`row_position_not_readable`] instead of admitting. The check
+/// compares names already in memory: it issues no statement and reads no value. A declared column
+/// never reaches it, nor does a column read as `id`, usable or not.
 fn admit_identity(
     conn: &Connection,
     path: &str,
     schema: &SchemaRef,
+    file: &NameNode,
     declared: Option<IdentityDeclaration>,
     cancel: &CancelToken,
 ) -> Result<DatasetIdentity> {
@@ -2003,8 +2038,8 @@ fn admit_identity(
     let Some(field) = schema.fields().iter().find(|f| f.name() == &column) else {
         // **R-I3 — the session tier** (§2d; ADR-016 Amendment 1, item 1). This is
         // where `identity_unusable` used to be raised for a single-file keyless source. It is not
-        // raised here any more: the dataset opens with identity = (dataset-session generation,
-        // `file_row_number`).
+        // raised here any more, with one exception (below): the dataset opens with identity =
+        // (dataset-session generation, `file_row_number`).
         //
         // **Nothing is read to reach it.** No whole-file read, no content hash, no uniqueness scan
         // (boundary 6) — this arm returns without issuing a statement, which is the structural form
@@ -2020,6 +2055,15 @@ fn admit_identity(
                 detail: "the file has no such column".to_string(),
                 candidate_columns: identity::candidate_identity_columns(schema),
             });
+        }
+        // **A file's own column named like the row position.** The session tier would identify a
+        // feature by a read of `file_row_number`, and a read of that name returns the file's
+        // column. Names only, no statement, no value (U1).
+        if let Some(own) = own_row_number_column(file) {
+            return Err(row_position_not_readable(
+                own,
+                identity::candidate_identity_columns(schema),
+            ));
         }
         // The ADR-016 candidate list is still *reported* — on the envelope's record rather than in
         // a refusal — so an operator can still declare a mapping (R-I3's own sentence). It is
@@ -2301,7 +2345,14 @@ mod tests {
         let cancel = CancelToken::new();
         let done = Arc::new(AtomicBool::new(false));
         let canceller = cancel_when_executing(&cancel, &done);
-        let admitted = admit_identity(&conn, path, &schema, None, &cancel);
+        let names = NameNode {
+            name: "schema".to_string(),
+            children: vec![NameNode {
+                name: "id".to_string(),
+                children: Vec::new(),
+            }],
+        };
+        let admitted = admit_identity(&conn, path, &schema, &names, None, &cancel);
         done.store(true, Ordering::SeqCst);
         let saw_window = canceller.join().unwrap();
         let _ = std::fs::remove_file(&file);
@@ -2313,6 +2364,42 @@ mod tests {
         assert!(
             matches!(admitted, Err(EngineError::Cancelled)),
             "a cancel inside the scan must end the admission Cancelled: {admitted:?}"
+        );
+    }
+
+    /// **U1.** The refusal of a file's own row-number column reads names alone: `admit_identity` is
+    /// given the file's name tree and a path that does not exist, and ends `IdentityUnusable`; a
+    /// statement would have ended `Query`.
+    ///
+    /// Mutation M15: `run_identity_scan` called before the check in the no-field arm, its statement
+    /// five times `count(*)` from the open's path. Expected failure: this test fails with `Query`.
+    /// Mutation M1: the check deleted. Expected failure: this test fails with `Ok`, the session tier.
+    /// Mutation M2: a byte-equal search. Expected failure: this test fails at its spelling,
+    /// `File_Row_Number`.
+    #[test]
+    fn the_row_number_refusal_issues_no_statement() {
+        let conn = Connection::open_in_memory().unwrap();
+        let schema: SchemaRef = Arc::new(Schema::new(vec![Field::new(
+            "File_Row_Number",
+            DataType::UInt64,
+            false,
+        )]));
+        let file = NameNode {
+            name: "schema".to_string(),
+            children: vec![NameNode {
+                name: "File_Row_Number".to_string(),
+                children: Vec::new(),
+            }],
+        };
+        let cancel = CancelToken::new();
+        let missing = "D:/a-path-that-does-not-exist/none.parquet";
+        let admitted = admit_identity(&conn, missing, &schema, &file, None, &cancel);
+        assert!(
+            matches!(
+                &admitted,
+                Err(EngineError::IdentityUnusable { column, .. }) if column == "File_Row_Number"
+            ),
+            "the refusal reads names alone: {admitted:?}"
         );
     }
 
