@@ -16,8 +16,9 @@ use spatial_data_plane::server::DataPlaneConfig;
 use spatial_data_plane::session::SUBPROTOCOL;
 use spatial_data_plane::{wire, RunningDataPlane};
 use spatial_engine::fixture::{
-    f32_for, write_geoparquet, write_hostile_names, AttributeMode, CrsMode, FixtureSpec,
-    HostileColumn, IdentityMode,
+    f32_for, write_date_column, write_geoparquet, write_hostile_names, write_wide_decimal,
+    AttributeMode, CrsMode, FixtureSpec, HostileColumn, IdentityMode, WideDecimalShape,
+    DATE_COLUMN_DAYS,
 };
 use spatial_engine::{CancelToken, IdentityDeclaration};
 use spatial_kernel::publish::{
@@ -72,6 +73,20 @@ fn hostile_names_fixture(name: &str) -> std::path::PathBuf {
             int: false,
         }],
     );
+    path
+}
+
+/// The date fixture of T5 and T6 (`write_date_column`: `id` 1 to 16, `d` of `Date32`, `zone`).
+fn date_column_fixture(name: &str) -> std::path::PathBuf {
+    let path = fixture_dir().join(format!("skp-projection-{name}.parquet"));
+    write_date_column(&path);
+    path
+}
+
+/// A file whose `d` is `Decimal128(10, 2)`: a column no path admits, for the "type not admitted" refusal, now that `Date32` is admitted.
+fn decimal_fixture(name: &str) -> std::path::PathBuf {
+    let path = fixture_dir().join(format!("skp-projection-{name}.parquet"));
+    write_wide_decimal(&path, WideDecimalShape::Plain, 10, 2);
     path
 }
 
@@ -346,6 +361,151 @@ async fn a_projected_viewport_query_from_the_wire_fixture_streams_the_declared_c
     );
 }
 
+// ---- T5: a date column over the real socket ------------------------------------------------------
+
+/// T5 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4): a date column crosses the seam with its stored days. `describe` says `projectable` true and `arrow_type` `Date32`; a `viewport_query`
+/// with `["d"]` mints a ticket; the batches that come over a real data-plane WebSocket have the schema `[id, geometry, d]` with `d` of `Date32`, and the days decoded from them are
+/// `DATE_COLUMN_DAYS`, the two ends of the 32-bit range and a missing value among them. The file's hash is the same before and after.
+// RECORDED MUTATION (M1, this form, section 4): in `engine/src/attributes.rs::admit_attribute_type`, remove `| D::Date32` from the first arm. Expected failure: `describe` says `projectable` false (the
+// test goes red on that, before any comparison of days).
+// OBSERVED AT baf555170 (M1, applied alone, run, reverted): T5 red before its comparison: "a date column is projectable".
+#[tokio::test(flavor = "multi_thread")]
+async fn a_date_column_crosses_the_seam_with_its_stored_days() {
+    let path = date_column_fixture("t5-seam");
+    let fixture_sha_before = sha256_file(&path);
+    let handle: DatasetHandle = "ds_00000000000000000000000000000070".parse().unwrap();
+    let catalog = Arc::new(Catalog::new());
+    catalog
+        .open(handle.as_str(), &path, None)
+        .expect("open dataset");
+    let tickets = StreamRegistry::new();
+    let host = SkpHost::new(
+        catalog.clone(),
+        tickets.clone(),
+        watch_support::no_watch_arm(),
+        session_end_channel().0,
+    );
+    host.generations()
+        .mint_for_open(handle.as_str(), spatial_skp::v0::SessionRef::mint());
+
+    let describe = host
+        .describe(spatial_skp::v0::DescribeRequest {
+            skp: SKP_VERSION.to_string(),
+            dataset: handle.clone(),
+        })
+        .expect("describe");
+    let d = describe
+        .schema
+        .iter()
+        .find(|f| f.name == "d")
+        .expect("describe lists `d`");
+    assert_eq!(d.arrow_type, "Date32");
+    assert!(d.projectable, "a date column is projectable");
+
+    let ticket = host
+        .viewport_query(base_request(handle.clone(), Some(vec!["d".to_string()])))
+        .expect("a date column is admitted by viewport_query");
+    let dp = spatial_data_plane::serve(DataPlaneConfig {
+        factory: Arc::new(EngineSourceFactory::ticket_only(
+            catalog,
+            tickets,
+            host.generations(),
+        )),
+        static_dir: None,
+        expected_origin: None,
+    })
+    .await
+    .expect("serve");
+    let mut c = connect(&dp).await;
+    c.send(Message::Binary(
+        wire::frame(
+            wire::TAG_START,
+            &wire::start_payload(OPERATION, ticket.stream.as_str().as_bytes()),
+        )
+        .into(),
+    ))
+    .await
+    .expect("start");
+    c.send(Message::Binary(
+        wire::frame(wire::TAG_CREDIT, &u32::MAX.to_be_bytes()).into(),
+    ))
+    .await
+    .expect("credit");
+
+    let mut seen: BTreeMap<u64, Option<i32>> = BTreeMap::new();
+    let mut checked_schema = false;
+    loop {
+        let msg = match tokio::time::timeout(RECV_DEADLINE, c.next()).await {
+            Ok(Some(Ok(m))) => m,
+            Ok(Some(Err(_))) | Ok(None) => break,
+            Err(_) => panic!("timed out waiting for a frame"),
+        };
+        let Message::Binary(b) = msg else { continue };
+        let Some(len) = wire::payload_len(&b) else {
+            continue;
+        };
+        let payload = &b[wire::FRAME_PREFIX_LEN..wire::FRAME_PREFIX_LEN + len];
+        match b.first() {
+            Some(&wire::TAG_BATCH) => {
+                let mut rdr =
+                    arrow::ipc::reader::StreamReader::try_new(std::io::Cursor::new(payload), None)
+                        .expect("ipc reader");
+                let schema = rdr.schema();
+                let fields: Vec<(&str, &arrow::datatypes::DataType)> = schema
+                    .fields()
+                    .iter()
+                    .map(|f| (f.name().as_str(), f.data_type()))
+                    .collect();
+                assert_eq!(fields.len(), 3, "the schema is [id, geometry, d]");
+                assert_eq!((fields[0].0, fields[1].0), ("id", "geometry"));
+                assert_eq!(
+                    (fields[2].0, fields[2].1),
+                    ("d", &arrow::datatypes::DataType::Date32),
+                    "the date arrives as Date32"
+                );
+                checked_schema = true;
+                for batch in rdr.by_ref() {
+                    let batch = batch.expect("decode");
+                    let ids = batch
+                        .column_by_name("id")
+                        .unwrap()
+                        .as_any()
+                        .downcast_ref::<arrow::array::UInt64Array>()
+                        .unwrap();
+                    let days = batch
+                        .column_by_name("d")
+                        .unwrap()
+                        .as_any()
+                        .downcast_ref::<arrow::array::Date32Array>()
+                        .expect("`d` decodes as a Date32 array");
+                    for r in 0..batch.num_rows() {
+                        seen.insert(ids.value(r), (!days.is_null(r)).then(|| days.value(r)));
+                    }
+                }
+            }
+            Some(&wire::TAG_TERMINAL) => break,
+            _ => {}
+        }
+    }
+    assert!(checked_schema, "must have seen at least one batch");
+    let expected: BTreeMap<u64, Option<i32>> = DATE_COLUMN_DAYS
+        .iter()
+        .enumerate()
+        .map(|(i, day)| (i as u64 + 1, *day))
+        .collect();
+    assert_eq!(
+        seen, expected,
+        "every stored day crosses the seam as it was stored"
+    );
+    c.close(None).await.ok();
+    dp.shutdown().await;
+    assert_eq!(
+        sha256_file(&path),
+        fixture_sha_before,
+        "the fixture file must be unchanged by this run"
+    );
+}
+
 // ---- K-2, K-3, K-4, N-4: the eight typed refusals ----------------------------------------------
 
 /// K-2: `every_projection_refusal_is_synchronous_typed_and_pre_mint`, over the eight codes with
@@ -402,6 +562,18 @@ fn every_projection_refusal_is_synchronous_typed_and_pre_mint() {
         .mint_for_open(handle.as_str(), spatial_skp::v0::SessionRef::mint());
     let ds = catalog.get(handle.as_str()).expect("dataset in catalog");
 
+    // The "type not admitted" case reads a decimal file opened on a handle of its own, as the eighth case does with its hostile-named file: the multitype file's `d32` is a date, and a date is admitted.
+    let decimal_path = decimal_fixture("k2-refusals-decimal");
+    let decimal_handle: DatasetHandle = "ds_00000000000000000000000000000012".parse().unwrap();
+    catalog
+        .open(decimal_handle.as_str(), &decimal_path, None)
+        .expect("open decimal fixture");
+    host.generations()
+        .mint_for_open(decimal_handle.as_str(), spatial_skp::v0::SessionRef::mint());
+    let decimal_ds = catalog
+        .get(decimal_handle.as_str())
+        .expect("decimal dataset in catalog");
+
     // X9 (Amendment 5, row 5.6): each case's expected fields is now the **exact** key set (with
     // values checked wherever a value is a stable fact — `detail` is checked only for presence,
     // since its text is sighted at B1's close and named a placeholder until then), not a subset a
@@ -441,11 +613,11 @@ fn every_projection_refusal_is_synchronous_typed_and_pre_mint() {
         ),
         (
             "type not admitted",
-            vec!["d32".to_string()],
+            vec!["d".to_string()],
             "skp.projection_type_not_admitted",
             vec![
-                ("column", Some("d32")),
-                ("arrow_type", Some("Date32")),
+                ("column", Some("d")),
+                ("arrow_type", Some("Decimal128(10, 2)")),
                 ("detail", None),
             ],
         ),
@@ -453,15 +625,20 @@ fn every_projection_refusal_is_synchronous_typed_and_pre_mint() {
 
     let mut codes = BTreeSet::new();
     for (label, columns, expected_code, expected_fields) in cases {
-        let leases_before = ds.connections().leases_issued();
-        let cancelled_before = tickets.cancel_all_for_dataset(handle.as_str());
+        let (case_handle, case_ds) = if label == "type not admitted" {
+            (&decimal_handle, &decimal_ds)
+        } else {
+            (&handle, &ds)
+        };
+        let leases_before = case_ds.connections().leases_issued();
+        let cancelled_before = tickets.cancel_all_for_dataset(case_handle.as_str());
         assert_eq!(
             cancelled_before, 0,
             "{label}: no ticket should exist before this case runs"
         );
 
         let err = host
-            .viewport_query(base_request(handle.clone(), Some(columns)))
+            .viewport_query(base_request(case_handle.clone(), Some(columns)))
             .expect_err(&format!("{label}: must be refused"));
         assert_eq!(err.code, expected_code, "{label}: wrong code");
         let actual_keys: BTreeSet<&str> = err.fields.keys().map(String::as_str).collect();
@@ -484,12 +661,12 @@ fn every_projection_refusal_is_synchronous_typed_and_pre_mint() {
         codes.insert(err.code.clone());
 
         assert_eq!(
-            tickets.cancel_all_for_dataset(handle.as_str()),
+            tickets.cancel_all_for_dataset(case_handle.as_str()),
             0,
             "{label}: refused synchronously and pre-mint — no ticket to have minted"
         );
         assert_eq!(
-            ds.connections().leases_issued(),
+            case_ds.connections().leases_issued(),
             leases_before,
             "{label}: a projection refusal must not touch the stream connection pool at all"
         );
@@ -626,6 +803,15 @@ fn every_projection_refusal_matches_its_committed_error_fixture_shape() {
     host.generations()
         .mint_for_open(hostile_handle.as_str(), spatial_skp::v0::SessionRef::mint());
 
+    // The "type not admitted" case reads a decimal file on a handle of its own, as the hostile-named case does (`Date32` is admitted now).
+    let decimal_path = decimal_fixture("k-x9-fixture-shape-decimal");
+    let decimal_handle: DatasetHandle = "ds_00000000000000000000000000000014".parse().unwrap();
+    catalog
+        .open(decimal_handle.as_str(), &decimal_path, None)
+        .expect("open decimal fixture");
+    host.generations()
+        .mint_for_open(decimal_handle.as_str(), spatial_skp::v0::SessionRef::mint());
+
     let too_many: Vec<String> = (0..33).map(|i| format!("bogus_{i}")).collect();
     // (fixture file stem, the dataset handle this case queries, columns that reproduce an
     // equivalent live refusal)
@@ -658,8 +844,8 @@ fn every_projection_refusal_matches_its_committed_error_fixture_shape() {
         ),
         (
             "v0-error-projection_type_not_admitted",
-            handle.clone(),
-            vec!["d32".to_string()],
+            decimal_handle.clone(),
+            vec!["d".to_string()],
         ),
         (
             "v0-error-projection_column_name_not_addressable",
@@ -715,6 +901,8 @@ fn every_projection_refusal_matches_its_committed_error_fixture_shape() {
 /// and every key and value of `fields` — and its `message` equals the human's wording for that
 /// case, written out here (X9, above, compares the code and the key set of `fields` only). The `column_unknown` case
 /// queries a dataset whose schema is the fixture's own `id, geometry, area, zone`.
+// RECORDED MUTATION (M6, DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md section 4): in the Display of `ProjectionError::TypeNotAdmitted`, put the old ending back. Expected failure: the live refusal differs from the committed fixture.
+// OBSERVED AT 8fcd5c480 (M6, applied alone, run, reverted): red: "v0-error-projection_type_not_admitted: the live refusal must equal the committed fixture".
 #[test]
 fn every_live_projection_refusal_equals_its_committed_error_fixture() {
     let path = multitype_fixture("k-g-ac10-live-fixture", 40);
@@ -773,6 +961,15 @@ fn every_live_projection_refusal_equals_its_committed_error_fixture() {
     host.generations()
         .mint_for_open(names_handle.as_str(), spatial_skp::v0::SessionRef::mint());
 
+    // The "type not admitted" case reads a decimal file on a handle of its own (`Date32` is admitted now).
+    let decimal_path = decimal_fixture("k-g-ac10-live-fixture-decimal");
+    let decimal_handle: DatasetHandle = "ds_0000000000000000000000000000001a".parse().unwrap();
+    catalog
+        .open(decimal_handle.as_str(), &decimal_path, None)
+        .expect("open decimal fixture");
+    host.generations()
+        .mint_for_open(decimal_handle.as_str(), spatial_skp::v0::SessionRef::mint());
+
     let too_many: Vec<String> = (0..33).map(|i| format!("bogus_{i}")).collect();
     // (fixture file stem, the dataset handle this case queries, columns that reproduce an
     // equivalent live refusal, the message of the human's wording with the fixture's values)
@@ -815,9 +1012,9 @@ fn every_live_projection_refusal_equals_its_committed_error_fixture() {
         ),
         (
             "v0-error-projection_type_not_admitted",
-            handle.clone(),
-            vec!["d32".to_string()],
-            "refused: “d32” has type Date32, which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, or a dictionary over one of those types.",
+            decimal_handle.clone(),
+            vec!["d".to_string()],
+            "refused: “d” has type Decimal128(10, 2), which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, a dictionary over one of those types, or dates.",
         ),
         (
             "v0-error-projection_column_name_not_addressable",
@@ -1182,6 +1379,9 @@ fn a_covering_naming_a_column_the_file_lacks_refuses_a_bbox_viewport_query_befor
 // failed" (no message of its own): the `reason` field no longer matches the byte-copied expected
 // string; it carries the placeholder prefix and the live admissible-set's own list instead.
 // Reverted.
+// 2026-12-25 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 3.2): from this step on `filterable_column_type`'s `Date32` arm refuses the date, so the mutation recorded above no longer turns this
+// test red, and M3 of that form (remove the `Date32` block from `filterable_column_type`) does. The gate's last arm stays guarded on the filter's path, whole text, by `assert_filters_refused` in
+// `engine/tests/wide_decimal_set_aside.rs`.
 #[test]
 fn a_filter_refusal_for_a_still_refused_type_keeps_todays_reason_byte_for_byte() {
     let path = multitype_fixture("x1-filter-refusal-text", 20);
@@ -1704,6 +1904,57 @@ fn publish_refuses_float32_and_dictionary_columns_at_preflight_as_a_bundle_forma
         }
         other => {
             panic!("expected AttributeUnpublishable naming Float32 at preflight, got {other:?}")
+        }
+    }
+    assert!(
+        !destination.exists(),
+        "nothing may be written before the refusal"
+    );
+}
+
+/// T6 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4; a guard: green on the base too): publish refuses a date column at preflight, with the text it has always had, written out here, and
+/// nothing is written. The column is `d` of `write_date_column`'s file, reached through the public `preflight_pinless` entry point.
+// RECORDED MUTATION (M5, this form, section 4): in `kernel/src/publish/mod.rs::admit_bundle_format`, remove the `Date32` arm. Expected failure: the gate admits a date, so nothing refuses the column and
+// preflight goes on to its next, unrelated refusal.
+// OBSERVED AT baf555170 (M5, applied alone, run, reverted): T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))" (with M5 the gate admits the date, so preflight goes on to its next, unrelated refusal).
+// RECORDED MUTATION (M5) is the mutation of `publish_refuses_a_date_column_at_preflight_with_todays_text`, the test below.
+#[test]
+fn publish_refuses_a_date_column_at_preflight_with_todays_text() {
+    let path = date_column_fixture("t6-publish-date");
+    let ds = spatial_engine::Dataset::open(&path).expect("open");
+    ds.pin_content(&CancelToken::new()).expect("pin");
+    let viewer = viewer();
+    let destination = fixture_dir().join("t6-publish-date-bundle-not-written");
+    let _ = std::fs::remove_dir_all(&destination);
+
+    let req = PublishRequest {
+        dataset: &ds,
+        dataset_name: "t6",
+        query: spatial_engine::ViewportQuery::all(),
+        attributes: vec!["d".to_string()],
+        style_source: "{}",
+        viewer: &viewer,
+        viewer_license: viewer_license(),
+        license: None,
+        destination: destination.clone(),
+        started_at: "2026-12-25T00:00:00Z".into(),
+        finished_at: &|| "2026-12-25T00:00:01Z".to_string(),
+    };
+
+    match preflight_pinless(&req) {
+        Err(PublishError::Engine(spatial_engine::EngineError::AttributeUnpublishable {
+            column,
+            detail,
+        })) => {
+            assert_eq!(column, "d");
+            assert_eq!(
+                detail,
+                "type is Date32, which is not in the admissible set for a published attribute \
+                 (utf8, boolean, the 8/16/32/64-bit integers, float64)"
+            );
+        }
+        other => {
+            panic!("expected AttributeUnpublishable naming Date32 at preflight, got {other:?}")
         }
     }
     assert!(

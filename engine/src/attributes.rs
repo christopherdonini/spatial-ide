@@ -38,14 +38,19 @@
 //! source held one.
 //!
 //! **A dictionary-encoded column is admitted exactly when its value type is, and is emitted as the
-//! value type** — the same round 17 item 3 ruling. A dictionary index is an ordinal (ADR-016 §4
-//! names this explicitly), so the value actually admitted and emitted is never the index; decoding
-//! happens in the chunk loop (`stream.rs`), never here.
+//! value type** — the same round 17 item 3 ruling — **with one exception: a dictionary over dates is
+//! refused although dates are admitted** (ADR-023's note on dates). A dictionary index is an ordinal
+//! (ADR-016 §4 names this explicitly), so the value actually admitted and emitted is never the
+//! index; decoding happens in the chunk loop (`stream.rs`), never here.
+//!
+//! **`Date32` is admitted and emitted as `Date32`**, whole days from 1970-01-01, never converted. The
+//! filter (`predicate.rs`) and the bundle format (`kernel/src/publish`) keep it out by name.
 //!
 //! **The bundle format's own restriction is a separate, named thing, and it is not this gate.**
-//! `kernel/src/publish` refuses a `Float32` or dictionary-encoded column at preflight as ADR-017 §4's
-//! bundle-format restriction — a fact about what a `bundle_version` 1 partition can carry, not about
-//! what a live query may stream. This module's own admissible set no longer coincides with it.
+//! `kernel/src/publish` refuses a `Float32`, a dictionary-encoded or a `Date32` column at preflight as
+//! ADR-017 §4's bundle-format restriction — a fact about what a `bundle_version` 1 partition can
+//! carry, not about what a live query may stream. This module's own admissible set no longer
+//! coincides with it.
 //!
 //! ## Every admitted attribute is nullable
 //!
@@ -76,6 +81,11 @@ pub const MAX_PROJECTED_ATTRIBUTES: usize = 32;
 /// what would have had to happen to admit it. Returns the **emitted** field type: identical to `ty`
 /// for every directly-admitted type, and the **value type** for an admitted dictionary.
 ///
+/// `Date32` is admitted and emitted as itself. The filter (`predicate.rs::filterable_column_type`)
+/// and the bundle format (`kernel/src/publish`'s `admit_bundle_format`) each keep dates out by name,
+/// so a later admission has to be considered in both places. A dictionary over dates is refused
+/// although dates are admitted.
+///
 /// Of the three Arrow text types, `Utf8` alone is admitted: the product connection exports text only
 /// as plain `Utf8` (pinned by `engine/tests/large_utf8_and_utf8_view_admission.rs`), so `LargeUtf8`
 /// and `Utf8View`, and a dictionary over either, are refused rather than offered unproven.
@@ -93,33 +103,44 @@ pub fn admit_attribute_type(column: &str, ty: &DataType) -> Result<DataType> {
         | D::UInt32
         | D::UInt64
         | D::Float64
-        | D::Float32 => Ok(ty.clone()),
+        | D::Float32
+        | D::Date32 => Ok(ty.clone()),
         // A dictionary is admitted exactly when its value type is, and is emitted as the value
-        // type. A dictionary over a refused value type falls through to the final arm below and
-        // carries no refusal text of its own (C-a): no owner renders one. `type_check` discards
+        // type, except that a dictionary over dates is refused although dates are admitted
+        // (`is_admitted_scalar` leaves `Date32` out on purpose). A dictionary over a refused value
+        // type falls through to the final arm below and carries no refusal text of its own (C-a):
+        // no owner renders one. `type_check` discards
         // this detail, `predicate.rs::filterable_column_type` refuses a dictionary by name before
         // this gate runs, and publish renders its own dictionary text from the carried source type
         // (`From<ProjectionError> for EngineError`).
         D::Dictionary(_, value) if is_admitted_scalar(value) => Ok(value.as_ref().clone()),
-        // **X1 (Amendment 5, row 5.5; O2).** This is the filter path's own refusal text for a
-        // type the filter namespace still refuses (`predicate.rs::filterable_column_type` renders
-        // this `Display` verbatim as `FilterError::ColumnNotFilterable`'s `reason`), and F7 / round
-        // 17 item 3 keep every such text byte for byte. Byte-copied by script from main's rendering
-        // at `d6d9862` (`engine/src/attributes.rs`'s own former final arm there) — never the live
-        // admissible set's own list, which now differs from this text on purpose (O2: "each owner
-        // renders its own text").
-        other => Err(EngineError::AttributeUnpublishable {
-            column: column.to_string(),
-            detail: format!(
-                "type is {other}, which is not in the admissible set for a published attribute \
-                 (utf8, boolean, the 8/16/32/64-bit integers, float64)"
-            ),
-        }),
+        other => Err(not_publishable(column, other)),
+    }
+}
+
+/// The refusal a column gets when it cannot be published, or filtered on: the `AttributeUnpublishable` value this
+/// module's final arm builds, its text kept byte for byte, and standing once, here, for its four callers: that final arm;
+/// `From<ProjectionError> for EngineError`'s; `predicate.rs::filterable_column_type`'s arm for dates; and
+/// `kernel/src/publish`'s `admit_bundle_format`'s arm for dates.
+///
+/// **X1 (Amendment 5, row 5.5; O2).** This is the filter path's own refusal text for a type the filter namespace
+/// still refuses (`filterable_column_type` renders this `Display` verbatim as `FilterError::ColumnNotFilterable`'s
+/// `reason`), and F7 / round 17 item 3 keep every such text byte for byte. Byte-copied by script from main's
+/// rendering at `d6d9862` (`engine/src/attributes.rs`'s own former final arm there) — never the live admissible
+/// set's own list, which now differs from this text on purpose (O2: "each owner renders its own text").
+pub fn not_publishable(column: &str, ty: &DataType) -> EngineError {
+    EngineError::AttributeUnpublishable {
+        column: column.to_string(),
+        detail: format!(
+            "type is {ty}, which is not in the admissible set for a published attribute \
+             (utf8, boolean, the 8/16/32/64-bit integers, float64)"
+        ),
     }
 }
 
 /// Whether `ty` is one of the scalar (non-dictionary) admitted types — used only to decide a
-/// dictionary's own value type inside [`admit_attribute_type`].
+/// dictionary's own value type inside [`admit_attribute_type`]. `Date32` is admitted there and is
+/// **not** in this list: a dictionary over dates is refused although dates are admitted.
 fn is_admitted_scalar(ty: &DataType) -> bool {
     use DataType as D;
     matches!(
@@ -290,10 +311,10 @@ impl std::fmt::Display for ProjectionError {
             Self::TypeNotAdmitted {
                 column, arrow_type, ..
             } => {
-                // the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4)
+                // the human's own wording at their sitting (AC10; approved with ADV-2026-12-06-14 item 4); its last clause, ", or dates", is the human's too (approved with ADV-2026-12-24-25 item 2)
                 write!(
                     f,
-                    "refused: “{column}” has type {arrow_type}, which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, or a dictionary over one of those types."
+                    "refused: “{column}” has type {arrow_type}, which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, a dictionary over one of those types, or dates."
                 )
             }
             Self::ColumnNameNotAddressable {
@@ -416,10 +437,7 @@ impl From<ProjectionError> for EngineError {
                                    to perform, and a consumer reading `float64` would be told the \
                                    source held one"
                         .to_string(),
-                    other => format!(
-                        "type is {other}, which is not in the admissible set for a published \
-                         attribute (utf8, boolean, the 8/16/32/64-bit integers, float64)"
-                    ),
+                    other => return not_publishable(&column, other),
                 };
                 EngineError::AttributeUnpublishable {
                     column: column.clone(),
@@ -534,8 +552,8 @@ fn type_check(field: &Field) -> std::result::Result<Field, ProjectionError> {
             source_type: field.data_type().clone(),
             detail: format!(
                 "[B1 close placeholder] type is {}; not in the admissible set for a live \
-                 projection (utf8, boolean, the 8/16/32/64-bit integers, float32, float64, or a \
-                 dictionary over one of those)",
+                 projection (utf8, boolean, the 8/16/32/64-bit integers, float32, float64, a \
+                 dictionary over one of those, or date32)",
                 field.data_type()
             ),
         }
@@ -548,9 +566,9 @@ fn type_check(field: &Field) -> std::result::Result<Field, ProjectionError> {
 ///
 /// Shared by [`admit_projection`] and `kernel::skp::describe_dataset`'s `projectable` fact (round 17
 /// item 4, stop item 4): both ask "would this one column, alone, be admitted", and `projectable`
-/// states **live** admission only — a projectable `Float32` or dictionary column is still refused
-/// at publish by the bundle-format restriction (`kernel/src/publish`), which this function knows
-/// nothing about.
+/// states **live** admission only — a projectable `Float32`, dictionary or `Date32` column is still
+/// refused at publish by the bundle-format restriction (`kernel/src/publish`), which this function
+/// knows nothing about.
 ///
 /// Returns the field as it would be **emitted**: nullable by construction (see the module doc), and
 /// carrying the emitted type (the dictionary's value type, where the source was a dictionary).
@@ -677,7 +695,7 @@ mod tests {
         }
         for ty in [
             DataType::Binary,
-            DataType::Date32,
+            DataType::Decimal128(10, 2),
             DataType::Dictionary(Box::new(DataType::Int8), Box::new(DataType::Date32)),
         ] {
             assert!(
@@ -685,6 +703,26 @@ mod tests {
                 "{ty} must be refused"
             );
         }
+    }
+
+    /// T1 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4): a `Date32` column is admitted
+    /// and emitted as itself, and a dictionary over dates is still refused, though dates are admitted.
+    // RECORDED MUTATION (M1, this form, section 4): remove `| D::Date32` from the first arm of `admit_attribute_type`. Expected failure: "a Date32 column must be admitted".
+    // OBSERVED AT baf555170 (M1, applied alone, run, reverted): T1 red: "a Date32 column must be admitted: AttributeUnpublishable { column: \"d\", ... }".
+    // RECORDED MUTATION (M2, this form, section 4): add `| D::Date32` to `is_admitted_scalar`. Expected failure: "a dictionary over dates must be refused".
+    // OBSERVED AT baf555170 (M2, applied alone, run, reverted): T1 red: "a dictionary over dates must be refused".
+    #[test]
+    fn a_date_is_admitted_as_itself_and_a_dictionary_over_dates_is_not() {
+        assert_eq!(
+            admit_attribute_type("d", &DataType::Date32).expect("a Date32 column must be admitted"),
+            DataType::Date32,
+            "a date is emitted as itself"
+        );
+        let dictionary = DataType::Dictionary(Box::new(DataType::Int8), Box::new(DataType::Date32));
+        assert!(
+            admit_attribute_type("d", &dictionary).is_err(),
+            "a dictionary over dates must be refused"
+        );
     }
 
     /// T2 (`LARGE-UTF8-AND-UTF8-VIEW-ATTRIBUTE-COLUMNS-PREREGISTRATION.md` §4): a dictionary over
@@ -729,7 +767,6 @@ mod tests {
     fn every_type_still_refused_is_refused_by_the_gate() {
         for ty in [
             DataType::Binary,
-            DataType::Date32,
             DataType::Decimal128(10, 2),
             DataType::Timestamp(arrow::datatypes::TimeUnit::Microsecond, None),
             DataType::List(std::sync::Arc::new(Field::new(
@@ -752,7 +789,7 @@ mod tests {
             Field::new("geometry", DataType::Binary, false),
             Field::new("area", DataType::Float64, true),
             Field::new("zone", DataType::Utf8, true),
-            Field::new("d32", DataType::Date32, true),
+            Field::new("dec", DataType::Decimal128(10, 2), true),
         ])
     }
 
@@ -778,7 +815,7 @@ mod tests {
             Err(ProjectionError::ColumnDuplicated { .. })
         ));
         assert!(matches!(
-            admit_projection(&["d32".to_string()], &schema, "geometry", "id"),
+            admit_projection(&["dec".to_string()], &schema, "geometry", "id"),
             Err(ProjectionError::TypeNotAdmitted { .. })
         ));
         assert!(matches!(
@@ -832,7 +869,7 @@ mod tests {
     /// The multi-failure order table (X2, row 5.6): count, then names (pass 1, whole list), then
     /// per-column rules (pass 2, column by column) — geometry, identity, duplicate, type.
     /// Mutation: interleave (see `names_resolve_before_per_column_rules_in_declared_order`'s own
-    /// recorded mutation) — the `["geometry", "id"]` and `["d32", "geometry"]` cases below then
+    /// recorded mutation) — the `["geometry", "id"]` and `["dec", "geometry"]` cases below then
     /// fail by name too, for the same reason.
     #[test]
     fn the_multi_failure_order_is_count_then_names_then_per_column_rules() {
@@ -854,11 +891,11 @@ mod tests {
             ),
             Err(ProjectionError::ColumnIsIdentity { .. })
         ));
-        // Both `d32` and `geometry` resolve in pass 1 (both are real columns); pass 2 then runs
-        // per-column rules in declared order, so `d32`'s own type failure fires first.
+        // Both `dec` and `geometry` resolve in pass 1 (both are real columns); pass 2 then runs
+        // per-column rules in declared order, so `dec`'s own type failure fires first.
         assert!(matches!(
-            admit_projection(&["d32".to_string(), "geometry".to_string()], &schema, "geometry", "id"),
-            Err(ProjectionError::TypeNotAdmitted { column, .. }) if column == "d32"
+            admit_projection(&["dec".to_string(), "geometry".to_string()], &schema, "geometry", "id"),
+            Err(ProjectionError::TypeNotAdmitted { column, .. }) if column == "dec"
         ));
     }
 
@@ -874,7 +911,7 @@ mod tests {
         assert!(!projectable("geometry"));
         assert!(projectable("area"));
         assert!(projectable("zone"));
-        assert!(!projectable("d32"));
+        assert!(!projectable("dec"));
     }
 
     /// X3 (row 5.6; K-5's mapped-to-`i64` case): `admit_projection_column` refuses the reserved wire
@@ -982,17 +1019,17 @@ mod tests {
         }
 
         let other_err = ProjectionError::TypeNotAdmitted {
-            column: "d32".to_string(),
-            arrow_type: "Date32".to_string(),
-            source_type: DataType::Date32,
+            column: "dec".to_string(),
+            arrow_type: "Decimal128(10, 2)".to_string(),
+            source_type: DataType::Decimal128(10, 2),
             detail: "[B1 close placeholder]".to_string(),
         };
         match EngineError::from(other_err) {
             EngineError::AttributeUnpublishable { column, detail } => {
-                assert_eq!(column, "d32");
+                assert_eq!(column, "dec");
                 assert_eq!(
                     detail,
-                    "type is Date32, which is not in the admissible set for a published attribute \
+                    "type is Decimal128(10, 2), which is not in the admissible set for a published attribute \
                      (utf8, boolean, the 8/16/32/64-bit integers, float64)",
                     "any other still-refused type must render the final-arm text"
                 );

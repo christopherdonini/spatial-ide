@@ -772,13 +772,13 @@ fn generate_the_slow_filter_fixture() {
 /// `AttributeMode::MultiType` (`zone`, `area`, `f32`, `i64`, `flag`, `d32`, `text`), and `attributes-multitype.oracle.json`, the values of five ids as an
 /// independent DuckDB read of the file gives them: every value cast to text by DuckDB, a NULL as `null`. The five sit at the middle of the 23 x 22 grid
 /// (`parcel()` places `id` at column `id % 23` and row `id / 23`), so a camera fitted to the layer has them near its centre. `e2e/attributes.mjs` clicks one
-/// of them, takes its id from `hoverIdAfterBarrier`, and compares what the Feature tab shows with this file; the oracle names `d32` nowhere because the
-/// shell does not project it.
+/// of them, takes its id from `hoverIdAfterBarrier`, and compares what the Feature tab shows with this file; the oracle holds `d32` as DuckDB casts it to
+/// text, and the Feature tab shows that column as year, month and day, between `flag` and `text`.
 #[test]
 #[ignore = "generates a real file for the E2E attributes spec; not part of the default suite"]
 fn generate_the_attributes_multitype_fixture() {
     const ORACLE_IDS: [u64; 5] = [240, 241, 242, 263, 264];
-    const COLUMNS: [&str; 7] = ["id", "zone", "area", "f32", "i64", "flag", "text"];
+    const COLUMNS: [&str; 8] = ["id", "zone", "area", "f32", "i64", "flag", "d32", "text"];
     let path = dir().join("attributes-multitype.parquet");
     let facts = write_geoparquet(
         &path,
@@ -977,6 +977,22 @@ fn generate_the_ten_large_rings_fixture() {
         path.display(),
         facts.features,
         facts.bytes
+    );
+}
+
+/// The date fixture (dates-shown step 1, `governance/forms/engine/DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 3): `date-column.parquet`, 16 polygons whose `d` (`Date32`) holds the 14 stored
+/// days of run 3a, 19797 and a missing value (`DATE_COLUMN_DAYS`), with `zone` and a covering `bbox`; the file run A2 opens.
+/// Recorded mutation, not applied by the builder (the generator is ignored and writes no file in a build run): in `generate_the_date_column_fixture`, remove the `write_date_column` call; the file is not written and run A2 finds nothing to open.
+#[test]
+#[ignore = "generates a real file for run A2 of the dates-shown form; not part of the default suite"]
+fn generate_the_date_column_fixture() {
+    use spatial_engine::fixture::write_date_column;
+    let path = dir().join("date-column.parquet");
+    write_date_column(&path);
+    println!(
+        "wrote {} ({} bytes)",
+        path.display(),
+        std::fs::metadata(&path).expect("the written file").len()
     );
 }
 

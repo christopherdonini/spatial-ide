@@ -34,7 +34,7 @@ function describeFixture(): import("./skp/types").DescribeResponse {
       source: "file:id", uniqueness: "verified-at-open-full-file", verified_rows: "100000",
       max_value: "99999", js_exact: true, class: "native", session_statement: null,
     },
-    schema: [field("id", "UInt64", false), field("zone", "Utf8", true), field("area", "Float64", true), field("d32", "Date32", false), field("geometry", "Binary", false)],
+    schema: [field("id", "UInt64", false), field("zone", "Utf8", true), field("area", "Float64", true), field("dec", "Decimal128(10, 2)", false), field("geometry", "Binary", false)],
     covering_bbox: true, row_count: { basis: "identity-uniqueness-scan-full-file", value: "100000" },
     extent: { basis: "not-established-at-open", value: null },
     license: { license: null, attribution: null, redistribution: null, declares_anything: false },
@@ -199,7 +199,7 @@ describe("App: the open's projection set and the inspected feature's attributes 
     act(() => props().onClickPick!(first.on(0)));
     expect(all(".feature-attribute-name")).toEqual(["zone", "area"]);
     expect(all(".feature-attribute-value")).toEqual(["north", "10.5"]);
-    expect(all(".feature-attributes-unprojected")).toEqual(["Fields not shown in this view: d32."]);
+    expect(all(".feature-attributes-unprojected")).toEqual(["Fields not shown in this view: dec."]);
 
     click(q(".feature-pin"));
     (first.batch.attributes as BatchAttributes).data.fill(0); // the batch is superseded: its bytes are released
