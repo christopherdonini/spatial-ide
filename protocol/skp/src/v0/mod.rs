@@ -173,4 +173,8 @@ pub use handles::{CancelKey, DatasetHandle, SessionRef, StreamHandle};
 /// `skp/0.21` (the other `geo` keys of a file, `source.other_geo_keys`): `SourceInfo` gains `other_geo_keys`, always present, `null` where there is
 /// nothing to tell. One member of one reply: no command, request member, code or message changes; `protocol/data-plane/` has an empty diff
 /// (`SKP-V0.md` §8's `skp/0.21` entry).
-pub const SKP_VERSION: &str = "skp/0.21";
+///
+/// `skp/0.22` (a date column is shown): no member, command, request member or code changes. `describe`'s `projectable` is `true` for an
+/// Arrow `Date32` column, the data plane carries it as `Date32`, and the text of a refusal for a type not supported gains dates; `protocol/data-plane/`
+/// has an empty diff (`SKP-V0.md` §8's `skp/0.22` entry).
+pub const SKP_VERSION: &str = "skp/0.22";
