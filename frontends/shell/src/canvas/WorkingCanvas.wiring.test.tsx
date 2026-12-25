@@ -487,7 +487,7 @@ describe("T-17: the camera write (B2 piece 1c, Amendment 54 O-17)", () => {
 
 describe("the fit after a move is planned: the canvas says which batch fitted the map (the form's section 4, U1)", () => {
   // RECORDED MUTATION (M7, this form, section 4): in `pushTileBatch` (WorkingCanvas.tsx) answer `cameraFitted: true` for every batch. Expected failure: the second batch reads true.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 6c7b8243d880f4986e697010407346bdbd729521: FAILED -- "cameraFitted is true for the batch that fits the map and for no other": AssertionError: a second batch does not: expected true to be false // Object.is equality Reverted after observing.
   it("cameraFitted is true for the batch that fits the map and for no other", () => {
     __resetResidencyArmForTests();
     setResidencyArm("candidate");
