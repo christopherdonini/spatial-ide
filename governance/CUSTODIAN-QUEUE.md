@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `4bccdbfe0d1be43a94eeb4636a5b5cb2f684c2371a6718ff1d57789835977692`) at `2026-12-25T06:49:21.280Z`.
+Generated from `PLAN.yaml` (sha256 `022edae5515a8420d05ea3b4d8300aca09657acb41bd266ed36d04044c00f1b1`) at `2026-12-25T07:20:20.743Z`.
 
 ## 1. Next
 
@@ -211,6 +211,7 @@ Generated from `PLAN.yaml` (sha256 `4bccdbfe0d1be43a94eeb4636a5b5cb2f684c2371a67
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **over-budget-sentence-stays-up-through-a-fill** — After a Cancel and a move the view stays unfilled and the render-budget line is wrong; that line, and the failed-part line, can outlast their cause (ADV-2026-12-06-13 item 5; ADV-2026-12-16-06 item 4; ADV-2026-12-22-31 item 6; ADV-2026-12-25-01 item 2) (phase `prototype`) — never queued until placed
+- **an-area-cut-at-the-render-budget-is-not-asked-for-again-while-it-stays-in-view** — An area cut short at the render budget is not asked for again while it stays in view, so a zoom in leaves it empty (phase `prototype`) — never queued until placed
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **row-position-offered-where-the-file-has-its-own-column-of-that-name** — The shell offers the row position after a first refusal to a file whose own column has the row number's name, and that choice is then refused (ADV-2026-12-22-29 item 4) (phase `prototype`) — never queued until placed
 - **published-bundle-page-opened-from-the-file-system** — Lead, S3, after the tag: a published bundle's page opened from the file system in the browser the walkthrough uses, and what shows (ADV-2026-12-16-29 items 6 and 7) (phase `prototype`) — never queued until placed
