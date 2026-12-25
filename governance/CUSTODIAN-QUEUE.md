@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d15c423adf91b7b7280c96fccc4f480a07d8ca7b9f871fcd698f72d813dcfb19`) at `2026-12-25T08:33:03.204Z`.
+Generated from `PLAN.yaml` (sha256 `1d589e62dcc9becc9c9608811b92980955898dcf6f0cce0db69e81b8fdfe3b1b`) at `2026-12-25T09:11:12.859Z`.
 
 ## 1. Next
 
@@ -224,7 +224,6 @@ Generated from `PLAN.yaml` (sha256 `d15c423adf91b7b7280c96fccc4f480a07d8ca7b9f87
 - **c3-row-34-choice-2-a-tiles-own-cut-outside-the-view-still-raises-the-over-budget-sentence** — Row 34 of C-3, choice 2: a tile's own cut that falls only outside the shown view still raises the over-budget sentence (ADV-2026-12-22-36 item 5) (phase `prototype`) — never queued until placed
 - **a-larger-map-asks-for-the-added-ground-by-itself** — A larger map asks for the added ground by itself, so that it does not stay empty until a pan or zoom (phase `prototype`) — never queued until placed
 - **the-notice-determinism-test-runs-past-its-own-time-limit** — Finding: the test of the notice generator that runs cargo twice can run past its own time limit while other work runs (phase `prototype`) — never queued until placed
-- **twin-v0-2-a-files-own-row-number-column-is-refused** — v0.2, third of five repairs: a file whose own column is named as the row-number column of the engine is refused with a word (twin of file-column-named-as-the-engines-row-number-column) (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-fit-after-a-move-is-planned** — v0.2, fourth of five repairs: the view the map fits itself to after a move is asked for (twin of apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned) (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-line-reads-the-view-shown** — v0.2, fifth of five repairs: the status line does not say that all is shown where the map shows more than was asked for after a fit (twin of after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence) (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
@@ -246,6 +245,7 @@ Generated from `PLAN.yaml` (sha256 `d15c423adf91b7b7280c96fccc4f480a07d8ca7b9f87
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **dates-times-and-timestamps-are-neither-shown-nor-filtered** — Dates, times of day and timestamps: a column the app neither shows nor filters, by the reading of an architect (ADV-2026-12-24-11 item 6); above the unit of a duration column (phase `prototype`) — never queued until placed
 - **dates-filtered-a-filter-compares-a-date-column-with-a-written-date** — Dates, step 2: a filter compares a date column with a date written in one form (phase `prototype`) — never queued until placed
+- **the-bundle-check-lets-through-a-column-type-that-nobody-named** — The bundle check names the column types a bundle may carry and refuses every other (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
