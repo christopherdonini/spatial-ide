@@ -254,8 +254,8 @@ absent — a v0 that goes silent on an item is not a smaller spec, it is an unst
    unchanged** — still no ranges, min/max, capability set, or handshake. A `skp/0.1` client and a
    `skp/0.2` host fail on the first call. **`skp/0.3` and `skp/0.4` each bumped the compared
    literal again**, and `==` is unchanged. **`skp/0.5` and `skp/0.6` (§9) each bumped the literal
-   again in turn, `==` still unchanged**. `skp/0.7` to `skp/0.21` each bumped the literal again in turn
-   (§8), `==` unchanged, and the literal the host compares today is `skp/0.21`.
+   again in turn, `==` still unchanged**. `skp/0.7` to `skp/0.22` each bumped the literal again in turn
+   (§8), `==` unchanged, and the literal the host compares today is `skp/0.22`.
 4. **Capability discovery** — none. No `capabilities` command. The client hardcodes v0's eleven
    commands and cannot adapt to a future kernel.
 5. **Cancellation and progress** — cancellation: yes, for streams, for `open_dataset`, for `open_project` and for `recover_session` (§2, C3; §12.3; §14.3).
@@ -479,6 +479,12 @@ predicate never names a table.
 > distinguishes it from a name that does, so it never reaches a surrogate at all. A predicate that
 > references one by name is refused `skp.filter_column_not_filterable`, `reason` naming the fact;
 > no new filter code. This note amends this section's rule in place.
+
+> **Dated note, `skp/0.22` (2026-12-25; ADR-021's Note 2026-12-25).** A column of Arrow type
+> `Date32` is **left out of this namespace by name** (`filterable_column_type`), as a
+> dictionary-encoded column is. A predicate that references one is refused
+> `skp.filter_column_not_filterable`, `reason` the text a date has always had; no new filter code.
+> This holds until a later note says otherwise.
 
 ### 7.4 Admitted constructs and the refused-by-name list
 
@@ -1274,6 +1280,17 @@ comparison retained; `deny_unknown_fields` kept both directions. `skp/1` stays R
 
 `protocol/data-plane/` has an empty diff.
 
+### skp/0.22 — a date column is shown, 2026-12-25
+
+**The version's full field set: no new member, no command, no request member and no error code. One value and one message change.**
+
+- **`describe`'s `projectable` is `true` for a column of Arrow type `Date32`** (`kernel/src/skp.rs`'s `describe_dataset`, from the engine's one admission function); a dictionary over dates stays `false`.
+- **`viewport_query` with `columns` naming a date column is admitted,** and the batch carries the column as `Date32` (§9.3's dated note). The batch layout and `protocol/data-plane/` are unchanged.
+- **The `message` of `skp.projection_type_not_admitted` ends with `, a dictionary over one of those types, or dates.`** and its `detail` list ends `or date32)` (§9.5's dated note).
+- **Unchanged in outcome:** a filter naming a date column is refused `skp.filter_column_not_filterable` with the reason it always had (§7.3's dated note), and a publish that names one is refused `publish.engine` (§9.5's dated note).
+- **Mechanics.** The literal moves from `skp/0.21` to `skp/0.22` with its fixtures in one commit: the three conformance files and their README, the twelve request fixtures, `protocol/skp/tests/fixtures.rs`, the shell's TypeScript literal and four shell tests. `v0-error-projection_type_not_admitted.json` carries the new message. The version-refusal fixture that named `skp/0.22` as an unsupported future version is renumbered to name `skp/0.23`. Plain `==` retained; `deny_unknown_fields` kept both directions; `skp/1` stays RESERVED.
+
+`protocol/data-plane/` has an empty diff.
 
 ## 9. Attribute projection on `viewport_query`
 
@@ -1314,6 +1331,12 @@ source's own nullability, on `admit_attribute_type`'s existing discipline (`engi
 `Float32` is admitted and emitted as `Float32`, never widened. A dictionary-encoded column is
 admitted exactly when its value type is, and is emitted as the value type — never as the dictionary
 index.
+
+> **Dated note, `skp/0.22` (2026-12-25; ADR-023's Note 2026-12-25).** A column of Arrow type
+> `Date32` is admitted and emitted as `Date32`, never converted: the stored day travels unchanged.
+> A dictionary over dates is **an exception to the rule above** that a dictionary-encoded column is
+> admitted exactly when its value type is: it is refused as `skp.projection_type_not_admitted`,
+> because `is_admitted_scalar` leaves `Date32` out on purpose.
 
 `columns: null` is unchanged from every version before this one: no `attribute_columns`, the frame
 tag, `crs`, `crs_source`, `axis_order`, `axis_normalization` and identity metadata all byte-identical
@@ -1365,6 +1388,11 @@ item 4, stop item 8).
 > the name itself carries U+0000. `column` carries the bound name's own bytes; `detail` names which
 > of the two facts applies. Checked first among the per-column rules (§9.4's dated note).
 
+> **Dated note, `skp/0.22` (2026-12-25).** The `message` of `skp.projection_type_not_admitted` ends
+> `, a dictionary over one of those types, or dates.` (the human's words, approved with
+> ADV-2026-12-24-25, item 2), and the wire-only `detail` list ends `or date32)`. A column of Arrow
+> type `Date32` is no longer refused by this code, except as the value type of a dictionary.
+
 **Publish's own, separate restriction.** `kernel/src/publish`'s preflight refuses a `Float32` or
 dictionary-encoded column at preflight as a **bundle-format restriction** — ADR-017 §4, unedited,
 never this section's gate — with `publish.engine` carrying `EngineError::AttributeUnpublishable`'s
@@ -1373,6 +1401,12 @@ Display, rendered from the column's own **source** type, byte for byte identical
 decides otherwise.
 
 > **Dated note (2026-12-17; no literal change).** The `message` of each of the eight `skp.projection_*` codes now reads as the human worded it at their sitting (AC10); `skp.projection_column_unknown`'s sentence for names left out for a comma is the advisor's (ADV-2026-12-15-07 item 10). No code, no key or value of `fields`, and no order of the checks changes, and each check still runs before any lease or mint. The eight error fixtures under `protocol/skp/tests/data/` carry the new messages; `protocol/data-plane/` has an empty diff. No member of `SkpError` is added, removed or renamed, so the literal §4 item 3 states stands (§4 item 13).
+
+> **Dated note, `skp/0.22` (2026-12-25).** The publish preflight refuses a `Date32` column too, as the
+> same bundle-format restriction (`admit_bundle_format`'s `Date32` arm), with `publish.engine`
+> carrying `EngineError::AttributeUnpublishable`'s Display, built by
+> `spatial_engine::attributes::not_publishable` from the column's source type, with the text a date
+> has always had.
 
 ### 9.6 Data plane
 
