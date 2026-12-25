@@ -541,6 +541,8 @@ and the message says the dataset is identified by row position for this session.
 
 > Note 2026-11-05 (no literal change): `skp.filter_dialect_unsupported` is struck from §7's refusals. No host produced it: a dialect other than the one literal fails at deserialization as a shape error, before any code of this kind is chosen. skp/0.12 stands; no fixture changes.
 
+> **Dated note (2026-12-25; no literal change).** The `message` of `skp.filter_unknown_column` says more in one case: where the file itself holds a column of the name given in `column` and that column is read under another name, the message gives the name it is read under, or, for several such columns, at most three of those names and how many more there are. The code, the field `column` and the message in every other case are unchanged. A client reads the same pairs from `name_in_file` in `describe`'s `schema`, not from the message.
+
 ### 7.6 Three-stage admission, pre-lease and pre-mint
 
 `AdmittedPredicate::admit` (`engine/src/predicate.rs`) runs three named stages, on `spawn_blocking`,

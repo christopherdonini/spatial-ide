@@ -451,7 +451,7 @@ fn a_renamed_field_inside_a_struct_is_not_reported() {
 /// - M16 (a requested name that equals a column's `name_in_file` is rewritten to that column's shown name before the projection is admitted, in `Dataset::admit_projection` of `engine/src/stream.rs`): this test failed (a panic at its unwrap of the projection).
 ///
 /// RECORDED MUTATIONS of `the_shown_name_1_reads_the_same_column_in_a_projection_and_in_a_filter`, each applied alone to `c7d5371bb099e84ed32252eaf8ad985544647437`, the named tests run, the change reverted:
-/// - M5 (the same lookup placed before the find of the shown name) and M7: this test failed, `admitted: Filter(UnknownColumn { column: "name_1", read_under: ["name_1_1"] })`, as the form of this piece predicts (the whole of the engine's tests were run for both; these three tests were the red ones).
+/// - M5 (the same lookup placed before the find of the shown name) and M7: this test failed, `admitted: Filter(UnknownColumn { column: "name_1", read_under: ["name_1_1"] })`, as the form of this piece predicts (the whole of the engine's tests were run for both: M5 turned red this test and `a_name_several_columns_have_in_the_file_is_refused_with_their_shown_names`; M7 those two and `an_ambiguous_id_keeps_its_refusal_where_the_file_also_holds_a_renamed_id`).
 #[test]
 fn the_shown_name_1_reads_the_same_column_in_a_projection_and_in_a_filter() {
     let f = fixture(
