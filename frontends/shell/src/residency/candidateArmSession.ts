@@ -353,7 +353,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   /**
    * Tells the App the cause of a load that stopped, once for each code. Its two callers are the first look's sink (a look that is still current) and the manager's `onTerminal`. It has no test for the session's end:
    * `endCandidateSession` cancels the look and the manager's `endSession` every tile, in one turn, so no failure of theirs comes to it afterwards.
-   * Not covered: a file rewritten while a stream reads it can end that stream with `engine.wkb`, and the session's end is told after it.
+   * Not covered: a file rewritten while a stream reads it can end that stream with `engine.wkb`, and the session's end is told after it. Nor is an end of the session that only the App knows (the Table's route, a refused query): a load that still runs can then fail and be told, in Problems below the session-ended block.
    */
   function tellLoadFailure(terminal: Terminal): void {
     if (stopped) return;
@@ -426,7 +426,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * `TerminalKind` -- populated by `manager`'s own `onTerminal` callback for any non-`Completed`
    * terminal. The first look's own failure is not written here (a-failed-first-look form, sections 2.2
    * and 2.3): once a plan has run, that plan's own tiles decide failed, not loaded or complete; the
-   * look's failure is told by its log line `candidate-untiled-terminal`. Cleared at the top of every fresh `handleViewportChange` plan (a NEW plan
+   * look's failure is told by its log line `candidate-untiled-terminal` and, once for each code, to the App (`tellLoadFailure`). Cleared at the top of every fresh `handleViewportChange` plan (a NEW plan
    * starts a new accounting window -- a failure recorded against a PRIOR covering set no longer bears
    * on this one, the same per-generation reset every other per-plan field here already gets) --
    * NEVER cleared by a terminal itself (a failure stays recorded until a real plan has had the chance
@@ -1089,7 +1089,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // Item B's own scope: the candidate arm's over-budget state is maintained elsewhere in this
       // module. A genuine stream FAILURE (as opposed to a declared-ceiling condition, which this arm
       // never raises) is logged here, and its cause is told to the App once for each code (`tellLoadFailure`),
-      // which shows it on the strip and in Problems (ADR-010 rule 8).
+      // which shows it on the strip and in Problems (ADR-010 rule 7).
       logSessionEvent("candidate-tile-terminal", `${tileKey} ${streamHandle}: ${terminal.kind} — ${terminal.detail}`);
       tellLoadFailure(terminal);
       // Viewport-residency cut P6d (the sticky-partial exit): `manager.onTerminal` is never called

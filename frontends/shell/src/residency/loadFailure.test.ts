@@ -31,6 +31,7 @@ describe("loadFailureLead (LF-U1)", () => {
     }
   });
 
+  // RECORDED MUTATION for this test: the one above it (`engine.query` among the codes of the first lead). Expected failure: the second lead has 184 bytes and not 91.
   it("LF-U1: the two leads are the fenced bytes (184 and 91 bytes, and their sha256)", () => {
     const lf1 = Buffer.from(loadFailureLead("engine.wkb"), "utf8");
     const lf2 = Buffer.from(loadFailureLead("engine.query"), "utf8");

@@ -289,6 +289,7 @@ describe("ConditionView: the lead of a refusal (V1, a-failed-load-says-its-cause
     }
   });
 
+  // RECORDED MUTATION for this test: in `ShownDisplay` (ConditionView.tsx) draw the lead's `<div>` without its condition. Expected failure: an empty `<div>` stands before the code.
   it("V1: a refusal with no lead is the element it was: the code, the message, Dismiss", () => {
     act(() => root.render(<ConditionView condition={withLead(undefined)} place="strip" onDismiss={() => {}} />));
     expect(container.innerHTML).toBe(

@@ -2381,7 +2381,7 @@ This Part is the Operator gate of `governance/forms/frontends/A-FAILED-FIRST-LOO
 |---|---|---|
 | AN1 | Click **Open GeoParquet…** and select the copy, `first-row.parquet`. Read the status bar. | **Watch:** nothing is drawn, and the line reads "The map couldn’t load data from this file. Reopen the file to try again." |
 | AN2 | Open the same file again in the same way, as the line says. Then type `id > 0` in the Filter section and press Apply. Wait until the map is still. Press Clear. | **Watch:** the second open is admitted and shows AN1's line again, because the row is still broken. After Apply the points are drawn and the line reads "Showing all features in view. 4999 features loaded, including any outside the view." After Clear it reads "The map couldn’t load data for this view. Pan or zoom to try again." |
-| AN3 | Do not pan. Click Save project and choose the folder `project`. When the strip shows the saved line, which begins `The project was saved.`, open `filter-zoned.parquet` with **Open GeoParquet…**. Then click **Open project…** and choose the folder `project`. | **Watch:** the project opens, nothing is drawn, and the line reads "The map couldn’t load data from this file. To try again, open another file or project, then open this project again." **The finding:** the line says to reopen the file. |
+| AN3 | Do not pan. Click **Dismiss** on the report in the attention strip. Click Save project and choose the folder `project`. When the strip shows the saved line, which begins `The project was saved.`, open `filter-zoned.parquet` with **Open GeoParquet…**. Then click **Open project…** and choose the folder `project`. | **Watch:** the project opens, nothing is drawn, and the line reads "The map couldn’t load data from this file. To try again, open another file or project, then open this project again." **The finding:** the line says to reopen the file. |
 | AN4 | Click **Open project…** and choose the same folder again. Then do what the line says: open `filter-zoned.parquet`, then open the project. | **Watch:** the first try is refused with "This project is already open in this window. It was left unchanged.", and AN3's line still stands. After the other file, the project opens. **Recorded, not the finding:** AN3's line comes back, because the row is still broken; the line promises a new try, not that it will work. |
 | AN5 | With AN3's line standing, and without touching the map, run in PowerShell: `(Get-Item 'C:\dev\spatial-ide\target\scratch-partAN\project\first-row.parquet').LastWriteTime = (Get-Date).AddMinutes(2)`. Wait until the attention strip shows a block with the code `engine.source_changed`. | **Watch:** that block says the file changed and must be opened again, and the status bar's sentence on loading is gone. **The finding:** a sentence on loading still stands beside the block. |
 
@@ -2419,3 +2419,32 @@ Fill in after running AO1 (the Part AO). Put each answer under its line as whole
 - **Last amendment read (its number):**
 - **AO1, the CRS row and the row after the geometry rows (verbatim):**
 - **AO1, anything seen at the open that was not the row (verbatim), or "none":**
+
+## Part AP — why a load of the map stopped: the report in the attention strip and in Problems, Dismiss, a new first load, and another try over the same row (a-failed-load-says-its-cause)
+
+This Part is the Operator gate of `governance/forms/frontends/A-FAILED-LOAD-SAYS-ITS-CAUSE-FULL-PREREGISTRATION.md` §10, with a blank result log. **No duration appears in the rows or expected outcomes** (`docs/08_Testing.md`; ADR-018). The two sentences of the report are the advisor's, not the human's, and wait for the human's sight. The rows are the architect's wording at its build gate, fenced by the advisor, and are not the human's. This Part is run on Windows.
+
+**Before AP1:** read the form's section 13, the last amendment first, and record its number below. Make the two files once: `cargo test --locked -p spatial-kernel --test manual_walkthrough_fixtures generate_the_broken -- --ignored --nocapture`. They land in `C:\dev\spatial-ide\target\fixtures\manual-walkthrough\`, outside any user's own folders. `broken-first-row.parquet` holds 5,000 points, the first cut short. `broken-last-row.parquet` holds 50,001 points, the last cut short. Do not copy them into a folder of your own: a message in the strip can hold a file's path, and a log that holds such a path is not committed.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AP1 | Click **Open GeoParquet…** and select `broken-first-row.parquet`. Read the attention strip, then the status bar. Press Ctrl+J and open the **Problems** tab. | **Watch:** nothing is drawn. The strip shows one report: "A load of the map’s data stopped, because a row it read cannot be loaded. Any load that reads this row stops in the same way. A filter that leaves this row out can let the rest load.", then the code `engine.wkb`, then a message that begins `wkb: truncated`, and a **Dismiss** button. The status bar reads "The map couldn’t load data from this file. Reopen the file to try again." Problems lists one row, `Shown above in the attention strip.` **The finding:** no report, or more than one. |
+| AP2 | Click **Dismiss** in the strip. | **Watch:** the report goes from the strip, Problems reads `No problems for the dataset on the map.`, and the status bar's sentence still stands. **The finding:** the report comes back by itself. |
+| AP3 | Open the same file again. | **Watch:** the report of AP1 is there again, with no line that begins `Raised`. |
+| AP4 | Type `id > 0` in the Filter section and press Apply. When the map is still, press Clear. | **Watch:** after Apply the points are drawn and the strip is empty. After Clear the report is there again. |
+| AP5 | Open `broken-last-row.parquet` and wait until the status bar reads "Filling has finished for this view, but part of this view failed to load; pan or zoom to retry." Read the strip. Click **Dismiss**. Then pan a little, so that the middle of the points stays in view, and wait until the map is still. | **Watch:** before the pan the strip shows the report of AP1 once. After the pan the status bar's sentence is there again and the strip stays empty. This is the limit KNOWN-LIMITATIONS item 113 gives. **The finding:** the report comes back after the pan. |
+
+## Result log
+
+Fill in after running Part AP. Put each answer under its line as whole fenced lines.
+
+- **Date run:**
+- **Run by:**
+- **Build/commit:**
+- **Last amendment read (its number):**
+- **AP1 (the report, verbatim; the status bar; the rows Problems listed):**
+- **AP2:**
+- **AP3:**
+- **AP4:**
+- **AP5 (the strip before and after the pan; the status bar after it):**
+- **The two sentences: the wording you want in the place of either, or "keep":**
