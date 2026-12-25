@@ -163,6 +163,74 @@ fn describe_of_an_ordinary_file_carries_a_present_null() {
     }
 }
 
+/// **K1 (the form of the refusal that tells of another `geo` key, §4).** Where the first key says no
+/// CRS and the second gives one, E1's file (`crs: null`) and E3's file (no `crs`, a `bbox` in metres)
+/// are opened through the host: the codes stay `engine.crs_undeclared` and
+/// `engine.format_default_contradicted`, `fields` holds `detail` alone, the messages are the first and
+/// the third whole strings of §2.5, and the second key's CRS identifier is nowhere in the error.
+#[test]
+fn the_refusal_that_tells_of_another_key_reaches_the_wire_with_no_new_field() {
+    const FIRST: &str = "refused: the file declares no CRS and none was asserted by the caller (no `geo` metadata CRS on the primary geometry column; the file has 2 `geo` keys and only the first is used; at least one other gives a CRS, for the geometry column named in that key, which can be another column). GeoParquet's OGC:CRS84 default is applied only when the crs key is absent in a file of version 1.0.0 or 1.1.0; otherwise assert a CRS to open the file (docs/05, no silent conversion)";
+    const THIRD: &str = "refused: the file declares no CRS, so GeoParquet's absent-key rule supplied OGC:CRS84 — and the file's own coordinates contradict it (at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1200000, 2600010, 1200010] under the format rule geoparquet:1.1.0#crs-absent-default: [2600000, 1200000, 2600010, 1200010] leaves ±180/±90; the file has 2 `geo` keys and only the first is used; at least one other gives a CRS, for the geometry column named in that key, which can be another column). A coordinate outside ±180/±90 is not longitude/latitude on WGS84. Assert the CRS this file is actually in to open it";
+    let gives = key(
+        "1.1.0",
+        "geometry",
+        "WKB",
+        r#"["Polygon"]"#,
+        LV95_PROJJSON,
+        "bbox",
+        "[2600000,1200000,2600010,1200010]",
+    );
+    let lv95 = compact(LV95_PROJJSON);
+    let null_first = gives.replacen(&lv95, "null", 1);
+    let absent_first = gives.replacen(&format!(r#","crs":{lv95}"#, lv95 = lv95), "", 1);
+    assert_ne!(null_first, gives);
+    assert_ne!(absent_first, gives);
+    for (tag, code, first, message) in [
+        ("k1-null", "engine.crs_undeclared", &null_first, FIRST),
+        (
+            "k1-absent",
+            "engine.format_default_contradicted",
+            &absent_first,
+            THIRD,
+        ),
+    ] {
+        let path = dir().join(format!("{tag}.parquet"));
+        write_with_geo_keys(&path, &[Some(first), Some(&gives)], 0);
+        let host = SkpHost::new(
+            Arc::new(Catalog::new()),
+            StreamRegistry::new(),
+            watch_support::no_watch_arm(),
+            session_end_channel().0,
+        );
+        let refused = host
+            .open_dataset(OpenDatasetRequest {
+                skp: SKP_VERSION.to_string(),
+                path: path.display().to_string(),
+                cancel_key: tag.to_string(),
+                crs_assertion: None,
+                identity: None,
+                set_aside_file_id: false,
+            })
+            .err()
+            .unwrap_or_else(|| panic!("{tag}: the open is refused"));
+        assert_eq!(refused.code, code, "{tag}");
+        assert_eq!(refused.message, message, "{tag}");
+        let names: Vec<&str> = refused.fields.keys().map(String::as_str).collect();
+        assert_eq!(names, ["detail"], "{tag}: no new field");
+        assert!(message.contains(&refused.fields["detail"]), "{tag}");
+        for (what, text) in [
+            ("message", &refused.message),
+            ("detail", &refused.fields["detail"]),
+        ] {
+            assert!(
+                !text.contains("2056"),
+                "{tag}: the {what} holds the second key's CRS"
+            );
+        }
+    }
+}
+
 // Recorded mutations, observed at head d026bdbe9: mutation M12 (None in describe_dataset) fails
 // describe_of_two_keys_carries_the_fixtures_member_and_no_text_of_the_second; mutation M13 (skip_serializing_if on the
 // member) fails describe_of_an_ordinary_file_carries_a_present_null.

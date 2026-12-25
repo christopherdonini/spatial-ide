@@ -189,3 +189,30 @@ describe("RefusalBlock at an open (finding D's shell half; S-1, S-1b, S-4)", () 
     container.remove();
   });
 });
+
+describe("RefusalBlock, a refusal that tells of another geo key", () => {
+  // The text is a copy of the first whole string of the form's section 2.5 and of the `detail` that goes with it; the proof of the text is
+  // `kernel/tests/two_geo_keys_skp.rs`'s K1, which reads what the host answers. This test shows that the block holds both whole.
+  const detail =
+    "no `geo` metadata CRS on the primary geometry column; the file has 2 `geo` keys and only the first is used; at least one other gives a CRS, for the geometry column named in that key, which can be another column";
+  const message = `refused: the file declares no CRS and none was asserted by the caller (${detail}). GeoParquet's OGC:CRS84 default is applied only when the crs key is absent in a file of version 1.0.0 or 1.1.0; otherwise assert a CRS to open the file (docs/05, no silent conversion)`;
+
+  // RECORDED MUTATION: in `RefusalBlock.tsx` the message is left out. Expected failure: this test, on the message.
+  it("the refusal that tells of another geo key is shown whole", async () => {
+    const { act } = await import("react");
+    const { createRoot } = await import("react-dom/client");
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const error: SkpError = { code: "engine.crs_undeclared", message, fields: { detail } };
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => root.render(<RefusalBlock refusal={formatRefusal(error)} />));
+    const alert = container.querySelector('[role="alert"]');
+    expect(alert, "the block has role alert").not.toBeNull();
+    const text = alert?.textContent ?? "";
+    expect(text, "the message, uncut").toContain(message);
+    expect(text, "the detail, uncut").toContain(`detail${detail}`);
+    act(() => root.unmount());
+    container.remove();
+  });
+});
