@@ -1972,8 +1972,8 @@ mod tests {
         assert_eq!(
             let_through,
             [
-                "Utf8", "Boolean", "Int8", "Int16", "Int32", "Int64", "UInt8", "UInt16",
-                "UInt32", "UInt64", "Float64"
+                "Utf8", "Boolean", "Int8", "Int16", "Int32", "Int64", "UInt8", "UInt16", "UInt32",
+                "UInt64", "Float64"
             ],
             "the bundle check lets through exactly ADR-017 section 4's closed list"
         );

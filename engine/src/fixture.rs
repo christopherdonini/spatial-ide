@@ -2490,7 +2490,9 @@ pub fn write_date_column(path: &Path) {
     let cols: Vec<(&str, ArrayRef, bool)> = vec![
         (
             "id",
-            Arc::new(UInt64Array::from_iter_values(1..=DATE_COLUMN_DAYS.len() as u64)),
+            Arc::new(UInt64Array::from_iter_values(
+                1..=DATE_COLUMN_DAYS.len() as u64,
+            )),
             false,
         ),
         ("geometry", Arc::new(polygons), false),
@@ -2507,9 +2509,11 @@ pub fn write_date_column(path: &Path) {
             .map(|(n, a, nullable)| Field::new(*n, a.data_type().clone(), *nullable))
             .collect::<Vec<_>>(),
     ));
-    let batch =
-        RecordBatch::try_new(schema.clone(), cols.into_iter().map(|(_, a, _)| a).collect())
-            .unwrap();
+    let batch = RecordBatch::try_new(
+        schema.clone(),
+        cols.into_iter().map(|(_, a, _)| a).collect(),
+    )
+    .unwrap();
     let path_of = |n: &str| json!(["bbox", n]);
     let covering = json!({"xmin": path_of("xmin"), "ymin": path_of("ymin"), "xmax": path_of("xmax"), "ymax": path_of("ymax")});
     let props = wide_decimal_props("geometry", &["geometry"], true, Some(covering));

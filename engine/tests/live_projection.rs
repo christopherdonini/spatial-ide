@@ -451,7 +451,10 @@ fn a_date_column_streams_as_date32_with_the_stored_days() {
         (15, "2024-03-15"),
     ];
     assert_eq!(
-        texts.iter().map(|(i, t)| (*i, t.as_str())).collect::<Vec<_>>(),
+        texts
+            .iter()
+            .map(|(i, t)| (*i, t.as_str()))
+            .collect::<Vec<_>>(),
         written_out,
         "DuckDB's own text of the seven days inside the years 1 to 9999"
     );

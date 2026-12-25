@@ -492,7 +492,10 @@ async fn a_date_column_crosses_the_seam_with_its_stored_days() {
         .enumerate()
         .map(|(i, day)| (i as u64 + 1, *day))
         .collect();
-    assert_eq!(seen, expected, "every stored day crosses the seam as it was stored");
+    assert_eq!(
+        seen, expected,
+        "every stored day crosses the seam as it was stored"
+    );
     c.close(None).await.ok();
     dp.shutdown().await;
     assert_eq!(

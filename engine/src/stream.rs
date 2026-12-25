@@ -3122,9 +3122,18 @@ mod tests {
     // RECORDED MUTATION (M4, this form, section 4): remove the `Date32Array` test from the 4-byte arm of `attr_row_bytes`. Expected failure: the value reads 1 + 8 from the catch-all.
     #[test]
     fn a_date_value_is_costed_at_four_bytes() {
-        let col: ArrayRef = std::sync::Arc::new(arrow::array::Date32Array::from(vec![Some(19_797), None]));
-        assert_eq!(attr_row_bytes(&[col.clone()], 0), 1 + 4, "a date costs its validity byte and 4");
-        assert_eq!(attr_row_bytes(&[col], 1), 1, "a missing date costs its validity byte alone");
+        let col: ArrayRef =
+            std::sync::Arc::new(arrow::array::Date32Array::from(vec![Some(19_797), None]));
+        assert_eq!(
+            attr_row_bytes(std::slice::from_ref(&col), 0),
+            1 + 4,
+            "a date costs its validity byte and 4"
+        );
+        assert_eq!(
+            attr_row_bytes(std::slice::from_ref(&col), 1),
+            1,
+            "a missing date costs its validity byte alone"
+        );
     }
 
     /// E-12: `a_dictionary_chunk_is_decoded_before_the_declared_type_check_and_no_index_reaches_
