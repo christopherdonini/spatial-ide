@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `0ee1899a91bf2debaf652165b0f4e5951cce9a22c06fd00846e16794990f3aae`) at `2026-12-25T13:06:22.005Z`.
+Generated from `PLAN.yaml` (sha256 `4666f00460e6772093086d8feb72d8e9e315cd9ca11f763ffe9c1352b4d8eccc`) at `2026-12-25T23:25:22.565Z`.
 
 ## 1. Next
 
@@ -244,6 +244,7 @@ Generated from `PLAN.yaml` (sha256 `0ee1899a91bf2debaf652165b0f4e5951cce9a22c06f
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **dates-times-and-timestamps-are-neither-shown-nor-filtered** — Dates, times of day and timestamps: a column the app neither shows nor filters, by the reading of an architect (ADV-2026-12-24-11 item 6); above the unit of a duration column (phase `prototype`) — never queued until placed
+- **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **dates-filtered-a-filter-compares-a-date-column-with-a-written-date** — Dates, step 2: a filter compares a date column with a date written in one form (phase `prototype`) — never queued until placed
 - **the-bundle-check-lets-through-a-column-type-that-nobody-named** — The bundle check names the column types a bundle may carry and refuses every other (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
