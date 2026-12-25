@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `7b9c1ef50af3299e4ae1c366a242dbe2a5acd47d45621831bf5e0497ae08d879`) at `2026-12-25T03:20:45.710Z`.
+Generated from `PLAN.yaml` (sha256 `d3245fce60f70c99e8117ca955f6c462219a8700575c1075d64f037d5ee4758d`) at `2026-12-25T04:11:58.829Z`.
 
 ## 1. Next
 
@@ -173,7 +173,6 @@ Generated from `PLAN.yaml` (sha256 `7b9c1ef50af3299e4ae1c366a242dbe2a5acd47d4562
 - **the-layout-reader-takes-the-first-of-two-geo-keys** — Test support in the engine's layout module takes the first of two geo keys (phase `prototype`) — never queued until placed
 - **file-repeated-license-attribution-and-redistribution-keys-the-first-wins-unsaid** — A file with repeated license, attribution or redistribution keys: the first of each wins and nothing says so (ADV-2026-12-22-15 item 3, point 5) (phase `prototype`) — never queued until placed
 - **a-file-with-an-empty-column-name-beside-a-column-called-c2-does-not-open** — A file with an empty column name beside a column of its own called C2 does not open (phase `prototype`) — never queued until placed
-- **a-filter-by-the-files-own-spelling-is-refused-as-no-column-of-the-file** — A filter typed with the spelling the file itself uses for a renamed column is refused as naming no column the dataset carries (phase `prototype`) — never queued until placed
 - **a-fields-name-in-the-files-own-spelling-is-refused-as-if-the-file-held-none** — The refusal of a field named in a projection or in a publish says that no such field or column is there, also where the file itself holds the name typed (phase `prototype`) — never queued until placed
 - **wrong-values-file-a-data-page-with-a-wrong-checksum** — A file that a reader opens with wrong values: a data page with a wrong checksum, which both readers accept by default; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
 - **limit-file-256-mib-of-key-value-metadata** — A file for limits: 256 MiB of key-value metadata, which DuckDB opens and pyarrow refuses; what the product does with it (ADV-2026-12-06-34 item 7; ADV-2026-12-16-06 item 2) (phase `prototype`) — never queued until placed
