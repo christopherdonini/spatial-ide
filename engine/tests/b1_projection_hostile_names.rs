@@ -630,7 +630,7 @@ fn a_filter_on_a_file_with_a_nul_named_column_binds_and_streams_its_other_column
 
     match spatial_engine::AdmittedPredicate::admit("\"nu\" IS NOT NULL", &ds) {
         Err(spatial_engine::PredicateAdmitError::Filter(
-            spatial_engine::FilterError::UnknownColumn { column },
+            spatial_engine::FilterError::UnknownColumn { column, .. },
         )) => {
             assert_eq!(column, "nu");
         }

@@ -174,7 +174,8 @@ pub struct Dataset {
     /// For each top-level column of `file_schema`, at the same position, the name the file's own
     /// footer gives it where that name is not the shown one, else `None` (`names_in_file`). Read once
     /// at open, from the same footer read as the checks above; never a key, a value or a name a
-    /// request takes. Only [`Self::name_in_file`] reads it.
+    /// request takes: a typed name is compared with it for a refusal only, and is never taken in place
+    /// of a shown name. Only [`Self::name_in_file`] reads it.
     names_in_file: Vec<Option<String>>,
     /// This dataset's own bounded DuckDB connections.
     ///
@@ -1150,7 +1151,8 @@ impl Dataset {
     /// the two are the same byte for byte, or where `column` is out of range. `Some("")` is a column
     /// whose name in the file is empty. Paired by position at the open, never by name, so a shown
     /// name that the file holds for another column still says its own. Top-level columns only.
-    /// The one product caller is the kernel's `describe_dataset`.
+    /// Its product callers are the kernel's `describe_dataset` and the refusal of a condition that
+    /// names a column by the file's own name (`namespace_admit` in `predicate.rs`).
     pub fn name_in_file(&self, column: usize) -> Option<&str> {
         self.names_in_file.get(column).and_then(|n| n.as_deref())
     }
