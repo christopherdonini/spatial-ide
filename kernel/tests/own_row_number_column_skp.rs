@@ -66,6 +66,9 @@ fn fixture_error(name: &str) -> SkpError {
 /// test fails at the same equality. Mutation M1: the check deleted. Expected failure: the open
 /// succeeds and this test fails at its first expectation. Mutation M4: the check at the head, for
 /// every open. Expected failure: this test fails at the declared open.
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M1: fails at the first expectation, the open having succeeded. M4: fails at the declared open,
+/// "the declared column passes its checks". M11 and M19: fail at the equality with the fixture.
 #[test]
 fn the_row_number_refusal_reaches_the_wire_as_the_fixture_and_a_declared_column_opens() {
     let path = dir().join("k1.parquet");

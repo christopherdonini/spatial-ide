@@ -170,6 +170,9 @@ fn range(from: u64) -> Vec<u64> {
 /// Mutation M1: the check in the no-field arm of `admit_identity` deleted. Expected failure: this
 /// test fails at its first assertion, "the open is refused", the file having opened. Mutation M11:
 /// the new arm of `Display` deleted. Expected failure: this test fails at "the message".
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M1: fails at "the open is refused". M11: fails at "the message", the general form
+/// `refused: ... cannot serve as stable feature identity - ...`.
 #[test]
 fn a_file_with_its_own_row_number_column_and_no_id_is_refused_on_the_session_tier() {
     let path = write("o1", vec![("file_row_number", sevens())]);
@@ -197,6 +200,10 @@ fn a_file_with_its_own_row_number_column_and_no_id_is_refused_on_the_session_tie
 /// check before the `Mapped` refusal. Expected failure: this test fails at the declared open, on
 /// `column`. Mutation N2: `own_row_number_column` returns the constant and not the file's spelling.
 /// Expected failure: this test fails at `column`.
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M1 and M2: fail at "the open is refused", the first file having opened. M4, M5 and M21: fail
+/// at the declared open, on `column`, "FILE_ROW_NUMBER" for "file_row_number". N2: fails at the first
+/// file's `column`, "file_row_number" for "FILE_ROW_NUMBER".
 #[test]
 fn the_compare_ignores_letter_case_and_the_refusal_gives_the_files_own_spelling() {
     let upper = write("o2-upper", vec![("FILE_ROW_NUMBER", sevens())]);
@@ -221,6 +228,8 @@ fn the_compare_ignores_letter_case_and_the_refusal_gives_the_files_own_spelling(
 ///
 /// Mutation M17: the check made only when the matched field is an integer. Expected failure: this
 /// test fails at the text file, "the open is refused".
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M1 and M17: fail at "the open is refused"; the panic does not name the file.
 #[test]
 fn every_type_and_value_in_that_column_is_refused_alike() {
     let mut negative = vec![0i64, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -298,6 +307,9 @@ fn every_type_and_value_in_that_column_is_refused_alike() {
 /// Mutation M16: `first` replaced by `last` in `own_row_number_column`. Expected failure: this test
 /// fails at `column`, which names the second spelling. Mutation M1 as for O1. Mutation M4 as for
 /// O2: this test fails at the declared open.
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M1: fails at "the open is refused". M4: fails at "the second column, declared", with the new
+/// refusal. M16: fails at `column`, "FILE_ROW_NUMBER" for "file_row_number".
 #[test]
 fn two_columns_differing_only_in_case_are_refused_and_each_is_declared_by_the_name_it_is_read_under(
 ) {
@@ -325,6 +337,8 @@ fn two_columns_differing_only_in_case_are_refused_and_each_is_declared_by_the_na
 ///
 /// Mutation M4: the check moved to the head of `admit_identity`, for every open. Expected failure:
 /// this test fails at its plain open.
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M4: fails at the plain open, "a usable `id` opens", with the new refusal.
 #[test]
 fn a_usable_id_or_another_declared_column_beside_it_opens_as_before() {
     let path = write(
@@ -357,6 +371,8 @@ fn a_usable_id_or_another_declared_column_beside_it_opens_as_before() {
 /// `file_row_number` ignoring ASCII case. Expected failure: this test fails at its first open.
 /// Mutation M4: the check at the head, for every open. Expected failure: this test fails at its
 /// first open.
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M4 and M5: fail at the first open, "the column, declared, opens", with the new refusal.
 #[test]
 fn the_column_itself_can_be_declared_and_its_own_values_are_the_ids() {
     let path = write("o6-unique", vec![("file_row_number", counting(500))]);
@@ -388,6 +404,9 @@ fn the_column_itself_can_be_declared_and_its_own_values_are_the_ids() {
 ///
 /// Mutation M6: the compare made "contains". Expected failure: this test fails at (a). Mutation M7:
 /// the compare also walks `children`. Expected failure: this test fails at (b).
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M6: fails at "(a) opens", refused naming `file_row_number_1`. M7: fails at "(b) opens",
+/// refused naming `file_row_number`.
 #[test]
 fn a_longer_name_or_a_name_inside_a_struct_is_not_the_column() {
     let path = write(
@@ -415,6 +434,8 @@ fn a_longer_name_or_a_name_inside_a_struct_is_not_the_column() {
 ///
 /// Mutation M4: the check at the head, for every open. Expected failure: this test fails at
 /// `column`, the new refusal coming in place of the refusal of `id`.
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M4: fails at `column`, "file_row_number" for "id".
 #[test]
 fn an_id_that_cannot_serve_beside_it_is_refused_for_itself() {
     let repeated: ArrayRef = Arc::new(UInt64Array::from_iter_values((0..N).map(|i| i / 2)));

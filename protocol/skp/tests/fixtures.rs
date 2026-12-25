@@ -925,6 +925,8 @@ fn identity_unusable_error_fixture_carries_candidate_columns() {
 ///
 /// Mutation M19: the fixture's `column` set to `id`. Expected failure: this test fails at the
 /// `column` assertion.
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M19: fails at the `column` assertion, `id` for `file_row_number`.
 #[test]
 fn the_row_number_refusal_fixture_carries_its_three_fields() {
     let v = fixture("v0-error-identity_unusable-own-row-number-column");

@@ -2376,6 +2376,10 @@ mod tests {
     /// Mutation M1: the check deleted. Expected failure: this test fails with `Ok`, the session tier.
     /// Mutation M2: a byte-equal search. Expected failure: this test fails at its spelling,
     /// `File_Row_Number`.
+    /// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+    /// M1 and M2: fail with `Ok`, the session tier. M15: fails with `Query`, "identity scan prepare: IO
+    /// Error: No files found that match the pattern". N2: fails with `IdentityUnusable` naming
+    /// `file_row_number` for `File_Row_Number`.
     #[test]
     fn the_row_number_refusal_issues_no_statement() {
         let conn = Connection::open_in_memory().unwrap();
