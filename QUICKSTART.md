@@ -45,7 +45,8 @@ honestly. Two requirements will meet most first-time users:
   `covering.bbox`: without one the file may open, but the view cannot be queried, and that is
   refused too.
 - **An identity column that can serve, or no `id` column at all.** By default the app looks for an
-  integer column named `id`. A file with no `id` column opens, its features identified for this
+  integer column named `id`. A file with no `id` column (unless it has a column of its own named
+  `file_row_number`, in capitals or not, item 106) opens, its features identified for this
   session only by their position in the file, and the summary says so; that identity is never saved,
   a dataset opened with it cannot be exported, and the app offers no way to declare an identity
   column for it (`KNOWN-LIMITATIONS.md`, item 3). An `id` column that cannot serve is refused with

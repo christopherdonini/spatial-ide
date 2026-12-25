@@ -918,6 +918,40 @@ fn identity_unusable_error_fixture_carries_candidate_columns() {
     );
 }
 
+/// The refusal of a file with a column of its own named `file_row_number`
+/// (`kernel/tests/own_row_number_column_skp.rs` holds this fixture to what the host answers): it
+/// reads as a `SkpError`, round-trips, has exactly the three fields this branch's code has, its
+/// `column` is `file_row_number`, and its message is `refused: ` and the `detail`.
+///
+/// Mutation M19: the fixture's `column` set to `id`. Expected failure: this test fails at the
+/// `column` assertion.
+/// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
+/// M19: fails at the `column` assertion, `id` for `file_row_number`.
+#[test]
+fn the_row_number_refusal_fixture_carries_its_three_fields() {
+    let v = fixture("v0-error-identity_unusable-own-row-number-column");
+    let parsed: SkpError = serde_json::from_value(v.clone())
+        .unwrap_or_else(|e| panic!("fixture does not deserialize as SkpError: {e}"));
+    assert_eq!(parsed.code, "engine.identity_unusable");
+    assert_eq!(
+        parsed.fields.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["candidate_columns", "column", "detail"]
+    );
+    assert_eq!(
+        parsed.fields.get("column").map(String::as_str),
+        Some("file_row_number")
+    );
+    assert_eq!(
+        parsed.message,
+        format!("refused: {}", parsed.fields["detail"])
+    );
+    assert_eq!(
+        serde_json::to_value(&parsed).unwrap(),
+        v,
+        "round trip changed the JSON shape"
+    );
+}
+
 /// Every request fixture actually carries the version string a real host would check.
 #[test]
 fn every_request_fixture_carries_the_current_skp_version() {
