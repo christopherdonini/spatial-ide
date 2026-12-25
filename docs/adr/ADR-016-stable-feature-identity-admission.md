@@ -244,3 +244,11 @@ tests stay green unmodified.
 *Appended on the human's typed words (`state/directives/2026-11-07-8g-open-1-b-adr-016-note-open-6-a-294-not-held-index-sites-narrowed-entry-13-x2-into-item-20.md`, line 8; received 2026-11-07T20:25Z, in a message headed 2026-11-09); the note below is theirs, byte for byte. Nothing above this heading is changed.*
 
 Note 2026-11-09 — §2's 'a 64-bit integer column named id' also counts an 8-, 16- or 32-bit integer column named id: its values widen to the 64-bit integer the stream carries without change, signed to signed and unsigned to unsigned, so the identity is the same number. Before narrow-integer-id-unstreamable such a file opened and no stream carried it; from that piece every width streams. Nothing else changes.
+
+## Note 2026-12-22: a file with a `file_row_number` column of its own
+
+*The advisor's words under the human's delegation of 2026-11-13, not the human's. Nothing above this heading is changed. This is the note of that date on `main` without what it says of Amendment 3 and of the Note 2026-11-26, which this branch does not have.*
+
+Amendment 1, item 1 identifies a feature of a single file with no admissible identity and no declaration by its physical row position, read under the name `file_row_number`. When such a file has a column of its own with that name, in any letter case (A to Z), a read of the name returns that column and not the position, and DuckDB's own row-number option refuses such a file. So the session tier does not serve it. The open is refused, whatever the column's type or values. The user can declare a column of the file as its identity, that column included, if it passes the checks every declared column passes.
+
+A file whose own `id` serves, or whose declared column passes, opens as before.
