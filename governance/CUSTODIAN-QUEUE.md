@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `022edae5515a8420d05ea3b4d8300aca09657acb41bd266ed36d04044c00f1b1`) at `2026-12-25T07:20:20.743Z`.
+Generated from `PLAN.yaml` (sha256 `84096fbf5e0140e8e3bec23f9557de6bbaa0002ef903142ef9921d46c838b0ed`) at `2026-12-25T07:48:44.395Z`.
 
 ## 1. Next
 
@@ -235,7 +235,6 @@ Generated from `PLAN.yaml` (sha256 `022edae5515a8420d05ea3b4d8300aca09657acb41bd
 - **status-line-pan-or-zoom-to-load-them-untrue-for-a-file-with-no-usable-covering** — The status line tells the user to pan or zoom to load what is missing, and for a file with no usable covering column no pan or zoom loads it (ADV-2026-12-22-07 item 5; the wording is the human's) (phase `prototype`) — never queued until placed
 - **a-row-lost-with-its-owner-comes-back-by-itself-without-a-pan** — A row lost with its owner comes back by itself, without a pan or a zoom: choice 5 of the form for leads B and C (ADV-2026-12-22-11 item 7) (phase `prototype`) — never queued until placed
 - **engine-decoders-hand-on-an-empty-geometry-as-a-row-with-no-shape** — Whether the engine's decoders can hand on a row whose geometry is empty as a row with no shape, in place of refusing it; lead-data's reading after the tag, no grade until that reading (ADV-2026-12-16-14 item 8) (phase `prototype`) — never queued until placed
-- **pan-or-zoom-to-retry-is-said-where-the-same-row-stops-the-request-every-time** — The app says to pan or zoom to retry, or to reopen the file, where the same row stops the same request every time (phase `prototype`) — never queued until placed
 - **the-row-number-of-a-null-geometry-is-not-the-row-of-the-file** — The engine names a null geometry by a row number that is not the row of the file (phase `prototype`) — never queued until placed
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
