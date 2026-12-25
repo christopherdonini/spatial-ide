@@ -185,7 +185,7 @@ export interface FieldInfo {
   nullable: boolean;
   /** `skp/0.6`, attribute projection on `viewport_query`. Whether this column could be named in a
    * `viewport_query.columns` projection today, live -- never a claim about publishing: a
-   * projectable `Float32` or dictionary column is still refused at publish preflight by the
+   * projectable `Float32`, dictionary or `Date32` column is still refused at publish preflight by the
    * bundle-format restriction. */
   projectable: boolean;
   /** `skp/0.20`, a column's own name in the file. The file's own name for this column, where `name`
