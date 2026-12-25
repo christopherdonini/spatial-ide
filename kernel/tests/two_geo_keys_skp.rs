@@ -234,3 +234,6 @@ fn the_refusal_that_tells_of_another_key_reaches_the_wire_with_no_new_field() {
 // Recorded mutations, observed at head d026bdbe9: mutation M12 (None in describe_dataset) fails
 // describe_of_two_keys_carries_the_fixtures_member_and_no_text_of_the_second; mutation M13 (skip_serializing_if on the
 // member) fails describe_of_an_ordinary_file_carries_a_present_null.
+// Recorded mutations of the refusal that tells of another key (head e600b01de): M1 (no addition at the exit of `crs::admit`),
+// M3 (none at the exit of `sanity_check`), M8 (an identifier put after S-2) and M11 (the first key that gives a CRS read) fail
+// the_refusal_that_tells_of_another_key_reaches_the_wire_with_no_new_field.
