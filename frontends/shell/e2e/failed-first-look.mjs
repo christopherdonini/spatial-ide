@@ -14,6 +14,7 @@
 //   E4 saves the project into the folder that holds the scratch copy; opens `filter-zoned.parquet`; opens the project through `e2eOpenProjectFolder` (each open waits for the close of the one before it, a `close_dataset` row at `ok` in the Console as `reopen.mjs` waits at its R5);
 //      opens `filter-zoned.parquet`; opens the project again; then clears. Both project opens must be admitted. Base: W1 at each of the three readings. Head: the project sentence (PS) at each.
 //   E5 touches the modification time of the scratch copy while the map is idle, as `source-watch-idle.mjs` does (no byte changes, the suite makes no request after it) and waits for `.canvas-session-ended`. Base: W1 stands beside it. Head: the line is gone.
+// Option `--strip none|shown` adds three readings of the attention strip (`.canvas-refusal[role="alert"]`), each taken at the end of the step it is named after, E-B1 after E1 (the strip), E-B2 after E2, E-B3 after E3: `none` expects nothing on the strip at each (the base), `shown` expects E-B1 one report (LF-1, `engine.wkb`, a message beginning `wkb: `), E-B2 an empty strip, E-B3 one report again. Without the option they are not read.
 // Exit 0 when all five steps meet their column, 1 when one does not, 2 when the run is VOID (an open refused, a save not asked, a bound that ran out before a step could read), 3 when the app did not come up (a warm-up).
 // The sha256 of the fixture and of the scratch copy is printed before and after each try; the two pairs must be equal (check (e)).
 // Page members called: `window.__SPATIAL_E2E__.openPath`, `e2eSaveProjectToFolder`, `e2eOpenProjectFolder`, `capturePixels`; the rest is DOM reads and clicks. It proves no docs/08 figure, nothing on macOS or Linux and no timing; every wait is a harness bound on readiness (ADR-018).
@@ -36,6 +37,13 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 const argOf = (name) => (argv.indexOf(name) !== -1 ? argv[argv.indexOf(name) + 1] : undefined);
 const AT = argOf("--at");
+const STRIP = argOf("--strip");
+
+// The strip's readings (the failed-load form, section 5): the elements `.canvas-refusal[role="alert"]`, each as its text. `--strip none|shown` names the prediction E-B1 to E-B5 are compared with: `none` is the base (nothing on the strip), `shown` the head.
+const LF1 = "A load of the map\u2019s data stopped, because a row it read cannot be loaded. Any load that reads this row stops in the same way. A filter that leaves this row out can let the rest load.";
+const stripTexts = (page) => page.evaluate(() => [...document.querySelectorAll('.canvas-refusal[role="alert"]')].map((el) => el.textContent ?? ""));
+/** One report: LF-1, the code `engine.wkb`, a message that begins `wkb: `, then the button's `Dismiss`, and no `Raised` line (an S-5 line). */
+const isWkbReport = (text) => text.startsWith(LF1 + "engine.wkb" + "wkb: ") && text.endsWith("Dismiss") && !text.includes("Raised");
 const FIXTURE = argOf("--fixture") ?? join(HERE, "..", "..", "..", "target", "fixtures", "manual-walkthrough", "broken-first-row.parquet");
 // Read only: the main checkout's fixture, as `reopen.mjs` takes it; the suite copies it into its own folder and never writes it.
 const ZONED = "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\filter-zoned.parquet";
@@ -139,6 +147,14 @@ async function openProject(page, consoleHandle, what) {
   return waited.ok ? await statusText(page) : `(none within ${STATUS_TIMEOUT_MS}ms)`;
 }
 
+/** E-B1 to E-B3: with `--strip none` the strip holds nothing; with `shown` it holds what `shownCheck` accepts; without the option nothing is read. */
+async function recordStrip(id, page, shownCheck, shownWords) {
+  if (STRIP === undefined) return;
+  const texts = await stripTexts(page);
+  const ok = STRIP === "none" ? texts.length === 0 : shownCheck(texts);
+  record(id, ok, STRIP === "none" ? "nothing on the strip" : shownWords, `strip: ${JSON.stringify(texts)}`);
+}
+
 async function run(page, consoleHandle) {
   await waitFor("the app header and the hooks", () => page.evaluate(() => document.querySelector(".app-header") !== null && ["openPath", "e2eSaveProjectToFolder", "e2eOpenProjectFolder"].every((h) => typeof window.__SPATIAL_E2E__?.[h] === "function")), (r) => r === true, MOUNT_READY_TIMEOUT_MS, 300)
     .then((w) => must(w, "the app header and the hooks", MOUNT_READY_TIMEOUT_MS));
@@ -150,6 +166,7 @@ async function run(page, consoleHandle) {
   await quiet(consoleHandle, "after E1");
   let read = await statusText(page);
   record("E1", read === PREDICTED.E1[AT], PREDICTED.E1[AT], `${JSON.stringify(read)} (first reading ${JSON.stringify(first)})`);
+  await recordStrip("E-B1", page, (t) => t.length === 1 && isWkbReport(t[0]), "one report: LF-1, engine.wkb, a message beginning wkb: ");
   // E2
   await page.fill("input.filter-predicate", "id > 0");
   await page.click("button.filter-apply");
@@ -157,12 +174,14 @@ async function run(page, consoleHandle) {
   await quiet(consoleHandle, "after E2");
   read = await statusText(page);
   record("E2", read !== null && read.startsWith(PREDICTED.E2[AT]), PREDICTED.E2[AT], `${JSON.stringify(read)}`);
+  await recordStrip("E-B2", page, (t) => t.length === 0, "the strip is empty");
   // E3
   await page.click("button.filter-clear");
   waited = await waitFor("the view sentence", () => statusText(page), (t) => t === W2, STATUS_TIMEOUT_MS);
   await quiet(consoleHandle, "after E3");
   read = await statusText(page);
   record("E3", read === PREDICTED.E3[AT], PREDICTED.E3[AT], `${JSON.stringify(read)}`);
+  await recordStrip("E-B3", page, (t) => t.length === 1 && isWkbReport(t[0]), "one report again");
   // E4
   const saved = await page.evaluate((f) => window.__SPATIAL_E2E__.e2eSaveProjectToFolder(f), PROJECT_FOLDER);
   if (saved !== "asked") throw new Void(`e2eSaveProjectToFolder answered ${JSON.stringify(saved)}, expected "asked" (E3 left no view to save, or the project was not written)`);
@@ -193,6 +212,10 @@ async function run(page, consoleHandle) {
 }
 
 async function main() {
+  if (STRIP !== undefined && STRIP !== "none" && STRIP !== "shown") {
+    console.error("failed-first-look: --strip none|shown");
+    process.exit(2);
+  }
   if (AT !== "base" && AT !== "head") {
     console.error("failed-first-look: --at base|head is required");
     process.exit(2);

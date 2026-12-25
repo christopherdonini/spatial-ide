@@ -69,6 +69,7 @@ import {
 } from "./residency/residencyTileSizeLevel";
 import type { CandidateArmSession } from "./residency/candidateArmSession";
 import { startCandidateArmSession } from "./residency/candidateArmSession";
+import { loadFailureLead } from "./residency/loadFailure";
 import {
   nextResidencyStatus,
   residencyStatusText,
@@ -1917,6 +1918,15 @@ export default function App() {
           // `candidateArmSession.ts`) before `stop()` has run, in the same pre-cleanup window.
           if (admitted.dataset !== admittedDatasetRef.current) return;
           setResidencyStatus((current) => nextResidencyStatus(event, current));
+          // A new first look begins: the report of the last one's failure goes before this one's outcome is known (a failure of this one is told again).
+          const target = event.kind === "query-issued" ? viewTargetNow() : null;
+          if (target !== null) dispatchConditions({ type: "ownerClear", route: "stream-terminal", target, generation: admitted.dataset });
+        },
+        // The cause of a load that stopped: the strip and Problems show it. A late call of an earlier open is dropped by the store (its generation is not the one on the map).
+        onLoadFailed: (refusal) => {
+          const target = viewTargetNow();
+          if (target === null) return;
+          dispatchConditions({ type: "raise", route: "stream-terminal", code: refusal.code, ordinal: null, target, generation: admitted.dataset, display: { kind: "refusal", refusal, lead: loadFailureLead(refusal.code) } });
         },
         // P5f complex-gate should-fix 3: wires this session into the SAME scan-liveness state machine
         // baseline's own manager already drives (`applyScanEvent`'s own doc comment above) -- before

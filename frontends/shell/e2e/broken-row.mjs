@@ -10,6 +10,7 @@
 // Preconditions (else VOID, exit 2): such a line within the wait, with a render-trace `batch` line for its stream handle; the square's centre inside the view after the drag.
 // Asserts (exit 1 when any fails): (a) that line is `ProducerFailed` with a detail beginning `engine.wkb: `; (b) before the drag the status line is the failure sentence; (c) after the drag a second terminal line names K from another stream, its detail again
 //   beginning `engine.wkb: ` (a wait that runs out fails (c), it is not a VOID); (d) at no reading after the drag is the status line the complete sentence, and at quiet it is the failure sentence; (e) the fixture's sha256 is the same before and after.
+// Option `--strip none|shown` adds two readings of the attention strip (`.canvas-refusal[role="alert"]`): E-B4 at quiet before the drag, E-B5 at quiet after the second failure. `none` expects nothing on the strip at each (the base); `shown` expects one report each time (LF-1, `engine.wkb`, a message beginning `wkb: `) and, at E-B5, no `Raised` line. Without the option they are not read; both are among the checks and count in the exit code.
 // Page members called: `window.__SPATIAL_E2E__.openPath`; the rest is DOM reads and pointer input. It proves no docs/08 figure, nothing on macOS or Linux, no other file and no timing; waits are harness bounds on readiness (ADR-018).
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
@@ -27,6 +28,14 @@ const { attachOrLaunch, attachConsole, waitForSettle, canvasRect, CDP_PORT } = a
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 const fixtureAt = argv.indexOf("--fixture");
+const stripAt = argv.indexOf("--strip");
+const STRIP = stripAt !== -1 ? argv[stripAt + 1] : undefined;
+
+// The strip's readings (the failed-load form, section 5): the elements `.canvas-refusal[role="alert"]`, each as its text. `--strip none|shown` names the prediction E-B1 to E-B5 are compared with: `none` is the base (nothing on the strip), `shown` the head.
+const LF1 = "A load of the map\u2019s data stopped, because a row it read cannot be loaded. Any load that reads this row stops in the same way. A filter that leaves this row out can let the rest load.";
+const stripTexts = (page) => page.evaluate(() => [...document.querySelectorAll('.canvas-refusal[role="alert"]')].map((el) => el.textContent ?? ""));
+/** One report: LF-1, the code `engine.wkb`, a message that begins `wkb: `, then the button's `Dismiss`, and no `Raised` line (an S-5 line). */
+const isWkbReport = (text) => text.startsWith(LF1 + "engine.wkb" + "wkb: ") && text.endsWith("Dismiss") && !text.includes("Raised");
 const FIXTURE = fixtureAt !== -1 ? argv[fixtureAt + 1] : join(HERE, "..", "..", "..", "target", "fixtures", "manual-walkthrough", "broken-last-row.parquet");
 const SQUARE_CENTRE = { x: 2_600_000 + 5_000, y: 1_200_000 + 5_000 }; // the generator's square (E_LO, N_LO and its 4,990 m offset plus 10 m), restated: an e2e module imports no product constant
 const DRAG_PX = 30; // CSS px of pointer travel, in 10 steps
@@ -99,6 +108,13 @@ const inView = (v, size, p) => {
 };
 const clientSize = (page) => page.evaluate(() => { const el = document.querySelector(".working-canvas"); return el ? { w: el.clientWidth, h: el.clientHeight } : null; });
 const statusText = (page) => page.evaluate(() => document.querySelector(".residency-status")?.textContent ?? "(none)");
+/** E-B4 and E-B5: with `--strip none` the strip holds nothing; with `shown` exactly one report (`isWkbReport`); without the option nothing is read. */
+async function recordStrip(id, page, shownWords) {
+  if (STRIP === undefined) return;
+  const texts = await stripTexts(page);
+  const ok = STRIP === "none" ? texts.length === 0 : texts.length === 1 && isWkbReport(texts[0]);
+  record(id, ok, `${STRIP === "none" ? "nothing on the strip" : shownWords}; strip: ${JSON.stringify(texts)}`);
+}
 async function run(page, consoleHandle) {
   await waitFor("the app header and the openPath hook", () => page.evaluate(() => document.querySelector(".app-header") !== null && typeof window.__SPATIAL_E2E__?.openPath === "function"), (r) => r === true, MOUNT_READY_TIMEOUT_MS, 300);
   const hashBefore = sha256(FIXTURE);
@@ -119,6 +135,7 @@ async function run(page, consoleHandle) {
   const before = await statusText(page);
   record("(a) the first non-Completed terminal line is ProducerFailed with an engine.wkb detail", first.kind === "ProducerFailed" && first.detail.startsWith("engine.wkb: "), `${first.kind} — ${first.detail}`);
   record("(b) before the drag the status line is the failure sentence", before.startsWith(FAILURE), `status line: ${before}`);
+  await recordStrip("E-B4", page, "after the first failed tile the strip shows LF-1 once");
   // A small drag, the square still in view.
   const rect = await canvasRect(page);
   const centre = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -147,11 +164,16 @@ async function run(page, consoleHandle) {
   const completeReadings = readings.filter((r) => r.startsWith(COMPLETE));
   const last = readings[readings.length - 1];
   record("(d) at no reading after the drag is the status line the complete sentence, and at quiet it is the failure sentence", completeReadings.length === 0 && last.startsWith(FAILURE), `${readings.length} readings, ${completeReadings.length} of them the complete sentence; at quiet: ${last}`);
+  await recordStrip("E-B5", page, "after the drag and the second failure there is still one report and no Raised line");
   const hashAfter = sha256(FIXTURE);
   record("(e) the fixture's sha256 is the same before and after", hashAfter === hashBefore, `${hashBefore} -> ${hashAfter}`);
 }
 
 async function main() {
+  if (STRIP !== undefined && STRIP !== "none" && STRIP !== "shown") {
+    console.error("broken-row: --strip none|shown");
+    process.exit(2);
+  }
   if (!existsSync(FIXTURE)) {
     console.error(`broken-row: fixture missing: ${FIXTURE}\nRegenerate with: cargo test --locked -p spatial-kernel --test manual_walkthrough_fixtures generate_the_broken_last_row_fixture -- --ignored --nocapture`);
     process.exit(2);

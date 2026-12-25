@@ -4,7 +4,7 @@
 /**
  * B2 piece 1c, Amendment 54 item 5 (j): the shell's bound on text read from a project file, for what a reopen shows or logs of it. The kernel's
  * own bound is left as it is; this one is applied after it, in the shell, to the text of item 5 (j)'s list: each reopen refusal's message and
- * fields, `file_name`, `basis` and O-18's column. Its callers are the reopen's run and its places (`project/openProject.ts`).
+ * fields, `file_name`, `basis` and O-18's column. Its callers are the reopen's run and its places (`project/openProject.ts`), and `shownRefusal` is also the bound on the engine's text of a load that stopped (`residency/loadFailure.ts`).
  *
  * - **Replaced:** every control character (Unicode Cc, U+0000 to U+001F and U+007F to U+009F), every Bidi_Control format character (U+061C,
  *   U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), U+2028 and U+2029, each by U+FFFD.
