@@ -677,7 +677,7 @@ mod tests {
         }
         for ty in [
             DataType::Binary,
-            DataType::Date32,
+            DataType::Decimal128(10, 2),
             DataType::Dictionary(Box::new(DataType::Int8), Box::new(DataType::Date32)),
         ] {
             assert!(
@@ -685,6 +685,24 @@ mod tests {
                 "{ty} must be refused"
             );
         }
+    }
+
+    /// T1 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4): a `Date32` column is admitted
+    /// and emitted as itself, and a dictionary over dates is still refused, though dates are admitted.
+    // RECORDED MUTATION (M1, this form, section 4): remove `| D::Date32` from the first arm of `admit_attribute_type`. Expected failure: "a Date32 column must be admitted".
+    // RECORDED MUTATION (M2, this form, section 4): add `| D::Date32` to `is_admitted_scalar`. Expected failure: "a dictionary over dates must be refused".
+    #[test]
+    fn a_date_is_admitted_as_itself_and_a_dictionary_over_dates_is_not() {
+        assert_eq!(
+            admit_attribute_type("d", &DataType::Date32).expect("a Date32 column must be admitted"),
+            DataType::Date32,
+            "a date is emitted as itself"
+        );
+        let dictionary = DataType::Dictionary(Box::new(DataType::Int8), Box::new(DataType::Date32));
+        assert!(
+            admit_attribute_type("d", &dictionary).is_err(),
+            "a dictionary over dates must be refused"
+        );
     }
 
     /// T2 (`LARGE-UTF8-AND-UTF8-VIEW-ATTRIBUTE-COLUMNS-PREREGISTRATION.md` §4): a dictionary over
@@ -729,7 +747,6 @@ mod tests {
     fn every_type_still_refused_is_refused_by_the_gate() {
         for ty in [
             DataType::Binary,
-            DataType::Date32,
             DataType::Decimal128(10, 2),
             DataType::Timestamp(arrow::datatypes::TimeUnit::Microsecond, None),
             DataType::List(std::sync::Arc::new(Field::new(
@@ -752,7 +769,7 @@ mod tests {
             Field::new("geometry", DataType::Binary, false),
             Field::new("area", DataType::Float64, true),
             Field::new("zone", DataType::Utf8, true),
-            Field::new("d32", DataType::Date32, true),
+            Field::new("dec", DataType::Decimal128(10, 2), true),
         ])
     }
 
@@ -778,7 +795,7 @@ mod tests {
             Err(ProjectionError::ColumnDuplicated { .. })
         ));
         assert!(matches!(
-            admit_projection(&["d32".to_string()], &schema, "geometry", "id"),
+            admit_projection(&["dec".to_string()], &schema, "geometry", "id"),
             Err(ProjectionError::TypeNotAdmitted { .. })
         ));
         assert!(matches!(
@@ -832,7 +849,7 @@ mod tests {
     /// The multi-failure order table (X2, row 5.6): count, then names (pass 1, whole list), then
     /// per-column rules (pass 2, column by column) — geometry, identity, duplicate, type.
     /// Mutation: interleave (see `names_resolve_before_per_column_rules_in_declared_order`'s own
-    /// recorded mutation) — the `["geometry", "id"]` and `["d32", "geometry"]` cases below then
+    /// recorded mutation) — the `["geometry", "id"]` and `["dec", "geometry"]` cases below then
     /// fail by name too, for the same reason.
     #[test]
     fn the_multi_failure_order_is_count_then_names_then_per_column_rules() {
@@ -854,11 +871,11 @@ mod tests {
             ),
             Err(ProjectionError::ColumnIsIdentity { .. })
         ));
-        // Both `d32` and `geometry` resolve in pass 1 (both are real columns); pass 2 then runs
-        // per-column rules in declared order, so `d32`'s own type failure fires first.
+        // Both `dec` and `geometry` resolve in pass 1 (both are real columns); pass 2 then runs
+        // per-column rules in declared order, so `dec`'s own type failure fires first.
         assert!(matches!(
-            admit_projection(&["d32".to_string(), "geometry".to_string()], &schema, "geometry", "id"),
-            Err(ProjectionError::TypeNotAdmitted { column, .. }) if column == "d32"
+            admit_projection(&["dec".to_string(), "geometry".to_string()], &schema, "geometry", "id"),
+            Err(ProjectionError::TypeNotAdmitted { column, .. }) if column == "dec"
         ));
     }
 
@@ -874,7 +891,7 @@ mod tests {
         assert!(!projectable("geometry"));
         assert!(projectable("area"));
         assert!(projectable("zone"));
-        assert!(!projectable("d32"));
+        assert!(!projectable("dec"));
     }
 
     /// X3 (row 5.6; K-5's mapped-to-`i64` case): `admit_projection_column` refuses the reserved wire
@@ -982,17 +999,17 @@ mod tests {
         }
 
         let other_err = ProjectionError::TypeNotAdmitted {
-            column: "d32".to_string(),
-            arrow_type: "Date32".to_string(),
-            source_type: DataType::Date32,
+            column: "dec".to_string(),
+            arrow_type: "Decimal128(10, 2)".to_string(),
+            source_type: DataType::Decimal128(10, 2),
             detail: "[B1 close placeholder]".to_string(),
         };
         match EngineError::from(other_err) {
             EngineError::AttributeUnpublishable { column, detail } => {
-                assert_eq!(column, "d32");
+                assert_eq!(column, "dec");
                 assert_eq!(
                     detail,
-                    "type is Date32, which is not in the admissible set for a published attribute \
+                    "type is Decimal128(10, 2), which is not in the admissible set for a published attribute \
                      (utf8, boolean, the 8/16/32/64-bit integers, float64)",
                     "any other still-refused type must render the final-arm text"
                 );

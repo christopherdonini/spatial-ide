@@ -1922,6 +1922,58 @@ mod tests {
         }
     }
 
+    /// T7 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4): `admit_bundle_format` refuses a `Date32` column with the text a date has always had at publish, written out here and not built
+    /// from `not_publishable`. Of every plain type `admit_attribute_type` admits, written out, and one dictionary, it lets through exactly the types of ADR-017 section 4's closed list: its last
+    /// arm lets through what it does not name, so a later admission must add its type to this list.
+    // RECORDED MUTATION (M5, this form, section 4): remove the `Date32` arm from `admit_bundle_format`. Expected failure: "expected AttributeUnpublishable naming Date32, got Ok(())".
+    #[test]
+    fn admit_bundle_format_refuses_a_date_column_with_todays_text() {
+        match admit_bundle_format("d", &arrow::datatypes::DataType::Date32) {
+            Err(PublishError::Engine(spatial_engine::EngineError::AttributeUnpublishable {
+                column,
+                detail,
+            })) => {
+                assert_eq!(column, "d");
+                assert_eq!(
+                    detail,
+                    "type is Date32, which is not in the admissible set for a published attribute \
+                     (utf8, boolean, the 8/16/32/64-bit integers, float64)"
+                );
+            }
+            other => panic!("expected AttributeUnpublishable naming Date32, got {other:?}"),
+        }
+        use arrow::datatypes::DataType as D;
+        let admitted_by_the_gate = [
+            D::Utf8,
+            D::Boolean,
+            D::Int8,
+            D::Int16,
+            D::Int32,
+            D::Int64,
+            D::UInt8,
+            D::UInt16,
+            D::UInt32,
+            D::UInt64,
+            D::Float64,
+            D::Float32,
+            D::Date32,
+            D::Dictionary(Box::new(D::Int32), Box::new(D::Utf8)),
+        ];
+        let let_through: Vec<String> = admitted_by_the_gate
+            .iter()
+            .filter(|ty| admit_bundle_format("c", ty).is_ok())
+            .map(|ty| ty.to_string())
+            .collect();
+        assert_eq!(
+            let_through,
+            [
+                "Utf8", "Boolean", "Int8", "Int16", "Int32", "Int64", "UInt8", "UInt16",
+                "UInt32", "UInt64", "Float64"
+            ],
+            "the bundle check lets through exactly ADR-017 section 4's closed list"
+        );
+    }
+
     #[test]
     fn a_forbidden_redistribution_term_refuses_the_publish_from_either_side() {
         let source = spatial_engine::dataset::SourceLicense {

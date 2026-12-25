@@ -361,3 +361,103 @@ fn how_a_float32_column_compares_with_a_numeric_literal_is_pinned() {
         );
     }
 }
+
+/// T4 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4): a date column streams as `Date32` with the stored days, whole. The file is `write_date_column`'s, and the 16 values are
+/// `DATE_COLUMN_DAYS`: the two ends of the 32-bit range among them, a day beyond the years 1 to 9999 and a missing value. For the seven inside the years 1 to 9999 DuckDB's own text of the
+/// stored day, `CAST(d AS VARCHAR)`, is also compared with the text written out here, and the file's hash is the same before and after.
+// RECORDED MUTATION (M1, this form, section 4): in `engine/src/attributes.rs::admit_attribute_type`, remove `| D::Date32` from the first arm. Expected failure: `resolve_projection` refuses the column
+// (the test goes red on that refusal, before any comparison).
+#[test]
+fn a_date_column_streams_as_date32_with_the_stored_days() {
+    use spatial_engine::fixture::{write_date_column, DATE_COLUMN_DAYS};
+
+    let dir = std::env::temp_dir().join("spatial-engine-live-projection-tests");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("date-column.parquet");
+    write_date_column(&path);
+    let sha_before = sha256_file(&path);
+
+    let ds = Dataset::open(&path).expect("open");
+    let projection = ds
+        .resolve_projection(&["d".to_string()])
+        .expect("a date column is admitted");
+    let stream = ds
+        .stream_projected_with_cancel(&ViewportQuery::all(), &projection, CancelToken::new())
+        .expect("stream");
+    let (batches, schema) = drain(stream);
+
+    let fields: Vec<(&str, &arrow::datatypes::DataType, bool)> = schema
+        .fields()
+        .iter()
+        .map(|f| (f.name().as_str(), f.data_type(), f.is_nullable()))
+        .collect();
+    assert_eq!(fields[0].0, "id");
+    assert_eq!(fields[1].0, "geometry");
+    assert_eq!(
+        (fields[2].0, fields[2].1, fields[2].2),
+        ("d", &arrow::datatypes::DataType::Date32, true),
+        "the date is emitted as Date32 and nullable"
+    );
+    assert_eq!(fields.len(), 3, "the schema is [id, geometry, d]");
+
+    let mut seen: BTreeMap<u64, Option<i32>> = BTreeMap::new();
+    for batch in &batches {
+        let ids = column_u64(batch, ID_COLUMN);
+        let days = batch
+            .column_by_name("d")
+            .unwrap()
+            .as_any()
+            .downcast_ref::<arrow::array::Date32Array>()
+            .expect("the column arrives as a Date32 array");
+        for r in 0..batch.num_rows() {
+            seen.insert(ids.value(r), (!days.is_null(r)).then(|| days.value(r)));
+        }
+    }
+    let expected: BTreeMap<u64, Option<i32>> = DATE_COLUMN_DAYS
+        .iter()
+        .enumerate()
+        .map(|(i, day)| (i as u64 + 1, *day))
+        .collect();
+    assert_eq!(seen, expected, "every stored day arrives as it was stored");
+
+    // DuckDB's own text for the seven days inside the years 1 to 9999: a witness that shares no code with the shell's text.
+    let conn = spatial_engine::fixture::configured_connection().expect("conn");
+    let path_str = path.to_string_lossy().to_string();
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, CAST(d AS VARCHAR) FROM read_parquet(?) \
+             WHERE d BETWEEN DATE '0001-01-01' AND DATE '9999-12-31' ORDER BY id",
+        )
+        .expect("prepare");
+    let mut texts: Vec<(u64, String)> = Vec::new();
+    for batch in stmt.query_arrow([path_str.as_str()]).expect("query") {
+        let ids = column_u64(&batch, "id");
+        let strings = batch
+            .column(1)
+            .as_any()
+            .downcast_ref::<StringArray>()
+            .expect("DuckDB gives a cast to VARCHAR as Utf8");
+        for r in 0..batch.num_rows() {
+            texts.push((ids.value(r), strings.value(r).to_string()));
+        }
+    }
+    let written_out: Vec<(u64, &str)> = vec![
+        (5, "0001-01-01"),
+        (6, "1969-12-31"),
+        (7, "1970-01-01"),
+        (8, "1970-01-02"),
+        (9, "9999-12-30"),
+        (10, "9999-12-31"),
+        (15, "2024-03-15"),
+    ];
+    assert_eq!(
+        texts.iter().map(|(i, t)| (*i, t.as_str())).collect::<Vec<_>>(),
+        written_out,
+        "DuckDB's own text of the seven days inside the years 1 to 9999"
+    );
+    assert_eq!(
+        sha256_file(&path),
+        sha_before,
+        "the fixture file must be unchanged by this run"
+    );
+}

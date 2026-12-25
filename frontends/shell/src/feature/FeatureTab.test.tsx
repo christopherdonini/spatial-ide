@@ -241,10 +241,10 @@ describe("FeatureTab", () => {
     const row = readRow(decodeBatch("sh_r", 0, ipc, "geometry", encoding, ["tag", "n", "f"], null), 0);
     const all = (selector: string) => [...container.querySelectorAll(selector)].map((e) => e.textContent);
 
-    mount({ inspected: { ...INSPECTED_A, row }, projection: { projected: ["tag", "n", "f"], notProjected: ["d32"], leftOut: 3 } });
+    mount({ inspected: { ...INSPECTED_A, row }, projection: { projected: ["tag", "n", "f"], notProjected: ["dec"], leftOut: 3 } });
     expect(all(".feature-attribute-name")).toEqual(["tag", "n", "f"]);
     expect(all(".feature-attribute-value")).toEqual([ATTRIBUTE_NULL_MARKER, "5", "1.5"]);
-    expect(text(".feature-attributes-unprojected")).toBe("Fields not shown in this view: d32. Additional fields left out: 3. The map can show up to 32 attribute fields at a time.");
+    expect(text(".feature-attributes-unprojected")).toBe("Fields not shown in this view: dec. Additional fields left out: 3. The map can show up to 32 attribute fields at a time.");
     expect(q(".feature-attributes")?.getAttribute("aria-label")).toBe("Attributes");
     mount({ inspected: { ...INSPECTED_A, row }, projection: { projected: ["tag", "n", "f"], notProjected: [], leftOut: 1 } });
     expect(text(".feature-attributes-unprojected"), "part (b) alone").toBe("Additional fields left out: 1. The map can show up to 32 attribute fields at a time.");

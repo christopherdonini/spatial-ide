@@ -413,8 +413,9 @@ pub fn flag_for(seed: u64, id: u64) -> bool {
 }
 
 /// `AttributeMode::MultiType`'s `d32` column: days since the Unix epoch, in a plausible calendar
-/// range. Exists to be **refused**: `Date32` is not in the live-admitted set (§3's `[d32]` row), so
-/// this column's own values are never asserted against — only its refusal is.
+/// range. `Date32` is admitted for display and shown as year, month and day; the filter and a
+/// bundle refuse it by name. The oracle of `e2e/attributes.mjs` reads this column's text through
+/// DuckDB, and the unit tests assert only its refusal by the filter.
 pub fn date32_for(seed: u64, id: u64) -> i32 {
     (18_000 + (attr_hash(seed, DATE32_SALT, id) % 3650)) as i32
 }
@@ -2440,6 +2441,80 @@ pub fn write_wide_decimal_low(path: &Path, fixed: Option<i32>, precision: u8) {
         c.close().unwrap();
     }
     group.close().unwrap();
+    w.close().unwrap();
+}
+
+/// The 16 values of `d` in [`write_date_column`], row by row (`id` 1 to 16): the 14 stored days of run 3a (the 32-bit minimum, +1, +2; -719163; -719162; -1; 0; 1; 2932895; 2932896;
+/// 2932897; the maximum less 2, less 1, the maximum), then 19797, then a missing value. -719162 is 0001-01-01 and 2932896 is 9999-12-31: seven values lie inside the years 1 to 9999 and eight outside.
+pub const DATE_COLUMN_DAYS: [Option<i32>; 16] = [
+    Some(i32::MIN),
+    Some(i32::MIN + 1),
+    Some(i32::MIN + 2),
+    Some(-719_163),
+    Some(-719_162),
+    Some(-1),
+    Some(0),
+    Some(1),
+    Some(2_932_895),
+    Some(2_932_896),
+    Some(2_932_897),
+    Some(i32::MAX - 2),
+    Some(i32::MAX - 1),
+    Some(i32::MAX),
+    Some(19_797),
+    None,
+];
+
+/// Writes the date fixture through `ArrowWriter`, as [`write_wide_decimal`] writes its files: `id` 1 to 16, `geometry` (a polygon, declared LV95), `d` (`Date32`,
+/// [`DATE_COLUMN_DAYS`]), `zone` (text, "a" and "b" in turn) and the covering box `bbox` (a struct of four `Float64` leaves, named by the file's `geo` key).
+pub fn write_date_column(path: &Path) {
+    use arrow::array::{Date32Array, Float64Array};
+    let boxes: Vec<[f64; 4]> = (1..=DATE_COLUMN_DAYS.len())
+        .map(|i| [2.6e6 + 1e3 * i as f64, 1.2e6 + 1e3 * i as f64])
+        .map(|[x, y]| [x, y, x + 500.0, y + 500.0])
+        .collect();
+    let polygons = BinaryArray::from_iter_values(boxes.iter().map(wide_decimal_polygon));
+    let names = ["xmin", "ymin", "xmax", "ymax"];
+    let leaves = Fields::from(
+        names
+            .map(|n| Field::new(n, DataType::Float64, false))
+            .to_vec(),
+    );
+    let leaf = |c: usize| -> ArrayRef {
+        Arc::new(Float64Array::from_iter_values(boxes.iter().map(|b| b[c])))
+    };
+    let bbox = StructArray::new(leaves, (0..4).map(leaf).collect(), None);
+    let zones: Vec<&str> = (0..DATE_COLUMN_DAYS.len())
+        .map(|i| if i % 2 == 0 { "a" } else { "b" })
+        .collect();
+    let cols: Vec<(&str, ArrayRef, bool)> = vec![
+        (
+            "id",
+            Arc::new(UInt64Array::from_iter_values(1..=DATE_COLUMN_DAYS.len() as u64)),
+            false,
+        ),
+        ("geometry", Arc::new(polygons), false),
+        (
+            "d",
+            Arc::new(Date32Array::from(DATE_COLUMN_DAYS.to_vec())),
+            true,
+        ),
+        ("zone", Arc::new(StringArray::from(zones)), true),
+        ("bbox", Arc::new(bbox), false),
+    ];
+    let schema = Arc::new(Schema::new(
+        cols.iter()
+            .map(|(n, a, nullable)| Field::new(*n, a.data_type().clone(), *nullable))
+            .collect::<Vec<_>>(),
+    ));
+    let batch =
+        RecordBatch::try_new(schema.clone(), cols.into_iter().map(|(_, a, _)| a).collect())
+            .unwrap();
+    let path_of = |n: &str| json!(["bbox", n]);
+    let covering = json!({"xmin": path_of("xmin"), "ymin": path_of("ymin"), "xmax": path_of("xmax"), "ymax": path_of("ymax")});
+    let props = wide_decimal_props("geometry", &["geometry"], true, Some(covering));
+    let mut w = ArrowWriter::try_new(File::create(path).unwrap(), schema, Some(props)).unwrap();
+    w.write(&batch).unwrap();
     w.close().unwrap();
 }
 

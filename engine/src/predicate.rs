@@ -2642,6 +2642,24 @@ mod tests {
         assert_eq!(filterable_column_type("f32", &field), Ok(DataType::Float32));
     }
 
+    /// T2 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4; a guard: green on the base too): a `Date32` column stays out of the filter namespace, with the whole text it has always had,
+    /// written out here and not built from `not_publishable`.
+    // RECORDED MUTATION (M3, this form, section 4): remove the `Date32` block from `filterable_column_type`. Expected failure: the column is admitted, the type check of the gate now lets a date through.
+    #[test]
+    fn a_date_column_stays_out_of_the_filter_namespace_with_todays_text() {
+        let field = Field::new("d", DataType::Date32, true);
+        match filterable_column_type("d", &field) {
+            Err(FilterError::ColumnNotFilterable { column, reason }) => {
+                assert_eq!(column, "d");
+                assert_eq!(
+                    reason,
+                    "refused: `d` cannot be published as an attribute — type is Date32, which is not in the admissible set for a published attribute (utf8, boolean, the 8/16/32/64-bit integers, float64). Nothing is cast, widened or stringified to make a column fit; a conversion the caller did not ask for is the silent conversion docs/01 principle 8 forbids"
+                );
+            }
+            other => panic!("expected ColumnNotFilterable for a date column, got {other:?}"),
+        }
+    }
+
     /// E-19: `a_dictionary_encoded_column_is_refused_as_not_filterable_with_a_reason_naming_the_
     /// encoding` — proven over a **constructed** `Field`, per O6: H2 (confirmed by P0) makes a real
     /// dictionary-encoded parquet column unreachable through `read_parquet` in the pinned DuckDB, so
