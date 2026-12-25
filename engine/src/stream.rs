@@ -3120,6 +3120,7 @@ mod tests {
 
     /// T3 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4): a `Date32` value takes four bytes, as its Arrow type does, and a missing one costs its validity byte alone.
     // RECORDED MUTATION (M4, this form, section 4): remove the `Date32Array` test from the 4-byte arm of `attr_row_bytes`. Expected failure: the value reads 1 + 8 from the catch-all.
+    // OBSERVED AT baf555170 (M4, applied alone, run, reverted): T3 red: "a date costs its validity byte and 4", left 9.
     #[test]
     fn a_date_value_is_costed_at_four_bytes() {
         let col: ArrayRef =

@@ -708,7 +708,9 @@ mod tests {
     /// T1 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4): a `Date32` column is admitted
     /// and emitted as itself, and a dictionary over dates is still refused, though dates are admitted.
     // RECORDED MUTATION (M1, this form, section 4): remove `| D::Date32` from the first arm of `admit_attribute_type`. Expected failure: "a Date32 column must be admitted".
+    // OBSERVED AT baf555170 (M1, applied alone, run, reverted): T1 red: "a Date32 column must be admitted: AttributeUnpublishable { column: \"d\", ... }".
     // RECORDED MUTATION (M2, this form, section 4): add `| D::Date32` to `is_admitted_scalar`. Expected failure: "a dictionary over dates must be refused".
+    // OBSERVED AT baf555170 (M2, applied alone, run, reverted): T1 red: "a dictionary over dates must be refused".
     #[test]
     fn a_date_is_admitted_as_itself_and_a_dictionary_over_dates_is_not() {
         assert_eq!(

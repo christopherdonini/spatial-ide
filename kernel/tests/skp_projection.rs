@@ -367,6 +367,7 @@ async fn a_projected_viewport_query_from_the_wire_fixture_streams_the_declared_c
 /// with `["d"]` mints a ticket; the batches that come over a real data-plane WebSocket have the schema `[id, geometry, d]` with `d` of `Date32`, and the days decoded from them are
 /// `DATE_COLUMN_DAYS`, the two ends of the 32-bit range and a missing value among them. The file's hash is the same before and after.
 // RECORDED MUTATION (M1, this form, section 4): in `engine/src/attributes.rs::admit_attribute_type`, remove `| D::Date32` from the first arm. Expected failure: `describe` says `projectable` false (the
+// OBSERVED AT baf555170 (M1, applied alone, run, reverted): T5 red before its comparison: "a date column is projectable".
 // test goes red on that, before any comparison of days).
 #[tokio::test(flavor = "multi_thread")]
 async fn a_date_column_crosses_the_seam_with_its_stored_days() {
@@ -1912,6 +1913,7 @@ fn publish_refuses_float32_and_dictionary_columns_at_preflight_as_a_bundle_forma
 /// T6 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4; a guard: green on the base too): publish refuses a date column at preflight, with the text it has always had, written out here, and
 /// nothing is written. The column is `d` of `write_date_column`'s file, reached through the public `preflight_pinless` entry point.
 // RECORDED MUTATION (M5, this form, section 4): in `kernel/src/publish/mod.rs::admit_bundle_format`, remove the `Date32` arm. Expected failure: the gate admits a date, so nothing refuses the column and
+// OBSERVED AT baf555170 (M5, applied alone, run, reverted): T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))" (with M5 the gate admits the date, so preflight goes on to its next, unrelated refusal).
 // preflight goes on to its next, unrelated refusal.
 #[test]
 fn publish_refuses_a_date_column_at_preflight_with_todays_text() {

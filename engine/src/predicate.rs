@@ -2654,6 +2654,7 @@ mod tests {
     /// T2 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4; a guard: green on the base too): a `Date32` column stays out of the filter namespace, with the whole text it has always had,
     /// written out here and not built from `not_publishable`.
     // RECORDED MUTATION (M3, this form, section 4): remove the `Date32` block from `filterable_column_type`. Expected failure: the column is admitted, the type check of the gate now lets a date through.
+    // OBSERVED AT baf555170 (M3, applied alone, run, reverted): T2 red: "expected ColumnNotFilterable for a date column, got Ok(Date32)"; `a_filter_refusal_for_a_still_refused_type_keeps_todays_reason_byte_for_byte` red on its reason (a placeholder-mark text).
     #[test]
     fn a_date_column_stays_out_of_the_filter_namespace_with_todays_text() {
         let field = Field::new("d", DataType::Date32, true);

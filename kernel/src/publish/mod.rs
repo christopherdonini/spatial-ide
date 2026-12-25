@@ -1931,6 +1931,7 @@ mod tests {
     /// from `not_publishable`. Of every plain type `admit_attribute_type` admits, written out, and one dictionary, it lets through exactly the types of ADR-017 section 4's closed list: its last
     /// arm lets through what it does not name, so a later admission must add its type to this list.
     // RECORDED MUTATION (M5, this form, section 4): remove the `Date32` arm from `admit_bundle_format`. Expected failure: "expected AttributeUnpublishable naming Date32, got Ok(())".
+    // OBSERVED AT baf555170 (M5, applied alone, run, reverted): T7 red: "expected AttributeUnpublishable naming Date32, got Ok(())"; T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))".
     #[test]
     fn admit_bundle_format_refuses_a_date_column_with_todays_text() {
         match admit_bundle_format("d", &arrow::datatypes::DataType::Date32) {
