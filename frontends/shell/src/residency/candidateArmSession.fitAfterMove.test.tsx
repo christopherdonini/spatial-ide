@@ -499,7 +499,7 @@ describe("the fit after a move is planned", () => {
     rig.lookEnd(lookA);
     expect(rig.plans() - plansBeforeSecond, "setup: exactly one plan came").toBe(1);
     expect(rig.planBoxes().at(-1), "setup: that plan asked for V").toEqual(rig.canvas.shownViewportBbox!());
-    expect(rig.canvas.shownViewportBbox!().xmin, "setup: the view shown is V").toBeCloseTo(V.xmin, 9);
+    expect(rig.canvas.shownViewportBbox!()!.xmin, "setup: the view shown is V").toBeCloseTo(V.xmin, 9);
     // 4. the held answer is let through; the canvas's reset once more, as `applyFilter` does; V's new tiles are held
     await act(async () => {
       release({ stream: "sh_lookB" });
