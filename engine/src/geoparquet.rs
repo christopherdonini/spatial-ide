@@ -597,9 +597,9 @@ fn read_other_key(value: &[u8]) -> Option<GeoMeta> {
         .and_then(|text| GeoMeta::parse(text).ok())
 }
 
-/// Whether any of `others` (the values of the file's later `geo` keys) can be used and gives a CRS as
-/// an object, for the geometry column it names. Called only where an open is refused, to say so in the
-/// refusal; the facts of a key that is not read are not asked for.
+/// Whether any of `others` (the values of the file's later `geo` keys) can be used and gives a CRS
+/// as an object, for the geometry column it names. Called only where an open is refused, to say so
+/// in the refusal. It stops at the first such key, and says nothing of a key that cannot be used.
 pub(crate) fn any_other_gives_crs(others: &[&[u8]]) -> bool {
     others
         .iter()

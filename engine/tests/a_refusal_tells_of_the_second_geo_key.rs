@@ -336,6 +336,7 @@ fn no_file_changes_sides() {
 // a_contradicted_default_beside_a_key_that_gives_a_crs_says_so, a_crs_given_as_a_text_beside_a_key_that_gives_one_says_so,
 // with_three_keys_any_other_key_counts and a_key_for_another_geometry_column_is_told_of_without_its_name.
 // mutation M10 (`{n}` always 2) fails with_three_keys_any_other_key_counts.
-// mutation M11 (the first key that gives a CRS read) fails no_file_changes_sides, another_key_that_cannot_be_used_is_told_of, a_null_crs_beside_a_key_that_gives_one_says_so_in_the_refusal
-// and the six others that tell of another key (E1 to E4, E7, E8), and two tests of two_geo_keys_that_differ.rs.
+// mutation M11 (the first key that can be used and gives a CRS is read in place of the first; the build gate's run at 72d72afc0) fails no_file_changes_sides, a_null_crs_beside_a_key_that_gives_one_says_so_in_the_refusal,
+// an_unpinned_version_beside_a_key_that_gives_a_crs_says_so, a_contradicted_default_beside_a_key_that_gives_a_crs_says_so, a_crs_given_as_a_text_beside_a_key_that_gives_one_says_so,
+// with_three_keys_any_other_key_counts and a_key_for_another_geometry_column_is_told_of_without_its_name, and two tests of two_geo_keys_that_differ.rs.
 // mutation M12 (the addition for another error with a `detail`) fails no_file_changes_sides.

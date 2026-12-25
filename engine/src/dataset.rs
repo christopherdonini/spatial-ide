@@ -1200,11 +1200,12 @@ fn other_geo_keys_of(kv: &[(String, Vec<u8>)], first: &GeoMeta) -> Option<OtherG
     OtherGeoKeys::of(first_bytes, first, &others)
 }
 
-/// The words that tell a refusal "the file declares no CRS" (`CrsUndeclared`, `FormatDefaultContradicted`)
-/// that the file has other `geo` keys. Where `other` holds the record and another key gives a CRS, or
-/// cannot be used, `detail` gains the count and the fact; every other error, and every case without a
-/// record, is returned as it came. Called at the three exits of `open_inner` that build those errors,
-/// and read only where the open is refused.
+/// Adds to a refusal "the file declares no CRS" (`CrsUndeclared`, `FormatDefaultContradicted`) that
+/// the file has other `geo` keys. Where `other` holds the record and another key gives a CRS as an
+/// object for the geometry column it names, or cannot be used, `detail` gains the count and the
+/// fact. Every other error, every case without a record, and every record with neither fact is
+/// returned as it came. Called at the three exits of `open_inner` that can return those errors; the
+/// other keys are read again only when one of the two is returned.
 fn tell_of_other_geo_keys(
     error: EngineError,
     kv: &[(String, Vec<u8>)],
