@@ -451,6 +451,7 @@ describe("the fit after a move is planned", () => {
   }, 120000);
 
   // RECORDED MUTATION (MA, a-cancel-inside-the-wait form, section 4.3): in `relinquishFill` (candidateArmSession.ts) delete `cancelViewportDebounce();`. Expected failure: the fitted view was planned after the Cancel.
+  // OBSERVED AT c7837dc46f24c2dd7a6dc036f2fb64f183702c06: FAILED -- "fit after a move, P8: after a Cancel inside the wait, the complete sentence comes only when the fitted view is filled": AssertionError: no plan came after the Cancel: expected 1 to be +0 // Object.is equality Reverted after observing.
   it("fit after a move, P8: after a Cancel inside the wait, the complete sentence comes only when the fitted view is filled", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     await rig.settled(null, false);
@@ -488,6 +489,7 @@ const press = (rig: Rig): void => act(() => void rig.session.relinquishFill());
 
 describe("a Cancel inside the wait holds", () => {
   // RECORDED MUTATION (MA, a-cancel-inside-the-wait form, section 4.3): in `relinquishFill` (candidateArmSession.ts) delete `cancelViewportDebounce();`. Expected failure: a plan follows the press.
+  // OBSERVED AT c7837dc46f24c2dd7a6dc036f2fb64f183702c06: FAILED -- "cancel in the wait, H1: a move waiting when Cancel is pressed is not planned, and the stopped sentence stands": AssertionError: no plan after the press: expected 1 to be +0 // Object.is equality Reverted after observing.
   it("cancel in the wait, H1: a move waiting when Cancel is pressed is not planned, and the stopped sentence stands", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     await toAMoveWaiting(rig);
@@ -504,6 +506,9 @@ describe("a Cancel inside the wait holds", () => {
   }, 120000);
 
   // RECORDED MUTATION (MA, a-cancel-inside-the-wait form, section 4.3): in `relinquishFill` (candidateArmSession.ts) delete `cancelViewportDebounce();`. Expected failure: a plan follows the fit.
+  // OBSERVED AT c7837dc46f24c2dd7a6dc036f2fb64f183702c06: FAILED -- "cancel in the wait, H2: on a first open, the fit that comes after the Cancel starts no plan": AssertionError: no plan: expected 1 to be +0 // Object.is equality Reverted after observing.
+  // RECORDED MUTATION (MB, a-cancel-inside-the-wait form, section 4.3): in `relinquishFill` (candidateArmSession.ts) replace `cancelViewportDebounce();` by `debounced.cancel();`. Expected failure: a plan follows the fit.
+  // OBSERVED AT c7837dc46f24c2dd7a6dc036f2fb64f183702c06: FAILED -- "cancel in the wait, H2: on a first open, the fit that comes after the Cancel starts no plan": AssertionError: no plan: expected 1 to be +0 // Object.is equality Reverted after observing.
   it("cancel in the wait, H2: on a first open, the fit that comes after the Cancel starts no plan", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     const look = await rig.reissue(null, false);
@@ -520,6 +525,7 @@ describe("a Cancel inside the wait holds", () => {
   }, 120000);
 
   // RECORDED MUTATION (MC, a-cancel-inside-the-wait form, section 4.3): in `onViewportChanged` (candidateArmSession.ts) add `if (relinquishClearPending) return;` as the first line. Expected failure: no plan comes after the later move.
+  // OBSERVED AT c7837dc46f24c2dd7a6dc036f2fb64f183702c06: FAILED -- "cancel in the wait, H3: a move inside the old wait is planned once, for the new view, and fills": AssertionError: exactly one plan after the press: expected +0 to be 1 // Object.is equality Reverted after observing.
   it("cancel in the wait, H3: a move inside the old wait is planned once, for the new view, and fills", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     await toAMoveWaiting(rig);
@@ -539,6 +545,7 @@ describe("a Cancel inside the wait holds", () => {
   }, 120000);
 
   // RECORDED MUTATION (MA, a-cancel-inside-the-wait form, section 4.3): in `relinquishFill` (candidateArmSession.ts) delete `cancelViewportDebounce();`. Expected failure: a plan follows the press.
+  // OBSERVED AT c7837dc46f24c2dd7a6dc036f2fb64f183702c06: FAILED -- "cancel in the wait, H4: a tile that had brought rows is stopped, and no over-budget sentence comes by itself": AssertionError: no plan after the press: expected 1 to be +0 // Object.is equality Reverted after observing.
   it("cancel in the wait, H4: a tile that had brought rows is stopped, and no over-budget sentence comes by itself", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3, ROW4]);
     await rig.settled(null, false);
