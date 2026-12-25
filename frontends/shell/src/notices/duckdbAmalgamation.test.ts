@@ -49,6 +49,13 @@ function amalgamationSection(text: string): string {
   return text.slice(start);
 }
 
+// One cargo collection for this file (form: the-notice-tests-ask-cargo-once-and-run-one-after-another). It is
+// made inside the first test that needs it, so a cargo that fails still fails tests by name.
+let linkedCrates: ReturnType<typeof collectLinkedCrates> | undefined;
+function linkedCratesOnce() {
+  return (linkedCrates ??= collectLinkedCrates());
+}
+
 describe("the DuckDB amalgamation notice set (DECISIONS-PENDING entry 62 = (a))", { timeout: 30_000 }, () => {
   it("pins exactly one duckdb-<version> directory, with a manifest naming a version and a tag", () => {
     const { manifest } = readAmalgamationManifest();
@@ -150,7 +157,7 @@ describe("the DuckDB amalgamation notice set (DECISIONS-PENDING entry 62 = (a))"
   // in `engine/Cargo.toml` would otherwise reveal that the amalgamation gained a 27th bundled work
   // this application now conveys with no text and no name.
   it("matches the pinned crate tarball's own third_party/ listing", () => {
-    const crates = collectLinkedCrates();
+    const crates = linkedCratesOnce();
     const { manifest } = readAmalgamationManifest();
     const crate = findLibduckdbSys(crates);
     const result = assertTarballMatchesManifest({ crateSrcDir: crate.dir, manifest });
@@ -168,7 +175,7 @@ describe("the DuckDB amalgamation notice set (DECISIONS-PENDING entry 62 = (a))"
   // sends the next reader to the wrong file.
   it("refuses a linked libduckdb-sys whose version is not the one the manifest pins", () => {
     const { manifest } = readAmalgamationManifest();
-    const crate = findLibduckdbSys(collectLinkedCrates());
+    const crate = findLibduckdbSys(linkedCratesOnce());
     expect(assertCrateVersionMatchesManifest({ crate, manifest })).toEqual({
       name: "libduckdb-sys",
       version: manifest.crate.version,
@@ -191,7 +198,7 @@ describe("the DuckDB amalgamation notice set (DECISIONS-PENDING entry 62 = (a))"
   // run -- a recorded-but-unread hash reads to a reviewer as a verified one.
   it("verifies the recorded crate_tarball sha256 and directory count against the archive on disk", () => {
     const { manifest } = readAmalgamationManifest();
-    const crate = findLibduckdbSys(collectLinkedCrates());
+    const crate = findLibduckdbSys(linkedCratesOnce());
     const tarballBytes = readFileSync(join(crate.dir, manifest.crate_tarball.file));
     expect(createHash("sha256").update(tarballBytes).digest("hex")).toBe(manifest.crate_tarball.sha256);
     expect(tarballThirdPartyDirs(crate.dir).length).toBe(manifest.crate_tarball.third_party_dir_count);
@@ -330,7 +337,7 @@ describe("the DuckDB amalgamation notice set (DECISIONS-PENDING entry 62 = (a))"
   });
 
   it("exposes a set shaped for notice(), with the counts the manifest records", () => {
-    const set = buildAmalgamationSet(collectLinkedCrates());
+    const set = buildAmalgamationSet(linkedCratesOnce());
     expect(set.heading).toBe(AMALGAMATION_HEADING);
     expect(set.works.length).toBe(26);
     expect(set.duckdbVersion).toBe("1.5.5");
@@ -350,7 +357,7 @@ describe("the DuckDB amalgamation notice set (DECISIONS-PENDING entry 62 = (a))"
   // proving it reads the real archive rather than, say, returning an empty set that would make the
   // drift guard vacuously green.
   it("reads the crate tarball's directory listing non-vacuously", () => {
-    const crate = findLibduckdbSys(collectLinkedCrates());
+    const crate = findLibduckdbSys(linkedCratesOnce());
     const dirs = tarballThirdPartyDirs(crate.dir);
     expect(dirs.length).toBe(26);
     expect(dirs).toContain("brotli");

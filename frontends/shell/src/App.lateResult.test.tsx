@@ -91,8 +91,11 @@ const viewportMockState = vi.hoisted(() => {
   const onBatchByDataset = new Map<string, (streamHandle: string, batchSeq: number, payload: unknown, filter: unknown) => void>();
   // The listener App registered with `listenDatasetSessionEnded`, captured by the `./skp/events` mock below.
   const sessionEnded = { listener: null as ((event: import("./skp/types").DatasetSessionEnded) => void) | null };
+  // What the next `openDataset` refuses with, in order (APP-FL5's refused open).
+  const openRefusals: import("./skp/types").SkpError[] = [];
   return {
     sessionEnded,
+    openRefusals,
     firstRequestDeferreds,
     secondRequestDeferreds,
     onTerminalByDataset,
@@ -203,6 +206,8 @@ vi.mock("./skp/client", () => {
   return {
     SkpCallError,
     openDataset: async (): Promise<import("./skp/types").OpenDatasetResponse> => {
+      const refusal = viewportMockState.openRefusals.shift();
+      if (refusal !== undefined) throw new SkpCallError(refusal);
       mintCounter += 1;
       return {
         dataset: `ds_${mintCounter.toString(16).padStart(32, "0")}`,
@@ -306,7 +311,8 @@ vi.mock("./residency/candidateArmSession", () => {
       candidateMockState.stoppedByDataset.set(dataset, false);
       let reissueCount = 0;
       return {
-        manager: { queuedCount: 0, gridFrame: null, activeLevel: 1 },
+        // `notifySessionEnded`: as the real manager's, the owner's `onSessionEnded`, which the host's event reaches through `dispatchSessionEndedToOwner` (APP-FL4).
+        manager: { queuedCount: 0, gridFrame: null, activeLevel: 1, notifySessionEnded: (detail: string): void => deps.onSessionEnded?.(detail) },
         onViewportChanged: () => {},
         cancelPendingViewportChange: () => {},
         reissueUnrestricted: (): Promise<unknown> => {
@@ -1587,5 +1593,69 @@ describe("App: a late old-generation viewport outcome, after a reopen, through t
     const deps = candidateMockState.depsByDataset.get(handle);
     if (!deps) throw new Error(`no captured deps for dataset ${handle}`);
     expect(deps.crsUnit).toBe("degree");
+  });
+
+  // a-failed-first-look (its form's section 4, APP-FL4 and APP-FL5): after an open has ended, by any route, the status bar shows nothing until the next admission.
+  const FIRST_LOOK_FAILED_TEXT = "The map couldn’t load data from this file. Reopen the file to try again.";
+  const COMPLETE_TEXT = "Showing all features in view. 3 features loaded, including any outside the view.";
+  const depsOf = (handle: string): CandidateArmSessionDeps => {
+    const deps = candidateMockState.depsByDataset.get(handle);
+    if (!deps) throw new Error(`no captured deps for dataset ${handle}`);
+    return deps;
+  };
+  const statusText = (): string | null => container.querySelector(".residency-status")?.textContent ?? null;
+  const send = (handle: string, event: import("./residency/residencyStatus").ResidencyStatusEvent): void => act(() => depsOf(handle).onResidencyStatusChange?.(event));
+
+  // RECORDED MUTATION (M12, a-failed-first-look form, section 4): in `App.tsx` the slot `"status.residency"` is shown whenever `residencyStatus` is set, without the test on `sessionEnded`.
+  // Expected failure: the status line still stands after the host's event.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M12): APP-FL4 and APP-FL5 fail (APP-FL4: the failed-load sentence is gone: expected 'The map couldn’t load data from this …' to be null). Reverted after observing.
+  it("APP-FL4: a sentence stands and the open ends by the host's event: the line is gone and the ended strip shows, for the failed-load sentence and for the complete one", async () => {
+    const file = join(dirname(fileURLToPath(import.meta.url)), "../../../protocol/skp/tests/data/v0-dataset_session_ended-event.json");
+    const endBy = (handle: string): Promise<void> =>
+      act(async () =>
+        viewportMockState.sessionEnded.listener!({ ...(JSON.parse(readFileSync(file, "utf8")) as { payload: DatasetSessionEnded }).payload, session: handle.replace("ds_", "sr_"), reason: "coverage-lost" })
+      );
+
+    const a = await openPathAndCaptureCandidateHandle();
+    send(a, { kind: "candidate-first-look-failed", frame: false });
+    expect(statusText(), "setup: the failed-load sentence stands").toBe(FIRST_LOOK_FAILED_TEXT);
+    await endBy(a);
+    expect(statusText(), "the failed-load sentence is gone").toBeNull();
+    expect(container.querySelector(".canvas-session-ended"), "the ended strip shows").not.toBeNull();
+
+    const b = await openPathAndCaptureCandidateHandle();
+    send(b, { kind: "candidate-within-budget", residentFeatureCount: 3, settled: "complete" });
+    expect(statusText(), "setup: the complete sentence stands").toBe(COMPLETE_TEXT);
+    expect(container.querySelector(".canvas-session-ended"), "setup: the new open shows no ended strip").toBeNull();
+    await endBy(b);
+    expect(statusText(), "the complete sentence is gone").toBeNull();
+    expect(container.querySelector(".canvas-session-ended"), "the ended strip shows").not.toBeNull();
+  });
+
+  // RECORDED MUTATION (M13, a-failed-first-look form, section 4): in `App.tsx` the test at the render is taken out and `endSession` clears `residencyStatus` once, where it ends the open.
+  // Expected failure: a status that arrives after the end shows.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M13): APP-FL5 fails alone: a status that arrives after the end shows nothing: expected 'The map couldn’t load data from this …' to be null. Reverted after observing.
+  it("APP-FL5: the open ends by deps.onSessionEnded, then a status arrives, then an open is refused, then one is admitted with a status: nothing, nothing, the new open's sentence", async () => {
+    viewportMockState.openRefusals.length = 0;
+    const a = await openPathAndCaptureCandidateHandle();
+    act(() => depsOf(a).onSessionEnded?.("engine.source_changed: the source file changed"));
+    expect(container.querySelector(".canvas-session-ended"), "setup: the open has ended").not.toBeNull();
+    send(a, { kind: "candidate-first-look-failed", frame: false });
+    expect(statusText(), "a status that arrives after the end shows nothing").toBeNull();
+
+    viewportMockState.openRefusals.push({ code: "engine.axis_order_unestablished", message: "refused", fields: {} });
+    const hook = window.__SPATIAL_E2E__!.openPath!;
+    let outcome: { kind: string } | null = null;
+    await act(async () => {
+      outcome = await hook(REOPEN_PATH);
+    });
+    expect(outcome === null ? null : (outcome as { kind: string }).kind, "setup: the open was refused").toBe("refused");
+    expect(statusText(), "a refused open shows nothing").toBeNull();
+    expect(container.querySelector(".canvas-session-ended"), "the ended strip stands").not.toBeNull();
+
+    const b = await openPathAndCaptureCandidateHandle();
+    send(b, { kind: "candidate-first-look-failed", frame: false });
+    expect(statusText(), "the new open's sentence").toBe(FIRST_LOOK_FAILED_TEXT);
+    expect(container.querySelector(".canvas-session-ended"), "the new open shows no ended strip").toBeNull();
   });
 });

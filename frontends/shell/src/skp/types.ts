@@ -12,7 +12,7 @@ import type { DecU64, HexF64 } from "./codec";
  * See `protocol/skp/SKP-V0.md` for the design note and the mandatory named-deferral list this
  * client must not silently exceed (no capability discovery, no idempotency, no subscriptions, …).
  */
-export const SKP_VERSION = "skp/0.20";
+export const SKP_VERSION = "skp/0.21";
 
 /** The single dialect `skp/0.1` admits for `Filter.predicate` (see `Filter` below). `skp/1` is
  * RESERVED (docs/07's 1.0 freeze); a second dialect, if one is ever added, gets its own version
@@ -66,9 +66,21 @@ export interface DescribeRequest {
   dataset: string;
 }
 
+/** `skp/0.21`: the seven facts a `geo` key is compared in, in the order the record lists them. */
+export type GeoKeyName = "version" | "primary_column" | "encoding" | "geometry_types" | "crs" | "covering" | "bbox";
+
+/** `skp/0.21`: what the open recorded of the file's other `geo` keys. `differs_in` is not empty, or `some_unusable` is true. It carries no text from the file. */
+export interface OtherGeoKeysInfo {
+  keys: number;
+  differs_in: GeoKeyName[];
+  some_unusable: boolean;
+}
+
 export interface SourceInfo {
   path_display: string;
   geoparquet_version: string;
+  /** `skp/0.21`: the file's other `geo` keys beside the first, which is the one read; `null` where there is nothing to tell. Declared optional here so that a describe built by hand still types; the wire always carries the key, and `__tests__/fixtures.test.ts` pins it on the real fixtures. */
+  other_geo_keys?: OtherGeoKeysInfo | null;
 }
 
 export interface CrsInfo {

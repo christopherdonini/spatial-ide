@@ -384,3 +384,22 @@ As the piece's form, §6: assertions, the session log and the render trace, all 
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-24 (before any code; it names the base, as this form's head and §9 item 2 order, and carries one ruling)
+
+1. **The base** is `d1769d5cc11063c04f0d6bf8fdf111ebdc01d922`, the tip of `release/v0.2`: the merge of the first twin, pull request 482 (`state/consults/merge-checks/PR-482-0433bcbf8da8.md`). Its first parent is `514f9e11f640ec9a53b3dcfa6528020263ee4bed`, so nothing else came onto the branch.
+2. **The ground is as this form read it.** The first twin's product files and its note stand at the base as both of its build gates read them; the two commits after those gates are words. A merge of git's, of the piece on main onto this base, ends the two product files as the blobs 8ad7abdc2 and 383bc5c8a, the two that §2.1 names, and conflicts in the four files that §2.2 has as D8 to D10. The ADR's file is blob 1604d8fa5 at the base, as §2.3 says.
+3. **The body of the pull request,** by ADV-2026-12-24-47 item 5 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-47-the-fourth-v0-2-twin-the-one-ruling-after-both-form-gates.md`), says of item 68 that the fourth twin, when it merges, answers the first half, by reading and not run. This stands in place of the sentence of §9 item 6 that no twin answers item 68.
+
+### Amendment 2, 2026-12-24 (the closing amendment, written after the results were seen; pull request 487 at `d3461de2f90578251a1d913ef7e5add9566fa89b`)
+
+References and hashes only. No code and no test changes with this amendment.
+
+- **The commits,** on the base `d1769d5cc11063c04f0d6bf8fdf111ebdc01d922`: 7a49ceadc the change with its tests, a811629ce the lines of the observed mutations, 68fb7f4fb the suite in the app with its generator, 5615a541d the note to ADR-028, d3461de2f the ruled words. Both build gates read the range up to 5615a541d.
+- **The words.** ADV-2026-12-24-63 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-63-the-second-v0-2-twin-its-words-after-both-build-gates.md`) rules item 107 of `KNOWN-LIMITATIONS.md` with its comment, 1987 bytes, sha256 c80d37e014585aa9e8979d5ca00ab9a135b61a25bd4db162ed21aa0901a93ed3; rows L5 and L6 of the walkthrough; and one sentence of the suites' README. Item 98 did not change. The second half of that README sentence, on a built exe that listens on the port, rests on reading and not on a run.
+- **The gates.** Architect: PASS WITH NOTES (`state/consults/gates/2026-12-24-v0-2-twin-2-a-failed-tile-is-asked-for-again-build-gate-architect.md`). Reviewer: PASS WITH NOTES (`state/consults/gates/2026-12-24-v0-2-twin-2-a-failed-tile-is-asked-for-again-build-gate-reviewer.md`). The reviewer's narrow read of the words at d3461de2f: PASS WITH NOTES (`state/consults/gates/2026-12-24-v0-2-twin-2-a-failed-tile-is-asked-for-again-words-narrow-read-reviewer.md`). No finding blocked.
+- **One note of the narrow read is ruled:** the comment under item 107 names three ways in which the new ask for an area can be put off, and the code has a fourth, a tile that waits in the queue while the view is over its render budget. The comment does not say that its list is whole. It stays as it is, by ADV-2026-12-24-65 (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-65-the-second-v0-2-twin-the-comment-under-item-107-stays.md`); the body of the pull request names the fourth way.
+- **The runs.** R0 to R6 and K0: the worker's report (`state/consults/gates/2026-12-24-v0-2-twin-2-a-failed-tile-is-asked-for-again-build-worker-report.md`). R7a, red with three of five as predicted; R7b, green with five of five; R8, its three suites green once each: the tester's report (`state/consults/gates/2026-12-24-v0-2-twin-2-a-failed-tile-is-asked-for-again-the-apps-suites-tester-report.md`). The app was not run again after 5615a541d, since only words changed.
+- **The size,** added plus removed from the base to the head: product 51, tests 776, words 35, in all 862 in 10 files. Every file is within its row of §7.
+- **The checks at the head** are green, 14 of 14: the Rust workspace on Windows, Ubuntu and macOS, run 51661871270, its macOS job green in the second attempt, since in the first no machine came and no step ran; the shell workflow, runs 51661871292 and 51661138254; Governance CI, run 51661871243.
+- **Left for the twins after it:** as §9 item 6 has it, with Amendment 1 item 3 for item 68.

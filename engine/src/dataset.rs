@@ -19,7 +19,7 @@ use crate::cancel::CancelToken;
 use crate::crs::{self, CrsAssertion, DatasetCrs};
 use crate::envelope::{BatchEnvelope, ID_COLUMN};
 use crate::error::{EngineError, Result};
-use crate::geoparquet::{CoveringBbox, GeoMeta};
+use crate::geoparquet::{CoveringBbox, GeoMeta, OtherGeoKeys};
 use crate::identity::{self, DatasetIdentity, IdSource, IdUniqueness, IdentityDeclaration};
 use crate::index;
 use crate::pool::{ConnectionPool, Lease, LeaseClass, PoolConfig};
@@ -166,6 +166,10 @@ pub struct Dataset {
     /// the fact to name, never as a second place either is decided.
     covering_unusable_reason: Option<String>,
     geo: GeoMeta,
+    /// What the open recorded of the file's other `geo` keys: `None` where there is nothing to tell
+    /// (one key, or the others say the same in every fact the engine reads). Only
+    /// [`Self::other_geo_keys`] reads it.
+    other_geo_keys: Option<OtherGeoKeys>,
     file_schema: SchemaRef,
     /// For each top-level column of `file_schema`, at the same position, the name the file's own
     /// footer gives it where that name is not the shown one, else `None` (`names_in_file`). Read once
@@ -413,6 +417,7 @@ impl Dataset {
         let kv = read_kv_metadata(conn, &path_str)?;
         let geo_json = geo_from_kv(&kv, &path_str)?;
         let geo = GeoMeta::parse(&geo_json)?;
+        let other_geo_keys = other_geo_keys_of(&kv, &geo);
         let source_license = SourceLicense::from_kv(&kv);
 
         if !geo.encoding.eq_ignore_ascii_case("WKB") {
@@ -676,6 +681,7 @@ impl Dataset {
             covering,
             covering_unusable_reason,
             geo,
+            other_geo_keys,
             file_schema,
             names_in_file,
             pool,
@@ -1091,6 +1097,13 @@ impl Dataset {
         }
     }
 
+    /// What the open recorded of the file's other `geo` keys beside the first, which is the one
+    /// read: `None` where there is nothing to tell. Its one product caller is the kernel's
+    /// `describe_dataset`.
+    pub fn other_geo_keys(&self) -> Option<&OtherGeoKeys> {
+        self.other_geo_keys.as_ref()
+    }
+
     pub fn geoparquet_version(&self) -> &str {
         &self.geo.version
     }
@@ -1167,6 +1180,18 @@ fn geo_from_kv(kv: &[(String, Vec<u8>)], path: &str) -> Result<String> {
     Err(EngineError::GeoMetadata(format!(
         "{path} carries no `geo` key: it is a parquet file, but not a GeoParquet file"
     )))
+}
+
+/// The record of the keys named `geo` after the first, which `first` was parsed from. A key with no
+/// value reaches here as an empty value, which is no JSON.
+fn other_geo_keys_of(kv: &[(String, Vec<u8>)], first: &GeoMeta) -> Option<OtherGeoKeys> {
+    let mut values = kv
+        .iter()
+        .filter(|(k, _)| k == "geo")
+        .map(|(_, v)| v.as_slice());
+    let first_bytes = values.next()?;
+    let others: Vec<&[u8]> = values.collect();
+    OtherGeoKeys::of(first_bytes, first, &others)
 }
 
 /// Every key/value pair in the parquet footer, read once.
@@ -3065,4 +3090,29 @@ mod tests {
         assert_eq!(record((200, 150)), DataType::Null);
         assert_eq!(record((255, 0)), DataType::Decimal256(255, 0));
     }
+
+    /// U1 of `TWO-GEO-KEYS-THAT-DIFFER-THE-APP-SAYS-SO-FULL-PREREGISTRATION.md` §4: a `geo` value that
+    /// is not UTF-8, beside a sound first key and a sound third that says the same, is an unusable
+    /// key and nothing else; a writer cannot make such a file, so the pairs are given.
+    #[test]
+    fn a_geo_value_that_is_not_utf8_beside_a_sound_first_is_unusable() {
+        let sound = br#"{"version":"1.1.0","primary_column":"g","columns":{"g":{"encoding":"WKB","geometry_types":["Polygon"],"crs":null}}}"#.to_vec();
+        let first = GeoMeta::parse(std::str::from_utf8(&sound).unwrap()).unwrap();
+        let kv = |bad: Vec<u8>| {
+            vec![
+                ("geo".to_string(), sound.clone()),
+                ("other".to_string(), vec![0xff]),
+                ("geo".to_string(), bad),
+                ("geo".to_string(), sound.clone()),
+            ]
+        };
+        let record = other_geo_keys_of(&kv(vec![0xff, 0xfe, 0x7b]), &first).expect("a record");
+        assert_eq!(record.keys, 3);
+        assert!(record.differs_in.is_empty());
+        assert!(record.some_unusable);
+        assert_eq!(other_geo_keys_of(&kv(sound.clone()), &first), None);
+    }
 }
+
+// Recorded mutation, observed at head d026bdbe9: M7b (an unusable key not counted) and M11 (a value that is not UTF-8
+// skipped) each fail a_geo_value_that_is_not_utf8_beside_a_sound_first_is_unusable.

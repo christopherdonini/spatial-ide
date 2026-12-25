@@ -711,3 +711,84 @@ fn a_reopen_whose_describe_is_refused_holds_its_lock_until_the_opened_handle_is_
     );
     drop(free);
 }
+
+/// **W-9** (a-failed-first-look; ADV-2026-12-06-19 item 3): what the shell's status bar tells a project's open whose first load failed,
+/// "open another file or project, then open this project again", is admitted by the kernel's real open. The rig's setup releases the
+/// first project's save lock; the test never calls `release_ended` itself. (a) A is the reopened project; another file, B, is
+/// opened while A stands; the project's reopen is refused as open elsewhere (the control: the other open alone frees nothing); A is
+/// closed by the host's `close_dataset`; the reopen is opened with the same identity; B is still in the catalog. (b) The same with
+/// another project, saved through the same `Projects` into a folder of its own, in the place of the file.
+///
+/// RECORDED MUTATION (M14, the form of a-failed-first-look, section 4): `self.release_ended()` is removed from `open_project`
+/// (`project/mod.rs`). Expected failure: the reopen after the close is refused as open elsewhere.
+/// OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M14): a_project_reopens_after_another_open_was_made_and_its_own_was_closed fails (the reopen after the close: skp.project_open_elsewhere), and a_saved_project_reopens_through_the_command_from_its_wire_request fails with it. Reverted after observing.
+#[test]
+fn a_project_reopens_after_another_open_was_made_and_its_own_was_closed() {
+    let rig = rig("w-9");
+    let project = rig.inside();
+    let second_folder = rig.dir.join("project-two");
+    std::fs::create_dir_all(&second_folder).expect("the second project's folder");
+    let second_data = second_folder.join("data/parcels-two.parquet");
+    write_f1(&second_data);
+    let second = rig.open(&second_data);
+    let wire = json!({
+        "skp": SKP_VERSION, "dataset": second.as_str(),
+        "folder": second_folder.display().to_string(), "workspace": workspace(json!([]), Value::Null)
+    });
+    let request: SaveProjectRequest = serde_json::from_value(wire).expect("the save's request");
+    rig.projects
+        .save_project(request)
+        .expect("the second project saved");
+    rig.close(&second);
+
+    let handle_of = |reply: &Value| -> DatasetHandle {
+        serde_json::from_value(reply["opened"]["dataset"].clone()).expect("a handle")
+    };
+    let described = |handle: &DatasetHandle| {
+        let skp = SKP_VERSION.to_string();
+        let handle = handle.clone();
+        rig.host.describe(DescribeRequest {
+            skp,
+            dataset: handle,
+        })
+    };
+    let other_data = rig.dir.join("other/parcels-other.parquet");
+    write_f1(&other_data);
+    for (case, other) in [("a file", None), ("a project", Some(&second_folder))] {
+        let first = rig
+            .reopen(&rig.folder, Value::Null, None)
+            .expect("the first reopen");
+        assert_eq!(
+            first["opened"]["project"],
+            project.as_str(),
+            "{case}: opened"
+        );
+        let held = handle_of(&first);
+        let elsewhere = match other {
+            None => rig.open(&other_data),
+            Some(folder) => handle_of(
+                &rig.reopen(folder, Value::Null, None)
+                    .expect("the other project"),
+            ),
+        };
+        let e = rig
+            .reopen(&rig.folder, Value::Null, None)
+            .expect_err("the control");
+        assert_eq!(e.code, "skp.project_open_elsewhere", "{case}: {e:?}");
+        rig.close(&held);
+        let again = rig
+            .reopen(&rig.folder, Value::Null, None)
+            .expect("the reopen after the close");
+        assert_eq!(
+            again["opened"]["project"],
+            project.as_str(),
+            "{case}: the same identity"
+        );
+        assert!(
+            described(&elsewhere).is_ok(),
+            "{case}: the other open is still in the catalog"
+        );
+        rig.close(&handle_of(&again));
+        rig.close(&elsewhere);
+    }
+}

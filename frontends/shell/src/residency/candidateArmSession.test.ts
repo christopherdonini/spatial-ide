@@ -3254,9 +3254,9 @@ describe("stale within-budget clears on the invalidating gesture (Piece 2(i), en
   });
 });
 
-// Piece 2(iii) (residency-debt cut 1b, entry 36): the untiled sink's own failed terminal, no longer
-// silent -- feeds the SAME typed-partiality accounting a covering-tile failure does.
-describe("the untiled sink's failed terminal feeds the typed-partiality accounting (Piece 2(iii), entry 36)", () => {
+// Piece 2(iii) (residency-debt cut 1b, entry 36): the untiled sink's own failed terminal is not silent -- it is logged. It no longer
+// feeds the accounting a covering-tile failure does (a-failed-first-look form, section 2.3): the plan's own tiles decide.
+describe("the untiled sink's failed terminal is logged and adds nothing to the count of the plan's tiles (Piece 2(iii), entry 36, as changed by a-failed-first-look)", () => {
   beforeEach(() => {
     viewportQueryMock.mockReset().mockResolvedValue({ stream: "sh_1" });
     cancelMock.mockReset().mockResolvedValue({ state: "requested" });
@@ -3264,15 +3264,15 @@ describe("the untiled sink's failed terminal feeds the typed-partiality accounti
     startStreamMock.mockReset().mockReturnValue({ cancel: vi.fn(), stats: { reassemblyCopies: 0, jsonFramesSeen: 0 } });
   });
 
-  // A genuine untiled failure can only be OBSERVED via `isFillComplete()` if it happens AFTER the last
-  // real plan of its generation ran (the untiled stream's own terminal always precedes the FIRST
-  // possible plan of a generation -- `establishFrameFromExtent` runs there, and no plan can succeed
-  // before a frame exists -- so a failure recorded BEFORE any plan is immediately wiped by that very
-  // plan's own per-generation clear, `handleViewportChange`'s own doc comment). The reachable shape is
-  // therefore the SAME one M1's own "over-budget + no-headroom skip" test uses: an Apply/Clear reissue
-  // (gen2) whose own new untiled stream is deliberately left open WHILE a real plan already runs
-  // against the frame gen1 established (`manager.gridFrame` persists across the reissue).
-  it("a GENUINE untiled failure (never self-cancelled), recorded after the last plan, prevents settled-complete until the next plan/reissue", async () => {
+  // A genuine untiled failure after the last real plan of its generation is the shape that once changed `isFillComplete()`: an Apply/Clear
+  // reissue (gen2) whose own new untiled stream is deliberately left open WHILE a real plan already runs against the frame gen1
+  // established (`manager.gridFrame` persists across the reissue), the same shape M1's own "over-budget + no-headroom skip" test uses.
+  // Since a-failed-first-look (its form's section 2.3) the failure adds nothing to the count: the plan's own tiles decide, so the fill
+  // still reads complete after it. The log line is unchanged. RECORDED MUTATION (M3, that form's section 4): in the look's `onTerminal`
+  // (candidateArmSession.ts) put back the write `failedCoveringTerminals.set(INITIAL_TILE_KEY, terminal.kind)`. Expected failure: the
+  // `isFillComplete()` after the failure reads false.
+  // OBSERVED AT 02864a26f384daea0a0d6a43f930f09ddae75a77 (mutation M3): the test fails: expected false to be true // Object.is equality. Reverted after observing.
+  it("a GENUINE untiled failure (never self-cancelled), recorded after the last plan, is logged and leaves the fill complete: the plan's own tiles decide", async () => {
     vi.useFakeTimers();
     try {
       const canvas = fakeCanvas({
@@ -3320,11 +3320,9 @@ describe("the untiled sink's failed terminal feeds the typed-partiality accounti
         expect.stringContaining("engine.stream_failed")
       );
 
-      expect(session.isFillComplete()).toBe(false); // the untiled failure alone prevents completeness
+      expect(session.isFillComplete()).toBe(true); // the untiled failure alone adds nothing: every tile of the plan is whole
 
-      // M-2 (re-reviewer gate, residency-debt cut 1b): a new plan/reissue clears the accounting window --
-      // `candidateArmSession.ts`'s own `onTerminal` doc comment (the byte-exact source, not entry 36):
-      // "prevents settled-complete until a new plan/reissue".
+      // A new plan still leaves the fill complete (no accounting is left for it to clear).
       viewportQueryMock.mockReset();
       session.onViewportChanged({ xmin: -9, ymin: -9, xmax: 9, ymax: 9 });
       await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
@@ -3379,7 +3377,8 @@ describe("the untiled sink's failed terminal feeds the typed-partiality accounti
       // SUPERSEDED generation (`untiledStreamHandle` is "sh_2", not "sh_orphan").
       expect(() => orphanSink.onTerminal({ kind: "ProducerFailed", detail: "engine.stream_failed" })).not.toThrow();
 
-      // S-1: no false failure accounting lands in the CURRENT (gen3) generation.
+      // S-1: no false failure accounting lands in the CURRENT (gen3) generation. Since a-failed-first-look no generation's look adds
+      // one, so the log check below, which names the terminal superseded, is what carries the guard on `wasCurrent`.
       expect(session.isFillComplete()).toBe(true);
       // The log line still fires, but labelled superseded rather than reading identically to a
       // current-generation terminal's own line.

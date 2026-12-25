@@ -22,16 +22,17 @@ use std::path::Path;
 use spatial_data_plane::transport::{BatchSource, SourceCancel};
 use spatial_engine::{
     AdmittedPredicate, AdmittedProjection, ArmOutcome, ArmedWatch, CancelToken, Dataset,
-    EngineError, FilterError, PredicateAdmitError, ProjectionError, SourceWatchArm,
+    EngineError, FilterError, GeoFact, PredicateAdmitError, ProjectionError, SourceWatchArm,
     TypeRefusalReason, ViewportQuery, WatchSignal, WatchSink,
 };
 use spatial_skp::v0::{
     CancelKey, CancelRequest, CancelResponse, CancelState, CheckComponent, ChecksState,
     CloseDatasetRequest, CloseDatasetResponse, CoverageState, CrsInfo, CrsUnit, DatasetHandle,
     DatasetSessionEnded, DecU64, DescribeRequest, DescribeResponse, EndReason as WireEndReason,
-    Extent, FieldInfo, GeometryInfo, IdentityInfo, LicenseInfo, OpenDatasetRequest,
-    OpenDatasetResponse, RowCount, SessionRef, SkpError, SourceChecks, SourceCoverage, SourceInfo,
-    StreamHandle, ViewportQueryRequest, ViewportQueryResponse, SKP_VERSION,
+    Extent, FieldInfo, GeoKeyName, GeometryInfo, IdentityInfo, LicenseInfo, OpenDatasetRequest,
+    OpenDatasetResponse, OtherGeoKeysInfo, RowCount, SessionRef, SkpError, SourceChecks,
+    SourceCoverage, SourceInfo, StreamHandle, ViewportQueryRequest, ViewportQueryResponse,
+    SKP_VERSION,
 };
 
 use crate::{open_engine_stream, wrap_for_data_plane, Catalog};
@@ -2096,6 +2097,25 @@ fn describe_dataset(ds: &Dataset) -> DescribeResponse {
         source: SourceInfo {
             path_display: ds.path().display().to_string(),
             geoparquet_version: ds.geoparquet_version().to_string(),
+            // `skp/0.21`: the engine's record of the other `geo` keys (`Dataset::other_geo_keys`),
+            // names only; `None` is a present `null`.
+            other_geo_keys: ds.other_geo_keys().map(|o| OtherGeoKeysInfo {
+                keys: o.keys,
+                differs_in: o
+                    .differs_in
+                    .iter()
+                    .map(|f| match f {
+                        GeoFact::Version => GeoKeyName::Version,
+                        GeoFact::PrimaryColumn => GeoKeyName::PrimaryColumn,
+                        GeoFact::Encoding => GeoKeyName::Encoding,
+                        GeoFact::GeometryTypes => GeoKeyName::GeometryTypes,
+                        GeoFact::Crs => GeoKeyName::Crs,
+                        GeoFact::Covering => GeoKeyName::Covering,
+                        GeoFact::Bbox => GeoKeyName::Bbox,
+                    })
+                    .collect(),
+                some_unusable: o.some_unusable,
+            }),
         },
         crs: CrsInfo {
             identifier: crs.identifier().to_string(),

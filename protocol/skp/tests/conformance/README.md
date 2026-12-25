@@ -122,3 +122,9 @@ This directory's fixtures were updated again in place, to the `skp/0.20` literal
 `skp/0.20` as an unsupported future version was renumbered to name `skp/0.21` instead. The version
 adds one member to the `describe` reply's `schema` rows and nothing else, and the `describe` reply has no row here (only `describe` requests have), so no row is added.
 The existing rows' `spec` citations are not rewritten.
+
+This directory's fixtures were updated again in place, to the `skp/0.21` literal of PLAN node
+`two-geo-keys-that-differ-open-on-the-first-and-the-app-says-so`; the version-refusal fixture that named
+`skp/0.21` as an unsupported future version was renumbered to name `skp/0.22` instead. The version
+adds one member to the `describe` reply's `source` and nothing else, and the `describe` reply has no row here (only `describe` requests have), so no row is added.
+The existing rows' `spec` citations are not rewritten.

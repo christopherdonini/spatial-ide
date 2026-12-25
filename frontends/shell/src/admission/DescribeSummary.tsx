@@ -11,6 +11,8 @@ import {
   degradedChecksLine,
   displayConventionLine,
   identitySummaryLine,
+  OTHER_GEO_KEYS_LABEL,
+  otherGeoKeysText,
   sessionStatementLine,
   setAsideChoiceLine,
 } from "./describeSummaryText";
@@ -44,6 +46,14 @@ export default function DescribeSummary({ describe }: { describe: DescribeRespon
 
         <dt>[P6 placeholder] Geometry types declared by the file</dt>
         <dd>{declaredTypesLine(describe.geometry)}</dd>
+
+        {/* `skp/0.21`: the other `geo` keys of the file, where one differs in a fact the engine reads or cannot be used. The label and the sentences are the advisor's (S-6, S-7). */}
+        {otherGeoKeysText(describe.source, describe.crs) !== null && (
+          <>
+            <dt>{OTHER_GEO_KEYS_LABEL}</dt>
+            <dd>{otherGeoKeysText(describe.source, describe.crs)}</dd>
+          </>
+        )}
 
         <dt>Identity</dt>
         <dd>{identitySummaryLine(describe.identity)}</dd>
