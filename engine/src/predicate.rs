@@ -12,8 +12,9 @@
 //!    returned tree is walked against a declared allowlist of construct names.
 //! 2. **Namespace admission** ([`namespace_admit`]) — every column the walk collected is checked
 //!    against the dataset's resident `file_schema()`, minus the geometry column, minus any column
-//!    whose type fails [`crate::attributes::admit_attribute_type`], plus the identity-alias rule
-//!    (see [`identity_alias_ambiguity`]).
+//!    that is dictionary-encoded or a `Date32` (both excluded by name) or whose type fails
+//!    [`crate::attributes::admit_attribute_type`], plus the identity-alias rule (see
+//!    [`identity_alias_ambiguity`]).
 //! 3. **Bind admission** ([`bind_admit`]) — the predicate is prepared against a zero-row, typed
 //!    surrogate relation built from the admitted namespace (no file I/O — the relation's rows are
 //!    `CAST(NULL AS ...)` literals, never a scan), and its inferred type is asserted `BOOLEAN`.
@@ -289,7 +290,8 @@ pub enum FilterError {
     },
 
     /// A column exists in the resident schema but may not be filtered on — the geometry column, or
-    /// a column whose type fails [`crate::attributes::admit_attribute_type`].
+    /// a dictionary-encoded or `Date32` column (both excluded by name), or a column whose type fails
+    /// [`crate::attributes::admit_attribute_type`].
     ColumnNotFilterable { column: String, reason: String },
 
     /// The predicate referenced the wire's `id` name while a declared identity mapping means that
@@ -1203,6 +1205,7 @@ fn identity_alias_ambiguity(dataset: &Dataset) -> Option<(String, String, bool)>
 /// Namespace admission (stage 2). Every name `structural_admit` collected is checked against
 /// `dataset`'s resident `file_schema()`, minus the geometry column, minus any dictionary-encoded
 /// column (excluded by name — round 17 item 3; ADR-021 Note 2026-09-24 — whatever its value type),
+/// minus any `Date32` column (excluded by name; ADR-021's note of 2026-12-25),
 /// minus any column whose type fails [`crate::attributes::admit_attribute_type`], plus the
 /// identity-alias rule above. Returns the admitted namespace (name → **surrogate**, the DuckDB type
 /// name [`filter_surrogate`] computed) for stage 3 to build its surrogate relation from.
@@ -1311,6 +1314,14 @@ fn filterable_column_type(name: &str, field: &Field) -> std::result::Result<Data
             ),
         });
     }
+    // **Dates are left out by name until the filter learns them (DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md 2.2; ADR-021's note of 2026-12-25).** The gate admits `Date32` for display, and
+    // `duckdb_type_name` has no name for it, so without this arm the refusal would end in a placeholder mark (`filter_surrogate`). The reason is the text a date has always had here.
+    if matches!(field.data_type(), DataType::Date32) {
+        return Err(FilterError::ColumnNotFilterable {
+            column: name.to_string(),
+            reason: crate::attributes::not_publishable(name, field.data_type()).to_string(),
+        });
+    }
     crate::attributes::admit_attribute_type(name, field.data_type()).map_err(|e| {
         FilterError::ColumnNotFilterable {
             column: name.to_string(),
@@ -1320,7 +1331,7 @@ fn filterable_column_type(name: &str, field: &Field) -> std::result::Result<Data
 }
 
 /// The DuckDB surrogate type name for `field`, if the filter namespace admits it — one function
-/// combining [`filterable_column_type`]'s gate (the dictionary exclusion, then
+/// combining [`filterable_column_type`]'s gate (the exclusions of dictionaries and of dates, then
 /// [`crate::attributes::admit_attribute_type`]) with the DuckDB-side name ([`duckdb_type_name`]), so
 /// a column's surrogate is computed exactly once and [`namespace_admit`] can carry it (X5; O4) —
 /// [`bind_admit`] never recomputes it.
@@ -2679,6 +2690,25 @@ mod tests {
         assert_eq!(duckdb_type_name(&DataType::Float32), Some("REAL"));
         let field = Field::new("f32", DataType::Float32, true);
         assert_eq!(filterable_column_type("f32", &field), Ok(DataType::Float32));
+    }
+
+    /// T2 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4; a guard: green on the base too): a `Date32` column stays out of the filter namespace, with the whole text it has always had,
+    /// written out here and not built from `not_publishable`.
+    // RECORDED MUTATION (M3, this form, section 4): remove the `Date32` block from `filterable_column_type`. Expected failure: the column is admitted, the type check of the gate now lets a date through.
+    // OBSERVED AT baf555170 (M3, applied alone, run, reverted): T2 red: "expected ColumnNotFilterable for a date column, got Ok(Date32)"; `a_filter_refusal_for_a_still_refused_type_keeps_todays_reason_byte_for_byte` red on its reason (a placeholder-mark text).
+    #[test]
+    fn a_date_column_stays_out_of_the_filter_namespace_with_todays_text() {
+        let field = Field::new("d", DataType::Date32, true);
+        match filterable_column_type("d", &field) {
+            Err(FilterError::ColumnNotFilterable { column, reason }) => {
+                assert_eq!(column, "d");
+                assert_eq!(
+                    reason,
+                    "refused: `d` cannot be published as an attribute — type is Date32, which is not in the admissible set for a published attribute (utf8, boolean, the 8/16/32/64-bit integers, float64). Nothing is cast, widened or stringified to make a column fit; a conversion the caller did not ask for is the silent conversion docs/01 principle 8 forbids"
+                );
+            }
+            other => panic!("expected ColumnNotFilterable for a date column, got {other:?}"),
+        }
     }
 
     /// E-19: `a_dictionary_encoded_column_is_refused_as_not_filterable_with_a_reason_naming_the_

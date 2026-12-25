@@ -49,10 +49,10 @@ export type SelectionMembers = ReadonlyMap<bigint, SelectionMember>;
 
 export const NO_MEMBERS: SelectionMembers = new Map<bigint, SelectionMember>();
 
-/** The counted bytes of one cell: its name and, for text, its text, each at 3 per UTF-16 unit (an upper bound on UTF-8); an integer its decimal digits, a float 8, a boolean 1, a NULL 0. A declared count, not a measurement. */
+/** The counted bytes of one cell: its name and, for text, its text, each at 3 per UTF-16 unit (an upper bound on UTF-8); an integer its decimal digits, a float 8, a date 8, a boolean 1, a NULL 0. A declared count, not a measurement. */
 function cellBytes(cell: AttributeCell): number {
   const v = cell.value;
-  const own = v.kind === "text" ? v.text.length * 3 : v.kind === "integer" ? v.integer.toString().length : v.kind === "float32" || v.kind === "float64" ? 8 : v.kind === "boolean" ? 1 : 0;
+  const own = v.kind === "text" ? v.text.length * 3 : v.kind === "integer" ? v.integer.toString().length : v.kind === "float32" || v.kind === "float64" || v.kind === "date" ? 8 : v.kind === "boolean" ? 1 : 0;
   return cell.name.length * 3 + own;
 }
 

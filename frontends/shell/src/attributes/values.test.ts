@@ -67,6 +67,62 @@ describe("readRow and displayValue (SHELL-MIGRATION-MILESTONE-4-PREREGISTRATION.
   });
 });
 
+/** The 16 stored days of the date fixture (`DATE_COLUMN_DAYS` in `engine/src/fixture.rs`), written out: the two ends of the 32-bit range, the days round 0001-01-01 and 9999-12-31, 19797 and a missing value. */
+const STORED_DAYS: Array<number | null> = [
+  -2147483648, -2147483647, -2147483646, -719163, -719162, -1, 0, 1, 2932895, 2932896, 2932897, 2147483645, 2147483646, 2147483647, 19797, null,
+];
+const OUTSIDE = [-2147483648, -2147483647, -2147483646, -719163, 2932897, 2147483645, 2147483646, 2147483647];
+
+describe("a date (DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md section 4, T8 to T10)", () => {
+  // RECORDED MUTATION (M7, this form, section 4): in `dateText`, `z = Math.abs(days) + 719468`. Expected failure: -1 reads 1970-01-02.
+  // OBSERVED AT baf555170 (M7, applied alone, run, reverted): T8 red: "day -1: expected '1970-01-02' to be '1969-12-31'".
+  // RECORDED MUTATION (M8, this form, section 4): in `dateText`, remove `+ fl(doe / 36524)`. Expected failure: -25508 reads 1900-02-29.
+  // OBSERVED AT baf555170 (M8, applied alone, run, reverted): T8 red: "day -25508: expected '1900-02-29' to be '1900-03-01'".
+  it("a date's text is made from its stored day, before and after 1970", () => {
+    const cases: Array<[number, string]> = [
+      [0, "1970-01-01"],
+      [-1, "1969-12-31"],
+      [19797, "2024-03-15"],
+      [19782, "2024-02-29"],
+      [11016, "2000-02-29"],
+      [-25509, "1900-02-28"],
+      [-25508, "1900-03-01"],
+      [-135081, "1600-02-29"],
+      [-719162, "0001-01-01"],
+      [2932896, "9999-12-31"],
+      [30, "1970-01-31"],
+      [58, "1970-02-28"],
+      [59, "1970-03-01"],
+      [181, "1970-07-01"],
+      [11017, "2000-03-01"],
+    ];
+    for (const [days, text] of cases) expect(displayValue({ kind: "date", days }), `day ${days}`).toBe(text);
+  });
+
+  // RECORDED MUTATION (M9, this form, section 4): in `dateText`, remove step 1 (the test that returns the sentence). Expected failure: the day -2147483648 reads as a date.
+  // OBSERVED AT baf555170 (M9, applied alone, run, reverted): T9 red: "day -2147483648: expected '-5877641-06-23' to be 'Day -2147483648, outside the years 1 ...'".
+  it("a day outside the years 1 to 9999 shows the sentence and never a date", () => {
+    for (const days of OUTSIDE) {
+      expect(displayValue({ kind: "date", days }), `day ${days}`).toBe(`Day ${days}, outside the years 1 to 9999 (counted from 1970-01-01)`);
+    }
+  });
+
+  // RECORDED MUTATION (M10, this form, section 4): in `readCell`, `days: raw as number`. Expected failure: the library's milliseconds are read as days, and every row differs from its stored day.
+  // OBSERVED AT baf555170 (M10, applied alone, run, reverted): T10 red: "row 0: expected { kind: 'date', ... } to deeply equal { kind: 'date', days: -2147483648 }".
+  // RECORDED MUTATION (M11, this form, section 4): in `isReadableAttributeType`, remove the date clause. Expected failure: `decodeBatch` throws at the date column, before any comparison.
+  // OBSERVED AT baf555170 (M11, applied alone, run, reverted): T10 red on the decode's error before its comparison: "Cannot read attribute field \"d\": the map does not support its type (Date32<DAY>)."
+  it("a date reads through the real decode as its stored day, a missing one as the marker", () => {
+    const ids = STORED_DAYS.map((_, i) => BigInt(i));
+    const { ipc, encoding } = attributeBatchIpc(ids, [{ name: "d", kind: "date32", values: STORED_DAYS }]);
+    const batch = decodeBatch("sh_d", 0, ipc, "geometry", encoding, ["d"], null);
+    STORED_DAYS.forEach((days, row) => {
+      const cells = readRow(batch, row) as Exclude<ReturnType<typeof readRow>, string | null>;
+      expect(cells[0].value, `row ${row}`).toEqual(days === null ? { kind: "null" } : { kind: "date", days });
+      if (days === null) expect(displayValue(cells[0].value)).toBe(ATTRIBUTE_NULL_MARKER);
+    });
+  });
+});
+
 describe("readColumn (section 2.3 (c))", () => {
   it("reads a text column with its NULLs, and gives null for a column that is missing or not text", () => {
     const { ipc, encoding } = attributeBatchIpc([1n, 2n, 3n], [
