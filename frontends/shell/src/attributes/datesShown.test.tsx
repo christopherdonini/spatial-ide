@@ -77,6 +77,7 @@ describe("a date column in both places (DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.
   // OBSERVED AT baf555170 (M11, applied alone, run, reverted): T11 red on the decode's error before its comparison: "Cannot read attribute field \"d\": the map does not support its type (Date32<DAY>)."
   // RECORDED MUTATION (M12, this form, section 4): in `displayValue` (values.ts), the `date` case returns `String(value.days)`. Expected failure: both places show the stored day as a number.
   // OBSERVED AT baf555170 (M12, applied alone, run, reverted): T11 red: "the Table's cells: id, then the date: expected [ '1', '19797', '2', '-1', ...(1) ] to deeply equal [ '1', '2024-03-15', '2', ...(3) ]"; T8 red ("day 0: expected '0' to be '1970-01-01'") and T9 red ("day -2147483648: expected '-2147483648' to be 'Day -2147483648, outside the years 1 ...'") in values.test.ts.
+  // The recorded mutations M10, M11 and M12 above are the mutations of this test, `the Feature tab and the Table show a date as the same text`.
   it("the Feature tab and the Table show a date as the same text", async () => {
     const { ipc, encoding } = attributeBatchIpc(IDS, [{ name: "d", kind: "date32", values: DAYS }]);
 

@@ -1913,8 +1913,9 @@ fn publish_refuses_float32_and_dictionary_columns_at_preflight_as_a_bundle_forma
 /// T6 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4; a guard: green on the base too): publish refuses a date column at preflight, with the text it has always had, written out here, and
 /// nothing is written. The column is `d` of `write_date_column`'s file, reached through the public `preflight_pinless` entry point.
 // RECORDED MUTATION (M5, this form, section 4): in `kernel/src/publish/mod.rs::admit_bundle_format`, remove the `Date32` arm. Expected failure: the gate admits a date, so nothing refuses the column and
-// OBSERVED AT baf555170 (M5, applied alone, run, reverted): T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))" (with M5 the gate admits the date, so preflight goes on to its next, unrelated refusal).
 // preflight goes on to its next, unrelated refusal.
+// OBSERVED AT baf555170 (M5, applied alone, run, reverted): T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))" (with M5 the gate admits the date, so preflight goes on to its next, unrelated refusal).
+// RECORDED MUTATION (M5) is the mutation of `publish_refuses_a_date_column_at_preflight_with_todays_text`, the test below.
 #[test]
 fn publish_refuses_a_date_column_at_preflight_with_todays_text() {
     let path = date_column_fixture("t6-publish-date");

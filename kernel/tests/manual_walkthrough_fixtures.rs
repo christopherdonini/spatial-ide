@@ -982,6 +982,7 @@ fn generate_the_ten_large_rings_fixture() {
 
 /// The date fixture (dates-shown step 1, `governance/forms/engine/DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 3): `date-column.parquet`, 16 polygons whose `d` (`Date32`) holds the 14 stored
 /// days of run 3a, 19797 and a missing value (`DATE_COLUMN_DAYS`), with `zone` and a covering `bbox`; the file run A2 opens.
+/// Recorded mutation, not applied by the builder (the generator is ignored and writes no file in a build run): in `generate_the_date_column_fixture`, remove the `write_date_column` call; the file is not written and run A2 finds nothing to open.
 #[test]
 #[ignore = "generates a real file for run A2 of the dates-shown form; not part of the default suite"]
 fn generate_the_date_column_fixture() {
