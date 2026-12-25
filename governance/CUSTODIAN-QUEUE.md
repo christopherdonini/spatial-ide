@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `39de74bd778821545f5f7f2d8bc5bcac3111d342d8367ab0e75462daf9594e25`) at `2026-12-25T10:26:08.002Z`.
+Generated from `PLAN.yaml` (sha256 `510613c3a881cc1aba3447fc1d57f0ba7b17c2b967df848246fbd32d2b329e30`) at `2026-12-25T10:56:57.890Z`.
 
 ## 1. Next
 
@@ -223,7 +223,7 @@ Generated from `PLAN.yaml` (sha256 `39de74bd778821545f5f7f2d8bc5bcac3111d342d836
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-choice-2-a-tiles-own-cut-outside-the-view-still-raises-the-over-budget-sentence** — Row 34 of C-3, choice 2: a tile's own cut that falls only outside the shown view still raises the over-budget sentence (ADV-2026-12-22-36 item 5) (phase `prototype`) — never queued until placed
 - **a-larger-map-asks-for-the-added-ground-by-itself** — A larger map asks for the added ground by itself, so that it does not stay empty until a pan or zoom (phase `prototype`) — never queued until placed
-- **the-notice-determinism-test-runs-past-its-own-time-limit** — Finding: the test of the notice generator that runs cargo twice can run past its own time limit while other work runs (phase `prototype`) — never queued until placed
+- **the-notice-tests-state-their-order-and-tell-the-next-author-of-the-list** — The configuration states in which order the notice tests run, and one line tells the next author to add a new cargo test to the list (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-fit-after-a-move-is-planned** — v0.2, fourth of five repairs: the view the map fits itself to after a move is asked for (twin of apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned) (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-line-reads-the-view-shown** — v0.2, fifth of five repairs: the status line does not say that all is shown where the map shows more than was asked for after a fit (twin of after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence) (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
