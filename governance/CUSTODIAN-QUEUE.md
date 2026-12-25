@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `dd7963ef3ada0da2d2f913e02c3d8873c322001a32bfae529dd31d561b80b2d5`) at `2026-12-24T23:50:36.177Z`.
+Generated from `PLAN.yaml` (sha256 `f511d99dd241ad41dba7b2a80eab665cf6562016582027c6ddcb43223d11b603`) at `2026-12-25T01:28:43.990Z`.
 
 ## 1. Next
 
@@ -167,7 +167,6 @@ Generated from `PLAN.yaml` (sha256 `dd7963ef3ada0da2d2f913e02c3d8873c322001a32bf
 - **wrong-values-at-the-open-group-probe** — The wrong-values group's probe: lead-data's form run as written by a tester, its report and the test file as run filed byte for byte; the seven nodes graded by the advisor's ruling on what it prints (phase `prototype`) — never queued until placed
 - **the-json-readers-reserved-name-hides-a-repeated-geo-member-in-the-shipped-app** — In the shipped app a reserved name of the JSON reader hides a repeated geo member from the new check (phase `prototype`) — never queued until placed
 - **a-pasted-crs-definition-that-gives-a-member-twice-is-read-by-its-last-value** — A coordinate system definition pasted by the user that gives a member twice is read by its last value, without a word (phase `prototype`) — never queued until placed
-- **two-geo-keys-that-differ-open-on-the-first-and-the-app-says-so** — Two geo keys that differ: the file opens on the first and the app says so (phase `prototype`) — never queued until placed
 - **the-check-of-mutations-does-not-see-that-a-forms-mutation-was-never-made** — The check of mutations does not see that a mutation the form names was never made (phase `prototype`) — never queued until placed
 - **a-refusal-says-the-file-declares-no-crs-while-its-second-geo-key-does** — A refusal says that the file declares no reference system while its second geo key declares one (phase `prototype`) — never queued until placed
 - **a-crs-given-as-a-text-is-refused-as-if-the-file-declared-none** — A crs given as a text in the geo metadata is refused with the words that the file declares no reference system (phase `prototype`) — never queued until placed
