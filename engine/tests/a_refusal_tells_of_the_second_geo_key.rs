@@ -324,18 +324,18 @@ fn no_file_changes_sides() {
 
 // Recorded mutations, each observed by applying the edit alone, running the tests, recording the failure
 // by name and reverting (head e600b01de). One line per mutation:
-// M1 (no addition at the exit of `crs::admit`) fails a_null_crs_beside_a_key_that_gives_one_says_so_in_the_refusal, a_crs_given_as_a_text_beside_a_key_that_gives_one_says_so,
+// mutation M1 (no addition at the exit of `crs::admit`) fails a_null_crs_beside_a_key_that_gives_one_says_so_in_the_refusal, a_crs_given_as_a_text_beside_a_key_that_gives_one_says_so,
 // another_key_that_cannot_be_used_is_told_of, with_three_keys_any_other_key_counts and a_key_for_another_geometry_column_is_told_of_without_its_name.
-// M2 (none at the return on `undeclared_detail`) fails an_unpinned_version_beside_a_key_that_gives_a_crs_says_so.
-// M3 (none at the exit of `sanity_check`) fails a_contradicted_default_beside_a_key_that_gives_a_crs_says_so.
-// M4 (the fact read from the last other key only) fails with_three_keys_any_other_key_counts.
-// M5 (the fact is "`differs_in` holds `Crs`") fails nothing_is_added_where_no_other_key_gives_a_crs and with_three_keys_any_other_key_counts.
-// M6 (`some_unusable` ignored) fails another_key_that_cannot_be_used_is_told_of and with_three_keys_any_other_key_counts.
-// M7 (S-1 whenever a record stands) fails nothing_is_added_where_no_other_key_gives_a_crs.
-// M8 (an identifier put after S-2) fails a_null_crs_beside_a_key_that_gives_one_says_so_in_the_refusal, an_unpinned_version_beside_a_key_that_gives_a_crs_says_so,
+// mutation M2 (none at the return on `undeclared_detail`) fails an_unpinned_version_beside_a_key_that_gives_a_crs_says_so.
+// mutation M3 (none at the exit of `sanity_check`) fails a_contradicted_default_beside_a_key_that_gives_a_crs_says_so.
+// mutation M4 (the fact read from the last other key only) fails with_three_keys_any_other_key_counts.
+// mutation M5 (the fact is "`differs_in` holds `Crs`") fails nothing_is_added_where_no_other_key_gives_a_crs and with_three_keys_any_other_key_counts.
+// mutation M6 (`some_unusable` ignored) fails another_key_that_cannot_be_used_is_told_of and with_three_keys_any_other_key_counts.
+// mutation M7 (S-1 whenever a record stands) fails nothing_is_added_where_no_other_key_gives_a_crs.
+// mutation M8 (an identifier put after S-2) fails a_null_crs_beside_a_key_that_gives_one_says_so_in_the_refusal, an_unpinned_version_beside_a_key_that_gives_a_crs_says_so,
 // a_contradicted_default_beside_a_key_that_gives_a_crs_says_so, a_crs_given_as_a_text_beside_a_key_that_gives_one_says_so,
 // with_three_keys_any_other_key_counts and a_key_for_another_geometry_column_is_told_of_without_its_name.
-// M10 (`{n}` always 2) fails with_three_keys_any_other_key_counts.
-// M11 (the first key that gives a CRS read) fails no_file_changes_sides, another_key_that_cannot_be_used_is_told_of, a_null_crs_beside_a_key_that_gives_one_says_so_in_the_refusal
+// mutation M10 (`{n}` always 2) fails with_three_keys_any_other_key_counts.
+// mutation M11 (the first key that gives a CRS read) fails no_file_changes_sides, another_key_that_cannot_be_used_is_told_of, a_null_crs_beside_a_key_that_gives_one_says_so_in_the_refusal
 // and the six others that tell of another key (E1 to E4, E7, E8), and two tests of two_geo_keys_that_differ.rs.
-// M12 (the addition for another error with a `detail`) fails no_file_changes_sides.
+// mutation M12 (the addition for another error with a `detail`) fails no_file_changes_sides.
