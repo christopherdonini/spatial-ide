@@ -488,7 +488,7 @@ describe("SKP v0 shared fixtures", () => {
   // The refusal of a file with a column of its own named `file_row_number`: the fixture `kernel/tests/own_row_number_column_skp.rs` holds to what the host answers, through the shell's own functions.
   // Mutation N1: the `identity` line of `formFamilyForCode` deleted. Expected failure: this test fails at the form family.
   // OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
-  // N1: fails at "expected null to be 'identity'"; the four tests of AdmissionPanel.test.ts that read the same line
+  // Mutation N1: fails at "expected null to be 'identity'"; the four tests of AdmissionPanel.test.ts that read the same line
   // fail with it (engine.identity_unusable starts the identity family; a fresh identity_unusable refusal opens the
   // identity form regardless of what came before; runAdmitPath (b); runAdmitPath cancellation, the exact cancel_key).
   it("the_row_number_refusal_opens_the_declaration_form_with_its_candidates", () => {

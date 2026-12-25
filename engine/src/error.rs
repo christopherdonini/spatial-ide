@@ -138,7 +138,7 @@ pub enum EngineError {
     /// and `detail` is the evidence that convicted this source. **One variant rather than one per
     /// refusal**, because from a caller's side they are one failure — this source cannot be tiered —
     /// and the identifier is what says which; the same argument `IdentityUnusable` above records for
-    /// ADR-016's four.
+    /// ADR-016's causes.
     ///
     /// The two *size* ceilings are deliberately NOT here: they are `CeilingExceeded`, which already
     /// carries a declared ceiling's name with the limit and the observed value, and a second shape
@@ -152,7 +152,7 @@ pub enum EngineError {
     ///
     /// ADR-016. Covers a missing column, a type that cannot widen into `u64` without a transform,
     /// a negative value, a column that is not unique and, the fifth, a file whose own column is
-    /// named like the row position, which the session tier would read in its place. All five are
+    /// named like the row position, which the session tier would read in its place. They are
     /// the same failure from a consumer's side — the id it is handed does not identify one
     /// feature — so they share a variant and are distinguished by `detail`.
     ///

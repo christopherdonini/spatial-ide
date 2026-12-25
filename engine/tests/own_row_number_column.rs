@@ -202,8 +202,8 @@ fn a_file_with_its_own_row_number_column_and_no_id_is_refused_on_the_session_tie
 /// Expected failure: this test fails at `column`.
 /// OBSERVED at 64f99626afe7d49ef1f9563d7383308d0d49f169, each applied alone, the tests run, the change reverted:
 /// M1 and M2: fail at "the open is refused", the first file having opened. M4, M5 and M21: fail
-/// at the declared open, on `column`, "FILE_ROW_NUMBER" for "file_row_number". N2: fails at the first
-/// file's `column`, "file_row_number" for "FILE_ROW_NUMBER".
+/// at the declared open, on `column`, "FILE_ROW_NUMBER" for "file_row_number". Mutation N2: fails at the
+/// first file's `column`, "file_row_number" for "FILE_ROW_NUMBER".
 #[test]
 fn the_compare_ignores_letter_case_and_the_refusal_gives_the_files_own_spelling() {
     let upper = write("o2-upper", vec![("FILE_ROW_NUMBER", sevens())]);
