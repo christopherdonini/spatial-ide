@@ -152,7 +152,7 @@ export class TileResidentSet {
     return false;
   }
 
-  /** True for the partial mark alone: a trimmed batch, or a stream stopped before its end. A row lost with its owner does not count here. Its one product caller is the over-budget latch (`WorkingCanvas.tsx`). */
+  /** True for the partial mark alone: a trimmed batch, a stream the session stopped for the budget before its end, or the first look at its row limit (kept under its own key, which no view's cover names, so the latch never counts it). A row lost with its owner does not count here. Its one product caller is the over-budget latch (`WorkingCanvas.tsx`). */
   isTileCutShort(tileKey: string): boolean {
     return this.tiles.get(tileKey)?.partial ?? false;
   }
