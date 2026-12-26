@@ -712,6 +712,7 @@ fn is_written_date(conn: &duckdb::Connection, cast: &Value) -> bool {
 }
 
 // RECORDED MUTATION (M2, this form, section 5): in `engine/src/predicate.rs::date_cast_text`, accept any `cast_type.id`. Expected failure: P3, a `CAST` in an admitted text.
+// OBSERVED AT ee5603767 (M2, applied alone, run, reverted): red: "8 counterexample(s); see the report above".
 /// Walk every JSON object below `v`, counting what P3 forbids. Deliberately generic — it recurses
 /// into every value of every object, not into the fields `predicate.rs` knows about — so it is an
 /// oracle independent of the product's allowlist walk.

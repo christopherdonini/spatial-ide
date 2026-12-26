@@ -3374,6 +3374,10 @@ mod tests {
     // RECORDED MUTATION (M2, this form, section 5): in `date_cast_text`, accept any `cast_type.id`. Expected failure: the changed `cast_type.id`.
     // RECORDED MUTATION (M3, this form, section 5): in `date_cast_text`, remove the test that the constant's type is VARCHAR. Expected failure: the BLOB constant with the good text.
     // RECORDED MUTATION (M4, this form, section 5): in `date_cast_text`, remove the test for further keys. Expected failure: the extra key.
+    // OBSERVED AT ee5603767 (M1, applied alone, run, reverted): red: "assertion `left == right` failed: try_cast true".
+    // OBSERVED AT ee5603767 (M2, applied alone, run, reverted): red: "assertion `left == right` failed: `/cast_type/id` = TIMESTAMP".
+    // OBSERVED AT ee5603767 (M3, applied alone, run, reverted): red: "assertion `left == right` failed: `/child/value/type/id` = BLOB".
+    // OBSERVED AT ee5603767 (M4, applied alone, run, reverted): red: "assertion `left == right` failed: an extra key at ``".
     #[test]
     fn a_cast_node_that_is_not_exactly_a_date_text_is_refused() {
         let namespace: BTreeMap<String, &'static str> = [("d".to_string(), "DATE")].into();
@@ -3510,6 +3514,7 @@ mod tests {
     /// T3: the calendar check agrees with the library over every text of nine years, months 0 to
     /// 13 and days 0 to 32.
     // RECORDED MUTATION (M6, this form, section 5): in `is_calendar_date_text`, make every fourth year a leap year. Expected failure: 1900-02-29.
+    // OBSERVED AT ee5603767 (M6, applied alone, run, reverted): red: "2 texts answered otherwise than the library (the library's answer is given): [("0100-02-29", false), ("1900-02-29", false)]".
     #[test]
     fn the_calendar_check_agrees_with_the_library_over_4158_texts() {
         let mut texts = Vec::new();
@@ -3557,6 +3562,9 @@ mod tests {
     // RECORDED MUTATION (M8, this form, section 5): in `type_of_division`, remove the test for a `Date` operand. Expected failure: the `/` rows.
     // RECORDED MUTATION (M11, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for plain text beside a date. Expected failure: the text rows.
     // RECORDED MUTATION (M12, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for a date beside a value that is not a date. Expected failure: the arithmetic rows.
+    // OBSERVED AT ee5603767 (M8, applied alone, run, reverted): red: "3 of 31 rows answered otherwise:" with the row `d / 2 > 0` among them.
+    // OBSERVED AT ee5603767 (M11, applied alone, run, reverted): red: "12 of 31 rows answered otherwise:" with the row `d = '2024-03-15'` among them.
+    // OBSERVED AT ee5603767 (M12, applied alone, run, reverted): red: "`d + 1 > DATE '2024-03-15'`: refused: `+` over DATE and INTEGER literal: [P6 placeholder] a conversion between a float type and an" (cut here).
     #[test]
     fn the_type_walk_refuses_a_date_in_arithmetic_division_and_beside_other_types() {
         const TEXT: &str = "a comparison of text with a non-text value";
@@ -3694,6 +3702,7 @@ mod tests {
 
     /// T5: a date column is in the filter namespace, and a dictionary over dates is not.
     // RECORDED MUTATION (M10, this form, section 5): in `duckdb_type_name`, remove the `Date32` arm. Expected failure: the column has no surrogate.
+    // OBSERVED AT ee5603767 (M10, applied alone, run, reverted): red: "assertion `left == right` failed", the left side a refusal of `d` whose reason says "which this namespace admits but has no DuckDB surrogate type to bind against".
     #[test]
     fn a_date_column_is_in_the_filter_namespace_and_a_dictionary_over_dates_is_not() {
         let field = Field::new("d", DataType::Date32, true);
@@ -3718,6 +3727,7 @@ mod tests {
     /// T9: a date that is badly written is refused with a sentence of its own, and the other
     /// refusals of a construct keep theirs.
     // RECORDED MUTATION (M15, this form, section 5): in `FilterError`'s `Display`, remove the branch for the date's construct. Expected failure: the first message.
+    // OBSERVED AT ee5603767 (M15, applied alone, run, reverted): red: "assertion `left == right` failed", the left side the sentence that ends "is not on the admitted construct list" and what follows it.
     #[test]
     fn a_badly_written_date_is_refused_with_a_sentence_of_its_own() {
         let conn = conn();

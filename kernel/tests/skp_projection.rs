@@ -513,6 +513,9 @@ async fn a_date_column_crosses_the_seam_with_its_stored_days() {
 // RECORDED MUTATION (M10, this form, section 5): in `engine/src/predicate.rs::duckdb_type_name`, remove the `Date32` arm. Expected failure: the column is refused, not the written date.
 // RECORDED MUTATION (M11, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for plain text beside a date. Expected failure: the message of the second refusal.
 // RECORDED MUTATION (M15, this form, section 5): in `FilterError`'s `Display`, remove the branch for the date's construct. Expected failure: the message of the first refusal.
+// OBSERVED AT ee5603767 (M10, applied alone, run, reverted): red: "assertion `left == right` failed: `d > '2024-03-15'`: code".
+// OBSERVED AT ee5603767 (M11, applied alone, run, reverted): red: "assertion `left == right` failed: `d > '2024-03-15'`: message".
+// OBSERVED AT ee5603767 (M15, applied alone, run, reverted): red: "assertion `left == right` failed: `d >= DATE '2024-3-15'`: message".
 #[tokio::test(flavor = "multi_thread")]
 async fn a_date_filter_crosses_the_seam_and_its_refusals_keep_their_text() {
     let path = date_column_fixture("t7-date-filter");
@@ -1536,6 +1539,7 @@ fn a_covering_naming_a_column_the_file_lacks_refuses_a_bbox_viewport_query_befor
 // `engine/tests/wide_decimal_set_aside.rs`.
 // 2026-12-26 (`DATES-FILTERED-STEP-2-FULL-PREREGISTRATION.md` section 3): a filter takes dates from this step on, so the column is `d` of `Decimal128(10, 2)`, and the arm that answers it is the last one of
 // `admit_attribute_type`: the mutation recorded above turns this test red again.
+// OBSERVED AT ee5603767 (the mutation recorded above, applied alone, run, reverted): red: "assertion `left == right` failed", the `reason` carrying "[B1 close placeholder] type is Decimal128(10, 2)".
 #[test]
 fn a_filter_refusal_for_a_still_refused_type_keeps_todays_reason_byte_for_byte() {
     let path = decimal_fixture("x1-filter-refusal-text");

@@ -88,6 +88,13 @@ fn rows(table: &[(&str, &str)]) -> Vec<(String, String)> {
 // RECORDED MUTATION (M9, this form, section 5): in `walk_expr`'s `COMPARE_IN` arm, admit only a `CONSTANT` member. Expected failure: the admitted `IN` row.
 // RECORDED MUTATION (M13, this form, section 5): in `walk_expr`'s `CAST` arm, return `Ok` for every `Some` of `date_cast_text`, without the calendar check. Expected failure: `nosuch > DATE '2024-3-15'`.
 // RECORDED MUTATION (M14, this form, section 5): in `is_calendar_date_text`, read the numbers by `parse::<u32>` with no digit test. Expected failure: the `+024-03-15` row.
+// OBSERVED AT ee5603767 (M1, applied alone, run, reverted): red: "1 of 71 rows answered otherwise:" with the row `d >= TRY_CAST('2024-03-15' AS DATE)` among them.
+// OBSERVED AT ee5603767 (M2, applied alone, run, reverted): red: "10 of 71 rows answered otherwise:" with the row `d > TIMESTAMP '2024-03-15'` among them.
+// OBSERVED AT ee5603767 (M5, applied alone, run, reverted): red: "1 of 71 rows answered otherwise:" with the row `d >= DATE '0000-01-01'` among them.
+// OBSERVED AT ee5603767 (M7, applied alone, run, reverted): red: "3 of 71 rows answered otherwise:" with the row `d >= DATE '2024/01/01'` among them.
+// OBSERVED AT ee5603767 (M9, applied alone, run, reverted): red: "3 of 71 rows answered otherwise:" with the row `DATE '2024-03-15' IN (DATE '2024-03-15')` among them.
+// OBSERVED AT ee5603767 (M13, applied alone, run, reverted): red: "1 of 71 rows answered otherwise:" with the row `nosuch > DATE '2024-3-15'` among them.
+// OBSERVED AT ee5603767 (M14, applied alone, run, reverted): red: "3 of 71 rows answered otherwise:" with the row `d >= DATE '+024-03-15'` among them.
 #[test]
 fn one_table_of_date_texts_admitted_and_refused() {
     let s1 = format!("construct: {S1C}");
@@ -360,6 +367,8 @@ fn has_date_value(plan: &serde_json::Value) -> bool {
 /// the composed statement stands on the probe run P3 (`state/consults/2026-12-26-dates-filtered-step-2-probe-run-p3-tester-report.md`).
 // RECORDED MUTATION (M9, this form, section 5): in `walk_expr`'s `COMPARE_IN` arm, admit only a `CONSTANT` member. Expected failure: the `IN` row is not admitted.
 // RECORDED MUTATION (M10, this form, section 5): in `duckdb_type_name`, remove the `Date32` arm. Expected failure: the first row is not admitted.
+// OBSERVED AT ee5603767 (M9, applied alone, run, reverted): red: "`d IN (DATE '1969-12-31', DATE '2024-03-15')` must be admitted: refused: IN with a non-literal list member is not on the admitted" (cut here).
+// OBSERVED AT ee5603767 (M10, applied alone, run, reverted): red: "`d = DATE '2024-03-15'` must be admitted: refused: `d` cannot be filtered on — type is Date32, which this namespace admits but has" (cut here).
 #[test]
 fn a_date_filter_gives_the_rows_whose_stored_day_fits() {
     const D: i32 = 19_797; // 2024-03-15
@@ -504,6 +513,7 @@ fn a_date_filter_gives_the_rows_whose_stored_day_fits() {
 /// T10: every spelling the library reads as the one date node is admitted, and its neighbours are
 /// not (the table of Amendment 1, section 3), each at the right of `d >=`.
 // RECORDED MUTATION (M16, this form, section 5): in `engine/src/predicate.rs::date_cast_text`, refuse a child whose `alias` is not empty. Expected failure: `date(x := '2024-03-15')`.
+// OBSERVED AT ee5603767 (M16, applied alone, run, reverted): red: "4 of 83 rows answered otherwise:" with the row `d >= date(x := '2024-03-15')` among them.
 #[test]
 fn every_spelling_the_library_reads_as_the_one_date_is_admitted_and_its_neighbours_are_not() {
     let s1 = format!("construct: {S1C}");
@@ -605,6 +615,7 @@ fn every_spelling_the_library_reads_as_the_one_date_is_admitted_and_its_neighbou
 /// T11: what the library drops beside a written date never reaches the rows, and a text of more
 /// than one statement is refused by the first stage.
 // RECORDED MUTATION (M18, this form, section 5): in `engine/src/predicate.rs::parse_and_children`, skip the test of the payload's `error`. Expected failure: the `PIVOT` text, by the words of its detail.
+// OBSERVED AT ee5603767 (M18, applied alone, run, reverted): red: "`d >= date('2024-03-15') FILTER (WHERE zone IN (SELECT * FROM (PIVOT (SELECT 'a' AS k) ON k USING count(*))))`: refused, but not" (cut here).
 #[test]
 fn what_is_dropped_beside_a_date_never_reaches_the_rows_and_a_second_statement_is_refused() {
     let ds = dataset();
@@ -651,6 +662,7 @@ fn what_is_dropped_beside_a_date_never_reaches_the_rows_and_a_second_statement_i
 
 /// T12: the bundled library is the one the date spellings were read against.
 // RECORDED MUTATION (M17, this form, section 5): in `engine/src/dataset.rs::Dataset::duckdb_version`, make `SELECT version()` `SELECT 'v1.5.6'`. Expected failure: the message below.
+// OBSERVED AT ee5603767 (M17, applied alone, run, reverted): red: "assertion `left == right` failed: the version of the bundled library changed: ADV-2026-12-24-49 item 4 sends a change of version" (cut here).
 #[test]
 fn the_bundled_library_is_the_one_the_date_spellings_were_read_against() {
     assert_eq!(

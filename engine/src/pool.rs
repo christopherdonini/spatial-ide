@@ -1035,6 +1035,8 @@ mod tests {
     /// item 4). A guard on what the library's parser is run with: on a connection created for a
     /// lease of each class, the settings that differ from a bare connection's are the three of
     /// [`CONFIGURE_SQL`], each `false`, and no other (ADV-2026-12-24-49 item 4).
+    // RECORDED MUTATION (M19, this form, section 5): in `ConnectionPool::configure_new`, one more line before `Ok(conn)` that sets `integer_division=true`. Expected failure: the list names that setting.
+    // OBSERVED AT ee5603767 (M19, applied alone, run, reverted): red: "class `stream`: the setting `integer_division` differs from a bare connection's and is not one of the three: if the library's" (cut here).
     #[test]
     fn a_leased_connection_differs_from_a_bare_one_in_three_settings_and_no_other() {
         const THREE: [&str; 3] = [
