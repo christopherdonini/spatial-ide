@@ -44,7 +44,7 @@
 //! index; decoding happens in the chunk loop (`stream.rs`), never here.
 //!
 //! **`Date32` is admitted and emitted as `Date32`**, whole days from 1970-01-01, never converted. The
-//! filter (`predicate.rs`) and the bundle format (`kernel/src/publish`) keep it out by name.
+//! bundle format (`kernel/src/publish`) keeps it out by name.
 //!
 //! **The bundle format's own restriction is a separate, named thing, and it is not this gate.**
 //! `kernel/src/publish` refuses a `Float32`, a dictionary-encoded or a `Date32` column at preflight as
@@ -81,10 +81,9 @@ pub const MAX_PROJECTED_ATTRIBUTES: usize = 32;
 /// what would have had to happen to admit it. Returns the **emitted** field type: identical to `ty`
 /// for every directly-admitted type, and the **value type** for an admitted dictionary.
 ///
-/// `Date32` is admitted and emitted as itself. The filter (`predicate.rs::filterable_column_type`)
-/// and the bundle format (`kernel/src/publish`'s `admit_bundle_format`) each keep dates out by name,
-/// so a later admission has to be considered in both places. A dictionary over dates is refused
-/// although dates are admitted.
+/// `Date32` is admitted and emitted as itself. The bundle format (`kernel/src/publish`'s
+/// `admit_bundle_format`) keeps dates out by name. A dictionary over dates is refused although dates
+/// are admitted.
 ///
 /// Of the three Arrow text types, `Utf8` alone is admitted: the product connection exports text only
 /// as plain `Utf8` (pinned by `engine/tests/large_utf8_and_utf8_view_admission.rs`), so `LargeUtf8`
@@ -119,8 +118,8 @@ pub fn admit_attribute_type(column: &str, ty: &DataType) -> Result<DataType> {
 }
 
 /// The refusal a column gets when it cannot be published, or filtered on: the `AttributeUnpublishable` value this
-/// module's final arm builds, its text kept byte for byte, and standing once, here, for its four callers: that final arm;
-/// `From<ProjectionError> for EngineError`'s; `predicate.rs::filterable_column_type`'s arm for dates; and
+/// module's final arm builds, its text kept byte for byte, and standing once, here, for its three callers: that final arm;
+/// `From<ProjectionError> for EngineError`'s; and
 /// `kernel/src/publish`'s `admit_bundle_format`'s arm for dates.
 ///
 /// **X1 (Amendment 5, row 5.5; O2).** This is the filter path's own refusal text for a type the filter namespace

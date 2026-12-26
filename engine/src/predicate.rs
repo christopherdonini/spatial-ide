@@ -12,7 +12,7 @@
 //!    returned tree is walked against a declared allowlist of construct names.
 //! 2. **Namespace admission** ([`namespace_admit`]) — every column the walk collected is checked
 //!    against the dataset's resident `file_schema()`, minus the geometry column, minus any column
-//!    that is dictionary-encoded or a `Date32` (both excluded by name) or whose type fails
+//!    that is dictionary-encoded (excluded by name) or whose type fails
 //!    [`crate::attributes::admit_attribute_type`], plus the identity-alias rule (see
 //!    [`identity_alias_ambiguity`]).
 //! 3. **Bind admission** ([`bind_admit`]) — the predicate is prepared against a zero-row, typed
@@ -26,6 +26,11 @@
 //! `read_csv` (or any other table or scalar function) reached through a filter predicate. The
 //! allowlist is allowlist-**shaped**: every arm below names an admitted construct, and the final
 //! arm of every match refuses whatever it cannot name — never the reverse.
+//!
+//! One cast is on that list: a text constant to `DATE`, its text a day written `YYYY-MM-DD`
+//! ([`date_cast_text`], [`is_calendar_date_text`]), by the human's approval of ADV-2026-12-24-25
+//! item 3, read with ADV-2026-12-24-49. It is judged by the node the library returns, not by how
+//! the text is spelled. Every other cast is refused.
 //!
 //! ## What a caller gets from [`AdmittedPredicate::admit`]
 //!
@@ -240,7 +245,10 @@ impl AdmittedPredicate {
 
     /// The columns the predicate references, each once, in order of first appearance and spelled
     /// as the predicate spells them. Admission matched every one to a field of the dataset's file
-    /// schema by that exact name, or refused the predicate, so a caller can look each up there.
+    /// schema by that exact name, or refused the predicate, so a caller can look each up there. A column
+    /// which only a dropped part names is not in it: the library drops some parts written beside a
+    /// written date, as in `date('2024-03-15' ORDER BY x)`; such a part can stand in the text and
+    /// was not walked.
     ///
     /// Its product caller is `kernel/src/session_history.rs`, which records them as a step's
     /// `dependencies.fields` (ADR-036 §6; `kernel/B2-1B-RECORDING-PREREGISTRATION.md`, Amendment 1
@@ -290,7 +298,7 @@ pub enum FilterError {
     },
 
     /// A column exists in the resident schema but may not be filtered on — the geometry column, or
-    /// a dictionary-encoded or `Date32` column (both excluded by name), or a column whose type fails
+    /// a dictionary-encoded column (excluded by name), or a column whose type fails
     /// [`crate::attributes::admit_attribute_type`].
     ColumnNotFilterable { column: String, reason: String },
 
@@ -356,6 +364,9 @@ impl fmt::Display for FilterError {
                 "refused: the predicate parsed to {statements} statement(s), not exactly one boolean \
                  expression"
             ),
+            Self::ConstructNotAdmitted { construct } if construct == BADLY_WRITTEN_DATE => {
+                f.write_str("refused: a date is written like DATE '2024-03-15': four digits, two and two, a day that exists, years 0001 to 9999")
+            }
             Self::ConstructNotAdmitted { construct } => write!(
                 f,
                 "refused: {construct} is not on the admitted construct list — the no-subquery, \
@@ -420,7 +431,7 @@ impl fmt::Display for FilterError {
                 f,
                 "refused: `{construct}` over {}: {} (docs/01 principle 8)",
                 operand_types.join(" and "),
-                reason.sentence(operand_types),
+                reason.sentence(operand_types, construct),
             ),
         }
     }
@@ -965,6 +976,9 @@ fn missing_field(what: &str) -> FilterError {
 /// **Allowlist-shaped by construction**: every match arm names an admitted construct; the final
 /// arm of the outer `match`, and of every nested `match`, refuses whatever it does not recognize.
 /// This is the docs/09 boundary the module doc states — see there for the full sentence.
+///
+/// The one admitted `CAST` is a written date ([`admit_written_date`]): the human's approval of
+/// ADV-2026-12-24-25 item 3, read with ADV-2026-12-24-49.
 fn walk_expr(node: &Value, depth: usize, columns: &mut Vec<String>) -> Result<(), FilterError> {
     if depth > MAX_PREDICATE_DEPTH {
         return Err(FilterError::TooDeep {
@@ -1066,7 +1080,8 @@ fn walk_expr(node: &Value, depth: usize, columns: &mut Vec<String>) -> Result<()
                     walk_expr(&children[0], depth + 1, columns)
                 }
                 // `x IN (a, b, c)` — the brief's "IN with literal list": the needle (first child)
-                // walks normally, but every remaining child **must** be a literal `CONSTANT`. `x IN
+                // walks normally, but every remaining child **must** be a literal: a `CONSTANT`, or
+                // the cast [`date_cast_text`] reads. `x IN
                 // (SELECT ...)` does not reach this arm at all — DuckDB parses it as a `SUBQUERY`
                 // node instead (measured; see the `SUBQUERY` refusal below).
                 "COMPARE_IN" => {
@@ -1078,7 +1093,9 @@ fn walk_expr(node: &Value, depth: usize, columns: &mut Vec<String>) -> Result<()
                     }
                     walk_expr(&children[0], depth + 1, columns)?;
                     for member in &children[1..] {
-                        if member.get("class").and_then(Value::as_str) != Some("CONSTANT") {
+                        if member.get("class").and_then(Value::as_str) != Some("CONSTANT")
+                            && date_cast_text(member).is_none()
+                        {
                             return Err(FilterError::ConstructNotAdmitted {
                                 construct: "IN with a non-literal list member".to_string(),
                             });
@@ -1137,9 +1154,7 @@ fn walk_expr(node: &Value, depth: usize, columns: &mut Vec<String>) -> Result<()
             }
         }
 
-        "CAST" => Err(FilterError::ConstructNotAdmitted {
-            construct: "CAST".to_string(),
-        }),
+        "CAST" => admit_written_date(node),
         "SUBQUERY" => Err(FilterError::ConstructNotAdmitted {
             construct: "a subquery".to_string(),
         }),
@@ -1157,6 +1172,105 @@ fn walk_expr(node: &Value, depth: usize, columns: &mut Vec<String>) -> Result<()
             ),
         }),
     }
+}
+
+/// The construct a written date gets when its text is no day ([`is_calendar_date_text`]). The
+/// refusal that carries it has a sentence of its own.
+const BADLY_WRITTEN_DATE: &str = "a date that is not written like DATE '2024-03-15' (four digits, two and two, a day that exists, years 0001 to 9999)";
+
+/// Admit a `CAST` node: only a written date passes. Another cast is refused as `CAST`, and a
+/// written date whose text is no day under [`BADLY_WRITTEN_DATE`].
+fn admit_written_date(node: &Value) -> Result<(), FilterError> {
+    let refused = |construct: &str| {
+        Err(FilterError::ConstructNotAdmitted {
+            construct: construct.to_string(),
+        })
+    };
+    match date_cast_text(node) {
+        None => refused("CAST"),
+        Some(text) if !is_calendar_date_text(text) => refused(BADLY_WRITTEN_DATE),
+        Some(_) => Ok(()),
+    }
+}
+
+/// The text of a written date, when `node` is the one cast the walk admits: a non-try `CAST` to
+/// `DATE` of a `VARCHAR` constant that is not NULL, with exactly the keys DuckDB v1.5.5 writes at
+/// every level. `alias` and `query_location` may hold anything. Anything else is `None`. The text
+/// itself is judged by [`is_calendar_date_text`].
+fn date_cast_text(node: &Value) -> Option<&str> {
+    let is = |v: &Value, key: &str, want: &str| v.get(key).and_then(Value::as_str) == Some(want);
+    let exactly = |v: &Value, keys: &[&str]| {
+        v.as_object()
+            .is_some_and(|o| o.len() == keys.len() && keys.iter().all(|k| o.contains_key(*k)))
+    };
+    let plain_type = |t: &Value, id: &str| {
+        exactly(t, &["id", "type_info"]) && is(t, "id", id) && t["type_info"].is_null()
+    };
+
+    let node_keys = [
+        "alias",
+        "cast_type",
+        "child",
+        "class",
+        "query_location",
+        "try_cast",
+        "type",
+    ];
+    if !exactly(node, &node_keys)
+        || !is(node, "class", "CAST")
+        || !is(node, "type", "OPERATOR_CAST")
+        || node["try_cast"].as_bool() != Some(false)
+        || !plain_type(&node["cast_type"], "DATE")
+    {
+        return None;
+    }
+    let child = &node["child"];
+    if !exactly(
+        child,
+        &["alias", "class", "query_location", "type", "value"],
+    ) || !is(child, "class", "CONSTANT")
+        || !is(child, "type", "VALUE_CONSTANT")
+    {
+        return None;
+    }
+    let value = &child["value"];
+    if !exactly(value, &["is_null", "type", "value"])
+        || value["is_null"].as_bool() != Some(false)
+        || !plain_type(&value["type"], "VARCHAR")
+    {
+        return None;
+    }
+    value["value"].as_str()
+}
+
+/// Whether `text` is a day written `YYYY-MM-DD`: ten bytes, ASCII digits and two hyphens, a year
+/// from 0001 to 9999, and a month and a day that exist in the Gregorian calendar.
+fn is_calendar_date_text(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
+        return false;
+    }
+    let number = |digits: &[u8]| {
+        digits.iter().try_fold(0u32, |n, d| {
+            d.is_ascii_digit().then(|| n * 10 + u32::from(d - b'0'))
+        })
+    };
+    let (Some(year), Some(month), Some(day)) = (
+        number(&bytes[0..4]),
+        number(&bytes[5..7]),
+        number(&bytes[8..10]),
+    ) else {
+        return false;
+    };
+    let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
+    let days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    year >= 1 && (1..=days).contains(&day)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1205,7 +1319,6 @@ fn identity_alias_ambiguity(dataset: &Dataset) -> Option<(String, String, bool)>
 /// Namespace admission (stage 2). Every name `structural_admit` collected is checked against
 /// `dataset`'s resident `file_schema()`, minus the geometry column, minus any dictionary-encoded
 /// column (excluded by name — round 17 item 3; ADR-021 Note 2026-09-24 — whatever its value type),
-/// minus any `Date32` column (excluded by name; ADR-021's note of 2026-12-25),
 /// minus any column whose type fails [`crate::attributes::admit_attribute_type`], plus the
 /// identity-alias rule above. Returns the admitted namespace (name → **surrogate**, the DuckDB type
 /// name [`filter_surrogate`] computed) for stage 3 to build its surrogate relation from.
@@ -1314,14 +1427,6 @@ fn filterable_column_type(name: &str, field: &Field) -> std::result::Result<Data
             ),
         });
     }
-    // **Dates are left out by name until the filter learns them (DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md 2.2; ADR-021's note of 2026-12-25).** The gate admits `Date32` for display, and
-    // `duckdb_type_name` has no name for it, so without this arm the refusal would end in a placeholder mark (`filter_surrogate`). The reason is the text a date has always had here.
-    if matches!(field.data_type(), DataType::Date32) {
-        return Err(FilterError::ColumnNotFilterable {
-            column: name.to_string(),
-            reason: crate::attributes::not_publishable(name, field.data_type()).to_string(),
-        });
-    }
     crate::attributes::admit_attribute_type(name, field.data_type()).map_err(|e| {
         FilterError::ColumnNotFilterable {
             column: name.to_string(),
@@ -1331,7 +1436,7 @@ fn filterable_column_type(name: &str, field: &Field) -> std::result::Result<Data
 }
 
 /// The DuckDB surrogate type name for `field`, if the filter namespace admits it — one function
-/// combining [`filterable_column_type`]'s gate (the exclusions of dictionaries and of dates, then
+/// combining [`filterable_column_type`]'s gate (the exclusion of dictionaries, then
 /// [`crate::attributes::admit_attribute_type`]) with the DuckDB-side name ([`duckdb_type_name`]), so
 /// a column's surrogate is computed exactly once and [`namespace_admit`] can carry it (X5; O4) —
 /// [`bind_admit`] never recomputes it.
@@ -1372,6 +1477,7 @@ fn duckdb_type_name(ty: &DataType) -> Option<&'static str> {
         // `REAL` compares against a decimal literal by casting the literal to `REAL`, never by
         // widening the column to `DOUBLE`.
         D::Float32 => Some("REAL"),
+        D::Date32 => Some("DATE"),
         _ => None,
     }
 }
@@ -1386,10 +1492,13 @@ fn duckdb_type_name(ty: &DataType) -> Option<&'static str> {
 /// might silently coerce to boolean without saying so.
 ///
 /// **Safe to interpolate `predicate` directly into SQL text here only because [`structural_admit`]
-/// has already run and admitted it** — by the time this stage sees the text, it can contain
-/// nothing but column references, literals, and the small set of comparison/logical/arithmetic
-/// constructs the allowlist walk admits. This function must never run on text stage 1 has not
-/// approved.
+/// has already run and admitted it.** The nodes the allowlist walk admits are column references,
+/// literals, a date written as a cast of a text constant, and the small set of
+/// comparison/logical/arithmetic constructs. The text can hold more than its nodes: beside a
+/// written date, a part that the library drops, as in `date('2024-03-15' ORDER BY x)`, can stand
+/// in the text and was not walked. For such a part the safety rests on two things:
+/// [`structural_admit`] lets one `SELECT` statement pass, and the library drops the part again at
+/// the bind and at the scan. This function must never run on text stage 1 has not approved.
 ///
 /// **X5 (Amendment 5, row 5.6; O4).** `namespace` already carries each column's surrogate —
 /// [`namespace_admit`] computed and, for every referenced column, admitted it. This function reads
@@ -1500,7 +1609,11 @@ impl TypeRefusalReason {
     /// `FilterError`'s `Display`, never as a field: `reason`'s wire value is `wire_value`'s (O-4).
     /// The first four are copied byte for byte from
     /// `state/directives/B-1-RULINGS-AND-TYPED-TEXTS-2026-09-30.md` T-C by the script that wrote
-    /// this file. The fifth, `ConversionRounds`'s, has two sentences, both P6 placeholders.
+    /// this file. The fifth, `ConversionRounds`'s, has two sentences, both P6 placeholders, and a
+    /// third for a date. A date has two sentences of its own, ruled in ADV-2026-12-24-41 items 2
+    /// and 3: under `TextWithNonText`, for a date beside a string literal in a comparison,
+    /// `BETWEEN` or `IN`; and under `ConversionRounds`, for a refusal with a `DATE` entry, asked
+    /// before the two others.
     /// `governance/forms/engine/TYPE-WALK-RULE2-RESIDUAL-REASONS-PREREGISTRATION.md` replaced
     /// T-C's, which named a value read from the file, with the float sentence: a conversion
     /// between a float type and an integer or decimal type, by type. When `operand_types` has an
@@ -1509,15 +1622,39 @@ impl TypeRefusalReason {
     /// `governance/forms/engine/ARITHMETIC-TEXT-LITERAL-BESIDE-NULL-REASON-PREREGISTRATION.md`
     /// gives it the second sentence, which names the text or BOOLEAN operand and says the refusal
     /// is by type. Neither sentence is known to be false of a refusal that gets it: the float
-    /// sentence goes to every `ConversionRounds` refusal with no VARCHAR or BOOLEAN entry.
-    fn sentence(self, operand_types: &[String]) -> &'static str {
+    /// sentence goes to every `ConversionRounds` refusal with no VARCHAR, BOOLEAN or DATE entry.
+    fn sentence(self, operand_types: &[String], construct: &str) -> &'static str {
+        let is_date = |t: &String| t.split(' ').next() == Some("DATE");
+        let date_beside_string = matches!(
+            operand_types,
+            [a, b] if (is_date(a) && b == "VARCHAR literal")
+                || (is_date(b) && a == "VARCHAR literal")
+        );
+        let compares = matches!(
+            construct,
+            "=" | "<>"
+                | "<"
+                | "<="
+                | ">"
+                | ">="
+                | "IS DISTINCT FROM"
+                | "IS NOT DISTINCT FROM"
+                | "BETWEEN"
+                | "IN"
+        );
         match self {
+            Self::TextWithNonText if date_beside_string && compares => {
+                "plain text beside a date; write the date as in DATE '2024-03-15'"
+            }
             Self::TextWithNonText => "a comparison of text with a non-text value",
             Self::BooleanConversion => "a conversion to or from BOOLEAN",
             Self::LiteralOutOfBounds => {
                 "a numeric literal beyond the declared bounds (20 integer digits; decimal scale 18)"
             }
             Self::ConversionCanFail => "a conversion that can fail during the scan",
+            Self::ConversionRounds if operand_types.iter().any(is_date) => {
+                "a date in arithmetic, or beside a value that is not a date; a date is compared only with a date, written as in DATE '2024-03-15'"
+            }
             Self::ConversionRounds if names_text_or_boolean(operand_types) => {
                 "[P6 placeholder] an operand of text or BOOLEAN type beside NULL or beside an \
                  operand of its own type, refused by type"
@@ -1532,7 +1669,8 @@ impl TypeRefusalReason {
 
 /// Whether a `ConversionRounds` refusal's `operand_types` has an entry whose leading type name
 /// (the token before the first space) is exactly `VARCHAR` or `BOOLEAN`; it selects between
-/// `TypeRefusalReason::sentence`'s two `ConversionRounds` sentences. It reads each entry, as
+/// the two `ConversionRounds` sentences of `TypeRefusalReason::sentence` for a refusal with no
+/// `DATE` entry. It reads each entry, as
 /// `Typed::render` wrote it, because no field of `FilterError::TypeNotAdmitted` carries the
 /// choice and the kernel builds that variant by struct literal, so a field would change a
 /// contract across modules. The names are a closed set and neither begins another, so the token
@@ -1580,6 +1718,7 @@ enum EngineType {
     Real,
     Double,
     Decimal(u32, u32),
+    Date,
     Null,
 }
 
@@ -1601,6 +1740,7 @@ impl fmt::Display for EngineType {
             Self::Real => write!(f, "REAL"),
             Self::Double => write!(f, "DOUBLE"),
             Self::Decimal(w, s) => write!(f, "DECIMAL({w},{s})"),
+            Self::Date => write!(f, "DATE"),
             Self::Null => write!(f, "NULL"),
         }
     }
@@ -1804,6 +1944,7 @@ fn engine_type_of_surrogate(name: &str) -> EngineType {
         "UBIGINT" => EngineType::UBigInt,
         "DOUBLE" => EngineType::Double,
         "REAL" => EngineType::Real,
+        "DATE" => EngineType::Date,
         other => {
             unreachable!("namespace_admit only ever inserts duckdb_type_name's outputs: {other}")
         }
@@ -1852,7 +1993,8 @@ fn integer_literal_value(id: &str, raw: Option<&Value>) -> Result<i128, FilterEr
 /// final, unconditional-refusal arm for a literal kind it cannot name (never reached by any
 /// construct this crate's `structural_admit` admits today, since every literal `walk_expr` already
 /// lets through parses to one of these five; kept for totality, the same discipline every other
-/// `match` in this module keeps).
+/// `match` in this module keeps). A written date is no `CONSTANT` node: it is a `CAST` node, which
+/// [`type_of_value`] types itself.
 fn literal_typed(node: &Value) -> Result<Typed, FilterError> {
     let value = node
         .get("value")
@@ -1928,7 +2070,7 @@ fn literal_typed(node: &Value) -> Result<Typed, FilterError> {
     }
 }
 
-/// The type of a value-producing node: a `CONSTANT`, a `COLUMN_REF`, an admitted arithmetic
+/// The type of a value-producing node: a `CONSTANT`, a written date, a `COLUMN_REF`, an admitted arithmetic
 /// `FUNCTION` (`+`, `-`, `*`, `/`), or one of the BOOLEAN-valued nodes `walk_expr` admits in a
 /// value position -- a comparison, `BETWEEN`, a conjunction, `NOT`, `IS [NOT] NULL`, `IN`, or a
 /// `LIKE`/`ILIKE` pattern function (correction round 2, W5; architect B5, reviewer B3). Each of
@@ -1946,6 +2088,17 @@ fn type_of_value(
     let class = node.get("class").and_then(Value::as_str).unwrap_or("");
     match class {
         "CONSTANT" => literal_typed(node),
+        // A written date. Both of its checks are asked again here; no earlier stage is trusted.
+        "CAST" => {
+            admit_written_date(node)?;
+            Ok(Typed {
+                ty: EngineType::Date,
+                kind: OperandKind::Literal,
+                within_bounds: true,
+                literal_int_value: None,
+                counts_as_decimal_literal: false,
+            })
+        }
         "COLUMN_REF" => {
             let names = node
                 .get("column_names")
@@ -2036,7 +2189,8 @@ fn type_of_value(
 /// `/`'s own admission and result type (section 2.5(c), replaced by section 10 Amendment 1 under
 /// O-1). Admitted for any two numeric-or-NULL operands, section 7's literal bounds **not**
 /// applied. Divides in the float type the binder chooses: `REAL` when one operand is REAL-typed
-/// and none is DOUBLE-typed or a double literal (F6), `DOUBLE` otherwise.
+/// and none is DOUBLE-typed or a double literal (F6), `DOUBLE` otherwise. A `VARCHAR`, `BOOLEAN`
+/// or `DATE` operand on either side is refused.
 fn type_of_division(
     children: &[Value],
     namespace: &BTreeMap<String, &'static str>,
@@ -2050,7 +2204,14 @@ fn type_of_division(
     let right = type_of_value(&children[1], namespace)?;
     let is_varchar = |t: &Typed| t.ty == EngineType::Varchar;
     let is_boolean = |t: &Typed| t.ty == EngineType::Boolean;
-    if is_varchar(&left) || is_varchar(&right) || is_boolean(&left) || is_boolean(&right) {
+    let is_date = |t: &Typed| t.ty == EngineType::Date;
+    if is_varchar(&left)
+        || is_varchar(&right)
+        || is_boolean(&left)
+        || is_boolean(&right)
+        || is_date(&left)
+        || is_date(&right)
+    {
         let reason = determine_reason(&left, &right, false);
         return Err(FilterError::TypeNotAdmitted {
             construct: "/".to_string(),
@@ -2487,7 +2648,8 @@ fn check_comparison(
 /// reviewer B1, the architect's consult ruling it removable inside the sighted design): every pair
 /// of the three operands is checked, in the order input-lower, input-upper, lower-upper.
 /// `operand_types` (via [`check_pair`]) names the first refused pair in that order. `IN` is
-/// unchanged (`check_in`): `walk_expr`'s own `COMPARE_IN` arm admits only literal members, so the
+/// unchanged (`check_in`): `walk_expr`'s own `COMPARE_IN` arm admits only literal members (a
+/// `CONSTANT` or a written date), so the
 /// needle is the only operand ever carrying file data there, unlike a non-literal `BETWEEN` bound.
 fn check_between(
     node: &Value,
@@ -2692,25 +2854,6 @@ mod tests {
         assert_eq!(filterable_column_type("f32", &field), Ok(DataType::Float32));
     }
 
-    /// T2 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4; a guard: green on the base too): a `Date32` column stays out of the filter namespace, with the whole text it has always had,
-    /// written out here and not built from `not_publishable`.
-    // RECORDED MUTATION (M3, this form, section 4): remove the `Date32` block from `filterable_column_type`. Expected failure: the column is admitted, the type check of the gate now lets a date through.
-    // OBSERVED AT baf555170 (M3, applied alone, run, reverted): T2 red: "expected ColumnNotFilterable for a date column, got Ok(Date32)"; `a_filter_refusal_for_a_still_refused_type_keeps_todays_reason_byte_for_byte` red on its reason (a placeholder-mark text).
-    #[test]
-    fn a_date_column_stays_out_of_the_filter_namespace_with_todays_text() {
-        let field = Field::new("d", DataType::Date32, true);
-        match filterable_column_type("d", &field) {
-            Err(FilterError::ColumnNotFilterable { column, reason }) => {
-                assert_eq!(column, "d");
-                assert_eq!(
-                    reason,
-                    "refused: `d` cannot be published as an attribute — type is Date32, which is not in the admissible set for a published attribute (utf8, boolean, the 8/16/32/64-bit integers, float64). Nothing is cast, widened or stringified to make a column fit; a conversion the caller did not ask for is the silent conversion docs/01 principle 8 forbids"
-                );
-            }
-            other => panic!("expected ColumnNotFilterable for a date column, got {other:?}"),
-        }
-    }
-
     /// E-19: `a_dictionary_encoded_column_is_refused_as_not_filterable_with_a_reason_naming_the_
     /// encoding` — proven over a **constructed** `Field`, per O6: H2 (confirmed by P0) makes a real
     /// dictionary-encoded parquet column unreachable through `read_parquet` in the pinned DuckDB, so
@@ -2799,6 +2942,7 @@ mod tests {
             ("u64", DataType::UInt64),
             ("f64", DataType::Float64),
             ("f32", DataType::Float32),
+            ("d", DataType::Date32),
         ];
         for (name, ty) in cases {
             let field = Field::new(name, ty.clone(), true);
@@ -3129,6 +3273,489 @@ mod tests {
             other => panic!(
                 "expected ConstructNotAdmitted naming the unrecognized literal type, got {other:?}"
             ),
+        }
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // A filter may compare a date column with a written date
+    // (`governance/forms/engine/DATES-FILTERED-STEP-2-FULL-PREREGISTRATION.md` section 5):
+    // T2, T3, T4, T5 and T9.
+    // -----------------------------------------------------------------------------------------
+
+    /// The construct of the refusal of a date that is not written as the one admitted text.
+    const S1C: &str = "a date that is not written like DATE '2024-03-15' (four digits, two and two, a day that exists, years 0001 to 9999)";
+    /// That refusal's whole message.
+    const S1M: &str = "refused: a date is written like DATE '2024-03-15': four digits, two and two, a day that exists, years 0001 to 9999";
+    /// The sentence for plain text beside a date.
+    const S2: &str = "plain text beside a date; write the date as in DATE '2024-03-15'";
+    /// The sentence for a date in arithmetic, or beside a value that is not a date.
+    const S3: &str = "a date in arithmetic, or beside a value that is not a date; a date is compared only with a date, written as in DATE '2024-03-15'";
+
+    /// The node the library returns for `DATE '<text>'`, as the probe run read it.
+    fn date_node(text: &str) -> Value {
+        serde_json::json!({
+            "alias": "",
+            "cast_type": {"id": "DATE", "type_info": null},
+            "child": {
+                "alias": "",
+                "class": "CONSTANT",
+                "query_location": 26,
+                "type": "VALUE_CONSTANT",
+                "value": {
+                    "is_null": false,
+                    "type": {"id": "VARCHAR", "type_info": null},
+                    "value": text
+                }
+            },
+            "class": "CAST",
+            "query_location": u64::MAX,
+            "try_cast": false,
+            "type": "OPERATOR_CAST"
+        })
+    }
+
+    /// The objects of the node, by JSON pointer, with the keys each holds.
+    const DATE_NODE_LEVELS: [(&str, &[&str]); 5] = [
+        (
+            "",
+            &[
+                "alias",
+                "cast_type",
+                "child",
+                "class",
+                "query_location",
+                "try_cast",
+                "type",
+            ],
+        ),
+        ("/cast_type", &["id", "type_info"]),
+        (
+            "/child",
+            &["alias", "class", "query_location", "type", "value"],
+        ),
+        ("/child/value", &["is_null", "type", "value"]),
+        ("/child/value/type", &["id", "type_info"]),
+    ];
+
+    fn without(mut node: Value, level: &str, key: &str) -> Value {
+        let removed = node
+            .pointer_mut(level)
+            .and_then(Value::as_object_mut)
+            .and_then(|object| object.remove(key));
+        assert!(
+            removed.is_some(),
+            "no key `{key}` at `{level}` to take away"
+        );
+        node
+    }
+
+    fn with(mut node: Value, pointer: &str, value: Value) -> Value {
+        *node
+            .pointer_mut(pointer)
+            .unwrap_or_else(|| panic!("no `{pointer}` to change")) = value;
+        node
+    }
+
+    fn with_key(mut node: Value, level: &str, key: &str) -> Value {
+        let added = node
+            .pointer_mut(level)
+            .and_then(Value::as_object_mut)
+            .map(|object| object.insert(key.to_string(), Value::Null));
+        assert!(
+            matches!(added, Some(None)),
+            "`{key}` at `{level}` is not new"
+        );
+        node
+    }
+
+    /// T2: a cast node that is not exactly a date text is refused. The nodes are built, so the
+    /// parser cannot hide a shape.
+    // RECORDED MUTATION (M1, this form, section 5): in `date_cast_text`, remove the test of `try_cast`. Expected failure: the node with `try_cast` true.
+    // OBSERVED AT ee5603767 (M1, applied alone, run, reverted): red: "assertion `left == right` failed: try_cast true".
+    // RECORDED MUTATION (M2, this form, section 5): in `date_cast_text`, accept any `cast_type.id`. Expected failure: the changed `cast_type.id`.
+    // OBSERVED AT ee5603767 (M2, applied alone, run, reverted): red: "assertion `left == right` failed: `/cast_type/id` = TIMESTAMP".
+    // RECORDED MUTATION (M3, this form, section 5): in `date_cast_text`, remove the test that the constant's type is VARCHAR. Expected failure: the BLOB constant with the good text.
+    // OBSERVED AT ee5603767 (M3, applied alone, run, reverted): red: "assertion `left == right` failed: `/child/value/type/id` = BLOB".
+    // RECORDED MUTATION (M4, this form, section 5): in `date_cast_text`, remove the test for further keys. Expected failure: the extra key.
+    // OBSERVED AT ee5603767 (M4, applied alone, run, reverted): red: "assertion `left == right` failed: an extra key at ``".
+    #[test]
+    fn a_cast_node_that_is_not_exactly_a_date_text_is_refused() {
+        let namespace: BTreeMap<String, &'static str> = [("d".to_string(), "DATE")].into();
+        let good = date_node("2024-03-15");
+        assert_eq!(date_cast_text(&good), Some("2024-03-15"));
+        walk_expr(&good, 1, &mut Vec::new()).expect("the walk takes the exact node");
+        assert_eq!(
+            type_of_value(&good, &namespace)
+                .expect("the type walk takes the exact node")
+                .render(),
+            "DATE literal"
+        );
+
+        let refused_by_the_walk =
+            |label: &str, node: &Value| match walk_expr(node, 1, &mut Vec::new()) {
+                Err(FilterError::ConstructNotAdmitted { .. }) => {}
+                other => panic!("{label}: the walk must refuse it, got {other:?}"),
+            };
+        let refused_by_the_type_walk =
+            |label: &str, node: &Value| match type_of_value(node, &namespace) {
+                Err(FilterError::ConstructNotAdmitted { construct }) => construct,
+                other => panic!("{label}: the type walk must refuse it, got {other:?}"),
+            };
+
+        // Refused by both, with the word a cast has.
+        let mut null_child = good.clone();
+        null_child["child"]["value"] = serde_json::json!({
+            "is_null": true,
+            "type": {"id": "VARCHAR", "type_info": null}
+        });
+        let mut integer_child = good.clone();
+        integer_child["child"]["value"] = serde_json::json!({
+            "is_null": false,
+            "type": {"id": "INTEGER", "type_info": null},
+            "value": 20240315
+        });
+        let column_child = serde_json::json!({
+            "alias": "",
+            "class": "COLUMN_REF",
+            "column_names": ["d"],
+            "query_location": 1,
+            "type": "COLUMN_REF"
+        });
+        let mut shapes = vec![
+            (
+                "try_cast missing".to_string(),
+                without(good.clone(), "", "try_cast"),
+            ),
+            (
+                "try_cast true".to_string(),
+                with(good.clone(), "/try_cast", Value::Bool(true)),
+            ),
+            (
+                "try_cast a string".to_string(),
+                with(good.clone(), "/try_cast", "false".into()),
+            ),
+            (
+                "type_info at cast_type".to_string(),
+                with(good.clone(), "/cast_type/type_info", serde_json::json!({})),
+            ),
+            (
+                "type_info at the constant".to_string(),
+                with(
+                    good.clone(),
+                    "/child/value/type/type_info",
+                    serde_json::json!({}),
+                ),
+            ),
+            ("child NULL".to_string(), null_child),
+            ("child INTEGER".to_string(), integer_child),
+            (
+                "child a cast".to_string(),
+                with(good.clone(), "/child", good.clone()),
+            ),
+            (
+                "child a column".to_string(),
+                with(good.clone(), "/child", column_child),
+            ),
+        ];
+        for (level, _) in DATE_NODE_LEVELS {
+            shapes.push((
+                format!("an extra key at `{level}`"),
+                with_key(good.clone(), level, "extra"),
+            ));
+        }
+        for (label, node) in &shapes {
+            assert_eq!(date_cast_text(node), None, "{label}");
+            refused_by_the_walk(label, node);
+            assert_eq!(refused_by_the_type_walk(label, node), "CAST", "{label}");
+        }
+
+        // One change at a time from the good node.
+        let mut changes = Vec::new();
+        for (level, keys) in DATE_NODE_LEVELS {
+            for key in keys {
+                changes.push((
+                    format!("`{key}` taken from `{level}`"),
+                    without(good.clone(), level, key),
+                ));
+            }
+        }
+        for (pointer, value) in [
+            ("/type", "CAST"),
+            ("/cast_type/id", "TIMESTAMP"),
+            ("/child/class", "COLUMN_REF"),
+            ("/child/type", "COLUMN_REF"),
+            ("/child/value/type/id", "BLOB"),
+        ] {
+            changes.push((
+                format!("`{pointer}` = {value}"),
+                with(good.clone(), pointer, value.into()),
+            ));
+        }
+        changes.push((
+            "is_null true with the good text".to_string(),
+            with(good.clone(), "/child/value/is_null", Value::Bool(true)),
+        ));
+        for pointer in ["/cast_type/type_info", "/child/value/type/type_info"] {
+            changes.push((
+                format!("`{pointer}` not null"),
+                with(good.clone(), pointer, serde_json::json!({})),
+            ));
+        }
+        for (label, node) in &changes {
+            assert_eq!(date_cast_text(node), None, "{label}");
+            refused_by_the_type_walk(label, node);
+        }
+
+        let bad_text = date_node("2024-3-15");
+        assert_eq!(date_cast_text(&bad_text), Some("2024-3-15"));
+        assert_eq!(refused_by_the_type_walk("a bad text", &bad_text), S1C);
+    }
+
+    /// T3: the calendar check agrees with the library over every text of nine years, months 0 to
+    /// 13 and days 0 to 32.
+    // RECORDED MUTATION (M6, this form, section 5): in `is_calendar_date_text`, make every fourth year a leap year. Expected failure: 1900-02-29.
+    // OBSERVED AT ee5603767 (M6, applied alone, run, reverted): red: "2 texts answered otherwise than the library (the library's answer is given): [("0100-02-29", false), ("1900-02-29", false)]".
+    #[test]
+    fn the_calendar_check_agrees_with_the_library_over_4158_texts() {
+        let mut texts = Vec::new();
+        for year in [1, 4, 100, 400, 1900, 2000, 2023, 2024, 9999] {
+            for month in 0..=13 {
+                for day in 0..=32 {
+                    texts.push(format!("{year:04}-{month:02}-{day:02}"));
+                }
+            }
+        }
+        assert_eq!(texts.len(), 4158);
+        let values = texts
+            .iter()
+            .map(|t| format!("('{t}')"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let conn = conn();
+        let mut stmt = conn
+            .prepare(&format!(
+                "SELECT t, TRY_CAST(t AS DATE) IS NOT NULL FROM (VALUES {values}) AS v(t)"
+            ))
+            .expect("prepare");
+        let answers = stmt
+            .query_map([], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, bool>(1)?))
+            })
+            .expect("query")
+            .collect::<Result<Vec<_>, _>>()
+            .expect("rows");
+        assert_eq!(answers.len(), 4158);
+        let wrong: Vec<_> = answers
+            .iter()
+            .filter(|(text, library)| is_calendar_date_text(text) != *library)
+            .collect();
+        assert!(
+            wrong.is_empty(),
+            "{} texts answered otherwise than the library (the library's answer is given): {:?}",
+            wrong.len(),
+            &wrong[..wrong.len().min(20)]
+        );
+    }
+
+    /// T4: the type walk refuses a date in arithmetic, division and beside other types. The walk is
+    /// given `d` as a `DATE` directly, so the binder cannot answer first.
+    // RECORDED MUTATION (M8, this form, section 5): in `type_of_division`, remove the test for a `Date` operand. Expected failure: the `/` rows.
+    // OBSERVED AT ee5603767 (M8, applied alone, run, reverted): red: "3 of 31 rows answered otherwise:" with the row `d / 2 > 0` among them.
+    // RECORDED MUTATION (M11, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for plain text beside a date. Expected failure: the text rows.
+    // OBSERVED AT ee5603767 (M11, applied alone, run, reverted): red: "12 of 31 rows answered otherwise:" with the row `d = '2024-03-15'` among them.
+    // RECORDED MUTATION (M12, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for a date beside a value that is not a date. Expected failure: the arithmetic rows.
+    // OBSERVED AT ee5603767 (M12, applied alone, run, reverted): red: "`d + 1 > DATE '2024-03-15'`: refused: `+` over DATE and INTEGER literal: [P6 placeholder] a conversion between a float type and an" (cut here).
+    #[test]
+    fn the_type_walk_refuses_a_date_in_arithmetic_division_and_beside_other_types() {
+        const TEXT: &str = "a comparison of text with a non-text value";
+        const BOOL: &str = "a conversion to or from BOOLEAN";
+        const BOUNDS: &str =
+            "a numeric literal beyond the declared bounds (20 integer digits; decimal scale 18)";
+        let namespace: BTreeMap<String, &'static str> = [
+            ("d".to_string(), "DATE"),
+            ("zone".to_string(), "VARCHAR"),
+            ("flag".to_string(), "BOOLEAN"),
+            ("i32".to_string(), "INTEGER"),
+        ]
+        .into();
+        let conn = conn();
+        let cases: &[(&str, &str, &str, &str)] = &[
+            // Plain text beside a date, in a comparison, BETWEEN or IN.
+            ("d = '2024-03-15'", "=", "DATE and VARCHAR literal", S2),
+            ("d <> '2024-03-15'", "<>", "DATE and VARCHAR literal", S2),
+            ("d < 'abc'", "<", "DATE and VARCHAR literal", S2),
+            ("d <= '15.03.2024'", "<=", "DATE and VARCHAR literal", S2),
+            ("d > '2024-03-15'", ">", "DATE and VARCHAR literal", S2),
+            ("d >= '2024-3-15'", ">=", "DATE and VARCHAR literal", S2),
+            ("'2024-03-15' = d", "=", "VARCHAR literal and DATE", S2),
+            (
+                "d IS DISTINCT FROM '2024-03-15'",
+                "IS DISTINCT FROM",
+                "DATE and VARCHAR literal",
+                S2,
+            ),
+            (
+                "d IS NOT DISTINCT FROM '2024-03-15'",
+                "IS NOT DISTINCT FROM",
+                "DATE and VARCHAR literal",
+                S2,
+            ),
+            (
+                "d BETWEEN '2024-01-01' AND '2024-12-31'",
+                "BETWEEN",
+                "DATE and VARCHAR literal",
+                S2,
+            ),
+            ("d IN ('2024-03-15')", "IN", "DATE and VARCHAR literal", S2),
+            (
+                "DATE '2024-03-15' = '2024-03-15'",
+                "=",
+                "DATE literal and VARCHAR literal",
+                S2,
+            ),
+            // A date in arithmetic or division.
+            (
+                "d + 1 > DATE '2024-03-15'",
+                "+",
+                "DATE and INTEGER literal",
+                S3,
+            ),
+            (
+                "d - DATE '2024-03-15' > 0",
+                "-",
+                "DATE and DATE literal",
+                S3,
+            ),
+            ("d * 2 > 0", "*", "DATE and INTEGER literal", S3),
+            ("-d IS NULL", "-", "DATE", S3),
+            ("d / 2 > 0", "/", "DATE and INTEGER literal", S3),
+            ("2 / d > 0", "/", "INTEGER literal and DATE", S3),
+            ("d / NULL IS NULL", "/", "DATE and NULL literal", S3),
+            ("d + NULL IS NULL", "+", "DATE and NULL literal", S3),
+            // A date beside a value that is not a date.
+            ("d > 0", ">", "DATE and INTEGER literal", S3),
+            ("d IN (0)", "IN", "DATE and INTEGER literal", S3),
+            (
+                "d BETWEEN 0 AND 1",
+                "BETWEEN",
+                "DATE and INTEGER literal",
+                S3,
+            ),
+            (
+                "i32 > DATE '2024-03-15'",
+                ">",
+                "INTEGER and DATE literal",
+                S3,
+            ),
+            // Every other refusal keeps the sentence it has.
+            (
+                "zone > DATE '2024-03-15'",
+                ">",
+                "VARCHAR and DATE literal",
+                TEXT,
+            ),
+            ("d LIKE '2024%'", "LIKE", "DATE and VARCHAR literal", TEXT),
+            (
+                "d + '1' > DATE '2024-03-15'",
+                "+",
+                "DATE and VARCHAR literal",
+                TEXT,
+            ),
+            (
+                "flag = DATE '2024-03-15'",
+                "=",
+                "BOOLEAN and DATE literal",
+                BOOL,
+            ),
+            ("d AND 1 = 1", "AND", "DATE", BOOL),
+            ("NOT d", "NOT", "DATE", BOOL),
+            (
+                "d > 999999999999999999999",
+                ">",
+                "DATE and HUGEINT literal",
+                BOUNDS,
+            ),
+        ];
+        let mut wrong = Vec::new();
+        for (predicate, construct, operands, sentence) in cases {
+            let structural = structural_admit(predicate, &conn)
+                .unwrap_or_else(|e| panic!("`{predicate}` must pass the walk: {e}"));
+            let got = match type_walk(&structural.operands, &namespace) {
+                Ok(()) => "admitted".to_string(),
+                Err(e) => e.to_string(),
+            };
+            let want =
+                format!("refused: `{construct}` over {operands}: {sentence} (docs/01 principle 8)");
+            if got != want {
+                wrong.push(format!("`{predicate}`: expected {want} | got {got}"));
+            }
+            assert!(!got.contains("placeholder"), "`{predicate}`: {got}");
+        }
+        assert!(
+            wrong.is_empty(),
+            "{} of {} rows answered otherwise:\n{}",
+            wrong.len(),
+            cases.len(),
+            wrong.join("\n")
+        );
+    }
+
+    /// T5: a date column is in the filter namespace, and a dictionary over dates is not.
+    // RECORDED MUTATION (M10, this form, section 5): in `duckdb_type_name`, remove the `Date32` arm. Expected failure: the column has no surrogate.
+    // OBSERVED AT ee5603767 (M10, applied alone, run, reverted): red: "assertion `left == right` failed", the left side a refusal of `d` whose reason says "which this namespace admits but has no DuckDB surrogate type to bind against".
+    #[test]
+    fn a_date_column_is_in_the_filter_namespace_and_a_dictionary_over_dates_is_not() {
+        let field = Field::new("d", DataType::Date32, true);
+        assert_eq!(filter_surrogate("d", &field), Ok("DATE"));
+
+        let dictionary = Field::new(
+            "d",
+            DataType::Dictionary(Box::new(DataType::Int8), Box::new(DataType::Date32)),
+            true,
+        );
+        assert_eq!(
+            filter_surrogate("d", &dictionary),
+            Err(FilterError::ColumnNotFilterable {
+                column: "d".to_string(),
+                reason: "type is Dictionary(Int8, Date32). This column is dictionary-encoded, and \
+                         dictionary-encoded columns are excluded from the filter namespace"
+                    .to_string(),
+            })
+        );
+    }
+
+    /// T9: a date that is badly written is refused with a sentence of its own, and the other
+    /// refusals of a construct keep theirs.
+    // RECORDED MUTATION (M15, this form, section 5): in `FilterError`'s `Display`, remove the branch for the date's construct. Expected failure: the first message.
+    // OBSERVED AT ee5603767 (M15, applied alone, run, reverted): red: "assertion `left == right` failed", the left side the sentence that ends "is not on the admitted construct list" and what follows it.
+    #[test]
+    fn a_badly_written_date_is_refused_with_a_sentence_of_its_own() {
+        let conn = conn();
+        let refusal = |predicate: &str| match structural_admit(predicate, &conn) {
+            Err(e) => e,
+            Ok(_) => panic!("`{predicate}` must be refused"),
+        };
+        let date = refusal("d > DATE '2024-3-15'");
+        assert_eq!(
+            date,
+            FilterError::ConstructNotAdmitted {
+                construct: S1C.to_string()
+            }
+        );
+        assert_eq!(date.to_string(), S1M);
+
+        for (predicate, construct) in [
+            ("d > TRUE", "CAST"),
+            ("zone IN (SELECT 'a')", "a subquery"),
+            ("year(d) = 2024", "a function call (`year`)"),
+        ] {
+            assert_eq!(
+                refusal(predicate).to_string(),
+                format!(
+                    "refused: {construct} is not on the admitted construct list — the \
+                     no-subquery, no-function-call rules are a docs/09 security boundary, not taste"
+                )
+            );
         }
     }
 
