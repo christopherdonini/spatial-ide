@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b3ec7ef8b58cb78ad91553f3e4e0e0abd29468daa57f57734a5f49ad76261046`) at `2026-12-26T10:51:05.304Z`.
+Generated from `PLAN.yaml` (sha256 `20062b27bfbba8c73a40a6c4b4e04d94a5157e1e199b6bc328c73e7ce7a30c68`) at `2026-12-26T11:26:40.506Z`.
 
 ## 1. Next
 
@@ -210,7 +210,6 @@ Generated from `PLAN.yaml` (sha256 `b3ec7ef8b58cb78ad91553f3e4e0e0abd29468daa57f
 - **a-line-width-carried-onto-another-line-file-is-not-recorded-as-a-step** — A line width carried onto another line file is not recorded as a step until the next change is committed (phase `prototype`) — never queued until placed
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
-- **over-budget-sentence-stays-up-through-a-fill** — After a Cancel and a move the view stays unfilled and the render-budget line is wrong; that line, and the failed-part line, can outlast their cause (ADV-2026-12-06-13 item 5; ADV-2026-12-16-06 item 4; ADV-2026-12-22-31 item 6; ADV-2026-12-25-01 item 2) (phase `prototype`) — never queued until placed
 - **an-area-cut-at-the-render-budget-is-not-asked-for-again-while-it-stays-in-view** — An area cut short at the render budget is not asked for again while it stays in view, so a zoom in leaves it empty (phase `prototype`) — never queued until placed
 - **walkthrough-rows-for-a-cancel-and-then-a-move** — Rows of the walkthrough for a Cancel and then a move, on a file an operator can open (phase `prototype`) — never queued until placed
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed

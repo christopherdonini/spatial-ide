@@ -307,3 +307,7 @@ An overrun is class 8; this table is not edited. The comment of term (vii) stand
 ## §10 Amendments
 
 (empty)
+
+### Amendment 1, 2026-12-26 (before any code; it names the base)
+
+- **Line of record, the base:** `875eae48301cd4057a6c2ba728810f48991da146`, main at the merge of pull request 496 (`over-budget-sentence-stays-up-through-a-fill`). The piece's branch, `cut/a-move-after-a-cancel-during-the-first-load-is-filled`, starts there. The worker reads the facts of §0 again at it before the first edit and gives each in the build report: holds or not. One that does not hold stops the piece.
