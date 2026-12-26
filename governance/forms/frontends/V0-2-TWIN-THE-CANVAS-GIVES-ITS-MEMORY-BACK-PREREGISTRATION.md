@@ -222,3 +222,9 @@ The twelve items of the piece's form, §8, its item 5 in the sense of that form'
 
 ## §10 Amendments
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-26 (the order beside the words piece, by ADV-2026-12-26-53 item 6; no result of this piece was read before it)
+- **Changed:** the last sentence of the header's line **Base**. The words piece (`governance/forms/root/V0-2-THE-WORDS-ON-THE-FAULTS-IT-HOLDS-PREREGISTRATION.md`) and this twin are built side by side. Authority: `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-53-the-words-of-release-v0-2-items-117-to-126-and-the-order-for-the-tag.md`, item 6.
+- **What this piece does for it:** its change, its tests, its runs and its build gates stay on the base that the header names and touch no document. Before its commit of words, the branch takes in the tip of `release/v0.2`, with the words piece on it, by a merge commit; nothing of main is taken in. Its gates read the range from `release/v0.2`.
+- **The narrow read of the words** (§9 step 6) then also reads that merge: what it brings, and that it changes no line of the canvas file or of its tests.
+- Nothing else changes: §2, §4, §5, §7 and §8 stand.
