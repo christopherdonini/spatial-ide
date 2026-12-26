@@ -1,0 +1,377 @@
+*A draft, not a form in force. The custodian's note: the architect's first draft with the architect's own 23 pairs laid in by a script, whole lines, once each; the remarks behind the line of three dashes at the end of the first draft are left out. The form gates take a place behind every piece the tag waits for (ADV-2026-12-26-46 item 6).*
+
+# frontends/shell: an area cut at the render budget is asked for again - full form, class (b), all four gates
+
+*Node: `an-area-cut-at-the-render-budget-is-not-asked-for-again-while-it-stays-in-view`. Drafted by the architect agent on the custodian's brief, by reading main at 34c44d542826a9f7f791a81b61afccf65443cf92; corrected before its gates after the probe of §4.3. The drafter ran nothing; every outcome but the probe's is a prediction. Committed before any code; append-only. §10 opens empty. Branch: `cut/an-area-cut-at-the-render-budget-is-asked-for-again`.*
+
+**Base:** main after pull requests 502 (a move after a Cancel during the first load) and 500 (the canvas gives its memory back) have merged. Its full commit id, filled by a line of record before the first commit of code: ____. The facts of §0 are read again there. A fact that no longer holds stops the piece.
+
+**Gates and ruling** (the custodian's line, filled in before the commit): ____
+
+Shell paths are under `frontends/shell/src/`. "Session" is `residency/candidateArmSession.ts`. "Canvas" is `canvas/WorkingCanvas.tsx`. "Look" is the untiled first load of an open, an Apply, a Clear or a Colour by. "Plan" is one run of `handleViewportChange`. "Move" is any change of the view that the map reports. "Cut" is a tile of which the budget admitted only a part. "Flag" is the manager's over-budget flag. "Protected" is what `protectionSetFor` answers for: the view's own tiles, and the look while its extent meets the view. "Protected sum" is the vertices those tiles hold. "Maximum" is `MAX_RESIDENT_VERTICES` (2,000,000). "Fraction" is `HEADROOM_REFETCH_FRACTION` (0.9) of it. "Budget line" is the over-budget sentence.
+
+## §0 Disclosure
+
+**Authority.** ADV-2026-12-26-33, items 1 to 8 (S2, class (b), way 3). docs/01 principles 7 and 8. ADR-010 rules 5 and 6. ADR-006 class 1. ADR-028: its Amendment 3 names as a reopen condition a stuck part that a real pan or zoom cannot exit, and the run of record met it. The run: `state/consults/2026-12-26-an-area-cut-at-the-render-budget-then-a-zoom-in-tester-report.md`. The reading: `state/consults/2026-12-26-an-area-cut-at-the-render-budget-what-the-release-branch-says-and-the-ways-to-repair-it-architect-paper.md`.
+
+**What a user meets**
+
+| | Today | After |
+|---|---|---|
+| Zoom out until the budget cuts an area, then zoom in on it as the line says | The area stays empty while any of it is in view. The map can be white. The budget line stands | At the first plan whose protected sum is below the fraction, the area is asked for and fills |
+| The view itself needs the budget | The budget line; nothing asked | the same |
+| Leave the area and come back | It is asked for and comes whole, but the budget line can stay | The complete sentence, except in the band of §2.6 |
+
+**Facts read in the code**
+1. A cut marks the tile (`isTileCutShort`), ends its stream and raises the flag.
+2. Only `markTileComplete` clears the mark of a tile the map holds, after a stream that ended clean with no batch cut. A tile that is let go takes its mark with it.
+3. At each plan `applyTileViewportContext` answers "does not fit" while a cut tile is in view, whatever the view needs. The session then keeps the flag up. **This is the fault.**
+4. While the flag is up, `drainQueueIfRoom` starts nothing. A plan asks for at most three tiles where `hasHeadroom` holds, else for none.
+5. `hasHeadroom` compares all the canvas holds with the fraction. After a cut that total is near the maximum, and a move frees nothing.
+6. When a plan that began under the flag ends with it clear, the session plans once more over the same cover (`plannedUnderFlag && fits`). That code is on main. It asks for what the first plan skipped, the cut tile included.
+7. At an ingest all tiles that are not protected are let go before anything is cut. So right after a cut everything held is protected.
+8. The total is never less than the protected sum. So where the flag is up and the sum is at the fraction or more, there is no headroom and nothing is asked.
+9. A tile's clean end sends a status, but does not judge the flag again.
+10. The look has its own mark. Its key is never in the cover, so it never counts as a cut tile.
+
+**Prior art,** asked by the custodian on 2026-12-26, carried byte for byte:
+```text
+== stale over budget flag blocks refetch of a trimmed tile
+No prior art recorded for "stale over budget flag blocks refetch of a trimmed tile". Research it before planning an implementation.
+
+== partial tile refetch when budget has room again
+No prior art recorded for "partial tile refetch when budget has room again". Research it before planning an implementation.
+
+== cache budget latch protected tiles in view
+No prior art recorded for "cache budget latch protected tiles in view". Research it before planning an implementation.
+
+```
+The research is the architect's paper named above. The pattern is our own: fact 6 and `hasHeadroom`.
+
+## §1 Claims
+
+May be said when §4 and §5 hold:
+- **C1.** A plan with a cut tile in view and a protected sum below the fraction asks for that tile, or puts it in the queue where three tiles already load, unless it is already loading or waiting, the request is refused, or the bounds on tiles leave it out (`MAX_COVERING_TILES`, `MAX_QUEUED_TILES`). *False if* one does not.
+- **C2.** A plan that begins under the flag, with a cut tile in view and the sum at the fraction or more, asks for nothing, and the budget line stays. *False if* a request follows it.
+- **C3.** At rest nothing is asked. A tile is asked for at most once a move, but for the one retry that main already makes of a request refused as retryable. *False if* a request comes with no move, new look or load still running, or, that retry apart, twice for one tile in one move.
+- **C4.** The rows a protected tile holds stay drawn while it loads again. *False if* one goes before the load ends.
+- **C5.** After C1, where every tile of the view ends clean and none is cut again, the complete sentence stands with no further move, unless a plan raised the flag in between. *False if* the budget line stands there.
+
+May not be said: anything about speed; macOS or Linux; that every zoom in fills; that the budget line is never stale.
+
+## §2 The change
+
+### §2.1 Product code
+
+**`canvas/limits.ts`:** `export const HEADROOM_REFETCH_FRACTION = 0.9;`, moved out of the session to stand after `MAX_RESIDENT_VERTICES`, with the comment that §2.2 gives whole. Same value; it is the declared part of the budget (ADR-010 rule 6). No other constant is new.
+
+**The session:** its declaration goes; the name joins the import from `../canvas/limits`. `hasHeadroom` is unchanged.
+
+**The canvas** gains two imports: `HEADROOM_REFETCH_FRACTION` from `./limits` and `traceViewBudget` from `../diagnostics/renderTrace`. `INITIAL_TILE_KEY` and `isInstrumentedBuild` are imported already. Beside `anyPartialInView`:
+```ts
+export function protectedVertices(
+  residentTileKeys: readonly string[],
+  tileVertices: (tileKey: string) => number,
+  protectedKeys: TileKeyMembership
+): number {
+  let sum = 0;
+  for (const key of residentTileKeys) if (protectedKeys.has(key)) sum += tileVertices(key);
+  return sum;
+}
+```
+and at the end of `applyTileViewportContext`, `return !plan.overBudget && !anyPartialInViewNow;` becomes:
+```ts
+const protectedSum = protectedVertices(
+  tileSet.residentTileKeys(),
+  (k) => tileSet.tileVertexCount(k),
+  currentViewportTileKeysRef.current
+);
+const viewFillsBudget = protectedSum >= HEADROOM_REFETCH_FRACTION * MAX_RESIDENT_VERTICES;
+const fits = !plan.overBudget && !(anyPartialInViewNow && viewFillsBudget);
+if (anyPartialInViewNow && isInstrumentedBuild()) {
+  const lookVertices = currentViewportTileKeysRef.current.has(INITIAL_TILE_KEY) ? tileSet.tileVertexCount(INITIAL_TILE_KEY) : 0;
+  traceViewBudget(protectedSum, lookVertices, tileSet.totalResidentVertices, fits);
+}
+return fits;
+```
+**`diagnostics/renderTrace.ts`:** `traceViewBudget`, one `console.debug` line of kind `tile-view-budget` with those four values, gated at its call site as `traceTileIngest` is. It serves item 5 of the ruling (open point O3).
+
+Nothing else in the plan's order moves. No string, request, wire form or manager line changes.
+
+### §2.2 Comments, in the same commit
+
+| Place | What becomes untrue or needs a clause |
+|---|---|
+| Canvas, interface doc of `applyTileViewportContext`, paragraph "Defect A" | it says `false` while any covering tile is cut short, and that only a whole refetch clears it. New: only while the protected sum is also at the fraction |
+| the same doc, paragraph on `extraProtectedKeys` | it says the `fits` latch never reads them. New: they never count as a cut tile, but their vertices count in the sum |
+| Canvas, the comments at the return | "NEVER `currentViewportTileKeysRef`" and "still never reaches the latch": the same clause |
+| Canvas, doc of `protectionSetFor` | the set now also feeds the sum |
+| Canvas, doc of `anyPartialInView` | one clause: its answer alone no longer raises the flag |
+| Session, doc of the constant | leaves the session. `TileResidencyAccessor`, "below", "Named and declared here" and "its one call site" would be wrong in `canvas/limits.ts`; the text below replaces the whole comment |
+| Session, comment above `manager.setOverBudget(!fits` | a cut tile in the cover no longer suffices |
+| Session, at `tilesEndedShort` and in `relinquishFill` | one clause: the latch counts those marks only where the view fills the budget |
+| Session, comment in the `hasHeadroom` accessor | "(below)" becomes the new place |
+
+Read and still true: the docs of `isTileCutShort`, `tileGridConstants.ts` and the manager.
+
+The constant's comment in `canvas/limits.ts`, whole:
+```ts
+/**
+ * The declared part of `MAX_RESIDENT_VERTICES` from which the candidate arm counts the render budget as used (ADR-010 rule 6:
+ * "declared, not discovered"). Two functions compare with it, each its own sum:
+ *  - `hasHeadroom` (`residency/candidateArmSession.ts`): the vertices of ALL resident tiles. While the over-budget flag is up, a
+ *    plan asks for tiles only strictly BELOW this part.
+ *  - `applyTileViewportContext` (`canvas/WorkingCanvas.tsx`): the vertices of the tiles the plan PROTECTS. A tile cut at the
+ *    budget, in view, keeps the flag up only AT or ABOVE this part.
+ * One value for both: all resident tiles never hold less than the protected ones, so a plan that keeps the flag up for a cut
+ * tile has no headroom either. `0.9` is a DECLARED choice, not a derived or measured one: the margin against the
+ * re-scan/trim/cancel thrash that the comment at `hasHeadroom` in the session's `residency` accessor describes.
+ */
+```
+
+### §2.3 Ways not taken
+- Letting outside tiles go first and then asking throws away what a pan back needs, and needs this form's test anyway.
+- Counting only protected tiles in `hasHeadroom` leaves the flag up: waiting tiles never start and the line stays stale.
+
+### §2.4 Every order of events
+
+"Below" and "at or above" compare the protected sum at the plan with the fraction. "Budget line" is at rest, with its paused or finished ending.
+
+| # | Order | Asked for | Sentence at rest | True |
+|---|---|---|---|---|
+| 1 | a: zoom out until a tile is cut | as today | budget line | yes |
+| 2 | b1 to b6: zoom in on the cut tile, still at or above | nothing | budget line | yes |
+| 3 | b1 to b6: the first notch below | the waiting tiles of the view and the cut tile, once each | complete | yes |
+| 4 | b, later notches after 3 | what the new view lacks | complete | yes |
+| 5 | c1: a small pan, cut tile in view | below: as 3. At or above: nothing | complete; else budget line | yes |
+| 6 | c2: leave wholly, return, below | the cut tile | complete | yes |
+| 7 | c2: the same, at or above, flag down when the return's plan begins | the cut tile, before the plan raises the flag | cut again: budget line. Ends clean: budget line, **the band** | cut again: yes. Clean: no, until the next move |
+| 8 | c3: out and in again | going out, as 2 or 7; coming in, as 3 | as there | as there |
+| 9 | Zoom in (3), then out to a view at or above before the tile has ended | nothing twice; the plan raises the flag | as 7 | as 7 |
+| 10 | Cancel with a cut tile in view, no move | nothing | "Filling stopped ..." | yes |
+| 11 | the same, then a move | as 3, 2 or 7 | as there | as there |
+| 12 | A move after a Cancel during the first load that goes over the budget | the look's end plans the view, as the base does; a tile cut then is judged as any other | as 1, then 2 or 3 | yes |
+| 13 | The look alone over the budget, in view | as today; the look is no cut tile, `plan.overBudget` decides | budget line | yes |
+| 14 | Apply or Clear | a new look; flag and marks go | as today | yes |
+| 15 | Colour by, camera kept, column not held | as 14 | as today | yes |
+| 16 | Colour by, column held | nothing | unchanged | as before it |
+| 17 | A cut tile's new load fails, room | nothing more until a move | "... part of this view failed to load ..." | yes |
+| 18 | A tile fails while another in view stands cut, no plan since | nothing | budget line | yes |
+| 19 | Tiles wait behind a cut one, then a plan below | all of the view that are missing | complete | yes |
+| 20 | One feature larger than the room | its tile once a move while below; cut again | budget line | yes |
+| 21 | Map made larger, size reported | as a move | as 2 or 3 | yes |
+| 22 | Map made larger, not reported | nothing, as today | unchanged | as today |
+| 23 | The request is refused when it is made, and so is main's one retry where it makes one | nothing more until a move | "... some areas were not loaded ..." | yes |
+| 24 | The same view planned again at the cut | nothing | budget line | yes |
+
+### §2.5 Status sentences whose showing changes
+
+For the human's sight. **No word of a sentence changes.** The words were read in `residency/residencyStatus.ts`; whose they are is taken from §2.5 of the form on a move after a Cancel during the first load.
+
+| Sentence | Worded by | No longer shown | Shown newly |
+|---|---|---|---|
+| "Showing N features - parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail." | the advisor, in the human's approved ADV-2026-12-06-14 | after a plan below the fraction (orders 3, 5, 6, 11, 17, 19) | nowhere |
+| its ending "Filling is paused until the next pan or zoom." | approved by the human | the same orders | nowhere |
+| its ending "Filling has finished for this view - the render budget is full; pan or zoom to see other areas." | the human | the same orders | nowhere |
+| (no sentence while a fill runs) | - | - | during those fills |
+| "Showing all features in view. N features loaded, including any outside the view." | the advisor, same message | nowhere | at the rest of those orders |
+| "Filling has finished for this view, but part of this view failed to load; pan or zoom to retry." | approved by the human, one phrase the human's | nowhere | order 17 |
+| "Filling has finished for this view - some areas were not loaded; pan or zoom to load them." | approved by the human | nowhere | order 23 |
+| "Filling stopped - showing N features already loaded; the rest of this view was not loaded." | approved by the human | unchanged | unchanged |
+
+(A dash in this table stands for the app's own long dash.)
+
+### §2.6 Left as it is, and named
+1. **The band.** A plan that begins with the flag down can ask for the cut tile and then raise the flag, because the sum is at or above the fraction (orders 7, 9). If the tile then ends clean, the budget line stands over a whole area until the next move. By item 3 of the ruling the flag is not judged again there. **Reopen:** a run that meets it reopens that point, to the advisor.
+2. **The look.** It is protected whole while its extent meets the view. The walkthrough's row L1 records about 900,000 vertices for it on this file. A view whose tiles bring the sum to the fraction stays cut until the look is out of view. Not repaired (item 5). The app run prints the sum and the look's share.
+3. **The covering piece.** Its rows would be protected everywhere, up to 1,000,000 vertices. With such a look the fault would return almost whole. See §9, gate line G.
+4. **One feature larger than the room** is asked for and cut at each move, never at rest.
+5. **A feature on a boundary** whose owning tile is let go can leave the view until the next move. It exists today and may happen somewhat more often.
+6. **Just below the fraction** a tile can be asked for and cut again once at each move.
+
+### §2.7 The human's three rules of 2026-12-17
+- "Opening a tool never moves the map." Not touched: no camera is written.
+- "Scrolling never changes a control that is not open." Not touched: the wheel plans tiles, as now; no control is read or written.
+- "An operation says which records it will use, and how many when that is known, beside its button." Not touched: no operation and no button.
+
+### §2.8 Words, as proposals; the advisor fences them after the build gates
+
+**ADR-028, a dated note at its end** (proposal; nothing above it is edited):
+> **Note (date): what the over-budget latch counts.** *Context:* a run on main showed a cut tile that a zoom in, a small pan and a zoom out and in did not bring back. Amendment 3's first reopen condition is met. *Decision:* a tile cut at the budget, in view, raises the latch at a plan only while the tiles that plan protects hold at least the declared fraction of the ceiling (`HEADROOM_REFETCH_FRACTION`). A cut at an ingest raises it as before. Protection, cover and planning are unchanged. *Read with this note, and narrowed by it, each named by its title:* "the 2026-09-09 exception is closed on both paths", "a row lost with its owner keeps a tile incomplete, and is not counted as the render budget" and "a tile whose stream failed stays incomplete until one ends clean, and stopping its new stream is not counted as the render budget", in what each says the latch counts; and "a tile stopped by a Cancel is asked for again by a plan that covers it, and is not counted as the render budget", in that the latch still counts a cut tile through a Cancel, and in what it leaves: that such a tile makes each plan whose view holds it set the latch, also for a view that needs less. *What that last note left out:* its clause "without headroom nothing new is asked for" holds only where the latch is up when the plan begins, since a plan that begins with the latch down can ask for up to three tiles without headroom and set the latch at its end. *Consequences:* the exits Amendment 3 names in consequence 1 hold again, within what is left. By its consequence 5 a later comparison of arms declares this change. ADR-006 class 1; no wire change; no performance claim. Left: the first look's protection, a feature larger than the room, and a plan that asks for the tile and raises the latch in the same run. *Reopen if* a plan whose protected tiles hold less than the fraction leaves a cut tile of its view neither loading, waiting, asked for nor refused, though the bounds on tiles did not leave it out, or raises the latch for it; or if a run meets a budget sentence over a view that is whole.
+
+**`KNOWN-LIMITATIONS.md`:** searched for the budget and its sentences (items 7, 68, 107, 110 and 113 among them). By reading none states this fault and none becomes untrue. Main gets no item for it while this form is placed (item 8). `QUICKSTART.md`: its two mentions stay true.
+
+**`MANUAL-WALKTHROUGH.md`:** row K3 tells the user to zoom in until the complete sentence comes. It becomes true in this case too. Row AK1 stays true; its third recorded case is a care that is needed less. Default: no edit.
+
+## §3 Fixtures
+
+**Tests.** A new file, `residency/candidateArmSession.cutArea.test.tsx`, with the harness of `candidateArmSession.failedTile.test.tsx`: the real session, manager and canvas, a held data plane, rows of 4 vertices. Maximum lowered to 40, so the fraction is 36. The look has one row unless said, over the box 0 to 1. Tiles A = 7:7, T = 7:8, V = 7:9 stand side by side. S lies inside T. SV lies inside V.
+
+**"The cut":** the first plan covers A and T. T is held. A answers 6 rows (24) and ends clean. T sends 5 rows; 3 are admitted. Held: 4 + 24 + 12 = 40. The set-up asserts 40 held, T cut, the flag up and the budget line at rest.
+
+**App.** `polygons-100k.parquet`, 151812642 bytes, sha256 9ecd79242ac7d99e09f1989c8c124fd53dcd697689546ec6013949f806ca6043.
+
+**Portability (R3).** The tests are plain TypeScript and hold on every system. The app run is Windows alone.
+
+## §4 Tests and mutations
+
+A test asserts on the count of requests by tile, the rows resident and the sentence, never on a set-up line alone. A mutation is applied and seen; `verify-mutation` is no observation of one.
+
+### §4.1 New tests
+
+| Test | Steps | Assertion | Base | Mutation that turns it red |
+|---|---|---|---|---|
+| T1 | the cut; move to S (sum 16); T sends all 5 rows, ends clean | T has exactly 2 requests; all 5 of its rows held; complete, with no further move | red: 1 request | the old return put back |
+| T2 | the cut; two moves to views over A and T (sum 40) | T keeps 1 request; budget line, finished ending | green | `return !plan.overBudget` |
+| T3 | look of 6 rows (24); U = 7:12, at the look's edge, sends 5 rows, 4 admitted (40 held). Move to a view that meets the look and U; then to one inside U that does not touch the look | after the first: nothing asked, budget line. After the second (sum 16): U asked once, whole, complete | first half green, second red | the sum over the cover alone: the first half |
+| T4 | as T1, T's rows read after the ask and after each batch | the 3 rows held stay at every reading, and a second request exists | red at its ask | `clearTile` on T before it is asked for |
+| T5 | A 7 rows (28); T sends a row of 4 and a row of 40; the second is cut. Three moves inside T | after each move exactly one more request for T; cut again; budget line; none more after a full wait | red at move 1 | the plan called again from the ingest's cut |
+| T6 | the cut; move to SV, V sends 5 rows (A let go, 36 held), complete; return to S; T ends clean | T asked once at the return; no over-budget event from then on; complete, with no further move | red: stale line | the sum over all tiles held (36) |
+| T7 | A whole with 7 rows (28); first plan over six tiles; T sends 4 rows, 2 admitted, cut, while others wait; the rest end clean and empty; paused ending. Move to a view over T, V, 8:8, 8:9 (sum 12). The set-up asserts that one of these had no request | each tile of the view has been asked for; complete | red | `hasHeadroom` counts protected tiles only, with the old return: red by the sentence |
+| T8 | T1's end, where A was let go; move into A | A has 2 requests; its 6 rows held; complete | red in its set-up | a tile let go still counted as whole |
+| T10 | the cut; move to S, T asked again, nothing sent; Cancel; move to a view over A and T (sum 40) | that plan sends an over-budget event before T sends a row: the mark outlived the Cancel | red in its set-up | in `relinquishFill`, `canvas?.markTileComplete(tileKey);` for each stopped tile |
+| F14, in the failed-tile file | T and V in flight; T is cut; V fails; no move | the budget line stands | green | the failure test placed before the flag's in the status |
+
+Unit tests in `canvas/WorkingCanvas.test.ts` for `protectedVertices`: only protected keys are summed; the look's key counts where it is protected; no key gives 0. Mutation: `protectedKeys` ignored.
+
+T3's set-up asserts that the first view covers U. If it does not, its opening view is moved; the assertions stand.
+
+### §4.2 Existing tests that change, declared before code
+
+| Test | Why | Old last assertion | New |
+|---|---|---|---|
+| `failed tile, F7: a tile the budget had cut, whose next stream fails, shows the over-budget sentence` | its second view holds 8 against a fraction of 17.1. The budget is not why the area is missing | "Showing N features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail. Filling has finished for this view — the render budget is full; pan or zoom to see other areas." | "Filling has finished for this view, but part of this view failed to load; pan or zoom to retry." Title: "... shows the failed sentence where the view has room" |
+| `stopped tile, K4: a tile the budget had cut keeps its line through a Cancel` | the same: 8 against 17.1 | `expect(overBudgetEvents(rig.events.slice(atPress)).length, "an over-budget event after the move").toBeGreaterThan(0);` | T has exactly one request more after the small move, three in all. T then sends its three rows and ends clean: the complete sentence, and no over-budget event since the press. Title: "... is asked for at the move after a Cancel where the view has room" |
+
+F7 is declared by ADV-2026-12-26-33 item 6, K4 by ADV-2026-12-26-46 item 1. Each keeps its other assertions. **Each guard's new home:** F7's recorded mutation (M8) moves to F14, K4's (KD) to T10, each with its comment lines, and each is seen again there. The new F7 and the new K4 are both turned red by the old return put back. Two older forms name the old titles; each gets one appended line that names the new one (O4). Once this form is committed, §2.5 goes to the human's list with these two changed assertions.
+
+No other existing test is edited. One that turns red stops the piece.
+
+### §4.3 The probe, once, before the form goes to its gates
+
+**What.** The product change of §2.1 alone, on a branch that is not published. One run of the five test files that lower the maximum. No test is edited.
+
+**Result:** run once at bb7f2c6e788e2e3c5b845b43b6862849559c9333 with §2.1's change, not committed and not published. Without the change 61 of 61 cases were green. With it 59 were green, and F7 and K4 red, each at its last assertion. **No case differs from the table.** Report: `state/consults/2026-12-26-an-area-cut-at-the-render-budget-the-probe-of-five-test-files-worker-report.md`. It does not show the new assertions of §4.2, which had not been written, nor whether V11 or V18 asked once more. It measured no time.
+
+| Case | Prediction |
+|---|---|
+| firstLookPlace S3 | green: cut at an ingest after its last plan; the ingest raises the flag |
+| firstLookPlace S5, S6, S9, S10 | green: each asserts right at the cut; no plan follows |
+| firstLookPlace S1, S2, S4, S7, S8 | green: never over the budget |
+| failedTile F7, K4 | **red**, as §4.2 says |
+| failedTile, all others | green |
+| viewShown V11, V18, V20b | green; V11 and V18 less certain: a plan may ask once more, and the cut then raises the flag again |
+| viewShown V1 to V10, V12 to V17, V19, V20a, L7 | not named here before the run; the probe's brief said green, and they were |
+| realIngest, lostRows, all | green |
+
+With a maximum of 7 and rows of 4, at most one row is held (4 against 6.3). So in firstLookPlace no plan can raise the flag for a cut tile after the change; only an ingest can. Any other red goes to the advisor before the gates.
+
+## §5 Runs, predictions, stops
+
+**Tests.** On the base: new tests red and green as §4.1 says, each red for the reason given. At the head: all green; then each mutation; then the shell's whole verify.
+
+**App: three valid tries at the base and three at the head,** at most six starts each. A try is a fresh open. The driver is a copy of that of the run of record, `t-03-drive.mjs`, 23918 bytes, sha256 26d209918840aa06d60eb9b1b12699b0ce9e1f130bfba189458ff18a6730d7d1. It gains a reader for the `tile-view-budget` line and steps e and f. Its new hash is recorded before the base run, and the same bytes serve both runs.
+
+**Steps**
+- **a:** zoom out by notches until the budget line stands and a tile in view is cut. The tile is chosen by the driver's own rule.
+- **b1 to b6:** six notches in on it.
+- **c1** a pan of 40 px; **c2** leave and return; **c3** six out, six in; **d** Apply. Skipped, as the driver does, where b filled the tile.
+- **e:** a reached afresh, then three small pans with the cut tile in view and no zoom. After each, rest and 10 s more.
+- **f:** a and b again, then a pan back to a tile that b let go. The driver takes it from the `evictedTileKeys` of the `tile-ingest` lines. If none was let go, it says so; f is then void and the try stands.
+
+**A try is valid** when a was reached with a tile cut and in view; each step ended at rest inside the driver's limit; the canvas kept its size; the window stayed.
+
+**Printed at each step:** the sentence; requests by tile since the last step; tiles in flight and waiting; vertices held; rows of the chosen tile; whether the map is white. At the head also the protected sum, the look's share and the flag, at each plan with a cut tile in view. The base has no such line and prints none.
+
+| Step | Base | Head |
+|---|---|---|
+| a | budget line, held near 2,000,000, tiles waiting | the same |
+| b | nothing asked at any notch; budget line; white at the last notch in at least one try | at the first notch with a sum below 1,800,000, probably b1, the chosen tile is asked for once and the waiting ones start; the chosen tile is whole; not white at b6; complete |
+| c1, c3 | nothing asked for it | skipped |
+| c2 | asked, whole; the budget line stays in at least one try | skipped |
+| d | complete, or the budget line of a new cut | skipped |
+| e | nothing asked | sum at or above 1,800,000: nothing asked, budget line. A printed sum below it: one ask is right |
+| f | void: b lets nothing go | asked, whole, complete |
+
+**If a call answers that the page or the browser has been closed** (ADV-2026-12-25-21 item 4, paraphrased): before anything is stopped or started, the agent notes whether the app's process still runs, its exit code if it has ended, and whether the debugging port answers; then it reports. Nobody opens a file in the app's own store or log folder. Each report says whether the window stayed.
+
+**What cannot invalidate:** any duration; which tile is chosen; the notch at which room begins.
+
+**Stops, to the advisor:**
+1. The base asks for the chosen tile in b in a valid try. The fault is not shown; no code is written.
+2. The head leaves it not asked for at a printed sum below 1,800,000.
+3. The head asks at rest, or twice for one tile in one move, the retry of C3 apart.
+4. The budget line at rest over a view that is whole: the band is met, item 3 reopens.
+5. No notch of b brings the sum below 1,800,000: the look's protection is met (item 5).
+6. Fewer than three valid tries in six.
+7. The need for another product file, a manager line or a string.
+
+## §6 Instruments
+vitest; the driver; `verify-test-claims`; `verify-cites`; `verify-quotes`. All are assertions. Nothing is measured against docs/08. One trace line is added, in instrumented builds only.
+
+## §7 Estimate and ceilings (added plus removed, from the merge base)
+
+| File | Estimate | Ceiling |
+|---|---|---|
+| `canvas/limits.ts` | 14 | 24 |
+| `canvas/WorkingCanvas.tsx` | 65, of them 30 of code | 100, of them 40 of code |
+| `residency/candidateArmSession.ts` | 28, of them 3 of code | 46, of them 6 of code |
+| `diagnostics/renderTrace.ts` | 14 | 24 |
+| `residency/candidateArmSession.cutArea.test.tsx`, new | 430 | 560 |
+| `residency/candidateArmSession.failedTile.test.tsx` | 60 | 100 |
+| `canvas/WorkingCanvas.test.ts` | 25 | 45 |
+| ADR-028's note | 8 | 25 |
+| the two older forms | 4 | 10 |
+
+An overrun is class 8; this table is not edited. **One stop:** more than 850 lines in all, or code in a product file not listed here. The driver is not in the repository. The estimate holds against the probe. Its 53 lines, with the comments of §2.2 not yet written, are 25 in the canvas, 11 in `canvas/limits.ts`, 4 in the trace and 13 in the session. This table gives those four files 121; the rest is comments.
+
+## §8 Block on sight
+1. A change of the manager, of `hasHeadroom`'s arithmetic, of the cover, of what is protected or of the order in which tiles are let go.
+2. The flag judged at a tile's end, or a plan started from an ingest or a timer.
+3. A second value or a second place for the fraction.
+4. The sum taken over the cover alone, or over all that is held.
+5. The look counted as a cut tile.
+6. The mark of a tile the map holds cleared by anything but a clean end with no batch cut.
+7. A string of the app changed by a byte.
+8. A sentence shown newly that §2.5 does not list.
+9. An existing test edited beside F7 and K4, or either edited without its guard's new home.
+10. A line of ADR-028 above the new note edited.
+11. A trace line outside instrumented builds.
+12. A claim of speed.
+13. A product line committed on the piece's branch before the base run is recorded.
+14. Anything on `release/v0.2`.
+
+## §9 Order and gates
+
+**Must have merged first:** pull request 502 (a move after a Cancel during the first load) and pull request 500 (the canvas gives its memory back). Pull request 496 has. The form gates take a place behind every piece the tag waits for (ADV-2026-12-26-46 item 6).
+
+**Gate line G, held by both forms:** *of this piece and the covering piece, the one that merges second settles the covering piece's share of the protected sum: its rows do not count, or give way to a cut area in view, or the gap is declared with figures. The second does not merge without it.* The covering form needs this line by an amendment of its own.
+
+| Piece | Shared place | Meaning |
+|---|---|---|
+| a move after a Cancel in the first load (pull request 502) | `handleViewportChange`, ADR-028's end | read at eb4491574. Its block stands in the branch that leaves when no tile frame exists, before the canvas is asked whether the view fits. The rest of the plan is as §0 says. Order 12 holds: the look's clean end plans the view shown. Its note says that the latch is unchanged; ours goes after it |
+| the covering piece (`COVERING-UNPLACED-ROWS-HELD-AND-THE-COUNT-SHOWN-FULL-PREREGISTRATION.md`) | canvas, limits, session, ADR-028's end | gate line G |
+| the canvas gives its memory back (pull request 500) | canvas | read at 44fc376b7. It changes the effect that makes the Deck and takes it down. No place of §2.1 or §2.2 is in that effect |
+| a larger map asks by itself | session, ADR-028's end | its ask must go through a plan, so that the flag is judged |
+| several features under the pointer | not read | compared by path at the main-in |
+| sentences for rows outside the view | the status | its cases are read again after this piece |
+| the release branch | nothing | whether it gets this repair is the human's |
+
+**Steps.** 1. The probe; its result is filled in. 2. Two form gates: the reviewer, and an architect who did not draft this. 3. The advisor's word; §2.5 goes to the human's list. 4. The form committed, the base line filled, the facts read again. 5. The base run, recorded. 6. The tests, red and green as said. 7. The code and the comments; all green. 8. The mutations. 9. The verify, then the head run. 10. Two build gates, each with a clause table of §2.8. 11. The advisor fences the note; it is committed. 12. Main taken in; a narrow read if a path was shared; a closing amendment of references.
+
+**Posture:**
+- docs/09: changes nothing.
+- How the data plane admits a consumer (ADR-019, ADR-020): changes nothing. Requests of the same form go over the same channel, for tiles that were not asked for before.
+- What the page may call, and `capabilities/`: changes nothing.
+
+**Open points, all ruled by ADV-2026-12-26-46.** O2 to O5 stand by their defaults:
+- **O1.** Ruled: K4 is declared as F7 is (§4.2).
+- **O2.** The ruling's probe names the first-look file. Default: the same one run covers all five files that lower the maximum.
+- **O3.** No trace gives vertices by tile, so the protected sum needs the line of §2.1. Default: added.
+- **O4.** The old titles in `AFTER-A-CANCEL-A-MOVE-FILLS-THE-VIEW-FULL-PREREGISTRATION.md` and `A-TILE-WHOSE-STREAM-FAILED-PART-WAY-IS-ASKED-FOR-AGAIN-PREREGISTRATION.md`. Default: renamed, with one appended line in each.
+- **O5.** A walkthrough row for a hand. Default: none; if the head run shows steps a hand can follow, one joins by a class 9 amendment before the build gates.
+- **O6.** Ruled: this repair goes before the larger map, which takes main in after it and reads its line in the table above.
+
+## §10 Amendments
+
+(empty)

@@ -2114,8 +2114,19 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       (result) => onClickPickRef.current?.(result),
       canvas
     );
+    // The canvas's end (read on @deck.gl/core 9.3.9, @luma.gl/core and @luma.gl/webgl 9.3.6). `finalize` leaves the library's context watching its
+    // canvas: the page's listener on the pixel ratio then holds the context, its device and the canvas. `destroy` on the context ends that. It
+    // comes after `finalize`, since a Deck that still draws can throw on a destroyed context, and only once the canvas has left the page: a Deck
+    // made again on the same element (strict mode, a replaced module) is given the same context. This stays a `useEffect`, whose cleanup runs after
+    // React has removed the element; a `useLayoutEffect`'s would run before. Left: a canvas that goes before its Deck was given a device stays
+    // held once its device is made. After any change of a `@deck.gl/*` or `@luma.gl/*` version, repeat the run of section 5 of the form
+    // THE-CANVAS-GIVES-ITS-MEMORY-BACK.
+    let canvasContext: { destroy(): void } | null = null;
     const deck = new Deck({
       canvas,
+      onDeviceInitialized: (device) => {
+        canvasContext = device.getDefaultCanvasContext();
+      },
       ...(pickingRadius === undefined ? {} : { pickingRadius }),
       views: new OrthographicView({ id: "working", flipY: false }),
       initialViewState: { target: [0, 0, 0], zoom: INITIAL_ZOOM },
@@ -2286,6 +2297,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
 
     return () => {
       deck.finalize();
+      if (!canvas.isConnected) canvasContext?.destroy();
       deckRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

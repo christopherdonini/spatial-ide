@@ -23,8 +23,8 @@ This release makes no performance statement.
 
 Among the changes:
 
-- A GeoParquet file of version 1.0.0 or 1.1.0 that declares EPSG:4326, or that has no `crs` key, now opens. v0.1.0 refused both.
-- A file with no `id` column now opens. v0.1.0 needed an integer identity column.
+- A GeoParquet file of version 1.0.0 or 1.1.0 that declares EPSG:4326 now opens. One with no `crs` key opens too, unless the open-time check finds coordinates in it that cannot be longitude and latitude. v0.1.0 refused both.
+- A file with no `id` column now opens, unless it has a column of its own named `file_row_number`, in capitals or not: such a file is refused until you declare a column that can serve (KNOWN-LIMITATIONS, item 106). v0.1.0 needed an integer identity column.
 - The fill can be coloured by the values of one column. In v0.1.0 a style was set by fixed values only.
 - A click shows a feature's attributes. In v0.1.0 the hover readout showed the `id` only.
 
@@ -33,6 +33,11 @@ Among the changes:
 - **Wide decimals.** A decimal column of precision above 38 can be read as a floating-point number, with no refusal and no message, so some of its values read wrong (KNOWN-LIMITATIONS, item 104). The engine of v0.1.0 does the same, by a run of that engine built from its source. No installed build of either release was run on such a file.
 - **NaN in a filtered column.** A filter on a column of floating-point numbers that holds NaN can return the wrong rows, with no message (item 105). The engine of v0.1.0 does the same for a 64-bit column, by a run of that engine built from its source, and it refuses a filter on a 32-bit column. No installed build of either release was run on such a file.
 - **Bounding-box columns stored as wide decimals.** In a run of the engine built from `main` on 2026-12-18, on files whose bounding-box columns are decimals of precision 39: where the file declared its CRS, EPSG:2056, a query for an area that held two features by their written boxes found none; where the file declared no CRS and its boxes were written within ±180 and ±90, the file was refused, as if its coordinates could not be longitude and latitude. Other precisions were not run. It was not run on this release, whose engine code for it is the same as that run's by a reading, and it is not named in KNOWN-LIMITATIONS.
+- **An area cut short at the render budget.** When the map reaches its render budget, it can take only part of an area that is arriving, or none of it, and that area can then stay unfilled for as long as any of it is in view, even after you zoom in as the status line advises. What can fill it is to move the map well away until none of that area is in view, to stop there for a moment, and then to move back; one try may not be enough. It was seen in a run of the app built from `main`; by a reading this release can do the same, and the app was not run for it on this release. A repair is planned, and not in this release (KNOWN-LIMITATIONS, item 117).
+- **A file that describes its geometry twice.** If a file holds two texts that describe its geometry, or one such text gives the same entry twice, and the two differ, the map can show another geometry column, take another coordinate reference system than the one meant, or leave features out, with no message (item 119).
+- **Columns with the same name.** Where two columns of a file have the same name, or names that differ only in the case of the letters A to Z, the values shown under a column's name can be another column's, with no message, and a filter, a colour or an `id` that you set by that name uses those values (item 120).
+- **Dates, times and durations.** A column that the app reads as dates, times of day or timestamps is neither shown nor filtered, and a duration, a date or a time that the file stores as a plain whole number is shown as that number, with nothing to say what it counts (item 121).
+- **Shapes with an empty part.** A shape made of several parts, one of them empty, or a line shape of several parts that has no part at all, stops each request of the map that reads it, so other features can be missing from the map too (item 122).
 
 The other faults found while this release was walked through are in KNOWN-LIMITATIONS.
 
@@ -46,6 +51,8 @@ The other faults found while this release was walked through are in KNOWN-LIMITA
 
 - The installer is built by CI from the tagged commit, which was the head of branch `release/v0.2` when it was tagged.
 - The operator sat rows of the manual walkthrough for this release, in sittings up to 2026-12-16. Not every row was sat.
+- The repairs that went into this release after those sittings were reviewed, and run by tests and scripts; the operator did not sit them.
+- In test runs of development builds of this release's branch, driven by a script, the window of the app went away; the cause is not known, and a later try did not show it again (KNOWN-LIMITATIONS, item 124).
 - The walk of a packaged build on a clean Windows account, which was made for v0.1.0, was not repeated for v0.2.0.
 
 ## Licence
