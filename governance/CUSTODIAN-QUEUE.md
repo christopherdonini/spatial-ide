@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `613de612cdd93277beae85ed8c0b52a05e9d13606fcef06b46bb455b03575ba2`) at `2026-12-26T19:39:19.982Z`.
+Generated from `PLAN.yaml` (sha256 `6b35909a014b3f3f3a5a84add778f171440c847b6ee3533c5beafa3e4a3c20f1`) at `2026-12-26T19:59:58.711Z`.
 
 ## 1. Next
 
@@ -228,6 +228,7 @@ Generated from `PLAN.yaml` (sha256 `613de612cdd93277beae85ed8c0b52a05e9d13606fce
 - **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
 - **words-of-v0-2-0-on-an-area-cut-at-the-render-budget** — Words on release/v0.2: a limitation item on an area cut short at the render budget, with its three pointers (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-canvas-gives-its-memory-back** — v0.2 twin 7: the canvas gives its memory back when a file is opened again (phase `prototype`) — never queued until placed
+- **the-items-of-known-limitations-show-other-numbers-on-a-rendered-page** — The items of KNOWN-LIMITATIONS show other numbers on a rendered page (phase `prototype`) — never queued until placed
 - **an-error-while-a-part-of-the-screen-is-taken-down-empties-the-whole-window** — An error thrown while a part of the screen is taken down empties the whole window (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
 - **a-move-made-after-a-cancel-before-the-first-load-has-ended-is-not-filled** — After a Cancel during a file's first load, a move made before that load has ended is not filled; the next move after it is (phase `prototype`) — never queued until placed

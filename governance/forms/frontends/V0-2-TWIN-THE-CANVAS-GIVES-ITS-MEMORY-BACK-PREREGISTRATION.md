@@ -236,3 +236,9 @@ The twelve items of the piece's form, §8, its item 5 in the sense of that form'
 - **The narrow read of the words** signs the clause against the release texts as they then stand (`state/consults/2026-12-26-the-release-texts-of-v0-2-0-the-second-draft-as-adv-2026-12-26-54-leaves-it.md`, or what follows it).
 - **At the later merge of the branch into main** this clause does not go there: main's `README.md` stands (item 6).
 - Nothing else changes.
+
+### Amendment 3, 2026-12-26 (class 9, a scope addition: five comment lines in `KNOWN-LIMITATIONS.md`, by ADV-2026-12-26-56 item 2; run T1 at the base is read, nothing at a head of this piece)
+- **Added to the commit of words:** in `KNOWN-LIMITATIONS.md`, one comment line at column 0 directly before each of items 29, 30, 64, 88 and 91, as `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-56-the-numbers-that-known-limitations-shows-on-a-rendered-page.md`, item 1, gives it, with the item's own number in both places. On a rendered page a list keeps its own count, and without these lines 41 of the 103 items show under another number. No sentence and no item's text changes.
+- **§7:** `KNOWN-LIMITATIONS.md`, expected 11, at most 13. The stop at 230 lines in all stands.
+- **The narrow read of the words** shows by a script's count that every item of the file renders with its own number.
+- Nothing else changes.
