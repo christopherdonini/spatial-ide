@@ -464,7 +464,11 @@ impl Dataset {
                 // R-C1: the version is not pinned, so no format rule was read. The refusal is the
                 // one that has always been raised here; only its `detail` is new, and it names the
                 // version rather than leaving the caller to guess why the default did not apply.
-                return Err(EngineError::CrsUndeclared { detail });
+                return Err(tell_of_other_geo_keys(
+                    EngineError::CrsUndeclared { detail },
+                    &kv,
+                    other_geo_keys.as_ref(),
+                ));
             }
         }
         // **R-C6, unchanged in every respect.** A caller's assertion over a file that declares
@@ -476,7 +480,8 @@ impl Dataset {
             (true, Some(crate::geoparquet::CrsProvenance::FormatDefault)) => None,
             _ => semantics.admissible_crs.clone(),
         };
-        let crs = crs::admit(admissible, assertion.as_ref(), asserted_axis)?;
+        let crs = crs::admit(admissible, assertion.as_ref(), asserted_axis)
+            .map_err(|e| tell_of_other_geo_keys(e, &kv, other_geo_keys.as_ref()))?;
         // **Narrowed by R-C4, not relaxed.** The order checked here is the data's. A file whose
         // definition is (northing, easting) or (latitude, longitude) now reaches this line carrying
         // the order the format's WKB rule establishes, so it is admitted and its declared order
@@ -603,7 +608,8 @@ impl Dataset {
             crs_provenance,
             &semantics,
             cancel,
-        )?;
+        )
+        .map_err(|e| tell_of_other_geo_keys(e, &kv, other_geo_keys.as_ref()))?;
 
         // **The coordinate unit comes from one of the two sources this admission has, or from
         // neither.** `crs.definition_json()` is the PROJJSON that was admitted — the file's, or the
@@ -1192,6 +1198,54 @@ fn other_geo_keys_of(kv: &[(String, Vec<u8>)], first: &GeoMeta) -> Option<OtherG
     let first_bytes = values.next()?;
     let others: Vec<&[u8]> = values.collect();
     OtherGeoKeys::of(first_bytes, first, &others)
+}
+
+/// Adds to a refusal "the file declares no CRS" (`CrsUndeclared`, `FormatDefaultContradicted`) that
+/// the file has other `geo` keys. Where `other` holds the record and another key gives a CRS as an
+/// object for the geometry column it names, or cannot be used, `detail` gains the count and the
+/// fact. Every other error, every case without a record, and every record with neither fact is
+/// returned as it came. Called at the three exits of `open_inner` that can return those errors; the
+/// other keys are read again only when one of the two is returned.
+fn tell_of_other_geo_keys(
+    error: EngineError,
+    kv: &[(String, Vec<u8>)],
+    other: Option<&OtherGeoKeys>,
+) -> EngineError {
+    let Some(other) = other else { return error };
+    let (undeclared, mut detail) = match error {
+        EngineError::CrsUndeclared { detail } => (true, detail),
+        EngineError::FormatDefaultContradicted { detail } => (false, detail),
+        error => return error,
+    };
+    let later: Vec<&[u8]> = kv
+        .iter()
+        .filter(|(k, _)| k == "geo")
+        .skip(1)
+        .map(|(_, v)| v.as_slice())
+        .collect();
+    let gives = crate::geoparquet::any_other_gives_crs(&later);
+    if gives || other.some_unusable {
+        detail.push_str(&format!(
+            "; the file has {} `geo` keys and only the first is used",
+            other.keys
+        ));
+        if gives {
+            detail.push_str(
+                "; at least one other gives a CRS, for the geometry column named in that key, \
+                 which can be another column",
+            );
+        }
+        if other.some_unusable {
+            detail.push_str(
+                "; at least one other cannot be used, and it is not known whether it gives a CRS",
+            );
+        }
+    }
+    if undeclared {
+        EngineError::CrsUndeclared { detail }
+    } else {
+        EngineError::FormatDefaultContradicted { detail }
+    }
 }
 
 /// Every key/value pair in the parquet footer, read once.

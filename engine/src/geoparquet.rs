@@ -505,7 +505,8 @@ impl GeoFact {
 
 /// What the open recorded of the other `geo` keys of a file, made only where there is something to
 /// tell: another key differs from the first in a fact the engine reads, or cannot be used. It holds
-/// no text from the file. Its one product caller is `kernel::skp::describe_dataset`.
+/// no text from the file. Its product callers are `kernel::skp::describe_dataset`, and the refusal of
+/// `Dataset::open` that says the file declares no CRS, which reads `keys` and `some_unusable`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OtherGeoKeys {
     /// The number of `geo` keys in the file, the first included.
@@ -530,10 +531,7 @@ impl OtherGeoKeys {
             if *other == first_bytes {
                 continue;
             }
-            let parsed = std::str::from_utf8(other)
-                .ok()
-                .and_then(|text| GeoMeta::parse(text).ok());
-            let Some(o) = parsed else {
+            let Some(o) = read_other_key(other) else {
                 some_unusable = true;
                 continue;
             };
@@ -589,6 +587,23 @@ impl OtherGeoKeys {
             some_unusable,
         })
     }
+}
+
+/// The value of another `geo` key as the open reads it: UTF-8, then [`GeoMeta::parse`]. `None` is a
+/// key that cannot be used. The one reading, for [`OtherGeoKeys::of`] and for the refusal.
+fn read_other_key(value: &[u8]) -> Option<GeoMeta> {
+    std::str::from_utf8(value)
+        .ok()
+        .and_then(|text| GeoMeta::parse(text).ok())
+}
+
+/// Whether any of `others` (the values of the file's later `geo` keys) can be used and gives a CRS
+/// as an object, for the geometry column it names. Called only where an open is refused, to say so
+/// in the refusal. It stops at the first such key, and says nothing of a key that cannot be used.
+pub(crate) fn any_other_gives_crs(others: &[&[u8]]) -> bool {
+    others
+        .iter()
+        .any(|o| read_other_key(o).is_some_and(|m| m.declared_crs.is_some()))
 }
 
 /// Refuses a `geo` text that gives a member the open reads more than once with values that differ
