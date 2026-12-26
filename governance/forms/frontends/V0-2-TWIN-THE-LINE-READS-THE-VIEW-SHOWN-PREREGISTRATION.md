@@ -445,3 +445,22 @@ Assertions, and R6's driver, which stays out of the diff. No measurement.
    - D14 is now on the ground as merged: the block of the fourth twin in `ingestAndMaybeEstablishFrame` puts the box of `shownViewportBbox` into the ordinary wait. D18: ADR-028 ends with the note of that twin.
 5. **R6's files are there,** checked by command: `100k-happy-path.parquet`, 29,933,646 bytes, `drive.mjs`, 26,440 bytes, and `drive3b.mjs`, 28,583 bytes, each with the sha256 of §3.
 6. **One order for both build gates,** by ADV-2026-12-26-05 item 10 (`state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-05-v0-2-twin-4-the-words-of-items-64-and-68-after-both-build-gates.md`): the fit tells `onViewShown` before the fourth twin's block marks the change as pending. This twin makes that call reach the session, so a status can be sent in between. Each gate says whether that status can be untrue.
+
+### Amendment 2, 2026-12-26 (class 9, `scope addition`, ordered by `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-24-the-words-of-the-fifth-repair-of-v0-2-after-both-build-gates.md`, item 2; written after both build gates and before the commit of words)
+
+1. **What is added to §2.1: a third place in `candidateArmSession.ts` that differs from the piece's, (c), a comment only.** In the doc comment of `lookDeliveredAll`, which stands on one line, the clause
+
+   ```
+   never true in a generation where `lookRowsLetGo` is.
+   ```
+
+   becomes
+
+   ```
+   outside item 68's moment, never true in a generation where `lookRowsLetGo` is.
+   ```
+
+2. **Why.** The reviewer's build gate, finding D-4 (`state/consults/gates/2026-12-26-v0-2-twin-5-the-line-reads-the-view-shown-build-gate-reviewer.md`): on this branch the end of an earlier look can set `lookDeliveredAll`, and a batch of the new look can then set `lookRowsLetGo`, so the clause is not whole as main has it.
+3. **§4 and §5.** No test and no mutation: the place holds no code, and a script shows in the narrow read that no line of code changes with the commit of words. Every prediction of §5 stands. The addition would be wrong if a line of code changed with it, or if the clause were untrue of the branch's code; the narrow read says both.
+4. **§8, item 6, and §9, item 9, are read with it:** the places are three, (a), (b) and (c), and at the later merge of `release/v0.2` into main (c) is read against main's code beside (a) and (b). §7 is not edited; the count of lines does not change.
+5. **Comment (b)** goes in with the words that item 1 of the same ruling fences, which take the place of those §2.1 proposed.
