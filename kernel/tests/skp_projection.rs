@@ -1691,11 +1691,11 @@ async fn describe_projectable_agrees_with_viewport_query_admission_for_every_col
             match (field.projectable, &outcome) {
                 (true, Ok(resp)) => {
                     tickets.cancel(resp.stream.as_str());
-                    // ADV-2026-12-26-35. A cancelled stream's connection comes back from its own
-                    // producer thread, after the cancel has returned. A dataset has four
-                    // connections for streams and this test asks for more than four, so it waits
-                    // for the connection before it goes on. The limit is a bound of the test and
-                    // no claim of speed.
+                    // ADV-2026-12-26-35. A cancelled stream's connection comes back from its
+                    // own producer thread, and the cancel does not wait for it. A dataset has
+                    // four connections for streams and this test asks for more than four, so it
+                    // waits for the connection before it goes on. The limit is a bound of the
+                    // test and no claim of speed.
                     let dataset = catalog
                         .get(handle.as_str())
                         .expect("the dataset is in the catalog");
