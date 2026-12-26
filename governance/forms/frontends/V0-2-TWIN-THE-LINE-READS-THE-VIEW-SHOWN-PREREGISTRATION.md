@@ -427,3 +427,21 @@ Assertions, and R6's driver, which stays out of the diff. No measurement.
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-26 (before any code; it names the base, as the Base line of this form's head orders)
+
+1. **The base** is `03ac70f5cbaffb59cf384c5bc53a38c67ea138ba`, the tip of `release/v0.2`: the merge of the fourth twin, pull request 494 (`state/consults/merge-checks/PR-494-63a616b3615f.md`). Its first parent is `319db2a22f071ae56935af4712faaacaab6e36de`, the merge of the third twin, so nothing else came onto the branch, and its tree is that of the fourth twin's head `63a616b3615f6f4a2af74d543ffbda8e5a89dc96`.
+2. **The ground is the one this form read.** By a script: at the base `App.tsx` is blob 67f408796, `tileGrid.ts` 1713aa84e and `tileGrid.test.ts` d8d6ba535, the three that §2.1 names. The third twin, which this form had not read, changed the engine, its tests and one of the kernel, the protocol's words, a fixture and its test, three documents and ADR-016, and one test of the shell, `frontends/shell/src/skp/__tests__/fixtures.test.ts`; of the files this form changes, `KNOWN-LIMITATIONS.md` alone.
+3. **The twelve facts of the piece's form,** §0, read again there by the custodian, by symbol; each holds.
+   - 1 to 3: `fitToExtent` without a report and `resetFitForNewGeneration` set `lastQueriedRef` to null, and `reportViewport` alone writes a box into it; `viewportAfterResize` then answers `none`, and `onResize` calls `onViewShown` alone, not at a size of zero; a box inside the area last asked for answers `within`.
+   - 4 and 12: `App.tsx` gives `onViewShown` the function `showBox`, and the call for `within` runs it too; neither tells the session. `candidateSessionRef.current` is set before the first look is issued, and is null on the baseline arm.
+   - 5 and 6: `isFillComplete` loops over `lastCoveringTileKeys` and never reads the view shown; `emitResidencyStatus` decides in the order the fact gives; `settledState` needs the four things it names.
+   - 7 to 9: at `UNTILED_FIRST_LOOK_ROW_LIMIT` rows the look's entry is marked partial; `reissueUnrestricted` can carry an area, which `App.tsx` takes from the last viewport box; `relinquishFill` sets `hasPlanned` to false.
+   - 10 and 11: `coveringIndexRanges` is arithmetic alone; a throw of the sink in `adapterWs.ts` ends the stream with another kind than `Completed`.
+4. **D1 to D19 of §2.2,** read again there; each reads as the table has it. The nine that differ from main:
+   - D6: a batch of the look that was cut always raises the over-budget flag. D7: the list of what may be let go is filtered by the view and the reserved keys alone, so an entry with no row is on it. D8: the look's terminal is current while the session still holds the earlier stream, and `reissueUnrestricted` clears `untiledRowsSeen` before the new ticket comes.
+   - D9: the effect in `App.tsx` that follows the Colour by column issues a new look, and no `keepCamera` exists on the branch. D10: one plan for each change of the camera. D11: a batch is counted whole, rows already held included.
+   - D16: the engine's stream has no setting for rows whose stored bounds are NaN. D17: `KNOWN-LIMITATIONS.md` ends at item 107. D19: `App.colourRefill.test.tsx` is absent, `App.colour.test.tsx` is there.
+   - D14 is now on the ground as merged: the block of the fourth twin in `ingestAndMaybeEstablishFrame` puts the box of `shownViewportBbox` into the ordinary wait. D18: ADR-028 ends with the note of that twin.
+5. **R6's files are there,** checked by command: `100k-happy-path.parquet`, 29,933,646 bytes, `drive.mjs`, 26,440 bytes, and `drive3b.mjs`, 28,583 bytes, each with the sha256 of §3.
+6. **One order for both build gates,** by ADV-2026-12-26-05 item 10 (`state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-05-v0-2-twin-4-the-words-of-items-64-and-68-after-both-build-gates.md`): the fit tells `onViewShown` before the fourth twin's block marks the change as pending. This twin makes that call reach the session, so a status can be sent in between. Each gate says whether that status can be untrue.
