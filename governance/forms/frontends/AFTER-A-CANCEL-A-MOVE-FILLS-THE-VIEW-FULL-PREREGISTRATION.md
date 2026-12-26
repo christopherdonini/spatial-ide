@@ -294,3 +294,14 @@ The first line says it: this amendment was written after results. Ordered by ADV
    - Both build gates say whether a standing row of Part L reads differently at the head, row L3 first.
 
 **What it does not change.** §1's claims, the statement of §2.1, the tests and their mutations, R4, the ceilings, and every stop of §5 as it is written there for R2 and R3.
+
+### Amendment 3, 2026-12-26 (class 5, scope narrowed: no new Part in the walkthrough; written after the results it names)
+
+Ordered by ADV-2026-12-26-15 item 3, its last case (`state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-15-after-a-cancel-a-move-the-three-points-of-its-runs-in-the-app.md`), and by point 4 of Amendment 2. §7's table is not edited.
+
+1. **What was tried.** On `polygons-100k.parquet`, with Part L's arm and level, under the filter `id < 15000`: four starts on the base and four at `f51c9b690`. The report is `state/consults/gates/2026-12-26-after-a-cancel-a-move-fills-the-view-build-second-part-worker-report.md`.
+2. **What came of it.** The state was not reached in any of the eight, and in none was Cancel pressed. The script pressed only once an area had brought rows while others were in flight and waiting, and that never held. At the head the areas brought no rows: under that filter the view was complete with the 10,000 rows of the first look. The starts on the base printed no count under the filter. So these starts say nothing about what a press and a move do on this file, neither for the fault nor for the repair, and the filter and the script are part of the reason.
+3. **What follows.** The walkthrough gets no new Part. The evidence in the app is R2 and R3, on the file of the runs. Row L3 stands; both build gates say whether it, or another standing row of Part L, reads differently at the head. The node `walkthrough-rows-for-a-cancel-and-then-a-move` of the plan holds the missing rows. No generator is made.
+4. **R2 and R3 have their valid starts within the numbers of Amendment 2:** R2 three in six starts; of R3 the zoom out two in six, the move of 60 in 100 one in four, the second press two in three.
+
+**What it does not change.** §1's claims, the statement of §2.1, the tests and their mutations, the note for ADR-028, R2 to R4, the ceilings and the stops.

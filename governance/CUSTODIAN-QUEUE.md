@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `4714f1310e3b7d4f358ae537718afaad18d88477f7228e2df507950f8a75e1d1`) at `2026-12-26T09:40:52.983Z`.
+Generated from `PLAN.yaml` (sha256 `8999583eb1ff4fd9418de1dadf3925fee8cae86a28df85e4acb0b7f3aed39598`) at `2026-12-26T10:11:57.146Z`.
 
 ## 1. Next
 
@@ -212,6 +212,7 @@ Generated from `PLAN.yaml` (sha256 `4714f1310e3b7d4f358ae537718afaad18d88477f722
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **over-budget-sentence-stays-up-through-a-fill** — After a Cancel and a move the view stays unfilled and the render-budget line is wrong; that line, and the failed-part line, can outlast their cause (ADV-2026-12-06-13 item 5; ADV-2026-12-16-06 item 4; ADV-2026-12-22-31 item 6; ADV-2026-12-25-01 item 2) (phase `prototype`) — never queued until placed
 - **an-area-cut-at-the-render-budget-is-not-asked-for-again-while-it-stays-in-view** — An area cut short at the render budget is not asked for again while it stays in view, so a zoom in leaves it empty (phase `prototype`) — never queued until placed
+- **walkthrough-rows-for-a-cancel-and-then-a-move** — Rows of the walkthrough for a Cancel and then a move, on a file an operator can open (phase `prototype`) — never queued until placed
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **row-position-offered-where-the-file-has-its-own-column-of-that-name** — The shell offers the row position after a first refusal to a file whose own column has the row number's name, and that choice is then refused (ADV-2026-12-22-29 item 4) (phase `prototype`) — never queued until placed
 - **published-bundle-page-opened-from-the-file-system** — Lead, S3, after the tag: a published bundle's page opened from the file system in the browser the walkthrough uses, and what shows (ADV-2026-12-16-29 items 6 and 7) (phase `prototype`) — never queued until placed
@@ -223,6 +224,7 @@ Generated from `PLAN.yaml` (sha256 `4714f1310e3b7d4f358ae537718afaad18d88477f722
 - **launcher-log-app-log-holds-no-bytes** — The launcher's log: `e2e/out/app.log` holds 0 bytes after a day of runs, so no run keeps the app's own output (ADV-2026-12-10-29 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **c3-row-34-choice-2-a-tiles-own-cut-outside-the-view-still-raises-the-over-budget-sentence** — Row 34 of C-3, choice 2: a tile's own cut that falls only outside the shown view still raises the over-budget sentence (ADV-2026-12-22-36 item 5) (phase `prototype`) — never queued until placed
 - **a-larger-map-asks-for-the-added-ground-by-itself** — A larger map asks for the added ground by itself, so that it does not stay empty until a pan or zoom (phase `prototype`) — never queued until placed
+- **the-notice-determinism-test-runs-past-its-own-time-limit** — Finding: the test of the notice generator that runs cargo twice can run past its own time limit while other work runs (phase `prototype`) — never queued until placed
 - **the-notice-tests-state-their-order-and-tell-the-next-author-of-the-list** — The configuration states in which order the notice tests run, and one line tells the next author to add a new cargo test to the list (phase `prototype`) — never queued until placed
 - **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
 - **opening-a-file-again-in-one-window-the-memory-of-the-web-view-grows** — Opening a file again in the same window, the memory of the web view grows from open to open (phase `prototype`) — never queued until placed
