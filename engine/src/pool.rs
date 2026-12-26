@@ -1010,4 +1010,92 @@ mod tests {
         assert_ne!(a.physical_id(), b.physical_id());
         assert_eq!(pool.active_leases(), 2);
     }
+
+    /// Every name and value of `duckdb_settings()` on `conn`. A value may be NULL.
+    fn all_settings(conn: &Connection) -> std::collections::BTreeMap<String, Option<String>> {
+        let mut stmt = conn
+            .prepare("SELECT name, value FROM duckdb_settings()")
+            .expect("duckdb_settings() is a built-in table function");
+        let rows = stmt
+            .query_map([], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?))
+            })
+            .expect("query duckdb_settings()");
+        let mut settings = std::collections::BTreeMap::new();
+        for row in rows {
+            let (name, value) = row.expect("one setting");
+            if let Some(before) = settings.insert(name.clone(), value.clone()) {
+                assert_eq!(before, value, "`{name}` is listed twice with two values");
+            }
+        }
+        settings
+    }
+
+    /// T13 (`governance/forms/engine/DATES-FILTERED-STEP-2-FULL-PREREGISTRATION.md`, Amendment 1
+    /// item 4). A guard on what the library's parser is run with: on a connection created for a
+    /// lease of each class, the settings that differ from a bare connection's are the three of
+    /// [`CONFIGURE_SQL`], each `false`, and no other (ADV-2026-12-24-49 item 4).
+    #[test]
+    fn a_leased_connection_differs_from_a_bare_one_in_three_settings_and_no_other() {
+        const THREE: [&str; 3] = [
+            "autoinstall_known_extensions",
+            "autoload_known_extensions",
+            "enable_geoparquet_conversion",
+        ];
+        const WHAT_FOLLOWS: &str =
+            "if the library's parser reads this setting, ADV-2026-12-24-49 item 4 sends the \
+             change to the human; if not, it joins this list with its reason";
+        let bare = all_settings(&Connection::open_in_memory().expect("bare connection"));
+        for class in [
+            LeaseClass::Stream,
+            LeaseClass::Maintenance,
+            LeaseClass::Admission,
+        ] {
+            let pool = ConnectionPool::new(PoolConfig::reuse());
+            let lease = pool.acquire(class).expect("lease");
+            assert_eq!(
+                lease.generation(),
+                1,
+                "the connection is the one created for this lease"
+            );
+            let leased = all_settings(lease.connection());
+            let names: std::collections::BTreeSet<&String> =
+                leased.keys().chain(bare.keys()).collect();
+            let differing: Vec<&str> = names
+                .into_iter()
+                .filter(|name| leased.get(*name) != bare.get(*name))
+                .map(String::as_str)
+                .collect();
+            for name in &differing {
+                println!(
+                    "class `{}`: `{name}`: leased {:?}, bare {:?}",
+                    class.as_str(),
+                    leased.get(*name),
+                    bare.get(*name)
+                );
+            }
+            for name in &differing {
+                assert!(
+                    THREE.contains(name),
+                    "class `{}`: the setting `{name}` differs from a bare connection's and is not \
+                     one of the three: {WHAT_FOLLOWS}",
+                    class.as_str()
+                );
+            }
+            for name in THREE {
+                assert!(
+                    differing.contains(&name),
+                    "class `{}`: the setting `{name}` no longer differs from a bare connection's: \
+                     {WHAT_FOLLOWS}",
+                    class.as_str()
+                );
+                assert_eq!(
+                    leased.get(name),
+                    Some(&Some("false".to_string())),
+                    "class `{}`: the setting `{name}` is not `false`: {WHAT_FOLLOWS}",
+                    class.as_str()
+                );
+            }
+        }
+    }
 }
