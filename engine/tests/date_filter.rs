@@ -82,18 +82,18 @@ fn rows(table: &[(&str, &str)]) -> Vec<(String, String)> {
 
 /// T1: one table of texts, admitted and refused.
 // RECORDED MUTATION (M1, this form, section 5): in `engine/src/predicate.rs::date_cast_text`, remove the test of `try_cast`. Expected failure: the `TRY_CAST` row.
-// RECORDED MUTATION (M2, this form, section 5): in `date_cast_text`, accept any `cast_type.id`. Expected failure: `d > TIMESTAMP '2024-03-15'`.
-// RECORDED MUTATION (M5, this form, section 5): in `is_calendar_date_text`, let the year start at 0. Expected failure: the `0000-01-01` row.
-// RECORDED MUTATION (M7, this form, section 5): in `is_calendar_date_text`, remove the test of the two hyphens. Expected failure: the `2024/01/01` row.
-// RECORDED MUTATION (M9, this form, section 5): in `walk_expr`'s `COMPARE_IN` arm, admit only a `CONSTANT` member. Expected failure: the admitted `IN` row.
-// RECORDED MUTATION (M13, this form, section 5): in `walk_expr`'s `CAST` arm, return `Ok` for every `Some` of `date_cast_text`, without the calendar check. Expected failure: `nosuch > DATE '2024-3-15'`.
-// RECORDED MUTATION (M14, this form, section 5): in `is_calendar_date_text`, read the numbers by `parse::<u32>` with no digit test. Expected failure: the `+024-03-15` row.
 // OBSERVED AT ee5603767 (M1, applied alone, run, reverted): red: "1 of 71 rows answered otherwise:" with the row `d >= TRY_CAST('2024-03-15' AS DATE)` among them.
+// RECORDED MUTATION (M2, this form, section 5): in `date_cast_text`, accept any `cast_type.id`. Expected failure: `d > TIMESTAMP '2024-03-15'`.
 // OBSERVED AT ee5603767 (M2, applied alone, run, reverted): red: "10 of 71 rows answered otherwise:" with the row `d > TIMESTAMP '2024-03-15'` among them.
+// RECORDED MUTATION (M5, this form, section 5): in `is_calendar_date_text`, let the year start at 0. Expected failure: the `0000-01-01` row.
 // OBSERVED AT ee5603767 (M5, applied alone, run, reverted): red: "1 of 71 rows answered otherwise:" with the row `d >= DATE '0000-01-01'` among them.
+// RECORDED MUTATION (M7, this form, section 5): in `is_calendar_date_text`, remove the test of the two hyphens. Expected failure: the `2024/01/01` row.
 // OBSERVED AT ee5603767 (M7, applied alone, run, reverted): red: "3 of 71 rows answered otherwise:" with the row `d >= DATE '2024/01/01'` among them.
+// RECORDED MUTATION (M9, this form, section 5): in `walk_expr`'s `COMPARE_IN` arm, admit only a `CONSTANT` member. Expected failure: the admitted `IN` row.
 // OBSERVED AT ee5603767 (M9, applied alone, run, reverted): red: "3 of 71 rows answered otherwise:" with the row `DATE '2024-03-15' IN (DATE '2024-03-15')` among them.
+// RECORDED MUTATION (M13, this form, section 5): in `walk_expr`'s `CAST` arm, return `Ok` for every `Some` of `date_cast_text`, without the calendar check. Expected failure: `nosuch > DATE '2024-3-15'`.
 // OBSERVED AT ee5603767 (M13, applied alone, run, reverted): red: "1 of 71 rows answered otherwise:" with the row `nosuch > DATE '2024-3-15'` among them.
+// RECORDED MUTATION (M14, this form, section 5): in `is_calendar_date_text`, read the numbers by `parse::<u32>` with no digit test. Expected failure: the `+024-03-15` row.
 // OBSERVED AT ee5603767 (M14, applied alone, run, reverted): red: "3 of 71 rows answered otherwise:" with the row `d >= DATE '+024-03-15'` among them.
 #[test]
 fn one_table_of_date_texts_admitted_and_refused() {
@@ -189,6 +189,8 @@ fn one_table_of_date_texts_admitted_and_refused() {
         ("d > x'323032342d30332d3135'::DATE", s1),
         ("d >= CAST('2024-3-15' AS DATE)", s1),
         ("d >= '2024-3-15'::DATE", s1),
+        // A text that is no date, beside a date column.
+        ("d > 'abc'", "type: >"),
     ]);
 
     // Texts that are not the one admitted text, each inside `DATE '…'`.
@@ -218,21 +220,36 @@ fn one_table_of_date_texts_admitted_and_refused() {
 
     // The expression forms whose refusal names a node class or an operator of the library: each is
     // refused for the outer node, with the words it has today.
-    let ds = dataset();
-    for text in [
-        "d = CASE WHEN zone = 'a' THEN DATE '2024-03-15' END",
-        "d = COALESCE(DATE '2024-03-15', d)",
-        "d = [DATE '2024-03-15'][1]",
-        "d = max(DATE '2024-03-15') OVER ()",
-        "d > DATE '2024-03-15' COLLATE nocase",
-        "d = list_transform([1], x -> DATE '2024-03-15')[1]",
-    ] {
-        let got = answer(&ds, text);
-        assert!(
-            got.starts_with("construct: ") && got != cast && got != s1,
-            "`{text}` must be refused for its outer node: {got}"
-        );
-    }
+    let unrecognized = |class: &str| {
+        format!(
+            "construct: an unrecognized node class `{class}` — refused, never admitted, because \
+             this module cannot name what it would be admitting"
+        )
+    };
+    let extract = "construct: OPERATOR::ARRAY_EXTRACT".to_string();
+    assert_answers(&[
+        (
+            "d = CASE WHEN zone = 'a' THEN DATE '2024-03-15' END".to_string(),
+            unrecognized("CASE"),
+        ),
+        (
+            "d = COALESCE(DATE '2024-03-15', d)".to_string(),
+            "construct: OPERATOR::OPERATOR_COALESCE".to_string(),
+        ),
+        ("d = [DATE '2024-03-15'][1]".to_string(), extract.clone()),
+        (
+            "d = max(DATE '2024-03-15') OVER ()".to_string(),
+            unrecognized("WINDOW"),
+        ),
+        (
+            "d > DATE '2024-03-15' COLLATE nocase".to_string(),
+            unrecognized("COLLATE"),
+        ),
+        (
+            "d = list_transform([1], x -> DATE '2024-03-15')[1]".to_string(),
+            extract,
+        ),
+    ]);
 }
 
 /// The ids, in the fixture, whose stored day fits `keep`.
@@ -366,8 +383,8 @@ fn has_date_value(plan: &serde_json::Value) -> bool {
 /// product composes is built by a private function and no public call gives its text, so the plan of
 /// the composed statement stands on the probe run P3 (`state/consults/2026-12-26-dates-filtered-step-2-probe-run-p3-tester-report.md`).
 // RECORDED MUTATION (M9, this form, section 5): in `walk_expr`'s `COMPARE_IN` arm, admit only a `CONSTANT` member. Expected failure: the `IN` row is not admitted.
-// RECORDED MUTATION (M10, this form, section 5): in `duckdb_type_name`, remove the `Date32` arm. Expected failure: the first row is not admitted.
 // OBSERVED AT ee5603767 (M9, applied alone, run, reverted): red: "`d IN (DATE '1969-12-31', DATE '2024-03-15')` must be admitted: refused: IN with a non-literal list member is not on the admitted" (cut here).
+// RECORDED MUTATION (M10, this form, section 5): in `duckdb_type_name`, remove the `Date32` arm. Expected failure: the first row is not admitted.
 // OBSERVED AT ee5603767 (M10, applied alone, run, reverted): red: "`d = DATE '2024-03-15'` must be admitted: refused: `d` cannot be filtered on — type is Date32, which this namespace admits but has" (cut here).
 #[test]
 fn a_date_filter_gives_the_rows_whose_stored_day_fits() {
@@ -657,6 +674,14 @@ fn what_is_dropped_beside_a_date_never_reaches_the_rows_and_a_second_statement_i
             "`{pivot}`: refused, but not for being more than one statement: {detail}"
         ),
         other => panic!("`{pivot}`: expected the first stage's refusal, got {other:?}"),
+    }
+
+    let two = "1=1); SELECT 1 WHERE (1=1";
+    match AdmittedPredicate::admit(two, &ds) {
+        Err(PredicateAdmitError::Filter(e @ FilterError::NotASingleExpression { .. })) => {
+            println!("ANSWER `{two}`: {e:?}")
+        }
+        other => panic!("`{two}`: expected a refusal of two statements, got {other:?}"),
     }
 }
 

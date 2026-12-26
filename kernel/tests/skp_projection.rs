@@ -511,10 +511,10 @@ async fn a_date_column_crosses_the_seam_with_its_stored_days() {
 /// their whole message, and no ticket is minted; `d >= DATE '2024-03-15'` mints one, and the ids
 /// that come over a real data-plane WebSocket are those whose stored day is that day or later.
 // RECORDED MUTATION (M10, this form, section 5): in `engine/src/predicate.rs::duckdb_type_name`, remove the `Date32` arm. Expected failure: the column is refused, not the written date.
-// RECORDED MUTATION (M11, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for plain text beside a date. Expected failure: the message of the second refusal.
-// RECORDED MUTATION (M15, this form, section 5): in `FilterError`'s `Display`, remove the branch for the date's construct. Expected failure: the message of the first refusal.
 // OBSERVED AT ee5603767 (M10, applied alone, run, reverted): red: "assertion `left == right` failed: `d > '2024-03-15'`: code".
+// RECORDED MUTATION (M11, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for plain text beside a date. Expected failure: the message of the second refusal.
 // OBSERVED AT ee5603767 (M11, applied alone, run, reverted): red: "assertion `left == right` failed: `d > '2024-03-15'`: message".
+// RECORDED MUTATION (M15, this form, section 5): in `FilterError`'s `Display`, remove the branch for the date's construct. Expected failure: the message of the first refusal.
 // OBSERVED AT ee5603767 (M15, applied alone, run, reverted): red: "assertion `left == right` failed: `d >= DATE '2024-3-15'`: message".
 #[tokio::test(flavor = "multi_thread")]
 async fn a_date_filter_crosses_the_seam_and_its_refusals_keep_their_text() {

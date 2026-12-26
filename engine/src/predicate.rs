@@ -3371,12 +3371,12 @@ mod tests {
     /// T2: a cast node that is not exactly a date text is refused. The nodes are built, so the
     /// parser cannot hide a shape.
     // RECORDED MUTATION (M1, this form, section 5): in `date_cast_text`, remove the test of `try_cast`. Expected failure: the node with `try_cast` true.
-    // RECORDED MUTATION (M2, this form, section 5): in `date_cast_text`, accept any `cast_type.id`. Expected failure: the changed `cast_type.id`.
-    // RECORDED MUTATION (M3, this form, section 5): in `date_cast_text`, remove the test that the constant's type is VARCHAR. Expected failure: the BLOB constant with the good text.
-    // RECORDED MUTATION (M4, this form, section 5): in `date_cast_text`, remove the test for further keys. Expected failure: the extra key.
     // OBSERVED AT ee5603767 (M1, applied alone, run, reverted): red: "assertion `left == right` failed: try_cast true".
+    // RECORDED MUTATION (M2, this form, section 5): in `date_cast_text`, accept any `cast_type.id`. Expected failure: the changed `cast_type.id`.
     // OBSERVED AT ee5603767 (M2, applied alone, run, reverted): red: "assertion `left == right` failed: `/cast_type/id` = TIMESTAMP".
+    // RECORDED MUTATION (M3, this form, section 5): in `date_cast_text`, remove the test that the constant's type is VARCHAR. Expected failure: the BLOB constant with the good text.
     // OBSERVED AT ee5603767 (M3, applied alone, run, reverted): red: "assertion `left == right` failed: `/child/value/type/id` = BLOB".
+    // RECORDED MUTATION (M4, this form, section 5): in `date_cast_text`, remove the test for further keys. Expected failure: the extra key.
     // OBSERVED AT ee5603767 (M4, applied alone, run, reverted): red: "assertion `left == right` failed: an extra key at ``".
     #[test]
     fn a_cast_node_that_is_not_exactly_a_date_text_is_refused() {
@@ -3560,10 +3560,10 @@ mod tests {
     /// T4: the type walk refuses a date in arithmetic, division and beside other types. The walk is
     /// given `d` as a `DATE` directly, so the binder cannot answer first.
     // RECORDED MUTATION (M8, this form, section 5): in `type_of_division`, remove the test for a `Date` operand. Expected failure: the `/` rows.
-    // RECORDED MUTATION (M11, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for plain text beside a date. Expected failure: the text rows.
-    // RECORDED MUTATION (M12, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for a date beside a value that is not a date. Expected failure: the arithmetic rows.
     // OBSERVED AT ee5603767 (M8, applied alone, run, reverted): red: "3 of 31 rows answered otherwise:" with the row `d / 2 > 0` among them.
+    // RECORDED MUTATION (M11, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for plain text beside a date. Expected failure: the text rows.
     // OBSERVED AT ee5603767 (M11, applied alone, run, reverted): red: "12 of 31 rows answered otherwise:" with the row `d = '2024-03-15'` among them.
+    // RECORDED MUTATION (M12, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for a date beside a value that is not a date. Expected failure: the arithmetic rows.
     // OBSERVED AT ee5603767 (M12, applied alone, run, reverted): red: "`d + 1 > DATE '2024-03-15'`: refused: `+` over DATE and INTEGER literal: [P6 placeholder] a conversion between a float type and an" (cut here).
     #[test]
     fn the_type_walk_refuses_a_date_in_arithmetic_division_and_beside_other_types() {

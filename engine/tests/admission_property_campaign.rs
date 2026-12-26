@@ -708,7 +708,10 @@ fn is_written_date(conn: &duckdb::Connection, cast: &Value) -> bool {
             |r| r.get(0),
         )
         .expect("the library is asked for the date's text");
-    back.as_deref() == Some(text) && text.len() == 10 && !text.starts_with("0000")
+    back.as_deref() == Some(text)
+        && text.len() == 10
+        && !text.starts_with("0000")
+        && !text.starts_with('-')
 }
 
 // RECORDED MUTATION (M2, this form, section 5): in `engine/src/predicate.rs::date_cast_text`, accept any `cast_type.id`. Expected failure: P3, a `CAST` in an admitted text.
