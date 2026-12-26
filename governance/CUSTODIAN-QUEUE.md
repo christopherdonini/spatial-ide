@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `5699df03de89d638f812f6f7ba1ecb6b60648a567e148f3dec0e48720da4c5a9`) at `2026-12-26T08:46:42.166Z`.
+Generated from `PLAN.yaml` (sha256 `5e590b5d87d550bc81f49d28cc843a1b4c2624c4b93945baf96fb57b6b2276e7`) at `2026-12-26T09:14:10.533Z`.
 
 ## 1. Next
 
@@ -227,6 +227,8 @@ Generated from `PLAN.yaml` (sha256 `5699df03de89d638f812f6f7ba1ecb6b60648a567e14
 - **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
 - **opening-a-file-again-in-one-window-the-memory-of-the-web-view-grows** — Opening a file again in the same window, the memory of the web view grows from open to open (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-line-reads-the-view-shown** — v0.2, fifth of five repairs: the status line does not say that all is shown where the map shows more than was asked for after a fit (twin of after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence) (phase `prototype`) — never queued until placed
+- **twin-v0-2-after-a-cancel-a-move-fills-the-view** — v0.2 twin 6: after a Cancel a move fills the view (phase `prototype`) — never queued until placed
+- **twin-v0-2-the-canvas-gives-its-memory-back** — v0.2 twin 7: the canvas gives its memory back when a file is opened again (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
 - **a-move-made-after-a-cancel-before-the-first-load-has-ended-is-not-filled** — After a Cancel during a file's first load, a move made before that load has ended is not filled; the next move after it is (phase `prototype`) — never queued until placed
 - **the-automatic-fit-replaces-a-move-the-user-made-while-the-look-ran** — The automatic fit replaces a move the user made while the look ran (phase `prototype`) — never queued until placed
