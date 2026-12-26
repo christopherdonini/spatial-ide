@@ -148,7 +148,7 @@ fn one_table_of_date_texts_admitted_and_refused() {
         ("d = DATE '2024-03-15' - 1", "type: -"),
         ("d = DATE '2024-03-15' * 2", "binder"),
         ("DATE '2024-03-15' / 2 > 0", "binder"),
-        ("DATE '2024-03-15'", "not boolean: DATE"),
+        ("DATE '2024-03-15'", "not boolean: Date32"),
         ("NOT DATE '2024-03-15'", "type: NOT"),
         ("DATE '2024-03-15' AND zone = 'a'", "type: AND"),
         ("DATE '2024-03-15' OR zone = 'a'", "type: OR"),
