@@ -484,3 +484,22 @@ It was true before this step and stays true after it; it is written here because
 **5. What does not change, and what would invalidate it.** The claims, the admitted node, the strings, every other test and mutation, and the figures of section 7 with Amendment 3 stay. If the test lines pass their ceiling, that is class 8 in the closing amendment. This amendment is invalid if a product line changes, if the test is green under MW, or if the wait lets a refusal pass.
 
 **6. Sections 8 and 9.** One item joins section 8: 17. The test asks again after a refusal, or its wait ends at the limit without a failure. In section 9 the reviewer's narrow read takes this commit in, and R3 is made at the head that holds this commit and main.
+
+### Amendment 6, 2026-12-26 (classes 4 and 9, scope addition: `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-36-dates-filtered-step-2-the-narrow-reads-fail-on-one-clause.md`; written after the narrow read at 8ba8e8ed3 and before the commit it orders)
+
+**1. The finding.** The reviewer's narrow read at 8ba8e8ed3 ended FAIL on one clause of words (`state/consults/gates/2026-12-26-dates-filtered-step-2-the-tests-the-words-and-main-taken-in-narrow-read-reviewer.md`, F1). The new note of `docs/09_Security_and_Privacy.md` says of the spellings of a date that all are taken. A cast with a schema name before `date`, under which the library finds no type of that name, is refused by the binder. The words of the ruling's item 3 replace the clause. No product line changes, and no text of section 1 changes its answer.
+
+**2. Two rows join two tests (section 5).** Neither has been run.
+
+| Test | The row | Expected | If it is admitted |
+|---|---|---|---|
+| T1, the list of texts that are not the one admitted text | `-949-07-11`, after `10000-01-01` | refused with S1 | stop 1 of section 6: the work ends, nothing is repaired, it goes to the advisor for the human |
+| T10, the table of spellings | `CAST('2024-03-15' AS nosuchcat.main.date)`, after the row of `pg_catalog.date` | refused by the binder | the work on the pull request rests, and it goes to the advisor at once with what the library did with the name |
+
+**3. One mutation joins, N2,** the reviewer's: in `engine/src/predicate.rs`, in `is_calendar_date_text`, `number(&bytes[0..4]),` becomes `number(&bytes[usize::from(bytes[0] == b'-')..4]),`. Without the row it left every test green that the reviewer ran. Expected with the row: T1 is red in the row of `-949-07-11`, and in no other. The row of T10 gets no mutation: the library's binder decides its answer, and no line of the product does.
+
+**4. The other words of the commit:** F3, a comment in `engine/tests/admission_property_campaign.rs`, and F5, two places in the source comment of item 112, as the report gives them. F4 stands on the line that names the run of the app and goes with the last commit (Amendment 4, item 3).
+
+**5. The order.** One commit with the kernel's test of Amendment 5 alone. Before the second commit, the architect signs the four clauses of the new words, and a script compares each of them with the report as filed. Then the second commit, with this amendment's rows and words. Then the reviewer's follow-up read of every commit after 8ba8e8ed3. It ends with a verdict, says of each of F1 to F5 whether it is closed, gives each posture, and makes the three statements that item 4 of the ruling asks for: what is looked up for a schema or catalogue name before `date` in a cast; that an admitted text with such a name reaches nothing more; and, by a run with the library's log of files, that no file is opened or attached for one. Then R3, then the last commit.
+
+**6. What does not change, and what would invalidate it.** The claims, the admitted node, the strings, every other test and mutation, and the figures of section 7 with Amendment 3 stay. This amendment is invalid if a product line changes, or if either row is admitted.
