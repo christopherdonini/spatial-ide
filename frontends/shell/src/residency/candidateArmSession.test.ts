@@ -995,9 +995,9 @@ describe("relinquishFill (Item A, decisions 32a/33b: the scoped relief lever)", 
   });
 
   // RECORDED MUTATION (KA, the after-a-cancel form, section 4.3): `relinquishFill` marks the stopped tile partial in place of recording it in `tilesEndedShort`.
-  // OBSERVED (mutation KA): not yet observed on this branch.
+  // OBSERVED AT 6442eab6a688d4514eca010dc9488023f6727ee0 (mutation KA): AssertionError: expected "vi.fn()" to not be called at all, but actually been called 3 times Reverted after observing.
   // RECORDED MUTATION (KB, the after-a-cancel form, section 4.3): `relinquishFill` does neither: the statement is deleted.
-  // OBSERVED (mutation KB): not yet observed on this branch.
+  // OBSERVED AT 6442eab6a688d4514eca010dc9488023f6727ee0 (mutation KB): AssertionError: the plan asks for the stopped tiles and for no other: expected [] to deeply equal [ '0:0', '0:1', '0:2' ] Reverted after observing.
   it("keeps every relinquish-cancelled tile incomplete until a stream of it ends clean (32a's rider: a user-stopped fill never reads as complete), and puts no partial mark on the canvas", async () => {
     vi.useFakeTimers();
     try {
