@@ -318,7 +318,7 @@ export interface CandidateArmSession {
    * swallowing the very next genuine `{kind:"issued"}` transition once tiling resumes -- so this is the
    * ONE place that dispatch happens for this lever, not the call site.
    *
-   * It also drops a view that waits to be planned, a move's or a fitted view's (`cancelViewportDebounce`): the next change of the view, or a new look, plans. After a call that left the first look running, a move whose wait ends while no tile frame exists ends the Cancel (`handleViewportChange`): where the look then ends clean, leaving a frame, the view shown is planned. Known and left: where the view shown was already whole, the stopped sentence still says that the rest was not loaded, until the next plan.
+   * It also drops a view that waits to be planned, a move's or a fitted view's (`cancelViewportDebounce`): the next change of the view, or a new look, plans. After a call that left the first look running, a move whose wait ends while that look still runs and no tile frame exists ends the Cancel (`handleViewportChange`): where the look then ends clean, leaving a frame, and the map has a size, the view shown is planned. Known and left: where the view shown was already whole, the stopped sentence still says that the rest was not loaded, until the next plan.
    */
   relinquishFill: () => { cancelledInFlight: string[]; droppedQueued: string[] };
   /** M2 (reviewer gate, residency-debt cut 1b): a pure, read-only view of whether this session's own
@@ -555,7 +555,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * it, and this flag is what lets `handleViewportChange` fire the clearing transition
    * (`"candidate-fill-progress"`) at exactly that moment, once, regardless of what the plan's own
    * trailing `emitResidencyStatus()` call goes on to say (or stays silent about).
-   * Also cleared, with no plan, by a move that finds no tile frame while the "still running" status is the last one sent (`handleViewportChange`). */
+   * Also cleared, with no plan, by a move that finds no tile frame while the "still running" status stands (`handleViewportChange`). */
   let relinquishClearPending = false;
   /** M-1 (re-reviewer gate, residency-debt cut 1b) / entry 35: `true` exactly when the LAST thing
    * `emitResidencyRelinquished` actually dispatched carried `untiledStreamStillRunning: true` -- i.e.
@@ -1664,8 +1664,12 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       suppressNestedSupersededEmit = false;
     }
     if (outcome.kind !== "planned") {
-      // A move ends a Cancel pressed while no tile frame exists: the look's clean end then plans the shown view. Declared (AUTONOMY section 31), inside the look's ticket round trip: a press while no
-      // look holds a handle sets `relinquishClearPending` and not `lastEmittedRelinquishedUntiled`, so a later move is still lost.
+      // A move whose wait ends while no tile frame exists ends a Cancel that left the first look
+      // running: that look's clean end then plans the shown view. Declared (AUTONOMY section 31),
+      // inside the look's ticket round trip: a press while no look holds a handle sets
+      // `relinquishClearPending` and not `lastEmittedRelinquishedUntiled`, so a later move whose wait
+      // ends before the look does is still lost. The app draws no Cancel button there: the scan is idle
+      // (`syncScanLiveness`).
       if (outcome.kind === "no-frame" && lastEmittedRelinquishedUntiled) {
         relinquishClearPending = false;
         lastEmittedRelinquishedUntiled = false;
@@ -2043,7 +2047,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       }
       // Piece 1 (entry 35, "sticky per entry-1"): a standing `candidate-relinquished` status (about to
       // be emitted, below) must persist until a query-issued-class transition clears it -- this flag is
-      // what lets the NEXT genuinely fresh plan, or a move that finds no tile frame after a "still running" status (`handleViewportChange`, above), supersede it honestly,
+      // what lets the NEXT genuinely fresh plan, or a move that finds no tile frame while the "still running" status stands (`handleViewportChange`, above), supersede it honestly,
       // regardless of whether THIS relinquish also reached the untiled stream (both cases set it: the
       // sticky requirement is general, not scoped to which window the relinquish fired in).
       relinquishClearPending = true;
