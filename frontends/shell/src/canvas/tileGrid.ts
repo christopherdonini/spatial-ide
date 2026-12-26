@@ -218,6 +218,16 @@ function coveringIndexRanges(
 }
 
 /**
+ * Whether every cell `shown` needs is among the cells `planned` needs: two pairs of ranges, no loop. Written as four "is inside"
+ * comparisons, so a `shown` box that is not finite answers false (NaN fails each of them); nothing is claimed for a non-finite `planned`.
+ */
+export function coverContains(frame: TileGridFrame, level: TileGridLevel, planned: AuthoritativeBbox, shown: AuthoritativeBbox): boolean {
+  const p = coveringIndexRanges(frame, level, planned);
+  const s = coveringIndexRanges(frame, level, shown);
+  return p.cols[0] <= s.cols[0] && s.cols[1] <= p.cols[1] && p.rows[0] <= s.rows[0] && s.rows[1] <= p.rows[1];
+}
+
+/**
  * The cover's own cell count, computed from the SPAN alone -- rows x cols, no allocation, no loop.
  * This is the pre-check `tileCoverForBbox` runs before it materialises anything: the human's
  * 2026-09-08 ruling on DECISIONS-PENDING entry 60 is a "bound-before-allocate fix in this cut".
