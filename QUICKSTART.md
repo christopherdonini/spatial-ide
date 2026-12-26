@@ -24,7 +24,10 @@ already present on the machine the walkthrough ran on.
 ## 2. What your file needs
 
 Spatial IDE opens **GeoParquet** files and refuses, with a typed message, anything it cannot handle
-honestly. Two requirements will meet most first-time users:
+honestly.
+There are exceptions: some files are read or filtered wrongly with no message
+(`KNOWN-LIMITATIONS.md`, among them items 104, 105, 119 and 120).
+Two requirements will meet most first-time users:
 
 - **A coordinate reference system the app admits.** In a file that declares GeoParquet version
   1.0.0 or 1.1.0, `geo` metadata with no `crs` key opens as OGC:CRS84, the format's own rule, and
@@ -77,7 +80,9 @@ view. `<N>` features loaded, including any outside the view."*; past it, *"Showi
 parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail."*
 If filling stops with part of the view not loaded, it says *"Filling has finished for this view —
 some areas were not loaded; pan or zoom to load them."* These are declared limits, not glitches
-(`KNOWN-LIMITATIONS.md`, item 7).
+(`KNOWN-LIMITATIONS.md`, item 7). There are faults as well, and this is one you can meet here: an
+area that the render budget has cut short can stay unfilled after you zoom in, for as long as any
+of it is in view (item 117, which also says what can fill it).
 
 ## 4. Filter in SQL
 
