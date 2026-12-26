@@ -133,3 +133,11 @@ This directory's fixtures were updated again in place, to the `skp/0.22` literal
 `dates-times-and-timestamps-are-neither-shown-nor-filtered`; the version-refusal fixture that named
 `skp/0.22` as an unsupported future version was renumbered to name `skp/0.23` instead. The version
 changes no member of any request or reply and adds no row here. The existing rows' `spec` citations are not rewritten.
+
+This directory's fixtures were updated again in place, to the `skp/0.23` literal of PLAN node
+`covering-rider-a-row-counted-as-unread-and-shown`; the version-refusal fixture that named `skp/0.23`
+as an unsupported future version was renumbered to name `skp/0.24` instead. The version adds one
+member to the `viewport_query` request, always present, so every accepted viewport row carries it and
+two rows are added: `req-viewport-unplaced-rows` in `requests-accept.json` and
+`rej-viewport-unplaced-rows-missing` in `refusals-at-deserialize.json`. The existing rows' `spec`
+citations are not rewritten.

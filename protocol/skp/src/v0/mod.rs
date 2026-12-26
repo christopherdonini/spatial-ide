@@ -177,4 +177,8 @@ pub use handles::{CancelKey, DatasetHandle, SessionRef, StreamHandle};
 /// `skp/0.22` (a date column is shown): no member, command, request member or code changes. `describe`'s `projectable` is `true` for an
 /// Arrow `Date32` column, the data plane carries it as `Date32`, and the text of a refusal for a type not supported gains dates; `protocol/data-plane/`
 /// has an empty diff (`SKP-V0.md` §8's `skp/0.22` entry).
-pub const SKP_VERSION: &str = "skp/0.22";
+///
+/// `skp/0.23` (the unplaced rows, ADR-038): `ViewportQueryRequest` gains `unplaced_rows`, always present; a new
+/// protocol code `skp.unplaced_rows_with_bbox`; no command (`SKP-V0.md` §8's `skp/0.23` entry). The data plane's own
+/// change, a counted completed end (terminal code 6), is in `protocol/data-plane`.
+pub const SKP_VERSION: &str = "skp/0.23";

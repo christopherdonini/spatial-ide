@@ -37,6 +37,10 @@ pub const TERM_CANCELLED: u8 = 1;
 pub const TERM_PRODUCER_FAILED: u8 = 2;
 pub const TERM_TRANSPORT_FAILED: u8 = 3;
 pub const TERM_DECODE_FAILED: u8 = 4;
+// Code 5 is reserved and never sent: the shell's reader already uses that place for a condition of
+// its own (ADR-038 decision 3).
+/// A completed end that carries a [`crate::transport::Completion`] (ADR-038 decision 2).
+pub const TERM_COMPLETED_COUNTED: u8 = 6;
 
 pub const FRAME_PREFIX_LEN: usize = 8;
 
@@ -88,6 +92,16 @@ pub fn terminal_payload(code: u8, detail: &str) -> Vec<u8> {
     let mut p = Vec::with_capacity(1 + detail.len());
     p.push(code);
     p.extend_from_slice(detail.as_bytes());
+    p
+}
+
+/// The counted terminal's payload, 10 bytes: the code, the count of unread rows as a big-endian
+/// u64, and one byte, 0 or 1, for whether the row limit stopped the read. No text, no JSON.
+pub fn completed_counted_payload(unread_rows: u64, row_limit_reached: bool) -> Vec<u8> {
+    let mut p = Vec::with_capacity(10);
+    p.push(TERM_COMPLETED_COUNTED);
+    p.extend_from_slice(&unread_rows.to_be_bytes());
+    p.push(u8::from(row_limit_reached));
     p
 }
 
@@ -189,6 +203,35 @@ mod tests {
         let t = terminal_payload(TERM_CANCELLED, "peer closed");
         assert_eq!(t[0], TERM_CANCELLED);
         assert!(!looks_like_json(&frame(TAG_TERMINAL, &t)));
+    }
+
+    /// RECORDED MUTATION (M15, M16), observed at commit 291101fb3; one edit, the named test(s) run by name, then reverted:
+    /// - M15: `TERM_COMPLETED_COUNTED` made 5. Red at `left == right`, left 5.
+    /// - M16: the count written with `to_le_bytes`. Red: left [6, 8, 7, 6, 5, 4, 3, 2, 1, 1], right
+    ///   [6, 1, 2, 3, 4, 5, 6, 7, 8, 1].
+    #[test]
+    fn the_counted_completion_is_code_six_in_a_fixed_layout_and_code_five_stays_reserved() {
+        assert_eq!(TERM_COMPLETED_COUNTED, 6);
+        // Code 5 is the shell's own client-local kind: no code of this taxonomy is 5.
+        for code in [
+            TERM_COMPLETED,
+            TERM_CANCELLED,
+            TERM_PRODUCER_FAILED,
+            TERM_TRANSPORT_FAILED,
+            TERM_DECODE_FAILED,
+            TERM_COMPLETED_COUNTED,
+        ] {
+            assert_ne!(code, 5, "code 5 is reserved and never sent");
+        }
+        // A count with distinct bytes in every position, so a byte order shows.
+        let p = completed_counted_payload(0x0102_0304_0506_0708, true);
+        assert_eq!(p, vec![6, 1, 2, 3, 4, 5, 6, 7, 8, 1]);
+        let q = completed_counted_payload(0, false);
+        assert_eq!(q, vec![6, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        assert_eq!(q.len(), 10);
+        // Fixed-layout binary: the frame it travels in is never read as JSON.
+        assert!(!looks_like_json(&frame(TAG_TERMINAL, &p)));
+        assert!(!looks_like_json(&frame(TAG_TERMINAL, &q)));
     }
 
     #[test]

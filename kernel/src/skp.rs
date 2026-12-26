@@ -35,7 +35,10 @@ use spatial_skp::v0::{
     SKP_VERSION,
 };
 
-use crate::{open_engine_stream, wrap_for_data_plane, Catalog};
+use crate::{
+    open_engine_stream, open_unplaced_rows_stream, wrap_for_data_plane,
+    wrap_unplaced_rows_for_data_plane, Catalog,
+};
 
 /// `engine/SOURCE-WATCHER-PREREGISTRATION.md` §7: events enqueued and not yet emitted; each open
 /// ends at most once.
@@ -1612,6 +1615,16 @@ impl SkpHost {
         // **Refusals take their code from the reason, never `SourceChanged` for a coverage loss**
         // (`SOURCE-WATCHER-PREREGISTRATION.md` §2b; block-on-sight 3).
         require_live(&self.generations, dataset_name)?;
+        // **The unplaced rows take no area** (ADR-038). Refused here, with no fields: after the
+        // check that the dataset is open, and before the projection, the filter, a lease of either
+        // class and the ticket, so a request that asks both is answered with this refusal first.
+        // A `bbox_crs` beside a null `bbox` is not read, as for every request.
+        if req.unplaced_rows && req.bbox.is_some() {
+            return Err(SkpError::protocol(
+                "unplaced_rows_with_bbox",
+                "[P6 placeholder] refused: `unplaced_rows` is true and `bbox` is not null. `unplaced_rows` asks for the rows whose stored bounding box is missing, not finite or out of order, and those rows are not chosen by an area. To request them, send `bbox` as null.",
+            ));
+        }
         let (query, projection) =
             build_viewport_query(ds, req).map_err(viewport_query_build_error_of)?;
         // Validated **before** any handle is minted (SKP-V0.md §1): `ViewportCrsMismatch`,
@@ -1624,18 +1637,27 @@ impl SkpHost {
         // opened. Every ticket that belonged to it is cancelled through the existing cancel. This
         // is the engine's own descriptor pre-check, never the watcher, so it always passes
         // `ObservedChange`, as §2b's single emission point assigns to the pre-check.
-        let (stream, cancel) =
-            open_engine_stream(ds, &query, projection.as_ref()).map_err(|e| {
-                if matches!(e, EngineError::SourceChanged { .. }) {
-                    self.end_generation(dataset_name);
-                }
-                error_of(&e)
-            })?;
+        let opened = if req.unplaced_rows {
+            open_unplaced_rows_stream(ds, &query, projection.as_ref())
+        } else {
+            open_engine_stream(ds, &query, projection.as_ref())
+        };
+        let (stream, cancel) = opened.map_err(|e| {
+            if matches!(e, EngineError::SourceChanged { .. }) {
+                self.end_generation(dataset_name);
+            }
+            error_of(&e)
+        })?;
         // `None`: `frontends/shell` has no consumer for `StreamConnectionRecord` telemetry yet
         // (unlike `kernel::main`'s own product binary, which does via `with_connection_reports`) —
         // no half-built reporting path here waiting for a caller that doesn't exist (S7, reviewer,
         // this cut: this used to be a field that could only ever be constructed as `None`).
-        let (source, source_cancel) = wrap_for_data_plane(
+        let wrap = if req.unplaced_rows {
+            wrap_unplaced_rows_for_data_plane
+        } else {
+            wrap_for_data_plane
+        };
+        let (source, source_cancel) = wrap(
             stream,
             cancel,
             dataset_name.to_string(),
@@ -4038,6 +4060,7 @@ mod ticket_drop_under_lock_regression {
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         };
         let refused = host
             .viewport_query(request)
@@ -4684,6 +4707,7 @@ mod ticket_drop_under_lock_regression {
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         }
     }
 

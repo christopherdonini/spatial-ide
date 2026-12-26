@@ -126,15 +126,26 @@ resource contention.
 
 ```
 { skp, dataset, bbox: Option<{xmin,ymin,xmax,ymax: HexF64}>, bbox_crs: Option<String>,
-  limit: Option<DecU64> }
+  limit: Option<DecU64>, filter: Option<{ predicate: String, dialect: String }>,
+  columns: Option<Vec<String>>, unplaced_rows: bool }
   →  { stream: StreamHandle, expires_in_ms: u32 }
 ```
 
 Validated against the dataset **before** any handle is minted, so `ViewportCrsMismatch` /
 `ViewportCrsUnidentifiable` / `NoCoveringBbox` return synchronously with their full text on the
 control plane — never as a data-plane terminal frame arriving after a round trip. `bbox_crs = null`
-declares "in the dataset's own CRS" (ADR-015 §7). Data never crosses this command: it mints a
-ticket (ADR-019) and the batches flow on the existing WebSocket data plane.
+declares "in the dataset's own CRS" (ADR-015 §7). A `bbox_crs` beside a null `bbox` is not read.
+Data never crosses this command: it mints a ticket (ADR-019) and the batches flow on the existing
+WebSocket data plane.
+
+**`unplaced_rows: bool` (`skp/0.23`, ADR-038), always present and never defaulted.** `false` is the
+request as it was. `true` asks for the rows whose stored bounding box is missing, not finite or out
+of order, through one statement over the whole file, with the request's `filter`, `columns` and
+`limit`; the stream's clean end is then terminal code 6, which carries the count of rows the file's
+geometry decoder refused and whether a row limit stopped the read (the data plane's README). That limit is 100,000 rows handed to the decoder, or the request's `limit` where that is smaller; it does not bound vertices. `true`
+asks for no area: with a `bbox` that is not `null` the request is refused as
+`skp.unplaced_rows_with_bbox`, after the check that the dataset is open and before the columns, the
+filter, a connection or a ticket.
 
 ### `cancel`
 
@@ -254,8 +265,8 @@ absent — a v0 that goes silent on an item is not a smaller spec, it is an unst
    unchanged** — still no ranges, min/max, capability set, or handshake. A `skp/0.1` client and a
    `skp/0.2` host fail on the first call. **`skp/0.3` and `skp/0.4` each bumped the compared
    literal again**, and `==` is unchanged. **`skp/0.5` and `skp/0.6` (§9) each bumped the literal
-   again in turn, `==` still unchanged**. `skp/0.7` to `skp/0.22` each bumped the literal again in turn
-   (§8), `==` unchanged, and the literal the host compares today is `skp/0.22`.
+   again in turn, `==` still unchanged**. `skp/0.7` to `skp/0.23` each bumped the literal again in turn
+   (§8), `==` unchanged, and the literal the host compares today is `skp/0.23`.
 4. **Capability discovery** — none. No `capabilities` command. The client hardcodes v0's eleven
    commands and cannot adapt to a future kernel.
 5. **Cancellation and progress** — cancellation: yes, for streams, for `open_dataset`, for `open_project` and for `recover_session` (§2, C3; §12.3; §14.3).
@@ -365,6 +376,7 @@ pub struct SkpError { pub code: String, pub message: String, pub fields: BTreeMa
   `engine.axis_order_unsupported`, `engine.identity_unusable`, …) for every `EngineError` variant, or
   `skp.` for a protocol-level refusal (`skp.version_unsupported`, `skp.cancel_key_in_use`,
   `skp.too_many_pending_streams`, …).
+- `skp.unplaced_rows_with_bbox` (`skp/0.23`, §1 `viewport_query`) is minted at the SKP boundary, with no fields.
 - `skp.unknown_handle`, `skp.malformed_hex_f64` and `skp.bbox_not_finite` are reserved and not
   produced at `skp/0.x` (§3 for `HexF64`, §1 `cancel` for an unknown handle).
 - `fields` carries that variant's own named fields as strings (`declared`, `asserted`, `column`,
@@ -1294,6 +1306,17 @@ comparison retained; `deny_unknown_fields` kept both directions. `skp/1` stays R
 
 `protocol/data-plane/` has an empty diff.
 
+### skp/0.23 — the unplaced rows (ADR-038)
+
+**The version's full field set: one request member and one protocol-level code. No command, no reply member.**
+
+- **`viewport_query`'s request gains `unplaced_rows: bool`, always present.** No serde default: a request without it is refused at deserialization naming the member, and a request that carries it reaches an older host as an unknown member, refused there. `false` is every request as it was.
+- **A new protocol-level code, `skp.unplaced_rows_with_bbox`, with no fields,** for `unplaced_rows: true` beside a `bbox` that is not `null`. The check stands after the check that the dataset is open and before `columns`, `filter`, a lease of either class and the ticket, so a request that asks both this and something else wrong is answered with this refusal. Its message is a string the human has not yet seen, behind the placeholder mark.
+- **The data plane does change.** A stream opened with `unplaced_rows: true` ends clean with terminal code 6 and never with code 0, also when both its facts are zero: the payload is 10 bytes, the code, the count of unread rows as a big-endian u64 and one byte, 0 or 1, for whether a row limit stopped the read. Code 5 stays reserved and is never sent. A code-6 end with no count is not sent: the stream ends with a failure whose code is `engine.internal_inconsistency`. `SUBPROTOCOL` stays `spatial-dp.v0`. An old reader meets code 6 as an unknown terminal code and takes it as a decode failure, never as complete; it cannot arise in the shipped app, where both sides ship together.
+- **For a client.** The shell sends `false` and nothing in it asks for the rows yet.
+
+§1's `viewport_query` block is brought current in place.
+
 ## 9. Attribute projection on `viewport_query`
 
 **Brief B stage B1** (`engine/B1-PROJECTION-PREREGISTRATION.md`), following ADR-023 Decision §§1–5
@@ -1427,7 +1450,7 @@ Full design and consequences: `docs/adr/ADR-023-attribute-projection-on-viewport
 
 ### 10.1 Version
 
-`skp` is now compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.12`, `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
+`skp` is now compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.12`, `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 10.2 The wire shape
 
@@ -1482,7 +1505,7 @@ Five new codes, all minted by the host:
 
 ### 11.1 Version
 
-`skp` is compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
+`skp` is compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 11.2 The wire shape
 
@@ -1540,7 +1563,7 @@ From `skp/0.14`, one code more, which a later save can give: `skp.project_file_n
 
 ### 12.1 Version
 
-`skp` is compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
+`skp` is compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 12.2 The wire shape
 
@@ -1612,7 +1635,7 @@ An engine refusal at a reopen can say "the caller asserted" where the claim was 
 
 ### 13.1 Version
 
-`skp` is compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
+`skp` is compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 13.2 The wire shape
 
@@ -1654,7 +1677,7 @@ Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no
 
 ### 14.1 Version
 
-`skp` is compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
+`skp` is compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 14.2 The wire shape
 
@@ -1701,7 +1724,7 @@ Four new codes, all minted by the host; §15 also returns the first two:
 
 ### 15.1 Version
 
-`skp` is compared against `"skp/0.22"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21` and `skp/0.22` entries).
+`skp` is compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 15.2 The wire shape
 

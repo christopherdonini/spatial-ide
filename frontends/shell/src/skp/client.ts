@@ -114,7 +114,7 @@ export function describe(dataset: string): Promise<DescribeResponse> {
  * the kernel does, and it may refuse it). `filter: null` is sent explicitly, never omitted, matching
  * the `bbox_crs` discipline (SKP-V0.md "v0.1" section): `ViewportQueryRequest.filter` is
  * `Option<Filter>` with no `#[serde(default)]` on the Rust side, so an absent key is a deserialize
- * failure, not a tolerated omission. `columns` is required for the same reason and sent the same way.
+ * failure, not a tolerated omission. `columns` is required for the same reason and sent the same way, and so is `unplaced_rows`.
  */
 export function viewportQuery(
   dataset: string,
@@ -134,6 +134,8 @@ export function viewportQuery(
     // `skp/0.6`: the caller's projection set, sent as given (`projectionFor`'s list, or `null`
     // when no column is projectable); `null` is sent as `null`, never omitted.
     columns,
+    // `skp/0.23`: always present; the shell never asks for the unplaced rows yet, so `false`.
+    unplaced_rows: false,
   });
 }
 

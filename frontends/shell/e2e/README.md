@@ -245,8 +245,8 @@ with the last two explicit `null`, and that the entry's OWN label version equals
 parsed `skp` field (self-consistent, no hard-coded version anywhere in this suite). `TWOCMD'`
 re-reads that SAME open to assert `describe` also appears, parsing to exactly `{skp, dataset}`.
 `HEXLIM'` drives a real pan and asserts the resulting `viewport_query` entry's request carries exactly the
-`skp/0.6` key set (`skp, dataset, bbox, bbox_crs, filter, limit, columns`; the value of `columns` is not
-asserted), its bbox members are
+`skp/0.23` key set (`skp, dataset, bbox, bbox_crs, filter, limit, columns, unplaced_rows`; the values of `columns` and
+`unplaced_rows` are not asserted), its bbox members are
 16-lowercase-hex strings surviving quoted verbatim in the raw text (I5), and `limit` is
 digits-or-null. `REFUSAL'` drives an invalid predicate through `queryWithFilter`, polls (a declared
 5 s bound, every 100 ms) for the refused entry with its refusal block, which reaches the DOM after the

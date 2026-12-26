@@ -29,13 +29,14 @@ describe("viewportQuery request shape", () => {
 
     expect(invokeMock).toHaveBeenCalledWith("viewport_query", {
       request: {
-        skp: "skp/0.22",
+        skp: "skp/0.23",
         dataset: "ds_x",
         bbox: null,
         bbox_crs: null,
         limit: null,
         filter: null,
         columns: null,
+        unplaced_rows: false,
       },
     });
   });
@@ -49,6 +50,25 @@ describe("viewportQuery request shape", () => {
     const call = invokeMock.mock.calls[0][1] as { request: Record<string, unknown> };
     expect(call.request).toHaveProperty("columns");
     expect(call.request.columns).toBeNull();
+  });
+
+  /** T1 (`skp/0.23`): `unplaced_rows` is sent as an explicit `false` on every request, with a filter, with
+   * columns and with neither, never omitted and never `true`. Mutation: omit the key from
+   * `client.ts::viewportQuery`. Expected failure: this test fails by name. */
+  // RECORDED MUTATION for T1 (an extra: none of the form's 22 names it), observed at commit 4f0abd950: the line
+  // `unplaced_rows: false,` removed from `client.ts::viewportQuery`, this file run by name. Red:
+  // "expected { skp: 'skp/0.23', ...(6) } to have property \"unplaced_rows\" with value false". Three other
+  // tests of this file go red with it (the request-shape and key-set ones).
+  it("viewportQuery sends unplaced_rows false on every request", async () => {
+    await viewportQuery("ds_x", null, null, null, null, null);
+    await viewportQuery("ds_x", null, null, null, { predicate: "zone = 3", dialect: FILTER_DIALECT_DUCKDB_EXPR_0 }, ["zone"]);
+    await viewportQuery("ds_x", null, null, "10", null, ["area", "zone"]);
+
+    const sent = invokeMock.mock.calls.map((c) => (c[1] as { request: Record<string, unknown> }).request);
+    expect(sent).toHaveLength(3);
+    for (const request of sent) {
+      expect(request).toHaveProperty("unplaced_rows", false);
+    }
   });
 
   // RECORDED MUTATION for "PA-U2": omit the `columns` key when it is `null` (`...(columns === null ? {} : { columns })`). Expected failure: the key
@@ -70,13 +90,14 @@ describe("viewportQuery request shape", () => {
 
     expect(invokeMock).toHaveBeenCalledWith("viewport_query", {
       request: {
-        skp: "skp/0.22",
+        skp: "skp/0.23",
         dataset: "ds_x",
         bbox: null,
         bbox_crs: null,
         limit: null,
         filter: { predicate: "zone = 'residential'", dialect: "duckdb-expr/0" },
         columns: null,
+        unplaced_rows: false,
       },
     });
   });
@@ -97,12 +118,12 @@ describe("recordStep request shape", () => {
     await recordStep("ds_x", { action: "style.set", params: { property: "outlineWidth", value: { value: 2, unit: "px" } } });
 
     expect(invokeMock.mock.calls).toEqual([
-      ["record_step", { request: { skp: "skp/0.22", dataset: "ds_x", intent: { action: "filter.apply", params: { filter: null } } } }],
+      ["record_step", { request: { skp: "skp/0.23", dataset: "ds_x", intent: { action: "filter.apply", params: { filter: null } } } }],
       [
         "record_step",
         {
           request: {
-            skp: "skp/0.22",
+            skp: "skp/0.23",
             dataset: "ds_x",
             intent: { action: "style.set", params: { property: "outlineWidth", value: { value: 2, unit: "px" } } },
           },
@@ -201,7 +222,7 @@ describe("openProject (Amendment 54 T-1)", () => {
 
     expect(reply).toEqual({ question: { kind: "copy-or-same" } });
     expect(invokeMock).toHaveBeenCalledWith("open_project", {
-      request: { skp: "skp/0.22", folder: "C:/projects/parcels", cancel_key: "k_1", answer: null, relink: null, set_aside_file_id: false },
+      request: { skp: "skp/0.23", folder: "C:/projects/parcels", cancel_key: "k_1", answer: null, relink: null, set_aside_file_id: false },
     });
     const entry = consoleRecorder.entries()[before]!;
     if (!isSkpRequestEntry(entry)) throw new Error("expected skp-request entry");

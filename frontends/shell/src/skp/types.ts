@@ -12,7 +12,7 @@ import type { DecU64, HexF64 } from "./codec";
  * See `protocol/skp/SKP-V0.md` for the design note and the mandatory named-deferral list this
  * client must not silently exceed (no capability discovery, no idempotency, no subscriptions, …).
  */
-export const SKP_VERSION = "skp/0.22";
+export const SKP_VERSION = "skp/0.23";
 
 /** The single dialect `skp/0.1` admits for `Filter.predicate` (see `Filter` below). `skp/1` is
  * RESERVED (docs/07's 1.0 freeze); a second dialect, if one is ever added, gets its own version
@@ -292,6 +292,10 @@ export interface ViewportQueryRequest {
    * before this one). `viewportQuery`'s callers pass the open's projection set (`projectionFor`),
    * which is `null` when no column is projectable. */
   columns: string[] | null;
+  /** `skp/0.23`, the unplaced rows (ADR-038). Always present, never defaulted. `true` asks for the
+   * rows whose stored box is missing, not finite or out of order, with no area (`bbox` must be
+   * `null`); nothing in the shell sends `true` yet. */
+  unplaced_rows: boolean;
 }
 export interface ViewportQueryResponse {
   stream: string;

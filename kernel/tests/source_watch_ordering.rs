@@ -73,6 +73,7 @@ fn viewport_req(dataset: spatial_skp::v0::DatasetHandle) -> ViewportQueryRequest
         limit: None,
         filter: None,
         columns: None,
+        unplaced_rows: false,
     }
 }
 
