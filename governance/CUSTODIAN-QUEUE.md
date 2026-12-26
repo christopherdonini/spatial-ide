@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6d5322d90cab2cd01945ad71eac15367e0f65fde9b670abe583b0d4875888da2`) at `2026-12-26T18:25:52.621Z`.
+Generated from `PLAN.yaml` (sha256 `fd938e90ecc71c77d144045ca0c9f47448f02fca34cff6399d800bf791a1ac67`) at `2026-12-26T19:00:53.493Z`.
 
 ## 1. Next
 
@@ -229,6 +229,7 @@ Generated from `PLAN.yaml` (sha256 `6d5322d90cab2cd01945ad71eac15367e0f65fde9b67
 - **opening-a-file-again-in-one-window-the-memory-of-the-web-view-grows** — Opening a file again in the same window, the memory of the web view grows from open to open (phase `prototype`) — never queued until placed
 - **words-of-v0-2-0-on-an-area-cut-at-the-render-budget** — Words on release/v0.2: a limitation item on an area cut short at the render budget, with its three pointers (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-canvas-gives-its-memory-back** — v0.2 twin 7: the canvas gives its memory back when a file is opened again (phase `prototype`) — never queued until placed
+- **an-error-while-a-part-of-the-screen-is-taken-down-empties-the-whole-window** — An error thrown while a part of the screen is taken down empties the whole window (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
 - **a-move-made-after-a-cancel-before-the-first-load-has-ended-is-not-filled** — After a Cancel during a file's first load, a move made before that load has ended is not filled; the next move after it is (phase `prototype`) — never queued until placed
 - **the-automatic-fit-replaces-a-move-the-user-made-while-the-look-ran** — The automatic fit replaces a move the user made while the look ran (phase `prototype`) — never queued until placed
