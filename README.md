@@ -45,10 +45,11 @@ the Install and Local-first sections below name it for what they take from it. `
 v0.2.0, and no behaviour on this page is claimed for it.
 
 That is the whole claim. Every limit is declared by name in [`KNOWN-LIMITATIONS.md`](KNOWN-LIMITATIONS.md),
-and so are the faults that v0.2.0 is known to hold and does not fix; please read it before forming an
-expectation — in particular, v0.2.0 carries two pinned coordinate reference systems for you to
-assert, EPSG:2056 and EPSG:3857, does no reprojection, cannot export a dataset in degrees, holds
-one file at a time, and runs on Windows only.
+and so are the faults that v0.2.0 is known to hold and does not fix, save one on bounding-box columns
+stored as wide decimals, which the release notes name; please read it before forming an expectation —
+in particular, v0.2.0 carries two pinned coordinate reference systems for you to assert, EPSG:2056
+and EPSG:3857, does no reprojection, cannot export a dataset in degrees, holds one file at a time,
+and runs on Windows only.
 
 ## What this repository is
 
