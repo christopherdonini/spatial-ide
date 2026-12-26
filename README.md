@@ -16,8 +16,10 @@ Prototype, for Windows x64. In the application you can:
 
 - open a GeoParquet file and see its features on the map, with a summary of the file. It reads
   Polygon, MultiPolygon, Point, LineString and MultiLineString geometry. A file of GeoParquet
-  version 1.0.0 or 1.1.0 that declares EPSG:4326, or that has no `crs` key, opens, and so does a
-  file with no `id` column;
+  version 1.0.0 or 1.1.0 that declares EPSG:4326 opens, and so does one with no `crs` key, unless
+  the open-time check finds coordinates in it that cannot be longitude and latitude. A file with no
+  `id` column opens too, unless it has a column of its own named `file_row_number`, in capitals or
+  not;
 - filter the map with a SQL condition, such as `id < 100`: in the filter panel, as filter cards you
   switch on and off, or from the command bar (Ctrl+K, then `/filter`). **Zoom to layer** fits the
   map to the matching features the map has loaded;
