@@ -263,3 +263,57 @@ An overrun is class 8; this table is not edited. **Stop** at a second product st
 ## §10 Amendments
 
 (empty)
+
+### Amendment 1, 2026-12-26 (before any code; it names the base)
+
+1. **The worker starts from** main at the commit that holds this amendment. The last merge of code in it is `3eca28ce166873faad51bc73feff73bc5542907c`, pull request 492, the piece on a Cancel inside the wait. Between the two stand records alone.
+2. **What changed since the runs of record,** which were made at `a0dc4da81`. Under `canvas/` and `residency/` one product file changed, the session, and one is new, `residency/loadFailure.ts`. The session gained two things: a report of a failed load, given to the App once for each code (`tellLoadFailure`, called from the first look's end and from the manager's `onTerminal`; a tile the session stopped itself is not reported); and one statement in `relinquishFill`, `cancelViewportDebounce();`, which drops a view that waits when Cancel is pressed. The rest is comments.
+3. **Every fact of §0 stands.** By a script, each line of the session that holds `markTilePartial`, `tilesEndedShort`, `isTileCutShort`, `isTileWhole`, `isTileComplete`, `hasPlanned`, `fits` or the latch is the same at both commits; the canvas, its tile set and the tile manager have the same bytes. The new statement does not touch the scene of R1: there the move comes after the press and starts a wait of its own.
+4. **So the two runs of record speak for the base,** as §5 asks this line to say of R1. The one start at the base that ADV-2026-12-25-09 item 4 (i) orders on the walkthrough's file is made by the worker before any edit.
+
+### Amendment 2, 2026-12-26 (written after results of the piece were seen; classes 1 and 2; before any further start of the app)
+
+The first line says it: this amendment was written after results. Ordered by ADV-2026-12-26-15 (`state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-15-after-a-cancel-a-move-the-three-points-of-its-runs-in-the-app.md`), on the build at `f51c9b690`, which is not published. §7's table is not edited.
+
+**Results that stood when it was written.**
+1. **R2, four starts at the head,** on the file of the runs: one valid by §5's rule, three void. The valid one ended as §5 predicts for R2. The three void ones named no tile, and none met a stop of §5; the build report gives for each what §5 asks of a void start.
+2. **The start on the walkthrough's file, `polygons-100k.parquet`, at the base,** which ADV-2026-12-25-09 item 4 (i) ordered: the state was reached. A start before it was void, because the page registered no press.
+3. **The same start at the head,** once: point 1 below.
+
+**What it changes, before any further start.**
+1. **The start on the walkthrough's file at the head is no stop, and it is recorded as what it is:** a start for which no prediction was written, read against order 9 of §2.3 after its result was seen. It is neither R2 nor R3, which are on the file of the runs. It ended with 115 tiles queued, none in flight, the Cancel button and the Jobs row standing, and the budget line with " Filling is paused until the next pan or zoom."; after the press the driver printed three `tile-ingest` lines whose `overBudget` is true, for the tiles 18:11, 18:12 and 18:13. Both build gates read the log of that start and say: whether it shows order 9 as this form writes it; whether each of the three batches was cut at the cap; whether the sentence is true where it is shown; and whether the Cancel button that stands there, with tiles waiting and none in flight under a real cut, stands as it did before the piece. §8 item 4 speaks of a view where nothing runs or waits, and here tiles wait. A gate that finds the button's standing there new with the piece brings it to the advisor.
+2. **The driver, for R3.** §5 allows it one printed line and no other change; that line is in it. It changes once more, in two places:
+   - (a) The gate in front of the later acts asks for what §5 calls valid, a line that names a tile, in place of the fault's state. At the head the fault's state is predicted not to come, so a gate that waits for it never opens.
+   - (b) The third act, a second press and a small drag, presses while the fill after the first drag still runs: once the view is filled, no Cancel button stands. §5's line is printed again after the second drag. The act is valid by the first press; where the second press names no tile, the report says so.
+   - Nothing else in the driver changes. Its sha256 before is `c51d701e2ecc772025319ca85e497698381f56b07769cf1748d1191a4764cbcb`; the report gives the one after, and both build gates read the difference, also that from the driver of the run of record.
+3. **The numbers of starts.** R2 keeps its eight for the three, of which four are left. Each act of R3 has at most eight. Where R2 or an act does not reach its valid starts within them, the report says so, it goes to the advisor, and no further start is made.
+4. **The rows of the walkthrough (§2.8 item 2).** The worker looks for the state on `polygons-100k.parquet`, with Part L's arm and level, under a filter that leaves the view within the render budget: one found by reading the generator that makes the file, and one a reader can type from the row. At most four starts at the base and four at the head.
+   - Where the base shows the state and the head fills the view, an amendment of class 9 names the file and the filter and brings both rows fitted to them, before the build gates. The sentence on the number stays in the row only if on this file and filter the number tells whether an area had brought rows at the press.
+   - Where it is not reached within those starts, there is no new Part. The form then says so in plain words, R2 and R3 are the evidence in the app, row L3 stands, and a node of the plan holds the missing rows.
+   - A generator of its own is not made.
+   - Both build gates say whether a standing row of Part L reads differently at the head, row L3 first.
+
+**What it does not change.** §1's claims, the statement of §2.1, the tests and their mutations, R4, the ceilings, and every stop of §5 as it is written there for R2 and R3.
+
+### Amendment 3, 2026-12-26 (class 5, scope narrowed: no new Part in the walkthrough; written after the results it names)
+
+Ordered by ADV-2026-12-26-15 item 3, its last case (`state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-15-after-a-cancel-a-move-the-three-points-of-its-runs-in-the-app.md`), and by point 4 of Amendment 2. §7's table is not edited.
+
+1. **What was tried.** On `polygons-100k.parquet`, with Part L's arm and level, under the filter `id < 15000`: four starts on the base and four at `f51c9b690`. The report is `state/consults/gates/2026-12-26-after-a-cancel-a-move-fills-the-view-build-second-part-worker-report.md`.
+2. **What came of it.** The state was not reached in any of the eight, and in none was Cancel pressed. The script pressed only once an area had brought rows while others were in flight and waiting, and that never held. At the head the areas brought no rows: under that filter the view was complete with the 10,000 rows of the first look. The starts on the base printed no count under the filter. So these starts say nothing about what a press and a move do on this file, neither for the fault nor for the repair, and the filter and the script are part of the reason.
+3. **What follows.** The walkthrough gets no new Part. The evidence in the app is R2 and R3, on the file of the runs. Row L3 stands; both build gates say whether it, or another standing row of Part L, reads differently at the head. The node `walkthrough-rows-for-a-cancel-and-then-a-move` of the plan holds the missing rows. No generator is made.
+4. **R2 and R3 have their valid starts within the numbers of Amendment 2:** R2 three in six starts; of R3 the zoom out two in six, the move of 60 in 100 one in four, the second press two in three.
+
+**What it does not change.** §1's claims, the statement of §2.1, the tests and their mutations, the note for ADR-028, R2 to R4, the ceilings and the stops.
+
+### Amendment 4, 2026-12-26 (the closing; classes 1 and 3; references alone, §7 not edited)
+
+1. **Both build gates end PASS WITH NOTES** at `f51c9b690bf04032436bff8ceafb9f30a7e52d86`, nothing blocking: `state/consults/gates/2026-12-26-after-a-cancel-a-move-fills-the-view-build-gate-architect.md` and `state/consults/gates/2026-12-26-after-a-cancel-a-move-fills-the-view-build-gate-reviewer.md`. The words are ruled in ADV-2026-12-26-29 (`state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-29-after-a-cancel-a-move-fills-the-view-the-words-after-both-build-gates.md`): the note for ADR-028, 2552 bytes, sha256 `56655e8b173d678e7e2f6d940f28cda72642d6188e5cf56edb9207eeacb8bedd`, under its heading, 200 bytes, sha256 `8bbbc959092bb6f77d61deaf36c4abdcd6601a8234006b51728ec51aee8e8668`, and the comment of `isTileCutShort`, 357 bytes, sha256 `8576ead512731d65b4acc3a05beebe122c990b9b16e603600eaa48faac409253`. The head is `76b7c9c414a7f561d6c95e7605d457fb3ebdba99`; after the gated head it holds these two commits and nothing else. Main was not taken in: no file of the piece changed on main since `ca8eb1a99cf1e200b8c2d6fb422405036f04186a`.
+2. **The runs on the pull request, 496, at that head:** twelve checks, all completed with success, the shell workflow's among them. No run of the Rust workspace started, as the piece changes no Rust file.
+3. **K5 under mutation KB** goes red on a line whose message begins "setup:", which §4.3 does not count. K1, K2, K3 and the renamed test go red under KB on their assertions and carry it.
+4. **The helper `armSessionWithOutstandingTileWork`** takes an optional view, its default the old one. Mutation KC also reddens F9, which §4.3 did not predict.
+5. **§2.4, the row of the stopped sentence:** over a view that the budget truly cut, the button still stands with nothing running, as before the piece.
+6. **What the runs do not show.** In the valid starts of the zoom and of the large move, the small drag before them had already filled the view: a zoom or a large move straight after a press rests on K3 and on reading. In both valid starts of the second press that press named no tile with rows; K5 carries that case. Three void starts of the zoom were read while the view was still filling, so their ends were not seen.
+7. **The start on the walkthrough's file at the head** (Amendment 2 point 1): both gates read its log and say that it shows order 9 as this form writes it, that each of the three batches was cut at the cap, that the sentence is true where it is shown, and that the Cancel button standing there is not new.
+8. **One test of the notices ran past its own time limit** in the reviewer's whole run of the shell's suite, with no assertion failed. The piece touches no file there. By ADV-2026-12-26-27 item 2 (`state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-27-the-notice-determinism-test-past-its-time-limit-the-node-opens-again.md`) it does not hold this piece.
+9. **Sizes:** added plus removed, from the base to the head: the session 31 of 36; the documents in three product files 6 of 10; the test of failed tiles 127 of 200; the session's test 35 of 50; the entry in ADR-028 4 of 30. No ceiling is passed.

@@ -410,3 +410,63 @@ T8 stays as it is. Its oracle judges the node and forgives these spellings for t
 **9. Sizes.** Tests about 90 lines more, and about 35 for T13; T13 stands in the test module of `engine/src/pool.rs`, its lines count as tests, and no product line of that file changes; doc lines in `engine/src/predicate.rs` about 10; documents about 15. The ceilings of section 7 stay; an overrun is class 8.
 
 **10. Order.** P3 waits for step 1 as before. The three reports section 4 asks for are named by a later amendment, with P3's. Nothing starts before that.
+
+### Amendment 2, 2026-12-26 (class 9, scope addition: `state/directives/2026-12-25-advisor-ruling-adv-2026-12-25-22-the-bundle-check-names-its-list-the-one-ruling-after-both-form-gates.md`, item 4, and `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-04-dates-filtered-step-2-the-second-amendment-may-be-appended-and-the-build-may-start.md`; written after the results of P1 to P3 were seen; it also names the three reports, as sections 4 and 9 ask, and the base)
+
+No code of this step exists yet.
+
+**1. The three reports.** P1 and P2: `state/consults/2026-12-24-dates-filtered-step-2-probe-runs-p1-and-p2-tester-report.md`. P3: `state/consults/2026-12-26-dates-filtered-step-2-probe-run-p3-tester-report.md`, on two made files with a real date column. Nine filters, each with and without an area, over a file of one row group and a file of four: in all 36 statements the plan compares the bare column with a constant of type DATE, no cast stands on the column, the rows equal those of a loop outside the library, and neither preparing nor running a statement loads an extension. So stop 5 of section 6 is not met. In 32 of the 36 the comparison is pushed into the scan. An `IN` list reaches the scan as an optional filter only and is decided above it; the rows are the same. T6's control, CAST(d AS TIMESTAMP), is read from the plan alone and not run: on the file of write_date_column such a comparison ends in a conversion error, because of the extreme stored days (P3, control K2).
+
+**2. The base.** The branch is cut from main at `3eca28ce166873faad51bc73feff73bc5542907c`, which holds step 1 (pull request 491, merged at c3dbb8574) and the piece on a condition in the file's own spelling (pull request 488, merged at 73832f48f). Counts are still taken from main at the branch's last main-in, as the form's second line says.
+
+**3. `engine/src/attributes.rs` joins the list of files for three docs and for nothing else (ADV-2026-12-25-22 item 4; comment lines only).** Step 1 wrote them, and this step makes them untrue:
+- the module's doc says that the filter and the bundle format keep `Date32` out by name;
+- the doc of `admit_attribute_type` says the same of `filterable_column_type` and of `admit_bundle_format`;
+- the doc of `not_publishable` counts four callers and names the arm for dates of `filterable_column_type` among them.
+Five more places say it of the filter and are brought current in the same way: the last clause of the paragraph "Attributes" in engine/README.md, which joins the documents of section 2.9 and is counted with them; and in engine/src/predicate.rs the module's doc at stage 2 and the docs of FilterError::ColumnNotFilterable, namespace_admit and filter_surrogate. After this step the bundle format alone keeps a plain date column out by name. The worker writes the least change that makes each true; the advisor fences the words after the build gates, with those of section 2.9. A file touched in comments alone is not a second product file in the sense of section 7. The comment lines count in the product part of section 7; if they take it over its ceiling, that is class 8 with this reason. Each build gate reads the whole diff of that file and says that it holds comments only.
+
+**4. One sentence joins the words of section 2.9 for `KNOWN-LIMITATIONS.md`,** ordered by the advisor in the message of the merge of pull request 491 (`state/consults/merge-checks/PR-491-2f2de7f67348.md`). It goes into item 112, whose words are the advisor's; item 58 is not changed. A file can have more columns that can be shown than the 32 the app shows. Since step 1 a date column takes one of those places, so a later column that was shown before can be left out, and with it the Colour by of a saved project. Until now only the form of step 1 says so. The place and the words, proposed by the architect:
+
+In item 112, between the sentence "Item 58 says how many columns are shown." and the one that begins "A file can also hold dates or times":
+
+> A date column counts among them, so in a file with more than 32 columns that can be shown it can take one of the 32 places and leave a later column out. A column left out is not offered in Colour by either, and a saved project that colours by it opens in one fill colour, with a line that says Colour by was not restored.
+
+At the end of the source comment of item 112:
+
+> The two sentences on the 32 places are the architect's, ordered by the advisor. Code, by symbol: admit_projection_column in engine/src/attributes.rs and describe_dataset in kernel/src/skp.rs (a date column is projectable, in file order); projectionFor and ATTRIBUTE_PROJECTION_MAX in frontends/shell/src/attributes/projection.ts (the first 32); colourColumns in frontends/shell/src/App.tsx and candidates in frontends/shell/src/style/StylePanel.tsx (Colour by offers the text columns among them); handleReopened in App.tsx, reopenApply in frontends/shell/src/project/openProject.ts, readStyleDocument in frontends/shell/src/style/document.ts and COLOUR_BY_NOT_RESTORED in frontends/shell/src/project/reopenNotices.ts (the fill and the line). Rests on reading alone; no file with more than 32 such columns was opened. Not spelled out: handleRecovered in App.tsx applies recovered style steps without this check.
+
+It was true before this step and stays true after it; it is written here because this step edits the item. No test is added for it: PA-U1 in frontends/shell/src/attributes/projection.test.ts holds the order and the limit, and "the style document reads back; a Colour by whose column is gone keeps the rest and says so" in frontends/shell/src/style/document.test.ts holds the Colour by. Both build gates say of each clause whether it is true.
+
+**5. What does not change.** Claims, the admitted node, the strings, the tests and mutations (a comment has nothing a mutation could turn red), the stops of section 6 and every figure of section 7. Four places are read with item 3: "One product file" in section 2, the prediction that one product file changes, stop 6, and the hard stop on a second product file. Each excepts engine/src/attributes.rs changed in comment lines alone. One item joins section 8: 16. A code line changed in engine/src/attributes.rs.
+
+**What would invalidate it.** A code line changed in `engine/src/attributes.rs`; or a clause of the sentence that a gate finds untrue.
+
+### Amendment 3, 2026-12-26 (class 8, `budget overrun, §7 not edited`: `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-11-dates-filtered-step-2-the-ceiling-of-the-tests.md`; written before any commit of this step and before any product line)
+
+**1. The figures.** The tests' ceiling is 1650 and the tests' hard stop is 1800, in place of 730 and 850. The table of section 7 is not edited. The product's and the documents' figures stay, and so do the two other hard stops.
+
+**2. The count and its reason.** The build stopped at the tests' hard stop, as section 6 orders, with nothing committed (`state/consults/gates/2026-12-26-dates-filtered-step-2-build-worker-report.md`). The drafted tests are 1453 lines, 1425 added and 28 removed, in five files, before T8's part. By a script of the custodian 109 of the added lines are comments, 57 are blank, and 413 hold only a bracket or one text: the formatter gives a table's row several lines, and section 7's estimate did not allow for that. No table is packed, the formatter is not switched off, and no row is cut to meet a figure.
+
+**3. What is asked instead of a smaller number.** The worker's report names one by one every row and test beyond the list of section 5 and Amendment 1, and gives the count again at the final head. Both build gates give two tables: of every test the form lists, that it is there and holds what its row says; and of every row or test beyond the list, whether it holds something no other does. One that only repeats another comes out before the merge.
+
+**4. The row `CAST(? AS DATE)` of section 4.** It says that such a text gets the word `CAST`. By reading, the check for bind parameters refuses it first, with that check's own words. If the worker's run on the base shows this, a line of record here corrects the row and names the run; it stays refused either way. Any other answer stops the piece and goes to the advisor.
+
+**5. T6's plan check.** Where the statement the product composes can be had by a call that exists already and that the test can reach, T6 checks its plan too. Where that would need a new product line or a new public item, T6 stays on the plain `SELECT` with the filter, and its comment says so and that the composed statement's plan stands on P3. The reviewer's build gate says which of the two holds, and why.
+
+**6. Two places settled.** The new assertion in `kernel/tests/session_history.rs` stands at the end of the K1 test there. The doc line of `date32_for` in `engine/src/fixture.rs` is the worker's and is counted under documents.
+
+**7. T13's list stands.** Its first run, at the base, gives for each of the three kinds of connection the three settings its row names and no other. Both build gates say so from the run's own output.
+
+**What does not change.** Claims, the admitted node, the strings, the listed tests and mutations, and the stops of section 6.
+
+### Amendment 4, 2026-12-26 (classes 1 and 2: written after both build gates, before the commit of tests; `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-31-dates-filtered-step-2-the-one-ruling-after-both-build-gates.md`)
+
+**1. Sight 8 is met by the letter in one text, and does not stop the piece** (ADV-2026-12-26-31 item 4). On a file with a date column, the filter `zone > 5` is refused as before and by the same code. The message holds the library's own excerpt of the statement that the engine binds. In that excerpt the first stand-in for a column now reads `DATE` where it read `UBIGINT`, because the date column joins the statement and sorts first. The cause is what section 2.4 orders: a `Date32` column joins the filter's names with its own type. The changed words are the library's; they show no value of the file, and no string of the app changes. The reviewer's build gate found it (E3) and does not block on it. No code changes for it.
+
+**2. Claim C5 is read with this one exception,** beside the texts it already excepts. Any other existing refusal whose text changes for a filter without a date is still a stop.
+
+**3. The head of R3** (ADV-2026-12-26-31 item 7). The sentence of item 112 that names the run of the app can only be written after the run. The head at which R3 ran counts as the final head for R3 when a script shows that the one commit after it changes that one line of `KNOWN-LIMITATIONS.md` and nothing else. The sentence is drafted from the tester's report, the reviewer signs it against that report in one line, and the advisor fences it.
+
+**4. Four small changes to tests** (ADV-2026-12-26-31 item 3), in one commit, with no product line: a row in T11 with two statements in one text; one more condition in the campaign's own check of a written date; the whole construct asserted in six rows of T1; one row in T1 for a text that is no date beside a date column. If the row of T11 is answered in any way but a refusal, that is stop 1 of section 6.
+
+**What does not change.** The admitted node, the strings, the list, seeds and counts of the campaign, the mutations, the other sights, and the ceilings of section 7 with Amendment 3.

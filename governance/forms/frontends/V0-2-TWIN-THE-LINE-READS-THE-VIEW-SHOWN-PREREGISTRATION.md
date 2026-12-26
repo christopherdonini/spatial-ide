@@ -427,3 +427,57 @@ Assertions, and R6's driver, which stays out of the diff. No measurement.
 ## §10 Amendments
 
 *Opens empty; append-only.*
+
+### Amendment 1, 2026-12-26 (before any code; it names the base, as the Base line of this form's head orders)
+
+1. **The base** is `03ac70f5cbaffb59cf384c5bc53a38c67ea138ba`, the tip of `release/v0.2`: the merge of the fourth twin, pull request 494 (`state/consults/merge-checks/PR-494-63a616b3615f.md`). Its first parent is `319db2a22f071ae56935af4712faaacaab6e36de`, the merge of the third twin, so nothing else came onto the branch, and its tree is that of the fourth twin's head `63a616b3615f6f4a2af74d543ffbda8e5a89dc96`.
+2. **The ground is the one this form read.** By a script: at the base `App.tsx` is blob 67f408796, `tileGrid.ts` 1713aa84e and `tileGrid.test.ts` d8d6ba535, the three that §2.1 names. The third twin, which this form had not read, changed the engine, its tests and one of the kernel, the protocol's words, a fixture and its test, three documents and ADR-016, and one test of the shell, `frontends/shell/src/skp/__tests__/fixtures.test.ts`; of the files this form changes, `KNOWN-LIMITATIONS.md` alone.
+3. **The twelve facts of the piece's form,** §0, read again there by the custodian, by symbol; each holds.
+   - 1 to 3: `fitToExtent` without a report and `resetFitForNewGeneration` set `lastQueriedRef` to null, and `reportViewport` alone writes a box into it; `viewportAfterResize` then answers `none`, and `onResize` calls `onViewShown` alone, not at a size of zero; a box inside the area last asked for answers `within`.
+   - 4 and 12: `App.tsx` gives `onViewShown` the function `showBox`, and the call for `within` runs it too; neither tells the session. `candidateSessionRef.current` is set before the first look is issued, and is null on the baseline arm.
+   - 5 and 6: `isFillComplete` loops over `lastCoveringTileKeys` and never reads the view shown; `emitResidencyStatus` decides in the order the fact gives; `settledState` needs the four things it names.
+   - 7 to 9: at `UNTILED_FIRST_LOOK_ROW_LIMIT` rows the look's entry is marked partial; `reissueUnrestricted` can carry an area, which `App.tsx` takes from the last viewport box; `relinquishFill` sets `hasPlanned` to false.
+   - 10 and 11: `coveringIndexRanges` is arithmetic alone; a throw of the sink in `adapterWs.ts` ends the stream with another kind than `Completed`.
+4. **D1 to D19 of §2.2,** read again there; each reads as the table has it. The nine that differ from main:
+   - D6: a batch of the look that was cut always raises the over-budget flag. D7: the list of what may be let go is filtered by the view and the reserved keys alone, so an entry with no row is on it. D8: the look's terminal is current while the session still holds the earlier stream, and `reissueUnrestricted` clears `untiledRowsSeen` before the new ticket comes.
+   - D9: the effect in `App.tsx` that follows the Colour by column issues a new look, and no `keepCamera` exists on the branch. D10: one plan for each change of the camera. D11: a batch is counted whole, rows already held included.
+   - D16: the engine's stream has no setting for rows whose stored bounds are NaN. D17: `KNOWN-LIMITATIONS.md` ends at item 107. D19: `App.colourRefill.test.tsx` is absent, `App.colour.test.tsx` is there.
+   - D14 is now on the ground as merged: the block of the fourth twin in `ingestAndMaybeEstablishFrame` puts the box of `shownViewportBbox` into the ordinary wait. D18: ADR-028 ends with the note of that twin.
+5. **R6's files are there,** checked by command: `100k-happy-path.parquet`, 29,933,646 bytes, `drive.mjs`, 26,440 bytes, and `drive3b.mjs`, 28,583 bytes, each with the sha256 of §3.
+6. **One order for both build gates,** by ADV-2026-12-26-05 item 10 (`state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-05-v0-2-twin-4-the-words-of-items-64-and-68-after-both-build-gates.md`): the fit tells `onViewShown` before the fourth twin's block marks the change as pending. This twin makes that call reach the session, so a status can be sent in between. Each gate says whether that status can be untrue.
+
+### Amendment 2, 2026-12-26 (class 9, `scope addition`, ordered by `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-24-the-words-of-the-fifth-repair-of-v0-2-after-both-build-gates.md`, item 2; written after both build gates and before the commit of words)
+
+1. **What is added to §2.1: a third place in `candidateArmSession.ts` that differs from the piece's, (c), a comment only.** In the doc comment of `lookDeliveredAll`, which stands on one line, the clause
+
+   ```
+   never true in a generation where `lookRowsLetGo` is.
+   ```
+
+   becomes
+
+   ```
+   outside item 68's moment, never true in a generation where `lookRowsLetGo` is.
+   ```
+
+2. **Why.** The reviewer's build gate, finding D-4 (`state/consults/gates/2026-12-26-v0-2-twin-5-the-line-reads-the-view-shown-build-gate-reviewer.md`): on this branch the end of an earlier look can set `lookDeliveredAll`, and a batch of the new look can then set `lookRowsLetGo`, so the clause is not whole as main has it.
+3. **§4 and §5.** No test and no mutation: the place holds no code, and a script shows in the narrow read that no line of code changes with the commit of words. Every prediction of §5 stands. The addition would be wrong if a line of code changed with it, or if the clause were untrue of the branch's code; the narrow read says both.
+4. **§8, item 6, and §9, item 9, are read with it:** the places are three, (a), (b) and (c), and at the later merge of `release/v0.2` into main (c) is read against main's code beside (a) and (b). §7 is not edited; the count of lines does not change.
+5. **Comment (b)** goes in with the words that item 1 of the same ruling fences, which take the place of those §2.1 proposed.
+
+### Amendment 3, 2026-12-26 (the closing amendment, written after the results were seen; pull request 495 at `a5f1f99b3b0117d2bac25576e84dd568dfff6699`; class 8, `budget overrun, §7 not edited`)
+
+References, hashes and figures only. No code and no test changes with this amendment.
+
+- **The overrun.** `frontends/shell/src/App.viewShown.test.tsx` is 346 lines, added plus removed, against at most 340. ADV-2026-12-24-48 item 9 foresaw it. The tests in all are 1078 of 1110, the product 66 of 78.
+- **The commits,** on the base `03ac70f5cbaffb59cf384c5bc53a38c67ea138ba`: 7a440509f the change with its tests, bad0096c2 the lines of the observed mutations, 56154908e the ruled words, 057c28774 the corrected comments, a5f1f99b3 the note at ADR-028. Both build gates read the range up to bad0096c2.
+- **The words.** ADV-2026-12-26-24 (`state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-24-the-words-of-the-fifth-repair-of-v0-2-after-both-build-gates.md`) rules the comments in the session file and item 110 of `KNOWN-LIMITATIONS.md`, from the custodian's paper (`state/consults/gates/2026-12-26-v0-2-twin-5-the-line-reads-the-view-shown-both-build-gates-joined-for-the-advisor.md`). Its item 2 takes the clause beside `lookDeliveredAll`, which Amendment 2 of this form names as a third place, (c). It also gives the word that the branch takes the note at ADR-028; the file is blob 42243dfdd.
+- **The corrected comments.** ADV-2026-12-26-26 (`state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-26-the-fifth-repair-of-v0-2-four-clauses-of-comments-and-the-readme-sentence.md`), after the narrow read of the words.
+- **The gates.** Architect: PASS WITH NOTES (`state/consults/gates/2026-12-26-v0-2-twin-5-the-line-reads-the-view-shown-build-gate-architect.md`). Reviewer: PASS WITH NOTES (`state/consults/gates/2026-12-26-v0-2-twin-5-the-line-reads-the-view-shown-build-gate-reviewer.md`). No finding blocked. The reviewer's bounds script ended with three failing lines: the overrun above, and two that counted an import path as a shown string; it was not edited or run again. The narrow read of the words at 56154908e, reviewer: PASS WITH NOTES (`state/consults/gates/2026-12-26-v0-2-twin-5-the-line-reads-the-view-shown-narrow-read-reviewer.md`); it signs all but four clauses, all in comments. ADV-2026-12-26-26 takes its words for the four, so place (c) of Amendment 2 of this form now holds the words of item 2 of that ruling. By its item 5 no further read follows; a script shows that each new text stands once with its bytes and hash, that the commit changes those four places and nothing else, and that every changed line of the session file is a comment line.
+- **The runs.** R0 to R5: the worker's report (`state/consults/gates/2026-12-26-v0-2-twin-5-the-line-reads-the-view-shown-build-worker-report.md`). R6 and R7, in the app: the tester's report (`state/consults/gates/2026-12-26-v0-2-twin-5-the-line-reads-the-view-shown-the-app-tester-report.md`); no stop of §5 was met. Its build logs lack the start and end times that §5 asks of each run; the logs of the runs have them. The app was not run again after bad0096c2, since only words changed.
+- **Not made in the app:** a changed display scale, a saved view, the refill for Colour by, a closed region, a filter other than `id < 5000`.
+- **V18.** No mutation reddens its last sentence, as §4.4 discloses.
+- **The five notice files of ADV-2026-12-25-14:** no time-out in any run of this twin.
+- **The size,** added plus removed from the base to the head: product 66, tests 1078, words 11, in all 1155 in 9 files.
+- **The checks at the head.** All 12 jobs are green, the shell workflow's own run among them; no macOS job is owed, since no Rust, Cargo or workflow file changes. The runs: DCO sign-off (pull_request) 51929013531; Exposure scan (pull_request) 51929013541; Governance CI — plan, queue, site (pull_request) 51929013513; Governance CI — plan, queue, site (push) 51929006441; Ported notices (pull_request) 51929013549; Ported notices (push) 51929006518; Product CI — shell (pull_request) 51929013566; Product CI — shell (push) 51929006577.
+- **For the later merge** of `release/v0.2` into main: §9 item 9 stands, and by ADV-2026-12-24-48 main's side stands for items 110 and 68, for ADR-028 and for the three tests written on the branch.

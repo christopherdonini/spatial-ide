@@ -76,8 +76,10 @@ v0.2.0 is being prepared on the branch `release/v0.2`. It is not released and ha
 branch stands, its build adds to v0.1.0:
 
 - more kinds of file: MultiPolygon, Point, LineString and MultiLineString geometry beside Polygon;
-  files of GeoParquet version 1.0.0 or 1.1.0 that declare EPSG:4326 or have no `crs` key; files with
-  no `id` column;
+  files of GeoParquet version 1.0.0 or 1.1.0 that declare EPSG:4326; files of those versions with no
+  `crs` key, unless the open-time check finds coordinates in them that cannot be longitude and
+  latitude; files with no `id` column, unless they have a column of their own named
+  `file_row_number`, in capitals or not;
 - more ways to filter: filter cards you switch on and off, and a command bar (Ctrl+K, then
   `/filter`);
 - **Colour by**: the fill coloured by the values of one column;

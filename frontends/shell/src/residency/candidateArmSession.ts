@@ -277,13 +277,10 @@ export interface CandidateArmSession {
    * Concretely: stop filling, keep the current partial view, let tiling resume on the next camera
    * change -- never `stop()`'s permanent kill. Calls `manager.relinquishOutstanding()` (real
    * `skpCancel` for every in-flight tile stream AND the queued/mid-mint backlog dropped, per 33b --
-   * no new wire, the existing `cancel` SKP command), marks every relinquish-CANCELLED tile (never the
-   * dropped-queued ones, which were never resident in the first place -- `markTilePartial`'s own "a
-   * no-op for a tile this set has never heard of" contract (`tileResidentSet.ts`) makes calling it on
-   * both harmless, but only the cancelled ones can possibly need it) durably partial (except a tile
-   * whose latest stream failed, which `tilesEndedShort` already keeps incomplete) so
-   * `isFillComplete` can never read this session's fill as complete afterward (32a's own rider), then
-   * re-syncs scan liveness and emits the `candidate-relinquished` status.
+   * no new wire, the existing `cancel` SKP command), records every relinquish-CANCELLED tile (never the
+   * dropped-queued ones) in `tilesEndedShort`, so it is asked for again and `isFillComplete` never reads
+   * a view that covers it as complete before a stream of it ends clean (32a's own rider); it puts no
+   * partial mark on the canvas. Then it re-syncs scan liveness and emits the `candidate-relinquished` status.
    *
    * **M1 (reviewer gate), entry 35 -- RULED 2026-09-05.** The human, verbatim: "accept as recommended —
    * yes with grid frame, no at bootstrap; then re-check whether string 3's state is still reachable."
@@ -439,7 +436,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * because something genuinely failed" (`residencyStatus.ts`'s own doc comments have the full
    * account). A plan clears this record, so it cannot keep a failed tile incomplete: `tilesEndedShort` (below) does. */
   const failedCoveringTerminals = new Map<string, TerminalKind>();
-  /** Tiles whose latest stream to end did not end `Completed`, written by `manager`'s `onTerminal`. `isTileWhole` reads it, so a tile that failed after it delivered rows is asked for again and
+  /** Tiles whose latest stream to end did not end `Completed`, written by `manager`'s `onTerminal`, and the tiles a Cancel stopped, written by `relinquishFill`. `isTileWhole` reads it, so a tile that failed or was stopped after it delivered rows is asked for again and
    * keeps the view from reading complete. Cleared by a clean end of that tile's stream or by `reissueUnrestricted`, never by a plan. It is not a partial mark and never reaches the canvas's marks:
    * the over-budget latch counts those (`isTileCutShort`), and a failure alone is not the render budget. */
   const tilesEndedShort = new Set<string>();
@@ -1021,7 +1018,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // the older, weaker `isTileResidentInCandidateSet` (which stays `true` for a partial tile; that
       // meaning is still needed elsewhere, e.g. `ingestAndMaybeEstablishFrame`'s own "genuinely no
       // data at all" diagnostic listing below, so it was not repurposed here).
-      isTileResident: isTileWhole, // a tile whose latest stream failed is asked for again too
+      isTileResident: isTileWhole, // a tile whose latest stream failed, or that a Cancel stopped, is asked for again too
       // Architect re-verification, viewport-residency cut P6b, item 7: tightened to a DECLARED margin
       // below the hard ceiling, not "any room at all" -- before this fix, `hasHeadroom` read `true` for
       // literally one vertex of headroom under `MAX_RESIDENT_VERTICES`, which let a partial tile back
@@ -1888,7 +1885,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       hasPlanned = false; // P6b items 1-2: a fresh generation has no plan of its own yet either
       failedCoveringTerminals.clear(); // Piece 2(ii): a fresh generation starts with no failure history either
       toldLoadFailures.clear(); // a first look begins: each code is told again if it fails again
-      tilesEndedShort.clear(); // every tile is let go here and a clean end deletes the key: every tile is let go here, so no failure stands in the new generation; this also bounds the set
+      tilesEndedShort.clear(); // every tile is let go here and a clean end deletes the key: every tile is let go here, so no failure and no stopped tile stands in the new generation; this also bounds the set
       standingWithinBudgetComplete = false; // Piece 2(i): nothing "complete" is standing for a fresh generation
       relinquishClearPending = false; // Piece 1: the explicit `query-issued` clear below already supersedes it
       // M-1 (re-reviewer gate, residency-debt cut 1b) / entry 35: swept alongside `relinquishClearPending`
@@ -1961,16 +1958,10 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       cancelViewportDebounce();
       const summary = manager.relinquishOutstanding();
       for (const tileKey of summary.cancelledInFlight) {
-        // 32a's own rider: a tile that already delivered SOME data is kept (never blanked -- the
-        // resident view is retained), but must never silently read as complete either. Mirrors the
-        // budget self-cancel path's own `markTilePartial` call for the identical "stopped this tile's
-        // own stream before it finished delivering" situation. A safe no-op for a tile that never
-        // delivered a single batch (`markTilePartial`'s own "a no-op for a tile this set has never
-        // heard of" contract, `tileResidentSet.ts`) -- never called for `droppedQueued` tiles here
-        // since none of them could possibly be resident in the first place (queued/mid-mint tiles
-        // never started a stream at all).
-        // Not for a tile whose latest stream failed: `tilesEndedShort` already keeps it incomplete and asked for again, and the mark would tell its failure as the render budget at the next plan.
-        if (!tilesEndedShort.has(tileKey)) canvas?.markTilePartial(tileKey);
+        // 32a's own rider: a tile this Cancel stopped keeps what it delivered (never blanked) but must never read as complete. The session's own record keeps it incomplete and asked for again
+        // until a stream of it ends clean. No partial mark goes on the canvas: the over-budget latch counts those marks, and a Cancel alone is not the render budget. A tile the budget had
+        // already cut keeps its mark.
+        tilesEndedShort.add(tileKey);
       }
       for (const tileKey of [...summary.cancelledInFlight, ...summary.droppedQueued]) {
         // The same per-tile sweep every other manager-driven termination path in this module already
