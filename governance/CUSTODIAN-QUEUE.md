@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `8b548c557f12224f64922e4da023f42f335af5e7b78548f6abc7d3b968e62c97`) at `2026-12-26T22:11:19.397Z`.
+Generated from `PLAN.yaml` (sha256 `0d88a16ea7427da992e9c3e55735ddfbdf94551c067bf9242ef954d89bd5eed2`) at `2026-12-26T22:35:09.396Z`.
 
 ## 1. Next
 
@@ -226,7 +226,6 @@ Generated from `PLAN.yaml` (sha256 `8b548c557f12224f64922e4da023f42f335af5e7b785
 - **the-notice-determinism-test-runs-past-its-own-time-limit** — Finding: the test of the notice generator that runs cargo twice can run past its own time limit while other work runs (phase `prototype`) — never queued until placed
 - **the-notice-tests-state-their-order-and-tell-the-next-author-of-the-list** — The configuration states in which order the notice tests run, and one line tells the next author to add a new cargo test to the list (phase `prototype`) — never queued until placed
 - **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
-- **twin-v0-2-the-canvas-gives-its-memory-back** — v0.2 twin 7: the canvas gives its memory back when a file is opened again (phase `prototype`) — never queued until placed
 - **the-items-of-known-limitations-show-other-numbers-on-a-rendered-page** — The items of KNOWN-LIMITATIONS show other numbers on a rendered page (phase `prototype`) — never queued until placed
 - **an-error-while-a-part-of-the-screen-is-taken-down-empties-the-whole-window** — An error thrown while a part of the screen is taken down empties the whole window (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
