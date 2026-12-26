@@ -494,7 +494,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let shownBox: AuthoritativeBbox | null = null;
   /** Rows of the running first look were let go (Amendment 2 of the view-shown form) or cut for want of room (this branch's twin, section 2.1): its next batch can start an entry that would read whole. Set where a batch of the look is taken in, cleared by `reissueUnrestricted`. */
   let lookRowsLetGo = false;
-  /** Whether the first look asked for no area and ended clean with fewer rows counted than its limit (view-shown form, section 2.2); outside item 68's moment, never true in a generation where `lookRowsLetGo` is. A row cut for want of room is not counted. */
+  /** Whether the first look asked for no area and ended clean with fewer rows counted than its limit (view-shown form, section 2.2); outside the orders named where it is set, never true in a generation where `lookRowsLetGo` is. A row cut for want of room is not counted. */
   let lookDeliveredAll = false;
   /** The initial/reissued untiled stream's own handle, if one is currently running -- so `stop()`
    * can cancel it (mirrors `ViewportStreamManager.stop`'s own `supersedeCurrent`, simplified: this
@@ -1500,8 +1500,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // (KNOWN-LIMITATIONS item 68) and can set this. The new look's own end writes it again, but not when a Cancel
         // stops that look, when it never starts, or when an older look's stream is set up after it and takes its
         // place. A view that is then planned, by the earlier look's own end, by the wait already running or after a
-        // later move, can keep the complete sentence on a larger map. It needs an end or an answer inside the new
-        // look's own requests: declared, not repaired.
+        // later move, can keep the complete sentence on a larger map. It needs an end inside the new look's own
+        // requests, or an older look's answer after the new look's: declared, not repaired.
         if (wasCurrent) lookDeliveredAll = bbox === null && terminal.kind === "Completed" && untiledRowsSeen < UNTILED_FIRST_LOOK_ROW_LIMIT && !lookRowsLetGo;
         // M-1 (re-reviewer gate, residency-debt cut 1b) / entry 35, RULED 2026-09-05: the stale-status
         // fix. The sticky rule (`nextResidencyStatus`, `residencyStatus.ts`) keeps a standing
