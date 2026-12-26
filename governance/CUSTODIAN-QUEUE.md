@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `115edf6ca7d170ad9c62daf1e95ba3f12e9ada42ff93651c11e81056fb2dc8d9`) at `2026-12-26T19:13:25.716Z`.
+Generated from `PLAN.yaml` (sha256 `613de612cdd93277beae85ed8c0b52a05e9d13606fcef06b46bb455b03575ba2`) at `2026-12-26T19:39:19.982Z`.
 
 ## 1. Next
 
@@ -226,7 +226,6 @@ Generated from `PLAN.yaml` (sha256 `115edf6ca7d170ad9c62daf1e95ba3f12e9ada42ff93
 - **the-notice-determinism-test-runs-past-its-own-time-limit** — Finding: the test of the notice generator that runs cargo twice can run past its own time limit while other work runs (phase `prototype`) — never queued until placed
 - **the-notice-tests-state-their-order-and-tell-the-next-author-of-the-list** — The configuration states in which order the notice tests run, and one line tells the next author to add a new cargo test to the list (phase `prototype`) — never queued until placed
 - **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
-- **opening-a-file-again-in-one-window-the-memory-of-the-web-view-grows** — Opening a file again in the same window, the memory of the web view grows from open to open (phase `prototype`) — never queued until placed
 - **words-of-v0-2-0-on-an-area-cut-at-the-render-budget** — Words on release/v0.2: a limitation item on an area cut short at the render budget, with its three pointers (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-canvas-gives-its-memory-back** — v0.2 twin 7: the canvas gives its memory back when a file is opened again (phase `prototype`) — never queued until placed
 - **an-error-while-a-part-of-the-screen-is-taken-down-empties-the-whole-window** — An error thrown while a part of the screen is taken down empties the whole window (phase `prototype`) — never queued until placed

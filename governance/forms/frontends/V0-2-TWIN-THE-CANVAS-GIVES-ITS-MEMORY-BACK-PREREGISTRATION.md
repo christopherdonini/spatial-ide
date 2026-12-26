@@ -228,3 +228,11 @@ The twelve items of the piece's form, §8, its item 5 in the sense of that form'
 - **What this piece does for it:** its change, its tests, its runs and its build gates stay on the base that the header names and touch no document. Before its commit of words, the branch takes in the tip of `release/v0.2`, with the words piece on it, by a merge commit; nothing of main is taken in. Its gates read the range from `release/v0.2`.
 - **The narrow read of the words** (§9 step 6) then also reads that merge: what it brings, and that it changes no line of the canvas file or of its tests.
 - Nothing else changes: §2, §4, §5, §7 and §8 stand.
+
+### Amendment 2, 2026-12-26 (class 9, a scope addition: one clause of the branch's README, by ADV-2026-12-26-54 items 4 and 5; no result of this piece was read before it)
+- **Added to the commit of words:** `README.md`, the paragraph that begins "That is the whole claim." and no other line. Its clause on the faults that v0.2.0 is known to hold gives way to the words fenced in `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-54-the-release-texts-three-answers-and-one-clause-of-the-branchs-readme.md`, item 4, and the paragraph is wrapped again. No other word of it changes.
+- **§2's row on `README.md`** still holds for this piece's own fault: the clause speaks of another one, the bounding-box columns stored as wide decimals, which the release notes name.
+- **§7:** `README.md`, expected 9, at most 11. The stop at a fourth file moves to a fifth; the stop at 230 lines in all stands.
+- **The narrow read of the words** signs the clause against the release texts as they then stand (`state/consults/2026-12-26-the-release-texts-of-v0-2-0-the-second-draft-as-adv-2026-12-26-54-leaves-it.md`, or what follows it).
+- **At the later merge of the branch into main** this clause does not go there: main's `README.md` stands (item 6).
+- Nothing else changes.
