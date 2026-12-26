@@ -321,7 +321,7 @@ export interface CandidateArmSession {
    * swallowing the very next genuine `{kind:"issued"}` transition once tiling resumes -- so this is the
    * ONE place that dispatch happens for this lever, not the call site.
    *
-   * It does not stop the plan of a fitted view that is waiting (the fit after a move, `ingestAndMaybeEstablishFrame`): a Cancel inside that wait leaves the wait running, and the plan comes when it ends, if a tile frame then exists.
+   * It also drops a view that waits to be planned, a move's or a fitted view's (`cancelViewportDebounce`): the next change of the view, or a new look, plans. Known and left: a move made after this call, while no tile frame exists, is not planned if its wait ends before the look does; and where the view shown was already whole, the stopped sentence still says that the rest was not loaded, until the next plan.
    */
   relinquishFill: () => { cancelledInFlight: string[]; droppedQueued: string[] };
   /** M2 (reviewer gate, residency-debt cut 1b): a pure, read-only view of whether this session's own
@@ -448,7 +448,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * handler actually runs (`handleViewportChange`'s own first line clears it, before any early return
    * -- "the handler ran" is true the instant its body starts, regardless of what the resulting plan
    * turns out to be) or is cancelled (`cancelViewportDebounce` below, this session's own wrapper around
-   * `debounced.cancel()`, used by `cancelPendingViewportChange`/`reissueUnrestricted`/`stop`). Read by
+   * `debounced.cancel()`, used by `cancelPendingViewportChange`/`reissueUnrestricted`/`stop`/`relinquishFill`). Read by
    * `settledState` (`residencyStatus.ts`) via `emitResidencyStatus` below -- BS5's own text: "never
    * declared while `trackedTileCount > 0` or a re-plan is pending." A scheduled-but-not-yet-run
    * re-plan is exactly that pending re-plan; this flag is this session's own honest record of it. A second place sets it: `ingestAndMaybeEstablishFrame`, when a batch's automatic fit replaced a
@@ -1297,7 +1297,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     }
     evictedTileCountSession += outcome.evictedTileKeys.length;
     // The automatic fit just replaced the view a move planned or is waiting to plan (`hasPlanned`: planned; `pendingViewportChange`: waiting): the view now shown goes into the ordinary wait, the last box wins.
-    // A Cancel (`relinquishFill`) inside that wait does not stop it: the debounce is not cancelled there, and its plan comes when the wait ends, if a tile frame then exists.
+    // A Cancel (`relinquishFill`) inside that wait drops it. After a Cancel both terms below are false until the next change of the view or the next plan, so a fit that comes before that starts nothing.
     // A later move or a new look takes its place. A canvas of no size gives no box, and this block then plans nothing. After a Cancel between a reissue and its mint, or a first look that fails, the fitted view may stay
     // unplanned until the next move; the line then says that filling stopped or that loading failed, and never the complete sentence.
     if (outcome.cameraFitted === true && (hasPlanned || pendingViewportChange)) {
@@ -1958,6 +1958,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // `CandidateArmSession` interface above for the full account -- the scoped relief `App.tsx`'s
     // Cancel handler now calls INSTEAD of `manager.stop()` (32a's own repoint).
     relinquishFill: () => {
+      cancelViewportDebounce();
       const summary = manager.relinquishOutstanding();
       for (const tileKey of summary.cancelledInFlight) {
         // 32a's own rider: a tile that already delivered SOME data is kept (never blanked -- the
