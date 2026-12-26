@@ -12,8 +12,8 @@ changed — the classification and that diff are Amendment 17's. Where a reading
 found that this release differs from a line of the first part, a paragraph under that line whose
 first words name v0.2.0 says how, and that paragraph is what holds for this release; a line with no
 such paragraph under it was not found to differ. The second part, under the heading "In v0.2.0,
-since v0.1.0", holds items declared after v0.1.0, and with them the faults that v0.2.0 is known to
-hold and does not fix, save one that the release notes name. What the operator sat for v0.2.0 is in the result logs of
+since v0.1.0", holds items declared after v0.1.0, and with them faults that v0.2.0 is known to
+hold and does not fix. What the operator sat for v0.2.0 is in the result logs of
 `frontends/shell/MANUAL-WALKTHROUGH.md`; their answers stand there and, word for word, under
 `state/directives/` on `main`. Each line carries its source in an HTML comment so it can be
 checked. No line here states a speed, a duration or a rate: this release makes no performance claim
