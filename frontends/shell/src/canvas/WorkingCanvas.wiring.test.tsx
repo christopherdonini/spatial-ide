@@ -57,6 +57,7 @@ vi.mock("@deck.gl/core", async (importOriginal) => {
 import { __resetResidencyArmForTests, setResidencyArm } from "../residency/residencyArm";
 import { FILTER_DIALECT_DUCKDB_EXPR_0 } from "../skp/types";
 import { DEFAULT_STYLE_STATE } from "../style/document";
+import { attributeBatchIpc } from "../testUtils/attributeBatchIpc";
 import { loadBatchFixture } from "../testUtils/batchFixtures";
 import { decodeBatch, ENCODING_POLYGON } from "./decodeBatch";
 import WorkingCanvas from "./WorkingCanvas";
@@ -481,5 +482,31 @@ describe("T-17: the camera write (B2 piece 1c, Amendment 54 O-17)", () => {
     push(); // the first look's data arrives: no auto-fit follows the write
     const after = ref.current!.currentView!()!;
     expect(Object.is(after.centre[0], centre[0]) && Object.is(after.centre[1], centre[1]) && Object.is(after.zoom, zoom), "no auto-fit after it").toBe(true);
+  });
+});
+
+describe("the fit after a move is planned: the canvas says which batch fitted the map (the form's section 4, U1)", () => {
+  // RECORDED MUTATION (M7, this form, section 4): in `pushTileBatch` (WorkingCanvas.tsx) answer `cameraFitted: true` for every batch. Expected failure: the second batch reads true.
+  // OBSERVED AT 6c7b8243d880f4986e697010407346bdbd729521: FAILED -- "cameraFitted is true for the batch that fits the map and for no other": AssertionError: a second batch does not: expected true to be false // Object.is equality Reverted after observing.
+  it("cameraFitted is true for the batch that fits the map and for no other", () => {
+    __resetResidencyArmForTests();
+    setResidencyArm("candidate");
+    const { ref } = mount({ onViewShown: vi.fn() });
+    const push = (handle: string, ipc: Uint8Array): ReturnType<WorkingCanvasHandle["pushTileBatch"]> => {
+      let outcome: ReturnType<WorkingCanvasHandle["pushTileBatch"]> | undefined;
+      act(() => {
+        outcome = ref.current!.pushTileBatch(INITIAL_TILE_KEY, handle, 0, ipc, null);
+      });
+      return outcome!;
+    };
+    const batch = (): Uint8Array => attributeBatchIpc([10n], []).ipc;
+    expect(push("sh_a", loadBatchFixture("lv95-polygon-batch")).cameraFitted, "the first batch fits the map").toBe(true);
+    expect(push("sh_b", batch()).cameraFitted, "a second batch does not").toBe(false);
+    act(() => {
+      ref.current!.clearAllTiles();
+      ref.current!.resetFitForNewGeneration();
+      ref.current!.applyView!({ centre: [2_600_321.5, 1_200_654.5], zoom: 6 });
+    });
+    expect(push("sh_c", batch()).cameraFitted, "a batch after a saved view was set does not").toBe(false);
   });
 });
