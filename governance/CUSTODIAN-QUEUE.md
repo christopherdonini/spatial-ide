@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `4666f00460e6772093086d8feb72d8e9e315cd9ca11f763ffe9c1352b4d8eccc`) at `2026-12-25T23:25:22.565Z`.
+Generated from `PLAN.yaml` (sha256 `bb759b091307ed1a1aa11fde6d934ea789a395ff04103fbcc3f01bfc3a78961b`) at `2026-12-26T00:00:13.242Z`.
 
 ## 1. Next
 
@@ -225,6 +225,7 @@ Generated from `PLAN.yaml` (sha256 `4666f00460e6772093086d8feb72d8e9e315cd9ca11f
 - **a-larger-map-asks-for-the-added-ground-by-itself** — A larger map asks for the added ground by itself, so that it does not stay empty until a pan or zoom (phase `prototype`) — never queued until placed
 - **the-notice-tests-state-their-order-and-tell-the-next-author-of-the-list** — The configuration states in which order the notice tests run, and one line tells the next author to add a new cargo test to the list (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-fit-after-a-move-is-planned** — v0.2, fourth of five repairs: the view the map fits itself to after a move is asked for (twin of apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned) (phase `prototype`) — never queued until placed
+- **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-line-reads-the-view-shown** — v0.2, fifth of five repairs: the status line does not say that all is shown where the map shows more than was asked for after a fit (twin of after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence) (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
 - **a-cancel-inside-the-wait-after-a-move-or-a-fit-does-not-hold** — A Cancel pressed inside the wait after a move or after the automatic fit does not hold: the filling starts again by itself, and a second Cancel stops it (phase `prototype`) — never queued until placed
@@ -243,7 +244,6 @@ Generated from `PLAN.yaml` (sha256 `4666f00460e6772093086d8feb72d8e9e315cd9ca11f
 - **autonomy-wording-of-the-directive-of-2026-11-16** — Governance, S3, after the tag: the directive of 2026-11-16 worded into AUTONOMY in one docs pull request (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
-- **dates-times-and-timestamps-are-neither-shown-nor-filtered** — Dates, times of day and timestamps: a column the app neither shows nor filters, by the reading of an architect (ADV-2026-12-24-11 item 6); above the unit of a duration column (phase `prototype`) — never queued until placed
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **dates-filtered-a-filter-compares-a-date-column-with-a-written-date** — Dates, step 2: a filter compares a date column with a date written in one form (phase `prototype`) — never queued until placed
 - **the-bundle-check-lets-through-a-column-type-that-nobody-named** — The bundle check names the column types a bundle may carry and refuses every other (phase `prototype`) — never queued until placed
