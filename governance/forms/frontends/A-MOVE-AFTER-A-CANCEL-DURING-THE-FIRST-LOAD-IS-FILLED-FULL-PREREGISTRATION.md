@@ -307,3 +307,17 @@ An overrun is class 8; this table is not edited. The comment of term (vii) stand
 ## §10 Amendments
 
 (empty)
+
+### Amendment 1, 2026-12-26 (before any code; it names the base)
+
+- **Line of record, the base:** `875eae48301cd4057a6c2ba728810f48991da146`, main at the merge of pull request 496 (`over-budget-sentence-stays-up-through-a-fill`). The piece's branch, `cut/a-move-after-a-cancel-during-the-first-load-is-filled`, starts there. The worker reads the facts of §0 again at it before the first edit and gives each in the build report: holds or not. One that does not hold stops the piece.
+
+### Amendment 2, 2026-12-26 (class 9, scope addition by `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-43-a-move-after-a-cancel-during-the-first-load-the-words-after-both-build-gates.md`, item 6: a row of the walkthrough joins the piece; written after both build gates and before the commit of words)
+
+- **Where it comes from:** ADV-2026-12-26-08 item 4 leaves it to run R2 whether a row is owed. Run R2 shows that the first load runs on after the press long enough for a hand to press and then move, and both build gates say that a row is owed (`state/consults/gates/2026-12-26-a-move-after-a-cancel-during-the-first-load-is-filled-build-gate-architect.md`, answer 6; `state/consults/gates/2026-12-26-a-move-after-a-cancel-during-the-first-load-is-filled-build-gate-reviewer.md`, D3). The ruling takes the architect's row.
+- **§2, its shape:** one new row, L4a, directly after row L4 of Part L in `frontends/shell/MANUAL-WALKTHROUGH.md`: 750 bytes without its line end, sha256 693ecd701fec06b8e052755d95f645e7fd1af43418d18c3bd4f13ae39517865e. No row above or below it is changed, and no string of the app.
+- **§4, tests:** none and no mutation, since no code changes. What the row lets a person see is held by tests N1 and N2.
+- **§5, unchanged:** every run, prediction and stop. **It would be invalid** if the row said something that the code at the head does not do, or if row L4's file were not the one on which the architect found that a drag of about half the map's height shows new ground. The reviewer's narrow read says both.
+- **§7:** `frontends/shell/MANUAL-WALKTHROUGH.md` joins the piece's files: estimate 1 line, ceiling 2, added plus removed. The table above is not edited.
+- **§8, one more sight:** a row that reads a miss as a deviation, or that says a run has shown a hand doing it. **§9:** the row goes into the one commit of words, step 10; the narrow read signs it.
+- **What the ruling fences besides,** in that same commit: the note at ADR-028 (heading 184 bytes, body 3512 bytes), one passage of the source comment of item 64, the bullet and two clauses of the source comment of item 113 in `KNOWN-LIMITATIONS.md`, and four comments of the session file. Each fence was compared by script with the filed report it comes from; the one difference is the word the ruling names as the advisor's own.

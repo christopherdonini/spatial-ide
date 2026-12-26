@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `b3ec7ef8b58cb78ad91553f3e4e0e0abd29468daa57f57734a5f49ad76261046`) at `2026-12-26T10:51:05.304Z`.
+Generated from `PLAN.yaml` (sha256 `5cdad6e5d01516ca0c81a518bc3ce283e225dea372d74d35484de9a198193480`) at `2026-12-26T16:53:27.345Z`.
 
 ## 1. Next
 
@@ -210,7 +210,6 @@ Generated from `PLAN.yaml` (sha256 `b3ec7ef8b58cb78ad91553f3e4e0e0abd29468daa57f
 - **a-line-width-carried-onto-another-line-file-is-not-recorded-as-a-step** — A line width carried onto another line file is not recorded as a step until the next change is committed (phase `prototype`) — never queued until placed
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
-- **over-budget-sentence-stays-up-through-a-fill** — After a Cancel and a move the view stays unfilled and the render-budget line is wrong; that line, and the failed-part line, can outlast their cause (ADV-2026-12-06-13 item 5; ADV-2026-12-16-06 item 4; ADV-2026-12-22-31 item 6; ADV-2026-12-25-01 item 2) (phase `prototype`) — never queued until placed
 - **an-area-cut-at-the-render-budget-is-not-asked-for-again-while-it-stays-in-view** — An area cut short at the render budget is not asked for again while it stays in view, so a zoom in leaves it empty (phase `prototype`) — never queued until placed
 - **walkthrough-rows-for-a-cancel-and-then-a-move** — Rows of the walkthrough for a Cancel and then a move, on a file an operator can open (phase `prototype`) — never queued until placed
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
@@ -229,7 +228,7 @@ Generated from `PLAN.yaml` (sha256 `b3ec7ef8b58cb78ad91553f3e4e0e0abd29468daa57f
 - **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
 - **opening-a-file-again-in-one-window-the-memory-of-the-web-view-grows** — Opening a file again in the same window, the memory of the web view grows from open to open (phase `prototype`) — never queued until placed
 - **twin-v0-2-after-a-cancel-a-move-fills-the-view** — v0.2 twin 6: after a Cancel a move fills the view (phase `prototype`) — never queued until placed
-- **words-of-v0-2-0-after-a-cancel-the-memory-and-the-readme** — Words on release/v0.2: limitation items on the view after a Cancel and on the memory of the web view, their pointers, one sentence of item 100, and the README (phase `prototype`) — never queued until placed
+- **words-of-v0-2-0-on-an-area-cut-at-the-render-budget** — Words on release/v0.2: a limitation item on an area cut short at the render budget, with its three pointers (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-canvas-gives-its-memory-back** — v0.2 twin 7: the canvas gives its memory back when a file is opened again (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
 - **a-move-made-after-a-cancel-before-the-first-load-has-ended-is-not-filled** — After a Cancel during a file's first load, a move made before that load has ended is not filled; the next move after it is (phase `prototype`) — never queued until placed
@@ -249,6 +248,7 @@ Generated from `PLAN.yaml` (sha256 `b3ec7ef8b58cb78ad91553f3e4e0e0abd29468daa57f
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **dates-filtered-a-filter-compares-a-date-column-with-a-written-date** — Dates, step 2: a filter compares a date column with a date written in one form (phase `prototype`) — never queued until placed
+- **a-comment-of-the-filter-check-says-what-becomes-of-a-schema-name-before-date** — The comment of the filter check says what becomes of a schema name before date in a cast (phase `prototype`) — never queued until placed
 - **the-bundle-check-lets-through-a-column-type-that-nobody-named** — The bundle check names the column types a bundle may carry and refuses every other (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
