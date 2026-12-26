@@ -440,3 +440,21 @@ It was true before this step and stays true after it; it is written here because
 **5. What does not change.** Claims, the admitted node, the strings, the tests and mutations (a comment has nothing a mutation could turn red), the stops of section 6 and every figure of section 7. Four places are read with item 3: "One product file" in section 2, the prediction that one product file changes, stop 6, and the hard stop on a second product file. Each excepts engine/src/attributes.rs changed in comment lines alone. One item joins section 8: 16. A code line changed in engine/src/attributes.rs.
 
 **What would invalidate it.** A code line changed in `engine/src/attributes.rs`; or a clause of the sentence that a gate finds untrue.
+
+### Amendment 3, 2026-12-26 (class 8, `budget overrun, §7 not edited`: `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-11-dates-filtered-step-2-the-ceiling-of-the-tests.md`; written before any commit of this step and before any product line)
+
+**1. The figures.** The tests' ceiling is 1650 and the tests' hard stop is 1800, in place of 730 and 850. The table of section 7 is not edited. The product's and the documents' figures stay, and so do the two other hard stops.
+
+**2. The count and its reason.** The build stopped at the tests' hard stop, as section 6 orders, with nothing committed (`state/consults/gates/2026-12-26-dates-filtered-step-2-build-worker-report.md`). The drafted tests are 1453 lines, 1425 added and 28 removed, in five files, before T8's part. By a script of the custodian 109 of the added lines are comments, 57 are blank, and 413 hold only a bracket or one text: the formatter gives a table's row several lines, and section 7's estimate did not allow for that. No table is packed, the formatter is not switched off, and no row is cut to meet a figure.
+
+**3. What is asked instead of a smaller number.** The worker's report names one by one every row and test beyond the list of section 5 and Amendment 1, and gives the count again at the final head. Both build gates give two tables: of every test the form lists, that it is there and holds what its row says; and of every row or test beyond the list, whether it holds something no other does. One that only repeats another comes out before the merge.
+
+**4. The row `CAST(? AS DATE)` of section 4.** It says that such a text gets the word `CAST`. By reading, the check for bind parameters refuses it first, with that check's own words. If the worker's run on the base shows this, a line of record here corrects the row and names the run; it stays refused either way. Any other answer stops the piece and goes to the advisor.
+
+**5. T6's plan check.** Where the statement the product composes can be had by a call that exists already and that the test can reach, T6 checks its plan too. Where that would need a new product line or a new public item, T6 stays on the plain `SELECT` with the filter, and its comment says so and that the composed statement's plan stands on P3. The reviewer's build gate says which of the two holds, and why.
+
+**6. Two places settled.** The new assertion in `kernel/tests/session_history.rs` stands at the end of the K1 test there. The doc line of `date32_for` in `engine/src/fixture.rs` is the worker's and is counted under documents.
+
+**7. T13's list stands.** Its first run, at the base, gives for each of the three kinds of connection the three settings its row names and no other. Both build gates say so from the run's own output.
+
+**What does not change.** Claims, the admitted node, the strings, the listed tests and mutations, and the stops of section 6.
