@@ -198,3 +198,11 @@ than in the shell. Each of those is a named limit, never presented as a product 
 2. `name` stays the bound name (Amendment 2026-09-29, item 4). It is the only name a projection, a filter, a style or an identity declaration uses. No request takes `name_in_file`.
 3. The engine pairs the two names by position when the file is opened, for top-level columns only. A renamed field inside a struct is not reported.
 4. Unchanged: the admission function, `projectable`, every refusal code, and the data plane.
+
+## Note 2026-12-25 (Proposed; its words ruled by the advisor under the delegation of 2026-11-13) — a date column is admitted for display
+
+*Appended while this ADR is Proposed. Authority: the human's approval of ADV-2026-12-24-25, items 1 and 2, for the meaning of the first item and the words of the Display text; the advisor's ruling ADV-2026-12-24-37, item 2, for the words of this note, under the human's delegation of 2026-11-13, not the human's words (`state/directives/2026-12-24-advisor-ruling-adv-2026-12-24-37-dates-shown-step-1-the-one-ruling-after-both-form-gates.md`). No line above is edited: the Decision text, the Amendments and the earlier Notes are unchanged, the Status line included. Implementation: `governance/forms/engine/DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md`.*
+
+1. A column of Arrow type `Date32` is admitted for display and emitted as `Date32`; it is the next admission that section 2 names. Nothing is converted: the stored day travels unchanged, and the Feature tab and the Table make the text from it, as year, month and day, as in `2024-03-15`. A stored day outside the years 1 to 9999 is shown as a sentence that holds its number, never as a date.
+2. A date stays out of the filter, out of Colour by and out of every export. The filter and the bundle check each refuse it by name. The admission function stays one. A later admission has to be considered in both places by name: the bundle check lets through a type it does not name.
+3. `Date64`, timestamps, times of day, intervals and durations stay refused, and so does a dictionary over dates: section 2's rule that a dictionary follows its value type does not hold for dates. Section 2's lines that refuse dates, and its clarification of 2026-09-24 on what the bundle check refuses, are read with this note.

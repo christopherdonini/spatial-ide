@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-import { Bool, Field, FixedSizeList, Float16, Float32, Float64, Int64, List, Table, tableToIPC, Uint64, Utf8, vectorFromArray } from "apache-arrow";
+import { Bool, DateDay, Field, FixedSizeList, Float16, Float32, Float64, Int64, List, makeData, makeVector, Table, tableToIPC, Uint64, Utf8, vectorFromArray } from "apache-arrow";
 
 import { ENCODING_MULTIPOLYGON, ENCODING_POLYGON, EXPECTED_FRAME } from "../canvas/decodeBatch";
 
@@ -10,12 +10,23 @@ export type AttributeColumn =
   | { name: string; kind: "utf8"; values: Array<string | null> }
   | { name: string; kind: "int64" | "uint64"; values: Array<bigint | null> }
   | { name: string; kind: "float16" | "float32" | "float64"; values: Array<number | null> }
-  | { name: string; kind: "bool"; values: Array<boolean | null> };
+  | { name: string; kind: "bool"; values: Array<boolean | null> }
+  | { name: string; kind: "date32"; values: Array<number | null> };
 
 const fsl = new FixedSizeList(2, new Field("xy", new Float64(), false));
 const polygonType = new List(new Field("rings", new List(new Field("vertices", fsl, false)), false));
 const multipolygonType = new List(new Field("polygons", polygonType, false));
 const ring = (x: number): Array<[number, number]> => [[x, 0], [x + 1, 0], [x + 1, 1], [x, 0]];
+
+/** A `Date32` column written from raw stored days: the 32-bit values go into the buffer as they are, a NULL into the validity bitmap, and nothing is converted on the way. */
+const dateDayVector = (values: Array<number | null>) => {
+  const nullBitmap = new Uint8Array(Math.ceil(values.length / 8));
+  values.forEach((value, i) => {
+    if (value !== null) nullBitmap[i >> 3] |= 1 << (i & 7);
+  });
+  const data = new Int32Array(values.map((value) => value ?? 0));
+  return makeVector(makeData({ type: new DateDay(), length: values.length, nullCount: values.filter((value) => value === null).length, nullBitmap, data }));
+};
 
 const vectorOf = (column: AttributeColumn) => {
   switch (column.kind) {
@@ -26,6 +37,7 @@ const vectorOf = (column: AttributeColumn) => {
     case "float32": return vectorFromArray(column.values, new Float32());
     case "float64": return vectorFromArray(column.values, new Float64());
     case "bool": return vectorFromArray(column.values, new Bool());
+    case "date32": return dateDayVector(column.values);
   }
 };
 

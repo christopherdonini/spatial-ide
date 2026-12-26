@@ -4,8 +4,8 @@
 
 // E2E (SHELL-MIGRATION-MILESTONE-4-PREREGISTRATION.md section 4, PR A): the attributes of the inspected feature, on real WebView2.
 //
-//   PA-E1  `attributes-multitype.parquet` (500 polygons; seven columns, six projectable). A click at a point whose id `hoverIdAfterBarrier` took shows, in the Feature tab, the
-//          oracle's value for every projected column, in declared order: `i64` exactly, `f32` as the oracle's text (H7), a NULL as the marker. `d32` is named as not projected and shown nowhere.
+//   PA-E1  `attributes-multitype.parquet` (500 polygons; seven columns, all projectable). A click at a point whose id `hoverIdAfterBarrier` took shows, in the Feature tab, the
+//          oracle's value for every projected column, in declared order: `i64` exactly, `f32` as the oracle's text (H7), a NULL as the marker. `d32` (a date) shows between `flag` and `text` as the oracle's DuckDB text of it, and the line on fields not shown names `bbox` and not `d32`.
 //          The oracle is `attributes-multitype.oracle.json`, which the generator (`kernel/tests/manual_walkthrough_fixtures.rs`) reads out of the file through DuckDB: five ids at the middle of the grid.
 //          The step does not assume where the camera is: it finds features as PA-E3 does (`capturePixels` pixels, each confirmed through `hoverIdAfterBarrier`), fits the screen position of a grid cell
 //          from those hovers, aims at the oracle cells' predicted centres, confirms the id at each point before the click, and zooms in a notch at a time if nothing answers. It passes with at least
@@ -50,7 +50,7 @@ const HOVER_MISSES_MAX = 4; // candidates in a row that answer nothing before a 
 const GRID_COLUMNS = 23; // attributes-multitype.parquet: 500 features, ceil(sqrt(500)) columns; the generator puts id at column id % 23 and row floor(id / 23)
 const FIT_HOVERS_WANT = 8; // distinct confirmed ids a camera's grid fit is made from
 const NULL_MARKER = "No value recorded"; // the Feature tab's marker for a NULL (attributes/values.ts), read from the DOM as shown
-const PROJECTED = ["zone", "area", "f32", "i64", "flag", "text"]; // MultiType's projectable columns in file order; d32 (Date32) is not admitted
+const PROJECTED = ["zone", "area", "f32", "i64", "flag", "d32", "text"]; // MultiType's projectable columns in file order; d32 (Date32) is admitted and shown as year, month and day
 
 function expect(condition, message) {
   if (!condition) throw new Error(message);
@@ -183,10 +183,10 @@ async function stepAttributesMultitype(page, consoleHandle) {
         if (expected === undefined || checked.some((c) => c.id === id)) continue;
         const tab = await clickAndRead(page, point);
         expect(tab.id === String(id), `PA-E1: the Feature tab shows id ${tab.id}; the oracle id at that pointer is ${id}`);
-        expect(JSON.stringify(tab.names) === JSON.stringify(PROJECTED), `PA-E1: the projected columns are ${JSON.stringify(tab.names)}, expected ${JSON.stringify(PROJECTED)} in declared order (d32 is not projected)`);
+        expect(JSON.stringify(tab.names) === JSON.stringify(PROJECTED), `PA-E1: the projected columns are ${JSON.stringify(tab.names)}, expected ${JSON.stringify(PROJECTED)} in declared order`);
         const want = PROJECTED.map((name) => (expected[name] === null ? NULL_MARKER : expected[name]));
         expect(JSON.stringify(tab.values) === JSON.stringify(want), `PA-E1: id ${id} shows ${JSON.stringify(tab.values)}; the oracle's values are ${JSON.stringify(want)}`);
-        expect(tab.unprojected !== null && tab.unprojected.includes("d32"), `PA-E1: the not-projected line is ${JSON.stringify(tab.unprojected)}; it should name d32`);
+        expect(tab.unprojected !== null && tab.unprojected.includes("bbox") && !tab.unprojected.includes("d32"), `PA-E1: the not-projected line is ${JSON.stringify(tab.unprojected)}; it should name bbox and not d32`);
         expect(!tab.notHeld, "PA-E1: the Feature tab says the attributes are not held");
         checked.push({ id, nullZone: expected.zone === null, notch });
         break;

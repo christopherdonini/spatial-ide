@@ -2519,8 +2519,9 @@ fn decode_dictionary_chunk_column(col: &ArrayRef, declared: &DataType) -> Result
 #[allow(clippy::if_same_then_else)]
 fn attr_row_bytes(chunk_attrs: &[ArrayRef], row: usize) -> usize {
     use arrow::array::{
-        BooleanArray, Float32Array, Float64Array, Int16Array, Int32Array, Int64Array, Int8Array,
-        LargeStringArray, StringArray, StringViewArray, UInt16Array, UInt32Array, UInt8Array,
+        BooleanArray, Date32Array, Float32Array, Float64Array, Int16Array, Int32Array, Int64Array,
+        Int8Array, LargeStringArray, StringArray, StringViewArray, UInt16Array, UInt32Array,
+        UInt8Array,
     };
     let mut total = 0usize;
     for col in chunk_attrs {
@@ -2552,6 +2553,7 @@ fn attr_row_bytes(chunk_attrs: &[ArrayRef], row: usize) -> usize {
             2
         } else if col.as_any().downcast_ref::<Int32Array>().is_some()
             || col.as_any().downcast_ref::<UInt32Array>().is_some()
+            || col.as_any().downcast_ref::<Date32Array>().is_some()
         {
             4
         } else if col.as_any().downcast_ref::<Float32Array>().is_some() {
@@ -3114,6 +3116,25 @@ mod tests {
         let col: ArrayRef = std::sync::Arc::new(arrow::array::Float32Array::from(vec![1.0f32]));
         // 1 validity bit (rounded to a byte) + 4 bytes for the value.
         assert_eq!(attr_row_bytes(&[col], 0), 1 + 4);
+    }
+
+    /// T3 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4): a `Date32` value takes four bytes, as its Arrow type does, and a missing one costs its validity byte alone.
+    // RECORDED MUTATION (M4, this form, section 4): remove the `Date32Array` test from the 4-byte arm of `attr_row_bytes`. Expected failure: the value reads 1 + 8 from the catch-all.
+    // OBSERVED AT baf555170 (M4, applied alone, run, reverted): T3 red: "a date costs its validity byte and 4", left 9.
+    #[test]
+    fn a_date_value_is_costed_at_four_bytes() {
+        let col: ArrayRef =
+            std::sync::Arc::new(arrow::array::Date32Array::from(vec![Some(19_797), None]));
+        assert_eq!(
+            attr_row_bytes(std::slice::from_ref(&col), 0),
+            1 + 4,
+            "a date costs its validity byte and 4"
+        );
+        assert_eq!(
+            attr_row_bytes(std::slice::from_ref(&col), 1),
+            1,
+            "a missing date costs its validity byte alone"
+        );
     }
 
     /// E-12: `a_dictionary_chunk_is_decoded_before_the_declared_type_check_and_no_index_reaches_

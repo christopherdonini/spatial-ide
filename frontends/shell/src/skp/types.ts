@@ -12,7 +12,7 @@ import type { DecU64, HexF64 } from "./codec";
  * See `protocol/skp/SKP-V0.md` for the design note and the mandatory named-deferral list this
  * client must not silently exceed (no capability discovery, no idempotency, no subscriptions, …).
  */
-export const SKP_VERSION = "skp/0.21";
+export const SKP_VERSION = "skp/0.22";
 
 /** The single dialect `skp/0.1` admits for `Filter.predicate` (see `Filter` below). `skp/1` is
  * RESERVED (docs/07's 1.0 freeze); a second dialect, if one is ever added, gets its own version
@@ -185,7 +185,7 @@ export interface FieldInfo {
   nullable: boolean;
   /** `skp/0.6`, attribute projection on `viewport_query`. Whether this column could be named in a
    * `viewport_query.columns` projection today, live -- never a claim about publishing: a
-   * projectable `Float32` or dictionary column is still refused at publish preflight by the
+   * projectable `Float32`, dictionary or `Date32` column is still refused at publish preflight by the
    * bundle-format restriction. */
   projectable: boolean;
   /** `skp/0.20`, a column's own name in the file. The file's own name for this column, where `name`

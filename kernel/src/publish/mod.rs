@@ -446,12 +446,14 @@ pub struct PinlessFacts {
 /// identical, unedited by this piece).
 ///
 /// The live projection gate (`spatial_engine::attributes::admit_attribute_type`) now admits
-/// `Float32` and a dictionary over an admitted value type; a `bundle_version` 1 partition still
-/// cannot carry either. Refuses by the column's own **source** type — `ty` here is never an emitted
-/// type — rendering `admit_attribute_type`'s **former** `Float32`/`Dictionary` refusal text at
-/// c16f41d, byte for byte, until B3's `bundle_version`-2 ADR decides otherwise (O1, O2). Admits
+/// `Float32`, a dictionary over an admitted value type and `Date32`; a `bundle_version` 1 partition
+/// still cannot carry any of them. Refuses by the column's own **source** type — `ty` here is never
+/// an emitted type — rendering `admit_attribute_type`'s **former** `Float32`/`Dictionary` refusal
+/// text at c16f41d, byte for byte, until B3's `bundle_version`-2 ADR decides otherwise (O1, O2), and
+/// for a date the text it has always had (`spatial_engine::attributes::not_publishable`). Admits
 /// (returns `Ok`) for every other type: this function refuses and admits nothing else — admission
-/// stays the one function, `resolve_projection` above.
+/// stays the one function, `resolve_projection` above. **It lets through a type it does not name**,
+/// so a later admission must be considered here by name.
 fn admit_bundle_format(column: &str, ty: &arrow::datatypes::DataType) -> Result<(), PublishError> {
     use arrow::datatypes::DataType as D;
     match ty {
@@ -474,6 +476,9 @@ fn admit_bundle_format(column: &str, ty: &arrow::datatypes::DataType) -> Result<
                      reading `float64` would be told the source held one"
                         .to_string(),
             },
+        )),
+        D::Date32 => Err(PublishError::Engine(
+            spatial_engine::attributes::not_publishable(column, ty),
         )),
         _ => Ok(()),
     }
@@ -546,8 +551,8 @@ fn preflight_pinless_parts(req: &PublishRequest<'_>) -> Result<PreflightPinless,
 
     let projection = ds.resolve_projection(&req.attributes)?;
     // **The bundle-format restriction (round 17 item 3; ADR-017 §4).** The live gate
-    // (`spatial_engine::attributes::admit_attribute_type`) now admits `Float32` and a
-    // dictionary-over-an-admitted-value-type; ADR-017 §4 still refuses both in a *published*
+    // (`spatial_engine::attributes::admit_attribute_type`) now admits `Float32`, a dictionary over
+    // an admitted value type and `Date32`; ADR-017 §4 still refuses all three in a *published*
     // bundle, unedited. Run after shared admission (O1), refusing by the column's own **source**
     // type, which admission carries beside each emitted field (`AdmittedProjection::source_types`;
     // C-b): no second lookup into the file schema, and so no refusal for a lookup that could miss.
@@ -1920,6 +1925,59 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// T7 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4): `admit_bundle_format` refuses a `Date32` column with the text a date has always had at publish, written out here and not built
+    /// from `not_publishable`. Of every plain type `admit_attribute_type` admits, written out, and one dictionary, it lets through exactly the types of ADR-017 section 4's closed list: its last
+    /// arm lets through what it does not name, so a later admission must add its type to this list.
+    // RECORDED MUTATION (M5, this form, section 4): remove the `Date32` arm from `admit_bundle_format`. Expected failure: "expected AttributeUnpublishable naming Date32, got Ok(())".
+    // OBSERVED AT baf555170 (M5, applied alone, run, reverted): T7 red: "expected AttributeUnpublishable naming Date32, got Ok(())"; T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))".
+    #[test]
+    fn admit_bundle_format_refuses_a_date_column_with_todays_text() {
+        match admit_bundle_format("d", &arrow::datatypes::DataType::Date32) {
+            Err(PublishError::Engine(spatial_engine::EngineError::AttributeUnpublishable {
+                column,
+                detail,
+            })) => {
+                assert_eq!(column, "d");
+                assert_eq!(
+                    detail,
+                    "type is Date32, which is not in the admissible set for a published attribute \
+                     (utf8, boolean, the 8/16/32/64-bit integers, float64)"
+                );
+            }
+            other => panic!("expected AttributeUnpublishable naming Date32, got {other:?}"),
+        }
+        use arrow::datatypes::DataType as D;
+        let admitted_by_the_gate = [
+            D::Utf8,
+            D::Boolean,
+            D::Int8,
+            D::Int16,
+            D::Int32,
+            D::Int64,
+            D::UInt8,
+            D::UInt16,
+            D::UInt32,
+            D::UInt64,
+            D::Float64,
+            D::Float32,
+            D::Date32,
+            D::Dictionary(Box::new(D::Int32), Box::new(D::Utf8)),
+        ];
+        let let_through: Vec<String> = admitted_by_the_gate
+            .iter()
+            .filter(|ty| admit_bundle_format("c", ty).is_ok())
+            .map(|ty| ty.to_string())
+            .collect();
+        assert_eq!(
+            let_through,
+            [
+                "Utf8", "Boolean", "Int8", "Int16", "Int32", "Int64", "UInt8", "UInt16", "UInt32",
+                "UInt64", "Float64"
+            ],
+            "the bundle check lets through exactly ADR-017 section 4's closed list"
+        );
     }
 
     #[test]
