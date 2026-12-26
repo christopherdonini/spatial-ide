@@ -590,7 +590,9 @@ async function toRest(rig: Rig): Promise<void> {
 
 describe("a move after a Cancel during the first load", () => {
   // RECORDED MUTATION (NA, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts) delete the new inner `if` and its body. Expected failure: no plan from the look's end on.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N1: a move made before the first load ends is planned at its end, and fills": AssertionError: one plan from the look's end on: expected +0 to be 1 // Object.is equality Reverted after observing.
   // RECORDED MUTATION (NC, same form and section): in that body delete the line that sends `candidate-fill-progress`. Expected failure: the last sentence is not the complete one.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N1: a move made before the first load ends is planned at its end, and fills": AssertionError: the last sentence is the complete one: expected 'Tile filling stopped — showing 2 feat…' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
   it("move after a Cancel, N1: a move made before the first load ends is planned at its end, and fills", async () => {
     const { rig, look } = await toAMoveAfterTheCancel();
     expect(rig.session.manager.gridFrame, "setup: no tile frame yet").toBeNull();
@@ -605,7 +607,9 @@ describe("a move after a Cancel during the first load", () => {
   }, 120000);
 
   // RECORDED MUTATION (NA, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts) delete the new inner `if` and its body. Expected failure: no plan of the fitted view.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N2: where the fit replaced the move, the fitted view is planned": AssertionError: one plan from the look's end on: expected +0 to be 1 // Object.is equality Reverted after observing.
   // RECORDED MUTATION (NC, same form and section): in that body delete the line that sends `candidate-fill-progress`. Expected failure: the last sentence is not the complete one.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N2: where the fit replaced the move, the fitted view is planned": AssertionError: the last sentence is the complete one: expected 'Tile filling stopped — showing 0 feat…' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
   it("move after a Cancel, N2: where the fit replaced the move, the fitted view is planned", async () => {
     const { rig, look } = await openLook();
     press(rig);
@@ -622,6 +626,7 @@ describe("a move after a Cancel during the first load", () => {
   }, 120000);
 
   // RECORDED MUTATION (NB, a-move-after-a-cancel-during-the-first-load form, section 4.3): in the block at the look's end (candidateArmSession.ts) delete `!relinquishedReEmitted &&` and `!relinquishClearPending &&` together. Expected failure: a plan follows the second press.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N3: a second Cancel after the move holds": AssertionError: no plan from the second press on: expected 1 to be +0 // Object.is equality Reverted after observing.
   it("move after a Cancel, N3: a second Cancel after the move holds", async () => {
     const { rig, look } = await toAMoveAfterTheCancel();
     const [plans, queries] = [rig.plans(), rig.queries.length];
@@ -635,7 +640,9 @@ describe("a move after a Cancel during the first load", () => {
   }, 120000);
 
   // RECORDED MUTATION (NA, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts) delete the new inner `if` and its body. Expected failure: the sentence still stands after the wait.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N4: the stopped sentence goes when the move is taken up": AssertionError: nothing after the wait: expected 'Tile filling stopped — showing 2 feat…' to be '(the status line shows nothing)' // Object.is equality Reverted after observing.
   // RECORDED MUTATION (NC, same form and section): in that body delete the line that sends `candidate-fill-progress`. Expected failure: the sentence still stands after the wait.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N4: the stopped sentence goes when the move is taken up": AssertionError: nothing after the wait: expected 'Tile filling stopped — showing 2 feat…' to be '(the status line shows nothing)' // Object.is equality Reverted after observing.
   it("move after a Cancel, N4: the stopped sentence goes when the move is taken up", async () => {
     const { rig, look } = await openLook();
     rig.lookBatch(look);
@@ -653,6 +660,7 @@ describe("a move after a Cancel during the first load", () => {
   }, 120000);
 
   // RECORDED MUTATION (NA, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts) delete the new inner `if` and its body. Expected failure: the failure is not told.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N5: a first load that then fails is told as failed": AssertionError: the failure is told: expected 'Filling stopped — showing 0 features …' to be 'The map couldn’t load data from this …' // Object.is equality Reverted after observing.
   it("move after a Cancel, N5: a first load that then fails is told as failed", async () => {
     const { rig, look } = await openLook();
     press(rig);
@@ -666,6 +674,7 @@ describe("a move after a Cancel during the first load", () => {
   }, 120000);
 
   // RECORDED MUTATION (ND, a-move-after-a-cancel-during-the-first-load form, section 4.3): in the new condition (candidateArmSession.ts) put `relinquishClearPending` in place of `lastEmittedRelinquishedUntiled`. Expected failure: a status event follows the move.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N6: a move after the load has failed leaves the stopped sentence": AssertionError: no status event after the move: expected 1 to be +0 // Object.is equality Reverted after observing.
   it("move after a Cancel, N6: a move after the load has failed leaves the stopped sentence", async () => {
     const { rig, look } = await openLook();
     press(rig);
@@ -679,6 +688,7 @@ describe("a move after a Cancel during the first load", () => {
   }, 120000);
 
   // RECORDED MUTATION (NF, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts), after `if (stopped) return;`, add `if (relinquishClearPending) return;`. Expected failure: no plan after the wait.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N7: a first load that ends inside the move's wait leaves the plan to the wait's end": AssertionError: then one plan: expected +0 to be 1 // Object.is equality Reverted after observing.
   it("move after a Cancel, N7: a first load that ends inside the move's wait leaves the plan to the wait's end", async () => {
     const { rig, look } = await openLook();
     rig.lookBatch(look);
@@ -695,7 +705,9 @@ describe("a move after a Cancel during the first load", () => {
   }, 120000);
 
   // RECORDED MUTATION (NA, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts) delete the new inner `if` and its body. Expected failure: the failure is not told.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N8: a first load that fails after rows is told as partly failed": AssertionError: the partial failure is told: expected 'Filling stopped — showing 2 features …' to be 'Filling has finished for this view, b…' // Object.is equality Reverted after observing.
   // RECORDED MUTATION (NC, same form and section): in that body delete the line that sends `candidate-fill-progress`. Expected failure: the failure is not told.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "move after a Cancel, N8: a first load that fails after rows is told as partly failed": AssertionError: the partial failure is told: expected 'Tile filling stopped — showing 2 feat…' to be 'Filling has finished for this view, b…' // Object.is equality Reverted after observing.
   it("move after a Cancel, N8: a first load that fails after rows is told as partly failed", async () => {
     const { rig, look } = await toAMoveAfterTheCancel();
     const atEnd = rig.plans();
@@ -706,7 +718,9 @@ describe("a move after a Cancel during the first load", () => {
   }, 120000);
 
   // RECORDED MUTATION (NE1, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `reissueUnrestricted` (candidateArmSession.ts) delete `cancelViewportDebounce();`. Expected failure: a plan comes while the look runs.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "a waiting move, E2: a new first load with the view kept drops it, and the load's end plans the shown view": AssertionError: no plan while the look runs: expected 1 to be +0 // Object.is equality Reverted after observing.
   // RECORDED MUTATION (NE2, same form and section): there put `debounced.cancel();` in its place. Expected failure: no plan comes from the look's end on.
+  // OBSERVED AT a183fe25c1ca5f52f9a024d0639a637c166330b3: FAILED -- "a waiting move, E2: a new first load with the view kept drops it, and the load's end plans the shown view": AssertionError: one plan from the look's end on: expected +0 to be 1 // Object.is equality Reverted after observing.
   it("a waiting move, E2: a new first load with the view kept drops it, and the load's end plans the shown view", async () => {
     const rig = await openRig([ROW1, ROW2, ROW3]);
     await rig.settled(null, false);
