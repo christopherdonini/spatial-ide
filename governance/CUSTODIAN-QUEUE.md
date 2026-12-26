@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6b35909a014b3f3f3a5a84add778f171440c847b6ee3533c5beafa3e4a3c20f1`) at `2026-12-26T19:59:58.711Z`.
+Generated from `PLAN.yaml` (sha256 `8c7d03ba5c964207854d0bb97c1ff99bc8102953b7b5a1f5dd48ff2bf48bbea7`) at `2026-12-26T20:31:50.157Z`.
 
 ## 1. Next
 
@@ -226,7 +226,6 @@ Generated from `PLAN.yaml` (sha256 `6b35909a014b3f3f3a5a84add778f171440c847b6ee3
 - **the-notice-determinism-test-runs-past-its-own-time-limit** — Finding: the test of the notice generator that runs cargo twice can run past its own time limit while other work runs (phase `prototype`) — never queued until placed
 - **the-notice-tests-state-their-order-and-tell-the-next-author-of-the-list** — The configuration states in which order the notice tests run, and one line tells the next author to add a new cargo test to the list (phase `prototype`) — never queued until placed
 - **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
-- **words-of-v0-2-0-on-an-area-cut-at-the-render-budget** — Words on release/v0.2: a limitation item on an area cut short at the render budget, with its three pointers (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-canvas-gives-its-memory-back** — v0.2 twin 7: the canvas gives its memory back when a file is opened again (phase `prototype`) — never queued until placed
 - **the-items-of-known-limitations-show-other-numbers-on-a-rendered-page** — The items of KNOWN-LIMITATIONS show other numbers on a rendered page (phase `prototype`) — never queued until placed
 - **an-error-while-a-part-of-the-screen-is-taken-down-empties-the-whole-window** — An error thrown while a part of the screen is taken down empties the whole window (phase `prototype`) — never queued until placed
