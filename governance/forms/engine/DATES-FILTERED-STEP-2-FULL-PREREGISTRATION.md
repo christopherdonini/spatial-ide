@@ -458,3 +458,15 @@ It was true before this step and stays true after it; it is written here because
 **7. T13's list stands.** Its first run, at the base, gives for each of the three kinds of connection the three settings its row names and no other. Both build gates say so from the run's own output.
 
 **What does not change.** Claims, the admitted node, the strings, the listed tests and mutations, and the stops of section 6.
+
+### Amendment 4, 2026-12-26 (classes 1 and 2: written after both build gates, before the commit of tests; `state/directives/2026-12-26-advisor-ruling-adv-2026-12-26-31-dates-filtered-step-2-the-one-ruling-after-both-build-gates.md`)
+
+**1. Sight 8 is met by the letter in one text, and does not stop the piece** (ADV-2026-12-26-31 item 4). On a file with a date column, the filter `zone > 5` is refused as before and by the same code. The message holds the library's own excerpt of the statement that the engine binds. In that excerpt the first stand-in for a column now reads `DATE` where it read `UBIGINT`, because the date column joins the statement and sorts first. The cause is what section 2.4 orders: a `Date32` column joins the filter's names with its own type. The changed words are the library's; they show no value of the file, and no string of the app changes. The reviewer's build gate found it (E3) and does not block on it. No code changes for it.
+
+**2. Claim C5 is read with this one exception,** beside the texts it already excepts. Any other existing refusal whose text changes for a filter without a date is still a stop.
+
+**3. The head of R3** (ADV-2026-12-26-31 item 7). The sentence of item 112 that names the run of the app can only be written after the run. The head at which R3 ran counts as the final head for R3 when a script shows that the one commit after it changes that one line of `KNOWN-LIMITATIONS.md` and nothing else. The sentence is drafted from the tester's report, the reviewer signs it against that report in one line, and the advisor fences it.
+
+**4. Four small changes to tests** (ADV-2026-12-26-31 item 3), in one commit, with no product line: a row in T11 with two statements in one text; one more condition in the campaign's own check of a written date; the whole construct asserted in six rows of T1; one row in T1 for a text that is no date beside a date column. If the row of T11 is answered in any way but a refusal, that is stop 1 of section 6.
+
+**What does not change.** The admitted node, the strings, the list, seeds and counts of the campaign, the mutations, the other sights, and the ceilings of section 7 with Amendment 3.

@@ -25,3 +25,7 @@ Out-of-scope: no code, test, ADR, CRS, persistence, wire, seam or string the app
 - **Budget:** 30 minutes. It builds nothing and takes no place from a piece on the product.
 - **May not claim:** that v0.2.0 is released or has a date; any duration, rate or performance.
 - **The merge** is the advisor's, after the gate, the checks at the head and the advisor's merge check.
+
+## Closing, 2026-12-26 (references alone)
+
+The gate is PASS at `55d66c31ced404c56990ce4b5f230176c1a5c561` with no finding: `state/consults/gates/2026-12-26-readme-what-v0-2-0-adds-with-its-two-exceptions-gate-reviewer.md`. Pull request 497 merged into main as `bc3da73cb1cfb7b61268a6ece51776be65ccd9eb` by the advisor's merge check, `state/consults/merge-checks/PR-497-55d66c31ced4.md`. Four lines added and two removed in `README.md`, as declared. Every check at the head and at the merge ended with success.
