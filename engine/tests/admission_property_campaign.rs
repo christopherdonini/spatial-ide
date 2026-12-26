@@ -687,7 +687,7 @@ const ADMITTED_OPERATOR_FUNCTIONS: &[&str] = &["+", "-", "*", "/", "~~", "~~*", 
 
 /// Whether this `CAST` node is the one P3 forgives (T8, `DATES-FILTERED-STEP-2-FULL-PREREGISTRATION.md`
 /// section 5): a non-try cast to `DATE` of a `VARCHAR` constant whose text the library itself reads
-/// as a date and writes back unchanged, in ten characters, the year not `0000`. It shares no code
+/// as a date and writes back unchanged, in ten characters, the year not `0000` and not before Christ, which the library writes as in `-949-07-11`. It shares no code
 /// with the product's check.
 fn is_written_date(conn: &duckdb::Connection, cast: &Value) -> bool {
     let constant = &cast["child"]["value"];

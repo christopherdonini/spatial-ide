@@ -95,6 +95,8 @@ fn rows(table: &[(&str, &str)]) -> Vec<(String, String)> {
 // OBSERVED AT ee5603767 (M13, applied alone, run, reverted): red: "1 of 71 rows answered otherwise:" with the row `nosuch > DATE '2024-3-15'` among them.
 // RECORDED MUTATION (M14, this form, section 5): in `is_calendar_date_text`, read the numbers by `parse::<u32>` with no digit test. Expected failure: the `+024-03-15` row.
 // OBSERVED AT ee5603767 (M14, applied alone, run, reverted): red: "3 of 71 rows answered otherwise:" with the row `d >= DATE '+024-03-15'` among them.
+// RECORDED MUTATION (N2, this form, Amendment 6): in `is_calendar_date_text`, read the year from after a leading hyphen, `number(&bytes[usize::from(bytes[0] == b'-')..4]),`. Expected failure: the `-949-07-11` row.
+// OBSERVED on the working tree over 8a6d3858791b3b7908434fc2051ec5a39d24d80e (N2, applied alone, run, reverted): red: "1 of 73 rows answered otherwise:" with the row `d >= DATE '-949-07-11'`, and no other.
 #[test]
 fn one_table_of_date_texts_admitted_and_refused() {
     let s1 = format!("construct: {S1C}");
@@ -205,6 +207,7 @@ fn one_table_of_date_texts_admitted_and_refused() {
         " 2024-03-15 ",
         "0000-01-01",
         "10000-01-01",
+        "-949-07-11",
         "+024-03-15",
         "2024-+3-15",
         "2024-03-+5",
@@ -588,6 +591,7 @@ fn every_spelling_the_library_reads_as_the_one_date_is_admitted_and_its_neighbou
         ("CAST('2024-03-15' AS nosuch.date)", binder),
         ("nosuch.date '2024-03-15'", binder),
         ("CAST('2024-03-15' AS pg_catalog.date)", binder),
+        ("CAST('2024-03-15' AS nosuchcat.main.date)", binder),
         ("date(x'323032342d30332d3135')", s1),
         ("date(d)", cast),
         ("date(NULL)", cast),
