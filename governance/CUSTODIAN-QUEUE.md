@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `73cc46360cf151cc1094a86f72af1cee6bb68726afe29aa6ebc787d6e94aa546`) at `2026-12-26T23:19:12.475Z`.
+Generated from `PLAN.yaml` (sha256 `3ad76ccf487b6a6eb0739e084d3b019605503ec65eb55dc57cfd5a2e32cfe586`) at `2026-12-26T23:38:59.502Z`.
 
 ## 1. Next
 
@@ -211,6 +211,8 @@ Generated from `PLAN.yaml` (sha256 `73cc46360cf151cc1094a86f72af1cee6bb68726afe2
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **an-area-cut-at-the-render-budget-is-not-asked-for-again-while-it-stays-in-view** — An area cut short at the render budget is not asked for again while it stays in view, so a zoom in leaves it empty (phase `prototype`) — never queued until placed
+- **the-first-load-is-kept-whole-while-its-extent-meets-the-view** — The rows of the first load are kept whole while its extent meets the view, and can keep a cut area empty (phase `prototype`) — never queued until placed
+- **the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move** — The sentence on the render budget can stand over an area that has filled, until the next move (phase `prototype`) — never queued until placed
 - **walkthrough-rows-for-a-cancel-and-then-a-move** — Rows of the walkthrough for a Cancel and then a move, on a file an operator can open (phase `prototype`) — never queued until placed
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **row-position-offered-where-the-file-has-its-own-column-of-that-name** — The shell offers the row position after a first refusal to a file whose own column has the row number's name, and that choice is then refused (ADV-2026-12-22-29 item 4) (phase `prototype`) — never queued until placed
