@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6d8166cce21558375be781a34a7722fbf442b3e1f8d502c7e7451e57e1faac92`) at `2026-12-26T01:44:58.354Z`.
+Generated from `PLAN.yaml` (sha256 `74ea57f10627ef29900b7fd00c86c56473aac7cc86f96f12b9a3100b0a4d7ee7`) at `2026-12-26T02:13:52.496Z`.
 
 ## 1. Next
 
@@ -257,6 +257,7 @@ Generated from `PLAN.yaml` (sha256 `6d8166cce21558375be781a34a7722fbf442b3e1f8d5
 - **nan-check-cost-on-a-larger-file-and-under-pans** — Lead: the NaN check's cost on a larger file and under pans, read before any run is proposed for it (ADV-2026-12-19-38 item 3; S3, no slot) (phase `prototype`) — never queued until placed
 - **the-mutation-check-runs-in-no-ci-workflow-after-the-tag** — After the tag, tooling: the mutation check runs in no CI workflow, and two forms in one day did not order what it needs (ADV-2026-12-21-23 item 6) (phase `prototype`) — never queued until placed
 - **the-rust-workflows-macos-job-cancelled-before-any-step-after-the-tag** — After the tag, tooling: the macOS job of the Rust workflow cancelled at fifteen minutes before any step, twice on 2026-12-21 (the advisor's message of 2026-12-22) (phase `prototype`) — never queued until placed
+- **the-check-of-the-plan-asks-github-for-each-old-pull-request-and-fails-when-refused** — After the tag, tooling: the check of the plan asks GitHub for each old pull request and fails when GitHub refuses (ADV-2026-12-26-07 item 5) (phase `prototype`) — never queued until placed
 - **after-the-tag-docs-two-notes-left-open-on-g-vi** — After the tag, docs: two notes left open on G-VI, the picking ceiling's doc naming an older deck.gl and the cites into the walkthrough shifted by two lines (phase `prototype`) — never queued until placed
 
 ### Unscheduled
