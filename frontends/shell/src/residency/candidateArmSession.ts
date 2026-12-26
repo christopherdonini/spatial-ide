@@ -1664,12 +1664,12 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       suppressNestedSupersededEmit = false;
     }
     if (outcome.kind !== "planned") {
-      // A move whose wait ends while no tile frame exists ends a Cancel that left the first look
-      // running: that look's clean end then plans the shown view. Declared (AUTONOMY section 31),
-      // inside the look's ticket round trip: a press while no look holds a handle sets
-      // `relinquishClearPending` and not `lastEmittedRelinquishedUntiled`, so a later move whose wait
-      // ends before the look does is still lost. The app draws no Cancel button there: the scan is idle
-      // (`syncScanLiveness`).
+      // A move whose wait ends while the first look still runs and no tile frame exists ends a
+      // Cancel that left that look running: the look's clean end then plans the shown view. Declared
+      // (AUTONOMY section 31), inside the look's ticket round trip: a press while no look holds a
+      // handle sets `relinquishClearPending` and not `lastEmittedRelinquishedUntiled`, so a later
+      // move whose wait ends before the look does is still lost. The app draws no Cancel button
+      // there: the scan is idle (`syncScanLiveness`).
       if (outcome.kind === "no-frame" && lastEmittedRelinquishedUntiled) {
         relinquishClearPending = false;
         lastEmittedRelinquishedUntiled = false;
