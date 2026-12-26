@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `42a19d711ff2565d1a525e1bf2f52814e53eb952b816f5fb6c867c7d7d0d26cd`) at `2026-12-26T02:40:13.621Z`.
+Generated from `PLAN.yaml` (sha256 `eb3f44b0285329b23e8addf3528ecfc8053113e944855a32de700db32e2d176f`) at `2026-12-26T03:11:57.210Z`.
 
 ## 1. Next
 
@@ -224,7 +224,6 @@ Generated from `PLAN.yaml` (sha256 `42a19d711ff2565d1a525e1bf2f52814e53eb952b816
 - **c3-row-34-choice-2-a-tiles-own-cut-outside-the-view-still-raises-the-over-budget-sentence** — Row 34 of C-3, choice 2: a tile's own cut that falls only outside the shown view still raises the over-budget sentence (ADV-2026-12-22-36 item 5) (phase `prototype`) — never queued until placed
 - **a-larger-map-asks-for-the-added-ground-by-itself** — A larger map asks for the added ground by itself, so that it does not stay empty until a pan or zoom (phase `prototype`) — never queued until placed
 - **the-notice-tests-state-their-order-and-tell-the-next-author-of-the-list** — The configuration states in which order the notice tests run, and one line tells the next author to add a new cargo test to the list (phase `prototype`) — never queued until placed
-- **twin-v0-2-the-fit-after-a-move-is-planned** — v0.2, fourth of five repairs: the view the map fits itself to after a move is asked for (twin of apply-then-a-pan-before-the-first-batch-the-complete-sentence-over-a-view-never-planned) (phase `prototype`) — never queued until placed
 - **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-line-reads-the-view-shown** — v0.2, fifth of five repairs: the status line does not say that all is shown where the map shows more than was asked for after a fit (twin of after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence) (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
