@@ -77,9 +77,7 @@ view. `<N>` features loaded, including any outside the view."*; past it, *"Showi
 parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail."*
 If filling stops with part of the view not loaded, it says *"Filling has finished for this view —
 some areas were not loaded; pan or zoom to load them."* These are declared limits, not glitches
-(`KNOWN-LIMITATIONS.md`, item 7). One case is a fault and not such a limit: if you press **Cancel**
-in the Filter section while the map loads and then move the map, the line on the render budget can
-show though the budget is not the reason (item 115, which also says how to load the view again).
+(`KNOWN-LIMITATIONS.md`, item 7).
 
 ## 4. Filter in SQL
 
