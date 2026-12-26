@@ -135,7 +135,8 @@ const changePixelRatio = (): void => {
 };
 
 describe("the canvas's end", () => {
-  // Mutations OBSERVED: not yet observed on this branch.
+  // Mutations OBSERVED at 385cc81d3. MA: "after the unmount: expected 1 to be +0". MC: "when finalize was called: expected +0 to be 1".
+  // MD, by the set-up line: "stands before the unmount: expected +0 to be 1".
   it("canvas release, R1: when the canvas is taken away, the library's listener on the pixel ratio leaves the page, after the deck was finalized", async () => {
     await show(canvasOf("a"));
     expect(rig.listeners.size, "set-up: the library's listener stands before the unmount").toBe(1);
@@ -146,7 +147,7 @@ describe("the canvas's end", () => {
     expect(rig.decks[0].listenersAtFinalize, "listeners standing when finalize was called").toBe(1);
   });
 
-  // Mutations OBSERVED: not yet observed on this branch.
+  // Mutations OBSERVED at 385cc81d3. MA: "after the unmount: expected 1 to be +0". MB and MD: "after the second effect: expected +0 to be 1".
   it("canvas release, R2: an effect that runs again on the same canvas keeps the listener, and the real unmount takes it away", async () => {
     await show(<StrictMode>{canvasOf("a")}</StrictMode>);
     expect(rig.decks.length, "set-up: the effect ran twice").toBe(2);
@@ -157,7 +158,7 @@ describe("the canvas's end", () => {
     expect(rig.listeners.size, "listeners standing after the unmount").toBe(0);
   });
 
-  // Mutations OBSERVED: not yet observed on this branch.
+  // Mutations OBSERVED at 385cc81d3. MA: "after the replacement: expected 2 to be 1". MD: "reaches the second device", called 0 times, not 1.
   it("canvas release, R3: after a replacement by another dataset, the living canvas still hears a change of the pixel ratio", async () => {
     await show(canvasOf("a"));
     await show(canvasOf("b"));
@@ -173,7 +174,7 @@ describe("the canvas's end", () => {
     expect(first.heard, "the change does not reach the first device").not.toHaveBeenCalled();
   });
 
-  // Mutations OBSERVED: not yet observed on this branch.
+  // Mutation OBSERVED at 385cc81d3. ME: the unmount throws "TypeError: Cannot read properties of null (reading 'destroy')".
   it("canvas release, R4: a canvas taken away before it had a device is finalized once and nothing is thrown", async () => {
     rig.handsOverDevice = false;
     await show(canvasOf("a"));
