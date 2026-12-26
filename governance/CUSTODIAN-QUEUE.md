@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `0d705bcffa67cda172fe2c0c1927dde02ad86bf2baf93156fa1b1825668628cb`) at `2026-12-26T12:01:10.592Z`.
+Generated from `PLAN.yaml` (sha256 `39a2cec3c9458043a197c1e740f61d931ed11ebbf1aa9b959855855f84358ba3`) at `2026-12-26T12:23:20.264Z`.
 
 ## 1. Next
 
@@ -228,7 +228,6 @@ Generated from `PLAN.yaml` (sha256 `0d705bcffa67cda172fe2c0c1927dde02ad86bf2baf9
 - **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
 - **opening-a-file-again-in-one-window-the-memory-of-the-web-view-grows** — Opening a file again in the same window, the memory of the web view grows from open to open (phase `prototype`) — never queued until placed
 - **twin-v0-2-after-a-cancel-a-move-fills-the-view** — v0.2 twin 6: after a Cancel a move fills the view (phase `prototype`) — never queued until placed
-- **words-of-v0-2-0-after-a-cancel-the-memory-and-the-readme** — Words on release/v0.2: limitation items on the view after a Cancel and on the memory of the web view, their pointers, one sentence of item 100, and the README (phase `prototype`) — never queued until placed
 - **words-of-v0-2-0-on-an-area-cut-at-the-render-budget** — Words on release/v0.2: a limitation item on an area cut short at the render budget, with its three pointers (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-canvas-gives-its-memory-back** — v0.2 twin 7: the canvas gives its memory back when a file is opened again (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
