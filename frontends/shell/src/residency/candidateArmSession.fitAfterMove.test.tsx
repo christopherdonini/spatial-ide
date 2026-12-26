@@ -79,6 +79,8 @@ const V = box(-0.2, -0.025, 1.2, 1.025);
 /** V2 and V3, two later moves with the same shape, for a Cancel inside the wait. */
 const V2 = box(0.3, -0.025, 1.7, 1.025);
 const V3 = box(0.6, -0.025, 2, 1.025);
+/** W, a box around row 3 with the same shape. */
+const W = box(4.8, -0.025, 6.2, 1.025);
 const STOPPED = /^Filling stopped — showing \d+ features already loaded; the rest of this view was not loaded\.$/;
 const meets = (a: AuthoritativeBbox, b: AuthoritativeBbox): boolean => a.xmin < b.xmax && b.xmin < a.xmax && a.ymin < b.ymax && b.ymin < a.ymax;
 
@@ -240,13 +242,14 @@ async function openRig(scene: Row[]) {
     expect(open, "setup: the drive ended with no tile query outstanding").toEqual([]);
   };
   /** A reissue under `filter` (an Apply or a Clear) and, as `applyFilter` does after it, the canvas's reset once more; answers the look's stream name. */
-  const reissue = async (filter: Filter | null, resetAgain = true): Promise<string> => {
-    await act(async () => void (await session.reissueUnrestricted(null, filter)));
+  const reissue = async (filter: Filter | null, resetAgain = true, options?: { keepCamera: true }): Promise<string> => {
+    await act(async () => void (await session.reissueUnrestricted(null, filter, options)));
     if (resetAgain) act(() => canvas.resetFitForNewGeneration());
     return looks.at(-1)!;
   };
   const lookBatch = (look: string): void => deliver(look, LOOK_ROWS);
   const lookEnd = (look: string): void => act(() => sinkFor(look).onTerminal(COMPLETED));
+  const lookFail = (look: string): void => act(() => sinkFor(look).onTerminal({ kind: "ProducerFailed", detail: "engine.stream_failed" }));
   const words = (): string => (shown === null ? NOTHING : residencyStatusText(shown));
   /** An open or a reissue that settles: the look's batch fits, its end plans the fitted view, every tile ends. */
   const settled = async (filter: Filter | null, resetAgain: boolean): Promise<void> => {
@@ -274,7 +277,7 @@ async function openRig(scene: Row[]) {
     canvas, session, events, flaws, viewShown, looks, queries, ids, notWhole, words, status: () => shown,
     frame: () => session.manager.gridFrame!, level: () => session.manager.activeLevel,
     plans: () => planSpy.mock.calls.length, planBoxes: () => planSpy.mock.calls.map((c) => c[0]), applies: () => applySpy.mock.calls.length,
-    outstanding, keyOf: (handle: string) => tileOf.get(handle)!, handleFor: (key: string) => outstanding().find((h) => tileOf.get(h) === key), tileBoxOf, answer, deliver, end, drain, reissue, lookBatch, lookEnd, settled, moveTo,
+    outstanding, keyOf: (handle: string) => tileOf.get(handle)!, handleFor: (key: string) => outstanding().find((h) => tileOf.get(h) === key), tileBoxOf, answer, deliver, end, drain, reissue, lookBatch, lookEnd, lookFail, settled, moveTo,
   };
 }
 type Rig = Awaited<ReturnType<typeof openRig>>;
@@ -562,5 +565,162 @@ describe("a Cancel inside the wait holds", () => {
     expect.soft(rig.events.slice(events).map((e) => e.kind), "no over-budget event after the press").not.toContain("candidate-over-budget");
     expect.soft(rig.words(), "the words are the stopped sentence").toMatch(STOPPED);
     expect.soft(rig.ids(), "row 4 is still held").toContain(4);
+  }, 120000);
+});
+
+/** A first open with the Cancel not yet pressed: no tile frame, the look running. */
+async function openLook(): Promise<{ rig: Rig; look: string }> {
+  const rig = await openRig([ROW1, ROW2, ROW3]);
+  return { rig, look: await rig.reissue(null, false) };
+}
+/** N1's order up to the wait's end: rows, the Cancel, a move to W, a full wait. */
+async function toAMoveAfterTheCancel(): Promise<{ rig: Rig; look: string }> {
+  const opened = await openLook();
+  opened.rig.lookBatch(opened.look);
+  press(opened.rig);
+  opened.rig.moveTo(W);
+  await afterWait();
+  return opened;
+}
+async function toRest(rig: Rig): Promise<void> {
+  await rig.drain();
+  await afterWait();
+  await rig.drain();
+}
+
+describe("a move after a Cancel during the first load", () => {
+  // RECORDED MUTATION (NA, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts) delete the new inner `if` and its body. Expected failure: no plan from the look's end on.
+  // RECORDED MUTATION (NC, same form and section): in that body delete the line that sends `candidate-fill-progress`. Expected failure: the last sentence is not the complete one.
+  it("move after a Cancel, N1: a move made before the first load ends is planned at its end, and fills", async () => {
+    const { rig, look } = await toAMoveAfterTheCancel();
+    expect(rig.session.manager.gridFrame, "setup: no tile frame yet").toBeNull();
+    expect(rig.queries, "setup: no tile query yet").toEqual([]);
+    const atEnd = rig.plans();
+    rig.lookEnd(look);
+    await toRest(rig);
+    expect.soft(rig.plans() - atEnd, "one plan from the look's end on").toBe(1);
+    expect.soft(rig.planBoxes().at(-1), "the plan is of the shown box").toEqual(rig.canvas.shownViewportBbox!());
+    expectFilled(rig);
+    expect.soft(rig.flaws.tiles, "no complete event came while a tile was not whole").toEqual([]);
+  }, 120000);
+
+  // RECORDED MUTATION (NA, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts) delete the new inner `if` and its body. Expected failure: no plan of the fitted view.
+  // RECORDED MUTATION (NC, same form and section): in that body delete the line that sends `candidate-fill-progress`. Expected failure: the last sentence is not the complete one.
+  it("move after a Cancel, N2: where the fit replaced the move, the fitted view is planned", async () => {
+    const { rig, look } = await openLook();
+    press(rig);
+    rig.moveTo(V); // on the empty map
+    await afterWait();
+    rig.lookBatch(look); // fits the map
+    const atEnd = rig.plans();
+    rig.lookEnd(look);
+    expectFitSetup(rig);
+    await toRest(rig);
+    expect.soft(rig.plans() - atEnd, "one plan from the look's end on").toBe(1);
+    expect.soft(rig.planBoxes().at(-1), "the plan is of the fitted box").toEqual(rig.canvas.shownViewportBbox!());
+    expectFilled(rig);
+  }, 120000);
+
+  // RECORDED MUTATION (NB, a-move-after-a-cancel-during-the-first-load form, section 4.3): in the block at the look's end (candidateArmSession.ts) delete `!relinquishedReEmitted &&` and `!relinquishClearPending &&` together. Expected failure: a plan follows the second press.
+  it("move after a Cancel, N3: a second Cancel after the move holds", async () => {
+    const { rig, look } = await toAMoveAfterTheCancel();
+    const [plans, queries] = [rig.plans(), rig.queries.length];
+    press(rig);
+    rig.deliver(look, [ROW3]);
+    rig.lookEnd(look);
+    await afterWait();
+    expect.soft(rig.plans() - plans, "no plan from the second press on").toBe(0);
+    expect.soft(rig.queries.length - queries, "no tile query from the second press on").toBe(0);
+    expect.soft(rig.words(), "the words are the stopped sentence with the fresh count").toBe("Filling stopped — showing 3 features already loaded; the rest of this view was not loaded.");
+  }, 120000);
+
+  // RECORDED MUTATION (NA, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts) delete the new inner `if` and its body. Expected failure: the sentence still stands after the wait.
+  // RECORDED MUTATION (NC, same form and section): in that body delete the line that sends `candidate-fill-progress`. Expected failure: the sentence still stands after the wait.
+  it("move after a Cancel, N4: the stopped sentence goes when the move is taken up", async () => {
+    const { rig, look } = await openLook();
+    rig.lookBatch(look);
+    press(rig);
+    expect.soft(rig.words(), "after the press").toMatch(/^Tile filling stopped — /);
+    rig.moveTo(W);
+    await afterWait();
+    const afterTheWait = rig.events.length;
+    expect.soft(rig.words(), "nothing after the wait").toBe(NOTHING);
+    rig.lookEnd(look);
+    expect.soft(rig.words(), "nothing right after the look's end").toBe(NOTHING);
+    await toRest(rig);
+    expect.soft(rig.events.slice(afterTheWait).map((e) => e.kind), "no stopped event after the wait").not.toContain("candidate-relinquished");
+    expect.soft(rig.words(), "complete at rest").toMatch(COMPLETE);
+  }, 120000);
+
+  // RECORDED MUTATION (NA, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts) delete the new inner `if` and its body. Expected failure: the failure is not told.
+  it("move after a Cancel, N5: a first load that then fails is told as failed", async () => {
+    const { rig, look } = await openLook();
+    press(rig);
+    rig.moveTo(V);
+    await afterWait();
+    const atEnd = rig.plans();
+    rig.lookFail(look);
+    await afterWait();
+    expect.soft(rig.words(), "the failure is told").toBe("The map couldn’t load data from this file. Reopen the file to try again.");
+    expect.soft(rig.plans() - atEnd, "no plan").toBe(0);
+  }, 120000);
+
+  // RECORDED MUTATION (ND, a-move-after-a-cancel-during-the-first-load form, section 4.3): in the new condition (candidateArmSession.ts) put `relinquishClearPending` in place of `lastEmittedRelinquishedUntiled`. Expected failure: a status event follows the move.
+  it("move after a Cancel, N6: a move after the load has failed leaves the stopped sentence", async () => {
+    const { rig, look } = await openLook();
+    press(rig);
+    rig.lookFail(look);
+    expect(rig.words(), "setup: the stopped sentence stands").toMatch(STOPPED);
+    const [events, words] = [rig.events.length, rig.words()];
+    rig.moveTo(V);
+    await afterWait();
+    expect.soft(rig.events.length - events, "no status event after the move").toBe(0);
+    expect.soft(rig.words(), "the same sentence").toBe(words);
+  }, 120000);
+
+  // RECORDED MUTATION (NF, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts), after `if (stopped) return;`, add `if (relinquishClearPending) return;`. Expected failure: no plan after the wait.
+  it("move after a Cancel, N7: a first load that ends inside the move's wait leaves the plan to the wait's end", async () => {
+    const { rig, look } = await openLook();
+    rig.lookBatch(look);
+    press(rig);
+    rig.moveTo(W);
+    const atEnd = rig.plans();
+    rig.lookEnd(look); // in the move's own turn
+    expect.soft(rig.words(), "the stopped sentence right after the look's end").toMatch(STOPPED);
+    expect.soft(rig.plans() - atEnd, "no plan right after the look's end").toBe(0);
+    await toRest(rig);
+    expect.soft(rig.plans() - atEnd, "then one plan").toBe(1);
+    expect.soft(rig.planBoxes().at(-1), "the plan is of the moved box").toEqual(rig.canvas.shownViewportBbox!());
+    expectFilled(rig);
+  }, 120000);
+
+  // RECORDED MUTATION (NA, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `handleViewportChange` (candidateArmSession.ts) delete the new inner `if` and its body. Expected failure: the failure is not told.
+  // RECORDED MUTATION (NC, same form and section): in that body delete the line that sends `candidate-fill-progress`. Expected failure: the failure is not told.
+  it("move after a Cancel, N8: a first load that fails after rows is told as partly failed", async () => {
+    const { rig, look } = await toAMoveAfterTheCancel();
+    const atEnd = rig.plans();
+    rig.lookFail(look);
+    await afterWait();
+    expect.soft(rig.words(), "the partial failure is told").toBe("Filling has finished for this view, but part of this view failed to load; pan or zoom to retry.");
+    expect.soft(rig.plans() - atEnd, "no plan").toBe(0);
+  }, 120000);
+
+  // RECORDED MUTATION (NE1, a-move-after-a-cancel-during-the-first-load form, section 4.3): in `reissueUnrestricted` (candidateArmSession.ts) delete `cancelViewportDebounce();`. Expected failure: a plan comes while the look runs.
+  // RECORDED MUTATION (NE2, same form and section): there put `debounced.cancel();` in its place. Expected failure: no plan comes from the look's end on.
+  it("a waiting move, E2: a new first load with the view kept drops it, and the load's end plans the shown view", async () => {
+    const rig = await openRig([ROW1, ROW2, ROW3]);
+    await rig.settled(null, false);
+    rig.moveTo(W); // waiting: its plan has not run
+    const atReissue = rig.plans();
+    const look = await rig.reissue(null, false, { keepCamera: true });
+    await afterWait();
+    rig.lookBatch(look);
+    expect.soft(rig.plans() - atReissue, "no plan while the look runs").toBe(0);
+    const atEnd = rig.plans();
+    rig.lookEnd(look);
+    await toRest(rig);
+    expect.soft(rig.plans() - atEnd, "one plan from the look's end on").toBe(1);
+    expect.soft(rig.planBoxes().at(-1), "the plan is of the shown box").toEqual(rig.canvas.shownViewportBbox!());
+    expectFilled(rig);
   }, 120000);
 });

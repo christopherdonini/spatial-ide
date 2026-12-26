@@ -133,7 +133,7 @@ export type ResidencyStatusEvent =
    * "Showing all N" class, BS6) -- `candidateArmSession.ts`'s own `emitResidencyStatus` fires this
    * exactly once, right before falling silent, whenever the covering set just stopped reading
    * complete after having read complete before. Also fired once by `handleViewportChange` when a
-   * genuinely fresh plan follows a `candidate-relinquished` status (entry 35's own sticky-clear rule,
+   * genuinely fresh plan follows a `candidate-relinquished` status, or a move with no tile frame follows one with `untiledStreamStillRunning` (entry 35's own sticky-clear rule,
    * below), so a NEW plan can supersede a standing relinquished reading. Reduces to `null`
    * (`nextResidencyStatus` below), the same shared clearing mechanism the three events above already
    * are -- a fourth member of that family, not a second parallel signal. */
@@ -171,7 +171,7 @@ export type ResidencyStatusEvent =
  * -- `candidateArmSession.ts`'s own doc comment on `relinquishFill` has the full trace). `current`
  * defaults to `null` so every pre-existing call site/test that never threads a prior status through
  * keeps behaving exactly as before (the refusal can only ever fire when a caller actually supplies a
- * `"candidate-relinquished"` `current`, which none of them did before this piece). A NEW plan or
+ * `"candidate-relinquished"` `current`, which none of them did before this piece). A NEW plan, a move with no tile frame (after an `untiledStreamStillRunning` one), or
  * dataset/filter change clears the sticky status honestly -- through one of the clearing-class events
  * themselves (`"query-issued"`/`"dataset-changed"`/`"delivery-complete"`/`"candidate-fill-progress"`)
  * or another relinquish, never by simply letting the next over/within-budget reading overwrite it in
@@ -356,7 +356,7 @@ export function settledState(input: SettledStateInputs): SettledState {
  *    from view are not drawn, to stay within the render budget. Pan or zoom in to see them."
  * Declared gaps of C-1 and C-2, each with its clause check in the form of strings-g-st-status-line-words (section 2.2):
  * Declared gap (ADV-2026-12-12-13 items 2 and 3): the first clause, "Showing all features in view", stays up through a drag and for the 120 ms debounce after its last camera change, over ground that change newly exposed: `onViewportChanged` only marks the change pending and restarts the debounce, and at a complete settle no stream is outstanding to send another status before the debounced plan runs. The old words had the same gap; a behaviour node is proposed for it.
- * Declared gap (ADV-2026-12-12-13 items 2 and 4; narrowed by E-1's fix, ADV-2026-12-16-23 item 2): after a camera change that brings the view back within the render budget while a reissue's untiled first look is still streaming (an Apply, a Clear, the Colour-by refill and the recovery offer's Recover can each start one), and whose plan leaves no tile to fetch, the over-budget sentence, its clause "to stay within the render budget" among the rest, stays up until the session next sends a status: at that change `handleViewportChange` sends `candidate-fill-progress` for the cleared budget flag only when its plan leaves tiles tracked (it also sends it there after a relinquished status and after a failed first look, whatever the plan leaves), and `emitResidencyStatus` sends nothing within budget while that look runs. Its behaviour goes to the node over-budget-sentence-stays-up-through-a-fill.
+ * Declared gap (ADV-2026-12-12-13 items 2 and 4; narrowed by E-1's fix, ADV-2026-12-16-23 item 2): after a camera change that brings the view back within the render budget while a reissue's untiled first look is still streaming (an Apply, a Clear, the Colour-by refill and the recovery offer's Recover can each start one), and whose plan leaves no tile to fetch, the over-budget sentence, its clause "to stay within the render budget" among the rest, stays up until the session next sends a status: at that change `handleViewportChange` sends `candidate-fill-progress` for the cleared budget flag only when its plan leaves tiles tracked (it also sends it there after a relinquished status and after a failed first look, whatever the plan leaves, and a move that finds no tile frame clears an `untiledStreamStillRunning` relinquished status too), and `emitResidencyStatus` sends nothing within budget while that look runs. Its behaviour goes to the node over-budget-sentence-stays-up-through-a-fill.
  * Baseline's own string is byte-identical to what it was before this piece.
  *
  * Item A (residency-debt cut 1b) adds two more, strings 1 and 2, drafted for the human's 24(b) sight
