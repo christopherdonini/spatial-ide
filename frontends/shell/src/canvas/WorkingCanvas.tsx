@@ -378,6 +378,8 @@ export interface TileBatchIngestOutcome {
   batchExtent: AuthoritativeBbox | null;
   /** `true` when this call's batch fitted the camera to the map (the one-shot auto-fit, an unreported write that calls `onViewShown`), `false` for every other batch. Optional in the type only. */
   cameraFitted?: boolean;
+  /** Mirrors `TileBatchIngestResult.cutOnlyOutsideView`; only a batch under `INITIAL_TILE_KEY` can make it true (a tile's batch gets no `viewBox`). */
+  cutOnlyOutsideView?: boolean;
 }
 
 /**
@@ -1026,6 +1028,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * geometry -- must not consume the one-shot auto-fit and leave every later batch, geometry and
    * all, rendering at whatever the frame origin defaulted to (the empty-canvas bug this replaces). */
   const hasAutoFitRef = useRef(false);
+  /** Row 34, choice 1: whether the camera the user was shown is still the one last reported. "reported" once `reportViewport` has run; "replaced" when the one-shot auto-fit in `pushTileBatch` then moved the camera over a reported view (the shown view is then no longer what the user chose); "none" at `clearAllTiles`. `resetFitForNewGeneration` and `applyView` leave it as it is. Read only for the first look's `viewBox`. */
+  const viewReplacedRef = useRef<"none" | "reported" | "replaced">("none");
   /** Per-stream cumulative rows/vertices received -- diagnostic instrumentation only (Custodian
    * walkthrough finding), reset per stream handle since a superseded stream's batches are dropped
    * but its handle is never reused. */
@@ -1120,7 +1124,17 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * for, then reports it. Every report site (and a size growth) goes through here. */
   function reportViewport(bbox: AuthoritativeBbox): void {
     lastQueriedRef.current = bbox;
+    viewReplacedRef.current = "reported";
     onViewportChangedRef.current(bbox);
+  }
+
+  /** The box the camera shows now (`null` with no camera or no size); the body of the handle's `shownViewportBbox`. */
+  function shownViewport(): AuthoritativeBbox | null {
+    const camera = cameraRef.current;
+    const widthPx = canvasElRef.current?.clientWidth ?? 0;
+    const heightPx = canvasElRef.current?.clientHeight ?? 0;
+    if (camera === null || widthPx <= 0 || heightPx <= 0) return null;
+    return computeAuthoritativeViewportBbox({ ...camera, widthPx, heightPx });
   }
 
   /**
@@ -1662,11 +1676,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       },
 
       shownViewportBbox() {
-        const camera = cameraRef.current;
-        const widthPx = canvasElRef.current?.clientWidth ?? 0;
-        const heightPx = canvasElRef.current?.clientHeight ?? 0;
-        if (camera === null || widthPx <= 0 || heightPx <= 0) return null;
-        return computeAuthoritativeViewportBbox({ ...camera, widthPx, heightPx });
+        return shownViewport();
       },
 
       resetFitForNewGeneration(options) {
@@ -1774,6 +1784,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
           priorExtent: fitAnchorRef.current,
           extentOfBatch,
           unionBbox,
+          // Only the untiled first look is judged by place; a tile's cut is never told away. Unknown (null) before the auto-fit has run and after it replaced a reported view.
+          viewBox: tileKey === INITIAL_TILE_KEY ? () => (hasAutoFitRef.current && viewReplacedRef.current !== "replaced" ? shownViewport() : null) : undefined,
         });
         // P5f complex-gate should-fix 6: gated behind the instrument's own enable (unlike every other
         // call in this file's `traceXxx` family, which stays always-on) -- `tile-ingest` is NOT one of
@@ -1828,6 +1840,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         let renderedByAutoFit = false;
         if (!hasAutoFitRef.current && residentExtentRef.current) {
           hasAutoFitRef.current = true;
+          if (viewReplacedRef.current === "reported") viewReplacedRef.current = "replaced";
           fitToExtent(residentExtentRef.current, false); // renders synchronously, once, right here
           renderedByAutoFit = true;
         }
@@ -1852,6 +1865,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
           fitAnchor: outcome.unionedExtent,
           batchExtent: outcome.batchExtent,
           cameraFitted: renderedByAutoFit,
+          cutOnlyOutsideView: outcome.cutOnlyOutsideView,
         };
       },
 
@@ -1865,6 +1879,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
       clearAllTiles() {
         tileResidentRef.current.clear();
         residentExtentRef.current = null;
+        viewReplacedRef.current = "none";
         render();
       },
 

@@ -2,9 +2,9 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 import type { WorkingCanvasHandle } from "../canvas/WorkingCanvas";
-import { chooseFitTarget, unionBbox } from "../canvas/extent";
+import { bboxesIntersect, chooseFitTarget, unionBbox } from "../canvas/extent";
 import { MAX_RESIDENT_VERTICES } from "../canvas/limits";
-import { coverMembershipFor } from "../canvas/tileGrid";
+import { coverContains, coverMembershipFor } from "../canvas/tileGrid";
 import { INITIAL_TILE_KEY, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
 import type { TileGridLevel } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
@@ -26,7 +26,9 @@ import { startStream } from "../streaming/adapterWs";
 import { dataPlaneAttach } from "../streaming/dataPlaneClient";
 import { debounce } from "../streaming/debounce";
 import { isSessionEndedTerminal } from "../streaming/liveTicketSet";
-import type { StreamSink, TerminalKind } from "../streaming/transport";
+import { reportableLoadFailure } from "./loadFailure";
+import type { FormattedRefusal } from "../admission/formatRefusal";
+import type { StreamSink, Terminal, TerminalKind } from "../streaming/transport";
 import { TileViewportStreamManager } from "../streaming/tileViewportStreamManager";
 import type { TilePlanOutcome } from "../streaming/tileViewportStreamManager";
 import { VIEWPORT_QUERY_MIN_INTERVAL_MS } from "../streaming/viewportStreamManager";
@@ -189,6 +191,12 @@ export interface CandidateArmSessionDeps {
    */
   onSessionEnded?: (detail: string) => void;
   /**
+   * A load of the map that started stopped with a failure, and its cause (the engine's code and message, bounded) was not yet told since the last first look began: once for each code. Called for the first look and
+   * for a tile, never for a stream this session or the app cancelled, a stream of an earlier look, the end of the session, or after `stop`. `App.tsx` raises it on the strip and in Problems.
+   * What this session states by calling it is the cause it received. Optional, as `onSessionEnded` is.
+   */
+  onLoadFailed?: (refusal: FormattedRefusal) => void;
+  /**
    * **A tile request of this session was issued: the kernel admitted it.** The session sees that as the first batch of the tile's stream or its terminal (a request that is only planned, queued or refused delivers neither), so it is called for each batch and each terminal, with the filter
    * the request carried: the batch's own, or, for a terminal, `currentFilter`, which is that of every stream that can still reach one (`reissueUnrestricted` sets it and cancels the earlier streams, whose terminals are not passed on). Subscribed by `App.tsx`, which ends the not-applied mark
    * of that filter, as an issued untiled outcome does. Optional, so every pre-existing test/call site of this function keeps compiling and behaving unchanged.
@@ -221,16 +229,8 @@ const HEADROOM_REFETCH_FRACTION = 0.9;
  * varies. */
 const FIRST_LOOK_PROTECTED_KEYS: ReadonlySet<string> = new Set([INITIAL_TILE_KEY]);
 
-/** Residency-debt cut 1b sub-amendment (entry 48 (a)): plain AABB overlap between two authoritative
- * bboxes -- a touching edge counts as intersecting (`<=`/`>=`, not a strict `<`/`>`), matching the
- * sub-amendment's own declared predicate. The one product caller (`handleViewportChange`, below)
- * tests `firstLookRunningExtent` -- the running union of every batch actually admitted under
- * `INITIAL_TILE_KEY` (entry 48 (a) THIRD attempt; see that field's own doc comment) -- against the
- * current viewport bbox. Exported (NIT (ii), reviewer gate, fix batch) so
- * `candidateArmSession.test.ts` can pin the touching-edge case directly. */
-export function bboxesIntersect(a: AuthoritativeBbox, b: AuthoritativeBbox): boolean {
-  return a.xmin <= b.xmax && a.xmax >= b.xmin && a.ymin <= b.ymax && a.ymax >= b.ymin;
-}
+/** `bboxesIntersect` now lives in `canvas/extent.ts` (the ingest uses it too); still exported here for `candidateArmSession.test.ts`. */
+export { bboxesIntersect };
 
 export interface CandidateArmSession {
   manager: TileViewportStreamManager;
@@ -333,6 +333,8 @@ export interface CandidateArmSession {
    * alone any more since Item B narrowed that gate (residency-debt cut 1b) -- there is still no second
    * copy of this function's own covering-tile loop anywhere else in this module. */
   isFillComplete: () => boolean;
+  /** The canvas's shown view changed without a query (the view-shown form, section 2.2): the status is judged again by that view. */
+  viewShown: (bbox: AuthoritativeBbox) => void;
 }
 
 /**
@@ -346,6 +348,20 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   const { dataset, canvas } = deps;
   let frameEstablished = false;
   let stopped = false;
+  /** The codes of the failures told to `deps.onLoadFailed` since the last first look began (`reissueUnrestricted` empties it). */
+  const toldLoadFailures = new Set<string>();
+  /**
+   * Tells the App the cause of a load that stopped, once for each code. Its two callers are the first look's sink (a look that is still current) and the manager's `onTerminal`. It has no test for the session's end:
+   * `endCandidateSession` cancels the look and the manager's `endSession` every tile, in one turn, so no failure of theirs comes to it afterwards.
+   * Not covered: a file rewritten while a stream reads it can end that stream with `engine.wkb`, and the session's end is told after it. Nor is an end of the session that only the App knows (the Table's route, a refused query): a load that still runs can then fail and be told, in Problems below the session-ended block.
+   */
+  function tellLoadFailure(terminal: Terminal): void {
+    if (stopped) return;
+    const refusal = reportableLoadFailure(terminal);
+    if (refusal === null || toldLoadFailures.has(refusal.code)) return;
+    toldLoadFailures.add(refusal.code);
+    deps.onLoadFailed?.(refusal);
+  }
   /** Brief A boundary 4 (P3b §2a(iii)): latched the moment this session learns the source changed,
    * on any of its three routes. Permanent for this session -- reopening the dataset builds a new
    * one. Distinct from `stopped`, which is an ordinary teardown. */
@@ -406,10 +422,11 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let hasPlanned = false;
   /** Piece 2(ii) (residency-debt cut 1b, entry 36): the typed-partiality accounting that REPLACES B1's
    * blunt `hasPlanned = false` latch (see that flag's own doc comment, immediately above, for the full
-   * account of what this replaces and why). Keyed by tile key (`INITIAL_TILE_KEY` included, Piece
-   * 2(iii)), valued by the terminal's own `TerminalKind` -- populated by `manager`'s own `onTerminal`
-   * callback for any non-`Completed` terminal, and by the untiled sink's own `onTerminal` (below) for
-   * the identical reason. Cleared at the top of every fresh `handleViewportChange` plan (a NEW plan
+   * account of what this replaces and why). Keyed by tile key, valued by the terminal's own
+   * `TerminalKind` -- populated by `manager`'s own `onTerminal` callback for any non-`Completed`
+   * terminal. The first look's own failure is not written here (a-failed-first-look form, sections 2.2
+   * and 2.3): once a plan has run, that plan's own tiles decide failed, not loaded or complete; the
+   * look's failure is told by its log line `candidate-untiled-terminal` and, once for each code, to the App (`tellLoadFailure`). Cleared at the top of every fresh `handleViewportChange` plan (a NEW plan
    * starts a new accounting window -- a failure recorded against a PRIOR covering set no longer bears
    * on this one, the same per-generation reset every other per-plan field here already gets) --
    * NEVER cleared by a terminal itself (a failure stays recorded until a real plan has had the chance
@@ -501,6 +518,13 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * `reissueUnrestricted`, exactly like `latestUnionedExtent` above -- a fresh generation's own
    * untiled query starts this count over. */
   let untiledRowsSeen = 0;
+  /** The view last planned; and the view the canvas last told without a request, null once a newer view is reported (view-shown form, section 2.2). */
+  let plannedBox: AuthoritativeBbox | null = null;
+  let shownBox: AuthoritativeBbox | null = null;
+  /** Rows of the running first look were let go (Amendment 2 of the view-shown form): its next batch started an entry that would read whole. Set where a batch of the look is taken in, cleared by `reissueUnrestricted`. */
+  let lookRowsLetGo = false;
+  /** Whether the first look asked for no area and ended clean with fewer rows counted than its limit (view-shown form, section 2.2); never true in a generation where `lookRowsLetGo` is. A row cut for want of room is not counted. */
+  let lookDeliveredAll = false;
   /** The initial/reissued untiled stream's own handle, if one is currently running -- so `stop()`
    * can cancel it (mirrors `ViewportStreamManager.stop`'s own `supersedeCurrent`, simplified). A
    * reissue neither cancels nor clears it: it is reassigned only at the new look's mint, so between a
@@ -519,8 +543,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * set (`tileViewportStreamManager.ts`), reused in SHAPE (not literally shared -- the untiled stream
    * is owned by this session, never by `manager`) so a self-issued cancel's own eventual, asynchronous
    * terminal is never misreported: the untiled sink's `onTerminal` (below) consults this set and, for a
-   * self-cancelled handle, skips BOTH the new `logSessionEvent` call and the typed-partiality
-   * accounting (Piece 2(iii)) -- an operator cancel or a dataset teardown is not a producer/transport/
+   * self-cancelled handle, skips the `logSessionEvent` call (and, until a-failed-first-look ended the
+   * look's part in it, the typed-partiality accounting of Piece 2(iii); the plan's own tiles decide now,
+   * form section 2.3) -- an operator cancel or a dataset teardown is not a producer/transport/
    * decode failure, and is already recorded honestly through its own path (`candidate-relinquished`, or
    * simply torn down). */
   const selfCancelledUntiledStreams = new Set<string>();
@@ -666,6 +691,15 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     return canvas !== null && canvas.isTileCompleteInCandidateSet(tileKey) && !tilesEndedShort.has(tileKey);
   }
 
+  /** Whether the shown view lies inside the cover of the last plan, or the first look held every row (the view-shown form, section 2.2). */
+  function shownViewIsPlanned(): boolean {
+    if (canvas === null || shownBox === null || plannedBox === null || manager.gridFrame === null) return true;
+    if (coverContains(manager.gridFrame, manager.activeLevel, plannedBox, shownBox)) return true;
+    if (!lookDeliveredAll) return false;
+    return canvas.isTileCompleteInCandidateSet(INITIAL_TILE_KEY) ||
+      (untiledRowsSeen === 0 && !canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY));
+  }
+
   /** Viewport-residency cut P4 (decisions 24(a)/(b)): recomputes the declared-partial-view status
    * from this session's own current truth -- `manager.overBudget` (item D's own "callback/state
    * field only" seam, set exclusively by `ingestAndMaybeEstablishFrame`'s over-budget batch outcome
@@ -724,8 +758,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // never-even-attempted tiles exist beyond this round's own issuing/queueing capacity -- "truncated
     // ⇒ never all," regardless of how complete every ATTEMPTED tile is.
     if (lastCoveringTruncated) return false;
-    // Piece 2(ii) (residency-debt cut 1b, entry 36): a covering-tile (or untiled) terminal that failed
-    // since the last plan means the fill did not complete as planned, full stop -- the SAME fact B1's
+    // Piece 2(ii) (residency-debt cut 1b, entry 36): a covering-tile terminal that failed
+    // since the last plan (the first look's own failure is not counted: the plan's own tiles decide, a-failed-first-look form, section 2.3) means the fill did not complete as planned, full stop -- the SAME fact B1's
     // own `hasPlanned = false` latch used to force via a blunter route (`hasPlanned`'s own doc comment
     // above has the full account of the replacement). Checked here, not merely folded into
     // `settledState`'s own classification, so every OTHER reader of `isFillComplete()` (this session's
@@ -733,6 +767,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // "complete."
     if (failedCoveringTerminals.size > 0) return false;
     if (!canvas) return false;
+    // A shown view past the cover of the last plan is ground never asked for: not complete (view-shown form).
+    if (!shownViewIsPlanned()) return false;
     for (const tileKey of lastCoveringTileKeys) {
       if (!isTileWhole(tileKey)) return false;
     }
@@ -824,7 +860,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // features in view" a re-plan was about to revise.
     //
     // Piece 2(ii) (residency-debt cut 1b, entry 36): `"settled-partial-failure"` is no longer folded
-    // into the silent "absence is honest" branch below -- a genuine covering-tile (or untiled) failure
+    // into the silent "absence is honest" branch below -- a genuine covering-tile failure (the first look's own failure is not counted: the plan's own tiles decide, a-failed-first-look form, section 2.3)
     // is honestly surfaced, its OWN wording (`SETTLED_PARTIAL_FAILURE_TEXT`, `residencyStatus.ts`),
     // never `"complete"` (BS6).
     if (settled === "settled-partial-failure") {
@@ -851,6 +887,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // `MAX_QUEUED_TILES` without ever going over budget, and the operator saw rendering stop with no
     // status at all. Mirrors the `settled-partial-failure` branch immediately above, placed AFTER it
     // so a genuine failure keeps its own distinct sentence (never this one).
+    // A shown view past the last plan's cover also settles here (the view-shown form, section 2.2).
     if (settled === "settled-partial") {
       deps.onResidencyStatusChange?.({
         kind: "candidate-within-budget",
@@ -1050,10 +1087,11 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       deps.onTileRequestIssued?.(currentFilter);
       countTileStreamEndedOnce(tileKey);
       // Item B's own scope: the candidate arm's over-budget state is maintained elsewhere in this
-      // module; a genuine stream FAILURE (as opposed to a declared-ceiling condition, which this arm
-      // never raises) has no dedicated UI wiring yet -- P4's own job ("P4 renders the state"), not
-      // this piece's. Logged so it is at least visible, not silently dropped (ADR-010 rule 8).
+      // module. A genuine stream FAILURE (as opposed to a declared-ceiling condition, which this arm
+      // never raises) is logged here, and its cause is told to the App once for each code (`tellLoadFailure`),
+      // which shows it on the strip and in Problems (ADR-010 rule 7).
       logSessionEvent("candidate-tile-terminal", `${tileKey} ${streamHandle}: ${terminal.kind} — ${terminal.detail}`);
+      tellLoadFailure(terminal);
       // Viewport-residency cut P6d (the sticky-partial exit): `manager.onTerminal` is never called
       // for a self-cancel (`TileViewportStreamManager.mintAndStart`'s own `selfCancelledHandles`
       // short-circuit) -- every terminal reaching HERE is a genuine one, never one this session
@@ -1170,7 +1208,10 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     filter: Filter | null
   ): void {
     if (!canvas) return;
+    // The look's earlier rows were taken in and its entry is gone (a cascade): the map starts a new entry with this batch.
+    if (tileKey === INITIAL_TILE_KEY && untiledRowsSeen > 0 && !canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY)) lookRowsLetGo = true;
     const outcome = canvas.pushTileBatch(tileKey, streamHandle, _batchSeq, payload, filter);
+    if (tileKey === INITIAL_TILE_KEY && outcome.evictedTileKeys.includes(INITIAL_TILE_KEY)) lookRowsLetGo = true; // this batch made the map let the look's entry go
     // Item C/D evidence (this piece's own smoke-validation criterion): dedupe/eviction counters are
     // console-visible via `WorkingCanvas.tsx`'s own `traceTileIngest` call, right where `pushTileBatch`
     // computes `outcome` -- `diagnostics/renderTrace.ts` is this codebase's own "console-only
@@ -1210,7 +1251,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       const carriedOver = existingGeneration?.streamHandle === streamHandle ? existingGeneration.allUntrimmed : true;
       tileGenerationUntrimmed.set(tileKey, { streamHandle, allUntrimmed: carriedOver && !outcome.overBudget });
     }
-    if (outcome.overBudget) {
+    // Row 34, choice 1: a first look whose cut rows all lie outside the known shown view raises no flag (`cutOnlyOutsideView`; only `INITIAL_TILE_KEY` ever sets it).
+    if (outcome.overBudget && outcome.cutOnlyOutsideView !== true) {
       // S2 (reviewer gate, close-out fix piece): a THUNK, not an eagerly-computed array -- see
       // `TileViewportStreamManager.setOverBudget`'s own doc comment. This filter's own result feeds
       // ONLY `unrequestedTilesOverBudget`, whose sole reader anywhere in this codebase is that
@@ -1409,7 +1451,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // below -- an ORPHANED previous-generation untiled stream (`reissueUnrestricted` deliberately
         // does not cancel this stream, this function's own top doc comment) can deliver its own late
         // terminal here with `untiledStreamHandle` already pointing at a DIFFERENT, newer generation's
-        // stream. `wasCurrent` is what lets the accounting below (and the M-1 re-emit) tell "this
+        // stream. `wasCurrent` is what lets the log line, `lookDeliveredAll` and the M-1 re-emit below tell "this
         // generation's own terminal" apart from "a superseded generation's late arrival" -- gated on
         // it, per the reviewer, rather than only on the self-cancel set (which never held this handle
         // in the orphan case either). The generation term covers the window before the new look's
@@ -1440,32 +1482,31 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
           recordResidencyStreamEnded();
         }
         // Piece 2(iii) (residency-debt cut 1b, entry 36): no longer silent -- logged with the terminal
-        // kind, and a non-`Completed` terminal feeds the SAME typed-partiality accounting a covering
-        // tile's own failure does (`failedCoveringTerminals`'s own doc comment above), so an untiled
-        // failure means the view's base load is incomplete and at minimum prevents settled-complete
-        // until a new plan/reissue. Piece 1 (entry 35): a SELF-cancelled terminal (`relinquishFill`'s
-        // own frame-exists cancel, or `stop()`'s teardown cancel -- both add to
-        // `selfCancelledUntiledStreams` BEFORE calling `skpCancel`, the same discipline
-        // `tileViewportStreamManager.ts`'s own `selfCancelledHandles` uses for tile streams) is
-        // deliberately EXCLUDED from both the log line and the accounting here -- an operator cancel or
-        // a dataset teardown is not a producer/transport/decode failure, and misreporting it as one
-        // would corrupt the very accounting this piece exists to make honest.
+        // kind. A failure of this look is NOT written into `failedCoveringTerminals` (a-failed-first-look
+        // form, sections 2.2 and 2.3): once a plan has run, that plan's own tiles decide failed, not
+        // loaded or complete, and before any plan the look's own sentences below speak. Piece 1 (entry
+        // 35): a SELF-cancelled terminal (`relinquishFill`'s own frame-exists cancel, or `stop()`'s
+        // teardown cancel -- both add to `selfCancelledUntiledStreams` BEFORE calling `skpCancel`, the
+        // same discipline `tileViewportStreamManager.ts`'s own `selfCancelledHandles` uses for tile
+        // streams) is deliberately EXCLUDED from the log line here -- an operator cancel or a dataset
+        // teardown is not a producer/transport/decode failure, and misreporting it as one would corrupt
+        // the very record this piece exists to make honest.
         const wasSelfCancelled = selfCancelledUntiledStreams.delete(stream);
         if (!wasSelfCancelled) {
           // S-1: the log line still fires either way (an orphaned terminal is still worth a
-          // session-log record) -- but it now names a superseded terminal by name, and the
-          // typed-partiality accounting right below is gated on `wasCurrent` alone, never fired for an
-          // orphan (a stale generation's own failure says nothing about the CURRENT generation's view).
+          // session-log record) -- but it now names a superseded terminal by name. No accounting
+          // follows it: no look's failure is written into `failedCoveringTerminals` (a-failed-first-look
+          // form, section 2.3), so a stale generation's failure can say nothing about the CURRENT
+          // generation's view, and the plan's own tiles decide.
           logSessionEvent(
             "candidate-untiled-terminal",
             wasCurrent
               ? `${INITIAL_TILE_KEY} ${stream}: ${terminal.kind} — ${terminal.detail}`
               : `${INITIAL_TILE_KEY} ${stream}: ${terminal.kind} — ${terminal.detail} (superseded -- a later generation is already current, no accounting)`
           );
-          if (wasCurrent && terminal.kind !== "Completed") {
-            failedCoveringTerminals.set(INITIAL_TILE_KEY, terminal.kind);
-          }
         }
+        // The cause of this look's failure goes to the App. A look the app cancelled itself, and a superseded one, are never current (`cancelUntiledStream` clears the handle first).
+        if (wasCurrent) tellLoadFailure(terminal);
         // Entry 48 (a) THIRD attempt: no terminal-time snapshot is taken here any more --
         // `firstLookRunningExtent` (above) is already correct at every instant a batch is admitted,
         // including a self-cancelled stream's own already-admitted batches (nothing about how the
@@ -1506,12 +1547,13 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         if (untiledRowsSeen >= UNTILED_FIRST_LOOK_ROW_LIMIT) {
           canvas?.markTilePartial(INITIAL_TILE_KEY);
         }
+        if (wasCurrent) lookDeliveredAll = bbox === null && terminal.kind === "Completed" && untiledRowsSeen < UNTILED_FIRST_LOOK_ROW_LIMIT && !lookRowsLetGo;
         // M-1 (re-reviewer gate, residency-debt cut 1b) / entry 35, RULED 2026-09-05: the stale-status
         // fix. The sticky rule (`nextResidencyStatus`, `residencyStatus.ts`) keeps a standing
         // `candidate-relinquished` status alive until a query-issued-class transition -- which also
         // keeps a STALE `untiledStreamStillRunning: true` reading alive past the exact instant THIS
-        // stream's own terminal makes that claim false. `wasCurrent` (S-1, gated the same way as the
-        // accounting above -- an orphan's terminal says nothing about whether the CURRENT generation's
+        // stream's own terminal makes that claim false. `wasCurrent` (S-1, which tells an orphan
+        // from the current look; no look's failure is counted, a-failed-first-look form, section 2.3 -- an orphan's terminal says nothing about whether the CURRENT generation's
         // relinquished status is still honest) and `lastEmittedRelinquishedUntiled` (this module's own
         // doc comment on it, above) together identify exactly the one case that needs a re-emit: THIS
         // generation's own frameless-bootstrap relinquish is standing, and THIS is the stream it was
@@ -1533,7 +1575,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // else would ever settle the bar, so it says what is left.
         // An earlier look is never read as current once a reissue has begun: `wasCurrent` also compares
         // the look's own generation with `untiledLookGeneration`, so its terminal, before or after the new
-        // look's mint, plans nothing, emits no status and records no failure here. Not covered (AUTONOMY
+        // look's mint, plans nothing, emits no status here, and no look records a failure (the plan's own tiles decide, a-failed-first-look form, section 2.3). Not covered (AUTONOMY
         // §31), timing inside one request round trip: with a frame, a Cancel between a reissue and its
         // mint cancels the earlier look, which the session still holds, and not the new one (it is
         // `relinquishFill`'s frame-gated `cancelUntiledStream()`, which reads `untiledStreamHandle`).
@@ -1628,6 +1670,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // out to be (even legitimately empty). See that function's own doc comment for the vacuous-true
     // bug this closes.
     hasPlanned = true;
+    plannedBox = bbox;
     // Piece 2(ii) (residency-debt cut 1b, entry 36): a fresh plan starts a new accounting window --
     // `failedCoveringTerminals`'s own doc comment has the full account of why this is cleared per-plan,
     // never per-terminal.
@@ -1793,7 +1836,14 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // full lifecycle this flag tracks (paraphrased, not quoted: true from the moment it is accepted
       // here until the handler runs or is cancelled).
       pendingViewportChange = true;
+      shownBox = null;
       debounced.call(bbox);
+    },
+    viewShown: (bbox) => {
+      if (stopped || sessionEnded) return;
+      const before = shownViewIsPlanned();
+      shownBox = bbox;
+      if (hasPlanned && shownViewIsPlanned() !== before) emitResidencyStatus();
     },
     /** P5f complex-gate must-fix 4 (the double-debounce fix): exposes this session's OWN internal
      * debounce's `cancel()` -- `App.tsx` no longer wraps `onViewportChanged` in a SECOND debounce of
@@ -1837,6 +1887,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       lastCoveringTruncated = false; // re-review S4: a fresh generation starts with no truncation history
       hasPlanned = false; // P6b items 1-2: a fresh generation has no plan of its own yet either
       failedCoveringTerminals.clear(); // Piece 2(ii): a fresh generation starts with no failure history either
+      toldLoadFailures.clear(); // a first look begins: each code is told again if it fails again
       tilesEndedShort.clear(); // every tile is let go here and a clean end deletes the key: every tile is let go here, so no failure stands in the new generation; this also bounds the set
       standingWithinBudgetComplete = false; // Piece 2(i): nothing "complete" is standing for a fresh generation
       relinquishClearPending = false; // Piece 1: the explicit `query-issued` clear below already supersedes it
@@ -1848,6 +1899,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       latestUnionedExtent = null; // a fresh generation's own untiled query starts its own union over
       firstLookRunningExtent = null; // entry 48 (a) third attempt: reset alongside, for the identical reason -- the OLD generation's extent is gone before the new one's first admitted batch
       untiledRowsSeen = 0; // P6b item 2b: a fresh generation's own untiled query starts this count over
+      lookDeliveredAll = false;
+      lookRowsLetGo = false;
       evictedTileCountSession = 0; // a fresh generation starts a fresh eviction history
       // P5f complex-gate should-fix 5: before this fix, `countedIssuedTileKeys` survived a full clear
       // untouched -- a tile key counted "issued" in a PRIOR generation stayed in this set forever, so

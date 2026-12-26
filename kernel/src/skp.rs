@@ -22,16 +22,17 @@ use std::path::Path;
 use spatial_data_plane::transport::{BatchSource, SourceCancel};
 use spatial_engine::{
     AdmittedPredicate, AdmittedProjection, ArmOutcome, ArmedWatch, CancelToken, Dataset,
-    EngineError, FilterError, PredicateAdmitError, ProjectionError, SourceWatchArm,
+    EngineError, FilterError, GeoFact, PredicateAdmitError, ProjectionError, SourceWatchArm,
     TypeRefusalReason, ViewportQuery, WatchSignal, WatchSink,
 };
 use spatial_skp::v0::{
     CancelKey, CancelRequest, CancelResponse, CancelState, CheckComponent, ChecksState,
     CloseDatasetRequest, CloseDatasetResponse, CoverageState, CrsInfo, CrsUnit, DatasetHandle,
     DatasetSessionEnded, DecU64, DescribeRequest, DescribeResponse, EndReason as WireEndReason,
-    Extent, FieldInfo, GeometryInfo, IdentityInfo, LicenseInfo, OpenDatasetRequest,
-    OpenDatasetResponse, RowCount, SessionRef, SkpError, SourceChecks, SourceCoverage, SourceInfo,
-    StreamHandle, ViewportQueryRequest, ViewportQueryResponse, SKP_VERSION,
+    Extent, FieldInfo, GeoKeyName, GeometryInfo, IdentityInfo, LicenseInfo, OpenDatasetRequest,
+    OpenDatasetResponse, OtherGeoKeysInfo, RowCount, SessionRef, SkpError, SourceChecks,
+    SourceCoverage, SourceInfo, StreamHandle, ViewportQueryRequest, ViewportQueryResponse,
+    SKP_VERSION,
 };
 
 use crate::{
@@ -2118,6 +2119,25 @@ fn describe_dataset(ds: &Dataset) -> DescribeResponse {
         source: SourceInfo {
             path_display: ds.path().display().to_string(),
             geoparquet_version: ds.geoparquet_version().to_string(),
+            // `skp/0.21`: the engine's record of the other `geo` keys (`Dataset::other_geo_keys`),
+            // names only; `None` is a present `null`.
+            other_geo_keys: ds.other_geo_keys().map(|o| OtherGeoKeysInfo {
+                keys: o.keys,
+                differs_in: o
+                    .differs_in
+                    .iter()
+                    .map(|f| match f {
+                        GeoFact::Version => GeoKeyName::Version,
+                        GeoFact::PrimaryColumn => GeoKeyName::PrimaryColumn,
+                        GeoFact::Encoding => GeoKeyName::Encoding,
+                        GeoFact::GeometryTypes => GeoKeyName::GeometryTypes,
+                        GeoFact::Crs => GeoKeyName::Crs,
+                        GeoFact::Covering => GeoKeyName::Covering,
+                        GeoFact::Bbox => GeoKeyName::Bbox,
+                    })
+                    .collect(),
+                some_unusable: o.some_unusable,
+            }),
         },
         crs: CrsInfo {
             identifier: crs.identifier().to_string(),
@@ -2203,12 +2223,13 @@ fn describe_dataset(ds: &Dataset) -> DescribeResponse {
             .file_schema()
             .fields()
             .iter()
-            .map(|f| FieldInfo {
+            .enumerate()
+            .map(|(index, f)| FieldInfo {
                 name: f.name().clone(),
                 arrow_type: f.data_type().to_string(),
                 nullable: f.is_nullable(),
                 // **`skp/0.6`.** Live admission only (round 17 item 4, stop item 4) — a projectable
-                // `Float32` or dictionary column is still refused at publish preflight by the
+                // `Float32`, dictionary or `Date32` column is still refused at publish preflight by the
                 // bundle-format restriction, which this fact knows nothing about.
                 projectable: spatial_engine::attributes::admit_projection_column(
                     f,
@@ -2216,6 +2237,9 @@ fn describe_dataset(ds: &Dataset) -> DescribeResponse {
                     ds.identity().source().source_column(),
                 )
                 .is_ok(),
+                // **`skp/0.20`.** The file's own name, from the engine's pairing by position at the
+                // open (`Dataset::name_in_file`); a present `null` where it is the shown name.
+                name_in_file: ds.name_in_file(index).map(str::to_string),
             })
             .collect(),
         covering_bbox: ds.covering().is_some(),
@@ -2486,7 +2510,7 @@ pub fn filter_error_of(e: &FilterError) -> SkpError {
             message,
             [("construct", construct.clone())],
         ),
-        FilterError::UnknownColumn { column } => SkpError::protocol_with_fields(
+        FilterError::UnknownColumn { column, .. } => SkpError::protocol_with_fields(
             "filter_unknown_column",
             message,
             [("column", column.clone())],
@@ -3016,6 +3040,7 @@ mod tests {
     fn filter_unknown_column_maps_to_its_code_and_field() {
         let e = filter_error_of(&FilterError::UnknownColumn {
             column: "zzz".into(),
+            read_under: Vec::new(),
         });
         assert_eq!(e.code, "skp.filter_unknown_column");
         assert_eq!(e.fields.get("column").map(String::as_str), Some("zzz"));

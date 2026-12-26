@@ -134,7 +134,7 @@ export function viewportQuery(
     // `skp/0.6`: the caller's projection set, sent as given (`projectionFor`'s list, or `null`
     // when no column is projectable); `null` is sent as `null`, never omitted.
     columns,
-    // `skp/0.20`: always present; the shell never asks for the unplaced rows yet, so `false`.
+    // `skp/0.23`: always present; the shell never asks for the unplaced rows yet, so `false`.
     unplaced_rows: false,
   });
 }

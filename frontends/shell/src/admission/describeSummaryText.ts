@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-import type { CrsInfo, GeometryInfo, IdentityInfo, SourceChecks, SourceCoverage } from "../skp/types";
+import type { CrsInfo, GeoKeyName, GeometryInfo, IdentityInfo, SourceChecks, SourceCoverage, SourceInfo } from "../skp/types";
 
 /**
  * `DescribeSummary`'s CRS line -- factored out as a pure function so the asserted-ness rendering
@@ -122,4 +122,54 @@ export function declaredTypesLine(geometry: Pick<GeometryInfo, "declared_types">
     return "[P6 placeholder] the file declares an empty geometry_types list";
   }
   return declared.join(", ");
+}
+
+/**
+ * The row of the Source section for a file with more than one `geo` key (S-6 and S-7 of `TWO-GEO-KEYS-THAT-DIFFER-THE-APP-SAYS-SO-FULL-PREREGISTRATION.md`: the advisor's words under the
+ * human's delegation of 2026-11-13, ADV-2026-12-23-11 item 4 and ADV-2026-12-23-08 item 4, and not the human's). Each sentence is put here by a script from the ruling's fence.
+ */
+export const OTHER_GEO_KEYS_LABEL = "geo keys in the file";
+const OTHER_GEO_KEYS_COUNT = (n: number): string => String(n) + "; the app uses the first one.";
+const OTHER_GEO_KEYS_DIFFERS = (names: string): string => "What differs from it in at least one other key: " + names + ".";
+const OTHER_GEO_KEYS_COLUMNS = "The keys do not all name the same geometry column, so a difference listed after it can be one between two columns.";
+const OTHER_GEO_KEYS_UNUSABLE = "At least one other key cannot be used by the app.";
+const OTHER_GEO_KEYS_CRS = "The first key gives no CRS the app can use; another may give one.";
+const GEO_KEY_SHOWN: Record<GeoKeyName, string> = {
+  version: "format version",
+  primary_column: "geometry column",
+  encoding: "geometry encoding",
+  geometry_types: "geometry types",
+  crs: "CRS",
+  covering: "columns that hold each row's box",
+  bbox: "box around the whole file",
+};
+
+/**
+ * `DescribeSummary`'s row on the other `geo` keys of the file (`skp/0.21`). `null` (no row) where the member is `null` or absent, which is every file with one key and every file whose
+ * keys say the same in what the engine reads. Line 2 always; line 3 where a name is listed; line 4 where `primary_column` is listed and a name stands after it; line 5 where a key cannot be
+ * used; line 6 where `crs` is listed and the source of the CRS is not the file. The lines stand in this order, parted by one space. No text of the file is on the wire, so none is shown.
+ */
+export function otherGeoKeysText(source: SourceInfo, crs: Pick<CrsInfo, "source">): string | null {
+  const record = source.other_geo_keys;
+  if (record === null || record === undefined) {
+    return null;
+  }
+  if (record.differs_in.length === 0 && !record.some_unusable) {
+    return null;
+  }
+  const lines = [OTHER_GEO_KEYS_COUNT(record.keys)];
+  if (record.differs_in.length > 0) {
+    lines.push(OTHER_GEO_KEYS_DIFFERS(record.differs_in.map((name) => GEO_KEY_SHOWN[name]).join(", ")));
+  }
+  const at = record.differs_in.indexOf("primary_column");
+  if (at >= 0 && at < record.differs_in.length - 1) {
+    lines.push(OTHER_GEO_KEYS_COLUMNS);
+  }
+  if (record.some_unusable) {
+    lines.push(OTHER_GEO_KEYS_UNUSABLE);
+  }
+  if (record.differs_in.includes("crs") && crs.source !== "file") {
+    lines.push(OTHER_GEO_KEYS_CRS);
+  }
+  return lines.join(" ");
 }

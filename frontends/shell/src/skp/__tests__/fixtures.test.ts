@@ -119,6 +119,28 @@ describe("SKP v0 shared fixtures", () => {
     expect(setAsideChoiceLine(plain.identity)).toBeNull();
   });
 
+  it("every describe fixture's source has the three keys, and the new fixture carries the record (skp/0.21)", () => {
+    for (const name of [
+      "v0-describe-response",
+      "v0-describe-response-caller-asserted",
+      "v0-describe-response-session-ordinal",
+      "v0-describe-response-session-ordinal-set-aside",
+      "v0-describe-response-renamed-columns",
+      "v0-describe-response-geo-keys-differ",
+    ]) {
+      const res = loadFixture<DescribeResponse>(name);
+      assertExactKeys(res.source, ["path_display", "geoparquet_version", "other_geo_keys"], `${name} .source`);
+    }
+    const differ = loadFixture<DescribeResponse>("v0-describe-response-geo-keys-differ");
+    expect(differ.source.other_geo_keys).toEqual({
+      keys: 2,
+      differs_in: ["version", "primary_column", "encoding", "geometry_types", "crs", "covering", "bbox"],
+      some_unusable: false,
+    });
+    assertExactKeys(differ.source.other_geo_keys, ["keys", "differs_in", "some_unusable"], "the record");
+    expect(loadFixture<DescribeResponse>("v0-describe-response").source.other_geo_keys).toBeNull();
+  });
+
   it("describe request/response, including the two brief corrections (extent, row_count)", () => {
     const req = loadFixture<DescribeRequest>("v0-describe-request");
     assertExactKeys(req, ["skp", "dataset"], "describe request");
@@ -135,7 +157,7 @@ describe("SKP v0 shared fixtures", () => {
       ],
       "describe response"
     );
-    assertExactKeys(res.source, ["path_display", "geoparquet_version"], "describe response .source");
+    assertExactKeys(res.source, ["path_display", "geoparquet_version", "other_geo_keys"], "describe response .source");
     assertExactKeys(
       res.crs,
       [
@@ -172,7 +194,7 @@ describe("SKP v0 shared fixtures", () => {
     for (const [i, field] of res.schema.entries()) {
       assertExactKeys(
         field,
-        ["name", "arrow_type", "nullable", "projectable"],
+        ["name", "arrow_type", "nullable", "projectable", "name_in_file"],
         `describe response .schema[${i}]`
       );
     }
@@ -592,3 +614,5 @@ describe("SKP v0 shared fixtures", () => {
     }
   });
 });
+
+// Recorded mutation, observed at head d026bdbe9: M24 (the member renamed in one fixture) fails "every describe fixture's source has the three keys, and the new fixture carries the record (skp/0.21)".

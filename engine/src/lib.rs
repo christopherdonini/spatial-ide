@@ -145,8 +145,8 @@ pub use envelope::{BatchEnvelope, TaggedBatch, FRAME_AUTHORITATIVE, ID_COLUMN};
 pub use error::{EngineError, Result};
 pub use geoarrow::GeometryEncoding;
 pub use geoparquet::{
-    AdmissionRecord, AxisProvenance, CoordinateUnit, CoordinateUnitSource, CrsProvenance,
-    SanityLevel, MAX_UNIT_NAME_BYTES, PINNED_SPEC_VERSIONS, SANITY_SAMPLE_MAX_ROWS,
+    AdmissionRecord, AxisProvenance, CoordinateUnit, CoordinateUnitSource, CrsProvenance, GeoFact,
+    OtherGeoKeys, SanityLevel, MAX_UNIT_NAME_BYTES, PINNED_SPEC_VERSIONS, SANITY_SAMPLE_MAX_ROWS,
 };
 pub use identity::{
     DatasetIdentity, IdSource, IdUniqueness, IdentityDeclaration, FILE_ROW_NUMBER_COLUMN,

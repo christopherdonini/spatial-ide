@@ -118,8 +118,25 @@ adds a value and changes three messages, with no command, member, code or field,
 The existing rows' `spec` citations are not rewritten.
 
 This directory's fixtures were updated again in place, to the `skp/0.20` literal of PLAN node
-`covering-rider-a-row-counted-as-unread-and-shown`; the version-refusal fixture that named `skp/0.20`
-as an unsupported future version was renumbered to name `skp/0.21` instead. The version adds one
+`wrong-values-file-two-columns-both-named-name`; the version-refusal fixture that named
+`skp/0.20` as an unsupported future version was renumbered to name `skp/0.21` instead. The version
+adds one member to the `describe` reply's `schema` rows and nothing else, and the `describe` reply has no row here (only `describe` requests have), so no row is added.
+The existing rows' `spec` citations are not rewritten.
+
+This directory's fixtures were updated again in place, to the `skp/0.21` literal of PLAN node
+`two-geo-keys-that-differ-open-on-the-first-and-the-app-says-so`; the version-refusal fixture that named
+`skp/0.21` as an unsupported future version was renumbered to name `skp/0.22` instead. The version
+adds one member to the `describe` reply's `source` and nothing else, and the `describe` reply has no row here (only `describe` requests have), so no row is added.
+The existing rows' `spec` citations are not rewritten.
+
+This directory's fixtures were updated again in place, to the `skp/0.22` literal of PLAN node
+`dates-times-and-timestamps-are-neither-shown-nor-filtered`; the version-refusal fixture that named
+`skp/0.22` as an unsupported future version was renumbered to name `skp/0.23` instead. The version
+changes no member of any request or reply and adds no row here. The existing rows' `spec` citations are not rewritten.
+
+This directory's fixtures were updated again in place, to the `skp/0.23` literal of PLAN node
+`covering-rider-a-row-counted-as-unread-and-shown`; the version-refusal fixture that named `skp/0.23`
+as an unsupported future version was renumbered to name `skp/0.24` instead. The version adds one
 member to the `viewport_query` request, always present, so every accepted viewport row carries it and
 two rows are added: `req-viewport-unplaced-rows` in `requests-accept.json` and
 `rej-viewport-unplaced-rows-missing` in `refusals-at-deserialize.json`. The existing rows' `spec`

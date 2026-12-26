@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
+import { fileNamesOf, renamedColumnsLine } from "../attributes/fileName";
 import type { DescribeResponse } from "../skp/types";
 import {
   checksOnlyStatusLine,
@@ -10,6 +11,8 @@ import {
   degradedChecksLine,
   displayConventionLine,
   identitySummaryLine,
+  OTHER_GEO_KEYS_LABEL,
+  otherGeoKeysText,
   sessionStatementLine,
   setAsideChoiceLine,
 } from "./describeSummaryText";
@@ -23,6 +26,8 @@ export default function DescribeSummary({ describe }: { describe: DescribeRespon
     describe.row_count.value !== null
       ? `${describe.row_count.value} (${describe.row_count.basis})`
       : `not established (${describe.row_count.basis})`;
+
+  const renamedLine = renamedColumnsLine(fileNamesOf(describe));
 
   return (
     <div className="describe-summary">
@@ -41,6 +46,14 @@ export default function DescribeSummary({ describe }: { describe: DescribeRespon
 
         <dt>[P6 placeholder] Geometry types declared by the file</dt>
         <dd>{declaredTypesLine(describe.geometry)}</dd>
+
+        {/* `skp/0.21`: the other `geo` keys of the file, where one differs in a fact the engine reads or cannot be used. The label and the sentences are the advisor's (S-6, S-7). */}
+        {otherGeoKeysText(describe.source, describe.crs) !== null && (
+          <>
+            <dt>{OTHER_GEO_KEYS_LABEL}</dt>
+            <dd>{otherGeoKeysText(describe.source, describe.crs)}</dd>
+          </>
+        )}
 
         <dt>Identity</dt>
         <dd>{identitySummaryLine(describe.identity)}</dd>
@@ -68,7 +81,10 @@ export default function DescribeSummary({ describe }: { describe: DescribeRespon
         </dd>
 
         <dt>Schema</dt>
-        <dd>{describe.schema.length} columns</dd>
+        <dd>
+          {describe.schema.length} columns
+          {renamedLine !== null && <p className="describe-summary-file-names">{renamedLine}</p>}
+        </dd>
 
         <dt>License</dt>
         <dd>{describe.license.declares_anything ? (describe.license.license ?? "declared, no license name") : "not declared"}</dd>

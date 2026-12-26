@@ -253,3 +253,53 @@ describe("ConditionView: App's markup, moved whole (C-R1)", () => {
     expect(endedFresh.querySelector('[role="alert"]'), "session ended: it holds the owner's alert block").not.toBeNull();
   });
 });
+
+describe("ConditionView: the lead of a refusal (V1, a-failed-load-says-its-cause)", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+  const LEAD = "A load of the map\u2019s data stopped. The app could not tell whether trying again would help.";
+  const failure: FormattedRefusal = { code: "engine.query", message: "query: the disk is full", fields: [] };
+  const withLead = (lead: string | undefined): Condition => {
+    const display: ConditionDisplay = lead === undefined ? { kind: "refusal", refusal: failure } : { kind: "refusal", refusal: failure, lead };
+    const events: ConditionsEvent[] = [
+      { type: "opened", resource: R },
+      { type: "raise", route: "stream-terminal", code: failure.code, ordinal: null, target: { kind: "view", view: "view-1" }, generation: R, display },
+    ];
+    return Object.values(events.reduce(conditionsReducer, initialConditionsState).byId)[0];
+  };
+
+  // RECORDED MUTATION for V1: in `ShownDisplay` (ConditionView.tsx) draw the lead after the message. Expected failure: the element's children read code, message, lead, Dismiss.
+  // OBSERVED AT 6899776174880cab2be4f3022c8ec33da4da116c (this mutation, applied by one edit, the test files run, then reverted by checkout): V1 fails, with AB1, AB2 and AB3 of App.loadFailed.test.tsx: strip: expected [ 'engine.query', …(3) ] to deeply equal [ …(4) ]. Reverted after observing.
+  it("V1: the lead, then the code, then the message, then Dismiss, in the strip and in Problems", () => {
+    for (const place of ["strip", "problems"] as const) {
+      act(() => root.render(<ConditionView condition={withLead(LEAD)} place={place} onDismiss={() => {}} />));
+      const owner = container.querySelector(".canvas-refusal")!;
+      expect([...owner.childNodes].map((node) => node.textContent), place).toEqual([LEAD, failure.code, failure.message, "Dismiss"]);
+      expect(owner.firstElementChild!.hasAttribute("class"), `${place}: the lead is a line of its own with no class of its own`).toBe(false);
+      expect(owner.getAttribute("role"), place).toBe(place === "strip" ? "alert" : null);
+    }
+  });
+
+  // RECORDED MUTATION for this test: in `ShownDisplay` (ConditionView.tsx) draw the lead's `<div>` without its condition. Expected failure: an empty `<div>` stands before the code.
+  it("V1: a refusal with no lead is the element it was: the code, the message, Dismiss", () => {
+    act(() => root.render(<ConditionView condition={withLead(undefined)} place="strip" onDismiss={() => {}} />));
+    expect(container.innerHTML).toBe(
+      renderToStaticMarkup(
+        <div className="canvas-refusal" role="alert">
+          <div className="admission-refusal-code">{failure.code}</div>
+          {failure.message}
+          <button type="button">Dismiss</button>
+        </div>
+      )
+    );
+  });
+});

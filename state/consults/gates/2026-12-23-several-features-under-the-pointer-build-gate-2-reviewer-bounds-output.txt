@@ -1,0 +1,144 @@
+== 1a. files against section 7
+     document KNOWN-LIMITATIONS.md: 15+7
+     document QUICKSTART.md: 8+4
+     document docs/adr/ADR-028-viewport-bounded-residency-over-budget-contract.md: 24+0
+     document frontends/shell/MANUAL-WALKTHROUGH.md: 49+0
+     document frontends/shell/RESULTS.md: 181+0
+     document frontends/shell/src/canvas/PICKING.md: 16+3
+     product frontends/shell/src/canvas/pickedHere.ts: 128 against 120  OVER by 8
+     test frontends/shell/src/canvas/pickedHere.test.ts: 225 against 170  OVER by 55
+     product frontends/shell/src/canvas/PickList.tsx: 148 against 130  OVER by 18
+     test frontends/shell/src/canvas/PickList.test.tsx: 119 against 130
+     product frontends/shell/src/canvas/WorkingCanvas.tsx: 476 against 130  OVER by 346
+     test frontends/shell/src/canvas/WorkingCanvas.wiring.test.tsx: 565 against 190  OVER by 375
+     product frontends/shell/src/feature/clickEffect.ts: 31 against 45
+     test frontends/shell/src/canvas/WorkingCanvas.test.ts: 147 against 65  OVER by 82
+     product frontends/shell/src/canvas/pickResolution.ts: 102 against 45  OVER by 57
+     test frontends/shell/src/canvas/clickPick.test.ts: 40 against 90
+     product frontends/shell/src/styles.css: 55 against 40  OVER by 15
+     test frontends/shell/src/canvas/pickResolution.test.ts: 70 against 45  OVER by 25
+     product frontends/shell/src/canvas/pick.ts: 48 against 35  OVER by 13
+     test frontends/shell/src/canvas/HoverReadoutView.test.tsx: 41 against 40  OVER by 1
+     product frontends/shell/src/canvas/clickPick.ts: 53 against 35  OVER by 18
+     test frontends/shell/src/canvas/pick.test.ts: 15 against 20
+     product frontends/shell/src/canvas/HoverReadoutView.tsx: 28 against 35
+     test frontends/shell/src/feature/clickEffect.test.ts: 46 against 70
+     product frontends/shell/src/App.tsx: 4 against 13
+     test frontends/shell/src/feature/FeatureTab.test.tsx: 14 against 20
+     product frontends/shell/src/feature/FeatureTab.tsx: 8 against 12
+     test frontends/shell/src/App.selection.test.tsx: 43 against 90
+     test frontends/shell/src/App.attributes.test.tsx, frontends/shell/src/App.table.test.tsx: 4 against 10
+     test frontends/shell/e2e/several-features.mjs, frontends/shell/package.json, frontends/shell/e2e/README.md: 1032 against 450  OVER by 582
+     test kernel/tests/manual_walkthrough_fixtures.rs: 266 against 140  OVER by 126
+     outside both tables and the list of documents: frontends/shell/src/canvas/hoverRepickConstants.ts (product, 4+4=8); frontends/shell/src/canvas/pickReach.test.ts (test, 78+0=78); frontends/shell/src/canvas/pickReach.ts (product, 61+0=61)
+     files in range: 37; commits: 21
+     sum product: 1150 against 640, limit with 15 per cent 736: OVER, class 8
+     sum test: 2705 against 1530, limit with 15 per cent 1759: OVER, class 8
+     documents: 307
+OK   files outside the tables that neither Amendment 3 part A nor part E names: got 0, want 0
+== 1b. sight 9: lines taken out of tests that existed at the base
+     App.attributes.test.tsx: -        { pickCandidateAt: () => ({ batch, gpuOrdinal }), belowPickResolutionNow: () => false, resolveCandidate: (c) => resolvePick(c.batch, c.gpuOrdinal) },
+     App.table.test.tsx: -    const feature = resolveClickPick({ pickCandidateAt: () => ({ batch, gpuOrdinal: 0 }), belowPickResolutionNow: () => false, resolveCandidate: (c) => resolvePick(c.batch, c.gpuOrdinal) }, 1, 1);
+     canvas/WorkingCanvas.test.ts: -import type { ResidentBatch } from "./decodeBatch";
+     canvas/WorkingCanvas.test.ts: -import type { HoverReadout } from "./pick";
+     canvas/WorkingCanvas.test.ts: -  const pickCandidateAt = vi.fn(() => state.candidate);
+     canvas/WorkingCanvas.test.ts: -  const resolveCandidate = vi.fn(() => (state.resolved === null || !("id" in state.resolved) ? null : state.resolved));
+     canvas/WorkingCanvas.test.ts: -    pickCandidateAt,
+     canvas/WorkingCanvas.test.ts: -    expect(h.pickCandidateAt).toHaveBeenCalledWith(ON_CANVAS.x, ON_CANVAS.y);
+     canvas/WorkingCanvas.test.ts: -  it("a real onHover between the camera change and the settle cancels the pending pick", () => {
+     canvas/WorkingCanvas.test.ts: -    h.scheduler.cancel(); // what `onHover` does: the pointer path owns the readout again
+     canvas/WorkingCanvas.test.ts: -    expect(h.pickCandidateAt).not.toHaveBeenCalled();
+     canvas/WorkingCanvas.test.ts: -    expect(h.emit).not.toHaveBeenCalled();
+     canvas/WorkingCanvas.test.ts: -    // A real `onHover` after the release re-answers where the pointer is (and disowns any pending
+     canvas/WorkingCanvas.test.ts: -    // settle, exactly as the hover site does). Only now may a settle pick again.
+     canvas/WorkingCanvas.test.ts: -    h.state.armed = false;
+     canvas/WorkingCanvas.test.ts: -    h.scheduler.cancel();
+     canvas/WorkingCanvas.test.ts: -    expect(h.pickCandidateAt).toHaveBeenCalledWith(ON_CANVAS.x, ON_CANVAS.y);
+     canvas/WorkingCanvas.wiring.test.tsx: - * canvas reads no argument from; `setProps` merges; `pickObject({x, y, radius?})` answers a picking info or null. Real deck is proven
+     canvas/WorkingCanvas.wiring.test.tsx: -  pickCalls: Array<{ x: number; y: number; radius?: number }>;
+     canvas/WorkingCanvas.wiring.test.tsx: -    pickCalls: Array<{ x: number; y: number; radius?: number }> = [];
+     canvas/WorkingCanvas.wiring.test.tsx: -import { decodeBatch, ENCODING_POLYGON } from "./decodeBatch";
+     canvas/clickPick.test.ts: -import { decodeBatch } from "./decodeBatch";
+     canvas/clickPick.test.ts: -    pickCandidateAt: (x, y) => {
+     canvas/clickPick.test.ts: -      return candidate;
+     canvas/clickPick.test.ts: -  // (`deps.pickCandidateAt(y, x)`). Expected failure: the lookup received (6, 5) where (5, 6) was expected.
+     canvas/clickPick.test.ts: -    expect(Object.keys(depsFor(null, false)).sort()).toEqual(["belowPickResolutionNow", "pickCandidateAt", "resolveCandidate"]);
+     feature/clickEffect.test.ts: -import { clickEffect } from "./clickEffect";
+OK   unedited frontends/shell/e2e/regression.mjs: got false, want false
+OK   unedited frontends/shell/e2e/selection.mjs: got false, want false
+OK   unedited frontends/shell/e2e/attributes.mjs: got false, want false
+== 1c. sight 12: new exports and their product readers
+     read by feature/FeatureTab.tsx: HOVER_TOO_MANY_TEXT (canvas/HoverReadoutView.tsx)
+     read by canvas/WorkingCanvas.tsx: PickListData (canvas/PickList.tsx)
+     read in its own file only (1): PickListProps (canvas/PickList.tsx)
+     read by canvas/WorkingCanvas.tsx: PickList (canvas/PickList.tsx)
+     read in its own file only (2): SeveralFeaturesLook (canvas/WorkingCanvas.tsx)
+     read in its own file only (1): SeveralFeaturesCost (canvas/WorkingCanvas.tsx)
+     read in its own file only (1): HoverPickCandidate (canvas/WorkingCanvas.tsx)
+     read in its own file only (1): HoverRepickArmedBy (canvas/WorkingCanvas.tsx)
+     read by canvas/PickList.tsx, canvas/WorkingCanvas.tsx, canvas/pickedHere.ts: ClickFeature (canvas/clickPick.ts)
+     read in its own file only (1): featureClick (canvas/clickPick.ts)
+     read in its own file only (1): resolveClickPick (canvas/clickPick.ts)
+     read by canvas/WorkingCanvas.tsx: createTapHandler (canvas/clickPick.ts)
+     read in its own file only (3): PickConfirming (canvas/pick.ts)
+     read in its own file only (2): PickSeveral (canvas/pick.ts)
+     read in its own file only (2): PickMaybeSeveral (canvas/pick.ts)
+     read in its own file only (2): PickTooMany (canvas/pick.ts)
+     read by canvas/HoverReadoutView.tsx, canvas/pickResolution.ts: PickStanding (canvas/pick.ts)
+     read by App.tsx, canvas/HoverReadoutView.tsx, canvas/WorkingCanvas.tsx, canvas/pickResolution.ts, canvas/pickedHere.ts: HoverReadout (canvas/pick.ts)
+     read by canvas/HoverReadoutView.tsx, canvas/WorkingCanvas.tsx: isPickSeveral (canvas/pick.ts)
+     read by canvas/HoverReadoutView.tsx, canvas/WorkingCanvas.tsx: isPickMaybeSeveral (canvas/pick.ts)
+     read by canvas/HoverReadoutView.tsx, canvas/WorkingCanvas.tsx: isPickTooMany (canvas/pick.ts)
+     read by canvas/HoverReadoutView.tsx, canvas/WorkingCanvas.tsx, canvas/pickResolution.ts: isPickConfirming (canvas/pick.ts)
+     read by canvas/pickResolution.ts: confirmingReadout (canvas/pick.ts)
+     read in its own file only (1): PICK_REACH_MARGIN_PX (canvas/pickReach.ts)
+     read in its own file only (1): DrawnWidths (canvas/pickReach.ts)
+     read by canvas/WorkingCanvas.tsx: drawnReachPx (canvas/pickReach.ts)
+     read by canvas/WorkingCanvas.tsx: mayLieAt (canvas/pickReach.ts)
+     read by canvas/WorkingCanvas.tsx: placeAtPixel (canvas/pickReach.ts)
+     read by canvas/WorkingCanvas.tsx, canvas/pickedHere.ts: answersBelowPickResolution (canvas/pickResolution.ts)
+     read by canvas/WorkingCanvas.tsx: PickOnTop (canvas/pickResolution.ts)
+     read by canvas/WorkingCanvas.tsx: standingAfterMove (canvas/pickResolution.ts)
+     read by canvas/WorkingCanvas.tsx: HOVER_PICK_DEPTH (canvas/pickedHere.ts)
+     read in its own file only (4): PICK_LIST_MAX (canvas/pickedHere.ts)
+     read by canvas/clickPick.ts: CLICK_PICK_DEPTH (canvas/pickedHere.ts)
+     read by canvas/WorkingCanvas.tsx, canvas/clickPick.ts: PickCandidate (canvas/pickedHere.ts)
+     read by canvas/WorkingCanvas.tsx, canvas/clickPick.ts: PickPass (canvas/pickedHere.ts)
+     read in its own file only (2): PickedHereDeps (canvas/pickedHere.ts)
+     read in its own file only (2): PickedFeature (canvas/pickedHere.ts)
+     read in its own file only (5): PickRead (canvas/pickedHere.ts)
+     read by canvas/WorkingCanvas.tsx, canvas/clickPick.ts: readPick (canvas/pickedHere.ts)
+     read by canvas/WorkingCanvas.tsx: hoverAnswer (canvas/pickedHere.ts)
+     read by canvas/clickPick.ts: clickAnswer (canvas/pickedHere.ts)
+     read by App.tsx: choiceConsequence (feature/clickEffect.ts)
+OK   App passes choiceLine: got true, want true
+FAIL hooks registered that the base lacks: got severalFeaturesCost,severalFeaturesCost, want severalFeaturesCost
+== 1d. sight 13: the fifteen strings
+OK   N1 1 time(s) in the code of canvas/HoverReadoutView.tsx: "Several features are here."
+OK   N2 1 time(s) in the code of canvas/HoverReadoutView.tsx: "There may be several features here."
+OK   N3 1 time(s) in the code of canvas/HoverReadoutView.tsx: "Too many features or parts are drawn here for the app to list them. Zooming in can help where they lie apart."
+OK   N4 1 time(s) in the code of canvas/PickList.tsx: `${n} features found here`
+OK   N5 1 time(s) in the code of canvas/PickList.tsx: "There are more features here than this list shows."
+OK   N6 1 time(s) in the code of canvas/PickList.tsx: "There may be more features here than this list shows."
+OK   N7 1 time(s) in the code of feature/clickEffect.ts: "Choose one to inspect it."
+OK   N8 1 time(s) in the code of feature/clickEffect.ts: "Choose one to show it as the last click. The pinned feature stays inspected."
+OK   N9 1 time(s) in the code of feature/clickEffect.ts: "Choose one to add it to the selection, or to remove it if it is selected."
+OK   N10 1 time(s) in the code of feature/clickEffect.ts: "Choose one to make it the whole selection."
+OK   N11 1 time(s) in the code of feature/clickEffect.ts: "Choose one to add it to the selection."
+OK   N12 1 time(s) in the code of feature/clickEffect.ts: "Choose one to remove it from the selection."
+OK   N13 1 time(s) in the code of feature/FeatureTab.tsx: "Last click: several features there."
+OK   N14 1 time(s) in the code of feature/FeatureTab.tsx: "Last click: there may be several features there."
+OK   N15 1 time(s) in the code of canvas/PickList.tsx: "Features at this place"
+OK   strings equal: got 15, want 15
+== 1e. ADR-028
+OK   the old bytes begin the new file: got true, want true
+OK   fence bytes: got 4684, want 4684
+OK   fence sha256: got 485585f605f7c62288464c8f4983f1783a85e0e689a15c9632f870b26288d3f6, want 485585f605f7c62288464c8f4983f1783a85e0e689a15c9632f870b26288d3f6
+OK   the rest without its leading line break equals the fence: got true, want true
+OK   what stands between the old bytes and the fence: got "\n", want "\n"
+== 1f. sight 14: KNOWN-LIMITATIONS
+OK   item 60 the same bytes: got true, want true
+     item 60: 2746 bytes, sha256 c664028f6ce78884b848c94a2f1b5dd1f29c49219a3f4bcd5a7fb54604502905
+OK   items changed or new: got 36,38,52,106, want 36,38,52,106
+OK   items gone: got , want 
+== OWN BOUNDS CHECK FAIL, 1

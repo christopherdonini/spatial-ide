@@ -315,4 +315,14 @@ describe("PC-U3: a member keeps the click's row and filter, cuts a long row with
     expect(viewSelection(held.views["view-1"]).get(1n)).toEqual({ bounds: unit, row, filter });
     expect(viewSelection(workspaceReducer(held, { type: "resource.generationEnded", resource: "ds_a", reason: "source-changed" }).views["view-1"]).size).toBe(0);
   });
+
+  // RECORDED MUTATION (M13, this form, section 4): in `cellBytes` (selection.ts) remove the `date` branch (a date then counts 0). Expected failure: the row of one cell too many is kept whole.
+  // OBSERVED AT baf555170 (M13, applied alone, run, reverted): T12 red: "one date more passes the limit and is cut with its marker".
+  it("a date counts eight bytes in a captured row", () => {
+    const date = { name: "d", value: { kind: "date" as const, days: 19797 } };
+    const fits = Math.floor(CAPTURED_ROW_MAX_BYTES / (date.name.length * 3 + 8));
+    const row = (cells: number) => Array.from({ length: cells }, () => date);
+    expect(take(1n, row(fits))?.row, "the row that fits is kept whole").toEqual(row(fits));
+    expect(take(2n, row(fits + 1))?.row, "one date more passes the limit and is cut with its marker").toEqual({ cut: row(fits), omitted: 1 });
+  });
 });

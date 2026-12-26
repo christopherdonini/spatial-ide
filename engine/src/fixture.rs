@@ -413,8 +413,9 @@ pub fn flag_for(seed: u64, id: u64) -> bool {
 }
 
 /// `AttributeMode::MultiType`'s `d32` column: days since the Unix epoch, in a plausible calendar
-/// range. Exists to be **refused**: `Date32` is not in the live-admitted set (§3's `[d32]` row), so
-/// this column's own values are never asserted against — only its refusal is.
+/// range. `Date32` is admitted for display and shown as year, month and day; the filter and a
+/// bundle refuse it by name. The oracle of `e2e/attributes.mjs` reads this column's text through
+/// DuckDB, and the unit tests assert only its refusal by the filter.
 pub fn date32_for(seed: u64, id: u64) -> i32 {
     (18_000 + (attr_hash(seed, DATE32_SALT, id) % 3650)) as i32
 }
@@ -2034,6 +2035,94 @@ pub fn write_zone_texts(path: &Path, zones: &[&str]) {
     w.close().unwrap();
 }
 
+/// Write the seam file of `THE-FILES-OWN-NAME-BESIDE-THE-SHOWN-ONE-FULL-PREREGISTRATION.md` §3, ten
+/// features: `id`, `geometry`, `name`, `name`, `name_1` and a column with an empty name (all `Utf8`),
+/// `cell` and `CELL` (`Int64`), `s` (a struct of `f`, `f`) and `S` (a struct of `f`), in that order.
+/// A text value is [`hostile_value`] of the column's place among the columns after `geometry`; an
+/// `Int64` value is `k * 100 + i`. GeoParquet metadata as in [`write_hostile_names`]. Its callers are
+/// the kernel's `name_in_file_skp.rs` and `manual_walkthrough_fixtures.rs`, which cannot write a
+/// struct column themselves (`parquet` is no dependency of the kernel).
+pub fn write_names_seam_file(path: &Path) {
+    const FEATURES: u64 = 10;
+    let child = |n: &str| Field::new(n, DataType::Int64, false);
+    let struct_of = |children: &[&str]| -> (DataType, ArrayRef) {
+        let fields: Fields = children.iter().map(|c| child(c)).collect();
+        let arrays: Vec<ArrayRef> = children
+            .iter()
+            .enumerate()
+            .map(|(j, _)| {
+                let mut b = Int64Builder::new();
+                for i in 0..FEATURES {
+                    b.append_value(j as i64 * 100 + i as i64);
+                }
+                Arc::new(b.finish()) as ArrayRef
+            })
+            .collect();
+        (
+            DataType::Struct(fields.clone()),
+            Arc::new(StructArray::new(fields, arrays, None)),
+        )
+    };
+    let (mut ids, mut geoms) = (UInt64Builder::new(), BinaryBuilder::new());
+    for i in 0..FEATURES {
+        ids.append_value(i);
+        let (e, n) = (2_600_000.0 + i as f64, 1_200_000.0 + i as f64);
+        geoms.append_value(encode_polygon(&[vec![
+            [e, n],
+            [e + 1.0, n],
+            [e + 1.0, n + 1.0],
+            [e, n],
+        ]]));
+    }
+    let mut fields = vec![
+        Field::new("id", DataType::UInt64, false),
+        Field::new("geometry", DataType::Binary, false),
+    ];
+    let mut arrays: Vec<ArrayRef> = vec![Arc::new(ids.finish()), Arc::new(geoms.finish())];
+    let named: [(&str, bool); 6] = [
+        ("name", false),
+        ("name", false),
+        ("name_1", false),
+        ("", false),
+        ("cell", true),
+        ("CELL", true),
+    ];
+    for (k, (name, int)) in named.iter().enumerate() {
+        if *int {
+            let mut b = Int64Builder::new();
+            for i in 0..FEATURES {
+                b.append_value(k as i64 * 100 + i as i64);
+            }
+            fields.push(Field::new(*name, DataType::Int64, true));
+            arrays.push(Arc::new(b.finish()));
+        } else {
+            let mut b = StringBuilder::new();
+            for i in 0..FEATURES {
+                b.append_value(hostile_value(k, i));
+            }
+            fields.push(Field::new(*name, DataType::Utf8, true));
+            arrays.push(Arc::new(b.finish()));
+        }
+    }
+    for (name, children) in [("s", &["f", "f"][..]), ("S", &["f"][..])] {
+        let (data_type, array) = struct_of(children);
+        fields.push(Field::new(name, data_type, true));
+        arrays.push(array);
+    }
+    let schema = Arc::new(Schema::new(fields));
+    let batch = RecordBatch::try_new(schema.clone(), arrays).unwrap();
+    let geo = format!(
+        "{{\"version\":\"1.1.0\",\"primary_column\":\"geometry\",\"columns\":{{\"geometry\":{{\
+          \"encoding\":\"WKB\",\"geometry_types\":[\"Polygon\"],\"crs\":{LV95_PROJJSON}}}}}}}"
+    );
+    let props = WriterProperties::builder()
+        .set_key_value_metadata(Some(vec![KeyValue::new("geo".to_string(), geo)]))
+        .build();
+    let mut w = ArrowWriter::try_new(File::create(path).unwrap(), schema, Some(props)).unwrap();
+    w.write(&batch).unwrap();
+    w.close().unwrap();
+}
+
 /// Write a GeoParquet file declaring a covering `bbox` struct column under `struct_name`, with
 /// child names `children` (`[xmin, ymin, xmax, ymax]`) and a declared covering path of
 /// `(declared_struct_name, declared_children)` -- the P0 covering probe's own writer
@@ -2352,5 +2441,154 @@ pub fn write_wide_decimal_low(path: &Path, fixed: Option<i32>, precision: u8) {
         c.close().unwrap();
     }
     group.close().unwrap();
+    w.close().unwrap();
+}
+
+/// The 16 values of `d` in [`write_date_column`], row by row (`id` 1 to 16): the 14 stored days of run 3a (the 32-bit minimum, +1, +2; -719163; -719162; -1; 0; 1; 2932895; 2932896;
+/// 2932897; the maximum less 2, less 1, the maximum), then 19797, then a missing value. -719162 is 0001-01-01 and 2932896 is 9999-12-31: seven values lie inside the years 1 to 9999 and eight outside.
+pub const DATE_COLUMN_DAYS: [Option<i32>; 16] = [
+    Some(i32::MIN),
+    Some(i32::MIN + 1),
+    Some(i32::MIN + 2),
+    Some(-719_163),
+    Some(-719_162),
+    Some(-1),
+    Some(0),
+    Some(1),
+    Some(2_932_895),
+    Some(2_932_896),
+    Some(2_932_897),
+    Some(i32::MAX - 2),
+    Some(i32::MAX - 1),
+    Some(i32::MAX),
+    Some(19_797),
+    None,
+];
+
+/// Writes the date fixture through `ArrowWriter`, as [`write_wide_decimal`] writes its files: `id` 1 to 16, `geometry` (a polygon, declared LV95), `d` (`Date32`,
+/// [`DATE_COLUMN_DAYS`]), `zone` (text, "a" and "b" in turn) and the covering box `bbox` (a struct of four `Float64` leaves, named by the file's `geo` key).
+pub fn write_date_column(path: &Path) {
+    use arrow::array::{Date32Array, Float64Array};
+    let boxes: Vec<[f64; 4]> = (1..=DATE_COLUMN_DAYS.len())
+        .map(|i| [2.6e6 + 1e3 * i as f64, 1.2e6 + 1e3 * i as f64])
+        .map(|[x, y]| [x, y, x + 500.0, y + 500.0])
+        .collect();
+    let polygons = BinaryArray::from_iter_values(boxes.iter().map(wide_decimal_polygon));
+    let names = ["xmin", "ymin", "xmax", "ymax"];
+    let leaves = Fields::from(
+        names
+            .map(|n| Field::new(n, DataType::Float64, false))
+            .to_vec(),
+    );
+    let leaf = |c: usize| -> ArrayRef {
+        Arc::new(Float64Array::from_iter_values(boxes.iter().map(|b| b[c])))
+    };
+    let bbox = StructArray::new(leaves, (0..4).map(leaf).collect(), None);
+    let zones: Vec<&str> = (0..DATE_COLUMN_DAYS.len())
+        .map(|i| if i % 2 == 0 { "a" } else { "b" })
+        .collect();
+    let cols: Vec<(&str, ArrayRef, bool)> = vec![
+        (
+            "id",
+            Arc::new(UInt64Array::from_iter_values(
+                1..=DATE_COLUMN_DAYS.len() as u64,
+            )),
+            false,
+        ),
+        ("geometry", Arc::new(polygons), false),
+        (
+            "d",
+            Arc::new(Date32Array::from(DATE_COLUMN_DAYS.to_vec())),
+            true,
+        ),
+        ("zone", Arc::new(StringArray::from(zones)), true),
+        ("bbox", Arc::new(bbox), false),
+    ];
+    let schema = Arc::new(Schema::new(
+        cols.iter()
+            .map(|(n, a, nullable)| Field::new(*n, a.data_type().clone(), *nullable))
+            .collect::<Vec<_>>(),
+    ));
+    let batch = RecordBatch::try_new(
+        schema.clone(),
+        cols.into_iter().map(|(_, a, _)| a).collect(),
+    )
+    .unwrap();
+    let path_of = |n: &str| json!(["bbox", n]);
+    let covering = json!({"xmin": path_of("xmin"), "ymin": path_of("ymin"), "xmax": path_of("xmax"), "ymax": path_of("ymax")});
+    let props = wide_decimal_props("geometry", &["geometry"], true, Some(covering));
+    let mut w = ArrowWriter::try_new(File::create(path).unwrap(), schema, Some(props)).unwrap();
+    w.write(&batch).unwrap();
+    w.close().unwrap();
+}
+
+/// Writes a GeoParquet file whose footer holds one key named `geo` for each entry of `geos`, in the
+/// given order: `Some(text)` writes that text, `None` writes the key with no value. `between` other
+/// footer keys, named `filler_<k>_<j>`, stand between each two `geo` keys. The file has ten rows and
+/// the columns `id`, `geometry`, `geom_far`, `bbox` and `bbox_far`, in EPSG:2056, as the tests of
+/// `geo_metadata_declared_twice.rs` write them; the text of a `geo` key is the caller's own and is
+/// never read or corrected here. `ArrowWriter` writes it directly: a DuckDB copy would write its own
+/// key, and `layout::rewrite` names every footer key in one struct. Test support only.
+pub fn write_with_geo_keys(path: &Path, geos: &[Option<&str>], between: usize) {
+    const N: u64 = 10;
+    let polys = |dx: f64| -> ArrayRef {
+        let mut b = BinaryBuilder::new();
+        for i in 0..N {
+            let (e, n) = (2_600_000.0 + i as f64 + dx, 1_200_000.0 + i as f64);
+            b.append_value(encode_polygon(&[vec![
+                [e, n],
+                [e + 1.0, n],
+                [e + 1.0, n + 1.0],
+                [e, n],
+            ]]));
+        }
+        Arc::new(b.finish())
+    };
+    let boxes = |dx: f64| -> ArrayRef {
+        let col = |base: f64, d: f64| -> ArrayRef {
+            Arc::new(Float64Array::from_iter_values(
+                (0..N).map(|i| base + i as f64 + d),
+            ))
+        };
+        let fields: Fields = ["xmin", "ymin", "xmax", "ymax"]
+            .iter()
+            .map(|n| Field::new(*n, DataType::Float64, false))
+            .collect();
+        let arrays = vec![
+            col(2_600_000.0, dx),
+            col(1_200_000.0, 0.0),
+            col(2_600_001.0, dx),
+            col(1_200_001.0, 0.0),
+        ];
+        Arc::new(StructArray::new(fields, arrays, None))
+    };
+    let cols: Vec<(&str, ArrayRef)> = vec![
+        ("id", Arc::new(UInt64Array::from_iter_values(0..N))),
+        ("geometry", polys(0.0)),
+        ("geom_far", polys(10_000.0)),
+        ("bbox", boxes(0.0)),
+        ("bbox_far", boxes(1_000_000.0)),
+    ];
+    let fields: Vec<Field> = cols
+        .iter()
+        .map(|(n, a)| Field::new(*n, a.data_type().clone(), false))
+        .collect();
+    let schema = Arc::new(Schema::new(fields));
+    let arrays = cols.into_iter().map(|(_, a)| a).collect();
+    let batch = RecordBatch::try_new(schema.clone(), arrays).unwrap();
+    let mut kv = Vec::new();
+    for (k, geo) in geos.iter().enumerate() {
+        if k > 0 {
+            for j in 0..between {
+                kv.push(KeyValue::new(format!("filler_{k}_{j}"), format!("v{j}")));
+            }
+        }
+        kv.push(KeyValue::new("geo".to_string(), geo.map(str::to_string)));
+    }
+    let props = WriterProperties::builder()
+        .set_key_value_metadata(Some(kv))
+        .build();
+    let mut w = ArrowWriter::try_new(File::create(path).unwrap(), schema, Some(props)).unwrap();
+    w.write(&batch).unwrap();
     w.close().unwrap();
 }

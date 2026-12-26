@@ -165,7 +165,20 @@ pub use handles::{CancelKey, DatasetHandle, SessionRef, StreamHandle};
 /// `skp/0.19` (a file's own `file_row_number` column, ADR-016's note on such a file): `identity_source` gains a third
 /// value and three messages change; no command, member, code or field (`SKP-V0.md` §8's `skp/0.19` entry).
 ///
-/// `skp/0.20` (the unplaced rows, ADR-038): `ViewportQueryRequest` gains `unplaced_rows`, always present; a new
-/// protocol code `skp.unplaced_rows_with_bbox`; no command (`SKP-V0.md` §8's `skp/0.20` entry). The data plane's own
+/// `skp/0.20` (a column's own name in the file, `name_in_file`): `FieldInfo` gains `name_in_file: Option<String>` on every
+/// `describe` schema row, always present, `null` where the file's own name is the shown one. One member of one reply: no
+/// command, request member, code or message changes; `protocol/data-plane/` has an empty diff (`SKP-V0.md` §8's `skp/0.20`
+/// entry).
+///
+/// `skp/0.21` (the other `geo` keys of a file, `source.other_geo_keys`): `SourceInfo` gains `other_geo_keys`, always present, `null` where there is
+/// nothing to tell. One member of one reply: no command, request member, code or message changes; `protocol/data-plane/` has an empty diff
+/// (`SKP-V0.md` §8's `skp/0.21` entry).
+///
+/// `skp/0.22` (a date column is shown): no member, command, request member or code changes. `describe`'s `projectable` is `true` for an
+/// Arrow `Date32` column, the data plane carries it as `Date32`, and the text of a refusal for a type not supported gains dates; `protocol/data-plane/`
+/// has an empty diff (`SKP-V0.md` §8's `skp/0.22` entry).
+///
+/// `skp/0.23` (the unplaced rows, ADR-038): `ViewportQueryRequest` gains `unplaced_rows`, always present; a new
+/// protocol code `skp.unplaced_rows_with_bbox`; no command (`SKP-V0.md` §8's `skp/0.23` entry). The data plane's own
 /// change, a counted completed end (terminal code 6), is in `protocol/data-plane`.
-pub const SKP_VERSION: &str = "skp/0.20";
+pub const SKP_VERSION: &str = "skp/0.23";

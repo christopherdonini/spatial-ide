@@ -1,5 +1,5 @@
 {
-  "source": { "path_display": "C:/data/parcels.parquet", "geoparquet_version": "1.1.0" },
+  "source": { "path_display": "C:/data/parcels.parquet", "geoparquet_version": "1.1.0", "other_geo_keys": null },
   "crs": {
     "identifier": "EPSG:2056",
     "definition_json": null,
@@ -33,8 +33,8 @@
     "set_aside_column": null
   },
   "schema": [
-    { "name": "id", "arrow_type": "UInt64", "nullable": false, "projectable": false },
-    { "name": "geometry", "arrow_type": "Binary", "nullable": false, "projectable": false }
+    { "name": "id", "arrow_type": "UInt64", "nullable": false, "projectable": false, "name_in_file": null },
+    { "name": "geometry", "arrow_type": "Binary", "nullable": false, "projectable": false, "name_in_file": null }
   ],
   "covering_bbox": true,
   "row_count": { "basis": "identity-uniqueness-scan-full-file", "value": "100000" },

@@ -318,10 +318,11 @@ export interface SettledStateInputs {
    * so `fillComplete` can never be `true` at the same time as `hasCoveringFailure` -- the two inputs
    * are consulted in sequence below, never in conflict. */
   fillComplete: boolean;
-  /** Piece 2(ii) (residency-debt cut 1b, entry 36): `true` iff a covering-tile stream (or the untiled
-   * stream, Piece 2(iii)) has terminated with a non-`Completed` terminal since the last real plan --
-   * `candidateArmSession.ts`'s own `failedCoveringTerminals` set, recorded by `manager`'s own
-   * `onTerminal` callback and the untiled sink's `onTerminal`, cleared at the top of every fresh
+  /** Piece 2(ii) (residency-debt cut 1b, entry 36): `true` iff a covering-tile stream has terminated
+   * with a non-`Completed` terminal since the last real plan -- `candidateArmSession.ts`'s own
+   * `failedCoveringTerminals` set, recorded by `manager`'s own `onTerminal` callback alone (the
+   * first look's failure is not recorded: once a plan has run, its own tiles decide, a-failed-first-look
+   * form, section 2.3), cleared at the top of every fresh
    * `handleViewportChange` plan. REPLACES the prior B1 fix's blunt, unconditional
    * `hasPlanned = false` latch on any non-`Completed` terminal -- the typed accounting distinguishes
    * WHY a fill is not complete (budget/truncation vs. a genuine failure), so `residencyStatusText` can
@@ -438,7 +439,9 @@ const SETTLED_PARTIAL_FAILURE_TEXT = "Filling has finished for this view, but pa
  * no completeness/finality claim over a partial/truncated/mid-fill set). Rendered as its own complete
  * sentence on the WITHIN-budget event (never appended as a suffix -- there is no "ordinary sentence"
  * to append to on this branch, matching `SETTLED_PARTIAL_FAILURE_TEXT`'s own shape, not
- * `SETTLED_PARTIAL_SUFFIX`'s). */
+ * `SETTLED_PARTIAL_SUFFIX`'s).
+ * A third cause (the view-shown form, section 2.7): the view the canvas shows lies past the cover of the last plan, so
+ * ground never asked for is on the screen. The sentence is unchanged; the session decides when it applies. */
 const SETTLED_PARTIAL_WITHIN_BUDGET_TEXT =
   "Filling has finished for this view — some areas were not loaded; pan or zoom to load them.";
 /** W1, the human's line W1 of the block (iii) filing, approved by ADV-2026-12-06-14 item 4, copied from the form of strings-g-st-status-line-words by script.
@@ -447,16 +450,21 @@ const SETTLED_PARTIAL_WITHIN_BUDGET_TEXT =
  * not session-ended, not `Completed` first-look terminal after `establishFrameFromExtent` left no
  * frame, so nothing is drawn; its second holds for a file opened directly, because opening the file again stops the old session
  * and starts a new first look. It does not say a pan retries, which is false without a frame.
- * Not covered (AUTONOMY §31): no e2e reaches this sentence without a fault injector, a dev-only switch.
- * In a session opened from a project, W1's second clause, "Reopen the file to try again", is not true until the piece that shows ADV-2026-12-06-19's sentence in that session merges: opening the same project again is refused while this session holds it (`skp.project_open_elsewhere`), and opening the data file directly starts a new first look in a window that no longer holds the project. */
+ * Reached by step E1 of `e2e/failed-first-look.mjs` (the form of a-failed-first-look, section 5), which opens a file whose first row is cut short.
+ * In an open that came from a project the line reads PS below in its place: opening the same project again is refused while that open holds it (`skp.project_open_elsewhere`), so W1's second clause would be untrue there. */
 const FIRST_LOOK_FAILED_NO_FRAME_TEXT = "The map couldn’t load data from this file. Reopen the file to try again.";
 /** W2, the human's line W2 of the block (iii) filing, approved by ADV-2026-12-06-14 item 4, copied from the form of strings-g-st-status-line-words by script. Clause check
  * (that form's section 2.1, in short): its first clause holds for the same terminal with a frame and no row of this look
  * (`untiledRowsSeen === 0`); its second holds because with a frame `onCameraChange` plans tiles. It
  * does not stand through that fill: `handleViewportChange`'s fresh plan clears it.
- * Not covered (AUTONOMY §31): no e2e reaches this sentence without a fault injector, a dev-only switch.
+ * Reached by step E3 of `e2e/failed-first-look.mjs` (the form of a-failed-first-look, section 5), which applies a filter and clears it.
  * An earlier first look is never read as current after a reissue: the untiled sink's `wasCurrent` also compares the look's `lookGeneration` with `untiledLookGeneration`, which `reissueUnrestricted` raises before any await, so its terminal emits no status over the new look. */
 const FIRST_LOOK_FAILED_TEXT = "The map couldn’t load data for this view. Pan or zoom to try again.";
+/** PS, shown in the place of W1 in an open that came from a project (ADV-2026-12-06-19 item 2: its first sentence is W1's, the human's; its second the advisor's).
+ * What it advises is admitted by the kernel: the other open frees nothing, closing the project's own open does (`project_reopen_skp.rs`, W-9). It does not cover two things: changes not
+ * saved are lost on that way, and the project is still refused while a cancelled export of the earlier open has not ended. It does not say that trying again will work. */
+const FIRST_LOOK_FAILED_NO_FRAME_PROJECT_TEXT =
+  "The map couldn’t load data from this file. To try again, open another file or project, then open this project again.";
 /** Item A draft (24(b) sight), RULED 2026-09-05 (24(b) string sight, "not fetched" -> "not loaded",
  * rest verbatim): 32a's own rider -- never "complete", never silent. */
 function relinquishedText(residentFeatureCount: number): string {
@@ -471,14 +479,15 @@ function relinquishedUntiledStillRunningText(residentFeatureCount: number): stri
   return `Tile filling stopped — showing ${residentFeatureCount} features already loaded; this view's first data load is still running and Cancel does not stop it.`;
 }
 
-export function residencyStatusText(status: ResidencyStatus): string {
+export function residencyStatusText(status: ResidencyStatus, openedFromProject: boolean = false): string {
   switch (status.kind) {
     case "baseline-ceiling":
       return `${status.residentFeatureCount} of ${status.datasetRowCount} features rendered — declared ceiling reached (MAX_RESIDENT_VERTICES)`;
     case "candidate-within-budget":
       // Piece 2(ii) (residency-debt cut 1b, entry 36): the failure-partial reading gets its OWN
       // complete sentence -- never the "Showing all N" claim, which would be false over a set a
-      // covering-tile (or the untiled) stream genuinely failed for (BS6).
+      // covering-tile stream genuinely failed for (BS6). A failed first look alone does not make one:
+      // once a plan has run, its own tiles decide (a-failed-first-look form, section 2.3).
       if (status.settled === "partial-failure") return SETTLED_PARTIAL_FAILURE_TEXT;
       // Close-out fix piece F2 (entry 43): the settled-but-not-complete, no-failure reading -- its
       // own complete sentence, never the "Showing all N" claim below (which would be false over a
@@ -502,6 +511,7 @@ export function residencyStatusText(status: ResidencyStatus): string {
         ? relinquishedUntiledStillRunningText(status.residentFeatureCount)
         : relinquishedText(status.residentFeatureCount);
     case "candidate-first-look-failed":
-      return status.frame ? FIRST_LOOK_FAILED_TEXT : FIRST_LOOK_FAILED_NO_FRAME_TEXT;
+      if (status.frame) return FIRST_LOOK_FAILED_TEXT;
+      return openedFromProject ? FIRST_LOOK_FAILED_NO_FRAME_PROJECT_TEXT : FIRST_LOOK_FAILED_NO_FRAME_TEXT;
   }
 }

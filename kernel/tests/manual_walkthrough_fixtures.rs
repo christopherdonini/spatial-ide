@@ -772,13 +772,13 @@ fn generate_the_slow_filter_fixture() {
 /// `AttributeMode::MultiType` (`zone`, `area`, `f32`, `i64`, `flag`, `d32`, `text`), and `attributes-multitype.oracle.json`, the values of five ids as an
 /// independent DuckDB read of the file gives them: every value cast to text by DuckDB, a NULL as `null`. The five sit at the middle of the 23 x 22 grid
 /// (`parcel()` places `id` at column `id % 23` and row `id / 23`), so a camera fitted to the layer has them near its centre. `e2e/attributes.mjs` clicks one
-/// of them, takes its id from `hoverIdAfterBarrier`, and compares what the Feature tab shows with this file; the oracle names `d32` nowhere because the
-/// shell does not project it.
+/// of them, takes its id from `hoverIdAfterBarrier`, and compares what the Feature tab shows with this file; the oracle holds `d32` as DuckDB casts it to
+/// text, and the Feature tab shows that column as year, month and day, between `flag` and `text`.
 #[test]
 #[ignore = "generates a real file for the E2E attributes spec; not part of the default suite"]
 fn generate_the_attributes_multitype_fixture() {
     const ORACLE_IDS: [u64; 5] = [240, 241, 242, 263, 264];
-    const COLUMNS: [&str; 7] = ["id", "zone", "area", "f32", "i64", "flag", "text"];
+    const COLUMNS: [&str; 8] = ["id", "zone", "area", "f32", "i64", "flag", "d32", "text"];
     let path = dir().join("attributes-multitype.parquet");
     let facts = write_geoparquet(
         &path,
@@ -980,6 +980,22 @@ fn generate_the_ten_large_rings_fixture() {
     );
 }
 
+/// The date fixture (dates-shown step 1, `governance/forms/engine/DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 3): `date-column.parquet`, 16 polygons whose `d` (`Date32`) holds the 14 stored
+/// days of run 3a, 19797 and a missing value (`DATE_COLUMN_DAYS`), with `zone` and a covering `bbox`; the file run A2 opens.
+/// Recorded mutation, not applied by the builder (the generator is ignored and writes no file in a build run): in `generate_the_date_column_fixture`, remove the `write_date_column` call; the file is not written and run A2 finds nothing to open.
+#[test]
+#[ignore = "generates a real file for run A2 of the dates-shown form; not part of the default suite"]
+fn generate_the_date_column_fixture() {
+    use spatial_engine::fixture::write_date_column;
+    let path = dir().join("date-column.parquet");
+    write_date_column(&path);
+    println!(
+        "wrote {} ({} bytes)",
+        path.display(),
+        std::fs::metadata(&path).expect("the written file").len()
+    );
+}
+
 /// The wide-decimal fixture (W): five polygons, declared LV95, `k` an integer, `zone` text and `d` a
 /// decimal(39, 0) the app sets aside by name (the form
 /// `governance/forms/engine/WIDE-DECIMAL-ABOVE-PRECISION-38-SET-ASIDE-BY-NAME-FULL-PREREGISTRATION.md`
@@ -1048,5 +1064,120 @@ fn generate_the_broken_last_row_fixture() {
         path.display(),
         facts.features,
         facts.bytes
+    );
+}
+
+/// The broken-first-row file of the failed-first-look form (repair A, section 3's fixture, the e2e suite `failed-first-look`): LV95, declared `["Point"]`, a covering, a native `id` from 0, 5,000 rows.
+/// Row 0 is a point cut to 9 bytes, its covering box 1 m wide and 1 km west of every other row; the other 4,999 points lie evenly in a 5 km by 5 km box. A first look over the whole file
+/// ends `engine.wkb` at row 0 with no row taken in; a look that leaves row 0 out (`id > 0`) reads whole.
+#[test]
+#[ignore = "generates a real file for the e2e suite failed-first-look; not part of the default suite"]
+fn generate_the_broken_first_row_fixture() {
+    use spatial_engine::fixture::{encode_point, DeclaredTypes, GeometryMode, E_LO, N_LO};
+    let point = |x: f64, y: f64| (encode_point(x, y), [x, y, x, y]);
+    let mut rows: Vec<(Vec<u8>, [f64; 4])> = Vec::with_capacity(5_000);
+    let (bx, by) = (E_LO - 1_000.0, N_LO + 2_500.0);
+    let mut cut = encode_point(bx, by);
+    cut.truncate(9);
+    rows.push((cut, [bx - 0.5, by - 0.5, bx + 0.5, by + 0.5]));
+    let step = 5_000.0 / 70.0;
+    for k in 0..4_999u32 {
+        let (i, j) = (f64::from(k % 71), f64::from(k / 71));
+        rows.push(point(E_LO + i * step, N_LO + j * step));
+    }
+    let broken = rows.iter().filter(|(wkb, _)| wkb.len() != 21).count();
+    assert_eq!(rows.len(), 5_000, "one cut row, then 4,999 evenly spread");
+    assert!(broken == 1 && rows[0].0.len() == 9, "only row 0 is broken");
+    assert!(
+        rows[1..]
+            .iter()
+            .all(|(_, b)| b[0] > rows[0].1[2] || b[2] < rows[0].1[0]),
+        "row 0's box meets no other row's box"
+    );
+    let path = dir().join("broken-first-row.parquet");
+    let facts = write_geoparquet(
+        &path,
+        &FixtureSpec {
+            geometry: GeometryMode::RowsWithBounds(rows),
+            with_covering_bbox: true,
+            declared_types: DeclaredTypes::Json(r#"["Point"]"#.to_string()),
+            ..Default::default()
+        },
+    )
+    .expect("write the broken first row fixture");
+    println!(
+        "wrote {} ({} features, {} bytes)",
+        path.display(),
+        facts.features,
+        facts.bytes
+    );
+}
+
+/// The two files of `frontends/shell/MANUAL-WALKTHROUGH.md` Part AM (`governance/forms/engine/THE-FILES-OWN-NAME-BESIDE-THE-SHOWN-ONE-FULL-PREREGISTRATION.md`
+/// §3): LV95, a unique native `id`, ten features, columns the app reads under other names. `names-seam.parquet` is the writer's own seam file
+/// (`write_names_seam_file`: `name`, `name`, `name_1`, an empty name, `cell`, `CELL`, and the struct columns `s` and `S`, so that the line on fields
+/// not shown has a renamed entry, `S_1`). `names-long.parquet` holds two text columns of one long name, shown as that name and that name with `_1`
+/// after it, for the way a long name wraps and a table head is cut. The seam file's names are short, and the writer takes no names for a struct
+/// column, so the long pair is a second file by `write_hostile_names`.
+// RECORDED MUTATION for "generate_the_names_seam_and_long_names_fixtures" (M20): wrap the `write_hostile_names` call of this test in `if false { ... }`. OBSERVED AT d8a39a608 with `cargo test --locked -p spatial-kernel --test manual_walkthrough_fixtures generate_the_names_seam_and_long_names_fixtures -- --ignored`: FAILED "generate_the_names_seam_and_long_names_fixtures": the assertion "names-long.parquet was written by this run, not left from an earlier one". Reverted after observing.
+#[test]
+#[ignore = "generates real files for the manual walkthrough; not part of the default suite"]
+fn generate_the_names_seam_and_long_names_fixtures() {
+    use spatial_engine::fixture::{write_hostile_names, write_names_seam_file, HostileColumn};
+    let started = std::time::SystemTime::now();
+    let seam = dir().join("names-seam.parquet");
+    write_names_seam_file(&seam);
+    const LONG: &str = "a_column_whose_name_is_long_enough_to_be_cut_in_a_table_head_and_to_wrap_in_the_feature_tab";
+    let long = dir().join("names-long.parquet");
+    write_hostile_names(
+        &long,
+        "id",
+        &[
+            HostileColumn {
+                name: LONG,
+                int: false,
+            },
+            HostileColumn {
+                name: LONG,
+                int: false,
+            },
+        ],
+    );
+    for path in [&seam, &long] {
+        let facts = std::fs::metadata(path).expect("the written file");
+        assert!(
+            facts.modified().expect("the file's time") >= started,
+            "{} was written by this run, not left from an earlier one",
+            path.display()
+        );
+        println!("wrote {} ({} bytes)", path.display(), facts.len());
+    }
+}
+
+/// The file of `frontends/shell/MANUAL-WALKTHROUGH.md` Part AO (`governance/forms/engine/TWO-GEO-KEYS-THAT-DIFFER-THE-APP-SAYS-SO-FULL-PREREGISTRATION.md`
+/// §3, file W): `write_with_geo_keys` writes ten features in LV95 and two `geo` keys, the second giving EPSG:3857 in place of the first's CRS
+/// and saying the same in every other fact the engine reads.
+#[test]
+#[ignore = "generates a real file for the manual walkthrough; not part of the default suite"]
+fn generate_the_two_geo_keys_fixture() {
+    use spatial_engine::fixture::{write_with_geo_keys, LV95_PROJJSON};
+    let compact = |raw: &str| {
+        serde_json::from_str::<serde_json::Value>(raw)
+            .expect("PROJJSON")
+            .to_string()
+    };
+    let m3857 = compact(include_str!("../../engine/tests/data/epsg3857.projjson"));
+    let first = format!(
+        r#"{{"version":"1.1.0","primary_column":"geometry","columns":{{"geometry":{{"encoding":"WKB","geometry_types":["Polygon"],"crs":{}}}}}}}"#,
+        compact(LV95_PROJJSON)
+    );
+    let second = first.replace(&compact(LV95_PROJJSON), &m3857);
+    assert_ne!(first, second, "the second key gives another CRS");
+    let path = dir().join("two-geo-keys-crs.parquet");
+    write_with_geo_keys(&path, &[Some(&first), Some(&second)], 0);
+    println!(
+        "wrote {} ({} bytes)",
+        path.display(),
+        std::fs::metadata(&path).expect("the written file").len()
     );
 }

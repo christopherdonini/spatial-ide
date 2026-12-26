@@ -74,7 +74,9 @@ Pure, in-memory, no IO beyond what `Dataset::open` already did, no lease taken, 
 below carries every member the host sends at the literal §4 item 3 states.**
 
 ```
-source   { path_display, geoparquet_version }
+source   { path_display, geoparquet_version,
+           other_geo_keys: null|{ keys: u32, differs_in: [name], some_unusable: bool } }
+           name: "version"|"primary_column"|"encoding"|"geometry_types"|"crs"|"covering"|"bbox"
 crs      { identifier, definition_json, source: "file"|"caller_asserted"|"format-rule",
            asserted_by, asserted_at, definition_provenance,
            axis_order, axis_normalization: "none-performed",
@@ -89,7 +91,7 @@ identity { source: "file:id"|"mapped:<col>"|"session-ordinal:file_row_number",
            verified_rows: Option<DecU64>, max_value: Option<DecU64>, js_exact: Option<bool>,
            class: "native"|"mapped"|"session-ordinal", session_statement: Option<String>,
            candidate_columns: Option<[String]>, set_aside_column: Option<String> }
-schema   [ { name, arrow_type, nullable, projectable } ]
+schema   [ { name, arrow_type, nullable, projectable, name_in_file: Option<String> } ]
 covering_bbox: bool
 row_count { basis, value: Option<DecU64> }
 extent    { basis: "not-established-at-open", value: null }
@@ -103,6 +105,10 @@ session_end: "observed-change"|"coverage-lost"|null
 **`identity.candidate_columns` (from `skp/0.15`).** On the session tier alone (`class` `"session-ordinal"`) it is the engine's candidate list for a declaration: every column whose type `open_dataset` admits as an identity column, less the columns the engine leaves out of the list: a name that holds a comma, a name nothing can address (§8's skp/0.15 entry) and, on an open made by `set_aside_file_id`, the file's own `id` column, in schema order, unranked and unpreselected, and it may be empty. On a native or a mapped identity it is `null`, and the key is always present. It is the same list, from the same engine function, that `engine.identity_unusable` carries in its `candidate_columns` field, less the file's own `id` column on an open made by `set_aside_file_id`. It names what a caller may declare; it is never a declaration and never a recommendation (ADR-016, Amendment 2 and the Note 2026-11-26).
 
 **`identity.set_aside_column` (from `skp/0.16`).** `"id"` exactly when the dataset is on the session tier by the caller's choice (`open_dataset`'s `set_aside_file_id`, ADR-016 Amendment 3), and `null` on every other open, a file with no `id` column included. The key is always present. A client that shows the identity says beside the session statement that this member is set, so that the summary says the user chose row position. On such an open the candidate list is the list a file with no `id` column would carry, and the file's own `id` column is not projected.
+
+**`schema[].name_in_file` (from `skp/0.20`).** The file's own name for this column, where `name` is not it. The key is always present on every row: `null` means that the file's own name equals `name`, byte for byte; an empty text means that the column's name in the file is empty, so a client tests for `null` and never for an empty or falsy value. It is set for top-level columns only: no name inside a struct is on the wire except inside `arrow_type`. `name` stays the bound name and is the only name a request takes (§8's `skp/0.20` entry).
+
+**`source.other_geo_keys` (from `skp/0.21`).** What the open recorded of the file's other `geo` keys beside the first, which is the one the engine reads. The key is always present: `null` where there is nothing to tell, which is every file with one `geo` key and every file whose other keys say the same in all that the engine reads. Otherwise `keys` is the number of `geo` keys in the file, `differs_in` holds each of the seven names at most once, in the order above, over all other keys that can be read, and `some_unusable` is true where at least one other key cannot be used; `differs_in` is not empty or `some_unusable` is true. It carries no text from the file: no metadata text, no column name, no CRS and no parse fault of another key. The names are a closed set: a reader that uses this crate's types refuses another at deserialize; the shell's TypeScript type is checked when the shell is built, not when a reply arrives.
 
 `duckdb_version()` is deliberately **not** in `describe`: it runs a query and can fail on connection
 pressure (`ConnectionsExhausted`), which would make a command described as pure able to fail on
@@ -132,7 +138,7 @@ declares "in the dataset's own CRS" (ADR-015 §7). A `bbox_crs` beside a null `b
 Data never crosses this command: it mints a ticket (ADR-019) and the batches flow on the existing
 WebSocket data plane.
 
-**`unplaced_rows: bool` (`skp/0.20`, ADR-038), always present and never defaulted.** `false` is the
+**`unplaced_rows: bool` (`skp/0.23`, ADR-038), always present and never defaulted.** `false` is the
 request as it was. `true` asks for the rows whose stored bounding box is missing, not finite or out
 of order, through one statement over the whole file, with the request's `filter`, `columns` and
 `limit`; the stream's clean end is then terminal code 6, which carries the count of rows the file's
@@ -259,8 +265,8 @@ absent — a v0 that goes silent on an item is not a smaller spec, it is an unst
    unchanged** — still no ranges, min/max, capability set, or handshake. A `skp/0.1` client and a
    `skp/0.2` host fail on the first call. **`skp/0.3` and `skp/0.4` each bumped the compared
    literal again**, and `==` is unchanged. **`skp/0.5` and `skp/0.6` (§9) each bumped the literal
-   again in turn, `==` still unchanged**. `skp/0.7` to `skp/0.20` each bumped the literal again in turn
-   (§8), `==` unchanged, and the literal the host compares today is `skp/0.20`.
+   again in turn, `==` still unchanged**. `skp/0.7` to `skp/0.23` each bumped the literal again in turn
+   (§8), `==` unchanged, and the literal the host compares today is `skp/0.23`.
 4. **Capability discovery** — none. No `capabilities` command. The client hardcodes v0's eleven
    commands and cannot adapt to a future kernel.
 5. **Cancellation and progress** — cancellation: yes, for streams, for `open_dataset`, for `open_project` and for `recover_session` (§2, C3; §12.3; §14.3).
@@ -370,7 +376,7 @@ pub struct SkpError { pub code: String, pub message: String, pub fields: BTreeMa
   `engine.axis_order_unsupported`, `engine.identity_unusable`, …) for every `EngineError` variant, or
   `skp.` for a protocol-level refusal (`skp.version_unsupported`, `skp.cancel_key_in_use`,
   `skp.too_many_pending_streams`, …).
-- `skp.unplaced_rows_with_bbox` (`skp/0.20`, §1 `viewport_query`) is minted at the SKP boundary, with no fields.
+- `skp.unplaced_rows_with_bbox` (`skp/0.23`, §1 `viewport_query`) is minted at the SKP boundary, with no fields.
 - `skp.unknown_handle`, `skp.malformed_hex_f64` and `skp.bbox_not_finite` are reserved and not
   produced at `skp/0.x` (§3 for `HexF64`, §1 `cancel` for an unknown handle).
 - `fields` carries that variant's own named fields as strings (`declared`, `asserted`, `column`,
@@ -486,6 +492,12 @@ predicate never names a table.
 > references one by name is refused `skp.filter_column_not_filterable`, `reason` naming the fact;
 > no new filter code. This note amends this section's rule in place.
 
+> **Dated note, `skp/0.22` (2026-12-25; ADR-021's Note 2026-12-25).** A column of Arrow type
+> `Date32` is **left out of this namespace by name** (`filterable_column_type`), as a
+> dictionary-encoded column is. A predicate that references one, unless it is refused first for another
+> reason, is refused `skp.filter_column_not_filterable`, `reason` the text a date has always had; no
+> new filter code. This holds until a later note says otherwise.
+
 ### 7.4 Admitted constructs and the refused-by-name list
 
 **Admitted**: column references (one unqualified name per reference), literals (dollar-quoted
@@ -546,6 +558,8 @@ and the message says the dataset is identified by row position for this session.
 > `conversion_can_fail`, `conversion_rounds`. The heading above stays as it is.
 
 > Note 2026-11-05 (no literal change): `skp.filter_dialect_unsupported` is struck from §7's refusals. No host produced it: a dialect other than the one literal fails at deserialization as a shape error, before any code of this kind is chosen. skp/0.12 stands; no fixture changes.
+
+> **Dated note (2026-12-25; no literal change).** The `message` of `skp.filter_unknown_column` says more in one case: where the file itself holds a column of the name given in `column` and that column is read under another name, the message gives the name it is read under, or, for several such columns, at most three of those names and how many more there are. The code, the field `column` and the message in every other case are unchanged. A client reads the same pairs from `name_in_file` in `describe`'s `schema`, not from the message.
 
 ### 7.6 Three-stage admission, pre-lease and pre-mint
 
@@ -1260,7 +1274,39 @@ comparison retained; `deny_unknown_fields` kept both directions. `skp/1` stays R
 
 `protocol/data-plane/` has an empty diff.
 
-### skp/0.20 — the unplaced rows (ADR-038)
+### skp/0.20 — a column's own name in the file (`name_in_file`)
+
+**The version's full field set: one new member on one reply. No command, no request member, no error code and no message.**
+
+- **`describe`'s `schema` rows gain `name_in_file: Option<String>`,** on every row, always present: `null` where the file's own name for the column equals `name` byte for byte, the file's own name where it does not, and an empty text for a column whose name in the file is empty. The engine pairs the file's footer with the resident schema by position at the open and never by name, so a shown name that the file holds for another column still says its own. Top-level columns only.
+- **`name` is unchanged.** It stays the bound name (§1's dated note of `skp/0.7`) and the only name a request takes: a projection, a filter and an identity declaration go by `name`.
+- **Mechanics.** The literal moves from `skp/0.19` to `skp/0.20` with its fixtures in one commit: the three conformance files and their README, the twelve request fixtures, `protocol/skp/tests/fixtures.rs`, the shell's TypeScript literal and four shell tests. The four `describe` reply fixtures gain the key on their rows; `v0-describe-response-renamed-columns.json` is new, and its `schema` is what the host answers for a file with renamed columns; its other blocks are copied from `v0-describe-response.json`. The version-refusal fixture that named `skp/0.20` as an unsupported future version is renumbered to name `skp/0.21`. Plain `==` retained; `deny_unknown_fields` kept both directions; `skp/1` stays RESERVED. An old reader is refused as `skp.version_unsupported`, as at every literal.
+
+`protocol/data-plane/` has an empty diff.
+
+### skp/0.21 — the other `geo` keys of a file (`source.other_geo_keys`), 2026-12-24
+
+**The version's full field set: one new member on one reply. No command, no request member, no error code and no message.**
+
+- **`describe`'s `source` gains `other_geo_keys`,** always present: `null` where there is nothing to tell, otherwise `{ keys, differs_in, some_unusable }` as the block in §1 gives it. The engine reads the first `geo` key in the file's order and compares each later one with it, member by member, after parsing it once where its bytes differ; a difference in `version`, `primary_column`, `encoding`, `geometry_types`, `crs` (its key state and its definition's text together), `covering` or `bbox` is named, and a key that is no UTF-8, no JSON or no sound `geo` value sets `some_unusable`. A difference in a member the engine does not read is not recorded.
+- **Nothing else changes.** Which key is read does not change, no open is refused or admitted that was not, and nothing of the other key crosses the wire.
+- **Mechanics.** The literal moves from `skp/0.20` to `skp/0.21` with its fixtures in one commit: the three conformance files and their README, the twelve request fixtures, `protocol/skp/tests/fixtures.rs`, the shell's TypeScript literal and four shell tests. The five `describe` reply fixtures gain the key as `null`; `v0-describe-response-geo-keys-differ.json` is new and holds the member a file whose second key differs in all seven facts is answered with. The version-refusal fixture that named `skp/0.21` as an unsupported future version is renumbered to name `skp/0.22`. Plain `==` retained; `deny_unknown_fields` kept both directions; `skp/1` stays RESERVED. An old reader is refused as `skp.version_unsupported`, as at every literal.
+
+`protocol/data-plane/` has an empty diff.
+
+### skp/0.22 — a date column is shown, 2026-12-25
+
+**The version's full field set: no new member, no command, no request member and no error code. What changes is which columns a projection admits, one value in `describe`, and the text of one refusal.**
+
+- **`describe`'s `projectable` is `true` for a column of Arrow type `Date32`** (`kernel/src/skp.rs`'s `describe_dataset`, from the engine's one admission function); a dictionary over dates stays `false`.
+- **`viewport_query` with `columns` naming a date column is admitted,** and the batch carries the column as `Date32` (§9.3's dated note). The batch layout and `protocol/data-plane/` are unchanged.
+- **The `message` of `skp.projection_type_not_admitted` ends with `, a dictionary over one of those types, or dates.`** and its `detail` list ends `or date32)` (§9.5's dated note).
+- **Unchanged in outcome:** a filter naming a date column, unless it is refused first for another reason, is refused `skp.filter_column_not_filterable` with the reason it always had (§7.3's dated note), and a publish that names one is refused `publish.engine` (§9.5's dated note).
+- **Mechanics.** The literal moves from `skp/0.21` to `skp/0.22` with its fixtures in one commit: the three conformance files and their README, the twelve request fixtures, `protocol/skp/tests/fixtures.rs`, the shell's TypeScript literal and four shell tests. `v0-error-projection_type_not_admitted.json` carries the new message. The version-refusal fixture that named `skp/0.22` as an unsupported future version is renumbered to name `skp/0.23`. Plain `==` retained; `deny_unknown_fields` kept both directions; `skp/1` stays RESERVED.
+
+`protocol/data-plane/` has an empty diff.
+
+### skp/0.23 — the unplaced rows (ADR-038)
 
 **The version's full field set: one request member and one protocol-level code. No command, no reply member.**
 
@@ -1310,6 +1356,12 @@ source's own nullability, on `admit_attribute_type`'s existing discipline (`engi
 `Float32` is admitted and emitted as `Float32`, never widened. A dictionary-encoded column is
 admitted exactly when its value type is, and is emitted as the value type — never as the dictionary
 index.
+
+> **Dated note, `skp/0.22` (2026-12-25; ADR-023's Note 2026-12-25).** A column of Arrow type
+> `Date32` is admitted and emitted as `Date32`, never converted: the stored day travels unchanged.
+> A dictionary over dates is **an exception to the rule above** that a dictionary-encoded column is
+> admitted exactly when its value type is: it is refused as `skp.projection_type_not_admitted`,
+> because `is_admitted_scalar` leaves `Date32` out on purpose.
 
 `columns: null` is unchanged from every version before this one: no `attribute_columns`, the frame
 tag, `crs`, `crs_source`, `axis_order`, `axis_normalization` and identity metadata all byte-identical
@@ -1361,6 +1413,11 @@ item 4, stop item 8).
 > the name itself carries U+0000. `column` carries the bound name's own bytes; `detail` names which
 > of the two facts applies. Checked first among the per-column rules (§9.4's dated note).
 
+> **Dated note, `skp/0.22` (2026-12-25).** The `message` of `skp.projection_type_not_admitted` ends
+> `, a dictionary over one of those types, or dates.` (the human's words, approved with
+> ADV-2026-12-24-25, item 2), and the wire-only `detail` list ends `or date32)`. A column of Arrow
+> type `Date32` is no longer refused by this code, except as the value type of a dictionary.
+
 **Publish's own, separate restriction.** `kernel/src/publish`'s preflight refuses a `Float32` or
 dictionary-encoded column at preflight as a **bundle-format restriction** — ADR-017 §4, unedited,
 never this section's gate — with `publish.engine` carrying `EngineError::AttributeUnpublishable`'s
@@ -1369,6 +1426,12 @@ Display, rendered from the column's own **source** type, byte for byte identical
 decides otherwise.
 
 > **Dated note (2026-12-17; no literal change).** The `message` of each of the eight `skp.projection_*` codes now reads as the human worded it at their sitting (AC10); `skp.projection_column_unknown`'s sentence for names left out for a comma is the advisor's (ADV-2026-12-15-07 item 10). No code, no key or value of `fields`, and no order of the checks changes, and each check still runs before any lease or mint. The eight error fixtures under `protocol/skp/tests/data/` carry the new messages; `protocol/data-plane/` has an empty diff. No member of `SkpError` is added, removed or renamed, so the literal §4 item 3 states stands (§4 item 13).
+
+> **Dated note, `skp/0.22` (2026-12-25).** The publish preflight refuses a `Date32` column too, as the
+> same bundle-format restriction (`admit_bundle_format`'s `Date32` arm), with `publish.engine`
+> carrying `EngineError::AttributeUnpublishable`'s Display, built by
+> `spatial_engine::attributes::not_publishable` from the column's source type, with the text a date
+> has always had.
 
 ### 9.6 Data plane
 
@@ -1387,7 +1450,7 @@ Full design and consequences: `docs/adr/ADR-023-attribute-projection-on-viewport
 
 ### 10.1 Version
 
-`skp` is now compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.12`, `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is now compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.12`, `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 10.2 The wire shape
 
@@ -1442,7 +1505,7 @@ Five new codes, all minted by the host:
 
 ### 11.1 Version
 
-`skp` is compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.13`, `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 11.2 The wire shape
 
@@ -1500,7 +1563,7 @@ From `skp/0.14`, one code more, which a later save can give: `skp.project_file_n
 
 ### 12.1 Version
 
-`skp` is compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.14`, `skp/0.15`, `skp/0.16`, `skp/0.17`, `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 12.2 The wire shape
 
@@ -1572,7 +1635,7 @@ An engine refusal at a reopen can say "the caller asserted" where the claim was 
 
 ### 13.1 Version
 
-`skp` is compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 13.2 The wire shape
 
@@ -1614,7 +1677,7 @@ Reused: `skp.version_unsupported`; `skp.unknown_dataset` (a handle given that no
 
 ### 14.1 Version
 
-`skp` is compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 14.2 The wire shape
 
@@ -1661,7 +1724,7 @@ Four new codes, all minted by the host; §15 also returns the first two:
 
 ### 15.1 Version
 
-`skp` is compared against `"skp/0.20"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19` and `skp/0.20` entries).
+`skp` is compared against `"skp/0.23"`, still `==` (§4 item 3); `deny_unknown_fields` stays on every derived struct in both directions (§8's `skp/0.18`, `skp/0.19`, `skp/0.20`, `skp/0.21`, `skp/0.22` and `skp/0.23` entries).
 
 ### 15.2 The wire shape
 

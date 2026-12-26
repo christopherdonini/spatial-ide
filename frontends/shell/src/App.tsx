@@ -16,6 +16,7 @@ import { jobsFrom } from "./jobs/jobs";
 import type { ExportJob } from "./jobs/jobs";
 import { attentionOf, conditionsReducer, initialConditionsState, visibleFor } from "./conditions/conditions";
 import type { Condition, ConditionTarget } from "./conditions/conditions";
+import { fileNamesOf } from "./attributes/fileName";
 import { projectionFor, projectionSummary } from "./attributes/projection";
 import type { AuthoritativeBbox } from "./canvas/viewportBbox";
 import WorkingCanvas, { WorkingCanvasHandle } from "./canvas/WorkingCanvas";
@@ -68,6 +69,7 @@ import {
 } from "./residency/residencyTileSizeLevel";
 import type { CandidateArmSession } from "./residency/candidateArmSession";
 import { startCandidateArmSession } from "./residency/candidateArmSession";
+import { loadFailureLead } from "./residency/loadFailure";
 import {
   nextResidencyStatus,
   residencyStatusText,
@@ -883,6 +885,8 @@ export default function App() {
     () => (admitted === null || projection === null ? [] : admitted.describe.schema.filter((f) => projection.includes(f.name)).map((f) => ({ name: f.name, arrowType: f.arrow_type }))),
     [admitted, projection]
   );
+  // The columns of the admitted dataset that are read under another name (`attributes/fileName.ts`), from its own `describe`: the Feature tab, the Table, the `@` list and the Colour by list draw the file's own name beside each.
+  const fileNames = useMemo(() => (admitted === null ? null : fileNamesOf(admitted.describe)), [admitted]);
   // The dataset whose batches the canvas has kept without attributes (`limits.ts`'s ceiling), for the status item; a new open is a new dataset, so it clears itself.
   const [attributesNotHeld, setAttributesNotHeld] = useState<string | null>(null);
   // NEXT-CUT.md (style-panel cut) P3: App-owned, ephemeral live state (ADR-022's consequences -- no undo; binding note 4;
@@ -921,8 +925,12 @@ export default function App() {
   // are for the dataset they were made on and end with it, as `recordNotice` does.
   /** The project identity this window holds and the open it is for (Amendment 54 item 5 (f)), from `SaveProjectResponse.project` and `opened.project`. */
   const heldProjectRef = useRef<{ dataset: string; project: string } | null>(null);
-  /** The open a reopen returned, while the recovery offer for that project's record stands (`project/RecoveryOffer.tsx`); it shows only while that open is the one on the map. */
+  /** The open a reopen returned, while the recovery offer for that project's record stands (`project/RecoveryOffer.tsx`); it shows only while that open is the one on the map.
+   * A second reader: the status bar's sentence for a failed first load, which says "open this project again" only when the open on the map is this one (`heldProjectRef` is not used: a save also sets it). */
   const [projectOffer, setProjectOffer] = useState<string | null>(null);
+  /** Whether `AdmissionPanel`, and whether the start offer (`projectDataset === null`), has an open in flight; the project's offer does not enable Recover while either has. */
+  const [panelOpenInFlight, setPanelOpenInFlight] = useState(false);
+  const [startOfferOpenInFlight, setStartOfferOpenInFlight] = useState(false);
   /** A reopen's saved view (O-17), held for its open's `[admitted]` effect, which writes it to the canvas once. */
   const reopenViewRef = useRef<{ dataset: string; view: { centre: [number, number]; zoom: number } } | null>(null);
   /** The one-shot slot of the DEV-only `e2eSaveProjectToFolder` hook (`e2e-test-surface.ts`): a folder it supplies for the save it starts. Always `null` in a plain build. */
@@ -1317,12 +1325,13 @@ export default function App() {
   /**
    * The recovery offer's Recover (the recovery offer's preregistration, section 2.7): what a recover returns goes through the same transitions `handleReopened` uses, and **no step is recorded** for any of
    * it (the record already holds them). `next` is the open `recover_session` made, which `handleAdmitted` adopts as for any open and the first look then runs under the recovered filter; `null` is a
-   * project's record, whose steps apply to the open on the map (the filter becomes the view's active filter as in the other arm, and its query is issued through `issueQueryRef` and reported by `reportViewportOutcome`, the route the open's first look takes, so a refused filter stands as the `viewport-refusal` condition; nothing is recorded. Not covered, AUTONOMY section 31: an open admitted while Recover's call is in flight can get these steps in place of the record's open, and the open's first look answered after the refusal can clear it; nor the baseline arm, a dev-only switch, whose 120 ms throttle can leave this query unissued). In both arms each filter step also writes the not-applied mark (`notAppliedMark`, origin "recovery") for its filter and the dataset the steps apply to, or ends it when the step's filter is null or no dataset is open; the mark ends as a reopen's does (a map request carrying that filter is issued, a filter change commits, another open is admitted), so a recovered filter whose request is refused is shown as not applied. The style goes as `styleTransitions` from the style the view has to the one
+   * project's record, whose steps apply to the open on the map only while it is the open they were asked for (`askedFor`, read against `admittedDatasetRef`); a reply that lands after another open is admitted applies nothing, and the offer does not enable Recover while an open is in flight (`openInFlight`); where they apply (the filter becomes the view's active filter as in the other arm, and its query is issued through `issueQueryRef` and reported by `reportViewportOutcome`, the route the open's first look takes, so a refused filter stands as the `viewport-refusal` condition; nothing is recorded. Not covered, AUTONOMY section 31: when another open is admitted before the reply lands, having started before Recover's click while the offer had not yet shown it in flight, or after the click and inside Recover's call, a reply the kernel gave after binding the project's record to that project's open is dropped, so the record is not offered again in the run and a normal end removes it; the first look of the open on the map, answered after this query's refusal, can clear that refusal; nor the baseline arm, a dev-only switch, whose 120 ms throttle can leave this query unissued). In both arms each filter step also writes the not-applied mark (`notAppliedMark`, origin "recovery") for its filter and the dataset the steps apply to, or ends it when the step's filter is null or no dataset is open; the mark ends as a reopen's does (a map request carrying that filter is issued, a filter change commits, another open is admitted), so a recovered filter whose request is refused is shown as not applied. The style goes as `styleTransitions` from the style the view has to the one
    * the steps give, and becomes the baseline the next committed edit diffs from. When the check names a difference, R-S4 is shown where the reopen's notices show, its components the check's `observed` words and then its
    * `admission` words, joined by a comma and a space.
    */
   const handleRecovered = useCallback(
-    (next: Admitted | null, recovery: Recovery, fileName: string): void => {
+    (next: Admitted | null, recovery: Recovery, fileName: string, askedFor: string | null): void => {
+      if (next === null && askedFor !== admittedDatasetRef.current) return;
       const before = workspaceRef.current;
       const prior = before.drawOrder[0] === undefined ? undefined : before.views[before.drawOrder[0]];
       const viewId: ViewId = prior === undefined ? `view-${before.nextViewNumber}` : prior.id;
@@ -1909,6 +1918,15 @@ export default function App() {
           // `candidateArmSession.ts`) before `stop()` has run, in the same pre-cleanup window.
           if (admitted.dataset !== admittedDatasetRef.current) return;
           setResidencyStatus((current) => nextResidencyStatus(event, current));
+          // A new first look begins: the report of the last one's failure goes before this one's outcome is known (a failure of this one is told again).
+          const target = event.kind === "query-issued" ? viewTargetNow() : null;
+          if (target !== null) dispatchConditions({ type: "ownerClear", route: "stream-terminal", target, generation: admitted.dataset });
+        },
+        // The cause of a load that stopped: the strip and Problems show it. A late call of an earlier open is dropped by the store (its generation is not the one on the map).
+        onLoadFailed: (refusal) => {
+          const target = viewTargetNow();
+          if (target === null) return;
+          dispatchConditions({ type: "raise", route: "stream-terminal", code: refusal.code, ordinal: null, target, generation: admitted.dataset, display: { kind: "refusal", refusal, lead: loadFailureLead(refusal.code) } });
         },
         // P5f complex-gate should-fix 3: wires this session into the SAME scan-liveness state machine
         // baseline's own manager already drives (`applyScanEvent`'s own doc comment above) -- before
@@ -2436,6 +2454,9 @@ export default function App() {
     void managerRef.current?.cancelStream(handle);
   };
 
+  // The residency line goes when the open has ended, by whatever route, until the next admission (a-failed-first-look form, section 2.4): one test here covers every route, a status that arrives after the end included.
+  const shownResidencyStatus = sessionEnded === null ? residencyStatus : null;
+
   return (
     <StudioLayout
       overlays={<ErrorBanner />}
@@ -2452,7 +2473,7 @@ export default function App() {
       onSaveProject={() => void handleSaveProject()}
       onAddClause={(condition) => changeClauses({ kind: "add", text: condition })}
       clausePending={clausePending}
-      filterFields={admitted ? { schema: admitted.describe.schema, geometryColumn: admitted.describe.geometry.column } : null}
+      filterFields={admitted ? { schema: admitted.describe.schema, geometryColumn: admitted.describe.geometry.column, fileNames } : null}
       onTableShownChange={setTableShown}
       /* Milestone 1 (SHELL-MIGRATION-MILESTONE-1-PREREGISTRATION.md section 2.2): every panel below keeps
        * its keys and its props and now lives in a slot of the Map Studio frame (`layout/`). A comment
@@ -2462,15 +2483,15 @@ export default function App() {
       slots={{
         "region.layers": (
           <>
-            <AdmissionPanel ref={admissionRef} onAdmitted={handleAdmitted} confirmOpen={confirmOpen} onReopened={handleReopened} heldProject={heldProject} datasetOnMap={admitted === null ? null : admitted.dataset} />
+            <AdmissionPanel ref={admissionRef} onAdmitted={handleAdmitted} confirmOpen={confirmOpen} onReopened={handleReopened} heldProject={heldProject} datasetOnMap={admitted === null ? null : admitted.dataset} onOpenInFlightChange={setPanelOpenInFlight} />
             {/* B2 piece 1c: App's own control for the one save, with the entry's label; shown only while a dataset is admitted. */}
             {admitted && (
               <button type="button" className="save-project" onClick={() => void handleSaveProject()}>
                 {actionEntry("project.save").label}
               </button>
             )}
-            <RecoveryOffer projectDataset={null} confirmOpen={confirmOpen} onRecovered={handleRecovered} />
-            {admitted && projectOffer === admitted.dataset && <RecoveryOffer key={projectOffer} projectDataset={projectOffer} confirmOpen={confirmOpen} onRecovered={handleRecovered} />}
+            <RecoveryOffer projectDataset={null} confirmOpen={confirmOpen} onRecovered={handleRecovered} openInFlight={false} onOpenInFlightChange={setStartOfferOpenInFlight} />
+            {admitted && projectOffer === admitted.dataset && <RecoveryOffer key={projectOffer} projectDataset={projectOffer} confirmOpen={confirmOpen} onRecovered={handleRecovered} openInFlight={panelOpenInFlight || startOfferOpenInFlight} onOpenInFlightChange={() => undefined} />}
             {asking && <OpenDuringExportAsk onKeep={() => answerOpenAsk(false)} onCancelAndGo={() => answerOpenAsk(true)} />}
             {lateCancel.map((outcome, index) => (
               <LateCancelStatement key={index} outcome={outcome} />
@@ -2541,6 +2562,10 @@ export default function App() {
               const showBox = (bbox: AuthoritativeBbox) => {
                 if (admitted.dataset === admittedDatasetRef.current) viewBox.set(bbox);
               };
+              // The candidate session judges its status by the view shown too (the view-shown form, section 2.3); the same guard as the box.
+              const tellSession = (bbox: AuthoritativeBbox) => {
+                if (admitted.dataset === admittedDatasetRef.current) candidateSessionRef.current?.viewShown(bbox);
+              };
               return (
                 <WorkingCanvas
                   key={admitted.dataset}
@@ -2562,9 +2587,9 @@ export default function App() {
                   onSelectionDrawnChange={(ids) => {
                     if (admitted.dataset === admittedDatasetRef.current) setDrawnState({ resource: admitted.dataset, ids });
                   }}
-                  /* A view shown without a report (the auto-fit, a resize before any area was asked): it writes the box and nothing else --
+                  /* A view shown without a report (the auto-fit, a resize before any area was asked): it writes the box and tells the session --
                    * no query, no `lastViewportBboxRef` (Amendment 3 item 2; RB18). */
-                  onViewShown={showBox}
+                  onViewShown={(bbox) => { showBox(bbox); tellSession(bbox); }}
                   /* P3b §2a(iv): the ONE pick-latch site, covering both arms, because hover is
                    * arm-independent. Once the session has ended, every readout the canvas resolves --
                    * including `null` and a standing `PickConfirming` id -- becomes the named refusal;
@@ -2635,6 +2660,7 @@ export default function App() {
                   onViewportWithinLastQuery={(bbox) => {
                     lastViewportBboxRef.current = toWireBbox(bbox);
                     showBox(bbox);
+                    tellSession(bbox);
                   }}
                 />
               );
@@ -2655,14 +2681,14 @@ export default function App() {
         /* The status bar, in section 2.5 order. Rider 1 (DECISIONS-PENDING.md entry 0, option (a)): the residency
          * status is NOT dismissible -- no close control, deliberately; dismissing a `.canvas-refusal` must never
          * remove it. It only clears via `nextResidencyStatus`'s own "delivery-complete" / "dataset-changed" /
-         * "query-issued" transitions, and `residencyStatusText` (`residency/residencyStatus.ts`) is the ONE place
+         * "query-issued" transitions, or by the end of the open (`sessionEnded`), and `residencyStatusText` (`residency/residencyStatus.ts`) is the ONE place
          * that renders any of its variants.
          * The attributes-not-held item (milestone 4 PR A, section 2.2 (d)) shares this slot: the canvas's onAttributesNotHeld report sets it, and it stays until the next dataset is opened. */
-        "status.residency": admitted && (residencyStatus || attributesNotHeld === admitted.dataset) && (
+        "status.residency": admitted && (shownResidencyStatus || attributesNotHeld === admitted.dataset) && (
           <>
-            {residencyStatus && (
+            {shownResidencyStatus && (
               <div className="residency-status" role="status">
-                {residencyStatusText(residencyStatus)}
+                {residencyStatusText(shownResidencyStatus, projectOffer === admitted.dataset)}
               </div>
             )}
             {attributesNotHeld === admitted.dataset && (
@@ -2714,7 +2740,7 @@ export default function App() {
           * **Key prefixed, not the bare `admitted.dataset` string (reviewer gate, style-panel cut
           * P7 fixes).** `FilterPanel` above uses the identical dataset value as its own key -- see
           * its own comment for the duplicate-sibling-key finding this fixes on both ends. */
-        "inspector.style": admitted && <StylePanel key={`style-${admitted.dataset}`} style={style} onChange={handleStyleChange} onCommit={handleStyleCommit} columns={colourColumns} source={tableSource} filter={activeFilter} exportHeld={exportHeld} />,
+        "inspector.style": admitted && <StylePanel key={`style-${admitted.dataset}`} style={style} onChange={handleStyleChange} onCommit={handleStyleCommit} columns={colourColumns} fileNames={fileNames} source={tableSource} filter={activeFilter} exportHeld={exportHeld} />,
         /* Milestone 2's slots (SHELL-MIGRATION-MILESTONE-2-PREREGISTRATION.md §2.2, §2.6): the tool switch in the top bar (never over the
          * map) and the Feature tab, whose summary subscribes to the view box. The ended-selection notice is also a status bar item
          * (§2.3); the ceiling's refusal shows in the Feature tab only. */
@@ -2731,6 +2757,7 @@ export default function App() {
             facts={{ filterApplied: activeFilter !== null, viewComplete: scanState.kind === "complete" }}
             inspected={inspected}
             projection={projectionSummary(admitted.describe)}
+            fileNames={fileNames}
             pinned={pinned}
             lastClick={lastClick}
             notice={notice}
@@ -2801,6 +2828,7 @@ export default function App() {
             viewFilter={activeFilter}
             members={selection}
             columns={projection ?? []}
+            fileNames={fileNames}
             residentIdsStreamedUnder={residentIdsStreamedUnder}
             mapSettled={!isScanInFlight(scanState)}
             recordScopeSet={() => recordNamed("gui-action", "table.scopeSet")}

@@ -12,6 +12,7 @@ import { crsCatalog } from "../skp/crsCatalog";
 import { pickFile, pickProjectFolder } from "../skp/dialog";
 import type { IdentityDeclaration, ReopenAnswer } from "../skp/types";
 import { admitDataset, AdmitOptions, Admitted, AdmissionOutcome } from "./admitDataset";
+import { fileNamesOf } from "../attributes/fileName";
 import { splitCandidateColumns } from "./candidateColumns";
 import CrsAssertionForm from "./CrsAssertionForm";
 import { fieldValue, FormattedRefusal } from "./formatRefusal";
@@ -442,6 +443,8 @@ interface Props {
   heldProject: () => string | null;
   /** The handle of the dataset on the map, or `null` (App's own `admitted`): the identity declaration is offered only while the dataset this panel admitted is that one (`identityDeclarationOffer`). */
   datasetOnMap: string | null;
+  /** Called with `isOpenInFlight(state)` whenever it changes: `App` passes it to the project's recovery offer, which does not enable Recover while an open is in flight. */
+  onOpenInFlightChange: (inFlight: boolean) => void;
 }
 
 /** What the command bar's `/open` calls (SHELL-MIGRATION-MILESTONE-3-PREREGISTRATION.md section 2.7): it does what a click of Open does at that moment.
@@ -461,8 +464,12 @@ export interface AdmissionPanelHandle {
  * path. B2 piece 1c adds the Open project control (O-19a): a folder picked runs `reopenPath`, which is `runAdmitPath` with the reopen's own
  * `admit`, and S8's choices and S11's re-link re-enter it.
  */
-const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function AdmissionPanel({ onAdmitted, confirmOpen, onReopened, heldProject, datasetOnMap }, ref) {
+const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function AdmissionPanel({ onAdmitted, confirmOpen, onReopened, heldProject, datasetOnMap, onOpenInFlightChange }, ref) {
   const [state, setState] = useState<State>({ kind: "idle", note: null });
+  const openInFlight = isOpenInFlight(state);
+  useEffect(() => {
+    onOpenInFlightChange(openInFlight);
+  }, [openInFlight, onOpenInFlightChange]);
   /** The keys Cancel was pressed for (Amendment 54 item 5 (e)), read by `runAdmitPath` when a reopen's `question` or `not_found` arrives. */
   const cancelledKeys = useRef(new Set<string>());
   /** The DEV-only hooks' one-shot slots (`e2e-test-surface.ts`): a folder or a file supplied in place of a picker's answer. Always `null` in a plain build. */
@@ -655,6 +662,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
           <p className="admission-declare-identity-first-line">{DECLARE_IDENTITY_FIRST_LINE}</p>
           <IdentityDeclarationForm
             candidateColumns={declareOffer.candidateColumns}
+            fileNames={state.kind === "admitted" ? fileNamesOf(state.admitted.describe) : null}
             disabled={false}
             onSubmit={(identity) => void admitPath(declareOffer.path, declarationOptions(declareOffer, identity))}
           />

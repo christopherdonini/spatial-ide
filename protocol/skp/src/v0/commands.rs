@@ -97,6 +97,38 @@ pub struct DescribeRequest {
 pub struct SourceInfo {
     pub path_display: String,
     pub geoparquet_version: String,
+    /// **`skp/0.21`.** What the open recorded of the file's other `geo` keys beside the first, which
+    /// is the one read. Always present: `null` where there is nothing to tell, which is every file
+    /// with one `geo` key. It carries no text from the file, no column name, no CRS and no parse fault
+    /// of another key.
+    pub other_geo_keys: Option<OtherGeoKeysInfo>,
+}
+
+/// **`skp/0.21`.** The record of the other `geo` keys: `differs_in` is not empty, or `some_unusable`
+/// is true.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OtherGeoKeysInfo {
+    /// The number of `geo` keys in the file, the first included.
+    pub keys: u32,
+    /// Each fact in which another key that can be read differs, once, in [`GeoKeyName`]'s order.
+    pub differs_in: Vec<GeoKeyName>,
+    /// At least one other key cannot be used.
+    pub some_unusable: bool,
+}
+
+/// **`skp/0.21`.** The seven facts a `geo` key is compared in, a closed set: an unknown name fails
+/// to deserialize.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GeoKeyName {
+    Version,
+    PrimaryColumn,
+    Encoding,
+    GeometryTypes,
+    Crs,
+    Covering,
+    Bbox,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -258,9 +290,13 @@ pub struct FieldInfo {
     /// **`skp/0.6`, attribute projection on `viewport_query`.** Whether this column could be named
     /// in a `viewport_query.columns` projection **today, live** — computed from
     /// `spatial_engine::attributes::admit_projection_column`, never a claim about publishing: a
-    /// projectable `Float32` or dictionary-encoded column is still refused at publish preflight by
-    /// the bundle-format restriction (`kernel/src/publish`), which this fact knows nothing about.
+    /// projectable `Float32`, dictionary-encoded or `Date32` column is still refused at publish
+    /// preflight by the bundle-format restriction (`kernel/src/publish`), which this fact knows
+    /// nothing about.
     pub projectable: bool,
+    /// The file's own name for this column, where `name` is not it. `None` when the two are the same.
+    /// `Some("")` is a column whose name in the file is empty. Top-level columns only.
+    pub name_in_file: Option<String>,
 }
 
 /// **C2** (SKP-V0.md §2): never a bare integer. `basis` names what was actually established.
@@ -475,7 +511,7 @@ pub struct ViewportQueryRequest {
     /// unchanged from every version before this one; `Some(&[])` is refused (`skp.projection_empty_list`),
     /// never read as `null`.
     pub columns: Option<Vec<String>>,
-    /// **`skp/0.20`, the unplaced rows (ADR-038).** `true` asks for the rows whose stored bounding
+    /// **`skp/0.23`, the unplaced rows (ADR-038).** `true` asks for the rows whose stored bounding
     /// box is missing, not finite or out of order, through one statement over the whole file, and
     /// the stream's clean end then carries a count (terminal code 6). It takes no area: `true`
     /// with a `bbox` that is not `null` is refused as `skp.unplaced_rows_with_bbox`. Same
@@ -1375,7 +1411,7 @@ mod tests {
         );
     }
 
-    /// **S1 (`skp/0.20`, the unplaced rows).** `unplaced_rows` follows the `columns` discipline and
+    /// **S1 (`skp/0.23`, the unplaced rows).** `unplaced_rows` follows the `columns` discipline and
     /// is never defaulted: a request without it is refused at deserialization naming the member, and
     /// a present one, true or false, is written back as it was sent. Mutation: a serde default on the
     /// member. Expected failure: this test fails by name, the request without it being read.
