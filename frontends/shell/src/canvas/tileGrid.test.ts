@@ -642,13 +642,13 @@ describe("coverContains", () => {
   const planned: AuthoritativeBbox = { xmin: 0, ymin: 0, xmax: 30, ymax: 30 };
   const contains = (shown: Partial<AuthoritativeBbox>): boolean => coverContains(frame, "medium", planned, { ...planned, ...shown });
   // RECORDED MUTATION (M16, this form, section 4.5): coverContains compares the boxes, not the cells.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M16): AssertionError: inside the cells: expected [ true, false, false, false, true ] to deeply equal [ true, true, true, true, true ] Reverted after observing.
   it("coverContains compares whole cells: a box past the planned box and inside its cells is contained, one cell more is not", () => {
     expect([contains({}), contains({ xmax: 37 }), contains({ xmax: 37.5 }), contains({ ymax: 37 }), contains({ xmin: 0.5, ymin: 12 })], "inside the cells").toEqual([true, true, true, true, true]);
     expect([contains({ xmax: 38 }), contains({ ymax: 38 }), contains({ xmin: -0.5 }), contains({ ymin: -0.5 })], "one cell more, on each edge").toEqual([false, false, false, false]);
   });
   // RECORDED MUTATION (M17, this form, section 4.5): coverContains is written as not outside, four comparisons turned round.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M17): AssertionError: a NaN and an infinite coordinate: expected [ true, true, false, false ] to deeply equal [ false, false, false, false ] Reverted after observing.
   it("coverContains answers false for a shown box that is not finite", () => {
     expect([contains({ xmax: Number.NaN }), contains({ ymin: Number.NaN }), contains({ xmax: Infinity }), contains({ xmin: -Infinity })], "a NaN and an infinite coordinate").toEqual([false, false, false, false]);
   });

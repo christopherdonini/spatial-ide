@@ -337,7 +337,7 @@ async function endLetGoLookAndEnlarge(rig: Rig, look: string, scene: Row[]): Pro
 
 describe("the status line reads the view shown", () => {
   // RECORDED MUTATION (M1, this form, section 4.5): isFillComplete does not ask shownViewIsPlanned.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M1): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V1: past the look's row limit, a larger map gives the not-loaded sentence with no request, and the first size brings the complete one back", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);
@@ -350,7 +350,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.requests(), "still no request").toBe(asked);
   }, 120000);
   // RECORDED MUTATION (M6, this form, section 4.5): the exemption is removed.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M6): AssertionError: the larger map reads complete: expected 'Filling has finished for this view — …' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
   it("view shown, V2: a look that ended clean below its row limit keeps the complete sentence at a larger size", async () => {
     const scene = [ROWW];
     const rig = await settledOpen(scene, [ROWW]);
@@ -360,7 +360,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.events.length, "no status was sent").toBe(sent);
   }, 120000);
   // RECORDED MUTATION (M1, this form, section 4.5): isFillComplete does not ask shownViewIsPlanned.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M1): AssertionError: the map that comes back larger reads not loaded: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V3: a map that had no size and comes back larger gives the not-loaded sentence", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);
@@ -372,7 +372,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the map that comes back larger reads not loaded").toBe(NOT_LOADED);
   }, 120000);
   // RECORDED MUTATION (M1, this form, section 4.5): isFillComplete does not ask shownViewIsPlanned.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M1): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V4: after a saved view applied in the turn of the open, a larger map gives the not-loaded sentence", async () => {
     const scene = [ROW1, ROW2];
     const rig = await openRig(scene);
@@ -388,7 +388,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
   }, 120000);
   // RECORDED MUTATION (M3, this form, section 4.5): viewShown sends a status at every call.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M3): AssertionError: no status was sent: expected 5 to be 4 // Object.is equality Reverted after observing.
   it("view shown, V5: a growth inside the planned cells keeps the complete sentence and sends no status", async () => {
     const scene = [ROW1, ROW2, ROW4];
     const rig = await settledOpen(scene);
@@ -402,7 +402,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.events.length, "no status was sent").toBe(sent);
   }, 120000);
   // RECORDED MUTATION (M12, this form, section 4.5): a plan sets shownBox to null.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M12): AssertionError: the plan was filled and the line reads not loaded: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V6: a map made larger inside the fitted view's wait does not read complete when that plan is filled", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);
@@ -422,7 +422,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the plan was filled and the line reads not loaded").toBe(NOT_LOADED);
   }, 120000);
   // RECORDED MUTATION (M7, this form, section 4.5): the exemption ignores that the look asked for no area (bbox === null).
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M7): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V7: a look that asked for an area gives no exemption, although it ended clean below its limit", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);
@@ -431,7 +431,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
   }, 120000);
   // RECORDED MUTATION (M10, this form, section 4.5): the exemption ignores whether the look's rows are whole.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M10): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V8: a look whose rows were let go gives no exemption", async () => {
     const scene = [ROW1];
     const rig = await openRig(scene);
@@ -450,7 +450,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
   }, 120000);
   // RECORDED MUTATION (M11, this form, section 4.5): the exemption leaves out the case of no row.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M11): AssertionError: the larger map reads complete: expected 'Filling has finished for this view — …' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
   it("view shown, V9: a look that ended clean with no row keeps the complete sentence at a larger size", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);
@@ -462,7 +462,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.events.length, "no status was sent").toBe(sent);
   }, 120000);
   // RECORDED MUTATION (M18, this form, section 4.5): viewShown itself sends the not-loaded event whenever the answer is no.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M18): AssertionError: the failed-load sentence stands: expected 'Filling has finished for this view — …' to be 'Filling has finished for this view, b…' // Object.is equality Reverted after observing.
   it("view shown, V10: a larger map does not displace the failed-load sentence", async () => {
     const scene = [ROW1, ROW2];
     const rig = await openRig(scene);
@@ -479,7 +479,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the failed-load sentence stands").toBe(FAILED);
   }, 120000);
   // RECORDED MUTATION (M18, this form, section 4.5): viewShown itself sends the not-loaded event whenever the answer is no.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M18): AssertionError: the over-budget sentence stands: expected 'Filling has finished for this view — …' to match /^Showing \d+ (of ~\d+ )?features — / Reverted after observing.
   it("view shown, V11: a larger map does not displace the over-budget sentence", async () => {
     cap.lowered = 7;
     const scene = [ROW1, ROW2];
@@ -502,7 +502,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the over-budget sentence stands").toMatch(OVER_BUDGET);
   }, 120000);
   // RECORDED MUTATION (M18, this form, section 4.5): viewShown itself sends the not-loaded event whenever the answer is no.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M18): AssertionError: no status was sent: expected 4 to be 3 // Object.is equality Reverted after observing.
   it("view shown, V12: after a Cancel a larger map sends no status and the stopped sentence stands", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);
@@ -514,7 +514,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.status()?.kind, "the stopped sentence stands").toBe("candidate-relinquished");
   }, 120000);
   // RECORDED MUTATION (M1, this form, section 4.5): isFillComplete does not ask shownViewIsPlanned.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M1): AssertionError: at rest the line reads not loaded: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V13: a map made larger while tiles are loading says nothing until rest, and then the not-loaded sentence", async () => {
     const scene = [ROW1, ROW2];
     const rig = await openRig(scene);
@@ -533,7 +533,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "at rest the line reads not loaded").toBe(NOT_LOADED);
   }, 120000);
   // RECORDED MUTATION (M15, this form, section 4.5): viewShown does not ask whether the session has ended.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M15): AssertionError: no status was sent: expected 3 to be 2 // Object.is equality Reverted after observing.
   it("view shown, V14: after the session has ended a larger map sends no status", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);
@@ -543,7 +543,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.events.length, "no status was sent").toBe(sent);
   }, 120000);
   // RECORDED MUTATION (M3, this form, section 4.5): viewShown sends a status at every call.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M3): AssertionError: one not-loaded status, then one complete: expected [ 'partial', 'partial', 'complete' ] to deeply equal [ 'partial', 'complete' ] Reverted after observing.
   it("view shown, V15: a run of sizes out of the planned cells and back sends one not-loaded status and one complete one, and no request", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);
@@ -555,7 +555,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.requests(), "no request was sent").toBe(asked);
   }, 120000);
   // RECORDED MUTATION (M8, this form, section 4.5): the exemption ignores the terminal's kind.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M8): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V16: a look that failed gives no exemption to a view a tile's batch fitted later", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);
@@ -575,7 +575,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
   }, 120000);
   // RECORDED MUTATION (M13, this form, section 4.5): onViewportChanged leaves shownBox as it was.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M13): AssertionError: the last sentence is the complete one: expected 'Filling has finished for this view — …' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
   it("view shown, V17: a move after the larger map asks for the view and ends with the complete sentence", async () => {
     const scene = [ROW1, ROW2];
     const rig = await settledOpen(scene);
@@ -592,7 +592,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the last sentence is the complete one").toMatch(COMPLETE);
   }, 120000);
   // RECORDED MUTATION (M19, this form, section 4.5): M1 together with M10 of the first-look form.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M19b, in place of M19, the twin's form, section 4.4): AssertionError: setup: the cut batch raised the over-budget status: expected [] to include 'candidate-over-budget' Reverted after observing.
   it("view shown, V18: a move, the fit, its plan, a row the look had to cut and a larger map never end under the complete sentence", async () => {
     cap.lowered = 8;
     const row2: Row = { id: 2n, box: box(1.6, 0, 2, 1) }; // beside row 1, so that the larger map reaches it
@@ -630,7 +630,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), `the last sentence is not the complete one (events since the cut: ${rig.events.slice(before).map((e) => e.kind).join(", ")})`).not.toMatch(COMPLETE);
   }, 120000);
   // RECORDED MUTATION (M14, this form, section 4.5): a reissue leaves lookDeliveredAll as it was.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M14): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V19: a look stopped by a Cancel does not inherit the exemption of the look before it", async () => {
     const scene = [ROWW];
     const rig = await settledOpen(scene, [ROWW]);
@@ -650,7 +650,7 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
   }, 120000);
   // RECORDED MUTATION (M20, this form, Amendment 2): the check before a look's batch goes to the map, that earlier rows were taken in and the map holds no entry for the look, is left out.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M20): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V20a: a look whose earlier rows were let go between two of its batches gives no exemption", async () => {
     limit.raised = 10;
     const scene = [ROW1, ROW2];
@@ -663,7 +663,7 @@ describe("the status line reads the view shown", () => {
     await endLetGoLookAndEnlarge(rig, look, scene);
   }, 120000);
   // RECORDED MUTATION (M21, this form, Amendment 2): the check of the keys that a look's batch made the map let go, for the look's own, is left out.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M21): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V20b: a look whose own batch made the map let its earlier rows go gives no exemption", async () => {
     limit.raised = 10;
     const scene = [ROW1, ROW2];
@@ -682,7 +682,7 @@ describe("the status line reads the view shown", () => {
     await endLetGoLookAndEnlarge(rig, look, scene);
   }, 120000);
   // RECORDED MUTATION (M22, the twin's form, section 4.4): the line of section 2.1 (a) without outcome.overBudget, as on main.
-  // OBSERVED: not yet observed on this branch.
+  // OBSERVED AT 7a440509f215fe409d6309efef6e71bf23323533 (mutation M22): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V21: a look that had to cut a row gives no exemption, although its entry was let go since", async () => {
     limit.raised = 10;
     const scene = [ROW1, ROW2];
