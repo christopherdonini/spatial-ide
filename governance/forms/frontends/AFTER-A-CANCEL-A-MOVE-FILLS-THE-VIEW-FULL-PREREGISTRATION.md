@@ -263,3 +263,10 @@ An overrun is class 8; this table is not edited. **Stop** at a second product st
 ## §10 Amendments
 
 (empty)
+
+### Amendment 1, 2026-12-26 (before any code; it names the base)
+
+1. **The worker starts from** main at the commit that holds this amendment. The last merge of code in it is `3eca28ce166873faad51bc73feff73bc5542907c`, pull request 492, the piece on a Cancel inside the wait. Between the two stand records alone.
+2. **What changed since the runs of record,** which were made at `a0dc4da81`. Under `canvas/` and `residency/` one product file changed, the session, and one is new, `residency/loadFailure.ts`. The session gained two things: a report of a failed load, given to the App once for each code (`tellLoadFailure`, called from the first look's end and from the manager's `onTerminal`; a tile the session stopped itself is not reported); and one statement in `relinquishFill`, `cancelViewportDebounce();`, which drops a view that waits when Cancel is pressed. The rest is comments.
+3. **Every fact of §0 stands.** By a script, each line of the session that holds `markTilePartial`, `tilesEndedShort`, `isTileCutShort`, `isTileWhole`, `isTileComplete`, `hasPlanned`, `fits` or the latch is the same at both commits; the canvas, its tile set and the tile manager have the same bytes. The new statement does not touch the scene of R1: there the move comes after the press and starts a wait of its own.
+4. **So the two runs of record speak for the base,** as §5 asks this line to say of R1. The one start at the base that ADV-2026-12-25-09 item 4 (i) orders on the walkthrough's file is made by the worker before any edit.

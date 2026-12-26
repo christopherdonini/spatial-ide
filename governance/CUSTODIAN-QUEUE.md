@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `011330781988f361c5382d8cc17da866871b218934cfec3bfd3be7775760800f`) at `2026-12-26T01:04:25.102Z`.
+Generated from `PLAN.yaml` (sha256 `6d8166cce21558375be781a34a7722fbf442b3e1f8d502c7e7451e57e1faac92`) at `2026-12-26T01:44:58.354Z`.
 
 ## 1. Next
 
@@ -228,7 +228,6 @@ Generated from `PLAN.yaml` (sha256 `011330781988f361c5382d8cc17da866871b218934cf
 - **the-apps-window-goes-away-during-a-run-cause-not-known** — The window of the app goes away during a run, cause not known (phase `prototype`) — never queued until placed
 - **twin-v0-2-the-line-reads-the-view-shown** — v0.2, fifth of five repairs: the status line does not say that all is shown where the map shows more than was asked for after a fit (twin of after-an-automatic-fit-a-larger-window-shows-area-never-asked-for-under-the-complete-sentence) (phase `prototype`) — never queued until placed
 - **the-second-half-of-the-first-look-guard-kept-or-removed** — The second half of the guard of the first-look piece: kept, or removed as a small piece of its own (phase `prototype`) — never queued until placed
-- **a-cancel-inside-the-wait-after-a-move-or-a-fit-does-not-hold** — A Cancel pressed inside the wait after a move or after the automatic fit does not hold: the filling starts again by itself, and a second Cancel stops it (phase `prototype`) — never queued until placed
 - **a-move-made-after-a-cancel-before-the-first-load-has-ended-is-not-filled** — After a Cancel during a file's first load, a move made before that load has ended is not filled; the next move after it is (phase `prototype`) — never queued until placed
 - **the-automatic-fit-replaces-a-move-the-user-made-while-the-look-ran** — The automatic fit replaces a move the user made while the look ran (phase `prototype`) — never queued until placed
 - **walkthrough-rows-l5-and-l6-after-the-lost-rows-repair** — Two walkthrough rows to correct in their words: L5 names one exception to the silence of a fill where there will be two, and L6 calls the failed-load sentence unreachable without fault injection (ADV-2026-12-22-33 item 5) (phase `prototype`) — never queued until placed
