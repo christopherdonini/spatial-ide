@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `0d88a16ea7427da992e9c3e55735ddfbdf94551c067bf9242ef954d89bd5eed2`) at `2026-12-26T22:35:09.396Z`.
+Generated from `PLAN.yaml` (sha256 `c9579dca15fac8e3f3799182ce8c7cd5c7c8ad4d5059d116ab53ffdffd9ebf50`) at `2026-12-26T22:52:25.600Z`.
 
 ## 1. Next
 
@@ -247,6 +247,7 @@ Generated from `PLAN.yaml` (sha256 `0d88a16ea7427da992e9c3e55735ddfbdf94551c067b
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **dates-filtered-a-filter-compares-a-date-column-with-a-written-date** — Dates, step 2: a filter compares a date column with a date written in one form (phase `prototype`) — never queued until placed
 - **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
+- **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
 - **a-comment-of-the-filter-check-says-what-becomes-of-a-schema-name-before-date** — The comment of the filter check says what becomes of a schema name before date in a cast (phase `prototype`) — never queued until placed
 - **the-bundle-check-lets-through-a-column-type-that-nobody-named** — The bundle check names the column types a bundle may carry and refuses every other (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
