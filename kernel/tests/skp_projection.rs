@@ -1628,8 +1628,20 @@ fn columns_empty_list_is_refused_never_read_as_null() {
 // `admit_projection_column`. Observed: this test fails by name -- "column `id` marked
 // projectable, but viewport_query refused it: SkpError { code: \"skp.projection_column_is_identity\",
 // ..." (message elided). Reverted.
+// Seen red again, on the working tree over 8ba8e8ed36ac6aa33710e97a730097d3139a5b29, with the wait
+// for the connection in place. Reverted.
+//
+// RECORDED MUTATION (observed on the working tree over 8ba8e8ed36ac6aa33710e97a730097d3139a5b29,
+// before the commit that adds the wait): in `engine/src/pool.rs`, `ConnectionPool::return_healthy`
+// and `discard` do not lower the count of the class when the class is `LeaseClass::Stream`.
+// Observed: this test fails by name -- "column `zone`: after 30s, 1 lease(s) still active after
+// the stream was cancelled". Reverted.
 #[tokio::test(flavor = "multi_thread")]
 async fn describe_projectable_agrees_with_viewport_query_admission_for_every_column() {
+    /// A bound of this test on the wait for a cancelled stream's connection. It is no claim of
+    /// speed.
+    const LEASE_RETURN_LIMIT: Duration = Duration::from_secs(30);
+
     async fn check_one(
         handle: DatasetHandle,
         path: std::path::PathBuf,
@@ -1679,6 +1691,26 @@ async fn describe_projectable_agrees_with_viewport_query_admission_for_every_col
             match (field.projectable, &outcome) {
                 (true, Ok(resp)) => {
                     tickets.cancel(resp.stream.as_str());
+                    // ADV-2026-12-26-35. A cancelled stream's connection comes back from its own
+                    // producer thread, after the cancel has returned. A dataset has four
+                    // connections for streams and this test asks for more than four, so it waits
+                    // for the connection before it goes on. The limit is a bound of the test and
+                    // no claim of speed.
+                    let dataset = catalog
+                        .get(handle.as_str())
+                        .expect("the dataset is in the catalog");
+                    let pool = dataset.connections();
+                    let started = std::time::Instant::now();
+                    while pool.active_leases() != 0 {
+                        assert!(
+                            started.elapsed() < LEASE_RETURN_LIMIT,
+                            "column `{}`: after {LEASE_RETURN_LIMIT:?}, {} lease(s) still active \
+                             after the stream was cancelled",
+                            field.name,
+                            pool.active_leases()
+                        );
+                        tokio::time::sleep(Duration::from_millis(5)).await;
+                    }
                 }
                 (false, Err(e)) => {
                     assert!(
