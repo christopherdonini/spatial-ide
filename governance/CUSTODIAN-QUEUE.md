@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `8d4f3bfeecc2352dd78c556ab1bb036289d8b21f3fd975a4b469a36fc3d7b697`) at `2026-12-27T08:55:34.841Z`.
+Generated from `PLAN.yaml` (sha256 `545970506489d5941a447449770e74733cdb1f1b62615b876f7d428b4e1a236a`) at `2026-12-27T09:16:13.797Z`.
 
 ## 1. Next
 
@@ -211,7 +211,6 @@ Generated from `PLAN.yaml` (sha256 `8d4f3bfeecc2352dd78c556ab1bb036289d8b21f3fd9
 - **a-line-width-carried-onto-another-line-file-is-not-recorded-as-a-step** — A line width carried onto another line file is not recorded as a step until the next change is committed (phase `prototype`) — never queued until placed
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
-- **a-first-look-that-cut-a-row-may-still-count-as-holding-every-row** — A first look that cut a row for want of room may still count as holding every row, and the status could say that all is shown (phase `prototype`) — never queued until placed
 - **the-first-load-is-kept-whole-while-its-extent-meets-the-view** — The rows of the first load are kept whole while its extent meets the view, and can keep a cut area empty (phase `prototype`) — never queued until placed
 - **the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move** — The sentence on the render budget can stand over an area that has filled, until the next move (phase `prototype`) — never queued until placed
 - **the-line-says-the-budget-is-full-where-one-large-feature-left-room** — Status line: where one feature is larger than the room that is left, the line can say that the render budget is full while part of it is free (phase `prototype`) — never queued until placed
@@ -259,6 +258,7 @@ Generated from `PLAN.yaml` (sha256 `8d4f3bfeecc2352dd78c556ab1bb036289d8b21f3fd9
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
 - **public-documents-written-for-the-reader-a-direction** — The public documents written for the reader, public but quiet until the finishing pass: a direction, not an order to open pieces; no order, no schedule (ADV-2026-12-19-31 item 2) (phase `prototype`) — never queued until placed
 - **the-next-release-page-what-the-old-quickstart-said** — The page of the next release: what the old QUICKSTART said and the one of v0.2.0 does not, and where the README sends its reader (phase `prototype`) — never queued until placed
+- **two-comments-that-name-a-place-the-code-has-left** — Two comments that name a place the code has left: a recorded mutation in the publish module and a pointer by line into the error file (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag** — S3, after the tag: the mark lifted from the six messages whose words the human kept, a change of text alone in several places with its own tests (ADV-2026-12-18-52 item 5) (phase `prototype`) — never queued until placed
 - **nan-check-cost-on-a-larger-file-and-under-pans** — Lead: the NaN check's cost on a larger file and under pans, read before any run is proposed for it (ADV-2026-12-19-38 item 3; S3, no slot) (phase `prototype`) — never queued until placed
