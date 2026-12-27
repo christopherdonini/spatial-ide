@@ -10,9 +10,9 @@
 //! ## This is a class-3 external side effect, and this module is the **unguarded** half of it
 //!
 //! ADR-006 classes an operation that writes outside the workspace as an external side effect:
-//! approval-gated, and **never called undoable**. `docs/09` is more specific — "Export and publish
-//! are distinct capabilities, never implied by write. Class-3 side effects always require
-//! approval."
+//! approval-gated, and **never called undoable**. `docs/09` is more specific: "Export and publish
+//! are distinct capabilities", which a grant to write never implies, and "Class-3 side effects
+//! (ADR-006) always require approval."
 //!
 //! The gate now exists, and it is **not here**. [`crate::permission::boundary::execute`] is what
 //! checks a scoped grant, obtains an explicit approval and writes the two audit records; the
