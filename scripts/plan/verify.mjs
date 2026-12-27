@@ -44,22 +44,36 @@ export function ghRepoSlug(repoRoot) {
   return m ? m[1] : null;
 }
 
-function ghApiPrMerged(repoRoot, slug, pr) {
-  try {
-    const out = execFileSync('gh', ['api', `repos/${slug}/pulls/${pr}`], { cwd: repoRoot, encoding: 'utf8' });
-    const data = JSON.parse(out);
-    return { ok: data.merged === true, detail: `state=${data.state} merged=${data.merged}` };
-  } catch (e) {
-    return { ok: false, detail: e.message };
+const runGh = (repoRoot, args) =>
+  execFileSync('gh', args, { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
+const ghSaid = (e) => String(e.stderr || e.message).trim();
+
+// Every pull request, oldest first, in lists of a hundred until one is short. Throws if a list is refused or unreadable.
+function listPulls(repoRoot, slug, gh) {
+  const pulls = new Map();
+  for (let page = 1; ; page++) {
+    const call = `repos/${slug}/pulls?state=all&sort=created&direction=asc&per_page=100&page=${page}`;
+    try {
+      const list = JSON.parse(gh(repoRoot, ['api', call]));
+      if (!Array.isArray(list)) throw new Error('the answer is not a list');
+      for (const { number, state, merged_at: at } of list) {
+        if (!Number.isInteger(number) || !(at === null || typeof at === 'string')) throw new Error('an entry has no number or no merged_at');
+        pulls.set(String(number), { ok: at !== null, detail: `state=${state} merged=${at !== null}` });
+      }
+      if (list.length < 100) return pulls;
+    } catch (e) {
+      throw new Error(`gh api "${call}" was refused or could not be read, so no pull request was checked: ${ghSaid(e)}`);
+    }
   }
 }
 
-function ghReleaseView(repoRoot, name) {
+// null if the release exists, else the words that follow its name in a finding.
+function releaseFault(repoRoot, name, gh) {
   try {
-    execFileSync('gh', ['release', 'view', name], { cwd: repoRoot, stdio: ['ignore', 'pipe', 'pipe'] });
-    return true;
-  } catch {
-    return false;
+    gh(repoRoot, ['release', 'view', name]);
+    return null;
+  } catch (e) {
+    return /release not found/.test(ghSaid(e)) ? 'was not found (gh release view)' : `was not checked: gh release view was refused: ${ghSaid(e)}`;
   }
 }
 
@@ -168,7 +182,7 @@ export function verdictCiteExists(repoRoot, cite) {
 }
 
 /** Verifies one node's evidence pointer. Returns an array of failure strings (empty = verified). */
-export function verifyEvidence(node, { repoRoot, offline, slug }) {
+export function verifyEvidence(node, { repoRoot, offline, slug, pulls = new Map(), releases = new Map(), gh = runGh }) {
   const evidence = node.evidence;
   const tag = `node "${node.id}"`;
   if (evidence === null || evidence === undefined) {
@@ -178,7 +192,9 @@ export function verifyEvidence(node, { repoRoot, offline, slug }) {
   if (evidence.pr !== undefined) {
     if (offline) return []; // skipped, not failed -- the top-level --offline note covers this
     if (!slug) return [`${tag}: evidence {pr: ${evidence.pr}} could not be checked (no repo slug found)`];
-    const result = ghApiPrMerged(repoRoot, slug, evidence.pr);
+    if (pulls === null) return []; // a list was refused: runVerify says so, once
+    const result = pulls.get(String(evidence.pr));
+    if (!result) return [`${tag}: PR #${evidence.pr} is in no list of the repository's pull requests`];
     return result.ok ? [] : [`${tag}: PR #${evidence.pr} is not merged (${result.detail})`];
   }
   if (evidence.adr !== undefined) {
@@ -190,9 +206,9 @@ export function verifyEvidence(node, { repoRoot, offline, slug }) {
   }
   if (evidence.release !== undefined) {
     if (offline) return []; // skipped, not failed -- the top-level --offline note covers this
-    return ghReleaseView(repoRoot, evidence.release)
-      ? []
-      : [`${tag}: release "${evidence.release}" was not found (gh release view)`];
+    if (!releases.has(evidence.release)) releases.set(evidence.release, releaseFault(repoRoot, evidence.release, gh));
+    const fault = releases.get(evidence.release);
+    return fault === null ? [] : [`${tag}: release "${evidence.release}" ${fault}`];
   }
   if (evidence.commit !== undefined) {
     const result = commitOnMain(repoRoot, evidence.commit);
@@ -219,12 +235,10 @@ export function verifyEvidence(node, { repoRoot, offline, slug }) {
  * PREREGISTRATION.md's Change): a node recorded as anything other than `done` whose evidence
  * already names a PR that GitHub reports merged is stale and fails by name (node id, PR number,
  * and the PR's reported state). Takes the lookup's result as data (`prResults`, keyed by node id,
- * each entry the same `{ ok, detail }` shape `ghApiPrMerged` returns) rather than performing or
+ * each entry `{ ok, detail }`, or `{ missing: true }`, which fails, for a PR in no list) rather than performing or
  * taking a lookup itself -- `runVerify`, the product caller, is the only place that calls `gh api`
  * (Amendment 2, B2). A missing entry (offline, no repo slug, or simply no such node looked up) is
- * read as "not checked", not as a failure: a `gh` error reads the same way (`result.ok === false`)
- * and is not this check's to report either, because the done-node check (`verifyEvidence`, above)
- * already fails loudly on the identical fault for every done node with PR evidence (S1). Returns an
+ * read as "not checked", not as a failure: a refused list is reported once, by `runVerify`. Returns an
  * array of failure strings (empty = no drift).
  */
 export function verifyNotDoneEvidenceNotMerged(node, { prResults = {} }) {
@@ -232,13 +246,15 @@ export function verifyNotDoneEvidenceNotMerged(node, { prResults = {} }) {
   const pr = node.evidence?.pr;
   if (pr === undefined) return [];
   const result = prResults[node.id];
+  if (result?.missing) return [`node "${node.id}": PR #${pr} is in no list of the repository's pull requests`];
   if (!result || !result.ok) return [];
   return [`node "${node.id}": status is "${node.status}" but PR #${pr} is reported merged (${result.detail})`];
 }
 
 /** Runs every §6 check against an already-loaded plan. Returns an array of failure strings. */
-export function verifyStatusAgreement(plan, { repoRoot, offline, slug, prResults = {} }) {
+export function verifyStatusAgreement(plan, { repoRoot, offline, slug, prResults = {}, pulls, gh }) {
   const failures = [];
+  const releases = new Map();
   const derived = deriveStatusMap(plan);
 
   for (const node of plan.nodes) {
@@ -262,7 +278,7 @@ export function verifyStatusAgreement(plan, { repoRoot, offline, slug, prResults
     failures.push(...verifyNotDoneEvidenceNotMerged(node, { prResults }));
 
     if (node.status === 'done') {
-      failures.push(...verifyEvidence(node, { repoRoot, offline, slug }));
+      failures.push(...verifyEvidence(node, { repoRoot, offline, slug, pulls, releases, gh }));
       if (node.felt_verdict === true) {
         const verdict = node.verdict;
         if (!verdict || verdict.by !== 'human' || !verdict.cite) {
@@ -290,7 +306,7 @@ function parseArgs(argv) {
   return args;
 }
 
-export function runVerify({ planPath, repoRoot, siteDir, offline }) {
+export function runVerify({ planPath, repoRoot, siteDir, offline, gh = runGh }) {
   const failures = [];
   const notes = [];
   if (offline) notes.push('--offline: PR-merged and release-published checks were skipped.');
@@ -307,15 +323,21 @@ export function runVerify({ planPath, repoRoot, siteDir, offline }) {
   // The reverse-PR-merged check (verifyNotDoneEvidenceNotMerged) takes its gh api result as data,
   // not a lookup of its own (Amendment 2, B2) -- looked up here, the one product caller of `gh api`,
   // for every non-done node naming a PR, and passed in by node id.
+  let pulls = null;
+  try {
+    if (!offline && slug) pulls = listPulls(repoRoot, slug, gh);
+  } catch (e) {
+    failures.push(e.message);
+  }
   const prResults = {};
-  if (!offline && slug) {
+  if (pulls) {
     for (const node of plan.nodes) {
       if (node.status !== 'done' && node.evidence?.pr !== undefined) {
-        prResults[node.id] = ghApiPrMerged(repoRoot, slug, node.evidence.pr);
+        prResults[node.id] = pulls.get(String(node.evidence.pr)) ?? { missing: true };
       }
     }
   }
-  failures.push(...verifyStatusAgreement(plan, { repoRoot, offline, slug, prResults }));
+  failures.push(...verifyStatusAgreement(plan, { repoRoot, offline, slug, prResults, pulls, gh }));
 
   const queueDrift = checkQueueDrift({ planPath, outDir: path.dirname(planPath) });
   if (!queueDrift.ok) failures.push(...queueDrift.problems.map((p) => `queue drift: ${p}`));
