@@ -2110,6 +2110,7 @@ fn publish_refuses_float32_and_dictionary_columns_at_preflight_as_a_bundle_forma
 // preflight goes on to its next, unrelated refusal.
 // OBSERVED AT baf555170 (M5, applied alone, run, reverted): T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))" (with M5 the gate admits the date, so preflight goes on to its next, unrelated refusal).
 // RECORDED MUTATION (M5) is the mutation of `publish_refuses_a_date_column_at_preflight_with_todays_text`, the test below.
+// 2026-12-27: since `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` the last arm of `admit_bundle_format` refuses as well, so the recorded mutation above (removing the `Date32` arm) no longer turns this test red (by reading, not run); see M5 of that form.
 #[test]
 fn publish_refuses_a_date_column_at_preflight_with_todays_text() {
     let path = date_column_fixture("t6-publish-date");
@@ -2153,6 +2154,77 @@ fn publish_refuses_a_date_column_at_preflight_with_todays_text() {
         !destination.exists(),
         "nothing may be written before the refusal"
     );
+}
+
+/// N3 (a guard: green on the base too): a file with one column of each of the eleven types that a
+/// bundle carries today passes `preflight_pinless`. The style is this test's own.
+// RECORDED MUTATION (M3 of `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` section 4): in `kernel/src/publish/mod.rs::admit_bundle_format`, remove `D::Boolean` from the named arm.
+// OBSERVED AT d48fc5ea9 (run, then reverted): `a_file_with_text_number_and_boolean_columns_still_passes_publish_preflight` red: "expected Ok at preflight, got Err(Engine(AttributeUnpublishable { column: \"flag\", ...".
+#[test]
+fn a_file_with_text_number_and_boolean_columns_still_passes_publish_preflight() {
+    use arrow::datatypes::DataType as D;
+    let path = fixture_dir().join("skp-projection-n3-bundle-columns.parquet");
+    write_geoparquet(
+        &path,
+        &FixtureSpec {
+            features: 20,
+            avg_vertices: 12,
+            hole_every: 0,
+            attributes: AttributeMode::FilterWitness,
+            crs_mode: CrsMode::DeclaredLv95,
+            ..Default::default()
+        },
+    )
+    .expect("write fixture");
+    let ds = spatial_engine::Dataset::open(&path).expect("open");
+    ds.pin_content(&CancelToken::new()).expect("pin");
+    let columns = [
+        ("zone", D::Utf8),
+        ("flag", D::Boolean),
+        ("i8", D::Int8),
+        ("i16", D::Int16),
+        ("i32", D::Int32),
+        ("i64", D::Int64),
+        ("u8", D::UInt8),
+        ("u16", D::UInt16),
+        ("u32", D::UInt32),
+        ("u64", D::UInt64),
+        ("f64", D::Float64),
+    ];
+    let schema = ds.file_schema();
+    for (name, ty) in &columns {
+        let field = schema.field_with_name(name).expect("column in the file");
+        assert_eq!(field.data_type(), ty, "the type of `{name}`");
+    }
+    let viewer = viewer();
+    let destination = fixture_dir().join("n3-publish-bundle-not-written");
+    let _ = std::fs::remove_dir_all(&destination);
+
+    let req = PublishRequest {
+        dataset: &ds,
+        dataset_name: "n3",
+        query: spatial_engine::ViewportQuery::all(),
+        attributes: columns.iter().map(|(name, _)| name.to_string()).collect(),
+        style_source: r##"{
+          "style_version": 1,
+          "layer": {
+            "geometry": "polygon",
+            "fill_color": {"literal": "#aa3333"},
+            "fill_opacity": {"literal": 0.8},
+            "outline_color": {"literal": "#202020"},
+            "outline_width": {"literal": 1.0}
+          }
+        }"##,
+        viewer: &viewer,
+        viewer_license: viewer_license(),
+        license: None,
+        destination: destination.clone(),
+        started_at: "2026-12-27T00:00:00Z".into(),
+        finished_at: &|| "2026-12-27T00:00:01Z".to_string(),
+    };
+
+    let result = preflight_pinless(&req);
+    assert!(result.is_ok(), "expected Ok at preflight, got {result:?}");
 }
 
 /// X2 (Amendment 5, row 5.6; O1): `publish_refuses_a_multi_failure_list_by_shared_admission_before_the_bundle_format_restriction`.

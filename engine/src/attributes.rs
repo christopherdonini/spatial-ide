@@ -120,7 +120,7 @@ pub fn admit_attribute_type(column: &str, ty: &DataType) -> Result<DataType> {
 /// The refusal a column gets when it cannot be published, or filtered on: the `AttributeUnpublishable` value this
 /// module's final arm builds, its text kept byte for byte, and standing once, here, for its three callers: that final arm;
 /// `From<ProjectionError> for EngineError`'s; and
-/// `kernel/src/publish`'s `admit_bundle_format`'s arm for dates.
+/// `kernel/src/publish`'s `admit_bundle_format`'s arms for dates and for every type it does not name.
 ///
 /// **X1 (Amendment 5, row 5.5; O2).** This is the filter path's own refusal text for a type the filter namespace
 /// still refuses (`filterable_column_type` renders this `Display` verbatim as `FilterError::ColumnNotFilterable`'s
