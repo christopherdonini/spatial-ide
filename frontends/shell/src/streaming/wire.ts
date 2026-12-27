@@ -6,6 +6,7 @@
  *
  * Layout, both directions: `[u8 tag][3 reserved zero bytes][u32 big-endian len][payload]`. Every
  * frame is fixed-layout binary; no JSON crosses the data channel in either direction (ADR-004).
+ * A TERMINAL payload is `[u8 code][detail]`, but for code 6, the counted completed end: `[u8 6][u64 big-endian rows not read][u8 row limit reached, 0 or 1]`.
  *
  * Ported from `frontends/canvas-probe/src/wire.ts`, with one substantive change: `startFrame`
  * there encoded a `StreamParams`-shaped dataset/bbox/limit tuple, the raw-params path this shell
@@ -18,6 +19,8 @@ import { TERMINAL_KINDS, UNKNOWN_TOTAL, UNKNOWN_TOTAL_WIRE, type DecoderStats, t
 export const TAG = { OPEN: 0x0f, BATCH: 0x10, PROGRESS: 0x11, TERMINAL: 0x12 } as const;
 export const CTRL = { CREDIT: 0x01, CANCEL: 0x02, START: 0x03 } as const;
 export const FRAME_PREFIX_LEN = 8;
+/** `wire.rs::TERM_COMPLETED_COUNTED`. */
+const TERM_COMPLETED_COUNTED = 6;
 
 export function controlFrame(tag: number, payload: Uint8Array = new Uint8Array(0)): Uint8Array {
   const out = new Uint8Array(FRAME_PREFIX_LEN + payload.length);
@@ -168,6 +171,12 @@ function decode(tag: number, payload: Uint8Array, contiguous: boolean): Frame {
     }
     case TAG.TERMINAL: {
       if (payload.byteLength < 1) return malformed("TERMINAL frame carried no outcome code");
+      // Tested before the lookup, which has no entry for it: exactly 10 bytes, and a flag of 0 or 1.
+      if (payload[0] === TERM_COMPLETED_COUNTED) {
+        if (payload.byteLength !== 10 || payload[9] > 1) return malformed(`counted terminal is ${payload.byteLength} B with flag ${payload[9]}, expected 10 B with 0 or 1`);
+        const unread = new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getBigUint64(1, false);
+        return { t: "terminal", terminal: { kind: "CompletedCounted", detail: "", unread, rowLimitReached: payload[9] === 1 } };
+      }
       const kind = TERMINAL_KINDS[payload[0]];
       const detail = new TextDecoder().decode(payload.subarray(1));
       if (kind === undefined) {

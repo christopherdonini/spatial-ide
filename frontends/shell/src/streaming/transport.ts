@@ -22,8 +22,10 @@
  * callback (`StreamSink.onBatch`/`onOpen`/`onProgress`) throwing -- a bug in THIS client's own
  * consumption of an otherwise well-formed frame, never a wire/framing defect (`"DecodeFailed"`'s own
  * meaning, unchanged) -- so a diagnosis reading this kind knows to look at the consumer, not the wire.
+ *
+ * `"CompletedCounted"` is the producer's counted completed end, wire code 6 (ADR-038). It is not in `TERMINAL_KINDS`, which `wire.ts` indexes by code.
  */
-export type TerminalKind = "Completed" | "Cancelled" | "ProducerFailed" | "TransportFailed" | "DecodeFailed" | "SinkPoisoned";
+export type TerminalKind = "Completed" | "Cancelled" | "ProducerFailed" | "TransportFailed" | "DecodeFailed" | "SinkPoisoned" | "CompletedCounted";
 
 export const TERMINAL_KINDS: TerminalKind[] = [
   "Completed",
@@ -57,10 +59,10 @@ export interface Progress {
 export const UNKNOWN_TOTAL = Number.POSITIVE_INFINITY;
 export const UNKNOWN_TOTAL_WIRE = 0xffffffffffffffffn;
 
-export interface Terminal {
-  kind: TerminalKind;
-  detail: string;
-}
+export type Terminal =
+  | { kind: TerminalKind; detail: string }
+  /** The counted completed end: how many rows could not be read, and whether the statement's row limit was reached. */
+  | { kind: "CompletedCounted"; detail: ""; unread: bigint; rowLimitReached: boolean };
 
 export type Frame =
   | { t: "open"; handle: WireOpenHandle }

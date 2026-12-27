@@ -53,7 +53,7 @@ describe("viewportQuery request shape", () => {
   });
 
   /** T1 (`skp/0.23`): `unplaced_rows` is sent as an explicit `false` on every request, with a filter, with
-   * columns and with neither, never omitted and never `true`. Mutation: omit the key from
+   * columns and with neither, never omitted, and `false` where the caller does not ask. Mutation: omit the key from
    * `client.ts::viewportQuery`. Expected failure: this test fails by name. */
   // RECORDED MUTATION for T1 (an extra: none of the form's 22 names it), observed at commit 4f0abd950: the line
   // `unplaced_rows: false,` removed from `client.ts::viewportQuery`, this file run by name. Red:
@@ -69,6 +69,15 @@ describe("viewportQuery request shape", () => {
     for (const request of sent) {
       expect(request).toHaveProperty("unplaced_rows", false);
     }
+  });
+
+  it("viewportQuery sends unplaced_rows true only when it is asked to", async () => {
+    await viewportQuery("ds_x", null, null, null, null, ["zone"], true);
+    await viewportQuery("ds_x", null, null, null, null, ["zone"], false);
+    await viewportQuery("ds_x", null, null, null, null, ["zone"]);
+
+    const sent = invokeMock.mock.calls.map((c) => (c[1] as { request: Record<string, unknown> }).request.unplaced_rows);
+    expect(sent).toEqual([true, false, false]);
   });
 
   // RECORDED MUTATION for "PA-U2": omit the `columns` key when it is `null` (`...(columns === null ? {} : { columns })`). Expected failure: the key
