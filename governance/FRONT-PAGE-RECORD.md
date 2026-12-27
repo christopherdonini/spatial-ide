@@ -8,7 +8,7 @@ Before it was entered, the front page of v0.2.0 was read clause by clause agains
 
 ## The front page as it stood for v0.1.0
 
-What follows is the front page as it stood on `main` until 2026-12-27, from its first line to the line before its License section, which the new page carries unchanged. It is kept as a record and is not brought up to date: it names v0.1.0 as the current release, which it no longer is. Its links were pointed one folder up so that they lead where they led. Nothing else was changed.
+What follows is the front page as it stood on `main` until 2026-12-27, from its first line to the line before its License section, which the new page carries unchanged. It is kept as a record and is not brought up to date: it names v0.1.0 as the current release, which it no longer is. Its links to other files, and the one to its License section, were pointed one folder up so that they lead where they led. Nothing else was changed.
 
 # Spatial IDE
 
