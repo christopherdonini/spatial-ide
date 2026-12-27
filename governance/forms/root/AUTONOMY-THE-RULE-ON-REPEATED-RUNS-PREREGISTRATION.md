@@ -63,3 +63,15 @@ security or a hard review). In particular: worker-high
   6. The three posture sentences: docs/09, how the data plane admits a consumer, what the page may call.
 - **May not claim:** that (vii) is a new rule. It is item 2 of the directive of 2026-11-16, carried on by the human's word.
 - **The merge** is the advisor's, after the gate, the pull request's CI and the merge check.
+
+## Amendment 1 (2026-12-27): the closing
+
+*By the custodian. The form above is not edited.*
+
+- **The commit,** one, on the base `20d18dce924449383e5b95fadeef71635142f610`: `1cf243bf4d8e0411971ff7b238ddecec89ac32b4`, the head that the gate read and the head of the merge request.
+- **The gate:** the reviewer alone, PASS WITH NOTES, no blocking finding: `state/consults/gates/2026-12-27-autonomy-the-rule-on-repeated-runs-gate-reviewer.md`.
+- **A correction** (class 3), the reviewer's D1. The first bullet of the section above says that the sentence stands in the filed approval. In the reviewer's words: the sentence in quotation marks stands byte for byte in item 2 of the draft ADV-2026-12-27-09, which the filed approval approves, and in item 2 of the human's directive of 2026-11-16; the approval itself does not repeat it.
+- **The checks by script,** the custodian's. Before the branch was published: numstat 4 and 3, one path; `verify-test-claims.mjs` 0; `forms-layout.mjs` 0; `verify-quotes.mjs` on the file 1, for the two quotes in the Appendices A and A2 that main gives too. **A departure:** the form puts all of them before the publishing, and three ran just after it, before the gate read: `verify-cites.mjs` on the file, 0; the base's file with the four blocks applied against the head's, equal, with a tampered control that differs; and the search for the sentence, which found it in the draft and not in the approval, as D1 says.
+- **Size:** 7 lines added plus removed of 10.
+- **Checks at the head,** all green: every commit is signed off 161063318382, ported-notices 161063318367, no profile path in the range 161063318297, ported-notices 161063101083. The Governance workflow did not run for this pull request, because its path filter does not name the file.
+- **Two notes for the advisor,** neither blocking: A1, that the exact words of bullet (ii) do not name a guarantee stated for the first time; A2, that a commit outside the paths of a workflow gets no such run.
