@@ -401,3 +401,35 @@ Section 2.6.
 - **Point 5.** The next plan that covers the tile asks for it again, within the bounds of claim C1.
 
 Scope, class 9. A tenth file joins section 7: `frontends/shell/MANUAL-WALKTHROUGH.md`, row K3, one dated addition, no code. It replaces the default of section 2.8 and is declared before the edit.
+
+### Amendment 2, 2026-12-27 (the closing: after both build gates and the narrow read, before the merge request)
+
+References and counts only. Classes 1 to 3 where a line says so.
+
+- **Commits,** on the base `dc6e70c7d13ddc01dd4a2b85c4cfb6741e688d42`: `e5b04a92c6229ef140fb830083eec5076edcd07f` (the repair and its tests), `e7b76d0b08174fbffbdeee32696433ebb449906c` (the recorded mutations), `1966876bff4eadb3f5c9abea909d3c5218c93643` (the two older forms; the head that both gates read), `df5720648588094827a991b13df03cd4c020af99` (main at `cd40012265f1bb4b61b1888d1113e81bf9d99271` taken in, no conflict, no shared path), `bbfaf4019b5a19e411612e72ff7db627e48973e8` (words only; the head that the narrow read had), `c851b042ed2ba9574b839cb3f2925556ff37bee0` (one sentence of row K3; the head of the merge request).
+- **Build gates,** both PASS WITH NOTES: `state/consults/gates/2026-12-27-an-area-cut-at-the-render-budget-is-asked-for-again-build-gate-reviewer.md` and `state/consults/gates/2026-12-27-an-area-cut-at-the-render-budget-is-asked-for-again-build-gate-architect.md`. The architect's one blocking finding was on the words of section 2.5; Amendment 1 answers it, by ADV-2026-12-27-13.
+- **Narrow read** by the reviewer, PASS WITH NOTES: `state/consults/gates/2026-12-27-an-area-cut-at-the-render-budget-narrow-read-reviewer.md`. All 26 clauses of the note at ADR-028 are signed, clause 20 as part of its paragraph. Its four findings are on words; ADV-2026-12-27-17 says yes to each, in the reviewer's words, and no second read is owed.
+- **Corrections of Amendment 1** (class 3), F1, F2 and F4 of the narrow read:
+  - F1, the paused ending. "A move after which the protected tiles still hold the fraction or more loads nothing either."
+    is replaced by
+    "A move after which the view still covers a cut tile and the protected tiles still hold the fraction or more asks for nothing either."
+  - F2, the finished ending. "It is true there in that nothing starts until the map is moved."
+    is replaced by
+    "It is true there in that nothing starts until the map is moved or a new look begins."
+  - F4, the scope. The sentence that calls the walkthrough a tenth file is replaced by
+    "The walkthrough is the eleventh file of section 7, not the tenth."
+- **F3, row K3,** is the one sentence of the last commit above.
+- **Words after the gates:** the note at the end of ADR-028, three comments of `WorkingCanvas.tsx`, one dated addition to row K3 of the walkthrough. After the head that the gates read, only comment lines change in `WorkingCanvas.tsx`.
+- **The runs of the app** (class 1): the base in `state/consults/gates/2026-12-27-an-area-cut-at-the-render-budget-the-app-at-the-base-tester-report.md`, the repair in `state/consults/gates/2026-12-27-an-area-cut-at-the-render-budget-the-app-with-the-repair-tester-report.md`. Three valid tries each. At the base the chosen tile was asked for in none of three; with the repair it was asked for and whole in all three. No stop of section 5 was met.
+- **Not run with the repair:** steps c1, c2, c3 and d in each try, because step b had filled the tile, as section 5 says. The six b2 steps are not judged by the table (order 25). The tiles let go there were asked for once each when the view covered them again: the right test is the next plan that covers the tile, not the next notch.
+- **Not shown by any result:**
+  - that the `hasHeadroom` half of mutation CA7 makes a difference: CA1 alone turns T7 red with the same message;
+  - what happens at exactly the fraction: that the comparison takes in the exact number rests on reading, and no test is owed (ADV-2026-12-27-13 item 8).
+- **Tests and mutations:** on the base as section 4 names them; twelve mutations of twelve red as named. The reviewer ran the whole suite of the shell.
+- **Size against section 7:** 704 lines added plus removed of 850, in eleven files: the nine of section 7's rows, the note in ADR-028, and row K3 by Amendment 1. No ceiling is passed.
+- **Gate line G** is answered by Amendment 4 of the covering form, on main.
+- **Cases left as on the base,** each with its node: `the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move`, `the-first-load-is-kept-whole-while-its-extent-meets-the-view`, `the-line-says-the-budget-is-full-where-one-large-feature-left-room`, `one-area-that-fills-the-budget-alone-is-not-refined-by-a-zoom-in`.
+- **Checks at the head,** all green: tauri build (NSIS, build-only, no signing) / tauri build (NSIS, build-only, no signing) 160979089087 and 160979101892, cfg boundary (PORTABILITY R2) 160979101660, typecheck · build · vitest · cargo test 160979088810 and 160979101535, every commit is signed off 160979101494, test · verify:plan · queue/site drift 160979101481, ported-notices 160979088790 and 160979101414, no profile path in the range 160979101394.
+- **Two old titles** (class 3). The two rows of section 4.2 name the tests by the titles they had before this piece:
+  - `governance/forms/frontends/AN-AREA-CUT-AT-THE-RENDER-BUDGET-IS-ASKED-FOR-AGAIN-FULL-PREREGISTRATION.md:251 @ cd40012265f1bb4b61b1888d1113e81bf9d99271 sha256:52b3c22c3604646ab749570c9102533cff12c19e0275deeb5a025e5c32991f57` is superseded: the test of failed tile F7 has the new title of that row.
+  - `governance/forms/frontends/AN-AREA-CUT-AT-THE-RENDER-BUDGET-IS-ASKED-FOR-AGAIN-FULL-PREREGISTRATION.md:252 @ cd40012265f1bb4b61b1888d1113e81bf9d99271 sha256:4097b72e1e486c0e75db094155395c133c23b317ab40241269c17cecb4a56af6` is superseded: the test of stopped tile K4 has the new title of that row.
