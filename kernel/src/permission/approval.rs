@@ -73,6 +73,13 @@
 //! an expired grant. No thread and no runtime, and the bound is the grant's own declared lifetime
 //! rather than an arbitrary prompt deadline.
 
+// The debug-only case of "picked in the shell's Save dialog" in the module doc above ("One check,
+// three producers"): in a build with `debug_assertions` on, the shell's command
+// `binding_publish_export_e2e_destination` (in `frontends/shell/src-tauri/src/commands.rs`) takes
+// `destination` from the page as the picker's answer and passes it to the same `run_export` of the
+// shell's `publish` module that `binding_publish_export` calls, with no native picker in the way.
+// A build with `debug_assertions` off does not hold that command.
+
 use std::io::{BufRead, Write};
 
 use super::error::{PermissionError, RefusalReason};

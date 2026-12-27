@@ -7,7 +7,7 @@
 //! already holds**, never from a runtime read of the webview. `lib.rs`'s `setup()` gathers the
 //! plain inputs below from `app.config()` and calls [`expected_origin_from_config`]; nothing in
 //! that closure blocks, retries, sleeps, or pumps Win32 messages (`AI_DEVELOPMENT.md`'s "Never
-//! block or pump inside Tauri's `setup()`" mechanic, `AI_DEVELOPMENT.md:147`, added the same day
+//! block or pump inside Tauri's `setup()`" mechanic, in `governance/`, added the same day
 //! as this rewrite).
 //!
 //! **The mirror, precisely.** [`expected_origin_from_config`] reproduces exactly the branch
