@@ -8,6 +8,10 @@ html:root {
   --look-ink: #edf1f6;
   --look-accent: #94c5ff;
   --look-scrollbar-thumb: #424b58;
+  --look-top-bar: #171b21;
+  --look-status-bar: #161a20;
+  --look-divider: #333a44;
+  --look-splitter-line: 1px;
 
   --look-panel: #191e25;
   --look-muted: #a8b2c0;
@@ -29,6 +33,54 @@ html:root {
   color: var(--look-ink);
   accent-color: var(--look-accent);
   scrollbar-color: var(--look-scrollbar-thumb) transparent;
+}
+
+/* Only recolour the borders the frame already has. */
+html .top-bar {
+  background-color: var(--look-top-bar);
+  border-color: var(--look-divider);
+}
+
+html .region-layers,
+html .region-inspector,
+html .region-activity {
+  background-color: var(--look-panel);
+  border-color: var(--look-divider);
+}
+
+html .status-bar {
+  background-color: var(--look-status-bar);
+  color: var(--look-muted);
+  border-color: var(--look-divider);
+}
+
+/* Keep the full drag targets. Activity already has a top border, so
+   only the two vertical splitters need a line of their own. */
+html .splitter {
+  background-color: var(--look-page);
+}
+
+html .splitter-x {
+  background-image: linear-gradient(var(--look-divider), var(--look-divider));
+  background-size: var(--look-splitter-line) 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+html .splitter:hover {
+  background: var(--look-control-edge);
+  box-shadow: inset 0 0 0 var(--look-splitter-line) var(--look-page);
+}
+
+/* The shared 2px inset outline leaves a 2px accent stripe between
+   dark edges, even alongside the light strip or a bright map. */
+html .splitter:focus-visible {
+  background: var(--look-accent);
+  outline-color: var(--look-page);
+}
+
+html .region-map:focus-visible {
+  outline-color: var(--look-accent);
 }
 
 /* Leave border widths, padding and fonts to the webview and styles.css.
