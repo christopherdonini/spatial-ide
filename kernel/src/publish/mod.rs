@@ -450,13 +450,32 @@ pub struct PinlessFacts {
 /// still cannot carry any of them. Refuses by the column's own **source** type — `ty` here is never
 /// an emitted type — rendering `admit_attribute_type`'s **former** `Float32`/`Dictionary` refusal
 /// text at c16f41d, byte for byte, until B3's `bundle_version`-2 ADR decides otherwise (O1, O2), and
-/// for a date the text it has always had (`spatial_engine::attributes::not_publishable`). Admits
-/// (returns `Ok`) for every other type: this function refuses and admits nothing else — admission
-/// stays the one function, `resolve_projection` above. **It lets through a type it does not name**,
-/// so a later admission must be considered here by name.
+/// for a date the text it has always had (`spatial_engine::attributes::not_publishable`).
+/// Admits exactly the types of ADR-017 section 4's closed list, named in the first arm, and refuses
+/// every other type: a dictionary and `Float32` with the texts above, a date and any type it does
+/// not name with the text of `not_publishable`. Admission stays the one function:
+/// `preflight_pinless_parts` calls this after `resolve_projection`, so a column is published only
+/// when both admit it. `LargeUtf8` and `Utf8View` are on the list, and `resolve_projection` refuses
+/// them today. A type the list does not name stays refused here, also when it is admitted for
+/// display. To carry one more takes a new bundle version first (ADR-017, section 3), then this arm
+/// and the written lists in this module's tests.
 fn admit_bundle_format(column: &str, ty: &arrow::datatypes::DataType) -> Result<(), PublishError> {
     use arrow::datatypes::DataType as D;
     match ty {
+        // ADR-017 section 4's closed list, by name.
+        D::Utf8
+        | D::LargeUtf8
+        | D::Utf8View
+        | D::Boolean
+        | D::Int8
+        | D::Int16
+        | D::Int32
+        | D::Int64
+        | D::UInt8
+        | D::UInt16
+        | D::UInt32
+        | D::UInt64
+        | D::Float64 => Ok(()),
         D::Dictionary(_, _) => Err(PublishError::Engine(
             spatial_engine::EngineError::AttributeUnpublishable {
                 column: column.to_string(),
@@ -480,7 +499,9 @@ fn admit_bundle_format(column: &str, ty: &arrow::datatypes::DataType) -> Result<
         D::Date32 => Err(PublishError::Engine(
             spatial_engine::attributes::not_publishable(column, ty),
         )),
-        _ => Ok(()),
+        _ => Err(PublishError::Engine(
+            spatial_engine::attributes::not_publishable(column, ty),
+        )),
     }
 }
 
@@ -1928,8 +1949,7 @@ mod tests {
     }
 
     /// T7 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 4): `admit_bundle_format` refuses a `Date32` column with the text a date has always had at publish, written out here and not built
-    /// from `not_publishable`. Of every plain type `admit_attribute_type` admits, written out, and one dictionary, it lets through exactly the types of ADR-017 section 4's closed list: its last
-    /// arm lets through what it does not name, so a later admission must add its type to this list.
+    /// from `not_publishable`.
     // RECORDED MUTATION (M5, this form, section 4): remove the `Date32` arm from `admit_bundle_format`. Expected failure: "expected AttributeUnpublishable naming Date32, got Ok(())".
     // OBSERVED AT baf555170 (M5, applied alone, run, reverted): T7 red: "expected AttributeUnpublishable naming Date32, got Ok(())"; T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))".
     #[test]
@@ -1948,9 +1968,67 @@ mod tests {
             }
             other => panic!("expected AttributeUnpublishable naming Date32, got {other:?}"),
         }
+    }
+
+    /// 55 sample values over the 41 variants of `DataType`: every time unit and interval unit, a
+    /// timestamp with and without a zone. The match has no last arm, so a new variant stops the test
+    /// build here; whoever gives it a number must add its sample. A decimal's precision and scale, a
+    /// fixed width and a nested type's child have one sample each, so a later admission of only some
+    /// of those needs its own sample.
+    fn samples_of_every_type() -> Vec<arrow::datatypes::DataType> {
         use arrow::datatypes::DataType as D;
-        let admitted_by_the_gate = [
-            D::Utf8,
+        use arrow::datatypes::{Field, Fields, IntervalUnit, TimeUnit, UnionFields, UnionMode};
+        use std::sync::Arc;
+
+        fn number_of(ty: &D) -> usize {
+            match ty {
+                D::Null => 0,
+                D::Boolean => 1,
+                D::Int8 => 2,
+                D::Int16 => 3,
+                D::Int32 => 4,
+                D::Int64 => 5,
+                D::UInt8 => 6,
+                D::UInt16 => 7,
+                D::UInt32 => 8,
+                D::UInt64 => 9,
+                D::Float16 => 10,
+                D::Float32 => 11,
+                D::Float64 => 12,
+                D::Timestamp(..) => 13,
+                D::Date32 => 14,
+                D::Date64 => 15,
+                D::Time32(_) => 16,
+                D::Time64(_) => 17,
+                D::Duration(_) => 18,
+                D::Interval(_) => 19,
+                D::Binary => 20,
+                D::FixedSizeBinary(_) => 21,
+                D::LargeBinary => 22,
+                D::BinaryView => 23,
+                D::Utf8 => 24,
+                D::LargeUtf8 => 25,
+                D::Utf8View => 26,
+                D::List(_) => 27,
+                D::ListView(_) => 28,
+                D::FixedSizeList(..) => 29,
+                D::LargeList(_) => 30,
+                D::LargeListView(_) => 31,
+                D::Struct(_) => 32,
+                D::Union(..) => 33,
+                D::Dictionary(..) => 34,
+                D::Decimal32(..) => 35,
+                D::Decimal64(..) => 36,
+                D::Decimal128(..) => 37,
+                D::Decimal256(..) => 38,
+                D::Map(..) => 39,
+                D::RunEndEncoded(..) => 40,
+            }
+        }
+
+        let item = Arc::new(Field::new("item", D::Int32, true));
+        let mut samples = vec![
+            D::Null,
             D::Boolean,
             D::Int8,
             D::Int16,
@@ -1960,24 +2038,174 @@ mod tests {
             D::UInt16,
             D::UInt32,
             D::UInt64,
-            D::Float64,
+            D::Float16,
             D::Float32,
+            D::Float64,
             D::Date32,
+            D::Date64,
+            D::Time32(TimeUnit::Second),
+            D::Time32(TimeUnit::Millisecond),
+            D::Time64(TimeUnit::Microsecond),
+            D::Time64(TimeUnit::Nanosecond),
+            D::Binary,
+            D::FixedSizeBinary(16),
+            D::LargeBinary,
+            D::BinaryView,
+            D::Utf8,
+            D::LargeUtf8,
+            D::Utf8View,
+            D::List(item.clone()),
+            D::ListView(item.clone()),
+            D::FixedSizeList(item.clone(), 2),
+            D::LargeList(item.clone()),
+            D::LargeListView(item.clone()),
+            D::Struct(Fields::from(vec![item.clone()])),
+            D::Union(UnionFields::empty(), UnionMode::Dense),
             D::Dictionary(Box::new(D::Int32), Box::new(D::Utf8)),
+            D::Decimal32(9, 2),
+            D::Decimal64(18, 2),
+            D::Decimal128(38, 2),
+            D::Decimal256(76, 2),
+            D::Map(item.clone(), false),
+            D::RunEndEncoded(item.clone(), item),
         ];
-        let let_through: Vec<String> = admitted_by_the_gate
+        for unit in [
+            TimeUnit::Second,
+            TimeUnit::Millisecond,
+            TimeUnit::Microsecond,
+            TimeUnit::Nanosecond,
+        ] {
+            samples.push(D::Timestamp(unit, None));
+            samples.push(D::Timestamp(unit, Some("UTC".into())));
+            samples.push(D::Duration(unit));
+        }
+        for unit in [
+            IntervalUnit::YearMonth,
+            IntervalUnit::DayTime,
+            IntervalUnit::MonthDayNano,
+        ] {
+            samples.push(D::Interval(unit));
+        }
+
+        let seen: std::collections::BTreeSet<usize> = samples.iter().map(number_of).collect();
+        assert_eq!(seen, (0..=40).collect(), "a sample for every variant");
+        assert_eq!(samples.len(), 55);
+        samples
+    }
+
+    /// N1: of every sample, the bundle check lets through ADR-017 section 4's 13 types and no other.
+    /// The 25 types that neither the check nor the projection gate has ever carried are refused with
+    /// the whole text, written out here and not built from `not_publishable`.
+    #[test]
+    fn the_bundle_check_admits_adr_017_section_4s_closed_list_and_no_other_type() {
+        use arrow::datatypes::DataType as D;
+        let samples = samples_of_every_type();
+        let passed: Vec<String> = samples
             .iter()
             .filter(|ty| admit_bundle_format("c", ty).is_ok())
             .map(|ty| ty.to_string())
             .collect();
         assert_eq!(
-            let_through,
+            passed,
             [
-                "Utf8", "Boolean", "Int8", "Int16", "Int32", "Int64", "UInt8", "UInt16", "UInt32",
-                "UInt64", "Float64"
+                "Boolean",
+                "Int8",
+                "Int16",
+                "Int32",
+                "Int64",
+                "UInt8",
+                "UInt16",
+                "UInt32",
+                "UInt64",
+                "Float64",
+                "Utf8",
+                "LargeUtf8",
+                "Utf8View"
             ],
-            "the bundle check lets through exactly ADR-017 section 4's closed list"
+            "the types the bundle check lets through"
         );
+
+        let others: Vec<&D> = samples
+            .iter()
+            .filter(|ty| {
+                matches!(
+                    ty,
+                    D::Null
+                        | D::Float16
+                        | D::Timestamp(..)
+                        | D::Date64
+                        | D::Time32(_)
+                        | D::Time64(_)
+                        | D::Duration(_)
+                        | D::Interval(_)
+                        | D::Binary
+                        | D::FixedSizeBinary(_)
+                        | D::LargeBinary
+                        | D::BinaryView
+                        | D::List(_)
+                        | D::ListView(_)
+                        | D::FixedSizeList(..)
+                        | D::LargeList(_)
+                        | D::LargeListView(_)
+                        | D::Struct(_)
+                        | D::Union(..)
+                        | D::Decimal32(..)
+                        | D::Decimal64(..)
+                        | D::Decimal128(..)
+                        | D::Decimal256(..)
+                        | D::Map(..)
+                        | D::RunEndEncoded(..)
+                )
+            })
+            .collect();
+        assert_eq!(others.len(), 39);
+        for ty in others {
+            match admit_bundle_format("c", ty) {
+                Err(PublishError::Engine(
+                    spatial_engine::EngineError::AttributeUnpublishable { column, detail },
+                )) => {
+                    assert_eq!(column, "c");
+                    assert_eq!(
+                        detail,
+                        format!(
+                            "type is {ty}, which is not in the admissible set for a published \
+                             attribute (utf8, boolean, the 8/16/32/64-bit integers, float64)"
+                        )
+                    );
+                }
+                other => panic!("expected AttributeUnpublishable naming {ty:?}, got {other:?}"),
+            }
+        }
+    }
+
+    /// N2: every sample that the projection gate itself admits is either carried by the bundle check
+    /// or refused by it, and both lists are written out here. A type admitted for display and not
+    /// considered for the bundle is in neither.
+    #[test]
+    fn every_type_admitted_for_display_is_carried_or_refused_by_name_in_a_bundle() {
+        const CARRIED: [&str; 11] = [
+            "Boolean", "Int8", "Int16", "Int32", "Int64", "UInt8", "UInt16", "UInt32", "UInt64",
+            "Float64", "Utf8",
+        ];
+        const REFUSED: [&str; 3] = ["Float32", "Date32", "Dictionary(Int32, Utf8)"];
+        let (mut carried, mut refused) = (Vec::new(), Vec::new());
+        for ty in samples_of_every_type() {
+            if spatial_engine::attributes::admit_attribute_type("c", &ty).is_err() {
+                continue;
+            }
+            let name = ty.to_string();
+            assert!(
+                CARRIED.contains(&name.as_str()) || REFUSED.contains(&name.as_str()),
+                "{ty:?} is admitted for display and is in neither list of this test"
+            );
+            if admit_bundle_format("c", &ty).is_ok() {
+                carried.push(name);
+            } else {
+                refused.push(name);
+            }
+        }
+        assert_eq!(carried, CARRIED, "admitted for display and carried");
+        assert_eq!(refused, REFUSED, "admitted for display and refused");
     }
 
     #[test]

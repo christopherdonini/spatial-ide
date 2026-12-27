@@ -2155,6 +2155,75 @@ fn publish_refuses_a_date_column_at_preflight_with_todays_text() {
     );
 }
 
+/// N3 (a guard: green on the base too): a file with one column of each of the eleven types that a
+/// bundle carries today passes `preflight_pinless`. The style is this test's own.
+#[test]
+fn a_file_with_text_number_and_boolean_columns_still_passes_publish_preflight() {
+    use arrow::datatypes::DataType as D;
+    let path = fixture_dir().join("skp-projection-n3-bundle-columns.parquet");
+    write_geoparquet(
+        &path,
+        &FixtureSpec {
+            features: 20,
+            avg_vertices: 12,
+            hole_every: 0,
+            attributes: AttributeMode::FilterWitness,
+            crs_mode: CrsMode::DeclaredLv95,
+            ..Default::default()
+        },
+    )
+    .expect("write fixture");
+    let ds = spatial_engine::Dataset::open(&path).expect("open");
+    ds.pin_content(&CancelToken::new()).expect("pin");
+    let columns = [
+        ("zone", D::Utf8),
+        ("flag", D::Boolean),
+        ("i8", D::Int8),
+        ("i16", D::Int16),
+        ("i32", D::Int32),
+        ("i64", D::Int64),
+        ("u8", D::UInt8),
+        ("u16", D::UInt16),
+        ("u32", D::UInt32),
+        ("u64", D::UInt64),
+        ("f64", D::Float64),
+    ];
+    let schema = ds.file_schema();
+    for (name, ty) in &columns {
+        let field = schema.field_with_name(name).expect("column in the file");
+        assert_eq!(field.data_type(), ty, "the type of `{name}`");
+    }
+    let viewer = viewer();
+    let destination = fixture_dir().join("n3-publish-bundle-not-written");
+    let _ = std::fs::remove_dir_all(&destination);
+
+    let req = PublishRequest {
+        dataset: &ds,
+        dataset_name: "n3",
+        query: spatial_engine::ViewportQuery::all(),
+        attributes: columns.iter().map(|(name, _)| name.to_string()).collect(),
+        style_source: r##"{
+          "style_version": 1,
+          "layer": {
+            "geometry": "polygon",
+            "fill_color": {"literal": "#aa3333"},
+            "fill_opacity": {"literal": 0.8},
+            "outline_color": {"literal": "#202020"},
+            "outline_width": {"literal": 1.0}
+          }
+        }"##,
+        viewer: &viewer,
+        viewer_license: viewer_license(),
+        license: None,
+        destination: destination.clone(),
+        started_at: "2026-12-27T00:00:00Z".into(),
+        finished_at: &|| "2026-12-27T00:00:01Z".to_string(),
+    };
+
+    let result = preflight_pinless(&req);
+    assert!(result.is_ok(), "expected Ok at preflight, got {result:?}");
+}
+
 /// X2 (Amendment 5, row 5.6; O1): `publish_refuses_a_multi_failure_list_by_shared_admission_before_the_bundle_format_restriction`.
 /// `[f32, nope]` through the public `preflight_pinless` entry point: `f32` is admitted by shared
 /// admission and refused only by the bundle-format restriction, while `nope` fails shared
