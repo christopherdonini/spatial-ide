@@ -34,6 +34,12 @@ control/data-plane split structural rather than stylistic (`docs/02` warns that 
   `project::Projects` hosts it) over the
   catalog. It mints `viewport_query` tickets, keeps one dataset-session generation per open, and
   arms the advisory source watcher at open; see the dataset-sessions section below.
+- **The unplaced-rows request** (`skp/0.23`, ADR-038). A `viewport_query` with `unplaced_rows: true`
+  asks for the rows whose stored box is missing, not finite or out of order: one statement over the
+  whole file, under the request's filter and columns, which `open_unplaced_rows_stream` opens. A
+  request that also names a `bbox` is refused `skp.unplaced_rows_with_bbox`. The stream's clean end
+  is its counted terminal (the rows the decoder refused, and whether the row limit stopped the read),
+  which `wrap_unplaced_rows_for_data_plane` passes to the data plane; the row limit is the engine's.
 - **`slice-host`** — the binary that runs it end to end.
 
 ## Declared recovery policy (ADR-010 rule 7)
