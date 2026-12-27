@@ -31,3 +31,14 @@ A list on a rendered page takes its first item's number and counts on by itself.
   5. The three posture sentences: docs/09, how the data plane admits a consumer, what the page may call.
 - **May not claim:** that a pointer to an item's number elsewhere was read or mended. What this piece changes is the number a reader sees.
 - **The merge** is the advisor's, after the gate, the pull request's CI and the merge check.
+
+## Amendment 1 (2026-12-27): the closing
+
+*By the custodian. The form above is not edited.*
+
+- **The commit,** one, on the base `2ad2f7eedc16aaa0c4062b2184dc24e5ec71ed34`: `fa49f943c713a161c936e567009eafacb98e6878`, the head that the gate read and the head of the merge request.
+- **The gate:** the reviewer alone, PASS WITH NOTES, no blocking finding: `state/consults/gates/2026-12-27-the-numbers-of-mains-known-limitations-on-a-rendered-page-gate-reviewer.md`. By a script of the reviewer's own on the page as GitHub renders it, 49 of the 103 items showed another number at the base and none does at the head.
+- **The checks by script,** the custodian's, at the head before the branch was published: numstat 5 and 0, one path; the head's file with the five lines taken out equals the base's, with a tampered control that differs; `verify-cites.mjs`, `verify-quotes.mjs` and `verify-test-claims.mjs`, each 0. The quotes check found no quotation to check in this file.
+- **Size:** 5 lines added plus removed of 5.
+- **Checks at the head,** all green: every commit is signed off 161074908628, no profile path in the range 161074908470, ported-notices 161074908177, ported-notices 161074861885. The Governance workflow did not run for this pull request, because its path filter does not name the file.
+- **Two notes, no change asked.** N-1: items 16 and 29 lose a paragraph wrapper on the rendered page, so the space above their text can be slightly smaller; the words are the same. N-2, for the next taking in of main by pull requests 469 and 477: each adds an item 106 and 477 also a 107, numbers that main has given to other items. Renumbered to follow the item directly above, a new item needs no line of this kind; renumbered with a gap, the first new item needs one.
