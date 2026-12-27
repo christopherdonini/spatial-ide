@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `7b9e00a8ad2914daec7a069241ef13a432e42ee2254234cc6ebd9c043ecfd103`) at `2026-12-27T03:51:36.715Z`.
+Generated from `PLAN.yaml` (sha256 `7494163b675f0c606c2cb75dece1e431c827eb453e9fa083be0cdaa121e2df96`) at `2026-12-27T04:22:07.879Z`.
 
 ## 1. Next
 
@@ -108,6 +108,7 @@ Generated from `PLAN.yaml` (sha256 `7b9e00a8ad2914daec7a069241ef13a432e42ee22542
 - **governance-rule-inactivity-list** — A weekly inactivity list of rules whose moment shows no occurrence in four weeks, or unknown, built from existing records only (phase `prototype`) — never queued until placed
 - **engine-column-name-case-siblings** — Column names that differ only by letter case beyond the covering: the geometry column matched by byte equality while DuckDB binds identifiers case-insensitively, and the identity, projected and filter columns (phase `prototype`) — never queued until placed
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
+- **known-limitations-of-main-after-the-merge-of-v0-2** — The list of limitations on main after the merge: which release it is for, and the items of the v0.2.0 list that hold of main (phase `prototype`) — never queued until placed
 - **questions-mirror-red-line-dotted-lead** — The round-mirror hook's header misses a red-line item whose marker follows a lead holding a full stop (phase `prototype`) — never queued until placed
 - **moved-path-mentions-outside-accepted-adrs** — Mentions of the governance paths piece F moved, outside the accepted ADRs: docs/README.md, docs/02, docs/04, docs/14, README.md and the workflow comments (the cloud ADR audit, Task B) (phase `prototype`) — never queued until placed
 - **redaction-chance-match-in-partitions** — The redaction scan and chance matches in binary content: a drive path in a printable run of exactly the minimum length, in 256 MiB of parquet (the cloud Linux measurement) (phase `prototype`) — never queued until placed

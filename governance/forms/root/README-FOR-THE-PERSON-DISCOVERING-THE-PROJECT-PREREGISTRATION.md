@@ -18,3 +18,13 @@ Out-of-scope: `QUICKSTART.md` and `KNOWN-LIMITATIONS.md`; any first-person sente
 - **Budget:** 30 minutes for the build, 60 for the gate. No build of the app, no app start, no timed run.
 - **May not claim:** anything that the approved text does not say.
 - **The merge** into main is the advisor's, after the gate and the advisor's merge check.
+
+## Amendment 1, 2026-12-27 (the closing amendment, class 1: references and figures only; pull request 507 at `7f4abc8eadbe070901f41d52795c82e4fe07146b`)
+
+- **The commits.** Two. 2b1e24626, cut from main at `677b4485ced1bd86f194a26373a8061c558efc1e`, holds both files as the script wrote them; the custodian ran the script, and no worker did. 7f4abc8ea replaces one sentence of the record's opening, by a second script, with the words of ADV-2026-12-27-11 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-11-the-readme-piece-one-sentence-of-the-records-opening.md`), words only and with no second gate (`AUTONOMY.md` §31).
+- **The size.** Two files, 226 lines added and 126 removed, 352 of the 450 declared.
+- **The gate.** The reviewer, at 2b1e24626: PASS WITH NOTES, with nothing that blocks (`state/consults/gates/2026-12-27-the-readme-for-the-person-discovering-the-project-gate-reviewer.md`). The page equals the approved text but for the eight changes of ADV-2026-12-27-06, by the reviewer's own script; the five sentences are true of v0.2.0; no link of either file leads nowhere; no file of main in force points into a section that is gone. The three posture sentences: nothing changes for docs/09, for how the data plane admits a consumer (ADR-019, ADR-020) or for what the page may call.
+- **Its notes.** The record is one empty line shorter than main's page before the License section; it shows nowhere. Main's `QUICKSTART.md` says less than the page on a file without a `covering.bbox`: one line on the node `the-next-release-page-what-the-old-quickstart-said`. What the page says otherwise than main's list of limitations is that list's old opening, which has a piece of its own, `known-limitations-of-main-after-the-merge-of-v0-2`.
+- **The date.** The record's opening says that the old page stood on main until 2026-12-27. If the merge falls on another day, that date is wrong and changes first.
+- **The checks of the form,** by the custodian: at 2b1e24626 the citation check over the whole tree, the quotation check on both files and the test-claims check, each exit 0; at 7f4abc8ea the quotation check on both files and the citation check on the record file, each exit 0.
+- **The checks at the head,** all green: every commit is signed off 52055563568, ported-notices 52055559680 and 52055563626, no profile path in the range 52055563537.
