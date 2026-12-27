@@ -1913,6 +1913,10 @@ mod tests {
     // (falls through to `_ => Ok(())`). Observed: this test fails by name -- "expected
     // AttributeUnpublishable naming the dictionary, got Ok(())" at
     // `kernel/src/publish/mod.rs:1694`. Reverted.
+    // 2026-12-27: since `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` the last arm of
+    // `admit_bundle_format` refuses as well. With the recorded mutation a dictionary is refused
+    // with the text of `not_publishable`, so this test would fail at its comparison of the text and
+    // no longer with Ok(()) (by reading, not run).
     #[test]
     fn admit_bundle_format_refuses_a_dictionary_column_with_todays_admit_attribute_type_text() {
         for ty in [
