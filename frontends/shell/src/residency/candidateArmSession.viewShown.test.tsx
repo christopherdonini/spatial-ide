@@ -3,8 +3,8 @@
 
 /**
  * The status line reads the view shown (`governance/forms/frontends/THE-LINE-READS-THE-VIEW-SHOWN-PREREGISTRATION.md`, sections 3 and 4.2): the REAL session, manager and canvas (deck's `Deck` alone replaced), with the mock set
- * of `candidateArmSession.fitAfterMove.test.tsx`; canvas 400 by 300 until a test changes its size (deck's `onResize`, as the app's layout does). `UNTILED_FIRST_LOOK_ROW_LIMIT` is 2 here except in V20a and V20b, which raise it to 10, and the vertex cap is the shipped one
- * except in V11, V18 and V20b. Rows of 4 vertices: row 1 (0..1, 0..1), row 2 (10..11, 0..1), row W (0..11, 0..1), row 4 (0.5..9, 0.2..0.4). The canvas tells the session what `App.tsx` tells it, by an optional call. Not the app.
+ * of `candidateArmSession.fitAfterMove.test.tsx`; canvas 400 by 300 until a test changes its size (deck's `onResize`, as the app's layout does). `UNTILED_FIRST_LOOK_ROW_LIMIT` is 2 here except in V20a, V20b and V21, which raise it to 10, and the vertex cap is the shipped one
+ * except in V11, V18, V20b and V21. Rows of 4 vertices: row 1 (0..1, 0..1), row 2 (10..11, 0..1), row W (0..11, 0..1), row 4 (0.5..9, 0.2..0.4). The canvas tells the session what `App.tsx` tells it, by an optional call. Not the app.
  */
 
 import { Field, FixedSizeList, Float64, List, Table, tableToIPC, Uint64, vectorFromArray } from "apache-arrow";
@@ -51,7 +51,7 @@ vi.mock("../diagnostics/log", async (importOriginal) => {
   return { ...actual, logSessionEvent: logSessionEventMock };
 });
 
-// The first look's row limit, lowered to 2 for this file and raised by V20a and V20b alone, and the vertex cap, lowered by V11, V18 and V20b alone (getters, since a mock holds for the whole file).
+// The first look's row limit, lowered to 2 for this file and raised by V20a, V20b and V21 alone, and the vertex cap, lowered by V11, V18, V20b and V21 alone (getters, since a mock holds for the whole file).
 const limit = vi.hoisted(() => ({ raised: null as number | null }));
 vi.mock("../canvas/tileGridConstants", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../canvas/tileGridConstants")>();
@@ -680,6 +680,48 @@ describe("the status line reads the view shown", () => {
     rig.lookBatch(look, [ROW1]);
     rig.lookBatch(look, [ROW2]);
     await endLetGoLookAndEnlarge(rig, look, scene);
+  }, 120000);
+  /** The release branch's V21 order on main: the look cuts row 1 whole, its empty entry is let go, row 2 is taken in, the look ends clean and the map is made larger. */
+  async function cutLetGoAndEnlarge(outside: boolean): Promise<void> {
+    limit.raised = 10;
+    const rig = await settledOpen([ROW1, ROW2]);
+    const look = await rig.reissue(null, false);
+    const zoom = Math.log2(400 / 1.5);
+    const beside = (): void => act(() => rig.canvas.applyView!({ centre: [2.2, 0.5], zoom })); // a view beside row 1
+    if (outside) beside();
+    else act(() => rig.canvas.applyView!({ centre: [0.5, 0.5], zoom })); // a view around row 1
+    expect(meets(rig.canvas.shownViewportBbox!()!, ROW1.box), "setup: where row 1 lies when it is cut").toBe(!outside);
+    cap.lowered = 3; // a row of 4 vertices does not fit
+    const push = vi.spyOn(rig.canvas, "pushTileBatch");
+    const sent = rig.events.length;
+    rig.lookBatch(look, [ROW1]);
+    expect(push.mock.results[0].value, "setup: row 1 was cut whole").toMatchObject({ overBudget: true, rowsAdmitted: 0, cutOnlyOutsideView: outside });
+    expect(rig.events.slice(sent).some((e) => e.kind === "candidate-over-budget"), "setup: the over-budget status is raised for a cut inside the view alone").toBe(!outside);
+    expect(rig.ids(), "setup: no row of it is held").toEqual([]);
+    expect(rig.canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY), "setup: the look's entry is there, emptied by the cut").toBe(true);
+    cap.lowered = 7;
+    if (!outside) beside();
+    act(() => rig.canvas.clearTile(INITIAL_TILE_KEY));
+    expect(rig.canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY), "setup: the emptied entry is let go").toBe(false);
+    rig.lookBatch(look, [ROW2]);
+    rig.lookEnd(look);
+    await rig.drain();
+    await afterWait();
+    await rig.drain();
+    expect(rig.words(), "setup: the complete sentence stands at the first size").toMatch(COMPLETE);
+    expect(rig.canvas.isTileCompleteInCandidateSet(INITIAL_TILE_KEY), "setup: the look's entry reads whole").toBe(true);
+    expect(rig.ids(), "setup: the resident ids are row 2 alone").toEqual([2]);
+    rig.resize(800, 600);
+    const planned = tilesCoveringBbox(rig.frame(), rig.level(), rig.planBoxes().at(-1)!);
+    expect(meets(rig.canvas.shownViewportBbox!()!, ROW1.box), "setup: the larger view meets row 1").toBe(true);
+    expect(planned.some((k) => meets(tileBbox(rig.frame(), rig.level(), k), ROW1.box)), "setup: row 1 lies outside the planned cells").toBe(false);
+    expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
+  }
+  it("view shown, V21 outside: a look that cut a row outside the shown view gives no exemption, although its entry was let go since", async () => {
+    await cutLetGoAndEnlarge(true);
+  }, 120000);
+  it("view shown, V21 inside: a look that cut a row inside the shown view gives no exemption, although its entry was let go since", async () => {
+    await cutLetGoAndEnlarge(false);
   }, 120000);
   // RECORDED MUTATION (M8, a-failed-first-look form, section 4): in the look's `onTerminal` (candidateArmSession.ts) `lookDeliveredAll` ignores the terminal's kind (`terminal.kind === "Completed"` is dropped from its test).
   // Expected failure: the larger map keeps the complete sentence, where "some areas were not loaded" is expected. (On the base, the first sentence fails: the look's failure gives the failed-load sentence.)
