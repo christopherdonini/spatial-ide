@@ -23,6 +23,7 @@ import {
   traceResidency,
   traceStreamBatch,
   traceTileIngest,
+  traceViewBudget,
   traceViewState,
 } from "../diagnostics/renderTrace";
 import { begin, end } from "../diagnostics/watchdog";
@@ -42,6 +43,7 @@ import type { FitViewState } from "./extent";
 import {
   ceilingKindOf,
   DECKGL_PICK_INDEX_CEILING,
+  HEADROOM_REFETCH_FRACTION,
   MAX_RESIDENT_VERTICES,
   residentAttributeBytes,
   ResidentVertexCeilingExceeded,
@@ -307,12 +309,11 @@ export interface WorkingCanvasHandle {
    * trimming exists precisely to bring residency back within budget; the caller's own `overBudget`
    * flag therefore reset on the next camera change regardless of whether the just-trimmed tile still
    * held less than its bbox actually covers. This method now ALSO returns `false` while any tile in
-   * `coveringTileKeys` is cut short (`TileResidentSet.isTileCutShort`: trimmed, or stopped by the session for the budget before its end; a lost row alone does not count) -- so the caller's derived
-   * over-budget state stays true for as long as a covering tile remains cut short, and
-   * clears only once every covering tile is either evicted-and-refetched-whole or was never trimmed to
-   * begin with. Planning's own `TileResidencyAccessor.isTileResident`/`hasHeadroom` (`candidateArmSession
-   * .ts`) is what actually lets a partial tile back into a fresh request despite this staying `false` --
-   * see that module's own doc comment for the drain-stop exception.
+   * `coveringTileKeys` is cut short (`TileResidentSet.isTileCutShort`: trimmed, or stopped by the session for the budget before its end; a lost row alone does not count)
+   * AND the tiles this call protects hold at least `HEADROOM_REFETCH_FRACTION` of `MAX_RESIDENT_VERTICES` (`protectedVertices`) -- so the caller's derived
+   * over-budget state stays true only while both hold, and clears at the first call where the protected tiles hold less, or where no covering
+   * tile is cut short. Planning's own `TileResidencyAccessor.isTileResident`/`hasHeadroom` (`candidateArmSession.ts`) is what lets a cut tile
+   * back into a fresh request: with the flag clear, or under it where there is headroom -- see that module's own doc comment for the drain-stop exception.
    *
    * **`extraProtectedKeys` (residency-debt cut 1b sub-amendment, entry 48 (a), THIRD attempt): the
    * untiled first look's own eviction protection, a channel DELIBERATELY SEPARATE from
@@ -328,9 +329,10 @@ export interface WorkingCanvasHandle {
    * `UNTILED_FIRST_LOOK_ROW_LIMIT`, would otherwise latch `fits` false at every view containing it,
    * stalling the drain queue at plan time). Every key in `extraProtectedKeys` is unioned into the
    * PROTECTION set alone (`planTileEviction`'s own `viewportTileKeys` parameter here, and
-   * `TileResidentSet.evictTile`'s own `protectedTileKeys` cascade backstop) -- never read by
-   * the `fits` latch, which tests the covering-only ref or this call's own `viewportMembership` and
-   * never the protection set (entry 66 (b), second batch -- `anyPartialInView`). When omitted (or
+   * `TileResidentSet.evictTile`'s own `protectedTileKeys` cascade backstop). It never counts as a cut
+   * tile: the `fits` latch asks that of the covering-only ref or this call's own `viewportMembership` and
+   * never of the protection set (entry 66 (b), second batch -- `anyPartialInView`). Its vertices do count
+   * in the protected sum the latch compares (`protectedVertices`). When omitted (or
    * empty), this method's behavior is unchanged from before this sub-amendment.
    *
    * **`viewportMembership` (entry 66 (b)): the PREDICATE protects; the ARRAY plans.** The optional
@@ -422,7 +424,8 @@ export function shouldScheduleTileRender(outcome: Pick<TileBatchIngestOutcome, "
  * entry 66 (b) -- `new Set([...covering, ...extra])` or `new Set(covering)` -- so every caller and
  * every test that never passes one keeps exactly today's result, a real `Set`, with its size and its
  * iteration order intact. The result feeds `currentViewportTileKeysRef` (the PROTECTION channel)
- * alone; `coveringTileKeysRef` is untouched by this function in every case. */
+ * alone; `coveringTileKeysRef` is untouched by this function in every case. The over-budget latch also
+ * sums the vertices of the resident tiles this set names (`protectedVertices`). */
 export function protectionSetFor(
   covering: readonly string[],
   extra: ReadonlySet<string> | undefined,
@@ -460,6 +463,9 @@ export function protectionSetFor(
  * it -- nor does the membership, whose parse answers `false` for any key that is not `"row:col"`
  * (`tileGrid.ts`'s `coverMembershipFor`). So the first look cannot latch `fits` false here, which is
  * the property that keeps `drainQueueIfRoom` from stalling at plan time.
+ *
+ * Its answer alone no longer raises the flag: `applyTileViewportContext` also asks whether the protected
+ * tiles hold `HEADROOM_REFETCH_FRACTION` of the budget.
  */
 export function anyPartialInView(
   residentTileKeys: readonly string[],
@@ -472,6 +478,18 @@ export function anyPartialInView(
     if (inView.has(key) && isTilePartial(key)) return true;
   }
   return false;
+}
+
+/** The vertices held by the resident tiles that `protectedKeys` names, the first look's where it names its key: what the over-budget
+ * latch compares with `HEADROOM_REFETCH_FRACTION` of the budget. A pure seam, as `anyPartialInView` above is. */
+export function protectedVertices(
+  residentTileKeys: readonly string[],
+  tileVertices: (tileKey: string) => number,
+  protectedKeys: TileKeyMembership
+): number {
+  let sum = 0;
+  for (const key of residentTileKeys) if (protectedKeys.has(key)) sum += tileVertices(key);
+  return sum;
 }
 
 /**
@@ -950,10 +968,10 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * where the covering ARRAY is the centred window. ADR-028 Amendment 3's rule -- *"A tile
    * intersecting the viewport is protected whether it is complete or partial, tracked this round or a
    * prior one, or never requested at all"* (ADR-028:461-462) -- therefore holds here at every zoom.
-   * The `fits`/over-budget latch below reads the SAME membership (entry 66 (b), second batch, on the
-   * human's ruling of DECISIONS-PENDING entry 76 item (1)) -- not this ref, which may carry
-   * `extraProtectedKeys`, but the `viewportMembership` parameter itself, so ADR-028's 2026-09-09
-   * appended note path (ii) (`:512`) is closed along with path (i). With no membership supplied this
+   * The `fits`/over-budget latch below asks whether a tile is cut of the SAME membership (entry 66 (b), second batch, on the
+   * human's ruling of DECISIONS-PENDING entry 76 item (1)) -- never of this ref, which may carry
+   * `extraProtectedKeys`, but of the `viewportMembership` parameter itself, so ADR-028's 2026-09-09
+   * appended note path (ii) (`:512`) is closed along with path (i). The protected sum it compares does read this ref. With no membership supplied this
    * ref is exactly what it was: a real `Set` built from the covering array (`protectionSetFor`).
    * Updated by `applyTileViewportContext`, read by `pushTileBatch`/`applyTileViewportContext` itself.
    *
@@ -962,15 +980,16 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * the SAME set before this sub-amendment; they diverge now because `extraProtectedKeys` (typically
    * `INITIAL_TILE_KEY`, when the untiled first look's extent intersects the viewport) must reach eviction
    * protection (this ref, fed to `planTileEviction`'s `viewportTileKeys` param and
-   * `TileResidentSet.evictTile`'s `protectedTileKeys` cascade backstop) WITHOUT also reaching the
-   * `fits` check, which reads `coveringTileKeysRef` or the round's membership instead (below) -- see
-   * `WorkingCanvasHandle.applyTileViewportContext`'s own doc comment for why folding the two together would
-   * be wrong (the durably-partial first look would then latch `fits` false at every view containing it). */
+   * `TileResidentSet.evictTile`'s `protectedTileKeys` cascade backstop) WITHOUT also counting as a cut tile in the
+   * `fits` check, which asks that of `coveringTileKeysRef` or the round's membership instead (below); the sum the check compares does read this ref. See
+   * `WorkingCanvasHandle.applyTileViewportContext`'s own doc comment for why folding the two sets together would
+   * be wrong (the durably-partial first look would then count as a cut tile at every view containing it). */
   const currentViewportTileKeysRef = useRef<TileKeyMembership>(new Set());
   /** residency-debt cut 1b sub-amendment (entry 48 (a)): the geometric covering set ALONE -- exactly
    * `coveringTileKeys` as `applyTileViewportContext` received it this call, never unioned with
    * `extraProtectedKeys`. The one and only reader is the `fits` latch (`anyPartialInView`, channel 2:
-   * "NOT in completeness, NOT in fits" for `extra`) -- kept as a SEPARATE ref rather than derived from
+   * "NOT in completeness, NOT in fits" for `extra`, as a cut tile; the protected sum the latch also compares reads
+   * `currentViewportTileKeysRef`, not this ref) -- kept as a SEPARATE ref rather than derived from
    * `currentViewportTileKeysRef` at read time so neither read site has to know the other's own
    * union/subtraction logic. Since entry 66 (b)'s second batch the latch prefers this call's own
    * `viewportMembership` when there is one and falls back to this ref when there is not, so this ref
@@ -1958,7 +1977,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         // comment for why `plan.overBudget` alone is not enough (it is trivially false the moment
         // after a trim, which is exactly the transience defect this fixes).
         // entry 48 (a), channel 2: `coveringTileKeysRef` alone -- NEVER `currentViewportTileKeysRef`
-        // (the protection set), which may additionally hold `extraProtectedKeys` (`INITIAL_TILE_KEY`).
+        // (the protection set), which may additionally hold `extraProtectedKeys` (`INITIAL_TILE_KEY`). That is for the question whether a tile is cut; the protected sum below does read the protection set.
         // The untiled first look is durably partial whenever it was truncated by
         // `UNTILED_FIRST_LOOK_ROW_LIMIT`; if its key reached this loop, every fit view containing it
         // would latch `fits` false, stalling `drainQueueIfRoom` at plan time -- see
@@ -1970,17 +1989,29 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         // round's own membership -- `viewportMembership`, the very object `protectionSetFor` above
         // was given, from the same `(frame, level, bbox)` triple as this round's plan, never a second
         // one. With no membership supplied it tests the covering-only ref instead, which is
-        // byte-for-byte the previous answer. `extraProtectedKeys` still never reaches the latch
+        // byte-for-byte the previous answer. `extraProtectedKeys` still never counts as a cut tile
         // (entry 48 (a), channel 2: neither the covering set nor the membership names
-        // `INITIAL_TILE_KEY`) -- see `anyPartialInView`'s own doc comment for both properties.
+        // `INITIAL_TILE_KEY`) -- see `anyPartialInView`'s own doc comment for both properties. Its vertices count in the sum below.
         // The latch counts tiles cut short (`isTileCutShort`), never a tile whose only shortfall is a row lost with its owner (`isTilePartial`): that is not the render budget.
+        // And it counts them only while the protected tiles hold `HEADROOM_REFETCH_FRACTION` of the budget: below that, the view does not need it.
         const anyPartialInViewNow = anyPartialInView(
           tileSet.residentTileKeys(),
           (k) => tileSet.isTileCutShort(k),
           coveringTileKeysRef.current,
           viewportMembership
         );
-        return !plan.overBudget && !anyPartialInViewNow;
+        const protectedSum = protectedVertices(
+          tileSet.residentTileKeys(),
+          (k) => tileSet.tileVertexCount(k),
+          currentViewportTileKeysRef.current
+        );
+        const viewFillsBudget = protectedSum >= HEADROOM_REFETCH_FRACTION * MAX_RESIDENT_VERTICES;
+        const fits = !plan.overBudget && !(anyPartialInViewNow && viewFillsBudget);
+        if (anyPartialInViewNow && isInstrumentedBuild()) {
+          const lookVertices = currentViewportTileKeysRef.current.has(INITIAL_TILE_KEY) ? tileSet.tileVertexCount(INITIAL_TILE_KEY) : 0;
+          traceViewBudget(protectedSum, lookVertices, tileSet.totalResidentVertices, fits);
+        }
+        return fits;
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

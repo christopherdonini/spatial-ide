@@ -3,7 +3,7 @@
 
 import type { WorkingCanvasHandle } from "../canvas/WorkingCanvas";
 import { bboxesIntersect, chooseFitTarget, unionBbox } from "../canvas/extent";
-import { MAX_RESIDENT_VERTICES } from "../canvas/limits";
+import { HEADROOM_REFETCH_FRACTION, MAX_RESIDENT_VERTICES } from "../canvas/limits";
 import { coverContains, coverMembershipFor } from "../canvas/tileGrid";
 import { INITIAL_TILE_KEY, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
 import type { TileGridLevel } from "../canvas/tileGridConstants";
@@ -210,17 +210,6 @@ export interface CandidateArmSessionDeps {
  * SOME `streamHandle`. Never a real SKP stream handle -- `skp/client.ts` mints those server-side; this
  * is deliberately shaped so it could never collide with one. */
 const CANDIDATE_SCAN_HANDLE = "candidate-session-scan";
-
-/** Architect re-verification, viewport-residency cut P6b, item 7: the declared margin `hasHeadroom`
- * (this session's own `TileResidencyAccessor`, below) tightens to -- a partial tile is let back into
- * planning only while resident vertices sit strictly BELOW this fraction of `MAX_RESIDENT_VERTICES`,
- * not merely below the hard ceiling itself. Named and declared here (ADR-010 rule 6: "declared, not
- * discovered") rather than inlined at its one call site, so its own value and rationale are legible
- * without reading `hasHeadroom`'s own body. `0.9` is a DECLARED choice, not a derived or measured
- * one -- see `hasHeadroom`'s own doc comment for what it prevents and why this number, not a smaller
- * or larger one, was picked (one full tile's own worth of margin against the re-scan/trim/cancel
- * thrash the architect's item 7 names). */
-const HEADROOM_REFETCH_FRACTION = 0.9;
 
 /** Residency-debt cut 1b sub-amendment (entry 48 (a)): the ONE key this session ever names as
  * `extraProtectedKeys` (`WorkingCanvasHandle.applyTileViewportContext`'s own third parameter) -- a
@@ -438,7 +427,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   const failedCoveringTerminals = new Map<string, TerminalKind>();
   /** Tiles whose latest stream to end did not end `Completed`, written by `manager`'s `onTerminal`, and the tiles a Cancel stopped, written by `relinquishFill`. `isTileWhole` reads it, so a tile that failed or was stopped after it delivered rows is asked for again and
    * keeps the view from reading complete. Cleared by a clean end of that tile's stream or by `reissueUnrestricted`, never by a plan. It is not a partial mark and never reaches the canvas's marks:
-   * the over-budget latch counts those (`isTileCutShort`), and a failure alone is not the render budget. */
+   * the over-budget latch counts those (`isTileCutShort`), where the view fills the budget, and a failure alone is not the render budget. */
   const tilesEndedShort = new Set<string>();
   /** Item B (residency-debt cut 1b): `true` from the moment a viewport change is accepted for
    * debouncing (`onViewportChanged` below, at the `debounced.call` call site) until its debounced
@@ -685,7 +674,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let evictedTileCountSession = 0;
 
   /** Whether a tile is whole: complete on the canvas and not among the tiles whose latest stream ended short (`tilesEndedShort`). Read by `isFillComplete` and by planning's accessor. It reads the
-   * canvas's marks and never writes them: a failed stream is not a partial mark, which the over-budget latch would read as the render budget. `false` with no canvas. */
+   * canvas's marks and never writes them: a failed stream is not a partial mark, which the over-budget latch would read as the render budget where the view fills it. `false` with no canvas. */
   function isTileWhole(tileKey: string): boolean {
     return canvas !== null && canvas.isTileCompleteInCandidateSet(tileKey) && !tilesEndedShort.has(tileKey);
   }
@@ -1027,7 +1016,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // into planning (Defect A's own drain-stop exception), immediately re-mint a stream, receive its
       // first batch, get trimmed to near-zero admitted rows by the SAME budget check it just barely
       // cleared, and cancel again -- a re-scan/trim/cancel thrash for near-zero benefit, exactly what
-      // the architect's item 7 names. `HEADROOM_REFETCH_FRACTION` (below) is the fix: headroom now
+      // the architect's item 7 names. `HEADROOM_REFETCH_FRACTION` (`canvas/limits.ts`) is the fix: headroom now
       // means "genuinely below `HEADROOM_REFETCH_FRACTION` of budget," not "below budget by any
       // amount" -- one full tile's own worth of margin re-pays finding-4's per-tile first-batch cost
       // (kernel finding 4: a tighter viewport is a slower first batch) once per pan, instead of paying
@@ -1747,7 +1736,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     lastCoveringTileKeys = new Set(covering);
     lastCoveringTruncated = outcome.coveringTruncated === true; // re-review S4
     const viewCentre = { x: (bbox.xmin + bbox.xmax) / 2, y: (bbox.ymin + bbox.ymax) / 2 };
-    // Residency-debt cut 1b sub-amendment (entry 48 (a)): channel 1, eviction protection ONLY --
+    // Residency-debt cut 1b sub-amendment (entry 48 (a)): channel 1, the protection set -- eviction protection, and with it the
+    // protected sum the over-budget latch compares, where the look's vertices count though it never counts as a cut tile --
     // `INITIAL_TILE_KEY` is passed as `extraProtectedKeys` (never folded into `covering` itself, which
     // stays the geometric set exactly as F1 left it) whenever the untiled first look's OWN extent
     // still intersects THIS plan's bbox.
@@ -1785,6 +1775,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // covering set still held a durably partial tile. `fits` is now DERIVED (partial-aware, not a bare
     // vertex-sum check), so recomputing it unconditionally on every camera change is what "kills the
     // one-camera-change transience": the flag is never stale, in either direction, past this call.
+    // A cut tile in the cover no longer suffices for `fits` to be `false`: the protected tiles must also hold `HEADROOM_REFETCH_FRACTION` of the budget.
     // S2 (reviewer gate, close-out fix piece): a THUNK, not an eagerly-computed array -- see this
     // block's own sibling comment at `ingestAndMaybeEstablishFrame`'s over-budget branch (above) and
     // `TileViewportStreamManager.setOverBudget`'s own doc comment. Deferring the ternary/filter into
@@ -1974,7 +1965,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       const summary = manager.relinquishOutstanding();
       for (const tileKey of summary.cancelledInFlight) {
         // 32a's own rider: a tile this Cancel stopped keeps what it delivered (never blanked) but must never read as complete. The session's own record keeps it incomplete and asked for again
-        // until a stream of it ends clean. No partial mark goes on the canvas: the over-budget latch counts those marks, and a Cancel alone is not the render budget. A tile the budget had
+        // until a stream of it ends clean. No partial mark goes on the canvas: the over-budget latch counts those marks where the view fills the budget, and a Cancel alone is not the render budget. A tile the budget had
         // already cut keeps its mark.
         tilesEndedShort.add(tileKey);
       }

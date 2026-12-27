@@ -23,6 +23,7 @@ import {
   applyStyleChange,
   createFitCameraWriteSequence,
   createHoverRepickScheduler,
+  protectedVertices,
   protectionSetFor,
   shouldScheduleTileRender,
   summarizePixels,
@@ -412,6 +413,28 @@ describe("anyPartialInView -- the fits latch past the enumeration bound (entry 6
     expect(membership.has(INITIAL_TILE_KEY)).toBe(false);
     expect(anyPartialInView([INITIAL_TILE_KEY], () => true, window, membership)).toBe(false);
     expect(anyPartialInView([INITIAL_TILE_KEY], () => true, window)).toBe(false);
+  });
+});
+
+// The sum the over-budget latch compares with the declared part of the budget: the vertices of the resident tiles the plan protects.
+describe("protectedVertices", () => {
+  const held: Record<string, number> = { "1:1": 8, "1:2": 12, [INITIAL_TILE_KEY]: 4 };
+  const sumOf = (resident: string[], keys: Parameters<typeof protectedVertices>[2]) => protectedVertices(resident, (k) => held[k], keys);
+
+  // RECORDED MUTATION (CA10, the cut-area form, section 4.1), for the three tests below: `protectedVertices` ignores `protectedKeys`.
+  it("protectedVertices sums the protected keys alone", () => {
+    expect(sumOf(["1:1", "1:2", INITIAL_TILE_KEY], new Set(["1:1"]))).toBe(8);
+  });
+
+  it("protectedVertices counts the first look's key where it is protected, and not where it is not", () => {
+    const membership = { has: (k: string) => k === "1:2" };
+    expect(sumOf(["1:1", "1:2", INITIAL_TILE_KEY], protectionSetFor([], new Set([INITIAL_TILE_KEY]), membership))).toBe(16);
+    expect(sumOf(["1:1", "1:2", INITIAL_TILE_KEY], protectionSetFor([], undefined, membership))).toBe(12);
+  });
+
+  it("protectedVertices gives 0 where no key is resident or none is protected", () => {
+    expect(sumOf([], new Set(["1:1"]))).toBe(0);
+    expect(sumOf(["1:1", "1:2"], new Set())).toBe(0);
   });
 });
 
