@@ -1498,10 +1498,7 @@ fn duckdb_type_name(ty: &DataType) -> Option<&'static str> {
 /// written date, a part that the library drops, as in `date('2024-03-15' ORDER BY x)`, can stand
 /// in the text and was not walked. For such a part the safety rests on two things:
 /// [`structural_admit`] lets one `SELECT` statement pass, and the library drops the part again at
-/// the bind and at the scan. A schema or catalogue name before `date` in a cast, as in
-/// `CAST('2024-03-15' AS main.date)`, was not walked either, and is not dropped: the library
-/// looks it up among its types at the bind, and looks up no function for it. This function must
-/// never run on text stage 1 has not approved.
+/// the bind and at the scan. This function must never run on text stage 1 has not approved.
 ///
 /// **X5 (Amendment 5, row 5.6; O4).** `namespace` already carries each column's surrogate —
 /// [`namespace_admit`] computed and, for every referenced column, admitted it. This function reads
