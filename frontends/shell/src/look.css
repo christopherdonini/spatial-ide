@@ -343,3 +343,30 @@ html .notices-body,
 html .jobs-row {
   background-color: var(--look-field);
 }
+
+html .describe-summary dt {
+  color: var(--look-muted);
+}
+
+/* Leave the note inside the dimmed Feature label and the selectable
+   command list in their own ink. */
+html .describe-summary-file-names,
+html :where(.region-layers, .table-grid-head) .file-name-note {
+  color: var(--look-scope-title);
+}
+
+html .filter-panel {
+  border-color: var(--look-divider);
+}
+
+/* The same spinner also appears in the status bar. */
+html :where(.filter-panel) .scan-liveness-spinner {
+  border-color: var(--look-control-edge);
+  border-top-color: var(--look-accent);
+}
+
+/* Keep the panel under the checked switch and full ink on both
+   cards, including the expression mark. The off card keeps its edge. */
+html .clause-card:where(:not(.clause-card-off)) {
+  border-color: var(--look-card-edge);
+}
