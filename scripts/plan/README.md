@@ -76,8 +76,9 @@ only real content drift fails; re-running the exact same plan a moment later nev
 
 1. Parses and validates `PLAN.yaml` (`loadPlan`).
 2. **Status agreement**: recorded `ready`/`blocked` must equal the live derivation. Every `done`
-   node's evidence must verify: `{pr: N}` — `gh api repos/{owner}/{repo}/pulls/N`, `.merged ===
-   true` (skipped, not failed, under `--offline`); `{adr: "ADR-NNN"}` — the file exists under
+   node's evidence must verify: `{pr: N}` — the repository's pull requests, read once in lists of
+   a hundred by `gh api`, hold N with a `merged_at` time (a refused or unreadable list fails the
+   check once; skipped, not failed, under `--offline`); `{adr: "ADR-NNN"}` — the file exists under
    `docs/adr/` and its own Status line reads Accepted; `{tag: "..."}` — `git tag --list` lists it;
    `{release: "..."}` — `gh release view` finds it (skipped under `--offline`); `{commit: "..."}`
    — `git merge-base --is-ancestor <commit> origin/main`; `{path: "..."}` — a tracked file
@@ -91,7 +92,7 @@ only real content drift fails; re-running the exact same plan a moment later nev
 **Landedness (§21d, `TEST-CLAIMS-LANDEDNESS-PREREGISTRATION.md`):** the reverse of the `{pr: N}`
 check above -- any node whose recorded `status` is not `done` but whose `evidence` already names a
 PR that `gh api` reports merged fails by name (node id, PR number, and the PR's reported state).
-Reuses the same lookup and is skipped, not failed, under `--offline`.
+A PR that no list holds fails too. Reuses the same lists and is skipped, not failed, under `--offline`.
 
 `--offline` skips the GitHub-only checks (PR-merged, landedness, release-published) and says so on
 stderr; every other check still runs. Exits 1 with every failure listed, one per line.

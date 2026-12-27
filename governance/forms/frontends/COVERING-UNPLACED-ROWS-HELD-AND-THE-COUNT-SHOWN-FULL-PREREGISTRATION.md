@@ -1194,3 +1194,51 @@ NEW
 **Read again and unchanged:** §2.4; S7 and S17; C8; P3; Q4; the gap on a queue stalled over budget; the gap on sentences that stand for rows outside the view.
 
 **Size, against §7's ceilings.** Product: 14 to 18 lines more and one file, `renderTrace.ts`: about 505 of 520 lines, 13 files. Tests: 110 to 155 lines more and five existing files: about 2,320 to 2,430, and what Amendment 1 added; the ceiling of 2,200 is passed, as Amendment 2 said. Files: 51 against 46. Both are class 8, recorded in the closing amendment, and §7 is not edited.
+
+**Record under Amendment 4, 2026-12-27, before any code of the session.** P-B's base is `4667f654b2499802feceafd78138bfc125cfc5b7`, on the branch of pull request 474. By it the branch takes in main at `eed70f6ab3b7e0aeefcb858525fdd7b1683d19b7`, the merge of pull request 505, which holds the repair of an area cut at the render budget. The report of that merge: `state/consults/gates/2026-12-27-covering-unplaced-rows-main-taken-in-with-the-cut-area-repair-worker-report.md`.
+
+### Amendment 5, 2026-12-27 (class 3, before any more code of the session; a wait in two existing test files)
+
+By ADV-2026-12-27-29 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-29-the-covering-piece-stage-a-a-wait-in-sixteen-existing-tests.md`), on the stop that the worker reported in stage A of the build (`state/consults/gates/2026-12-27-covering-piece-p-b-build-stage-a-worker-report.md`).
+
+- **The stop.** With the session's change and the shared default in place, sixteen existing tests stay red: fourteen in `candidateArmSession.test.ts` and two in `candidateArmSession.refusal.test.ts`. By the report they read the settled state in the same turn as the last stream's end. By §2.5 nothing is complete until the count of the unplaced rows is answered, and that answer cannot arrive in that turn.
+- **What is allowed,** in these two files and in no other: the wait of block Z16 below. The helper is the function `flush` of the second file; the first file gets the same function.
+- **What these tests no longer say:** that the view is complete in the very turn of the last end. §2.5 took that away.
+- **Bounds.** The sixteen tests that the report names, and the readings of "not complete" after a last end in the same two files. An assertion that still fails after the wait, a seventeenth test or a third file stops the piece again.
+- **The record.** The worker lists each test with the place of each wait. Both build gates read every one against the block and say so in so many words. Sight 7 of §8 stands as it is.
+- **How to read the block:** as in Amendment 1. OLD stands once in the text that Amendment 4 leaves, 57559 bytes, and NEW stands in its place. With it made, the sections above are 58145 bytes, sha256 8600dc3f2fd579645f72b8570b6048a4adddc3f2e01a590ca5065a71858cc02e.
+- **No string** is added or changed.
+
+**Z16**, §4, "Existing tests"
+
+OLD
+```
+**Existing tests.** Files that drive the candidate session to rest get one shared default from `testUtils/unplacedAnswer.ts`: a query whose last argument is `true` is answered with no row, a count of 0 and no limit. The change is class 3. No existing assertion is weakened. If one must be, the piece stops. P-A's test `viewportQuery sends unplaced_rows false on every request` says more than is true once the argument exists; it may be given a truer name, its assertion unchanged.
+```
+NEW
+```
+**Existing tests.** Files that drive the candidate session to rest get one shared default from `testUtils/unplacedAnswer.ts`: a query whose last argument is `true` is answered with no row, a count of 0 and no limit. The change is class 3. In `candidateArmSession.test.ts` and `candidateArmSession.refusal.test.ts` a wait may also stand between the last stream's end and an assertion: one fixed flush of the work already pending, the same helper at every place. It goes before a reading of "not complete" after a last end too, so that such a test passes or fails for its own reason. It is no retry until the assertion holds, moves no timer further than the test already does, and adds no answer of its own. No assertion is changed, removed, reordered or moved to another case, and no set-up is changed to avoid the statement. No existing assertion is weakened. If one must be, the piece stops. P-A's test `viewportQuery sends unplaced_rows false on every request` says more than is true once the argument exists; it may be given a truer name, its assertion unchanged.
+```
+
+### Amendment 6, 2026-12-27 (class 9, scope addition by ADV-2026-12-27-34, before any more code of the session; two existing tests whose readings change)
+
+By ADV-2026-12-27-34 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-34-the-covering-piece-stage-a-two-tests-that-read-while-a-look-is-open.md`), on the second stop of stage A (`state/consults/gates/2026-12-27-covering-piece-p-b-build-stage-a-second-part-worker-report.md`). It adds to Amendment 5, which stands.
+
+- **The stop.** Fourteen of the sixteen tests pass behind the wait of block Z16. Two do not, and no wait can serve them: at their assertions a first look is still open on purpose. By §2.5 the statement for the unplaced rows is not asked for while a look runs, and nothing is complete until it is answered.
+- **What is allowed,** for these two tests of `candidateArmSession.test.ts` and for no other: the changes that block Z17 names, reading by reading. §2.5 does not change.
+- **What a user is shown** does not change by it: the one product reader of `isFillComplete` is `currentSettledState`, which is not settled while a look runs.
+- **Bounds.** No third test and no other expected value. A further assertion that fails stops the piece again.
+- **Both build gates** read the two tests by name and say in so many words: that each changed value states what §2.5 makes true; that each test still proves its title; that nothing a user is shown changes, the status line among them; and whether any ADR, form or limitation says that the fill reads complete while a look runs. If one does, it goes to the advisor before the merge request.
+- **How to read the block:** as in Amendment 1. OLD stands once in the text that Amendment 5 leaves, 58145 bytes, and NEW stands in its place. With it made, the sections above are 59578 bytes, sha256 2efd41d54398853a05103e83efe87c7822082eb8994621a512bc7264b9039321.
+- **No string** is added or changed.
+
+**Z17**, §4, "Existing tests"
+
+OLD
+```
+**Existing tests.** Files that drive the candidate session to rest get one shared default from `testUtils/unplacedAnswer.ts`: a query whose last argument is `true` is answered with no row, a count of 0 and no limit. The change is class 3. In `candidateArmSession.test.ts` and `candidateArmSession.refusal.test.ts` a wait may also stand between the last stream's end and an assertion: one fixed flush of the work already pending, the same helper at every place. It goes before a reading of "not complete" after a last end too, so that such a test passes or fails for its own reason. It is no retry until the assertion holds, moves no timer further than the test already does, and adds no answer of its own. No assertion is changed, removed, reordered or moved to another case, and no set-up is changed to avoid the statement. No existing assertion is weakened. If one must be, the piece stops. P-A's test `viewportQuery sends unplaced_rows false on every request` says more than is true once the argument exists; it may be given a truer name, its assertion unchanged.
+```
+NEW
+```
+**Existing tests.** Files that drive the candidate session to rest get one shared default from `testUtils/unplacedAnswer.ts`: a query whose last argument is `true` is answered with no row, a count of 0 and no limit. The change is class 3. In `candidateArmSession.test.ts` and `candidateArmSession.refusal.test.ts` a wait may also stand between the last stream's end and an assertion: one fixed flush of the work already pending, the same helper at every place. It goes before a reading of "not complete" after a last end too, so that such a test passes or fails for its own reason. It is no retry until the assertion holds, moves no timer further than the test already does, and adds no answer of its own. But for the two tests named at the end of this paragraph, no assertion is changed, removed, reordered or moved to another case, and no set-up is changed to avoid the statement. No existing assertion is weakened. If one must be, the piece stops. P-A's test `viewportQuery sends unplaced_rows false on every request` says more than is true once the argument exists; it may be given a truer name, its assertion unchanged. **Two tests of `candidateArmSession.test.ts` read the fill while a first look is open, and say what §2.5 makes true.** (1) `a GENUINE untiled failure (never self-cancelled), recorded after the last plan, is logged and leaves the fill complete: the plan's own tiles decide`: its first reading of `isFillComplete()` becomes false, since the look is still open; the second, after the look's failure, and the third, after the new plan, stay true, each behind the wait. The mutation recorded at that test (the write to `failedCoveringTerminals` put back in the look's `onTerminal`) is made again on the changed test and must turn the second reading red; if it does not, the piece stops. (2) `an orphaned previous-generation untiled stream's late failed terminal is superseded -- no failure accounting lands in the CURRENT generation, log line present labelled superseded (S-1)`: both readings become false while the current look runs, and one reading is added at the end: the current look ends clean, the wait, and the fill reads complete. The mutation of the guard on the generation (`wasCurrent` in the look's `onTerminal`) is made and what it turns red is recorded; the check of the log line carries that guard, and it is no stop if the added reading stays green. The comments of both tests are brought to what is then true. No third test and no other expected value changes.
+```

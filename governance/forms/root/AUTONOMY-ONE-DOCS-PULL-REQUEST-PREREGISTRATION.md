@@ -24,3 +24,20 @@ Out-of-scope: §41 and the limits of the advisor's merges, which stay with the n
 - **May not claim:** that anything here is a new rule, or that a paraphrase is the human's words.
 - **No batch of the light lane travels before this pull request has merged** (ADV-2026-12-27-08 item 3).
 - **The merge** is the advisor's, after the gate, the pull request's CI and the merge check.
+
+## Amendment 1, 2026-12-27 (the closing: after the gate and the narrow read, before the merge request)
+
+References and counts only. Class 1 where a line says so.
+
+- **Commits,** on the base `8f7129c954dbb85d9c0bba6895cfad89bec3e59d`: `7c2283435079ca5ed8e8febfe209ece61b6283f6` (the head that the gate read), `5b685b204346bb7775f1a9d4c359d788e4fc93af` (the ruled words; the head of the merge request).
+- **The gate ended FAIL, on wording only** (class 1): `state/consults/gates/2026-12-27-the-one-docs-pull-request-on-autonomy-gate-reviewer.md`. Its three blocking findings, B1 to B3, are sentences of the standing form that let in more than the human's approved text. Its six notes, A1 to A6, are words of §39 and §40.
+- **Two commits, where the Scope says one,** and two sources beside the filed rulings and drafts that it names: the gate's report and ADV-2026-12-27-18. Both commits are laid by script.
+- **How it closes.** By `governance/AUTONOMY.md` §31 without a second gate, under the human's words of 2026-11-13 on a gate that ended FAIL on wording only:
+  - the only blocking findings were wording;
+  - the words ruled by ADV-2026-12-27-18 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-18-the-one-docs-pull-request-on-autonomy-the-words-after-the-fail.md`) are laid exactly, by the script `lay-ruled.mjs` (2935 bytes, sha256 4c1d15c78f8cbcf8fa03c8d490f9e1a709ad89216e553f730bb6fe93fc594dd9), which takes them from the filed report and the ruling by their hashes; the custodian ran its check at the head, and it ends CHECK-OK: both files are the gated ones with the ruled words and nothing else;
+  - this amendment records it.
+- **The narrow read** that the ruling orders, by the reviewer at `5b685b204`: PASS WITH NOTES, `state/consults/gates/2026-12-27-the-one-docs-pull-request-on-autonomy-narrow-read-reviewer.md`. Nine of nine places equal the ruled words, each finding of the gate is closed, and none of the advisor's clauses is wider than its source. Its two notes on words of §40, N1 in (ii) and N2 in (vi), are left open here by ADV-2026-12-27-19 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-19-the-docs-pull-request-on-autonomy-the-two-notes-of-the-narrow-read.md`): PLAN node `autonomy-section-40-the-bullet-on-repeated-runs` takes them.
+- **The checks by script at the head,** each with its exit code: `verify-cites.mjs` on AUTONOMY 0; `verify-test-claims.mjs` 0; `forms-layout.mjs` 0; `verify-quotes.mjs` on the two files **1**. The two quotes it does not find stand in AUTONOMY's Appendices A and A2; main gives the same two, so the failure is not this piece's. The Governance workflow did not run for this pull request, because its path filter names neither file; so these four are the custodian's own runs, and the reviewer ran the same four.
+- **Size:** 125 lines added plus removed of 140, in two files: 124 added, 1 removed.
+- **Checks at the head,** all green: every commit is signed off 160980508597, no profile path in the range 160980508532, ported-notices 160980490499 and 160980508416.
+- **Left out, as the Scope says:** the rule on repeated runs, which waits for the human's answer; §41.

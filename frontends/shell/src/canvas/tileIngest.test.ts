@@ -915,3 +915,29 @@ describe("the share of one key (tileVertexLimit)", () => {
     expect([out.rowsAdmitted, out.duplicatesDropped, out.overTileLimit, tileSet.tileVertexCount(UNPLACED_ROWS_TILE_KEY)]).toEqual([1, 3, undefined, 20]);
   });
 });
+
+describe("ingestTileBatch: an entry of the first look that a cut emptied", () => {
+  // RECORDED MUTATION (M2, the cut-row form, section 4): in `ingestTileBatch` (tileIngest.ts) the plan is handed `tileSet.residentTileKeys()` without the filter of entries that free no vertex.
+  // OBSERVED AT bb2872674f2fd73db56b83ba960a10f3f23a5047 with the repair of the next commit in the tree (mutation M2; "C-3 fix, note 2" and "row 34, U4" fail with it): AssertionError: the look's entry is not let go: expected [ '5:5', 'initial-untiled-look' ] to not include 'initial-untiled-look' Reverted after observing.
+  it("an entry of the first look that a cut emptied is not offered for eviction", () => {
+    const tileSet = new TileResidentSet();
+    const viewportTileKeys = new Set(["0:0"]);
+    const take = (tileKey: string, id: number, vertices: number) =>
+      ingestTileBatch(baseParams({ tileSet, tileKey, batch: batch(`sh_${id}`, 0, [id], vertices), viewportTileKeys, maxResidentVertices: 300 }));
+    take(INITIAL_TILE_KEY, 1, 400);
+    expect(tileSet.isTileResident(INITIAL_TILE_KEY), "setup: the look's entry is there").toBe(true);
+    expect(tileSet.isTilePartial(INITIAL_TILE_KEY), "setup: it is partial").toBe(true);
+    expect(tileSet.tileVertexCount(INITIAL_TILE_KEY), "setup: it holds no vertex").toBe(0);
+    take("5:5", 2, 100);
+    expect(tileSet.tileVertexCount("5:5"), "setup: another entry holds vertices").toBe(100);
+
+    const result = take("0:0", 3, 400);
+
+    expect(viewportTileKeys.has(INITIAL_TILE_KEY), "setup: the protected keys do not name the look's key").toBe(false);
+    expect(result.evictedTileKeys, "setup: another entry was let go").toContain("5:5");
+    expect(result.overBudget, "setup: the batch is still over budget, so the plan reached the reserved keys").toBe(true);
+    expect(result.evictedTileKeys, "the look's entry is not let go").not.toContain(INITIAL_TILE_KEY);
+    expect(tileSet.isTileResident(INITIAL_TILE_KEY), "the look's entry is still there").toBe(true);
+    expect(tileSet.isTilePartial(INITIAL_TILE_KEY), "the look's entry is still partial").toBe(true);
+  });
+});

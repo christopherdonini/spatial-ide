@@ -13,7 +13,8 @@ import type { ResidentBatch } from "./decodeBatch";
 /**
  * deck.gl's pick index is 24-bit: 16,777,215 picking indices per layer, and past it
  * `encodePickingColor`/`decodePickingColor` truncate to a **wrong-but-plausible index with nothing
- * raised** (ADR-010 rule 6, read from deck.gl 9.3.7 source).
+ * raised** (ADR-010 rule 6, read from deck.gl 9.3.7 source, and again with the same count from
+ * 9.3.9, which the lockfile pins).
  *
  * **The ceiling is counted in parts, not features** (ADR-034 Decision 6): one deck.gl datum is one
  * polygon part and the pick index is the datum index, so a multi-part feature uses one index per
