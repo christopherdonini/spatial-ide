@@ -8,6 +8,10 @@ html:root {
   --look-ink: #edf1f6;
   --look-accent: #94c5ff;
   --look-scrollbar-thumb: #424b58;
+  --look-top-bar: #171b21;
+  --look-status-bar: #161a20;
+  --look-divider: #333a44;
+  --look-splitter-line: 1px;
 
   --look-panel: #191e25;
   --look-muted: #a8b2c0;
@@ -24,11 +28,65 @@ html:root {
   --look-focus-gap: 1px;
   --look-export-focus-bottom: 1px;
 
+  --look-command-palette: #191f27;
+  --look-command-shadow: 0 14px 32px #0d172b38, 0 3px 9px #0b121d24;
+  --look-command-note: #161e29;
+  --look-command-note-shadow: 0 4px 16px #10141942;
+  --look-command-note-radius: 7px;
+
   color-scheme: dark;
   background-color: var(--look-page);
   color: var(--look-ink);
   accent-color: var(--look-accent);
   scrollbar-color: var(--look-scrollbar-thumb) transparent;
+}
+
+/* Only recolour the borders the frame already has. */
+html .top-bar {
+  background-color: var(--look-top-bar);
+  border-color: var(--look-divider);
+}
+
+html .region-layers,
+html .region-inspector,
+html .region-activity {
+  background-color: var(--look-panel);
+  border-color: var(--look-divider);
+}
+
+html .status-bar {
+  background-color: var(--look-status-bar);
+  color: var(--look-muted);
+  border-color: var(--look-divider);
+}
+
+/* Keep the full drag targets. Activity already has a top border, so
+   only the two vertical splitters need a line of their own. */
+html .splitter {
+  background-color: var(--look-page);
+}
+
+html .splitter-x {
+  background-image: linear-gradient(var(--look-divider), var(--look-divider));
+  background-size: var(--look-splitter-line) 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+html .splitter:hover {
+  background: var(--look-control-edge);
+  box-shadow: inset 0 0 0 var(--look-splitter-line) var(--look-page);
+}
+
+/* The shared 2px inset outline leaves a 2px accent stripe between
+   dark edges, even alongside the light strip or a bright map. */
+html .splitter:focus-visible {
+  background: var(--look-accent);
+  outline-color: var(--look-page);
+}
+
+html .region-map:focus-visible {
+  outline-color: var(--look-accent);
 }
 
 /* Leave border widths, padding and fonts to the webview and styles.css.
@@ -77,6 +135,40 @@ html:root {
   color: var(--look-muted);
 }
 
+/* Keep the scrolling palette and refusal square so the first and last
+   options and scrollbar corners retain their full hit areas. */
+html .command-list,
+html .command-note {
+  background-color: var(--look-command-palette);
+  color: var(--look-ink);
+  border-color: var(--look-control-edge);
+  box-shadow: var(--look-command-shadow);
+}
+
+html .command-note:where(:not(.command-result)) {
+  background-color: var(--look-command-note);
+  border-radius: var(--look-command-note-radius);
+  box-shadow: var(--look-command-note-shadow);
+}
+
+/* Secondary text inherits the full system ink on the highlight.
+   The unavailable row still dims as a unit in styles.css. */
+html .command-list :where([role="option"]) > span,
+html .command-field-more {
+  opacity: 1;
+}
+
+html :where(.command-option:not([aria-selected="true"], [aria-disabled="true"]))
+  > :is(.command-option-word, .command-field-name) {
+  color: var(--look-accent);
+}
+
+html :where(.command-option:not([aria-selected="true"], [aria-disabled="true"]))
+  > :is(.command-option-shortcut, .command-field-type),
+html .command-field-more {
+  color: var(--look-muted);
+}
+
 /* Other input types keep their native focus treatment. */
 :where(:focus-visible):where(:not(input), input[type="text"]) {
   outline: var(--look-focus-width) solid var(--look-accent);
@@ -94,20 +186,27 @@ html:root {
   outline-offset: var(--look-focus-gap);
 }
 
-/* Only one pixel may remain below Export at the Inspector's scroll edge.
-   Draw the ring with a thinner bottom so the other sides keep their gap.
-   An inset outline would cover the letters in this 12px button. */
+/* One pixel, or none, may remain below Export at the Inspector's scroll edge.
+   Put one row of the accent inside the button and one below it. Paint both
+   behind the label. The p reaches the inside row, so give the letters a
+   dark edge on either side without shading the row below. */
 :where(.publish-disclosure:focus-visible) {
   position: relative;
+  z-index: 0;
   outline: none;
+  text-shadow:
+    calc(0px - var(--look-focus-gap)) 0 var(--look-panel),
+    var(--look-focus-gap) 0 var(--look-panel);
 }
 
 :where(.publish-disclosure:focus-visible)::after {
   content: "";
   position: absolute;
+  z-index: -1;
   pointer-events: none;
   inset: calc(0px - var(--look-focus-gap) - var(--look-focus-width));
   bottom: calc(0px - var(--look-export-focus-bottom));
   border: var(--look-focus-width) solid var(--look-accent);
   border-bottom-width: var(--look-export-focus-bottom);
+  box-shadow: inset 0 calc(0px - var(--look-export-focus-bottom)) var(--look-accent);
 }
