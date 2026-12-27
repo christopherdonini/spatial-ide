@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `7494163b675f0c606c2cb75dece1e431c827eb453e9fa083be0cdaa121e2df96`) at `2026-12-27T04:22:07.879Z`.
+Generated from `PLAN.yaml` (sha256 `9e6d6b7bc85b8358de504fb699d04af21f16a69ca50f5a78b8eff8312090a515`) at `2026-12-27T04:53:37.972Z`.
 
 ## 1. Next
 
@@ -214,6 +214,8 @@ Generated from `PLAN.yaml` (sha256 `7494163b675f0c606c2cb75dece1e431c827eb453e9f
 - **a-first-look-that-cut-a-row-may-still-count-as-holding-every-row** — A first look that cut a row for want of room may still count as holding every row, and the status could say that all is shown (phase `prototype`) — never queued until placed
 - **the-first-load-is-kept-whole-while-its-extent-meets-the-view** — The rows of the first load are kept whole while its extent meets the view, and can keep a cut area empty (phase `prototype`) — never queued until placed
 - **the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move** — The sentence on the render budget can stand over an area that has filled, until the next move (phase `prototype`) — never queued until placed
+- **the-line-says-the-budget-is-full-where-one-large-feature-left-room** — Status line: where one feature is larger than the room that is left, the line can say that the render budget is full while part of it is free (phase `prototype`) — never queued until placed
+- **one-area-that-fills-the-budget-alone-is-not-refined-by-a-zoom-in** — Map: one tile that fills the render budget by itself is not split by a zoom in, and the line advises to zoom in (phase `prototype`) — never queued until placed
 - **walkthrough-rows-for-a-cancel-and-then-a-move** — Rows of the walkthrough for a Cancel and then a move, on a file an operator can open (phase `prototype`) — never queued until placed
 - **case-sibling-column-and-extreme-timestamps-read-as-infinity** — A column renamed because it differs from another only by case, and timestamps at the extremes read as infinity (ADV-2026-12-06-05 item 5; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **row-position-offered-where-the-file-has-its-own-column-of-that-name** — The shell offers the row position after a first refusal to a file whose own column has the row number's name, and that choice is then refused (ADV-2026-12-22-29 item 4) (phase `prototype`) — never queued until placed
@@ -255,7 +257,6 @@ Generated from `PLAN.yaml` (sha256 `7494163b675f0c606c2cb75dece1e431c827eb453e9f
 - **adr-036-says-what-a-null-identity-means-in-version-1** — ADR-036 says in one appended sentence what a null identity means in version 1 of the format (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
 - **public-documents-written-for-the-reader-a-direction** — The public documents written for the reader, public but quiet until the finishing pass: a direction, not an order to open pieces; no order, no schedule (ADV-2026-12-19-31 item 2) (phase `prototype`) — never queued until placed
-- **readme-rewritten-for-the-person-discovering-the-project** — Docs on main, after the v0.2 release: the README rewritten for the person discovering the project, on the filed draft, its first-person sentences the human's by their approval of the final text (ADV-2026-12-19-31 item 3) (phase `prototype`) — never queued until placed
 - **the-next-release-page-what-the-old-quickstart-said** — The page of the next release: what the old QUICKSTART said and the one of v0.2.0 does not, and where the README sends its reader (phase `prototype`) — never queued until placed
 - **light-lane-standing-form-draft-architect** — Draft: the light lane standing form, by the architect, carrying ADV-2026-12-18-47 items 2 and 3; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed

@@ -383,3 +383,21 @@ An overrun is class 8; this table is not edited. **One stop:** more than 850 lin
 ## §10 Amendments
 
 (empty)
+
+### Amendment 1, 2026-12-27 (after both build gates: the words of sections 2.5 and 2.6; one row of the walkthrough, class 9; no code)
+
+By ADV-2026-12-27-13. Sections 2.5 and 2.6 and their table are read with this. No word of a status sentence changes.
+
+Section 2.5.
+
+- **The paused ending.** It is shown newly in a fill that did not run before, wherever the flag goes up again while tiles wait and all held tiles together are at or above the fraction: a tile is cut again; another tile is cut for the first time; or a plan at or above the fraction raises the flag though no tile is cut again (order 9). It is true there of the tiles that wait: none of them starts without a further plan or a new look. Up to three tiles already asked for can still be loading under it. A move after which the protected tiles still hold the fraction or more loads nothing either. Both are as on the base.
+- **The finished ending.** The same cases, where nothing loads or waits any more. It is true there in that nothing starts until the map is moved. One feature larger than the free room can leave part of the budget free under it, as on the base.
+- **The budget line with no ending.** It can stand while tiles still load and none waits. It can also stand where tiles wait while all held tiles together are below the fraction, because one feature was larger than the free room (order 20); there it stands at rest too, until the next plan, a Cancel or a new look, and does not say that nothing loads. The line itself is true. The base shows it in a first fill.
+- **No sentence, and the complete one.** No sentence is shown while a tile that such a fill let go loads again. The complete sentence is no longer shown at once at a move back to that ground, where the base still held the tile. It comes when the tile has ended clean; that load can also be cut, fail, be refused or be stopped, as any other.
+
+Section 2.6.
+
+- **Point 2.** The first look is protected whole while its extent meets the view. In the head run it held 1,047,351 vertices; the figure near 900,000 is older. A view whose protected tiles, the look among them, hold the fraction or more stays cut until a plan finds them below it. That can be while the look is still in view, as at step b2. At step b1 and the small pans of step e, 15 plans, the sum was 1,999,943 to 1,999,978; without the look it was 952,592 to 952,627. That is arithmetic on the trace; no run without the look was made.
+- **Point 5.** The next plan that covers the tile asks for it again, within the bounds of claim C1.
+
+Scope, class 9. A tenth file joins section 7: `frontends/shell/MANUAL-WALKTHROUGH.md`, row K3, one dated addition, no code. It replaces the default of section 2.8 and is declared before the edit.
