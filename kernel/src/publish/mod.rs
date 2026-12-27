@@ -454,11 +454,11 @@ pub struct PinlessFacts {
 /// Admits exactly the types of ADR-017 section 4's closed list, named in the first arm, and refuses
 /// every other type: a dictionary and `Float32` with the texts above, a date and any type it does
 /// not name with the text of `not_publishable`. Admission stays the one function:
-/// `preflight_pinless_parts` calls this after `resolve_projection`, so a column is published only
-/// when both admit it. `LargeUtf8` and `Utf8View` are on the list, and `resolve_projection` refuses
-/// them today. A type the list does not name stays refused here, also when it is admitted for
-/// display. To carry one more takes a new bundle version first (ADR-017, section 3), then this arm
-/// and the written lists in this module's tests.
+/// `preflight_pinless_parts` calls this after `resolve_projection`, so an attribute column is
+/// published only when both admit it. `LargeUtf8` and `Utf8View` are on the list, and
+/// `resolve_projection` refuses them today. A type the list does not name stays refused here, also
+/// when it is admitted for display. To carry one more takes a new bundle version first (ADR-017,
+/// section 3), then this arm and the written lists in this module's tests.
 fn admit_bundle_format(column: &str, ty: &arrow::datatypes::DataType) -> Result<(), PublishError> {
     use arrow::datatypes::DataType as D;
     match ty {
@@ -2095,8 +2095,8 @@ mod tests {
     }
 
     /// N1: of every sample, the bundle check lets through ADR-017 section 4's 13 types and no other.
-    /// The 25 types that neither the check nor the projection gate has ever carried are refused with
-    /// the whole text, written out here and not built from `not_publishable`.
+    /// The 25 types that the check does not name and the projection gate refuses, in 39 samples, are
+    /// refused with the whole text, written out here and not built from `not_publishable`.
     // RECORDED MUTATION (M1, M2, M3 and M5 of `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` section 4), each applied alone: M1, the last arm of `admit_bundle_format` back to `_ => Ok(())`; M2, `D::Date64` added to the named arm; M3, `D::Boolean` removed from it; M5, `D::Date32` moved from its own arm to it.
     // OBSERVED AT d48fc5ea9 (each run, then reverted): `the_bundle_check_admits_adr_017_section_4s_closed_list_and_no_other_type` red under all four: "assertion `left == right` failed: the types the bundle check lets through".
     #[test]
