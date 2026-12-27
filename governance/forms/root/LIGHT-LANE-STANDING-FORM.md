@@ -7,7 +7,7 @@
 1. **Document.** Words of a document that sets no rule.
 2. **Limitation or walkthrough.** Ruled words in `KNOWN-LIMITATIONS.md` or a walkthrough. No step and no recorded verdict changes.
 3. **Comment.** A comment that no compiler, linter or test reads.
-4. **String of the app.** A ruled text, byte for byte, in place of the text there now: same place, same condition, same inserted values.
+4. **String of the app.** A text the human has already worded, entered byte for byte, in place of the text there now: same place, same condition, same inserted values. The advisor rules it before it is entered.
 5. **Text on the wire.** The same, for a message's text alone. Its code, fields and structure stay. A document that quotes the old text changes with it.
 6. **Test.** A new test of what the product does today. No product line changes. If it pins a known fault, its name says so.
 7. **Look.** Colour, spacing, type and the like of the shell.
@@ -22,7 +22,7 @@
 6. Words that promise more or less than the code does today, or give a figure with no measurement behind it.
 7. A dependency, lockfile, workflow, build or test setting, hook, checking script or fixture.
 8. An old test changed, skipped or removed, except the old text in the test of the string itself. A product item made visible only for a test.
-9. A look that hides, shows, reorders or covers anything, changes the size of the map or of a control's clickable area, or changes a colour that tells one state from another. The map's own drawing. The published page.
+9. A look that changes what a control does, what is shown or where the pointer acts. So it never hides, shows, reorders or covers anything, changes the size of the map or of a control's clickable area, or changes a colour that tells one state from another. The map's own drawing. The published page.
 10. A merge of another line of work, a conflict solved by hand, or anything for a release branch.
 
 **In doubt, an item is not of the lane.**
@@ -32,7 +32,7 @@
 - One branch from main, one pull request. At most 8 items, 300 lines added plus removed, 12 files. One item: at most 150 lines and 8 files. Captures and generated files do not count.
 - **One item, one commit.** No commit holds two items.
 - It touches no path of a piece in work or waiting for its merge. With an item of kind 5 it is the one piece that touches the wire.
-- Look items travel in a batch of their own. A batch with an item of Astra's holds Astra's items only.
+- Look items travel in a batch of their own. An item of Astra's is look-only, and its batch holds Astra's items and no others. Its brief is the study's piece, as the advisor rules it, and this form. Its captures are also taken as ADV-2026-12-18-43 item 5 has them. A piece of Astra's that is more than look-only keeps its own form and its class's gates.
 - **The body lists each item:** number, kind, files, commit, and the ruling that holds its words. Where no words are ruled, the plan line. For a look item it also says how each of the human's three rules of 2026-12-17 is kept.
 - **Tests are declared before code.** For each: its name, what it proves, and the one change to the product that turns it red. The list is the message of an empty first commit. The red change also stands as a comment beside the test.
 - Before the gate: CI green, and `verify-cites` and `verify-quotes` exit 0.
