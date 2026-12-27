@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `191e49acaf93cfa6aca7913acef3251755b7f1b585d945e7608ab2c518148da0`) at `2026-12-27T08:12:39.359Z`.
+Generated from `PLAN.yaml` (sha256 `8d4f3bfeecc2352dd78c556ab1bb036289d8b21f3fd975a4b469a36fc3d7b697`) at `2026-12-27T08:55:34.841Z`.
 
 ## 1. Next
 
@@ -116,6 +116,7 @@ Generated from `PLAN.yaml` (sha256 `191e49acaf93cfa6aca7913acef3251755b7f1b585d9
 - **module-readme-moved-form-paths** — The preregistration form paths in kernel/README.md and engine/README.md named where piece F moved them (governance/forms/) (phase `prototype`) — never queued until placed
 - **skp-spec-and-protocol-comments-drift-sweep-c** — SKP-V0.md live sections and the protocol and shell doc comments brought current to main (drift sweep area C, findings 2 to 11, and area A, finding 3), after 1c (phase `prototype`) — never queued until placed
 - **comment-line-cites-kin-docs-audit-c** — Product and e2e comments whose line cites point at moved text: origin.rs on AI_DEVELOPMENT.md, engine/src/error.rs and the admission-remediation e2e script on crs.rs (the docs audits, Task C kin) (phase `prototype`) — never queued until placed
+- **a-refusal-of-the-command-line-prints-a-files-column-names-with-their-control-characters** — Command line: a refusal prints the column names of a file with their control characters (phase `prototype`) — never queued until placed
 - **advisor-silence-two-hour-alarm** — Telegram's third alarm: one message when the advisor has not answered the custodian for two hours (the human's item 3 of 2026-11-13, 06:57Z); split from advisor-questions-and-telegram-three-alarms by ADV-2026-11-14-23 item 3 (d) and ADV-2026-11-14-24 item 4 (phase `prototype`) — never queued until placed
 - **pan-anchor-drag-waits-for-its-own-lines** — e2e/pan-anchor.mjs: drag waits for the view-state lines its own gesture produces, not a wall-clock quiet period (test only) (phase `prototype`) — never queued until placed
 - **verify-quotes-reads-a-word-and-a-colon-in-printed-test-output-as-a-quotation** — The quotations check takes a word and a colon inside a quoted test output as the start of a quotation from a document (phase `prototype`) — never queued until placed
@@ -263,7 +264,6 @@ Generated from `PLAN.yaml` (sha256 `191e49acaf93cfa6aca7913acef3251755b7f1b585d9
 - **nan-check-cost-on-a-larger-file-and-under-pans** — Lead: the NaN check's cost on a larger file and under pans, read before any run is proposed for it (ADV-2026-12-19-38 item 3; S3, no slot) (phase `prototype`) — never queued until placed
 - **the-mutation-check-runs-in-no-ci-workflow-after-the-tag** — After the tag, tooling: the mutation check runs in no CI workflow, and two forms in one day did not order what it needs (ADV-2026-12-21-23 item 6) (phase `prototype`) — never queued until placed
 - **the-rust-workflows-macos-job-cancelled-before-any-step-after-the-tag** — After the tag, tooling: the macOS job of the Rust workflow cancelled at fifteen minutes before any step, twice on 2026-12-21 (the advisor's message of 2026-12-22) (phase `prototype`) — never queued until placed
-- **the-check-of-the-plan-asks-github-for-each-old-pull-request-and-fails-when-refused** — After the tag, tooling: the check of the plan asks GitHub for each old pull request and fails when GitHub refuses (ADV-2026-12-26-07 item 5) (phase `prototype`) — never queued until placed
 - **the-plan-check-in-lists-its-readme-and-three-notes-of-the-gate** — The plan check in lists: the README of the plan scripts, two gaps in the tests and one stricter reading (phase `prototype`) — never queued until placed
 - **after-the-tag-docs-two-notes-left-open-on-g-vi** — After the tag, docs: two notes left open on G-VI, the picking ceiling's doc naming an older deck.gl and the cites into the walkthrough shifted by two lines (phase `prototype`) — never queued until placed
 

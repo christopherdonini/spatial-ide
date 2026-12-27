@@ -108,3 +108,14 @@ Opens empty; append-only.
 - **Base:** `a6c16fa342cea5792e50434b0e20355450183542`, main after pull requests 505 and 508. It holds the repair of an area cut at the render budget, as section 9 item 2 asks.
 - **Compared with the head of pull request 505,** `c851b042ed2ba9574b839cb3f2925556ff37bee0`: no file under `frontends/shell/src` or `renderer` differs.
 - No claim, test, mutation, ceiling or stop changes.
+
+### Amendment 2, 2026-12-27 (closing; made after the outcomes were seen)
+
+- **Merging head:** `f80c81ec9d68c5fa2887aac5f342fc8ede8e57de`, pull request 511, on base `a6c16fa342cea5792e50434b0e20355450183542`. The gates read `3ed6a2e67a2af4eb4c62ca54bdbed7e574ccc557`. One commit follows it and changes one comment line.
+- **The build:** `state/consults/gates/2026-12-27-a-first-look-that-cut-a-row-the-repair-build-worker-report.md`.
+- **The build gates:** the reviewer's, PASS WITH NOTES, `state/consults/gates/2026-12-27-a-first-look-that-cut-a-row-the-repair-build-gate-reviewer.md`; the architect's, PASS WITH NOTES, `state/consults/gates/2026-12-27-a-first-look-that-cut-a-row-the-repair-build-gate-architect.md`. Neither has a blocking finding. Both sign C1, C2 and C3, know no order that loses the exemption without a cut, and find no stop met and every sight clear.
+- **Mutation M2** also turns the test "row 34, U4" of `tileIngest.test.ts` red, at its set-up line on the rows admitted. The table of section 4 does not name it. No claim changes: like "C-3 fix, note 2", that test holds the filter for a tile whose rows the batch carries, and not for an entry of the first look. Both gates read this as an incomplete prediction and not as a stop.
+- **The architect's finding D1, applied after the gates, words only:** in the look's `onTerminal` of `candidateArmSession.ts` an older comment said that fewer rows than the limit mean a genuine end. It now asks for a clean end and no row cut as well. Section 2 does not list that comment. No code line changes, so no gate is repeated.
+- **Size:** 16, 89 and 26 lines added plus removed for the session, its test file and the test file of the tiles, against ceilings of 18, 95 and 40.
+- **Checks at the merging head,** each green: every commit is signed off 161026394309, tauri build (NSIS, build-only, no signing) / tauri build (NSIS, build-only, no signing) 161026382348 and 161026393674, no profile path in the range 161026393591, typecheck · build · vitest · cargo test 161026382017 and 161026393305, ported-notices 161026381911 and 161026393214.
+- **Posture,** by both gates: docs/09, the data plane's admission of a consumer (ADR-019, ADR-020) and what the page may call: the piece changes nothing.
