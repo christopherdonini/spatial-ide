@@ -1,0 +1,113 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors */
+
+/* Outrank the later :root scheme in styles.css. The attention strip and
+   status items still choose their own colours from prefers-color-scheme. */
+html:root {
+  --look-page: #111419;
+  --look-ink: #edf1f6;
+  --look-accent: #94c5ff;
+  --look-scrollbar-thumb: #424b58;
+
+  --look-panel: #191e25;
+  --look-muted: #a8b2c0;
+  --look-field: #11161d;
+  --look-control-edge: #606b79;
+  --look-button-hover: #ffffff10;
+  --look-button-active: #ffffff19;
+  --look-button-hover-ink: #ffffff;
+  --look-disabled-ink: color-mix(in srgb, var(--look-ink), var(--look-panel));
+  --look-disabled-edge: #333a44;
+  --look-button-radius: 6px;
+  --look-field-radius: 5px;
+  --look-focus-width: 2px;
+  --look-focus-gap: 1px;
+  --look-export-focus-bottom: 1px;
+
+  color-scheme: dark;
+  background-color: var(--look-page);
+  color: var(--look-ink);
+  accent-color: var(--look-accent);
+  scrollbar-color: var(--look-scrollbar-thumb) transparent;
+}
+
+/* Leave border widths, padding and fonts to the webview and styles.css.
+   The opaque face keeps Dismiss readable even on the light attention strip. */
+:where(button) {
+  color: var(--look-ink);
+  background-color: var(--look-panel);
+  border-color: var(--look-control-edge);
+  border-style: solid;
+}
+
+:where(button:not([role="tab"], [aria-expanded])) {
+  border-radius: var(--look-button-radius);
+}
+
+/* Layer the reference's translucent whites over the same face on every
+   surface. Keep the currentColor underlines of pressed tools intact. */
+:where(button:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"])) {
+  background-image: linear-gradient(var(--look-button-hover), var(--look-button-hover));
+  border-color: var(--look-muted);
+  color: var(--look-button-hover-ink);
+}
+
+:where(button:active:not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"])) {
+  background-image: linear-gradient(var(--look-button-active), var(--look-button-active));
+  border-color: var(--look-ink);
+}
+
+/* Soften the edge as well as the label. Mixing the ink with the face
+   keeps the label legible without fading the whole button. */
+:where(button:disabled) {
+  color: var(--look-disabled-ink);
+  border-color: var(--look-disabled-edge);
+}
+
+:where(input[type="text"], textarea, select) {
+  color: var(--look-ink);
+  background-color: var(--look-field);
+  border-color: var(--look-control-edge);
+  border-style: solid;
+  border-radius: var(--look-field-radius);
+}
+
+:where(input[type="text"], textarea)::placeholder,
+:where(input[type="text"]:disabled, textarea:disabled, select:disabled) {
+  color: var(--look-muted);
+}
+
+/* Other input types keep their native focus treatment. */
+:where(:focus-visible):where(:not(input), input[type="text"]) {
+  outline: var(--look-focus-width) solid var(--look-accent);
+  outline-offset: calc(-1 * var(--look-focus-width));
+}
+
+/* The checked switch already has a border around its system highlight. */
+:where(button[aria-checked="true"]):where(:focus-visible) {
+  outline-offset: 0;
+}
+
+/* Separate focus from the selected tab underline and from the letters
+   of unpadded disclosures. */
+:where(button[role="tab"], button[aria-expanded]):where(:focus-visible) {
+  outline-offset: var(--look-focus-gap);
+}
+
+/* Only one pixel may remain below Export at the Inspector's scroll edge.
+   Draw the ring with a thinner bottom so the other sides keep their gap.
+   An inset outline would cover the letters in this 12px button. */
+:where(.publish-disclosure:focus-visible) {
+  position: relative;
+  outline: none;
+}
+
+:where(.publish-disclosure:focus-visible)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: calc(0px - var(--look-focus-gap) - var(--look-focus-width));
+  bottom: calc(0px - var(--look-export-focus-bottom));
+  border: var(--look-focus-width) solid var(--look-accent);
+  border-bottom-width: var(--look-export-focus-bottom);
+}

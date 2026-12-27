@@ -7,6 +7,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import OriginMismatchState from "./OriginMismatchState";
 import { wireOriginSelfCheck } from "./diagnostics/originSelfCheck";
+import "./look.css";
 import "./styles.css";
 
 /**
