@@ -71,6 +71,8 @@ describe("viewportQuery request shape", () => {
     }
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation X-K1b, the request's member sent false whatever the caller asks: AssertionError: expected [ false, false, false ] to deeply equal [ true, false, false ]
   it("viewportQuery sends unplaced_rows true only when it is asked to", async () => {
     await viewportQuery("ds_x", null, null, null, null, ["zone"], true);
     await viewportQuery("ds_x", null, null, null, null, ["zone"], false);

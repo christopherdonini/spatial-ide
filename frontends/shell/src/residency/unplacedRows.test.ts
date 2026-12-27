@@ -9,6 +9,8 @@ import type { UnplacedRows } from "./unplacedRows";
 const answered = (unread: bigint, more: boolean): UnplacedRows => ({ kind: "answered", unread, more });
 
 describe("the state of the unplaced rows", () => {
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation X-U1, a budget cut due again with the over-budget flag up: AssertionError: cut, the flag up: expected true to be false // Object.is equality
   it("the unplaced rows are due once, and again only after a later plan and for a stated reason", () => {
     const due = (state: UnplacedRows, lost = false, overBudget = false, attemptAllowed = true): boolean => isUnplacedRowsDue(state, { lost, overBudget, attemptAllowed });
     expect(due({ kind: "due" }), "never asked").toBe(true);
@@ -26,6 +28,8 @@ describe("the state of the unplaced rows", () => {
     }
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation X-U2, the facts given for a count of zero with no limit: AssertionError: expected { unread: 0n, more: false } to be undefined
   it("the facts are absent for a count of zero with no limit and present otherwise", () => {
     expect(unplacedFacts(answered(0n, false))).toBeUndefined();
     expect(unplacedFacts(answered(3n, false))).toEqual({ unread: 3n, more: false });

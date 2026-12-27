@@ -888,6 +888,8 @@ describe("the share of one key (tileVertexLimit)", () => {
     ...partsOfPolygons(ids.map((_, row) => [Array.from({ length: 10 }, (__, i) => [row * 100 + i, 0] as [number, number])])),
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation X-I1, a cut at the tile limit not said: AssertionError: expected [ 2, undefined, false, 20 ] to deeply equal [ 2, true, false, 20 ]
   it("a tile limit cuts a batch at a whole row, says so and raises no budget flag", () => {
     const tileSet = new TileResidentSet();
     const limited = (ids: number[], extra: Partial<Parameters<typeof ingestTileBatch>[0]> = {}) =>
@@ -903,6 +905,8 @@ describe("the share of one key (tileVertexLimit)", () => {
     expect([free.rowsAdmitted, "overTileLimit" in free]).toEqual([3, false]);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation X-I2, a row already held counted against the tile limit: AssertionError: expected [ +0, 1, true, 10 ] to deeply equal [ 1, 3, undefined, 20 ]
   it("a row already held costs nothing against the tile limit", () => {
     const tileSet = new TileResidentSet();
     ingestTileBatch(baseParams({ tileSet, batch: spread([1, 2]) }));

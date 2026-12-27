@@ -1662,6 +1662,8 @@ describe("App: a late old-generation viewport outcome, after a reopen, through t
     expect(container.querySelector(".canvas-session-ended"), "the new open shows no ended strip").toBeNull();
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M28, App.tsx passes true whatever describe says: AssertionError: describe says the box column cannot be used: expected true to be false // Object.is equality
   it("the session asks for the unplaced rows only where describe says the box column can be used", async () => {
     coveringMockState.current = false;
     const without = await openPathAndCaptureCandidateHandle();

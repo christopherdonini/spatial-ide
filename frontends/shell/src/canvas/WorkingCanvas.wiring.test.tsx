@@ -698,6 +698,8 @@ describe("the unplaced rows' own key on the canvas", () => {
   const placed = (): Uint8Array => loadBatchFixture("lv95-polygon-batch");
   const unplaced = (): Uint8Array => attributeBatchIpc([10n, 11n], []).ipc;
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M21, the fit guard removed: AssertionError: expected [ 2, true ] to deeply equal [ 2, false ]
   it("the unplaced rows never start the automatic fit and Zoom to layer reaches them", () => {
     const first = candidate();
     const alone = first.push(UNPLACED_ROWS_TILE_KEY, unplaced());
@@ -722,6 +724,8 @@ describe("the unplaced rows' own key on the canvas", () => {
     expect(onViewportChanged.mock.calls[0][0].xmin).toBeLessThan(a.batchExtent!.xmin);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M20, the key not added to the protection: AssertionError: the tile is cut, the unplaced rows are not let go: expected [ [ 'unplaced-rows' ], false, 2 ] to deeply equal [ [], true, 1 ]
   it("the unplaced rows are protected at every plan", () => {
     budget.max = 12;
     const { ref, push } = candidate();

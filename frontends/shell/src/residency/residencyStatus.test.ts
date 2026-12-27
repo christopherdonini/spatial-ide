@@ -634,6 +634,8 @@ describe("the count of unread rows and the row limit beside a reading", () => {
     { kind: "candidate-first-look-failed", frame: false },
   ];
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M9, more ignored when the count is zero: AssertionError: {"kind":"candidate-within-budget","residentFeatureCount":7,"unread":"0","more":true}: expected 'Showing all features in view. 7 featu… [cut]
   it("no status line claims every feature while a row is unread or more rows exist than are held", () => {
     for (const status of [...within, ...over, ...others]) {
       for (const unplaced of facts) {
@@ -644,6 +646,8 @@ describe("the count of unread rows and the row limit beside a reading", () => {
     }
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M8, the field not carried by nextResidencyStatus: AssertionError: candidate-within-budget: expected { …(3) } to deeply equal { …(4) }
   it("the count and the limit fact pass the reducer and stand beside the over-budget and the partial readings", () => {
     const unplaced = { unread: 2n, more: true };
     const said = " 2 rows could not be read and are not drawn. More rows with a missing or broken bounding box were found than the map loads. Some may not be drawn; a narrower filter may load them.";

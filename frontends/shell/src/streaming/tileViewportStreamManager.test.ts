@@ -207,6 +207,8 @@ describe("TileViewportStreamManager", () => {
       expect(startStreamMock).toHaveBeenCalledTimes(4); // the 4th tile's stream now started
     });
 
+    // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+    // Mutation M33, beginIssue does not call the option: AssertionError: from a plan: expected [ 'ask', 'ask', 'ask' ] to deeply equal [ 'told', 'ask', 'told', 'ask', …(2) ]
     it("the owner is told before each tile's ticket is asked for, from a plan, from the queue and after a refusal", async () => {
       const calls: string[] = [];
       const { manager } = makeManager({ onBeforeTileIssue: () => void calls.push("told") });

@@ -302,6 +302,8 @@ describe("onLoadFailed: what is not told (LB6)", () => {
 });
 
 describe("onLoadFailed: the statement for the unplaced rows (LB7)", () => {
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation LB7, tellLoadFailure(terminal); put into the terminal of issueUnplacedRows(): AssertionError: expected [ { code: 'engine.wkb', …(2) } ] to deeply equal []
   it("LB7: a statement that starts and fails makes no call of onLoadFailed", async () => {
     const p = makeProbe(true);
     await openFirstLook(p);

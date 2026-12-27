@@ -342,6 +342,10 @@ async function openRig(options: RigOptions = {}) {
 }
 
 describe("the unplaced rows in the session", () => {
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M3, the last argument of the statement's query dropped: AssertionError: the statement for the unplaced rows is asked for: expected +0 to be 1 // Object.is equality
+  // Mutation M4, asked before the tiles have ended: AssertionError: no ask while a tile is outstanding: expected [ { stream: 'sh_un1', …(1) } ] to have a length of +0 but got 1
+  // Mutation M5, askUnplacedRowsIfDue not called at a tile's terminal: AssertionError: the statement for the unplaced rows is asked for: expected +0 to be 1 // Object.is equality
   it("the unplaced rows are asked for once, after the first plan's tiles have ended", async () => {
     const rig = await openRig();
     const look = await rig.reissue();
@@ -361,6 +365,9 @@ describe("the unplaced rows in the session", () => {
     expect(rig.asks, "asked once").toHaveLength(1);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M3, the last argument of the statement's query dropped: AssertionError: the statement for the unplaced rows is asked for: expected +0 to be 1 // Object.is equality
+  // Mutation M5, askUnplacedRowsIfDue not called at a tile's terminal: AssertionError: the statement for the unplaced rows is asked for: expected +0 to be 1 // Object.is equality
   it("a row with no usable box is drawn, stays through pans and zooms and is not asked for again", async () => {
     const rig = await openRig();
     await rig.open();
@@ -379,6 +386,8 @@ describe("the unplaced rows in the session", () => {
     expect(rig.words()).toMatch(COMPLETE);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M6, running taken for an answer of 0 by currentSettledState and isFillComplete: AssertionError: no sentence at rest while the ticket is being minted: expected [ Array(1) ] to deeply equal []
   it("no complete sentence is sent while the unplaced rows are outstanding", async () => {
     const rig = await openRig();
     rig.hold.next = true;
@@ -393,6 +402,9 @@ describe("the unplaced rows in the session", () => {
     expect(rig.words()).toMatch(COMPLETE);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M7, the facts not read before the complete branch: AssertionError: expected 'Showing all features in view. N featu…' to be 'Filling has finished for this view. N…' // Object.is equality
+  // Mutation M8, the field not carried by nextResidencyStatus: AssertionError: expected 'Showing all features in view. N featu…' to be 'Filling has finished for this view. N…' // Object.is equality
   it("a count above zero replaces the complete sentence at every rest, through pans and a new filter", async () => {
     const rig = await openRig();
     await rig.open();
@@ -416,6 +428,10 @@ describe("the unplaced rows in the session", () => {
     expect(rig.history.filter((text) => COMPLETE.test(text)), "the complete sentence is never sent").toEqual([]);
   });
 
+  // OBSERVED AT af8e3f9af87f7b6ef6a92a1ad10f27a4540a3acc (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M7, the facts not read before the complete branch: AssertionError: expected 'Showing all features in view. 3 featu…' to match /^Filling has finished for this view\.…/
+  // Mutation M9, more ignored when the count is zero: AssertionError: expected 'Showing all features in view. 3 featu…' to match /^Filling has finished for this view\.…/
+  // Mutation M27, lost read although more holds: AssertionError: expected 'Filling has finished for this view — …' to match /^Filling has finished for this view\.…/
   it("the row limit does the same with a count of zero", async () => {
     const rig = await openRig();
     await rig.open();
@@ -435,6 +451,12 @@ describe("the unplaced rows in the session", () => {
     expect(rig.history.filter((text) => COMPLETE.test(text))).toEqual([]);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M10, the tile limit not passed: AssertionError: cut at a whole row: expected [ 1, 2, 51, 52, 53 ] to deeply equal [ 1, 2, 51, 52 ]
+  // Mutation M11, the stream cancelled at the share: AssertionError: no cancel is sent: expected [ 'sh_un1' ] to not include 'sh_un1'
+  // Mutation M27, lost read although more holds: AssertionError: expected 'Filling has finished for this view — …' to match /^Filling has finished for this view\.…/
+  // Mutation M31, a batch after the cut at the share still handed to pushTileBatch: AssertionError: a later row, small enough for the room left, is not held: expected [ 1, 2, 51, 52, 54 ] to deeply equal [ 1, 2, 51, 52 ]
+  // Mutation M32, more taken from the terminal's row limit alone: AssertionError: Filling has finished for this view. 4 features loaded, including any outside the view. 2 rows could not be read and are not drawn.: ex [cut]
   it("the unplaced rows are cut at their share, read to their end, counted and said to be more than are held", async () => {
     cap.share = 20;
     const two = [2, 2];
@@ -480,6 +502,11 @@ describe("the unplaced rows in the session", () => {
     failing.theAsk(2);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M12, a budget cut read as answered: AssertionError: expected 'Filling has finished for this view — …' to match /to stay within the render budget/
+  // Mutation M14, no new attempt after a plan: AssertionError: the statement for the unplaced rows is asked for: expected 1 to be 2 // Object.is equality
+  // Mutation M23, a budget cut asked again only with hasHeadroom: AssertionError: the statement for the unplaced rows is asked for: expected 1 to be 2 // Object.is equality
+  // Mutation M26, overTileLimit tested before overBudget: AssertionError: past the share and the budget: read as the budget: expected [] to include 'sh_un1'
   it("a cut by the render budget reads as the render budget and is asked again after a later plan whose tiles fit", async () => {
     cap.vertices = 40;
     const oneTile = (ids: number[]) => {
@@ -518,6 +545,9 @@ describe("the unplaced rows in the session", () => {
     both.theAsk(2);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M13, a failure read as answered with 0: AssertionError: reads as a failed load: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view, b…' // Object.is [cut]
+  // Mutation M14, no new attempt after a plan: AssertionError: the statement for the unplaced rows is asked for: expected 1 to be 2 // Object.is equality
   it("a failed, a refused and a lost statement each read as a failed load and are asked again after the next plan", async () => {
     const failedThenAsked = async (rig: Awaited<ReturnType<typeof openRig>>): Promise<void> => {
       await settle();
@@ -548,6 +578,9 @@ describe("the unplaced rows in the session", () => {
     await failedThenAsked(lost);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M15, engine.no_covering_bbox read as a failure: AssertionError: expected 'Filling has finished for this view, b…' to be 'Filling has finished for this view — …' // Object.is equality
+  // Mutation M29, hasUsableCovering not read by the session: AssertionError: expected '(the status line shows nothing)' to be 'Filling has finished for this view — …' // Object.is equality
   it("a file with no usable box column ends on the sentence that some areas were not loaded, asks nothing when describe says so and asks once when only the refusal does", async () => {
     const rig = await openRig({ usable: false });
     rig.refuseTiles(refusal("engine.no_covering_bbox"));
@@ -571,6 +604,9 @@ describe("the unplaced rows in the session", () => {
     expect(guarded.words()).toBe(NOT_LOADED);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M14, no new attempt after a plan: AssertionError: the statement for the unplaced rows is asked for: expected 1 to be 2 // Object.is equality
+  // Mutation M16, not cancelled in relinquishFill: AssertionError: expected [] to include 'sh_un1'
   it("a Cancel stops the unplaced rows and the next camera change asks again", async () => {
     const rig = await openRig();
     await rig.open();
@@ -591,6 +627,8 @@ describe("the unplaced rows in the session", () => {
     expect(rig.words()).toMatch(COMPLETE);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M17, none of the stream, the generation and the attempt tested in the sink: AssertionError: expected [ 1, 2, 9 ] to deeply equal [ 1, 2 ]
   it("a new filter stops the running statement, drops its late batches and asks with the new filter", async () => {
     const rig = await openRig();
     await rig.open();
@@ -615,6 +653,8 @@ describe("the unplaced rows in the session", () => {
     expect(rig.words()).toMatch(COMPLETE);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M18, the session-ended test removed from the sink: AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
   it("the session ended through the unplaced rows ends once", async () => {
     const rig = await openRig();
     await rig.open();
@@ -636,6 +676,9 @@ describe("the unplaced rows in the session", () => {
     expect(refused.ids()).toEqual([]);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M14, no new attempt after a plan: AssertionError: the statement for the unplaced rows is asked for: expected 1 to be 2 // Object.is equality
+  // Mutation M19, lost not read: AssertionError: the statement for the unplaced rows is asked for: expected 1 to be 2 // Object.is equality
   it("a repeated row is drawn once, and a row lost with its owner is asked for again and comes back", async () => {
     cap.vertices = 20;
     const rig = await openRig();
@@ -661,6 +704,8 @@ describe("the unplaced rows in the session", () => {
     expect(rig.words()).toMatch(COMPLETE);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M22, the batch routed through ingestAndMaybeEstablishFrame with asking moved to the start of a generation: AssertionError: the frame is the look's rows' alone: expected { originX: -50.5, …(2) } to deeply equal { originX: -5.5, originY: -10.5, …(1) }
   it("the unplaced rows never move the grid frame", async () => {
     const rig = await openRig();
     const look = await rig.reissue();
@@ -677,6 +722,8 @@ describe("the unplaced rows in the session", () => {
     expect(rig.session.manager.gridFrame, "the frame is the look's rows' alone").toEqual(deriveTileGridFrame(chooseFitTarget(box(0, 0, 11, 1))!, "metre"));
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M13, a failure read as answered with 0: AssertionError: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view, b…' // Object.is equality
   it("a plain completed end of the unplaced rows is a failure and not a count", async () => {
     const rig = await openRig();
     await rig.open();
@@ -689,6 +736,8 @@ describe("the unplaced rows in the session", () => {
     expect(rig.history.filter((text) => COMPLETE.test(text) || READ_PART.test(text))).toEqual([]);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M25, the attempt not compared after the mint: AssertionError: and no connection is made for it: expected 82 to be 81 // Object.is equality
   it("a Cancel while the ticket of the unplaced rows is minted starts no stream, and the next plan asks once", async () => {
     const rig = await openRig();
     rig.hold.next = true;
@@ -706,6 +755,9 @@ describe("the unplaced rows in the session", () => {
     rig.theAsk(2);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M24, no ask at the end of ingestAndMaybeEstablishFrame: AssertionError: the statement for the unplaced rows is asked for: expected +0 to be 1 // Object.is equality
+  // Mutation M30, after a plan that took the over-budget flag down, the clearing send tests the tracked tiles alone: AssertionError: the over-budget sentence is gone while the ask runs: expected 'Showing 4 features — parts of this vi…' not to match /to stay within th [cut]
   it("the unplaced rows are asked for when the last tile of a plan is stopped at the render budget", async () => {
     cap.vertices = 16;
     /** The open with the first tile holding two rows; the last tile of the plan sends three, is cut and is cancelled by the session. */
@@ -767,6 +819,12 @@ describe("the unplaced rows in the session", () => {
     expect(running.words(), "gone once the look has ended and the statement runs").not.toMatch(OVER_BUDGET);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M33, beginIssue does not call the option: AssertionError: the statement's cancel stands before the first tile's ticket: expected 'ask 7:25' to be 'cancel sh_un1' // Object.is equality
+  // Mutation M34, the statement cancelled when onCameraChange has returned, not before the first ticket: AssertionError: the statement's cancel stands before the first tile's ticket: expected 'ask 7:25' to be 'cancel sh_un1' // Object.is equality
+  // Mutation M36, giving way taken for a Cancel by the user: nothing asked until the next plan: AssertionError: the statement for the unplaced rows is asked for: expected 1 to be 2 // Object.is equality
+  // Mutation M38, the rows held are let go when the statement gives way: AssertionError: its rows are still drawn: expected [ 1, 2 ] to include 9
+  // Mutation M39, the log line on giving way never written: AssertionError: expected +0 to be 1 // Object.is equality
   it("a plan that asks for a tile cancels the running statement first, and the statement is asked again once the tiles have ended", async () => {
     const cancelledText = "engine.cancelled: the stream was cancelled";
     const rig = await openRig();
@@ -837,6 +895,8 @@ describe("the unplaced rows in the session", () => {
     expect(past.words().endsWith(`. ${MANY(4)} ${MORE}`), past.words()).toBe(true);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M35, the statement cancelled at the head of every plan: AssertionError: no tile asked and no cancel sent: expected [ 'cancel sh_un1', 'ask unplaced' ] to deeply equal []
   it("a plan that asks for no tile leaves the running statement alone", async () => {
     const rig = await openRig();
     await rig.open();
@@ -850,6 +910,8 @@ describe("the unplaced rows in the session", () => {
     expect(rig.asks).toHaveLength(1);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M37, a tile the manager has dropped counted as whole (in onTileDropped): AssertionError: expected 'Showing all features in view. 2 featu…' to be 'Filling has finished for this view — …' // Object.is equality
   it("a tile refused for want of a connection after the statement gave way reads as areas not loaded and is asked for again at the next plan", async () => {
     const rig = await openRig();
     await rig.open();
@@ -882,6 +944,8 @@ describe("the unplaced rows in the session", () => {
     expect(once.words(), "served at the second ask, with no further plan").toMatch(COMPLETE);
   });
 
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M40, the unplaced rows' key left in the sum that the over-budget latch compares: AssertionError: T is asked for a third time: expected 2 to be 3 // Object.is equality
   it("a cut tile in view is asked for again while the unplaced rows are held, and those rows stay", async () => {
     cap.vertices = 40;
     cap.share = 20;
