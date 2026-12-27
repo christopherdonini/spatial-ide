@@ -36,3 +36,17 @@ At the merge of pull request 505 the governance check on main failed twice in on
 - **What closes the finding:** the red of this check at main's commit eed70f6ab is closed by the merge of this piece, not by a later green run (item 1 of the ruling).
 - **May not claim:** that the rate limit cannot be met again, or any time saved.
 - **The merge** is the advisor's, after the gate, the pull request's CI and the merge check.
+
+## Amendment 1, 2026-12-27 (closing; made after the outcomes were seen)
+
+- **Merging head:** `8375e98c7686ea4fccb236d2c802a13a5dbe5e9c`, pull request 512, on base `af50f69d0338735a07f1c2a26d2fae90338a8333`. No commit follows the gate.
+- **The build:** `state/consults/gates/2026-12-27-the-plan-check-reads-pull-requests-in-lists-worker-report.md`. **The gate,** the reviewer alone: PASS WITH NOTES, no blocking finding, `state/consults/gates/2026-12-27-the-plan-check-reads-pull-requests-in-lists-build-gate-reviewer.md`.
+- **The two sentences the gate owes:** it says that no pull request that counted as merged before counts otherwise now, and that nothing that failed the check before passes it now, for any answer in the format that GitHub documents. 37 answers were tried without a network. The two that passed against its expectation are an empty text and the text null in place of a merge time.
+- **The comparison:** 395 pull requests named by the plan, old answers and new the same for each. The run made 7 calls to GitHub.
+- **The mutations,** which the test file does not record: M1 turns T2 red, M2 turns T1 and T2 red, M3 turns T3 red. The gate's own, for the two tests that had none: every entry counted as merged, and a node not done not looked up, each turn T4 red; a release looked up again for each node, and every release failure read as not found, each turn T5 red. Observed at the merging head.
+- **"Why", read more exactly:** the old script asked once for each node that names a pull request, 409 requests at that plan, and not once for each pull request.
+- **Stricter than before, as the ruling asks:** a node not done whose pull request stands in no list now fails. No node of today's plan is hit.
+- **Left for a later piece,** node `the-plan-check-in-lists-its-readme-and-three-notes-of-the-gate`: the words of `scripts/plan/README.md` on the single lookup (finding D1; a third file is outside this form), the comment in the governance workflow, two gaps in the tests, one stricter reading of the merge time, and the pattern of the offline test.
+- **Size:** 140 lines added plus removed, of 140, in two files.
+- **Checks at the merging head,** each green: test · verify:plan · queue/site drift 161023881352 and 161024207512, every commit is signed off 161024207258, cfg boundary (PORTABILITY R2) 161023881101 and 161024207178, ported-notices 161023880992 and 161024207022, no profile path in the range 161024206985.
+- **Posture,** by the gate: docs/09, the data plane's admission of a consumer (ADR-019, ADR-020) and what the page may call: the piece changes nothing.

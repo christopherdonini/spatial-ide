@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `2f54dbfa96dd2511eb041ba7c9e1a9583191b9ef6608a3ed42de790226c326b2`) at `2026-12-27T07:32:19.928Z`.
+Generated from `PLAN.yaml` (sha256 `697a7cfe88252f640fd06172e9981e20ed5b1ab122ff6a6de7ccf3ef3f7bd8ec`) at `2026-12-27T07:53:48.705Z`.
 
 ## 1. Next
 
@@ -264,6 +264,7 @@ Generated from `PLAN.yaml` (sha256 `2f54dbfa96dd2511eb041ba7c9e1a9583191b9ef6608
 - **the-mutation-check-runs-in-no-ci-workflow-after-the-tag** — After the tag, tooling: the mutation check runs in no CI workflow, and two forms in one day did not order what it needs (ADV-2026-12-21-23 item 6) (phase `prototype`) — never queued until placed
 - **the-rust-workflows-macos-job-cancelled-before-any-step-after-the-tag** — After the tag, tooling: the macOS job of the Rust workflow cancelled at fifteen minutes before any step, twice on 2026-12-21 (the advisor's message of 2026-12-22) (phase `prototype`) — never queued until placed
 - **the-check-of-the-plan-asks-github-for-each-old-pull-request-and-fails-when-refused** — After the tag, tooling: the check of the plan asks GitHub for each old pull request and fails when GitHub refuses (ADV-2026-12-26-07 item 5) (phase `prototype`) — never queued until placed
+- **the-plan-check-in-lists-its-readme-and-three-notes-of-the-gate** — The plan check in lists: the README of the plan scripts, two gaps in the tests and one stricter reading (phase `prototype`) — never queued until placed
 - **after-the-tag-docs-two-notes-left-open-on-g-vi** — After the tag, docs: two notes left open on G-VI, the picking ceiling's doc naming an older deck.gl and the cites into the walkthrough shifted by two lines (phase `prototype`) — never queued until placed
 
 ### Unscheduled
