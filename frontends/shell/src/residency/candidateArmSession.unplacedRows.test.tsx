@@ -420,6 +420,8 @@ describe("the unplaced rows in the session", () => {
     const rig = await openRig();
     await rig.open();
     const statement = rig.theAsk();
+    // One row held under the limit: the key is then on the map and partial, so a reader that took it for lost would show.
+    rig.batch(statement, [9]);
     rig.end(statement, countedEnd(0n, true));
     await settle();
     expect(rig.words()).toMatch(READ_PART);
