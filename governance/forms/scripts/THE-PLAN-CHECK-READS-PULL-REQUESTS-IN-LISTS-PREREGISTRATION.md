@@ -1,0 +1,38 @@
+# The plan check asks GitHub for the pull requests in a few lists (the-check-of-the-plan-asks-github-for-each-old-pull-request-and-fails-when-refused) — five-line short form (`AUTONOMY.md` §21d)
+
+*Committed by the custodian before any change, per the short-form discipline; append-only once committed. Everything below is paraphrase.*
+
+## The five lines
+
+Authority: ADV-2026-12-27-20 item 4 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-20-main-s-governance-check-refused-twice-no-revert-and-the-repair-of-the-script.md`), under the human's delegation of 2026-11-13. The node has stood since ADV-2026-12-26-07 item 5.
+Scope: 2 files: `scripts/plan/verify.mjs` and `scripts/plan/verify.test.mjs`; declared line budget 140 lines, added plus removed by numstat, tests and comments counted. Over it, or a third file, the piece stops.
+Change: the check reads the repository's pull requests once, in lists of a hundred, oldest first, until a list comes back short, and keeps number, state and whether each has merged. The two places that look up a pull request (a done node's evidence, and a node not done whose evidence names one) read from that. If a list is refused or cannot be read, the check fails with one finding that names the call and GitHub's own message and says that no pull request was checked; it then says of no pull request that it is not merged. A pull request that the lists do not hold fails by its number, in words that say so. A release is looked up once per name, and a refused lookup says that it was refused, where today it says that the release was not found.
+Tests+mutation: T1 to T5 and M1 to M3 below, in `scripts/plan/verify.test.mjs`, with the call to GitHub given to the function as an argument, so that no test uses the network.
+Out-of-scope: any dependency; the token and its permissions, which are the human's; every workflow file, the comment in the governance workflow that names the single lookup included; the `--offline` switch, which stays as it is; a retry or a wait of the script's own; a stored copy of the lists between runs; the drift checks; which statuses need which evidence.
+
+## Why
+
+At the merge of pull request 505 the governance check on main failed twice in one step. The first attempt's 346 findings were all refused lookups; the second had 408, of which 404 were refused lookups of a pull request and 4 a lookup of one release that failed in the same step. Each finding said that a pull request is not merged, or that a release was not found, which is not what had happened. The script asks once for each of the 392 pull requests that the plan names, and two workflows run it at each commit on main.
+
+## The tests
+
+- **T1:** three lists, the last one short, give one call each and no fourth; a merged pull request of the last list verifies a done node.
+- **T2:** the second list refused: one finding, with GitHub's message in it; no finding says of a pull request that it is not merged.
+- **T3:** a done node naming a pull request that no list holds fails, by node and number.
+- **T4:** a done node naming a pull request closed without a merge fails; a node not done naming a merged one fails. Both as today.
+- **T5:** two nodes naming one release give one lookup; a refused lookup is reported as refused, and an absent release as not found.
+
+**Mutations,** each alone, each expected to turn the named test red: M1, a refused list is taken for an empty one (T2); M2, the reading stops after the first list (T1); M3, a pull request that no list holds counts as merged (T3).
+
+## The checks, the gate and the claims
+
+- **By the worker at the head:** the whole of `node --test scripts/plan/*.test.mjs scripts/hooks/*.test.mjs`; `node scripts/plan/verify.mjs` against the real plan, with its exit code and the number of calls it made; the same findings as the script of main at the same plan, both runs compared by a script.
+- **The gate: the reviewer alone.** It says in so many words that no pull request counted as merged before is counted otherwise now, and that nothing that failed the check before passes it now; or it says what stands against that. Its questions:
+  1. Does the check still fail closed: is there any answer of GitHub, an empty or a cut list included, after which a node passes that would fail today?
+  2. Can a pull request be missed while the lists are read, when one is opened or merged at that moment?
+  3. Do T1 to T5 fail for the reason they name under M1 to M3?
+  4. Does any other script, hook or document rest on the words of the findings that change?
+  5. The three posture sentences: docs/09, how the data plane admits a consumer, what the page may call.
+- **What closes the finding:** the red of this check at main's commit eed70f6ab is closed by the merge of this piece, not by a later green run (item 1 of the ruling).
+- **May not claim:** that the rate limit cannot be met again, or any time saved.
+- **The merge** is the advisor's, after the gate, the pull request's CI and the merge check.

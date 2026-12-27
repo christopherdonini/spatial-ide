@@ -102,3 +102,9 @@ Three files and no fourth, 153 lines in all. ADR-028 gets no note: its reopen co
 ## 10. Amendments
 
 Opens empty; append-only.
+
+### Amendment 1, 2026-12-27 (before any code: the base is named)
+
+- **Base:** `a6c16fa342cea5792e50434b0e20355450183542`, main after pull requests 505 and 508. It holds the repair of an area cut at the render budget, as section 9 item 2 asks.
+- **Compared with the head of pull request 505,** `c851b042ed2ba9574b839cb3f2925556ff37bee0`: no file under `frontends/shell/src` or `renderer` differs.
+- No claim, test, mutation, ceiling or stop changes.

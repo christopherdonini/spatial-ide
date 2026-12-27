@@ -21,3 +21,15 @@ Out-of-scope: item 117 of the release's list, which gets no words for main; the 
   5. The three posture sentences: docs/09, how the data plane admits a consumer, what the page may call.
 - **May not claim:** that the release's list is corrected, that anything was run for these words, or that the opening is the human's.
 - **The merge** is the advisor's, after the gate, the pull request's CI and the merge check.
+
+## Amendment 1 — closing (2026-12-27): the FAIL on wording and how it closed
+
+*Class 1, after the result. References and hashes only; written by the custodian on main.*
+
+- **The change.** Pull request 510, two commits on `d56b60457`: `0de8eeedb`, the change of the Scope; and `042e3f047`, the words after the gate. Size at the head by numstat: 79 lines added plus removed of the 90 declared, in the two files of the Scope.
+- **The gate.** The reviewer alone, at `0de8eeedb`: FAIL on wording (`state/consults/gates/2026-12-27-known-limitations-of-main-after-the-merge-gate-reviewer.md`). Its blocking finding F1 is one clause of the paragraph under item 9; its finding D1 is the comment of item 107. Nothing else blocks.
+- **How it closed.** By AUTONOMY section 31, with no second gate, as ADV-2026-12-27-24 item 5 orders (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-24-the-limitations-of-main-the-words-after-the-gate.md`). The words are the gate's own; one id is added by the ruling. The script `lay-docs13-words.mjs` (1330 bytes, sha256 33a52d1b4083ec5d9de33cdc34e05720be46cff21545568b619d0343656b2bee) took each word from the filed report and the ruling and laid four places: the paragraph under item 9, two places of its comment, and the comment of item 107. The commit changes three lines of one file and nothing else.
+- **The checks by script at the head,** run by the custodian: `verify-cites.mjs` exit 0, `verify-quotes.mjs` on the list exit 0, `verify-test-claims.mjs` exit 0.
+- **The pull request's CI at the head,** each green: tauri build (NSIS, build-only, no signing) / tauri build (NSIS, build-only, no signing) 161006316836, typecheck · build · vitest · cargo test 161006316543, ported-notices 161006302567 and 161006316022, no profile path in the range 161006315945, every commit is signed off 161006315739.
+- **Not taken:** the reviewer's suggestion for item 101 (item 4 of the ruling). Its suggestion for `engine/README.md` is no part of this Scope.
+- **What stays open elsewhere.** The list at the tag v0.2.0 has the same clause, by the custodian's reading of the code at the tag; nobody ran it and nobody changes that list. A check before the Save picker has a node of its own.
