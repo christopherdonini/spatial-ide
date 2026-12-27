@@ -717,12 +717,18 @@ describe("the status line reads the view shown", () => {
     expect(planned.some((k) => meets(tileBbox(rig.frame(), rig.level(), k), ROW1.box)), "setup: row 1 lies outside the planned cells").toBe(false);
     expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
   }
+  // RECORDED MUTATION (M1, the cut-row form, section 4): the term `outcome.overBudget` is taken out of the condition that sets `lookRowsLetGo` in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts).
+  // OBSERVED AT bb2872674f2fd73db56b83ba960a10f3f23a5047 with the repair of the next commit in the tree (mutation M1): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V21 outside: a look that cut a row outside the shown view gives no exemption, although its entry was let go since", async () => {
     await cutLetGoAndEnlarge(true);
   }, 120000);
+  // RECORDED MUTATION (M1, the cut-row form, section 4): the term `outcome.overBudget` is taken out of the condition that sets `lookRowsLetGo` in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts).
+  // OBSERVED AT bb2872674f2fd73db56b83ba960a10f3f23a5047 with the repair of the next commit in the tree (mutation M1): AssertionError: the larger map reads not loaded: expected 'Showing all features in view. 1 featu…' to be 'Filling has finished for this view — …' // Object.is equality Reverted after observing.
   it("view shown, V21 inside: a look that cut a row inside the shown view gives no exemption, although its entry was let go since", async () => {
     await cutLetGoAndEnlarge(false);
   }, 120000);
+  // RECORDED MUTATION (M3, the cut-row form, section 4): in `ingestAndMaybeEstablishFrame` (candidateArmSession.ts) `lookRowsLetGo` is set for a cut batch of any tile, not of the first look alone.
+  // OBSERVED AT bb2872674f2fd73db56b83ba960a10f3f23a5047 with the repair of the next commit in the tree (mutation M3, the whole suite of the shell, no other test red): AssertionError: the larger map keeps the complete sentence: expected 'Filling has finished for this view — …' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
   it("view shown, V22: a tile's batch that is cut while the look runs takes nothing from a look that lost no row", async () => {
     const rig = await settledOpen([ROWW], [ROWW]);
     const look = await rig.reissue(F);

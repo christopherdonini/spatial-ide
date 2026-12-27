@@ -882,6 +882,8 @@ describe("ingestTileBatch: where the cut rows lie (row 34, choice 1)", () => {
 });
 
 describe("ingestTileBatch: an entry of the first look that a cut emptied", () => {
+  // RECORDED MUTATION (M2, the cut-row form, section 4): in `ingestTileBatch` (tileIngest.ts) the plan is handed `tileSet.residentTileKeys()` without the filter of entries that free no vertex.
+  // OBSERVED AT bb2872674f2fd73db56b83ba960a10f3f23a5047 with the repair of the next commit in the tree (mutation M2; "C-3 fix, note 2" and "row 34, U4" fail with it): AssertionError: the look's entry is not let go: expected [ '5:5', 'initial-untiled-look' ] to not include 'initial-untiled-look' Reverted after observing.
   it("an entry of the first look that a cut emptied is not offered for eviction", () => {
     const tileSet = new TileResidentSet();
     const viewportTileKeys = new Set(["0:0"]);
