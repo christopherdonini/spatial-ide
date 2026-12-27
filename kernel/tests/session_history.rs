@@ -17,8 +17,8 @@ use std::sync::Arc;
 
 use serde_json::Value;
 use spatial_engine::fixture::{
-    write_geoparquet, AttributeMode, CoordinateDomain, CrsMode, DeclaredTypes, FixtureSpec,
-    LV95_PROJJSON,
+    write_date_column, write_geoparquet, AttributeMode, CoordinateDomain, CrsMode, DeclaredTypes,
+    FixtureSpec, LV95_PROJJSON,
 };
 use spatial_kernel::dataset_ref::{DatasetRef, DatasetUri};
 use spatial_kernel::session_history::{recover, StepRecorder};
@@ -202,6 +202,23 @@ fn a_filter_step_recorded_through_record_step_reads_back_with_its_reference_depe
     assert_eq!(
         step["dependencies"]["geometry_types"],
         serde_json::json!(ds.declared_geometry_types())
+    );
+
+    // `DATES-FILTERED-STEP-2-FULL-PREREGISTRATION.md` section 2.10: a filter that compares a date
+    // column with a written date is recorded with that column among its dependencies.
+    let dates = scratch("k1-date");
+    let path = dates.join("date-column.parquet");
+    write_date_column(&path);
+    let handle = open(&host, &path);
+    let recorder = StepRecorder::new(dates.join("store"), host.clone());
+    recorder
+        .record_step(filter(&handle, "d >= DATE '2024-03-15'"))
+        .expect("a date filter is recorded");
+    drop(recorder);
+    assert_eq!(
+        read_back(&dates.join("store"))[1]["step"]["dependencies"]["fields"],
+        serde_json::json!([{"name": "d", "type": "Date32"}]),
+        "the date filter's column"
     );
 }
 

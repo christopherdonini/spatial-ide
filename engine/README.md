@@ -397,7 +397,7 @@ so `LargeUtf8`, `Utf8View` and a dictionary over either are refused), boolean, t
 cast, widened or stringified to make a column fit**. A dictionary-encoded column is admitted when
 its value type is, and is emitted as that value type — never as its index, an ordinal, which ADR-016
 §4 names explicitly, except that a dictionary over dates is refused although dates are admitted. Of a projection's columns, only publish preflight refuses `Float32`,
-dictionaries and dates, as ADR-017 §4's restriction of the bundle format, not of what a live query may stream; the filter leaves a date out by name too (ADR-021's Note 2026-12-25).
+dictionaries and dates, as ADR-017 §4's restriction of the bundle format, not of what a live query may stream; the filter takes a date column, beside a date written as `DATE '2024-03-15'` (ADR-021's note of 2026-12-26), and leaves a dictionary out by name.
 
 **Every published attribute is nullable**, whatever the source said. A source NULL is a value; a
 schema that could not carry one would force a substitution. NULL travels: Arrow validity bit →

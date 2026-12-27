@@ -118,6 +118,13 @@ export function traceTileIngest(
   console.debug(PREFIX, "tile-ingest", { tileKey, rowsAdmitted, duplicatesDropped, evictedTileKeys, overBudget });
 }
 
+/** What a plan read of the render budget while a cut tile was in view: the vertices of the tiles it protects, the first look's share of
+ * them, the vertices of all resident tiles, and its own answer. The CALL SITE (`WorkingCanvas.tsx`'s `applyTileViewportContext`) gates
+ * this behind `isInstrumentedBuild()`, as `traceTileIngest`'s does. */
+export function traceViewBudget(protectedSum: number, lookVertices: number, totalResidentVertices: number, fits: boolean): void {
+  console.debug(PREFIX, "tile-view-budget", { protectedSum, lookVertices, totalResidentVertices, fits });
+}
+
 /** Viewport-residency cut P4 (decisions 24(a)/(b)), item C: one line per candidate-arm
  * `.residency-status` recomputation (`candidateArmSession.ts`'s own `emitResidencyStatus`) --
  * `evictedTileCountSession` is the SESSION-CUMULATIVE eviction count (not one batch's own

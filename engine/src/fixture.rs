@@ -413,9 +413,9 @@ pub fn flag_for(seed: u64, id: u64) -> bool {
 }
 
 /// `AttributeMode::MultiType`'s `d32` column: days since the Unix epoch, in a plausible calendar
-/// range. `Date32` is admitted for display and shown as year, month and day; the filter and a
-/// bundle refuse it by name. The oracle of `e2e/attributes.mjs` reads this column's text through
-/// DuckDB, and the unit tests assert only its refusal by the filter.
+/// range. `Date32` is admitted for display and shown as year, month and day; a filter may compare
+/// it with a written date, and a bundle refuses it by name. The oracle of `e2e/attributes.mjs` reads
+/// this column's text through DuckDB.
 pub fn date32_for(seed: u64, id: u64) -> i32 {
     (18_000 + (attr_hash(seed, DATE32_SALT, id) % 3650)) as i32
 }
