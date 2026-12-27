@@ -202,3 +202,9 @@ Order:
 ## 10. Amendments
 
 None. Append only.
+
+### Amendment 1, 2026-12-27 (before any code: the base is named)
+
+- **Base:** `eacdd1c3b0bd77cdd2fea063bf29c127fb999e51`, the merge of pull request 499, which holds step 2 of dates.
+- **Compared with the reading at a05e8d5b2, as section 0 asks.** No file of `kernel/src/publish` differs, so `admit_bundle_format`, its call site and T7 are as section 2 reads them. ADR-017 and ADR-023 do not differ. The types that `admit_attribute_type` admits are the same. In `engine/src/attributes.rs` only comments differ, as step 2 of dates left them: the doc of `not_publishable` names three callers, and its last line is the one that section 2 replaces. `kernel/tests/skp_projection.rs` holds the new tests of step 2 of dates and its repaired older test; N3 is added beside them.
+- No claim, test, mutation, ceiling or stop changes.

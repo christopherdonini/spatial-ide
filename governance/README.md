@@ -15,6 +15,7 @@ How the work is run. The preregistration forms, the plan, the rulings ledger, th
 - [`PRECEDENTS.md`](PRECEDENTS.md): generalised rulings, checked before any question is raised.
 - [`PUBLIC-AUDIENCE-AUDIT.md`](PUBLIC-AUDIENCE-AUDIT.md): the read-only audit of the window from the repository going public to 2026-09-07.
 - [`RELEASE-0.1.md`](RELEASE-0.1.md): the release-engineering cut of v0.1.0: the brief and the preregistration record, with its amendments.
+- [`RELEASE-0.2.md`](RELEASE-0.2.md): the record of v0.2.0: the tag, its build, the installer's size and hash, and the release.
 - [`RELEASE-DAY-CHECKLIST.md`](RELEASE-DAY-CHECKLIST.md): the v0.1.0 tag as a checklist.
 - [`forms/`](forms/): the preregistration forms, one folder for each top-level folder the forms sat in before the move, and `root/` for those that sat at the repository root.
 

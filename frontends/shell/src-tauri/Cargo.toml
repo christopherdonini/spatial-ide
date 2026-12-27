@@ -10,7 +10,7 @@
 
 [package]
 name = "spatial-ide-shell"
-version = "0.1.0"
+version = "0.2.0"
 description = "frontends/shell -- the Prototype-completion arc's walking skeleton (docs/07 cut 1). Clients only, no logic (docs/02): every command here decodes a request, calls one spatial_kernel::skp::SkpHost method, and serializes the result."
 edition = "2021"
 # ADR-009 item 1: forever-open core, written out rather than inherited -- this crate is `exclude`d
