@@ -25,3 +25,20 @@ Out-of-scope: `README.md` and `KNOWN-LIMITATIONS.md` stay as main has them (ADV-
 - **Budget:** 60 minutes for the build, 90 for the gate. No build of the app, no app start, no timed run.
 - **May not claim:** that main's app is v0.2.0, which it is not: main holds more. That a row of the walkthrough was run again on main; the logs are of the build of the sitting. Any duration, rate or performance.
 - **The merge** into main is the advisor's, after the gate, the macOS result, and the advisor's merge check.
+
+## Amendment 1, 2026-12-27 (the closing amendment, class 1: references and figures only; pull request 506 at `5742723809a09763f5572c82398b99e7ff45a5f0`)
+
+Nothing of the piece changes with this amendment.
+
+- **The commit.** One merge commit, 574272380. Its parents are main at `b9618b1b7b880f48bff10d1e14f6090eb40550a1` and `6e98e0326e2c995f2cd5625776c9ea294eb216de`, the commit of the tag v0.2.0. The worker's report: `state/consults/gates/2026-12-27-release-v0-2-merged-into-main-worker-report.md`.
+- **The size.** Eight files, 1,017 lines added and 241 removed, 1,258 of the 1,300 declared. No ninth file; every other file equals main's.
+- **The version.** From 0.1.0 to 0.2.0 at six places in five files. No dependency entry changed.
+- **The gate.** The reviewer, at the head: PASS WITH NOTES, with nothing that blocks (`state/consults/gates/2026-12-27-release-v0-2-merged-into-main-gate-reviewer.md`). Its answers to the form's five questions:
+  1. The words of row L5 are signed against main's code.
+  2. No item number of `QUICKSTART.md` is wrong. What main's old page said and this one does not is listed for the node `the-next-release-page-what-the-old-quickstart-said`.
+  3. No sentence of the human's stands on the branch alone.
+  4. Of the 44 tests, 34 are covered on main, nine are overtaken by a later change of main's, and one has none. That one went to the advisor before the merge request, and ADV-2026-12-27-07 item 1 rules it (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-07-the-merge-of-release-v0-2-the-test-with-no-cover-the-note-and-the-record-files-link.md`): it does not hold the merge, and the product line behind it has a node, `a-first-look-that-cut-a-row-may-still-count-as-holding-every-row`.
+  5. For docs/09, for how the data plane admits a consumer (ADR-019, ADR-020) and for what the page may call, the merge changes nothing.
+- **The note at ADR-028** is the last in that file and speaks of the branch, as its heading and its closing line say. Three of its statements are not main's rule, and ADV-2026-12-27-07 item 2 leaves the note as it is.
+- **The result logs.** Eighteen logged rows have words on main that differ from the words that were judged at the sitting; the gate's report lists them. No record may read those logs as a row run again on main.
+- **The checks at the head,** all green: DCO sign-off 52047811507, Rust fmt 52047811437 and 52047754991, exposure scan 52047811412, ported notices 52047811387 and 52047754982, the plan's checks 52047811454 and 52047755121, the shell 52047811744 and 52047755026, and the Rust workspace 52047754947 on Windows, Linux and macOS.
