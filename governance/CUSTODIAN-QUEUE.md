@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `fe1c416a3226761fdbc633bd5db70c0ed0ef8e17b45fcd9aaa240232e10de844`) at `2026-12-27T01:06:48.926Z`.
+Generated from `PLAN.yaml` (sha256 `46945396b9fd4f10e3782b2170be57848b821be642638ed45a36d8012c6ed36c`) at `2026-12-27T01:41:43.633Z`.
 
 ## 1. Next
 
@@ -246,7 +246,6 @@ Generated from `PLAN.yaml` (sha256 `fe1c416a3226761fdbc633bd5db70c0ed0ef8e17b45f
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
-- **dates-filtered-a-filter-compares-a-date-column-with-a-written-date** — Dates, step 2: a filter compares a date column with a date written in one form (phase `prototype`) — never queued until placed
 - **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
 - **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
 - **a-comment-of-the-filter-check-says-what-becomes-of-a-schema-name-before-date** — The comment of the filter check says what becomes of a schema name before date in a cast (phase `prototype`) — never queued until placed

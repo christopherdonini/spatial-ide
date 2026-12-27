@@ -523,3 +523,9 @@ No code and no test changes with this amendment.
 - **The checks** at the head: all sixteen are green at 90238bb03. The Rust workspace is run 52023969577: Windows and Ubuntu passed at its first attempt; the macOS job got no machine at its first two attempts, which ran no step, and passed at the third, ended 2026-12-27T01:05:02Z, 1,395 tests passed, none failed, 106 ignored. The shell is runs 52023966592 and 52023969588, governance 52023966611 and 52023969570, the format check 52023969584, the notices 52023966572 and 52023969572, the sign-off 52023969591 and the path scan 52023969563.
 - **Main since the base:** taken in twice, at 875eae483 and at 1619388fe. The second time both sides had changed `KNOWN-LIMITATIONS.md`; no conflict.
 - **Not claimed:** any time or speed; that a comparison other than `>=` was tried in the app.
+
+### Amendment 8, 2026-12-27 (class 3: one pin, no other word)
+
+The piece is merged, and this form still names the test that it removed, in the table of what goes. The guard was step 1's; the test T5 of section 5 stands in its place on main.
+
+- The row on the `Date32` block, `governance/forms/engine/DATES-FILTERED-STEP-2-FULL-PREREGISTRATION.md:170 @ eacdd1c3b0bd77cdd2fea063bf29c127fb999e51 sha256:f6f06fe1a93f02834545d305d948f9451375d6be295248ffe8affae9c1124e7e`, is superseded: the test it names is removed by pull request 499.
