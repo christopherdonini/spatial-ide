@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9e6d6b7bc85b8358de504fb699d04af21f16a69ca50f5a78b8eff8312090a515`) at `2026-12-27T04:53:37.972Z`.
+Generated from `PLAN.yaml` (sha256 `d5a5a378b6406d3f0d0b1e2e08726140b2b9f0587c64ec933b979f0596a4af04`) at `2026-12-27T05:15:45.433Z`.
 
 ## 1. Next
 
@@ -253,6 +253,7 @@ Generated from `PLAN.yaml` (sha256 `9e6d6b7bc85b8358de504fb699d04af21f16a69ca50f
 - **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
 - **a-comment-of-the-filter-check-says-what-becomes-of-a-schema-name-before-date** — The comment of the filter check says what becomes of a schema name before date in a cast (phase `prototype`) — never queued until placed
 - **the-bundle-check-lets-through-a-column-type-that-nobody-named** — The bundle check names the column types a bundle may carry and refuses every other (phase `prototype`) — never queued until placed
+- **a-kernel-test-comment-says-the-live-gate-refuses-date32** — Words, kernel: the doc and one comment of a test say that the live gate would itself refuse the value type Date32, which it admits since step 1 of dates (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **adr-036-says-what-a-null-identity-means-in-version-1** — ADR-036 says in one appended sentence what a null identity means in version 1 of the format (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
