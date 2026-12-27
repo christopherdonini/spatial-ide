@@ -34,6 +34,14 @@ html:root {
   --look-command-note-shadow: 0 4px 16px #10141942;
   --look-command-note-radius: 7px;
 
+  --look-card: #1b2633;
+  --look-card-radius: 6px;
+  --look-code-radius: 5px;
+  --look-scope-title: #9ecdff;
+  --look-warning: #f5bd75;
+  --look-accent-ink: #0b203b;
+  --look-accent-hover: #bdd7ff;
+
   color-scheme: dark;
   background-color: var(--look-page);
   color: var(--look-ink);
@@ -209,4 +217,65 @@ html .command-field-more {
   border: var(--look-focus-width) solid var(--look-accent);
   border-bottom-width: var(--look-export-focus-bottom);
   box-shadow: inset 0 calc(0px - var(--look-export-focus-bottom)) var(--look-accent);
+}
+
+html .style-panel,
+html .publish-panel {
+  border-color: var(--look-divider);
+}
+
+html .style-document {
+  background-color: var(--look-field);
+  border-radius: var(--look-code-radius);
+}
+
+/* Leave the legend's translucent rim alone. A long label can shrink
+   a swatch until its two borders are all that show the map colour. */
+html .style-colour-by label,
+html .publish-scope legend,
+html .publish-preparing-phase {
+  color: var(--look-scope-title);
+}
+
+/* Keep the summary itself on the panel so the scope, columns and
+   filter warning retain their grounds. Only the outcome has a card. */
+html .publish-outcome-summary,
+html .publish-summary,
+html .publish-cancelled,
+html .late-cancel-statement {
+  background-color: var(--look-card);
+  border-radius: var(--look-card-radius);
+}
+
+html .publish-class-words {
+  color: var(--look-warning);
+}
+
+html .publish-details-fields dt {
+  color: var(--look-muted);
+}
+
+/* The two choices need a dark ground around their existing edges. */
+html .open-during-export-ask {
+  background-color: var(--look-field);
+  border-radius: var(--look-card-radius);
+}
+
+html .late-cancel-path {
+  color: var(--look-scope-title);
+}
+
+/* Fill only the ready action. The inset focus ring must contrast with
+   both the bright face and the panel. Keep the disclosure frame separate. */
+html .publish-open:where(:enabled:not([aria-disabled="true"])) {
+  background-color: var(--look-accent);
+  border-color: transparent;
+  color: var(--look-accent-ink);
+  outline-color: var(--look-control-edge);
+}
+
+/* The held face keeps the shared active wash over the accent. */
+html .publish-open:where(:enabled:hover:not(:active, [aria-disabled="true"])) {
+  background-color: var(--look-accent-hover);
+  background-image: none;
 }
