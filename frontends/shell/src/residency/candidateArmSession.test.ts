@@ -5,13 +5,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const viewportQueryMock = vi.hoisted(() => vi.fn());
 const cancelMock = vi.hoisted(() => vi.fn());
-vi.mock("../skp/client", () => ({ viewportQuery: viewportQueryMock, cancel: cancelMock }));
+vi.mock("../skp/client", async () => ({ viewportQuery: (await import("../testUtils/unplacedAnswer")).answeringUnplaced(viewportQueryMock), cancel: cancelMock }));
 
 const dataPlaneAttachMock = vi.hoisted(() => vi.fn());
 vi.mock("../streaming/dataPlaneClient", () => ({ dataPlaneAttach: dataPlaneAttachMock }));
 
 const startStreamMock = vi.hoisted(() => vi.fn());
-vi.mock("../streaming/adapterWs", () => ({ startStream: startStreamMock }));
+vi.mock("../streaming/adapterWs", async () => ({ startStream: (await import("../testUtils/unplacedAnswer")).answeringUnplacedStreams(startStreamMock) }));
 
 // P5f complex-gate should-fix 5: mocked so the "issued once per generation" tests below can assert
 // exact call counts directly, rather than trying to infer them from `getResidencyInFlightStreamCount`
@@ -83,6 +83,11 @@ const CORPUS_8_BBOX: AuthoritativeBbox = {
  * alone. `UNTILED_FIRST_LOOK_ROW_LIMIT` is what `reissueUnrestricted`'s own `viewportQuery` call now
  * passes as `limit`, replacing the old unbounded `null`. */
 const UNTILED_LOOK_LIMIT = encodeDecU64(BigInt(UNTILED_FIRST_LOOK_ROW_LIMIT));
+// The refusal file's own `flush`: one fixed flush of the work already pending; no timer is moved.
+async function flush(): Promise<void> {
+  for (let i = 0; i < 25; i++) await Promise.resolve();
+}
+
 function completeUntiledLook(): void {
   lastSink().onTerminal({ kind: "Completed", detail: "" });
 }
@@ -1022,6 +1027,7 @@ describe("relinquishFill (Item A, decisions 32a/33b: the scoped relief lever)", 
         const call = startStreamMock.mock.calls.find((c) => c[0].ticketHandle === handle)!;
         (call[0].sink as StreamSink).onTerminal({ kind: "Completed", detail: "" });
       }
+      await flush();
       expect(session.isFillComplete(), "complete once every stopped tile has ended").toBe(true);
     } finally {
       vi.useRealTimers();
@@ -1473,6 +1479,7 @@ describe("B1: a non-Completed terminal for a tile skipped-as-tracked across two 
       // BEHAVIORAL INVARIANT B1 proved is unchanged and re-asserted below: no "Showing all N" (never
       // `settled: "complete"`) after a failed carried-over terminal -- only the MECHANISM (a single,
       // honest, typed emission instead of total silence) differs.
+      await flush();
       expect(onResidencyStatusChange).toHaveBeenCalledTimes(1);
       expect(onResidencyStatusChange).toHaveBeenCalledWith({
         kind: "candidate-within-budget",
@@ -1907,6 +1914,7 @@ describe("Item B: the settled-partial signal (RESIDENCY-DEBT-1B.md, BS5/BS6)", (
       // stays `null`).
       expect(session.manager.trackedTileCount).toBe(0);
       expect(session.manager.overBudget).toBe(true);
+      await flush();
       expect(onResidencyStatusChange).toHaveBeenCalledWith({
         kind: "candidate-over-budget",
         residentFeatureCount: 5,
@@ -2125,6 +2133,7 @@ describe("Item B: the settled-partial signal (RESIDENCY-DEBT-1B.md, BS5/BS6)", (
       onResidencyStatusChange.mockClear();
       sinkForHandle("sh_tile_2").onTerminal({ kind: "Completed", detail: "" });
       expect(completeTileKeys.has(tileKey)).toBe(true);
+      await flush();
       expect(onResidencyStatusChange).toHaveBeenCalledWith({
         kind: "candidate-within-budget",
         residentFeatureCount: 2,
@@ -2262,6 +2271,7 @@ describe("Item B: the settled-partial signal (RESIDENCY-DEBT-1B.md, BS5/BS6)", (
       // the terminal's kind) -- one NEW call, carrying the settled status the last step also expects.
       completeUntiledLook();
       expect(onResidencyStatusChange).toHaveBeenCalledTimes(2);
+      await flush();
       expect(onResidencyStatusChange).toHaveBeenLastCalledWith({
         kind: "candidate-over-budget",
         residentFeatureCount: 7,
@@ -2341,6 +2351,7 @@ describe("Item B: the settled-partial signal (RESIDENCY-DEBT-1B.md, BS5/BS6)", (
       onResidencyStatusChange.mockClear();
       sinkForHandle("sh_tile_1").onBatch(new Uint8Array([2]), true);
       sinkForHandle("sh_tile_1").onTerminal({ kind: "Completed", detail: "" });
+      await flush();
       expect(onResidencyStatusChange).toHaveBeenCalledWith({
         kind: "candidate-within-budget",
         residentFeatureCount: 2,
@@ -3307,13 +3318,13 @@ describe("the untiled sink's failed terminal is logged and adds nothing to the c
       viewportQueryMock.mockReset().mockResolvedValueOnce({ stream: "sh_2" });
       await session.reissueUnrestricted(null, null);
 
-      // A plan whose entire (tile) covering set is trivially complete (every tile alreadyResident) --
-      // `isFillComplete()` reads `true` here (its own scope excludes the untiled stream entirely, M1's
-      // own design), proving the LATER `false` reading below is caused by the failure, not by anything
-      // this plan itself left incomplete.
+      // A plan whose entire (tile) covering set is trivially complete (every tile alreadyResident). The
+      // fill reads not complete here all the same: `sh_2` is open, the statement for the unplaced rows is
+      // not asked while a look runs, and `isFillComplete()` needs its answer. The readings below, each
+      // after a wait, come after the look's end, and show that its failure adds nothing to the count.
       session.onViewportChanged({ xmin: -10, ymin: -10, xmax: 10, ymax: 10 });
       await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
-      expect(session.isFillComplete()).toBe(true);
+      expect(session.isFillComplete()).toBe(false);
 
       // `sh_2` (gen2's own untiled stream) NOW reaches its own terminal with a GENUINE failure -- never
       // routed through this session's own self-cancel suppression (`stop()`/`relinquishFill` were never
@@ -3333,12 +3344,14 @@ describe("the untiled sink's failed terminal is logged and adds nothing to the c
         expect.stringContaining("engine.stream_failed")
       );
 
+      await flush();
       expect(session.isFillComplete()).toBe(true); // the untiled failure alone adds nothing: every tile of the plan is whole
 
       // A new plan still leaves the fill complete (no accounting is left for it to clear).
       viewportQueryMock.mockReset();
       session.onViewportChanged({ xmin: -9, ymin: -9, xmax: 9, ymax: 9 });
       await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
+      await flush();
       expect(session.isFillComplete()).toBe(true);
     } finally {
       vi.useRealTimers();
@@ -3380,10 +3393,11 @@ describe("the untiled sink's failed terminal is logged and adds nothing to the c
       await session.reissueUnrestricted(null, null);
       expect(session.manager.gridFrame).not.toBeNull(); // persists across both reissues
 
-      // A plan runs against gen3's own current frame -- trivially complete (every tile alreadyResident).
+      // A plan runs against gen3's own current frame -- its tiles are trivially complete (every tile alreadyResident). The fill
+      // reads not complete: gen3's own look ("sh_2") is open, so the statement for the unplaced rows is not asked.
       session.onViewportChanged({ xmin: -10, ymin: -10, xmax: 10, ymax: 10 });
       await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
-      expect(session.isFillComplete()).toBe(true);
+      expect(session.isFillComplete()).toBe(false);
 
       logSessionEventMock.mockClear();
       // The ORPHAN's own late terminal arrives NOW, reporting a genuine failure -- but it belongs to a
@@ -3391,11 +3405,17 @@ describe("the untiled sink's failed terminal is logged and adds nothing to the c
       expect(() => orphanSink.onTerminal({ kind: "ProducerFailed", detail: "engine.stream_failed" })).not.toThrow();
 
       // S-1: no false failure accounting lands in the CURRENT (gen3) generation. Since a-failed-first-look no generation's look adds
-      // one, so the log check below, which names the terminal superseded, is what carries the guard on `wasCurrent`.
-      expect(session.isFillComplete()).toBe(true);
+      // one, so the log check below, which names the terminal superseded, is what carries the guard on `wasCurrent`. The fill still
+      // reads not complete here, gen3's look being open.
+      expect(session.isFillComplete()).toBe(false);
       // The log line still fires, but labelled superseded rather than reading identically to a
       // current-generation terminal's own line.
       expect(logSessionEventMock).toHaveBeenCalledWith("candidate-untiled-terminal", expect.stringContaining("superseded"));
+
+      // The current look ends clean: the statement is asked, and once it is answered the fill reads complete.
+      completeUntiledLook();
+      await flush();
+      expect(session.isFillComplete()).toBe(true);
     } finally {
       vi.useRealTimers();
     }
@@ -3550,6 +3570,7 @@ describe("entry 84: a clean Completed terminal that delivered no batch marks the
     // The covering set is this one tile, so the fill really is complete now. `isFillComplete()`
     // iterates `lastCoveringTileKeys` itself, so this could only read true if the key marked above is
     // exactly the key the plan covered -- the assertion checks the marking AND its aim.
+    await flush();
     expect(session.isFillComplete()).toBe(true);
     expect(onResidencyStatusChange).toHaveBeenCalledWith({
       kind: "candidate-within-budget",
@@ -3577,6 +3598,7 @@ describe("entry 84: a clean Completed terminal that delivered no batch marks the
 
     expect(canvas.markTileComplete).toHaveBeenCalledWith(tileKey);
     expect(canvas.markTileResidentEmpty).not.toHaveBeenCalled();
+    await flush();
     expect(session.isFillComplete()).toBe(true);
   });
 
@@ -3594,6 +3616,7 @@ describe("entry 84: a clean Completed terminal that delivered no batch marks the
     expect(canvas.markTileResidentEmpty).not.toHaveBeenCalled();
     expect(canvas.markTileComplete).not.toHaveBeenCalled();
     expect(model.resident.size).toBe(0);
+    await flush();
     expect(session.isFillComplete()).toBe(false);
   });
 
@@ -4046,6 +4069,7 @@ describe("the first look plans its shown view at its Completed terminal (open-fi
         expect(apply, "the pan planned during the look").toHaveBeenCalled();
         onResidencyStatusChange.mockClear();
         expectNoPlanAt(apply, () => sinkFor("sh_2").onTerminal(COMPLETED));
+        await flush();
         expect(onResidencyStatusChange.mock.calls, "one status emit, S1's").toEqual([
           [{ kind: "candidate-within-budget", residentFeatureCount: FEATURES, settled: "complete" }],
         ]);
@@ -4085,6 +4109,7 @@ describe("the first look plans its shown view at its Completed terminal (open-fi
       sinkFor("sh_t2").onBatch(new Uint8Array([3]), true);
       sinkFor("sh_t2").onTerminal(COMPLETED);
 
+      await flush();
       const events = onResidencyStatusChange.mock.calls.map((c) => c[0]);
       expect(events.at(-1)).toEqual({ kind: "candidate-within-budget", residentFeatureCount: FEATURES, settled: "complete" });
       expect(residencyStatusText(reduceEvents(events)!)).toBe(`Showing all features in view. ${FEATURES} features loaded, including any outside the view.`);
@@ -4102,6 +4127,7 @@ describe("the first look plans its shown view at its Completed terminal (open-fi
         sinkFor(handle).onBatch(new Uint8Array([2]), true);
         sinkFor(handle).onTerminal(COMPLETED);
       }
+      await flush();
       expect(onResidencyStatusChange.mock.calls.at(-1)?.[0], "the plan before the reissue settled").toEqual({
         kind: "candidate-within-budget",
         residentFeatureCount: FEATURES,
@@ -4141,6 +4167,7 @@ describe("the first look plans its shown view at its Completed terminal (open-fi
       expect(applyScanEvent, "no reset while the last covering tile streams").not.toHaveBeenCalled();
       sinkFor("sh_t2").onBatch(new Uint8Array([3]), true);
       sinkFor("sh_t2").onTerminal(COMPLETED);
+      await flush();
       expect(applyScanEvent.mock.calls).toEqual([[{ kind: "reset" }]]);
     }));
 

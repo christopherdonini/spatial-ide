@@ -207,6 +207,31 @@ describe("TileViewportStreamManager", () => {
       expect(startStreamMock).toHaveBeenCalledTimes(4); // the 4th tile's stream now started
     });
 
+    it("the owner is told before each tile's ticket is asked for, from a plan, from the queue and after a refusal", async () => {
+      const calls: string[] = [];
+      const { manager } = makeManager({ onBeforeTileIssue: () => void calls.push("told") });
+      manager.establishGridFrame(ANCHOR, "metre");
+      const frame = manager.gridFrame!;
+      const cellSize = frame.baseSpan / 16;
+      const bbox = { xmin: frame.originX, ymin: frame.originY, xmax: frame.originX + 4 * cellSize, ymax: frame.originY + cellSize };
+      const refused = new SkpCallError({ code: "engine.connections_exhausted", message: "no admission lease was available", fields: {} });
+      let asks = 0;
+      viewportQueryMock.mockImplementation(() => {
+        calls.push("ask");
+        asks += 1;
+        return asks === 1 ? Promise.reject(refused) : Promise.resolve({ stream: `sh_${asks}`, expires_in_ms: 30_000 });
+      });
+      const pairs = (n: number): string[] => Array.from({ length: n }, () => ["told", "ask"]).flat();
+
+      manager.onCameraChange(bbox);
+      expect(calls, "from a plan").toEqual(pairs(3));
+      await flushMicrotasks();
+      expect(calls, "from the queue, after the refusal freed a slot").toEqual(pairs(4));
+      (startStreamMock.mock.calls[0][0].sink as StreamSink).onTerminal({ kind: "Completed", detail: "" });
+      await flushMicrotasks();
+      expect(calls, "the refused tile's second ask").toEqual(pairs(5));
+    });
+
     it("a superseding camera change drops queued-not-issued tiles silently (no cancel call for them)", () => {
       const { manager } = makeManager();
       manager.establishGridFrame(ANCHOR, "metre");

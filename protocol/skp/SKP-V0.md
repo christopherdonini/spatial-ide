@@ -1323,7 +1323,7 @@ The texts that a filter admits widen by `Date32` columns (§7.3) and by one form
 - **`viewport_query`'s request gains `unplaced_rows: bool`, always present.** No serde default: a request without it is refused at deserialization naming the member, and a request that carries it reaches an older host as an unknown member, refused there. `false` is every request as it was.
 - **A new protocol-level code, `skp.unplaced_rows_with_bbox`, with no fields,** for `unplaced_rows: true` beside a `bbox` that is not `null`. The check stands after the check that the dataset is open and before `columns`, `filter`, a lease of either class and the ticket, so a request that asks both this and something else wrong is answered with this refusal. Its message is a string the human has not yet seen, behind the placeholder mark.
 - **The data plane does change.** A stream opened with `unplaced_rows: true` ends clean with terminal code 6 and never with code 0, also when both its facts are zero: the payload is 10 bytes, the code, the count of unread rows as a big-endian u64 and one byte, 0 or 1, for whether a row limit stopped the read. Code 5 stays reserved and is never sent. A code-6 end with no count is not sent: the stream ends with a failure whose code is `engine.internal_inconsistency`. `SUBPROTOCOL` stays `spatial-dp.v0`. An old reader meets code 6 as an unknown terminal code and takes it as a decode failure, never as complete; it cannot arise in the shipped app, where both sides ship together.
-- **For a client.** The shell sends `false` and nothing in it asks for the rows yet.
+- **For a client.** The shell sends `true` in a request of its own, after a plan's tiles, and `false` in every other request.
 
 §1's `viewport_query` block is brought current in place.
 

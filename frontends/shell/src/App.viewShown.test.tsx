@@ -56,7 +56,8 @@ function describeFixture(): import("./skp/types").DescribeResponse {
   };
 }
 
-vi.mock("./skp/client", () => {
+vi.mock("./skp/client", async () => {
+  const { answeringUnplaced } = (await import("./testUtils/unplacedAnswer"));
   class SkpCallError extends Error {}
   return {
     SkpCallError,
@@ -68,11 +69,11 @@ vi.mock("./skp/client", () => {
     describe: async (): Promise<import("./skp/types").DescribeResponse> => describeFixture(),
     closeDataset: async (): Promise<import("./skp/types").CloseDatasetResponse> => ({ cancelled_streams: 0 }),
     cancel: async (): Promise<import("./skp/types").CancelResponse> => ({ state: "requested" }),
-    viewportQuery: async (_dataset: string, bbox: unknown, _bboxCrs: unknown, limit: unknown): Promise<import("./skp/types").ViewportQueryResponse> => {
+    viewportQuery: answeringUnplaced(async (_dataset: string, bbox: unknown, _bboxCrs: unknown, limit: unknown, ..._rest: unknown[]): Promise<import("./skp/types").ViewportQueryResponse> => {
       const stream = `st_t${++mocks.streamCounter}`;
       mocks.events.push({ call: "viewportQuery", stream, bbox, limit });
       return { stream, expires_in_ms: 30_000 };
-    },
+    }),
     recordStep: async (): Promise<Record<string, never>> => ({}),
   };
 });
@@ -80,11 +81,11 @@ vi.mock("./skp/client", () => {
 vi.mock("./diagnostics/log", () => ({ logSessionEvent: () => {} }));
 vi.mock("./skp/events", () => ({ listenDatasetSessionEnded: async () => () => {} }));
 vi.mock("./streaming/dataPlaneClient", () => ({ dataPlaneAttach: async () => ({ url: "ws://127.0.0.1:1/stream", subprotocols: ["spatial-dp.v0", "tok.x"] }) }));
-vi.mock("./streaming/adapterWs", () => ({
-  startStream: (opts: { ticketHandle: string; sink: Sink }) => {
+vi.mock("./streaming/adapterWs", async () => ({
+  startStream: (await import("./testUtils/unplacedAnswer")).answeringUnplacedStreams((opts: { ticketHandle: string; sink: Sink }) => {
     mocks.sinks.set(opts.ticketHandle, opts.sink);
     return { cancel: () => {}, stats: { reassemblyCopies: 0, jsonFramesSeen: 0 } };
-  },
+  }),
 }));
 
 vi.mock("./publish/PublishPanel", () => {

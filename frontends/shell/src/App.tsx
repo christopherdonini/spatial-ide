@@ -1891,6 +1891,7 @@ export default function App() {
         crsUnit: admitted.describe.crs.unit,
         // Milestone 4 PR A: the open's projection set, on the first look and on every tile's query (fixed for the open, `attributes/projection.ts`).
         columns: projectionFor(admitted.describe),
+        hasUsableCovering: admitted.describe.covering_bbox, // no usable box column: the unplaced rows are never asked for
         canvas,
         // P7: the tile-size sweep selector's read, not gated by a build flag, at the exact point the candidate
         // session is constructed -- `getResidencyTileSizeLevel()` returns `null` (unset) unless a

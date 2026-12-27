@@ -3,9 +3,9 @@
 
 import type { WorkingCanvasHandle } from "../canvas/WorkingCanvas";
 import { bboxesIntersect, chooseFitTarget, unionBbox } from "../canvas/extent";
-import { HEADROOM_REFETCH_FRACTION, MAX_RESIDENT_VERTICES } from "../canvas/limits";
+import { HEADROOM_REFETCH_FRACTION, MAX_RESIDENT_VERTICES, MAX_UNPLACED_ROWS_VERTICES } from "../canvas/limits";
 import { coverContains, coverMembershipFor } from "../canvas/tileGrid";
-import { INITIAL_TILE_KEY, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
+import { INITIAL_TILE_KEY, UNPLACED_ROWS_TILE_KEY, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
 import type { TileGridLevel } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
 import { traceCandidateResidencyStatus, traceCoveringTruncated, traceStreamIssued, traceViewportQuery } from "../diagnostics/renderTrace";
@@ -19,13 +19,15 @@ import {
 import { isInstrumentedBuild } from "../isInstrumentedBuild";
 import { fillActivity, settledState } from "./residencyStatus";
 import type { ResidencyStatusEvent } from "./residencyStatus";
+import { isUnplacedRowsDue, unplacedFacts } from "./unplacedRows";
+import type { UnplacedRows } from "./unplacedRows";
 import { encodeDecU64 } from "../skp/codec";
-import { cancel as skpCancel, viewportQuery } from "../skp/client";
+import { cancel as skpCancel, SkpCallError, viewportQuery } from "../skp/client";
 import type { Bbox, CrsUnit, Filter } from "../skp/types";
 import { startStream } from "../streaming/adapterWs";
 import { dataPlaneAttach } from "../streaming/dataPlaneClient";
 import { debounce } from "../streaming/debounce";
-import { isSessionEndedTerminal } from "../streaming/liveTicketSet";
+import { isSessionEndedRefusal, isSessionEndedTerminal, refusalDetailOf } from "../streaming/liveTicketSet";
 import { reportableLoadFailure } from "./loadFailure";
 import type { FormattedRefusal } from "../admission/formatRefusal";
 import type { StreamSink, Terminal, TerminalKind } from "../streaming/transport";
@@ -202,6 +204,8 @@ export interface CandidateArmSessionDeps {
    * of that filter, as an issued untiled outcome does. Optional, so every pre-existing test/call site of this function keeps compiling and behaving unchanged.
    */
   onTileRequestIssued?: (filter: Filter | null) => void;
+  /** `describe`'s `covering_bbox`: whether the stored box column can be used. `false`: the unplaced rows are never asked for. Absent reads as true. */
+  hasUsableCovering?: boolean;
 }
 
 /** The single, session-lifetime sentinel `streamHandle` this session's own `{kind:"issued"}` dispatch
@@ -577,6 +581,14 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * clearing dispatch itself) and by a fresh generation (`reissueUnrestricted`) -- always an accurate
    * record of whether the complete, "not loaded" or failure sentence is standing, never a stale snapshot. */
   let standingWithinBudgetComplete = false;
+  // The statement for the rows no view can place (ADR-038), one state for each generation.
+  const newUnplacedRows = (): UnplacedRows => (deps.hasUsableCovering === false ? { kind: "unavailable" } : { kind: "due" });
+  let unplaced = newUnplacedRows();
+  let unplacedAttempt = 0; // raised by every ask and every cancel: an earlier attempt's ticket, batches and terminal are not current
+  let unplacedAsked = false; // asked for since the last plan: each plan allows one attempt
+  const selfCancelledUnplacedStreams = new Set<string>();
+  let lookMintingGeneration: number | null = null; // the generation whose look's ticket or connection is still being made
+  let fillProgressOwed = false; // a plan took the over-budget flag down while a look ran: the send waits for the statement to be asked for
   /** S2 (reviewer gate, residency-debt cut 1b): `true` only for the duration of a manager call that can
    * SYNCHRONOUSLY cancel a tracked tile and trigger `onTileSuperseded` (this module's own manager
    * construction, S2's own "the settling moment itself" now-emits addition below) from WITHIN a call site
@@ -642,7 +654,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * `manager.trackedTileCount` names any queued/issuing/in-flight tile -- "any candidate-arm work
    * this session itself started that has not yet reached a terminal state." */
   function hasOutstandingWork(): boolean {
-    return untiledStreamHandle !== null || manager.trackedTileCount > 0;
+    return untiledStreamHandle !== null || manager.trackedTileCount > 0 || unplaced.kind === "running";
   }
 
   /** P5f complex-gate should-fix 3: the one place that computes and dispatches this session's own
@@ -755,6 +767,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // "complete."
     if (failedCoveringTerminals.size > 0) return false;
     if (!canvas) return false;
+    // The unplaced rows not answered, or an answered row no longer on the map: not complete.
+    if (unplaced.kind !== "answered" || unplacedRowLost()) return false;
     // A shown view past the cover of the last plan is ground never asked for: not complete (view-shown form).
     if (!shownViewIsPlanned()) return false;
     for (const tileKey of lastCoveringTileKeys) {
@@ -777,6 +791,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * why the untiled stream needs a separate honest read at all: it is exempt from
    * `manager.trackedTileCount`). */
   function currentSettledState(): ReturnType<typeof settledState> {
+    // The statement running, or still to be asked for at a later rest of this plan, is work outstanding.
+    if (unplaced.kind === "running" || (unplaced.kind === "due" && hasPlanned && !unplacedAsked)) return "not-settled";
     return settledState({
       hasPlanned,
       pendingViewportChange,
@@ -785,7 +801,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       fillComplete: isFillComplete(),
       // Piece 2(ii) (residency-debt cut 1b, entry 36): read at THIS instant, same "never a stale
       // snapshot" discipline `untiledStreamRunning` right above already follows.
-      hasCoveringFailure: failedCoveringTerminals.size > 0,
+      hasCoveringFailure: failedCoveringTerminals.size > 0 || unplaced.kind === "failed",
     });
   }
 
@@ -801,6 +817,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       traceCandidateResidencyStatus(dataset, overBudget, totalResidentFeatures, evictedTileCountSession);
     }
     const settled = currentSettledState();
+    const facts = unplacedFacts(unplaced);
+    const beside = facts ? { unplaced: facts } : {};
     if (overBudget) {
       // Item A (residency-debt cut 1b), BS3: `stalled` names the held-queue-is-provably-frozen case
       // ("filling" is everything else about an over-budget state -- the ordinary wording already
@@ -829,8 +847,15 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         viewportTotal: null,
         stalled: stalled || undefined,
         settled: settled === "settled-partial" || settled === "settled-partial-failure" ? "partial" : undefined,
+        ...beside,
       });
       standingWithinBudgetComplete = false; // Piece 2(i): a definite over-budget claim now stands, not "complete"
+      return;
+    }
+    // The statement cut at the render budget: said at rest alone, and withdrawn like the sentences below.
+    if (unplaced.kind === "cut-by-budget" && settled !== "not-settled") {
+      deps.onResidencyStatusChange?.({ kind: "candidate-over-budget", residentFeatureCount: totalResidentFeatures, viewportTotal: null, settled: "partial" });
+      standingWithinBudgetComplete = true;
       return;
     }
     // Item B: the pre-existing within-budget gate (`isFillComplete()` alone) is narrowed to
@@ -856,6 +881,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         kind: "candidate-within-budget",
         residentFeatureCount: totalResidentFeatures,
         settled: "partial-failure",
+        ...beside,
       });
       standingWithinBudgetComplete = true; // the failure sentence is cleared when a plan leaves tiles to fetch, like the other two
       return;
@@ -881,6 +907,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         kind: "candidate-within-budget",
         residentFeatureCount: totalResidentFeatures,
         settled: "partial",
+        ...beside,
       });
       standingWithinBudgetComplete = true;
       return;
@@ -907,7 +934,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // carried INTO the window is recorded as no longer standing the moment the relinquished status
     // replaces it -- this branch can never see a stale `true` beside a standing relinquished
     // status. Re-earning INSIDE the window is separately impossible until a fresh plan:
-    // the flag is set `true` in three places, the `settled-partial-failure` and `settled-partial`
+    // the flag is set `true` in four places, the cut of the unplaced rows, `settled-partial-failure` and `settled-partial`
     // branches above and the `settled-complete` path just below, and each requires `hasPlanned`,
     // which the same relinquish reset; both re-earn paths
     // (`handleViewportChange`'s fresh plan, `reissueUnrestricted`'s fresh generation) clear the
@@ -925,6 +952,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       kind: "candidate-within-budget",
       residentFeatureCount: totalResidentFeatures,
       settled: "complete",
+      ...beside,
     });
   }
 
@@ -1126,6 +1154,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // The tile's own record, beside it: a plan clears the one above, only a clean end of this tile's stream (or a reissue) clears this one.
       if (terminal.kind === "Completed") tilesEndedShort.delete(tileKey);
       else tilesEndedShort.add(tileKey);
+      askUnplacedRowsIfDue();
       syncScanLiveness(); // P5f should-fix 3: this tile's own stream just reached a terminal state
       // S2 (reviewer gate, residency-debt cut 1b): see `onTileSuperseded`'s own identical addition just
       // above for the full account -- the same "the settling moment itself" now-emits obligation applies
@@ -1136,6 +1165,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // the bounded requeue, or its `dataPlaneAttach` failed) ends its work here as a terminal would.
     // Nothing goes into `failedCoveringTerminals`, and no `canvas.clearTile`: nothing of it was drawn.
     onTileDropped: () => {
+      askUnplacedRowsIfDue();
       syncScanLiveness();
       if (manager.trackedTileCount === 0) emitResidencyStatus();
     },
@@ -1145,6 +1175,13 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // mint's own pre-check refusal -- because all three go through `TileViewportStreamManager
     // .endSession`, which is the one place that calls this.
     onSessionEnded: (detail) => endCandidateSession(detail),
+    // The statement gives way to a tile: cancelled before the tile's ticket is asked for, and asked for again at the next rest. Not a Cancel by the user.
+    onBeforeTileIssue: () => {
+      if (unplaced.kind !== "running") return;
+      const stream = unplaced.stream;
+      cancelUnplacedRows();
+      logSessionEvent("candidate-unplaced-rows-gave-way", `${stream ?? "its ticket was being minted"}: cancelled because a tile is asked for`);
+    },
   });
 
   /**
@@ -1180,6 +1217,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // `untiledStreamHandle !== stream` check drops any batch still on the wire for it. A no-op when
     // no untiled stream is currently running.
     cancelUntiledStream();
+    cancelUnplacedRows();
     canvas?.clearAllTiles();
     logSessionEvent(
       "candidate-session-ended-source-changed",
@@ -1297,6 +1335,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     }
     // Viewport-residency cut P4: every ingest may have moved `manager.overBudget` or the resident
     // feature count -- recompute and forward the declared-partial-view status after each one.
+    askUnplacedRowsIfDue(); // the cancel above can have stopped the last tracked tile, which brings no terminal
     emitResidencyStatus();
     syncScanLiveness(); // P5f should-fix 3: establishing the frame can start tile planning downstream
   }
@@ -1377,17 +1416,30 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // session's own untiled "first look"/reissue attempt, the candidate arm's own analogue of
     // baseline's initial unfiltered query.
     traceViewportQuery(dataset, bbox, null);
+    lookMintingGeneration = lookGeneration;
     // P5f complex-gate should-fix 4: BOUNDED now (`UNTILED_FIRST_LOOK_ROW_LIMIT`), where this call
     // used to pass `limit: null` (unbounded) and rely on an early self-cancel once the frame was
     // established from the first batch alone -- see `establishFrameFromExtent`'s own doc comment and
     // `tileGrid.ts`'s top doc comment for the full account of why this changed. Propagates a refusal
     // (`SkpCallError`) unchanged -- see this module's own doc comment.
-    const { stream } = await viewportQuery(dataset, bbox, null, encodeDecU64(BigInt(UNTILED_FIRST_LOOK_ROW_LIMIT)), filter, deps.columns);
+    let stream: string;
+    try {
+      ({ stream } = await viewportQuery(dataset, bbox, null, encodeDecU64(BigInt(UNTILED_FIRST_LOOK_ROW_LIMIT)), filter, deps.columns));
+    } catch (err) {
+      endRefusedLook(lookGeneration);
+      throw err;
+    }
     if (stopped) {
       await skpCancel(stream).catch(() => {});
       return { kind: "stopped" };
     }
-    const attach = await dataPlaneAttach();
+    let attach: Awaited<ReturnType<typeof dataPlaneAttach>>;
+    try {
+      attach = await dataPlaneAttach();
+    } catch (err) {
+      endRefusedLook(lookGeneration);
+      throw err;
+    }
     if (stopped) {
       await skpCancel(stream).catch(() => {});
       return { kind: "stopped" };
@@ -1407,6 +1459,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       return { kind: "superseded" };
     }
     untiledStreamHandle = stream;
+    lookMintingGeneration = null;
     syncScanLiveness(); // P5f should-fix 3: the untiled first-look/reissue stream just became outstanding
     let nextSeq = 0;
     if (isInstrumentedBuild()) {
@@ -1556,6 +1609,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
           lastEmittedRelinquishedUntiled = false;
           emitResidencyRelinquished();
         }
+        askUnplacedRowsIfDue();
         // The stream-refusal piece S1 (§2.2 (b); Amendment 2 item 2, C-1): this generation's own first
         // look ended. After a plan, whatever its kind, the existing settled path recomputes the status:
         // when the last tile ended while this look ran, it found the view not settled, so with nothing
@@ -1615,6 +1669,128 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     return { kind: "issued", streamHandle: stream };
   }
 
+  /** A look refused at its mint or its attach ends a look: a plan made while it ran has its rest here. */
+  function endRefusedLook(lookGeneration: number): void {
+    if (lookGeneration !== untiledLookGeneration) return;
+    lookMintingGeneration = null;
+    if (!hasPlanned) return;
+    askUnplacedRowsIfDue();
+    syncScanLiveness();
+    emitResidencyStatus();
+  }
+
+  /** A row of the answer no longer on the map (its owner was let go while this key was protected). With `more` the key is partial by the limit, and nothing reads as lost. */
+  function unplacedRowLost(): boolean {
+    if (unplaced.kind !== "answered" || unplaced.more || canvas === null) return false;
+    return canvas.isTileResidentInCandidateSet(UNPLACED_ROWS_TILE_KEY) && !canvas.isTileCompleteInCandidateSet(UNPLACED_ROWS_TILE_KEY);
+  }
+
+  /** Asks for the unplaced rows where they are due and the view is at rest: a plan has run since the last Cancel, and no tile, look or waiting camera change is outstanding.
+   * `running` is set before any await, so the status and the scan see it at once. */
+  function askUnplacedRowsIfDue(): void {
+    if (stopped || sessionEnded || !hasPlanned || pendingViewportChange) return;
+    if (manager.trackedTileCount > 0 || untiledStreamHandle !== null || lookMintingGeneration !== null) return;
+    if (!isUnplacedRowsDue(unplaced, { lost: unplacedRowLost(), overBudget: manager.overBudget, attemptAllowed: !unplacedAsked })) return;
+    unplacedAsked = true;
+    unplaced = { kind: "running", stream: null, atShare: false };
+    if (fillProgressOwed && !manager.overBudget) deps.onResidencyStatusChange?.({ kind: "candidate-fill-progress" });
+    fillProgressOwed = false;
+    void issueUnplacedRows();
+  }
+
+  /** Takes a running statement back to `due` and raises the attempt, also while its ticket is being minted. */
+  function cancelUnplacedRows(): void {
+    unplacedAttempt += 1;
+    if (unplaced.kind !== "running") return;
+    const { stream } = unplaced;
+    unplaced = { kind: "due" };
+    if (stream !== null) cancelUnplacedStream(stream);
+  }
+
+  function cancelUnplacedStream(stream: string): void {
+    selfCancelledUnplacedStreams.add(stream);
+    void skpCancel(stream).catch((err) => logSessionEvent("candidate-unplaced-rows-cancel-rejected", `${stream}: cancel rejected -- ${err instanceof Error ? err.message : String(err)}`));
+  }
+
+  /** The statement, on the pattern of `issueUntiledQuery`: no area, no limit, the current filter and the session's columns. */
+  async function issueUnplacedRows(): Promise<void> {
+    const generation = untiledLookGeneration;
+    const attempt = ++unplacedAttempt;
+    const filter = currentFilter;
+    const isStale = () => stopped || sessionEnded || generation !== untiledLookGeneration || attempt !== unplacedAttempt;
+    let minted: string | null = null;
+    let attach: Awaited<ReturnType<typeof dataPlaneAttach>>;
+    try {
+      traceViewportQuery(dataset, null, null);
+      minted = (await viewportQuery(dataset, null, null, null, filter, deps.columns, true)).stream;
+      if (stopped || attempt !== unplacedAttempt) return void (await skpCancel(minted).catch(() => {}));
+      attach = await dataPlaneAttach();
+      if (isStale()) return void (await skpCancel(minted).catch(() => {}));
+    } catch (err) {
+      if (minted !== null) cancelUnplacedStream(minted);
+      if (stopped || attempt !== unplacedAttempt) return;
+      logSessionEvent("candidate-unplaced-rows-refused", err instanceof SkpCallError ? refusalDetailOf(err) : String(err));
+      if (isSessionEndedRefusal(err)) return manager.notifySessionEnded(refusalDetailOf(err as SkpCallError));
+      unplaced = err instanceof SkpCallError && err.skpError.code === "engine.no_covering_bbox" ? { kind: "unavailable" } : { kind: "failed" };
+      syncScanLiveness();
+      emitResidencyStatus();
+      return;
+    }
+    const stream = minted;
+    unplaced = { kind: "running", stream, atShare: false };
+    if (isInstrumentedBuild()) recordResidencyStreamIssued();
+    let nextSeq = 0;
+    const sink: StreamSink = {
+      onOpen: () => {},
+      onBatch: (payload) => {
+        if (unplaced.kind !== "running" || unplaced.stream !== stream || isStale()) return;
+        if (isInstrumentedBuild()) recordResidencyBatchArrived();
+        const seq = nextSeq++;
+        if (unplaced.atShare || canvas === null) return; // past the share the rest is read for its count alone: neither decoded nor held
+        const outcome = canvas.pushTileBatch(UNPLACED_ROWS_TILE_KEY, stream, seq, payload, filter);
+        evictedTileCountSession += outcome.evictedTileKeys.length;
+        if (outcome.overBudget) { // tested first, also where the share stands beside it
+          cancelUnplacedStream(stream);
+          unplaced = { kind: "cut-by-budget" };
+          logSessionEvent("candidate-unplaced-rows-cut", `${stream}: cut at the render budget; the stream is cancelled`);
+          syncScanLiveness();
+          emitResidencyStatus();
+        } else if (outcome.overTileLimit) {
+          unplaced = { kind: "running", stream, atShare: true };
+          logSessionEvent("candidate-unplaced-rows-cut", `${stream}: cut at ${MAX_UNPLACED_ROWS_VERTICES} vertices; the stream goes on and its later batches are not decoded`);
+        }
+      },
+      onProgress: () => {},
+      onTerminal: (terminal) => {
+        const state = unplaced;
+        const current = state.kind === "running" && state.stream === stream && !isStale() ? state : null;
+        if (isSessionEndedTerminal(terminal)) {
+          if (current !== null) unplaced = { kind: "due" }; // the stream has ended: nothing of it is left to cancel
+          manager.notifySessionEnded(terminal.detail);
+          return;
+        }
+        if (isInstrumentedBuild()) recordResidencyStreamEnded();
+        if (!selfCancelledUnplacedStreams.delete(stream)) {
+          const fact = "unread" in terminal ? `unread ${terminal.unread}, row limit reached ${terminal.rowLimitReached}` : terminal.detail;
+          logSessionEvent("candidate-unplaced-rows-terminal", `${stream}: ${terminal.kind} — ${fact}`);
+        }
+        if (current === null) return;
+        if ("unread" in terminal) {
+          const more = current.atShare || terminal.rowLimitReached;
+          unplaced = { kind: "answered", unread: terminal.unread, more };
+          if (more) canvas?.markTilePartial(UNPLACED_ROWS_TILE_KEY);
+          else canvas?.markTileComplete(UNPLACED_ROWS_TILE_KEY);
+        } else {
+          unplaced = { kind: "failed" }; // a plain completed end included: it carries no count
+        }
+        syncScanLiveness();
+        emitResidencyStatus();
+      },
+    };
+    startStream({ url: attach.url, subprotocols: attach.subprotocols, ticketHandle: stream, sink });
+    traceStreamIssued(dataset, stream);
+  }
+
   // Item A: "same debounce/throttle constants" -- the identical `debounce(fn, VIEWPORT_QUERY_MIN_
   // INTERVAL_MS)` call baseline's own pan/zoom debounce (`App.tsx`'s `[admitted]` effect) already
   // uses, not a value or mechanism of this module's own.
@@ -1672,6 +1848,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // bug this closes.
     hasPlanned = true;
     plannedBox = bbox;
+    unplacedAsked = false; // this plan's own attempt
     // Piece 2(ii) (residency-debt cut 1b, entry 36): a fresh plan starts a new accounting window --
     // `failedCoveringTerminals`'s own doc comment has the full account of why this is cleared per-plan,
     // never per-terminal.
@@ -1803,7 +1980,15 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
           countTileStreamIssuedOnce(tileKey);
         }
       }
-      if (manager.trackedTileCount > 0) deps.onResidencyStatusChange?.({ kind: "candidate-fill-progress" });
+    }
+    askUnplacedRowsIfDue();
+    if (plannedUnderFlag && fits) {
+      if (manager.trackedTileCount > 0 || unplaced.kind === "running") {
+        deps.onResidencyStatusChange?.({ kind: "candidate-fill-progress" });
+        fillProgressOwed = false;
+      } else {
+        fillProgressOwed = untiledStreamHandle !== null || lookMintingGeneration !== null;
+      }
     }
     // Viewport-residency cut P4: a pan/zoom re-plan may have changed `manager.overBudget` (recomputed
     // above) or the resident feature count (eviction inside `applyTileViewportContext`) even with no
@@ -1872,6 +2057,10 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       untiledLookGeneration += 1; // before any await: every earlier look stops being current here
       currentFilter = filter;
       cancelViewportDebounce();
+      cancelUnplacedRows();
+      unplaced = newUnplacedRows();
+      unplacedAsked = false;
+      fillProgressOwed = false;
       // S2: see `suppressNestedSupersededEmit`'s own doc comment above -- this guard exists solely so
       // `manager.clearAll()`'s own in-flight cancellations never emit a stale, prior-generation status
       // one line before this function's own `query-issued` clear (below) supersedes it anyway.
@@ -1942,6 +2131,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // `onTerminal` (above) later misreport this teardown-time cancel as a genuine failure once Piece
       // 2(iii) started logging/accounting for it.
       cancelUntiledStream();
+      cancelUnplacedRows();
       // Deliberately NOT `syncScanLiveness()` here: this method resolves asynchronously, and by the
       // time it does the caller may no longer own the freshest `scanState` -- exactly rider 3's own
       // wrong-instance-callback footgun (`makeManagerCallbacks`'s doc comment) for a different
@@ -1963,6 +2153,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // Cancel handler now calls INSTEAD of `manager.stop()` (32a's own repoint).
     relinquishFill: () => {
       cancelViewportDebounce();
+      cancelUnplacedRows();
+      fillProgressOwed = false;
       const summary = manager.relinquishOutstanding();
       for (const tileKey of summary.cancelledInFlight) {
         // 32a's own rider: a tile this Cancel stopped keeps what it delivered (never blanked) but must never read as complete. The session's own record keeps it incomplete and asked for again

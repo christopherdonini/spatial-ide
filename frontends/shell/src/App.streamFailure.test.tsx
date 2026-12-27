@@ -67,7 +67,8 @@ function describeFixture(): import("./skp/types").DescribeResponse {
   };
 }
 
-vi.mock("./skp/client", () => {
+vi.mock("./skp/client", async () => {
+  const { answeringUnplaced } = (await import("./testUtils/unplacedAnswer"));
   class SkpCallError extends Error {
     readonly skpError: import("./skp/types").SkpError;
     constructor(skpError: import("./skp/types").SkpError) {
@@ -100,11 +101,11 @@ vi.mock("./skp/client", () => {
       mocks.saves += 1;
       return { project: "spatial://project/0000000000000000000000000000000a", history_mark: "written", project_relative: "carried" };
     },
-    viewportQuery: (...args: unknown[]): Promise<import("./skp/types").ViewportQueryResponse> => {
+    viewportQuery: answeringUnplaced((...args: unknown[]): Promise<import("./skp/types").ViewportQueryResponse> => {
       mocks.queries.push(args);
       if (args[1] !== null) return new Promise((_, reject) => void mocks.tileRejects.push(reject)); // a tile: the test answers it
       return Promise.resolve({ stream: `st_t${++mocks.streamCounter}`, expires_in_ms: 30_000 });
-    },
+    }),
   };
 });
 
@@ -118,11 +119,11 @@ vi.mock("./skp/dialog", () => ({
 }));
 
 vi.mock("./streaming/dataPlaneClient", () => ({ dataPlaneAttach: async () => ({ url: "ws://127.0.0.1:1/stream", subprotocols: ["spatial-dp.v0", "tok.x"] }) }));
-vi.mock("./streaming/adapterWs", () => ({
-  startStream: (opts: { ticketHandle: string; sink: Sink }) => {
+vi.mock("./streaming/adapterWs", async () => ({
+  startStream: (await import("./testUtils/unplacedAnswer")).answeringUnplacedStreams((opts: { ticketHandle: string; sink: Sink }) => {
     mocks.sinks.set(opts.ticketHandle, opts.sink);
     return { cancel: () => {}, stats: { reassemblyCopies: 0, jsonFramesSeen: 0 } };
-  },
+  }),
 }));
 
 vi.mock("./streaming/viewportStreamManager", () => {

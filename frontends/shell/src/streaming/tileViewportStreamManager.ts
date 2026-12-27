@@ -110,6 +110,8 @@ export interface TileViewportStreamManagerOptions {
    * manager is not stopped. Its one product caller is `candidateArmSession.ts`, which re-syncs its scan and, when no tile is still tracked, recomputes its status.
    */
   onTileDropped?: (tileKey: string) => void;
+  /** Called at the head of `beginIssue`, before the tile's ticket is asked for. */
+  onBeforeTileIssue?: () => void;
 }
 
 export type TilePlanOutcome =
@@ -890,6 +892,7 @@ export class TileViewportStreamManager {
    * `drainQueueIfRoom` (a slot just freed up) -- the state transition lives here, once, so neither
    * caller can forget it. */
   private beginIssue(key: TileKey, tileKey: string): void {
+    this.opts.onBeforeTileIssue?.(); // before the ticket is asked for: `onCameraChange` asks before it returns
     this.tileState.set(tileKey, "issuing");
     const epoch = ++this.issueEpochCounter;
     this.issueEpoch.set(tileKey, epoch);
