@@ -486,6 +486,8 @@ predicate never names a table.
 > reason, is refused `skp.filter_column_not_filterable`, `reason` the text a date has always had; no
 > new filter code. This holds until a later note says otherwise.
 
+> **Dated note, no literal change (2026-12-26; ADR-021's note of that date).** A `Date32` column is in this namespace, with the type `DATE`. Step 1's note, which left it out, holds no longer. A dictionary over dates stays out, as every dictionary-encoded column does. `Date64`, timestamps and times of day stay refused by type.
+
 ### 7.4 Admitted constructs and the refused-by-name list
 
 **Admitted**: column references (one unqualified name per reference), literals (dollar-quoted
@@ -508,6 +510,8 @@ unrecognized construct is always the final, unconditional-refusal arm, never a s
 > FILTER-BIND-COERCIONS-PREREGISTRATION.md`).** The admitted constructs above are also subject to
 > stage 3's type rules (§7.6). `/` is floating-point division in the float type the binder chooses,
 > as ADR-021's Note 2026-09-30 declares. No construct is added or removed.
+
+> **Dated note, no literal change (2026-12-26; ADR-021's note of that date).** `CAST` stays refused by name but for one form: a cast, not a `TRY_CAST`, of a text constant to `DATE`. The text is four digits, two and two, joined by hyphens, with a year from 0001 to 9999 and a day that exists. The parsed node is checked, not the spelling. `DATE '2024-03-15'`, `CAST('2024-03-15' AS DATE)` and `'2024-03-15'::DATE` give that node, and so do a date written like a call, as in `date('2024-03-15')`, `TREAT('2024-03-15' AS DATE)` and `CAST('2024-03-15' AS SETOF date)`. A schema name before `date` is dropped unread in a call and in `TREAT`; in a cast the binder refuses one in which it finds no such type. The parser also drops words and clauses inside or after the call, what else stands round `DATE` in `TREAT`, and `SETOF`. A dropped part is ignored and no message says so. The refusal of every other function call and of every subquery therefore holds of the parsed tree, not of the text. A dropped part counts toward `skp.filter_too_long` and not toward `skp.filter_too_deep`. Such a date may stand where a literal may, also as a member of an `IN` list, but not as the pattern of `LIKE` or `ILIKE`. A text outside the form is refused with `skp.filter_construct_not_admitted`, and the message says how a date is written. A date is compared with a date or with NULL and with nothing else (§7.6).
 
 ### 7.5 Refusal taxonomy — eleven `skp.filter_*` codes
 
@@ -548,6 +552,8 @@ and the message says the dataset is identified by row position for this session.
 > Note 2026-11-05 (no literal change): `skp.filter_dialect_unsupported` is struck from §7's refusals. No host produced it: a dialect other than the one literal fails at deserialization as a shape error, before any code of this kind is chosen. skp/0.12 stands; no fixture changes.
 
 > **Dated note (2026-12-25; no literal change).** The `message` of `skp.filter_unknown_column` says more in one case: where the file itself holds a column of the name given in `column` and that column is read under another name, the message gives the name it is read under, or, for several such columns, at most three of those names and how many more there are. The code, the field `column` and the message in every other case are unchanged. A client reads the same pairs from `name_in_file` in `describe`'s `schema`, not from the message.
+
+> **Dated note, no literal change (2026-12-26).** An entry of `operand_types` can read `DATE`, alone or followed by ` literal`, and `inferred_type` can read `Date32`. No code, field or `reason` value is added.
 
 ### 7.6 Three-stage admission, pre-lease and pre-mint
 
@@ -1293,6 +1299,10 @@ comparison retained; `deny_unknown_fields` kept both directions. `skp/1` stays R
 - **Mechanics.** The literal moves from `skp/0.21` to `skp/0.22` with its fixtures in one commit: the three conformance files and their README, the twelve request fixtures, `protocol/skp/tests/fixtures.rs`, the shell's TypeScript literal and four shell tests. `v0-error-projection_type_not_admitted.json` carries the new message. The version-refusal fixture that named `skp/0.22` as an unsupported future version is renumbered to name `skp/0.23`. Plain `==` retained; `deny_unknown_fields` kept both directions; `skp/1` stays RESERVED.
 
 `protocol/data-plane/` has an empty diff.
+
+### Note: a filter may name a date column and a written date (2026-12-26; no literal change)
+
+The texts that a filter admits widen by `Date32` columns (§7.3) and by one form of cast (§7.4). No key, command, code or `reason` value is added, and no fixture changes. A client of this literal sends the text as before and reads either answer in shapes that it has. The dialect stays `duckdb-expr/0`.
 
 ## 9. Attribute projection on `viewport_query`
 

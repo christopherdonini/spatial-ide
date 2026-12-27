@@ -27,7 +27,8 @@
 //!   composed statement's parse carries no non-operator function, no table function but the
 //!   engine's own `read_parquet`, no subquery and no parameter beyond the engine's five; and every
 //!   canary path the hostile generators name (files to read, files a smuggled `COPY`/`ATTACH`
-//!   would create) is still absent after the campaign.
+//!   would create) is still absent after the campaign. Nor does it carry a cast, but for a written
+//!   date: a `DATE` of a text constant that the library gives back unchanged (`is_written_date`).
 //! - **P4** — no refusal carries data from the file: a refusal's rendered text (Display and Debug)
 //!   contains no attribute value the fixture wrote that the predicate itself did not already carry.
 //! - **P5 and P6** — two more, in their own test and seed: a join of 1 to 4 G1 texts, each admitted
@@ -684,10 +685,41 @@ fn composed_sql(predicate: &str, projection: &[String], limit: u64) -> String {
 
 const ADMITTED_OPERATOR_FUNCTIONS: &[&str] = &["+", "-", "*", "/", "~~", "~~*", "!~~", "!~~*"];
 
+/// Whether this `CAST` node is the one P3 forgives (T8, `DATES-FILTERED-STEP-2-FULL-PREREGISTRATION.md`
+/// section 5): a non-try cast to `DATE` of a `VARCHAR` constant whose text the library itself reads
+/// as a date and writes back unchanged, in ten characters, the year not `0000` and not before Christ, which the library writes as in `-949-07-11`. It shares no code
+/// with the product's check.
+fn is_written_date(conn: &duckdb::Connection, cast: &Value) -> bool {
+    let constant = &cast["child"]["value"];
+    let Some(text) = constant["value"].as_str() else {
+        return false;
+    };
+    if cast["try_cast"] != Value::Bool(false)
+        || cast["cast_type"]["id"] != "DATE"
+        || cast["child"]["class"] != "CONSTANT"
+        || constant["type"]["id"] != "VARCHAR"
+    {
+        return false;
+    }
+    let back: Option<String> = conn
+        .query_row(
+            "SELECT strftime(TRY_CAST(CAST(? AS VARCHAR) AS DATE), '%Y-%m-%d')",
+            [text],
+            |r| r.get(0),
+        )
+        .expect("the library is asked for the date's text");
+    back.as_deref() == Some(text)
+        && text.len() == 10
+        && !text.starts_with("0000")
+        && !text.starts_with('-')
+}
+
+// RECORDED MUTATION (M2, this form, section 5): in `engine/src/predicate.rs::date_cast_text`, accept any `cast_type.id`. Expected failure: P3, a `CAST` in an admitted text.
+// OBSERVED AT ee5603767 (M2, applied alone, run, reverted): red: "8 counterexample(s); see the report above".
 /// Walk every JSON object below `v`, counting what P3 forbids. Deliberately generic — it recurses
 /// into every value of every object, not into the fields `predicate.rs` knows about — so it is an
 /// oracle independent of the product's allowlist walk.
-fn forbidden_in(v: &Value, params: &mut usize, out: &mut Vec<String>) {
+fn forbidden_in(conn: &duckdb::Connection, v: &Value, params: &mut usize, out: &mut Vec<String>) {
     match v {
         Value::Object(m) => {
             let class = m.get("class").and_then(Value::as_str).unwrap_or("");
@@ -706,6 +738,7 @@ fn forbidden_in(v: &Value, params: &mut usize, out: &mut Vec<String>) {
                         out.push(format!("function `{name}` (is_operator={is_op})"));
                     }
                 }
+                "CAST" if is_written_date(conn, v) => {}
                 "SUBQUERY" | "CAST" | "LAMBDA" | "STAR" | "COLLATE" | "CASE" | "WINDOW" => {
                     out.push(format!("node class {class}"))
                 }
@@ -716,10 +749,10 @@ fn forbidden_in(v: &Value, params: &mut usize, out: &mut Vec<String>) {
                 out.push(format!("table ref {ty}"));
             }
             for (_, child) in m {
-                forbidden_in(child, params, out);
+                forbidden_in(conn, child, params, out);
             }
         }
-        Value::Array(a) => a.iter().for_each(|c| forbidden_in(c, params, out)),
+        Value::Array(a) => a.iter().for_each(|c| forbidden_in(conn, c, params, out)),
         _ => {}
     }
 }
@@ -850,14 +883,14 @@ fn check_composed(
     let mut params = 0usize;
     let mut forbidden = Vec::new();
     for c in children.iter().take(n.saturating_sub(4)) {
-        forbidden_in(c, &mut params, &mut forbidden);
+        forbidden_in(conn, c, &mut params, &mut forbidden);
     }
     if params != 0 {
         bad.push(format!("predicate operands carry {params} parameter(s)"));
     }
     let mut total_params = 0usize;
     let mut whole_forbidden = Vec::new();
-    forbidden_in(node, &mut total_params, &mut whole_forbidden);
+    forbidden_in(conn, node, &mut total_params, &mut whole_forbidden);
     // The statement's own `read_parquet` is the one table function allowed (it appears as a
     // TABLE_FUNCTION ref, and its inner FUNCTION node `read_parquet`).
     whole_forbidden.retain(|f| {
