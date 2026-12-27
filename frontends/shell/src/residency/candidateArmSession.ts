@@ -1737,7 +1737,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     lastCoveringTruncated = outcome.coveringTruncated === true; // re-review S4
     const viewCentre = { x: (bbox.xmin + bbox.xmax) / 2, y: (bbox.ymin + bbox.ymax) / 2 };
     // Residency-debt cut 1b sub-amendment (entry 48 (a)): channel 1, the protection set -- eviction protection, and with it the
-    // protected sum the over-budget latch compares, where the look's vertices count though it never counts as a cut tile --
+    // protected sum the over-budget latch compares, where the look's vertices count though it never counts as a cut tile (the
+    // unplaced rows, which the canvas protects itself, are left out of that sum) --
     // `INITIAL_TILE_KEY` is passed as `extraProtectedKeys` (never folded into `covering` itself, which
     // stays the geometric set exactly as F1 left it) whenever the untiled first look's OWN extent
     // still intersects THIS plan's bbox.

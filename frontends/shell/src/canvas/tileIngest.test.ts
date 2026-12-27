@@ -12,7 +12,7 @@ import { partsOfFeatures, partsOfPolygons } from "../testUtils/partsOfPolygons";
 import { extentOfBatch, unionBbox } from "./extent";
 import { cellSizeForLevel, coverMembershipFor, deriveTileGridFrame, tileCoverForBbox, tileKeyToString } from "./tileGrid";
 import type { AuthoritativeBbox } from "./viewportBbox";
-import { INITIAL_TILE_KEY } from "./tileGridConstants";
+import { INITIAL_TILE_KEY, UNPLACED_ROWS_TILE_KEY } from "./tileGridConstants";
 import { TileResidentSet } from "./tileResidentSet";
 import { ingestTileBatch, trimBatchToVertexBudget } from "./tileIngest";
 
@@ -878,5 +878,36 @@ describe("ingestTileBatch: where the cut rows lie (row 34, choice 1)", () => {
     expect(result.rowsAdmitted, "setup: row 2 does not fit and row 1, held, follows it into the cut").toBe(0);
     expect(result.overBudget, "the trim is over budget").toBe(true);
     expect(result.cutOnlyOutsideView, "the new cut row lies outside the view; the held one is on the map").toBe(true);
+  });
+});
+
+describe("the share of one key (tileVertexLimit)", () => {
+  /** Ten vertices a row, row i from x = i * 100. */
+  const spread = (ids: number[]): ResidentBatch => ({
+    ...batch("sh_u", 0, ids, 10),
+    ...partsOfPolygons(ids.map((_, row) => [Array.from({ length: 10 }, (__, i) => [row * 100 + i, 0] as [number, number])])),
+  });
+
+  it("a tile limit cuts a batch at a whole row, says so and raises no budget flag", () => {
+    const tileSet = new TileResidentSet();
+    const limited = (ids: number[], extra: Partial<Parameters<typeof ingestTileBatch>[0]> = {}) =>
+      ingestTileBatch(baseParams({ tileSet, tileKey: UNPLACED_ROWS_TILE_KEY, batch: spread(ids), tileVertexLimit: 25, ...extra }));
+    const cut = limited([1, 2, 3]);
+    expect([cut.rowsAdmitted, cut.overTileLimit, cut.overBudget, tileSet.tileVertexCount(UNPLACED_ROWS_TILE_KEY)]).toEqual([2, true, false, 20]);
+    expect(cut.unionedExtent!.xmax, "the anchor is the batch as decoded, the cut row included").toBe(209);
+    const later = limited([4]);
+    expect([later.rowsAdmitted, later.overTileLimit, later.overBudget], "no room left under the limit").toEqual([0, true, false]);
+    const both = limited([5, 6, 7], { tileSet: new TileResidentSet(), maxResidentVertices: 15 });
+    expect([both.rowsAdmitted, both.overTileLimit, both.overBudget], "past the limit, and what is left past the budget").toEqual([1, true, true]);
+    const free = ingestTileBatch(baseParams({ tileSet: new TileResidentSet(), batch: spread([1, 2, 3]) }));
+    expect([free.rowsAdmitted, "overTileLimit" in free]).toEqual([3, false]);
+  });
+
+  it("a row already held costs nothing against the tile limit", () => {
+    const tileSet = new TileResidentSet();
+    ingestTileBatch(baseParams({ tileSet, batch: spread([1, 2]) }));
+    ingestTileBatch(baseParams({ tileSet, tileKey: UNPLACED_ROWS_TILE_KEY, batch: spread([3]), tileVertexLimit: 25 }));
+    const out = ingestTileBatch(baseParams({ tileSet, tileKey: UNPLACED_ROWS_TILE_KEY, batch: spread([1, 2, 3, 4]), tileVertexLimit: 25 }));
+    expect([out.rowsAdmitted, out.duplicatesDropped, out.overTileLimit, tileSet.tileVertexCount(UNPLACED_ROWS_TILE_KEY)]).toEqual([1, 3, undefined, 20]);
   });
 });

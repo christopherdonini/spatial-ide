@@ -78,12 +78,16 @@ export const MAX_RESIDENT_VERTICES = 2_000_000;
  *  - `hasHeadroom` (`residency/candidateArmSession.ts`): the vertices of ALL resident tiles. While the over-budget flag is up, a
  *    plan asks for tiles only strictly BELOW this part.
  *  - `applyTileViewportContext` (`canvas/WorkingCanvas.tsx`): the vertices of the tiles the plan PROTECTS. A tile cut at the
- *    budget, in view, keeps the flag up only AT or ABOVE this part.
+ *    budget, in view, keeps the flag up only AT or ABOVE this part. The unplaced rows are left out of that sum.
  * One value for both: all resident tiles never hold less than the protected ones, so a plan that keeps the flag up for a cut
  * tile has no headroom either. `0.9` is a DECLARED choice, not a derived or measured one: the margin against the
  * re-scan/trim/cancel thrash that the comment at `hasHeadroom` in the session's `residency` accessor describes.
  */
 export const HEADROOM_REFETCH_FRACTION = 0.9;
+
+/** The most vertices the rows under `UNPLACED_ROWS_TILE_KEY` may take, half of `MAX_RESIDENT_VERTICES` (ADR-010 rule 6: declared, not measured).
+ * A share of their own because they are never let go for room: the tiles and the first look keep the rest. */
+export const MAX_UNPLACED_ROWS_VERTICES = 1_000_000;
 
 /**
  * The copied attribute bytes (`ResidentBatch.attributes.bytes`) the resident batches of either arm may hold in all (SHELL-MIGRATION-MILESTONE-4-PREREGISTRATION.md

@@ -5,15 +5,15 @@ import type { ResidentBatch } from "./decodeBatch";
 import { EvictionPlan, planTileEviction, TileResidentSet } from "./tileResidentSet";
 import { tileDistanceToPoint, TileGridFrame, TileKey } from "./tileGrid";
 import type { TileKeyMembership } from "./tileGrid";
-import { INITIAL_TILE_KEY } from "./tileGridConstants";
+import { INITIAL_TILE_KEY, UNPLACED_ROWS_TILE_KEY } from "./tileGridConstants";
 import type { TileGridLevel } from "./tileGridConstants";
 import type { AuthoritativeBbox } from "./viewportBbox";
 import { bboxesIntersect } from "./extent";
 
 /** P5f complex-gate must-fix 3: the reserved-key set every `planTileEviction` call in this module
  * passes as `reservedTileKeys` -- a module-level singleton (never mutated) rather than allocated per
- * call, since it names exactly one key today and never varies. */
-const RESERVED_TILE_KEYS: ReadonlySet<string> = new Set([INITIAL_TILE_KEY]);
+ * call, since it names the two keys with no grid position and never varies. */
+const RESERVED_TILE_KEYS: ReadonlySet<string> = new Set([INITIAL_TILE_KEY, UNPLACED_ROWS_TILE_KEY]);
 
 /**
  * Viewport-residency cut P3w item B: the candidate arm's own ingest DECISION, pulled out of
@@ -71,6 +71,8 @@ export interface TileBatchIngestResult {
   overBudget: boolean;
   /** True only when a trim cut at least one row, the caller's `viewBox` answered a box, and no cut row this set does not hold meets that box (each row's own extent; a row with no geometry does not count). `false` otherwise, including when no `viewBox` was given or it answered `null`: an unknown view is never told as outside. */
   cutOnlyOutsideView: boolean;
+  /** Present where the batch was cut at `tileVertexLimit`; that cut alone never sets `overBudget`. */
+  overTileLimit?: true;
   /** The dataset-lifetime union of every batch extent this tile set has ever admitted, unioned with
    * this batch's own extent -- mirrors `WorkingCanvas.tsx`'s own `fitAnchorRef` accumulation
    * (`tileGrid.ts`'s own top doc comment: "the same anchor `WorkingCanvas.tsx`'s `fitAnchorRef`
@@ -128,16 +130,26 @@ export function ingestTileBatch(params: {
   unionBbox: (a: AuthoritativeBbox | null, b: AuthoritativeBbox | null) => AuthoritativeBbox | null;
   /** The view the user is shown, or `null` when it is not known. Called at most once, and only when a trim cut a row; read for `cutOnlyOutsideView` and nothing else. */
   viewBox?: () => AuthoritativeBbox | null;
+  /** The most vertices `tileKey` itself may hold, applied before the budget check. */
+  tileVertexLimit?: number;
 }): TileBatchIngestResult {
   const { tileSet, tileKey, batch, grid, viewportTileKeys, viewCentre, maxResidentVertices } = params;
 
   let evictedTileKeys: string[] = [];
   let overBudget = false;
-  let toAdmit = batch;
+  // The key's own share first: the budget is then judged on what it left. A row already held costs nothing.
+  let offered = batch;
+  if (params.tileVertexLimit !== undefined) {
+    const room = Math.max(0, params.tileVertexLimit - tileSet.tileVertexCount(tileKey));
+    const shared = trimBatchToVertexBudget(batch, room, (i) => tileSet.ownerOf(batch.ids[i]) !== undefined);
+    if (shared.ids.length < batch.ids.length) offered = shared;
+  }
+  const overTileLimit = offered !== batch;
+  let toAdmit = offered;
 
   let incomingNew = 0;
   const heldByOwner = new Map<string, number>();
-  for (let i = 0; i < batch.ids.length; i++) {
+  for (let i = 0; i < offered.ids.length; i++) {
     const vertices = vertexCountOfRow(batch, i);
     const owner = tileSet.ownerOf(batch.ids[i]);
     incomingNew += owner === undefined ? vertices : 0;
@@ -169,7 +181,7 @@ export function ingestTileBatch(params: {
       }
       evictedTileKeys = actuallyEvicted;
       let unowned = 0;
-      for (let i = 0; i < batch.ids.length; i++) {
+      for (let i = 0; i < offered.ids.length; i++) {
         unowned += tileSet.ownerOf(batch.ids[i]) === undefined ? vertexCountOfRow(batch, i) : 0;
       }
       overBudget = tileSet.totalResidentVertices + unowned > maxResidentVertices;
@@ -180,20 +192,20 @@ export function ingestTileBatch(params: {
     }
     if (overBudget) {
       const remaining = Math.max(0, maxResidentVertices - tileSet.totalResidentVertices);
-      toAdmit = trimBatchToVertexBudget(batch, remaining, (i) => tileSet.ownerOf(batch.ids[i]) !== undefined);
+      toAdmit = trimBatchToVertexBudget(offered, remaining, (i) => tileSet.ownerOf(batch.ids[i]) !== undefined);
     }
   }
 
   // Defect A (architect gate, blocking): a batch trimmed to the budget boundary is durably partial --
   // `toAdmit !== batch` iff `trimBatchToVertexBudget` above actually cut something (the untrimmed,
   // whole-batch case reassigns `toAdmit = batch` nowhere; it simply stays the parameter's own value).
-  const trimmed = overBudget && toAdmit.ids.length < batch.ids.length;
+  const trimmed = overBudget && toAdmit.ids.length < offered.ids.length;
   // Row 34, choice 1: judged after the trim and before `addBatch`, so `ownerOf` still reads the set as the trim read it. A cut row the set already holds is not missing from any view.
   let cutOnlyOutsideView = false;
   const view = trimmed ? params.viewBox?.() ?? null : null;
   if (view) {
     cutOnlyOutsideView = true;
-    for (let i = toAdmit.ids.length; i < batch.ids.length; i++) {
+    for (let i = toAdmit.ids.length; i < offered.ids.length; i++) {
       if (tileSet.ownerOf(batch.ids[i]) !== undefined) continue;
       const extent = params.extentOfBatch({ parts: [batch.parts[i]] });
       if (extent && bboxesIntersect(extent, view)) {
@@ -202,7 +214,7 @@ export function ingestTileBatch(params: {
       }
     }
   }
-  const result = tileSet.addBatch(tileKey, toAdmit, trimmed);
+  const result = tileSet.addBatch(tileKey, toAdmit, trimmed || overTileLimit);
   const unionedExtent = params.unionBbox(params.priorExtent, params.extentOfBatch(batch));
   // Entry 48 (a) third attempt, design item 1: `result.accepted` is exactly the rows this call
   // actually admitted (post-trim, post-dedupe) -- `null` when `addBatch` accepted nothing.
@@ -213,6 +225,7 @@ export function ingestTileBatch(params: {
     duplicatesDropped: result.duplicatesDropped,
     evictedTileKeys,
     overBudget,
+    ...(overTileLimit ? { overTileLimit: true as const } : {}),
     cutOnlyOutsideView,
     unionedExtent,
     batchExtent,
