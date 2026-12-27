@@ -28,6 +28,12 @@ html:root {
   --look-focus-gap: 1px;
   --look-export-focus-bottom: 1px;
 
+  --look-command-palette: #191f27;
+  --look-command-shadow: 0 14px 32px #0d172b38, 0 3px 9px #0b121d24;
+  --look-command-note: #161e29;
+  --look-command-note-shadow: 0 4px 16px #10141942;
+  --look-command-note-radius: 7px;
+
   color-scheme: dark;
   background-color: var(--look-page);
   color: var(--look-ink);
@@ -126,6 +132,40 @@ html .region-map:focus-visible {
 
 :where(input[type="text"], textarea)::placeholder,
 :where(input[type="text"]:disabled, textarea:disabled, select:disabled) {
+  color: var(--look-muted);
+}
+
+/* Keep the scrolling palette and refusal square so the first and last
+   options and scrollbar corners retain their full hit areas. */
+html .command-list,
+html .command-note {
+  background-color: var(--look-command-palette);
+  color: var(--look-ink);
+  border-color: var(--look-control-edge);
+  box-shadow: var(--look-command-shadow);
+}
+
+html .command-note:where(:not(.command-result)) {
+  background-color: var(--look-command-note);
+  border-radius: var(--look-command-note-radius);
+  box-shadow: var(--look-command-note-shadow);
+}
+
+/* Secondary text inherits the full system ink on the highlight.
+   The unavailable row still dims as a unit in styles.css. */
+html .command-list :where([role="option"]) > span,
+html .command-field-more {
+  opacity: 1;
+}
+
+html :where(.command-option:not([aria-selected="true"], [aria-disabled="true"]))
+  > :is(.command-option-word, .command-field-name) {
+  color: var(--look-accent);
+}
+
+html :where(.command-option:not([aria-selected="true"], [aria-disabled="true"]))
+  > :is(.command-option-shortcut, .command-field-type),
+html .command-field-more {
   color: var(--look-muted);
 }
 
