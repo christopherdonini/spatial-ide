@@ -1,149 +1,96 @@
 # Spatial IDE
 
-A desktop application for spatial data that stays on your machine: open a GeoParquet file, filter it
-in SQL, style it, and publish it as a static interactive bundle for the browser.
+An open-source desktop application for working with spatial data.
 
-**Current release: v0.1.0**, a prototype for Windows x64. v0.2.0 is being prepared and has no date.
+I started Spatial IDE after I stopped work on a map: every climat of Burgundy, the region's named vineyard plots, each with its appellation (AOC) and two historical classifications. I wanted it to be perfect, and I couldn't automate a step I had to repeat for every appellation. Remaking that map is the first thing I'd like to do with Spatial IDE.
 
-[Install](#install) · [Quick start](QUICKSTART.md) · [Known limitations](KNOWN-LIMITATIONS.md) · [What comes next](#what-comes-next) · [License](#license)
+It's still early days. The current release, v0.2.0, opens GeoParquet files, filters them with SQL, styles them, shows a feature's attributes, saves your work as a project and exports interactive maps. It runs on Windows.
 
-## What you can do
+**[Download for Windows](../../releases/tag/v0.2.0)** · [Getting started](QUICKSTART.md) · [Known limitations](../../blob/v0.2.0/KNOWN-LIMITATIONS.md)
 
-In the installed application you can:
+## A quick example
 
-- **Open** a GeoParquet file and see its features on the map, with a summary of the file.
-- **Filter** the map with a SQL condition, such as `id < 100`, and use **Zoom to layer** to fit the
-  map to the features that match.
-- **Style** the features with a fill colour and opacity and an outline colour and width, the same
-  for every feature.
-- **Hover** a feature to read its `id`.
-- **Publish** the whole file, or an area of the map, as a static interactive bundle: a folder
-  holding the data, a viewer page and a manifest. It opens in a browser, with your style, once the
-  folder is served over HTTP, at `viewer/index.html` under the served address. The application does
-  not serve it, and the filter is not published: a bundle cannot record one.
+Say you have a GeoParquet file containing land parcels and you'd like to see which ones are residential.
 
-That is the whole claim, and it is a claim about v0.1.0. `main` is ahead of v0.1.0, and no behaviour
-on this page is claimed for it.
+Open the file and enter a filter like this:
 
-## Limits to know first
+```sql
+zone = 'residential'
+```
 
-- **Windows only.**
-- **Polygons only.** It reads polygons only and styles by literal only.
-- **Two coordinate reference systems are pinned:** EPSG:2056 and EPSG:3857. A file whose declared
-  CRS puts latitude first is refused, by decision, not by accident. That includes EPSG:4326 (WGS 84
-  latitude/longitude), which most public GeoParquet declares.
-- **The installer is not code-signed.** See [Install](#install).
+Click **Apply** and the map shows the matching parcels. From there you can:
 
-Every limit is declared by name in [`KNOWN-LIMITATIONS.md`](KNOWN-LIMITATIONS.md); please read it
-before forming an expectation.
+- fit the map to the matching parcels it has loaded, with **Zoom to layer**;
+- hover over a parcel to see its id, or click it to read its attributes;
+- change the parcels' appearance, and colour them by the values of one column with **Colour by**;
+- list them in the Table;
+- save the project, which keeps the filter, the style and the view, and open it again later.
 
-## Install
+Your files are read and processed on your computer.
 
-Windows, x64. Download `Spatial.IDE_0.1.0_x64-setup.exe` from the v0.1.0 release, compare its
-SHA-256 with the one the release page states, and run it. The file's own name is
-`Spatial IDE_0.1.0_x64-setup.exe`; GitHub shows the space as a dot. It installs for the current user
-only, into `%LOCALAPPDATA%\Spatial IDE`, and asks for no administrator rights.
+You can also export an interactive map as a folder containing the data and a browser-based viewer. To view it, the folder has to be served over HTTP; the application does not serve it. The export covers the whole file or the area the map shows; a filter you have applied is not carried into it.
 
-The installer is **not code-signed** (Authenticode: `NotSigned`), so Windows may tell you the
-publisher is unrecognised. That is a fact about this build, not a statement that the file is safe;
-the published SHA-256 is the only check this release offers
-([`KNOWN-LIMITATIONS.md`](KNOWN-LIMITATIONS.md), entry 14). If the Microsoft WebView2 runtime is
-absent, the setup program downloads Microsoft's bootstrapper for it — the only network access in the
-install; the application itself makes none.
+## The map that started it
 
-## Quick start
+I was using INAO's published appellation boundaries. If they had matched the cadastral parcels I could simply have used their file, but in the files I had they sat a few millimetres or centimetres off the parcels underneath. An appellation is, as a rule, a union of whole cadastral parcels, so for each one I selected the parcels by the appellation's shape, checked the result, and added or removed parcels by hand. Then came the parcels that are split, with only part inside, and that became a real problem.
 
-[`QUICKSTART.md`](QUICKSTART.md): what your GeoParquet needs (a declared CRS whose definition
-establishes an easting-first axis order, and an identity column), what the app says when it refuses
-a file, and the slice end to end.
+The cadastre itself can differ a lot from what is on the ground. I knew a case where a boundary line that was not drawn straight puts a few square metres of a neighbouring vineyard inside an appellation. So which do you follow: the cadastral map, or your own, drawn from orthophotos?
 
-## Local-first
+All the while the software froze so often that I couldn't tell whether it was working or had crashed. After all that, I started Spatial IDE.
 
-No network access without an explicit grant (`docs/09_Security_and_Privacy.md`). The app binds one
-loopback socket for its own data plane, admits only its own window's origin, and fetches nothing
-at runtime — the coordinate reference systems it knows are pinned in the tree.
+## Trying it out
 
-The installed build carries its own notices: the **▸ Notices** disclosure in the window and the
-`NOTICE.txt` beside the executable are the same bytes, and a third notice ships in the installed
-`bundle-viewer\` folder. Between them they enumerate the viewer's npm packages, the packaged
-frontend's own, the Rust crates statically linked into the binary, and the third-party works inside
-DuckDB's amalgamated source tree, with the EPSG/IOGP acknowledgement and the AGPL §6(d)
-corresponding-source route (ADR-030).
+The current release is **v0.2.0**, for Windows x64. This page describes that release. The `main` branch is ahead of it, and no behaviour on this page is claimed for `main`.
+
+Download `Spatial.IDE_0.2.0_x64-setup.exe` from the [v0.2.0 release](../../releases/tag/v0.2.0), compare its SHA-256 checksum with the one on the release page, and run it. It installs for your user account only. The installer of v0.1.0 asked for no administrator rights, and the installer of v0.2.0 is built from the same settings.
+
+The installer is **not code-signed**, so Windows may tell you the publisher is unrecognised. That is a fact about this build, not a statement that the file is safe; the published SHA-256 is the only check this release offers ([Known limitations](../../blob/v0.2.0/KNOWN-LIMITATIONS.md), item 14). If the Microsoft WebView2 runtime is missing, the setup program downloads Microsoft's bootstrapper for it. That is the only network access in the install, and it was not exercised when the install of v0.1.0 was walked through; that walk was not repeated for v0.2.0.
+
+A few things to know before trying your own files:
+
+- **Geometry.** Polygons, multi-polygons, points, lines and multi-lines are read, one kind (polygons, points or lines) per geometry column. Other types, MultiPoint among them, are refused.
+- **Coordinate system.** In a GeoParquet file of version 1.0.0 or 1.1.0, a file that declares EPSG:4326 opens, and so does one that has no `crs` key, unless the check made at opening finds coordinates in it that cannot be longitude and latitude. Where a file declares no coordinate system the application can use, it offers the two it carries, Swiss LV95 (EPSG:2056) and Web Mercator (EPSG:3857), or takes a definition you paste. Nothing is reprojected.
+- **Identity.** By default the application looks for an integer column named `id`. A file with no `id` column opens, with its features identified for that session only, unless it has a column of its own named `file_row_number`, in capitals or not. Where the `id` column cannot serve, the file is refused and you can say which column carries identity.
+- **Bounding boxes.** Without a `covering.bbox` in its `geo` metadata a file opens, but the map draws at most 10,000 of its rows.
+- **Export.** Data in degrees, EPSG:4326 included, cannot be exported. Neither can multi-polygons, points or lines, nor a file opened with no `id` column.
+- **One file at a time, on Windows only.**
+
+The [quick start guide](QUICKSTART.md) explains the file requirements in more detail. Every limit is declared by name in [Known limitations](../../blob/v0.2.0/KNOWN-LIMITATIONS.md), and so are the faults that v0.2.0 is known to hold and does not fix, save one on bounding-box columns stored as wide decimals, which the release page names; please read it before forming an expectation. Some of those faults give wrong values or wrong rows with no message, among them a decimal column of precision above 38 (item 104), and a filter on a column of floating-point numbers that holds NaN (item 105).
 
 ## What comes next
 
-v0.2.0 is being prepared on the branch `release/v0.2`. It is not released and has no date. As that
-branch stands, its build adds to v0.1.0:
+v0.2.0 is released. Work since then is on `main` and is not released. What is planned is in the [roadmap](docs/07_Roadmap.md).
 
-- more kinds of file: MultiPolygon, Point, LineString and MultiLineString geometry beside Polygon;
-  files of GeoParquet version 1.0.0 or 1.1.0 that declare EPSG:4326; files of those versions with no
-  `crs` key, unless the open-time check finds coordinates in them that cannot be longitude and
-  latitude; files with no `id` column, unless they have a column of their own named
-  `file_row_number`, in capitals or not;
-- more ways to filter: filter cards you switch on and off, and a command bar (Ctrl+K, then
-  `/filter`);
-- **Colour by**: the fill coloured by the values of one column;
-- a feature's attributes on a click, a Select tool, and a table of features;
-- projects: save your work with its filter, its style and its view, and open it again.
+## Under the hood
 
-Until v0.2.0 is released, what works today is v0.1.0, as above.
+Spatial IDE is built with Rust, DuckDB, Apache Arrow, TypeScript and Tauri.
 
-## Where this is going
+The spatial engine is separate from the desktop interface. The aim is that the map, a command-line tool and other programs should eventually be able to perform the same operations against the same data. That is the aim; what is released today is the desktop application described above.
 
-The project's own statement of what it is building (`docs/00_Vision.md`):
+The documents below are the design the project is built to. They also describe parts that are not built yet:
 
-> A **Spatial IDE** — VS Code's extensibility, Figma's immediacy and polish, Google Earth's
-> directness, Jupyter's reproducibility — combined into an AI-native spatial computing platform.
->
-> Not a next-generation QGIS. Not a clone with better defaults. A different category: the platform
-> is a headless spatial kernel; the UI, the CLI, the notebooks, and the AI are all clients of it
-> (see 02).
-
-That is the aim. What exists today is the release described above.
-
-## How this page was checked
-
-The operator ran each item under [What you can do](#what-you-can-do) on the installed application.
-The verdicts, with those behind the Install and Local-first sections, are in
-`governance/RELEASE-0.1.md`, Amendments 15, 16 and 18, against the rows of Part M in
-`frontends/shell/MANUAL-WALKTHROUGH.md`; Amendment 17 records which rows were re-run on the final
-build and which stand from the candidate build.
-
-- Opening a file was verified with a file in EPSG:2056.
-- Part M installed the application on a clean Windows account (M1), and the window opened with the
-  title **Spatial IDE**, no console and no crash dialog (M2).
-- The download of the WebView2 bootstrapper was not exercised in Part M: the runtime was already
-  present on the machine the walkthrough ran on.
-- Part M opened all three notices on the packaged build (M3).
-- The window's origin is pinned and the app says so in its session log — the expected origin and an
-  `origin-self-check ok` line naming the same one, in all three build modes (M12) — and a build
-  pointed at any other origin refuses to start, with a native "Spatial IDE could not start" dialog
-  rather than a silent load (M13).
-- For v0.2.0, the operator has sat the walkthrough on a checkout of `release/v0.2`; their answers
-  are filed word for word under `state/directives/`.
-
-## In this repository
-
-| Path | What it holds |
-|---|---|
-| `kernel/`, `engine/`, `renderer/`, `protocol/`, `frontends/` | One directory per module of the architecture (`docs/02_Architecture.md`). |
-| `docs/` | The project constitution: vision, principles, architecture, and the decisions (`docs/adr/`). `docs/README.md` is its index. Accepted decisions are immutable; corrections are appended, dated. |
-| `governance/` | How the work is run: the plan (`PLAN.yaml`), the rulings ledger, the working rules, the audits, the release records and checklists, and preregistration forms (`governance/forms/`). |
-| `state/` | The working record: the human's directives, consults, gate reports and the state of the work in hand. |
-| `site/` | The plan's status page, generated from `governance/PLAN.yaml`. |
-| `scripts/` | The plan's checks, the session hooks, the evidence tools, the licence and notice audits, and measurement helpers. |
-| `tools/` | The test-data corpus manifest (`tools/corpus/`) and the session mods (`tools/mods/`). |
-| `spikes/` | Throwaway validation code whose written conclusions are the deliverable. |
-| `LICENSES/` | The licence texts, and which applies where (`LICENSES/README.md`). |
-
-At the root, `README.md`, `QUICKSTART.md`, `KNOWN-LIMITATIONS.md`, `LICENSE`,
-`DEPENDENCY-LICENSES.md`, `CONTRIBUTING.md` and `DCO` are for readers and contributors; `CLAUDE.md`,
-`Cargo.toml` and `Cargo.lock` are read by tools.
+- [Vision](docs/00_Vision.md)
+- [Architecture](docs/02_Architecture.md)
+- [Data engine](docs/05_Data_Engine.md)
+- [Rendering](docs/06_Rendering.md)
+- [Security and privacy](docs/09_Security_and_Privacy.md)
+- [Roadmap](docs/07_Roadmap.md)
 
 The SKP protocol specification and all file formats are open, permanently (`docs/14`).
 
-How the work is run, where a new preregistration form goes, and how a path from before the move
-resolves: [`governance/README.md`](governance/README.md).
+## Local-first
+
+No network access without an explicit grant (`docs/09_Security_and_Privacy.md`). The app binds one loopback socket for its own data plane, admits only its own window's origin, and fetches nothing at runtime — the coordinate reference systems it knows are pinned in the tree.
+
+The installed application carries its own notices of the third-party works it includes: the **▸ Notices** disclosure in the window, and `NOTICE.txt` beside the executable.
+
+## Getting involved
+
+If something doesn't work as this page says, please [report it](../../issues). For a security problem, do not open a public issue: the [contributing guide](CONTRIBUTING.md) says what to do instead.
+
+[`CONTRIBUTING.md`](CONTRIBUTING.md) explains how changes are proposed. Read `docs/00` and `docs/01` first; cite documents by number; never edit an accepted decision — append.
+
+How the claims on this page were checked, and a map of this repository: [`governance/FRONT-PAGE-RECORD.md`](governance/FRONT-PAGE-RECORD.md). How the work is run: [`governance/README.md`](governance/README.md).
 
 ## License
 
@@ -155,8 +102,3 @@ provide: [`LICENSES/README.md`](LICENSES/README.md) and ADR-009. The bundled EPS
 reference system data is © IOGP, used under the EPSG Terms of Use (`DEPENDENCY-LICENSES.md`).
 
 "Spatial IDE" is a working title, not a registered mark (`docs/14`).
-
-## Contributing
-
-[`CONTRIBUTING.md`](CONTRIBUTING.md). Read `docs/00` and `docs/01` first; cite documents by number;
-never edit an accepted decision — append.
