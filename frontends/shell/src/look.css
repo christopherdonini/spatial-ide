@@ -42,6 +42,10 @@ html:root {
   --look-accent-ink: #0b203b;
   --look-accent-hover: #bdd7ff;
 
+  --look-card-edge: #3b495b;
+  --look-table-head: #253342;
+  --look-table-line: inset 0 -1px var(--look-divider);
+
   color-scheme: dark;
   background-color: var(--look-page);
   color: var(--look-ink);
@@ -278,4 +282,64 @@ html .publish-open:where(:enabled:not([aria-disabled="true"])) {
 html .publish-open:where(:enabled:hover:not(:active, [aria-disabled="true"])) {
   background-color: var(--look-accent-hover);
   background-image: none;
+}
+
+html .table-grid,
+html .table-grid-head {
+  border-color: var(--look-card-edge);
+}
+
+/* Rows scroll under the opaque head. Paint inside each body row so
+   the line takes no space in the grid's 24px step. */
+html .table-grid-head {
+  background-color: var(--look-table-head);
+}
+
+html .table-grid-body .table-grid-row {
+  box-shadow: var(--look-table-line);
+}
+
+html .table-grid-cell:focus-visible {
+  outline-color: var(--look-accent);
+}
+
+html .table-heading,
+html .console-entry-header,
+html .jobs-row-label {
+  color: var(--look-scope-title);
+}
+
+/* Console citations and owners already dim the inherited ink to 75%. */
+html .table-note,
+html .problems-empty,
+html .jobs-empty,
+html .jobs-row-liveness {
+  color: var(--look-muted);
+}
+
+html .console-panel {
+  border-color: var(--look-divider);
+}
+
+/* Class A keeps the panel behind Copy and any embedded refusal.
+   The unclassified alert keeps both its own border and its wash. */
+html .console-entry:where(:not(.console-entry-unclassified)) {
+  border-color: var(--look-card-edge);
+  border-radius: var(--look-card-radius);
+}
+
+html .console-entry-class-b,
+html .console-entry-class-c,
+html .problem-row-top {
+  background-color: var(--look-card);
+}
+
+html .console-request-text {
+  background-color: var(--look-field);
+  border-radius: var(--look-code-radius);
+}
+
+html .notices-body,
+html .jobs-row {
+  background-color: var(--look-field);
 }
