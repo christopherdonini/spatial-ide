@@ -1903,8 +1903,8 @@ mod tests {
     /// `PublishRequest` can exercise `admit_bundle_format`'s dictionary arm end to end. Proven
     /// directly against a constructed `DataType`, on the accepted pattern E-12/E-19 already use.
     ///
-    /// **X4 (Amendment 5, row 5.6): extended to `Dict(Int8, Date32)`** — a dictionary whose value
-    /// type is itself refused by the live gate — so this test also proves `admit_bundle_format`
+    /// **X4 (Amendment 5, row 5.6): extended to `Dict(Int8, Date32)`** — a dictionary over dates,
+    /// which the live gate refuses — so this test also proves `admit_bundle_format`
     /// refuses *every* dictionary at preflight, by its own source type alone, whatever its value
     /// type: the bundle-format restriction never asks whether the live gate would have admitted the
     /// dictionary.
@@ -1920,7 +1920,7 @@ mod tests {
                 Box::new(arrow::datatypes::DataType::Int32),
                 Box::new(arrow::datatypes::DataType::Utf8),
             ),
-            // X4: a dictionary whose *value* type the live gate would itself refuse — still
+            // X4: a dictionary over dates, which the live gate would itself refuse — still
             // refused here by source type alone, never by asking the live gate first.
             arrow::datatypes::DataType::Dictionary(
                 Box::new(arrow::datatypes::DataType::Int8),
