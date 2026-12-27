@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f73fa65fa915c8200b94ae61b6405736552bb5321972c8a938dae1648674d258`) at `2026-12-27T09:45:02.532Z`.
+Generated from `PLAN.yaml` (sha256 `3b9a144a79747cda6db84c13a65e6c569344c59ff3b1354d6b9028353692375c`) at `2026-12-27T10:06:11.154Z`.
 
 ## 1. Next
 
@@ -243,6 +243,7 @@ Generated from `PLAN.yaml` (sha256 `f73fa65fa915c8200b94ae61b6405736552bb5321972
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **autonomy-section-40-the-bullet-on-repeated-runs** — AUTONOMY, the end of section 40: the bullet on repeated runs, and two words of that section (phase `prototype`) — never queued until placed
+- **autonomy-section-40-bullet-ii-a-guarantee-stated-for-the-first-time** — AUTONOMY section 40, bullet (ii): a guarantee or invariant stated for the first time is named too (phase `prototype`) — never queued until placed
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
