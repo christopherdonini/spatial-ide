@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors */
+
+/* Outrank the later :root scheme in styles.css. The attention strip and
+   status items still choose their own colours from prefers-color-scheme. */
+html:root {
+  --look-page: #111419;
+  --look-ink: #edf1f6;
+  --look-accent: #94c5ff;
+  --look-scrollbar-thumb: #424b58;
+
+  color-scheme: dark;
+  background-color: var(--look-page);
+  color: var(--look-ink);
+  accent-color: var(--look-accent);
+  scrollbar-color: var(--look-scrollbar-thumb) transparent;
+}
