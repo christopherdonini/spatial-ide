@@ -1194,3 +1194,5 @@ NEW
 **Read again and unchanged:** §2.4; S7 and S17; C8; P3; Q4; the gap on a queue stalled over budget; the gap on sentences that stand for rows outside the view.
 
 **Size, against §7's ceilings.** Product: 14 to 18 lines more and one file, `renderTrace.ts`: about 505 of 520 lines, 13 files. Tests: 110 to 155 lines more and five existing files: about 2,320 to 2,430, and what Amendment 1 added; the ceiling of 2,200 is passed, as Amendment 2 said. Files: 51 against 46. Both are class 8, recorded in the closing amendment, and §7 is not edited.
+
+**Record under Amendment 4, 2026-12-27, before any code of the session.** P-B's base is `4667f654b2499802feceafd78138bfc125cfc5b7`, on the branch of pull request 474. By it the branch takes in main at `eed70f6ab3b7e0aeefcb858525fdd7b1683d19b7`, the merge of pull request 505, which holds the repair of an area cut at the render budget. The report of that merge: `state/consults/gates/2026-12-27-covering-unplaced-rows-main-taken-in-with-the-cut-area-repair-worker-report.md`.
