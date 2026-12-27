@@ -1961,7 +1961,9 @@ fn an_identity_with_no_column_of_its_own_in_the_file_is_refused_and_no_tier_is_w
 // T-D (open-path-hive-key-and-footer-column-alignment): the file D this test used to carry, now its
 // own test and another property. A `year=2024` folder adds no `year` column, so a declared identity
 // `year` names a column the file lacks and is refused at the open. RECORDED MUTATION: the option
-// removed from the one function in `engine/src/dataset.rs` → the open succeeds and this test fails.
+// removed from the one function in `engine/src/dataset.rs` → the schema probe lists a `year` column
+// the footer lacks, so `check_names_align` refuses the open `InternalInconsistency` and this test
+// fails at its `Err(other)` arm.
 #[test]
 #[cfg_attr(
     not(windows),
