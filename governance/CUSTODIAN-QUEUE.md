@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9ad9c4fbffcb304376c7fe419e9c9ebb7c1df9f6532b44d092d48489d1f1c2bf`) at `2026-12-27T03:31:01.853Z`.
+Generated from `PLAN.yaml` (sha256 `7b9e00a8ad2914daec7a069241ef13a432e42ee2254234cc6ebd9c043ecfd103`) at `2026-12-27T03:51:36.715Z`.
 
 ## 1. Next
 
@@ -108,7 +108,6 @@ Generated from `PLAN.yaml` (sha256 `9ad9c4fbffcb304376c7fe419e9c9ebb7c1df9f6532b
 - **governance-rule-inactivity-list** — A weekly inactivity list of rules whose moment shows no occurrence in four weeks, or unknown, built from existing records only (phase `prototype`) — never queued until placed
 - **engine-column-name-case-siblings** — Column names that differ only by letter case beyond the covering: the geometry column matched by byte equality while DuckDB binds identifiers case-insensitively, and the identity, projected and filter columns (phase `prototype`) — never queued until placed
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
-- **v0-2-merged-into-main-after-the-tag** — release/v0.2 merged into main once, after the human's tag, and nothing from main into the branch before it; its record lists what the advisor rules at it: the conflicts in KNOWN-LIMITATIONS.md, main's paragraphs under items 97 and 98, row N9's words, and main's README section (phase `prototype`) — never queued until placed
 - **questions-mirror-red-line-dotted-lead** — The round-mirror hook's header misses a red-line item whose marker follows a lead holding a full stop (phase `prototype`) — never queued until placed
 - **moved-path-mentions-outside-accepted-adrs** — Mentions of the governance paths piece F moved, outside the accepted ADRs: docs/README.md, docs/02, docs/04, docs/14, README.md and the workflow comments (the cloud ADR audit, Task B) (phase `prototype`) — never queued until placed
 - **redaction-chance-match-in-partitions** — The redaction scan and chance matches in binary content: a drive path in a printable run of exactly the minimum length, in 256 MiB of parquet (the cloud Linux measurement) (phase `prototype`) — never queued until placed
@@ -252,7 +251,7 @@ Generated from `PLAN.yaml` (sha256 `9ad9c4fbffcb304376c7fe419e9c9ebb7c1df9f6532b
 - **a-comment-of-the-filter-check-says-what-becomes-of-a-schema-name-before-date** — The comment of the filter check says what becomes of a schema name before date in a cast (phase `prototype`) — never queued until placed
 - **the-bundle-check-lets-through-a-column-type-that-nobody-named** — The bundle check names the column types a bundle may carry and refuses every other (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
-- **platform-direction-the-handoffs-seven-decisions-architect-consult** — Consult, after the tag: the architect answers the handoff's seven decisions on the platform direction, by reading alone, with no code (ADV-2026-12-18-38 item 4) (phase `prototype`) — never queued until placed
+- **adr-036-says-what-a-null-identity-means-in-version-1** — ADR-036 says in one appended sentence what a null identity means in version 1 of the format (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
 - **public-documents-written-for-the-reader-a-direction** — The public documents written for the reader, public but quiet until the finishing pass: a direction, not an order to open pieces; no order, no schedule (ADV-2026-12-19-31 item 2) (phase `prototype`) — never queued until placed
 - **readme-rewritten-for-the-person-discovering-the-project** — Docs on main, after the v0.2 release: the README rewritten for the person discovering the project, on the filed draft, its first-person sentences the human's by their approval of the final text (ADV-2026-12-19-31 item 3) (phase `prototype`) — never queued until placed

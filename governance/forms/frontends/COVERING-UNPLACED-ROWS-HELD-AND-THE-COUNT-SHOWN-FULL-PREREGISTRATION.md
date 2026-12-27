@@ -1006,3 +1006,191 @@ By ADV-2026-12-24-53 item 4 (`state/directives/2026-12-24-advisor-ruling-adv-202
 
 - **Test LB7,** in `candidateArmSession.loadFailed.test.ts`: a statement that starts and fails makes no call of `onLoadFailed`. Mutation: put the call in the statement's sink. It is written by whichever of the two pieces lands second, so it is this piece's only if that one has merged first.
 - **Whether the statement's own failure is told with its cause** is not settled here. When both pieces stand, the build gates of the later one say what the screen shows for that failure, and the advisor rules then. This piece's node keeps the point.
+
+### Amendment 4, 2026-12-27 (class 9, before any code of the session; gate line G and P-B's base)
+
+By ADV-2026-12-26-62 item 5, section 9 of `governance/forms/frontends/AN-AREA-CUT-AT-THE-RENDER-BUDGET-IS-ASKED-FOR-AGAIN-FULL-PREREGISTRATION.md` (below: the repair), and answer 10 of `state/consults/gates/2026-12-27-an-area-cut-at-the-render-budget-is-asked-for-again-build-gate-architect.md`.
+
+- **Gate line G, in the words of the repair's form:** *of this piece and the covering piece, the one that merges second settles the covering piece's share of the protected sum: its rows do not count, or give way to a cut area in view, or the gap is declared with figures. The second does not merge without it.* This piece is the second, because its base holds the repair.
+- **The fact.** The repair lowers the over-budget latch at a plan while the vertices of the protected tiles stay under nine tenths of the render budget. §2.3 puts the unplaced rows' key among the protected keys at every plan, with up to 1,000,000 of the 2,000,000 vertices. Counted there, they would weigh on every view, and with a large first look the latch would stay up as before the repair.
+- **The settlement: the rows do not count.** They stay protected and still take room. Only the sum that the latch compares leaves them out. Giving way is not taken: it breaks C2, and rows let go with their key would not read as lost (§2.5), so the complete sentence could stand without them. Declaring the gap alone is not taken: it would bring back most of the fault the repair removes.
+- **How to read the blocks:** as in Amendment 1. Each OLD stands once in the text that Amendment 2 leaves, 54149 bytes, and NEW stands in its place. With all of them made, the sections above are 57559 bytes, sha256 623f1bf14e480b6d97b659df9bc441a980831596566a405523fc271c73e4b9c3.
+- **The base** is named by a record line appended under this amendment once the commit exists, and before any code of the session.
+- **What the build gates read before the base.** Main was taken in after P-A's last gate. Those merges lie outside `<P-B's base>...<head>`. The build gates read them for the lines where the branch differs from main.
+- **LB7** (Amendment 3) is this piece's: the piece it waited for has merged. Its mutation: `tellLoadFailure(terminal);` put into the terminal of `issueUnplacedRows()`.
+- **Amendment 2's bullet on `protocol/skp/SKP-V0.md`** names P-A's entry by a number that has since moved. Read it as P-A's own entry at the base.
+- **No string** is added or changed.
+
+**Z1**, the head, Base
+
+OLD
+```
+*P-B's base* is one commit: P-A's last commit, made after the branch has taken in a main that holds the B and C repair, lead A's repair, pull request 466 and row 34's choice 1. The first amendment names it before any code.
+```
+NEW
+```
+*P-B's base* is one commit on the branch of pull request 474: the one by which that branch takes in a main that holds the repair of an area cut at the render budget. That main also holds the B and C repair, lead A's repair, pull request 466 and row 34's choice 1. The record line under Amendment 4 names it by its full id before any code.
+```
+
+**Z2**, §2.3, `WorkingCanvas.tsx`
+
+OLD
+```
+`applyTileViewportContext` adds the key to its extra protected keys on every call. The session's call is unchanged.
+```
+NEW
+```
+`applyTileViewportContext` adds the key to its extra protected keys on every call. The session's call is unchanged. The sum it compares for the over-budget latch leaves this key out: `protectedVertices` is given the resident keys without it, and its signature does not change. The rows still take room and are still never let go for room. Each comment that calls that sum the sum of all protected tiles says so in the same commit: in this file, at `HEADROOM_REFETCH_FRACTION` in `limits.ts`, at `traceViewBudget` in `diagnostics/renderTrace.ts`, and at the call in the session.
+```
+
+**Z3**, §2.6, row 5 (ADV-2026-12-24-32; both build gates read this row)
+
+OLD
+```
+| 5 | a tile, the look or the statement failed |
+```
+NEW
+```
+| 5 | a tile or the statement failed |
+```
+
+**Z4**, §2.7
+
+OLD
+```
+exports and bundles; the over-budget latch;
+```
+NEW
+```
+exports and bundles; the over-budget latch, but that its sum leaves the unplaced rows out (§2.3);
+```
+
+**Z5**, §2.10
+
+OLD
+```
+This form holds no text of it.
+```
+NEW
+```
+This form holds no text of it. The note names the note of the repair of an area cut at the render budget, and says that the unplaced rows are protected but left out of the sum by which that note lowers the latch.
+```
+
+**Z6**, §4, the session's tests
+
+OLD
+```
+| S20 | `a tile refused for want of a connection after the statement gave way reads as areas not loaded and is asked for again at the next plan` | red at the ask |
+```
+NEW
+```
+| S20 | `a tile refused for want of a connection after the statement gave way reads as areas not loaded and is asked for again at the next plan` | red at the ask |
+| S21 | `a cut tile in view is asked for again while the unplaced rows are held, and those rows stay` | red at its set-up: the statement is never asked for |
+```
+
+**Z7**, §4, the set-ups
+
+OLD
+```
+In a second part it is refused once and then served: the complete sentence comes with no further plan.
+```
+NEW
+```
+In a second part it is refused once and then served: the complete sentence comes with no further plan.
+- S21: the budget is lowered to 40 vertices, so the declared part is 36, and the share to 20. Every row has 4 vertices; the look has one row. The first plan covers A, T and V. V and every other tile of that plan but A and T end empty; A sends six rows and ends; T sends four, three fit, and T is cut. The statement is asked for at that rest and is held. The map moves inside V, whose tiles are whole: the latch goes down and no tile is asked for. The statement then sends five rows, A is let go, and it ends with a count of zero and no limit: the complete sentence stands. The map moves over A and T: both are asked for. A answers first with its six rows, one fits, and A is cut; T sends its four again and is cut at the fourth: the latch is up and the budget line stands at rest. The map moves inside T. There the look and T hold 16 and the five rows 20. T is asked for, its third query. It sends its four rows and ends. Asserted: three queries for T; its four rows held; the five unplaced rows held at each step after they came; one statement in all; the complete sentence, with no further move.
+```
+
+**Z8**, §4, the mutations
+
+OLD
+```
+| M39 | the log line on giving way never written | S18 |
+```
+NEW
+```
+| M39 | the log line on giving way never written | S18 |
+| M40 | the unplaced rows' key left in the sum that the over-budget latch compares | S21 |
+```
+
+**Z9**, §5, the first invalidator
+
+OLD
+```
+- the probe of §6 finds more existing tests to change than §7 allows;
+```
+NEW
+```
+- the probe of §6 finds more existing tests to change than §7 allows, beyond five files that came to main after §7 was written: `candidateArmSession.cutArea.test.tsx`, `candidateArmSession.viewShown.test.tsx`, `candidateArmSession.fitAfterMove.test.tsx` and `App.viewShown.test.tsx`, which need the shared default answer, and `candidateArmSession.loadFailed.test.ts`, which LB7 goes into;
+```
+
+**Z10**, §5, the gap on held rows
+
+OLD
+```
+- the held rows count against the render budget, so a tile in view may be cut while such rows outside the view stay;
+```
+NEW
+```
+- the held rows count against the render budget, so a tile in view may be cut while such rows outside the view stay. While the tiles of the view and the look hold less than the declared part of the budget, such a tile is asked for again once at each plan. It takes what room there is and can be cut again, and the budget line then stands after that move. Where the look and the held rows leave less room than that tile's rows need, zooming in does not fill it for as long as the view meets the look; where the held rows alone leave less, zooming in does not fill it at all. Nothing is asked for at rest because of it;
+```
+
+**Z11**, §5, the gap on the statement cut again
+
+OLD
+```
+- in a view whose own tiles fill the budget, the statement is read and cut again after each camera change;
+```
+NEW
+```
+- where the tiles of the view and the look leave less room than the statement's rows need up to their share, the statement is read and cut again after each camera change whose tiles end with the over-budget flag down;
+```
+
+**Z12**, §6, before the build gates
+
+OLD
+```
+the 39 mutations;
+```
+NEW
+```
+the 40 mutations and LB7's;
+```
+
+**Z13**, §8
+
+OLD
+```
+13. The pull request made ready before every line of §9's last list is met.
+```
+NEW
+```
+13. The pull request made ready before every line of §9's last list is met.
+14. The unplaced rows counted in the sum that the over-budget latch compares, or let go to make room for a cut tile.
+```
+
+**Z14**, §9, before the pull request leaves draft
+
+OLD
+```
+- the new suite is green on both files, from a real code 6 frame;
+```
+NEW
+```
+- the new suite is green on both files, from a real code 6 frame;
+- gate line G is met by "its rows do not count": S21 green at the head, and M40 seen red;
+```
+
+**Z15**, §9, what the new item of KNOWN-LIMITATIONS says
+
+OLD
+```
+- **The new item says:** the row limit and the vertex share;
+```
+NEW
+```
+- **The new item says:** the row limit and the vertex share; that these rows take room in every view, so that an area in view can stay cut after zooming in (§5's gaps);
+```
+
+**Read again and unchanged:** §2.4; S7 and S17; C8; P3; Q4; the gap on a queue stalled over budget; the gap on sentences that stand for rows outside the view.
+
+**Size, against §7's ceilings.** Product: 14 to 18 lines more and one file, `renderTrace.ts`: about 505 of 520 lines, 13 files. Tests: 110 to 155 lines more and five existing files: about 2,320 to 2,430, and what Amendment 1 added; the ceiling of 2,200 is passed, as Amendment 2 said. Files: 51 against 46. Both are class 8, recorded in the closing amendment, and §7 is not edited.
