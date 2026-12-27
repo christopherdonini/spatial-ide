@@ -7,8 +7,16 @@
  */
 
 import type { StreamSink } from "../streaming/transport";
+import { controlFrame, FrameDecoder, TAG } from "../streaming/wire";
 
 const UNPLACED_STREAM = "sh_unplaced_default";
+
+/** The counted end, from its ten bytes through the real decoder: code 6, a count of zero, the limit not reached. */
+function countedZero(sink: StreamSink): void {
+  const frame = new FrameDecoder().push(controlFrame(TAG.TERMINAL, Uint8Array.of(6, 0, 0, 0, 0, 0, 0, 0, 0, 0)))[0];
+  if (frame.t !== "terminal") throw new Error("not a terminal frame");
+  sink.onTerminal(frame.terminal);
+}
 
 export function answeringUnplaced<A extends unknown[], R>(query: (...args: A) => R): (...args: A) => R | Promise<{ stream: string; expires_in_ms: number }> {
   return (...args: A) => (args.at(-1) === true ? Promise.resolve({ stream: UNPLACED_STREAM, expires_in_ms: 30_000 }) : query(...args));
@@ -17,7 +25,7 @@ export function answeringUnplaced<A extends unknown[], R>(query: (...args: A) =>
 export function answeringUnplacedStreams<O extends { ticketHandle: string; sink: unknown }, R>(start: (opts: O) => R) {
   return (opts: O) => {
     if (opts.ticketHandle !== UNPLACED_STREAM) return start(opts);
-    queueMicrotask(() => (opts.sink as StreamSink).onTerminal({ kind: "CompletedCounted", detail: "", unread: 0n, rowLimitReached: false }));
+    queueMicrotask(() => countedZero(opts.sink as StreamSink));
     return { cancel: () => {}, stats: { reassemblyCopies: 0, jsonFramesSeen: 0 } };
   };
 }
