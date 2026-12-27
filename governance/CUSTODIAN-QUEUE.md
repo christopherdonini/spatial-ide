@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d48cc6ce0b5a12f0d01a2e8fac430f5ff6e9e118854b01186fc14ca8ab9b9e90`) at `2026-12-27T16:07:23.851Z`.
+Generated from `PLAN.yaml` (sha256 `3af4db1383d8cdf08a0bef420ff4660ceb0b4006bdaf28ca8a4163520790d3d8`) at `2026-12-27T17:11:58.901Z`.
 
 ## 1. Next
 
@@ -159,6 +159,7 @@ Generated from `PLAN.yaml` (sha256 `d48cc6ce0b5a12f0d01a2e8fac430f5ff6e9e118854b
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
+- **the-measuring-count-of-requests-in-flight-keeps-a-tile-dropped-before-its-ticket** — The measuring count of requests in flight keeps a tile that was dropped before its ticket (phase `prototype`) — never queued until placed
 - **a-request-refused-for-want-of-a-connection-what-the-shell-does-and-shows** — A request refused for want of a connection: what the shell does and shows (phase `prototype`) — never queued until placed
 - **the-over-budget-and-the-failure-sentences-can-stand-for-rows-outside-the-view** — With the unplaced rows held across views, the over-budget sentence and the failure sentence can stand for rows that lie outside the view (phase `prototype`) — never queued until placed
 - **the-stopped-sentence-after-a-cancel-of-the-unplaced-rows-statement-alone** — After a Cancel that stops only the statement for the unplaced rows, the status says that the rest of the view was not loaded, though every tile of it was (phase `prototype`) — never queued until placed
@@ -238,6 +239,7 @@ Generated from `PLAN.yaml` (sha256 `d48cc6ce0b5a12f0d01a2e8fac430f5ff6e9e118854b
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
+- **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **the-spinner-in-layers-draws-nothing-while-a-file-opens** — The spinner in Layers draws nothing while a file opens: the element stands there without a look (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed

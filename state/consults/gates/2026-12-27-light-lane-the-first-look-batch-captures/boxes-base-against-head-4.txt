@@ -1,0 +1,15 @@
+box file pairs compared 12; keys compared 276
+box files in one alone 0; keys in A alone 0; keys in B alone 0; boxes moved or resized 0; map size unequal 0
+differences 0
+S1-1280: map width and height equal (A no canvas, B no canvas); strip height A 0 B 0; status bar height A 48 B 48
+S1-1366: map width and height equal (A no canvas, B no canvas); strip height A 0 B 0; status bar height A 48 B 48
+S2-1280: map width and height equal (A no canvas, B no canvas); strip height A 0 B 0; status bar height A 48 B 48
+S2-1366: map width and height equal (A no canvas, B no canvas); strip height A 0 B 0; status bar height A 48 B 48
+S3-1280: map width and height equal (A 668x712, B 668x712); strip height A 0 B 0; status bar height A 48 B 48
+S3-1366: map width and height equal (A 754x680, B 754x680); strip height A 0 B 0; status bar height A 48 B 48
+S4-1280: map width and height equal (A 668x712, B 668x712); strip height A 0 B 0; status bar height A 48 B 48
+S4-1366: map width and height equal (A 754x680, B 754x680); strip height A 0 B 0; status bar height A 48 B 48
+S5-1280: map width and height equal (A 668x650, B 668x650); strip height A 62 B 62; status bar height A 48 B 48
+S5-1366: map width and height equal (A 754x618, B 754x618); strip height A 62 B 62; status bar height A 48 B 48
+S6-1280: map width and height equal (A 668x584, B 668x584); strip height A 128 B 128; status bar height A 48 B 48
+S6-1366: map width and height equal (A 754x552, B 754x552); strip height A 128 B 128; status bar height A 48 B 48
