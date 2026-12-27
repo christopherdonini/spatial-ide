@@ -880,3 +880,27 @@ describe("ingestTileBatch: where the cut rows lie (row 34, choice 1)", () => {
     expect(result.cutOnlyOutsideView, "the new cut row lies outside the view; the held one is on the map").toBe(true);
   });
 });
+
+describe("ingestTileBatch: an entry of the first look that a cut emptied", () => {
+  it("an entry of the first look that a cut emptied is not offered for eviction", () => {
+    const tileSet = new TileResidentSet();
+    const viewportTileKeys = new Set(["0:0"]);
+    const take = (tileKey: string, id: number, vertices: number) =>
+      ingestTileBatch(baseParams({ tileSet, tileKey, batch: batch(`sh_${id}`, 0, [id], vertices), viewportTileKeys, maxResidentVertices: 300 }));
+    take(INITIAL_TILE_KEY, 1, 400);
+    expect(tileSet.isTileResident(INITIAL_TILE_KEY), "setup: the look's entry is there").toBe(true);
+    expect(tileSet.isTilePartial(INITIAL_TILE_KEY), "setup: it is partial").toBe(true);
+    expect(tileSet.tileVertexCount(INITIAL_TILE_KEY), "setup: it holds no vertex").toBe(0);
+    take("5:5", 2, 100);
+    expect(tileSet.tileVertexCount("5:5"), "setup: another entry holds vertices").toBe(100);
+
+    const result = take("0:0", 3, 400);
+
+    expect(viewportTileKeys.has(INITIAL_TILE_KEY), "setup: the protected keys do not name the look's key").toBe(false);
+    expect(result.evictedTileKeys, "setup: another entry was let go").toContain("5:5");
+    expect(result.overBudget, "setup: the batch is still over budget, so the plan reached the reserved keys").toBe(true);
+    expect(result.evictedTileKeys, "the look's entry is not let go").not.toContain(INITIAL_TILE_KEY);
+    expect(tileSet.isTileResident(INITIAL_TILE_KEY), "the look's entry is still there").toBe(true);
+    expect(tileSet.isTilePartial(INITIAL_TILE_KEY), "the look's entry is still partial").toBe(true);
+  });
+});
