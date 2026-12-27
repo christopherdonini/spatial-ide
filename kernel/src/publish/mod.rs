@@ -1952,6 +1952,7 @@ mod tests {
     /// from `not_publishable`.
     // RECORDED MUTATION (M5, this form, section 4): remove the `Date32` arm from `admit_bundle_format`. Expected failure: "expected AttributeUnpublishable naming Date32, got Ok(())".
     // OBSERVED AT baf555170 (M5, applied alone, run, reverted): T7 red: "expected AttributeUnpublishable naming Date32, got Ok(())"; T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))".
+    // 2026-12-27: since `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` the last arm of `admit_bundle_format` refuses as well, so the recorded mutation above (removing the `Date32` arm) no longer turns this test red (by reading, not run); see M5 of that form.
     #[test]
     fn admit_bundle_format_refuses_a_date_column_with_todays_text() {
         match admit_bundle_format("d", &arrow::datatypes::DataType::Date32) {
@@ -2096,6 +2097,8 @@ mod tests {
     /// N1: of every sample, the bundle check lets through ADR-017 section 4's 13 types and no other.
     /// The 25 types that neither the check nor the projection gate has ever carried are refused with
     /// the whole text, written out here and not built from `not_publishable`.
+    // RECORDED MUTATION (M1, M2, M3 and M5 of `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` section 4), each applied alone: M1, the last arm of `admit_bundle_format` back to `_ => Ok(())`; M2, `D::Date64` added to the named arm; M3, `D::Boolean` removed from it; M5, `D::Date32` moved from its own arm to it.
+    // OBSERVED AT d48fc5ea9 (each run, then reverted): `the_bundle_check_admits_adr_017_section_4s_closed_list_and_no_other_type` red under all four: "assertion `left == right` failed: the types the bundle check lets through".
     #[test]
     fn the_bundle_check_admits_adr_017_section_4s_closed_list_and_no_other_type() {
         use arrow::datatypes::DataType as D;
@@ -2181,6 +2184,8 @@ mod tests {
     /// N2: every sample that the projection gate itself admits is either carried by the bundle check
     /// or refused by it, and both lists are written out here. A type admitted for display and not
     /// considered for the bundle is in neither.
+    // RECORDED MUTATION (M3, M4 and M5 of `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` section 4), each applied alone: M3 and M5 as above the test before this one; M4, in the first arm of `admit_attribute_type` (engine), (a) `D::Date64` added, (b) `D::Timestamp(arrow::datatypes::TimeUnit::Microsecond, None)` added.
+    // OBSERVED AT d48fc5ea9 (each run, then reverted): `every_type_admitted_for_display_is_carried_or_refused_by_name_in_a_bundle` red. M3 and M5: "assertion `left == right` failed: admitted for display and carried". M4 (a): "Date64 is admitted for display and is in neither list of this test". M4 (b): "Timestamp(Microsecond, None) is admitted for display and is in neither list of this test".
     #[test]
     fn every_type_admitted_for_display_is_carried_or_refused_by_name_in_a_bundle() {
         const CARRIED: [&str; 11] = [

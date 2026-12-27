@@ -2110,6 +2110,7 @@ fn publish_refuses_float32_and_dictionary_columns_at_preflight_as_a_bundle_forma
 // preflight goes on to its next, unrelated refusal.
 // OBSERVED AT baf555170 (M5, applied alone, run, reverted): T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))" (with M5 the gate admits the date, so preflight goes on to its next, unrelated refusal).
 // RECORDED MUTATION (M5) is the mutation of `publish_refuses_a_date_column_at_preflight_with_todays_text`, the test below.
+// 2026-12-27: since `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` the last arm of `admit_bundle_format` refuses as well, so the recorded mutation above (removing the `Date32` arm) no longer turns this test red (by reading, not run); see M5 of that form.
 #[test]
 fn publish_refuses_a_date_column_at_preflight_with_todays_text() {
     let path = date_column_fixture("t6-publish-date");
@@ -2157,6 +2158,8 @@ fn publish_refuses_a_date_column_at_preflight_with_todays_text() {
 
 /// N3 (a guard: green on the base too): a file with one column of each of the eleven types that a
 /// bundle carries today passes `preflight_pinless`. The style is this test's own.
+// RECORDED MUTATION (M3 of `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` section 4): in `kernel/src/publish/mod.rs::admit_bundle_format`, remove `D::Boolean` from the named arm.
+// OBSERVED AT d48fc5ea9 (run, then reverted): `a_file_with_text_number_and_boolean_columns_still_passes_publish_preflight` red: "expected Ok at preflight, got Err(Engine(AttributeUnpublishable { column: \"flag\", ...".
 #[test]
 fn a_file_with_text_number_and_boolean_columns_still_passes_publish_preflight() {
     use arrow::datatypes::DataType as D;
