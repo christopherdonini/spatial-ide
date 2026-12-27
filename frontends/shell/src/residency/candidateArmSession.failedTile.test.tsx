@@ -416,6 +416,7 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(overBudgetEvents(rig.events), "no over-budget status over the run").toEqual([]);
   });
   // RECORDED MUTATION (CA1, the cut-area form, section 4.2): the old return put back in `applyTileViewportContext`, `return !plan.overBudget && !anyPartialInViewNow;`.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA1): AssertionError: the failure sentence: expected 'Showing 4 features — parts of this vi…' to be 'Filling has finished for this view, b…' Reverted after observing.
   it("failed tile, F7: a tile the budget had cut, whose next stream fails, shows the failed sentence where the view has room", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -528,6 +529,7 @@ describe("a tile whose stream failed after it had delivered rows", () => {
   });
   // RECORDED MUTATION (M8, the failed-tile form, section 4.4): `emitResidencyStatus` tests `settled-partial-failure` before the over-budget flag.
   // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M8): AssertionError: the over-budget sentence with its settled ending: expected 'Filling has finished for this view, b…' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation M8): AssertionError: the over-budget sentence with its settled ending: expected 'Filling has finished for this view, b…' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
   it("failed tile, F14: a cut tile in view keeps the budget line when another tile fails and no move follows", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -631,6 +633,7 @@ describe("a tile stopped by a Cancel", () => {
     expect(rig.ids(), "rows 2, 3 and 4 are there").toEqual([1, 2, 3, 4]);
   });
   // RECORDED MUTATION (CA1, the cut-area form, section 4.2): the old return put back in `applyTileViewportContext`, `return !plan.overBudget && !anyPartialInViewNow;`.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA1): AssertionError: the status line says the view is complete: expected 'Showing 4 features — parts of this vi…' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
   it("stopped tile, K4: a tile the budget had cut is asked for at the move after a Cancel where the view has room", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);

@@ -330,6 +330,7 @@ const press = (rig: Rig): void => act(() => void rig.session.relinquishFill());
 
 describe("an area cut at the render budget", () => {
   // RECORDED MUTATION (CA1, the cut-area form, section 4.1): the old return put back in `applyTileViewportContext`, `return !plan.overBudget && !anyPartialInViewNow;`.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA1): AssertionError: the move to S asks for T again: two queries: expected 1 to be 2 Reverted after observing.
   it("cut area, T1: a zoom in on a cut tile that leaves room asks for it once and the view reads complete", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -340,6 +341,7 @@ describe("an area cut at the render budget", () => {
   });
 
   // RECORDED MUTATION (CA2, the cut-area form, section 4.1): `applyTileViewportContext` ends `return !plan.overBudget;`.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA2): AssertionError: one query for T: expected 2 to be 1 Reverted after observing.
   it("cut area, T2: a view that still needs the budget asks for nothing and keeps the budget line", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -352,6 +354,7 @@ describe("an area cut at the render budget", () => {
   });
 
   // RECORDED MUTATION (CA3, the cut-area form, section 4.1): the protected sum is taken over the cover alone (`coveringTileKeysRef`), not over the protection set.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA3): AssertionError: over the look and U nothing is asked: expected 2 to be 1 Reverted after observing.
   it("cut area, T3: the first look's rows count while the view meets them, and no longer once it does not", async () => {
     const lookRows = [{ id: 1n, box: FIRST_LOOK_BOX }, ...[101n, 102n, 103n, 104n, 105n].map((id) => ({ id, box: { xmin: 0.2, ymin: 0.2, xmax: 0.3, ymax: 0.3 } }))];
     const rig = await openRig(lookRows);
@@ -373,6 +376,7 @@ describe("an area cut at the render budget", () => {
   });
 
   // RECORDED MUTATION (CA4, the cut-area form, section 4.1): the session calls `canvas.clearTile` on each covering tile that is not whole before it plans once more.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA4): AssertionError: T's three rows after the ask: expected [ 1, 11, 12, 13, 14, 15, 16 ] to deeply equal ArrayContaining [31, 32, 33] Reverted after observing.
   it("cut area, T4: the rows a cut tile holds stay drawn while it is asked for again", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -388,6 +392,7 @@ describe("an area cut at the render budget", () => {
   });
 
   // RECORDED MUTATION (CA5, the cut-area form, section 4.1): the ingest's cut calls the plan again (`handleViewportChange`).
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA5): AssertionError: move 1: the budget line: expected '(the status line shows nothing)' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
   it("cut area, T5: a tile that is cut again is asked for once at each move and never at rest", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -406,6 +411,7 @@ describe("an area cut at the render budget", () => {
   });
 
   // RECORDED MUTATION (CA6, the cut-area form, section 4.1): the sum compared is that of all tiles held (`totalResidentVertices`).
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA6): AssertionError: no over-budget status from the return on: expected [ { …(5) }, { …(5) }, { …(5) } ] to deeply equal [] Reverted after observing.
   it("cut area, T6: a return to a cut tile with room raises no over-budget status", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -423,6 +429,7 @@ describe("an area cut at the render budget", () => {
   });
 
   // RECORDED MUTATION (CA7, the cut-area form, section 4.1): `hasHeadroom` counts the protected tiles only, with the old return put back.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA7): AssertionError: the status line says the view is complete: expected 'Showing 10 features — parts of this v…' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
   it("cut area, T7: tiles that waited behind a cut one are asked for by a plan with room", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -449,6 +456,7 @@ describe("an area cut at the render budget", () => {
   });
 
   // RECORDED MUTATION (CA8, the cut-area form, section 4.1): a tile let go is still counted as whole (`evictTile` leaves an empty entry for it).
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA8): AssertionError: the move into A asks for A again: two queries: expected 1 to be 2 Reverted after observing.
   it("cut area, T8: a tile let go to make room is asked for when the view comes back to it", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -463,6 +471,7 @@ describe("an area cut at the render budget", () => {
 
   // RECORDED MUTATION (KD, the after-a-cancel form, section 4.3): `relinquishFill` also calls `canvas.markTileComplete` for the stopped tile.
   // OBSERVED AT 8e26f8cbf093d14932ca3086f717f74cab260d83 (mutation KD): AssertionError: an over-budget event after the move: expected 0 to be greater than 0 Reverted after observing.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation KD): AssertionError: an over-budget event before T sends a row: expected 0 to be greater than 0 Reverted after observing.
   it("cut area, T10: a cut tile's mark outlives a Cancel", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
@@ -476,6 +485,7 @@ describe("an area cut at the render budget", () => {
   });
 
   // RECORDED MUTATION (CA9, the cut-area form, section 4.1): `evictTile` records no lost row.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA9): AssertionError: the status line says some areas were not loaded: expected 'Showing all features in view. 6 featu…' to be 'Filling has finished for this view — …' Reverted after observing.
   it("cut area, T11: a row lost with the tile that held it is told, and the next move asks again", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);

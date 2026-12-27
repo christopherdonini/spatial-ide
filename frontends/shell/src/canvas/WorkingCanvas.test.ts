@@ -422,16 +422,19 @@ describe("protectedVertices", () => {
   const sumOf = (resident: string[], keys: Parameters<typeof protectedVertices>[2]) => protectedVertices(resident, (k) => held[k], keys);
 
   // RECORDED MUTATION (CA10, the cut-area form, section 4.1), for the three tests below: `protectedVertices` ignores `protectedKeys`.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA10): AssertionError: expected 24 to be 8 Reverted after observing.
   it("protectedVertices sums the protected keys alone", () => {
     expect(sumOf(["1:1", "1:2", INITIAL_TILE_KEY], new Set(["1:1"]))).toBe(8);
   });
 
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA10): AssertionError: expected 24 to be 16 Reverted after observing.
   it("protectedVertices counts the first look's key where it is protected, and not where it is not", () => {
     const membership = { has: (k: string) => k === "1:2" };
     expect(sumOf(["1:1", "1:2", INITIAL_TILE_KEY], protectionSetFor([], new Set([INITIAL_TILE_KEY]), membership))).toBe(16);
     expect(sumOf(["1:1", "1:2", INITIAL_TILE_KEY], protectionSetFor([], undefined, membership))).toBe(12);
   });
 
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA10): AssertionError: expected 20 to be +0 Reverted after observing.
   it("protectedVertices gives 0 where no key is resident or none is protected", () => {
     expect(sumOf([], new Set(["1:1"]))).toBe(0);
     expect(sumOf(["1:1", "1:2"], new Set())).toBe(0);
