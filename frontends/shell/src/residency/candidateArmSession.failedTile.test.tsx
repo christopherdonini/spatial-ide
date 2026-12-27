@@ -415,9 +415,9 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     await failAgain(rig, scene);
     expect(overBudgetEvents(rig.events), "no over-budget status over the run").toEqual([]);
   });
-  // RECORDED MUTATION (M8, the failed-tile form, section 4.4): `emitResidencyStatus` tests `settled-partial-failure` before the over-budget flag.
-  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M8): AssertionError: the over-budget sentence with its settled ending: expected 'Filling has finished for this view, b…' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
-  it("failed tile, F7: a tile the budget had cut, whose next stream fails, shows the over-budget sentence", async () => {
+  // RECORDED MUTATION (CA1, the cut-area form, section 4.2): the old return put back in `applyTileViewportContext`, `return !plan.overBudget && !anyPartialInViewNow;`.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA1): AssertionError: the failure sentence: expected 'Showing 4 features — parts of this vi…' to be 'Filling has finished for this view, b…' Reverted after observing.
+  it("failed tile, F7: a tile the budget had cut, whose next stream fails, shows the failed sentence where the view has room", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
     await planOne(rig, [T], { [A]: [scene.shared, scene.aOnly] });
@@ -429,7 +429,7 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     expect(overBudgetEvents(rig.events).length, "an over-budget event before the second stream").toBeGreaterThan(0);
     await failAgain(rig, scene);
     expect(rig.queries(T), "two queries for T").toBe(2);
-    expect(rig.words(), "the over-budget sentence with its settled ending").toMatch(OVER_BUDGET_SETTLED);
+    expect(rig.words(), "the failure sentence").toBe(FAILED);
   });
   // RECORDED MUTATION (M1, the failed-tile form, section 4.4): `handleViewportChange` clears `tilesEndedShort` beside `failedCoveringTerminals`.
   // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M1): AssertionError: the return to S asks for T again: two queries: expected 1 to be 2 Reverted after observing.
@@ -527,6 +527,20 @@ describe("a tile whose stream failed after it had delivered rows", () => {
     await settle();
     expect(rig.words(), "the status line says the view is complete").toMatch(COMPLETE);
   });
+  // RECORDED MUTATION (M8, the failed-tile form, section 4.4): `emitResidencyStatus` tests `settled-partial-failure` before the over-budget flag.
+  // OBSERVED AT 35f9956e70ade81e6d78b9739bcc7efa77e87074 (mutation M8): AssertionError: the over-budget sentence with its settled ending: expected 'Filling has finished for this view, b…' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation M8): AssertionError: the over-budget sentence with its settled ending: expected 'Filling has finished for this view, b…' to match /^Showing \d+ features — parts of this…/ Reverted after observing.
+  it("failed tile, F14: a cut tile in view keeps the budget line when another tile fails and no move follows", async () => {
+    const rig = await openRig();
+    const scene = makeScene(rig);
+    await planOne(rig, [T, V], { [A]: [scene.shared, scene.aOnly] });
+    rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3, scene.t4]);
+    await settle();
+    expect(rig.ids(), "setup: the cap cut T's batch").toEqual([1, 2, 3, 5]);
+    rig.fail(rig.handleFor(V)!);
+    await settle();
+    expect(rig.words(), "the over-budget sentence with its settled ending").toMatch(OVER_BUDGET_SETTLED);
+  });
 });
 
 /** S6: a 4:3 box (the shape the map shows) over two rows and three columns, 7:7 to 7:9 and 8:7 to 8:9. The first plan's drive holds those six; a move to S, then to S6, leaves T and two others in flight and three queued. */
@@ -568,7 +582,6 @@ describe("a tile stopped by a Cancel", () => {
   // RECORDED MUTATION (KA, the after-a-cancel form, section 4.3): `relinquishFill` marks the stopped tile partial in place of recording it in `tilesEndedShort`.
   // RECORDED MUTATION (KB, the after-a-cancel form, section 4.3): `relinquishFill` does neither: the statement is deleted.
   // RECORDED MUTATION (KC, the after-a-cancel form, section 4.3): `handleViewportChange` clears `tilesEndedShort` beside `failedCoveringTerminals`. F8 and F9 go red with it.
-  // RECORDED MUTATION (KD, the after-a-cancel form, section 4.3): `relinquishFill` also calls `canvas.markTileComplete` for the stopped tile.
   // OBSERVED AT 8e26f8cbf093d14932ca3086f717f74cab260d83 (mutation KA): AssertionError: no over-budget status over the run: expected [ { …(5) }, { …(5) } ] to deeply equal [] Reverted after observing.
   // OBSERVED AT 8e26f8cbf093d14932ca3086f717f74cab260d83 (mutation KB): AssertionError: the queries for T: expected 1 to be 2 // Object.is equality Reverted after observing.
   it("stopped tile, K1: after a Cancel, a small move fills the view and no over-budget status comes", async () => {
@@ -619,8 +632,9 @@ describe("a tile stopped by a Cancel", () => {
     expect(rig.words(), "the status line says the view is complete").toMatch(COMPLETE);
     expect(rig.ids(), "rows 2, 3 and 4 are there").toEqual([1, 2, 3, 4]);
   });
-  // OBSERVED AT 8e26f8cbf093d14932ca3086f717f74cab260d83 (mutation KD): AssertionError: an over-budget event after the move: expected 0 to be greater than 0 Reverted after observing.
-  it("stopped tile, K4: a tile the budget had cut keeps its line through a Cancel", async () => {
+  // RECORDED MUTATION (CA1, the cut-area form, section 4.2): the old return put back in `applyTileViewportContext`, `return !plan.overBudget && !anyPartialInViewNow;`.
+  // OBSERVED AT e5b04a92c6229ef140fb830083eec5076edcd07f (mutation CA1): AssertionError: the status line says the view is complete: expected 'Showing 4 features — parts of this vi…' to match /^Showing all features in view\. \d+ f…/ Reverted after observing.
+  it("stopped tile, K4: a tile the budget had cut is asked for at the move after a Cancel where the view has room", async () => {
     const rig = await openRig();
     const scene = makeScene(rig);
     await planOne(rig, [T], { [A]: [scene.shared, scene.aOnly] });
@@ -632,7 +646,12 @@ describe("a tile stopped by a Cancel", () => {
     press(rig);
     const atPress = rig.events.length;
     await smallMove(rig, scene, 1);
-    expect(overBudgetEvents(rig.events.slice(atPress)).length, "an over-budget event after the move").toBeGreaterThan(0);
+    expect(rig.queries(T), "one query for T more at the move, three in all").toBe(3);
+    rig.deliver(rig.handleFor(T)!, [scene.shared, scene.t3, scene.t4]);
+    rig.end(rig.handleFor(T)!);
+    await settle();
+    expect(rig.words(), "the status line says the view is complete").toMatch(COMPLETE);
+    expect(overBudgetEvents(rig.events.slice(atPress)), "no over-budget event since the press").toEqual([]);
   });
   // OBSERVED AT 8e26f8cbf093d14932ca3086f717f74cab260d83 (mutation KA): AssertionError: no over-budget status over the run: expected [ { …(5) }, { …(5) }, { …(5) }, …(1) ] to deeply equal [] Reverted after observing.
   // OBSERVED AT 8e26f8cbf093d14932ca3086f717f74cab260d83 (mutation KB): AssertionError: setup: T's new stream is in flight: expected undefined to be defined Reverted after observing.
