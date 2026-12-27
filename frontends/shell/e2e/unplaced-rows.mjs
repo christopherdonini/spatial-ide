@@ -151,6 +151,10 @@ async function counted(page, consoleHandle) {
   const seen = await page.evaluate(() => window.__unplacedSeen);
   if (!seen.absent || seen.texts.length === 0) throw new Void(`E3's observer saw no sentence of the counted file: ${JSON.stringify(seen)}`);
   const completeSeen = seen.texts.filter((t) => COMPLETE.test(t));
+  // RECORDED MUTATION for E3 (M1). OBSERVED AT 4bc5056c5: in `decode` of src/streaming/wire.ts, the counted
+  // terminal's `getBigUint64(1, false)` made `getBigUint64(1, true)`; `npm run e2e:unplaced-rows -- --only counted`
+  // then failed E3, the status at rest reading "216172782113783808 rows could not be read and are not drawn.", and
+  // E4 too, reading 72057594037927936. Reverted by checkout.
   record("E3", completeSeen.length === 0 && hasCountSentence(3n) && rest.ok, `the complete sentence never, and at rest ${JSON.stringify(sentence({ unread: 3n, more: false }))}`, `complete sentence seen ${completeSeen.length} times ${JSON.stringify(completeSeen.slice(0, 1))}; status ${JSON.stringify(rest.text)}; product has a count sentence: ${hasCountSentence(3n)}`);
 
   await page.fill("input.filter-predicate", PREDICATE);

@@ -1351,18 +1351,27 @@ fn write_unplaced(name: &str, refused: u64) {
     );
 }
 
+// RECORDED MUTATION for "generate_the_unplaced_clean_fixture". OBSERVED AT 4bc5056c5: in `write_unplaced`, the arm
+// `Some(2) => b[0] = f64::NAN,` made `Some(2) => {}`; the test failed at the assertion on the six forms,
+// left [11200, 200, 200, 0, 200, 200], right [11000, 200, 200, 200, 200, 200]. Reverted by checkout.
 #[test]
 #[ignore = "writes an end-to-end fixture"]
 fn generate_the_unplaced_clean_fixture() {
     write_unplaced("unplaced-clean.parquet", 0);
 }
 
+// RECORDED MUTATION for "generate_the_unplaced_counted_fixture". OBSERVED AT 4bc5056c5: in `write_unplaced`, the arm
+// `Some(2) => b[0] = f64::NAN,` made `Some(2) => {}`; the test failed at the assertion on the six forms,
+// left [11200, 203, 200, 0, 200, 200], right [11000, 203, 200, 200, 200, 200]. Reverted by checkout.
 #[test]
 #[ignore = "writes an end-to-end fixture"]
 fn generate_the_unplaced_counted_fixture() {
     write_unplaced("unplaced-counted.parquet", 3);
 }
 
+// RECORDED MUTATION for "generate_the_unplaced_share_fixture". OBSERVED AT 4bc5056c5: the rewritten box
+// `[f64::NAN, ymin, xmax, ymax]` made `[f64::INFINITY, ymin, xmax, ymax]`; the test failed at the assertion that
+// every smallest x is NaN. Reverted by checkout.
 /// The writer and the settings of S (`spec_s()` of `first_batch_factorial.rs`) with
 /// `avg_vertices` 40, and every covering `xmin` NaN.
 #[test]
