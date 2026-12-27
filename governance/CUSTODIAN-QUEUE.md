@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `e00d738375ea75ea1b7967dbb75975222fe43b59f6b3179d6f9b1645bf51d8cf`) at `2026-12-27T20:44:20.799Z`.
+Generated from `PLAN.yaml` (sha256 `625d55da094f7c3b52debf175da13222670f4a94fbade3cba7d6fe69440944c4`) at `2026-12-27T22:21:16.971Z`.
 
 ## 1. Next
 
@@ -260,6 +260,7 @@ Generated from `PLAN.yaml` (sha256 `e00d738375ea75ea1b7967dbb75975222fe43b59f6b3
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
 - **public-documents-written-for-the-reader-a-direction** — The public documents written for the reader, public but quiet until the finishing pass: a direction, not an order to open pieces; no order, no schedule (ADV-2026-12-19-31 item 2) (phase `prototype`) — never queued until placed
 - **the-next-release-page-what-the-old-quickstart-said** — The page of the next release: what the old QUICKSTART said and the one of v0.2.0 does not, and where the README sends its reader (phase `prototype`) — never queued until placed
+- **the-filing-tools-privacy-screen-reads-compressed-pixels-as-text** — The privacy screen of the filing tool reads compressed pixels as text (phase `prototype`) — never queued until placed
 - **two-comments-that-name-a-place-the-code-has-left** — Two comments that name a place the code has left: a recorded mutation in the publish module and a pointer by line into the error file (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
 - **the-mark-lifted-from-the-six-messages-the-human-kept-after-the-tag** — S3, after the tag: the mark lifted from the six messages whose words the human kept, a change of text alone in several places with its own tests (ADV-2026-12-18-52 item 5) (phase `prototype`) — never queued until placed
