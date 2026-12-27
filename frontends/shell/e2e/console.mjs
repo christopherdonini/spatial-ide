@@ -294,7 +294,7 @@ function isResidentialUntiled(r) {
   if (r.key !== "a:viewport_query") return false;
   try {
     const q = JSON.parse(r.req);
-    return q.bbox === null && q.filter?.predicate === RESIDENTIAL_PREDICATE;
+    return q.bbox === null && q.unplaced_rows === false && q.filter?.predicate === RESIDENTIAL_PREDICATE;
   } catch {
     return false;
   }
