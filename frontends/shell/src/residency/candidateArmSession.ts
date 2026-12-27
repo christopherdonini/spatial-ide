@@ -493,10 +493,10 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let firstLookRunningExtent: AuthoritativeBbox | null = null;
   /** Architect re-verification, viewport-residency cut P6b, item 2b: the running count of rows the
    * CURRENT untiled first-look/reissue stream has delivered so far under `INITIAL_TILE_KEY`
-   * (`outcome.rowsAdmitted + outcome.duplicatesDropped` -- every row the server actually sent this
-   * batch, before any budget trim; a trim event already marks this tile partial through
-   * `tileIngest.ts`'s own `trimmed` path regardless, so the undercount that specific case would
-   * introduce here is harmless -- it is already partial by a different, correct route). Compared
+   * (`outcome.rowsAdmitted + outcome.duplicatesDropped` -- the rows of the batch that the map took in
+   * or already held; rows that a budget trim cut are left out. A batch that cut a row the map did not
+   * hold sets `lookRowsLetGo`, which makes that undercount harmless: the look then never counts as
+   * holding every row, whatever becomes of its entry). Compared
    * against `UNTILED_FIRST_LOOK_ROW_LIMIT` at the stream's own terminal (`issueUntiledQuery`'s
    * `onTerminal` below) to tell the two terminals honestly apart: a stream that delivered `>=` the
    * limit was truncated BY it (real rows may exist beyond what this look ever saw), a stream that
@@ -507,9 +507,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   /** The view last planned; and the view the canvas last told without a request, null once a newer view is reported (view-shown form, section 2.2). */
   let plannedBox: AuthoritativeBbox | null = null;
   let shownBox: AuthoritativeBbox | null = null;
-  /** Rows of the running first look were let go (Amendment 2 of the view-shown form): its next batch started an entry that would read whole. Set where a batch of the look is taken in, cleared by `reissueUnrestricted`. */
+  /** Rows of the running first look are lost to the map: let go (Amendment 2 of the view-shown form: its next batch would start an entry that reads whole), or cut for want of room. The look then never counts as holding every row, whatever becomes of its entry. Set where a batch of the look is taken in, cleared by `reissueUnrestricted`. */
   let lookRowsLetGo = false;
-  /** Whether the first look asked for no area and ended clean with fewer rows counted than its limit (view-shown form, section 2.2); never true in a generation where `lookRowsLetGo` is. A row cut for want of room is not counted. */
+  /** Whether the first look asked for no area and ended clean with fewer rows counted than its limit (view-shown form, section 2.2); never true in a generation where `lookRowsLetGo` is, so never after a batch of the look lost a row for want of room. A row so cut is not counted. */
   let lookDeliveredAll = false;
   /** The initial/reissued untiled stream's own handle, if one is currently running -- so `stop()`
    * can cancel it (mirrors `ViewportStreamManager.stop`'s own `supersedeCurrent`, simplified). A
@@ -1199,7 +1199,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // The look's earlier rows were taken in and its entry is gone (a cascade): the map starts a new entry with this batch.
     if (tileKey === INITIAL_TILE_KEY && untiledRowsSeen > 0 && !canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY)) lookRowsLetGo = true;
     const outcome = canvas.pushTileBatch(tileKey, streamHandle, _batchSeq, payload, filter);
-    if (tileKey === INITIAL_TILE_KEY && outcome.evictedTileKeys.includes(INITIAL_TILE_KEY)) lookRowsLetGo = true; // this batch made the map let the look's entry go
+    if (tileKey === INITIAL_TILE_KEY && (outcome.overBudget || outcome.evictedTileKeys.includes(INITIAL_TILE_KEY))) lookRowsLetGo = true; // this batch cut a row of the look, or made the map let the look's entry go
     // Item C/D evidence (this piece's own smoke-validation criterion): dedupe/eviction counters are
     // console-visible via `WorkingCanvas.tsx`'s own `traceTileIngest` call, right where `pushTileBatch`
     // computes `outcome` -- `diagnostics/renderTrace.ts` is this codebase's own "console-only
@@ -1529,7 +1529,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // this look was truncated BY the row limit -- real rows may exist beyond what it ever saw, so
         // `INITIAL_TILE_KEY` is marked durably partial by construction, the same fact `markTilePartial`
         // already records for a budget-trimmed tile (Defect A's own machinery, reused here rather than
-        // reimplemented). Fewer rows than the limit means the stream ran to its own genuine end --
+        // reimplemented). Fewer counted rows, a clean end and no row cut together mean the stream ran to its own genuine end --
         // left unmarked; `TileEntry.partial` already defaults to `false`, and there is nothing to
         // correct about a tile that is honestly complete.
         if (untiledRowsSeen >= UNTILED_FIRST_LOOK_ROW_LIMIT) {
