@@ -1529,7 +1529,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // this look was truncated BY the row limit -- real rows may exist beyond what it ever saw, so
         // `INITIAL_TILE_KEY` is marked durably partial by construction, the same fact `markTilePartial`
         // already records for a budget-trimmed tile (Defect A's own machinery, reused here rather than
-        // reimplemented). Fewer rows than the limit means the stream ran to its own genuine end --
+        // reimplemented). Fewer counted rows, a clean end and no row cut together mean the stream ran to its own genuine end --
         // left unmarked; `TileEntry.partial` already defaults to `false`, and there is nothing to
         // correct about a tile that is honestly complete.
         if (untiledRowsSeen >= UNTILED_FIRST_LOOK_ROW_LIMIT) {
