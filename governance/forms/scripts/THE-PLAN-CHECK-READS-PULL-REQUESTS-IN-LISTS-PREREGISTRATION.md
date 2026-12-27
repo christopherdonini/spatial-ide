@@ -50,3 +50,12 @@ At the merge of pull request 505 the governance check on main failed twice in on
 - **Size:** 140 lines added plus removed, of 140, in two files.
 - **Checks at the merging head,** each green: test · verify:plan · queue/site drift 161023881352 and 161024207512, every commit is signed off 161024207258, cfg boundary (PORTABILITY R2) 161023881101 and 161024207178, ported-notices 161023880992 and 161024207022, no profile path in the range 161024206985.
 - **Posture,** by the gate: docs/09, the data plane's admission of a consumer (ADR-019, ADR-020) and what the page may call: the piece changes nothing.
+
+## Amendment 2, 2026-12-27 (scope addition and budget, by ruling; made before the commit it allows)
+
+- **The ruling:** ADV-2026-12-27-26 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-26-the-gates-finding-d1-goes-into-pull-request-512-before-the-merge.md`). It widens item 4 of ADV-2026-12-27-20 by one file.
+- **Scope:** three files. The third is `scripts/plan/README.md`, for the two places that finding D1 of the gate names and nothing else.
+- **Budget:** 150 lines added plus removed, in place of 140.
+- **The words:** the reviewer's two NEW texts of finding D1, byte for byte, each at the place of its OLD (`state/consults/gates/2026-12-27-the-plan-check-reads-pull-requests-in-lists-build-gate-reviewer.md`, sha256 b836f0ba264b312a7ded4a61669d8b37162268f2fb39371eaa21e80bfb269f59). One commit on top of `8375e98c7686ea4fccb236d2c802a13a5dbe5e9c`, that file only.
+- **No second gate,** by item 4 of the ruling. The body of the pull request lists the words, and the advisor reads the commit at the merge check.
+- **What this changes in Amendment 1:** the merging head is that commit and not `8375e98c7`, and the README no longer waits on the node `the-plan-check-in-lists-its-readme-and-three-notes-of-the-gate`. The rest of what it leaves there stays there. The merging head and its checks are named in the record of the merge.
