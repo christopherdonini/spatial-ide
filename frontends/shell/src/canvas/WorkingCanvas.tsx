@@ -326,7 +326,7 @@ export interface WorkingCanvasHandle {
    * covering array would also feed `candidateArmSession.ts`'s own `lastCoveringTileKeys`
    * (`isFillComplete`'s per-tile loop) and this method's own `fits` check (`anyPartialInView`) --
    * both of which must stay geometric-covering-only (a durably-partial first look, truncated by
-   * `UNTILED_FIRST_LOOK_ROW_LIMIT`, would otherwise latch `fits` false at every view containing it,
+   * `UNTILED_FIRST_LOOK_ROW_LIMIT`, would otherwise count as a cut tile at every view containing it, and latch `fits` false where the view fills the budget,
    * stalling the drain queue at plan time). Every key in `extraProtectedKeys` is unioned into the
    * PROTECTION set alone (`planTileEviction`'s own `viewportTileKeys` parameter here, and
    * `TileResidentSet.evictTile`'s own `protectedTileKeys` cascade backstop). It never counts as a cut
@@ -1979,8 +1979,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         // entry 48 (a), channel 2: `coveringTileKeysRef` alone -- NEVER `currentViewportTileKeysRef`
         // (the protection set), which may additionally hold `extraProtectedKeys` (`INITIAL_TILE_KEY`). That is for the question whether a tile is cut; the protected sum below does read the protection set.
         // The untiled first look is durably partial whenever it was truncated by
-        // `UNTILED_FIRST_LOOK_ROW_LIMIT`; if its key reached this loop, every fit view containing it
-        // would latch `fits` false, stalling `drainQueueIfRoom` at plan time -- see
+        // `UNTILED_FIRST_LOOK_ROW_LIMIT`; if its key reached this loop, it would count as a cut tile at every view containing it,
+        // and latch `fits` false where the view fills the budget, stalling `drainQueueIfRoom` at plan time -- see
         // `WorkingCanvasHandle.applyTileViewportContext`'s own doc comment for the full account.
         // entry 66 (b), SECOND batch -- path (ii) of ADR-028's 2026-09-09 appended note (`:512`) is
         // CLOSED here on the human's ruling (DECISIONS-PENDING entry 76 item (1)). The latch no
@@ -1993,7 +1993,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         // (entry 48 (a), channel 2: neither the covering set nor the membership names
         // `INITIAL_TILE_KEY`) -- see `anyPartialInView`'s own doc comment for both properties. Its vertices count in the sum below.
         // The latch counts tiles cut short (`isTileCutShort`), never a tile whose only shortfall is a row lost with its owner (`isTilePartial`): that is not the render budget.
-        // And it counts them only while the protected tiles hold `HEADROOM_REFETCH_FRACTION` of the budget: below that, the view does not need it.
+        // And it counts them only while the protected tiles hold `HEADROOM_REFETCH_FRACTION` of the budget: below that, a plan can ask for the cut tile again.
         const anyPartialInViewNow = anyPartialInView(
           tileSet.residentTileKeys(),
           (k) => tileSet.isTileCutShort(k),
