@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `75baa879eafc7286856d501f5590b09c97eeb24fe434ab047b2a17e64560c87e`) at `2026-12-28T09:41:14.996Z`.
+Generated from `PLAN.yaml` (sha256 `3e83e29514f884237466722408dad1acb0f3ea1361c6e2e7304eda224a111561`) at `2026-12-28T10:20:11.744Z`.
 
 ## 1. Next
 
@@ -160,7 +160,9 @@ Generated from `PLAN.yaml` (sha256 `75baa879eafc7286856d501f5590b09c97eeb24fe434
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
-- **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — The map draws slowly while it moves over a very large file of points (phase `prototype`) — never queued until placed
+- **the-path-scan-stops-on-a-change-with-more-pictures-than-it-can-take-in** — The path scan stops on a change with more pictures than it can take in (phase `prototype`) — never queued until placed
+- **the-request-for-the-unplaced-rows-fails-with-no-cause-on-the-screen-and-is-read-again-each-time** — The request for the features with a missing or broken bounding box fails with no cause on the screen, and the file is read again each time (phase `prototype`) — never queued until placed
+- **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — Over a very large file of points the map was redrawn about four times a second while it was moved and filled (phase `prototype`) — never queued until placed
 - **a-first-connection-that-fails-leaves-its-producer-active** — A first connection that fails leaves its producer active (phase `prototype`) — never queued until placed
 - **the-page-cancels-a-stream-whose-connection-failed** — The page cancels a stream whose connection failed (phase `prototype`) — never queued until placed
 - **the-console-says-that-the-attach-command-runs-at-the-start-of-the-process** — The Console says that the attach command runs once, at the start of the process (phase `prototype`) — never queued until placed
@@ -250,6 +252,7 @@ Generated from `PLAN.yaml` (sha256 `75baa879eafc7286856d501f5590b09c97eeb24fe434
 - **words-that-cannot-be-read-under-a-contrast-theme** — Words that cannot be read under a contrast theme (phase `prototype`) — never queued until placed
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **the-spinner-in-layers-draws-nothing-while-a-file-opens** — The spinner in Layers draws nothing while a file opens: the element stands there without a look (phase `prototype`) — never queued until placed
+- **after-discard-the-next-entrys-discard-stands-under-the-pointer** — After Discard the next entry's Discard stands under the pointer (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **autonomy-section-40-bullet-ii-a-guarantee-stated-for-the-first-time** — AUTONOMY section 40, bullet (ii): a guarantee or invariant stated for the first time is named too (phase `prototype`) — never queued until placed
