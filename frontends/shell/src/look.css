@@ -7,6 +7,8 @@ html:root {
   --look-page: #111419;
   --look-ink: #edf1f6;
   --look-accent: #94c5ff;
+  --look-state-tint: #2c425c;
+  --look-state-line: inset 0 -2px var(--look-accent);
   --look-scrollbar-thumb: #424b58;
   --look-top-bar: #171b21;
   --look-status-bar: #161a20;
@@ -124,8 +126,15 @@ html .inspector-empty {
   opacity: 1;
 }
 
+html :is(.tool-switch-button, .tool-switch-mode, .top-bar-toggle)[aria-pressed="true"] {
+  background-color: var(--look-state-tint);
+  box-shadow: var(--look-state-line);
+}
+
+/* Contrast themes drop the shadow. Use the buttons' existing borders. */
 @media (forced-colors: active) {
-  html .tablist [role="tab"][aria-selected="true"] {
+  html .tablist [role="tab"][aria-selected="true"],
+  html :is(.tool-switch-button, .tool-switch-mode, .top-bar-toggle)[aria-pressed="true"] {
     border-bottom-color: Highlight;
   }
 }
@@ -144,7 +153,7 @@ html .inspector-empty {
 }
 
 /* Layer the reference's translucent whites over the same face on every
-   surface. Keep the currentColor underlines of pressed tools intact. */
+   surface. Leave pressed and checked buttons alone. */
 :where(button:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"])) {
   background-image: linear-gradient(var(--look-button-hover), var(--look-button-hover));
   border-color: var(--look-muted);
