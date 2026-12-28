@@ -573,11 +573,11 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let firstLookFailureStanding = false;
   /** Piece 2(i) (residency-debt cut 1b, entry 36 rule (i)): `true` exactly when the LAST thing
    * `emitResidencyStatus` actually dispatched was `candidate-within-budget` with `settled: "complete"`
-   * (C-1, "Showing all features in view. N features loaded, including any outside the view."), `settled: "partial"` (the "not loaded" sentence) or `settled: "partial-failure"` (the failure sentence) -- true while any stands; read by that same function to decide whether a later silent
+   * (C-1, "Showing all features in view. N features loaded, including any outside the view."), `settled: "partial"` (the "not loaded" sentence) or `settled: "partial-failure"` (the failure sentence), or `candidate-over-budget` for a cut of the unplaced rows alone, with the latch down -- true while any stands; read by that same function to decide whether a later silent
    * "not settled-complete" hit needs to actively CLEAR that claim (`"candidate-fill-progress"`) rather
    * than simply staying silent, so a stale "Showing all N" is never left standing by inertia once the
    * covering set genuinely stops reading complete (BS6, the twice-convicted class). Set `false` by
-   * every OTHER outcome `emitResidencyStatus` can dispatch (over-budget, or the
+   * every OTHER outcome `emitResidencyStatus` can dispatch (over-budget with the latch up, or the
    * clearing dispatch itself) and by a fresh generation (`reissueUnrestricted`) -- always an accurate
    * record of whether the complete, "not loaded" or failure sentence is standing, never a stale snapshot. */
   let standingWithinBudgetComplete = false;
@@ -651,7 +651,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let scanActive = false;
 
   /** True while EITHER the untiled first-look/reissue stream is still running OR
-   * `manager.trackedTileCount` names any queued/issuing/in-flight tile -- "any candidate-arm work
+   * `manager.trackedTileCount` names any queued/issuing/in-flight tile, or the request for the unplaced
+   * rows is running, its ticket's minting included -- "any candidate-arm work
    * this session itself started that has not yet reached a terminal state." */
   function hasOutstandingWork(): boolean {
     return untiledStreamHandle !== null || manager.trackedTileCount > 0 || unplaced.kind === "running";
@@ -1170,9 +1171,10 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       if (manager.trackedTileCount === 0) emitResidencyStatus();
     },
     // **P3b §2a(iii): the owner's half of boundary 4, on the tiled arm.** Reached from every one of
-    // the three places this arm can learn the fact -- a tile stream's terminal, the untiled
-    // first-look stream's terminal (through `manager.notifySessionEnded`, below), and a tile
-    // mint's own pre-check refusal -- because all three go through `TileViewportStreamManager
+    // the places this arm can learn the fact -- a tile stream's terminal, the untiled
+    // first-look stream's terminal (through `manager.notifySessionEnded`, below), a tile
+    // mint's own pre-check refusal, and the refusal or the terminal of the request for the unplaced
+    // rows -- because all of them go through `TileViewportStreamManager
     // .endSession`, which is the one place that calls this.
     onSessionEnded: (detail) => endCandidateSession(detail),
     // The statement gives way to a tile: cancelled before the tile's ticket is asked for, and asked for again at the next rest. Not a Cancel by the user.

@@ -294,7 +294,7 @@ export interface ViewportQueryRequest {
   columns: string[] | null;
   /** `skp/0.23`, the unplaced rows (ADR-038). Always present, never defaulted. `true` asks for the
    * rows whose stored box is missing, not finite or out of order, with no area (`bbox` must be
-   * `null`); nothing in the shell sends `true` yet. */
+   * `null`); `issueUnplacedRows` (`residency/candidateArmSession.ts`) is the one caller that sends `true`. */
   unplaced_rows: boolean;
 }
 export interface ViewportQueryResponse {

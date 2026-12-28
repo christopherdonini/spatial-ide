@@ -80,7 +80,7 @@ export type ResidencyStatus =
    * equivalent).
    *
    * Item B: `settled` is `"partial"` exactly when `settledState(...)` reads `"settled-partial"` --
-   * always paired with `overBudget === true` at this event's own emission site (`isFillComplete()`
+   * paired with `overBudget === true`, or with a cut of the unplaced rows by the render budget while the latch is down, at this event's own emission site (`isFillComplete()`
    * reads `false` unconditionally while `manager.overBudget` is `true`, so a settled-but-not-complete
    * reading over an over-budget covering set is exactly this classification, never the within-budget
    * one). Structurally mutually exclusive with `stalled` -- `stalled` requires `queuedCount > 0`, which
@@ -321,7 +321,8 @@ export interface SettledStateInputs {
    * so `fillComplete` can never be `true` at the same time as `hasCoveringFailure` -- the two inputs
    * are consulted in sequence below, never in conflict. */
   fillComplete: boolean;
-  /** Piece 2(ii) (residency-debt cut 1b, entry 36): `true` iff a covering-tile stream has terminated
+  /** Piece 2(ii) (residency-debt cut 1b, entry 36): `true` iff the request for the unplaced rows
+   * failed or was refused, or a covering-tile stream has terminated
    * with a non-`Completed` terminal since the last real plan -- `candidateArmSession.ts`'s own
    * `failedCoveringTerminals` set, recorded by `manager`'s own `onTerminal` callback alone (the
    * first look's failure is not recorded: once a plan has run, its own tiles decide, a-failed-first-look
@@ -444,7 +445,8 @@ const SETTLED_PARTIAL_FAILURE_TEXT = "Filling has finished for this view, but pa
  * to append to on this branch, matching `SETTLED_PARTIAL_FAILURE_TEXT`'s own shape, not
  * `SETTLED_PARTIAL_SUFFIX`'s).
  * A third cause (the view-shown form, section 2.7): the view the canvas shows lies past the cover of the last plan, so
- * ground never asked for is on the screen. The sentence is unchanged; the session decides when it applies. */
+ * ground never asked for is on the screen. The sentence is unchanged; the session decides when it applies.
+ * A fourth cause: the file has no box column that can be asked for the unplaced rows, or a row of them was lost. */
 const SETTLED_PARTIAL_WITHIN_BUDGET_TEXT =
   "Filling has finished for this view — some areas were not loaded; pan or zoom to load them.";
 /** W1, the human's line W1 of the block (iii) filing, approved by ADV-2026-12-06-14 item 4, copied from the form of strings-g-st-status-line-words by script.

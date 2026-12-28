@@ -196,5 +196,5 @@ export const UNTILED_FIRST_LOOK_ROW_LIMIT = 10_000;
 export const INITIAL_TILE_KEY = "initial-untiled-look";
 
 /** Reserved tile key for the rows no view can place (a covering box missing or broken), no `"row:col"` string: `candidateArmSession.ts`
- * asks for them once, after a plan's tiles. */
+ * asks for them after a plan's tiles, at most once a plan. */
 export const UNPLACED_ROWS_TILE_KEY = "unplaced-rows";
