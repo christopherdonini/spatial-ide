@@ -247,6 +247,14 @@
       "reason": "source is the architect gate's own finding-5 review comment, never committed to the tracked tree -- cannot be found here by construction.",
       "disposition": "unfindable-by-construction",
       "ruling": "round 11, 2026-09-17"
+    },
+    {
+      "file": "state/consults/gates/2026-12-27-covering-piece-p-b-the-timing-script-after-amendment-7-part-one-worker-report.md",
+      "line": 40,
+      "words": "--q 5 --file <P> --as P --label head",
+      "reason": "false trigger: the span is a command line of the timing script; the word that introduces a quotation stands in the next list, in \"hash reads:\", and introduces nothing here.",
+      "disposition": "tool-false-trigger",
+      "ruling": "ADV-2026-12-27-71 item 7, 2026-12-27"
     }
   ],
   "hashEntries": [
