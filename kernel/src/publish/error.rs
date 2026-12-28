@@ -17,9 +17,10 @@ pub enum PublishError {
     /// Something already exists at the destination.
     ///
     /// **A refusal, not a replace.** Publishing is a class-3 external side effect under ADR-006 and
-    /// `docs/09` ("Export and publish are distinct capabilities … Irreversible actions declare their
-    /// reversibility class before approval"), and destroying an already-published bundle as a side
-    /// effect of re-running a command is what that gate exists to prevent. A `--replace` capability
+    /// `docs/09` ("Export and publish are distinct capabilities"; "Publishing, exports, and remote
+    /// writes declare their reversibility class (ADR-006) before approval."), and destroying an
+    /// already-published bundle as a side effect of re-running a command is what that gate exists
+    /// to prevent. A `--replace` capability
     /// is deliberately **not** in v0; adding one needs an approval gate and a declared reversibility
     /// class, not a convenience flag.
     DestinationExists {

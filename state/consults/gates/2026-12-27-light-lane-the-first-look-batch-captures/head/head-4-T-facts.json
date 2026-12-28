@@ -1,0 +1,150 @@
+{
+ "head-4-T-1366-light-export-by-tab.png": {
+  "tabPresses": 29,
+  "startScrollTop": 0,
+  "cut": {
+   "x": 1026,
+   "y": 520,
+   "width": 340,
+   "height": 240
+  },
+  "before": {
+   "export": {
+    "x": 1042,
+    "y": 706.08,
+    "width": 52.34,
+    "height": 12
+   },
+   "area": {
+    "x": 1026,
+    "y": 40,
+    "width": 340,
+    "height": 680
+   },
+   "areaName": "region-inspector",
+   "statusBar": {
+    "x": 0,
+    "y": 720,
+    "width": 1366,
+    "height": 48
+   },
+   "scrolls": true,
+   "scrollTop": 433,
+   "scrollTopMax": 433,
+   "whole": true,
+   "outlineStyle": "none",
+   "outlineWidth": "3px",
+   "outlineOffset": "1px",
+   "expanded": "false",
+   "focusVisible": true,
+   "isActiveElement": true,
+   "devicePixelRatio": 1
+  },
+  "after": {
+   "export": {
+    "x": 1042,
+    "y": 706.08,
+    "width": 52.34,
+    "height": 12
+   },
+   "area": {
+    "x": 1026,
+    "y": 40,
+    "width": 340,
+    "height": 680
+   },
+   "areaName": "region-inspector",
+   "statusBar": {
+    "x": 0,
+    "y": 720,
+    "width": 1366,
+    "height": 48
+   },
+   "scrolls": true,
+   "scrollTop": 433,
+   "scrollTopMax": 433,
+   "whole": true,
+   "outlineStyle": "none",
+   "outlineWidth": "3px",
+   "outlineOffset": "1px",
+   "expanded": "false",
+   "focusVisible": true,
+   "isActiveElement": true,
+   "devicePixelRatio": 1
+  }
+ },
+ "head-4-T-1280-light-export-by-tab.png": {
+  "tabPresses": 29,
+  "startScrollTop": 401,
+  "cut": {
+   "x": 940,
+   "y": 552,
+   "width": 340,
+   "height": 240
+  },
+  "before": {
+   "export": {
+    "x": 956,
+    "y": 740.08,
+    "width": 52.34,
+    "height": 12
+   },
+   "area": {
+    "x": 940,
+    "y": 40,
+    "width": 340,
+    "height": 712
+   },
+   "areaName": "region-inspector",
+   "statusBar": {
+    "x": 0,
+    "y": 752,
+    "width": 1280,
+    "height": 48
+   },
+   "scrolls": true,
+   "scrollTop": 399,
+   "scrollTopMax": 401,
+   "whole": true,
+   "outlineStyle": "none",
+   "outlineWidth": "3px",
+   "outlineOffset": "1px",
+   "expanded": "false",
+   "focusVisible": true,
+   "isActiveElement": true,
+   "devicePixelRatio": 1
+  },
+  "after": {
+   "export": {
+    "x": 956,
+    "y": 740.08,
+    "width": 52.34,
+    "height": 12
+   },
+   "area": {
+    "x": 940,
+    "y": 40,
+    "width": 340,
+    "height": 712
+   },
+   "areaName": "region-inspector",
+   "statusBar": {
+    "x": 0,
+    "y": 752,
+    "width": 1280,
+    "height": 48
+   },
+   "scrolls": true,
+   "scrollTop": 399,
+   "scrollTopMax": 401,
+   "whole": true,
+   "outlineStyle": "none",
+   "outlineWidth": "3px",
+   "outlineOffset": "1px",
+   "expanded": "false",
+   "focusVisible": true,
+   "isActiveElement": true,
+   "devicePixelRatio": 1
+  }
+ }
+}

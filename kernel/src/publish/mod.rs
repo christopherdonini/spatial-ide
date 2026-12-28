@@ -10,9 +10,9 @@
 //! ## This is a class-3 external side effect, and this module is the **unguarded** half of it
 //!
 //! ADR-006 classes an operation that writes outside the workspace as an external side effect:
-//! approval-gated, and **never called undoable**. `docs/09` is more specific — "Export and publish
-//! are distinct capabilities, never implied by write. Class-3 side effects always require
-//! approval."
+//! approval-gated, and **never called undoable**. `docs/09` is more specific: "Export and publish
+//! are distinct capabilities", which a grant to write never implies, and "Class-3 side effects
+//! (ADR-006) always require approval."
 //!
 //! The gate now exists, and it is **not here**. [`crate::permission::boundary::execute`] is what
 //! checks a scoped grant, obtains an explicit approval and writes the two audit records; the
@@ -1913,6 +1913,10 @@ mod tests {
     // (falls through to `_ => Ok(())`). Observed: this test fails by name -- "expected
     // AttributeUnpublishable naming the dictionary, got Ok(())" at
     // `kernel/src/publish/mod.rs:1694`. Reverted.
+    // 2026-12-27: since `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` the last arm of
+    // `admit_bundle_format` refuses as well. With the recorded mutation a dictionary is refused
+    // with the text of `not_publishable`, so this test would fail at its comparison of the text and
+    // no longer with Ok(()) (by reading, not run).
     #[test]
     fn admit_bundle_format_refuses_a_dictionary_column_with_todays_admit_attribute_type_text() {
         for ty in [

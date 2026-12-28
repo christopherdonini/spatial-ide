@@ -1,0 +1,553 @@
+picture	base	shows
+head-2/b3-head-2-A1-button-down-1280-dark-close.png	base/b3-base-2-A1-button-down-1280-dark-close.png	export button, pressed, close cut
+head-2/b3-head-2-A1-button-down-1280-dark-pair.png	base/b3-base-2-A1-button-down-1280-dark-pair.png	export button, pressed, cut with the On switch
+head-2/b3-head-2-A1-button-down-1280-dark.png	base/b3-base-2-A1-button-down-1280-dark.png	export button, pressed
+head-2/b3-head-2-A1-button-down-1280-light-close.png	base/b3-base-2-A1-button-down-1280-light-close.png	export button, pressed, close cut
+head-2/b3-head-2-A1-button-down-1280-light-pair.png	base/b3-base-2-A1-button-down-1280-light-pair.png	export button, pressed, cut with the On switch
+head-2/b3-head-2-A1-button-down-1280-light.png	base/b3-base-2-A1-button-down-1280-light.png	export button, pressed
+head-2/b3-head-2-A1-button-down-1366-dark-close.png	base/b3-base-2-A1-button-down-1366-dark-close.png	export button, pressed, close cut
+head-2/b3-head-2-A1-button-down-1366-dark-pair.png	base/b3-base-2-A1-button-down-1366-dark-pair.png	export button, pressed, cut with the On switch
+head-2/b3-head-2-A1-button-down-1366-dark.png	base/b3-base-2-A1-button-down-1366-dark.png	export button, pressed
+head-2/b3-head-2-A1-button-down-1366-light-close.png	base/b3-base-2-A1-button-down-1366-light-close.png	export button, pressed, close cut
+head-2/b3-head-2-A1-button-down-1366-light-pair.png	base/b3-base-2-A1-button-down-1366-light-pair.png	export button, pressed, cut with the On switch
+head-2/b3-head-2-A1-button-down-1366-light.png	base/b3-base-2-A1-button-down-1366-light.png	export button, pressed
+head-2/b3-head-2-A1-button-focus-1280-dark-close.png	base/b3-base-2-A1-button-focus-1280-dark-close.png	export button, focus, close cut
+head-2/b3-head-2-A1-button-focus-1280-dark-pair.png	base/b3-base-2-A1-button-focus-1280-dark-pair.png	export button, focus, cut with the On switch
+head-2/b3-head-2-A1-button-focus-1280-dark.png	base/b3-base-2-A1-button-focus-1280-dark.png	export button, focus
+head-2/b3-head-2-A1-button-focus-1280-light-close.png	base/b3-base-2-A1-button-focus-1280-light-close.png	export button, focus, close cut
+head-2/b3-head-2-A1-button-focus-1280-light-pair.png	base/b3-base-2-A1-button-focus-1280-light-pair.png	export button, focus, cut with the On switch
+head-2/b3-head-2-A1-button-focus-1280-light.png	base/b3-base-2-A1-button-focus-1280-light.png	export button, focus
+head-2/b3-head-2-A1-button-focus-1366-dark-close.png	base/b3-base-2-A1-button-focus-1366-dark-close.png	export button, focus, close cut
+head-2/b3-head-2-A1-button-focus-1366-dark-pair.png	base/b3-base-2-A1-button-focus-1366-dark-pair.png	export button, focus, cut with the On switch
+head-2/b3-head-2-A1-button-focus-1366-dark.png	base/b3-base-2-A1-button-focus-1366-dark.png	export button, focus
+head-2/b3-head-2-A1-button-focus-1366-light-close.png	base/b3-base-2-A1-button-focus-1366-light-close.png	export button, focus, close cut
+head-2/b3-head-2-A1-button-focus-1366-light-pair.png	base/b3-base-2-A1-button-focus-1366-light-pair.png	export button, focus, cut with the On switch
+head-2/b3-head-2-A1-button-focus-1366-light.png	base/b3-base-2-A1-button-focus-1366-light.png	export button, focus
+head-2/b3-head-2-A1-button-focushover-1280-dark-close.png	base/b3-base-2-A1-button-focushover-1280-dark-close.png	export button, focus and pointer, close cut
+head-2/b3-head-2-A1-button-focushover-1280-dark-pair.png	base/b3-base-2-A1-button-focushover-1280-dark-pair.png	export button, focus and pointer, cut with the On switch
+head-2/b3-head-2-A1-button-focushover-1280-dark.png	base/b3-base-2-A1-button-focushover-1280-dark.png	export button, focus and pointer
+head-2/b3-head-2-A1-button-focushover-1280-light-close.png	base/b3-base-2-A1-button-focushover-1280-light-close.png	export button, focus and pointer, close cut
+head-2/b3-head-2-A1-button-focushover-1280-light-pair.png	base/b3-base-2-A1-button-focushover-1280-light-pair.png	export button, focus and pointer, cut with the On switch
+head-2/b3-head-2-A1-button-focushover-1280-light.png	base/b3-base-2-A1-button-focushover-1280-light.png	export button, focus and pointer
+head-2/b3-head-2-A1-button-focushover-1366-dark-close.png	base/b3-base-2-A1-button-focushover-1366-dark-close.png	export button, focus and pointer, close cut
+head-2/b3-head-2-A1-button-focushover-1366-dark-pair.png	base/b3-base-2-A1-button-focushover-1366-dark-pair.png	export button, focus and pointer, cut with the On switch
+head-2/b3-head-2-A1-button-focushover-1366-dark.png	base/b3-base-2-A1-button-focushover-1366-dark.png	export button, focus and pointer
+head-2/b3-head-2-A1-button-focushover-1366-light-close.png	base/b3-base-2-A1-button-focushover-1366-light-close.png	export button, focus and pointer, close cut
+head-2/b3-head-2-A1-button-focushover-1366-light-pair.png	base/b3-base-2-A1-button-focushover-1366-light-pair.png	export button, focus and pointer, cut with the On switch
+head-2/b3-head-2-A1-button-focushover-1366-light.png	base/b3-base-2-A1-button-focushover-1366-light.png	export button, focus and pointer
+head-2/b3-head-2-A1-button-hover-1280-dark-close.png	base/b3-base-2-A1-button-hover-1280-dark-close.png	export button, pointer on it, close cut
+head-2/b3-head-2-A1-button-hover-1280-dark-pair.png	base/b3-base-2-A1-button-hover-1280-dark-pair.png	export button, pointer on it, cut with the On switch
+head-2/b3-head-2-A1-button-hover-1280-dark.png	base/b3-base-2-A1-button-hover-1280-dark.png	export button, pointer on it
+head-2/b3-head-2-A1-button-hover-1280-light-close.png	base/b3-base-2-A1-button-hover-1280-light-close.png	export button, pointer on it, close cut
+head-2/b3-head-2-A1-button-hover-1280-light-pair.png	base/b3-base-2-A1-button-hover-1280-light-pair.png	export button, pointer on it, cut with the On switch
+head-2/b3-head-2-A1-button-hover-1280-light.png	base/b3-base-2-A1-button-hover-1280-light.png	export button, pointer on it
+head-2/b3-head-2-A1-button-hover-1366-dark-close.png	base/b3-base-2-A1-button-hover-1366-dark-close.png	export button, pointer on it, close cut
+head-2/b3-head-2-A1-button-hover-1366-dark-pair.png	base/b3-base-2-A1-button-hover-1366-dark-pair.png	export button, pointer on it, cut with the On switch
+head-2/b3-head-2-A1-button-hover-1366-dark.png	base/b3-base-2-A1-button-hover-1366-dark.png	export button, pointer on it
+head-2/b3-head-2-A1-button-hover-1366-light-close.png	base/b3-base-2-A1-button-hover-1366-light-close.png	export button, pointer on it, close cut
+head-2/b3-head-2-A1-button-hover-1366-light-pair.png	base/b3-base-2-A1-button-hover-1366-light-pair.png	export button, pointer on it, cut with the On switch
+head-2/b3-head-2-A1-button-hover-1366-light.png	base/b3-base-2-A1-button-hover-1366-light.png	export button, pointer on it
+head-2/b3-head-2-A1-button-rest-1280-dark-close.png	base/b3-base-2-A1-button-rest-1280-dark-close.png	export button at rest, close cut
+head-2/b3-head-2-A1-button-rest-1280-dark-pair.png	base/b3-base-2-A1-button-rest-1280-dark-pair.png	export button at rest, cut with the On switch
+head-2/b3-head-2-A1-button-rest-1280-dark.png	base/b3-base-2-A1-button-rest-1280-dark.png	export button at rest
+head-2/b3-head-2-A1-button-rest-1280-light-close.png	base/b3-base-2-A1-button-rest-1280-light-close.png	export button at rest, close cut
+head-2/b3-head-2-A1-button-rest-1280-light-pair.png	base/b3-base-2-A1-button-rest-1280-light-pair.png	export button at rest, cut with the On switch
+head-2/b3-head-2-A1-button-rest-1280-light.png	base/b3-base-2-A1-button-rest-1280-light.png	export button at rest
+head-2/b3-head-2-A1-button-rest-1366-dark-close.png	base/b3-base-2-A1-button-rest-1366-dark-close.png	export button at rest, close cut
+head-2/b3-head-2-A1-button-rest-1366-dark-pair.png	base/b3-base-2-A1-button-rest-1366-dark-pair.png	export button at rest, cut with the On switch
+head-2/b3-head-2-A1-button-rest-1366-dark.png	base/b3-base-2-A1-button-rest-1366-dark.png	export button at rest
+head-2/b3-head-2-A1-button-rest-1366-light-close.png	base/b3-base-2-A1-button-rest-1366-light-close.png	export button at rest, close cut
+head-2/b3-head-2-A1-button-rest-1366-light-pair.png	base/b3-base-2-A1-button-rest-1366-light-pair.png	export button at rest, cut with the On switch
+head-2/b3-head-2-A1-button-rest-1366-light.png	base/b3-base-2-A1-button-rest-1366-light.png	export button at rest
+head-2/b3-head-2-A1-details-low-1280-dark.png	base/b3-base-2-A1-details-low-1280-dark.png	Export ready, Details open, fields lower
+head-2/b3-head-2-A1-details-low-1280-light.png	base/b3-base-2-A1-details-low-1280-light.png	Export ready, Details open, fields lower
+head-2/b3-head-2-A1-details-low-1366-dark.png	base/b3-base-2-A1-details-low-1366-dark.png	Export ready, Details open, fields lower
+head-2/b3-head-2-A1-details-low-1366-light.png	base/b3-base-2-A1-details-low-1366-light.png	Export ready, Details open, fields lower
+head-2/b3-head-2-A1-details-top-1280-dark.png	base/b3-base-2-A1-details-top-1280-dark.png	Export ready, Details open, top
+head-2/b3-head-2-A1-details-top-1280-light.png	base/b3-base-2-A1-details-top-1280-light.png	Export ready, Details open, top
+head-2/b3-head-2-A1-details-top-1366-dark.png	base/b3-base-2-A1-details-top-1366-dark.png	Export ready, Details open, top
+head-2/b3-head-2-A1-details-top-1366-light.png	base/b3-base-2-A1-details-top-1366-light.png	Export ready, Details open, top
+head-2/b3-head-2-A1-notready-1280-dark-close.png	base/b3-base-2-A1-notready-1280-dark-close.png	export not ready (summary refused), close cut
+head-2/b3-head-2-A1-notready-1280-dark.png	base/b3-base-2-A1-notready-1280-dark.png	export not ready (summary refused)
+head-2/b3-head-2-A1-notready-1280-light-close.png	base/b3-base-2-A1-notready-1280-light-close.png	export not ready (summary refused), close cut
+head-2/b3-head-2-A1-notready-1280-light.png	base/b3-base-2-A1-notready-1280-light.png	export not ready (summary refused)
+head-2/b3-head-2-A1-notready-1366-dark-close.png	base/b3-base-2-A1-notready-1366-dark-close.png	export not ready (summary refused), close cut
+head-2/b3-head-2-A1-notready-1366-dark.png	base/b3-base-2-A1-notready-1366-dark.png	export not ready (summary refused)
+head-2/b3-head-2-A1-notready-1366-light-close.png	base/b3-base-2-A1-notready-1366-light-close.png	export not ready (summary refused), close cut
+head-2/b3-head-2-A1-notready-1366-light.png	base/b3-base-2-A1-notready-1366-light.png	export not ready (summary refused)
+head-2/b3-head-2-A1-notready-hover-1280-dark-close.png	base/b3-base-2-A1-notready-hover-1280-dark-close.png	not ready, pointer on the button, close cut
+head-2/b3-head-2-A1-notready-hover-1280-dark.png	base/b3-base-2-A1-notready-hover-1280-dark.png	not ready, pointer on the button
+head-2/b3-head-2-A1-notready-hover-1280-light-close.png	base/b3-base-2-A1-notready-hover-1280-light-close.png	not ready, pointer on the button, close cut
+head-2/b3-head-2-A1-notready-hover-1280-light.png	base/b3-base-2-A1-notready-hover-1280-light.png	not ready, pointer on the button
+head-2/b3-head-2-A1-notready-hover-1366-dark-close.png	base/b3-base-2-A1-notready-hover-1366-dark-close.png	not ready, pointer on the button, close cut
+head-2/b3-head-2-A1-notready-hover-1366-dark.png	base/b3-base-2-A1-notready-hover-1366-dark.png	not ready, pointer on the button
+head-2/b3-head-2-A1-notready-hover-1366-light-close.png	base/b3-base-2-A1-notready-hover-1366-light-close.png	not ready, pointer on the button, close cut
+head-2/b3-head-2-A1-notready-hover-1366-light.png	base/b3-base-2-A1-notready-hover-1366-light.png	not ready, pointer on the button
+head-2/b3-head-2-A1-ready-low-1280-dark.png	base/b3-base-2-A1-ready-low-1280-dark.png	Export ready, lower part
+head-2/b3-head-2-A1-ready-low-1280-light.png	base/b3-base-2-A1-ready-low-1280-light.png	Export ready, lower part
+head-2/b3-head-2-A1-ready-low-1366-dark.png	base/b3-base-2-A1-ready-low-1366-dark.png	Export ready, lower part
+head-2/b3-head-2-A1-ready-low-1366-light.png	base/b3-base-2-A1-ready-low-1366-light.png	Export ready, lower part
+head-2/b3-head-2-A1-ready-top-1280-dark.png	base/b3-base-2-A1-ready-top-1280-dark.png	Export ready, current view, top of the panel
+head-2/b3-head-2-A1-ready-top-1280-light.png	base/b3-base-2-A1-ready-top-1280-light.png	Export ready, current view, top of the panel
+head-2/b3-head-2-A1-ready-top-1366-dark.png	base/b3-base-2-A1-ready-top-1366-dark.png	Export ready, current view, top of the panel
+head-2/b3-head-2-A1-ready-top-1366-light.png	base/b3-base-2-A1-ready-top-1366-light.png	Export ready, current view, top of the panel
+head-2/b3-head-2-A1r-cancelled-1280-dark-close.png	base/b3-base-2-A1r-cancelled-1280-dark-close.png	export cancelled, close cut
+head-2/b3-head-2-A1r-cancelled-1280-dark.png	base/b3-base-2-A1r-cancelled-1280-dark.png	export cancelled
+head-2/b3-head-2-A1r-cancelled-1280-light-close.png	base/b3-base-2-A1r-cancelled-1280-light-close.png	export cancelled, close cut
+head-2/b3-head-2-A1r-cancelled-1280-light.png	base/b3-base-2-A1r-cancelled-1280-light.png	export cancelled
+head-2/b3-head-2-A1r-cancelled-1366-dark-close.png	base/b3-base-2-A1r-cancelled-1366-dark-close.png	export cancelled, close cut
+head-2/b3-head-2-A1r-cancelled-1366-dark.png	base/b3-base-2-A1r-cancelled-1366-dark.png	export cancelled
+head-2/b3-head-2-A1r-cancelled-1366-light-close.png	base/b3-base-2-A1r-cancelled-1366-light-close.png	export cancelled, close cut
+head-2/b3-head-2-A1r-cancelled-1366-light.png	base/b3-base-2-A1r-cancelled-1366-light.png	export cancelled
+head-2/b3-head-2-A1r-done-1280-dark-close.png	base/b3-base-2-A1r-done-1280-dark-close.png	export done summary, close cut
+head-2/b3-head-2-A1r-done-1280-dark.png	base/b3-base-2-A1r-done-1280-dark.png	export done summary
+head-2/b3-head-2-A1r-done-1280-light-close.png	base/b3-base-2-A1r-done-1280-light-close.png	export done summary, close cut
+head-2/b3-head-2-A1r-done-1280-light.png	base/b3-base-2-A1r-done-1280-light.png	export done summary
+head-2/b3-head-2-A1r-done-1366-dark-close.png	base/b3-base-2-A1r-done-1366-dark-close.png	export done summary, close cut
+head-2/b3-head-2-A1r-done-1366-dark.png	base/b3-base-2-A1r-done-1366-dark.png	export done summary
+head-2/b3-head-2-A1r-done-1366-light-close.png	base/b3-base-2-A1r-done-1366-light-close.png	export done summary, close cut
+head-2/b3-head-2-A1r-done-1366-light.png	base/b3-base-2-A1r-done-1366-light.png	export done summary
+head-2/b3-head-2-A1r-refused-1280-dark-close.png	base/b3-base-2-A1r-refused-1280-dark-close.png	export refused (destination parent missing), close cut
+head-2/b3-head-2-A1r-refused-1280-dark.png	base/b3-base-2-A1r-refused-1280-dark.png	export refused (destination parent missing)
+head-2/b3-head-2-A1r-refused-1280-light-close.png	base/b3-base-2-A1r-refused-1280-light-close.png	export refused (destination parent missing), close cut
+head-2/b3-head-2-A1r-refused-1280-light.png	base/b3-base-2-A1r-refused-1280-light.png	export refused (destination parent missing)
+head-2/b3-head-2-A1r-refused-1366-dark-close.png	base/b3-base-2-A1r-refused-1366-dark-close.png	export refused (destination parent missing), close cut
+head-2/b3-head-2-A1r-refused-1366-dark.png	base/b3-base-2-A1r-refused-1366-dark.png	export refused (destination parent missing)
+head-2/b3-head-2-A1r-refused-1366-light-close.png	base/b3-base-2-A1r-refused-1366-light-close.png	export refused (destination parent missing), close cut
+head-2/b3-head-2-A1r-refused-1366-light.png	base/b3-base-2-A1r-refused-1366-light.png	export refused (destination parent missing)
+head-2/b3-head-2-A1r-running-1280-dark-close.png	base/b3-base-2-A1r-running-1280-dark-close.png	export preparing, button switched off, close cut
+head-2/b3-head-2-A1r-running-1280-dark.png	base/b3-base-2-A1r-running-1280-dark.png	export preparing, button switched off
+head-2/b3-head-2-A1r-running-1280-light-close.png	base/b3-base-2-A1r-running-1280-light-close.png	export preparing, button switched off, close cut
+head-2/b3-head-2-A1r-running-1280-light.png	base/b3-base-2-A1r-running-1280-light.png	export preparing, button switched off
+head-2/b3-head-2-A1r-running-1366-dark-close.png	base/b3-base-2-A1r-running-1366-dark-close.png	export preparing, button switched off, close cut
+head-2/b3-head-2-A1r-running-1366-dark.png	base/b3-base-2-A1r-running-1366-dark.png	export preparing, button switched off
+head-2/b3-head-2-A1r-running-1366-light-close.png	base/b3-base-2-A1r-running-1366-light-close.png	export preparing, button switched off, close cut
+head-2/b3-head-2-A1r-running-1366-light.png	base/b3-base-2-A1r-running-1366-light.png	export preparing, button switched off
+head-2/b3-head-2-A1r-running-hover-1280-dark-close.png	base/b3-base-2-A1r-running-hover-1280-dark-close.png	preparing, pointer on the button, close cut
+head-2/b3-head-2-A1r-running-hover-1280-dark.png	base/b3-base-2-A1r-running-hover-1280-dark.png	preparing, pointer on the button
+head-2/b3-head-2-A1r-running-hover-1280-light-close.png	base/b3-base-2-A1r-running-hover-1280-light-close.png	preparing, pointer on the button, close cut
+head-2/b3-head-2-A1r-running-hover-1280-light.png	base/b3-base-2-A1r-running-hover-1280-light.png	preparing, pointer on the button
+head-2/b3-head-2-A1r-running-hover-1366-dark-close.png	base/b3-base-2-A1r-running-hover-1366-dark-close.png	preparing, pointer on the button, close cut
+head-2/b3-head-2-A1r-running-hover-1366-dark.png	base/b3-base-2-A1r-running-hover-1366-dark.png	preparing, pointer on the button
+head-2/b3-head-2-A1r-running-hover-1366-light-close.png	base/b3-base-2-A1r-running-hover-1366-light-close.png	preparing, pointer on the button, close cut
+head-2/b3-head-2-A1r-running-hover-1366-light.png	base/b3-base-2-A1r-running-hover-1366-light.png	preparing, pointer on the button
+head-2/b3-head-2-A2-style-legend-1280-dark-close.png	base/b3-base-2-A2-style-legend-1280-dark-close.png	legend, colour by text, close cut
+head-2/b3-head-2-A2-style-legend-1280-dark.png	base/b3-base-2-A2-style-legend-1280-dark.png	legend, colour by text
+head-2/b3-head-2-A2-style-legend-1280-light-close.png	base/b3-base-2-A2-style-legend-1280-light-close.png	legend, colour by text, close cut
+head-2/b3-head-2-A2-style-legend-1280-light.png	base/b3-base-2-A2-style-legend-1280-light.png	legend, colour by text
+head-2/b3-head-2-A2-style-legend-1366-dark-close.png	base/b3-base-2-A2-style-legend-1366-dark-close.png	legend, colour by text, close cut
+head-2/b3-head-2-A2-style-legend-1366-dark.png	base/b3-base-2-A2-style-legend-1366-dark.png	legend, colour by text
+head-2/b3-head-2-A2-style-legend-1366-light-close.png	base/b3-base-2-A2-style-legend-1366-light-close.png	legend, colour by text, close cut
+head-2/b3-head-2-A2-style-legend-1366-light.png	base/b3-base-2-A2-style-legend-1366-light.png	legend, colour by text
+head-2/b3-head-2-A3-cell-under-head-1280-dark-close.png	base/b3-base-2-A3-cell-under-head-1280-dark-close.png	table, focused cell just under the head, close cut
+head-2/b3-head-2-A3-cell-under-head-1280-dark.png	base/b3-base-2-A3-cell-under-head-1280-dark.png	table, focused cell just under the head
+head-2/b3-head-2-A3-cell-under-head-1280-light-close.png	base/b3-base-2-A3-cell-under-head-1280-light-close.png	table, focused cell just under the head, close cut
+head-2/b3-head-2-A3-cell-under-head-1280-light.png	base/b3-base-2-A3-cell-under-head-1280-light.png	table, focused cell just under the head
+head-2/b3-head-2-A3-cell-under-head-1366-dark-close.png	base/b3-base-2-A3-cell-under-head-1366-dark-close.png	table, focused cell just under the head, close cut
+head-2/b3-head-2-A3-cell-under-head-1366-dark.png	base/b3-base-2-A3-cell-under-head-1366-dark.png	table, focused cell just under the head
+head-2/b3-head-2-A3-cell-under-head-1366-light-close.png	base/b3-base-2-A3-cell-under-head-1366-light-close.png	table, focused cell just under the head, close cut
+head-2/b3-head-2-A3-cell-under-head-1366-light.png	base/b3-base-2-A3-cell-under-head-1366-light.png	table, focused cell just under the head
+head-2/b3-head-2-A3-cell-well-down-1280-dark-close.png	base/b3-base-2-A3-cell-well-down-1280-dark-close.png	table, focused cell well down, close cut
+head-2/b3-head-2-A3-cell-well-down-1280-dark.png	base/b3-base-2-A3-cell-well-down-1280-dark.png	table, focused cell well down
+head-2/b3-head-2-A3-cell-well-down-1280-light-close.png	base/b3-base-2-A3-cell-well-down-1280-light-close.png	table, focused cell well down, close cut
+head-2/b3-head-2-A3-cell-well-down-1280-light.png	base/b3-base-2-A3-cell-well-down-1280-light.png	table, focused cell well down
+head-2/b3-head-2-A3-cell-well-down-1366-dark-close.png	base/b3-base-2-A3-cell-well-down-1366-dark-close.png	table, focused cell well down, close cut
+head-2/b3-head-2-A3-cell-well-down-1366-dark.png	base/b3-base-2-A3-cell-well-down-1366-dark.png	table, focused cell well down
+head-2/b3-head-2-A3-cell-well-down-1366-light-close.png	base/b3-base-2-A3-cell-well-down-1366-light-close.png	table, focused cell well down, close cut
+head-2/b3-head-2-A3-cell-well-down-1366-light.png	base/b3-base-2-A3-cell-well-down-1366-light.png	table, focused cell well down
+head-2/b3-head-2-A3-console-refusal-1280-dark-close.png	base/b3-base-2-A3-console-refusal-1280-dark-close.png	Console opened, at its top (no refusal in view), close cut
+head-2/b3-head-2-A3-console-refusal-1280-dark.png	base/b3-base-2-A3-console-refusal-1280-dark.png	Console opened, at its top (no refusal in view)
+head-2/b3-head-2-A3-console-refusal-1280-light-close.png	base/b3-base-2-A3-console-refusal-1280-light-close.png	Console opened, at its top (no refusal in view), close cut
+head-2/b3-head-2-A3-console-refusal-1280-light.png	base/b3-base-2-A3-console-refusal-1280-light.png	Console opened, at its top (no refusal in view)
+head-2/b3-head-2-A3-console-refusal-1366-dark-close.png	base/b3-base-2-A3-console-refusal-1366-dark-close.png	Console opened, at its top (no refusal in view), close cut
+head-2/b3-head-2-A3-console-refusal-1366-dark.png	base/b3-base-2-A3-console-refusal-1366-dark.png	Console opened, at its top (no refusal in view)
+head-2/b3-head-2-A3-console-refusal-1366-light-close.png	base/b3-base-2-A3-console-refusal-1366-light-close.png	Console opened, at its top (no refusal in view), close cut
+head-2/b3-head-2-A3-console-refusal-1366-light.png	base/b3-base-2-A3-console-refusal-1366-light.png	Console opened, at its top (no refusal in view)
+head-2/b3-head-2-A3-empty-console-1280-dark.png	base/b3-base-2-A3-empty-console-1280-dark.png	empty Console
+head-2/b3-head-2-A3-empty-console-1280-light.png	base/b3-base-2-A3-empty-console-1280-light.png	empty Console
+head-2/b3-head-2-A3-empty-console-1366-dark.png	base/b3-base-2-A3-empty-console-1366-dark.png	empty Console
+head-2/b3-head-2-A3-empty-console-1366-light.png	base/b3-base-2-A3-empty-console-1366-light.png	empty Console
+head-2/b3-head-2-A3-empty-jobs-1280-dark.png	base/b3-base-2-A3-empty-jobs-1280-dark.png	empty Jobs
+head-2/b3-head-2-A3-empty-jobs-1280-light.png	base/b3-base-2-A3-empty-jobs-1280-light.png	empty Jobs
+head-2/b3-head-2-A3-empty-jobs-1366-dark.png	base/b3-base-2-A3-empty-jobs-1366-dark.png	empty Jobs
+head-2/b3-head-2-A3-empty-jobs-1366-light.png	base/b3-base-2-A3-empty-jobs-1366-light.png	empty Jobs
+head-2/b3-head-2-A3-empty-notices-1280-dark.png	base/b3-base-2-A3-empty-notices-1280-dark.png	empty Notices
+head-2/b3-head-2-A3-empty-notices-1280-light.png	base/b3-base-2-A3-empty-notices-1280-light.png	empty Notices
+head-2/b3-head-2-A3-empty-notices-1366-dark.png	base/b3-base-2-A3-empty-notices-1366-dark.png	empty Notices
+head-2/b3-head-2-A3-empty-notices-1366-light.png	base/b3-base-2-A3-empty-notices-1366-light.png	empty Notices
+head-2/b3-head-2-A3-empty-problems-1280-dark.png	base/b3-base-2-A3-empty-problems-1280-dark.png	empty Problems
+head-2/b3-head-2-A3-empty-problems-1280-light.png	base/b3-base-2-A3-empty-problems-1280-light.png	empty Problems
+head-2/b3-head-2-A3-empty-problems-1366-dark.png	base/b3-base-2-A3-empty-problems-1366-dark.png	empty Problems
+head-2/b3-head-2-A3-empty-problems-1366-light.png	base/b3-base-2-A3-empty-problems-1366-light.png	empty Problems
+head-2/b3-head-2-A3-empty-table-1280-dark.png	base/b3-base-2-A3-empty-table-1280-dark.png	empty Table
+head-2/b3-head-2-A3-empty-table-1280-light.png	base/b3-base-2-A3-empty-table-1280-light.png	empty Table
+head-2/b3-head-2-A3-empty-table-1366-dark.png	base/b3-base-2-A3-empty-table-1366-dark.png	empty Table
+head-2/b3-head-2-A3-empty-table-1366-light.png	base/b3-base-2-A3-empty-table-1366-light.png	empty Table
+head-2/b3-head-2-A3-jobs-after-1280-dark-close.png	base/b3-base-2-A3-jobs-after-1280-dark-close.png	Jobs after a scan, no row, close cut
+head-2/b3-head-2-A3-jobs-after-1280-dark.png	base/b3-base-2-A3-jobs-after-1280-dark.png	Jobs after a scan, no row
+head-2/b3-head-2-A3-jobs-after-1280-light-close.png	base/b3-base-2-A3-jobs-after-1280-light-close.png	Jobs after a scan, no row, close cut
+head-2/b3-head-2-A3-jobs-after-1280-light.png	base/b3-base-2-A3-jobs-after-1280-light.png	Jobs after a scan, no row
+head-2/b3-head-2-A3-jobs-after-1366-dark-close.png	base/b3-base-2-A3-jobs-after-1366-dark-close.png	Jobs after a scan, no row, close cut
+head-2/b3-head-2-A3-jobs-after-1366-dark.png	base/b3-base-2-A3-jobs-after-1366-dark.png	Jobs after a scan, no row
+head-2/b3-head-2-A3-jobs-after-1366-light-close.png	base/b3-base-2-A3-jobs-after-1366-light-close.png	Jobs after a scan, no row, close cut
+head-2/b3-head-2-A3-jobs-after-1366-light.png	base/b3-base-2-A3-jobs-after-1366-light.png	Jobs after a scan, no row
+head-2/b3-head-2-A3-notices-1280-dark-close.png	base/b3-base-2-A3-notices-1280-dark-close.png	Notices, close cut
+head-2/b3-head-2-A3-notices-1280-dark.png	base/b3-base-2-A3-notices-1280-dark.png	Notices
+head-2/b3-head-2-A3-notices-1280-light-close.png	base/b3-base-2-A3-notices-1280-light-close.png	Notices, close cut
+head-2/b3-head-2-A3-notices-1280-light.png	base/b3-base-2-A3-notices-1280-light.png	Notices
+head-2/b3-head-2-A3-notices-1366-dark-close.png	base/b3-base-2-A3-notices-1366-dark-close.png	Notices, close cut
+head-2/b3-head-2-A3-notices-1366-dark.png	base/b3-base-2-A3-notices-1366-dark.png	Notices
+head-2/b3-head-2-A3-notices-1366-light-close.png	base/b3-base-2-A3-notices-1366-light-close.png	Notices, close cut
+head-2/b3-head-2-A3-notices-1366-light.png	base/b3-base-2-A3-notices-1366-light.png	Notices
+head-2/b3-head-2-A3-problems-1280-dark-close.png	base/b3-base-2-A3-problems-1280-dark-close.png	Problems, none, close cut
+head-2/b3-head-2-A3-problems-1280-dark.png	base/b3-base-2-A3-problems-1280-dark.png	Problems, none
+head-2/b3-head-2-A3-problems-1280-light-close.png	base/b3-base-2-A3-problems-1280-light-close.png	Problems, none, close cut
+head-2/b3-head-2-A3-problems-1280-light.png	base/b3-base-2-A3-problems-1280-light.png	Problems, none
+head-2/b3-head-2-A3-problems-1366-dark-close.png	base/b3-base-2-A3-problems-1366-dark-close.png	Problems, none, close cut
+head-2/b3-head-2-A3-problems-1366-dark.png	base/b3-base-2-A3-problems-1366-dark.png	Problems, none
+head-2/b3-head-2-A3-problems-1366-light-close.png	base/b3-base-2-A3-problems-1366-light-close.png	Problems, none, close cut
+head-2/b3-head-2-A3-problems-1366-light.png	base/b3-base-2-A3-problems-1366-light.png	Problems, none
+head-2/b3-head-2-A3-table-across-1280-dark-close.png	base/b3-base-2-A3-table-across-1280-dark-close.png	table scrolled across, close cut
+head-2/b3-head-2-A3-table-across-1280-dark.png	base/b3-base-2-A3-table-across-1280-dark.png	table scrolled across
+head-2/b3-head-2-A3-table-across-1280-light-close.png	base/b3-base-2-A3-table-across-1280-light-close.png	table scrolled across, close cut
+head-2/b3-head-2-A3-table-across-1280-light.png	base/b3-base-2-A3-table-across-1280-light.png	table scrolled across
+head-2/b3-head-2-A3-table-across-1366-dark-close.png	base/b3-base-2-A3-table-across-1366-dark-close.png	table scrolled across, close cut
+head-2/b3-head-2-A3-table-across-1366-dark.png	base/b3-base-2-A3-table-across-1366-dark.png	table scrolled across
+head-2/b3-head-2-A3-table-across-1366-light-close.png	base/b3-base-2-A3-table-across-1366-light-close.png	table scrolled across, close cut
+head-2/b3-head-2-A3-table-across-1366-light.png	base/b3-base-2-A3-table-across-1366-light.png	table scrolled across
+head-2/b3-head-2-A3-table-down-1280-dark-close.png	base/b3-base-2-A3-table-down-1280-dark-close.png	table scrolled down, close cut
+head-2/b3-head-2-A3-table-down-1280-dark.png	base/b3-base-2-A3-table-down-1280-dark.png	table scrolled down
+head-2/b3-head-2-A3-table-down-1280-light-close.png	base/b3-base-2-A3-table-down-1280-light-close.png	table scrolled down, close cut
+head-2/b3-head-2-A3-table-down-1280-light.png	base/b3-base-2-A3-table-down-1280-light.png	table scrolled down
+head-2/b3-head-2-A3-table-down-1366-dark-close.png	base/b3-base-2-A3-table-down-1366-dark-close.png	table scrolled down, close cut
+head-2/b3-head-2-A3-table-down-1366-dark.png	base/b3-base-2-A3-table-down-1366-dark.png	table scrolled down
+head-2/b3-head-2-A3-table-down-1366-light-close.png	base/b3-base-2-A3-table-down-1366-light-close.png	table scrolled down, close cut
+head-2/b3-head-2-A3-table-down-1366-light.png	base/b3-base-2-A3-table-down-1366-light.png	table scrolled down
+head-2/b3-head-2-A3-table-top-1280-dark-close.png	base/b3-base-2-A3-table-top-1280-dark-close.png	table at top, close cut
+head-2/b3-head-2-A3-table-top-1280-dark.png	base/b3-base-2-A3-table-top-1280-dark.png	table at top
+head-2/b3-head-2-A3-table-top-1280-light-close.png	base/b3-base-2-A3-table-top-1280-light-close.png	table at top, close cut
+head-2/b3-head-2-A3-table-top-1280-light.png	base/b3-base-2-A3-table-top-1280-light.png	table at top
+head-2/b3-head-2-A3-table-top-1366-dark-close.png	base/b3-base-2-A3-table-top-1366-dark-close.png	table at top, close cut
+head-2/b3-head-2-A3-table-top-1366-dark.png	base/b3-base-2-A3-table-top-1366-dark.png	table at top
+head-2/b3-head-2-A3-table-top-1366-light-close.png	base/b3-base-2-A3-table-top-1366-light-close.png	table at top, close cut
+head-2/b3-head-2-A3-table-top-1366-light.png	base/b3-base-2-A3-table-top-1366-light.png	table at top
+head-2/b3-head-2-A4-cards-1280-dark-close.png	base/b3-base-2-A4-cards-1280-dark-close.png	filter cards, close cut
+head-2/b3-head-2-A4-cards-1280-dark.png	base/b3-base-2-A4-cards-1280-dark.png	filter cards
+head-2/b3-head-2-A4-cards-1280-light-close.png	base/b3-base-2-A4-cards-1280-light-close.png	filter cards, close cut
+head-2/b3-head-2-A4-cards-1280-light.png	base/b3-base-2-A4-cards-1280-light.png	filter cards
+head-2/b3-head-2-A4-cards-1366-dark-close.png	base/b3-base-2-A4-cards-1366-dark-close.png	filter cards, close cut
+head-2/b3-head-2-A4-cards-1366-dark.png	base/b3-base-2-A4-cards-1366-dark.png	filter cards
+head-2/b3-head-2-A4-cards-1366-light-close.png	base/b3-base-2-A4-cards-1366-light-close.png	filter cards, close cut
+head-2/b3-head-2-A4-cards-1366-light.png	base/b3-base-2-A4-cards-1366-light.png	filter cards
+head-2/b3-head-2-A4-focus-remove-1280-dark-close.png	base/b3-base-2-A4-focus-remove-1280-dark-close.png	card Remove focused, close cut
+head-2/b3-head-2-A4-focus-remove-1280-dark.png	base/b3-base-2-A4-focus-remove-1280-dark.png	card Remove focused
+head-2/b3-head-2-A4-focus-remove-1280-light-close.png	base/b3-base-2-A4-focus-remove-1280-light-close.png	card Remove focused, close cut
+head-2/b3-head-2-A4-focus-remove-1280-light.png	base/b3-base-2-A4-focus-remove-1280-light.png	card Remove focused
+head-2/b3-head-2-A4-focus-remove-1366-dark-close.png	base/b3-base-2-A4-focus-remove-1366-dark-close.png	card Remove focused, close cut
+head-2/b3-head-2-A4-focus-remove-1366-dark.png	base/b3-base-2-A4-focus-remove-1366-dark.png	card Remove focused
+head-2/b3-head-2-A4-focus-remove-1366-light-close.png	base/b3-base-2-A4-focus-remove-1366-light-close.png	card Remove focused, close cut
+head-2/b3-head-2-A4-focus-remove-1366-light.png	base/b3-base-2-A4-focus-remove-1366-light.png	card Remove focused
+head-2/b3-head-2-A4-focus-switch-1280-dark-close.png	base/b3-base-2-A4-focus-switch-1280-dark-close.png	card switch focused, close cut
+head-2/b3-head-2-A4-focus-switch-1280-dark.png	base/b3-base-2-A4-focus-switch-1280-dark.png	card switch focused
+head-2/b3-head-2-A4-focus-switch-1280-light-close.png	base/b3-base-2-A4-focus-switch-1280-light-close.png	card switch focused, close cut
+head-2/b3-head-2-A4-focus-switch-1280-light.png	base/b3-base-2-A4-focus-switch-1280-light.png	card switch focused
+head-2/b3-head-2-A4-focus-switch-1366-dark-close.png	base/b3-base-2-A4-focus-switch-1366-dark-close.png	card switch focused, close cut
+head-2/b3-head-2-A4-focus-switch-1366-dark.png	base/b3-base-2-A4-focus-switch-1366-dark.png	card switch focused
+head-2/b3-head-2-A4-focus-switch-1366-light-close.png	base/b3-base-2-A4-focus-switch-1366-light-close.png	card switch focused, close cut
+head-2/b3-head-2-A4-focus-switch-1366-light.png	base/b3-base-2-A4-focus-switch-1366-light.png	card switch focused
+head-2/b3-head-2-A4-pending-1280-dark-close.png	base/b3-base-2-A4-pending-1280-dark-close.png	predicate typed and not applied; not a pending change, close cut
+head-2/b3-head-2-A4-pending-1280-dark.png	base/b3-base-2-A4-pending-1280-dark.png	predicate typed and not applied; not a pending change
+head-2/b3-head-2-A4-pending-1280-light-close.png	base/b3-base-2-A4-pending-1280-light-close.png	predicate typed and not applied; not a pending change, close cut
+head-2/b3-head-2-A4-pending-1280-light.png	base/b3-base-2-A4-pending-1280-light.png	predicate typed and not applied; not a pending change
+head-2/b3-head-2-A4-pending-1366-dark-close.png	base/b3-base-2-A4-pending-1366-dark-close.png	predicate typed and not applied; not a pending change, close cut
+head-2/b3-head-2-A4-pending-1366-dark.png	base/b3-base-2-A4-pending-1366-dark.png	predicate typed and not applied; not a pending change
+head-2/b3-head-2-A4-pending-1366-light-close.png	base/b3-base-2-A4-pending-1366-light-close.png	predicate typed and not applied; not a pending change, close cut
+head-2/b3-head-2-A4-pending-1366-light.png	base/b3-base-2-A4-pending-1366-light.png	predicate typed and not applied; not a pending change
+head-2/b3-head-2-A4-refused-1280-dark-close.png	base/b3-base-2-A4-refused-1280-dark-close.png	filter refused, close cut
+head-2/b3-head-2-A4-refused-1280-dark.png	base/b3-base-2-A4-refused-1280-dark.png	filter refused
+head-2/b3-head-2-A4-refused-1280-light-close.png	base/b3-base-2-A4-refused-1280-light-close.png	filter refused, close cut
+head-2/b3-head-2-A4-refused-1280-light.png	base/b3-base-2-A4-refused-1280-light.png	filter refused
+head-2/b3-head-2-A4-refused-1366-dark-close.png	base/b3-base-2-A4-refused-1366-dark-close.png	filter refused, close cut
+head-2/b3-head-2-A4-refused-1366-dark.png	base/b3-base-2-A4-refused-1366-dark.png	filter refused
+head-2/b3-head-2-A4-refused-1366-light-close.png	base/b3-base-2-A4-refused-1366-light-close.png	filter refused, close cut
+head-2/b3-head-2-A4-refused-1366-light.png	base/b3-base-2-A4-refused-1366-light.png	filter refused
+head-2/b3-head-2-A5-feature-inspected-1280-dark-close.png	base/b3-base-A5-feature-inspected-1280-dark-close.png	inspected feature, renamed columns, close cut
+head-2/b3-head-2-A5-feature-inspected-1280-dark.png	base/b3-base-A5-feature-inspected-1280-dark.png	inspected feature, renamed columns
+head-2/b3-head-2-A5-feature-inspected-1280-light-close.png	base/b3-base-A5-feature-inspected-1280-light-close.png	inspected feature, renamed columns, close cut
+head-2/b3-head-2-A5-feature-inspected-1280-light.png	base/b3-base-A5-feature-inspected-1280-light.png	inspected feature, renamed columns
+head-2/b3-head-2-A5-feature-inspected-1366-dark-close.png	base/b3-base-A5-feature-inspected-1366-dark-close.png	inspected feature, renamed columns, close cut
+head-2/b3-head-2-A5-feature-inspected-1366-dark.png	base/b3-base-A5-feature-inspected-1366-dark.png	inspected feature, renamed columns
+head-2/b3-head-2-A5-feature-inspected-1366-light-close.png	base/b3-base-A5-feature-inspected-1366-light-close.png	inspected feature, renamed columns, close cut
+head-2/b3-head-2-A5-feature-inspected-1366-light.png	base/b3-base-A5-feature-inspected-1366-light.png	inspected feature, renamed columns
+head-2/b3-head-2-A5-layers-1280-dark-close.png	base/b3-base-2-A5-layers-1280-dark-close.png	names file: Layers and Source, close cut
+head-2/b3-head-2-A5-layers-1280-dark.png	base/b3-base-2-A5-layers-1280-dark.png	names file: Layers and Source
+head-2/b3-head-2-A5-layers-1280-light-close.png	base/b3-base-2-A5-layers-1280-light-close.png	names file: Layers and Source, close cut
+head-2/b3-head-2-A5-layers-1280-light.png	base/b3-base-2-A5-layers-1280-light.png	names file: Layers and Source
+head-2/b3-head-2-A5-layers-1366-dark-close.png	base/b3-base-2-A5-layers-1366-dark-close.png	names file: Layers and Source, close cut
+head-2/b3-head-2-A5-layers-1366-dark.png	base/b3-base-2-A5-layers-1366-dark.png	names file: Layers and Source
+head-2/b3-head-2-A5-layers-1366-light-close.png	base/b3-base-2-A5-layers-1366-light-close.png	names file: Layers and Source, close cut
+head-2/b3-head-2-A5-layers-1366-light.png	base/b3-base-2-A5-layers-1366-light.png	names file: Layers and Source
+head-2/b3-head-2-A5-source-1280-dark-close.png	base/b3-base-2-A5-source-1280-dark-close.png	Source with the renamed columns note, close cut
+head-2/b3-head-2-A5-source-1280-dark.png	base/b3-base-2-A5-source-1280-dark.png	Source with the renamed columns note
+head-2/b3-head-2-A5-source-1280-light-close.png	base/b3-base-2-A5-source-1280-light-close.png	Source with the renamed columns note, close cut
+head-2/b3-head-2-A5-source-1280-light.png	base/b3-base-2-A5-source-1280-light.png	Source with the renamed columns note
+head-2/b3-head-2-A5-source-1366-dark-close.png	base/b3-base-2-A5-source-1366-dark-close.png	Source with the renamed columns note, close cut
+head-2/b3-head-2-A5-source-1366-dark.png	base/b3-base-2-A5-source-1366-dark.png	Source with the renamed columns note
+head-2/b3-head-2-A5-source-1366-light-close.png	base/b3-base-2-A5-source-1366-light-close.png	Source with the renamed columns note, close cut
+head-2/b3-head-2-A5-source-1366-light.png	base/b3-base-2-A5-source-1366-light.png	Source with the renamed columns note
+head-2/b3-head-2-A5-table-head-1280-dark-close.png	base/b3-base-2-A5-table-head-1280-dark-close.png	table head, renamed columns, close cut
+head-2/b3-head-2-A5-table-head-1280-dark.png	base/b3-base-2-A5-table-head-1280-dark.png	table head, renamed columns
+head-2/b3-head-2-A5-table-head-1280-light-close.png	base/b3-base-2-A5-table-head-1280-light-close.png	table head, renamed columns, close cut
+head-2/b3-head-2-A5-table-head-1280-light.png	base/b3-base-2-A5-table-head-1280-light.png	table head, renamed columns
+head-2/b3-head-2-A5-table-head-1366-dark-close.png	base/b3-base-2-A5-table-head-1366-dark-close.png	table head, renamed columns, close cut
+head-2/b3-head-2-A5-table-head-1366-dark.png	base/b3-base-2-A5-table-head-1366-dark.png	table head, renamed columns
+head-2/b3-head-2-A5-table-head-1366-light-close.png	base/b3-base-2-A5-table-head-1366-light-close.png	table head, renamed columns, close cut
+head-2/b3-head-2-A5-table-head-1366-light.png	base/b3-base-2-A5-table-head-1366-light.png	table head, renamed columns
+head-2/b3-head-2-B1-applied-long-1280-dark-close.png	base/b3-base-2-B1-applied-long-1280-dark-close.png	long predicate applied, close cut
+head-2/b3-head-2-B1-applied-long-1280-dark.png	base/b3-base-2-B1-applied-long-1280-dark.png	long predicate applied
+head-2/b3-head-2-B1-applied-long-1280-light-close.png	base/b3-base-2-B1-applied-long-1280-light-close.png	long predicate applied, close cut
+head-2/b3-head-2-B1-applied-long-1280-light.png	base/b3-base-2-B1-applied-long-1280-light.png	long predicate applied
+head-2/b3-head-2-B1-applied-long-1366-dark-close.png	base/b3-base-2-B1-applied-long-1366-dark-close.png	long predicate applied, close cut
+head-2/b3-head-2-B1-applied-long-1366-dark.png	base/b3-base-2-B1-applied-long-1366-dark.png	long predicate applied
+head-2/b3-head-2-B1-applied-long-1366-light-close.png	base/b3-base-2-B1-applied-long-1366-light-close.png	long predicate applied, close cut
+head-2/b3-head-2-B1-applied-long-1366-light.png	base/b3-base-2-B1-applied-long-1366-light.png	long predicate applied
+head-2/b3-head-2-B1-cleared-1280-dark-close.png	base/b3-base-2-B1-cleared-1280-dark-close.png	filter cleared, close cut
+head-2/b3-head-2-B1-cleared-1280-dark.png	base/b3-base-2-B1-cleared-1280-dark.png	filter cleared
+head-2/b3-head-2-B1-cleared-1280-light-close.png	base/b3-base-2-B1-cleared-1280-light-close.png	filter cleared, close cut
+head-2/b3-head-2-B1-cleared-1280-light.png	base/b3-base-2-B1-cleared-1280-light.png	filter cleared
+head-2/b3-head-2-B1-cleared-1366-dark-close.png	base/b3-base-2-B1-cleared-1366-dark-close.png	filter cleared, close cut
+head-2/b3-head-2-B1-cleared-1366-dark.png	base/b3-base-2-B1-cleared-1366-dark.png	filter cleared
+head-2/b3-head-2-B1-cleared-1366-light-close.png	base/b3-base-2-B1-cleared-1366-light-close.png	filter cleared, close cut
+head-2/b3-head-2-B1-cleared-1366-light.png	base/b3-base-2-B1-cleared-1366-light.png	filter cleared
+head-2/b3-head-2-B1-whole-1280-dark-close.png	base/b3-base-2-B1-whole-1280-dark-close.png	Whole dataset chosen, close cut
+head-2/b3-head-2-B1-whole-1280-dark.png	base/b3-base-2-B1-whole-1280-dark.png	Whole dataset chosen
+head-2/b3-head-2-B1-whole-1280-light-close.png	base/b3-base-2-B1-whole-1280-light-close.png	Whole dataset chosen, close cut
+head-2/b3-head-2-B1-whole-1280-light.png	base/b3-base-2-B1-whole-1280-light.png	Whole dataset chosen
+head-2/b3-head-2-B1-whole-1366-dark-close.png	base/b3-base-2-B1-whole-1366-dark-close.png	Whole dataset chosen, close cut
+head-2/b3-head-2-B1-whole-1366-dark.png	base/b3-base-2-B1-whole-1366-dark.png	Whole dataset chosen
+head-2/b3-head-2-B1-whole-1366-light-close.png	base/b3-base-2-B1-whole-1366-light-close.png	Whole dataset chosen, close cut
+head-2/b3-head-2-B1-whole-1366-light.png	base/b3-base-2-B1-whole-1366-light.png	Whole dataset chosen
+head-2/b3-head-2-B2-long-head-1280-dark-close.png	base/b3-base-2-B2-long-head-1280-dark-close.png	table with a long column head, close cut
+head-2/b3-head-2-B2-long-head-1280-dark.png	base/b3-base-2-B2-long-head-1280-dark.png	table with a long column head
+head-2/b3-head-2-B2-long-head-1280-light-close.png	base/b3-base-2-B2-long-head-1280-light-close.png	table with a long column head, close cut
+head-2/b3-head-2-B2-long-head-1280-light.png	base/b3-base-2-B2-long-head-1280-light.png	table with a long column head
+head-2/b3-head-2-B2-long-head-1366-dark-close.png	base/b3-base-2-B2-long-head-1366-dark-close.png	table with a long column head, close cut
+head-2/b3-head-2-B2-long-head-1366-dark.png	base/b3-base-2-B2-long-head-1366-dark.png	table with a long column head
+head-2/b3-head-2-B2-long-head-1366-light-close.png	base/b3-base-2-B2-long-head-1366-light-close.png	table with a long column head, close cut
+head-2/b3-head-2-B2-long-head-1366-light.png	base/b3-base-2-B2-long-head-1366-light.png	table with a long column head
+head-2/b3-head-2-B3-export-focus-tab-1280-dark-close.png	base/b3-base-2-B3-export-focus-tab-1280-dark-close.png	Export closed, Tab focus, close cut
+head-2/b3-head-2-B3-export-focus-tab-1280-dark.png	base/b3-base-2-B3-export-focus-tab-1280-dark.png	Export closed, Tab focus
+head-2/b3-head-2-B3-export-focus-tab-1280-light-close.png	base/b3-base-2-B3-export-focus-tab-1280-light-close.png	Export closed, Tab focus, close cut
+head-2/b3-head-2-B3-export-focus-tab-1280-light.png	base/b3-base-2-B3-export-focus-tab-1280-light.png	Export closed, Tab focus
+head-2/b3-head-2-B3-export-focus-tab-1366-dark-close.png	base/b3-base-2-B3-export-focus-tab-1366-dark-close.png	Export closed, Tab focus, close cut
+head-2/b3-head-2-B3-export-focus-tab-1366-dark.png	base/b3-base-2-B3-export-focus-tab-1366-dark.png	Export closed, Tab focus
+head-2/b3-head-2-B3-export-focus-tab-1366-light-close.png	base/b3-base-2-B3-export-focus-tab-1366-light-close.png	Export closed, Tab focus, close cut
+head-2/b3-head-2-B3-export-focus-tab-1366-light.png	base/b3-base-2-B3-export-focus-tab-1366-light.png	Export closed, Tab focus
+head-2/b3-head-2-B3r-layers-question-1280-dark-close.png	none	Layers asks about a running export, close cut
+head-2/b3-head-2-B3r-layers-question-1280-dark.png	none	Layers asks about a running export
+head-2/b3-head-2-B3r-nothing-written-1280-dark-close.png	base/b3-base-2-B3r-nothing-written-1280-dark-close.png	nothing written notice, close cut
+head-2/b3-head-2-B3r-nothing-written-1280-dark.png	base/b3-base-2-B3r-nothing-written-1280-dark.png	nothing written notice
+head-2/b3-head-2-B3r-nothing-written-1280-light-close.png	base/b3-base-2-B3r-nothing-written-1280-light-close.png	nothing written notice, close cut
+head-2/b3-head-2-B3r-nothing-written-1280-light.png	base/b3-base-2-B3r-nothing-written-1280-light.png	nothing written notice
+head-2/b3-head-2-B3r-nothing-written-1366-dark-close.png	base/b3-base-2-B3r-nothing-written-1366-dark-close.png	nothing written notice, close cut
+head-2/b3-head-2-B3r-nothing-written-1366-dark.png	base/b3-base-2-B3r-nothing-written-1366-dark.png	nothing written notice
+head-2/b3-head-2-B3r-nothing-written-1366-light-close.png	base/b3-base-2-B3r-nothing-written-1366-light-close.png	nothing written notice, close cut
+head-2/b3-head-2-B3r-nothing-written-1366-light.png	base/b3-base-2-B3r-nothing-written-1366-light.png	nothing written notice
+head-2/b3-head-2-B4-colour-by-1280-dark-close.png	base/b3-base-2-B4-colour-by-1280-dark-close.png	colour by control, close cut
+head-2/b3-head-2-B4-colour-by-1280-dark.png	base/b3-base-2-B4-colour-by-1280-dark.png	colour by control
+head-2/b3-head-2-B4-colour-by-1280-light-close.png	base/b3-base-2-B4-colour-by-1280-light-close.png	colour by control, close cut
+head-2/b3-head-2-B4-colour-by-1280-light.png	base/b3-base-2-B4-colour-by-1280-light.png	colour by control
+head-2/b3-head-2-B4-colour-by-1366-dark-close.png	base/b3-base-2-B4-colour-by-1366-dark-close.png	colour by control, close cut
+head-2/b3-head-2-B4-colour-by-1366-dark.png	base/b3-base-2-B4-colour-by-1366-dark.png	colour by control
+head-2/b3-head-2-B4-colour-by-1366-light-close.png	base/b3-base-2-B4-colour-by-1366-light-close.png	colour by control, close cut
+head-2/b3-head-2-B4-colour-by-1366-light.png	base/b3-base-2-B4-colour-by-1366-light.png	colour by control
+head-2/b3-head-2-B4-fields-1280-dark-close.png	base/b3-base-B4-fields-1280-dark-close.png	feature fields, close cut
+head-2/b3-head-2-B4-fields-1280-dark.png	base/b3-base-B4-fields-1280-dark.png	feature fields
+head-2/b3-head-2-B4-fields-1280-light-close.png	base/b3-base-B4-fields-1280-light-close.png	feature fields, close cut
+head-2/b3-head-2-B4-fields-1280-light.png	base/b3-base-B4-fields-1280-light.png	feature fields
+head-2/b3-head-2-B4-fields-1366-dark-close.png	base/b3-base-B4-fields-1366-dark-close.png	feature fields, close cut
+head-2/b3-head-2-B4-fields-1366-dark.png	base/b3-base-B4-fields-1366-dark.png	feature fields
+head-2/b3-head-2-B4-fields-1366-light-close.png	base/b3-base-B4-fields-1366-light-close.png	feature fields, close cut
+head-2/b3-head-2-B4-fields-1366-light.png	base/b3-base-B4-fields-1366-light.png	feature fields
+head-2/b3-head-2-B5-console-expanded-1280-dark-close.png	base/b3-base-2-B5-console-expanded-1280-dark-close.png	Console opened, close cut
+head-2/b3-head-2-B5-console-expanded-1280-dark.png	base/b3-base-2-B5-console-expanded-1280-dark.png	Console opened
+head-2/b3-head-2-B5-console-expanded-1280-light-close.png	base/b3-base-2-B5-console-expanded-1280-light-close.png	Console opened, close cut
+head-2/b3-head-2-B5-console-expanded-1280-light.png	base/b3-base-2-B5-console-expanded-1280-light.png	Console opened
+head-2/b3-head-2-B5-console-expanded-1366-dark-close.png	base/b3-base-2-B5-console-expanded-1366-dark-close.png	Console opened, close cut
+head-2/b3-head-2-B5-console-expanded-1366-dark.png	base/b3-base-2-B5-console-expanded-1366-dark.png	Console opened
+head-2/b3-head-2-B5-console-expanded-1366-light-close.png	base/b3-base-2-B5-console-expanded-1366-light-close.png	Console opened, close cut
+head-2/b3-head-2-B5-console-expanded-1366-light.png	base/b3-base-2-B5-console-expanded-1366-light.png	Console opened
+head-2/b3-head-2-B5-notices-open-end-1280-dark-close.png	base/b3-base-2-B5-notices-open-end-1280-dark-close.png	Notices opened, end, close cut
+head-2/b3-head-2-B5-notices-open-end-1280-dark.png	base/b3-base-2-B5-notices-open-end-1280-dark.png	Notices opened, end
+head-2/b3-head-2-B5-notices-open-end-1280-light-close.png	base/b3-base-2-B5-notices-open-end-1280-light-close.png	Notices opened, end, close cut
+head-2/b3-head-2-B5-notices-open-end-1280-light.png	base/b3-base-2-B5-notices-open-end-1280-light.png	Notices opened, end
+head-2/b3-head-2-B5-notices-open-end-1366-dark-close.png	base/b3-base-2-B5-notices-open-end-1366-dark-close.png	Notices opened, end, close cut
+head-2/b3-head-2-B5-notices-open-end-1366-dark.png	base/b3-base-2-B5-notices-open-end-1366-dark.png	Notices opened, end
+head-2/b3-head-2-B5-notices-open-end-1366-light-close.png	base/b3-base-2-B5-notices-open-end-1366-light-close.png	Notices opened, end, close cut
+head-2/b3-head-2-B5-notices-open-end-1366-light.png	base/b3-base-2-B5-notices-open-end-1366-light.png	Notices opened, end
+head-2/b3-head-2-B5-notices-open-top-1280-dark-close.png	base/b3-base-2-B5-notices-open-top-1280-dark-close.png	Notices opened, top, close cut
+head-2/b3-head-2-B5-notices-open-top-1280-dark.png	base/b3-base-2-B5-notices-open-top-1280-dark.png	Notices opened, top
+head-2/b3-head-2-B5-notices-open-top-1280-light-close.png	base/b3-base-2-B5-notices-open-top-1280-light-close.png	Notices opened, top, close cut
+head-2/b3-head-2-B5-notices-open-top-1280-light.png	base/b3-base-2-B5-notices-open-top-1280-light.png	Notices opened, top
+head-2/b3-head-2-B5-notices-open-top-1366-dark-close.png	base/b3-base-2-B5-notices-open-top-1366-dark-close.png	Notices opened, top, close cut
+head-2/b3-head-2-B5-notices-open-top-1366-dark.png	base/b3-base-2-B5-notices-open-top-1366-dark.png	Notices opened, top
+head-2/b3-head-2-B5-notices-open-top-1366-light-close.png	base/b3-base-2-B5-notices-open-top-1366-light-close.png	Notices opened, top, close cut
+head-2/b3-head-2-B5-notices-open-top-1366-light.png	base/b3-base-2-B5-notices-open-top-1366-light.png	Notices opened, top
+head-2/b3-head-2-B6-done-first-1280-dark-close.png	base/b3-base-2-B6-done-first-1280-dark-close.png	completed result, first lines and counts, close cut
+head-2/b3-head-2-B6-done-first-1280-dark.png	base/b3-base-2-B6-done-first-1280-dark.png	completed result, first lines and counts
+head-2/b3-head-2-B6-done-first-1280-light-close.png	base/b3-base-2-B6-done-first-1280-light-close.png	completed result, first lines and counts, close cut
+head-2/b3-head-2-B6-done-first-1280-light.png	base/b3-base-2-B6-done-first-1280-light.png	completed result, first lines and counts
+head-2/b3-head-2-B6-done-first-1366-dark-close.png	base/b3-base-2-B6-done-first-1366-dark-close.png	completed result, first lines and counts, close cut
+head-2/b3-head-2-B6-done-first-1366-dark.png	base/b3-base-2-B6-done-first-1366-dark.png	completed result, first lines and counts
+head-2/b3-head-2-B6-done-first-1366-light-close.png	base/b3-base-2-B6-done-first-1366-light-close.png	completed result, first lines and counts, close cut
+head-2/b3-head-2-B6-done-first-1366-light.png	base/b3-base-2-B6-done-first-1366-light.png	completed result, first lines and counts
+head-2/b3-head-2-I1-legend-long-bottom-1280-dark.png	base/b3-base-2-I1-legend-long-bottom-1280-dark.png	legend, long values, No value and Other
+head-2/b3-head-2-I1-legend-long-bottom-1280-light.png	base/b3-base-2-I1-legend-long-bottom-1280-light.png	legend, long values, No value and Other
+head-2/b3-head-2-I1-legend-long-bottom-1366-dark.png	base/b3-base-2-I1-legend-long-bottom-1366-dark.png	legend, long values, No value and Other
+head-2/b3-head-2-I1-legend-long-bottom-1366-light.png	base/b3-base-2-I1-legend-long-bottom-1366-light.png	legend, long values, No value and Other
+head-2/b3-head-2-I1-legend-long-top-1280-dark-close.png	base/b3-base-2-I1-legend-long-top-1280-dark-close.png	legend, long values, first swatches, close cut
+head-2/b3-head-2-I1-legend-long-top-1280-dark.png	base/b3-base-2-I1-legend-long-top-1280-dark.png	legend, long values, first swatches
+head-2/b3-head-2-I1-legend-long-top-1280-light-close.png	base/b3-base-2-I1-legend-long-top-1280-light-close.png	legend, long values, first swatches, close cut
+head-2/b3-head-2-I1-legend-long-top-1280-light.png	base/b3-base-2-I1-legend-long-top-1280-light.png	legend, long values, first swatches
+head-2/b3-head-2-I1-legend-long-top-1366-dark-close.png	base/b3-base-2-I1-legend-long-top-1366-dark-close.png	legend, long values, first swatches, close cut
+head-2/b3-head-2-I1-legend-long-top-1366-dark.png	base/b3-base-2-I1-legend-long-top-1366-dark.png	legend, long values, first swatches
+head-2/b3-head-2-I1-legend-long-top-1366-light-close.png	base/b3-base-2-I1-legend-long-top-1366-light-close.png	legend, long values, first swatches, close cut
+head-2/b3-head-2-I1-legend-long-top-1366-light.png	base/b3-base-2-I1-legend-long-top-1366-light.png	legend, long values, first swatches
+head-2/b3-head-2-I1-legend-short-bottom-1280-dark.png	none	legend, short values, No value and Other
+head-2/b3-head-2-I1-legend-short-bottom-1280-light.png	none	legend, short values, No value and Other
+head-2/b3-head-2-I1-legend-short-bottom-1366-dark.png	none	legend, short values, No value and Other
+head-2/b3-head-2-I1-legend-short-bottom-1366-light.png	none	legend, short values, No value and Other
+head-2/b3-head-2-I1-legend-short-top-1280-dark-close.png	none	legend, short values, first swatches, close cut
+head-2/b3-head-2-I1-legend-short-top-1280-dark.png	none	legend, short values, first swatches
+head-2/b3-head-2-I1-legend-short-top-1280-light-close.png	none	legend, short values, first swatches, close cut
+head-2/b3-head-2-I1-legend-short-top-1280-light.png	none	legend, short values, first swatches
+head-2/b3-head-2-I1-legend-short-top-1366-dark-close.png	none	legend, short values, first swatches, close cut
+head-2/b3-head-2-I1-legend-short-top-1366-dark.png	none	legend, short values, first swatches
+head-2/b3-head-2-I1-legend-short-top-1366-light-close.png	none	legend, short values, first swatches, close cut
+head-2/b3-head-2-I1-legend-short-top-1366-light.png	none	legend, short values, first swatches
+head-2/b3-head-2-I2-console-cited-1280-dark-close.png	base/b3-base-2-I2-console-cited-1280-dark-close.png	Console entry with its citation, close cut
+head-2/b3-head-2-I2-console-cited-1280-dark.png	base/b3-base-2-I2-console-cited-1280-dark.png	Console entry with its citation
+head-2/b3-head-2-I2-console-cited-1280-light-close.png	base/b3-base-2-I2-console-cited-1280-light-close.png	Console entry with its citation, close cut
+head-2/b3-head-2-I2-console-cited-1280-light.png	base/b3-base-2-I2-console-cited-1280-light.png	Console entry with its citation
+head-2/b3-head-2-I2-console-cited-1366-dark-close.png	base/b3-base-2-I2-console-cited-1366-dark-close.png	Console entry with its citation, close cut
+head-2/b3-head-2-I2-console-cited-1366-dark.png	base/b3-base-2-I2-console-cited-1366-dark.png	Console entry with its citation
+head-2/b3-head-2-I2-console-cited-1366-light-close.png	base/b3-base-2-I2-console-cited-1366-light-close.png	Console entry with its citation, close cut
+head-2/b3-head-2-I2-console-cited-1366-light.png	base/b3-base-2-I2-console-cited-1366-light.png	Console entry with its citation
+head-2/b3-head-2-I2-console-owner-1280-dark-close.png	base/b3-base-2-I2-console-owner-1280-dark-close.png	Console row with its owner, close cut
+head-2/b3-head-2-I2-console-owner-1280-dark.png	base/b3-base-2-I2-console-owner-1280-dark.png	Console row with its owner
+head-2/b3-head-2-I2-console-owner-1280-light-close.png	base/b3-base-2-I2-console-owner-1280-light-close.png	Console row with its owner, close cut
+head-2/b3-head-2-I2-console-owner-1280-light.png	base/b3-base-2-I2-console-owner-1280-light.png	Console row with its owner
+head-2/b3-head-2-I2-console-owner-1366-dark-close.png	base/b3-base-2-I2-console-owner-1366-dark-close.png	Console row with its owner, close cut
+head-2/b3-head-2-I2-console-owner-1366-dark.png	base/b3-base-2-I2-console-owner-1366-dark.png	Console row with its owner
+head-2/b3-head-2-I2-console-owner-1366-light-close.png	base/b3-base-2-I2-console-owner-1366-light-close.png	Console row with its owner, close cut
+head-2/b3-head-2-I2-console-owner-1366-light.png	base/b3-base-2-I2-console-owner-1366-light.png	Console row with its owner
+head-2/b3-head-2-I2-console-refusal-1280-dark-close.png	base/b3-base-2-I2-console-refusal-1280-dark-close.png	Console refused entry: code and Copy, close cut
+head-2/b3-head-2-I2-console-refusal-1280-dark.png	base/b3-base-2-I2-console-refusal-1280-dark.png	Console refused entry: code and Copy
+head-2/b3-head-2-I2-console-refusal-1280-light-close.png	base/b3-base-2-I2-console-refusal-1280-light-close.png	Console refused entry: code and Copy, close cut
+head-2/b3-head-2-I2-console-refusal-1280-light.png	base/b3-base-2-I2-console-refusal-1280-light.png	Console refused entry: code and Copy
+head-2/b3-head-2-I2-console-refusal-1366-dark-close.png	base/b3-base-2-I2-console-refusal-1366-dark-close.png	Console refused entry: code and Copy, close cut
+head-2/b3-head-2-I2-console-refusal-1366-dark.png	base/b3-base-2-I2-console-refusal-1366-dark.png	Console refused entry: code and Copy
+head-2/b3-head-2-I2-console-refusal-1366-light-close.png	base/b3-base-2-I2-console-refusal-1366-light-close.png	Console refused entry: code and Copy, close cut
+head-2/b3-head-2-I2-console-refusal-1366-light.png	base/b3-base-2-I2-console-refusal-1366-light.png	Console refused entry: code and Copy
+head-2/b3-head-2-I3-both-axes-1280-dark-close.png	none	table scrolled both ways, cell focus, close cut
+head-2/b3-head-2-I3-both-axes-1280-dark.png	none	table scrolled both ways, cell focus
+head-2/b3-head-2-I3-both-axes-1280-light-close.png	none	table scrolled both ways, cell focus, close cut
+head-2/b3-head-2-I3-both-axes-1280-light.png	none	table scrolled both ways, cell focus
+head-2/b3-head-2-I3-both-axes-1366-dark-close.png	none	table scrolled both ways, cell focus, close cut
+head-2/b3-head-2-I3-both-axes-1366-dark.png	none	table scrolled both ways, cell focus
+head-2/b3-head-2-I3-both-axes-1366-light-close.png	none	table scrolled both ways, cell focus, close cut
+head-2/b3-head-2-I3-both-axes-1366-light.png	none	table scrolled both ways, cell focus
+head-2/b3-head-2-I3-cell-under-head-1280-dark-close.png	none	focus just under the head, close cut
+head-2/b3-head-2-I3-cell-under-head-1280-dark.png	none	focus just under the head
+head-2/b3-head-2-I3-cell-under-head-1280-light-close.png	none	focus just under the head, close cut
+head-2/b3-head-2-I3-cell-under-head-1280-light.png	none	focus just under the head
+head-2/b3-head-2-I3-cell-under-head-1366-dark-close.png	none	focus just under the head, close cut
+head-2/b3-head-2-I3-cell-under-head-1366-dark.png	none	focus just under the head
+head-2/b3-head-2-I3-cell-under-head-1366-light-close.png	none	focus just under the head, close cut
+head-2/b3-head-2-I3-cell-under-head-1366-light.png	none	focus just under the head
+head-2/b3-head-2-I3c-cell-well-down-1280-light-close.png	base/b3-base-2-I3c-cell-well-down-1280-light-close.png	cell well down, scrollTop 300, close cut
+head-2/b3-head-2-I3c-cell-well-down-1280-light.png	base/b3-base-2-I3c-cell-well-down-1280-light.png	cell well down, scrollTop 300
+head-2/b3-head-2-I4-card-refused-1280-dark-close.png	base/b3-base-2-I4-card-refused-1280-dark-close.png	refused change of a card, close cut
+head-2/b3-head-2-I4-card-refused-1280-dark.png	base/b3-base-2-I4-card-refused-1280-dark.png	refused change of a card
+head-2/b3-head-2-I4-card-refused-1280-light-close.png	base/b3-base-2-I4-card-refused-1280-light-close.png	refused change of a card, close cut
+head-2/b3-head-2-I4-card-refused-1280-light.png	base/b3-base-2-I4-card-refused-1280-light.png	refused change of a card
+head-2/b3-head-2-I4-card-refused-1366-dark-close.png	base/b3-base-2-I4-card-refused-1366-dark-close.png	refused change of a card, close cut
+head-2/b3-head-2-I4-card-refused-1366-dark.png	base/b3-base-2-I4-card-refused-1366-dark.png	refused change of a card
+head-2/b3-head-2-I4-card-refused-1366-light-close.png	base/b3-base-2-I4-card-refused-1366-light-close.png	refused change of a card, close cut
+head-2/b3-head-2-I4-card-refused-1366-light.png	base/b3-base-2-I4-card-refused-1366-light.png	refused change of a card
+head-2/b3-head-2-I4-saved-not-applied-1280-dark-close.png	base/b3-base-2-I4-saved-not-applied-1280-dark-close.png	filter saved and not applied, close cut
+head-2/b3-head-2-I4-saved-not-applied-1280-dark.png	base/b3-base-2-I4-saved-not-applied-1280-dark.png	filter saved and not applied
+head-2/b3-head-2-I4-saved-not-applied-1280-light-close.png	base/b3-base-2-I4-saved-not-applied-1280-light-close.png	filter saved and not applied, close cut
+head-2/b3-head-2-I4-saved-not-applied-1280-light.png	base/b3-base-2-I4-saved-not-applied-1280-light.png	filter saved and not applied
+head-2/b3-head-2-I4-saved-not-applied-1366-dark-close.png	base/b3-base-2-I4-saved-not-applied-1366-dark-close.png	filter saved and not applied, close cut
+head-2/b3-head-2-I4-saved-not-applied-1366-dark.png	base/b3-base-2-I4-saved-not-applied-1366-dark.png	filter saved and not applied
+head-2/b3-head-2-I4-saved-not-applied-1366-light-close.png	base/b3-base-2-I4-saved-not-applied-1366-light-close.png	filter saved and not applied, close cut
+head-2/b3-head-2-I4-saved-not-applied-1366-light.png	base/b3-base-2-I4-saved-not-applied-1366-light.png	filter saved and not applied
+head-2/b3-head-2-I6-jobs-export-1280-dark-close.png	none	Jobs with an export row, close cut
+head-2/b3-head-2-I6-jobs-export-1280-dark.png	none	Jobs with an export row
+head-2/b3-head-2-I6-jobs-export-1280-light-close.png	none	Jobs with an export row, close cut
+head-2/b3-head-2-I6-jobs-export-1280-light.png	none	Jobs with an export row
+head-2/b3-head-2-I6-jobs-export-1366-dark-close.png	none	Jobs with an export row, close cut
+head-2/b3-head-2-I6-jobs-export-1366-dark.png	none	Jobs with an export row
+head-2/b3-head-2-I6-jobs-export-1366-light-close.png	none	Jobs with an export row, close cut
+head-2/b3-head-2-I6-jobs-export-1366-light.png	none	Jobs with an export row
+head-2/b3-head-2-I6-problems-row-1280-dark-close.png	none	Problems with a row, close cut
+head-2/b3-head-2-I6-problems-row-1280-dark.png	none	Problems with a row
+head-2/b3-head-2-I6-problems-row-1280-light-close.png	none	Problems with a row, close cut
+head-2/b3-head-2-I6-problems-row-1280-light.png	none	Problems with a row
+head-2/b3-head-2-I6-problems-row-1366-dark-close.png	none	Problems with a row, close cut
+head-2/b3-head-2-I6-problems-row-1366-dark.png	none	Problems with a row
+head-2/b3-head-2-I6-problems-row-1366-light-close.png	none	Problems with a row, close cut
+head-2/b3-head-2-I6-problems-row-1366-light.png	none	Problems with a row
+head-2/b3-head-2-I6-writing-1280-dark-close.png	none	export writing, close cut
+head-2/b3-head-2-I6-writing-1280-dark.png	none	export writing
+head-2/b3-head-2-I6-writing-1280-light-close.png	none	export writing, close cut
+head-2/b3-head-2-I6-writing-1280-light.png	none	export writing
+head-2/b3-head-2-I6-writing-1366-dark-close.png	none	export writing, close cut
+head-2/b3-head-2-I6-writing-1366-dark.png	none	export writing
+head-2/b3-head-2-I6-writing-1366-light-close.png	none	export writing, close cut
+head-2/b3-head-2-I6-writing-1366-light.png	none	export writing
+head-2/b3-head-2-drv-C-dark-button-filter-Clear-down.png	base/b2-final-C-dark-button-filter-Clear-down.png	close cut: dark button filter Clear down
+head-2/b3-head-2-drv-C-dark-button-filter-Clear-focus.png	base/b2-final-C-dark-button-filter-Clear-focus.png	close cut: dark button filter Clear focus
+head-2/b3-head-2-drv-C-dark-button-filter-Clear-hover.png	base/b2-final-C-dark-button-filter-Clear-hover.png	close cut: dark button filter Clear hover
+head-2/b3-head-2-drv-C-dark-button-filter-Clear-rest.png	base/b2-final-C-dark-button-filter-Clear-rest.png	close cut: dark button filter Clear rest
+head-2/b3-head-2-drv-C-dark-button-strip-Dismiss-rest.png	base/b2-final-C-dark-button-strip-Dismiss-rest.png	close cut: dark button strip Dismiss rest
+head-2/b3-head-2-drv-C-dark-button-style-Apply-disabled-rest.png	base/b2-final-C-dark-button-style-Apply-disabled-rest.png	close cut: dark button style Apply disabled rest
+head-2/b3-head-2-drv-C-dark-field-filter-predicate-focus.png	base/b2-final-C-dark-field-filter-predicate-focus.png	close cut: dark field filter predicate focus
+head-2/b3-head-2-drv-C-dark-field-filter-predicate-rest.png	base/b2-final-C-dark-field-filter-predicate-rest.png	close cut: dark field filter predicate rest
+head-2/b3-head-2-drv-C-dark-select-colour-column-focus.png	base/b2-final-C-dark-select-colour-column-focus.png	close cut: dark select colour column focus
+head-2/b3-head-2-drv-C-dark-select-colour-column-rest.png	base/b2-final-C-dark-select-colour-column-rest.png	close cut: dark select colour column rest
+head-2/b3-head-2-drv-C-light-button-filter-Clear-down.png	base/b2-final-C-light-button-filter-Clear-down.png	close cut: light button filter Clear down
+head-2/b3-head-2-drv-C-light-button-filter-Clear-focus.png	base/b2-final-C-light-button-filter-Clear-focus.png	close cut: light button filter Clear focus
+head-2/b3-head-2-drv-C-light-button-filter-Clear-hover.png	base/b2-final-C-light-button-filter-Clear-hover.png	close cut: light button filter Clear hover
+head-2/b3-head-2-drv-C-light-button-filter-Clear-rest.png	base/b2-final-C-light-button-filter-Clear-rest.png	close cut: light button filter Clear rest
+head-2/b3-head-2-drv-C-light-button-strip-Dismiss-rest.png	base/b2-final-C-light-button-strip-Dismiss-rest.png	close cut: light button strip Dismiss rest
+head-2/b3-head-2-drv-C-light-button-style-Apply-disabled-rest.png	base/b2-final-C-light-button-style-Apply-disabled-rest.png	close cut: light button style Apply disabled rest
+head-2/b3-head-2-drv-C-light-field-filter-predicate-focus.png	base/b2-final-C-light-field-filter-predicate-focus.png	close cut: light field filter predicate focus
+head-2/b3-head-2-drv-C-light-field-filter-predicate-rest.png	base/b2-final-C-light-field-filter-predicate-rest.png	close cut: light field filter predicate rest
+head-2/b3-head-2-drv-C-light-select-colour-column-focus.png	base/b2-final-C-light-select-colour-column-focus.png	close cut: light select colour column focus
+head-2/b3-head-2-drv-C-light-select-colour-column-rest.png	base/b2-final-C-light-select-colour-column-rest.png	close cut: light select colour column rest
+head-2/b3-head-2-drv-S1-1280-dark.png	base/b2-final-S1-1280-dark.png	driver state S1, whole window
+head-2/b3-head-2-drv-S1-1280-light.png	base/b2-final-S1-1280-light.png	driver state S1, whole window
+head-2/b3-head-2-drv-S1-1366-dark.png	base/b2-final-S1-1366-dark.png	driver state S1, whole window
+head-2/b3-head-2-drv-S1-1366-light.png	base/b2-final-S1-1366-light.png	driver state S1, whole window
+head-2/b3-head-2-drv-S2-1280-dark.png	base/b2-final-S2-1280-dark.png	driver state S2, whole window
+head-2/b3-head-2-drv-S2-1280-light.png	base/b2-final-S2-1280-light.png	driver state S2, whole window
+head-2/b3-head-2-drv-S2-1366-dark.png	base/b2-final-S2-1366-dark.png	driver state S2, whole window
+head-2/b3-head-2-drv-S2-1366-light.png	base/b2-final-S2-1366-light.png	driver state S2, whole window
+head-2/b3-head-2-drv-S3-1280-dark.png	base/b2-final-S3-1280-dark.png	driver state S3, whole window
+head-2/b3-head-2-drv-S3-1280-light.png	base/b2-final-S3-1280-light.png	driver state S3, whole window
+head-2/b3-head-2-drv-S3-1366-dark.png	base/b2-final-S3-1366-dark.png	driver state S3, whole window
+head-2/b3-head-2-drv-S3-1366-light.png	base/b2-final-S3-1366-light.png	driver state S3, whole window
+head-2/b3-head-2-drv-S4-1280-dark.png	base/b2-final-S4-1280-dark.png	driver state S4, whole window
+head-2/b3-head-2-drv-S4-1280-light.png	base/b2-final-S4-1280-light.png	driver state S4, whole window
+head-2/b3-head-2-drv-S4-1366-dark.png	base/b2-final-S4-1366-dark.png	driver state S4, whole window
+head-2/b3-head-2-drv-S4-1366-light.png	base/b2-final-S4-1366-light.png	driver state S4, whole window
+head-2/b3-head-2-drv-S5-1280-dark.png	base/b2-final-S5-1280-dark.png	driver state S5, whole window
+head-2/b3-head-2-drv-S5-1280-light.png	base/b2-final-S5-1280-light.png	driver state S5, whole window
+head-2/b3-head-2-drv-S5-1366-dark.png	base/b2-final-S5-1366-dark.png	driver state S5, whole window
+head-2/b3-head-2-drv-S5-1366-light.png	base/b2-final-S5-1366-light.png	driver state S5, whole window
+head-2/b3-head-2-drv-S6-1280-dark.png	base/b2-final-S6-1280-dark.png	driver state S6, whole window
+head-2/b3-head-2-drv-S6-1280-light.png	base/b2-final-S6-1280-light.png	driver state S6, whole window
+head-2/b3-head-2-drv-S6-1366-dark.png	base/b2-final-S6-1366-dark.png	driver state S6, whole window
+head-2/b3-head-2-drv-S6-1366-light.png	base/b2-final-S6-1366-light.png	driver state S6, whole window

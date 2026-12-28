@@ -1,0 +1,163 @@
+{
+ "label": "head-4",
+ "states": {
+  "S1": {
+   "reached": true,
+   "note": "just started, no file"
+  },
+  "S2": {
+   "reached": true,
+   "note": {
+    "file": "no-crs-no-id-refused.parquet",
+    "code": "engine.crs_undeclared"
+   }
+  },
+  "S3": {
+   "reached": true,
+   "note": {
+    "cards": {
+     "texts": [
+      "\"id\" < 80000",
+      "\"id\" < 40000"
+     ],
+     "on": [
+      "true",
+      "false"
+     ],
+     "applied": "Applied: \"id\" < 80000"
+    },
+    "point": {
+     "notches": 2,
+     "dx": 378,
+     "dy": 340,
+     "page": {
+      "x": 644,
+      "y": 380
+     },
+     "id": "86"
+    },
+    "id": "86",
+    "inspectorTab": "Layer"
+   }
+  },
+  "close-captures": {
+   "reached": true,
+   "note": "taken"
+  },
+  "S4": {
+   "reached": true,
+   "note": {
+    "classWordsReadings": [
+     {
+      "window": "1366x768",
+      "top": 566,
+      "bottom": 656,
+      "withinWindow": true,
+      "middleIsTheLine": true
+     },
+     {
+      "window": "1280x800",
+      "top": 598,
+      "bottom": 688,
+      "withinWindow": true,
+      "middleIsTheLine": true
+     }
+    ],
+    "exportButtonPressed": false
+   }
+  },
+  "S5": {
+   "reached": true,
+   "note": {
+    "route": "a saved project whose one filter clause was edited to a column the data lacks is reopened (reopen.mjs, E-REFUSED): viewport-refusal",
+    "code": "skp.filter_unknown_column",
+    "occurrenceLines": {
+     "1280": "no occurrence line",
+     "1366": "no occurrence line"
+    },
+    "sameId": null,
+    "inspectorTab": "Feature"
+   }
+  },
+  "S6": {
+   "reached": true,
+   "note": {
+    "ended": true
+   }
+  }
+ },
+ "captures": [
+  "head-4-S1-1366-light.png",
+  "head-4-S1-1366-dark.png",
+  "head-4-S1-1280-light.png",
+  "head-4-S1-1280-dark.png",
+  "head-4-S2-1366-light.png",
+  "head-4-S2-1366-dark.png",
+  "head-4-S2-1280-light.png",
+  "head-4-S2-1280-dark.png",
+  "head-4-S3-1366-light.png",
+  "head-4-S3-1366-dark.png",
+  "head-4-S3-1280-light.png",
+  "head-4-S3-1280-dark.png",
+  "head-4-S4-1366-light.png",
+  "head-4-S4-1366-dark.png",
+  "head-4-S4-1280-light.png",
+  "head-4-S4-1280-dark.png",
+  "head-4-S5-1366-light.png",
+  "head-4-S5-1366-dark.png",
+  "head-4-S5-1280-light.png",
+  "head-4-S5-1280-dark.png",
+  "head-4-S6-1366-light.png",
+  "head-4-S6-1366-dark.png",
+  "head-4-S6-1280-light.png",
+  "head-4-S6-1280-dark.png"
+ ],
+ "closeCaptures": [
+  "head-4-C-light-button-filter-Clear-rest.png",
+  "head-4-C-light-button-filter-Clear-hover.png",
+  "head-4-C-light-button-filter-Clear-down.png",
+  "head-4-C-light-button-filter-Clear-focus.png",
+  "head-4-C-light-field-filter-predicate-rest.png",
+  "head-4-C-light-field-filter-predicate-focus.png",
+  "head-4-C-light-button-style-Apply-disabled-rest.png",
+  "head-4-C-light-select-colour-column-rest.png",
+  "head-4-C-light-select-colour-column-focus.png",
+  "head-4-C-dark-button-filter-Clear-rest.png",
+  "head-4-C-dark-button-filter-Clear-hover.png",
+  "head-4-C-dark-button-filter-Clear-down.png",
+  "head-4-C-dark-button-filter-Clear-focus.png",
+  "head-4-C-dark-field-filter-predicate-rest.png",
+  "head-4-C-dark-field-filter-predicate-focus.png",
+  "head-4-C-dark-button-style-Apply-disabled-rest.png",
+  "head-4-C-dark-select-colour-column-rest.png",
+  "head-4-C-dark-select-colour-column-focus.png",
+  "head-4-C-light-button-strip-Dismiss-rest.png",
+  "head-4-C-dark-button-strip-Dismiss-rest.png"
+ ],
+ "notFound": [],
+ "boxFiles": [
+  "head-4-boxes-S1-1366.json",
+  "head-4-boxes-S1-1280.json",
+  "head-4-boxes-S2-1366.json",
+  "head-4-boxes-S2-1280.json",
+  "head-4-boxes-S3-1366.json",
+  "head-4-boxes-S3-1280.json",
+  "head-4-boxes-S4-1366.json",
+  "head-4-boxes-S4-1280.json",
+  "head-4-boxes-S5-1366.json",
+  "head-4-boxes-S5-1280.json",
+  "head-4-boxes-S6-1366.json",
+  "head-4-boxes-S6-1280.json"
+ ],
+ "closed": null,
+ "point": {
+  "notches": 2,
+  "dx": 378,
+  "dy": 340,
+  "page": {
+   "x": 644,
+   "y": 380
+  },
+  "id": "86"
+ }
+}
