@@ -393,6 +393,34 @@ html .command-field-more {
   overflow-wrap: anywhere;
 }
 
+html .layers-row {
+  border-top-color: var(--look-divider);
+}
+
+.admission-declare-identity,
+.admission-reopen-question,
+.admission-reopen-not-found,
+.admission-row-position,
+.admission-panel > :is(.crs-assertion-form, .identity-declaration-form),
+.recovery-offer {
+  background-color: var(--look-card);
+  box-shadow: inset 0 0 0 1px var(--look-card-edge);
+  border-radius: var(--look-card-radius);
+}
+
+/* Keep the panel behind a refusal inside the offer. */
+.recovery-offer:has(> [role="alert"]) {
+  background-color: var(--look-panel);
+}
+
+/* Keep a strip of panel outside the batch 1 edges. Against the card
+   alone the resting edge would fall from 3.09:1 to 2.83:1. */
+:is(.admission-reopen-question, .admission-reopen-not-found, .admission-row-position) > button,
+:is(.recovery-entry, .recovery-offer) > button,
+:is(.crs-assertion-form, .identity-declaration-form) :is(button, textarea, input[type="text"]) {
+  box-shadow: 0 0 0 2px var(--look-panel);
+}
+
 html .style-panel,
 html .publish-panel {
   border-color: var(--look-divider);
