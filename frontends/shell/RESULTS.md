@@ -1345,8 +1345,23 @@ Q2 on P: the first sentence at rest is the budget sentence at both sides, the st
 and the cell says nothing of its cost.
 Q3 with a statement and Q5 on P ended at their limit (21 trials made again in each, none counted): no claim on a time.
 The statement gave way in none of their 44 trials, warm-ups included, so prediction P5 of the form is undecided.
-Q4's frame times were not taken at rest, since the statement is asked again after each plan of the trace,
-and stand as a worst case.
+Q4's frame times were not taken at rest: the view moves and is filled while they are taken, and on BA the
+statement is also asked again after each plan. They stand as a worst case.
+A frame time of Q4 is the time from one drawing of the map to the next within a step, and a step ends when the
+map is at rest. After the view has stopped, each arriving batch gives one drawing, so waits for data are inside
+these times. On P they are above the target at the base as at the head; the node
+`the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points` keeps it.
+
+What else the series showed:
+- Interrupt lines: nine in the app's output of the cell Q4 on P, the line that a cancelled stream writes and that is
+  no stop. No other panic line in the series.
+- Asks of the load condition that did not pass: seven before the third cell (12.0 to 13.2 % on average), one before the
+  ninth (29.4 %, 19 samples above 25 %), one before the fifteenth (12.7 %). Each cell began after an ask that passed.
+- The hold was announced at 150 minutes and ran about 3 h 27 min. Nothing was stopped by it.
+- Predictions of the form: P2 not held (on P the budget sentence stands at rest, at the base too; on S both sides show
+  the complete sentence, later at p95 and not at p50). P3 held on the share file; for BA the sentence rests on an earlier
+  short trial. P5 undecided, as said above. P6 not held as registered: two tiles were refused for want of a connection at
+  the base in a probe before this series; none was refused in Q3 without a statement, and with one it is undecided.
 
 Where the time of Q2 on S goes, from the log copies of cells Q2 S and Q5 S at the head: the statement for the unplaced
 rows takes 38 to 76 ms in each of the 40 counted trials. Four of the five longest head trials of Q2 S are long outside

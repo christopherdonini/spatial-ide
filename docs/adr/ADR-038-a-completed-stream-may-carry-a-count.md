@@ -49,3 +49,7 @@ ADR-021 decision 10 kept the data plane unchanged for its own cut. That is a pre
 - what a user is shown;
 - the value of any row limit;
 - tickets, origins or sessions (ADR-019, ADR-020).
+
+## Appended note, 2026-12-28 (the advisor's ruling ADV-2026-12-28-11 under the human's delegation of 2026-11-13): what stands beside the acceptance, once the shell asks for the statement
+
+*ADR-038 is accepted; this is an appended note, and nothing above it is edited. From "The shell reads" on, the words are the architect's.* The two sentences of the status line that begin "No reader of code 6 exists in the shell yet" hold no longer. What holds in their place: The shell reads code 6 (`frontends/shell/src/streaming/wire.ts`) and asks for the statement since the piece `covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown`. A tile asked for beside one running statement gave its first batch later, by more than the declared comparison allows, on two files of three (`kernel/RESULTS.md`). Whether a client lets the statement run beside tiles is the client's to settle and is not decided here; the shell asks only when no tile is tracked, and a plan that asks for a tile cancels the statement first.
