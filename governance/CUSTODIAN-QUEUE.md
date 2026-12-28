@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `a18c53b016de2e707e128012db582271b16deffdcbb087a9f796184c70b55a4f`) at `2026-12-28T01:53:34.551Z`.
+Generated from `PLAN.yaml` (sha256 `d0450b09cf419f9018b3706ec6a627bd2ecc040fd2a5b1b597e6c7aa2f13352c`) at `2026-12-28T02:11:35.651Z`.
 
 ## 1. Next
 
@@ -162,6 +162,8 @@ Generated from `PLAN.yaml` (sha256 `a18c53b016de2e707e128012db582271b16deffdcbb0
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
 - **a-first-connection-that-fails-leaves-its-producer-active** — A first connection that fails leaves its producer active (phase `prototype`) — never queued until placed
 - **the-page-cancels-a-stream-whose-connection-failed** — The page cancels a stream whose connection failed (phase `prototype`) — never queued until placed
+- **the-console-says-that-the-attach-command-runs-at-the-start-of-the-process** — The Console says that the attach command runs once, at the start of the process (phase `prototype`) — never queued until placed
+- **a-ticket-that-nobody-redeems-and-nobody-cancels-waits-for-a-call** — A ticket that nobody redeems and nobody cancels waits for a call (phase `prototype`) — never queued until placed
 - **the-measuring-count-of-requests-in-flight-keeps-a-tile-dropped-before-its-ticket** — The measuring count of requests in flight keeps a tile that was dropped before its ticket (phase `prototype`) — never queued until placed
 - **a-request-refused-for-want-of-a-connection-what-the-shell-does-and-shows** — A request refused for want of a connection: what the shell does and shows (phase `prototype`) — never queued until placed
 - **the-over-budget-and-the-failure-sentences-can-stand-for-rows-outside-the-view** — With the unplaced rows held across views, the over-budget sentence and the failure sentence can stand for rows that lie outside the view (phase `prototype`) — never queued until placed
