@@ -1354,7 +1354,7 @@ these times. On P they are above the target at the base as at the head; the node
 
 What else the series showed:
 - Interrupt lines: nine in the app's output of the cell Q4 on P, the line that a cancelled stream writes and that is
-  no stop. No other panic line in the series.
+  no stop; the tester's report counts them as panic lines. No other panic line in the series.
 - Asks of the load condition that did not pass: seven before the third cell (12.0 to 13.2 % on average), one before the
   ninth (29.4 %, 19 samples above 25 %), one before the fifteenth (12.7 %). Each cell began after an ask that passed.
 - The hold was announced at 150 minutes and ran about 3 h 27 min. Nothing was stopped by it.

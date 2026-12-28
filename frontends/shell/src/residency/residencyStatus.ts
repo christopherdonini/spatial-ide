@@ -323,7 +323,7 @@ export interface SettledStateInputs {
   fillComplete: boolean;
   /** Piece 2(ii) (residency-debt cut 1b, entry 36): `true` iff the request for the unplaced rows
    * failed or was refused, or a covering-tile stream has terminated
-   * with a non-`Completed` terminal since the last real plan -- `candidateArmSession.ts`'s own
+   * with a non-`Completed` terminal since the last real plan -- for a tile, `candidateArmSession.ts`'s own
    * `failedCoveringTerminals` set, recorded by `manager`'s own `onTerminal` callback alone (the
    * first look's failure is not recorded: once a plan has run, its own tiles decide, a-failed-first-look
    * form, section 2.3), cleared at the top of every fresh

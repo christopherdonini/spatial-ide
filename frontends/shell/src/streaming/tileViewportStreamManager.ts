@@ -775,7 +775,7 @@ export class TileViewportStreamManager {
    * **The untiled first-look stream's way in** (P3b §2a(iii)).
    *
    * The candidate session owns a third stream sink of its own -- the untiled "first look"/reissue
-   * (`candidateArmSession.ts:1277-1412`) -- which this manager never sees a terminal for. Before
+   * (`issueUntiledQuery` in `candidateArmSession.ts`) -- which this manager never sees a terminal for. Before
    * P3b nothing tested that sink's terminal for the code at all, so a change detected on the FIRST
    * query of a tiled session (the likeliest place, §5 prediction 3) ended nothing on the client.
    *
