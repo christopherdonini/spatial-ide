@@ -34,6 +34,18 @@ html:root {
   --look-command-note-shadow: 0 4px 16px #10141942;
   --look-command-note-radius: 7px;
 
+  --look-card: #1b2633;
+  --look-card-radius: 6px;
+  --look-code-radius: 5px;
+  --look-scope-title: #9ecdff;
+  --look-warning: #f5bd75;
+  --look-accent-ink: #0b203b;
+  --look-accent-hover: #bdd7ff;
+
+  --look-card-edge: #3b495b;
+  --look-table-head: #253342;
+  --look-table-line: inset 0 -1px var(--look-divider);
+
   color-scheme: dark;
   background-color: var(--look-page);
   color: var(--look-ink);
@@ -209,4 +221,152 @@ html .command-field-more {
   border: var(--look-focus-width) solid var(--look-accent);
   border-bottom-width: var(--look-export-focus-bottom);
   box-shadow: inset 0 calc(0px - var(--look-export-focus-bottom)) var(--look-accent);
+}
+
+html .style-panel,
+html .publish-panel {
+  border-color: var(--look-divider);
+}
+
+html .style-document {
+  background-color: var(--look-field);
+  border-radius: var(--look-code-radius);
+}
+
+/* Leave the legend's translucent rim alone. A long label can shrink
+   a swatch until its two borders are all that show the map colour. */
+html .style-colour-by label,
+html .publish-scope legend,
+html .publish-preparing-phase {
+  color: var(--look-scope-title);
+}
+
+/* Keep the summary itself on the panel so the scope, columns and
+   filter warning retain their grounds. Only the outcome has a card. */
+html .publish-outcome-summary,
+html .publish-summary,
+html .publish-cancelled,
+html .late-cancel-statement {
+  background-color: var(--look-card);
+  border-radius: var(--look-card-radius);
+}
+
+html .publish-class-words {
+  color: var(--look-warning);
+}
+
+html .publish-details-fields dt {
+  color: var(--look-muted);
+}
+
+/* The two choices need a dark ground around their existing edges. */
+html .open-during-export-ask {
+  background-color: var(--look-field);
+  border-radius: var(--look-card-radius);
+}
+
+html .late-cancel-path {
+  color: var(--look-scope-title);
+}
+
+/* Fill only the ready action. The inset focus ring must contrast with
+   both the bright face and the panel. Keep the disclosure frame separate. */
+html .publish-open:where(:enabled:not([aria-disabled="true"])) {
+  background-color: var(--look-accent);
+  border-color: transparent;
+  color: var(--look-accent-ink);
+  outline-color: var(--look-control-edge);
+}
+
+/* The held face keeps the shared active wash over the accent. */
+html .publish-open:where(:enabled:hover:not(:active, [aria-disabled="true"])) {
+  background-color: var(--look-accent-hover);
+  background-image: none;
+}
+
+html .table-grid,
+html .table-grid-head {
+  border-color: var(--look-card-edge);
+}
+
+/* Rows scroll under the opaque head. Paint inside each body row so
+   the line takes no space in the grid's 24px step. */
+html .table-grid-head {
+  background-color: var(--look-table-head);
+}
+
+html .table-grid-body .table-grid-row {
+  box-shadow: var(--look-table-line);
+}
+
+html .table-grid-cell:focus-visible {
+  outline-color: var(--look-accent);
+}
+
+html .table-heading,
+html .console-entry-header,
+html .jobs-row-label {
+  color: var(--look-scope-title);
+}
+
+/* Console citations and owners already dim the inherited ink to 75%. */
+html .table-note,
+html .problems-empty,
+html .jobs-empty,
+html .jobs-row-liveness {
+  color: var(--look-muted);
+}
+
+html .console-panel {
+  border-color: var(--look-divider);
+}
+
+/* Class A keeps the panel behind Copy and any embedded refusal.
+   The unclassified alert keeps both its own border and its wash. */
+html .console-entry:where(:not(.console-entry-unclassified)) {
+  border-color: var(--look-card-edge);
+  border-radius: var(--look-card-radius);
+}
+
+html .console-entry-class-b,
+html .console-entry-class-c,
+html .problem-row-top {
+  background-color: var(--look-card);
+}
+
+html .console-request-text {
+  background-color: var(--look-field);
+  border-radius: var(--look-code-radius);
+}
+
+html .notices-body,
+html .jobs-row {
+  background-color: var(--look-field);
+}
+
+html .describe-summary dt {
+  color: var(--look-muted);
+}
+
+/* Leave the note inside the dimmed Feature label and the selectable
+   command list in their own ink. */
+html .describe-summary-file-names,
+html :where(.region-layers, .table-grid-head) .file-name-note {
+  color: var(--look-scope-title);
+}
+
+html .filter-panel {
+  border-color: var(--look-divider);
+}
+
+/* The same spinner also appears in the status bar. */
+html :where(.filter-panel) .scan-liveness-spinner {
+  border-color: var(--look-control-edge);
+  border-top-color: var(--look-accent);
+}
+
+/* Keep the panel under the checked switch and full ink on both
+   cards, including the expression mark. The off card keeps its edge. */
+html .clause-card:where(:not(.clause-card-off)) {
+  border-color: var(--look-card-edge);
 }
