@@ -439,7 +439,7 @@ async function stepAxistrap(page, ctx) {
     throw new Error(`AXISTRAP': expected {kind:"refused", code:"engine.axis_order_unsupported"}, got ${JSON.stringify(outcome)}`);
   }
   // Re-aimed (DECISIONS-PENDING entry 80's rule: "naming the ruling AND asserting the new
-  // provenance class"): `engine/src/error.rs:238`'s `AxisOrderUnsupported` `Display` arm was
+  // provenance class"): `engine/src/error.rs`'s `AxisOrderUnsupported` `Display` arm was
   // corrected at Brief A P1 (commit 92d87f1, "feat(engine): Brief A P1 -- the reader's format
   // semantics, provenance classes and sanity-check levels"; `error.rs`'s own inline comment there
   // names ADR-032; `engine/ADMISSION-PREREGISTRATION.md` §3 row 3's "today" column documents the
