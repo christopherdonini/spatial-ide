@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `75baa879eafc7286856d501f5590b09c97eeb24fe434ab047b2a17e64560c87e`) at `2026-12-28T09:41:14.996Z`.
+Generated from `PLAN.yaml` (sha256 `db5252b7191d137174fe1fb4b501e2db642093e9ac53759ae5715233cb7a8753`) at `2026-12-28T10:03:40.089Z`.
 
 ## 1. Next
 
@@ -160,7 +160,9 @@ Generated from `PLAN.yaml` (sha256 `75baa879eafc7286856d501f5590b09c97eeb24fe434
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
-- **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — The map draws slowly while it moves over a very large file of points (phase `prototype`) — never queued until placed
+- **the-path-scan-stops-on-a-change-with-more-pictures-than-it-can-take-in** — The path scan stops on a change with more pictures than it can take in (phase `prototype`) — never queued until placed
+- **the-request-for-the-unplaced-rows-fails-with-no-cause-on-the-screen-and-is-read-again-each-time** — The request for the features with a missing or broken bounding box fails with no cause on the screen, and the file is read again each time (phase `prototype`) — never queued until placed
+- **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — Over a very large file of points the map was redrawn about four times a second while it was moved and filled (phase `prototype`) — never queued until placed
 - **a-first-connection-that-fails-leaves-its-producer-active** — A first connection that fails leaves its producer active (phase `prototype`) — never queued until placed
 - **the-page-cancels-a-stream-whose-connection-failed** — The page cancels a stream whose connection failed (phase `prototype`) — never queued until placed
 - **the-console-says-that-the-attach-command-runs-at-the-start-of-the-process** — The Console says that the attach command runs once, at the start of the process (phase `prototype`) — never queued until placed
