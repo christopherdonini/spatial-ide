@@ -31,6 +31,7 @@ html:root {
   --look-export-focus-bottom: 1px;
 
   --look-command-palette: #191f27;
+  --look-command-chosen: #293f59;
   --look-command-shadow: 0 14px 32px #0d172b38, 0 3px 9px #0b121d24;
   --look-command-note: #161e29;
   --look-command-note-shadow: 0 4px 16px #10141942;
@@ -201,8 +202,17 @@ html .command-note:where(:not(.command-result)) {
   box-shadow: var(--look-command-note-shadow);
 }
 
-/* Secondary text inherits the full system ink on the highlight.
-   The unavailable row still dims as a unit in styles.css. */
+/* Leave Highlight and HighlightText in styles.css for contrast themes. */
+@media (forced-colors: none) {
+  html .command-option[aria-selected="true"] {
+    background-color: var(--look-command-chosen);
+    color: var(--look-ink);
+    box-shadow: inset 2px 0 var(--look-accent);
+  }
+}
+
+/* The unavailable marker inherits the row's ink. Only the whole row
+   dims, including its left line when selected. */
 html .command-list :where([role="option"]) > span,
 html .command-field-more {
   opacity: 1;
