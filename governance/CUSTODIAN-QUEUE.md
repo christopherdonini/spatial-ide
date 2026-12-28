@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `a18c53b016de2e707e128012db582271b16deffdcbb087a9f796184c70b55a4f`) at `2026-12-28T01:53:34.551Z`.
+Generated from `PLAN.yaml` (sha256 `75baa879eafc7286856d501f5590b09c97eeb24fe434ab047b2a17e64560c87e`) at `2026-12-28T09:41:14.996Z`.
 
 ## 1. Next
 
@@ -160,8 +160,11 @@ Generated from `PLAN.yaml` (sha256 `a18c53b016de2e707e128012db582271b16deffdcbb0
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
+- **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — The map draws slowly while it moves over a very large file of points (phase `prototype`) — never queued until placed
 - **a-first-connection-that-fails-leaves-its-producer-active** — A first connection that fails leaves its producer active (phase `prototype`) — never queued until placed
 - **the-page-cancels-a-stream-whose-connection-failed** — The page cancels a stream whose connection failed (phase `prototype`) — never queued until placed
+- **the-console-says-that-the-attach-command-runs-at-the-start-of-the-process** — The Console says that the attach command runs once, at the start of the process (phase `prototype`) — never queued until placed
+- **a-ticket-that-nobody-redeems-and-nobody-cancels-waits-for-a-call** — A ticket that nobody redeems and nobody cancels waits for a call (phase `prototype`) — never queued until placed
 - **the-measuring-count-of-requests-in-flight-keeps-a-tile-dropped-before-its-ticket** — The measuring count of requests in flight keeps a tile that was dropped before its ticket (phase `prototype`) — never queued until placed
 - **a-request-refused-for-want-of-a-connection-what-the-shell-does-and-shows** — A request refused for want of a connection: what the shell does and shows (phase `prototype`) — never queued until placed
 - **the-over-budget-and-the-failure-sentences-can-stand-for-rows-outside-the-view** — With the unplaced rows held across views, the over-budget sentence and the failure sentence can stand for rows that lie outside the view (phase `prototype`) — never queued until placed
@@ -243,7 +246,8 @@ Generated from `PLAN.yaml` (sha256 `a18c53b016de2e707e128012db582271b16deffdcbb0
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **the-lines-of-the-attention-strip-have-kinds-of-their-own** — The lines of the attention strip have kinds of their own (phase `prototype`) — never queued until placed
-- **the-looks-that-tell-a-state** — Tabs, pressed buttons, the chosen option of the command list and the filter switch take one family of looks, each told by more than colour (phase `prototype`) — never queued until placed
+- **the-hint-line-runs-over-the-layers-button-and-takes-its-click** — The hint line runs over the Layers button and takes its click (phase `prototype`) — never queued until placed
+- **words-that-cannot-be-read-under-a-contrast-theme** — Words that cannot be read under a contrast theme (phase `prototype`) — never queued until placed
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **the-spinner-in-layers-draws-nothing-while-a-file-opens** — The spinner in Layers draws nothing while a file opens: the element stands there without a look (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
