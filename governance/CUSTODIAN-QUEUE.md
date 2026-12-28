@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `91bead11ebaafee76a13ef7c416d29dd8b661499157787f94ee16f982f913037`) at `2026-12-28T08:58:11.762Z`.
+Generated from `PLAN.yaml` (sha256 `5f95ab90888dd693f2ac7eb725c505fa700079b4b32e13dcc31996dd24b14cc4`) at `2026-12-28T09:26:07.366Z`.
 
 ## 1. Next
 
@@ -246,7 +246,6 @@ Generated from `PLAN.yaml` (sha256 `91bead11ebaafee76a13ef7c416d29dd8b6614991577
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **the-lines-of-the-attention-strip-have-kinds-of-their-own** — The lines of the attention strip have kinds of their own (phase `prototype`) — never queued until placed
-- **the-looks-that-tell-a-state** — Tabs, pressed buttons, the chosen option of the command list and the filter switch take one family of looks, each told by more than colour (phase `prototype`) — never queued until placed
 - **the-hint-line-runs-over-the-layers-button-and-takes-its-click** — The hint line runs over the Layers button and takes its click (phase `prototype`) — never queued until placed
 - **words-that-cannot-be-read-under-a-contrast-theme** — Words that cannot be read under a contrast theme (phase `prototype`) — never queued until placed
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
