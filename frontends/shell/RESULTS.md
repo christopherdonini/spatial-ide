@@ -1366,3 +1366,33 @@ and no base cell of Q4 stands beside it in this series.
 
 Not measured: Q3 with a statement running; Q5 on P; dropped frames; memory and VRAM; picking;
 cancellation latency; macOS and Linux.
+
+### Two further readings, 2026-12-28
+
+Ruled after the stop of Q2 on S was met (ADV-2026-12-28-06). They decide nothing and replace nothing: that stop stands
+as met. Same measure exes, files, machine, script and load condition as the timed runs above; nothing was built.
+
+Q2 on S, three cells of 20 counted trials a side, base and head in turn, in ms:
+
+| | p50 | p95 of the 60 | longest | p95 of each cell of 20 |
+|---|---|---|---|---|
+| base | 3108.2 | 3815.4 | 4088.3 | 4088.3, 3416.7, 3497.8 |
+| head | 3128.8 | 3373.8 | 3426.4 | 3426.4, 3355.4, 3383.7 |
+
+Head p95 minus base p95: -441.6 ms. By the script's rule the p95 of 20 values is the longest of them. The base's p95 of
+a cell lies between 3304.6 and 4088.3 ms over the four cells of both series, a wider range than the 150 ms of the stop.
+Why the base's first cell has the longer trials is not known.
+
+Q4 on P at the base, one cell, frame time over all frames, beside the head's cell of the first series, in ms:
+
+| | p50 | p95 | longest | frames | resident vertices |
+|---|---|---|---|---|---|
+| base, this series | 225.7 | 499.5 | 2192.8 | 1984 | 2000000 |
+| head, first series | 241.0 | 537.5 | 2410.7 | 2021 | 2000000 |
+
+A worst case, not taken at rest. The two sides ran hours apart.
+The frame time on P is above the target of one vsync interval at the base as at the head; that is a node of its own,
+`the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points` (ADV-2026-12-28-09).
+
+Load before the cells: 7.0 to 8.1 % on average, no sample above 25 %. No refusal; seven interrupt lines in the cell of
+Q4, no other panic.
