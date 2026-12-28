@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d0450b09cf419f9018b3706ec6a627bd2ecc040fd2a5b1b597e6c7aa2f13352c`) at `2026-12-28T02:11:35.651Z`.
+Generated from `PLAN.yaml` (sha256 `a0913c719981ae78361c585e0951a9576f54399246422ba767f4060c99851025`) at `2026-12-28T06:20:45.464Z`.
 
 ## 1. Next
 
@@ -246,6 +246,7 @@ Generated from `PLAN.yaml` (sha256 `d0450b09cf419f9018b3706ec6a627bd2ecc040fd2a5
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **the-lines-of-the-attention-strip-have-kinds-of-their-own** — The lines of the attention strip have kinds of their own (phase `prototype`) — never queued until placed
 - **the-looks-that-tell-a-state** — Tabs, pressed buttons, the chosen option of the command list and the filter switch take one family of looks, each told by more than colour (phase `prototype`) — never queued until placed
+- **words-that-cannot-be-read-under-a-contrast-theme** — Words that cannot be read under a contrast theme (phase `prototype`) — never queued until placed
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **the-spinner-in-layers-draws-nothing-while-a-file-opens** — The spinner in Layers draws nothing while a file opens: the element stands there without a look (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
