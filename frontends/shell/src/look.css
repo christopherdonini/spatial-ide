@@ -7,6 +7,8 @@ html:root {
   --look-page: #111419;
   --look-ink: #edf1f6;
   --look-accent: #94c5ff;
+  --look-state-tint: #2c425c;
+  --look-state-line: inset 0 -2px var(--look-accent);
   --look-scrollbar-thumb: #424b58;
   --look-top-bar: #171b21;
   --look-status-bar: #161a20;
@@ -29,6 +31,7 @@ html:root {
   --look-export-focus-bottom: 1px;
 
   --look-command-palette: #191f27;
+  --look-command-chosen: #293f59;
   --look-command-shadow: 0 14px 32px #0d172b38, 0 3px 9px #0b121d24;
   --look-command-note: #161e29;
   --look-command-note-shadow: 0 4px 16px #10141942;
@@ -101,6 +104,42 @@ html .region-map:focus-visible {
   outline-color: var(--look-accent);
 }
 
+html .tablist [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--look-accent);
+}
+
+html .tablist [role="tab"][aria-selected="false"],
+html .region-heading,
+html .section-heading,
+html .tool-switch-hints,
+html .inspector-empty {
+  color: var(--look-muted);
+}
+
+/* At 0.85 opacity the hints paint over the later Layers toggle.
+   Keep that paint order at full strength without moving the line. */
+html .tool-switch-hints {
+  position: relative;
+}
+
+html .tool-switch-hints,
+html .inspector-empty {
+  opacity: 1;
+}
+
+html :is(.tool-switch-button, .tool-switch-mode, .top-bar-toggle)[aria-pressed="true"] {
+  background-color: var(--look-state-tint);
+  box-shadow: var(--look-state-line);
+}
+
+/* Contrast themes drop the shadow. Use the buttons' existing borders. */
+@media (forced-colors: active) {
+  html .tablist [role="tab"][aria-selected="true"],
+  html :is(.tool-switch-button, .tool-switch-mode, .top-bar-toggle)[aria-pressed="true"] {
+    border-bottom-color: Highlight;
+  }
+}
+
 /* Leave border widths, padding and fonts to the webview and styles.css.
    The opaque face keeps Dismiss readable even on the light attention strip. */
 :where(button) {
@@ -115,7 +154,7 @@ html .region-map:focus-visible {
 }
 
 /* Layer the reference's translucent whites over the same face on every
-   surface. Keep the currentColor underlines of pressed tools intact. */
+   surface. Leave pressed and checked buttons alone. */
 :where(button:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"])) {
   background-image: linear-gradient(var(--look-button-hover), var(--look-button-hover));
   border-color: var(--look-muted);
@@ -163,8 +202,17 @@ html .command-note:where(:not(.command-result)) {
   box-shadow: var(--look-command-note-shadow);
 }
 
-/* Secondary text inherits the full system ink on the highlight.
-   The unavailable row still dims as a unit in styles.css. */
+/* Leave Highlight and HighlightText in styles.css for contrast themes. */
+@media (forced-colors: none) {
+  html .command-option[aria-selected="true"] {
+    background-color: var(--look-command-chosen);
+    color: var(--look-ink);
+    box-shadow: inset 2px 0 var(--look-accent);
+  }
+}
+
+/* The unavailable marker inherits the row's ink. Only the whole row
+   dims, including its left line when selected. */
 html .command-list :where([role="option"]) > span,
 html .command-field-more {
   opacity: 1;
@@ -187,13 +235,14 @@ html .command-field-more {
   outline-offset: calc(-1 * var(--look-focus-width));
 }
 
-/* The checked switch already has a border around its system highlight. */
-:where(button[aria-checked="true"]):where(:focus-visible) {
+/* A pending checked switch keeps its system highlight and flush ring. */
+:where(button[aria-checked="true"][aria-disabled="true"]):where(:focus-visible) {
   outline-offset: 0;
 }
 
-/* Separate focus from the selected tab underline and from the letters
-   of unpadded disclosures. */
+/* Leave a gap between the ring and the checked switch's accent edge,
+   the selected tab underline or the letters of unpadded disclosures. */
+:where(.clause-switch[aria-checked="true"]:not([aria-disabled="true"])):where(:focus-visible),
 :where(button[role="tab"], button[aria-expanded]):where(:focus-visible) {
   outline-offset: var(--look-focus-gap);
 }
@@ -365,8 +414,18 @@ html :where(.filter-panel) .scan-liveness-spinner {
   border-top-color: var(--look-accent);
 }
 
-/* Keep the panel under the checked switch and full ink on both
-   cards, including the expression mark. The off card keeps its edge. */
+/* Keep the panel behind both cards and full ink on the expression
+   mark. The off card keeps its edge. */
 html .clause-card:where(:not(.clause-card-off)) {
   border-color: var(--look-card-edge);
+}
+
+/* Contrast themes and pending changes keep Highlight and HighlightText. */
+@media (forced-colors: none) {
+  html .clause-switch[aria-checked="true"]:where(:not([aria-disabled="true"])) {
+    background-color: var(--look-state-tint);
+    color: var(--look-ink);
+    border-color: var(--look-accent);
+    box-shadow: var(--look-state-line);
+  }
 }
