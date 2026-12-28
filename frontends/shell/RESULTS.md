@@ -1305,3 +1305,64 @@ declared differences between the two runs (the eviction fixes removed the re-req
 run ran under; per-stream trace on; a 60-min per-step bound) are listed, labelled conjecture, in
 `spikes/entry40-producer-hang-diagnosis/README.md` §5. The instrument stays in place for any later
 5 GB run; the pass is closed.
+
+## Unplaced rows held across views: timed runs, 2026-12-28
+
+```
+Head: exe built at f646f76c1, sha256 cd26dbe9eb01764a8b8acb9d163bff606b21228ab747a1e78537a4fd9e494138.
+Base: exe built at 4667f654b, sha256 964b51434fd300e8a6f9150c50c325b95313d8353125d6ae0f28a1317dd99105.
+Timing script at 5448f47b0 (the one file that differs from f646f76c1).
+Files (sha256):
+  S.parquet  fe61e704fcc01d40b0e453d81a4987fc23862dcc38d62bd1f9635d124433ac7a
+  P.parquet  58a93667fe7c4d302ccb8140df11b3f5f4c5bb685e0b11679125083d91f84f60
+  BA.parquet ecd374021e32b099a6360f7383ca5be6fd0f349c5e4f09041ff34cb10ed149c1
+  unplaced-share.parquet 09bd05bcd5a5a8e671cf3ec30324c44902410905688f5fbfe947241a7e4b3269
+Machine: 16 processors; display 59 Hz.
+Command: node e2e/unplaced-rows-timing.mjs --q <n> --file <file> --as <name> --label <head|base> --exe <exe> --out <folder>
+Method: one shared hold; one warm-up, then 20 counted trials a cell. The script's p95 of 20 is the longest trial.
+Load condition before each cell, added by ruling before any timed cell and stricter than the form
+(ADV-2026-12-27-69). Read before the cell, not during it. Given as average %/samples above 25 % of 60.
+The first cell: quiet=True outside any hold. Later cells: average under 10, at most 5 above 25,
+own hold only, no booking. All held where the cell started.
+```
+
+| Cell | load before | p50 ms | p95 ms | longest ms |
+|---|---|---|---|---|
+| Q1 S base / head | 7.8/0, 7.1/0 | 173.4 / 168.6 | 237.8 / 199.4 | 237.8 / 199.4 |
+| Q1 P base / head | 7.1/0, 7.2/0 | 484.0 / 459.2 | 527.2 / 501.1 | 527.2 / 501.1 |
+| Q2 S base / head | 7.0/0, 7.1/0 | 3144.2 / 3123.0 | 3304.6 / 3465.6 | 3304.6 / 3465.6 |
+| Q2 P base / head | 7.1/0, 7.7/0 | 14630.8 / 15342.0 | 16819.6 / 16882.5 | 16819.6 / 16882.5 |
+| Q2 share head | 6.9/0 | 4978.5 | 5482.0 | 5482.0 |
+| Q2b P base / head | 7.2/0, 7.1/0 | 7416.3 / 7326.5 | 7888.4 / 8467.5 | 7888.4 / 8467.5 |
+| Q3 P head, no statement | 7.2/0 | 294.3 | 321.6 | 321.6 |
+| Q3 P head, statement running | same run | - | - | - |
+| Q4 P head, all frames (n 2021) | 7.2/0 | 241.0 | 537.5 | 2410.7 |
+| Q4 BA head, all frames (n 999) | 7.3/0 | 16.6 | 22.1 | 145.5 |
+| Q5 S head | 8.1/0 | 3140.8 | 3415.6 | 3415.6 |
+| Q5 P head | 7.1/0 | - | - | - |
+
+Q2 on P: the first sentence at rest is the budget sentence at both sides, the statement is not asked there,
+and the cell says nothing of its cost.
+Q3 with a statement and Q5 on P ended at their limit (21 trials made again in each, none counted): no claim on a time.
+The statement gave way in none of their 44 trials, warm-ups included, so prediction P5 of the form is undecided.
+Q4's frame times were not taken at rest, since the statement is asked again after each plan of the trace,
+and stand as a worst case.
+
+Where the time of Q2 on S goes, from the log copies of cells Q2 S and Q5 S at the head: the statement for the unplaced
+rows takes 38 to 76 ms in each of the 40 counted trials. Four of the five longest head trials of Q2 S are long outside
+the tiles and the statement; the logs do not say whether the machine or the head's code made them longer.
+
+Stops (form section 6):
+- Q1 S, Q1 P: not met.
+- Q2 S: MET. Head p95 minus base p95 = 161.0 ms; the stop is more than 150 ms. The stop stands as met, and the piece
+  goes on by ADV-2026-12-28-06.
+- Q2 P: not met (62.9 ms). Q2b P: not met (579.1 ms; the stop is more than 600 ms).
+- Q4: not met (BA 22.1 ms, P 537.5 ms; vsync interval 16.9 ms). Vertex counts 1999925 and 2000000.
+- Q5 S: not met (no refusal). Q3 and Q5 P: no verdict.
+
+Against docs/08: first pixels "< 100 ms after query start"; the Q1 figures above run from the open, which
+is another start, and are above 100 ms at both sides. Frame time "<= vsync interval": see Q4; on P the head is above it,
+and no base cell of Q4 stands beside it in this series.
+
+Not measured: Q3 with a statement running; Q5 on P; dropped frames; memory and VRAM; picking;
+cancellation latency; macOS and Linux.
