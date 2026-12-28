@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `db5252b7191d137174fe1fb4b501e2db642093e9ac53759ae5715233cb7a8753`) at `2026-12-28T10:03:40.089Z`.
+Generated from `PLAN.yaml` (sha256 `3e83e29514f884237466722408dad1acb0f3ea1361c6e2e7304eda224a111561`) at `2026-12-28T10:20:11.744Z`.
 
 ## 1. Next
 
@@ -252,6 +252,7 @@ Generated from `PLAN.yaml` (sha256 `db5252b7191d137174fe1fb4b501e2db642093e9ac53
 - **words-that-cannot-be-read-under-a-contrast-theme** — Words that cannot be read under a contrast theme (phase `prototype`) — never queued until placed
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **the-spinner-in-layers-draws-nothing-while-a-file-opens** — The spinner in Layers draws nothing while a file opens: the element stands there without a look (phase `prototype`) — never queued until placed
+- **after-discard-the-next-entrys-discard-stands-under-the-pointer** — After Discard the next entry's Discard stands under the pointer (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **autonomy-section-40-bullet-ii-a-guarantee-stated-for-the-first-time** — AUTONOMY section 40, bullet (ii): a guarantee or invariant stated for the first time is named too (phase `prototype`) — never queued until placed
