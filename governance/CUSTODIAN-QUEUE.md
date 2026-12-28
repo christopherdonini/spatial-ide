@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `871111a8fbb0cd0a1a16e3b9d8b8a933f1a468a64b68483bb68dfc48082eb098`) at `2026-12-28T08:23:40.332Z`.
+Generated from `PLAN.yaml` (sha256 `91bead11ebaafee76a13ef7c416d29dd8b661499157787f94ee16f982f913037`) at `2026-12-28T08:58:11.762Z`.
 
 ## 1. Next
 
@@ -160,6 +160,7 @@ Generated from `PLAN.yaml` (sha256 `871111a8fbb0cd0a1a16e3b9d8b8a933f1a468a64b68
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
 - **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
+- **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — The map draws slowly while it moves over a very large file of points (phase `prototype`) — never queued until placed
 - **a-first-connection-that-fails-leaves-its-producer-active** — A first connection that fails leaves its producer active (phase `prototype`) — never queued until placed
 - **the-page-cancels-a-stream-whose-connection-failed** — The page cancels a stream whose connection failed (phase `prototype`) — never queued until placed
 - **the-console-says-that-the-attach-command-runs-at-the-start-of-the-process** — The Console says that the attach command runs once, at the start of the process (phase `prototype`) — never queued until placed
