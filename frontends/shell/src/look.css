@@ -235,13 +235,14 @@ html .command-field-more {
   outline-offset: calc(-1 * var(--look-focus-width));
 }
 
-/* The checked switch already has a border around its system highlight. */
-:where(button[aria-checked="true"]):where(:focus-visible) {
+/* A pending checked switch keeps its system highlight and flush ring. */
+:where(button[aria-checked="true"][aria-disabled="true"]):where(:focus-visible) {
   outline-offset: 0;
 }
 
-/* Separate focus from the selected tab underline and from the letters
-   of unpadded disclosures. */
+/* Leave a gap between the ring and the checked switch's accent edge,
+   the selected tab underline or the letters of unpadded disclosures. */
+:where(.clause-switch[aria-checked="true"]:not([aria-disabled="true"])):where(:focus-visible),
 :where(button[role="tab"], button[aria-expanded]):where(:focus-visible) {
   outline-offset: var(--look-focus-gap);
 }
@@ -413,8 +414,18 @@ html :where(.filter-panel) .scan-liveness-spinner {
   border-top-color: var(--look-accent);
 }
 
-/* Keep the panel under the checked switch and full ink on both
-   cards, including the expression mark. The off card keeps its edge. */
+/* Keep the panel behind both cards and full ink on the expression
+   mark. The off card keeps its edge. */
 html .clause-card:where(:not(.clause-card-off)) {
   border-color: var(--look-card-edge);
+}
+
+/* Contrast themes and pending changes keep Highlight and HighlightText. */
+@media (forced-colors: none) {
+  html .clause-switch[aria-checked="true"]:where(:not([aria-disabled="true"])) {
+    background-color: var(--look-state-tint);
+    color: var(--look-ink);
+    border-color: var(--look-accent);
+    box-shadow: var(--look-state-line);
+  }
 }
