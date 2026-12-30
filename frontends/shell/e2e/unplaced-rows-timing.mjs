@@ -6,9 +6,10 @@
 // 20 counted trials after a warm-up; `--short` is 1 warm-up and 2 counted trials, to show that a cell ends, and no figure of it is a result.
 // It reads the app at the page's own boundary: the render trace, the status line, the IPC requests (the session-log lines and the queries). Under the profile it lists the app's log folder by name, copies this launch's own session log into `--out`, and opens no other file there.
 // The stops of section 6 compare two cells; this script prints the cells and judges none. Every wait is a harness bound on readiness (ADR-018).
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { kindFigures, spansOf, splitGaps } from "./gapKinds.mjs";
 
 const LOG_DIR = join(process.env.LOCALAPPDATA ?? "", "dev.spatialide.shell", "logs"); // the profile's own, taken before it is replaced below
 const RUN = mkdtempSync(join(realpathSync.native(tmpdir()), "spatial-unplaced-timing-"));
@@ -104,7 +105,7 @@ function watchIpc(page) {
 const installRecorder = (page) =>
   page.evaluate(() => {
     const t = (window.__timing = {});
-    t.reset = () => Object.assign(t, { lines: [], status: [], input: null, wheels: 0, rendered: null });
+    t.reset = () => Object.assign(t, { lines: [], stall: [], status: [], input: null, wheels: 0, rendered: null });
     t.reset();
     const debug = console.debug.bind(console);
     console.debug = (...args) => {
@@ -114,7 +115,7 @@ const installRecorder = (page) =>
           t.rendered = 0;
           requestAnimationFrame(() => requestAnimationFrame(() => (t.rendered = performance.now())));
         }
-      }
+      } else if (String(args[0]).startsWith("[stall-obs]")) t.stall.push(args[0]);
       debug(...args);
     };
     let last = null;
@@ -290,8 +291,13 @@ const q4 = async (page) => {
   const { mark } = await open(page);
   await rest(page, mark, true);
   const frames = [];
+  const steps = [];
   for (const step of CAMERA_TRACE_STEPS) {
-    await page.evaluate((id) => window.__SPATIAL_E2E__.residencyBeginStep(id), step.id);
+    const from = await page.evaluate(async (id) => {
+      const mark = [window.__timing.lines.length, window.__timing.stall.length];
+      await window.__SPATIAL_E2E__.residencyBeginStep(id);
+      return mark;
+    }, step.id);
     await page.evaluate((ms) => window.__SPATIAL_E2E__.residencyArmFirstPixel(ms), BOUND_MS); // frame times are recorded while the render hook is armed
     const box = await page.locator(".working-canvas").boundingBox();
     const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
@@ -310,13 +316,36 @@ const q4 = async (page) => {
     }
     await rest(page, mark, false);
     await page.evaluate(() => window.__SPATIAL_E2E__.residencyDisarmFirstPixel());
-    const at = (await page.evaluate(() => window.__SPATIAL_E2E__.residencyEndStep())).frameTimestamps;
+    const end = await page.evaluate(async ([lines, stall]) => {
+      const result = await window.__SPATIAL_E2E__.residencyEndStep();
+      return { at: result.frameTimestamps, truncated: result.frameTimestampsTruncated, lines: window.__timing.lines.slice(lines), stall: window.__timing.stall.slice(stall) };
+    }, from);
+    const at = end.at;
+    // A position sample is rows of the file, so it is not kept.
+    steps.push({ id: step.id, kind: step.kind, drawings: at, truncated: end.truncated, lines: end.lines.map((l) => (l.data?.sample ? { ...l, data: { ...l.data, sample: undefined } } : l)), spans: spansOf(end.stall) });
     frames.push(...at.slice(1).map((v, i) => v - at[i]));
   }
+  for (const line of await page.evaluate(() => window.__timing.lines.filter((l) => l.event === "layers"))) maxLayers = Math.max(maxLayers ?? 0, line.data.layerCount); // every layers line since the open
   const resident = await page.evaluate(() => window.__SPATIAL_E2E__.residentCounts());
-  return { value: percentileNearestRank([...frames].sort((a, b) => a - b), 95), frames, note: `${frames.length} frames; resident ${JSON.stringify(resident)}` };
+  return { value: percentileNearestRank([...frames].sort((a, b) => a - b), 95), frames, steps, note: `${frames.length} frames; resident ${JSON.stringify(resident)}` };
 };
 
+let maxLayers = null;
+/** After Q4's figures: the gaps by kind, over the counted trials; with `--out`, what another split needs. */
+function q4Split({ steps, printed }) {
+  const gaps = steps.flatMap((s) => splitGaps({ step: s.kind, stamps: s.drawings, lines: s.lines, spans: s.spans }));
+  const ms = (v) => (v === null ? "-" : `${v.toFixed(1)}ms`);
+  for (const [of, title] of [["ms", "time between two drawings"], ["covered", "of it covered by [stall-obs] spans"]])
+    for (const f of kindFigures(gaps, of)) console.log(`Q4 ${title}, ${f.kind}: count ${f.count}, share ${(100 * f.share).toFixed(1)}%, p50 ${ms(f.p50)}, p95 ${ms(f.p95)}, longest ${ms(f.longest)}`);
+  console.log(`Q4 largest layer count of the run: ${maxLayers === null ? "no layers line seen" : `${maxLayers}, reached 255: ${maxLayers >= 255 ? "yes" : "no"}`}`);
+  const truncated = steps.filter((s) => s.truncated).length;
+  if (truncated) console.log(`Q4 steps that hit the instrument's ceiling for stamps: ${truncated} of ${steps.length}`);
+  const counted = kindFigures(gaps).reduce((sum, f) => sum + f.count, 0);
+  console.log(`Q4 gaps counted in the kinds ${counted}, frames printed ${printed}: ${counted === printed ? "equal" : "NOT EQUAL"}`);
+  if (!OUT) return;
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(join(OUT, "q4-gaps.json"), JSON.stringify({ steps }));
+}
 function figures(values) {
   const sorted = [...values].sort((a, b) => a - b);
   return `p50 ${percentileNearestRank(sorted, 50)?.toFixed(1)}ms, p95 ${percentileNearestRank(sorted, 95)?.toFixed(1)}ms, longest ${sorted.at(-1)?.toFixed(1)}ms, n ${sorted.length}`;
@@ -325,6 +354,7 @@ function figures(values) {
 async function cell(page, name, trial) {
   const values = [];
   const frames = [];
+  const steps = [];
   let remade = 0;
   let failed = 0;
   let warm = true;
@@ -354,9 +384,11 @@ async function cell(page, name, trial) {
     }
     values.push(r.value);
     frames.push(...(r.frames ?? []));
+    steps.push(...(r.steps ?? []).map((s) => ({ trial: values.length, ...s })));
   }
   console.log(`${name}: ${values.length ? figures(values) : "no counted trial"}; made again ${remade}`);
   if (frames.length) console.log(`${name} frame times over all counted trials: ${figures(frames)}`);
+  return { steps, printed: frames.length };
 }
 
 console.log(`unplaced-rows-timing Q${Q} on ${AS} (${FILE}), ${LABEL}, exe ${EXE}${SHORT ? "; SHORT RUN (--short): 1 warm-up, 2 trials, no figure of it is a result" : ""}`);
@@ -378,8 +410,8 @@ try {
     await cell(page, "Q3 camera change to first tile batch, no statement", q3("ended"));
   }
   if (Q === 4) {
-    console.log("Q4: the statement is asked again after each plan of the trace, so these frame times are not taken at rest and stand as a worst case.");
-    await cell(page, "Q4 trace p95 of frame time", q4);
+    console.log("Q4's frame times were not taken at rest: the view moves and is filled while they are taken, and on BA the statement is also asked again after each plan. They stand as a worst case.");
+    q4Split(await cell(page, "Q4 trace p95 of frame time", q4));
   }
   if (Q === 5) await cell(page, AS === "S" ? "Q5 opens" : "Q5 gave-way line to the Apply's query", AS === "S" ? q2 : applyAfterPlan);
   if (!ipc.some((r) => r.cmd === "binding_log_session_event")) throw new Error("no session-log request was seen: the IPC reading does not work here");
