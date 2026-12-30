@@ -8,7 +8,11 @@
  *
  * - **The list** is asked for at mount with no dataset (the sessions an earlier run left), and, for a reopen, once with the reopen's dataset (that project's
  *   record, shown after the reopen's notices). It is non-modal, and an entry no one answers stays in the kernel's store. Every string is the advisor's wording
- *   under the human's delegation of 2026-11-13, ADV-2026-11-23-39 item 1, copied by script and under the P6 marking; none is the human's.
+ *   under the human's delegation of 2026-11-13, copied by script and under the P6 marking; none is the human's. The two sentences of an answered entry are
+ *   ADV-2026-12-28-19 A item 2, Cancel is ADV-2026-11-28-17 item 3, the others ADV-2026-11-23-39 item 1.
+ * - **An answered entry keeps its place** after a Discard or a Recover that succeeded: its words, at least the height it had at the press, no button, and one
+ *   of the two sentences, so that, at the same panel width, the answer itself moves no entry below it up. What comes or goes above the list or below it, and
+ *   the panel's scroll bar, still can bring another button under the pointer. Once no entry with a button is left, the answered entries leave.
  * - **Recover** runs through `runAdmitPath` (`admission/AdmissionPanel.tsx`) with `admitRecovered` as its `admit`: `recover_session`, then `describe`.
  *   For a project's record it is `recover_session` with that open's handle, which opens nothing. What comes back is applied by `App.tsx`'s `handleRecovered`,
  *   which records no step.
@@ -36,6 +40,10 @@ export const ENTRY_TEXT = "[P6 placeholder] {file}, last change {time}";
 /** R-S3, the two controls. */
 export const RECOVER_LABEL = "[P6 placeholder] Recover";
 export const DISCARD_LABEL = "[P6 placeholder] Discard";
+/** An entry after a Discard or a Recover that succeeded. "These changes" are the steps the kernel kept for this entry: of a history damaged in its middle,
+ * the steps before the damage alone; of a folder that a save failed to remove, a second copy, and Discard removes that copy alone. */
+export const DISCARDED_TEXT = "[P6 placeholder] These changes were discarded.";
+export const RECOVERED_TEXT = "[P6 placeholder] These changes were recovered.";
 /** R-S13, the control that cancels an open in flight (ADV-2026-11-28-17 item 3). */
 export const CANCEL_LABEL = "[P6 placeholder] Cancel";
 /** R-S4, shown by `App.tsx` after a recover whose check names a difference. */
@@ -109,6 +117,8 @@ interface Entry {
   /** The data file's bounded name, for R-S4. */
   file: string;
   recoverable: boolean;
+  /** Set by a Discard or a Recover that succeeded: the sentence, and the entry's height when its button was pressed. */
+  answered?: { readonly text: string; readonly height: number };
 }
 
 const newCancelKey = (): string => (typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `recover-${Date.now()}-${Math.random()}`);
@@ -180,9 +190,14 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
     return () => clearTimeout(timer);
   }, [key]);
 
-  const drop = (record: string) => setListed((prior) => (prior === null ? prior : { ...prior, entries: prior.entries.filter((e) => e.record !== record) }));
+  const answer = (record: string, text: string, height: number) =>
+    setListed((prior) => {
+      if (prior === null) return prior;
+      const entries = prior.entries.map((e) => (e.record === record ? { ...e, answered: { text, height } } : e));
+      return { ...prior, entries: entries.every((e) => e.answered !== undefined) ? [] : entries };
+    });
 
-  async function recover(entry: Entry): Promise<void> {
+  async function recover(entry: Entry, height: number): Promise<void> {
     setShown(null);
     if (projectDataset !== null) {
       if (openInFlight) return;
@@ -192,7 +207,7 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
       setBusy(false);
       if (outcome.kind === "applied") {
         onRecovered(null, outcome.recovery, entry.file, projectDataset);
-        drop(entry.record);
+        answer(entry.record, RECOVERED_TEXT, height);
       } else if (outcome.kind === "refused") setShown(outcome.refusal);
       return;
     }
@@ -211,16 +226,16 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
       confirmOpen,
       makeCancelKey: newCancelKey,
     });
-    if (outcome?.kind === "admitted") drop(entry.record);
+    if (outcome?.kind === "admitted") answer(entry.record, RECOVERED_TEXT, height);
   }
 
-  async function discard(entry: Entry): Promise<void> {
+  async function discard(entry: Entry, height: number): Promise<void> {
     setShown(null);
     // A failure that is not a typed refusal is rethrown by `discardEntry` and leaves `busy` set, so this offer stays busy. Nothing here corrects that: the plan node `shell-failure-that-is-not-a-typed-refusal` takes it for every panel (ADV-2026-11-28-17 item 4).
     setBusy(true);
     const refusal = await discardEntry(entry.record);
     setBusy(false);
-    if (refusal === null) drop(entry.record);
+    if (refusal === null) answer(entry.record, DISCARDED_TEXT, height);
     else setShown(refusal);
   }
 
@@ -228,21 +243,26 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, onRecovered
   const idle = !busy && !isOpenInFlight(state);
   const liveness = live ? openLivenessText(state) : null;
   const refusal = shown ?? (state.kind === "refused" ? state.refusal : null);
+  // Read at the press, while the entry still has its buttons.
+  const heightOf = (button: HTMLButtonElement): number => button.parentElement!.getBoundingClientRect().height;
   return (
     <div className="recovery-offer" role="group">
       {projectDataset === null && <h2 className="recovery-heading">{OFFER_HEADING}</h2>}
       <ul className="recovery-entries">
         {listed.entries.map((entry) => (
-          <li key={entry.record} className="recovery-entry">
+          <li key={entry.record} className="recovery-entry" style={entry.answered && { minHeight: entry.answered.height }}>
             <span className="recovery-entry-text">{entry.text}</span>
-            {entry.recoverable && (
-              <button type="button" className="recovery-recover" disabled={!idle || (projectDataset !== null && openInFlight)} onClick={() => void recover(entry)}>
+            {entry.answered !== undefined && <div className="recovery-answered">{entry.answered.text}</div>}
+            {entry.answered === undefined && entry.recoverable && (
+              <button type="button" className="recovery-recover" disabled={!idle || (projectDataset !== null && openInFlight)} onClick={(event) => void recover(entry, heightOf(event.currentTarget))}>
                 {RECOVER_LABEL}
               </button>
             )}
-            <button type="button" className="recovery-discard" disabled={!idle} onClick={() => void discard(entry)}>
-              {DISCARD_LABEL}
-            </button>
+            {entry.answered === undefined && (
+              <button type="button" className="recovery-discard" disabled={!idle} onClick={(event) => void discard(entry, heightOf(event.currentTarget))}>
+                {DISCARD_LABEL}
+              </button>
+            )}
           </li>
         ))}
       </ul>

@@ -54,18 +54,21 @@ vi.mock("../skp/client", () => {
 });
 vi.mock("../diagnostics/log", () => ({ logSessionEvent: (level: string, message: string) => mocks.logs.push({ level, message }) }));
 
+import { CANCELLED_REFUSAL_CODE } from "../admission/AdmissionPanel";
 import { SkpCallError } from "../skp/client";
 import type { ListRecoverableResponse, RecoverableRecord, RecoverSessionResponse } from "../skp/types";
 import RecoveryOffer, {
   admitRecovered,
   discardEntry,
   DISCARD_LABEL,
+  DISCARDED_TEXT,
   ENTRY_TEXT,
   LATER_VERSION_TEXT,
   MORE_TEXT,
   NOT_FOUND_TEXT,
   OFFER_HEADING,
   RECOVER_LABEL,
+  RECOVERED_TEXT,
   UNREADABLE_TEXT,
 } from "./RecoveryOffer";
 import { shownText } from "./shownText";
@@ -140,7 +143,7 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
     await mount();
     await click(".recovery-discard");
     expect(mocks.discards).toEqual([UNSAVED]);
-    expect(container.querySelectorAll(".recovery-entry")).toHaveLength(1);
+    expect(container.querySelectorAll(".recovery-discard")).toHaveLength(1);
   });
 
   // RECORDED MUTATION for S-3: Recover is shown for a `not-found` entry. Expected failure: a Recover control stands.
@@ -152,14 +155,93 @@ describe("RecoveryOffer and its two admits (the recovery offer's Part 1)", () =>
     expect(container.querySelectorAll(".recovery-discard")).toHaveLength(1);
   });
 
-  // RECORDED MUTATION for S-7: the entry stays after a Recover that succeeded. Expected failure: both entries stand.
+  // RECORDED MUTATION for S-7: the entry keeps its buttons after a Recover that succeeded. Expected failure: two Discard controls stand.
   it("an_entry_leaves_the_list_once_recover_succeeds", async () => {
     mocks.list = listing([recordOf(), recordOf({ record: OTHER })]);
     await mount();
     await click(".recovery-recover");
     expect(mocks.recovers).toEqual([{ record: UNSAVED, dataset: null }]);
     expect(recovered).toHaveLength(1);
-    expect(container.querySelectorAll(".recovery-entry")).toHaveLength(1);
+    expect(container.querySelectorAll(".recovery-discard")).toHaveLength(1);
+  });
+
+  const two = (more = false) => listing([recordOf(), recordOf({ record: OTHER })], more);
+  const entries = (): HTMLLIElement[] => [...container.querySelectorAll<HTMLLIElement>(".recovery-entry")];
+  const buttonCounts = (): number[] => entries().map((li) => li.querySelectorAll("button").length);
+
+  // RECORDED MUTATION for U1: Discard takes the entry out of the list, as before. Expected failure: one entry stands, with its two buttons.
+  it("a_discarded_entry_keeps_its_place_without_its_buttons_and_with_the_sentence", async () => {
+    mocks.list = two();
+    await mount();
+    await click(".recovery-discard");
+    expect(buttonCounts(), "both entries stand, the first with no button").toEqual([0, 2]);
+    expect(entries()[0].querySelector(".recovery-answered")?.textContent).toBe(DISCARDED_TEXT);
+    expect(texts(".recovery-answered")).toEqual([DISCARDED_TEXT]);
+    expect(texts(".recovery-entry-text"), "each entry keeps its words").toHaveLength(2);
+  });
+
+  // RECORDED MUTATION for U2: Recover takes the entry out of the list. Expected failure: one entry stands, with its two buttons.
+  it("a_recovered_entry_keeps_its_place_without_its_buttons_and_with_the_sentence", async () => {
+    mocks.list = two();
+    await mount();
+    await click(".recovery-recover");
+    expect(buttonCounts(), "both entries stand, the first with no button").toEqual([0, 2]);
+    expect(entries()[0].querySelector(".recovery-answered")?.textContent).toBe(RECOVERED_TEXT);
+    expect(texts(".recovery-answered")).toEqual([RECOVERED_TEXT]);
+    expect(texts(".recovery-entry-text"), "each entry keeps its words").toHaveLength(2);
+  });
+
+  // RECORDED MUTATION for U3: the answered lines leave once the list holds no entry at all, answered ones counted. Expected failure: the offer stands.
+  it("the_answered_lines_leave_with_the_last_entry_that_has_a_button", async () => {
+    for (const more of [false, true]) {
+      mocks.list = listing([recordOf(), recordOf({ record: OTHER, data: { state: "not-found" } })], more);
+      await act(async () => root.render(null));
+      await mount();
+      await click(".recovery-recover");
+      expect(buttonCounts(), "while one entry has a button, the answered line stands").toEqual([0, 1]);
+      await click(".recovery-discard");
+      expect(container.querySelectorAll(".recovery-entry, .recovery-answered"), "no line is left").toHaveLength(0);
+      expect(texts(".recovery-heading, .recovery-more")).toEqual(more ? [OFFER_HEADING, MORE_TEXT] : []);
+      expect(container.querySelector(".recovery-offer") === null).toBe(!more);
+    }
+  });
+
+  // RECORDED MUTATION for U4: the entry is marked as answered whatever the reply is. Expected failure: the first entry has no button.
+  it("a_refused_discard_and_a_refused_or_cancelled_recover_leave_the_entry_as_it_was", async () => {
+    mocks.list = two();
+    await mount();
+    const unchanged = (after: string) => {
+      expect(buttonCounts(), `both buttons stand after ${after}`).toEqual([2, 2]);
+      expect(texts(".recovery-answered"), `no sentence after ${after}`).toEqual([]);
+    };
+    mocks.discard = async () => { throw refusal("skp.recoverable_record_unknown", "m"); };
+    await click(".recovery-discard");
+    expect(mocks.discards).toEqual([UNSAVED]);
+    unchanged("a refused Discard");
+    mocks.recover = async () => { throw refusal(CANCELLED_REFUSAL_CODE, "m"); };
+    await click(".recovery-recover");
+    expect(texts(".recovery-note")).toEqual(["Open cancelled"]);
+    unchanged("a cancelled Recover");
+    mocks.recover = async () => { throw refusal("skp.recoverable_record_locked", "m"); };
+    await click(".recovery-recover");
+    expect(mocks.recovers).toHaveLength(2);
+    unchanged("a refused Recover");
+  });
+
+  // RECORDED MUTATION for U5: the height is read after the buttons have gone. Expected failure: the least height is the stand-in's 10px.
+  it("an_answered_entry_keeps_at_least_the_height_it_had_at_the_press", async () => {
+    mocks.list = listing([recordOf(), recordOf({ record: OTHER }), recordOf({ record: `unsaved-${"2".repeat(32)}` })]);
+    await mount();
+    // The stand-in for the layout, which jsdom does not have: an entry is this high while it has a button, and 10px after.
+    const standIn = (li: HTMLLIElement, height: number): HTMLLIElement => {
+      li.getBoundingClientRect = () => ({ height: li.querySelector("button") ? height : 10 }) as DOMRect;
+      return li;
+    };
+    const [first, second] = [standIn(entries()[0], 84), standIn(entries()[1], 66)];
+    await click(".recovery-discard");
+    expect(first.style.minHeight, "after a Discard").toBe("84px");
+    await click(".recovery-recover");
+    expect(second.style.minHeight, "after a Recover").toBe("66px");
   });
 
   // RECORDED MUTATION for S-8: Recover is shown for a `cannot-be-offered` entry. Expected failure: a Recover control stands.
