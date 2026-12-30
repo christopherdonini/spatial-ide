@@ -1,13 +1,14 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `79dffa592ffd88c366ee2d9da61c31e25b7141a07340f24bd574b378b688e5e0`) at `2026-12-30T15:06:48.632Z`.
+Generated from `PLAN.yaml` (sha256 `287350596936ce5823a5fa5f3d4511223404134037679fc300d4f036800308af`) at `2026-12-30T15:44:01.766Z`.
 
 ## 1. Next
 
-- **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`)
+- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`)
 
 ## 2. Ready
 
+- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
 - **advisor-session-merges-under-the-humans-rule** — The advisor session merges the custodian PRs that pass their gates, under the human rule of 2026-11-13, from their message advisor live: the merge request, the advisor merge check and verdict, the verdict filed as a consult, the revert PR after a red main, the two-hour fallback to the human; AUTONOMY section 9 and ruling 25 poll changed with it (the governance lane; S3 by the custodian) (lane `governance`, order null, budget 120 min)
 - **scripts-tests-remove-their-temp-folders** — The test suites under scripts/plan and scripts/evidence remove the temp folders they make (ADV-2026-12-03-09 item 3, S3) (lane `governance`, order null, budget 60 min)
@@ -31,7 +32,6 @@ Generated from `PLAN.yaml` (sha256 `79dffa592ffd88c366ee2d9da61c31e25b7141a07340
 - **docs-02-adr-017-entry-current** — docs/02's ADR-017 entry brought current with every appended section (the ADR-017 note's OPEN-4 (c), S4, the docs lane last) — blocked by: sitting-wording-n1-to-n7, adr-029-stale-line-cites
 - **fixture-determinism-off-windows-record** — kernel/FIXTURES.md on determinism (byte-identical on one machine, different across platforms, with the Linux sizes and hashes), and the G5 entry point gains the hash check the S entry point has — blocked by: posix-backslash-is-inside-and-redaction-label
 - **module-docs-drift-sweep-area-d** — Kernel and engine module docs: the never-refuses and unreachable claims the Table, record_step and publish have overtaken, the withdrawn cancellation bound, and smaller statements (drift sweep area D, findings 1 to 6) — blocked by: b2-piece-1c-save-and-reopen
-- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) — blocked by: covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown
 - **briefb-b2-save-reopen** — B2 — Save project, Snapshot data, session history, lineage and preferences, in five stages, each with its own form — blocked by: decision-adr-029-scan-progress-route
 - **entry-77-code-signing** — Entry 77 — code signing for the Windows installer — blocked by: signpath-application-draft
 - **m13-bracketed-values** — Part M row M13's two bracketed values — blocked by: release-v0-2-0
@@ -159,8 +159,6 @@ Generated from `PLAN.yaml` (sha256 `79dffa592ffd88c366ee2d9da61c31e25b7141a07340
 - **export-summary-during-a-run-names-the-next-extent** — During an export run, a moved map brings a new summary whose row-scope line names the next export's extent, not the running one's: whether the summary shown during a run says so or is held (S5 of the G-N1 draft; ADV-2026-12-14-01 item 1) (phase `prototype`) — never queued until placed
 - **source-watch-adapter-five-tests-hung-in-an-engine-run-on-the-laptop** — Investigation: five tests of engine/tests/source_watch_adapter.rs (a_forced_overflow_signals_coverage_lost, a_modification_time_touch_signals_change, deleting_the_source_signals_change, deleting_the_watched_directory_succeeds_and_signals, renaming_the_watched_directory_succeeds_and_signals_change) ran past 60 s and never finished in cargo test --locked -p spatial-engine on the laptop, at 25eea59e with an uncommitted cfg(test)-only change, until the run's 1500 s timeout (rc=124); the same binary passed 13 in 5.49 s in G-N2's build run that morning (phase `prototype`) — never queued until placed
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
-- **covering-rider-a-row-counted-as-unread-and-shown** — The rider's other arm: a row counted as unread and shown (ADR-034 open item O1; ADV-2026-12-17-04 item 5) (phase `prototype`) — never queued until placed
-- **covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown** — The covering fix's shell half: the file statement's rows held across views and the count shown (ADV-2026-12-17-09 item 7) (phase `prototype`) — never queued until placed
 - **the-path-scan-stops-on-a-change-with-more-pictures-than-it-can-take-in** — The path scan stops on a change with more pictures than it can take in (phase `prototype`) — never queued until placed
 - **the-request-for-the-unplaced-rows-fails-with-no-cause-on-the-screen-and-is-read-again-each-time** — The request for the features with a missing or broken bounding box fails with no cause on the screen, and the file is read again each time (phase `prototype`) — never queued until placed
 - **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — Over a very large file of points the map was redrawn about four times a second while it was moved and filled (phase `prototype`) — never queued until placed
@@ -254,6 +252,7 @@ Generated from `PLAN.yaml` (sha256 `79dffa592ffd88c366ee2d9da61c31e25b7141a07340
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **the-spinner-in-layers-draws-nothing-while-a-file-opens** — The spinner in Layers draws nothing while a file opens: the element stands there without a look (phase `prototype`) — never queued until placed
 - **after-discard-the-next-entrys-discard-stands-under-the-pointer** — After Discard the next entry's Discard stands under the pointer (phase `prototype`) — never queued until placed
+- **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **autonomy-section-40-bullet-ii-a-guarantee-stated-for-the-first-time** — AUTONOMY section 40, bullet (ii): a guarantee or invariant stated for the first time is named too (phase `prototype`) — never queued until placed
