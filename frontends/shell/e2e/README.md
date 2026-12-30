@@ -1071,3 +1071,13 @@ npm run e2e:unplaced-rows [-- --only clean|counted|view]
 E1 and E2 (`clean`): a row whose box is NULL is drawn and read by hover, again after a move away and back, from one query. E3 and E4 (`counted`): the status line never says every feature is shown, and gives the count, then the count under a filter. E5 (`view`): the statement's rows do not move the view; Zoom to layer takes them in. The files' sha256 is read before and after. `e2e/unplaced-rows-timing.mjs` holds the timed runs Q1 to Q5 on a measure build (its own head comment).
 
 **What it proves not.** The row limit, the vertex share and a refused or cancelled statement (the unit tests), any docs/08 figure, macOS or Linux, or any timing.
+
+## A stream whose connection failed (the-page-cancels-a-stream-whose-connection-failed)
+
+```
+npm run e2e:failed-connection -- --at base|head --file <path> --out <folder> --e1|--e2
+```
+
+`e2e/failed-connection.mjs` makes data channel connections fail in real WebView2: `page.evaluate` replaces `window.WebSocket` before the file is opened, and sends the next n connections of the data channel to a loopback port the suite opened and closed. `--file` is the file BA of the form's section 6, whose sha256 the suite checks. E1 (one failure, at the open) reads the status line, the Console's `cancel` rows and this launch's own session log, copied into `--out`. E2 (four failures, by the open and three Applies, then a fifth request over a working connection, within 25 s of the open) reads whether the fifth is refused with `engine.connections_exhausted`. Exit 0 as the column `--at` names has it, 1 not, 2 VOID, 3 the app did not come up. It is operator-run and not in CI or in `npm run verify`.
+
+**What it proves not.** That a connection fails in ordinary use (the suite makes the failures itself), why one would, any docs/08 figure, macOS or Linux, or any timing.
