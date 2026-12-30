@@ -41,7 +41,7 @@ const MOUNT_READY_TIMEOUT_MS = 90_000;
 const COLUMN = "zone";
 const LABEL_NO_VALUE = "[P6 placeholder] No value"; // Legend.tsx's two fixed labels, read from the DOM as shown
 const LABEL_OTHER = "[P6 placeholder] Other";
-const COLUMNS_LINE = "Columns published: id, the geometry, and zone."; // publish.rs's composer, for one attribute
+const COLUMNS_LINE = "Columns published: id, the geometry, and zone."; // the composer in kernel/src/permission/approval.rs, for one attribute
 const DEFAULT_FILL = "#4285f4"; // document.ts's DEFAULT_STYLE_STATE fill colour
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
