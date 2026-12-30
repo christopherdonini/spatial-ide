@@ -8,7 +8,7 @@
  *
  * - **The list** is asked for at mount with no dataset (the sessions an earlier run left), and, for a reopen, once with the reopen's dataset (that project's
  *   record, shown after the reopen's notices). It is non-modal, and an entry no one answers stays in the kernel's store. Every string is the advisor's wording
- *   under the human's delegation of 2026-11-13, copied by script and under the P6 marking; none is the human's. The two sentences of an answered entry are
+ *   under the human's delegation of 2026-11-13, under the P6 marking; none is the human's. The two sentences of an answered entry are
  *   ADV-2026-12-28-19 A item 2, Cancel is ADV-2026-11-28-17 item 3, the others ADV-2026-11-23-39 item 1.
  * - **An answered entry keeps its place** after a Discard or a Recover that succeeded: its words, at least the height it had at the press, no button, and one
  *   of the two sentences, so that, at the same panel width, the answer itself moves no entry below it up. What comes or goes above the list or below it, and
@@ -40,8 +40,8 @@ export const ENTRY_TEXT = "[P6 placeholder] {file}, last change {time}";
 /** R-S3, the two controls. */
 export const RECOVER_LABEL = "[P6 placeholder] Recover";
 export const DISCARD_LABEL = "[P6 placeholder] Discard";
-/** An entry after a Discard or a Recover that succeeded. "These changes" are the steps the kernel kept for this entry: of a history damaged in its middle,
- * the steps before the damage alone; of a folder that a save failed to remove, a second copy, and Discard removes that copy alone. */
+/** An entry after a Discard or a Recover that succeeded. "These changes" are the steps the kernel kept for this entry. Of a history damaged in its middle,
+ * Recover gives back the steps before the damage alone; a folder that a save failed to remove holds a copy of steps the save moved, and Discard removes that copy alone. */
 export const DISCARDED_TEXT = "[P6 placeholder] These changes were discarded.";
 export const RECOVERED_TEXT = "[P6 placeholder] These changes were recovered.";
 /** R-S13, the control that cancels an open in flight (ADV-2026-11-28-17 item 3). */
