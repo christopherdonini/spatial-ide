@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ae1ec4d1747a43ae729bb4e8523675259728b10fe28f850d3a553f1a9212df69`) at `2026-12-28T10:47:56.659Z`.
+Generated from `PLAN.yaml` (sha256 `79dffa592ffd88c366ee2d9da61c31e25b7141a07340f24bd574b378b688e5e0`) at `2026-12-30T15:06:48.632Z`.
 
 ## 1. Next
 
@@ -155,6 +155,7 @@ Generated from `PLAN.yaml` (sha256 `ae1ec4d1747a43ae729bb4e8523675259728b10fe28f
 - **session-end-drop-path-event-timeout-on-macos** — Investigation: the kernel test an_end_on_the_drop_path_emits_once (kernel/tests/session_end_event.rs) failed at its expect on the drop path's event, with the message one event, via the drop path: Timeout, in cargo test --workspace on macos-latest at e0a0a98a, run 49472332896 (the human's message of 2026-11-22, item 1) (phase `prototype`) — never queued until placed
 - **e2e-launched-app-audit-log-under-the-fresh-store** — The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1) (phase `prototype`) — never queued until placed
 - **e2e-launched-app-session-log-under-the-runs-own-folder** — The e2e harness: with a fresh store, the launched app writes its session log under the run's own data folder (phase `prototype`) — never queued until placed
+- **the-script-tests-leave-their-folders-behind** — The script tests leave their folders behind in the temporary folder (phase `prototype`) — never queued until placed
 - **export-summary-during-a-run-names-the-next-extent** — During an export run, a moved map brings a new summary whose row-scope line names the next export's extent, not the running one's: whether the summary shown during a run says so or is held (S5 of the G-N1 draft; ADV-2026-12-14-01 item 1) (phase `prototype`) — never queued until placed
 - **source-watch-adapter-five-tests-hung-in-an-engine-run-on-the-laptop** — Investigation: five tests of engine/tests/source_watch_adapter.rs (a_forced_overflow_signals_coverage_lost, a_modification_time_touch_signals_change, deleting_the_source_signals_change, deleting_the_watched_directory_succeeds_and_signals, renaming_the_watched_directory_succeeds_and_signals_change) ran past 60 s and never finished in cargo test --locked -p spatial-engine on the laptop, at 25eea59e with an uncommitted cfg(test)-only change, until the run's 1500 s timeout (rc=124); the same binary passed 13 in 5.49 s in G-N2's build run that morning (phase `prototype`) — never queued until placed
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
