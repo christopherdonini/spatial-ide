@@ -98,3 +98,17 @@ Pull request 521 adds one layout to the fault of section 1. In the words that th
 After Discard, the other entry's Discard covers the pressed box whole at both widths. It does so at the base too, but for one case: at 200 px, with Save project in the panel before, in a window of 1366 x 768. There the base leaves 28 px between them, so this is new. It is computed from the measured boxes, not pressed.
 
 By the same item this piece is built at once after that merge and waits behind no other piece. No section above is edited and nothing is added to the change: sections 2 and 4 already hold every Discard and every Recover of the list, at both widths.
+
+## Amendment 2, 2026-12-30: after the two build gates, by ADV-2026-12-30-18
+
+No section above is edited.
+
+**What section 10 lacks.** The words of the page that the ruling lets stand:
+
+Four more cases, read in the code and not run, are not held by this piece: a click on a control above the list that then leaves, such as an answer to the reopen question; an open in the panel above that ends between two clicks in the list; the start's list and a project's offer, when one of the two leaves; and a panel made narrower, or a page zoom changed, between a press and its answer, after which the answered line can be less tall than it was with its buttons, so that the entries below it come up. The last one is a way in which prediction D3 can fail that D3 does not name.
+
+The first and the third have a node of their own, `a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer`.
+
+**How the build gate closed.** Both build gates read a107b9948c73d9f882c6585071b72684f017d7f1. The architect: PASS WITH NOTES. The reviewer: FAIL on one finding, the words of one source comment. The ruling did not close it by AUTONOMY section 31 alone, since the same commit takes two places of the architect's as well. One commit of comments, 88688eb454b4a4f03d4cba2a318cda44c2148736, holds the three places in the ruled words and changes no line of code; with it the piece has 260 of 260 lines. The reviewer read that commit once: PASS WITH NOTES, nothing blocking. There is no third read. Its two notes, on the comment above `DISCARDED_TEXT` and on the words "copied by script", go to the later light batch.
+
+The reports: `state/consults/gates/2026-12-30-an-answered-record-keeps-its-place-build-gate-reviewer.md`, `state/consults/gates/2026-12-30-an-answered-record-keeps-its-place-build-gate-architect.md` and `state/consults/gates/2026-12-30-an-answered-record-keeps-its-place-second-read-reviewer.md`.

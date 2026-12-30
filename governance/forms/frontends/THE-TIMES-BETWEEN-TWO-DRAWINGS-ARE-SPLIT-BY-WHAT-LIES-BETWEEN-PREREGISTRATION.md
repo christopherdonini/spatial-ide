@@ -65,3 +65,15 @@ One timed run on P and one on BA with the measure build of that main, 20 counted
 - More than 150 lines: the single gate closes, by `governance/AUTONOMY.md` section 21c.
 
 **Postures:** nothing changes in what the app exposes, in how the data plane admits a consumer, or in what the page may call.
+
+## Amendment 1, 2026-12-30: the kind `move` lets a plan's lines through
+
+Made after the result of the two short runs and after the gate's FAIL (state/consults/gates/2026-12-30-the-times-between-two-drawings-are-split-gate-reviewer.md). No timed run of section 4 had been made. Ruled by ADV-2026-12-30-13 and ADV-2026-12-30-17.
+
+1. **The table of section 2, row `move`,** reads: at least one line `view-state`, and no line `layers`; a plan's lines may lie in it. A plan runs 120 ms after the last view line, so the row as first written took out of `move` every gap in which a plan ran; in the first short run on P no gap over 120 ms was left in it.
+2. **A fifth test:** a gap with `view-state` and a plan's lines is a move, and one with `view-state` and `layers` is other. Its two mutations: the condition as first written, and `other` given as `move`.
+3. **One more printed line:** how many of the move gaps also hold a plan's line.
+4. **The covered part** of section 2 is the time spent in the canvas's own `render()`; deck builds the attributes afterwards, outside it.
+5. **The equality of the counts** cannot fail as the script is written. It is no proof that the split is right, and nobody cites it as one.
+6. **The kept file** also holds the lines `[stall-obs] metrics`, which carry deck's own time for the attributes.
+7. **Section 4, before any run:** beside the figures over all gaps, the run's report gives the median of the move gaps of the drags without the first three gaps of each drag, from the kept file; the number three comes from the counts of the short runs. In 9 of the 10 drags of the first short run on P the first three gaps were at or under 120 ms. The card's work for one drawing may show in a later gap; that would explain it and is not shown. Where the two medians fall under different answers of section 4, neither is said, and the advisor reads the split. The run's report also names what this split cannot tell, in the words of answer 10 of the reviewer's second read (state/consults/gates/2026-12-30-the-times-between-two-drawings-are-split-second-read-reviewer.md).

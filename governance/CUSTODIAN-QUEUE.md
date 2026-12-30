@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `457219b20fdc0bc3ed5ac133bc1217d13edc46d3ce174f93283eaaffeada74e8`) at `2026-12-30T17:16:28.530Z`.
+Generated from `PLAN.yaml` (sha256 `f601fd6b6fb06ddd323c0c4db4b53246a2acaf42e5f76ea3249cdf5d43f831bf`) at `2026-12-30T17:46:11.363Z`.
 
 ## 1. Next
 
@@ -253,6 +253,8 @@ Generated from `PLAN.yaml` (sha256 `457219b20fdc0bc3ed5ac133bc1217d13edc46d3ce17
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **a-click-on-cancel-as-an-open-ends-presses-save-project** — A click on Cancel as an open ends presses Save project (phase `prototype`) — never queued until placed
 - **after-discard-the-next-entrys-discard-stands-under-the-pointer** — After Discard the next entry's Discard stands under the pointer (phase `prototype`) — never queued until placed
+- **a-recovery-from-a-history-damaged-in-its-middle-does-not-say-that-later-steps-were-lost** — A recovery from a history damaged in its middle does not say that later steps were lost (phase `prototype`) — never queued until placed
+- **a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer** — A click above the recovery list, or in its other list, brings a button under the pointer (phase `prototype`) — never queued until placed
 - **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
