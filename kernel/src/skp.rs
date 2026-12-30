@@ -1575,7 +1575,7 @@ impl SkpHost {
         // B5 (reviewer, this cut): reclaim stale pending tickets' leased connections *before*
         // attempting to lease another. `open_engine_stream` below leases from a pool bounded by
         // `MAX_STREAM_CONNECTIONS`, and that lease can fail before this call ever reaches
-        // `tickets.mint`'s own sweep — the only other place a `Pending` ticket's expiry is noticed.
+        // `tickets.mint`'s own sweep.
         // See `MAX_PENDING_TICKETS`'s doc comment for why that pool, not this registry's declared
         // ceiling, is the one that binds in practice.
         self.tickets.sweep_expired();

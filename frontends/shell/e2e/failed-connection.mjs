@@ -8,7 +8,7 @@
 //   E2: four failures, by the open and three Applies of `id >= 0`, each waited for; then one Apply over a working connection; all within 25 s of the open. base: refused with engine.connections_exhausted. head: not refused.
 //       VOID if the 25 s are passed, or the base is not refused. The suite makes the failures itself: it shows the mechanism, not that a user meets it.
 // The session log is this launch's own alone (the rule of `ownLogs`, unplaced-rows-timing.mjs): a stamp not before the second of the launch, exactly one match, copied into --out. The log folder is listed by name; no other file there is opened.
-// The store and the audit log lie in the run's own folder. Exit 0 as the column has it, 1 not as it has it, 2 VOID, 3 the app did not come up. No docs/08 figure, nothing on macOS or Linux, no timing (every wait is a harness bound on readiness, ADR-018).
+// The store and the audit log lie in the run's own folder. Exit 0 as the column has it (the close line only where the log was read; the last line says when it was not), 1 not as it has it, 2 VOID, 3 the app did not come up. No docs/08 figure, nothing on macOS or Linux, no timing (every wait is a harness bound on readiness, ADR-018).
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import net from "node:net";

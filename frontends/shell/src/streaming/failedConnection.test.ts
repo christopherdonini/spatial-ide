@@ -217,9 +217,11 @@ describe("a first look whose attach is rejected", () => {
   const rejection = new Error("the attach was rejected");
 
   // RECORDED MUTATION for P6 (i): remove the cancel in the `catch` round `dataPlaneAttach` (`issueUntiledQuery`, candidateArmSession.ts). Expected failure: no cancel, here and in the guard.
+  // RECORDED MUTATION for P6 (iii): put an await before that cancel. Expected failure: the call never rejects, here and in the guard; the test runs into its time limit.
   it("P6: before any plan: one cancel, and the same error thrown", async () => {
     const p = probe(false);
     attachMock.mockRejectedValueOnce(rejection);
+    cancelMock.mockReturnValue(new Promise(() => {}));
     await expect(p.session.reissueUnrestricted(null, null)).rejects.toBe(rejection);
     expect(Socket.all).toHaveLength(0);
     expect(cancelMock.mock.calls).toEqual([["sh_1"]]);
@@ -231,6 +233,7 @@ describe("a first look whose attach is rejected", () => {
     await p.open();
     let reject: (reason: Error) => void = () => {};
     attachMock.mockImplementationOnce(() => new Promise((_, no) => (reject = no)));
+    cancelMock.mockReturnValue(new Promise(() => {}));
     const thrown = expect(p.session.reissueUnrestricted(null, null)).rejects.toBe(rejection);
     await flush();
     await p.pan(p.view(0));
