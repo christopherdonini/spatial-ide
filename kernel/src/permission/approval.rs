@@ -109,6 +109,8 @@ pub struct ApprovalPrompt {
     pub confirmation_phrase: String,
     pub grantor: String,
     pub grant_remaining_s: u64,
+    /// [`compose_published_columns`] over the attempt's own `attributes`.
+    pub published_columns: String,
 }
 
 impl ApprovalPrompt {
@@ -126,6 +128,8 @@ impl ApprovalPrompt {
              destination    {}\n\
              grantor        {}   grant expires in {}s\n\
              \n\
+             {}\n\
+             \n\
              This cannot be undone. Nothing here can remove a published bundle.\n\
              Type the destination's name to approve, or anything else to refuse: {}\n\
              > ",
@@ -138,9 +142,45 @@ impl ApprovalPrompt {
             self.destination_display,
             self.grantor,
             self.grant_remaining_s,
+            self.published_columns,
             self.confirmation_phrase,
         )
     }
+}
+
+/// The line that names the columns a publish carries: `render` prints it, and the shell's export
+/// summary shows it. The two forms are the human's words, byte for byte, from item 4 (b) of the
+/// directive at
+/// `state/directives/2026-11-12-third-message-open-3-a-gates-now-typed-check-reading-rule-first-look-s1-publish-approval-s2-second-open-rulings-308-restore-item-47-floor-order.md:20 @ c3b4899c4c4a1cf1b0823a7b0e4a1be20f96ec5c sha256:2e05b7610c5865dc8798c45bec193cfa13b0de5bcb6cf46c913f23da802445e6`
+/// (the hash is of the whole line; the words are a span inside it). No names: the no-attributes
+/// form. Otherwise the names follow `and `, in the order given and joined by `, `, with no sorting,
+/// deduplication, quoting or cap here (the kernel refuses duplicates, `id` and more than 32 names
+/// before any prompt exists).
+///
+/// In each name, a control character (Unicode Cc), a Bidi_Control character, U+2028 and U+2029 are
+/// each written as U+FFFD. Otherwise a name is inserted as it is (OPEN-2 (a)), so a column whose own
+/// name contains `, ` reads as more than one name in the line.
+pub fn compose_published_columns(attributes: &[String]) -> String {
+    if attributes.is_empty() {
+        return "Columns published: id and the geometry only.".to_string();
+    }
+    let names: Vec<String> = attributes
+        .iter()
+        .map(|name| name.replace(is_hidden, "\u{fffd}"))
+        .collect();
+    format!(
+        "Columns published: id, the geometry, and {}.",
+        names.join(", ")
+    )
+}
+
+/// Whether [`compose_published_columns`] shows `c` as U+FFFD.
+fn is_hidden(c: char) -> bool {
+    c.is_control()
+        || matches!(
+            c,
+            '\u{61c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}'
+        )
 }
 
 /// A given approval. Constructing one is the only way to approve anything.
@@ -247,6 +287,7 @@ mod tests {
             confirmation_phrase: "parcels-2026".into(),
             grantor: "os-user someone".into(),
             grant_remaining_s: 240,
+            published_columns: compose_published_columns(&[]),
         }
     }
 
