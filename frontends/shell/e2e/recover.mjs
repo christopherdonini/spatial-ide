@@ -209,7 +209,7 @@ const readEntries = (page) =>
     }))
   );
 
-/** The outcomes of the Console's rows of one command. Read twice: the first read opens the panel and its groups. */
+/** The outcomes of the Console's rows of one command. Three reads: one opens the panel, one its groups, and a group's rows are drawn only after the call that opened it. */
 async function commandRows(page, command) {
   const read = () =>
     page.evaluate((name) => {
@@ -220,6 +220,7 @@ async function commandRows(page, command) {
         .filter((el) => el.querySelector(".console-entry-header")?.textContent === name)
         .map((el) => el.querySelector(".console-outcome")?.textContent ?? null);
     }, command);
+  await read();
   await read();
   return read();
 }
