@@ -422,7 +422,7 @@ export function settledState(input: SettledStateInputs): SettledState {
  * `"stalled"` -- never a duration, only the freeze and its remedy. */
 const STALLED_SUFFIX = " Filling is paused until the next pan or zoom.";
 /** Item B string, RULED 2026-09-05 (24(b) string sight) -- the human's own wording, applied verbatim:
- * appended to the ordinary over-budget sentence only when `settledState` reads `"settled-partial"` --
+ * appended to the ordinary over-budget sentence only when the event's `settled` is `"partial"` --
  * mutually exclusive with `STALLED_SUFFIX` above by construction (a settled reading requires
  * `trackedTileCount === 0`; a stalled reading requires `queuedCount > 0`, which requires
  * `trackedTileCount > 0`), so the two never compete for the same sentence. States the fill's own
