@@ -79,8 +79,8 @@ export type ResidencyStatus =
    * field keeps matching (`toEqual` treats an absent property and an explicit `undefined` as
    * equivalent).
    *
-   * Item B: `settled` is `"partial"` exactly when `settledState(...)` reads `"settled-partial"` --
-   * paired with `overBudget === true`, or with a cut of the unplaced rows by the render budget while the latch is down, at this event's own emission site (`isFillComplete()`
+   * Item B: `settled` is `"partial"` when `settledState(...)` reads `"settled-partial"` or
+   * `"settled-partial-failure"`, paired with `overBudget === true`, or with a cut of the unplaced rows by the render budget while the latch is down, at this event's own emission site (`isFillComplete()`
    * reads `false` unconditionally while `manager.overBudget` is `true`, so a settled-but-not-complete
    * reading over an over-budget covering set is exactly this classification, never the within-budget
    * one; the cut of the unplaced rows is said only once the map is at rest, whichever settled
