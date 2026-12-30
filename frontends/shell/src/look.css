@@ -272,6 +272,155 @@ html .command-field-more {
   box-shadow: inset 0 calc(0px - var(--look-export-focus-bottom)) var(--look-accent);
 }
 
+/* Match the Filter panel, including its indeterminate turn. */
+.admission-open-liveness {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.admission-open-liveness-spinner {
+  flex-shrink: 0;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--look-control-edge);
+  border-top-color: var(--look-accent);
+  border-radius: 50%;
+  animation: scan-liveness-spin 0.8s linear infinite;
+}
+
+/* Stack the Opens so a shorter label cannot put Cancel over Open project. */
+.admission-panel > button:first-child,
+.admission-panel > button + button,
+.save-project,
+.recovery-entry > button,
+:is(.crs-assertion-form, .identity-declaration-form) > button {
+  display: block;
+  width: fit-content;
+}
+
+.crs-assertion-paste {
+  display: block;
+}
+
+/* Save plus its gap must clear the full height of a wrapped Recover. */
+.save-project {
+  margin: 0 1rem 1rem;
+}
+
+.admission-panel > button + button,
+.recovery-entry + .recovery-entry,
+.recovery-entry > button,
+.recovery-cancel,
+.recovery-liveness,
+.admission-declare-identity > .identity-declaration-form,
+:is(.crs-assertion-form, .identity-declaration-form) > button,
+.crs-assertion-paste {
+  margin-top: 0.5rem;
+}
+
+.admission-open-cancelled-note,
+.admission-declare-identity-first-line,
+.crs-assertion-definition-validation,
+.crs-assertion-identifier-hint,
+.recovery-more,
+.recovery-note {
+  margin: 0.5rem 0 0;
+}
+
+.admission-reopen-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.admission-reopen-question > p {
+  margin: 0;
+}
+
+.admission-reopen-not-found > p,
+.admission-row-position-explanation,
+.crs-assertion-claim-notice,
+.identity-declaration-cost-notice,
+.identity-declaration-free-text-hint {
+  margin: 0 0 0.5rem;
+}
+
+.crs-assertion-form > fieldset:last-of-type {
+  margin-bottom: 0.5rem;
+}
+
+/* Spend half the existing 1rem inset on each side of the card line.
+   Keep the full measure for summaries, fields and the row choice. */
+.admission-declare-identity,
+.admission-reopen-question,
+.admission-reopen-not-found,
+.admission-row-position,
+.admission-panel > :is(.crs-assertion-form, .identity-declaration-form) {
+  margin: 0.5rem -0.5rem 0;
+  padding: 0.5rem;
+}
+
+.recovery-offer {
+  margin: 0 0.5rem 0.5rem;
+  padding: 0.5rem;
+}
+
+/* The default h2 forces a scrollbar that narrows the recovery buttons. */
+.recovery-heading {
+  font-size: inherit;
+  margin: 0 0 0.5rem;
+}
+
+/* Keep the list's original 40px allowance including the new insets. */
+.recovery-entries {
+  margin: 0;
+  padding-inline: max(0px, calc(20px - 1rem));
+  list-style-position: inside;
+}
+
+/* Cancel lives outside the list and fits on one line even at 200px. */
+.recovery-cancel {
+  display: block;
+  width: max-content;
+}
+
+.recovery-entry-text,
+.admission-reopen-not-found > p {
+  overflow-wrap: anywhere;
+}
+
+html .layers-row {
+  border-top-color: var(--look-divider);
+}
+
+.admission-declare-identity,
+.admission-reopen-question,
+.admission-reopen-not-found,
+.admission-row-position,
+.admission-panel > :is(.crs-assertion-form, .identity-declaration-form),
+.recovery-offer {
+  background-color: var(--look-card);
+  box-shadow: inset 0 0 0 1px var(--look-card-edge);
+  border-radius: var(--look-card-radius);
+}
+
+/* Keep the panel behind a refusal inside the offer. */
+.recovery-offer:has(> [role="alert"]) {
+  background-color: var(--look-panel);
+}
+
+/* Keep a strip of panel outside the batch 1 edges. Against the card
+   alone the resting edge would fall from 3.09:1 to 2.83:1. */
+:is(.admission-reopen-question, .admission-reopen-not-found, .admission-row-position) > button,
+:is(.recovery-entry, .recovery-offer) > button,
+:is(.crs-assertion-form, .identity-declaration-form) :is(button, textarea, input[type="text"]) {
+  box-shadow: 0 0 0 2px var(--look-panel);
+}
+
 html .style-panel,
 html .publish-panel {
   border-color: var(--look-divider);
