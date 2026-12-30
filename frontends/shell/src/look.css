@@ -117,9 +117,39 @@ html .inspector-empty {
 }
 
 /* At 0.85 opacity the hints paint over the later Layers toggle.
-   Keep that paint order at full strength without moving the line. */
+   Keep that paint order and mark any cut on each flex item. */
 html .tool-switch-hints {
   position: relative;
+  overflow: hidden;
+}
+
+.tool-switch-hint { overflow: hidden; text-overflow: ellipsis; }
+
+/* Reserve the field's flex basis and gap so the other buttons keep their widths. */
+@supports (left: anchor(--tools left)) {
+  .top-bar-tools { margin-left: 1rem; anchor-name: --command-and-tools; }
+  .top-bar-tools::before { content: ""; width: 20rem; }
+  .tool-switch { anchor-name: --tools; flex: none; max-width: calc(100% - 6rem); }
+
+  .command-bar:has(+ .top-bar-tools) {
+    position: absolute;
+    left: calc(anchor(--command-and-tools left) - 1rem);
+    right: calc(anchor(--tools left) + 1rem);
+  }
+}
+
+/* Wrapped modes use both rows. Keep their original flex width and
+   borrow a column from the field for Navigate and its hint. */
+@media (max-width: 66rem) {
+  .top-bar:has(.tool-switch-modes) :is(.command-bar, .command-input) { width: 6rem; }
+  .tool-switch:has(.tool-switch-modes) {
+    flex-shrink: 1;
+    --look-hint-start: clamp(-7rem, 7rem - 50%, 0px);
+  }
+  .tool-switch-row:has(.tool-switch-modes) > :first-child { margin-left: var(--look-hint-start); }
+  .tool-switch-row:has(.tool-switch-modes) > button { margin-right: calc(var(--look-hint-start) / -2); }
+  .tool-switch-row:has(.tool-switch-modes) + .tool-switch-hints { margin-inline: var(--look-hint-start) 75%; }
+  .tool-switch:has(.tool-switch-modes) .tool-switch-modes { align-self: flex-start; margin-bottom: -0.9rem; }
 }
 
 html .tool-switch-hints,
