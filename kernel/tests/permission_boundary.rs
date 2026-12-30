@@ -1263,6 +1263,7 @@ fn text_column(name: &'static str) -> HostileColumn {
     HostileColumn { name, int: false }
 }
 
+// RECORDED MUTATION: MB1, `execute` fills the field from an empty list, applied alone at 69bf5837904dd9e4b18f0b65f6448508c0574e8b: this test failed by name at its first assert_eq!, left "Columns published: id and the geometry only.", right "Columns published: id, the geometry, and b, zone."; reverted.
 #[test]
 fn the_prompt_names_the_columns_the_bundle_publishes() {
     let d = workspace("prompt-columns");
@@ -1287,6 +1288,7 @@ fn the_prompt_names_the_columns_the_bundle_publishes() {
     assert_eq!(line, compose_published_columns(&names));
 }
 
+// RECORDED MUTATION: MB2, the replacement removed, applied alone at 69bf5837904dd9e4b18f0b65f6448508c0574e8b: this test failed by name at its assert_eq! of the columns line, the left side holding the name as it is; reverted.
 #[test]
 fn a_hostile_column_name_reaches_the_prompt_with_its_hidden_characters_replaced() {
     let d = workspace("prompt-hostile-column");

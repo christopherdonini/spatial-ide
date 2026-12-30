@@ -1637,6 +1637,7 @@ mod tests {
         );
     }
 
+    // RECORDED MUTATION: MS1, `compose_summary` joins the names itself, applied alone at 69bf5837904dd9e4b18f0b65f6448508c0574e8b: this test failed by name at its assert_eq!, left "Columns published: id, the geometry, and zo\u{1b}ne.", right "Columns published: id, the geometry, and zo\u{fffd}ne."; reverted.
     #[test]
     fn the_summary_shows_a_hidden_character_in_the_match_columns_name_as_the_replacement_character()
     {

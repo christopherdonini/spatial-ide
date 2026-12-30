@@ -375,6 +375,7 @@ mod tests {
         }
     }
 
+    // RECORDED MUTATION: MK1, the names sorted before the join, applied alone at 69bf5837904dd9e4b18f0b65f6448508c0574e8b: this test failed by name at its assert_eq!, left "Columns published: id, the geometry, and a, b, c.", right "Columns published: id, the geometry, and b, a, c."; reverted.
     #[test]
     fn the_columns_line_has_the_two_forms_and_keeps_the_order_given() {
         for (names, line) in [
@@ -394,6 +395,7 @@ mod tests {
     }
 
     /// Every Unicode character, one at a time, between two letters.
+    // RECORDED MUTATION: MK2, only `char::is_control` replaced, applied alone at 69bf5837904dd9e4b18f0b65f6448508c0574e8b: this test failed by name at its assert_eq! of the replaced characters against the 79; reverted.
     #[test]
     fn each_hidden_character_in_a_name_is_shown_as_the_replacement_character() {
         let line = |name: &str| compose_published_columns(&[name.to_string()]);
@@ -428,6 +430,7 @@ mod tests {
         }
     }
 
+    // RECORDED MUTATION: MK3, the columns line printed below the phrase, applied alone at 69bf5837904dd9e4b18f0b65f6448508c0574e8b: this test failed by name at its assert that the line stands above the warning; reverted.
     #[test]
     fn the_prompt_prints_the_columns_line_once_above_the_warning() {
         let rendered = |name: &str| {
