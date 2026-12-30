@@ -18,9 +18,11 @@
  * faster than ordinary interaction should, up to and past `MAX_PENDING_TICKETS`
  * (`kernel/src/skp.rs`), surfaced to the operator as `skp.too_many_pending_streams`.
  *
- * Debouncing to settle removes the query volume that causes it: during continuous motion nothing
- * is "settled", so zero queries fire; only once the gesture actually pauses does exactly one query
- * go out. `ViewportStreamManager`'s own throttle and generation-counter re-entrancy handling stay
+ * Debouncing to settle removes the query volume that causes it: while calls come closer together
+ * than the delay nothing is "settled", so no query fires; once they pause for that long exactly one
+ * goes out. A motion whose steps come further apart than the delay, as where the map draws slowly,
+ * pauses at each step, and queries then fire inside it.
+ * `ViewportStreamManager`'s own throttle and generation-counter re-entrancy handling stay
  * as they are (`viewportStreamManager.ts`'s own tests depend on that interleaving remaining
  * possible) -- this is a call-site concern, not a change to the manager's contract.
  */

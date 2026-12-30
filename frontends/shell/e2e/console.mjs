@@ -457,7 +457,7 @@ async function stepHexlim(page, consoleHandle) {
 
   const parsed = JSON.parse(last.requestText);
   const actualKeys = Object.keys(parsed).sort();
-  // skp/0.6 added `columns`, always present (`protocol/skp/SKP-V0.md`); the shell's client sends `null`.
+  // skp/0.6 added `columns`, always present (`protocol/skp/SKP-V0.md`); the shell's callers pass the open's projection set, `null` where no column is projectable.
   // skp/0.23 added `unplaced_rows`, always present; `true` only in the session's own request for the unplaced rows.
   // Their values are not asserted here, only the key list.
   const expectedKeys = ["bbox", "bbox_crs", "columns", "dataset", "filter", "limit", "skp", "unplaced_rows"].sort();

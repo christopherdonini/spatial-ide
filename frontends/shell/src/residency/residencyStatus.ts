@@ -83,7 +83,10 @@ export type ResidencyStatus =
    * paired with `overBudget === true`, or with a cut of the unplaced rows by the render budget while the latch is down, at this event's own emission site (`isFillComplete()`
    * reads `false` unconditionally while `manager.overBudget` is `true`, so a settled-but-not-complete
    * reading over an over-budget covering set is exactly this classification, never the within-budget
-   * one). Structurally mutually exclusive with `stalled` -- `stalled` requires `queuedCount > 0`, which
+   * one; the cut of the unplaced rows is said only once the map is at rest, whichever settled
+   * reading `settledState(...)` then gives, and always as `"partial"`, since rows of that request
+   * were left out). Structurally mutually exclusive with `stalled` -- `stalled` requires
+   * `queuedCount > 0`, which
    * requires `trackedTileCount > 0`, which the settled predicate excludes by construction (BS5). */
   | { kind: "candidate-over-budget"; residentFeatureCount: number; viewportTotal: number | null; stalled?: true; settled?: "partial"; unplaced?: UnplacedFacts }
   /** Item A (decisions 32a/33b): the scoped-relief lever fired -- queued/mid-mint tiles were dropped
