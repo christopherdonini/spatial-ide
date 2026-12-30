@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d3ffc89ff4b967667bff1c5acf7e32fc8f8307fa2d8256a8d8cbe26969b2475c`) at `2026-12-30T21:56:44.373Z`.
+Generated from `PLAN.yaml` (sha256 `1761bb103379fb4ce6b5b41e59b6a1d8482a5b69cfd3ccef4e36596988df54be`) at `2026-12-30T23:10:51.285Z`.
 
 ## 1. Next
 
@@ -148,6 +148,7 @@ Generated from `PLAN.yaml` (sha256 `d3ffc89ff4b967667bff1c5acf7e32fc8f8307fa2d82
 - **kernel-save-crash-tested-at-one-moment-only** — One moment of a save is crash-tested (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
 - **reopened-project-starts-from-its-saved-filter** — A reopened project starts from the filter its file holds, so that a save of it writes its saved-here mark (ADV-2026-12-10-03 item 10) (phase `prototype`) — never queued until placed
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
+- **a-saved-project-reopened-over-a-renumbered-edition-of-its-file** — A saved project reopened over an edition of its file whose features are numbered anew (phase `prototype`) — never queued until placed
 - **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
@@ -164,6 +165,7 @@ Generated from `PLAN.yaml` (sha256 `d3ffc89ff4b967667bff1c5acf7e32fc8f8307fa2d82
 - **verify-cites-does-not-see-a-line-cite-that-moved-by-an-edit-above-it** — verify-cites stays green when an edit above a cited line moves it (phase `prototype`) — never queued until placed
 - **the-request-for-the-unplaced-rows-fails-with-no-cause-on-the-screen-and-is-read-again-each-time** — The request for the features with a missing or broken bounding box fails with no cause on the screen, and the file is read again each time (phase `prototype`) — never queued until placed
 - **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — Over a very large file of points the map was redrawn about four times a second while it was moved and filled (phase `prototype`) — never queued until placed
+- **the-time-from-a-received-batch-to-the-first-complete-picture** — The time from a received batch to the first complete picture, measured in the app window (phase `prototype`) — never queued until placed
 - **a-first-connection-that-fails-leaves-its-producer-active** — A first connection that fails leaves its producer active (phase `prototype`) — never queued until placed
 - **the-console-says-that-the-attach-command-runs-at-the-start-of-the-process** — The Console says that the attach command runs once, at the start of the process (phase `prototype`) — never queued until placed
 - **a-ticket-that-nobody-redeems-and-nobody-cancels-waits-for-a-call** — A ticket that nobody redeems and nobody cancels waits for a call (phase `prototype`) — never queued until placed
@@ -254,8 +256,11 @@ Generated from `PLAN.yaml` (sha256 `d3ffc89ff4b967667bff1c5acf7e32fc8f8307fa2d82
 - **a-click-on-cancel-as-an-open-ends-presses-save-project** — A click on Cancel as an open ends presses Save project (phase `prototype`) — never queued until placed
 - **a-recovery-from-a-history-damaged-in-its-middle-does-not-say-that-later-steps-were-lost** — A recovery from a history damaged in its middle does not say that later steps were lost (phase `prototype`) — never queued until placed
 - **a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer** — A click above the recovery list, or in its other list, brings a button under the pointer (phase `prototype`) — never queued until placed
+- **a-press-on-the-instant-an-open-ends-can-meet-a-discard-in-the-recovery-list** — A press on the instant an open ends can meet a Discard in the recovery list (phase `prototype`) — never queued until placed
 - **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed
 - **an-open-over-changes-not-saved-in-a-project-does-not-ask** — An open over changes that are not saved in a project does not ask first (phase `prototype`) — never queued until placed
+- **the-question-asked-at-an-open-during-an-export-can-lie-below-the-window** — The question asked at an open during an export can lie below the window (phase `prototype`) — never queued until placed
+- **a-click-that-finds-nothing-while-the-view-is-still-filling-says-no-feature-there** — A click that finds nothing while the view is still filling says that no feature is there (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
 - **autonomy-section-40-bullet-ii-a-guarantee-stated-for-the-first-time** — AUTONOMY section 40, bullet (ii): a guarantee or invariant stated for the first time is named too (phase `prototype`) — never queued until placed
