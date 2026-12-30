@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `8195894b21f8bc0067fdb30e67deae30f4787bc245b44b562b5b2f1b72cf3991`) at `2026-12-30T16:03:41.412Z`.
+Generated from `PLAN.yaml` (sha256 `3101f1432e6c93c8c25ea42a4d26933addd5c11a04d57bf83d0b8230b862b635`) at `2026-12-30T16:33:12.859Z`.
 
 ## 1. Next
 
@@ -250,7 +250,6 @@ Generated from `PLAN.yaml` (sha256 `8195894b21f8bc0067fdb30e67deae30f4787bc245b4
 - **the-hint-line-runs-over-the-layers-button-and-takes-its-click** — The hint line runs over the Layers button and takes its click (phase `prototype`) — never queued until placed
 - **words-that-cannot-be-read-under-a-contrast-theme** — Words that cannot be read under a contrast theme (phase `prototype`) — never queued until placed
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
-- **the-spinner-in-layers-draws-nothing-while-a-file-opens** — The spinner in Layers draws nothing while a file opens: the element stands there without a look (phase `prototype`) — never queued until placed
 - **a-click-on-cancel-as-an-open-ends-presses-save-project** — A click on Cancel as an open ends presses Save project (phase `prototype`) — never queued until placed
 - **after-discard-the-next-entrys-discard-stands-under-the-pointer** — After Discard the next entry's Discard stands under the pointer (phase `prototype`) — never queued until placed
 - **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed
