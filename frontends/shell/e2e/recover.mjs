@@ -4,9 +4,10 @@
 
 // E2E TEST SURFACE (e2e/README.md) -- E-RECOVER of the recovery offer (B2-1C-STEP-3-RECOVERY-OFFER-PREREGISTRATION.md, section 4): a session an
 // earlier run left behind is offered at the next start, Recover brings its filter and style back, the next step continues that record, and
-// Discard removes it. Sibling to `recording.mjs` (same scratch store, same kill) and `reopen.mjs` (the same read of the applied workspace).
+// Discard removes it. A1 and A2: after a Discard or a Recover, a second click at the same point reaches no record
+// (AN-ANSWERED-RECORD-KEEPS-ITS-PLACE-IN-THE-RECOVERY-LIST-FULL-PREREGISTRATION.md, section 5). Sibling to `recording.mjs` (same scratch store, same kill) and `reopen.mjs` (the same read of the applied workspace).
 //
-// **One scratch store, three launches.** LOCALAPPDATA is set to a fresh folder before lib.mjs is loaded, so every app this suite launches
+// **One scratch store, a launch for each step and for each record that A1 and A2 need.** LOCALAPPDATA is set to a fresh folder before lib.mjs is loaded, so every app this suite launches
 // uses <scratch>\spatial-ide\sessions and nothing else; it launches its own app each time (after the earlier one's port is free) and refuses
 // one already listening. A live history is locked, and on Windows that blocks a read, so every read of history.jsonl follows a kill.
 // Recover is read through e2eReadWorkspace (the dev seam reopen.mjs uses). The data is the unchanged fixture, so no reopen notice is expected.
@@ -34,6 +35,8 @@ const PREDICATE = "zone = 'residential'";
 const SET_COLOUR = "#112233";
 const NEXT_OPACITY = "0.5";
 const MOUNT_READY_TIMEOUT_MS = 90_000;
+/** The stated wait between the second click and the count of the Console's rows. */
+const SETTLE_MS = 3_000;
 
 function dropScratch() {
   try {
@@ -177,6 +180,110 @@ async function stepFirstRun(ctx) {
   return `${folder}: two steps recorded (filter.apply, style.set), the process tree killed`;
 }
 
+/** One more record in the store: open, apply a filter, then kill; read after the kill, so its lock is free. */
+async function makeRecord(ctx) {
+  const before = folders();
+  const session = await launch("RECORD");
+  ctx.sessions.push(session);
+  const { page } = session;
+  const outcome = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE);
+  if (outcome.kind !== "admitted") throw new Error(`openPath(fixture) returned ${JSON.stringify(outcome)}, expected {kind:"admitted"}`);
+  await page.fill("input.filter-predicate", PREDICATE);
+  await page.click("button.filter-apply");
+  await waitForRows(page, 1);
+  await session.stop();
+  const added = folders().filter((f) => !before.includes(f));
+  if (added.length !== 1) throw new Error(`expected one new record folder, saw ${JSON.stringify(added)}`);
+  await readSteps(added[0]);
+}
+
+/** Each entry of the offer: its height, and the box of each of its buttons. */
+const readEntries = (page) =>
+  page.evaluate(() =>
+    Array.from(document.querySelectorAll(".recovery-offer .recovery-entry")).map((li) => ({
+      height: li.getBoundingClientRect().height,
+      buttons: Array.from(li.querySelectorAll("button")).map((b) => {
+        const { x, y, width, height } = b.getBoundingClientRect();
+        return { name: b.className, x, y, width, height, disabled: b.disabled };
+      }),
+    }))
+  );
+
+/** The outcomes of the Console's rows of one command. Read twice: the first read opens the panel and its groups. */
+async function commandRows(page, command) {
+  const read = () =>
+    page.evaluate((name) => {
+      const panel = document.querySelector(".console-disclosure");
+      if (panel && panel.getAttribute("aria-expanded") !== "true") panel.click();
+      document.querySelectorAll('.console-group-header[aria-expanded="false"]').forEach((el) => el.click());
+      return Array.from(document.querySelectorAll(".console-entry-class-a"))
+        .filter((el) => el.querySelector(".console-entry-header")?.textContent === name)
+        .map((el) => el.querySelector(".console-outcome")?.textContent ?? null);
+    }, command);
+  await read();
+  return read();
+}
+
+/**
+ * A1 and A2: a mouse press on the first entry's button, and once the page shows its answer a second one at the same point.
+ * RECORDED MUTATION for A1 and A2: the change taken out (the answered entry leaves the list). Expected failure: a second row of the pressed command.
+ */
+async function stepSecondClick(ctx, { label, width, button, command, other, openFirst }) {
+  while (folders().length < 2) await makeRecord(ctx);
+  const session = await launch(label);
+  ctx.sessions.push(session);
+  const { page } = session;
+  try {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    if (openFirst) {
+      const outcome = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE);
+      if (outcome.kind !== "admitted") throw new Error(`openPath(fixture) returned ${JSON.stringify(outcome)}`);
+      await page.waitForSelector("button.save-project", { timeout: 30_000 });
+      if (await page.evaluate(() => document.querySelector(".region-layers").textContent.includes("Declare an identity column…"))) throw new Error("the opened file offers to declare an identity column");
+    }
+    await page.waitForFunction((b) => document.querySelectorAll(`.recovery-offer ${b}:enabled`).length === 2, button, { timeout: 30_000 });
+    for (let i = 0; i < 20; i += 1) {
+      const now = Number(await page.getAttribute("#splitter-layers", "aria-valuenow"));
+      if (now === width) break;
+      await page.press("#splitter-layers", now > width ? "ArrowLeft" : "ArrowRight");
+    }
+    const sizes = await page.evaluate(() => ({ window: `${window.innerWidth}x${window.innerHeight}`, layers: Number(document.querySelector("#splitter-layers").getAttribute("aria-valuenow")) }));
+    if (sizes.window !== "1366x768" || sizes.layers !== width) throw new Error(`expected 1366x768 and Layers at ${width}px, saw ${JSON.stringify(sizes)}`);
+
+    const before = await readEntries(page);
+    const pressed = before[0].buttons.find((b) => `.${b.name}` === button);
+    const point = [pressed.x + pressed.width / 2, pressed.y + pressed.height / 2];
+    const clickedAt = Date.now();
+    await page.mouse.click(...point);
+    await page.waitForFunction(
+      (b) => document.querySelectorAll(`.recovery-offer ${b}`).length === 1 && !document.querySelector(`.recovery-offer ${b}`).disabled,
+      button,
+      { timeout: 60_000, polling: "raf" }
+    );
+    const answeredMs = Date.now() - clickedAt;
+    const answered = await readEntries(page);
+    await page.mouse.click(...point);
+    await sleep(SETTLE_MS);
+    const after = await readEntries(page);
+    const rows = await commandRows(page, command);
+    const otherRows = await commandRows(page, other);
+    const facts = `${JSON.stringify(sizes)}; point ${JSON.stringify(point)}; answer on the page ${answeredMs}ms after the first click; before ${JSON.stringify(before)}; answered ${JSON.stringify(answered)}; ${SETTLE_MS}ms after the second click ${JSON.stringify(after)}; ${command} rows ${JSON.stringify(rows)}; ${other} rows ${JSON.stringify(otherRows)}; record folders ${folders().length}`;
+    console.log(`[${label}] facts: ${facts}`);
+
+    if (rows.length !== 1 || rows[0] !== "ok") throw new Error(`expected one ${command} row, ok; saw ${JSON.stringify(rows)}`);
+    if (otherRows.length !== 0) throw new Error(`expected no ${other} row; saw ${JSON.stringify(otherRows)}`);
+    const [first, second] = after;
+    if (after.length !== 2 || first.buttons.length !== 0 || second.buttons.length !== 2) throw new Error(`expected the answered entry without buttons and the second with its two: ${JSON.stringify(after)}`);
+    const higher = second.buttons.filter((b, i) => b.y < before[1].buttons[i].y - 0.01);
+    if (higher.length > 0) throw new Error(`a button of the second record stands higher than before the first click: ${JSON.stringify(higher)}`);
+    // A Recover keeps its record's folder, so the folders say something after a Discard alone: one of the two is left, the second's.
+    if (command === "discard_recoverable" && folders().length !== 1) throw new Error(`expected the second record's folder alone, saw ${JSON.stringify(folders())}`);
+    return facts;
+  } finally {
+    await session.stop();
+  }
+}
+
 /** The offer an earlier run's record produces: one entry, naming the file and carrying a time. */
 async function readOffer(page) {
   const shown = await waitForCondition(
@@ -241,9 +348,9 @@ async function stepDiscard(ctx) {
 }
 
 async function main() {
-  const DEADLINE_MS = Number(process.env.SPATIAL_E2E_DEADLINE_MS ?? 1_200_000);
+  const DEADLINE_MS = Number(process.env.SPATIAL_E2E_DEADLINE_MS ?? 2_400_000);
   const watchdog = setTimeout(() => {
-    console.error(`recover: SPATIAL_E2E_DEADLINE_MS (default 1200000) exceeded -- presumed hung, failing loudly`);
+    console.error(`recover: SPATIAL_E2E_DEADLINE_MS (default 2400000) exceeded -- presumed hung, failing loudly`);
     process.exit(2);
   }, DEADLINE_MS);
   watchdog.unref();
@@ -277,11 +384,17 @@ async function main() {
   }
 
   try {
-    // Each run needs the record the one before it left, so the first failure ends the suite (the kill still happens, in `finally`).
-    const ok =
+    // RECOVER and DISCARD need the record the run before left, so a failure among the first three ends the suite (the kill still happens, in `finally`).
+    let ok =
       (await runStep("RUN-1", 400_000, () => stepFirstRun(ctx))) &&
       (await runStep("RECOVER", 400_000, () => stepRecover(ctx))) &&
       (await runStep("DISCARD", 400_000, () => stepDiscard(ctx)));
+    if (ok) {
+      // A1 and A2 make their own records and end their own app, so one of them runs whatever the other did.
+      const a1 = await runStep("A1", 900_000, () => stepSecondClick(ctx, { label: "A1", width: 260, button: ".recovery-discard", command: "discard_recoverable", other: "recover_session", openFirst: false }));
+      const a2 = await runStep("A2", 900_000, () => stepSecondClick(ctx, { label: "A2", width: 200, button: ".recovery-recover", command: "recover_session", other: "discard_recoverable", openFirst: true }));
+      ok = a1 && a2;
+    }
 
     console.log("");
     console.log("== Summary ==");
