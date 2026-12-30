@@ -138,7 +138,7 @@ html .tool-switch-hints {
   }
 }
 
-/* Wrapped modes use both rows. Keep their original flex width and
+/* Up to 66rem the modes keep the right-hand place, wrapped or not. Keep their original flex width and
    borrow a column from the field for Navigate and its hint. */
 @media (max-width: 66rem) {
   .top-bar:has(.tool-switch-modes) :is(.command-bar, .command-input) { width: 6rem; }
