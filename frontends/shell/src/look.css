@@ -335,9 +335,9 @@ html .command-field-more {
   display: block;
 }
 
-/* Save plus its gap must clear the full height of a wrapped Recover. */
+/* Keep Save and the identity summary below the former Cancel button. */
 .save-project {
-  margin: 0 1rem 1rem;
+  margin: 1rem;
 }
 
 .admission-panel > button + button,
@@ -392,6 +392,10 @@ html .command-field-more {
 .admission-panel > :is(.crs-assertion-form, .identity-declaration-form) {
   margin: 0.5rem -0.5rem 0;
   padding: 0.5rem;
+}
+
+.admission-declare-identity {
+  margin-top: 1.5rem;
 }
 
 .recovery-offer {
