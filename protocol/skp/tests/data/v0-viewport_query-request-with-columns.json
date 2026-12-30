@@ -1,9 +1,10 @@
 {
-  "skp": "skp/0.22",
+  "skp": "skp/0.23",
   "dataset": "ds_00112233445566778899aabbccddeeff",
   "bbox": null,
   "bbox_crs": null,
   "limit": null,
   "filter": null,
-  "columns": ["area", "zone"]
+  "columns": ["area", "zone"],
+  "unplaced_rows": false
 }

@@ -139,6 +139,7 @@ fn delivered_ids(path: &Path, area: [f64; 4]) -> Vec<u64> {
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         })
         .expect("viewport_query mints a ticket for an area");
 

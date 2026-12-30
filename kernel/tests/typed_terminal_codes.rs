@@ -137,6 +137,7 @@ fn the_data_plane_terminal_a_real_redeemed_stream_produces_carries_its_typed_cod
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         })
         .expect("viewport_query mints a ticket");
 
@@ -358,6 +359,7 @@ fn a_coverage_lost_pre_check_refusal_carries_its_typed_code_and_exact_text() {
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         })
         .expect_err("a coverage-lost generation refuses the pre-check");
     assert_eq!(

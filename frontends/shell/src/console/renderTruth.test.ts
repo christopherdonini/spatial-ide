@@ -50,7 +50,7 @@ function loadFixture(name: string): unknown {
 const REQUEST_KEY_SETS: Readonly<Record<string, readonly string[]>> = {
   open_dataset: ["skp", "path", "cancel_key", "crs_assertion", "identity", "set_aside_file_id"],
   describe: ["skp", "dataset"],
-  viewport_query: ["skp", "dataset", "bbox", "bbox_crs", "limit", "filter", "columns"],
+  viewport_query: ["skp", "dataset", "bbox", "bbox_crs", "limit", "filter", "columns", "unplaced_rows"],
   cancel: ["skp", "handle"],
   close_dataset: ["skp", "dataset"],
   record_step: ["skp", "dataset", "intent"],

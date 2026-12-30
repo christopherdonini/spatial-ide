@@ -72,6 +72,7 @@ fn viewport_req(dataset: DatasetHandle) -> ViewportQueryRequest {
         limit: None,
         filter: None,
         columns: None,
+        unplaced_rows: false,
     }
 }
 

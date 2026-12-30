@@ -45,6 +45,7 @@ import {
   DECKGL_PICK_INDEX_CEILING,
   HEADROOM_REFETCH_FRACTION,
   MAX_RESIDENT_VERTICES,
+  MAX_UNPLACED_ROWS_VERTICES,
   residentAttributeBytes,
   ResidentVertexCeilingExceeded,
   withinAttributeCeiling,
@@ -77,7 +78,7 @@ import { ingestTileBatch } from "./tileIngest";
 import type { TileGridContext } from "./tileIngest";
 import { tileDistanceToPoint } from "./tileGrid";
 import type { TileGridFrame, TileKey, TileKeyMembership } from "./tileGrid";
-import { INITIAL_TILE_KEY } from "./tileGridConstants";
+import { INITIAL_TILE_KEY, UNPLACED_ROWS_TILE_KEY } from "./tileGridConstants";
 import type { TileGridLevel } from "./tileGridConstants";
 import { planTileEviction, TileResidentSet } from "./tileResidentSet";
 import { AuthoritativeBbox, computeAuthoritativeViewportBbox, viewportAfterResize } from "./viewportBbox";
@@ -310,7 +311,7 @@ export interface WorkingCanvasHandle {
    * flag therefore reset on the next camera change regardless of whether the just-trimmed tile still
    * held less than its bbox actually covers. This method now ALSO returns `false` while any tile in
    * `coveringTileKeys` is cut short (`TileResidentSet.isTileCutShort`: trimmed, or stopped by the session for the budget before its end; a lost row alone does not count)
-   * AND the tiles this call protects hold at least `HEADROOM_REFETCH_FRACTION` of `MAX_RESIDENT_VERTICES` (`protectedVertices`) -- so the caller's derived
+   * AND the tiles this call protects, the unplaced rows left out, hold at least `HEADROOM_REFETCH_FRACTION` of `MAX_RESIDENT_VERTICES` (`protectedVertices`) -- so the caller's derived
    * over-budget state stays true only while both hold, and clears at the first call where the protected tiles hold less, or where no covering
    * tile is cut short. Planning's own `TileResidencyAccessor.isTileResident`/`hasHeadroom` (`candidateArmSession.ts`) is what lets a cut tile
    * back into a fresh request: with the flag clear, or under it where there is headroom -- see that module's own doc comment for the drain-stop exception.
@@ -332,7 +333,7 @@ export interface WorkingCanvasHandle {
    * `TileResidentSet.evictTile`'s own `protectedTileKeys` cascade backstop). It never counts as a cut
    * tile: the `fits` latch asks that of the covering-only ref or this call's own `viewportMembership` and
    * never of the protection set (entry 66 (b), second batch -- `anyPartialInView`). Its vertices do count
-   * in the protected sum the latch compares (`protectedVertices`). When omitted (or
+   * in the protected sum the latch compares (`protectedVertices`). `UNPLACED_ROWS_TILE_KEY` this method adds itself on every call, and leaves out of that sum. When omitted (or
    * empty), this method's behavior is unchanged from before this sub-amendment.
    *
    * **`viewportMembership` (entry 66 (b)): the PREDICATE protects; the ARRAY plans.** The optional
@@ -382,6 +383,8 @@ export interface TileBatchIngestOutcome {
   cameraFitted?: boolean;
   /** Mirrors `TileBatchIngestResult.cutOnlyOutsideView`; only a batch under `INITIAL_TILE_KEY` can make it true (a tile's batch gets no `viewBox`). */
   cutOnlyOutsideView?: boolean;
+  /** Mirrors `TileBatchIngestResult.overTileLimit`; only a batch under `UNPLACED_ROWS_TILE_KEY` has a limit. */
+  overTileLimit?: true;
 }
 
 /**
@@ -425,7 +428,7 @@ export function shouldScheduleTileRender(outcome: Pick<TileBatchIngestOutcome, "
  * every test that never passes one keeps exactly today's result, a real `Set`, with its size and its
  * iteration order intact. The result feeds `currentViewportTileKeysRef` (the PROTECTION channel)
  * alone; `coveringTileKeysRef` is untouched by this function in every case. The over-budget latch also
- * sums the vertices of the resident tiles this set names (`protectedVertices`). */
+ * sums the vertices of the resident tiles this set names, the unplaced rows' key left out (`protectedVertices`). */
 export function protectionSetFor(
   covering: readonly string[],
   extra: ReadonlySet<string> | undefined,
@@ -481,7 +484,7 @@ export function anyPartialInView(
 }
 
 /** The vertices held by the resident tiles that `protectedKeys` names, the first look's where it names its key: what the over-budget
- * latch compares with `HEADROOM_REFETCH_FRACTION` of the budget. A pure seam, as `anyPartialInView` above is. */
+ * latch compares with `HEADROOM_REFETCH_FRACTION` of the budget, the caller leaving the unplaced rows' key out of `residentTileKeys`. A pure seam, as `anyPartialInView` above is. */
 export function protectedVertices(
   residentTileKeys: readonly string[],
   tileVertices: (tileKey: string) => number,
@@ -564,7 +567,7 @@ function parseTileKey(key: string): TileKey {
 
 /** P5f complex-gate must-fix 3: mirrors `tileIngest.ts`'s own identical constant -- the reserved-key
  * set `applyTileViewportContext`'s own `planTileEviction` call passes as `reservedTileKeys`. */
-const RESERVED_TILE_KEYS: ReadonlySet<string> = new Set([INITIAL_TILE_KEY]);
+const RESERVED_TILE_KEYS: ReadonlySet<string> = new Set([INITIAL_TILE_KEY, UNPLACED_ROWS_TILE_KEY]);
 
 export interface WorkingCanvasProps {
   /** Diagnostics-only (DECISIONS-PENDING.md entry 0's residency ledger): identifies this instance
@@ -971,8 +974,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
    * The `fits`/over-budget latch below asks whether a tile is cut of the SAME membership (entry 66 (b), second batch, on the
    * human's ruling of DECISIONS-PENDING entry 76 item (1)) -- never of this ref, which may carry
    * `extraProtectedKeys`, but of the `viewportMembership` parameter itself, so ADR-028's 2026-09-09
-   * appended note path (ii) (`:512`) is closed along with path (i). The protected sum it compares does read this ref. With no membership supplied this
-   * ref is exactly what it was: a real `Set` built from the covering array (`protectionSetFor`).
+   * appended note path (ii) (`:512`) is closed along with path (i). The protected sum it compares does read this ref, the unplaced rows left out. With no membership supplied this
+   * ref is a real `Set` built from the covering array and the extra keys (`protectionSetFor`).
    * Updated by `applyTileViewportContext`, read by `pushTileBatch`/`applyTileViewportContext` itself.
    *
    * **residency-debt cut 1b sub-amendment (entry 48 (a)): this is `coveringTileKeysRef`'s own geometric
@@ -1803,6 +1806,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
           priorExtent: fitAnchorRef.current,
           extentOfBatch,
           unionBbox,
+          tileVertexLimit: tileKey === UNPLACED_ROWS_TILE_KEY ? MAX_UNPLACED_ROWS_VERTICES : undefined,
           // Only the untiled first look is judged by place; a tile's cut is never told away. Unknown (null) before the auto-fit has run and after it replaced a reported view.
           viewBox: tileKey === INITIAL_TILE_KEY ? () => (hasAutoFitRef.current && viewReplacedRef.current !== "replaced" ? shownViewport() : null) : undefined,
         });
@@ -1857,7 +1861,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         fitAnchorRef.current = outcome.unionedExtent;
         residentExtentRef.current = outcome.unionedExtent;
         let renderedByAutoFit = false;
-        if (!hasAutoFitRef.current && residentExtentRef.current) {
+        // The unplaced rows never start the fit: they would move a map already in use. "Zoom to layer" still reaches them, by the anchor above.
+        if (!hasAutoFitRef.current && residentExtentRef.current && tileKey !== UNPLACED_ROWS_TILE_KEY) {
           hasAutoFitRef.current = true;
           if (viewReplacedRef.current === "reported") viewReplacedRef.current = "replaced";
           fitToExtent(residentExtentRef.current, false); // renders synchronously, once, right here
@@ -1885,6 +1890,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
           batchExtent: outcome.batchExtent,
           cameraFitted: renderedByAutoFit,
           cutOnlyOutsideView: outcome.cutOnlyOutsideView,
+          overTileLimit: outcome.overTileLimit,
         };
       },
 
@@ -1942,7 +1948,8 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         // entry 66 (b): when the caller supplies `viewportMembership`, that PREDICATE (unioned with
         // `extraProtectedKeys`) is the protection set instead of the covering array -- the array
         // plans, the predicate protects. Omitted: today's `Set` behaviour, unchanged.
-        currentViewportTileKeysRef.current = protectionSetFor(coveringTileKeys, extraProtectedKeys, viewportMembership);
+        // The unplaced rows are protected at every plan: no view's cover names their key.
+        currentViewportTileKeysRef.current = protectionSetFor(coveringTileKeys, new Set(extraProtectedKeys).add(UNPLACED_ROWS_TILE_KEY), viewportMembership);
         viewCentreRef.current = viewCentre;
         const grid = tileGridContextRef.current;
         const tileSet = tileResidentRef.current;
@@ -1994,6 +2001,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
         // `INITIAL_TILE_KEY`) -- see `anyPartialInView`'s own doc comment for both properties. Its vertices count in the sum below.
         // The latch counts tiles cut short (`isTileCutShort`), never a tile whose only shortfall is a row lost with its owner (`isTilePartial`): that is not the render budget.
         // And it counts them only while the protected tiles hold `HEADROOM_REFETCH_FRACTION` of the budget: below that, a plan can ask for the cut tile again.
+        // That sum leaves the unplaced rows out: protected, never let go for room, and no reason to stop asking for a tile.
         const anyPartialInViewNow = anyPartialInView(
           tileSet.residentTileKeys(),
           (k) => tileSet.isTileCutShort(k),
@@ -2001,7 +2009,7 @@ const WorkingCanvas = forwardRef<WorkingCanvasHandle, WorkingCanvasProps>(functi
           viewportMembership
         );
         const protectedSum = protectedVertices(
-          tileSet.residentTileKeys(),
+          tileSet.residentTileKeys().filter((k) => k !== UNPLACED_ROWS_TILE_KEY),
           (k) => tileSet.tileVertexCount(k),
           currentViewportTileKeysRef.current
         );

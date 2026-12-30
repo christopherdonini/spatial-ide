@@ -332,6 +332,7 @@ async fn a_declared_identity_beside_the_files_own_id_refuses_a_filter_naming_id_
                 Filter::new("id = 'key-1'", FILTER_DIALECT_DUCKDB_EXPR_0).expect("dialect"),
             ),
             columns: None,
+            unplaced_rows: false,
         })
         .expect_err("a predicate naming `id` must be refused as ambiguous");
     assert_eq!(err.code, "skp.filter_identity_alias_ambiguous");
@@ -687,6 +688,7 @@ fn a_filter_naming_id_on_a_set_aside_open_is_refused_as_ambiguous_through_skp() 
                 Filter::new("id = 'key-1'", FILTER_DIALECT_DUCKDB_EXPR_0).expect("dialect"),
             ),
             columns: None,
+            unplaced_rows: false,
         })
         .expect_err("a predicate naming `id` must be refused as ambiguous");
     assert_eq!(err.code, "skp.filter_identity_alias_ambiguous");

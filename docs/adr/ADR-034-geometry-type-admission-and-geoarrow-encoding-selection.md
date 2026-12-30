@@ -212,3 +212,15 @@ ADR-034: accepted as merged, and architect-blockable as of acceptance. On what i
 6. O3 to O8 stay open for MP-1's preregistration. New operator wording ships as a P6 placeholder and is mine at P6.
 MP-1's preregistration may be written now.
 ```
+
+## Note 2026-12-22 — open items O1 and O2, for one statement: a row the decoder refuses is counted
+
+*Appended under the advisor's ruling ADV-2026-12-22-35, under the human's delegation of 2026-11-13, not the human's words. The text above is unchanged, the Status line, the Acceptance and its quoted words included. Implementation: `governance/forms/engine/COVERING-UNPLACED-ROWS-STATEMENT-AND-COUNT-FULL-PREREGISTRATION.md`.*
+
+1. **Scope.** One engine statement takes treatment (b) of Decision 4: the one that reads the rows whose stored box is missing, not finite or out of order. A row it hands to the decoder and the decoder refuses is counted, and the stream goes on. This holds for a row of a type the open's encoding does not read, whether the file's `geometry_types` is empty (O1) or not (O2). For this statement it is extended to a row whose bytes are not a geometry the decoder accepts, which Decision 4 does not speak of.
+2. **Every other statement** keeps treatment (a), as the Acceptance's item 5 has it: a tile, the first look, any other query with or without columns, every export.
+3. **What is not counted.** A NULL geometry, a geometry of fewer than 21 bytes, sound or damaged, and an empty Point in its usual form are left out by that statement and are not in the count. Where the statement stops at its row limit, the count is of the rows it read.
+4. **Where the count is.** On the statement's completed terminal (ADR-038). It is not a member of `describe`, and nothing is read for it at open.
+5. **What it may not imply.** Decision 4's (b) binds the client: while the count is above zero, or the statement stopped at its row limit, nothing shown may imply that every row is drawn.
+6. **Decision 5 is unchanged.** A counted row gives no wire row, and no part becomes a row.
+7. **Still open.** O1 and O2 for every other statement.

@@ -300,3 +300,20 @@ describe("onLoadFailed: what is not told (LB6)", () => {
     expect(c.told, "scene 3: after stop").toEqual([]);
   });
 });
+
+describe("onLoadFailed: the statement for the unplaced rows (LB7)", () => {
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation LB7, tellLoadFailure(terminal); put into the terminal of issueUnplacedRows(): AssertionError: expected [ { code: 'engine.wkb', …(2) } ] to deeply equal []
+  it("LB7: a statement that starts and fails makes no call of onLoadFailed", async () => {
+    const p = makeProbe(true);
+    await openFirstLook(p);
+    tileQueries("sh_t00", "sh_un");
+    await pan(p, inner(tile(p, 0, 0)));
+    complete("sh_t00");
+    await flush();
+    expect(viewportQueryMock.mock.calls.at(-1)?.[6], "setup: the statement is asked for").toBe(true);
+    await ends("sh_un", WKB(5));
+    expect(p.standing(), "setup: its failure reads as a failed load").toMatchObject({ kind: "candidate-within-budget", settled: "partial-failure" });
+    expect(p.told).toEqual([]);
+  });
+});

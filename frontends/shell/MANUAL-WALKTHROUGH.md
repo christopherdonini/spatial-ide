@@ -3189,3 +3189,31 @@ Fill in after running Part AP. Put each answer under its line as whole fenced li
 - **AP4:**
 - **AP5 (the strip before and after the pan; the status bar after it):**
 - **The two sentences: the wording you want in the place of either, or "keep":**
+
+## Part AQ — features with a missing or broken bounding box are drawn and counted (covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown)
+
+This Part is the Operator gate of `governance/forms/frontends/COVERING-UNPLACED-ROWS-HELD-AND-THE-COUNT-SHOWN-FULL-PREREGISTRATION.md`, with a blank result log. **No duration appears in the rows or expected outcomes** (`docs/08_Testing.md`; ADR-018). This Part is run on Windows.
+
+**Before AQ1:** read the form's section 10, the last amendment first, and record its number below. Make the two files once: `cargo test --locked -p spatial-kernel --test manual_walkthrough_fixtures -- --ignored --nocapture generate_the_unplaced_`. They land in `target\fixtures\manual-walkthrough\` of the checkout. `unplaced-clean.parquet` holds 11,000 squares in a block, and 1,000 more in a second block far to the east whose stored boxes are missing or broken. `unplaced-counted.parquet` holds the same and 3 rows the app cannot read.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AQ1 | Click **Open GeoParquet…** and select `unplaced-clean.parquet`. Wait until the map is still. Read the status bar. | **Watch:** the block of squares is drawn, and the status bar reads "Showing all features in view. `<N>` features loaded, including any outside the view." The map does not move by itself after the squares appear. **The finding:** the status bar says that features could not be read. |
+| AQ2 | Press **Zoom to layer**. | **Watch:** a second block of squares shows far to the right of the first. **The finding:** there is one block only. |
+| AQ3 | Zoom in on the right-hand block and rest the pointer on several squares in turn. Zoom away to the left-hand block and back. | **Watch:** each square under the pointer reads its id, before and after. **The finding:** a square missing from the block's rows, or squares gone after you come back. |
+| AQ4 | Open `unplaced-counted.parquet` and wait until the map is still. Read the status bar. | **Watch:** it begins "Filling has finished for this view." and ends "3 rows could not be read and are not drawn." **The finding:** it says that all features are shown, at any moment after the open. |
+| AQ5 | Type `id <> 12000 AND id <> 12001` in the Filter section and press Apply. Wait until the map is still. | **Watch:** the status bar ends "1 row could not be read and is not drawn." **The finding:** it still says 3, or shows no count. |
+
+## Result log
+
+Fill in after running Part AQ. Put each answer under its line as whole fenced lines.
+
+- **Date run:**
+- **Run by:**
+- **Build/commit:**
+- **Last amendment read (its number):**
+- **AQ1 (the status bar, verbatim):**
+- **AQ2:**
+- **AQ3:**
+- **AQ4 (the status bar, verbatim):**
+- **AQ5 (the status bar, verbatim):**

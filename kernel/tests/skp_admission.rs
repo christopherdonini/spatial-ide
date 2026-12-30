@@ -153,6 +153,7 @@ async fn a_ticket_redeemed_stream_is_json_free_and_leaks_no_handle_text() {
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         })
         .expect("viewport_query");
 
@@ -434,6 +435,7 @@ async fn viewport_query_refuses_synchronously_on_a_crs_mismatch_before_minting_a
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         })
         .expect_err("a viewport in the wrong CRS must be refused");
 
@@ -491,6 +493,7 @@ async fn a_filtered_viewport_query_with_a_valid_predicate_delivers_a_correctly_s
             limit: None,
             filter: Some(duckdb_filter(&format!("zone = '{}'", ZONE_VALUES[0]))),
             columns: None,
+            unplaced_rows: false,
         })
         .expect("a real, admitted predicate must not be refused");
 
@@ -588,6 +591,7 @@ async fn a_filtered_viewport_query_with_an_invalid_predicate_refuses_synchronous
             limit: None,
             filter: Some(duckdb_filter("nonexistent_column_xyz = 1")),
             columns: None,
+            unplaced_rows: false,
         })
         .expect_err("a predicate naming a column this dataset does not carry must be refused");
 
@@ -636,6 +640,7 @@ async fn a_filtered_viewport_query_comparing_text_with_a_number_refuses_synchron
             limit: None,
             filter: Some(duckdb_filter("zone = 1")),
             columns: None,
+            unplaced_rows: false,
         })
         .expect_err("a text/non-text coercion must be refused, not silently admitted");
 
@@ -802,6 +807,7 @@ async fn cancel_reaches_the_producer_directly_and_is_observed_on_its_own_clock()
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         })
         .expect("viewport_query");
     let stream_handle = ticket.stream.clone();

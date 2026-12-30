@@ -20,12 +20,15 @@ use std::sync::Arc;
 use bytes::Bytes;
 use tokio::sync::{mpsc, watch};
 
-use crate::transport::{BatchSource, StreamState};
+use crate::transport::{BatchSource, Completion, StreamState};
 use crate::wire;
 
 pub(crate) enum PumpItem {
     /// A fully framed batch, ready to hand to the transport unchanged.
     Batch(Bytes),
+    /// The source's clean end, with the completion it stated (ADR-038). Sent only where the source
+    /// gives one, after its last batch; a source that gives none ends by the channel closing.
+    Completed(Completion),
     /// The source failed. Terminal, and never presented as the end of a complete stream (H7).
     Failed(String),
 }
@@ -67,7 +70,14 @@ pub(crate) fn spawn(
                 wire::reserve_prefix(&mut buf, wire::TAG_BATCH);
 
                 match source.next_into(&mut buf) {
-                    None => break, // the source is finished
+                    None => {
+                        // The source is finished. A completion is asked for here and nowhere else,
+                        // and goes on the permit already held.
+                        if let Some(c) = source.completion() {
+                            permit.send(PumpItem::Completed(c));
+                        }
+                        break;
+                    }
                     Some(Err(e)) => {
                         permit.send(PumpItem::Failed(e));
                         failed_tx.send_replace(true);

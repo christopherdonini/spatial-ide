@@ -176,6 +176,15 @@ data-plane cancel, or a pump failure), batches sent plus batches discarded equal
 A data-plane cancel, a peer close, a malformed frame, a receive error and the deferral drop queued
 batches without counting them.
 
+**A completed end is code 0 or, where the source gives a completion, code 6** (ADR-038). The pump asks
+`BatchSource::completion` once, after `next_into` has given `None`; where it gives one, the pump
+sends one `PumpItem::Completed` on the permit it holds and the writer ends with `TERM_COMPLETED_COUNTED`,
+which needs no credit. Its payload is 10 bytes: the code, the count of unread rows as a big-endian
+u64, and one byte, 0 or 1, for whether a row limit stopped the read. Code 5 is reserved and never
+sent. A completion left in the queue after the owner cancelled the stream is a `TERM_PRODUCER_FAILED`,
+as a closed channel is there, never a completed end. The data plane does not interpret the facts, and
+`SUBPROTOCOL` stays `spatial-dp.v0`.
+
 The zero-credit plateau is `MAX_INFLIGHT_BATCHES` + 1, because the writer now holds one batch while it
 waits. That is inside the declared bound, and no ceiling changes.
 

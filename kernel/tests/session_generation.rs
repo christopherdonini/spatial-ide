@@ -466,6 +466,7 @@ fn a_ticket_whose_generation_ended_refuses_at_redemption_with_its_typed_code() {
         limit: None,
         filter: None,
         columns: None,
+        unplaced_rows: false,
     };
 
     // 1. A real ticket, minted under a live generation and never redeemed.

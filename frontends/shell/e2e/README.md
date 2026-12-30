@@ -245,8 +245,8 @@ with the last two explicit `null`, and that the entry's OWN label version equals
 parsed `skp` field (self-consistent, no hard-coded version anywhere in this suite). `TWOCMD'`
 re-reads that SAME open to assert `describe` also appears, parsing to exactly `{skp, dataset}`.
 `HEXLIM'` drives a real pan and asserts the resulting `viewport_query` entry's request carries exactly the
-`skp/0.6` key set (`skp, dataset, bbox, bbox_crs, filter, limit, columns`; the value of `columns` is not
-asserted), its bbox members are
+`skp/0.23` key set (`skp, dataset, bbox, bbox_crs, filter, limit, columns, unplaced_rows`; the values of `columns` and
+`unplaced_rows` are not asserted), its bbox members are
 16-lowercase-hex strings surviving quoted verbatim in the raw text (I5), and `limit` is
 digits-or-null. `REFUSAL'` drives an invalid predicate through `queryWithFilter`, polls (a declared
 5 s bound, every 100 ms) for the refused entry with its refusal block, which reaches the DOM after the
@@ -1056,3 +1056,18 @@ npm run e2e:failed-first-look -- --at base|head [--fixture <path>] [--strip none
 With `--strip none|shown` (a-failed-load-says-its-cause) it also reads the attention strip (`.canvas-refusal[role="alert"]`) at the end of E1, E2 and E3 as E-B1, E-B2 and E-B3. `none` expects nothing on the strip at each (the base); `shown` expects one report after E1 (the lead LF-1, the code `engine.wkb`, a message beginning `wkb: `), an empty strip after E2 and one report again after E3. Without the option they are not read. Both count in the exit code.
 
 **What it proves not.** The first look failing after its tiles (it would need a first load that outlasts a zoom and then fails; that rests on the session's unit tests), any docs/08 figure, macOS or Linux, any timing (every wait is a harness bound on a condition), or that trying again works.
+
+## Unplaced-rows spec (covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown)
+
+```
+npm run e2e:unplaced-rows [-- --only clean|counted|view]
+```
+
+`e2e/unplaced-rows.mjs` drives the real app and kernel over two files made by `cargo test --locked -p spatial-kernel --test manual_walkthrough_fixtures -- --ignored --nocapture generate_the_unplaced_` (under `target/fixtures/manual-walkthrough/`; the third file that command writes, `unplaced-share.parquet`, is for the timed runs):
+
+- `unplaced-clean.parquet`, sha256 `c93a1cae2706a400ddc867aa68709a45f5bf9005d75f8c333d8b12bf81303cfd`: 11,000 sound squares, and 1,000 whose covering box is missing or broken, in one cluster 8 km east.
+- `unplaced-counted.parquet`, sha256 `e1fb5c81c27aeb957aa54dd62c2cf12cddb7e15009be6fbd3c5f72596a1deee1`: the same and 3 rows the polygon decoder refuses.
+
+E1 and E2 (`clean`): a row whose box is NULL is drawn and read by hover, again after a move away and back, from one query. E3 and E4 (`counted`): the status line never says every feature is shown, and gives the count, then the count under a filter. E5 (`view`): the statement's rows do not move the view; Zoom to layer takes them in. The files' sha256 is read before and after. `e2e/unplaced-rows-timing.mjs` holds the timed runs Q1 to Q5 on a measure build (its own head comment).
+
+**What it proves not.** The row limit, the vertex share and a refused or cancelled statement (the unit tests), any docs/08 figure, macOS or Linux, or any timing.

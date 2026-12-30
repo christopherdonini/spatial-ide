@@ -53,6 +53,6 @@ pub use server::{
 };
 pub use session::Session;
 pub use transport::{
-    BatchMeta, BatchSource, OpenRequest, OperationId, Progress, SourceCancel, SourceFactory,
-    StreamId, StreamState, Terminal, UNKNOWN_TOTAL,
+    BatchMeta, BatchSource, Completion, OpenRequest, OperationId, Progress, SourceCancel,
+    SourceFactory, StreamId, StreamState, Terminal, UNKNOWN_TOTAL,
 };

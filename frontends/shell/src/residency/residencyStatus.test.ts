@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { fillActivity, nextResidencyStatus, residencyStatusText, settledState, ResidencyStatus, SettledStateInputs } from "./residencyStatus";
+import { fillActivity, nextResidencyStatus, residencyStatusText, settledState, ResidencyStatus, ResidencyStatusEvent, SettledStateInputs } from "./residencyStatus";
 
 // Viewport-residency cut P4 (decisions 24(a)/(b), resolved by the human): the over-budget render
 // contract's UI. `residencyStatusText`'s own strings are asserted VERBATIM below -- these are the
@@ -617,5 +617,49 @@ describe("RS-F2: the first load failed, in an open that came from a project", ()
     expect(residencyStatusText(frame, true)).toBe(W2);
     expect(residencyStatusText(frame, false)).toBe(W2);
     expect(residencyStatusText(frame)).toBe(W2);
+  });
+});
+
+describe("the count of unread rows and the row limit beside a reading", () => {
+  const facts = [0n, 1n, 2n].flatMap((unread) => [false, true].map((more) => ({ unread, more })));
+  const within = ([undefined, "complete", "partial", "partial-failure"] as const).map((settled): ResidencyStatus => ({ kind: "candidate-within-budget", residentFeatureCount: 7, settled }));
+  const over: ResidencyStatus[] = [null, 100].flatMap((viewportTotal) =>
+    [{}, { stalled: true as const }, { settled: "partial" as const }].map((more): ResidencyStatus => ({ kind: "candidate-over-budget", residentFeatureCount: 7, viewportTotal, ...more }))
+  );
+  const others: ResidencyStatus[] = [
+    { kind: "baseline-ceiling", residentFeatureCount: 7, datasetRowCount: "10" },
+    { kind: "candidate-relinquished", residentFeatureCount: 7 },
+    { kind: "candidate-relinquished", residentFeatureCount: 7, untiledStreamStillRunning: true },
+    { kind: "candidate-first-look-failed", frame: true },
+    { kind: "candidate-first-look-failed", frame: false },
+  ];
+
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M9, more ignored when the count is zero: AssertionError: {"kind":"candidate-within-budget","residentFeatureCount":7,"unread":"0","more":true}: expected 'Showing all features in view. 7 featu… [cut]
+  it("no status line claims every feature while a row is unread or more rows exist than are held", () => {
+    for (const status of [...within, ...over, ...others]) {
+      for (const unplaced of facts) {
+        if (unplaced.unread === 0n && !unplaced.more) continue;
+        const text = residencyStatusText({ ...status, unplaced } as ResidencyStatus);
+        expect(text, JSON.stringify({ ...status, unread: String(unplaced.unread), more: unplaced.more })).not.toMatch(/Showing all|all features/i);
+      }
+    }
+  });
+
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M8, the field not carried by nextResidencyStatus: AssertionError: candidate-within-budget: expected { …(3) } to deeply equal { …(4) }
+  it("the count and the limit fact pass the reducer and stand beside the over-budget and the partial readings", () => {
+    const unplaced = { unread: 2n, more: true };
+    const said = " 2 rows could not be read and are not drawn. More rows with a missing or broken bounding box were found than the map loads. Some may not be drawn; a narrower filter may load them.";
+    for (const status of [...within.filter((s) => s.kind === "candidate-within-budget" && (s.settled === "partial" || s.settled === "partial-failure")), ...over]) {
+      const event = { ...status, unplaced } as ResidencyStatusEvent;
+      const reduced = nextResidencyStatus(event, null)!;
+      expect(reduced, status.kind).toEqual(event);
+      expect(residencyStatusText(reduced)).toBe(`${residencyStatusText(status)}${said}`);
+    }
+    const complete = (facts: { unread: bigint; more: boolean }): string => residencyStatusText(nextResidencyStatus({ kind: "candidate-within-budget", residentFeatureCount: 7, settled: "complete", unplaced: facts }, null)!);
+    expect(complete({ unread: 1n, more: false })).toBe("Filling has finished for this view. 7 features loaded, including any outside the view. 1 row could not be read and is not drawn.");
+    expect(complete({ unread: 2n, more: false })).toBe("Filling has finished for this view. 7 features loaded, including any outside the view. 2 rows could not be read and are not drawn.");
+    expect(complete({ unread: 0n, more: true })).toBe("Filling has finished for this view. 7 features loaded, including any outside the view. More rows with a missing or broken bounding box were found than the map loads. Some may not be drawn; a narrower filter may load them.");
   });
 });

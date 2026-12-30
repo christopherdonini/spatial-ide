@@ -60,10 +60,15 @@ vi.mock("@deck.gl/core", async (importOriginal) => {
  * `PickCeilingExceeded` or `ResidentVertexCeilingExceeded`, and the throw reaches `WorkingCanvas`'s catch from `addBatch`.
  */
 const ceilingArm = vi.hoisted(() => ({ next: null as "pick" | "vertex" | null }));
+/** Z2 alone lowers the render budget; `null` is the module's own figure. */
+const budget = vi.hoisted(() => ({ max: null as number | null }));
 vi.mock("./limits", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./limits")>();
   return {
     ...actual,
+    get MAX_RESIDENT_VERTICES(): number {
+      return budget.max ?? actual.MAX_RESIDENT_VERTICES;
+    },
     checkPickCeiling: (pickOrdinalCount: number): void => {
       const armed = ceilingArm.next;
       if (armed === null) return actual.checkPickCeiling(pickOrdinalCount);
@@ -78,9 +83,11 @@ import { FILTER_DIALECT_DUCKDB_EXPR_0 } from "../skp/types";
 import { DEFAULT_STYLE_STATE } from "../style/document";
 import { loadBatchFixture } from "../testUtils/batchFixtures";
 import { decodeBatch, ENCODING_POLYGON } from "./decodeBatch";
+import { unionBbox } from "./extent";
+import { deriveTileGridFrame } from "./tileGrid";
 import WorkingCanvas from "./WorkingCanvas";
 import type { WorkingCanvasHandle, WorkingCanvasProps } from "./WorkingCanvas";
-import { INITIAL_TILE_KEY } from "./tileGridConstants";
+import { INITIAL_TILE_KEY, UNPLACED_ROWS_TILE_KEY } from "./tileGridConstants";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -97,6 +104,7 @@ let root: Root;
 
 beforeEach(() => {
   ceilingArm.next = null;
+  budget.max = null;
   decks.length = 0;
   size = { w: 400, h: 300 };
   Object.defineProperty(HTMLCanvasElement.prototype, "clientWidth", { configurable: true, get: () => size.w });
@@ -667,5 +675,74 @@ describe("the fit after a move is planned: the canvas says which batch fitted th
       ref.current!.resetFitForNewGeneration({ keepCamera: true });
     });
     expect(push("sh_c", batch()).cameraFitted, "a batch after a keepCamera reset does not").toBe(false);
+  });
+});
+
+describe("the unplaced rows' own key on the canvas", () => {
+  /** The candidate arm mounted; `push` hands one batch to `pushTileBatch`. Each `attributeBatchIpc` row has four vertices. */
+  const candidate = () => {
+    __resetResidencyArmForTests();
+    setResidencyArm("candidate");
+    const onViewShown = vi.fn<NonNullable<WorkingCanvasProps["onViewShown"]>>();
+    const onViewportChanged = vi.fn<WorkingCanvasProps["onViewportChanged"]>();
+    const mounted = mount({ onViewShown, onViewportChanged });
+    const push = (key: string, ipc: Uint8Array): ReturnType<WorkingCanvasHandle["pushTileBatch"]> => {
+      let outcome: ReturnType<WorkingCanvasHandle["pushTileBatch"]> | undefined;
+      act(() => {
+        outcome = mounted.ref.current!.pushTileBatch(key, `sh_${key}`, 0, ipc, null);
+      });
+      return outcome!;
+    };
+    return { ...mounted, onViewShown, onViewportChanged, push };
+  };
+  const placed = (): Uint8Array => loadBatchFixture("lv95-polygon-batch");
+  const unplaced = (): Uint8Array => attributeBatchIpc([10n, 11n], []).ipc;
+
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M21, the fit guard removed: AssertionError: expected [ 2, true ] to deeply equal [ 2, false ]
+  it("the unplaced rows never start the automatic fit and Zoom to layer reaches them", () => {
+    const first = candidate();
+    const alone = first.push(UNPLACED_ROWS_TILE_KEY, unplaced());
+    expect([alone.rowsAdmitted, alone.cameraFitted]).toEqual([2, false]);
+    expect(first.onViewShown).not.toHaveBeenCalled();
+    expect(first.ref.current!.currentView!()).toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    decks.length = 0;
+    const { ref, push, onViewShown, onViewportChanged } = candidate();
+    const a = push("0:0", placed());
+    const before = ref.current!.currentView!();
+    const b = push(UNPLACED_ROWS_TILE_KEY, unplaced());
+    expect(ref.current!.currentView!()).toEqual(before);
+    expect(onViewShown, "the fit on the placed batch alone").toHaveBeenCalledTimes(1);
+    onViewportChanged.mockClear();
+    expect(ref.current!.fitToBounds()).toBe(true);
+    act(() => ref.current!.fitToBbox!(unionBbox(a.batchExtent, b.batchExtent)!));
+    expect(onViewportChanged.mock.calls).toHaveLength(2);
+    expect(onViewportChanged.mock.calls[0][0], "Zoom to layer takes the unplaced rows in").toEqual(onViewportChanged.mock.calls[1][0]);
+    expect(onViewportChanged.mock.calls[0][0].xmin).toBeLessThan(a.batchExtent!.xmin);
+  });
+
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M20, the key not added to the protection: AssertionError: the tile is cut, the unplaced rows are not let go: expected [ [ 'unplaced-rows' ], false, 2 ] to deeply equal [ [], true, 1 ]
+  it("the unplaced rows are protected at every plan", () => {
+    budget.max = 12;
+    const { ref, push } = candidate();
+    const plan = (covering: string[], extra?: ReadonlySet<string>, inView?: { has: (k: string) => boolean }): void => {
+      act(() => {
+        ref.current!.applyTileViewportContext(covering, { x: 0, y: 0 }, extra, inView);
+      });
+    };
+    act(() => ref.current!.establishTileGridContext(deriveTileGridFrame({ xmin: 0, ymin: 0, xmax: 100, ymax: 100 }, "metre"), "medium"));
+    push(UNPLACED_ROWS_TILE_KEY, unplaced());
+    plan(["0:0"]);
+    const tile = push("0:0", attributeBatchIpc([20n, 21n], []).ipc);
+    expect([tile.evictedTileKeys, tile.overBudget, tile.rowsAdmitted], "the tile is cut, the unplaced rows are not let go").toEqual([[], true, 1]);
+    expect(ref.current!.isTileResidentInCandidateSet(UNPLACED_ROWS_TILE_KEY)).toBe(true);
+    plan(["1:1"], new Set([INITIAL_TILE_KEY]), { has: (k) => k === "1:1" });
+    const next = push("1:1", attributeBatchIpc([30n], []).ipc);
+    expect([next.evictedTileKeys, next.overBudget, next.rowsAdmitted], "the tile left behind goes").toEqual([["0:0"], false, 1]);
+    expect(ref.current!.isTileResidentInCandidateSet(UNPLACED_ROWS_TILE_KEY)).toBe(true);
   });
 });

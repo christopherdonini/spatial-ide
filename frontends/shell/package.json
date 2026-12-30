@@ -51,6 +51,8 @@
     "e2e:jobs": "node e2e/jobs.mjs",
     "e2e:broken-row": "node e2e/broken-row.mjs",
     "e2e:failed-first-look": "node e2e/failed-first-look.mjs",
+    "e2e:unplaced-rows": "node e2e/unplaced-rows.mjs",
+    "e2e:unplaced-rows-timing": "node e2e/unplaced-rows-timing.mjs",
     "test:residency-trace": "node e2e/residencyTrace.test.mjs",
     "test:citation-integrity": "node e2e/citationIntegrity.test.mjs",
     "test:s5d-verdict": "node e2e/s5dVerdict.test.mjs",

@@ -110,6 +110,8 @@ export interface TileViewportStreamManagerOptions {
    * manager is not stopped. Its one product caller is `candidateArmSession.ts`, which re-syncs its scan and, when no tile is still tracked, recomputes its status.
    */
   onTileDropped?: (tileKey: string) => void;
+  /** Called at the head of `beginIssue`, before the tile's ticket is asked for. */
+  onBeforeTileIssue?: () => void;
 }
 
 export type TilePlanOutcome =
@@ -773,11 +775,12 @@ export class TileViewportStreamManager {
    * **The untiled first-look stream's way in** (P3b §2a(iii)).
    *
    * The candidate session owns a third stream sink of its own -- the untiled "first look"/reissue
-   * (`candidateArmSession.ts:1277-1412`) -- which this manager never sees a terminal for. Before
+   * (`issueUntiledQuery` in `candidateArmSession.ts`) -- which this manager never sees a terminal for. Before
    * P3b nothing tested that sink's terminal for the code at all, so a change detected on the FIRST
    * query of a tiled session (the likeliest place, §5 prediction 3) ended nothing on the client.
    *
-   * `public` with one product caller, named: `candidateArmSession.ts`'s untiled `onTerminal`. It
+   * `public` with one product caller, `candidateArmSession.ts`, in its untiled `onTerminal` and in the
+   * refusal and the terminal of `issueUnplacedRows`. It
    * exists rather than the session duplicating `endSession`'s work because the session cannot latch
    * this manager, and a session that ended while its manager kept planning tiles would be the
    * half-ended state boundary 4 exists to prevent. Idempotent, like `endSession` itself.
@@ -890,6 +893,7 @@ export class TileViewportStreamManager {
    * `drainQueueIfRoom` (a slot just freed up) -- the state transition lives here, once, so neither
    * caller can forget it. */
   private beginIssue(key: TileKey, tileKey: string): void {
+    this.opts.onBeforeTileIssue?.(); // before the ticket is asked for: `onCameraChange` asks before it returns
     this.tileState.set(tileKey, "issuing");
     const epoch = ++this.issueEpochCounter;
     this.issueEpoch.set(tileKey, epoch);
