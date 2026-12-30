@@ -5,6 +5,7 @@
 // Usage: node e2e/unplaced-rows-timing.mjs --q 1|2|2b|3|4|5 --file <parquet> --as S|P|BA|share --label head|base [--exe <spatial-ide-shell.exe>] [--out <folder>] [--short]. Exit 0: ended, also at a limit; 2: an error; 3: a third failed first connection in a cell.
 // 20 counted trials after a warm-up; `--short` is 1 warm-up and 2 counted trials, to show that a cell ends, and no figure of it is a result.
 // It reads the app at the page's own boundary: the render trace, the status line, the IPC requests (the session-log lines and the queries). Under the profile it lists the app's log folder by name, copies this launch's own session log into `--out`, and opens no other file there.
+// With `--out`, Q4 also writes `q4-gaps.json` into that folder.
 // The stops of section 6 compare two cells; this script prints the cells and judges none. Every wait is a harness bound on readiness (ADR-018).
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -322,7 +323,7 @@ const q4 = async (page) => {
     }, from);
     const at = end.at;
     // A position sample is rows of the file, so it is not kept.
-    steps.push({ id: step.id, kind: step.kind, drawings: at, truncated: end.truncated, lines: end.lines.map((l) => (l.data?.sample ? { ...l, data: { ...l.data, sample: undefined } } : l)), spans: spansOf(end.stall) });
+    steps.push({ id: step.id, kind: step.kind, drawings: at, truncated: end.truncated, lines: end.lines.map((l) => (l.data?.sample ? { ...l, data: { ...l.data, sample: undefined } } : l)), spans: spansOf(end.stall), metrics: end.stall.filter((l) => l.startsWith("[stall-obs] metrics")) });
     frames.push(...at.slice(1).map((v, i) => v - at[i]));
   }
   for (const line of await page.evaluate(() => window.__timing.lines.filter((l) => l.event === "layers"))) maxLayers = Math.max(maxLayers ?? 0, line.data.layerCount); // every layers line since the open
@@ -335,9 +336,11 @@ let maxLayers = null;
 function q4Split({ steps, printed }) {
   const gaps = steps.flatMap((s) => splitGaps({ step: s.kind, stamps: s.drawings, lines: s.lines, spans: s.spans }));
   const ms = (v) => (v === null ? "-" : `${v.toFixed(1)}ms`);
-  for (const [of, title] of [["ms", "time between two drawings"], ["covered", "of it covered by [stall-obs] spans"]])
+  for (const [of, title] of [["ms", "time between two drawings"], ["covered", "of it covered by [stall-obs] spans (share of the whole time)"]])
     for (const f of kindFigures(gaps, of)) console.log(`Q4 ${title}, ${f.kind}: count ${f.count}, share ${(100 * f.share).toFixed(1)}%, p50 ${ms(f.p50)}, p95 ${ms(f.p95)}, longest ${ms(f.longest)}`);
-  console.log(`Q4 largest layer count of the run: ${maxLayers === null ? "no layers line seen" : `${maxLayers}, reached 255: ${maxLayers >= 255 ? "yes" : "no"}`}`);
+  const moves = gaps.filter((g) => g.kind === "move");
+  console.log(`Q4 move gaps that also hold a plan's line: ${moves.filter((g) => g.plan).length} of ${moves.length}`);
+  console.log(`Q4 largest layer count of the run, warm-up included: ${maxLayers === null ? "no layers line seen" : `${maxLayers}, reached 255: ${maxLayers >= 255 ? "yes" : "no"}`}`);
   const truncated = steps.filter((s) => s.truncated).length;
   if (truncated) console.log(`Q4 steps that hit the instrument's ceiling for stamps: ${truncated} of ${steps.length}`);
   const counted = kindFigures(gaps).reduce((sum, f) => sum + f.count, 0);

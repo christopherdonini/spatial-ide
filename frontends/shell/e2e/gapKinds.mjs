@@ -6,12 +6,14 @@ import { percentileNearestRank } from "./residencyTrace.mjs";
 
 export const KINDS = ["fit", "arrival", "move", "other", "silent"];
 const ARRIVAL = ["batch", "tile-ingest"];
+const PLAN = ["candidate-residency-status", "tile-view-budget", "viewport_query", "stream-issued"];
 
 /** The first kind that fits, in the order of the form's table. */
 function kindOf(step, events) {
   if (step === "fit" || step === "zoom-to-layer") return "fit";
   if (events.some((e) => ARRIVAL.includes(e))) return "arrival";
-  if (events.includes("view-state") && events.every((e) => e === "view-state" || ARRIVAL.includes(e))) return "move"; // "no other line": none of the kind `other`
+  // A plan runs 120 ms after the last view line, so its lines may lie in the gap; `layers` is written whenever the canvas hands deck new layers.
+  if (events.includes("view-state") && !events.includes("layers")) return "move";
   return events.length ? "other" : "silent";
 }
 
@@ -21,7 +23,7 @@ export function splitGaps({ step, stamps, lines, spans }) {
     const start = stamps[i];
     const events = lines.filter((l) => l.at > start && l.at <= end).map((l) => l.event);
     const covered = spans.reduce((sum, s) => sum + Math.max(0, Math.min(s.t1, end) - Math.max(s.t0, start)), 0);
-    return { kind: kindOf(step, events), ms: end - start, covered };
+    return { kind: kindOf(step, events), ms: end - start, covered, plan: events.some((e) => PLAN.includes(e)) };
   });
 }
 
