@@ -1392,7 +1392,8 @@ mod tests {
     use super::*;
     use crate::page::{EndParts, Pages};
     use spatial_engine::fixture::{
-        write_geoparquet, AttributeMode, CrsMode, FixtureSpec, IdentityMode,
+        write_geoparquet, write_hostile_names, AttributeMode, CrsMode, FixtureSpec, HostileColumn,
+        IdentityMode,
     };
     use spatial_engine::PlatformWatch;
     use spatial_kernel::publish::ViewerAsset;
@@ -1653,6 +1654,37 @@ mod tests {
         assert_eq!(
             compose_published_columns(&names),
             "Columns published: id, the geometry, and b, a, c."
+        );
+    }
+
+    #[test]
+    fn the_summary_shows_a_hidden_character_in_the_match_columns_name_as_the_replacement_character()
+    {
+        let _guard = env_lock();
+        let d = workspace("published-columns-hidden-character");
+        let path = d.join("parcels.parquet");
+        // The match column's name holds ESC, in the file and, escaped, in the style.
+        let column = HostileColumn {
+            name: "zo\u{1b}ne",
+            int: false,
+        };
+        write_hostile_names(&path, "id", &[column]);
+        let style = STYLE.replace(r#""column": "zone""#, r#""column": "zo\u001bne""#);
+        assert_ne!(style, STYLE, "the style does not name the hostile column");
+        let inputs = ExportInputs::new(
+            Arc::new(Dataset::open(&path).unwrap()),
+            style,
+            PublishScope::WholeFile,
+            false,
+            viewer(),
+            viewer_license(),
+        );
+        let SummaryOutcome::Summary { summary: shown } = summary(&inputs) else {
+            panic!("no summary")
+        };
+        assert_eq!(
+            shown.published_columns,
+            "Columns published: id, the geometry, and zo\u{fffd}ne."
         );
     }
 

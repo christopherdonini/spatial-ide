@@ -695,6 +695,12 @@ fn the_interactive_approval_requires_the_destination_name_and_refuses_everything
             stderr.contains("irreversible") && stderr.contains("approval required"),
             "{case}: the operator was not shown the class-3 prompt: {stderr}"
         );
+        assert!(
+            stderr
+                .lines()
+                .any(|l| l == "Columns published: id, the geometry, and zone."),
+            "{case}: the prompt does not name the columns: {stderr}"
+        );
     }
 
     // ---- the approval ----
