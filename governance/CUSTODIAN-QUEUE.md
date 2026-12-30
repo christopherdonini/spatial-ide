@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `e10d09f732db6b76254d33e9bc1fa38cccdfd67ee68fe9dadbe510203a0b6cf7`) at `2026-12-30T18:38:28.154Z`.
+Generated from `PLAN.yaml` (sha256 `53344585fafa3613efe785f137bd3ddb9dfb7f10b7879c90e0dac20c07a97cad`) at `2026-12-30T19:19:38.947Z`.
 
 ## 1. Next
 
@@ -253,7 +253,6 @@ Generated from `PLAN.yaml` (sha256 `e10d09f732db6b76254d33e9bc1fa38cccdfd67ee68f
 - **words-that-cannot-be-read-under-a-contrast-theme** — Words that cannot be read under a contrast theme (phase `prototype`) — never queued until placed
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **a-click-on-cancel-as-an-open-ends-presses-save-project** — A click on Cancel as an open ends presses Save project (phase `prototype`) — never queued until placed
-- **after-discard-the-next-entrys-discard-stands-under-the-pointer** — After Discard the next entry's Discard stands under the pointer (phase `prototype`) — never queued until placed
 - **a-recovery-from-a-history-damaged-in-its-middle-does-not-say-that-later-steps-were-lost** — A recovery from a history damaged in its middle does not say that later steps were lost (phase `prototype`) — never queued until placed
 - **a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer** — A click above the recovery list, or in its other list, brings a button under the pointer (phase `prototype`) — never queued until placed
 - **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed

@@ -14,8 +14,8 @@ export interface DataPlaneAttach {
  * `binding_data_plane_attach` is the one command that ever hands this client a transport endpoint
  * and a credential (SKP-V0.md §3; ADR-012 H6: no transport detail may leak into the semantic API,
  * so this is explicitly not SKP). The data plane starts once, in the Tauri app's `setup`, and its
- * port and session token never change for the process's life -- so this is fetched once and cached,
- * not re-requested per viewport query.
+ * port and session token never change for the process's life -- so an answer is fetched once for
+ * each page and kept. A rejection is not kept: the next caller asks again, and nothing here retries.
  */
 let cached: Promise<DataPlaneAttach> | null = null;
 
@@ -33,6 +33,7 @@ export function dataPlaneAttach(): Promise<DataPlaneAttach> {
         // S4 (reviewer gate, action-console P7 fixes): resolveThrew takes no message -- `e` is
         // still rethrown unchanged, so the real text is not lost, only kept out of the console.
         entry.resolveThrew();
+        cached = null;
         throw e;
       }
     );

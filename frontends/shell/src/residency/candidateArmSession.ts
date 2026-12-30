@@ -1439,6 +1439,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     try {
       attach = await dataPlaneAttach();
     } catch (err) {
+      void skpCancel(stream).catch((cancelErr) => logRejectedUntiledCancel(stream, cancelErr));
       endRefusedLook(lookGeneration);
       throw err;
     }
