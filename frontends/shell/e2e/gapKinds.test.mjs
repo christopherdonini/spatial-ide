@@ -29,3 +29,8 @@ test("the shares of all kinds add up to the whole time", () => {
   const figures = kindFigures(split([0, 10, 40, 100], ["batch", 5], ["view-state", 20]));
   assert.equal(figures.reduce((sum, f) => sum + f.share, 0).toFixed(9), "1.000000000");
 });
+
+// Mutations: the condition as first written (no line but view lines and arrivals); `other` is given as `move`.
+test("a plan's lines leave a gap a move, a layers line does not", () => {
+  assert.deepEqual(kinds([0, 10, 20], ["view-state", 1], ["tile-view-budget", 5], ["candidate-residency-status", 6], ["view-state", 11], ["layers", 15]), ["move", "other"]);
+});
