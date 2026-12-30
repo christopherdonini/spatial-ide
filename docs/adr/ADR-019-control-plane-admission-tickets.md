@@ -124,3 +124,5 @@ handle). Nothing here revisits `protocol/data-plane`'s own session-token minting
 - **Whether ADR-012's candidate selection is settled.** Nothing here accepts ADR-012 — Candidate A
   (the WebSocket adapter) is used because it is the only adapter that exists, exactly as
   `frontends/shell`'s own design note states.
+
+**Note, 2026-12-30, on Decision 5** (the advisor's wording under the human's delegation of 2026-11-13, ADV-2026-12-28-04). The words "an unredeemed ticket is swept and its slot freed" hold only at a call: no timer sweeps a ticket. One older than TICKET_TTL is removed, and its stream cancelled, at the next call that enters the ticket registry. Until then it keeps the connection that Decision 1 says it holds, for as long as its producer has not ended. A page whose connection fails now cancels the ticket itself. A ticket whose reply or whose cancel never arrived still waits for such a call, for the end or the close of its dataset's session, or for the end of the process.
