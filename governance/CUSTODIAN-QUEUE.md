@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `287350596936ce5823a5fa5f3d4511223404134037679fc300d4f036800308af`) at `2026-12-30T15:44:01.766Z`.
+Generated from `PLAN.yaml` (sha256 `8195894b21f8bc0067fdb30e67deae30f4787bc245b44b562b5b2f1b72cf3991`) at `2026-12-30T16:03:41.412Z`.
 
 ## 1. Next
 
@@ -251,6 +251,7 @@ Generated from `PLAN.yaml` (sha256 `287350596936ce5823a5fa5f3d451122340413403767
 - **words-that-cannot-be-read-under-a-contrast-theme** — Words that cannot be read under a contrast theme (phase `prototype`) — never queued until placed
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **the-spinner-in-layers-draws-nothing-while-a-file-opens** — The spinner in Layers draws nothing while a file opens: the element stands there without a look (phase `prototype`) — never queued until placed
+- **a-click-on-cancel-as-an-open-ends-presses-save-project** — A click on Cancel as an open ends presses Save project (phase `prototype`) — never queued until placed
 - **after-discard-the-next-entrys-discard-stands-under-the-pointer** — After Discard the next entry's Discard stands under the pointer (phase `prototype`) — never queued until placed
 - **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
