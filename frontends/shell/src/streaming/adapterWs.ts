@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 import { logSessionEvent } from "../diagnostics/log";
+import { cancel as skpCancel } from "../skp/client";
 import { cancelFrame, creditFrame, FrameDecoder, startFrame } from "./wire";
 import type { RunningStream, StreamSink } from "./transport";
 
@@ -33,6 +34,15 @@ export interface ConnectOptions {
  *
  * **One operation, one stream, per connection** (`protocol/data-plane`'s own rule) — supersede-on-pan
  * therefore means a new `WebSocket`, not a second operation multiplexed onto this one.
+ *
+ * A connection that fails or closes before this client has an end for its stream is cancelled over
+ * the control plane by its ticket: the kernel cannot see a connection that never reached it. Not
+ * cancelled here: a stream that the data channel ends by a frame before it redeems the ticket (its
+ * ceiling on streams, a wait for START that ran out, a START it cannot read), left so on purpose,
+ * since there the page has an end frame; a connection that neither opens nor fails; a ticket whose
+ * reply never reached the page; a page that dies with no reload; `new WebSocket` throwing at once; an
+ * attach whose reply never comes; the baseline arm's rejected attach, whose ticket waits for that
+ * arm's next request or `stop()`, though that request can now attach.
  */
 export function startStream(opts: ConnectOptions): RunningStream {
   const decoder = new FrameDecoder();
@@ -41,6 +51,9 @@ export function startStream(opts: ConnectOptions): RunningStream {
 
   let outstanding = 0;
   let finished = false;
+  let opened = false;
+  /** An end frame came, or this client gave the stream up: no close line. `finished` does not tell. */
+  let endedHere = false;
 
   const grant = (n: number) => {
     if (ws.readyState === WebSocket.OPEN) {
@@ -50,6 +63,7 @@ export function startStream(opts: ConnectOptions): RunningStream {
   };
 
   const begin = () => {
+    opened = true;
     ws.send(startFrame(OPERATION, opts.ticketHandle));
     grant(CREDIT_WINDOW);
   };
@@ -65,6 +79,7 @@ export function startStream(opts: ConnectOptions): RunningStream {
    * half-written copy of "cancel, then close" to drift out of sync with the other.
    */
   function abandonStream(terminal: { kind: "DecodeFailed" | "SinkPoisoned"; detail: string }): void {
+    endedHere = true;
     if (!finished) {
       finished = true;
       // Viewport-residency cut P6d (nit 3, rule 7 -- nothing escapes uncaught): `onTerminal` is a
@@ -126,6 +141,7 @@ export function startStream(opts: ConnectOptions): RunningStream {
             break;
           case "terminal":
             finished = true;
+            endedHere = true;
             opts.sink.onTerminal(frame.terminal);
             // The consumer closes; the producer never does (ADR-012's shutdown-protocol
             // requirement) -- a producer-initiated close races frames still in this peer's receive
@@ -140,19 +156,25 @@ export function startStream(opts: ConnectOptions): RunningStream {
     }
   });
 
-  ws.addEventListener("close", () => {
-    if (!finished) {
-      finished = true;
-      opts.sink.onTerminal({ kind: "TransportFailed", detail: "the stream ended without a terminal frame" });
+  /** The connection failed with no end for its stream: cancel the ticket, not awaited, then tell. */
+  function connectionFailed(detail: string): void {
+    if (finished) return;
+    finished = true;
+    skpCancel(opts.ticketHandle).catch((err: unknown) => {
+      logSessionEvent("failed-connection-cancel-rejected", err instanceof Error ? err.message : String(err));
+    });
+    opts.sink.onTerminal({ kind: "TransportFailed", detail });
+  }
+
+  ws.addEventListener("close", (ev) => {
+    if (!endedHere) {
+      const how = `opened=${opened ? "yes" : "no"} code=${ev.code} clean=${ev.wasClean ? "yes" : "no"}`;
+      logSessionEvent("stream-connection-closed", how);
     }
+    connectionFailed("the stream ended without a terminal frame");
   });
 
-  ws.addEventListener("error", () => {
-    if (!finished) {
-      finished = true;
-      opts.sink.onTerminal({ kind: "TransportFailed", detail: "connection error" });
-    }
-  });
+  ws.addEventListener("error", () => connectionFailed("connection error"));
 
   return {
     cancel() {

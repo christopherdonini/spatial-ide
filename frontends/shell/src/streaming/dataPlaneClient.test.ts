@@ -51,4 +51,25 @@ describe("dataPlaneAttach records binding_data_plane_attach (NEXT-CUT.md P3)", (
     // invariant the type itself already guarantees.
     expect(Object.keys(entry).sort()).toEqual(["command", "kind", "outcome", "seq"].sort());
   });
+
+  // RECORDED MUTATION for D1 (i): remove the reset of `cached` in the rejection handler (dataPlaneClient.ts). Expected failure: the third caller is given the first rejection.
+  // RECORDED MUTATION for D1 (ii): reset `cached` on an answer too. Expected failure: `invoke` is called three times where two were expected.
+  it("D1: a rejected attach is not kept: callers already waiting share it, the next one asks again, and an answer is kept", async () => {
+    const failure = new Error("no host");
+    const answer = { url: "ws://127.0.0.1:1/stream", subprotocols: ["spatial-dp.v0", "tok.x"] };
+    invokeMock.mockRejectedValueOnce(failure).mockResolvedValue(answer);
+    const before = consoleRecorder.entries().length;
+
+    const [first, second] = [dataPlaneAttach(), dataPlaneAttach()];
+    await expect(first).rejects.toBe(failure);
+    await expect(second).rejects.toBe(failure);
+    expect(invokeMock).toHaveBeenCalledTimes(1);
+
+    await expect(dataPlaneAttach()).resolves.toEqual(answer);
+    expect(invokeMock).toHaveBeenCalledTimes(2);
+    await expect(dataPlaneAttach()).resolves.toEqual(answer);
+    expect(invokeMock).toHaveBeenCalledTimes(2);
+    const outcomes = consoleRecorder.entries().slice(before).map((e) => (isBindingCommandEntry(e) ? e.outcome : e.kind));
+    expect(outcomes).toEqual(["threw", "ok"]);
+  });
 });
