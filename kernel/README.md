@@ -119,7 +119,7 @@ class. A request given up while its ticket was still being minted can hold its l
 beside three tiles and a new first look: in that moment this class can refuse. The engine
 says in `pool.rs`'s own doc what quantity it sized that ceiling against (ADR-010 rule 6); the
 **composition** claim that follows — that outside such a moment the map's own requests do not exhaust
-this class — is stated only here. Two consequences, and
+this class — is stated here. Two consequences, and
 both are consequences of the *equality holding*, never guarantees independent of it: raising the
 shell's fan-out above 3 without raising this ceiling puts the residual refusal back in reach, and
 that residual, when reached, is `engine.connections_exhausted` carrying `class`/`capacity` — never
