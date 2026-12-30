@@ -753,6 +753,11 @@ fn an_approve_flag_naming_a_different_destination_is_refused() {
         stderr.contains("bundle"),
         "the refusal does not name what was expected: {stderr}"
     );
+    // The flag path prints no prompt.
+    assert!(
+        !stderr.contains("approval required") && !stderr.contains("Columns published"),
+        "--approve printed a prompt: {stderr}"
+    );
     assert!(
         !dest.exists(),
         "a bundle exists despite a mismatched --approve"

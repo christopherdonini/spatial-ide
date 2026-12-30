@@ -38,13 +38,15 @@ use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::Duration;
 
 use spatial_engine::fixture::{
-    write_geoparquet, write_zone_texts, AttributeMode, CrsMode, FixtureSpec, IdentityMode,
+    write_geoparquet, write_hostile_names, write_zone_texts, AttributeMode, CrsMode, FixtureSpec,
+    HostileColumn, IdentityMode,
 };
 use spatial_engine::{CancelToken, Dataset, ViewportQuery};
 use spatial_kernel::permission::{
-    boundary, ApprovalSource, AuditError, AuditLog, BoundaryError, DestinationScope, GrantSet,
-    OperationKind, PermissionError, PreNamedApproval, Principal, PrincipalKind, PublishAttempt,
-    PublishGrant, RefusalReason, SourceScope, AUDIT_LOG_ENV,
+    audit::ApprovalRoute, boundary, compose_published_columns, Approval, ApprovalPrompt,
+    ApprovalSource, AuditError, AuditLog, BoundaryError, DestinationScope, GrantSet, OperationKind,
+    PermissionError, PreNamedApproval, Principal, PrincipalKind, PublishAttempt, PublishGrant,
+    RefusalReason, SourceScope, AUDIT_LOG_ENV,
 };
 use spatial_kernel::publish::{
     ceilings, CorrespondingSource, CorrespondingSourceKind, PublishError, PublishPhase,
@@ -1223,4 +1225,103 @@ fn a_viewer_asset_matching_its_build_record_is_published_and_the_same_asset_one_
     let (_, outcome) = Log::read(&log).intent_and_outcome();
     assert_eq!(outcome["outcome"], "refused");
     assert_eq!(outcome["error_kind"], "RedactionFinding");
+}
+
+// ---- 11. the columns line in the prompt -------------------------------------------------------------
+
+/// A style that names no column.
+const LITERAL_STYLE: &str = r##"{"style_version": 1, "layer": {"geometry": "polygon", "fill_color": {"literal": "#aa3333"}, "fill_opacity": {"literal": 0.8}, "outline_color": {"literal": "#202020"}, "outline_width": {"literal": 1.0}}}"##;
+
+/// Keeps the prompt the boundary showed, and answers with its second field.
+struct Keeping(Mutex<Option<ApprovalPrompt>>, &'static str);
+
+impl ApprovalSource for Keeping {
+    fn respond(&self, prompt: &ApprovalPrompt) -> Result<Approval, PermissionError> {
+        *self.0.lock().unwrap() = Some(prompt.clone());
+        Ok(Approval::new(self.1))
+    }
+    fn route(&self) -> ApprovalRoute {
+        ApprovalRoute::Interactive
+    }
+}
+
+/// One attempt at `dest` under a grant for it, giving `answer`: the result and the prompt shown.
+fn prompted(
+    ds: &Dataset,
+    req: &PublishRequest<'_>,
+    answer: &'static str,
+) -> (Result<(), BoundaryError>, ApprovalPrompt) {
+    let source = Keeping(Mutex::new(None), answer);
+    let grants = grant_for(ds, &req.destination, Duration::from_secs(60));
+    let log = req.destination.with_extension("audit.jsonl");
+    let result = run_attempt(&log, req, &grants, &source, &CancelToken::new(), None);
+    let prompt = source.0.into_inner().unwrap().expect("a prompt was shown");
+    (result.map(drop), prompt)
+}
+
+fn text_column(name: &'static str) -> HostileColumn {
+    HostileColumn { name, int: false }
+}
+
+#[test]
+fn the_prompt_names_the_columns_the_bundle_publishes() {
+    let d = workspace("prompt-columns");
+    let path = d.join("parcels.parquet");
+    // The file holds `zone` first; the request names `b` first.
+    write_hostile_names(&path, "id", &[text_column("zone"), text_column("b")]);
+    let (ds, v, dest) = (pinned(&path), viewer(), d.join("out"));
+    let mut req = request(&ds, &v, dest.clone());
+    req.attributes = vec!["b".to_string(), "zone".to_string()];
+
+    let (result, prompt) = prompted(&ds, &req, "out");
+    result.expect("the approved publish");
+    let line = prompt.published_columns;
+    assert_eq!(line, "Columns published: id, the geometry, and b, zone.");
+    let manifest = std::fs::read_to_string(dest.join("manifest.json")).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&manifest).unwrap();
+    // The schema is `id`, the geometry, then the published attributes.
+    let names: Vec<String> = manifest["schema"].as_array().unwrap()[2..]
+        .iter()
+        .map(|c| c["name"].as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(line, compose_published_columns(&names));
+}
+
+#[test]
+fn a_hostile_column_name_reaches_the_prompt_with_its_hidden_characters_replaced() {
+    let d = workspace("prompt-hostile-column");
+    let path = d.join("hostile.parquet");
+    let hostile = "zone\r\n\u{1b}[2J  destination    D:/elsewhere";
+    write_hostile_names(&path, "id", &[text_column(hostile)]);
+    let (ds, v, dest) = (pinned(&path), viewer(), d.join("out"));
+    let mut req = request(&ds, &v, dest.clone());
+    req.attributes = vec![hostile.to_string()];
+    req.style_source = LITERAL_STYLE;
+
+    let (result, prompt) = prompted(&ds, &req, "another");
+    let line = "Columns published: id, the geometry, and zone\u{fffd}\u{fffd}\u{fffd}[2J  destination    D:/elsewhere.";
+    assert_eq!(prompt.published_columns, line);
+    let shown = prompt.render();
+    assert!(shown.lines().any(|l| l == line), "{shown:?}");
+    assert!(
+        !shown.chars().any(|c| c.is_control() && c != '\n'),
+        "{shown:?}"
+    );
+    // The same number of lines as the prompt for `zone` alone.
+    let plain = pinned(&fixture(&d));
+    let (_, zone) = prompted(&plain, &request(&plain, &v, dest.clone()), "another");
+    assert_eq!(shown.lines().count(), zone.render().lines().count());
+    assert!(
+        matches!(
+            result,
+            Err(BoundaryError::Permission(
+                PermissionError::ApprovalRefused {
+                    reason: RefusalReason::NotMatched,
+                    ..
+                }
+            ))
+        ),
+        "{result:?}"
+    );
+    no_side_effect(&d, &dest);
 }
