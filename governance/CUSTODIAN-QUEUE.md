@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `3101f1432e6c93c8c25ea42a4d26933addd5c11a04d57bf83d0b8230b862b635`) at `2026-12-30T16:33:12.859Z`.
+Generated from `PLAN.yaml` (sha256 `457219b20fdc0bc3ed5ac133bc1217d13edc46d3ce174f93283eaaffeada74e8`) at `2026-12-30T17:16:28.530Z`.
 
 ## 1. Next
 
@@ -160,6 +160,7 @@ Generated from `PLAN.yaml` (sha256 `3101f1432e6c93c8c25ea42a4d26933addd5c11a04d5
 - **source-watch-adapter-five-tests-hung-in-an-engine-run-on-the-laptop** — Investigation: five tests of engine/tests/source_watch_adapter.rs (a_forced_overflow_signals_coverage_lost, a_modification_time_touch_signals_change, deleting_the_source_signals_change, deleting_the_watched_directory_succeeds_and_signals, renaming_the_watched_directory_succeeds_and_signals_change) ran past 60 s and never finished in cargo test --locked -p spatial-engine on the laptop, at 25eea59e with an uncommitted cfg(test)-only change, until the run's 1500 s timeout (rc=124); the same binary passed 13 in 5.49 s in G-N2's build run that morning (phase `prototype`) — never queued until placed
 - **covering-value-fault-rows-left-out-of-a-query-with-an-area** — S2 fault: a row whose covering value is NULL, inverted on an axis or not covering its geometry is left out of every query with an area, while the stream ends completed and the status line says all (ADV-2026-12-06-18; ADV-2026-12-16-02 part B) (phase `prototype`) — never queued until placed
 - **the-path-scan-stops-on-a-change-with-more-pictures-than-it-can-take-in** — The path scan stops on a change with more pictures than it can take in (phase `prototype`) — never queued until placed
+- **verify-cites-does-not-see-a-line-cite-that-moved-by-an-edit-above-it** — verify-cites stays green when an edit above a cited line moves it (phase `prototype`) — never queued until placed
 - **the-request-for-the-unplaced-rows-fails-with-no-cause-on-the-screen-and-is-read-again-each-time** — The request for the features with a missing or broken bounding box fails with no cause on the screen, and the file is read again each time (phase `prototype`) — never queued until placed
 - **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — Over a very large file of points the map was redrawn about four times a second while it was moved and filled (phase `prototype`) — never queued until placed
 - **a-first-connection-that-fails-leaves-its-producer-active** — A first connection that fails leaves its producer active (phase `prototype`) — never queued until placed
