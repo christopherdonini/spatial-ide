@@ -82,7 +82,10 @@ fn cancel_state_of(o: CancelOutcome) -> CancelState {
     }
 }
 
-/// ADR-019: an unredeemed ticket is swept and its slot freed.
+/// ADR-019: an unredeemed ticket older than this is removed, and its stream cancelled, at the next
+/// call that enters the registry. No timer does it: with no such call the ticket keeps its lease
+/// until its producer has ended, its dataset's session has ended or been closed, or the process
+/// ends.
 pub const TICKET_TTL: Duration = Duration::from_secs(30);
 /// ADR-019, ADR-010 rule 6 (declared, not discovered): `viewport_query` mints tickets at gesture
 /// rate under supersede-on-pan, and an unbounded pending set per dataset is exactly the failure a
@@ -102,9 +105,10 @@ pub const MAX_PENDING_TICKETS: usize = 8;
 /// the process. Evicting an entry this old trades away `cancel()`'s ability to reach an
 /// exceptionally long-running *redeemed* stream after this window (it would report `unknown`
 /// instead of forwarding the cancellation, the same as an always-unknown handle) for bounded
-/// memory — accepted because docs/08's target datasets stream in well under five minutes, and an
-/// abandoned client's own transport disconnect is what the data plane's own cleanup is for, not
-/// this registry.
+/// memory — accepted because docs/08's target datasets stream in well under five minutes, and a
+/// client that disconnects after redemption is cleaned up by the data plane, not by this registry.
+/// A ticket never redeemed is not covered by that: it stays `Pending`, and [`TICKET_TTL`] says when
+/// it goes.
 pub const TERMINAL_ENTRY_MAX_AGE: Duration = Duration::from_secs(300);
 
 /// `state` in a [`CancelResponse`] (SKP-V0.md §1), projected onto the wire's closed
@@ -224,8 +228,10 @@ impl StreamRegistry {
     /// `SkpHost::viewport_query` leases an `engine::pool::Class::Stream` connection *before* it
     /// ever calls `mint`, so once enough expired `Pending` tickets have exhausted that pool, a new
     /// `viewport_query` fails at the lease and never reaches a method that would have swept them.
-    /// Without an entry point reachable *before* the lease, that lockout would be permanent rather
-    /// than bounded by `TICKET_TTL`. Called at the top of `viewport_query`, before it leases.
+    /// Without an entry point reachable *before* the lease, that lockout would last until some other
+    /// call swept. This one removes expired tickets before `viewport_query` leases; each lease comes
+    /// back when its producer has ended. In an app that makes no further call it bounds nothing.
+    /// Called at the top of `viewport_query`, before it leases.
     pub fn sweep_expired(&self) {
         let swept;
         let mut tickets = self.tickets.lock().unwrap_or_else(|e| e.into_inner());
