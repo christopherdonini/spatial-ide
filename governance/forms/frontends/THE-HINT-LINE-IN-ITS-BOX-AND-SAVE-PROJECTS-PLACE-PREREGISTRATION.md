@@ -59,3 +59,7 @@ One gate, the reviewer. The added agent writes it, with two previews; a third ne
 ## 6. What stays with the human
 
 The two lines are sentences of the human's. No word of them changes. That they are seen whole at the two measured sizes, and cut in a narrower window, is on the list for the human's next sitting.
+
+## Amendment 1, 2026-12-30: one file more, by a ruling (class 9)
+
+The pull request holds one commit after the two of the series, aa61c12c0, written by the custodian, which changes `KNOWN-LIMITATIONS.md` alone: one new item in the words of ADV-2026-12-30-28 item 3, as its item 4 orders (`state/directives/2026-12-30-advisor-ruling-adv-2026-12-30-28-the-hint-line-series-is-final-and-its-limitation.md`). The line on the style file alone and the 40 lines are those of the series.
