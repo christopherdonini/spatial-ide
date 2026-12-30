@@ -320,8 +320,8 @@ function logMintRecovered(tileKey: string, streamHandle: string): void {
  * ADR-033's engine half landed (entry 91 (a)): `AdmittedPredicate::admit` now leases its own
  * `LeaseClass::Admission` (`engine/src/predicate.rs`) and a residual capacity failure surfaces as
  * that typed code, never as `skp.filter_rejected_by_binder` (`engine/src/pool.rs`'s
- * `MAX_ADMISSION_CONNECTIONS`, sized to this module's own `MAX_IN_FLIGHT_TILE_STREAMS` plus the
- * baseline query, so the tiles and that query alone cannot reach this class). The table (milestone 4 PR C, `table/tableSource.ts`)
+ * `MAX_ADMISSION_CONNECTIONS`, sized to this module's own `MAX_IN_FLIGHT_TILE_STREAMS` plus one more
+ * viewport query; when these can reach this class is said in `kernel/README.md`). The table (milestone 4 PR C, `table/tableSource.ts`)
  * adds one admission and one stream, so three tiles plus the table plus an export can reach it: the single retry below is the
  * shell's only answer to it, and what remains is KNOWN-LIMITATIONS item 56.
  * `skp.filter_rejected_by_binder` is therefore never retried here any more -- it now means what its
