@@ -116,7 +116,7 @@ cancel.
 owns, chosen so that the shell's three concurrent tile-keyed `viewport_query` admissions plus one
 more viewport query, the first look or the request for the unplaced rows, `3 + 1 = 4`, fit at this
 class. A request given up while its ticket was still being minted can hold its lease a moment longer,
-beside three tiles and a new first look: in that moment this class can refuse. The engine
+for example beside three tiles and a new first look: in that moment this class can refuse. The engine
 says in `pool.rs`'s own doc what quantity it sized that ceiling against (ADR-010 rule 6); the
 **composition** claim that follows — that outside such a moment the map's own requests do not exhaust
 this class — is stated here. Two consequences, and
