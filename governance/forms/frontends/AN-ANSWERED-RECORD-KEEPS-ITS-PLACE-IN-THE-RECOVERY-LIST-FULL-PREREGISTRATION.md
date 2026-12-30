@@ -112,3 +112,19 @@ The first and the third have a node of their own, `a-click-above-the-recovery-li
 **How the build gate closed.** Both build gates read a107b9948c73d9f882c6585071b72684f017d7f1. The architect: PASS WITH NOTES. The reviewer: FAIL on one finding, the words of one source comment. The ruling did not close it by AUTONOMY section 31 alone, since the same commit takes two places of the architect's as well. One commit of comments, 88688eb454b4a4f03d4cba2a318cda44c2148736, holds the three places in the ruled words and changes no line of code; with it the piece has 260 of 260 lines. The reviewer read that commit once: PASS WITH NOTES, nothing blocking. There is no third read. Its two notes, on the comment above `DISCARDED_TEXT` and on the words "copied by script", go to the later light batch.
 
 The reports: `state/consults/gates/2026-12-30-an-answered-record-keeps-its-place-build-gate-reviewer.md`, `state/consults/gates/2026-12-30-an-answered-record-keeps-its-place-build-gate-architect.md` and `state/consults/gates/2026-12-30-an-answered-record-keeps-its-place-second-read-reviewer.md`.
+
+## Amendment 3, 2026-12-30: the measurements before the merge, by ADV-2026-12-30-18 items 5 and 8
+
+No section above is edited. Run by the project's tester at 88688eb454b4a4f03d4cba2a318cda44c2148736, the head with the ruled comments; the report: `state/consults/gates/2026-12-30-a-second-recover-and-the-boxes-beside-the-recovery-list-tester-report.md`.
+
+**The first and the third case of Amendment 2, measured** at 1366 x 768 with Layers at 260 and at 200 px, one press each:
+- The question of a reopened project above a start's list of two entries. After "Do not open" at 260 px the second entry's Recover stands under the pointer. In the five other cases (that answer at 200 px, "A copy" and "The same project" at both widths) no control does; the nearest is 3.5 px away.
+- The start's list and an opened project's list. After a Discard in either, at both widths, no control stands under the pointer; the nearest is 18.5 px away.
+
+These boxes hold for these sizes and these records alone.
+
+**A second Recover,** with two and with three records: the last record's data, filter and fill stand on the map, nothing is asked, and after a normal end no record is left. By reading, this piece does not change it; its node is `a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked`.
+
+**The grades and the sentences,** by ADV-2026-12-30-21: the second Recover stays S2, the click above the list is S3, and each gets a bullet in limitation item 76 in that ruling's words. They go in with the later light batch, since section 6 leaves this piece no line for them; the merge does not wait for them.
+
+**The checks at that head:** all eight green.
