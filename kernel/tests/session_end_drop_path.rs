@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-//! E4 of `engine/SOURCE-WATCHER-PREREGISTRATION.md` §4, in a target of its own: it reads a mark of
+//! E4 of `governance/forms/engine/SOURCE-WATCHER-PREREGISTRATION.md` §4, in a target of its own: it reads a mark of
 //! `spatial_engine::trace`, which is one per process and takes the marks of every producer in it.
 
 mod watch_support;
