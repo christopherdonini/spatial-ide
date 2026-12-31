@@ -704,7 +704,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
           <button type="button" className="admission-reopen-same" disabled={listHolds} onClick={() => void reopenPath(state.folder, reopenRetryOptions(state.options, { answer: "same" }))}>
             {QUESTION_SAME}
           </button>
-          <button type="button" className="admission-reopen-cancel" onClick={() => setState({ kind: "idle", note: null })}>
+          <button type="button" className="admission-reopen-cancel" disabled={listHolds} onClick={() => setState({ kind: "idle", note: null })}>
             {QUESTION_CANCEL}
           </button>
         </div>

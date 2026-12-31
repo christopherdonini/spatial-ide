@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 /**
- * AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, Q5 to Q11, Q15 and Q17: the question before an open and one open at a time,
+ * AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, Q5 to Q11, Q15, Q17 and Amendment 1's Q18 to Q20: the question before an open and one open at a time,
  * through the REAL `App`. The SKP transport, the file pickers, the publish client, the baseline stream manager and the WebGL canvas are stand-ins; the comparison,
  * the place, the workspace, the panel and the recovery offer are the product's.
  */
@@ -26,6 +26,8 @@ const mocks = vi.hoisted(() => ({
   /** What the next file pickers answer. */
   picks: [] as Promise<string | null>[],
   records: [] as import("./skp/types").RecoverableRecord[],
+  /** What the next `openProject` calls answer; with none, a project is opened. */
+  reopenReplies: [] as import("./skp/types").OpenProjectResponse[],
 }));
 
 vi.mock("./skp/client", () => {
@@ -47,6 +49,8 @@ vi.mock("./skp/client", () => {
     },
     openProject: async () => {
       mocks.reopens += 1;
+      const reply = mocks.reopenReplies.shift();
+      if (reply !== undefined) return reply;
       const hex = mint();
       return {
         opened: {
@@ -195,7 +199,7 @@ describe("App: the question before an open over changes, and one open at a time"
   let root: Root;
 
   beforeEach(() => {
-    Object.assign(mocks, { opens: [], recovers: [], reopens: 0, cancels: [], exportCancels: [], mint: 0, openWaits: [], recoverWaits: [], saveWaits: [], picks: [], records: [] });
+    Object.assign(mocks, { opens: [], recovers: [], reopens: 0, cancels: [], exportCancels: [], mint: 0, openWaits: [], recoverWaits: [], saveWaits: [], picks: [], records: [], reopenReplies: [] });
     setResidencyArm("baseline");
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -447,5 +451,73 @@ describe("App: the question before an open over changes, and one open at a time"
     expect(q(".command-note")?.textContent).toBe(COMMAND_BUSY_NOTE);
     await click(".recovery-cancel");
     expect([...disabled(OPEN_FILE), ...disabled(OPEN_PROJECT)], "freed at the press").toEqual([false, false]);
+  });
+
+  // RECORDED MUTATION for "Q18": in `confirmOpen` (App.tsx) read `agreed` after the answer. Expected failure: the edit made while the question stood is not asked about.
+  it("Q18: an edit made while the question about changes stands is asked about again after Open anyway", async () => {
+    await mount();
+    await startOpen("C:/data/a.parquet");
+    await applyFilter("zone = 'r'");
+    await startOpen("C:/data/b.parquet");
+    expect(q(ASK)).not.toBeNull();
+    await setOutline("3");
+    await click(".open-over-changes-go");
+    expect([q(ASK) !== null, mocks.opens.length], "asked again, and no further open reached the host").toEqual([true, 1]);
+    await click(".open-over-changes-go");
+    expect([q(ASK), mocks.opens.length], "then it opens").toEqual([null, 2]);
+  });
+
+  // RECORDED MUTATIONS for "Q19": (a) in PanelQuestion.tsx focus a note as a question. Expected failure: the focus leaves the text field.
+  // (b) in App.tsx add no `pointerdown` listener for the note. Expected failure: the note stands after the press.
+  it("Q19: the note of a dropped open takes no focus, and goes at a press", async () => {
+    await mount();
+    const slow = deferred();
+    mocks.openWaits.push(slow.promise);
+    await startOpen("C:/data/a.parquet");
+    const field = q<HTMLInputElement>(".command-input")!;
+    await act(async () => field.focus());
+    await startOpen("C:/data/b.parquet");
+    expect([q(NOTE)?.textContent, q(NOTE)?.getAttribute("role")]).toEqual([S6, "status"]);
+    expect(document.activeElement, "the focus stays in the text field").toBe(field);
+    await act(async () => void document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })));
+    expect(q(NOTE), "gone at the press").toBeNull();
+    await act(async () => slow.resolve());
+    await settle();
+  });
+
+  // RECORDED MUTATIONS for "Q20": (a) in AdmissionPanel.tsx do not read the list's hold at re-link and the copy question. Expected failure: their buttons are live while the list's run holds.
+  // (b) in `handleRelink` write the cancelled note whatever holds. Expected failure: the panel's run loses its Cancel button.
+  it("Q20: while the list's run holds the place, re-link and the copy question are off; a re-link picker dismissed while a run of the panel holds leaves that run's Cancel", async () => {
+    await mount([entry("0")]);
+    const COPY = ".admission-reopen-question button", RELINK = ".admission-reopen-relink";
+    mocks.reopenReplies.push({ question: { kind: "copy-or-same" } }, { not_found: { file_name: "parcels.parquet" } }, { not_found: { file_name: "parcels.parquet" } });
+    await click(OPEN_PROJECT);
+    expect(disabled(COPY)).toEqual([false, false, false]);
+    const held = deferred();
+    mocks.recoverWaits.push(held.promise);
+    await click(RECOVER);
+    expect(disabled(COPY), "the copy question, while the list's run holds").toEqual([true, true, true]);
+    await click(".recovery-cancel");
+    await act(async () => held.reject(cancelledReply()));
+    await settle();
+
+    await click(".admission-reopen-cancel");
+    await click(OPEN_PROJECT);
+    const again = deferred();
+    mocks.recoverWaits.push(again.promise);
+    await click(RECOVER);
+    expect(disabled(RELINK), "re-link, while the list's run holds").toEqual([true]);
+    await click(".recovery-cancel");
+    await act(async () => again.reject(cancelledReply()));
+    await settle();
+
+    const picker = deferred<string | null>();
+    mocks.picks.push(picker.promise);
+    await click(RELINK);
+    mocks.openWaits.push(deferred().promise);
+    await startOpen("C:/data/a.parquet");
+    await act(async () => picker.resolve(null));
+    await settle();
+    expect(q(".admission-open-cancel"), "the panel's run keeps its Cancel button").not.toBeNull();
   });
 });
