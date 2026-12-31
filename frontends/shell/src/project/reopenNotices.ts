@@ -38,13 +38,13 @@ export const OPEN_ELSEWHERE_OTHER_NOTICE = "The project was not opened in this w
 
 const CHANGED_FILE = "The project opened with the current data. The data differs from what the project recorded when it was saved.{parts}";
 /**
- * S12, after a re-link. Its words are those of ADV-2026-12-14-02 item 2, which the human approved; they are copied by script from that filed draft, which the
- * form of the strings piece `strings-3-and-19-on-main` names. Its first sentence is true for both routes to a re-link: the data file not found where this machine
- * recorded it, and a refusal at the place the project file records (`relinkOffer` in `admission/AdmissionPanel.tsx`). The open is on the file chosen, and its
- * place is recorded when the project is saved. The case a gate gave as not ordinary use: a save that is refused records nothing
- * (`SaveFailure::LineageNotKept`, KNOWN-LIMITATIONS item 71).
+ * S12, after a re-link. Its words are those of ADV-2026-12-31-02 item 1, which the human approved; they are copied by script from that filed draft. Its first
+ * sentence is true for both routes to a re-link: the data file not found where this machine recorded it, and a refusal at the place the project file records
+ * (`relinkOffer` in `admission/AdmissionPanel.tsx`). The open is on the file chosen. The notice does not say when that file's place is recorded, because the
+ * two routes differ: the open itself writes the place in this machine's record (`open_project` in `kernel/src/project/mod.rs`, KNOWN-LIMITATIONS item 131),
+ * and a project file that holds a path keeps the old one until a save (item 73).
  */
-const RELINKED_FILE = "The project opened with the file you chose, and it records that file's place when you save it. That file differs from what the project recorded when it was saved.{parts}";
+const RELINKED_FILE = "The project opened with the file you chose. That file differs from what the project recorded when it was saved.{parts}";
 const FILE_PART = " File differences: {observed}.";
 const ADMISSION_PART = " Differences in how the data was opened: {admission}.";
 

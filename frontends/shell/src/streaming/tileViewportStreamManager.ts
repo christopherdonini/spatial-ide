@@ -382,8 +382,8 @@ export class TileViewportStreamManager {
    * the drain issues exactly as it did before (the queue is empty at that point in any case).
    * Not reset by `clearAll`/`stop`, and that cannot go stale for any queued tile: `clearAll` empties
    * the queue, and the queue refills only inside `onCameraChange`, which reassigns this field before
-   * its prune loop -- so every tile the drain ever tests was enqueued under the membership it holds
-   * (Amendment 5 (e)). */
+   * its prune loop, and at the requeue in `mintAndStart`, which tests the tile against this field
+   * first (Amendment 5 (e)). */
   private latestMembership: TileKeyMembership | null = null;
 
   private tileState = new Map<string, TileRequestState>();
