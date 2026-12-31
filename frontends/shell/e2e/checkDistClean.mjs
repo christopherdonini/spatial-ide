@@ -130,6 +130,7 @@ const INSTRUMENT_IDENTIFIERS = [
   "[stall-obs]",
   "emitSpanLine",
   "emitMetricsLine",
+  "emitDecodeLine",
 ];
 
 // P1d B6c: three `WorkingCanvas.tsx` imperative-handle METHOD NAMES (product code, never
