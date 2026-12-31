@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bdefbe94918f43dfb3a053`) at `2026-12-31T20:33:33.953Z`.
+Generated from `PLAN.yaml` (sha256 `f31463b88eac5de1b5a072c04d235fdc34a93f0d2f9f4d4ec8799c5dce3b4c1e`) at `2026-12-31T21:35:02.543Z`.
 
 ## 1. Next
 
@@ -151,7 +151,6 @@ Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bd
 - **a-project-reopened-in-the-same-run-keeps-the-steps-left-behind-unsaved** — A project opened again in the same run without a save keeps the steps left behind in its record, so a later save writes no saved-here mark (phase `prototype`) — never queued until placed
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **a-saved-project-reopened-over-a-renumbered-edition-of-its-file** — A saved project reopened over an edition of its file whose features are numbered anew (phase `prototype`) — never queued until placed
-- **the-relink-notice-says-the-place-is-recorded-at-a-save-and-the-machine-records-it-at-the-open** — The notice after a re-link says that the place is recorded at a save, and the machine records it at the open (phase `prototype`) — never queued until placed
 - **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
 - **a-save-still-running-lands-after-open-project-has-read-the-project** — A save still running lands after Open project has read the project (phase `prototype`) — never queued until placed
 - **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed
@@ -172,6 +171,7 @@ Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bd
 - **the-time-from-a-received-batch-to-the-first-complete-picture** — The time from a received batch to the first complete picture, measured in the app window (phase `prototype`) — never queued until placed
 - **the-quote-and-cite-checks-read-each-file-once** — The quote check and the cite check ask Git each question once and read the files together (phase `prototype`) — never queued until placed
 - **two-skills-for-the-custodian-file-records-and-light-batch** — Two skills for the custodian, file-records and light-batch, with their scripts and tests (phase `prototype`) — never queued until placed
+- **two-skills-for-the-custodian-the-corrected-files** — The two skills file-records and light-batch, from the corrected files, as one piece (phase `prototype`) — never queued until placed
 - **the-cite-check-does-not-say-why-a-call-of-git-failed** — The cite check does not say why a call of git failed (phase `prototype`) — never queued until placed
 - **one-skill-for-the-custodian-sketch-first** — One skill for the custodian, sketch-first, with its script and test, and a trial of five pieces (phase `prototype`) — never queued until placed
 - **the-quote-check-before-a-commit-does-not-read-autonomy** — The quote check that runs before a commit does not read AUTONOMY.md, which holds pinned references (phase `prototype`) — never queued until placed
