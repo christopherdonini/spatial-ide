@@ -1315,14 +1315,15 @@ run ran under; per-stream trace on; a 60-min per-step bound) are listed, labelle
 **Note, 2026-12-31: what the count of streams in flight is.** The refinement of 2026-09-06 above
 calls this count the tile manager's own and takes one stream still counted as a proof that a stream
 hung. The count is not the manager's. It is a counter of the measuring code, kept by the map's
-session. The session counted a tile in when it was planned, and until this change it never counted
-out a tile that was let go while its ticket was still being made. Both have stood in the code since
-2026-08-31. So 43 issued and 42 ended, with a silent console, can come from a stream that hung or
-from a tile that was let go in this way, and the record above does not say which. The same holds for
-the attempts in the table of invalid trials above whose reason is that this count never reached
-zero. The run of 2026-09-07 did not meet it. A tile that is taken from the queue later is counted in
-at its first batch or at its end, not while its ticket is being made, so the count can also read
-lower than the number of requests.
+session. The session counted a tile in when it was planned. Until this change it did not count out a
+tile that was let go while its ticket was still being made, unless a Cancel let it go, which it has
+counted out since 2026-09-05. The count has stood in the code since 2026-08-31. So 43 issued and 42
+ended, with a silent console, can come from a stream that hung or from a tile that was let go in
+this way, and the record above does not say which. The same holds for the attempts in the table of
+invalid trials above whose reason is that this count never reached zero. The run of 2026-09-07 did
+not meet it. A tile that is taken from the queue later is counted in at its first batch or at its
+end, not while its ticket is being made, so the count can also read lower than the number of
+requests.
 
 ## Unplaced rows held across views: timed runs, 2026-12-28
 
