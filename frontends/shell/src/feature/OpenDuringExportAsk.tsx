@@ -6,7 +6,7 @@ import type { ExportOutcome } from "../publish/types";
 
 /**
  * Opening a dataset while an export runs (SHELL-MIGRATION-MILESTONE-2-PREREGISTRATION.md, Amendment 1 B3 and Amendment 7). App renders the ask
- * in `region.layers`, beneath AdmissionPanel (Amendment 8 item 2), never over the map (rule 11), and the late-cancel statement in the same place.
+ * through StudioLayout's `question`, beside the pressed control in the Layers panel, never over the map (rule 11); the late-cancel statement in `region.layers`.
  *
  * The ask has two choices and no timer. Its explanatory line is the sitting script's replacement words, which the human said yes to at the sitting of
  * 2026-12-05 (N2; approved with ADV-2026-12-06-14 item 4); the two labels are the form's.
@@ -34,19 +34,20 @@ export function lateCancelOutcome(cancelChosen: boolean, end: ExportRunEnd | nul
   return outcome.status === "success" || outcome.status === "succeeded-unaudited" ? outcome : null;
 }
 
-export function OpenDuringExportAsk({ onKeep, onCancelAndGo }: { onKeep: () => void; onCancelAndGo: () => void }) {
+/** `answered`: the block still stands after an answer of the pointer (PanelQuestion): its buttons are off, and the class that means a question stands is gone. */
+export function OpenDuringExportAsk({ answered, onKeep, onCancelAndGo }: { answered: boolean; onKeep: () => void; onCancelAndGo: () => void }) {
   return (
-    <div className="open-during-export-ask" role="group" aria-label="[P6 placeholder] Open while an export runs">
-      <p className="open-during-export-text">
+    <div className={answered ? undefined : "open-during-export-ask"} role="group" aria-label="[P6 placeholder] Open while an export runs">
+      <p className="open-during-export-text" tabIndex={-1}>
         An export of the open dataset was running when this open was asked for. Keep exporting, and the new dataset is not opened. Cancel the export
         and go on, and an export still running is asked to stop and the new dataset is opened if its open is admitted; the dataset it replaces is
         closed once the export has ended.
       </p>
       <div className="open-during-export-choices">
-        <button type="button" className="open-during-export-keep" onClick={onKeep}>
+        <button type="button" className="open-during-export-keep" aria-disabled={answered || undefined} onClick={answered ? () => {} : onKeep}>
           Keep exporting
         </button>
-        <button type="button" className="open-during-export-cancel" onClick={onCancelAndGo}>
+        <button type="button" className="open-during-export-cancel" aria-disabled={answered || undefined} onClick={answered ? () => {} : onCancelAndGo}>
           Cancel the export and go on
         </button>
       </div>

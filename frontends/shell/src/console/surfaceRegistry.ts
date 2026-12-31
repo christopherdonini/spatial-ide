@@ -129,7 +129,7 @@ const CLASS_B_ROWS = [
       "host-compiled data; no dataset, path, or query leaves the shell for this action.",
     citation: BINDING_LOCAL_CITATION,
   },
-  // In an instrumented build only (isInstrumentedBuild), a file that the e2eRelinkFile test hook (src/e2e-test-surface.ts) puts in AdmissionPanel's one-shot slot e2eFileRef is taken once, through takeSlot, in place of this picker's answer for a re-link; the picker is then not opened and no entry of this row is recorded. Open's own pick (handlePick) has no slot. In a plain build the slot is always null, so the picker's own answer supplies the path (ADV-2026-11-21-08 item 3; ADV-2026-11-22-30 item 4).
+  // In an instrumented build only (isInstrumentedBuild), a file that the e2eRelinkFile test hook (src/e2e-test-surface.ts) puts in AdmissionPanel's one-shot slot e2eFileRef is taken once, through takeSlot, in place of this picker's answer for a re-link; the picker is then not opened and no entry of this row is recorded. Open's own pick (handlePick) takes a slot of its own the same way, filled by the e2eSupplyOpenFile hook. In a plain build each slot is always null, so the picker's own answer supplies the path (ADV-2026-11-21-08 item 3; ADV-2026-11-22-30 item 4).
   {
     class: "B",
     command: "binding_pick_file",

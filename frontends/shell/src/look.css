@@ -491,10 +491,52 @@ html .publish-details-fields dt {
   color: var(--look-muted);
 }
 
-/* The two choices need a dark ground around their existing edges. */
-html .open-during-export-ask {
-  background-color: var(--look-field);
+/* The question asked at an open during an export stands in the Layers panel, beside the pressed control (AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 2.1).
+   The comment in styles.css above `.open-during-export-ask` names the old place, beneath AdmissionPanel; this one stands. The box's look is on the block's own class, so that it keeps its size when answered. */
+.app > .panel-question {
+  grid-area: layers;
+  align-self: end;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--look-control-edge);
   border-radius: var(--look-card-radius);
+  background-color: var(--look-field);
+  font-size: 0.85rem;
+}
+
+.app > .panel-question[data-side="top"] {
+  align-self: start;
+}
+
+html .panel-question > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+}
+
+html .panel-question .open-during-export-text {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+html .panel-question .open-during-export-choices {
+  flex: none;
+}
+
+html .panel-question button[aria-disabled="true"] {
+  color: var(--look-disabled-ink);
+  border-color: var(--look-disabled-edge);
 }
 
 html .late-cancel-path {

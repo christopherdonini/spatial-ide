@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-import { Fragment, useEffect, useReducer, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { CSSProperties, ReactNode, RefObject } from "react";
 
 import CommandBar from "../command/CommandBar";
@@ -25,6 +25,7 @@ import {
   STATUS_ITEMS,
 } from "./contributions";
 import type { RegionId, Slots } from "./contributions";
+import { PanelQuestion, type PanelQuestionSpec } from "./PanelQuestion";
 import {
   ATTENTION_MAX_HEIGHT_PX,
   RESIZE_STEP_PX,
@@ -150,6 +151,8 @@ export interface StudioLayoutProps {
   onOpenProject?: () => "started" | "busy";
   /** Milestone 4 PR C (section 2.4 (b)): called with whether the Table tab is shown (Activity open and the Table tab selected), on mount and on each change. Consumer: App, which hands it to the Table tab so the first scope issues only while shown. */
   onTableShownChange?: (shown: boolean) => void;
+  /** A question that stands in the visible Layers panel (PanelQuestion); a closed Layers opens for it. Consumer: App, with the ask of an open during an export. */
+  question?: PanelQuestionSpec | null;
 }
 
 export default function StudioLayout({
@@ -170,6 +173,7 @@ export default function StudioLayout({
   onSaveProject,
   onOpenProject,
   onTableShownChange,
+  question = null,
 }: StudioLayoutProps) {
   const [state, dispatch] = useReducer(layoutReducer, undefined, initialLayoutState);
   const tableShown = state.activity.open && state.activity.tab === "table";
@@ -195,7 +199,9 @@ export default function StudioLayout({
       const focused = document.activeElement;
       const holdsFocus =
         focused !== null &&
-        (regionRefs[action.region].current?.contains(focused) === true || focused.id === splitterId(action.region));
+        (regionRefs[action.region].current?.contains(focused) === true ||
+          focused.id === splitterId(action.region) ||
+          (action.region === "layers" && focused.closest(".panel-question") !== null)); // the question is hidden with Layers
       if (holdsFocus) mapRef.current?.focus();
     }
     dispatch(action);
@@ -234,9 +240,21 @@ export default function StudioLayout({
   }
 
 
+  // A closed Layers opens for a question, as its toggle opens it, once for each question.
+  const openedForRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (question === null || openedForRef.current === question.id) return;
+    openedForRef.current = question.id;
+    if (!state.layers.open) apply({ kind: "toggle", region: "layers" });
+  }, [question?.id]);
+
   /** Escape and an applied action: the focus goes back to the element held before, or to the map when there was none (the page body), or it is gone or inside a closed region. */
   function leaveBar(): void {
-    const held = heldRef.current;
+    giveBack(heldRef.current);
+  }
+
+  /** The focus to `held`, or to the map as `leaveBar` says. */
+  function giveBack(held: Element | null): void {
     const back = held instanceof HTMLElement && held !== document.body && held.isConnected && held.closest("[hidden]") === null ? held : mapRef.current;
     back?.focus();
   }
@@ -383,6 +401,8 @@ export default function StudioLayout({
         {slots["region.layers"]}
         {layersRow !== null && <LayersRow pathDisplay={layersRow.pathDisplay} onZoomToLayer={() => runAction("layer.zoomToLayer")} />}
       </aside>
+      {/* Directly after the Layers aside, so that focus order stays DOM order; outside its scroller, so that nothing in the panel moves. */}
+      <PanelQuestion question={question} panelRef={regionRefs.layers} hidden={!state.layers.open} returnFocus={giveBack} />
       {splitter("layers", "x", 1, sizes.layersWidth, "Resize Layers")}
 
       <section className="attention-strip" aria-label="Attention" hidden={!attentionHasItems && attentionOthers === 0}>

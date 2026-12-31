@@ -986,7 +986,7 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
     expect(mocks.order.indexOf(`close:${handleOf(1)}`)).toBeGreaterThan(mocks.order.indexOf(`open:${handleOf(2)}`));
   });
 
-  // RECORDED MUTATION for "RB12c": in the render of `region.layers` (App.tsx) always render the ask (`{asking && <OpenDuringExportAsk` becomes `{true && <OpenDuringExportAsk`). Expected failure: the ask shows with no run.
+  // RECORDED MUTATION for "RB12c": in App.tsx's `question` prop always give a question (`asking === null ? null : { id: asking,` becomes `{ id: asking ?? 0,`). Expected failure: the ask shows with no run.
   // OBSERVED AT aa25137f91bf4b35f71de5f1e42e9b646c86989a: FAILED -- "RB12c: with no run standing no ask is rendered, and a run that has ended is not standing": AssertionError: no run, no ask: expected <div ...> to be null.
   // The same mutation also failed RB12a, at "the ask is gone". Reverted after observing.
   it("RB12c: with no run standing no ask is rendered, and a run that has ended is not standing", async () => {
