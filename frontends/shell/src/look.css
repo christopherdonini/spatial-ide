@@ -494,6 +494,7 @@ html .publish-details-fields dt {
 /* The question asked at an open during an export stands in the Layers panel, beside the pressed control (AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 2.1).
    The comment in styles.css above `.open-during-export-ask` names the old place, beneath AdmissionPanel; this one stands. The box's look is on the block's own class, so that it keeps its size when answered. */
 .app > .panel-question {
+  box-sizing: border-box;
   grid-area: layers;
   align-self: end;
   z-index: 2;
