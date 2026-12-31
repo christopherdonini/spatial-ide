@@ -678,6 +678,8 @@ describe("residencyStatusLook: plain exactly where the sentence says that all fe
     { kind: "candidate-first-look-failed", frame: false },
   ];
 
+  // RECORDED MUTATION (R1): the look is read from the kind alone (the within-budget case returns "plain").
+  // OBSERVED AT 86209bc1a0b99fd6aae0459a04bfc90433016fe8: R1 fails: ...1 row could not be read and is not drawn.: expected 'plain' to be 'warning'. Reverted after observing.
   it("R1: for every kind and sub-state the look is plain exactly where the sentence begins with the whole-view words", () => {
     for (const status of statuses) {
       for (const openedFromProject of [false, true]) {
@@ -688,6 +690,8 @@ describe("residencyStatusLook: plain exactly where the sentence says that all fe
     expect(statuses.filter((status) => residencyStatusLook(status) === "plain").length, "settled absent or complete, no facts or facts that count none").toBe(4);
   });
 
+  // RECORDED MUTATION (R3): the rows not placed are left out of the look (the terms on `unread` and `more` are dropped).
+  // OBSERVED AT 86209bc1a0b99fd6aae0459a04bfc90433016fe8: R3 fails: expected 'plain' to be 'warning'. Reverted after observing.
   it("R3: one row not read is not plain", () => {
     const status: ResidencyStatus = { kind: "candidate-within-budget", residentFeatureCount: 42, settled: "complete", unplaced: { unread: 1n, more: false } };
     expect(residencyStatusText(status)).toBe("Filling has finished for this view. 42 features loaded, including any outside the view. 1 row could not be read and is not drawn.");
