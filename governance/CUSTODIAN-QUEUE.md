@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `63ff4507b17f35b608f77bfcd53f914ef7f47b44740b5e3421664a3fd26e490b`) at `2026-12-31T03:52:47.229Z`.
+Generated from `PLAN.yaml` (sha256 `2bee8a2a61dd2a4014a9296c9abf5f49f8ecad3587a3fa2be552f51b984bc4b8`) at `2026-12-31T04:26:51.804Z`.
 
 ## 1. Next
 
@@ -261,6 +261,7 @@ Generated from `PLAN.yaml` (sha256 `63ff4507b17f35b608f77bfcd53f914ef7f47b44740b
 - **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed
 - **an-open-over-changes-not-saved-in-a-project-does-not-ask** — An open over changes that are not saved in a project does not ask first (phase `prototype`) — never queued until placed
 - **the-question-asked-at-an-open-during-an-export-can-lie-below-the-window** — The question asked at an open during an export can lie below the window (phase `prototype`) — never queued until placed
+- **an-open-pressed-during-an-export-got-no-question-once-in-its-own-suite** — An Open pressed during an export got no question once, in its own suite (phase `prototype`) — never queued until placed
 - **a-click-that-finds-nothing-while-the-view-is-still-filling-says-no-feature-there** — A click that finds nothing while the view is still filling says that no feature is there (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
