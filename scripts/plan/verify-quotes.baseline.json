@@ -263,6 +263,14 @@
       "reason": "false trigger: the word before the colon is a noun inside a code comment that the report shows, \"Three reads: one opens the panel\"; it introduces no quotation. The span is the comment that the commit a107b9948 replaced, at fb33084df.",
       "disposition": "tool-false-trigger",
       "ruling": "ADV-2026-12-27-71 item 7, 2026-12-27"
+    },
+    {
+      "file": "state/consults/2026-12-31-another-file-can-be-chosen-where-the-app-says-that-the-data-differs-form-draft-architect.md",
+      "line": 120,
+      "words": "Amendment 5. Amendment 1, item 3, is read with one exception. A reopen that carries a file the user chose is not refused when the same process already has that project open from the same folder. Both opens then share the one lock until the earlier is closed, and it is freed when neither stands. Every other second open is refused as before.",
+      "reason": "false trigger: the words \"for the human:\" introduce a text that the architect proposes to them for an amendment of ADR-036; nobody has said it yet, so it is no quotation.",
+      "disposition": "tool-false-trigger",
+      "ruling": "ADV-2026-12-27-71 item 7, 2026-12-27"
     }
   ],
   "hashEntries": [
