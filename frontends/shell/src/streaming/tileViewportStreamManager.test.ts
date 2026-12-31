@@ -1951,4 +1951,28 @@ describe("TileViewportStreamManager on a source-changed terminal (boundary 4)", 
     expect(endSessionDirectly).not.toHaveBeenCalled();
     expect(manager.onCameraChange(ANCHOR)).toEqual({ kind: "session-ended" });
   });
+
+  // RECORDED MUTATION for "T3": `logMintRefused` writes `JSON.stringify(err.skpError.fields)`. Expected failure: the marked word is in the line.
+  it("a_refused_tile_line_holds_its_code_and_no_text", async () => {
+    const M = "qzMARKqz";
+    const lines = (level: string) => logSessionEventMock.mock.calls.filter((c) => c[0] === level).map((c) => c[1]);
+    const refusedMint = async (error: SkpCallError): Promise<string> => {
+      logSessionEventMock.mockClear();
+      viewportQueryMock.mockRejectedValueOnce(error);
+      const { manager } = makeManager();
+      manager.establishGridFrame(ANCHOR, "metre");
+      const { originX: x, originY: y, baseSpan } = manager.gridFrame!;
+      const outcome = manager.onCameraChange({ xmin: x, ymin: y, xmax: x + baseSpan / 16, ymax: y + baseSpan / 16 });
+      await flushMicrotasks();
+      return outcome.kind === "planned" ? outcome.issued[0]! : "none";
+    };
+
+    const marked = await refusedMint(new SkpCallError({ code: "skp.filter_unknown_column", message: `${M} message`, fields: { column: M, detail: M } }));
+    expect(lines("tile-stream-mint-refused")).toEqual([`${marked}: skp.filter_unknown_column {}`]);
+
+    const real = realSourceChangedRefusal();
+    const ended = await refusedMint(real);
+    expect(lines("tile-stream-mint-refused")).toEqual([`${ended}: engine.source_changed {"detail":"{size, mtime, footer-length, footer-hash}"}`]);
+    expect(lines("warn"), "control: this line keeps the code and the message").toEqual([`tile-session-ended-source-changed: engine.source_changed: ${real.skpError.message}`]);
+  });
 });
