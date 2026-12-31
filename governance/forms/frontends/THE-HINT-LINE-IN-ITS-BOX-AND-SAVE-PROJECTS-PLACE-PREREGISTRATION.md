@@ -59,3 +59,20 @@ One gate, the reviewer. The added agent writes it, with two previews; a third ne
 ## 6. What stays with the human
 
 The two lines are sentences of the human's. No word of them changes. That they are seen whole at the two measured sizes, and cut in a narrower window, is on the list for the human's next sitting.
+
+## Amendment 1, 2026-12-30: one file more, by a ruling (class 9)
+
+The pull request holds one commit after the two of the series, aa61c12c0, written by the custodian, which changes `KNOWN-LIMITATIONS.md` alone: one new item in the words of ADV-2026-12-30-28 item 3, as its item 4 orders (`state/directives/2026-12-30-advisor-ruling-adv-2026-12-30-28-the-hint-line-series-is-final-and-its-limitation.md`). The line on the style file alone and the 40 lines are those of the series.
+
+## Amendment 2, 2026-12-30 (post-result, closing): pull request 528 at 5a5ca752c9a29b4e97076b8ad435cc96448c7d1d
+
+- **Size:** the series, `frontends/shell/src/look.css` alone, 40 lines added plus removed; `KNOWN-LIMITATIONS.md`, three lines added (Amendment 1).
+- **The one gate, the reviewer, at 51f5e7654:** FAIL by words alone, one blocking finding: four clauses of limitation item 129. T1 to T6 and S1 to S4 held. `state/consults/gates/2026-12-30-the-hint-line-and-save-project-build-gate-reviewer.md`.
+- **The closing:** the words are not the human's. The reviewer's text for the whole item and the reviewer's sentence for one comment in `look.css` were applied exactly, by AUTONOMY section 31 and ADV-2026-12-30-28 item 3, in commit fdf113303. No rule of style changed after the gated head. The comment stands in the added agent's file and is the custodian's line, by ADV-2026-12-30-36 item 3 (`state/directives/2026-12-30-advisor-ruling-adv-2026-12-30-36-the-hint-line-after-its-gate-and-one-comment-of-its-style-file.md`).
+- **One read of those words by the same reviewer, at fdf113303:** PASS WITH NOTES. `state/consults/gates/2026-12-30-the-hint-line-and-save-project-second-read-reviewer.md`. It found one count untrue in the comment under the item; its words for it are in commit 5a5ca752c, the head, by ADV-2026-12-30-37 item 5 with no third read (`state/directives/2026-12-30-advisor-ruling-adv-2026-12-30-37-a-timed-press-that-can-meet-a-discard-gets-a-node-and-does-not-hold-the-hint-line.md`).
+- **Changed and not named in section 2:** the three of the gate's report, section "The cascade"; the pull request names them.
+- **Presses timed on the end of one request, by calculation from the boxes, none measured:** the gate's report, under S3, and the second read, section 5. In one case new with this piece a press aimed at a Recover can meet a Discard, which removes that session's changes for good; one such case that stood at the base is gone; one stands at both. None holds the piece (ADV-2026-12-30-36 item 1 as ADV-2026-12-30-37 items 1 and 2 correct it). The cases that meet a Discard stand on node `a-press-on-the-instant-an-open-ends-can-meet-a-discard-in-the-recovery-list`, S2 until measured; those that meet a Recover on `a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer`.
+- **Main taken in:** 86a07714a, which had changed another item of the same limitations file. The piece's own diff is the same before and after.
+- **The tester's final captures and suites, at aa61c12c0:** `state/consults/gates/2026-12-30-the-hint-line-and-save-project-final-captures-tester-report.md` and `state/consults/gates/2026-12-30-the-hint-line-and-save-project-captures/`.
+- **ADV-2026-12-30-16 item 4:** the delivery page's account of a web view without the newer rule is true, and no sentence naming a system is owed.
+- **CI at 5a5ca752c:** 6 rows, all green; the shell's own job: 163627936107. The branch's last commit changes KNOWN-LIMITATIONS.md alone, so the shell's workflow ran for the pull request only.

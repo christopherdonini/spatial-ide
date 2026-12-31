@@ -1,0 +1,63 @@
+head picture	base picture	what it shows
+hl-final-head/head-bar-1024-navigate-closed-dark.png	hl-base/base-bar-1024-navigate-closed-dark.png	bar-1024-navigate-closed-dark
+hl-final-head/head-bar-1024-navigate-closed-light.png	hl-base/base-bar-1024-navigate-closed-light.png	bar-1024-navigate-closed-light
+hl-final-head/head-bar-1024-navigate-open-dark.png	hl-base/base-bar-1024-navigate-open-dark.png	bar-1024-navigate-open-dark
+hl-final-head/head-bar-1024-navigate-open-light.png	hl-base/base-bar-1024-navigate-open-light.png	bar-1024-navigate-open-light
+hl-final-head/head-bar-1024-select-closed-dark.png	hl-base/base-bar-1024-select-closed-dark.png	bar-1024-select-closed-dark
+hl-final-head/head-bar-1024-select-closed-light.png	hl-base/base-bar-1024-select-closed-light.png	bar-1024-select-closed-light
+hl-final-head/head-bar-1024-select-open-dark.png	hl-base/base-bar-1024-select-open-dark.png	bar-1024-select-open-dark
+hl-final-head/head-bar-1024-select-open-light.png	hl-base/base-bar-1024-select-open-light.png	bar-1024-select-open-light
+hl-final-head/head-bar-1280-navigate-closed-dark.png	hl-base/base-bar-1280-navigate-closed-dark.png	bar-1280-navigate-closed-dark
+hl-final-head/head-bar-1280-navigate-closed-light.png	hl-base/base-bar-1280-navigate-closed-light.png	bar-1280-navigate-closed-light
+hl-final-head/head-bar-1280-navigate-open-dark.png	hl-base/base-bar-1280-navigate-open-dark.png	bar-1280-navigate-open-dark
+hl-final-head/head-bar-1280-navigate-open-light.png	hl-base/base-bar-1280-navigate-open-light.png	bar-1280-navigate-open-light
+hl-final-head/head-bar-1280-select-closed-dark.png	hl-base/base-bar-1280-select-closed-dark.png	bar-1280-select-closed-dark
+hl-final-head/head-bar-1280-select-closed-light.png	hl-base/base-bar-1280-select-closed-light.png	bar-1280-select-closed-light
+hl-final-head/head-bar-1280-select-open-dark.png	hl-base/base-bar-1280-select-open-dark.png	bar-1280-select-open-dark
+hl-final-head/head-bar-1280-select-open-light.png	hl-base/base-bar-1280-select-open-light.png	bar-1280-select-open-light
+hl-final-head/head-bar-1366-navigate-closed-dark.png	hl-base/base-bar-1366-navigate-closed-dark.png	bar-1366-navigate-closed-dark
+hl-final-head/head-bar-1366-navigate-closed-light.png	hl-base/base-bar-1366-navigate-closed-light.png	bar-1366-navigate-closed-light
+hl-final-head/head-bar-1366-navigate-open-dark.png	hl-base/base-bar-1366-navigate-open-dark.png	bar-1366-navigate-open-dark
+hl-final-head/head-bar-1366-navigate-open-light.png	hl-base/base-bar-1366-navigate-open-light.png	bar-1366-navigate-open-light
+hl-final-head/head-bar-1366-select-closed-dark.png	hl-base/base-bar-1366-select-closed-dark.png	bar-1366-select-closed-dark
+hl-final-head/head-bar-1366-select-closed-light.png	hl-base/base-bar-1366-select-closed-light.png	bar-1366-select-closed-light
+hl-final-head/head-bar-1366-select-open-dark.png	hl-base/base-bar-1366-select-open-dark.png	bar-1366-select-open-dark
+hl-final-head/head-bar-1366-select-open-light.png	hl-base/base-bar-1366-select-open-light.png	bar-1366-select-open-light
+hl-final-head/head-boundary-1055-select-closed-dark.png	-	boundary-1055-select-closed-dark
+hl-final-head/head-boundary-1055-select-closed-light.png	-	boundary-1055-select-closed-light
+hl-final-head/head-boundary-1055-select-open-dark.png	-	boundary-1055-select-open-dark
+hl-final-head/head-boundary-1055-select-open-light.png	-	boundary-1055-select-open-light
+hl-final-head/head-boundary-1056-select-closed-dark.png	-	boundary-1056-select-closed-dark
+hl-final-head/head-boundary-1056-select-closed-light.png	-	boundary-1056-select-closed-light
+hl-final-head/head-boundary-1056-select-open-dark.png	-	boundary-1056-select-open-dark
+hl-final-head/head-boundary-1056-select-open-light.png	-	boundary-1056-select-open-light
+hl-final-head/head-boundary-1057-select-closed-dark.png	-	boundary-1057-select-closed-dark
+hl-final-head/head-boundary-1057-select-closed-light.png	-	boundary-1057-select-closed-light
+hl-final-head/head-boundary-1057-select-open-dark.png	-	boundary-1057-select-open-dark
+hl-final-head/head-boundary-1057-select-open-light.png	-	boundary-1057-select-open-light
+hl-final-head/head-identity-closed-w200-1366-light.png	hl-final-base/base-identity-closed-w200-1366-light.png	identity-closed-w200-1366-light
+hl-final-head/head-identity-closed-w260-1366-dark.png	-	identity-closed-w260-1366-dark
+hl-final-head/head-identity-closed-w260-1366-light.png	hl-final-base/base-identity-closed-w260-1366-light.png	identity-closed-w260-1366-light
+hl-final-head/head-identity-opened-w200-1366-light.png	hl-final-base/base-identity-opened-w200-1366-light.png	identity-opened-w200-1366-light
+hl-final-head/head-identity-opened-w260-1366-dark.png	-	identity-opened-w260-1366-dark
+hl-final-head/head-identity-opened-w260-1366-light.png	hl-final-base/base-identity-opened-w260-1366-light.png	identity-opened-w260-1366-light
+hl-final-head/head-S1-geo-after-w260-1366-dark.png	hl-final-base/base-S1-geo-after-w260-1366-dark.png	S1-geo-after-w260-1366-dark
+hl-final-head/head-S1-geo-after-w260-1366-light.png	hl-final-base/base-S1-geo-after-w260-1366-light.png	S1-geo-after-w260-1366-light
+hl-final-head/head-S2-crs-form-after-w260-1366-dark.png	hl-final-base/base-S2-crs-form-after-w260-1366-dark.png	S2-crs-form-after-w260-1366-dark
+hl-final-head/head-S2-crs-form-after-w260-1366-light.png	hl-final-base/base-S2-crs-form-after-w260-1366-light.png	S2-crs-form-after-w260-1366-light
+hl-final-head/head-S3-after-recover-save-before-w260-1366-dark.png	hl-final-base/base-S3-after-recover-save-before-w260-1366-dark.png	S3-after-recover-save-before-w260-1366-dark
+hl-final-head/head-S3-after-recover-save-before-w260-1366-light.png	hl-final-base/base-S3-after-recover-save-before-w260-1366-light.png	S3-after-recover-save-before-w260-1366-light
+hl-final-head/head-T4-field-focus-1024-dark.png	-	T4-field-focus-1024-dark
+hl-final-head/head-T4-field-focus-1024-light.png	hl-base/base-T4-field-focus-1024-light.png	T4-field-focus-1024-light
+hl-final-head/head-T4-field-focus-1366-dark.png	-	T4-field-focus-1366-dark
+hl-final-head/head-T4-field-focus-1366-light.png	hl-base/base-T4-field-focus-1366-light.png	T4-field-focus-1366-light
+hl-final-head/head-T4-list-1366-dark.png	-	T4-list-1366-dark
+hl-final-head/head-T4-list-1366-light.png	hl-base/base-T4-list-1366-light.png	T4-list-1366-light
+hl-final-head/NOT-HEAD-anchor-rule-removed-1280-navigate-closed-light.png	hl-base/base-bar-1280-navigate-closed-light.png	a rule deleted in the page: NOT THE HEAD; NOT-HEAD-anchor-rule-removed-1280-navigate-closed-light
+hl-final-head/NOT-HEAD-anchor-rule-removed-1280-navigate-open-light.png	hl-base/base-bar-1280-navigate-open-light.png	a rule deleted in the page: NOT THE HEAD; NOT-HEAD-anchor-rule-removed-1280-navigate-open-light
+hl-final-head/NOT-HEAD-anchor-rule-removed-1280-select-closed-light.png	hl-base/base-bar-1280-select-closed-light.png	a rule deleted in the page: NOT THE HEAD; NOT-HEAD-anchor-rule-removed-1280-select-closed-light
+hl-final-head/NOT-HEAD-anchor-rule-removed-1280-select-open-light.png	hl-base/base-bar-1280-select-open-light.png	a rule deleted in the page: NOT THE HEAD; NOT-HEAD-anchor-rule-removed-1280-select-open-light
+hl-final-head/NOT-HEAD-anchor-rule-removed-1366-navigate-closed-light.png	hl-base/base-bar-1366-navigate-closed-light.png	a rule deleted in the page: NOT THE HEAD; NOT-HEAD-anchor-rule-removed-1366-navigate-closed-light
+hl-final-head/NOT-HEAD-anchor-rule-removed-1366-navigate-open-light.png	hl-base/base-bar-1366-navigate-open-light.png	a rule deleted in the page: NOT THE HEAD; NOT-HEAD-anchor-rule-removed-1366-navigate-open-light
+hl-final-head/NOT-HEAD-anchor-rule-removed-1366-select-closed-light.png	hl-base/base-bar-1366-select-closed-light.png	a rule deleted in the page: NOT THE HEAD; NOT-HEAD-anchor-rule-removed-1366-select-closed-light
+hl-final-head/NOT-HEAD-anchor-rule-removed-1366-select-open-light.png	hl-base/base-bar-1366-select-open-light.png	a rule deleted in the page: NOT THE HEAD; NOT-HEAD-anchor-rule-removed-1366-select-open-light
