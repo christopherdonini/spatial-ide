@@ -9,7 +9,7 @@
 // would be wrongly reported out of range) while the other tests still pass — that one test pins the
 // inclusive upper bound.
 
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -27,6 +27,14 @@ import {
 } from './verify-cites.mjs';
 import { addCommit } from './moved-map.mjs';
 import { movedRepo, commitFiles, git, dated, removeAfter, X_OLD, X_NEW } from './movedFixture.mjs';
+
+// Every temporary folder this file makes is removed when its tests have ended, whatever their outcome
+// (the same wrapper as in scripts/plan/verify-test-claims.test.mjs).
+const realMkdtempSync = fs.mkdtempSync.bind(fs), madeTempDirs = [];
+fs.mkdtempSync = (...args) => { const dir = realMkdtempSync(...args); madeTempDirs.push(dir); return dir; };
+after(() => {
+  for (const dir of madeTempDirs) try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch { /* still held open: it stays, and no test turns red for it */ }
+});
 
 function mkIndex(paths) {
   const set = new Set(paths);

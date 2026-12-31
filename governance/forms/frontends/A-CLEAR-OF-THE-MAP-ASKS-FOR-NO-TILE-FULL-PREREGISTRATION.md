@@ -193,3 +193,14 @@ About 236. **Ceiling: 280 lines, these six files,** by `git diff --numstat origi
 ## 10. Amendments
 
 None.
+
+### Amendment 1, 2026-12-31 (post-result, closing): pull request 535 at 1f9ce67a5c992b65a42672d8be6c9ab112e05da5
+
+- **Size:** 218 lines added plus removed in six files, by section 7's command; the ceiling was 280.
+- **Both build gates read 764ee54a4, each PASS WITH NOTES, no blocking finding:** `state/consults/gates/2026-12-31-a-clear-of-the-map-asks-for-no-tile-build-gate-reviewer.md`, `state/consults/gates/2026-12-31-a-clear-of-the-map-asks-for-no-tile-build-gate-architect.md`. By both, the needless requests are gone and section 2.3's table has no fourteenth place.
+- **After the gates, one comment:** the header of `frontends/shell/e2e/failed-connection.mjs`, in the words of the architect's finding W-1, commit 1f9ce67a5. No line of code changed.
+- **Mutations:** the worker's six, each red (`state/consults/gates/2026-12-31-a-clear-of-the-map-asks-for-no-tile-worker-report.md`); the reviewer made M-1 and M-3b again, both red as named.
+- **The two runs in the app,** once each at 764ee54a4: `state/consults/gates/2026-12-31-a-clear-of-the-map-asks-for-no-tile-the-two-runs-in-the-app-tester-report.md`. E3 ended as section 6 (b) expects. The recover suite passed. The code that E3 printed is E3's own; the found refusal's code stays a conclusion.
+- The architect's build gate names a sixth case for the table of section 5, by reading: a stream that the page counts as ended while its ticket still holds its place, beside three newer tiles. The reviewer found none. The piece does not cure it and claims nothing of it.
+- **Item 126 and the rule on its node's grade** went to the advisor, as section 5 says, and are ruled in ADV-2026-12-31-26. This piece changes no limitation.
+- **CI at 1f9ce67a5:** 8 rows, all green; the shell's type check, build and tests: jobs 163834058399 and 163834043774; the installer's build: jobs 163834057876 and 163834044213.

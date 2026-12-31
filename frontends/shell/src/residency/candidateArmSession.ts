@@ -1442,7 +1442,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     try {
       ({ stream } = await viewportQuery(dataset, bbox, null, encodeDecU64(BigInt(UNTILED_FIRST_LOOK_ROW_LIMIT)), filter, deps.columns));
     } catch (err) {
-      endRefusedLook(lookGeneration);
+      endRefusedLook(lookGeneration, err, filter, bbox);
       throw err;
     }
     if (stopped) {
@@ -1454,7 +1454,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       attach = await dataPlaneAttach();
     } catch (err) {
       void skpCancel(stream).catch((cancelErr) => logRejectedUntiledCancel(stream, cancelErr));
-      endRefusedLook(lookGeneration);
+      endRefusedLook(lookGeneration, err, filter, bbox);
       throw err;
     }
     if (stopped) {
@@ -1686,8 +1686,13 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     return { kind: "issued", streamHandle: stream };
   }
 
-  /** A look refused at its mint or its attach ends a look: a plan made while it ran has its rest here. */
-  function endRefusedLook(lookGeneration: number): void {
+  /** A look refused at its mint or its attach ends a look: a plan made while it ran has its rest here.
+   * First it leaves one line in the session log, for a look that a newer one has replaced too: the code, and `class` and `capacity` for
+   * `engine.connections_exhausted`. Never the message or another field, which can hold what the user typed into the filter. */
+  function endRefusedLook(lookGeneration: number, err: unknown, filter: Filter | null, bbox: Bbox | null): void {
+    const code = err instanceof SkpCallError ? err.skpError.code : "unknown";
+    const fields = err instanceof SkpCallError && code === "engine.connections_exhausted" ? { class: err.skpError.fields.class, capacity: err.skpError.fields.capacity } : {};
+    logSessionEvent("candidate-look-refused", `${INITIAL_TILE_KEY}: ${code} ${JSON.stringify(fields)} filter=${filter === null ? "none" : "set"} area=${bbox === null ? "none" : "set"}`);
     if (lookGeneration !== untiledLookGeneration) return;
     lookMintingGeneration = null;
     if (!hasPlanned) return;
