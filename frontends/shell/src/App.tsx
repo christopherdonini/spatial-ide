@@ -25,6 +25,7 @@ import { HoverReadoutView } from "./canvas/HoverReadoutView";
 import ConsolePanel from "./console/ConsolePanel";
 import { recordNamed } from "./console/recorder";
 import { logSessionEvent } from "./diagnostics/log";
+import { refusalForLog } from "./diagnostics/refusalForLog";
 import { clickEffect } from "./feature/clickEffect";
 import type { ClickInput } from "./feature/clickEffect";
 import { createViewBoxStore, FeaturePanel } from "./feature/FeaturePanel";
@@ -405,9 +406,7 @@ export async function applyFilter(newFilter: Filter | null, deps: ApplyFilterDep
       } catch (recoveryError) {
         logSessionEvent(
           "filter-recovery-failed",
-          `re-issuing the last successfully-issued query after a refused Apply also failed: ${
-            recoveryError instanceof Error ? recoveryError.message : String(recoveryError)
-          }`
+          `re-issuing the last successfully-issued query after a refused Apply also failed: ${refusalForLog(recoveryError)}`
         );
       }
       return { kind: "refused", refusal };
@@ -904,7 +903,8 @@ export default function App() {
       send: (dataset, intent) => recordStep(dataset, intent),
       report: (report) => {
         const text = stepNoticeText(report);
-        logSessionEvent(`step-record-${report.kind}`, text);
+        const why = report.kind === "not-confirmed" ? refusalForLog(report.error) : `waiting=${report.waiting}`;
+        logSessionEvent(`step-record-${report.kind}`, `${report.intent.action}: ${why}`);
         const target = viewTargetNow();
         if (target !== null) {
           dispatchConditions({

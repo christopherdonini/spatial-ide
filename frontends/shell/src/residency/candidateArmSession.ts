@@ -10,6 +10,7 @@ import type { TileGridLevel } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
 import { traceCandidateResidencyStatus, traceCoveringTruncated, traceStreamIssued, traceViewportQuery } from "../diagnostics/renderTrace";
 import { logSessionEvent } from "../diagnostics/log";
+import { refusalForLog } from "../diagnostics/refusalForLog";
 import {
   recordResidencyBatchArrived,
   recordResidencyStreamEnded,
@@ -1751,7 +1752,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     } catch (err) {
       if (minted !== null) cancelUnplacedStream(minted);
       if (stopped || attempt !== unplacedAttempt) return;
-      logSessionEvent("candidate-unplaced-rows-refused", err instanceof SkpCallError ? refusalDetailOf(err) : String(err));
+      logSessionEvent("candidate-unplaced-rows-refused", refusalForLog(err));
       if (isSessionEndedRefusal(err)) return manager.notifySessionEnded(refusalDetailOf(err as SkpCallError));
       unplaced = err instanceof SkpCallError && err.skpError.code === "engine.no_covering_bbox" ? { kind: "unavailable" } : { kind: "failed" };
       syncScanLiveness();
