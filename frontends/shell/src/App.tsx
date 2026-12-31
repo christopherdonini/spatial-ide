@@ -394,7 +394,7 @@ export async function applyFilter(newFilter: Filter | null, deps: ApplyFilterDep
       // rejection there (too_many_pending_streams, a transport failure, the dataset having since
       // closed) must never blank the refusal the user's own typed predicate actually earned, nor
       // surface as an unrelated global banner for a query they never made. Logged, not silently
-      // dropped (ADR-010 rule 8), and not re-thrown -- a caller awaiting `applyFilter` has no way to
+      // dropped (ADR-010 rule 7), and not re-thrown -- a caller awaiting `applyFilter` has no way to
       // distinguish "your predicate was refused" from "the internal recovery attempt also failed" if
       // this propagated, and only the former is this function's own claim to make.
       const refusal = formatRefusal(e.skpError);
@@ -2044,7 +2044,7 @@ export default function App() {
       onSessionEnded: (detail) => endSession(detail, admitted.dataset), // N8: bound to this generation
       ...makeManagerCallbacks(canvas, {
         onFailureTerminal: (streamHandle, terminal) => {
-          // N8 residual correction round 1: logged FIRST, then guarded -- ADR-010 rule 8's
+          // N8 residual correction round 1: logged FIRST, then guarded -- ADR-010 rule 7's
           // logged-not-silently-dropped (this file's own comment above, `applyFilter`'s doc comment:
           // "Logged, not silently dropped ... and not re-thrown"), so a terminal for a generation this
           // effect's own `admitted.dataset` has moved past is still recorded before being dropped
