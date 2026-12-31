@@ -11,3 +11,5 @@ Out-of-scope: every other line of the file, every other agent, the briefs' stand
 ```
 
 **After the merge.** For one week the custodian counts, for each report of a worker: whether it says what was there already, whether something was used that would have been written anew, and whether it says that less than the form foresaw would do. The count goes to the advisor for the human with the tally of the two skills.
+
+**Correction, 2026-12-31,** in the words of the gate of this piece, finding D1. Correction to the Tests+mutation line: no test is owed, since no program acts on what the three lines say. The checks on references and quotations read the file, and the three lines hold neither.
