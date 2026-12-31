@@ -327,4 +327,14 @@ describe("App: the status line reads the view shown, through the real App, canva
     expect(line(), "the larger map reads not loaded").toBe(NOT_LOADED);
     expect(tileRequests(), "no tile was asked for").toBe(asked);
   }, 120000);
+
+  it("R2: in the app, the plain look stands with the whole-view sentence and is gone in the commit in which another sentence takes its place", async () => {
+    await settledOpen();
+    const item = q(".residency-status")!;
+    expect(item.classList.contains("residency-status-plain"), "the whole-view sentence is plain").toBe(true);
+    resize(800, 600);
+    expect(line(), "setup: another sentence stands").toBe(NOT_LOADED);
+    expect(q(".residency-status"), "the item still stands").toBe(item);
+    expect(item.classList.contains("residency-status-plain"), "the plain look went with the sentence").toBe(false);
+  }, 120000);
 });
