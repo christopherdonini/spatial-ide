@@ -290,6 +290,22 @@
       "disposition": "owed-correction",
       "corrected_by": "engine/LOD-PREREGISTRATION.md Amendment 14's row on Amendment 13's nine sha256: references (:627; already landed -- checker commit fbf3d55, 'seven bound, two reported')",
       "ruling": "round 15, item 4 (c)"
+    },
+    {
+      "file": "state/consults/gates/2026-12-30-publish-approval-kernel-parity-build-gate-reviewer.md",
+      "line": 48,
+      "reason": "unbound hash reference -- a sha256:<hex> token not recognized as part of a `path:line @ rev sha256:hex` reference",
+      "note": "false trigger: a line of the approval prompt as the program printed it, inside a fenced block of the report; it names the style document of that run and refers to no line of a file here.",
+      "disposition": "tool-false-trigger",
+      "ruling": "ADV-2026-12-31-37, 2026-12-31"
+    },
+    {
+      "file": "state/consults/gates/2026-12-30-publish-approval-kernel-parity-build-gate-reviewer.md",
+      "line": 71,
+      "reason": "unbound hash reference -- a sha256:<hex> token not recognized as part of a `path:line @ rev sha256:hex` reference",
+      "note": "false trigger: a line of the approval prompt as the program printed it, inside a fenced block of the report; it names the style document of that run and refers to no line of a file here.",
+      "disposition": "tool-false-trigger",
+      "ruling": "ADV-2026-12-31-37, 2026-12-31"
     }
   ]
 }

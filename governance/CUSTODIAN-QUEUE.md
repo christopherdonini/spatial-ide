@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ef0be8d94fdc84dbc5310a029b02af8ac3ac3bb4712c3342920bc74270cf1678`) at `2026-12-31T13:12:50.734Z`.
+Generated from `PLAN.yaml` (sha256 `51d24c9f039b92a647146b53f338c9bbb0d01e3ceb1894bd0bf9d461d42639cd`) at `2026-12-31T13:45:52.497Z`.
 
 ## 1. Next
 
@@ -169,6 +169,10 @@ Generated from `PLAN.yaml` (sha256 `ef0be8d94fdc84dbc5310a029b02af8ac3ac3bb4712c
 - **the-request-for-the-unplaced-rows-fails-with-no-cause-on-the-screen-and-is-read-again-each-time** — The request for the features with a missing or broken bounding box fails with no cause on the screen, and the file is read again each time (phase `prototype`) — never queued until placed
 - **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — Over a very large file of points the map was redrawn about four times a second while it was moved and filled (phase `prototype`) — never queued until placed
 - **the-time-from-a-received-batch-to-the-first-complete-picture** — The time from a received batch to the first complete picture, measured in the app window (phase `prototype`) — never queued until placed
+- **the-quote-and-cite-checks-read-each-file-once** — The quote check and the cite check ask Git each question once and read the files together (phase `prototype`) — never queued until placed
+- **two-skills-for-the-custodian-file-records-and-light-batch** — Two skills for the custodian, file-records and light-batch, with their scripts and tests (phase `prototype`) — never queued until placed
+- **three-lines-for-the-worker-the-smallest-complete-change** — Three lines for the worker: the smallest complete change (phase `prototype`) — never queued until placed
+- **the-quote-check-before-a-commit-does-not-read-autonomy** — The quote check that runs before a commit does not read AUTONOMY.md, which holds pinned references (phase `prototype`) — never queued until placed
 - **a-first-connection-that-fails-leaves-its-producer-active** — A first connection that fails leaves its producer active (phase `prototype`) — never queued until placed
 - **the-console-says-that-the-attach-command-runs-at-the-start-of-the-process** — The Console says that the attach command runs once, at the start of the process (phase `prototype`) — never queued until placed
 - **a-ticket-that-nobody-redeems-and-nobody-cancels-waits-for-a-call** — A ticket that nobody redeems and nobody cancels waits for a call (phase `prototype`) — never queued until placed
@@ -275,7 +279,6 @@ Generated from `PLAN.yaml` (sha256 `ef0be8d94fdc84dbc5310a029b02af8ac3ac3bb4712c
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
-- **an-apply-pressed-while-the-map-fills-can-be-refused-after-requests-that-nobody-needs** — An Apply pressed while the map fills can be refused after requests that nobody needs (phase `prototype`) — never queued until placed
 - **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **adr-036-says-what-a-null-identity-means-in-version-1** — ADR-036 says in one appended sentence what a null identity means in version 1 of the format (phase `prototype`) — never queued until placed

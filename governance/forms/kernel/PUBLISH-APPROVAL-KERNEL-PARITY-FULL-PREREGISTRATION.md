@@ -213,3 +213,14 @@ Counted by AUTONOMY section 21c: insertions plus deletions, tests and comments i
 ## 10. Amendments
 
 None at the commit.
+
+### Amendment 1, 2026-12-31 (post-result, closing): pull request 530 at e8ce69bc7dd019e1fe0aaa14cada72e767ec7df0
+
+- **Size:** 337 lines added plus removed in ten files, by section 7's command; the ceiling is 452. Main was taken in once, by a merge at 8546cd5dd; the piece's own change is the same before and after it.
+- **FAIL in all: four.** Three at the form: the architect's first gate, the reviewer's first and second. One at the build: the architect's gate at e05a38c66 (`state/consults/gates/2026-12-30-publish-approval-kernel-parity-build-gate-architect.md`), whose one blocking finding was a clause of limitation 66, so words alone.
+- **After that FAIL the human let the piece go on as it is built** (ADV-2026-12-31-06). Five places of words changed, as ADV-2026-12-31-05 and ADV-2026-12-31-28 rule them after the reviewer's trial (`state/consults/gates/2026-12-31-the-approval-prompts-columns-line-the-new-words-tried-reviewer.md`): commit 02d1e3aa0, in `KNOWN-LIMITATIONS.md` and in one comment of `kernel/src/permission/approval.rs`. No line of code changed.
+- **The reviewer's build gate read e8ce69bc7, whole, once: PASS WITH NOTES** (`state/consults/gates/2026-12-30-publish-approval-kernel-parity-build-gate-reviewer.md`). Its three notes are ruled by ADV-2026-12-31-35. A test for the replacement in a second or later column name is still missing: the reviewer's mutation there stayed green, and the code is right. The test and one clearer clause of limitation 66 come in the next light batch after the merge, and the node says so until then.
+- **Section 2.4's table lacks three rows.** Two are named in check 1 of the architect's report, the third in check 6 of the reviewer's. They ask for no code, and limitation 66 does not claim that its list is whole.
+- **Posture:** neither build gate finds more than the human approved with ADV-2026-12-27-35.
+- **The two suites, once each at e8ce69bc7, both passed:** `state/consults/gates/2026-12-31-publish-approval-kernel-parity-the-two-suites-tester-report.md`. They reach the export through the development build's own seam, so the system's Save picker was not exercised. The first build before them stopped at the type check, because the checkout's packages were older than its lockfile; no suite had run then.
+- **CI at e8ce69bc7:** 20 rows, all green. The workspace tests: macOS jobs 164006483379 and 164006474974, Windows jobs 164006485781 and 164006476678; the shell's type check, build and tests: jobs 163995286044 and 163995279044. Both macOS jobs were started a second time, once, since the first had found no machine and had run no step.
