@@ -614,3 +614,5 @@ Class 5, a scope narrowed on a ruling. It changes no code itself: the code is th
 4. The brief's case (e), §2b's "Watch lifetime" bullet, §7's rows on re-arms per open and on handles and threads per open, and §8 item 6 are read per attempt, with at most one watch standing, and hold for the second attempt: a signal in it refuses the open, and an admitted open has one watch, armed once and never re-armed. A second attempt arms a new watch for an open not yet admitted, after the first attempt's watch has been dropped.
 5. K6 keeps its refusal with a signal on both attempts. The tests of the second attempt are that form's §4.
 6. Not changed: §2a; every code and detail; the descriptor's checks; the sink's admitted arm and every route after admission.
+
+2026-12-31: E4 is in `kernel/tests/session_end_drop_path.rs` since the piece THE-DROP-PATH-TEST-IS-ORDERED-BY-THE-PRODUCER; section 4's sentence on where E1 to E4 are is read with this line.

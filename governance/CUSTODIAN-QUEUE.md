@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `a918fdbcfddc58c76a201d880fcf960283c748d00f333305ae47ed0fc02ab5f0`) at `2026-12-31T00:29:10.813Z`.
+Generated from `PLAN.yaml` (sha256 `dbfb76bcd472b6847f88a2dc54a0d79c47f8a920bd6d239df98110bd12949c26`) at `2026-12-31T01:08:41.782Z`.
 
 ## 1. Next
 
@@ -109,6 +109,7 @@ Generated from `PLAN.yaml` (sha256 `a918fdbcfddc58c76a201d880fcf960283c748d00f33
 - **engine-column-name-case-siblings** — Column names that differ only by letter case beyond the covering: the geometry column matched by byte equality while DuckDB binds identifiers case-insensitively, and the identity, projected and filter columns (phase `prototype`) — never queued until placed
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
 - **an-export-of-the-current-view-is-refused-only-after-the-save-picker** — An export of the current view of a file with no usable covering is refused only after the user has picked where to save (phase `prototype`) — never queued until placed
+- **the-export-panel-does-not-say-the-known-row-count-and-its-summary-speaks-of-selected-rows** — The export panel does not say the known row count, and its summary speaks of selected rows (phase `prototype`) — never queued until placed
 - **the-two-refusals-of-an-export-say-what-is-possible-for-this-file** — The two refusals of an export say what is possible for this file (phase `prototype`) — never queued until placed
 - **questions-mirror-red-line-dotted-lead** — The round-mirror hook's header misses a red-line item whose marker follows a lead holding a full stop (phase `prototype`) — never queued until placed
 - **moved-path-mentions-outside-accepted-adrs** — Mentions of the governance paths piece F moved, outside the accepted ADRs: docs/README.md, docs/02, docs/04, docs/14, README.md and the workflow comments (the cloud ADR audit, Task B) (phase `prototype`) — never queued until placed
