@@ -625,7 +625,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * this comment disclosed that `tilesRequested` was out of scope for that piece, reserved for a
    * later one -- P3i (this piece) is that later piece: the SAME dedupe now also feeds
    * `recordResidencyTileRequested` below, a tile-specific count under its own name rather than only
-   * the general `streamsIssued`/`streamsEnded` counters baseline already shares. */
+   * the general `streamsIssued`/`streamsEnded` counters baseline already shares.
+   * A key stays here until its stream ends or the manager no longer tracks it (`countLetGoTilesOut`). */
   const countedIssuedTileKeys = new Set<string>();
 
   function countTileStreamIssuedOnce(tileKey: string): void {
@@ -643,6 +644,16 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       recordResidencyStreamEnded();
     }
   }
+
+  /** Counts out each counted tile that the manager no longer tracks; returns their keys. Called after whatever can let a tile go. */
+  function countLetGoTilesOut(): string[] {
+    const letGo = [...countedIssuedTileKeys].filter((tileKey) => !manager.isTileTracked(tileKey));
+    letGo.forEach(countTileStreamEndedOnce);
+    return letGo;
+  }
+
+  /** The keys counted out when the dataset's session ended: the terminal that ended it must not count its tile in a second time. */
+  let countedOutAtSessionEnd: readonly string[] = [];
 
   /** P5f complex-gate should-fix 3: whether this session most recently told `deps.applyScanEvent`
    * "work is outstanding" -- compared against `hasOutstandingWork()`'s own current truth by
@@ -1100,7 +1111,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       if (!suppressNestedSupersededEmit && manager.trackedTileCount === 0) emitResidencyStatus();
     },
     onTerminal: (tileKey, streamHandle, terminal) => {
-      countTileStreamIssuedOnce(tileKey); // a stream that terminated without ever delivering a batch
+      // Counts in a stream that terminated without ever delivering a batch.
+      if (!countedOutAtSessionEnd.includes(tileKey)) countTileStreamIssuedOnce(tileKey);
       deps.onTileRequestIssued?.(currentFilter);
       countTileStreamEndedOnce(tileKey);
       // Item B's own scope: the candidate arm's over-budget state is maintained elsewhere in this
@@ -1166,6 +1178,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // the bounded requeue, or its `dataPlaneAttach` failed) ends its work here as a terminal would.
     // Nothing goes into `failedCoveringTerminals`, and no `canvas.clearTile`: nothing of it was drawn.
     onTileDropped: () => {
+      countLetGoTilesOut();
       askUnplacedRowsIfDue();
       syncScanLiveness();
       if (manager.trackedTileCount === 0) emitResidencyStatus();
@@ -1220,6 +1233,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // no untiled stream is currently running.
     cancelUntiledStream();
     cancelUnplacedRows();
+    countedOutAtSessionEnd = countLetGoTilesOut();
     canvas?.clearAllTiles();
     logSessionEvent(
       "candidate-session-ended-source-changed",
@@ -1831,6 +1845,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     } finally {
       suppressNestedSupersededEmit = false;
     }
+    countLetGoTilesOut();
     if (outcome.kind !== "planned") {
       // A move whose wait ends while the first look still runs and no tile frame exists ends a
       // Cancel that left that look running: the look's clean end then plans the shown view. Declared
@@ -1978,6 +1993,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       } finally {
         suppressNestedSupersededEmit = false;
       }
+      countLetGoTilesOut();
       if (replan.kind === "planned") {
         for (const tileKey of replan.issued) {
           countTileStreamIssuedOnce(tileKey);
@@ -2098,14 +2114,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       lookDeliveredAll = false;
       lookRowsLetGo = false;
       evictedTileCountSession = 0; // a fresh generation starts a fresh eviction history
-      // P5f complex-gate should-fix 5: before this fix, `countedIssuedTileKeys` survived a full clear
-      // untouched -- a tile key counted "issued" in a PRIOR generation stayed in this set forever, so
-      // if the SAME tile key was ever issued again in a LATER generation, `countTileStreamIssuedOnce`
-      // silently treated it as already-counted (`if (countedIssuedTileKeys.has(tileKey)) return;`) and
-      // skipped incrementing `streamsIssued`/`tilesRequested` for it a second time -- undercounting
-      // every generation after the first. Swept here, alongside every other per-generation counter
-      // this function already resets (`evictedTileCountSession` immediately above).
-      countedIssuedTileKeys.clear();
+      // P5f complex-gate should-fix 5: no key survives a full clear, or a later generation's request of the same tile would not be
+      // counted. `manager.clearAll()` above tracks nothing now, so each key still held is counted out, not forgotten.
+      countLetGoTilesOut();
       // Viewport-residency cut P6a, Defect A: `manager.clearAll()` above already cancels every
       // in-flight tile stream and reports it superseded (out-of-view style, via `onTileSuperseded`),
       // so any entry this set still held is consumed there -- cleared again here defensively, the
@@ -2128,6 +2139,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       stopped = true;
       cancelViewportDebounce();
       await manager.stop();
+      countLetGoTilesOut();
       // Piece 1 (residency-debt cut 1b, entry 35): reuses the SAME self-cancel-suppression machinery
       // `relinquishFill`'s own frame-exists cancel does (`cancelUntiledStream`'s own doc comment above)
       // -- before this piece this was a bare `skpCancel(...).catch(() => {})`, which let the sink's own
