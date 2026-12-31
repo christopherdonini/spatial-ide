@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `457c1d712861fe5e0f32a509561800fcd2d1018b77ba5e51e641b4a3bc531496`) at `2026-12-31T19:48:09.397Z`.
+Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bdefbe94918f43dfb3a053`) at `2026-12-31T20:33:33.953Z`.
 
 ## 1. Next
 
@@ -175,7 +175,6 @@ Generated from `PLAN.yaml` (sha256 `457c1d712861fe5e0f32a509561800fcd2d1018b77ba
 - **the-cite-check-does-not-say-why-a-call-of-git-failed** — The cite check does not say why a call of git failed (phase `prototype`) — never queued until placed
 - **one-skill-for-the-custodian-sketch-first** — One skill for the custodian, sketch-first, with its script and test, and a trial of five pieces (phase `prototype`) — never queued until placed
 - **the-quote-check-before-a-commit-does-not-read-autonomy** — The quote check that runs before a commit does not read AUTONOMY.md, which holds pinned references (phase `prototype`) — never queued until placed
-- **section-33-of-autonomy-gets-a-dated-note-on-when-the-ledger-is-rotated** — Section 33 of AUTONOMY gets a dated note on when the ledger is rotated (phase `prototype`) — never queued until placed
 - **the-two-monthly-rotations-belong-to-the-ledgers-round** — The two monthly rotations belong to the round of the ledger (phase `prototype`) — never queued until placed
 - **a-trial-of-a-sonnet-reviewer-on-ten-small-pieces** — A trial of a Sonnet reviewer on ten small pieces (phase `prototype`) — never queued until placed
 - **five-figures-on-gate-rounds-before-and-after-the-fifth-of-november** — Five figures on gate rounds before and after 2026-11-05, and what one stack of pull requests cost and saved (phase `prototype`) — never queued until placed
@@ -289,7 +288,6 @@ Generated from `PLAN.yaml` (sha256 `457c1d712861fe5e0f32a509561800fcd2d1018b77ba
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
-- **the-bug-report-form-says-what-the-wording-of-the-app-can-hold** — The bug-report form says what the wording of the app can hold (phase `prototype`) — never queued until placed
 - **four-lines-of-the-session-log-keep-their-code-and-lose-their-free-text** — Four lines of the session log keep their code and lose their free text (phase `prototype`) — never queued until placed
 - **what-the-app-framework-writes-when-it-refuses-an-argument-of-a-call** — Does the text of the app framework quote an argument of a call that it refuses (phase `prototype`) — never queued until placed
 - **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
