@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `252b29e5b5f75dde0fe43a72777df4cbc2868886cbddd3cbf1b69ddb89c84c4f`) at `2026-12-31T04:53:06.560Z`.
+Generated from `PLAN.yaml` (sha256 `107132ca0429cb74d52455e7418552784754a2328255470b262792bc8a80a76f`) at `2026-12-31T05:13:28.677Z`.
 
 ## 1. Next
 
@@ -173,6 +173,7 @@ Generated from `PLAN.yaml` (sha256 `252b29e5b5f75dde0fe43a72777df4cbc2868886cbdd
 - **the-console-says-that-the-attach-command-runs-at-the-start-of-the-process** — The Console says that the attach command runs once, at the start of the process (phase `prototype`) — never queued until placed
 - **a-ticket-that-nobody-redeems-and-nobody-cancels-waits-for-a-call** — A ticket that nobody redeems and nobody cancels waits for a call (phase `prototype`) — never queued until placed
 - **the-measuring-count-of-requests-in-flight-keeps-a-tile-dropped-before-its-ticket** — The measuring count of requests in flight keeps a tile that was dropped before its ticket (phase `prototype`) — never queued until placed
+- **the-measuring-count-keeps-a-stream-whose-own-end-closes-the-dataset-session** — The measuring count keeps a stream whose own end closes the dataset session (phase `prototype`) — never queued until placed
 - **a-request-refused-for-want-of-a-connection-what-the-shell-does-and-shows** — A request refused for want of a connection: what the shell does and shows (phase `prototype`) — never queued until placed
 - **the-over-budget-and-the-failure-sentences-can-stand-for-rows-outside-the-view** — With the unplaced rows held across views, the over-budget sentence and the failure sentence can stand for rows that lie outside the view (phase `prototype`) — never queued until placed
 - **the-stopped-sentence-after-a-cancel-of-the-unplaced-rows-statement-alone** — After a Cancel that stops only the statement for the unplaced rows, the status says that the rest of the view was not loaded, though every tile of it was (phase `prototype`) — never queued until placed
