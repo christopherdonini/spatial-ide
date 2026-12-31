@@ -1,0 +1,15 @@
+# What the app's session log can hold is said before a reader shares it: five-line preregistration (`AUTONOMY.md` §21d)
+
+*Committed before the change. The words are the advisor's, ruled in ADV-2026-12-31-58. One gate, the reviewer's (`AUTONOMY.md` §40 (iii)).*
+
+```
+Authority: ADV-2026-12-31-58 items 2 to 4, on the reviewer's reading of the session log against docs/09 of 2026-12-31 (state/consults/2026-12-31-the-session-log-read-against-the-posture-document-reviewer.md)
+Scope: .github/ISSUE_TEMPLATE/bug-report.yml and KNOWN-LIMITATIONS.md, two files; <= 12 changed lines, this form excluded
+Change: the description of the field "Session-log excerpt" keeps its two sentences and gains the ruling's four after them; KNOWN-LIMITATIONS.md gains the ruling's item with the next free number at the file's end, its first sentence in bold as every item's is, and a source comment that names the ruling and the reading
+Tests+mutation: none, since no program of this repository acts on either text; the check is a comparison by a script: the parsed description equals main's description, one space and the ruling's words; every other key and value of the parsed form equals main's; the item with its bold marks taken out equals the ruling's words; the list without the added lines equals main's byte for byte
+Out-of-scope: the lines the log writes (ruled as a second piece), docs/09 and what the log may hold (the human's), every other field of the form and every other item of the list; no workflow file; ADR, wire and guarantee: none; a new dependency: none
+```
+
+**For the gate.** The reviewer tries each clause of both texts against the code, says whether the bug-report form still holds as a form that GitHub can read, and gives the three posture sentences. A clause that fails comes to the advisor with the reviewer's words before the merge request.
+
+Amendment: (class 1, post-result, closing) 2026-12-31. The gate, the reviewer's, ended FAIL at 33cc0880a with two blocking findings, both wording of the limitation's item: M1, a refused filter does not always leave the refusal's message and what the message can hold is more than a name; M2, the code shows that the app deletes no old log and not that nothing does, and what an uninstaller deletes was not read (state/consults/gates/2026-12-31-what-the-session-log-can-hold-is-said-build-gate-reviewer.md). One FAIL in all. ADV-2026-12-31-61 (items 2 to 5) takes the reviewer's words for M1 and M2 in place of the ruling's of ADV-2026-12-31-58 item 4, and M3 and M4, two comment lines, as the reviewer wrote them; they are entered by a script and nothing else is changed, with no second read (`AUTONOMY.md` §31). The check of the five lines, that the item equals the ruling's words, now reads against both rulings. N1: the reason given for no test is not exact, since scripts/plan/rotate-plan-summaries.mjs reads the list to see whether an item's number exists and the record checks scan it; none of them reads the item's words or the form for bug reports, so no test is owed. The field "What happened vs. what you expected", follows as a piece of its own (item 7 of the same ruling).
