@@ -228,3 +228,31 @@ describe("Save project: what the shell sends (B2 piece 1c, section 2.8)", () => 
     }
   });
 });
+
+// RECORDED MUTATION for "Q4": in `createProjectSaver` call `saved` before the reply is awaited. Expected failure: it has been called while the save is in flight.
+describe("Q4 (AN-OPEN-OVER-CHANGES, section 2.3): what a resolved save sent is handed on", () => {
+  it("`saved` gets the dataset and the values sent, after a success only", async () => {
+    const saved = vi.fn();
+    const saver = createProjectSaver({ pickFolder: pickProjectFolder, save: saveProject, saved });
+    const style = { ...DEFAULT_STYLE_STATE, outlineWidth: 4 };
+    let reply!: (value: unknown) => void;
+    let fail = false;
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "binding_pick_project_folder") return Promise.resolve(FOLDER);
+      if (fail) return Promise.reject(new Error("refused"));
+      return new Promise((resolve) => (reply = resolve));
+    });
+
+    const pending = saver.save(input({ style }));
+    await vi.waitFor(() => expect(sent().map((c) => c.command)).toContain("save_project"));
+    expect(saved, "nothing before the reply").not.toHaveBeenCalled();
+    reply({ project: "spatial://project/00000000000000000000000000000001", history_mark: "written", project_relative: "carried" });
+    await pending;
+    expect(saved.mock.calls).toEqual([["ds_1", { cards: [{ text: "area > 100", enabled: true }, { text: "zone = 'r'", enabled: false }], style }]]);
+
+    fail = true;
+    await saver.save(input());
+    await saver.save(input({ view: null }));
+    expect(saved, "not after a refusal, and not with no view").toHaveBeenCalledTimes(1);
+  });
+});

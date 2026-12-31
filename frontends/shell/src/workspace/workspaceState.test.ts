@@ -238,3 +238,30 @@ describe("PB-U14 (SHELL-MIGRATION-MILESTONE-4-PREREGISTRATION.md Amendment 25 it
     }
   });
 });
+
+// RECORDED MUTATION for "Q2": in the `view.saved` arm (workspaceState.ts) do not compare the resource. Expected failure: a save of another resource writes the baseline.
+describe("Q2 (AN-OPEN-OVER-CHANGES, section 2.3): view.saved writes the baseline of the view that shows its resource", () => {
+  it("a save of the view's resource writes it, and a save of another resource changes nothing", () => {
+    const state = run(initialWorkspaceState, admit("a"));
+    const values = { cards: [{ text: "zone = 'r'", enabled: true }], style: DEFAULT_STYLE_STATE };
+    const written = workspaceReducer(state, { type: "view.saved", resource: "ds_a", values });
+    expect(written.views["view-1"].saved, "written for the resource on the view").toEqual(values);
+    expect(workspaceReducer(written, { type: "view.saved", resource: "ds_b", values: null }), "another resource").toBe(written);
+    expect(workspaceReducer(written, { type: "view.saved", resource: "ds_a", values: null }).views["view-1"].saved, "null is written as null").toBeNull();
+  });
+});
+
+// RECORDED MUTATION for "Q3": in `admit` (workspaceState.ts) write no baseline on a rebind. Expected failure: the rebound view has no member `saved`.
+describe("Q3 (AN-OPEN-OVER-CHANGES, section 2.3): a rebind writes what the open begins with", () => {
+  it("the first view keeps its four members, and a rebind's baseline holds no cards and the kept style", () => {
+    let state = run(initialWorkspaceState, admit("a"));
+    expect(Object.keys(state.views["view-1"]).sort(), "the first view").toEqual(["filter", "id", "resource", "style"]);
+    state = run(
+      state,
+      { type: "view.transition", view: "view-1", transition: { action: "filter.apply", params: { filter: filterOf("zone = 'r'") } } },
+      { type: "view.transition", view: "view-1", transition: { action: "style.set", params: { property: "outlineWidth", value: { value: 5, unit: "px" } } } },
+      admit("b")
+    );
+    expect(state.views["view-1"].saved).toEqual({ cards: [], style: { ...DEFAULT_STYLE_STATE, outlineWidth: 5 } });
+  });
+});

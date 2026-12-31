@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, P2, P3, P5 and P6: the question in the Layers panel, through the real `StudioLayout`, with the export's question in it.
+// AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, P2, P3, P5, P6 and Q14: the question in the Layers panel, through the real `StudioLayout`, with the export's question in it.
 
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -148,5 +148,48 @@ describe("the question in the Layers panel", () => {
     press(".low");
     ask(3);
     expect(placed(), "a press alone").toEqual(["top", "528px"]);
+  });
+
+  // RECORDED MUTATION for "Q14": in PanelQuestion.tsx give a following question its buttons at once (never off). Expected failure: they are not off.
+  it("Q14: a question that follows an answered one takes its end and height, and its buttons are off until the pointer has left the pressed spot or a key is pressed", () => {
+    const added = { "panel-question": [500, 712], "open-during-export-keep": [640, 660] } as const;
+    for (const [name, span] of Object.entries(added)) SPANS[name] = [...span];
+    const low = SPANS.low;
+    /** A pointer event at `y`, in the button's width. */
+    const at = (type: string, selector: string, y: number) => send(q(selector), new MouseEvent(type, { bubbles: true, detail: 1, clientX: 100, clientY: y }));
+    const standing = () => q(".panel-question").querySelector(".open-during-export-ask") !== null;
+    try {
+      press(".low");
+      ask(1);
+      at("click", ".open-during-export-keep", 650);
+      expect(keeps).toBe(1);
+      SPANS.low = [300, 320]; // the pressed control has moved since: read anew, the end would be the other one
+      ask(2);
+      expect(placed()[0], "the same end").toBe("top");
+      expect(q<HTMLElement>(".panel-question").style.minHeight, "at least the same height").toBe("212px");
+      expect(off(), "off under the pointer").toEqual(["true", "true"]);
+      expect(standing(), "it stands").toBe(true);
+      at("click", ".open-during-export-keep", 650);
+      expect(keeps, "a button that is off answers nothing").toBe(1);
+      at("pointermove", ".open-during-export-keep", 655);
+      expect(off(), "a move inside the pressed spot").toEqual(["true", "true"]);
+      at("pointermove", ".panel-question", 600);
+      expect(off(), "the pointer has left the spot").toEqual([null, null]);
+
+      at("click", ".open-during-export-keep", 650);
+      expect(keeps, "live").toBe(2);
+      ask(3);
+      expect(off()).toEqual(["true", "true"]);
+      key(document.body, "Shift");
+      expect(off(), "a key").toEqual([null, null]);
+
+      at("click", ".open-during-export-keep", 650);
+      at("pointermove", ".panel-question", 600); // off the button, still in the block
+      ask(4);
+      expect(off(), "the pointer had left the spot before the question came").toEqual([null, null]);
+    } finally {
+      for (const name of Object.keys(added)) delete SPANS[name];
+      SPANS.low = low;
+    }
   });
 });
