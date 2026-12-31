@@ -490,3 +490,28 @@ describe("an earlier look's terminal establishes no grid frame (Amendment 1 item
     expect(frameUnions(), "no candidate-grid-frame-established line").toEqual([]);
   });
 });
+
+/** The form `A-CLEAR-OF-THE-MAP-ASKS-FOR-NO-TILE`: a clear of the map, and the look that follows it. */
+describe("a clear of the map and the look that follows it", () => {
+  // Six cells of the frame above: three across, two up.
+  const SIX_BOX: AuthoritativeBbox = { xmin: -0.99, ymin: -0.99, xmax: -0.7, ymax: -0.8 };
+
+  it("the_first_request_after_an_apply_is_the_applys_own", async () => {
+    const p = start(SIX_BOX);
+    routeQueries(["sh_1", deferred<{ stream: string }>()]);
+    await p.session.reissueUnrestricted(null, null);
+    complete("sh_1");
+    await flush();
+    expect([p.session.manager.inFlightCount, p.session.manager.queuedCount], "three tiles run and three wait").toEqual([3, 3]);
+    viewportQueryMock.mockClear();
+
+    void p.session.reissueUnrestricted(null, F);
+    await flush();
+
+    // The ask for the unplaced rows is a query too: the file's `answeringUnplaced` takes it, by its last argument, before this mock.
+    expect(
+      viewportQueryMock.mock.calls.map((c) => ({ box: c[1], filter: c[4] })),
+      "every query but the ask for the unplaced rows: the look alone, with no box, under F"
+    ).toEqual([{ box: null, filter: F }]);
+  });
+});
