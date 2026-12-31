@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const SCRATCH = mkdtempSync(join(tmpdir(), "spatial-open-over-"));
 process.env.LOCALAPPDATA = SCRATCH;
@@ -32,9 +33,32 @@ async function launch(label) {
   }
   const session = await attachOrLaunch();
   expect(session.launched, `${label}: an app is already listening; stop it and run again`);
-  await session.page.waitForFunction(() => document.querySelector(".app-header") !== null && typeof window.__SPATIAL_E2E__?.openPath === "function", null, { timeout: 90_000 });
+  await session.page.waitForFunction(() => document.querySelector(".app-header") !== null && typeof window.__SPATIAL_E2E__?.openPath === "function", null, { timeout: 90_000 })
+    .catch(async (error) => {
+      await sayAndStop(session, label);
+      throw error;
+    });
   console.log(`launch ${label}: app.log ${readFileSync(new URL("out/app.log", import.meta.url)).length} bytes`);
   return session;
+}
+
+/** For a start whose page did not come up in time: one line of what the page held (none of its text), one picture in e2e/out, and the app of this start stopped. */
+async function sayAndStop(session, label) {
+  const failed = (what) => (error) => console.log(`launch ${label}: ${what} failed: ${error.message.split("\n")[0]}`);
+  let timer;
+  const held = await Promise.race([
+    session.page.evaluate(() => {
+      const root = document.getElementById("root"), hook = window.__SPATIAL_E2E__;
+      return { readyState: document.readyState, appHeader: document.querySelector(".app-header") !== null, rootChildren: root?.childElementCount ?? null, rootTextLength: root?.textContent.length ?? null, hook: hook !== undefined, openPath: typeof hook?.openPath === "function" };
+    }),
+    new Promise((_, reject) => (timer = setTimeout(() => reject(new Error("no answer within 10000 ms")), 10_000))),
+  ]).catch(failed("reading the page"));
+  clearTimeout(timer);
+  console.log(`launch ${label}: the page at the failure: ${JSON.stringify({ address: session.page.url(), ...(held ?? { read: false }) })}`);
+  const name = `open-over-start-failed-${Date.now()}.png`;
+  await session.page.screenshot({ path: fileURLToPath(new URL(`out/${name}`, import.meta.url)), timeout: 10_000 })
+    .then(() => console.log(`launch ${label}: picture kept as e2e/out/${name}`), failed("the picture"));
+  await session.stop().catch(failed("stopping the app"));
 }
 
 async function open(page, path) {
