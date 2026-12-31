@@ -25,14 +25,18 @@ use spatial_kernel::skp::{session_end_channel, SkpHost, StreamRegistry};
 use spatial_kernel::Catalog;
 use spatial_skp::v0::{
     CannotBeOfferedReason, DatasetHandle, DiscardRecoverableRequest, DiscardRecoverableResponse,
-    HexF64, ListRecoverableRequest, ListRecoverableResponse, OpenDatasetRequest,
-    OpenProjectRequest, RecordStepRequest, RecoverSessionRequest, RecoverSessionResponse,
-    RecoverableData, SaveProjectRequest, SkpError, StepIntent, StyleSetParams, SKP_VERSION,
+    Filter, FilterApplyParams, HexF64, HistoryMarkState, ListRecoverableRequest,
+    ListRecoverableResponse, OpenDatasetRequest, OpenProjectRequest, RecordStepRequest,
+    RecoverSessionRequest, RecoverSessionResponse, RecoverableData, SaveProjectRequest,
+    SaveProjectResponse, SkpError, StepIntent, StyleSetParams, FILTER_DIALECT_DUCKDB_EXPR_0,
+    SKP_VERSION,
 };
 
 const STYLE: &str = r##"{"style_version":1,"layer":{"geometry":"polygon","fill_color":{"literal":"#4285f4"},"fill_opacity":{"literal":0.35},"outline_color":{"literal":"#000000"},"outline_width":{"literal":1.5}}}"##;
 const HISTORY: &str = "history.jsonl";
 const LOCATIONS: &str = "locations.json";
+/// The filter a project is saved with, the form's F1.
+const FILTER: &str = "zone = 'civic'";
 
 struct Site {
     dir: PathBuf,
@@ -113,32 +117,51 @@ impl Run {
     }
 
     fn step(&self, handle: &DatasetHandle, value: f64) {
+        let params = StyleSetParams::FillOpacity { value };
+        self.record(handle, StepIntent::StyleSet(params));
+    }
+
+    fn filter_step(&self, handle: &DatasetHandle, filter: Option<&str>) {
+        let filter = filter.map(|f| Filter::new(f, FILTER_DIALECT_DUCKDB_EXPR_0).expect("dialect"));
+        let params = FilterApplyParams { filter };
+        self.record(handle, StepIntent::FilterApply(params));
+    }
+
+    fn record(&self, handle: &DatasetHandle, intent: StepIntent) {
         let req = RecordStepRequest {
             skp: SKP_VERSION.to_string(),
             dataset: handle.clone(),
-            intent: StepIntent::StyleSet(StyleSetParams::FillOpacity { value }),
+            intent,
         };
         self.recorder.record_step(req).expect("recorded");
     }
 
     /// A first save of `handle` into `folder`: the project's identity.
     fn save(&self, handle: &DatasetHandle, folder: &Path) -> String {
+        self.save_with(handle, folder, None).project
+    }
+
+    /// `save_project` of `handle`, with `filter` as its one enabled clause, or none.
+    fn save_with(
+        &self,
+        handle: &DatasetHandle,
+        folder: &Path,
+        filter: Option<&str>,
+    ) -> SaveProjectResponse {
         let hex = |x: f64| HexF64(x).to_hex();
+        let clauses = filter.map(|f| json!({"text": f, "enabled": true}));
+        let filter =
+            filter.map(|f| json!({"predicate": f, "dialect": FILTER_DIALECT_DUCKDB_EXPR_0}));
         let wire = json!({
             "skp": SKP_VERSION, "dataset": handle.as_str(), "folder": folder.display().to_string(),
             "workspace": {
-                "filter": null, "clauses": [],
+                "filter": filter, "clauses": Vec::from_iter(clauses),
                 "style": serde_json::from_str::<Value>(STYLE).expect("STYLE is JSON"),
                 "view": {"centre": [hex(2_600_000.5), hex(1_200_000.25)], "zoom": hex(-4.5)}
             }
         });
         let req: SaveProjectRequest = serde_json::from_value(wire).expect("the save's request");
-        self.projects
-            .save_project(req)
-            .expect("saved")
-            .project
-            .as_str()
-            .to_string()
+        self.projects.save_project(req).expect("saved")
     }
 
     /// One `open_project` call at `folder`: the reply as JSON.
@@ -233,10 +256,35 @@ fn saved(site: &Site, before: u32, after: u32) -> String {
         r.step(&handle, 0.5 + f64::from(n) / 100.0);
     }
     drop((handle, r));
+    hex_of(&project)
+}
+
+/// A project's 32 hex, its record's name.
+fn hex_of(project: &str) -> String {
     let hex = project
         .strip_prefix("spatial://project/")
         .expect("an identity");
     hex.to_string()
+}
+
+/// A first run that applies [`FILTER`], saves it into the site's folder and ends normally, which
+/// leaves no record: the project's 32 hex.
+fn saved_filtered(s: &Site) -> String {
+    let r = run(s);
+    let handle = r.open(&s.data);
+    r.filter_step(&handle, Some(FILTER));
+    let project = r.save_with(&handle, &s.folder, Some(FILTER)).project;
+    r.recorder.end_session();
+    hex_of(&project)
+}
+
+/// Another folder that holds a copy of the site folder's project file.
+fn second_folder(s: &Site) -> PathBuf {
+    let folder = s.dir.join("second");
+    std::fs::create_dir_all(&folder).expect("a second folder");
+    let from = s.folder.join(PROJECT_FILE_NAME);
+    std::fs::copy(from, folder.join(PROJECT_FILE_NAME)).expect("a copy");
+    folder
 }
 
 fn lines(site: &Site, name: &str) -> Vec<String> {
@@ -1391,4 +1439,41 @@ fn a_projects_record_recovered_then_its_open_closed_is_not_offered_at_a_reopen_i
     );
     r.recorder.end_session();
     assert!(!s.root.join(&hex).exists(), "removed at a normal end");
+}
+
+/// **T1** (the reopened filter's form, section 9). A later run takes a style step and saves the
+/// filter the reopen replied. Mutation: `open_project` passes `None` to `reopened`.
+#[test]
+fn a_reopened_project_with_a_filter_and_a_style_step_takes_the_mark_and_is_not_offered() {
+    // Its own folder, then a second folder answered each way.
+    for (case, answer) in [
+        ("own", None),
+        ("copy", Some("copy")),
+        ("same", Some("same")),
+    ] {
+        let s = site(&format!("filter-t1-{case}"));
+        saved_filtered(&s);
+        let folder = answer.map_or_else(|| s.folder.clone(), |_| second_folder(&s));
+        let r = run(&s);
+        let reply = r.reopen(&folder, json!(answer));
+        let handle = serde_json::from_value(reply["opened"]["dataset"].clone()).expect("a handle");
+        let filter = reply["opened"]["workspace"]["filter"]["predicate"].as_str();
+        assert_eq!(filter, Some(FILTER), "{case}");
+        r.step(&handle, 0.35);
+        let saved = r.save_with(&handle, &folder, filter);
+        assert_eq!(saved.history_mark, HistoryMarkState::Written, "{case}");
+        drop((handle, r));
+        let hex = hex_of(&saved.project);
+        let kept = lines(&s, &hex);
+        assert!(
+            kept.len() == 3
+                && kept[1].starts_with(r#"{"step""#)
+                && kept[2].starts_with(r#"{"mark":{"kind":"saved-here""#),
+            "{case}: a header, the step and one mark: {kept:?}"
+        );
+        let next = run(&s);
+        let handle = next.reopened(&folder);
+        assert!(next.list(Some(&handle)).records.is_empty(), "{case}");
+        assert!(!s.root.join(&hex).exists(), "{case}: the record is gone");
+    }
 }
