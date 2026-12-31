@@ -13,6 +13,8 @@ const HIGH = { top: 40, bottom: 752 };
 const at = (top: number) => ({ top, bottom: top + 25 });
 
 describe("placeQuestion", () => {
+  // RECORDED MUTATION for "P1": in placeQuestion.ts do not read the pressed box (`above` and `below` become `whole`). Expected failure: the room is the whole panel.
+  // OBSERVED AT fc214da0ecfb5ab67001c5627f2f432fd9a72885: FAILED -- "pressed at 90, panel to 720: expected { side: 'bottom', maxHeight: 672 } to deeply equal { side: 'bottom', maxHeight: 597 }". Reverted.
   it("P1: the side of the pressed control that has more room, at most that room less 8 px; no press or a press at the middle: the bottom", () => {
     const table = [
       [LOW, 90, "bottom"], [HIGH, 90, "bottom"], // Open, Open project

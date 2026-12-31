@@ -65,6 +65,8 @@ const placed = () => [q(".panel-question")?.getAttribute("data-side"), q<HTMLEle
 const off = () => [...container.querySelectorAll(".open-during-export-choices button")].map((b) => b.getAttribute("aria-disabled"));
 
 describe("the question in the Layers panel", () => {
+  // RECORDED MUTATION for "P2": in StudioLayout.tsx draw PanelQuestion inside the Layers aside, after the `region.layers` slot. Expected failure: it is inside the scroller.
+  // OBSERVED AT fc214da0ecfb5ab67001c5627f2f432fd9a72885: FAILED -- "outside the scroller: expected <aside id="region-layers" …(2)>…(4)</aside> to be null". Reverted.
   it("P2: it stands after the Layers aside, outside the scroller, takes the focus without scrolling, writes no scrollTop, and Escape keeps", () => {
     const aside = q("aside.region-layers");
     const wrote = vi.fn();
@@ -85,6 +87,8 @@ describe("the question in the Layers panel", () => {
     expect(wrote).not.toHaveBeenCalled();
   });
 
+  // RECORDED MUTATION for "P3": in PanelQuestion.tsx remove the block at the answer (`const spec = question;`). Expected failure: no block stands after the click.
+  // OBSERVED AT fc214da0ecfb5ab67001c5627f2f432fd9a72885: FAILED -- "the answered block stands: expected null not to be null" (P5 also failed, at its off buttons). Reverted.
   it("P3: answered with the pointer it stays, off and without its class, until the pointer has left the block; a key ends it", () => {
     press(".low");
     ask(1);
@@ -112,6 +116,8 @@ describe("the question in the Layers panel", () => {
     expect(q(".panel-question"), "answered by keyboard it goes at once").toBeNull();
   });
 
+  // RECORDED MUTATION for "P5": in PanelQuestion.tsx do not compare the id (`placedRef.current === null`). Expected failure: the second question keeps the first's end.
+  // OBSERVED AT fc214da0ecfb5ab67001c5627f2f432fd9a72885: FAILED -- "placed from the control pressed last: expected [ 'top', '528px' ] to deeply equal [ 'bottom', '597px' ]" (P6 also failed). Reverted.
   it("P5: another control pressed while a question stands: the new question takes its side, the focus and live buttons", () => {
     press(".low");
     ask(1);
@@ -126,6 +132,8 @@ describe("the question in the Layers panel", () => {
     expect(off(), "a question that follows an answered one has live buttons").toEqual([null, null]);
   });
 
+  // RECORDED MUTATION for "P6": in PanelQuestion.tsx keep the last press (neither a key nor a press outside the panel forgets it). Expected failure: the old press places the question.
+  // OBSERVED AT fc214da0ecfb5ab67001c5627f2f432fd9a72885: FAILED -- "after a key: expected [ 'top', '528px' ] to deeply equal [ 'bottom', '672px' ]". Reverted.
   it("P6: after a key, or a press outside the panel, the question stands at the bottom", () => {
     press(".low");
     key(document.body, "Shift");

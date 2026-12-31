@@ -182,6 +182,8 @@ describe("StudioLayout: what milestone 2 adds to the frame", () => {
     expect(tools).toEqual([]);
   });
 
+  // RECORDED MUTATION for "P4": in StudioLayout.tsx do not open Layers for a question (remove the toggle in its layout effect). Expected failure: Layers stays closed.
+  // OBSERVED AT fc214da0ecfb5ab67001c5627f2f432fd9a72885: FAILED -- "Layers is open: expected true to be false // Object.is equality". Reverted after observing.
   it("P4: a question opens a closed Layers, with its toggle's one Console row, and Layers stays open after it", () => {
     mount({});
     const aside = q("aside.region-layers")!;

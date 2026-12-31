@@ -987,8 +987,8 @@ describe("App: tools, the click, the selection and the inspection (milestone 2, 
   });
 
   // RECORDED MUTATION for "RB12c": in App.tsx's `question` prop always give a question (`asking === null ? null : { id: asking,` becomes `{ id: asking ?? 0,`). Expected failure: the ask shows with no run.
-  // OBSERVED AT aa25137f91bf4b35f71de5f1e42e9b646c86989a: FAILED -- "RB12c: with no run standing no ask is rendered, and a run that has ended is not standing": AssertionError: no run, no ask: expected <div ...> to be null.
-  // The same mutation also failed RB12a, at "the ask is gone". Reverted after observing.
+  // OBSERVED AT fc214da0ecfb5ab67001c5627f2f432fd9a72885: FAILED -- "RB12c: with no run standing no ask is rendered, and a run that has ended is not standing": AssertionError: no run, no ask: expected <div ...> to be null.
+  // The same mutation also failed RB12a, RB12f and P9. Reverted after observing.
   it("RB12c: with no run standing no ask is rendered, and a run that has ended is not standing", async () => {
     await open("C:/data/a.parquet");
     await startOpen("C:/data/b.parquet");
