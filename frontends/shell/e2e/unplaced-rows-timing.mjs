@@ -356,7 +356,7 @@ const sum = (list, of) => list.reduce((total, x) => total + of(x), 0);
 /** Q6: one open to rest, split into the form's rows. An open with a reason against it does not count; it is printed with what it has. */
 const q6 = async (page) => {
   await page.evaluate(() => { for (const list of [window.__q6?.socket, window.__q6?.frames, window.__q6?.long]) list?.splice(0); window.__hidden = document.hidden; document.onvisibilitychange = () => (window.__hidden ||= document.hidden); });
-  const { mark } = await open(page);
+  const { mark, from } = await open(page);
   const why = [];
   await until("a rendered batch", async () => (await timing(page)).rendered > 0).then(() => rest(page, mark, false)).catch((e) => { if (!e.message.startsWith("waited ")) throw e; why.push(`a wait reached its bound: ${e.message}`); });
   const t = await page.evaluate(async () => { const { lines, stall, status } = window.__timing; const { socket = [], frames = [], long } = window.__q6 ?? {}; const c = document.querySelector(".working-canvas"); return { lines, stall, status, socket, frames, long, hidden: window.__hidden, resident: await window.__SPATIAL_E2E__.residentCounts(), size: `canvas ${c?.clientWidth}x${c?.clientHeight}, pixel ratio ${devicePixelRatio}, window ${innerWidth}x${innerHeight}` }; });
@@ -365,11 +365,11 @@ const q6 = async (page) => {
   const stamps = { lines: ["stream-issued", "batch", "tile-ingest", "layers"].flatMap(events).sort((a, b) => a.at - b.at).map(({ event, at, data }) => ({ event, at, data: keep(data) })), stall: t.stall.filter((l) => /^\[stall-obs\] (span|decode) /.test(l)), socket: t.socket, frames: t.frames };
   const s = splitOpen(stamps, MARKS === "on");
   why.push(...s.why, ...(t.hidden ? ["the page was hidden"] : []), ...(connectionRefusals(mark).length || logLines(mark).some(REFUSED) ? ["a stream was refused"] : []));
-  opens.push({ counted: why.length === 0, figures: s, stamps: { ...stamps, long: t.long } });
+  opens.push({ counted: why.length === 0, figures: s, stamps: { ...stamps, long: t.long, from } });
   const [batches, ingests, layers] = [events("batch"), events("tile-ingest"), events("layers").map((l) => l.data.layerCount)];
   const views = events("view-state").map((l) => `${l.data.originX} ${l.data.originY}`);
   const share = (ms, of = s.whole) => `${((100 * ms) / of).toFixed(1)}%`;
-  const note = [`status ${JSON.stringify(t.status.at(-1)?.text)}`, t.size, `first stream to last layers line ${s.control?.toFixed(1)}ms; prevEmitMs summed ${s.prevEmitMs.toFixed(1)}ms`, `batches ${batches.length}, rows ${sum(batches, (l) => l.data.rows)}, vertices ${sum(batches, (l) => l.data.vertices)}; held at the end ${JSON.stringify(t.resident)}`];
+  const note = [`status ${JSON.stringify(t.status.at(-1)?.text)}`, t.size, `open call to first stream ${(stamps.lines.find((l) => l.event === "stream-issued")?.at - from).toFixed(1)}ms, in no share; first stream to last layers line ${s.control?.toFixed(1)}ms; prevEmitMs summed ${s.prevEmitMs.toFixed(1)}ms`, `batches ${batches.length}, rows ${sum(batches, (l) => l.data.rows)}, vertices ${sum(batches, (l) => l.data.vertices)}; held at the end ${JSON.stringify(t.resident)}`];
   note.push(`batches with no row added ${ingests.filter((l) => l.data.rowsAdmitted === 0).length}, letting a tile go ${ingests.filter((l) => l.data.evictedTileKeys.length).length}, over the limit ${ingests.filter((l) => l.data.overBudget).length}`, `layers largest ${Math.max(...layers)}, last ${layers.at(-1)}; origin moves ${views.filter((v, i) => i && v !== views[i - 1]).length}`);
   if (s.rows) note.push(ROWS.map((row) => `${row} ${s.rows[row].toFixed(1)}ms ${share(s.rows[row])}`).join(", "), `row 2a of the time at work ${share(s.rows["2a"], sum(["2a", "2b", "3a", "3b", "4", "R1", "R2"], (row) => s.rows[row]))}; decoded after the first complete picture ${s.late.count} batches, ${s.late.ms.toFixed(1)}ms`, t.long ? `long tasks inside row 1: ${t.long.filter(([a, b]) => s.receipt.some(([x, y]) => a >= x && b <= y)).length}` : "long tasks: the browser gives none");
   if (why.length) note.push(`thrown out: ${why.join("; ")}`);
@@ -379,7 +379,7 @@ const q6 = async (page) => {
 function q6Keep() {
   const counted = opens.slice(1).filter((o) => o.counted).map((o) => o.figures);
   const median = (of) => (counted.length ? percentileNearestRank(counted.map(of).sort((a, b) => a - b), 50).toFixed(1) : "-");
-  console.log(`Q6 marks ${MARKS}, medians over ${counted.length} counted opens: first stream to last layers line ${median((s) => s.control)}ms`);
+  console.log(`Q6 marks ${MARKS}, medians over ${counted.length} counted opens (nearest rank, the upper middle value of an even count): first stream to last layers line ${median((s) => s.control)}ms`);
   if (MARKS === "on") console.log(`Q6 median shares of the whole: row 2 ${median((s) => (100 * (s.rows["2a"] + s.rows["2b"])) / s.whole)}%, ${ROWS.map((row) => `${row} ${median((s) => (100 * s.rows[row]) / s.whole)}%`).join(", ")}`);
   if (!OUT) return;
   mkdirSync(OUT, { recursive: true });
