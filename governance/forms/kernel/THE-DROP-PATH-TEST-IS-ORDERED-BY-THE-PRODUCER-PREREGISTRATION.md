@@ -79,3 +79,14 @@ Scope, ceiling, the other mutations, the checks and the gate stand. The measurin
 ## Amendment 2, 2026-12-30: the second commit is over the ceiling (class 6)
 
 Declared: at most 150 lines added plus removed. The worker's draft of the second commit is 182 lines in two files, by the count that the Scope line names, and the worker stopped there before anything was compiled or run (`state/consults/gates/2026-12-30-the-drop-path-test-ordered-by-the-producer-worker-report.md`). The reason: the test needs a process of its own, since the engine's trace is one per process, and a test that moves to another file is counted twice. The Scope line stands unedited. By ADV-2026-12-30-32 (`state/directives/2026-12-30-advisor-ruling-adv-2026-12-30-32-the-drop-path-test-goes-on-over-its-ceiling-with-both-gates.md`) the draft is kept, the new stop is 200 lines, and **both gates** read the head in place of the reviewer alone. Files, steps, mutations and bounds stand.
+
+## Amendment 3, 2026-12-31 (post-result, closing): pull request 531 at fb6c084c5990c21fbd06ebe162aaff7338221620
+
+- **Size:** two files under `kernel/tests/`, 184 lines added plus removed by the Scope line's count; the stop was 200 (Amendment 2). The measuring file of commit 1 is gone.
+- **Both gates read e2a007da3, each PASS WITH NOTES, no blocking finding.** The architect: `state/consults/gates/2026-12-30-the-drop-path-test-ordered-by-the-producer-gate-architect.md`. The reviewer: `state/consults/gates/2026-12-30-the-drop-path-test-ordered-by-the-producer-gate-reviewer.md`. By both, (A) and (B) are excluded by the order that the test now keeps, and E4 keeps its meaning.
+- **After the gates, one comment line:** the reviewer's finding D1, the present path of an older form in the new file's module doc, in the reviewer's words, commit fb6c084c5. No code line changed.
+- **M-1** was repeated by the reviewer, red three times of three at the place named. M-2 and M-3 were read in the worker's logs. The worker's runs: `state/consults/gates/2026-12-30-the-drop-path-test-ordered-by-the-producer-build-worker-report.md`.
+- E4 of `governance/forms/engine/SOURCE-WATCHER-PREREGISTRATION.md` §4 is now in `kernel/tests/session_end_drop_path.rs`; its name and its two closing assertions are unchanged. The architect's dated line stands at the end of that form.
+- **The bounds of ADV-2026-12-30-22 item 4:** each kept, by the reviewer's section 5.
+- **What the measurement does not show** stands as Amendment 1 has it: which order the three red runs themselves met.
+- **CI at fb6c084c5:** 20 rows, all green; the workspace tests on Windows: 163679183225 and 163679163329; on Ubuntu: 163679182648 and 163679162883; on macOS: 163679182943 and 163679162535.

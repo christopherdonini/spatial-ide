@@ -166,6 +166,8 @@ pooled percentile over every frame):
 |---|---|---|---|
 | across 7 trials | 704.6 ms | 1281.7 ms | 1034.9 ms – 1630.0 ms |
 
+A frame time here is the time from one drawing of the map to the next within a step, so a wait for data that was still arriving can be inside it.
+
 Against the docs/08 row "≤ vsync interval, zero dropped frames" (~16.7 ms @ 60 Hz): **baseline is
 tens-to-hundreds of times over vsync during active streaming steps.** No claim of dropped-frame
 counting is made here (not instrumented by this harness); only the p50/p95 figures above.
@@ -401,6 +403,8 @@ prohibition, restated): the pan-median win does not buy back the pan-tail loss, 
 |---|---|---|---|
 | candidate, fine (n=7) | 1626.9ms | 2305.4ms | 1500.5ms – 3378.3ms |
 | baseline (fresh, n=7) | 708.3ms | 1274.4ms | 1160.6ms – 1403.8ms |
+
+A frame time here is the time from one drawing of the map to the next within a step, so a wait for data that was still arriving can be inside it.
 
 **G4: FAIL — candidate regresses against the fresh baseline** on this proxy, ~2.3x worse mean-worst
 p50, ~1.8x worse mean-worst p95, and a far wider trial-to-trial spread (baseline's own range is
@@ -700,6 +704,8 @@ uncomparable to baseline (no-batch there by construction).
 |---|---|---|---|
 | candidate, fine (n=7) | 169.4ms | 1203.0ms | 1079.2ms – 1325.4ms |
 | baseline (fresh, n=7) | 151.5ms | 325.6ms | 196.4ms – 831.2ms |
+
+A frame time here is the time from one drawing of the map to the next within a step, so a wait for data that was still arriving can be inside it.
 
 **G4: still FAIL — but the shape of the failure changed completely.** At the **median** the
 regression is now nearly closed: candidate's mean-worst-step p50 is only **11.8% above** baseline's
@@ -1306,6 +1312,20 @@ run ran under; per-stream trace on; a 60-min per-step bound) are listed, labelle
 `spikes/entry40-producer-hang-diagnosis/README.md` §5. The instrument stays in place for any later
 5 GB run; the pass is closed.
 
+**Note, 2026-12-31: what the count of streams in flight is.** The refinement of 2026-09-06 above
+calls this count the tile manager's own and takes one stream still counted as a proof that a stream
+hung. The count is not the manager's. It is a counter of the measuring code, kept by the map's
+session. The session counted a tile in when it was planned. Until this change it did not count out a
+tile that was let go while its ticket was still being made, unless a Cancel let it go, which it has
+counted out since 2026-09-05. The count has stood in the code since 2026-08-30, and the session has
+counted tiles into it since 2026-08-31. So 43 issued and 42 ended, with a silent console, can come
+from a stream that hung or from a tile that was let go in this way, and the record above does not
+say which. The same holds for the attempts in the table of invalid trials above whose reason is that
+this count never reached zero. The run of 2026-09-07 did not meet it. A tile that waited in the
+queue for its first ticket is counted in at its first batch or, if it brings none, at the end of its
+stream, not while its ticket is being made. If it is let go before that, it is never counted in. So
+the count can also read lower than the number of requests.
+
 ## Unplaced rows held across views: timed runs, 2026-12-28
 
 ```
@@ -1348,8 +1368,11 @@ The statement gave way in none of their 44 trials, warm-ups included, so predict
 Q4's frame times were not taken at rest: the view moves and is filled while they are taken, and on BA the
 statement is also asked again after each plan. They stand as a worst case.
 A frame time of Q4 is the time from one drawing of the map to the next within a step, and a step ends when the
-map is at rest. After the view has stopped, each arriving batch gives one drawing, so waits for data are inside
-these times. On P they are above the target at the base as at the head; the node
+map is at rest. After the view has stopped, a batch that adds a row to the map, or makes the map let a tile go, asks for a
+drawing, and the batches of one frame share it, so waits for such data are inside these times. Any other batch
+asks for none: the map holds its rows already, or a limit on what the map holds cuts the new ones. On BA, in a
+short run of 2026-12-30, none of 902 batches did either, though 22 brought a new row that the limit cut; if no
+batch did either in the runs recorded here, BA's times hold no wait for data. On P the frame times are above the target at the base as at the head; the node
 `the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points` keeps it.
 
 What else the series showed:
