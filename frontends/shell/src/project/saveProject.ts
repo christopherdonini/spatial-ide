@@ -69,6 +69,8 @@ export interface ProjectSaverDeps {
   readonly pickFolder: () => Promise<string | null>;
   /** `skp/client.ts`'s `saveProject`. */
   readonly save: (dataset: string, folder: string | null, workspace: ProjectWorkspace) => Promise<SaveProjectResponse>;
+  /** After a save that resolved: its dataset and the values it sent, which are the view's new baseline. A later edit differs from them. */
+  readonly saved?: (dataset: string, values: { readonly cards: SaveInput["clauses"]; readonly style: StyleState }) => void;
 }
 
 export interface ProjectSaver {
@@ -121,6 +123,7 @@ export function createProjectSaver(deps: ProjectSaverDeps): ProjectSaver {
         try {
           const response = await deps.save(input.dataset, folder, workspaceOf(input, input.view));
           saved.add(input.dataset);
+          deps.saved?.(input.dataset, { cards: input.clauses.map(({ text, enabled }) => ({ text, enabled })), style: input.style });
           return [
             timed(SAVED_NOTICE),
             ...(response.history_mark === "withheld" ? [MARK_WITHHELD_NOTICE] : []),

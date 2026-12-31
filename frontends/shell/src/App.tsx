@@ -32,6 +32,9 @@ import { noticeText } from "./feature/FeatureTab";
 import type { LastClick } from "./feature/FeatureTab";
 import { lateCancelOutcome, LateCancelStatement, OpenDuringExportAsk } from "./feature/OpenDuringExportAsk";
 import type { FinishedOutcome } from "./feature/OpenDuringExportAsk";
+import { OpenNotDoneNote, OpenOverChangesAsk } from "./feature/OpenOverChangesAsk";
+import { createOpenPlace, type OpenRun } from "./admission/openPlace";
+import { baselineOf, holdsUnsavedChanges, savedViewOf, type SavedView } from "./workspace/savedView";
 import { ToolSwitch } from "./feature/ToolSwitch";
 import ClauseCards from "./filter/ClauseCards";
 import FilterPanel from "./filter/FilterPanel";
@@ -148,6 +151,15 @@ interface ExportRun {
   readonly cancel: () => Promise<boolean>;
   cancelChosen: boolean;
   end: ExportRunEnd | null;
+}
+
+/** The question that stands for one open: the run it is for, which question, its answer, and for the export's the runs that stood when it was asked or were reported while it stands, and the set that "go on" marks. */
+interface OpenAsk {
+  readonly run: string;
+  readonly kind: "changes" | "export";
+  readonly answer: (go: boolean) => void;
+  readonly runs: readonly ExportRun[];
+  readonly marked: Set<ExportRun>;
 }
 
 function toWireBbox(bbox: AuthoritativeBbox): Bbox {
@@ -949,6 +961,7 @@ export default function App() {
         heldProjectRef.current = { dataset, project: response.project };
         return response;
       },
+      saved: (dataset, values) => dispatch({ type: "view.saved", resource: dataset, values }),
     })
   );
   const activeFilter = view === null ? null : view.filter;
@@ -1310,6 +1323,9 @@ export default function App() {
       if (activeFilterRef.current !== null) writeMark({ dataset: next.dataset, filter: activeFilterRef.current, origin: "project" });
       transitions.push(...styleTransitions(prior === undefined ? DEFAULT_STYLE_STATE : { ...prior.style, fillMatch: null }, applied.style));
       for (const transition of transitions) dispatch({ type: "view.transition", view: viewId, transition });
+      // The baseline is the project's values as applied, built here: the dispatches above are not yet in `workspaceRef`. A filter without cards is one card.
+      const cards = clauses.length > 0 || reopened.workspace.filter === null ? clauses : [{ text: reopened.workspace.filter.predicate, enabled: true }];
+      dispatch({ type: "view.saved", resource: next.dataset, values: { cards: cards.map(({ text, enabled }) => ({ text, enabled })), style: applied.style } });
       lastCommittedStyle.current = applied.style;
       projectSaver.adopt(next.dataset);
       heldProjectRef.current = { dataset: next.dataset, project: reopened.project };
@@ -1338,7 +1354,11 @@ export default function App() {
       const current = next === null ? prior?.style ?? DEFAULT_STYLE_STATE : prior === undefined ? DEFAULT_STYLE_STATE : { ...prior.style, fillMatch: null };
       const probe: ViewState = { ...(prior ?? { id: viewId, resource: next?.dataset ?? "", filter: null }), style: current };
       const target = recovery.steps.reduce((style, step) => (step.action === "style.set" ? applyViewTransition({ ...probe, style }, step as ViewTransition).style : style), current);
-      if (next !== null) handleAdmitted(next);
+      if (next !== null) {
+        handleAdmitted(next);
+        // What a start's Recover brought back is in no project, so the view has no baseline until a save or another open. A project's Recover writes none.
+        dispatch({ type: "view.saved", resource: next.dataset, values: null });
+      }
       const resource = next === null ? admittedDatasetRef.current : next.dataset;
       const apply = (transition: ViewTransition) => dispatch({ type: "view.transition", view: viewId, transition });
       let filtered = false;
@@ -1379,11 +1399,24 @@ export default function App() {
   const exportSeqRef = useRef(0);
   /** The Jobs tab's mirror of `exportRunsRef` (milestone 5 section 2.4): the standing runs' ids and cancels, in the order they were reported. Written where the runs are, and nowhere else. */
   const [exportJobs, setExportJobs] = useState<readonly ExportJob[]>([]);
-  /** The open waiting on the ask: its answer, and the runs that stood when it was asked or were reported while it stands. */
-  const askRef = useRef<{ answer: (go: boolean) => void; runs: readonly ExportRun[] } | null>(null);
-  /** The standing ask's number, or `null`: each ask has its own, so that a question that takes a question's place is placed anew. */
-  const [asking, setAsking] = useState<number | null>(null);
+  /** The open waiting on a question. */
+  const askRef = useRef<OpenAsk | null>(null);
+  /** What stands at the question's place, or `null`: each has its own number, so that one that takes another's place is placed anew. `note` is S6. */
+  const [asking, setAsking] = useState<{ id: number; kind: OpenAsk["kind"] | "note" } | null>(null);
   const askSeqRef = useRef(0);
+  /** The one place an open holds (`openPlace.ts`): one open at a time. */
+  const [openPlace] = useState(createOpenPlace);
+  // S6 goes at the next press or key.
+  useEffect(() => {
+    if (asking?.kind !== "note") return;
+    const gone = () => setAsking((now) => (now?.kind === "note" ? null : now));
+    document.addEventListener("pointerdown", gone, true);
+    document.addEventListener("keydown", gone, true);
+    return () => {
+      document.removeEventListener("pointerdown", gone, true);
+      document.removeEventListener("keydown", gone, true);
+    };
+  }, [asking]);
   /**
    * The late-cancel statements' outcomes, one for each run decided to have one (an export the choice was made for that ended in a bundle), in the order they were decided. They stand until the next `confirmOpen` call or the next export report, and have no timer.
    * A run marked at an earlier choice that ends in a bundle while a later ask stands shows its statement, and an export report during that ask ends the statements shown before the next choice; that bundle needs the earlier cancel to land after the kernel's last cancel check, a window OpenDuringExportAsk.tsx's constants comment names as shorter than one request round trip.
@@ -1412,32 +1445,74 @@ export default function App() {
     });
   }, []);
 
-  /** AdmissionPanel's `confirmOpen`: true at once with no run standing; otherwise the ask, whose answer is the choice. A second call drops the first ask (Keep). */
-  const confirmOpen = useCallback((): Promise<boolean> => {
-    setLateCancel([]);
-    askRef.current?.answer(false);
-    askRef.current = null;
-    if (exportRunsRef.current.size === 0) {
+  /**
+   * Whether the open of `run` may go on, asked after every picker and before the open. An open is dropped while another holds the place. Else it asks
+   * about changes that may not be saved, then about a running export, reading the view and the exports again after each answer, and takes the place.
+   * Changes come first, since "go on" at the export's question cancels at the press. An answer about changes counts for the values the question was
+   * asked about. Another client of the kernel is not asked. Not covered, AUTONOMY section 31: after a Cancel the open can be admitted all the same
+   * (from the kernel's last look at the cancel to the reply to `describe`), and an open the other side began by then can land over it unasked.
+   */
+  const confirmOpen = useCallback(
+    async (run: OpenRun): Promise<boolean> => {
+      setLateCancel([]);
+      if (openPlace.blocks(run.side)) {
+        if (askRef.current === null) setAsking({ id: ++askSeqRef.current, kind: "note" });
+        return false;
+      }
+      askRef.current?.answer(false);
+      askRef.current = null;
       setAsking(null);
-      return Promise.resolve(true);
-    }
-    return new Promise<boolean>((answer) => {
-      askRef.current = { answer, runs: [...exportRunsRef.current.values()] };
-      setAsking(++askSeqRef.current);
-    });
+      const marked = new Set<ExportRun>();
+      const ask = (kind: OpenAsk["kind"]) =>
+        new Promise<boolean>((answer) => {
+          askRef.current = { run: run.token, kind, answer, runs: [...exportRunsRef.current.values()], marked };
+          setAsking({ id: ++askSeqRef.current, kind });
+        });
+      let agreed: SavedView | null = null;
+      for (;;) {
+        const view = selectDrawnViews(workspaceRef.current)[0];
+        const now = view === undefined ? null : savedViewOf(view);
+        if (view !== undefined && now !== null && holdsUnsavedChanges(now, baselineOf(view)) && (agreed === null || holdsUnsavedChanges(now, agreed))) {
+          if (!(await ask("changes"))) return false;
+          agreed = now;
+        } else if ([...exportRunsRef.current.values()].some((standing) => !marked.has(standing))) {
+          if (!(await ask("export"))) return false;
+        } else {
+          openPlace.take(run);
+          return true;
+        }
+      }
+    },
+    [openPlace]
+  );
+  const confirmPanelOpen = useCallback((token: string) => confirmOpen({ token, side: "panel" }), [confirmOpen]);
+  const confirmListOpen = useCallback((token: string) => confirmOpen({ token, side: "list" }), [confirmOpen]);
+  /** A Discard in the list whose own Recover asked: the question that stands for `run` is answered no, with no row. */
+  const dropOpen = useCallback((run: string): void => {
+    const ask = askRef.current;
+    if (ask?.run !== run) return;
+    askRef.current = null;
+    setAsking(null);
+    ask.answer(false);
   }, []);
 
-  /** A choice: one `dataset.openDuringExport` row. "Cancel the export and go on" marks the runs before it calls their `cancel()` once, and never reads the answer. */
+  /** A choice: one row, `dataset.openOverChanges` or `dataset.openDuringExport`. "Cancel the export and go on" marks the runs before it calls their `cancel()` once, and never reads the answer. */
   function answerOpenAsk(cancelAndGo: boolean): void {
     const ask = askRef.current;
     if (ask === null) return;
     askRef.current = null;
     setAsking(null);
+    if (ask.kind === "changes") {
+      recordNamed("gui-action", "dataset.openOverChanges");
+      ask.answer(cancelAndGo);
+      return;
+    }
     recordNamed("gui-action", "dataset.openDuringExport");
     if (cancelAndGo) {
       // The ask's runs and the runs standing now. A run reported while the ask stands is added to the ask (handleExportRunning), so the runs standing add none; the union is kept and changes nothing.
       for (const run of new Set([...ask.runs, ...exportRunsRef.current.values()])) {
         run.cancelChosen = true;
+        ask.marked.add(run);
         // A run that ended while the ask stood is decided at the choice; one that has not is decided when it ends.
         const finished = lateCancelOutcome(true, run.end);
         if (finished !== null) setLateCancel((shown) => [...shown, finished]);
@@ -2478,7 +2553,22 @@ export default function App() {
       clausePending={clausePending}
       filterFields={admitted ? { schema: admitted.describe.schema, geometryColumn: admitted.describe.geometry.column, fileNames } : null}
       onTableShownChange={setTableShown}
-      question={asking === null ? null : { id: asking, keep: () => answerOpenAsk(false), render: (answered) => <OpenDuringExportAsk answered={answered} onKeep={() => answerOpenAsk(false)} onCancelAndGo={() => answerOpenAsk(true)} /> }}
+      question={
+        asking === null
+          ? null
+          : asking.kind === "note"
+            ? { id: asking.id, keep: () => setAsking(null), render: () => <OpenNotDoneNote /> }
+            : {
+                id: asking.id,
+                keep: () => answerOpenAsk(false),
+                render: (answered) =>
+                  asking.kind === "changes" ? (
+                    <OpenOverChangesAsk answered={answered} onKeep={() => answerOpenAsk(false)} onGo={() => answerOpenAsk(true)} />
+                  ) : (
+                    <OpenDuringExportAsk answered={answered} onKeep={() => answerOpenAsk(false)} onCancelAndGo={() => answerOpenAsk(true)} />
+                  ),
+              }
+      }
       /* Milestone 1 (SHELL-MIGRATION-MILESTONE-1-PREREGISTRATION.md section 2.2): every panel below keeps
        * its keys and its props and now lives in a slot of the Map Studio frame (`layout/`). A comment
        * below that speaks of `.app-main`, `.app-rail-top`, `.app-rail-bottom`, a flex column, or a
@@ -2487,15 +2577,15 @@ export default function App() {
       slots={{
         "region.layers": (
           <>
-            <AdmissionPanel ref={admissionRef} onAdmitted={handleAdmitted} confirmOpen={confirmOpen} onReopened={handleReopened} heldProject={heldProject} datasetOnMap={admitted === null ? null : admitted.dataset} onOpenInFlightChange={setPanelOpenInFlight} />
+            <AdmissionPanel ref={admissionRef} onAdmitted={handleAdmitted} confirmOpen={confirmPanelOpen} openPlace={openPlace} onReopened={handleReopened} heldProject={heldProject} datasetOnMap={admitted === null ? null : admitted.dataset} onOpenInFlightChange={setPanelOpenInFlight} />
             {/* B2 piece 1c: App's own control for the one save, with the entry's label; shown only while a dataset is admitted. */}
             {admitted && (
               <button type="button" className="save-project" onClick={() => void handleSaveProject()}>
                 {actionEntry("project.save").label}
               </button>
             )}
-            <RecoveryOffer projectDataset={null} confirmOpen={confirmOpen} onRecovered={handleRecovered} openInFlight={false} onOpenInFlightChange={setStartOfferOpenInFlight} />
-            {admitted && projectOffer === admitted.dataset && <RecoveryOffer key={projectOffer} projectDataset={projectOffer} confirmOpen={confirmOpen} onRecovered={handleRecovered} openInFlight={panelOpenInFlight || startOfferOpenInFlight} onOpenInFlightChange={() => undefined} />}
+            <RecoveryOffer projectDataset={null} confirmOpen={confirmListOpen} openPlace={openPlace} dropOpen={dropOpen} onRecovered={handleRecovered} openInFlight={false} onOpenInFlightChange={setStartOfferOpenInFlight} />
+            {admitted && projectOffer === admitted.dataset && <RecoveryOffer key={projectOffer} projectDataset={projectOffer} confirmOpen={confirmListOpen} onRecovered={handleRecovered} openInFlight={panelOpenInFlight || startOfferOpenInFlight} onOpenInFlightChange={() => undefined} />}
             {lateCancel.map((outcome, index) => (
               <LateCancelStatement key={index} outcome={outcome} />
             ))}

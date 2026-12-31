@@ -12,6 +12,7 @@ import { crsCatalog } from "../skp/crsCatalog";
 import { pickFile, pickProjectFolder } from "../skp/dialog";
 import type { IdentityDeclaration, ReopenAnswer } from "../skp/types";
 import { admitDataset, AdmitOptions, Admitted, AdmissionOutcome } from "./admitDataset";
+import { useOpenHolder, type OpenPlace } from "./openPlace";
 import { fileNamesOf } from "../attributes/fileName";
 import { splitCandidateColumns } from "./candidateColumns";
 import CrsAssertionForm from "./CrsAssertionForm";
@@ -305,8 +306,10 @@ export interface AdmitPathDeps {
   setState: (updater: (prev: State) => State) => void;
   onAdmitted: (admitted: Admitted) => void;
   makeCancelKey: () => string;
-  /** Asked before anything else when present (Amendment 1 B3): `false` drops the open. Absent, as in the tests that predate it, the open goes on. */
-  confirmOpen?: () => Promise<boolean>;
+  /** Asked before anything else when present (Amendment 1 B3), with the run's cancel key: `false` drops the open. Absent, as in the tests that predate it, the open goes on. */
+  confirmOpen?: (run: string) => Promise<boolean>;
+  /** Called with the run's key when a run that `confirmOpen` let go on has settled: success, refusal or a failure. A dropped open calls nothing. */
+  releaseOpen?: (run: string) => void;
   /** B2 piece 1c (O-15): a reopen's admission goes here in place of `onAdmitted`, with what the reply gives beyond it. */
   onReopened?: (admitted: Admitted, reopened: Reopened) => void;
   /** Whether Cancel was pressed for `cancelKey` (Amendment 54 item 5 (e)): a `question` or a `not_found` that arrives after it is dropped. */
@@ -323,6 +326,7 @@ export interface AdmitPathDeps {
  * and inspects the `State` values `setState` was called with directly.
  *
  * **`confirmOpen` is awaited before the first `setState`** (B3): when it answers `false` nothing is admitted, no state is set and the result is `null`.
+ * The run's cancel key is made before that call and names the run there and in `releaseOpen`.
  *
  * **A reopen's run** (B2 piece 1c, Amendment 54 item 5 (b) to (e)) is this same function, with `options.reopen` set and `admitProject` as its
  * `admit`, so the liveness line, Cancel and the refusal block are the ones above. Its refusal opens no form (the claims are the project file's,
@@ -334,13 +338,21 @@ export async function runAdmitPath(
   options: AdmitOptions,
   deps: AdmitPathDeps
 ): Promise<AdmissionOutcome | null> {
-  if (deps.confirmOpen !== undefined && !(await deps.confirmOpen())) return null;
   // Minted BEFORE the first `setState` (P4, unlike this function's pre-P4 shape, which minted it
   // only after) so it is already sitting in `State` -- reachable by `openCancelKey` from render --
   // the instant `kind` becomes `"opening"` (or `inFlight` becomes `true`), not only once `admit()`
   // resolves.
   const cancelKey = deps.makeCancelKey();
+  if (deps.confirmOpen !== undefined && !(await deps.confirmOpen(cancelKey))) return null;
+  try {
+    return await runAdmitted(path, options, deps, cancelKey);
+  } finally {
+    deps.releaseOpen?.(cancelKey);
+  }
+}
 
+/** `runAdmitPath` after the yes. */
+async function runAdmitted(path: string, options: AdmitOptions, deps: AdmitPathDeps, cancelKey: string): Promise<AdmissionOutcome> {
   // MF1: a remediation submit against the SAME refused path keeps `kind: "refused"` (only marking
   // `inFlight`), never resets to the bare `{kind: "opening"}` a plain first-open (or a fresh path)
   // uses -- see the `State["refused"]["inFlight"]` doc comment above for what that reset used to
@@ -435,8 +447,10 @@ const DECLARE_IDENTITY_FIRST_LINE = "Declaring opens this file again with the co
 
 interface Props {
   onAdmitted: (admitted: Admitted) => void;
-  /** Resolves `true` at once when no export runs; otherwise `App` asks, and `false` (Keep exporting) drops the open. */
-  confirmOpen: () => Promise<boolean>;
+  /** Whether the open of `run` may go on: `App` asks what it has to ask and takes the place for the run; `false` drops the open. */
+  confirmOpen: (run: string) => Promise<boolean>;
+  /** The one place an open holds (`openPlace.ts`): while the start's list holds it, everything here that opens is disabled. */
+  openPlace?: OpenPlace;
   /** B2 piece 1c: App's reopen handler (O-15), called for a reopen's admission in place of `onAdmitted`. */
   onReopened: (admitted: Admitted, reopened: Reopened) => void;
   /** The project identity this window holds, or `null`; read when a reopen is refused, for S9's own-window place (Amendment 54 item 5 (f)). */
@@ -464,9 +478,10 @@ export interface AdmissionPanelHandle {
  * path. B2 piece 1c adds the Open project control (O-19a): a folder picked runs `reopenPath`, which is `runAdmitPath` with the reopen's own
  * `admit`, and S8's choices and S11's re-link re-enter it.
  */
-const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function AdmissionPanel({ onAdmitted, confirmOpen, onReopened, heldProject, datasetOnMap, onOpenInFlightChange }, ref) {
+const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function AdmissionPanel({ onAdmitted, confirmOpen, openPlace, onReopened, heldProject, datasetOnMap, onOpenInFlightChange }, ref) {
   const [state, setState] = useState<State>({ kind: "idle", note: null });
   const openInFlight = isOpenInFlight(state);
+  const listHolds = useOpenHolder(openPlace) === "list";
   useEffect(() => {
     onOpenInFlightChange(openInFlight);
   }, [openInFlight, onOpenInFlightChange]);
@@ -490,9 +505,10 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
         setState,
         onAdmitted,
         confirmOpen,
+        releaseOpen: openPlace?.settle,
         makeCancelKey: newCancelKey,
       }),
-    [onAdmitted, confirmOpen]
+    [onAdmitted, confirmOpen, openPlace]
   );
 
   // A reopen's run (B2 piece 1c): the same transition with the reopen's `admit`, which never reaches `admitDataset`. `options` are the run's: a first call's, a retry's (`reopenRetryOptions`), or the choice's (`rowPositionOptions`).
@@ -504,10 +520,11 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
         onAdmitted,
         onReopened,
         confirmOpen,
+        releaseOpen: openPlace?.settle,
         makeCancelKey: newCancelKey,
         wasCancelled: (cancelKey) => cancelledKeys.current.has(cancelKey),
       }),
-    [onAdmitted, onReopened, confirmOpen, heldProject]
+    [onAdmitted, onReopened, confirmOpen, openPlace, heldProject]
   );
 
   const handlePick = useCallback(async () => {
@@ -529,21 +546,22 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
   const handleRelink = useCallback(
     async (folder: string, options: AdmitOptions): Promise<AdmissionOutcome | null> => {
       const file = await takeSlot(e2eFileRef, pickFile);
-      if (file === null) setState({ kind: "idle", note: "Open cancelled" });
-      else return reopenPath(folder, reopenRetryOptions(options, { relink: file }));
+      if (file !== null) return reopenPath(folder, reopenRetryOptions(options, { relink: file }));
+      // A dismissed picker sets nothing while a run of the panel holds the place or has not settled, so that run's Cancel button stays.
+      if (openPlace?.pending("panel") !== true) setState({ kind: "idle", note: "Open cancelled" });
       return null;
     },
-    [reopenPath]
+    [reopenPath, openPlace]
   );
 
   // The Open button's own condition decides (section 2.7): busy starts nothing, else a pick starts, so a second `/open` during the picker or the ask starts a new pick, as a second click does.
   useImperativeHandle(
     ref,
     () => ({
-      requestPick() { if (isOpenInFlight(state)) return "busy"; void handlePick(); return "started"; },
-      requestProjectPick() { if (isOpenInFlight(state)) return "busy"; void handleProjectPick(); return "started"; },
+      requestPick() { if (isOpenInFlight(state) || openPlace?.holder() === "list") return "busy"; void handlePick(); return "started"; },
+      requestProjectPick() { if (isOpenInFlight(state) || openPlace?.holder() === "list") return "busy"; void handleProjectPick(); return "started"; },
     }),
-    [state, handlePick, handleProjectPick]
+    [state, openPlace, handlePick, handleProjectPick]
   );
 
   // E2E TEST SURFACE (dev builds only, e2e/README.md): `pickFile()` above opens a native dialog no
@@ -564,8 +582,8 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
           }
         : undefined;
       const outcome = await admitPath(path, options);
-      // A dropped open (Keep exporting, or replaced by a later open while the ask stood) has no kind of its own in `OpenPathOutcome`, which is outside this piece's files; it reads as a refusal with its own code.
-      if (outcome === null) return { kind: "refused", code: "open.dropped", message: "The open was dropped while an export ran: Keep exporting was chosen, or a later open replaced this one." };
+      // A dropped open (kept what is on the map, another open had not ended, or replaced while the ask stood) has no kind of its own in `OpenPathOutcome`, which is outside this piece's files; it reads as a refusal with its own code.
+      if (outcome === null) return { kind: "refused", code: "open.dropped", message: "The open was dropped before it began: an answer kept what is on the map, another open had not ended, or a later open replaced this one." };
       return outcome.kind === "refused"
         ? { kind: "refused", code: outcome.refusal.code, message: outcome.refusal.message }
         : { kind: "admitted" };
@@ -626,10 +644,10 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
 
   return (
     <div className="admission-panel">
-      <button type="button" onClick={() => void handlePick()} disabled={isOpenInFlight(state)}>
+      <button type="button" onClick={() => void handlePick()} disabled={isOpenInFlight(state) || listHolds}>
         {state.kind === "opening" && state.options.reopen === undefined ? "Opening…" : "Open GeoParquet…"}
       </button>
-      <button type="button" className="admission-open-project" onClick={() => void handleProjectPick()} disabled={isOpenInFlight(state)}>
+      <button type="button" className="admission-open-project" onClick={() => void handleProjectPick()} disabled={isOpenInFlight(state) || listHolds}>
         {state.kind === "opening" && state.options.reopen !== undefined ? OPEN_PROJECT_OPENING : OPEN_PROJECT_IDLE}
       </button>
 
@@ -643,6 +661,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
           onClick={() =>
             requestOpenCancel(state, (cancelKey) => {
               cancelledKeys.current.add(cancelKey);
+              openPlace?.cancel(cancelKey);
               return cancelClient(cancelKey);
             })
           }
@@ -669,7 +688,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
           <IdentityDeclarationForm
             candidateColumns={declareOffer.candidateColumns}
             fileNames={state.kind === "admitted" ? fileNamesOf(state.admitted.describe) : null}
-            disabled={false}
+            disabled={listHolds}
             onSubmit={(identity) => void admitPath(declareOffer.path, declarationOptions(declareOffer, identity))}
           />
         </details>
@@ -679,10 +698,10 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
       {state.kind === "question" && (
         <div className="admission-reopen-question" role="group">
           <p>{QUESTION_TEXT}</p>
-          <button type="button" className="admission-reopen-copy" onClick={() => void reopenPath(state.folder, reopenRetryOptions(state.options, { answer: "copy" }))}>
+          <button type="button" className="admission-reopen-copy" disabled={listHolds} onClick={() => void reopenPath(state.folder, reopenRetryOptions(state.options, { answer: "copy" }))}>
             {QUESTION_COPY}
           </button>
-          <button type="button" className="admission-reopen-same" onClick={() => void reopenPath(state.folder, reopenRetryOptions(state.options, { answer: "same" }))}>
+          <button type="button" className="admission-reopen-same" disabled={listHolds} onClick={() => void reopenPath(state.folder, reopenRetryOptions(state.options, { answer: "same" }))}>
             {QUESTION_SAME}
           </button>
           <button type="button" className="admission-reopen-cancel" onClick={() => setState({ kind: "idle", note: null })}>
@@ -695,7 +714,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
       {state.kind === "not_found" && (
         <div className="admission-reopen-not-found">
           <p>{fileNotFoundNotice(state.fileName)}</p>
-          <button type="button" className="admission-reopen-relink" onClick={() => void handleRelink(state.folder, state.options)}>
+          <button type="button" className="admission-reopen-relink" disabled={listHolds} onClick={() => void handleRelink(state.folder, state.options)}>
             {RELINK_CHOICE}
           </button>
         </div>
@@ -706,7 +725,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
           <RefusalBlock refusal={state.refusal} reopen={state.options.reopen !== undefined} owner={state.owner ?? null} atOpen />
           {/* Item 73: the refusal at the recorded place offers the same choice S11 does; `handleRelink` and the run's own options are unchanged. */}
           {offer !== null && (
-            <button type="button" className="admission-reopen-relink" onClick={() => void handleRelink(offer.folder, offer.options)}>
+            <button type="button" className="admission-reopen-relink" disabled={listHolds} onClick={() => void handleRelink(offer.folder, offer.options)}>
               {RELINK_CHOICE}
             </button>
           )}
@@ -722,7 +741,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
               )}
               {carriedChoiceLine(state.options) !== null && <p className="admission-carried-option">{carriedChoiceLine(state.options)}</p>}
               <CrsAssertionForm
-                disabled={state.inFlight}
+                disabled={state.inFlight || listHolds}
                 onSubmit={(crsAssertion) => void admitPath(state.path, { ...state.options, crsAssertion })}
               />
             </>
@@ -737,7 +756,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
               )}
               <IdentityDeclarationForm
                 candidateColumns={splitCandidateColumns(fieldValue(state.refusal, "candidate_columns"))}
-                disabled={state.inFlight}
+                disabled={state.inFlight || listHolds}
                 onSubmit={(identity) => void admitPath(state.path, refusedDeclarationOptions(state.options, identity))}
               />
             </>
@@ -746,7 +765,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
               (whose refusal opens no form). Its click is the one act that sets the choice. */}
           {rowOffer !== null && (
             <RowPositionChoice
-              disabled={state.inFlight}
+              disabled={state.inFlight || listHolds}
               onChoose={() => void (rowOffer.options.reopen !== undefined ? reopenPath(rowOffer.path, rowPositionOptions(rowOffer)) : admitPath(rowOffer.path, rowPositionOptions(rowOffer)))}
             />
           )}
