@@ -644,6 +644,7 @@ fn publish_bundle_with_stdin(args: &[&str], stdin: &str) -> Output {
 /// Publishing is irreversible, so the default on every input that is not the exact phrase must be
 /// refusal (ADR-006 class 3; `docs/09`). The three refusal cases are the ones an operator or a
 /// script actually produces: the `y` reflex, a stale name, and a closed pipe.
+// RECORDED MUTATION: MC1, the columns line left out of `render`, applied alone at 69bf5837904dd9e4b18f0b65f6448508c0574e8b: this test failed by name at its assert of the columns line, case bare-yes; reverted.
 #[test]
 fn the_interactive_approval_requires_the_destination_name_and_refuses_everything_else() {
     let d = workspace("interactive-approval");
@@ -695,6 +696,12 @@ fn the_interactive_approval_requires_the_destination_name_and_refuses_everything
             stderr.contains("irreversible") && stderr.contains("approval required"),
             "{case}: the operator was not shown the class-3 prompt: {stderr}"
         );
+        assert!(
+            stderr
+                .lines()
+                .any(|l| l == "Columns published: id, the geometry, and zone."),
+            "{case}: the prompt does not name the columns: {stderr}"
+        );
     }
 
     // ---- the approval ----
@@ -714,6 +721,7 @@ fn the_interactive_approval_requires_the_destination_name_and_refuses_everything
 
 /// `--approve` must name **this** destination, so a script that outlived an `--out` change is
 /// refused rather than silently approving something else.
+// RECORDED MUTATION: MC2, `PreNamedApproval` prints `render`, applied alone at 69bf5837904dd9e4b18f0b65f6448508c0574e8b: this test failed by name at its assert that no prompt is printed; reverted.
 #[test]
 fn an_approve_flag_naming_a_different_destination_is_refused() {
     let d = workspace("stale-approve");
@@ -746,6 +754,11 @@ fn an_approve_flag_naming_a_different_destination_is_refused() {
     assert!(
         stderr.contains("bundle"),
         "the refusal does not name what was expected: {stderr}"
+    );
+    // The flag path prints no prompt.
+    assert!(
+        !stderr.contains("approval required") && !stderr.contains("Columns published"),
+        "--approve printed a prompt: {stderr}"
     );
     assert!(
         !dest.exists(),

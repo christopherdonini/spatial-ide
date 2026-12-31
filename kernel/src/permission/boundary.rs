@@ -404,6 +404,7 @@ pub fn execute(
             grant.granted_by().id
         ),
         grant_remaining_s: grant.remaining(now).as_secs(),
+        published_columns: approval::compose_published_columns(&req.attributes),
     };
     ctx.approval_route = Some(attempt.approval.route());
     let given = match attempt.approval.respond(&prompt) {
