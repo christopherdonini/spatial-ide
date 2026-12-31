@@ -4,7 +4,7 @@
 //! **The session history**: the kernel's command log for workspace mutations (ADR-006 class 2),
 //! written by `record_step` (`protocol/skp/SKP-V0.md` §10) in ADR-036's step format (Accepted
 //! 2026-10-22, §6 and §9; `kernel/B2-1B-RECORDING-PREREGISTRATION.md` §2.3). It replays nothing
-//! and holds no workspace state beyond the last step's id.
+//! and applies nothing; it holds in memory what the steps last set and a reopen's saved filter.
 //!
 //! - **Crash safety.** One `write_all` and one `sync_all` per line, no buffer in the process, and
 //!   the file locked exclusively while the session lives (the operating system frees the lock when
