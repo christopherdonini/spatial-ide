@@ -714,17 +714,20 @@ export class TileViewportStreamManager {
    * dropped (so the tile is `NOT tracked` and therefore genuinely re-queryable on the very next
    * `onCameraChange`). Runs AFTER the two loops above, which already emptied `tileState` of every
    * `"queued"`/`"in-flight"` entry -- what remains is exactly the `"issuing"` set.
+   *
+   * The queue is taken before the cancels, so that no slot a cancel frees starts a queued tile.
    */
   clearAll(residentTileKeysHint: readonly string[] = []): void {
+    const dropped = this.queue;
+    this.queue = [];
     for (const [tileKey, entry] of [...this.inFlightStreams.entries()]) {
       this.cancelTileStream(tileKey, entry.streamHandle, true);
     }
-    for (const key of this.queue) {
+    for (const key of dropped) {
       const tileKey = tileKeyToString(key);
       this.tileState.delete(tileKey);
       this.issueEpoch.delete(tileKey);
     }
-    this.queue = [];
     for (const [tileKey, state] of [...this.tileState.entries()]) {
       // The two loops above already emptied `tileState` of every `"queued"`/`"in-flight"` entry, so
       // this `state !== "issuing"` guard should never actually skip anything -- kept explicit
@@ -945,9 +948,8 @@ export class TileViewportStreamManager {
    * idempotent.
    */
   private drainQueueIfRoom(): void {
-    // Brief A boundary 4: once the session has ended, nothing is issued — including from this
-    // path, which `cancelTileStream` reaches on its way out and which would otherwise refill the
-    // slots `endSession`'s own `clearAll` was in the middle of emptying.
+    // Brief A boundary 4: once the session has ended, nothing is issued from here, whatever the
+    // queue holds.
     if (this.sessionEnded) return;
     if (this.overBudgetFlag) return;
     while (this.queue.length > 0 && this.activeSlotCount() < MAX_IN_FLIGHT_TILE_STREAMS) {
