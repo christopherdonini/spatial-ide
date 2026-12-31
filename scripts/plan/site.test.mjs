@@ -1,7 +1,7 @@
 // site.mjs — the landing page. These tests cover DRAFT-4's "Bugs first" list (items 1–5):
 // health from the wrong place, the "loading…" list, labels glued to titles, exposed node ids,
 // and unlabelled dates.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,6 +10,14 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadPlan } from './plan.mjs';
 import { renderSite, checkSiteDrift, shippedRecently, readHealth, readBuildHealth, readVerifyQuotesBaselineCount, REPO_ROOT } from './site.mjs';
+
+// Every temporary folder this file makes is removed when its tests have ended, whatever their outcome
+// (the same wrapper as in scripts/plan/verify-test-claims.test.mjs).
+const realMkdtempSync = fs.mkdtempSync.bind(fs), madeTempDirs = [];
+fs.mkdtempSync = (...args) => { const dir = realMkdtempSync(...args); madeTempDirs.push(dir); return dir; };
+after(() => {
+  for (const dir of madeTempDirs) try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch { /* still held open: it stays, and no test turns red for it */ }
+});
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixturesDir = path.join(here, 'fixtures');

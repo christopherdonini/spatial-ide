@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,6 +11,14 @@ import { decidePrecompact, checkFreshness, BLOCK_REASON } from './precompact-flu
 import { buildOutput, extractSessionContinuityBlock, READING_ORDER } from './session-resume.mjs';
 import { buildMessage } from './notify-telegram.mjs';
 import { sendTelegram, sendTelegramDeduped } from './telegram.mjs';
+
+// Every temporary folder this file makes is removed when its tests have ended, whatever their outcome
+// (the same wrapper as in scripts/plan/verify-test-claims.test.mjs).
+const realMkdtempSync = fs.mkdtempSync.bind(fs), madeTempDirs = [];
+fs.mkdtempSync = (...args) => { const dir = realMkdtempSync(...args); madeTempDirs.push(dir); return dir; };
+after(() => {
+  for (const dir of madeTempDirs) try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch { /* still held open: it stays, and no test turns red for it */ }
+});
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixturesDir = path.join(here, '..', 'plan', 'fixtures');
