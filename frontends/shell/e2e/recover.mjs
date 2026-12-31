@@ -144,7 +144,11 @@ async function listRecoverableRows(page) {
 /** Waits until exactly `count` `record_step` rows exist and all are `ok`: the kernel replied, after its flush. */
 async function waitForRows(page, count) {
   const polled = await waitForCondition(() => recordStepRows(page), (rows) => rows.length >= count && rows.every((o) => o === "ok"), 30_000);
-  if (!polled.ok || polled.last.length !== count) throw new Error(`expected exactly ${count} record_step rows, all ok; saw ${JSON.stringify(polled.last)}`);
+  if (!polled.ok || polled.last.length !== count) {
+    // A refused Apply records no step: its code and words are under the filter field, so the failure carries them (`null` when absent).
+    const refusal = await page.evaluate(() => document.querySelector(".filter-refusal")?.textContent ?? null).catch((e) => `not read: ${e.message}`);
+    throw new Error(`expected exactly ${count} record_step rows, all ok; saw ${JSON.stringify(polled.last)}; .filter-refusal: ${JSON.stringify(refusal)}`);
+  }
 }
 
 async function openStyleControls(page) {

@@ -1,0 +1,7 @@
+# The human's message: ADV-2026-12-30-06, ADV-2026-12-31-02, ADV-2026-12-31-06 and ADV-2026-12-31-20 approved
+
+*Filed by the custodian through a script from the message as it reached this session. It is not byte-copied from a user record or a queue record: that would mean opening the session's transcript, which ADV-2026-11-26-02 item 2 and the human's message at this session's start forbid. It was received before 2026-12-31T09:58:51Z (date -u, taken after it was read). It was read for a personal matter before filing (ADV-2026-11-26-07), and none was found. Its text is the copy the custodian saved (86 bytes with its closing newline, sha256 b2dad4ec908951b484f1f4fb6d1b7d16748f7ae97ba33c41ba10e678d733eb45). The four drafts it approves are filed as `state/consults/2026-12-30-advisor-draft-adv-2026-12-30-06-for-the-humans-approval-room-on-the-system-drive-not-the-humans-words.md`, `state/consults/2026-12-31-advisor-draft-adv-2026-12-31-02-for-the-humans-approval-the-notice-after-a-re-link-takes-a-new-sentence-not-the-humans-words.md`, `state/consults/2026-12-31-advisor-draft-adv-2026-12-31-06-for-the-humans-approval-pull-request-530-goes-on-as-built-not-the-humans-words.md`, `state/consults/2026-12-31-advisor-draft-adv-2026-12-31-20-for-the-humans-approval-a-discard-asks-first-goes-on-with-corrected-words-not-the-humans-words.md`; their headings still call them drafts, and each is in force from this message.*
+
+````text
+I approve ADV-2026-12-30-06, ADV-2026-12-31-02, ADV-2026-12-31-06, ADV-2026-12-31-20.
+````

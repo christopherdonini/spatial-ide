@@ -1295,6 +1295,77 @@ fn a_relinked_file_is_checked_against_the_observation_and_each_difference_named(
     assert_eq!(at.expect("read")[0].path, relinked);
 }
 
+/// Data saved outside, then re-linked to a file that differs and closed with no save: a second
+/// folder holding the same `project.spatial` opens the chosen file and says that it differs,
+/// answered `same` and answered `copy`. No project file's dataset entry changes; the copy gets a
+/// new identity and its own `locations.json`, and the original's `folders.json` and
+/// `locations.json` are unchanged by it. This pins what the kernel does today and is not a claim
+/// that a user wants it (ADV-2026-12-31-03 item 3).
+///
+/// RECORDED MUTATIONS: (M-1) `open_project` writes no `locations.json` for a re-link without a
+/// copy; expected failure: the second folder's open replies `not_found`. (M-2) it writes none for
+/// a copy without a re-link; expected failure: the copy's `locations.json` is not there.
+#[test]
+fn a_relink_closed_without_a_save_is_what_a_second_folder_opens_as_the_same_project_and_as_a_copy()
+{
+    let rig = rig("light-7-second-folder");
+    let run = rig.run();
+    let (project, data) = saved_outside(&rig, &run);
+    let saved = std::fs::read(rig.file()).expect("the project file");
+    let relinked = rig.dir.join("elsewhere/parcels.parquet");
+    std::fs::create_dir_all(relinked.parent().expect("a parent")).expect("the folder");
+    std::fs::copy(&data, &relinked).expect("copied");
+    later_by_60_s(&relinked, &data);
+    std::fs::remove_file(&data).expect("removed");
+    let differs = RefCheck::Differs {
+        observed: vec!["mtime"],
+        admission: vec![],
+    };
+    let got = reopen_at(&rig, &run, &project, &rig.folder, None, Some(&relinked));
+    let o = opened(got);
+    assert_eq!(o.check, differs);
+    run.close(&o.dataset);
+    assert_eq!(std::fs::read(rig.file()).expect("kept"), saved);
+
+    // One folder for each answer: a folder answered `same` is known and is not asked again.
+    let [same, copy] = ["same", "copy"].map(|name| {
+        let folder = rig.dir.join(name);
+        std::fs::create_dir_all(&folder).expect("the second folder");
+        std::fs::copy(rig.file(), folder.join(PROJECT_FILE_NAME)).expect("copied");
+        folder
+    });
+
+    let answer = Some(Answer::Same);
+    let o = opened(reopen_at(&rig, &run, &project, &same, answer, None));
+    assert_eq!((&o.project, &o.check), (&project, &differs));
+    assert_eq!(run.dataset(&o.dataset).path(), relinked);
+    run.close(&o.dataset);
+    assert_eq!(std::fs::read(rig.file()).expect("kept"), saved);
+    let kept = std::fs::read(same.join(PROJECT_FILE_NAME)).expect("the second folder's");
+    assert_eq!(kept, saved);
+
+    let machine = [FOLDERS, LOCATIONS].map(|name| rig.machine_file(&project, name));
+    let before = machine.clone().map(|f| std::fs::read(f).expect("a file"));
+    let answer = Some(Answer::Copy);
+    let o = opened(reopen_at(&rig, &run, &project, &copy, answer, None));
+    assert_ne!(o.project, project);
+    assert_eq!(o.check, differs);
+    assert_eq!(run.dataset(&o.dataset).path(), relinked);
+    run.close(&o.dataset);
+    assert_eq!(std::fs::read(rig.file()).expect("kept"), saved);
+    assert_eq!(machine.map(|f| std::fs::read(f).expect("a file")), before);
+    let bytes = std::fs::read(copy.join(PROJECT_FILE_NAME)).expect("the copy's");
+    let mut file = read_project(&bytes).expect("read");
+    assert_eq!(file.project, o.project);
+    let bytes = std::fs::read(rig.machine_file(&o.project, LOCATIONS)).expect("the copy's record");
+    let dataset = file.dataset.uri().clone();
+    let path = relinked.clone();
+    assert_eq!(read_locations(&bytes), Ok(vec![Location { dataset, path }]));
+    // With the old identity put back the copy's file is the saved one, its dataset entry included.
+    file.project = project;
+    assert_eq!(write_project(&file).expect("written").into_bytes(), saved);
+}
+
 /// **K-O9** (V3). The saved view's space is given another definition: the view's state names both
 /// identifiers, and the view is not applied.
 ///

@@ -1552,6 +1552,9 @@ impl Dataset {
                 //
                 // No figure is claimed for it and none is implied. It is recorded so that a
                 // measurement of the quiescent term knows the term is there — **P5's** to make.
+                //
+                // It also stays below `record_source_changed`: `kernel/tests/session_end_drop_path.rs`
+                // drops its source at this mark and expects the change to be recorded.
                 crate::trace::mark(crate::trace::PRODUCER_FINISHED, 0, 0);
             })
             .map_err(|e| {

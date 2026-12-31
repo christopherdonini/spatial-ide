@@ -263,6 +263,14 @@
       "reason": "false trigger: the word before the colon is a noun inside a code comment that the report shows, \"Three reads: one opens the panel\"; it introduces no quotation. The span is the comment that the commit a107b9948 replaced, at fb33084df.",
       "disposition": "tool-false-trigger",
       "ruling": "ADV-2026-12-27-71 item 7, 2026-12-27"
+    },
+    {
+      "file": "state/consults/2026-12-31-another-file-can-be-chosen-where-the-app-says-that-the-data-differs-form-draft-architect.md",
+      "line": 120,
+      "words": "Amendment 5. Amendment 1, item 3, is read with one exception. A reopen that carries a file the user chose is not refused when the same process already has that project open from the same folder. Both opens then share the one lock until the earlier is closed, and it is freed when neither stands. Every other second open is refused as before.",
+      "reason": "false trigger: the words \"for the human:\" introduce a text that the architect proposes to them for an amendment of ADR-036; nobody has said it yet, so it is no quotation.",
+      "disposition": "tool-false-trigger",
+      "ruling": "ADV-2026-12-27-71 item 7, 2026-12-27"
     }
   ],
   "hashEntries": [
@@ -282,6 +290,22 @@
       "disposition": "owed-correction",
       "corrected_by": "engine/LOD-PREREGISTRATION.md Amendment 14's row on Amendment 13's nine sha256: references (:627; already landed -- checker commit fbf3d55, 'seven bound, two reported')",
       "ruling": "round 15, item 4 (c)"
+    },
+    {
+      "file": "state/consults/gates/2026-12-30-publish-approval-kernel-parity-build-gate-reviewer.md",
+      "line": 48,
+      "reason": "unbound hash reference -- a sha256:<hex> token not recognized as part of a `path:line @ rev sha256:hex` reference",
+      "note": "false trigger: a line of the approval prompt as the program printed it, inside a fenced block of the report; it names the style document of that run and refers to no line of a file here.",
+      "disposition": "tool-false-trigger",
+      "ruling": "ADV-2026-12-31-37, 2026-12-31"
+    },
+    {
+      "file": "state/consults/gates/2026-12-30-publish-approval-kernel-parity-build-gate-reviewer.md",
+      "line": 71,
+      "reason": "unbound hash reference -- a sha256:<hex> token not recognized as part of a `path:line @ rev sha256:hex` reference",
+      "note": "false trigger: a line of the approval prompt as the program printed it, inside a fenced block of the report; it names the style document of that run and refers to no line of a file here.",
+      "disposition": "tool-false-trigger",
+      "ruling": "ADV-2026-12-31-37, 2026-12-31"
     }
   ]
 }

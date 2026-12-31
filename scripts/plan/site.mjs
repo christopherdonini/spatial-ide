@@ -775,7 +775,7 @@ function readJsonIfPresent(p) {
  * readJsonIfPresent above for why corrupt is not distinguished from absent here). Exported so a test
  * can call it directly against a scratch `outDir`, the same pattern `readBuildHealth` below already
  * uses -- its only real callers remain `checkSiteDrift` and `main()`, both in this file. The direct
- * caller proving the corrupt-vs-absent behaviour above is `site.test.mjs:401`'s own test, `a corrupt
+ * caller proving the corrupt-vs-absent behaviour above is `site.test.mjs`'s own test, `a corrupt
  * health.json reads the same as an absent one — never a fabricated "refreshed" panel`.
  */
 export function readHealth(outDir) {

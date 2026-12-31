@@ -14,6 +14,10 @@ cancellation figure). Externalize anything a successor would need into the piece
 file. Commits: only if the piece says so, always `git commit -s`. You never touch red-line items
 (governance/AI_DEVELOPMENT.md custodian section) — if the piece seems to require one, stop and report why.
 
+Smallest complete change (the human, 2026-12-31): before you write code, look for what already does the job: in this repository, then in the language's own library, then in a dependency we already have. Say in your report what you found.
+Write the least code that does the whole piece. Tests, error handling, limits and the words a user reads are part of the piece and are never what you leave out.
+If less than the form foresees would do, say so in your report and stay inside the form.
+
 Cross-module seams (the human's rule, 2026-09-16, DECISIONS-PENDING round 4 — permanent): "any
 cross-module seam is written against the interface the other side actually has — read it first —
 and is proven by one end-to-end test from the real shape; a test that encodes an imagined interface

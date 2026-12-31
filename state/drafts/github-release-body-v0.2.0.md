@@ -27,6 +27,7 @@ Among the changes:
 - A file with no `id` column now opens, unless it has a column of its own named `file_row_number`, in capitals or not: such a file is refused until you declare a column that can serve (KNOWN-LIMITATIONS, item 106). v0.1.0 needed an integer identity column.
 - The fill can be coloured by the values of one column. In v0.1.0 a style was set by fixed values only.
 - A click shows a feature's attributes. In v0.1.0 the hover readout showed the `id` only.
+- Windows: a row filter multiplying two whole-number values that both lay between about 3.04 billion and 4.29 billion could return the wrong rows with no error, because the bundled database's Windows build skipped its overflow check for such products. That database is now compiled with clang-cl on Windows, so such an overflow ends in an error, as it does on macOS and Linux.
 
 ## Faults this release is known to hold
 
