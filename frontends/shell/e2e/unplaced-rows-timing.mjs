@@ -17,7 +17,7 @@ const RUN = mkdtempSync(join(realpathSync.native(tmpdir()), "spatial-unplaced-ti
 mkdirSync(join(RUN, "spatial-store"), { recursive: true });
 process.env.LOCALAPPDATA = join(RUN, "spatial-store");
 process.env.SPATIAL_IDE_AUDIT_LOG ??= join(RUN, "audit.jsonl");
-const { attachOrLaunchExe } = await import("./lib.mjs");
+const { attachOrLaunchExe, openOverChanges } = await import("./lib.mjs");
 const { CAMERA_TRACE_STEPS, percentileNearestRank } = await import("./residencyTrace.mjs");
 
 const argv = process.argv.slice(2);
@@ -161,6 +161,13 @@ async function rest(page, mark, needsEnd, { counter = true, sentence = false } =
 /** Opens the file again: a new dataset, so a new generation. Returns the IPC mark and the page's own time of the call. */
 async function open(page) {
   const mark = ipc.length;
+  // Q5 on P opens over changes, the Apply of the trial before. The question may not come: the first trial follows no Apply, and a trial can end with none pressed.
+  if (Q === 5 && AS !== "S") {
+    await page.evaluate(() => window.__timing.reset());
+    const outcome = await openOverChanges(page, FILE, { mayNotCome: true });
+    if (outcome?.kind !== "admitted") throw new Error(`openPath: ${JSON.stringify(outcome)}`);
+    return { mark, from: null };
+  }
   const from = await page.evaluate(async (path) => {
     window.__timing.reset();
     const at = performance.now();

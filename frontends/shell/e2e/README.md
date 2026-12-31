@@ -988,13 +988,22 @@ node e2e/recover.mjs
 
 Run it from `frontends/shell`. It needs `target/fixtures/manual-walkthrough/filter-zoned.parquet` (regenerate: `cargo test -p spatial-kernel --test manual_walkthrough_fixtures generate_the_filter_fixture -- --ignored --nocapture`). It exits 0 when every step passes, 1 when one fails (a missing fixture or an app already listening among them) and 2 when its deadline passes; it is operator-run, not in CI. **What it proves not.** The recover's check against changed data, the native pickers, any timing, and the operator's reading of the offer's words.
 
-## Open over changes spec (an-open-over-changes-not-saved-in-a-project-asks-first, turn 1)
+## Open over changes spec (an-open-over-changes-not-saved-in-a-project-asks-first)
 
 ```
-node e2e/open-over-changes.mjs [E1] [E2]
+node e2e/open-over-changes.mjs [E1] ... [E8]
 ```
 
-E1 and E2: where the question of an open during an export stands, for a real press on Open (through the dev slot `e2eSupplyOpenFile`) and on each Recover of a start's list, on its own scratch store. It needs `filter-zoned.parquet` and `100k-happy-path.parquet` under `target/fixtures/manual-walkthrough/` of `C:\dev\spatial-ide`. A step whose export had ended at the reading is inconclusive, never a pass.
+E1 and E2: where the question of an open during an export stands, for a real press on Open (through the dev slot `e2eSupplyOpenFile`) and on each Recover of a start's list, on its own scratch store. It needs `filter-zoned.parquet`, `100k-happy-path.parquet` and `slow-filter-scan.parquet` under `target/fixtures/manual-walkthrough/` of `C:\dev\spatial-ide`. A step whose export had ended at the reading is inconclusive, never a pass.
+
+E3 to E8 are the question before an open over changes that may not be saved, and one open at a time, each answered by a real click:
+
+- E3: after a Recover, a second Recover asks, and Keep sends no `recover_session`.
+- E4: going on keeps the outline width that the second session did not set.
+- E5: an open over an applied filter asks, and Keep sends no `open_dataset`.
+- E6: Recover is disabled while a slow open runs, and enabled at its Cancel. A slow open that had ended at the reading is inconclusive.
+- E7: after a recovered filter is saved, the next open does not ask.
+- E8: with an export running, the export's question that follows comes off and under the pointer, and a second click does not answer it.
 
 ## Jobs spec (shell-migration-milestone-5, PR B)
 
