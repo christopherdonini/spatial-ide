@@ -1603,6 +1603,14 @@ fn a_filter_that_changed_with_no_step_recorded_takes_no_mark() {
     assert_eq!(none, WITHHELD_FOR_FILTER, "saved with none");
     let other = r.mark(&handle, &s.folder, Some(OTHER_FILTER));
     assert_eq!(other, WITHHELD_FOR_FILTER, "then with another");
+    // Another open of the run is given no base: this one's is its own.
+    let plain = r.open(&s.data);
+    r.step(&plain, 0.35);
+    let own = s.dir.join("own");
+    std::fs::create_dir(&own).expect("a folder");
+    let saved = r.save_with(&plain, &own, Some(FILTER));
+    let mark = saved.history_mark;
+    assert_eq!(mark, HistoryMarkState::Withheld, "a plain open");
 }
 
 /// **T7.** Mutation: the base is taken before the step's value.
