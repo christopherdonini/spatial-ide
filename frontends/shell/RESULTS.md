@@ -1372,7 +1372,7 @@ map is at rest. After the view has stopped, a batch that adds a row to the map, 
 drawing, and the batches of one frame share it, so waits for such data are inside these times. Any other batch
 asks for none: the map holds its rows already, or a limit on what the map holds cuts the new ones. On BA, in a
 short run of 2026-12-30, none of 902 batches did either, though 22 brought a new row that the limit cut; if no
-batch did either in the runs recorded here, BA's times hold no wait for data. On P they are above the target at the base as at the head; the node
+batch did either in the runs recorded here, BA's times hold no wait for data. On P the frame times are above the target at the base as at the head; the node
 `the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points` keeps it.
 
 What else the series showed:
