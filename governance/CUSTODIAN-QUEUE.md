@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `2bee8a2a61dd2a4014a9296c9abf5f49f8ecad3587a3fa2be552f51b984bc4b8`) at `2026-12-31T04:26:51.804Z`.
+Generated from `PLAN.yaml` (sha256 `252b29e5b5f75dde0fe43a72777df4cbc2868886cbddd3cbf1b69ddb89c84c4f`) at `2026-12-31T04:53:06.560Z`.
 
 ## 1. Next
 
@@ -258,6 +258,8 @@ Generated from `PLAN.yaml` (sha256 `2bee8a2a61dd2a4014a9296c9abf5f49f8ecad3587a3
 - **a-recovery-from-a-history-damaged-in-its-middle-does-not-say-that-later-steps-were-lost** — A recovery from a history damaged in its middle does not say that later steps were lost (phase `prototype`) — never queued until placed
 - **a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer** — A click above the recovery list, or in its other list, brings a button under the pointer (phase `prototype`) — never queued until placed
 - **a-press-on-the-instant-an-open-ends-can-meet-a-discard-in-the-recovery-list** — A press on the instant an open ends can meet a Discard in the recovery list (phase `prototype`) — never queued until placed
+- **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
+- **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
 - **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed
 - **an-open-over-changes-not-saved-in-a-project-does-not-ask** — An open over changes that are not saved in a project does not ask first (phase `prototype`) — never queued until placed
 - **the-question-asked-at-an-open-during-an-export-can-lie-below-the-window** — The question asked at an open during an export can lie below the window (phase `prototype`) — never queued until placed
