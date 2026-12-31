@@ -4,7 +4,7 @@
 
 // E2E TEST SURFACE (e2e/README.md) -- E1 and E2 of AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4: where the question of an open during an export stands.
 // Its own store (LOCALAPPDATA set before lib.mjs loads, as recover.mjs has it), with records an earlier run left. `node e2e/open-over-changes.mjs [E1] [E2]`; no word runs both.
-// A step whose export had ended at the reading is inconclusive and never a pass. The boxes are recorded and claim no performance.
+// A step whose export had ended at the reading is inconclusive and never a pass. Each press's export is then ended by the app's Cancel. The boxes are recorded and claim no performance.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -88,8 +88,7 @@ async function startExport(page) {
   await page.evaluate(() => document.querySelector('.publish-disclosure:not([aria-expanded="true"])')?.click());
   const taken = await page.evaluate(() => window.__SPATIAL_E2E__.publishSummary("whole"));
   expect(taken.status === "summary", `publishSummary returned ${JSON.stringify(taken)}`);
-  const folder = join(SCRATCH, "bundles", String(Date.now()));
-  mkdirSync(folder, { recursive: true });
+  const folder = join(SCRATCH, "bundles", String(Date.now())); mkdirSync(folder, { recursive: true });
   await page.evaluate(([destination, digest]) => {
     const run = (window.__run = { done: false });
     run.promise = window.__SPATIAL_E2E__.publishExportWithDestination(destination, digest, "whole").then((o) => ((run.done = true), o));
@@ -98,19 +97,16 @@ async function startExport(page) {
 
 const read = (page) =>
   page.evaluate(() => {
-    const rect = (r) => ({ x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) });
-    const box = (el) => (el === null ? null : rect(el.getBoundingClientRect()));
+    const box = (el) => { const r = el?.getBoundingClientRect(); return r === undefined ? null : { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
     const text = document.querySelector(".open-during-export-text"), style = text === null ? null : getComputedStyle(text);
     return {
-      panel: box(document.querySelector(".region-layers")),
-      map: box(document.querySelector(".region-map")),
-      block: box(document.querySelector(".panel-question")),
-      entries: Array.from(document.querySelectorAll(".recovery-entry"), box),
-      scrollTop: document.querySelector(".region-layers").scrollTop,
+      panel: box(document.querySelector(".region-layers")), map: box(document.querySelector(".region-map")),
+      block: box(document.querySelector(".panel-question")), maxHeight: document.querySelector(".panel-question")?.style.maxHeight,
+      entries: Array.from(document.querySelectorAll(".recovery-entry"), box), scrollTop: document.querySelector(".region-layers").scrollTop,
+      text: text === null ? null : { scrollHeight: text.scrollHeight, clientHeight: text.clientHeight, top: text.getBoundingClientRect().top, height: text.getBoundingClientRect().height },
       lines: style === null ? 0 : Math.floor(text.clientHeight / (parseFloat(style.lineHeight) || 1.2 * parseFloat(style.fontSize))), cut: text !== null && text.scrollHeight > text.clientHeight,
       buttons: Array.from(document.querySelectorAll(".open-during-export-choices button"), (b) => {
-        const r = b.getBoundingClientRect();
-        const inWindow = r.x >= 0 && r.y >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight;
+        const r = b.getBoundingClientRect(), inWindow = r.x >= 0 && r.y >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight;
         return { ...box(b), inWindow: inWindow && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b };
       }),
     };
@@ -120,6 +116,12 @@ const meets = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h &&
 const inside = (a, b) => a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
 const middle = (b) => [b.x + b.w / 2, b.y + b.h / 2];
 const outOfTheBlock = (page) => page.mouse.move(550, 350); // over the map
+
+/** Ends the press's export by the app's own Cancel, by a call in the page: the pointer and the panel's scroll stay as they are. With no Cancel button the end is waited for. */
+async function endExport(page, label) {
+  const how = await page.evaluate(() => { const cancel = document.querySelector("button.publish-preparing-cancel"); cancel?.click(); return cancel === null ? "waited for, no Cancel button" : "Cancel pressed"; });
+  console.log(`${label}: export ${how}, its end ${(await page.evaluate(() => window.__run.promise)).status}`);
+}
 
 /** A real press on `target` with an export running: the boxes before and after. */
 async function pressDuringExport(page, target, label) {
@@ -144,7 +146,7 @@ async function stepE1(page, entries, [width, height, layers]) {
       target = page.locator(".region-layers button", { hasText: "Open GeoParquet" });
     }
     const { before, after, pressed } = await pressDuringExport(page, target, label);
-    console.log(`${label}: ${JSON.stringify({ pressed, panel: after.panel, block: after.block, buttons: after.buttons, lines: after.lines, cut: after.cut, scrollTop: [before.scrollTop, after.scrollTop], entries: [before.entries, after.entries] })}`);
+    console.log(`${label}: ${JSON.stringify({ pressed, panel: after.panel, block: after.block, buttons: after.buttons, lines: after.lines, cut: after.cut, text: after.text, maxHeight: after.maxHeight, scrollTop: [before.scrollTop, after.scrollTop], entries: [before.entries, after.entries] })}`);
     expect(before.entries.length === entries, `${label}: ${before.entries.length} entries in the list`);
     expect(after.buttons.length === 2 && after.buttons.every((b) => b.inWindow), `${label}: a button of the question is not inside the window`);
     expect(after.lines >= 3, `${label}: ${after.lines} lines of the question's text show`);
@@ -155,6 +157,7 @@ async function stepE1(page, entries, [width, height, layers]) {
     await page.mouse.click(...middle(after.buttons[0])); // Keep
     await outOfTheBlock(page);
     await page.waitForSelector(".panel-question", { state: "detached", timeout: 5_000 });
+    await endExport(page, label);
   }
   return entries + 1;
 }
@@ -180,6 +183,7 @@ async function stepE2(page) {
   expect(second.block && !second.question && then === before && before === "1 answers, 0 recoveries", "E2: the second click met a button");
   await outOfTheBlock(page);
   await page.waitForSelector(".panel-question", { state: "detached", timeout: 5_000 });
+  await endExport(page, "E2");
   return "the block stood over the spot, the second click met no button, and the block went when the pointer left it";
 }
 
