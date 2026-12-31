@@ -84,6 +84,7 @@ async function size(page, width, height, layers) {
 /** A new whole-file export of the dataset on the map, started after the one before has ended. */
 async function startExport(page) {
   await page.evaluate(() => window.__run?.promise);
+  await page.waitForFunction(() => typeof window.__SPATIAL_E2E__?.publishSummary === "function"); // the panel of the file on the map is mounted
   await page.evaluate(() => document.querySelector('.publish-disclosure:not([aria-expanded="true"])')?.click());
   const taken = await page.evaluate(() => window.__SPATIAL_E2E__.publishSummary("whole"));
   expect(taken.status === "summary", `publishSummary returned ${JSON.stringify(taken)}`);
