@@ -1348,8 +1348,10 @@ The statement gave way in none of their 44 trials, warm-ups included, so predict
 Q4's frame times were not taken at rest: the view moves and is filled while they are taken, and on BA the
 statement is also asked again after each plan. They stand as a worst case.
 A frame time of Q4 is the time from one drawing of the map to the next within a step, and a step ends when the
-map is at rest. After the view has stopped, each arriving batch gives one drawing, so waits for data are inside
-these times. On P they are above the target at the base as at the head; the node
+map is at rest. After the view has stopped, a batch that brings a row the map does not hold yet asks for a drawing, and the
+batches of one frame share it, so waits for such data are inside these times. A batch that brings no such row
+asks for none. On BA, in a short run of 2026-12-30, none of 902 batches brought one; if that held in the runs
+recorded here, BA's times hold no wait for data. On P they are above the target at the base as at the head; the node
 `the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points` keeps it.
 
 What else the series showed:
