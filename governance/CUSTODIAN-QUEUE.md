@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `f31463b88eac5de1b5a072c04d235fdc34a93f0d2f9f4d4ec8799c5dce3b4c1e`) at `2026-12-31T21:35:02.543Z`.
+Generated from `PLAN.yaml` (sha256 `0084b32387684f3c82d6f2d4e5011eb538a9f3ede18d9b5d3d903540f31ab4f5`) at `2026-12-31T22:41:46.958Z`.
 
 ## 1. Next
 
@@ -107,7 +107,6 @@ Generated from `PLAN.yaml` (sha256 `f31463b88eac5de1b5a072c04d235fdc34a93f0d2f9f
 - **governance-rule-inactivity-list** — A weekly inactivity list of rules whose moment shows no occurrence in four weeks, or unknown, built from existing records only (phase `prototype`) — never queued until placed
 - **engine-column-name-case-siblings** — Column names that differ only by letter case beyond the covering: the geometry column matched by byte equality while DuckDB binds identifiers case-insensitively, and the identity, projected and filter columns (phase `prototype`) — never queued until placed
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
-- **the-release-page-of-v0-2-0-does-not-tell-of-the-row-filter-overflow** — A sentence ordered for the release page of v0.2.0 is not on it (phase `prototype`) — never queued until placed
 - **an-export-of-the-current-view-is-refused-only-after-the-save-picker** — An export of the current view of a file with no usable covering is refused only after the user has picked where to save (phase `prototype`) — never queued until placed
 - **the-export-panel-does-not-say-the-known-row-count-and-its-summary-speaks-of-selected-rows** — The export panel does not say the known row count, and its summary speaks of selected rows (phase `prototype`) — never queued until placed
 - **the-two-refusals-of-an-export-say-what-is-possible-for-this-file** — The two refusals of an export say what is possible for this file (phase `prototype`) — never queued until placed
@@ -147,7 +146,6 @@ Generated from `PLAN.yaml` (sha256 `f31463b88eac5de1b5a072c04d235fdc34a93f0d2f9f
 - **e2e-regression-refused-open-summary-outside-the-layers-region** — e2e regression: after a refused open, the summary outside the Layers region is the earlier dataset's, or absent (phase `prototype`) — never queued until placed
 - **engine-open-first-part-takes-no-cancel-token** — The first part of an open takes no cancel token (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
 - **kernel-save-crash-tested-at-one-moment-only** — One moment of a save is crash-tested (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
-- **reopened-project-starts-from-its-saved-filter** — A reopened project starts from the filter its file holds, so that a save of it writes its saved-here mark (ADV-2026-12-10-03 item 10) (phase `prototype`) — never queued until placed
 - **a-project-reopened-in-the-same-run-keeps-the-steps-left-behind-unsaved** — A project opened again in the same run without a save keeps the steps left behind in its record, so a later save writes no saved-here mark (phase `prototype`) — never queued until placed
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **a-saved-project-reopened-over-a-renumbered-edition-of-its-file** — A saved project reopened over an edition of its file whose features are numbered anew (phase `prototype`) — never queued until placed
@@ -277,7 +275,6 @@ Generated from `PLAN.yaml` (sha256 `f31463b88eac5de1b5a072c04d235fdc34a93f0d2f9f
 - **the-question-asked-at-an-open-during-an-export-can-lie-below-the-window** — The question asked at an open during an export can lie below the window (phase `prototype`) — never queued until placed
 - **the-apps-page-did-not-come-up-within-the-suites-wait-once** — The page of the app did not come up within the wait of the suite once (phase `prototype`) — never queued until placed
 - **the-app-opened-its-debugging-port-and-never-answered-once** — The app opened its debugging port and never answered on it, once (phase `prototype`) — never queued until placed
-- **an-open-pressed-during-an-export-got-no-question-once-in-its-own-suite** — An Open pressed during an export got no question once, in its own suite (phase `prototype`) — never queued until placed
 - **a-click-that-finds-nothing-while-the-view-is-still-filling-says-no-feature-there** — A click that finds nothing while the view is still filling says that no feature is there (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
