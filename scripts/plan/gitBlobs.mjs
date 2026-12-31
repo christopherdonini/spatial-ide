@@ -7,6 +7,7 @@
 // find, that names a folder, or that holds a blank or a line break is left out: the caller asks git for that
 // one by itself, so every answer that is not a plain file comes from the call it always came from. The text
 // is the stored blob, as `git show <rev>:<path>` and `git cat-file blob` print it. It only reads.
+// When git's first call fails as a whole, the map is empty and the caller asks for every file one by one.
 
 import { execFileSync } from 'node:child_process';
 
@@ -17,7 +18,12 @@ export function readBlobs(root, keys) {
   const texts = new Map();
   if (!asked.length) return texts;
   const git = (args, lines) => execFileSync('git', ['cat-file', ...args], { cwd: root, input: `${lines.join('\n')}\n`, maxBuffer: 2 ** 30, stdio: ['pipe', 'pipe', 'ignore'] });
-  const heads = git(['--batch-check=%(objectname) %(objecttype) %(objectsize)'], asked).toString('utf8').split('\n');
+  let heads;
+  try {
+    heads = git(['--batch-check=%(objectname) %(objecttype) %(objectsize)'], asked).toString('utf8').split('\n');
+  } catch {
+    return texts;
+  }
   const keysOf = new Map();
   const sizeOf = new Map();
   asked.forEach((key, i) => {
