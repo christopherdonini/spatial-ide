@@ -153,6 +153,7 @@ fn a_condition_in_the_files_own_spelling_is_refused_on_the_wire_with_the_shown_n
                 Filter::new("CELL = 1", FILTER_DIALECT_DUCKDB_EXPR_0).expect("the wire dialect"),
             ),
             columns: None,
+            unplaced_rows: false,
         })
         .expect_err("a condition in the file's own spelling is refused");
     assert_eq!(err.code, "skp.filter_unknown_column");

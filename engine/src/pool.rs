@@ -60,8 +60,8 @@
 //!    **says so in its own doc**, naming the shell's `MAX_IN_FLIGHT_TILE_STREAMS` as the quantity
 //!    it was chosen against (ADR-010 rule 6: a declared ceiling states what it bounds). That is a
 //!    prose derivation the reader can check, not a code dependency — nothing here imports, reads or
-//!    is rebuilt by any binding — and the *composition* claim it implies (that the shipped shell
-//!    therefore never collides at this class) belongs to `kernel/README.md`, the only file
+//!    is rebuilt by any binding — and the *composition* claim it implies (when the map's own requests
+//!    can exhaust this class, and when they cannot) belongs to `kernel/README.md`, the only file
 //!    entitled to know both sides, where it is recorded.
 //! 3. `MAX_STREAM_CONNECTIONS` equals the concurrent-stream ceiling the shipped binding happens to
 //!    declare, so on the **natural-completion** path `ConnectionsExhausted { class: "stream" }` is
@@ -111,10 +111,10 @@ pub const MAX_MAINTENANCE_CONNECTIONS: usize = 1;
 /// **What quantity this bounds, declared per ADR-010 rule 6 ("ceilings are declared, not
 /// discovered").** The concurrent admissions one binding can present at once: the shell's declared
 /// tile-stream concurrency, `MAX_IN_FLIGHT_TILE_STREAMS = 3`
-/// (`frontends/shell/src/canvas/tileGridConstants.ts:40`), plus the baseline (non-tiled) viewport
-/// query a session also issues, `1` — `3 + 1 = 4`. This is a **chosen ceiling**, not a measured or
-/// derived one: it is sized to the shipped shell's own composition so that, in that composition,
-/// this class is never the thing that refuses (DECISIONS-PENDING entry 91 (a); ADR-033 (accepted 2026-09-14)).
+/// (`frontends/shell/src/canvas/tileGridConstants.ts:40`), plus one more viewport query, the first look or the
+/// request for the unplaced rows, `1` — `3 + 1 = 4`. This is a **chosen ceiling**, not a measured or derived one:
+/// it is sized to the shipped shell's own composition. When the map's own requests can exhaust this class, and when
+/// they cannot, is said in `kernel/README.md` (DECISIONS-PENDING entry 91 (a); ADR-033 (accepted 2026-09-14)).
 ///
 /// **Admission-side capacity, not stream concurrency — ADR-014 stays reserved.** This ceiling
 /// bounds how many *predicate admissions* (a short control-plane check, `predicate.rs`) may be in
@@ -126,8 +126,8 @@ pub const MAX_MAINTENANCE_CONNECTIONS: usize = 1;
 /// `predicate.rs` leased `Maintenance` for admission, so concurrent `viewport_query` admissions
 /// under a row filter collided at capacity 1 and the losers were refused as binder rejections
 /// (`predicate.rs`'s own history, DECISIONS-PENDING entry 87) — a *typed* refusal with the *wrong
-/// cause*. Splitting admission into its own, adequately-sized class removes that contention
-/// entirely for the shipped shell's composition; a residual failure beyond this ceiling is refused
+/// cause*. With a class of its own, admission no longer leases the one maintenance connection, so that
+/// contention is gone; a residual failure beyond this ceiling is refused
 /// as `ConnectionsExhausted`, never folded back into a binder rejection (`predicate.rs`).
 pub const MAX_ADMISSION_CONNECTIONS: usize = 4;
 

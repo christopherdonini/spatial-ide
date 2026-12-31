@@ -19,7 +19,7 @@ use futures_util::{SinkExt, StreamExt};
 use spatial_data_plane::server::{DataPlaneConfig, MAX_CONCURRENT_STREAMS};
 use spatial_data_plane::session::SUBPROTOCOL;
 use spatial_data_plane::transport::{
-    BatchMeta, BatchSource, OpenRequest, SourceCancel, SourceFactory,
+    BatchMeta, BatchSource, Completion, OpenRequest, SourceCancel, SourceFactory,
 };
 use spatial_data_plane::{wire, RunningDataPlane, Terminal};
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
@@ -1029,6 +1029,189 @@ async fn an_owner_cancel_on_a_source_that_then_ends_without_failure_is_a_produce
     assert_eq!(r.batches, 0);
     assert_eq!(state.resident_bytes(), 0, "nothing stays resident");
     assert_eq!(state.batches_discarded(), state.batches_generated());
+    c.close(None).await.ok();
+    dp.shutdown().await;
+}
+
+/// Test-only (D2, D3): a source that states a completion at its clean end, as an engine statement
+/// that counts rows it could not read does. Its batches are `Synthetic`'s.
+struct Counting {
+    inner: Synthetic,
+    completion: Option<Completion>,
+}
+
+impl BatchSource for Counting {
+    fn next_into(&mut self, out: &mut Vec<u8>) -> Option<Result<BatchMeta, String>> {
+        self.inner.next_into(out)
+    }
+
+    fn completion(&self) -> Option<Completion> {
+        self.completion
+    }
+}
+
+struct CountingFactory {
+    batches: usize,
+    completion: Option<Completion>,
+    last: std::sync::Mutex<Vec<Arc<Flag>>>,
+}
+
+impl CountingFactory {
+    fn new(batches: usize, completion: Option<Completion>) -> Arc<Self> {
+        Arc::new(Self {
+            batches,
+            completion,
+            last: std::sync::Mutex::new(Vec::new()),
+        })
+    }
+}
+
+impl SourceFactory for CountingFactory {
+    fn create(
+        &self,
+        _request: &OpenRequest,
+    ) -> Result<(Box<dyn BatchSource>, Arc<dyn SourceCancel>), String> {
+        let flag = Arc::new(Flag::default());
+        self.last.lock().unwrap().push(flag.clone());
+        Ok((
+            Box::new(Counting {
+                inner: Synthetic {
+                    remaining: self.batches,
+                    total: self.batches,
+                    bytes: 4096,
+                    per_batch: Duration::from_millis(0),
+                    cancel: flag.clone(),
+                },
+                completion: self.completion,
+            }),
+            flag,
+        ))
+    }
+}
+
+/// Read to the terminal frame: the batches that came before it, and its whole payload, bytes as sent.
+/// `drain` turns the payload into text, which a counted terminal's bytes do not survive.
+async fn terminal_payload_of(c: &mut Client) -> (usize, Vec<u8>) {
+    let mut batches = 0;
+    while let Some(msg) = recv_by(c, "a frame, or the connection to end").await {
+        let Message::Binary(b) = msg else { continue };
+        let len = wire::payload_len(&b).expect("length");
+        match b[0] {
+            wire::TAG_BATCH => batches += 1,
+            wire::TAG_TERMINAL => {
+                return (
+                    batches,
+                    b[wire::FRAME_PREFIX_LEN..wire::FRAME_PREFIX_LEN + len].to_vec(),
+                )
+            }
+            _ => {}
+        }
+    }
+    panic!("the connection ended with no terminal frame");
+}
+
+/// RECORDED MUTATION (an extra: none of the form's 22 names this test), observed at commit 4f0abd950:
+/// in `pump.rs` the completion asked as `source.completion().filter(|_| false)`. Red at `left ==
+/// right`, left [0]: the stream ends with the plain completed payload. M15 and M16 are red at D1
+/// (`wire.rs`), not here.
+#[tokio::test]
+async fn a_source_with_a_completion_ends_counted_and_one_without_ends_as_before() {
+    // A source that states a completion ends with code 6 and the 10-byte layout, big-endian count.
+    let counted = Completion {
+        unread_rows: 7,
+        row_limit_reached: true,
+    };
+    let dp = start(CountingFactory::new(3, Some(counted))).await;
+    let mut c = connect(&dp).await.expect("connect");
+    send_start(&mut c).await;
+    grant(&mut c, 100).await;
+    let (batches, payload) = terminal_payload_of(&mut c).await;
+    assert_eq!(batches, 3);
+    assert_eq!(payload, vec![6, 0, 0, 0, 0, 0, 0, 0, 7, 1]);
+    c.close(None).await.ok();
+    let recorded = tokio::time::timeout(Duration::from_secs(3), async {
+        loop {
+            if !dp.registry.terminals().is_empty() {
+                return dp.registry.terminals();
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("the terminal outcome is recorded once the peer closes");
+    assert_eq!(recorded[0].1, Terminal::CompletedCounted(counted));
+    dp.shutdown().await;
+
+    // Both facts zero is still a counted end, and it needs no credit: a source with no batch ends
+    // with its terminal while none is granted.
+    let zero = Completion {
+        unread_rows: 0,
+        row_limit_reached: false,
+    };
+    let dp = start(CountingFactory::new(0, Some(zero))).await;
+    let mut c = connect(&dp).await.expect("connect");
+    send_start(&mut c).await;
+    let (batches, payload) = terminal_payload_of(&mut c).await;
+    assert_eq!(batches, 0);
+    assert_eq!(payload, vec![6, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    c.close(None).await.ok();
+    dp.shutdown().await;
+
+    // A source that states nothing ends as before: code 0 and an empty detail, the same bytes.
+    let dp = start(CountingFactory::new(3, None)).await;
+    let mut c = connect(&dp).await.expect("connect");
+    send_start(&mut c).await;
+    grant(&mut c, 100).await;
+    let (batches, payload) = terminal_payload_of(&mut c).await;
+    assert_eq!(batches, 3);
+    assert_eq!(payload, vec![wire::TERM_COMPLETED]);
+    c.close(None).await.ok();
+    dp.shutdown().await;
+}
+
+/// RECORDED MUTATION (M17), observed at commit 291101fb3: `discard_queued` gives `CompletedCounted` for a
+/// completion left in the queue. Red at "a completion behind a discard is a failure, never code 0
+/// or 6" (`left == right`, left 6).
+#[tokio::test]
+async fn a_completion_left_in_the_queue_after_a_cancel_is_never_completed() {
+    // The owner cancels the stream while a batch is held and the queue is full. The source then ends
+    // and states a completion: it lands in the queue behind the discarded batches, and is never a
+    // completed end.
+    let f = CountingFactory::new(
+        10_000,
+        Some(Completion {
+            unread_rows: 9,
+            row_limit_reached: true,
+        }),
+    );
+    let dp = start(f.clone()).await;
+    let mut c = connect(&dp).await.expect("connect");
+    send_start(&mut c).await;
+    let plateau = wait_for_plateau(Duration::from_secs(20), 25, || {
+        dp.registry
+            .snapshot()
+            .last()
+            .map(|s| s.batches_generated())
+            .unwrap_or(0)
+    })
+    .await;
+    assert!(plateau.is_some(), "the producer never reached a plateau");
+    let flag = f.last.lock().unwrap().last().cloned().expect("a source");
+
+    flag.cancel();
+    let (batches, payload) = terminal_payload_of(&mut c).await;
+
+    assert_eq!(batches, 0, "no batch was ever licensed");
+    assert_eq!(
+        payload[0],
+        wire::TERM_PRODUCER_FAILED,
+        "a completion behind a discard is a failure, never code 0 or 6"
+    );
+    assert!(
+        payload[1..].starts_with(b"[P6 placeholder]"),
+        "the detail carries the placeholder mark: {}",
+        String::from_utf8_lossy(&payload[1..])
+    );
     c.close(None).await.ok();
     dp.shutdown().await;
 }

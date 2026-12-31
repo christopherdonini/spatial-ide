@@ -114,6 +114,7 @@ fn the_opener_threads_exit_does_not_end_a_healthy_session() {
         limit: None,
         filter: None,
         columns: None,
+        unplaced_rows: false,
     });
     assert!(
         queried.is_ok(),

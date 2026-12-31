@@ -119,3 +119,34 @@ describe("FrameDecoder", () => {
     expect(d.stats.jsonFramesSeen).toBe(1);
   });
 });
+
+describe("the counted completed end (terminal code 6)", () => {
+  /** The ten bytes `protocol/data-plane/src/wire.rs::completed_counted_payload` sends: the code, the count as a big-endian u64, one byte 0 or 1 for the row limit. */
+  const counted = (unread: bigint, flag: number, length = 10): Uint8Array => {
+    const bytes = new Uint8Array(Math.max(length, 10));
+    bytes[0] = 6;
+    new DataView(bytes.buffer).setBigUint64(1, unread, false);
+    bytes[9] = flag;
+    return bytes.subarray(0, length);
+  };
+  const decoded = (payload: Uint8Array) => new FrameDecoder().push(controlFrame(TAG.TERMINAL, payload))[0];
+
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M1, bytes 1 to 8 read little-endian: AssertionError: expected { t: 'terminal', terminal: { …(4) } } to deeply equal { t: 'terminal', terminal: { …(4) } }
+  // Mutation M2, the length not tested: RangeError: Offset is outside the bounds of the DataView
+  it("a terminal frame of code six decodes to its count and its limit fact, and any other length or flag is a decode failure", () => {
+    expect(decoded(counted(0x0102030405060708n, 0))).toEqual({ t: "terminal", terminal: { kind: "CompletedCounted", detail: "", unread: 0x0102030405060708n, rowLimitReached: false } });
+    expect(decoded(counted(3n, 1))).toEqual({ t: "terminal", terminal: { kind: "CompletedCounted", detail: "", unread: 3n, rowLimitReached: true } });
+    expect(decoded(counted(0n, 0))).toEqual({ t: "terminal", terminal: { kind: "CompletedCounted", detail: "", unread: 0n, rowLimitReached: false } });
+
+    for (const [name, payload] of [
+      ["the code alone", counted(0n, 0, 1)],
+      ["nine bytes", counted(0n, 0, 9)],
+      ["eleven bytes", counted(3n, 1, 11)],
+      ["a flag of 2", counted(3n, 2)],
+    ] as const) {
+      const frame = decoded(payload);
+      expect(frame.t === "terminal" ? frame.terminal.kind : frame.t, name).toBe("DecodeFailed");
+    }
+  });
+});

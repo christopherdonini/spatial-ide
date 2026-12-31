@@ -110,6 +110,8 @@ export interface TileViewportStreamManagerOptions {
    * manager is not stopped. Its one product caller is `candidateArmSession.ts`, which re-syncs its scan and, when no tile is still tracked, recomputes its status.
    */
   onTileDropped?: (tileKey: string) => void;
+  /** Called at the head of `beginIssue`, before the tile's ticket is asked for. */
+  onBeforeTileIssue?: () => void;
 }
 
 export type TilePlanOutcome =
@@ -318,8 +320,8 @@ function logMintRecovered(tileKey: string, streamHandle: string): void {
  * ADR-033's engine half landed (entry 91 (a)): `AdmittedPredicate::admit` now leases its own
  * `LeaseClass::Admission` (`engine/src/predicate.rs`) and a residual capacity failure surfaces as
  * that typed code, never as `skp.filter_rejected_by_binder` (`engine/src/pool.rs`'s
- * `MAX_ADMISSION_CONNECTIONS`, sized to this module's own `MAX_IN_FLIGHT_TILE_STREAMS` plus the
- * baseline query, so the tiles and that query alone cannot reach this class). The table (milestone 4 PR C, `table/tableSource.ts`)
+ * `MAX_ADMISSION_CONNECTIONS`, sized to this module's own `MAX_IN_FLIGHT_TILE_STREAMS` plus one more
+ * viewport query; when these can reach this class is said in `kernel/README.md`). The table (milestone 4 PR C, `table/tableSource.ts`)
  * adds one admission and one stream, so three tiles plus the table plus an export can reach it: the single retry below is the
  * shell's only answer to it, and what remains is KNOWN-LIMITATIONS item 56.
  * `skp.filter_rejected_by_binder` is therefore never retried here any more -- it now means what its
@@ -773,11 +775,12 @@ export class TileViewportStreamManager {
    * **The untiled first-look stream's way in** (P3b §2a(iii)).
    *
    * The candidate session owns a third stream sink of its own -- the untiled "first look"/reissue
-   * (`candidateArmSession.ts:1277-1412`) -- which this manager never sees a terminal for. Before
+   * (`issueUntiledQuery` in `candidateArmSession.ts`) -- which this manager never sees a terminal for. Before
    * P3b nothing tested that sink's terminal for the code at all, so a change detected on the FIRST
    * query of a tiled session (the likeliest place, §5 prediction 3) ended nothing on the client.
    *
-   * `public` with one product caller, named: `candidateArmSession.ts`'s untiled `onTerminal`. It
+   * `public` with one product caller, `candidateArmSession.ts`, in its untiled `onTerminal` and in the
+   * refusal and the terminal of `issueUnplacedRows`. It
    * exists rather than the session duplicating `endSession`'s work because the session cannot latch
    * this manager, and a session that ended while its manager kept planning tiles would be the
    * half-ended state boundary 4 exists to prevent. Idempotent, like `endSession` itself.
@@ -890,6 +893,7 @@ export class TileViewportStreamManager {
    * `drainQueueIfRoom` (a slot just freed up) -- the state transition lives here, once, so neither
    * caller can forget it. */
   private beginIssue(key: TileKey, tileKey: string): void {
+    this.opts.onBeforeTileIssue?.(); // before the ticket is asked for: `onCameraChange` asks before it returns
     this.tileState.set(tileKey, "issuing");
     const epoch = ++this.issueEpochCounter;
     this.issueEpoch.set(tileKey, epoch);

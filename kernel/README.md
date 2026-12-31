@@ -34,6 +34,12 @@ control/data-plane split structural rather than stylistic (`docs/02` warns that 
   `project::Projects` hosts it) over the
   catalog. It mints `viewport_query` tickets, keeps one dataset-session generation per open, and
   arms the advisory source watcher at open; see the dataset-sessions section below.
+- **The unplaced-rows request** (`skp/0.23`, ADR-038). A `viewport_query` with `unplaced_rows: true`
+  asks for the rows whose stored box is missing, not finite or out of order: one statement over the
+  whole file, under the request's filter and columns, which `open_unplaced_rows_stream` opens. A
+  request that also names a `bbox` is refused `skp.unplaced_rows_with_bbox`. The stream's clean end
+  is its counted terminal (the rows the decoder refused, and whether the row limit stopped the read),
+  which `wrap_unplaced_rows_for_data_plane` passes to the data plane; the row limit is the engine's.
 - **`slice-host`** — the binary that runs it end to end.
 
 ## Declared recovery policy (ADR-010 rule 7)
@@ -99,16 +105,21 @@ and replaces it, because this engine has established no post-interrupt health gu
 **The engine's stream ceiling and `protocol/data-plane`'s `MAX_CONCURRENT_STREAMS` are both 4, and this file is
 the only one entitled to notice that.** The engine computes no ceiling from a binding's constant —
 `docs/02` makes that split structural — and it justifies each of its own by what it will serve over
-one dataset. The composition is the fact, and it is recorded here.
+one dataset. The composition is the fact, and it is recorded here. The request for the unplaced rows
+holds one of the four stream leases and is asked for only when no tile is tracked. After a plan has
+cancelled it, it can hold that lease beside the plan's three tiles until its producer has seen the
+cancel.
 
 **The same shape, for the admission class (ADR-033 (accepted 2026-09-14); DECISIONS-PENDING entry 91 (a)).**
 `MAX_ADMISSION_CONNECTIONS` is 4 and the shell's `MAX_IN_FLIGHT_TILE_STREAMS`
 (`frontends/shell/src/canvas/tileGridConstants.ts:40`) is 3; the engine's ceiling is a literal it
-owns, chosen so that the shell's three concurrent tile-keyed `viewport_query` admissions plus the
-one baseline (non-tiled) viewport query — `3 + 1 = 4` — cannot collide at this class. The engine
+owns, chosen so that the shell's three concurrent tile-keyed `viewport_query` admissions plus one
+more viewport query, the first look or the request for the unplaced rows, `3 + 1 = 4`, fit at this
+class. A request given up while its ticket was still being minted can hold its lease a moment longer,
+for example beside three tiles and a new first look: in that moment this class can refuse. The engine
 says in `pool.rs`'s own doc what quantity it sized that ceiling against (ADR-010 rule 6); the
-**composition** claim that follows — that in the shipped shell this class therefore never refuses,
-so a per-tile filter admission is never lost to a lease — is stated only here. Two consequences, and
+**composition** claim that follows — that outside such a moment the map's own requests do not exhaust
+this class — is stated here. Two consequences, and
 both are consequences of the *equality holding*, never guarantees independent of it: raising the
 shell's fan-out above 3 without raising this ceiling puts the residual refusal back in reach, and
 that residual, when reached, is `engine.connections_exhausted` carrying `class`/`capacity` — never

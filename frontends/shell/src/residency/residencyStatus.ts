@@ -21,6 +21,8 @@
  * what IS resident and why the rest is not.
  */
 
+import type { UnplacedFacts } from "./unplacedRows";
+
 /** `residencyStatusText` below is the ONE place that renders any of these to a string -- amend
  * wording there only, never at a JSX call site, so `App.tsx`'s own render stays a one-line lookup. */
 export type ResidencyStatus =
@@ -58,7 +60,7 @@ export type ResidencyStatus =
    * this piece). Entry 43's own finding: that silence contradicts entry 36's own ruling above
    * ("silence and staleness never represent state") -- reachable on an ordinary zoom-to-layer whose
    * covering set truncates beyond `MAX_QUEUED_TILES`, with no operator-visible status at all. */
-  | { kind: "candidate-within-budget"; residentFeatureCount: number; settled?: "complete" | "partial" | "partial-failure" }
+  | { kind: "candidate-within-budget"; residentFeatureCount: number; settled?: "complete" | "partial" | "partial-failure"; unplaced?: UnplacedFacts }
   /** Candidate arm, over budget: `residentFeatureCount` is what IS resident and drawn.
    * `viewportTotal` is an HONEST total feature count for the current viewport if one is EVER known --
    * today, never: the candidate arm has no wire mechanism that reports an undelivered tile's own
@@ -77,13 +79,16 @@ export type ResidencyStatus =
    * field keeps matching (`toEqual` treats an absent property and an explicit `undefined` as
    * equivalent).
    *
-   * Item B: `settled` is `"partial"` exactly when `settledState(...)` reads `"settled-partial"` --
-   * always paired with `overBudget === true` at this event's own emission site (`isFillComplete()`
+   * Item B: `settled` is `"partial"` when `settledState(...)` reads `"settled-partial"` or
+   * `"settled-partial-failure"`, paired with `overBudget === true`, or with a cut of the unplaced rows by the render budget while the latch is down, at this event's own emission site (`isFillComplete()`
    * reads `false` unconditionally while `manager.overBudget` is `true`, so a settled-but-not-complete
    * reading over an over-budget covering set is exactly this classification, never the within-budget
-   * one). Structurally mutually exclusive with `stalled` -- `stalled` requires `queuedCount > 0`, which
+   * one; the cut of the unplaced rows is said only once the map is at rest, whichever settled
+   * reading `settledState(...)` then gives, and always as `"partial"`, since rows of that request
+   * were left out). Structurally mutually exclusive with `stalled` -- `stalled` requires
+   * `queuedCount > 0`, which
    * requires `trackedTileCount > 0`, which the settled predicate excludes by construction (BS5). */
-  | { kind: "candidate-over-budget"; residentFeatureCount: number; viewportTotal: number | null; stalled?: true; settled?: "partial" }
+  | { kind: "candidate-over-budget"; residentFeatureCount: number; viewportTotal: number | null; stalled?: true; settled?: "partial"; unplaced?: UnplacedFacts }
   /** Item A (decisions 32a/33b): the scoped-relief lever fired -- queued/mid-mint tiles were dropped
    * and every in-flight one was cancelled, but the resident view itself (`residentFeatureCount`) is
    * retained untouched. 32a's own rider, binding on `residencyStatusText` below: this NEVER reads as
@@ -141,8 +146,8 @@ export type ResidencyStatusEvent =
   // Close-out fix piece F2 (entry 43): `settled` widens to also carry `"partial"` -- see the
   // identical widening on `ResidencyStatus`'s own `"candidate-within-budget"` variant (above) for
   // the full account; this event shape mirrors it exactly.
-  | { kind: "candidate-within-budget"; residentFeatureCount: number; settled?: "complete" | "partial" | "partial-failure" }
-  | { kind: "candidate-over-budget"; residentFeatureCount: number; viewportTotal: number | null; stalled?: true; settled?: "partial" }
+  | { kind: "candidate-within-budget"; residentFeatureCount: number; settled?: "complete" | "partial" | "partial-failure"; unplaced?: UnplacedFacts }
+  | { kind: "candidate-over-budget"; residentFeatureCount: number; viewportTotal: number | null; stalled?: true; settled?: "partial"; unplaced?: UnplacedFacts }
   /** Item A (decisions 32a/33b): fired once, synchronously, from `candidateArmSession.ts`'s own
    * `relinquishFill()` -- never derived from `nextResidencyStatus`'s other transitions, so it can
    * never be confused with the ordinary within/over-budget machinery this state machine already runs.
@@ -189,7 +194,7 @@ export function nextResidencyStatus(event: ResidencyStatusEvent, current: Reside
     case "ceiling-refusal":
       return { kind: "baseline-ceiling", residentFeatureCount: event.residentFeatureCount, datasetRowCount: event.datasetRowCount };
     case "candidate-within-budget":
-      return { kind: "candidate-within-budget", residentFeatureCount: event.residentFeatureCount, settled: event.settled };
+      return { kind: "candidate-within-budget", residentFeatureCount: event.residentFeatureCount, settled: event.settled, unplaced: event.unplaced };
     case "candidate-over-budget":
       return {
         kind: "candidate-over-budget",
@@ -197,6 +202,7 @@ export function nextResidencyStatus(event: ResidencyStatusEvent, current: Reside
         viewportTotal: event.viewportTotal,
         stalled: event.stalled,
         settled: event.settled,
+        unplaced: event.unplaced,
       };
     case "candidate-relinquished":
       return {
@@ -318,8 +324,9 @@ export interface SettledStateInputs {
    * so `fillComplete` can never be `true` at the same time as `hasCoveringFailure` -- the two inputs
    * are consulted in sequence below, never in conflict. */
   fillComplete: boolean;
-  /** Piece 2(ii) (residency-debt cut 1b, entry 36): `true` iff a covering-tile stream has terminated
-   * with a non-`Completed` terminal since the last real plan -- `candidateArmSession.ts`'s own
+  /** Piece 2(ii) (residency-debt cut 1b, entry 36): `true` iff the request for the unplaced rows
+   * failed or was refused, or a covering-tile stream has terminated
+   * with a non-`Completed` terminal since the last real plan -- for a tile, `candidateArmSession.ts`'s own
    * `failedCoveringTerminals` set, recorded by `manager`'s own `onTerminal` callback alone (the
    * first look's failure is not recorded: once a plan has run, its own tiles decide, a-failed-first-look
    * form, section 2.3), cleared at the top of every fresh
@@ -415,7 +422,7 @@ export function settledState(input: SettledStateInputs): SettledState {
  * `"stalled"` -- never a duration, only the freeze and its remedy. */
 const STALLED_SUFFIX = " Filling is paused until the next pan or zoom.";
 /** Item B string, RULED 2026-09-05 (24(b) string sight) -- the human's own wording, applied verbatim:
- * appended to the ordinary over-budget sentence only when `settledState` reads `"settled-partial"` --
+ * appended to the ordinary over-budget sentence only when the event's `settled` is `"partial"` --
  * mutually exclusive with `STALLED_SUFFIX` above by construction (a settled reading requires
  * `trackedTileCount === 0`; a stalled reading requires `queuedCount > 0`, which requires
  * `trackedTileCount > 0`), so the two never compete for the same sentence. States the fill's own
@@ -441,7 +448,8 @@ const SETTLED_PARTIAL_FAILURE_TEXT = "Filling has finished for this view, but pa
  * to append to on this branch, matching `SETTLED_PARTIAL_FAILURE_TEXT`'s own shape, not
  * `SETTLED_PARTIAL_SUFFIX`'s).
  * A third cause (the view-shown form, section 2.7): the view the canvas shows lies past the cover of the last plan, so
- * ground never asked for is on the screen. The sentence is unchanged; the session decides when it applies. */
+ * ground never asked for is on the screen. The sentence is unchanged; the session decides when it applies.
+ * A fourth cause: the file has no box column that can be asked for the unplaced rows, or a row of them was lost. */
 const SETTLED_PARTIAL_WITHIN_BUDGET_TEXT =
   "Filling has finished for this view — some areas were not loaded; pan or zoom to load them.";
 /** W1, the human's line W1 of the block (iii) filing, approved by ADV-2026-12-06-14 item 4, copied from the form of strings-g-st-status-line-words by script.
@@ -479,21 +487,34 @@ function relinquishedUntiledStillRunningText(residentFeatureCount: number): stri
   return `Tile filling stopped — showing ${residentFeatureCount} features already loaded; this view's first data load is still running and Cancel does not stop it.`;
 }
 
+/** What is said of the rows no view can place, each sentence after one space and the count first; empty where there is nothing to say.
+ * These and the reading in place of the complete sentence are the advisor's words (the form of the unplaced rows, section 2.6), copied by script. */
+function unplacedText(facts: UnplacedFacts | undefined): string {
+  if (!facts) return "";
+  const { unread, more } = facts;
+  const count = unread === 0n ? "" : unread === 1n ? " 1 row could not be read and is not drawn." : ` ${unread} rows could not be read and are not drawn.`;
+  return more ? `${count} More rows with a missing or broken bounding box were found than the map loads. Some may not be drawn; a narrower filter may load them.` : count;
+}
+
 export function residencyStatusText(status: ResidencyStatus, openedFromProject: boolean = false): string {
   switch (status.kind) {
     case "baseline-ceiling":
       return `${status.residentFeatureCount} of ${status.datasetRowCount} features rendered — declared ceiling reached (MAX_RESIDENT_VERTICES)`;
-    case "candidate-within-budget":
+    case "candidate-within-budget": {
+      const unplaced = unplacedText(status.unplaced);
       // Piece 2(ii) (residency-debt cut 1b, entry 36): the failure-partial reading gets its OWN
       // complete sentence -- never the "Showing all N" claim, which would be false over a set a
       // covering-tile stream genuinely failed for (BS6). A failed first look alone does not make one:
       // once a plan has run, its own tiles decide (a-failed-first-look form, section 2.3).
-      if (status.settled === "partial-failure") return SETTLED_PARTIAL_FAILURE_TEXT;
+      if (status.settled === "partial-failure") return `${SETTLED_PARTIAL_FAILURE_TEXT}${unplaced}`;
       // Close-out fix piece F2 (entry 43): the settled-but-not-complete, no-failure reading -- its
       // own complete sentence, never the "Showing all N" claim below (which would be false over a
       // truncated or never-completed covering set).
-      if (status.settled === "partial") return SETTLED_PARTIAL_WITHIN_BUDGET_TEXT;
+      if (status.settled === "partial") return `${SETTLED_PARTIAL_WITHIN_BUDGET_TEXT}${unplaced}`;
+      // No line claims every feature while a row is unread or more rows exist than are held.
+      if (unplaced) return `Filling has finished for this view. ${status.residentFeatureCount} features loaded, including any outside the view.${unplaced}`;
       return `Showing all features in view. ${status.residentFeatureCount} features loaded, including any outside the view.`;
+    }
     case "candidate-over-budget": {
       const base =
         status.viewportTotal !== null
@@ -502,9 +523,10 @@ export function residencyStatusText(status: ResidencyStatus, openedFromProject: 
       // Item B: mutually exclusive by construction (this type's own doc comment) -- `stalled` checked
       // first only because it was written first; either order is equivalent since both can never be
       // true on the same event.
-      if (status.stalled) return `${base}${STALLED_SUFFIX}`;
-      if (status.settled === "partial") return `${base}${SETTLED_PARTIAL_SUFFIX}`;
-      return base;
+      const unplaced = unplacedText(status.unplaced);
+      if (status.stalled) return `${base}${STALLED_SUFFIX}${unplaced}`;
+      if (status.settled === "partial") return `${base}${SETTLED_PARTIAL_SUFFIX}${unplaced}`;
+      return `${base}${unplaced}`;
     }
     case "candidate-relinquished":
       return status.untiledStreamStillRunning

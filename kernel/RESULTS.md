@@ -4976,3 +4976,102 @@ These figures are set beside docs/08's first-pixels line (docs/08_Testing.md, se
 The form's section 2.4, its second sentence as its Amendment 2 item 8 reads it (paraphrase): the area's SET runs after the `PRODUCER_STARTED` mark and before `SQL_PREPARED`, inside `SPAN_STATEMENT_PREPARE`, for every stream with an area under which `AREA_SETTING_SET` runs, case (c) and case (d) at step 4; both R6 measures carry an area and no filter, case (c).
 
 Nothing is claimed: no docs/08 budget is met or missed by this entry, and no cost or speed is claimed for the setting. A 95th percentile of 31 trials is the 30th value and is a coarse figure. One file, one area, a warm file cache; a larger file and a cold cache are not timed. Each series' log is the tester's own and is not committed.
+
+## Piece P-A, R1: the timed series of the unplaced rows (the tester, 2026-12-23)
+
+**Commit and build.** `73de59225952b664aeeb2f2da296bac100562ce5` of branch `cut/covering-unplaced-rows`; a release build of the test `the_unplaced_rows_timed_series` in `engine/tests/unplaced_rows_timing.rs` (not the installed app), run once, inside one shared hold, nothing else of the project running beside it, warm cache. Run 16:08:22Z to 16:09:22Z, 59.26 s.
+
+**What was timed** (the form's section 6 words): drain = the entry called, to the end of the stream; tile first batch = the entry called, to the first batch ("beside" was the statement started again and again, not one statement); cancel = cancel requested, to cancel observed, requested at half of the same series' p50 drain of that file, counted from the call of the entry; each cell had one uncounted run, then 20 trials (p50, p95 nearest rank).
+
+**Files** (read only, equal to the trial's report): S.parquet 151629665 bytes, sha256 `fe61e704fcc01d40b0e453d81a4987fc23862dcc38d62bd1f9635d124433ac7a`; P.parquet 391650294 bytes, sha256 `58a93667fe7c4d302ccb8140df11b3f5f4c5bb685e0b11679125083d91f84f60`; BA.parquet 151782711 bytes, sha256 `ecd374021e32b099a6360f7383ca5be6fd0f349c5e4f09041ff34cb10ed149c1`. Extent of S: 2600003.2,1200003.2,2612676.8,1212636.8.
+
+**Stops met: three, all in the tile cell.** The piece stops and the figures go to the advisor (form section 6). The drain, cancel and lease cells met none. Cells with one statement are registered in Amendment 2 of the form and follow in a section of their own.
+
+| Cell | p50 ms | p95 ms | Stop rule | Stop met |
+|---|---|---|---|---|
+| drain S | 17.527 | 19.069 | p95 above 61.8 | no |
+| drain P | 164.524 | 187.231 | p95 above 501.3 | no |
+| drain BA (100,000 rows decoded) | 460.732 | 524.139 | p95 above 1563.8 | no |
+| first batch S, near quarter, alone | 92.032 | 104.645 | no stop | |
+| first batch S, near quarter, beside the statement started again and again | 147.858 | 170.313 | beside over alone by over a tenth and over 50 ms | **yes** |
+| first batch S, 1/64 a, alone | 64.524 | 84.030 | no stop | |
+| first batch S, 1/64 a, beside the statement started again and again | 124.464 | 134.526 | same | **yes** |
+| first batch S, 1/64 b, alone | 68.658 | 79.196 | no stop | |
+| first batch S, 1/64 b, beside the statement started again and again | 118.417 | 128.744 | same | no |
+| first batch S, 1/64 c, alone | 67.723 | 85.373 | no stop | |
+| first batch S, 1/64 c, beside the statement started again and again | 125.223 | 138.113 | same | **yes** |
+| cancel on P | 6.166 | 7.700 | p95 at or above 100 | no |
+| cancel on BA | 14.699 | 23.097 | p95 at or above 100 | no |
+| lease cell S (entry called, to lease given back) | 15.243 | 17.688 | none | |
+| lease cell P | 165.410 | 211.115 | none | |
+| lease cell BA | 491.960 | 600.977 | none | |
+
+In these four cells the test started the statement again and again, on a second handle of S, for as long as the tile's first batch took; the form's words are 'beside the statement'. The test did so since its first commit; one worker report of the build named the loop in its table, and nobody named it as a difference from the form (ADV-2026-12-23-26 and ADV-2026-12-23-28).
+
+**Cancel trials.** P: 0 ended before the request and were made again; 0 ended after the request with no cancel seen (so p50 and p95 contain no lower bounds); longest such 0.000 ms. BA: the same, 0, 0, 0.000 ms. Trials counted: 20 in every cell. The test did not print the longest of the 20 cancel trials, so it is not recorded here (ADR-018, item 3). No docs/08 verdict is taken from the two cancel rows.
+
+**P3 and P4.** P3: S drain p50 17.527, p95 19.069 ms, against the trial's B p95 of 30.890 ms: lower than the trial's, and the drain stop of 61.8 ms was not met. P4: BA ended complete with count 0 and limit reached false (the test's line: BA ends with count 0 and limit reached false). The count and limit were printed for BA only.
+
+**The lease cell is a recorded departure** (ADV-2026-12-23-21). The form's span is "lease acquired, to producer finished". The measured span is the entry called, to the lease given back, found by asking again in a loop with no fixed interval (the test yields its turn between two questions). The measured span contains the form's span, so each figure is an upper bound of it. By the script, lease p95 against the drain p95 of the same file: S 17.688 against 19.069 (not longer by more than one tenth); P 211.115 against 187.231 (longer by more than one tenth); BA 600.977 against 524.139 (longer by more than one tenth). No stop. The rows printed as 'lease held' give the time from the entry called, or from the end of the stream, to the lease given back; neither is the time a lease is held.
+
+**Beside the tile** the statement runs on a second handle of S; the engine's limit of leases is not exercised by that cell.
+
+**Not shown.** Not docs/08's target scales, not a cold cache, not a file in no spatial order, not another machine. The engine's stream thread in the cancel on BA printed a duckdb "INTERRUPT Error: Interrupted!" panic message in its log at the cancel; the test itself saw the cancel. No docs/08 claim is made from these figures.
+
+## A tile beside one statement, and the lease after the stream's end and after a cancel (covering, piece P-A) (the tester, 2026-12-23)
+
+**What the first section's tile rows were.** In the first section's rows of a tile "beside", the test started the statement again and again on a second handle of S for as long as the tile's first batch took (since its first commit); those four rows are the rows of a tile beside the statement started again and again, and their figures stand as recorded. This section is the run of the cells registered in Amendment 2 of the form, once, by `the_unplaced_rows_beside_one_statement_timed_series`.
+
+**Test and build.** Commit `88515cf696c655ec94ab2e218030b0b354d838e7` of branch `cut/covering-unplaced-rows`, a release build of `engine/tests/unplaced_rows_timing.rs`, one shared hold for build and run, warm cache, run 18:27:47Z to 18:28:35Z (47.26 s), exit 0, 20 trials counted after one uncounted in every cell.
+
+**Files** (read only, hashes read before and after the run, equal): S.parquet 151629665 bytes, sha256 `fe61e704fcc01d40b0e453d81a4987fc23862dcc38d62bd1f9635d124433ac7a`; P.parquet 391650294 bytes, sha256 `58a93667fe7c4d302ccb8140df11b3f5f4c5bb685e0b11679125083d91f84f60`; BA.parquet 151782711 bytes, sha256 `ecd374021e32b099a6360f7383ca5be6fd0f349c5e4f09041ff34cb10ed149c1`; BF.parquet 152745984 bytes, sha256 `06be02324e021be8194380aacd823a130fd498e837085fdbd53fafae6d855bee` (the trial's, as the form requires).
+
+**Extents** (xmin,ymin,xmax,ymax, as the run printed them): S and BF 2600003.2,1200003.2,2612676.8,1212636.8; P 2600000,1200000,2726480,1326440. The extent of P was not read back from the file.
+
+**Rows as printed** (ms; `(a)` stop rule, `(b)` mark rule: beside p95 over alone p95 by over a tenth and over 50 ms):
+
+```
+R1 | (a) first batch, S, near quarter, alone | p50 94.276 ms | p95 113.233 ms | no stop | no stop, reported
+R1 | (a) first batch, S, near quarter, beside one statement | p50 106.477 ms | p95 132.318 ms | stop when p95 beside over p95 alone 113.233 by over a tenth and over 50 ms | stop met: false
+R1 | (a) first batch, S, near quarter | the statement's own p50 21.508 ms | it ended before the tile's first batch in 20 of 20 trials
+R1 | (a) first batch, S, 1/64 a, alone | p50 66.746 ms | p95 79.473 ms | no stop | no stop, reported
+R1 | (a) first batch, S, 1/64 a, beside one statement | p50 76.140 ms | p95 85.835 ms | stop when p95 beside over p95 alone 79.473 by over a tenth and over 50 ms | stop met: false
+R1 | (a) first batch, S, 1/64 a | the statement's own p50 21.069 ms | it ended before the tile's first batch in 20 of 20 trials
+R1 | (a) first batch, S, 1/64 b, alone | p50 64.904 ms | p95 76.400 ms | no stop | no stop, reported
+R1 | (a) first batch, S, 1/64 b, beside one statement | p50 75.296 ms | p95 87.437 ms | stop when p95 beside over p95 alone 76.400 by over a tenth and over 50 ms | stop met: false
+R1 | (a) first batch, S, 1/64 b | the statement's own p50 20.728 ms | it ended before the tile's first batch in 20 of 20 trials
+R1 | (a) first batch, S, 1/64 c, alone | p50 67.719 ms | p95 89.065 ms | no stop | no stop, reported
+R1 | (a) first batch, S, 1/64 c, beside one statement | p50 75.821 ms | p95 96.713 ms | stop when p95 beside over p95 alone 89.065 by over a tenth and over 50 ms | stop met: false
+R1 | (a) first batch, S, 1/64 c | the statement's own p50 20.573 ms | it ended before the tile's first batch in 20 of 20 trials
+R1 | (b) first batch, P, near quarter, alone | p50 49.041 ms | p95 59.200 ms | no stop | no stop, reported
+R1 | (b) first batch, P, near quarter, beside one statement | p50 109.885 ms | p95 137.120 ms | mark when p95 beside over p95 alone 59.200 by over a tenth and over 50 ms | mark met: true
+R1 | (b) first batch, P, near quarter | the statement's own p50 187.185 ms | it ended before the tile's first batch in 0 of 20 trials
+R1 | (b) first batch, BF, near quarter, alone | p50 95.948 ms | p95 110.736 ms | no stop | no stop, reported
+R1 | (b) first batch, BF, near quarter, beside one statement | p50 171.998 ms | p95 183.083 ms | mark when p95 beside over p95 alone 110.736 by over a tenth and over 50 ms | mark met: true
+R1 | (b) first batch, BF, near quarter | the statement's own p50 140.862 ms | it ended before the tile's first batch in 20 of 20 trials
+R1 | (c) lease held, S, entry called to lease given back | p50 16.307 ms | p95 20.098 ms | no stop | no stop, reported
+R1 | (c) lease held, S, end of stream to lease given back | p50 0.005 ms | p95 0.007 ms | no stop; p50 above 20 ms (goes to the advisor): false | no stop, reported
+R1 | (c) lease held, P, entry called to lease given back | p50 166.160 ms | p95 209.442 ms | no stop | no stop, reported
+R1 | (c) lease held, P, end of stream to lease given back | p50 0.005 ms | p95 0.006 ms | no stop; p50 above 20 ms (goes to the advisor): false | no stop, reported
+R1 | (c) lease held, BA, entry called to lease given back | p50 477.930 ms | p95 594.908 ms | no stop | no stop, reported
+R1 | (c) lease held, BA, end of stream to lease given back | p50 0.135 ms | p95 0.170 ms | no stop; p50 above 20 ms (goes to the advisor): false | no stop, reported
+R1 | (d) P: requested at 83.078 ms (half of (c)'s p50 drain 166.156 ms) | 0 trial(s) ended before the request, made again | 0 ended after it with no cancel seen, no figure, not made again | 20 figures
+R1 | (d) lease after cancel, P, cancel observed to lease given back (upper bound by the asking loop, stream still held) | p50 0.001 ms | p95 0.001 ms | no stop | no stop, reported
+R1 | (d) BA: requested at 238.904 ms (half of (c)'s p50 drain 477.808 ms) | 0 trial(s) ended before the request, made again | 0 ended after it with no cancel seen, no figure, not made again | 20 figures
+R1 | (d) lease after cancel, BA, cancel observed to lease given back (upper bound by the asking loop, stream still held) | p50 0.001 ms | p95 0.001 ms | no stop | no stop, reported
+```
+
+**Differences, beside minus alone, by script (ms):**
+
+| Cell | p50 diff | p95 diff | rule | statement's own p50 | statement ended before the tile's first batch |
+|---|---|---|---|---|---|
+| (a) first batch, S, near quarter | 12.201 | 19.085 | stop not met | 21.508 | 20 of 20 |
+| (a) first batch, S, 1/64 a | 9.394 | 6.362 | stop not met | 21.069 | 20 of 20 |
+| (a) first batch, S, 1/64 b | 10.392 | 11.037 | stop not met | 20.728 | 20 of 20 |
+| (a) first batch, S, 1/64 c | 8.102 | 7.648 | stop not met | 20.573 | 20 of 20 |
+| (b) first batch, P, near quarter | 60.844 | 77.920 | mark met | 187.185 | 0 of 20 |
+| (b) first batch, BF, near quarter | 76.050 | 72.347 | mark met | 140.862 | 20 of 20 |
+
+Stops met in (a): 0 of 4. Marks met in (b): 2 of 2. In (a) the rule was not met in any cell; the differences are in the table. In (b) the rule was met in P and in BF.
+
+**The lease figures.** Both the second figure of (c) and the figure of (d) are near zero by the order of the code, and time the asking loop: the producer gives the lease back first and sends the end after, so the lease is back before the engine's own consumer sees the terminal (ADV-2026-12-23-29 item 3). That holds for the engine's part only. A CANCEL frame is answered by the data plane at once, and the producer may then still hold the lease. A request made at once after it can be refused at its ticket for want of a connection when the other leases are taken. The shell cancels a stream by the control plane's `cancel` and does not wait for the stream to end, so the same refusal can meet it there. That is so for a tile today and is not new with this piece (ADV-2026-12-23-32 item 5). The first series' figures from cancel requested to cancel observed, p95 7.700 ms on P and 23.097 ms on BA, are each the 19th of 20 values, not the longest, and bound the engine's part alone, for a reader that takes its batches. The rows printed as 'lease held' give the time from the entry called, or from the end of the stream, to the lease given back; neither is the time a lease is held. In (c) the stream object is dropped as the drain returns, before the lease is asked for; in (d) the stream is still held when the lease is asked for. In both the figure is an upper bound, because the asking loop (`active_leases()` again with no fixed interval) can only see the lease given back after it asks. The (c) end-of-stream figures have p50 not above 20 ms on any file (S 0.005, P 0.005, BA 0.135 ms). No docs/08 claim is made. Not measured: a tile beside a statement that decodes many rows, a cold cache, a file in no spatial order, another machine. The engine's stream thread printed a duckdb "INTERRUPT Error: Interrupted!" panic message once in the log, after the last (a) row and before the first (b) row; the test went on and passed (exit 0). By the code it came from a tile's stream on P, cancelled after its first batch; the fetch catches the panic.

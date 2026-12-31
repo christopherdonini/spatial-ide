@@ -245,8 +245,8 @@ with the last two explicit `null`, and that the entry's OWN label version equals
 parsed `skp` field (self-consistent, no hard-coded version anywhere in this suite). `TWOCMD'`
 re-reads that SAME open to assert `describe` also appears, parsing to exactly `{skp, dataset}`.
 `HEXLIM'` drives a real pan and asserts the resulting `viewport_query` entry's request carries exactly the
-`skp/0.6` key set (`skp, dataset, bbox, bbox_crs, filter, limit, columns`; the value of `columns` is not
-asserted), its bbox members are
+`skp/0.23` key set (`skp, dataset, bbox, bbox_crs, filter, limit, columns, unplaced_rows`; the values of `columns` and
+`unplaced_rows` are not asserted), its bbox members are
 16-lowercase-hex strings surviving quoted verbatim in the raw text (I5), and `limit` is
 digits-or-null. `REFUSAL'` drives an invalid predicate through `queryWithFilter`, polls (a declared
 5 s bound, every 100 ms) for the refused entry with its refusal block, which reaches the DOM after the
@@ -984,7 +984,7 @@ It exits as the suite does: 0 when every step passes, 1 when one fails. It is op
 node e2e/recover.mjs
 ```
 
-`e2e/recover.mjs` is E-RECOVER: a killed run's session is offered at the next start, Recover brings it back, and Discard removes it, on real WebView2 with `filter-zoned.parquet`. It sets `LOCALAPPDATA` to a scratch folder before `lib.mjs` loads, launches its own app three times on that store (each after the earlier app's CDP port is free) and refuses an app already listening. Steps: `RUN-1` (open, apply `zone = 'residential'`, commit a `#112233` fill colour, kill the process tree, read two chained steps from `history.jsonl`); `RECOVER` (the offer has one entry naming `filter-zoned.parquet` and a time; Recover; `e2eReadWorkspace` shows the filter and the fill colour; the entry leaves the list; no reopen notice; one more fill-opacity step is recorded and, after a kill, its `parent` is the last kept id); `DISCARD` (a third start offers the record; Discard; the folder is gone from the store).
+`e2e/recover.mjs` is E-RECOVER: a killed run's session is offered at the next start, Recover brings it back, and Discard removes it, on real WebView2 with `filter-zoned.parquet`. It sets `LOCALAPPDATA` to a scratch folder before `lib.mjs` loads, launches its own app eight times on that store when every step passes (each after the earlier app's CDP port is free) and refuses an app already listening. Steps: `RUN-1` (open, apply `zone = 'residential'`, commit a `#112233` fill colour, kill the process tree, read two chained steps from `history.jsonl`); `RECOVER` (the offer has one entry naming `filter-zoned.parquet` and a time; Recover; `e2eReadWorkspace` shows the filter and the fill colour; the entry leaves the list; no reopen notice; one more fill-opacity step is recorded and, after a kill, its `parent` is the last kept id); `DISCARD` (a third start offers the record; Discard; the folder is gone from the store); `A1` (two records, Layers at 260 px: the first entry's Discard is pressed, and once the page shows the answer the same point is pressed again; the Console has one `discard_recoverable` row and no `recover_session` row, and one record's folder is left); `A2` (the same on the first entry's Recover, with Layers at 200 px and a file open before; one `recover_session` row and no `discard_recoverable` row).
 
 Run it from `frontends/shell`. It needs `target/fixtures/manual-walkthrough/filter-zoned.parquet` (regenerate: `cargo test -p spatial-kernel --test manual_walkthrough_fixtures generate_the_filter_fixture -- --ignored --nocapture`). It exits 0 when every step passes, 1 when one fails (a missing fixture or an app already listening among them) and 2 when its deadline passes; it is operator-run, not in CI. **What it proves not.** The recover's check against changed data, the native pickers, any timing, and the operator's reading of the offer's words.
 
@@ -1056,3 +1056,28 @@ npm run e2e:failed-first-look -- --at base|head [--fixture <path>] [--strip none
 With `--strip none|shown` (a-failed-load-says-its-cause) it also reads the attention strip (`.canvas-refusal[role="alert"]`) at the end of E1, E2 and E3 as E-B1, E-B2 and E-B3. `none` expects nothing on the strip at each (the base); `shown` expects one report after E1 (the lead LF-1, the code `engine.wkb`, a message beginning `wkb: `), an empty strip after E2 and one report again after E3. Without the option they are not read. Both count in the exit code.
 
 **What it proves not.** The first look failing after its tiles (it would need a first load that outlasts a zoom and then fails; that rests on the session's unit tests), any docs/08 figure, macOS or Linux, any timing (every wait is a harness bound on a condition), or that trying again works.
+
+## Unplaced-rows spec (covering-shell-half-the-file-statements-rows-held-across-views-and-the-count-shown)
+
+```
+npm run e2e:unplaced-rows [-- --only clean|counted|view]
+```
+
+`e2e/unplaced-rows.mjs` drives the real app and kernel over two files made by `cargo test --locked -p spatial-kernel --test manual_walkthrough_fixtures -- --ignored --nocapture generate_the_unplaced_` (under `target/fixtures/manual-walkthrough/`; the third file that command writes, `unplaced-share.parquet`, is for the timed runs):
+
+- `unplaced-clean.parquet`, sha256 `c93a1cae2706a400ddc867aa68709a45f5bf9005d75f8c333d8b12bf81303cfd`: 11,000 sound squares, and 1,000 whose covering box is missing or broken, in one cluster 8 km east.
+- `unplaced-counted.parquet`, sha256 `e1fb5c81c27aeb957aa54dd62c2cf12cddb7e15009be6fbd3c5f72596a1deee1`: the same and 3 rows the polygon decoder refuses.
+
+E1 and E2 (`clean`): a row whose box is NULL is drawn and read by hover, again after a move away and back, from one query. E3 and E4 (`counted`): the status line never says every feature is shown, and gives the count, then the count under a filter. E5 (`view`): the statement's rows do not move the view; Zoom to layer takes them in. The files' sha256 is read before and after. `e2e/unplaced-rows-timing.mjs` holds the timed runs Q1 to Q5 on a measure build (its own head comment).
+
+**What it proves not.** The row limit, the vertex share and a refused or cancelled statement (the unit tests), any docs/08 figure, macOS or Linux, or any timing.
+
+## A stream whose connection failed (the-page-cancels-a-stream-whose-connection-failed)
+
+```
+npm run e2e:failed-connection -- --at base|head --file <path> --out <folder> --e1|--e2
+```
+
+`e2e/failed-connection.mjs` makes data channel connections fail in real WebView2: `page.evaluate` replaces `window.WebSocket` before the file is opened, and sends the next n connections of the data channel to a loopback port the suite opened and closed. `--file` is the file BA of the form's section 6, whose sha256 the suite checks. E1 (one failure, at the open) reads the status line, the Console's `cancel` rows and this launch's own session log, copied into `--out`. E2 (four failures, by the open and three Applies, then a fifth request over a working connection, within 25 s of the open) reads whether the fifth is refused with `engine.connections_exhausted`. Exit 0 as the column `--at` names has it (the close line only where the log was read; the last line says when it was not), 1 not, 2 VOID, 3 the app did not come up. It is operator-run and not in CI or in `npm run verify`.
+
+**What it proves not.** That a connection fails in ordinary use (the suite makes the failures itself), why one would, any docs/08 figure, macOS or Linux, or any timing.

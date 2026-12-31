@@ -16,14 +16,14 @@ const viewportQueryMock = vi.hoisted(() => vi.fn());
 const cancelMock = vi.hoisted(() => vi.fn());
 vi.mock("../skp/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../skp/client")>();
-  return { ...actual, viewportQuery: viewportQueryMock, cancel: cancelMock };
+  return { ...actual, viewportQuery: (await import("../testUtils/unplacedAnswer")).answeringUnplaced(viewportQueryMock), cancel: cancelMock };
 });
 
 const dataPlaneAttachMock = vi.hoisted(() => vi.fn());
 vi.mock("../streaming/dataPlaneClient", () => ({ dataPlaneAttach: dataPlaneAttachMock }));
 
 const startStreamMock = vi.hoisted(() => vi.fn());
-vi.mock("../streaming/adapterWs", () => ({ startStream: startStreamMock }));
+vi.mock("../streaming/adapterWs", async () => ({ startStream: (await import("../testUtils/unplacedAnswer")).answeringUnplacedStreams(startStreamMock) }));
 
 vi.mock("../instrument/residencyInstrument", () => ({
   recordResidencyStreamIssued: vi.fn(),
@@ -275,6 +275,7 @@ describe("case A: the last tracked tile dropped after its second refusal", () =>
     tileQueries("sh_t00");
     await pan(p, inner(tile(p, 0, 0)));
     complete("sh_t00");
+    await flush();
     expect(p.text()).toBe("Showing all features in view. 3 features loaded, including any outside the view.");
     const [first, second] = [deferred<{ stream: string }>(), deferred<{ stream: string }>()];
     tileQueries(first, second);
@@ -303,6 +304,7 @@ describe("case A: the last tracked tile dropped after its second refusal", () =>
     complete("sh_t00");
     complete("sh_t01");
 
+    await flush();
     expect(p.statusEvents.slice(mark.s)).toEqual([WITHIN_PARTIAL]);
     expect(p.text()).toBe(PARTIAL);
     expect(p.scanEvents.slice(mark.sc)).toEqual([{ kind: "reset" }]);

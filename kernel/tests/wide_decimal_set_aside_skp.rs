@@ -83,6 +83,7 @@ fn request(
             Filter::new(text, FILTER_DIALECT_DUCKDB_EXPR_0).expect("the one admitted dialect")
         }),
         columns,
+        unplaced_rows: false,
     }
 }
 

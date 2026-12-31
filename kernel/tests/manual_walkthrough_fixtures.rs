@@ -19,7 +19,8 @@ use std::path::PathBuf;
 
 use arrow::array::Array;
 use spatial_engine::fixture::{
-    write_geoparquet, AttributeMode, CrsMode, FixtureSpec, IdentityMode,
+    write_geoparquet, AttributeMode, CrsMode, FixtureSpec, GeometryMode, IdentityMode, LicenseMode,
+    E_LO, N_LO,
 };
 
 fn dir() -> PathBuf {
@@ -1180,4 +1181,254 @@ fn generate_the_two_geo_keys_fixture() {
         path.display(),
         std::fs::metadata(&path).expect("the written file").len()
     );
+}
+
+/// One row of a fixture as read back: id, WKB, a NULL covering struct, and its four members
+/// (`xmin`, `ymin`, `xmax`, `ymax`; `None` is a NULL member).
+type ReadRow = (u64, Vec<u8>, bool, [Option<f64>; 4]);
+
+fn read_rows(path: &std::path::Path) -> Vec<ReadRow> {
+    use arrow::array::{BinaryArray, BooleanArray, Float64Array, UInt64Array};
+    let conn = spatial_engine::fixture::configured_connection().expect("connection");
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, geometry, bbox IS NULL, bbox.xmin, bbox.ymin, bbox.xmax, bbox.ymax \
+             FROM read_parquet(?) ORDER BY id",
+        )
+        .expect("prepare");
+    let mut rows = Vec::new();
+    let path = path.to_string_lossy().to_string();
+    for b in stmt.query_arrow([path.as_str()]).expect("query") {
+        let col = |i: usize| b.column(i).as_any();
+        let ids = col(0).downcast_ref::<UInt64Array>().expect("id");
+        let wkb = col(1).downcast_ref::<BinaryArray>().expect("geometry");
+        let null = col(2).downcast_ref::<BooleanArray>().expect("is null");
+        for r in 0..b.num_rows() {
+            let member = |i: usize| {
+                let a = col(i).downcast_ref::<Float64Array>().expect("member");
+                (!a.is_null(r)).then(|| a.value(r))
+            };
+            let bounds = [member(3), member(4), member(5), member(6)];
+            rows.push((ids.value(r), wkb.value(r).to_vec(), null.value(r), bounds));
+        }
+    }
+    rows
+}
+
+/// The vertices of a little-endian WKB Polygon, ring by ring; `None` for any other type.
+fn polygon_points(wkb: &[u8]) -> Option<Vec<[f64; 2]>> {
+    let u32_at = |at: usize| u32::from_le_bytes(wkb[at..at + 4].try_into().unwrap()) as usize;
+    let f64_at = |at: usize| f64::from_le_bytes(wkb[at..at + 8].try_into().unwrap());
+    (wkb[0] == 1 && u32_at(1) == 3).then(|| {
+        let (mut at, mut points) = (9, Vec::new());
+        for _ in 0..u32_at(5) {
+            let n = u32_at(at);
+            at += 4;
+            for _ in 0..n {
+                points.push([f64_at(at), f64_at(at + 8)]);
+                at += 16;
+            }
+        }
+        points
+    })
+}
+
+/// The unplaced-rows end-to-end files (`e2e/unplaced-rows.mjs`): 11,000 sound squares, then 1,000
+/// in one cluster 8 km east whose boxes are broken in five forms by turns (NULL struct, NULL
+/// `xmin`, NaN `xmin`, +infinity `xmin`, x reversed), then `refused` rows with a NULL struct and a
+/// Point, which the polygon decoder refuses. DuckDB writes the two NULL forms, which the fixture
+/// writer cannot.
+fn write_unplaced(name: &str, refused: u64) {
+    let rows: Vec<(Vec<u8>, [f64; 4])> = (0..12_000 + refused)
+        .map(|id| {
+            if id >= 12_000 {
+                let mut point = vec![1u8, 1, 0, 0, 0];
+                point.extend_from_slice(&E_LO.to_le_bytes());
+                point.extend_from_slice(&N_LO.to_le_bytes());
+                return (point, [0.0; 4]);
+            }
+            let (col, row, east) = match id.checked_sub(11_000) {
+                None => (id % 110, id / 110, 0.0),
+                Some(k) => (k % 40, k / 40, 8_000.0),
+            };
+            let (x, y) = (E_LO + east + 10.0 * col as f64, N_LO + 10.0 * row as f64);
+            let ring = vec![
+                [x, y],
+                [x + 8.0, y],
+                [x + 8.0, y + 8.0],
+                [x, y + 8.0],
+                [x, y],
+            ];
+            let mut b = [x, y, x + 8.0, y + 8.0];
+            match (id >= 11_000).then_some(id % 5) {
+                Some(2) => b[0] = f64::NAN,
+                Some(3) => b[0] = f64::INFINITY,
+                Some(4) => b.swap(0, 2),
+                _ => {}
+            }
+            (spatial_engine::wkb::encode_polygon(&[ring]), b)
+        })
+        .collect();
+    let (base, path) = (dir().join(format!("{name}.base")), dir().join(name));
+    write_geoparquet(
+        &base,
+        &FixtureSpec {
+            geometry: GeometryMode::RowsWithBounds(rows),
+            ..Default::default()
+        },
+    )
+    .expect("write the base file");
+    let quote = |p: &std::path::Path| p.to_string_lossy().replace('\'', "''");
+    let conn = spatial_engine::fixture::configured_connection().expect("connection");
+    let geo: String = conn
+        .query_row(
+            "SELECT decode(value) FROM parquet_kv_metadata(?) WHERE decode(key) = 'geo'",
+            [base.to_string_lossy().to_string()],
+            |r| r.get(0),
+        )
+        .expect("the geo key");
+    conn.execute_batch(&format!(
+        "COPY (SELECT * REPLACE (CASE \
+           WHEN id >= 12000 OR (id >= 11000 AND id % 5 = 0) THEN NULL \
+           WHEN id >= 11000 AND id % 5 = 1 THEN struct_pack(xmin := NULL::DOUBLE, \
+             ymin := bbox.ymin, xmax := bbox.xmax, ymax := bbox.ymax) \
+           ELSE bbox END AS bbox) FROM read_parquet('{}')) \
+         TO '{}' (FORMAT PARQUET, KV_METADATA {{geo: '{}'}})",
+        quote(&base),
+        quote(&path),
+        geo.replace('\'', "''"),
+    ))
+    .expect("rewrite with the NULL forms");
+    std::fs::remove_file(&base).expect("remove the base file");
+
+    let read = read_rows(&path);
+    assert_eq!(read.len() as u64, 12_000 + refused);
+    // Sound, NULL struct, NULL member, NaN, infinite, reversed.
+    let mut forms = [0u64; 6];
+    for (_, _, null, b) in &read {
+        forms[match b {
+            _ if *null => 1,
+            [None, ..] => 2,
+            [Some(x), ..] if x.is_nan() => 3,
+            [Some(x), ..] if x.is_infinite() => 4,
+            [Some(x), _, Some(xx), _] if x > xx => 5,
+            _ => 0,
+        }] += 1;
+    }
+    assert_eq!(forms, [11_000, 200 + refused, 200, 200, 200, 200]);
+    let points: Vec<_> = read.iter().filter_map(|r| polygon_points(&r.1)).collect();
+    assert_eq!(points.len(), 12_000);
+    assert_eq!(read.len() - points.len(), refused as usize);
+    let mut boxes: Vec<[f64; 4]> = points
+        .iter()
+        .map(|p| {
+            p.iter()
+                .fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |b, p| {
+                    [
+                        b[0].min(p[0]),
+                        b[1].min(p[1]),
+                        b[2].max(p[0]),
+                        b[3].max(p[1]),
+                    ]
+                })
+        })
+        .collect();
+    let sound_east = boxes[..11_000].iter().fold(f64::MIN, |m, b| m.max(b[2]));
+    let cluster_west = boxes[11_000..].iter().fold(f64::MAX, |m, b| m.min(b[0]));
+    assert!(cluster_west > sound_east);
+    boxes.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    for (i, a) in boxes.iter().enumerate() {
+        for b in boxes[i + 1..].iter().take_while(|b| b[0] <= a[2]) {
+            assert!(b[1] > a[3] || b[3] < a[1], "overlap: {a:?} {b:?}");
+        }
+    }
+    println!(
+        "{}: {} rows; forms (sound, struct, member, nan, inf, reversed) {forms:?}; refused {refused}; \
+         no two overlap; cluster west {cluster_west} > sound east {sound_east}; {} bytes",
+        path.display(),
+        read.len(),
+        std::fs::metadata(&path).expect("stat").len()
+    );
+}
+
+// RECORDED MUTATION for "generate_the_unplaced_clean_fixture". OBSERVED AT 4bc5056c5: in `write_unplaced`, the arm
+// `Some(2) => b[0] = f64::NAN,` made `Some(2) => {}`; the test failed at the assertion on the six forms,
+// left [11200, 200, 200, 0, 200, 200], right [11000, 200, 200, 200, 200, 200]. Reverted by checkout.
+#[test]
+#[ignore = "writes an end-to-end fixture"]
+fn generate_the_unplaced_clean_fixture() {
+    write_unplaced("unplaced-clean.parquet", 0);
+}
+
+// RECORDED MUTATION for "generate_the_unplaced_counted_fixture". OBSERVED AT 4bc5056c5: in `write_unplaced`, the arm
+// `Some(2) => b[0] = f64::NAN,` made `Some(2) => {}`; the test failed at the assertion on the six forms,
+// left [11200, 203, 200, 0, 200, 200], right [11000, 203, 200, 200, 200, 200]. Reverted by checkout.
+#[test]
+#[ignore = "writes an end-to-end fixture"]
+fn generate_the_unplaced_counted_fixture() {
+    write_unplaced("unplaced-counted.parquet", 3);
+}
+
+// RECORDED MUTATION for "generate_the_unplaced_share_fixture". OBSERVED AT 4bc5056c5: the rewritten box
+// `[f64::NAN, ymin, xmax, ymax]` made `[f64::INFINITY, ymin, xmax, ymax]`; the test failed at the assertion that
+// every smallest x is NaN. Reverted by checkout.
+/// The writer and the settings of S (`spec_s()` of `first_batch_factorial.rs`) with
+/// `avg_vertices` 40, and every covering `xmin` NaN.
+#[test]
+#[ignore = "writes a timed-run fixture"]
+fn generate_the_unplaced_share_fixture() {
+    let spec = FixtureSpec {
+        features: 100_000,
+        avg_vertices: 40,
+        hole_every: 7,
+        seed: 0x5EED_2056_0000_0007,
+        chunk: 8_192,
+        row_group_rows: 8_192,
+        license: LicenseMode::DeclaredBySource,
+        ..Default::default()
+    };
+    let (base, path) = (
+        dir().join("unplaced-share.base"),
+        dir().join("unplaced-share.parquet"),
+    );
+    write_geoparquet(&base, &spec).expect("write the base file");
+    let rows = read_rows(&base)
+        .into_iter()
+        .map(|(_, wkb, _, b)| {
+            let [_, ymin, xmax, ymax] = b.map(|m| m.expect("a sound box"));
+            (wkb, [f64::NAN, ymin, xmax, ymax])
+        })
+        .collect();
+    write_geoparquet(
+        &path,
+        &FixtureSpec {
+            geometry: GeometryMode::RowsWithBounds(rows),
+            ..spec
+        },
+    )
+    .expect("write the share fixture");
+    std::fs::remove_file(&base).expect("remove the base file");
+
+    let read = read_rows(&path);
+    assert_eq!(read.len(), 100_000);
+    assert!(read
+        .iter()
+        .all(|(_, _, null, b)| !null && b[0].is_some_and(f64::is_nan)));
+    let (mut sum, mut first_look, mut share_row, mut budget_row) = (0, 0, None, None);
+    for (i, row) in read.iter().enumerate() {
+        sum += polygon_points(&row.1).expect("a polygon").len();
+        if i == 9_999 {
+            first_look = sum;
+        }
+        share_row = share_row.or((sum > 1_000_000).then_some(i + 1));
+        budget_row = budget_row.or((sum > 2_000_000).then_some(i + 1));
+    }
+    println!(
+        "{}: 100000 rows, every smallest x NaN; first 10,000 rows hold {first_look} vertices; \
+         share passed at row {share_row:?}, budget at row {budget_row:?}; {} bytes",
+        path.display(),
+        std::fs::metadata(&path).expect("stat").len()
+    );
+    assert_eq!(first_look, 419_885);
+    assert!(share_row < budget_row);
 }

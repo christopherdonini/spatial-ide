@@ -35,7 +35,10 @@ use spatial_skp::v0::{
     SKP_VERSION,
 };
 
-use crate::{open_engine_stream, wrap_for_data_plane, Catalog};
+use crate::{
+    open_engine_stream, open_unplaced_rows_stream, wrap_for_data_plane,
+    wrap_unplaced_rows_for_data_plane, Catalog,
+};
 
 /// `engine/SOURCE-WATCHER-PREREGISTRATION.md` §7: events enqueued and not yet emitted; each open
 /// ends at most once.
@@ -79,7 +82,10 @@ fn cancel_state_of(o: CancelOutcome) -> CancelState {
     }
 }
 
-/// ADR-019: an unredeemed ticket is swept and its slot freed.
+/// ADR-019: an unredeemed ticket older than this is removed, and its stream cancelled, at the next
+/// call that enters the registry. No timer does it: with no such call the ticket keeps its lease
+/// until its producer has ended, its dataset's session has ended or been closed, or the process
+/// ends.
 pub const TICKET_TTL: Duration = Duration::from_secs(30);
 /// ADR-019, ADR-010 rule 6 (declared, not discovered): `viewport_query` mints tickets at gesture
 /// rate under supersede-on-pan, and an unbounded pending set per dataset is exactly the failure a
@@ -99,9 +105,10 @@ pub const MAX_PENDING_TICKETS: usize = 8;
 /// the process. Evicting an entry this old trades away `cancel()`'s ability to reach an
 /// exceptionally long-running *redeemed* stream after this window (it would report `unknown`
 /// instead of forwarding the cancellation, the same as an always-unknown handle) for bounded
-/// memory — accepted because docs/08's target datasets stream in well under five minutes, and an
-/// abandoned client's own transport disconnect is what the data plane's own cleanup is for, not
-/// this registry.
+/// memory — accepted because docs/08's target datasets stream in well under five minutes, and a
+/// client that disconnects after redemption is cleaned up by the data plane, not by this registry.
+/// A ticket never redeemed is not covered by that: it stays `Pending`, and [`TICKET_TTL`] says when
+/// it goes.
 pub const TERMINAL_ENTRY_MAX_AGE: Duration = Duration::from_secs(300);
 
 /// `state` in a [`CancelResponse`] (SKP-V0.md §1), projected onto the wire's closed
@@ -221,8 +228,10 @@ impl StreamRegistry {
     /// `SkpHost::viewport_query` leases an `engine::pool::Class::Stream` connection *before* it
     /// ever calls `mint`, so once enough expired `Pending` tickets have exhausted that pool, a new
     /// `viewport_query` fails at the lease and never reaches a method that would have swept them.
-    /// Without an entry point reachable *before* the lease, that lockout would be permanent rather
-    /// than bounded by `TICKET_TTL`. Called at the top of `viewport_query`, before it leases.
+    /// Without an entry point reachable *before* the lease, that lockout would last until some other
+    /// call swept. This one removes expired tickets before `viewport_query` leases; each lease comes
+    /// back when its producer has ended. In an app that makes no further call it bounds nothing.
+    /// Called at the top of `viewport_query`, before it leases.
     pub fn sweep_expired(&self) {
         let swept;
         let mut tickets = self.tickets.lock().unwrap_or_else(|e| e.into_inner());
@@ -1566,7 +1575,7 @@ impl SkpHost {
         // B5 (reviewer, this cut): reclaim stale pending tickets' leased connections *before*
         // attempting to lease another. `open_engine_stream` below leases from a pool bounded by
         // `MAX_STREAM_CONNECTIONS`, and that lease can fail before this call ever reaches
-        // `tickets.mint`'s own sweep — the only other place a `Pending` ticket's expiry is noticed.
+        // `tickets.mint`'s own sweep.
         // See `MAX_PENDING_TICKETS`'s doc comment for why that pool, not this registry's declared
         // ceiling, is the one that binds in practice.
         self.tickets.sweep_expired();
@@ -1612,6 +1621,16 @@ impl SkpHost {
         // **Refusals take their code from the reason, never `SourceChanged` for a coverage loss**
         // (`SOURCE-WATCHER-PREREGISTRATION.md` §2b; block-on-sight 3).
         require_live(&self.generations, dataset_name)?;
+        // **The unplaced rows take no area** (ADR-038). Refused here, with no fields: after the
+        // check that the dataset is open, and before the projection, the filter, a lease of either
+        // class and the ticket, so a request that asks both is answered with this refusal first.
+        // A `bbox_crs` beside a null `bbox` is not read, as for every request.
+        if req.unplaced_rows && req.bbox.is_some() {
+            return Err(SkpError::protocol(
+                "unplaced_rows_with_bbox",
+                "[P6 placeholder] refused: `unplaced_rows` is true and `bbox` is not null. `unplaced_rows` asks for the rows whose stored bounding box is missing, not finite or out of order, and those rows are not chosen by an area. To request them, send `bbox` as null.",
+            ));
+        }
         let (query, projection) =
             build_viewport_query(ds, req).map_err(viewport_query_build_error_of)?;
         // Validated **before** any handle is minted (SKP-V0.md §1): `ViewportCrsMismatch`,
@@ -1624,18 +1643,27 @@ impl SkpHost {
         // opened. Every ticket that belonged to it is cancelled through the existing cancel. This
         // is the engine's own descriptor pre-check, never the watcher, so it always passes
         // `ObservedChange`, as §2b's single emission point assigns to the pre-check.
-        let (stream, cancel) =
-            open_engine_stream(ds, &query, projection.as_ref()).map_err(|e| {
-                if matches!(e, EngineError::SourceChanged { .. }) {
-                    self.end_generation(dataset_name);
-                }
-                error_of(&e)
-            })?;
+        let opened = if req.unplaced_rows {
+            open_unplaced_rows_stream(ds, &query, projection.as_ref())
+        } else {
+            open_engine_stream(ds, &query, projection.as_ref())
+        };
+        let (stream, cancel) = opened.map_err(|e| {
+            if matches!(e, EngineError::SourceChanged { .. }) {
+                self.end_generation(dataset_name);
+            }
+            error_of(&e)
+        })?;
         // `None`: `frontends/shell` has no consumer for `StreamConnectionRecord` telemetry yet
         // (unlike `kernel::main`'s own product binary, which does via `with_connection_reports`) —
         // no half-built reporting path here waiting for a caller that doesn't exist (S7, reviewer,
         // this cut: this used to be a field that could only ever be constructed as `None`).
-        let (source, source_cancel) = wrap_for_data_plane(
+        let wrap = if req.unplaced_rows {
+            wrap_unplaced_rows_for_data_plane
+        } else {
+            wrap_for_data_plane
+        };
+        let (source, source_cancel) = wrap(
             stream,
             cancel,
             dataset_name.to_string(),
@@ -4038,6 +4066,7 @@ mod ticket_drop_under_lock_regression {
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         };
         let refused = host
             .viewport_query(request)
@@ -4684,6 +4713,7 @@ mod ticket_drop_under_lock_regression {
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         }
     }
 

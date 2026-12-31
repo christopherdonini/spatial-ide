@@ -68,3 +68,15 @@ States: nothing open; a file open; an open in flight; a recovery offer with two 
 
 1. Astra writes it, in an assignment of its own, with two previews.
 2. A fault of L3 or L4 that stands at the base, and that the piece neither makes nor worsens, is written down as a lead of its own and does not hold the piece.
+
+## Amendment 1, 2026-12-30 (post-result, closing): pull request 521 at 761c293f45ee34b9ecea2835e8a1196f92a8f363
+
+- **Size:** `frontends/shell/src/look.css` alone, 149 lines added, none removed.
+- **The one gate, the reviewer:** FAIL, one blocking finding, F1, classed as correctness: `state/consults/gates/2026-12-30-layers-insets-cards-and-the-spinner-build-gate-reviewer.md`. L1 to L3 and L5 to L7 held. L4 did not hold in two cases, both at 200 px with Save project in the panel before; one was ruled before (ADV-2026-12-28-18 item 4), the other is F1.
+- **The ruling:** ADV-2026-12-30-11: F1 does not hold the piece, on three conditions; the words of five places in the pull request's text; one read by the same reviewer. No line of the series changed after the gate.
+- **That read:** PASS WITH NOTES: `state/consults/gates/2026-12-30-layers-insets-cards-and-the-spinner-second-read-reviewer.md`.
+- **Changed and not named in §2:** the six of the gate's report, section "The cascade"; the pull request names them.
+- **The tests of the final head:** `state/consults/gates/2026-12-30-layers-insets-cards-and-the-spinner-final-tests-tester-report.md`.
+- **The captures:** `state/consults/gates/2026-12-30-layers-insets-cards-and-the-spinner-captures/`.
+- **Walkthrough row I6** has its words by item 5 of that ruling and gets them in a light batch after the merge. It was untrue at the base too.
+- **CI at that head:** eight rows, all green; the shell's own job twice, 163179252654 and 163178978838.

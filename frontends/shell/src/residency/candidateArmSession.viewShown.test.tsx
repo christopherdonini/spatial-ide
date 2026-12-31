@@ -32,13 +32,13 @@ const viewportQueryMock = vi.hoisted(() => vi.fn());
 const cancelMock = vi.hoisted(() => vi.fn());
 vi.mock("../skp/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../skp/client")>();
-  return { ...actual, viewportQuery: viewportQueryMock, cancel: cancelMock };
+  return { ...actual, viewportQuery: (await import("../testUtils/unplacedAnswer")).answeringUnplaced(viewportQueryMock), cancel: cancelMock };
 });
 
 const dataPlaneAttachMock = vi.hoisted(() => vi.fn());
 vi.mock("../streaming/dataPlaneClient", () => ({ dataPlaneAttach: dataPlaneAttachMock }));
 const startStreamMock = vi.hoisted(() => vi.fn());
-vi.mock("../streaming/adapterWs", () => ({ startStream: startStreamMock }));
+vi.mock("../streaming/adapterWs", async () => ({ startStream: (await import("../testUtils/unplacedAnswer")).answeringUnplacedStreams(startStreamMock) }));
 
 vi.mock("../instrument/residencyInstrument", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../instrument/residencyInstrument")>();

@@ -255,6 +255,14 @@
       "reason": "false trigger: the span is a command line of the timing script; the word that introduces a quotation stands in the next list, in \"hash reads:\", and introduces nothing here.",
       "disposition": "tool-false-trigger",
       "ruling": "ADV-2026-12-27-71 item 7, 2026-12-27"
+    },
+    {
+      "file": "state/consults/gates/2026-12-30-an-answered-record-keeps-its-place-suite-repair-worker-report.md",
+      "line": 10,
+      "words": "Read twice: the first read opens the panel and its groups.",
+      "reason": "false trigger: the word before the colon is a noun inside a code comment that the report shows, \"Three reads: one opens the panel\"; it introduces no quotation. The span is the comment that the commit a107b9948 replaced, at fb33084df.",
+      "disposition": "tool-false-trigger",
+      "ruling": "ADV-2026-12-27-71 item 7, 2026-12-27"
     }
   ],
   "hashEntries": [

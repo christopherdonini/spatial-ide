@@ -7,6 +7,8 @@ html:root {
   --look-page: #111419;
   --look-ink: #edf1f6;
   --look-accent: #94c5ff;
+  --look-state-tint: #2c425c;
+  --look-state-line: inset 0 -2px var(--look-accent);
   --look-scrollbar-thumb: #424b58;
   --look-top-bar: #171b21;
   --look-status-bar: #161a20;
@@ -29,6 +31,7 @@ html:root {
   --look-export-focus-bottom: 1px;
 
   --look-command-palette: #191f27;
+  --look-command-chosen: #293f59;
   --look-command-shadow: 0 14px 32px #0d172b38, 0 3px 9px #0b121d24;
   --look-command-note: #161e29;
   --look-command-note-shadow: 0 4px 16px #10141942;
@@ -101,6 +104,72 @@ html .region-map:focus-visible {
   outline-color: var(--look-accent);
 }
 
+html .tablist [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--look-accent);
+}
+
+html .tablist [role="tab"][aria-selected="false"],
+html .region-heading,
+html .section-heading,
+html .tool-switch-hints,
+html .inspector-empty {
+  color: var(--look-muted);
+}
+
+/* At 0.85 opacity the hints paint over the later Layers toggle.
+   Keep that paint order and mark any cut on each flex item. */
+html .tool-switch-hints {
+  position: relative;
+  overflow: hidden;
+}
+
+.tool-switch-hint { overflow: hidden; text-overflow: ellipsis; }
+
+/* Reserve the field's flex basis and gap so the other buttons keep their widths. */
+@supports (left: anchor(--tools left)) {
+  .top-bar-tools { margin-left: 1rem; anchor-name: --command-and-tools; }
+  .top-bar-tools::before { content: ""; width: 20rem; }
+  .tool-switch { anchor-name: --tools; flex: none; max-width: calc(100% - 6rem); }
+
+  .command-bar:has(+ .top-bar-tools) {
+    position: absolute;
+    left: calc(anchor(--command-and-tools left) - 1rem);
+    right: calc(anchor(--tools left) + 1rem);
+  }
+}
+
+/* Up to 66rem the modes keep the right-hand place, wrapped or not. Keep their original flex width and
+   borrow a column from the field for Navigate and its hint. */
+@media (max-width: 66rem) {
+  .top-bar:has(.tool-switch-modes) :is(.command-bar, .command-input) { width: 6rem; }
+  .tool-switch:has(.tool-switch-modes) {
+    flex-shrink: 1;
+    --look-hint-start: clamp(-7rem, 7rem - 50%, 0px);
+  }
+  .tool-switch-row:has(.tool-switch-modes) > :first-child { margin-left: var(--look-hint-start); }
+  .tool-switch-row:has(.tool-switch-modes) > button { margin-right: calc(var(--look-hint-start) / -2); }
+  .tool-switch-row:has(.tool-switch-modes) + .tool-switch-hints { margin-inline: var(--look-hint-start) 75%; }
+  .tool-switch:has(.tool-switch-modes) .tool-switch-modes { align-self: flex-start; margin-bottom: -0.9rem; }
+}
+
+html .tool-switch-hints,
+html .inspector-empty {
+  opacity: 1;
+}
+
+html :is(.tool-switch-button, .tool-switch-mode, .top-bar-toggle)[aria-pressed="true"] {
+  background-color: var(--look-state-tint);
+  box-shadow: var(--look-state-line);
+}
+
+/* Contrast themes drop the shadow. Use the buttons' existing borders. */
+@media (forced-colors: active) {
+  html .tablist [role="tab"][aria-selected="true"],
+  html :is(.tool-switch-button, .tool-switch-mode, .top-bar-toggle)[aria-pressed="true"] {
+    border-bottom-color: Highlight;
+  }
+}
+
 /* Leave border widths, padding and fonts to the webview and styles.css.
    The opaque face keeps Dismiss readable even on the light attention strip. */
 :where(button) {
@@ -115,7 +184,7 @@ html .region-map:focus-visible {
 }
 
 /* Layer the reference's translucent whites over the same face on every
-   surface. Keep the currentColor underlines of pressed tools intact. */
+   surface. Leave pressed and checked buttons alone. */
 :where(button:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [aria-checked="true"])) {
   background-image: linear-gradient(var(--look-button-hover), var(--look-button-hover));
   border-color: var(--look-muted);
@@ -163,8 +232,17 @@ html .command-note:where(:not(.command-result)) {
   box-shadow: var(--look-command-note-shadow);
 }
 
-/* Secondary text inherits the full system ink on the highlight.
-   The unavailable row still dims as a unit in styles.css. */
+/* Leave Highlight and HighlightText in styles.css for contrast themes. */
+@media (forced-colors: none) {
+  html .command-option[aria-selected="true"] {
+    background-color: var(--look-command-chosen);
+    color: var(--look-ink);
+    box-shadow: inset 2px 0 var(--look-accent);
+  }
+}
+
+/* The unavailable marker inherits the row's ink. Only the whole row
+   dims, including its left line when selected. */
 html .command-list :where([role="option"]) > span,
 html .command-field-more {
   opacity: 1;
@@ -187,13 +265,14 @@ html .command-field-more {
   outline-offset: calc(-1 * var(--look-focus-width));
 }
 
-/* The checked switch already has a border around its system highlight. */
-:where(button[aria-checked="true"]):where(:focus-visible) {
+/* A pending checked switch keeps its system highlight and flush ring. */
+:where(button[aria-checked="true"][aria-disabled="true"]):where(:focus-visible) {
   outline-offset: 0;
 }
 
-/* Separate focus from the selected tab underline and from the letters
-   of unpadded disclosures. */
+/* Leave a gap between the ring and the checked switch's accent edge,
+   the selected tab underline or the letters of unpadded disclosures. */
+:where(.clause-switch[aria-checked="true"]:not([aria-disabled="true"])):where(:focus-visible),
 :where(button[role="tab"], button[aria-expanded]):where(:focus-visible) {
   outline-offset: var(--look-focus-gap);
 }
@@ -221,6 +300,159 @@ html .command-field-more {
   border: var(--look-focus-width) solid var(--look-accent);
   border-bottom-width: var(--look-export-focus-bottom);
   box-shadow: inset 0 calc(0px - var(--look-export-focus-bottom)) var(--look-accent);
+}
+
+/* Match the Filter panel, including its indeterminate turn. */
+.admission-open-liveness {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.admission-open-liveness-spinner {
+  flex-shrink: 0;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--look-control-edge);
+  border-top-color: var(--look-accent);
+  border-radius: 50%;
+  animation: scan-liveness-spin 0.8s linear infinite;
+}
+
+/* Stack the Opens so a shorter label cannot put Cancel over Open project. */
+.admission-panel > button:first-child,
+.admission-panel > button + button,
+.save-project,
+.recovery-entry > button,
+:is(.crs-assertion-form, .identity-declaration-form) > button {
+  display: block;
+  width: fit-content;
+}
+
+.crs-assertion-paste {
+  display: block;
+}
+
+/* Keep Save and the identity summary below the former Cancel button. */
+.save-project {
+  margin: 1rem;
+}
+
+.admission-panel > button + button,
+.recovery-entry + .recovery-entry,
+.recovery-entry > button,
+.recovery-cancel,
+.recovery-liveness,
+.admission-declare-identity > .identity-declaration-form,
+:is(.crs-assertion-form, .identity-declaration-form) > button,
+.crs-assertion-paste {
+  margin-top: 0.5rem;
+}
+
+.admission-open-cancelled-note,
+.admission-declare-identity-first-line,
+.crs-assertion-definition-validation,
+.crs-assertion-identifier-hint,
+.recovery-more,
+.recovery-note {
+  margin: 0.5rem 0 0;
+}
+
+.admission-reopen-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.admission-reopen-question > p {
+  margin: 0;
+}
+
+.admission-reopen-not-found > p,
+.admission-row-position-explanation,
+.crs-assertion-claim-notice,
+.identity-declaration-cost-notice,
+.identity-declaration-free-text-hint {
+  margin: 0 0 0.5rem;
+}
+
+.crs-assertion-form > fieldset:last-of-type {
+  margin-bottom: 0.5rem;
+}
+
+/* Spend half the existing 1rem inset on each side of the card line.
+   Keep the full measure for summaries, fields and the row choice. */
+.admission-declare-identity,
+.admission-reopen-question,
+.admission-reopen-not-found,
+.admission-row-position,
+.admission-panel > :is(.crs-assertion-form, .identity-declaration-form) {
+  margin: 0.5rem -0.5rem 0;
+  padding: 0.5rem;
+}
+
+.admission-declare-identity {
+  margin-top: 1.5rem;
+}
+
+.recovery-offer {
+  margin: 0 0.5rem 0.5rem;
+  padding: 0.5rem;
+}
+
+/* The default h2 forces a scrollbar that narrows the recovery buttons. */
+.recovery-heading {
+  font-size: inherit;
+  margin: 0 0 0.5rem;
+}
+
+/* Keep the list's original 40px allowance including the new insets. */
+.recovery-entries {
+  margin: 0;
+  padding-inline: max(0px, calc(20px - 1rem));
+  list-style-position: inside;
+}
+
+/* Cancel lives outside the list and fits on one line even at 200px. */
+.recovery-cancel {
+  display: block;
+  width: max-content;
+}
+
+.recovery-entry-text,
+.admission-reopen-not-found > p {
+  overflow-wrap: anywhere;
+}
+
+html .layers-row {
+  border-top-color: var(--look-divider);
+}
+
+.admission-declare-identity,
+.admission-reopen-question,
+.admission-reopen-not-found,
+.admission-row-position,
+.admission-panel > :is(.crs-assertion-form, .identity-declaration-form),
+.recovery-offer {
+  background-color: var(--look-card);
+  box-shadow: inset 0 0 0 1px var(--look-card-edge);
+  border-radius: var(--look-card-radius);
+}
+
+/* Keep the panel behind a refusal inside the offer. */
+.recovery-offer:has(> [role="alert"]) {
+  background-color: var(--look-panel);
+}
+
+/* Keep a strip of panel outside the batch 1 edges. Against the card
+   alone the resting edge would fall from 3.09:1 to 2.83:1. */
+:is(.admission-reopen-question, .admission-reopen-not-found, .admission-row-position) > button,
+:is(.recovery-entry, .recovery-offer) > button,
+:is(.crs-assertion-form, .identity-declaration-form) :is(button, textarea, input[type="text"]) {
+  box-shadow: 0 0 0 2px var(--look-panel);
 }
 
 html .style-panel,
@@ -365,8 +597,18 @@ html :where(.filter-panel) .scan-liveness-spinner {
   border-top-color: var(--look-accent);
 }
 
-/* Keep the panel under the checked switch and full ink on both
-   cards, including the expression mark. The off card keeps its edge. */
+/* Keep the panel behind both cards and full ink on the expression
+   mark. The off card keeps its edge. */
 html .clause-card:where(:not(.clause-card-off)) {
   border-color: var(--look-card-edge);
+}
+
+/* Contrast themes and pending changes keep Highlight and HighlightText. */
+@media (forced-colors: none) {
+  html .clause-switch[aria-checked="true"]:where(:not([aria-disabled="true"])) {
+    background-color: var(--look-state-tint);
+    color: var(--look-ink);
+    border-color: var(--look-accent);
+    box-shadow: var(--look-state-line);
+  }
 }

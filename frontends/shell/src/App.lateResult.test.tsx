@@ -156,6 +156,9 @@ const crsUnitMockState = vi.hoisted(() => ({
   current: "metre" as "degree" | "metre" | "other" | "unestablished",
 }));
 
+// Lets A1 set the mocked `describe`'s `covering_bbox` to false for one open.
+const coveringMockState = vi.hoisted(() => ({ current: true }));
+
 // A function DECLARATION (hoisted by the language, independent of `vi.mock`'s own hoisting below)
 // so the `./skp/client` mock can reference it regardless of textual order. Field-for-field identical
 // to `admitDataset.test.ts`'s own `describeFixture()` -- a known-good shape, not re-derived by hand.
@@ -176,7 +179,7 @@ function describeFixture(): import("./skp/types").DescribeResponse {
     // `id` is this fixture's native identity column (identity.source: "file:id"), which
     // `admit_projection_column` always refuses (ColumnIsIdentity) -- never projectable.
     schema: [{ name: "id", arrow_type: "UInt64", nullable: false, projectable: false }],
-    covering_bbox: true, row_count: { basis: "identity-uniqueness-scan-full-file", value: "100000" },
+    covering_bbox: coveringMockState.current, row_count: { basis: "identity-uniqueness-scan-full-file", value: "100000" },
     extent: { basis: "not-established-at-open", value: null },
     license: { license: null, attribution: null, redistribution: null, declares_anything: false },
     sanity: { level: "none", reason: "the file declares its own CRS, so no format rule was applied and there is nothing assumed to check. Not checked" },
@@ -1657,5 +1660,16 @@ describe("App: a late old-generation viewport outcome, after a reopen, through t
     send(b, { kind: "candidate-first-look-failed", frame: false });
     expect(statusText(), "the new open's sentence").toBe(FIRST_LOOK_FAILED_TEXT);
     expect(container.querySelector(".canvas-session-ended"), "the new open shows no ended strip").toBeNull();
+  });
+
+  // OBSERVED AT 7350025c8b435f4ce7fe1c01fe8e1f779902c0a0 (each mutation applied alone, its test files run, then reverted by checkout):
+  // Mutation M28, App.tsx passes true whatever describe says: AssertionError: describe says the box column cannot be used: expected true to be false // Object.is equality
+  it("the session asks for the unplaced rows only where describe says the box column can be used", async () => {
+    coveringMockState.current = false;
+    const without = await openPathAndCaptureCandidateHandle();
+    expect(depsOf(without).hasUsableCovering, "describe says the box column cannot be used").toBe(false);
+    coveringMockState.current = true;
+    const withOne = await openPathAndCaptureCandidateHandle();
+    expect(depsOf(withOne).hasUsableCovering, "describe says it can").toBe(true);
   });
 });

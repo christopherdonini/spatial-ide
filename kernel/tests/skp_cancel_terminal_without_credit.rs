@@ -131,6 +131,7 @@ async fn owner_ends_a_stream_with_no_credit_granted(name: &str, act: OwnerAct) -
             limit: None,
             filter: None,
             columns: None,
+            unplaced_rows: false,
         })
         .expect("viewport_query");
 
