@@ -64,8 +64,6 @@ For each styling item of a batch the tester captures the running shell at the ba
 
 Both captures show the same window size, file and state, and each state the item changes. The tester gives the map's width and height in both.
 
-Filed in the repository, at the batch's base and at its head, under both themes: every capture taken at 1366 x 768, the close-ups of controls and of keyboard focus among them, the comparison of the boxes, and the tester's page that says what each file shows. Pictures with equal bytes are filed once, with a list of the names that share them. Captures at a second window size and enlarged copies stay outside, and a filed list gives each of their names with its hash. A fault seen only at the second size is a finding like any other, and its capture is filed too.
-
 **Once for the batch:** every changed line belongs to a listed item; the bounds hold; the three posture sentences, on docs/09, on how the data plane admits a consumer, and on what the page may call; the verdict.
 
 ## An item taken out
