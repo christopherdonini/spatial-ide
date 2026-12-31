@@ -268,11 +268,12 @@ describe("App: the Filter section after a reopen says Applied only for a filter 
     await settle();
   }
   const last = (): Req => mocks.requests[mocks.requests.length - 1];
-  /** Reopens `saved` and answers its first look's request (the request the reopen's admission issued). */
-  async function reopenTo(saved: { workspace: ProjectWorkspace }): Promise<Req> {
+  /** Reopens `saved` and answers its first look's request (the request the reopen's admission issued). `asks`: the view holds changes, so a question is expected and answered Open anyway; the click fails if none came. */
+  async function reopenTo(saved: { workspace: ProjectWorkspace }, asks = false): Promise<Req> {
     const before = mocks.requests.length;
     mocks.replies.push(opened({ workspace: saved.workspace }));
     await click(".admission-open-project");
+    if (asks) await click(".open-over-changes-go");
     expect(mocks.requests.length, "the reopen's first look was issued").toBe(before + 1);
     return mocks.requests[before];
   }
@@ -325,7 +326,7 @@ describe("App: the Filter section after a reopen says Applied only for a filter 
   // RECORDED MUTATION for T-R4 (M4): `commitFilterChange` does not clear the mark. Expected failure: the Apply case shows the not-applied line with the new predicate.
   it("T-R4 (candidate arm): after a refused first look, Clear, a valid Apply and a card change each leave no not-applied line", async () => {
     start("candidate");
-    const refusedReopen = async (): Promise<void> => refuse(await reopenTo(CARDS), "skp.filter_unknown_column");
+    const refusedReopen = async (asks = false): Promise<void> => refuse(await reopenTo(CARDS, asks), "skp.filter_unknown_column");
 
     await refusedReopen();
     await click(".filter-clear");
@@ -333,13 +334,13 @@ describe("App: the Filter section after a reopen says Applied only for a filter 
     await issue(last());
     expect(lines(), "Clear, issued").toEqual([null, null]);
 
-    await refusedReopen();
+    await refusedReopen(true);
     await applyText(`"zone" = 'z'`);
     expect(last().filter?.predicate, "Apply sends its text").toBe(`"zone" = 'z'`);
     await issue(last());
     expect(lines(), "Apply, issued").toEqual([null, applied(`"zone" = 'z'`)]);
 
-    await refusedReopen();
+    await refusedReopen(true);
     await click(".clause-switch");
     expect(last().filter, "the one card off sends no filter").toBeNull();
     await issue(last());
@@ -395,7 +396,7 @@ describe("App: the Filter section after a reopen says Applied only for a filter 
       expect(lines(), `${arm}: same-text Apply issued`).toEqual([null, applied(A)]);
 
       // The first look held, then a second card added through the bar: the cards' combination is issued.
-      await reopenTo(CARDS);
+      await reopenTo(CARDS, true);
       await addCard(C);
       expect(last().filter?.predicate, `${arm}: the bar's request carries the combination`).toBe(`(${A}) AND (${C})`);
       await issue(last());
