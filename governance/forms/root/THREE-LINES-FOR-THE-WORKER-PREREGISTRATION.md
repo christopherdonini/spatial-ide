@@ -13,3 +13,5 @@ Out-of-scope: every other line of the file, every other agent, the briefs' stand
 **After the merge.** For one week the custodian counts, for each report of a worker: whether it says what was there already, whether something was used that would have been written anew, and whether it says that less than the form foresaw would do. The count goes to the advisor for the human with the tally of the two skills.
 
 **Correction, 2026-12-31,** in the words of the gate of this piece, finding D1. Correction to the Tests+mutation line: no test is owed, since no program acts on what the three lines say. The checks on references and quotations read the file, and the three lines hold neither.
+
+Amendment: (class 1, post-result, closing) 2026-12-31. Pull request 538 at 1df5d1c4c30560fe13f10ca1c06010e6fe15b4c0, merged into main at ca1067027: 4 changed lines beside this form. The reviewer's gate read 11c6d086b: PASS WITH NOTES. After it one line of this form, in the reviewer's words, and nothing else. FAIL in all: none. CI at the head: 8 rows, all green. The count of one week begins with the first worker sent after this merge.

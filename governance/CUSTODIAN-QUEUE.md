@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `2fa71e0adc8bafdda3d36a32c380965fdc0b40418f5ff19dd6f6a53b073bf5d7`) at `2026-12-31T18:41:02.494Z`.
+Generated from `PLAN.yaml` (sha256 `457c1d712861fe5e0f32a509561800fcd2d1018b77ba5e51e641b4a3bc531496`) at `2026-12-31T19:48:09.397Z`.
 
 ## 1. Next
 
@@ -107,6 +107,7 @@ Generated from `PLAN.yaml` (sha256 `2fa71e0adc8bafdda3d36a32c380965fdc0b40418f5f
 - **governance-rule-inactivity-list** — A weekly inactivity list of rules whose moment shows no occurrence in four weeks, or unknown, built from existing records only (phase `prototype`) — never queued until placed
 - **engine-column-name-case-siblings** — Column names that differ only by letter case beyond the covering: the geometry column matched by byte equality while DuckDB binds identifiers case-insensitively, and the identity, projected and filter columns (phase `prototype`) — never queued until placed
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
+- **the-release-page-of-v0-2-0-does-not-tell-of-the-row-filter-overflow** — A sentence ordered for the release page of v0.2.0 is not on it (phase `prototype`) — never queued until placed
 - **an-export-of-the-current-view-is-refused-only-after-the-save-picker** — An export of the current view of a file with no usable covering is refused only after the user has picked where to save (phase `prototype`) — never queued until placed
 - **the-export-panel-does-not-say-the-known-row-count-and-its-summary-speaks-of-selected-rows** — The export panel does not say the known row count, and its summary speaks of selected rows (phase `prototype`) — never queued until placed
 - **the-two-refusals-of-an-export-say-what-is-possible-for-this-file** — The two refusals of an export say what is possible for this file (phase `prototype`) — never queued until placed
@@ -171,12 +172,13 @@ Generated from `PLAN.yaml` (sha256 `2fa71e0adc8bafdda3d36a32c380965fdc0b40418f5f
 - **the-time-from-a-received-batch-to-the-first-complete-picture** — The time from a received batch to the first complete picture, measured in the app window (phase `prototype`) — never queued until placed
 - **the-quote-and-cite-checks-read-each-file-once** — The quote check and the cite check ask Git each question once and read the files together (phase `prototype`) — never queued until placed
 - **two-skills-for-the-custodian-file-records-and-light-batch** — Two skills for the custodian, file-records and light-batch, with their scripts and tests (phase `prototype`) — never queued until placed
-- **three-lines-for-the-worker-the-smallest-complete-change** — Three lines for the worker: the smallest complete change (phase `prototype`) — never queued until placed
 - **the-cite-check-does-not-say-why-a-call-of-git-failed** — The cite check does not say why a call of git failed (phase `prototype`) — never queued until placed
 - **one-skill-for-the-custodian-sketch-first** — One skill for the custodian, sketch-first, with its script and test, and a trial of five pieces (phase `prototype`) — never queued until placed
 - **the-quote-check-before-a-commit-does-not-read-autonomy** — The quote check that runs before a commit does not read AUTONOMY.md, which holds pinned references (phase `prototype`) — never queued until placed
 - **section-33-of-autonomy-gets-a-dated-note-on-when-the-ledger-is-rotated** — Section 33 of AUTONOMY gets a dated note on when the ledger is rotated (phase `prototype`) — never queued until placed
 - **the-two-monthly-rotations-belong-to-the-ledgers-round** — The two monthly rotations belong to the round of the ledger (phase `prototype`) — never queued until placed
+- **a-trial-of-a-sonnet-reviewer-on-ten-small-pieces** — A trial of a Sonnet reviewer on ten small pieces (phase `prototype`) — never queued until placed
+- **five-figures-on-gate-rounds-before-and-after-the-fifth-of-november** — Five figures on gate rounds before and after 2026-11-05, and what one stack of pull requests cost and saved (phase `prototype`) — never queued until placed
 - **a-first-connection-that-fails-leaves-its-producer-active** — A first connection that fails leaves its producer active (phase `prototype`) — never queued until placed
 - **the-console-says-that-the-attach-command-runs-at-the-start-of-the-process** — The Console says that the attach command runs once, at the start of the process (phase `prototype`) — never queued until placed
 - **a-ticket-that-nobody-redeems-and-nobody-cancels-waits-for-a-call** — A ticket that nobody redeems and nobody cancels waits for a call (phase `prototype`) — never queued until placed
@@ -276,7 +278,6 @@ Generated from `PLAN.yaml` (sha256 `2fa71e0adc8bafdda3d36a32c380965fdc0b40418f5f
 - **the-question-asked-at-an-open-during-an-export-can-lie-below-the-window** — The question asked at an open during an export can lie below the window (phase `prototype`) — never queued until placed
 - **the-apps-page-did-not-come-up-within-the-suites-wait-once** — The page of the app did not come up within the wait of the suite once (phase `prototype`) — never queued until placed
 - **the-app-opened-its-debugging-port-and-never-answered-once** — The app opened its debugging port and never answered on it, once (phase `prototype`) — never queued until placed
-- **the-host-registers-what-the-client-sends** — The host registers what the client sends, and both name the progress event alike (phase `prototype`) — never queued until placed
 - **an-open-pressed-during-an-export-got-no-question-once-in-its-own-suite** — An Open pressed during an export got no question once, in its own suite (phase `prototype`) — never queued until placed
 - **a-click-that-finds-nothing-while-the-view-is-still-filling-says-no-feature-there** — A click that finds nothing while the view is still filling says that no feature is there (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
@@ -288,8 +289,9 @@ Generated from `PLAN.yaml` (sha256 `2fa71e0adc8bafdda3d36a32c380965fdc0b40418f5f
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
-- **the-bug-report-form-and-a-limitation-say-what-the-session-log-can-hold** — The bug-report form warns what a line of the session log can hold, and a limitation says what the log gets (phase `prototype`) — never queued until placed
+- **the-bug-report-form-says-what-the-wording-of-the-app-can-hold** — The bug-report form says what the wording of the app can hold (phase `prototype`) — never queued until placed
 - **four-lines-of-the-session-log-keep-their-code-and-lose-their-free-text** — Four lines of the session log keep their code and lose their free text (phase `prototype`) — never queued until placed
+- **what-the-app-framework-writes-when-it-refuses-an-argument-of-a-call** — Does the text of the app framework quote an argument of a call that it refuses (phase `prototype`) — never queued until placed
 - **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **adr-036-says-what-a-null-identity-means-in-version-1** — ADR-036 says in one appended sentence what a null identity means in version 1 of the format (phase `prototype`) — never queued until placed

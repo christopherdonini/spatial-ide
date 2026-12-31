@@ -9,3 +9,5 @@ Change: two new tests: the host's list of commands that are not binding_ ones eq
 Tests+mutation: the two tests themselves; mutation 1: the entry of viewport_query in the host's list is commented out, and the first test goes red; mutation 2: the event's name in publish.rs gets another value, and the second goes red; each alone, each taken back; the three older tests of the helper stay green
 Out-of-scope: any product line, the registry, the client, the host's list itself; ADR, security, wire and guarantee: none; a new dependency: none
 ```
+
+Amendment: (class 1, post-result, closing) 2026-12-31. Pull request 541 at df4b43c25515d14520e68cb3e0d262ec4420b2cd, merged into main at 537f07256: 22 lines added and 1 removed in the one test file, of at most 40. The reviewer's gate read this head: PASS WITH NOTES (state/consults/gates/2026-12-31-the-host-registers-what-the-client-sends-build-gate-reviewer.md). FAIL in all: none. CI at the head: 12 rows, all green. The comments that the gate names come in the tenth light batch by ADV-2026-12-31-67.
