@@ -43,6 +43,7 @@ import type { WorkingCanvasHandle } from "../canvas/WorkingCanvas";
 import { unionBbox } from "../canvas/extent";
 import { tileKeyToString, tilesCoveringBbox } from "../canvas/tileGrid";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
+import { SkpCallError } from "../skp/client";
 import type { Filter } from "../skp/types";
 import type { StreamSink } from "../streaming/transport";
 import { startCandidateArmSession } from "./candidateArmSession";
@@ -513,5 +514,51 @@ describe("a clear of the map and the look that follows it", () => {
       viewportQueryMock.mock.calls.map((c) => ({ box: c[1], filter: c[4] })),
       "every query but the ask for the unplaced rows: the look alone, with no box, under F"
     ).toEqual([{ box: null, filter: F }]);
+  });
+
+  it("a_refused_look_leaves_one_line_with_its_code_and_no_filter_text", async () => {
+    const lines = () => logSessionEventMock.mock.calls.filter((c) => c[0] === "candidate-look-refused").map((c) => c[1]);
+    const noFilterText = (row: string) =>
+      expect(JSON.stringify(logSessionEventMock.mock.calls), `${row}: no logged call holds the filter's text`).not.toContain("residential");
+    const refusal = (code: string, fields: Record<string, string>) => new SkpCallError({ code, message: `refused: ${F.predicate}`, fields });
+    const full = refusal("engine.connections_exhausted", { class: "stream", capacity: "4" });
+    const binder = refusal("skp.filter_rejected_by_binder", { detail: F.predicate });
+
+    for (const [row, error, line] of [
+      ["(a)", full, 'initial-untiled-look: engine.connections_exhausted {"class":"stream","capacity":"4"} filter=set area=none'],
+      ["(b)", binder, "initial-untiled-look: skp.filter_rejected_by_binder {} filter=set area=none"],
+    ] as const) {
+      logSessionEventMock.mockClear();
+      viewportQueryMock.mockReset().mockRejectedValue(error);
+      await expect(start().session.reissueUnrestricted(null, F)).rejects.toBe(error);
+      expect(lines(), `${row}: one line`).toEqual([line]);
+      noFilterText(row);
+    }
+
+    // (c) The first look's mint is held, a reissue begins, and only then is the first refused. It has a box, the newer one none.
+    logSessionEventMock.mockClear();
+    let refuse!: (error: unknown) => void;
+    viewportQueryMock
+      .mockReset()
+      .mockImplementationOnce(() => new Promise((_resolve, reject) => void (refuse = reject)))
+      .mockImplementation(() => new Promise(() => {}));
+    const older = start();
+    const box = { xmin: "0000000000000000", ymin: "0000000000000000", xmax: "3ff0000000000000", ymax: "3ff0000000000000" };
+    const first = older.session.reissueUnrestricted(box, F);
+    void older.session.reissueUnrestricted(null, null);
+    refuse(binder);
+    await expect(first).rejects.toBe(binder);
+    expect(lines(), "(c): one line for the older look, with its own filter and box").toEqual([
+      "initial-untiled-look: skp.filter_rejected_by_binder {} filter=set area=set",
+    ]);
+    noFilterText("(c)");
+
+    // (d) The attach fails after the mint.
+    logSessionEventMock.mockClear();
+    viewportQueryMock.mockReset().mockResolvedValue({ stream: "sh_d" });
+    dataPlaneAttachMock.mockRejectedValueOnce(new Error(`attach failed: ${F.predicate}`));
+    await expect(start().session.reissueUnrestricted(null, F)).rejects.toThrow("attach failed");
+    expect(lines(), "(d): one line").toEqual(["initial-untiled-look: unknown {} filter=set area=none"]);
+    noFilterText("(d)");
   });
 });
