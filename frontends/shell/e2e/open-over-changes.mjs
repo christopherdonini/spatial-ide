@@ -44,14 +44,17 @@ async function open(page, path) {
 
 /** The Console's rows of one command: three reads, since a group's rows are drawn only after the call that opened it. */
 async function rows(page, name) {
-  const read = () => page.evaluate((command) => {
+  // A class C row is drawn without its name, so it is matched by words of its own sentence.
+  const words = name === "dataset.openDuringExport" ? "answering the question asked when a dataset is opened while an export runs" : null;
+  const read = () => page.evaluate(([command, sentence]) => {
     const panel = document.querySelector(".console-disclosure");
     if (panel && panel.getAttribute("aria-expanded") !== "true") panel.click();
     document.querySelectorAll('.console-group-header[aria-expanded="false"]').forEach((el) => el.click());
     const heads = Array.from(document.querySelectorAll(".console-entry-class-a .console-entry-header"), (el) => el.textContent);
     const prose = Array.from(document.querySelectorAll(".console-entry-class-b .console-entry-prose"), (el) => el.textContent);
-    return heads.filter((t) => t === command).length + prose.filter((t) => t.includes(`(${command})`)).length;
-  }, name);
+    const said = Array.from(document.querySelectorAll(".console-entry-class-c .console-entry-prose"), (el) => el.textContent).filter((t) => sentence !== null && t.includes(sentence));
+    return heads.filter((t) => t === command).length + prose.filter((t) => t.includes(`(${command})`)).length + said.length;
+  }, [name, words]);
   await read();
   await read();
   return read();
@@ -179,6 +182,8 @@ async function stepE1(page, entries, [width, height, layers]) {
 async function stepE2(page) {
   const { after } = await pressDuringExport(page, page.locator(".recovery-offer .recovery-recover").first(), "E2");
   const spot = middle(after.buttons[0]);
+  const counts = async () => `${await rows(page, "dataset.openDuringExport")} answers, ${await rows(page, "recover_session")} recoveries`;
+  const first = await counts();
   await page.mouse.click(...spot);
   await sleep(500);
   const atSpot = () => page.evaluate(([x, y]) => {
@@ -188,13 +193,20 @@ async function stepE2(page) {
   }, spot);
   const answered = await atSpot();
   expect(answered.block && !answered.question && !answered.working, `E2: after Keep the block does not stand over the spot with its buttons off: ${JSON.stringify(answered)}`);
-  const counts = async () => `${await rows(page, "dataset.openDuringExport")} answers, ${await rows(page, "recover_session")} recoveries`;
-  const before = await counts();
+  const kept = await counts();
   await page.mouse.click(...spot);
   await sleep(1500);
   const second = await atSpot(), then = await counts();
-  console.log(`E2: spot ${JSON.stringify(spot)}; after Keep ${JSON.stringify(answered)}, ${before}; after the second click ${JSON.stringify(second)}, ${then}`);
-  expect(second.block && !second.question && then === before && before === "1 answers, 0 recoveries", "E2: the second click met a button");
+  const readings = `before Keep ${first}; after Keep ${JSON.stringify(answered)}, ${kept}; after the second click ${JSON.stringify(second)}, ${then}`;
+  console.log(`E2: spot ${JSON.stringify(spot)}; ${readings}`);
+  const failed = [
+    [first === "0 answers, 0 recoveries", "0 answers and 0 recoveries before Keep"],
+    [kept === "1 answers, 0 recoveries", "1 answer and 0 recoveries after Keep"],
+    [then === "1 answers, 0 recoveries", "still 1 answer and 0 recoveries after the second click"],
+    [second.block, "the block over the spot after the second click"],
+    [!second.question, "no question after the second click"],
+  ].filter(([held]) => !held).map(([, condition]) => condition);
+  expect(failed.length === 0, `E2: did not hold: ${failed.join("; ")}. Read: ${readings}`);
   await outOfTheBlock(page);
   await page.waitForSelector(".panel-question", { state: "detached", timeout: 5_000 });
   await endExport(page, "E2");
