@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
+
+// AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, P2, P3, P5 and P6: the question in the Layers panel, through the real `StudioLayout`, with the export's question in it.
+
+import { act, useState } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { OpenDuringExportAsk } from "../feature/OpenDuringExportAsk";
+import type { Slots } from "./contributions";
+import StudioLayout from "./StudioLayout";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+/** The boxes jsdom does not lay out: the panel, a control near its top and one near its end (by class name). */
+const SPANS: Record<string, [number, number]> = { "region-layers": [40, 720], high: [90, 115], low: [576, 601] };
+
+let container: HTMLDivElement;
+let root: Root;
+let keeps: number;
+let ask: (id: number | null) => void;
+
+function Host() {
+  const [id, setId] = useState<number | null>(null);
+  ask = (next) => act(() => setId(next));
+  const keep = () => {
+    keeps += 1;
+    setId(null);
+  };
+  const slots = { "region.layers": <><button type="button" className="high">Open</button><button type="button" className="low">Recover</button></> } as unknown as Slots;
+  const question = id === null ? null : { id, keep, render: (answered: boolean) => <OpenDuringExportAsk answered={answered} onKeep={keep} onCancelAndGo={() => {}} /> };
+  return <StudioLayout overlays={null} attentionOthers={0} layersRow={null} onZoomToLayer={() => {}} slots={slots} question={question} />;
+}
+
+beforeEach(() => {
+  keeps = 0;
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const [top, bottom] = SPANS[this.className] ?? [0, 0];
+    return { top, bottom, left: 0, right: 200, width: 200, height: bottom - top, x: 0, y: top } as DOMRect;
+  });
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  act(() => root.render(<Host />));
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  vi.restoreAllMocks();
+});
+
+const q = <T extends Element = HTMLElement>(selector: string) => container.querySelector<T>(selector)!;
+const send = (target: Element, event: Event) => act(() => void target.dispatchEvent(event));
+/** A press: `pointerdown`, and the focus a button takes with it. */
+const press = (selector: string) => {
+  send(q(selector), new MouseEvent("pointerdown", { bubbles: true }));
+  act(() => q<HTMLElement>(selector).focus());
+};
+const key = (target: Element, name: string) => send(target, new KeyboardEvent("keydown", { key: name, bubbles: true }));
+/** `detail` 1: a click of the pointer; 0: one from the keyboard. */
+const click = (selector: string, detail: number) => send(q(selector), new MouseEvent("click", { bubbles: true, detail }));
+const placed = () => [q(".panel-question")?.getAttribute("data-side"), q<HTMLElement>(".panel-question")?.style.maxHeight];
+const off = () => [...container.querySelectorAll(".open-during-export-choices button")].map((b) => b.getAttribute("aria-disabled"));
+
+describe("the question in the Layers panel", () => {
+  it("P2: it stands after the Layers aside, outside the scroller, takes the focus without scrolling, writes no scrollTop, and Escape keeps", () => {
+    const aside = q("aside.region-layers");
+    const wrote = vi.fn();
+    Object.defineProperty(aside, "scrollTop", { configurable: true, get: () => 0, set: wrote });
+    press(".low");
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    ask(1);
+    const block = q<HTMLElement>(".panel-question");
+    expect(block.closest(".region-layers"), "outside the scroller").toBeNull();
+    expect(aside.nextElementSibling, "directly after the Layers aside").toBe(block);
+    expect(placed(), "over the end of the panel away from the pressed control").toEqual(["top", "528px"]);
+    expect(document.activeElement, "the focus is on the block").toBe(block);
+    expect(focus.mock.calls.at(-1), "taken without scrolling").toEqual([{ preventScroll: true }]);
+    expect(q(".open-during-export-text").getAttribute("tabindex"), "the text is no stop for Tab").toBe("-1");
+    key(block, "Escape");
+    expect([keeps, q(".panel-question")], "Escape keeps").toEqual([1, null]);
+    expect(document.activeElement, "the focus goes back").toBe(q(".low"));
+    expect(wrote).not.toHaveBeenCalled();
+  });
+
+  it("P3: answered with the pointer it stays, off and without its class, until the pointer has left the block; a key ends it", () => {
+    press(".low");
+    ask(1);
+    click(".open-during-export-keep", 1);
+    expect(keeps).toBe(1);
+    expect(q(".panel-question"), "the answered block stands").not.toBeNull();
+    expect(placed()).toEqual(["top", "528px"]);
+    expect(q(".open-during-export-ask"), "without the class of a standing question").toBeNull();
+    expect(off(), "its buttons are off").toEqual(["true", "true"]);
+    click(".open-during-export-keep", 1);
+    expect(keeps, "a handler that does nothing").toBe(1);
+    send(q(".open-during-export-keep"), new MouseEvent("pointermove", { bubbles: true }));
+    expect(q(".panel-question"), "a move inside the block").not.toBeNull();
+    send(document.body, new MouseEvent("pointermove", { bubbles: true }));
+    expect(q(".panel-question"), "the pointer has left it").toBeNull();
+    for (const [id, end] of [[2, () => key(document.body, "Shift")], [3, () => send(document.body, new MouseEvent("pointerdown", { bubbles: true }))]] as const) {
+      ask(id);
+      click(".open-during-export-keep", 1);
+      expect(q(".panel-question")).not.toBeNull();
+      end();
+      expect(q(".panel-question"), "a key, or a press outside").toBeNull();
+    }
+    ask(4);
+    click(".open-during-export-keep", 0);
+    expect(q(".panel-question"), "answered by keyboard it goes at once").toBeNull();
+  });
+
+  it("P5: another control pressed while a question stands: the new question takes its side, the focus and live buttons", () => {
+    press(".low");
+    ask(1);
+    expect(placed()).toEqual(["top", "528px"]);
+    press(".high");
+    ask(2); // the second press: the app answers question 1 no and asks question 2
+    expect(placed(), "placed from the control pressed last").toEqual(["bottom", "597px"]);
+    expect(document.activeElement, "focused anew").toBe(q(".panel-question"));
+    click(".open-during-export-keep", 1);
+    expect(off()).toEqual(["true", "true"]);
+    ask(3);
+    expect(off(), "a question that follows an answered one has live buttons").toEqual([null, null]);
+  });
+
+  it("P6: after a key, or a press outside the panel, the question stands at the bottom", () => {
+    press(".low");
+    key(document.body, "Shift");
+    ask(1);
+    expect(placed(), "after a key").toEqual(["bottom", "672px"]);
+    ask(null);
+    press(".low");
+    send(q(".top-bar"), new MouseEvent("pointerdown", { bubbles: true }));
+    ask(2);
+    expect(placed(), "after a press outside the panel").toEqual(["bottom", "672px"]);
+    ask(null);
+    press(".low");
+    ask(3);
+    expect(placed(), "a press alone").toEqual(["top", "528px"]);
+  });
+});
