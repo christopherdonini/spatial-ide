@@ -460,6 +460,11 @@ export class TileViewportStreamManager {
     return this.tileState.size;
   }
 
+  /** Whether this key is queued, issuing or in flight: the candidate session's measuring count counts out a key that is none of these. */
+  isTileTracked(tileKey: string): boolean {
+    return this.tileState.has(tileKey);
+  }
+
   /** Tiles currently occupying a `MAX_IN_FLIGHT_TILE_STREAMS` slot -- `"issuing"` (mid-mint) plus
    * `"in-flight"` (a real stream running); `"queued"` tiles do not count, they are exactly what is
    * waiting for a slot to free. */
