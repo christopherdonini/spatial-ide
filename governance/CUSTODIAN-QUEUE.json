@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T10:14:25.926Z",
-  "plan_hash": "656e37971edd8146258e5e12da11c9f14dbda8ab7fba2f3799b454a791f4249d",
+  "generated_at": "2026-12-31T10:36:36.895Z",
+  "plan_hash": "38f6d10250bba262a418c6a911035cc11c87ba507043f670f5cf5f27c1cd1493",
   "priorities_approved": true,
   "next": {
     "id": "publish-approval-kernel-parity",
@@ -2704,7 +2704,7 @@
         "opened": "2026-12-30",
         "done": null
       },
-      "summary": "ADV-2026-12-30-06 IS APPROVED BY THE HUMAN, 2026-12-31, ledger 1231l (state/directives/2026-12-31-the-humans-message-adv-2026-12-30-06-and-adv-2026-12-31-02-06-and-20-approved.md): the folders that the script tests left behind go, by the frozen list of names, each checked again; nothing else in the temporary folder is touched. The tests still leave new ones, now on the other drive. PROPOSED 2026-12-30, ledger 1230a, grade S4, by ADV-2026-12-30-04 item 3 (state/directives/2026-12-30-advisor-ruling-adv-2026-12-30-04-under-the-floor-no-gate-the-leftovers-to-the-human-one-macos-result.md). Many of the tests under scripts/ make a folder in the temporary folder for each case and never remove it, so every records gate adds to it. A light piece, later: each test removes what it made, a failing case included, and no check and no assertion changes. Until then the gate's script tests get a temporary folder of their own on the other drive, set for that one command. "
+      "summary": "THE LEFTOVERS ARE GONE, 2026-12-31, ledger 1231m: all 160931 folders of the frozen list were removed, each checked again just before (its name on the list, directly in the temporary folder, no link, not written within a day); none failed and none was passed over. Nothing else in that folder was touched. WHAT STAYS OPEN: the tests still leave new folders, now on the other drive. ADV-2026-12-30-06 IS APPROVED BY THE HUMAN, 2026-12-31, ledger 1231l (state/directives/2026-12-31-the-humans-message-adv-2026-12-30-06-and-adv-2026-12-31-02-06-and-20-approved.md): the folders that the script tests left behind go, by the frozen list of names, each checked again; nothing else in the temporary folder is touched. The tests still leave new ones, now on the other drive. PROPOSED 2026-12-30, ledger 1230a, grade S4, by ADV-2026-12-30-04 item 3 (state/directives/2026-12-30-advisor-ruling-adv-2026-12-30-04-under-the-floor-no-gate-the-leftovers-to-the-human-one-macos-result.md). Many of the tests under scripts/ make a folder in the temporary folder for each case and never remove it, so every records gate adds to it. A light piece, later: each test removes what it made, a failing case included, and no check and no assertion changes. Until then the gate's script tests get a temporary folder of their own on the other drive, set for that one command. "
     },
     {
       "id": "export-summary-during-a-run-names-the-next-extent",
