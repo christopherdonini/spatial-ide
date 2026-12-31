@@ -35,3 +35,5 @@ test("11: a batch line with no decode line marks the open as thrown out", () => 
   bare.stall.pop();
   assert.deepEqual(splitOpen(bare, true).why, ["a batch line has no decode line, or a decode line has no batch line"]);
 });
+test("a socket callback that admitted no row owes no drawing", () => assert.equal(splitOpen({ ...open(), lines: [...open().lines, line("tile-ingest", 13, { rowsAdmitted: 0 })], socket: [{ start: 12, end: 14 }, ...open().socket] }, true).rows.R3, 14));
+test("time after the last batch with nothing owed is R4, not receipt", () => assert.equal(splitOpen({ ...open(), lines: open().lines.filter((l) => l.event !== "tile-ingest"), stall: open().stall.filter((text) => text.includes(" decode ")) }, true).rows.R4, 6));

@@ -11,7 +11,8 @@ import {
   Uint64,
   vectorFromArray,
 } from "apache-arrow";
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
+import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 
 import {
   decodeBatch,
@@ -466,16 +467,17 @@ describe("decodeBatch: the projected attribute columns (PA-U3)", () => {
 describe("decodeBatch: the decode line", () => {
   const { ipc, encoding } = attributeBatchIpc([7n, 9n], [{ name: "tag", kind: "utf8" as const, values: ["a", "b"] }]);
   const decode = () => decodeBatch("sh_d", 4, ipc, "geometry", encoding, ["tag"], null);
-  let debug: MockInstance<typeof console.debug>;
-  const written = () => debug.mock.calls.map((c) => String(c[0])).filter((t) => t.startsWith("[stall-obs] decode "));
-  beforeEach(() => void (debug = vi.spyOn(console, "debug").mockImplementation(() => {})));
+  const written = () => vi.mocked(console.debug).mock.calls.map((c) => String(c[0])).filter((t) => t.startsWith("[stall-obs] decode "));
+  beforeEach(() => void vi.spyOn(console, "debug").mockImplementation(() => {}));
   afterEach(() => (vi.restoreAllMocks(), vi.unstubAllEnvs(), disableResidencyInstrument()));
   it("with the instrument enabled, one decoded batch writes one decode line, with its own handle and number, and its times do not run backwards", () => {
     enableResidencyInstrument();
+    const reads = vi.spyOn(Array, "from"); // the loop over the rows reads each vertex with it, so this clock moves on in that loop
+    vi.spyOn(performance, "now").mockImplementation(() => reads.mock.calls.length);
     decode();
     expect(written()).toHaveLength(1);
     const times = /^\[stall-obs\] decode stream=sh_d seq=4 t0=([\d.]+) tLoop=([\d.]+) t1=([\d.]+)$/.exec(written()[0])!.slice(1).map(Number);
-    expect(times).toEqual([...times].sort((a, b) => a - b));
+    expect([times[0] <= times[1], times[1] < times[2]], `t0, tLoop, t1 = ${times}`).toEqual([true, true]);
   });
   it("with the instrument not enabled no line is written; in a build that is not instrumented neither", () => {
     decode();
