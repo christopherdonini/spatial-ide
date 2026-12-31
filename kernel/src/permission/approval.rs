@@ -174,7 +174,7 @@ pub fn compose_published_columns(attributes: &[String]) -> String {
     )
 }
 
-/// Whether [`compose_published_columns`] shows `c` as U+FFFD.
+/// Whether [`compose_published_columns`] replaces `c` with U+FFFD.
 fn is_hidden(c: char) -> bool {
     c.is_control()
         || matches!(
