@@ -4,7 +4,7 @@
 //! **The session history**: the kernel's command log for workspace mutations (ADR-006 class 2),
 //! written by `record_step` (`protocol/skp/SKP-V0.md` §10) in ADR-036's step format (Accepted
 //! 2026-10-22, §6 and §9; `kernel/B2-1B-RECORDING-PREREGISTRATION.md` §2.3). It replays nothing
-//! and holds no workspace state beyond the last step's id.
+//! and applies nothing; it holds in memory what the steps last set and a reopen's saved filter.
 //!
 //! - **Crash safety.** One `write_all` and one `sync_all` per line, no buffer in the process, and
 //!   the file locked exclusively while the session lives (the operating system frees the lock when
@@ -146,6 +146,10 @@ pub(crate) struct Open {
     /// The project this open was reopened as ([`StepRecorder::reopened`]), whether or not this run
     /// holds its record: what `list_recoverable` and `recover_session` read at an open.
     pub(crate) reopened_as: Option<ProjectUri>,
+    /// The filter of the workspace the reopen read from the project file; `None` for a file with
+    /// none and for every other open. Set by [`StepRecorder::reopened`] alone: a save never
+    /// changes it. Memory only.
+    pub(crate) started_filter: Option<String>,
 }
 
 impl Open {
@@ -191,6 +195,7 @@ impl State {
                     uri: DatasetUri::mint(),
                     bound: None,
                     reopened_as: None,
+                    started_filter: None,
                 });
                 self.opens.len() - 1
             }
@@ -200,7 +205,8 @@ impl State {
 }
 
 /// What the steps recorded in one record reach: the last value each one set. A save compares
-/// the workspace it is given with this (ADR-036 §6's saved-here mark; piece 1c's OPEN-9 (A)).
+/// the workspace it is given with this (ADR-036 §6's saved-here mark; piece 1c's OPEN-9 (A)), and
+/// where no step set a filter, the filter with the one the project was opened with.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Reached {
     /// The last `filter.apply`: the outer `None` is no such step, and the inner `None` is a step
@@ -248,6 +254,7 @@ pub enum SavedHere {
     /// nothing for a mark to follow.
     NoStep,
     /// The workspace differs from what the steps reach, in the member named; no mark was written.
+    /// Where no step set a filter, it is compared with the one the project was opened with.
     Differs(&'static str),
 }
 
@@ -399,14 +406,22 @@ impl StepRecorder {
     /// 36, item 5 (f)): the open takes `uri`, the project file's dataset identity, in place of one
     /// minted for it, so that its steps and its saves carry the file's. It is bound to `project`
     /// only when this recorder holds the project's record, so that its first step continues that
-    /// record; otherwise it stays unbound until a save binds it.
-    pub(crate) fn reopened(&self, open: &str, uri: DatasetUri, project: &ProjectUri) {
+    /// record; otherwise it stays unbound until a save binds it. `filter` is the project file's,
+    /// which a save compares with where no step set one.
+    pub(crate) fn reopened(
+        &self,
+        open: &str,
+        uri: DatasetUri,
+        project: &ProjectUri,
+        filter: Option<&str>,
+    ) {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         let held = Holder::Project(project.clone());
         let holds = state.records.iter().any(|r| r.holder == held);
         let open = state.open(open);
         open.uri = uri;
         open.reopened_as = Some(project.clone());
+        open.started_filter = filter.map(str::to_string);
         if holds {
             open.bound = Some(project.clone());
         }
@@ -415,16 +430,19 @@ impl StepRecorder {
     /// A save's second move: one `{"mark":{"kind":"saved-here","after":<last step>,"at":…}}` line
     /// through the same append path as a step (one write, one flush), in the record the project
     /// `project` that is saving holds. When the project holds no record, or its record has no
-    /// step, nothing is written ([`SavedHere::NoStep`]). `differs` is given what the steps reach,
-    /// under the same lock the line is written under, and names a member of the workspace that the
+    /// step, nothing is written ([`SavedHere::NoStep`]). `differs` is given what the steps reach and
+    /// the filter the open `open` was reopened with, which counts where no step set one, under the
+    /// same lock the line is written under, and names a member of the workspace that the
     /// steps do not reach; then nothing is written. The line is checked against the reader's own
     /// rules before it is written.
     pub fn mark_saved_here(
         &self,
+        open: &str,
         project: &ProjectUri,
-        differs: impl FnOnce(&Reached) -> Option<&'static str>,
+        differs: impl FnOnce(&Reached, Option<&str>) -> Option<&'static str>,
     ) -> Result<SavedHere, SkpError> {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let started = state.open(open).started_filter.clone();
         let held = Holder::Project(project.clone());
         let Some(rec) = state.records.iter_mut().find(|r| r.holder == held) else {
             return Ok(SavedHere::NoStep);
@@ -432,7 +450,7 @@ impl StepRecorder {
         let Some(after) = rec.last_step.clone() else {
             return Ok(SavedHere::NoStep);
         };
-        if let Some(member) = differs(&rec.reached) {
+        if let Some(member) = differs(&rec.reached, started.as_deref()) {
             return Ok(SavedHere::Differs(member));
         }
         let mark = Json::obj([

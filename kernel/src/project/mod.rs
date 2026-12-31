@@ -160,6 +160,7 @@ pub enum Withheld {
     /// The history holds no step for this open of the dataset.
     NoStepRecorded,
     /// The workspace differs from what the recorded steps reach, in the member named.
+    /// Where no step set a filter, it is compared with the one the project was opened with.
     WorkspaceDiffers(&'static str),
     /// The history could not take the move or the line; the history's own message.
     HistoryUnwritable(String),
@@ -467,8 +468,9 @@ impl Projects {
         }
         match self
             .recorder
-            .mark_saved_here(project, |reached| differs(reached, workspace))
-        {
+            .mark_saved_here(name, project, |reached, started| {
+                differs(reached, started, workspace)
+            }) {
             Ok(SavedHere::Written) => HistoryMark::Written,
             Ok(SavedHere::NoStep) => HistoryMark::Withheld(Withheld::NoStepRecorded),
             Ok(SavedHere::Differs(member)) => {
@@ -871,8 +873,12 @@ impl Projects {
                 return Err(e);
             }
         }
-        self.recorder
-            .reopened(handle.as_str(), uri.clone(), &identity);
+        self.recorder.reopened(
+            handle.as_str(),
+            uri.clone(),
+            &identity,
+            file.workspace.filter.as_deref(),
+        );
         let mut saved = self.saved.lock().unwrap_or_else(|e| e.into_inner());
         saved.push(SavedProject {
             dataset: handle.as_str().to_string(),
@@ -1332,13 +1338,21 @@ fn bounded(text: &str) -> String {
 }
 
 /// The member of `workspace` that the recorded steps do not reach, if any (OPEN-9 (A)). The filter
-/// is compared always: a workspace with a filter that no step applied differs. A style property is
+/// is compared always: with the last one a step applied or cleared, else with the one the project
+/// was opened with. A style property is
 /// compared only if a step set it, as a literal or, for the fill colour, as a match (compared case
 /// by case, in order); one no step set carries the document the session started from, which the
 /// history does not hold.
-fn differs(reached: &Reached, workspace: &Workspace) -> Option<&'static str> {
-    let applied = reached.filter.clone().flatten();
-    if applied != workspace.filter {
+fn differs(
+    reached: &Reached,
+    started: Option<&str>,
+    workspace: &Workspace,
+) -> Option<&'static str> {
+    let reaches = reached
+        .filter
+        .as_ref()
+        .map_or(started, |set| set.as_deref());
+    if reaches != workspace.filter.as_deref() {
         return Some("filter");
     }
     let style = &workspace.style;
@@ -1353,11 +1367,11 @@ fn differs(reached: &Reached, workspace: &Workspace) -> Option<&'static str> {
         .fill_color
         .as_ref()
         .is_none_or(|set| *set == style.fill_color);
-    let reaches = fill
+    let styled = fill
         && colour(&reached.outline_color, &style.outline_color)
         && number(reached.fill_opacity, &style.fill_opacity)
         && number(reached.outline_width, &style.outline_width);
-    (!reaches).then_some("style")
+    (!styled).then_some("style")
 }
 
 /// The project file in `target`, if there is one, read up to the project file's ceiling plus one
