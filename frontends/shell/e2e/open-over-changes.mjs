@@ -4,7 +4,7 @@
 
 // E2E TEST SURFACE (e2e/README.md) -- E1 and E2 of AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4: where the question of an open during an export stands.
 // Its own store (LOCALAPPDATA set before lib.mjs loads, as recover.mjs has it), with records an earlier run left. `node e2e/open-over-changes.mjs [E1] [E2]`; no word runs both.
-// A step whose export had ended at the reading is inconclusive and never a pass. Each press's export is then ended by the app's Cancel. The boxes are recorded and claim no performance.
+// A launch exports only from a map at rest; a step whose export had ended before the press or at the reading is inconclusive and never a pass. Each press's export is then ended by the app's Cancel. The boxes are recorded and claim no performance.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -13,7 +13,7 @@ import { join } from "node:path";
 
 const SCRATCH = mkdtempSync(join(tmpdir(), "spatial-open-over-"));
 process.env.LOCALAPPDATA = SCRATCH;
-const { attachOrLaunch, CDP_PORT } = await import("./lib.mjs");
+const { attachOrLaunch, attachConsole, waitForSettle, CDP_PORT } = await import("./lib.mjs");
 
 const FIXTURES = "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\";
 const ZONED = `${FIXTURES}filter-zoned.parquet`, LARGE = `${FIXTURES}100k-happy-path.parquet`;
@@ -137,6 +137,7 @@ async function pressDuringExport(page, target, label) {
   const before = await read(page);
   const { x, y, width: w, height: h } = await target.boundingBox(), pressed = { x, y, w, h };
   const spot = middle(pressed), was = await standing(page, spot);
+  expect(!was.ended, `${label}: INCONCLUSIVE, never a pass: the export had ended before the click. Before the click ${JSON.stringify(was)}`);
   await page.mouse.click(...spot);
   await page.waitForSelector(".open-during-export-ask", { state: "attached", timeout: 10_000 }).catch(async (error) => {
     const now = await standing(page, spot);
@@ -208,7 +209,11 @@ async function withApp(count, sizes, work) {
   const { page } = session;
   await page.waitForFunction((n) => document.querySelectorAll(".recovery-offer .recovery-recover:enabled").length === n, count, { timeout: 30_000 });
   await size(page, ...sizes);
+  const trace = attachConsole(page);
   await open(page, LARGE);
+  const rest = await waitForSettle(() => trace.renderTrace(), { quietMs: 2000, timeoutMs: 45_000 });
+  console.log(`map at rest: ${rest.settled}, ${rest.count} render-trace lines`);
+  expect(rest.settled && rest.count > 0, `${count} entries, ${sizes.join(" ")}: the map did not come to rest before the first export: quiet for 2000 ms ${rest.settled}, ${rest.count} render-trace lines`);
   const result = await work(page, sizes);
   await page.evaluate(() => window.__run?.promise);
   console.log(`window stayed: ${await page.evaluate(() => document.querySelector(".app-header") !== null)}`);
