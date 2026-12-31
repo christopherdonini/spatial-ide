@@ -1298,9 +1298,9 @@ fn a_relinked_file_is_checked_against_the_observation_and_each_difference_named(
 /// Data saved outside, then re-linked to a file that differs and closed with no save: a second
 /// folder holding the same `project.spatial` opens the chosen file and says that it differs,
 /// answered `same` and answered `copy`. No project file's dataset entry changes; the copy gets a
-/// new identity and its own `locations.json`, and the original's machine files are unchanged by
-/// it. This pins what the kernel does today and is not a claim that a user wants it
-/// (ADV-2026-12-31-03 item 3).
+/// new identity and its own `locations.json`, and the original's `folders.json` and
+/// `locations.json` are unchanged by it. This pins what the kernel does today and is not a claim
+/// that a user wants it (ADV-2026-12-31-03 item 3).
 ///
 /// RECORDED MUTATIONS: (M-1) `open_project` writes no `locations.json` for a re-link without a
 /// copy; expected failure: the second folder's open replies `not_found`. (M-2) it writes none for
