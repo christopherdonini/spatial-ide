@@ -16,6 +16,8 @@ export interface PanelQuestionSpec {
   id: number;
   /** The answer that keeps, which Escape gives. */
   keep: () => void;
+  /** A note and not a question: it asks nothing, so it takes no focus. */
+  note?: boolean;
   /** The question itself. `answered`: it was answered with the pointer and the block still stands, its buttons off. */
   render: (answered: boolean) => ReactNode;
 }
@@ -72,6 +74,7 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
   const spec = question ?? (lastRef.current?.id === answeredId ? lastRef.current : null);
   const answered = question === null && spec !== null;
   const id = question?.id;
+  const isNote = question?.note === true;
   const offSpot = off !== null && off.id === id ? off.spot : null;
 
   // The last press: read on the panel, forgotten at a key or a press outside it. A press inside the block changes nothing.
@@ -122,8 +125,10 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
       answeredRef.current = null;
       setPlace({ ...placeQuestion(box, pressedSpan(press, box), followed?.side), minHeight: followed?.height });
       setOff(followed !== null && within(followed.spot, pointerRef.current) ? { id, spot: followed.spot } : null);
-      if (!block.contains(document.activeElement)) heldRef.current = document.activeElement;
-      block.focus({ preventScroll: true });
+      if (!isNote) {
+        if (!block.contains(document.activeElement)) heldRef.current = document.activeElement;
+        block.focus({ preventScroll: true });
+      }
     } else {
       read();
     }
@@ -134,7 +139,7 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
       window.removeEventListener("resize", read);
       observer?.disconnect();
     };
-  }, [id, hidden, panelRef]);
+  }, [id, isNote, hidden, panelRef]);
 
   // A following question's buttons stay off until the pointer has left the spot, or a key.
   useLayoutEffect(() => {

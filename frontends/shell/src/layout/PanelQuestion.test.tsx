@@ -129,7 +129,7 @@ describe("the question in the Layers panel", () => {
     click(".open-during-export-keep", 1);
     expect(off()).toEqual(["true", "true"]);
     ask(3);
-    expect(off(), "a question that follows an answered one has live buttons").toEqual([null, null]);
+    expect(off(), "a question that follows an answered one has live buttons when the pointer is not on the pressed spot").toEqual([null, null]);
   });
 
   // RECORDED MUTATION for "P6": in PanelQuestion.tsx keep the last press (neither a key nor a press outside the panel forgets it). Expected failure: the old press places the question.
