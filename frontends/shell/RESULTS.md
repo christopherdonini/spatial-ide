@@ -1317,13 +1317,14 @@ calls this count the tile manager's own and takes one stream still counted as a 
 hung. The count is not the manager's. It is a counter of the measuring code, kept by the map's
 session. The session counted a tile in when it was planned. Until this change it did not count out a
 tile that was let go while its ticket was still being made, unless a Cancel let it go, which it has
-counted out since 2026-09-05. The count has stood in the code since 2026-08-31. So 43 issued and 42
-ended, with a silent console, can come from a stream that hung or from a tile that was let go in
-this way, and the record above does not say which. The same holds for the attempts in the table of
-invalid trials above whose reason is that this count never reached zero. The run of 2026-09-07 did
-not meet it. A tile that is taken from the queue later is counted in at its first batch or at its
-end, not while its ticket is being made, so the count can also read lower than the number of
-requests.
+counted out since 2026-09-05. The count has stood in the code since 2026-08-30, and the session has
+counted tiles into it since 2026-08-31. So 43 issued and 42 ended, with a silent console, can come
+from a stream that hung or from a tile that was let go in this way, and the record above does not
+say which. The same holds for the attempts in the table of invalid trials above whose reason is that
+this count never reached zero. The run of 2026-09-07 did not meet it. A tile that waited in the
+queue for its first ticket is counted in at its first batch or, if it brings none, at the end of its
+stream, not while its ticket is being made. If it is let go before that, it is never counted in. So
+the count can also read lower than the number of requests.
 
 ## Unplaced rows held across views: timed runs, 2026-12-28
 

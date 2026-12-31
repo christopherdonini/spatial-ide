@@ -645,7 +645,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     }
   }
 
-  /** Counts out each counted tile that the manager no longer tracks; returns their keys. Called after whatever can let a tile go. */
+  /** Counts out each counted tile that the manager no longer tracks; returns their keys. Called where a tile can be let go and nothing else counts it out. */
   function countLetGoTilesOut(): string[] {
     const letGo = [...countedIssuedTileKeys].filter((tileKey) => !manager.isTileTracked(tileKey));
     letGo.forEach(countTileStreamEndedOnce);
@@ -2119,9 +2119,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       countLetGoTilesOut();
       // Viewport-residency cut P6a, Defect A: `manager.clearAll()` above already cancels every
       // in-flight tile stream and reports it superseded (out-of-view style, via `onTileSuperseded`),
-      // so any entry this set still held is consumed there -- cleared again here defensively, the
-      // same "swept alongside every other per-generation counter" discipline the comment above already
-      // states, so a stale key can never survive into a later generation's own budget-exhaustion cancel.
+      // so any entry this set still held is consumed there -- cleared again here defensively, like the
+      // other per-generation state this function resets,
+      // so a stale key can never survive into a later generation's own budget-exhaustion cancel.
       budgetCancelledTileKeys.clear();
       // P6d: a fresh generation starts with no refetch-untrimmed history of its own either -- swept
       // alongside every other per-generation map/counter this function already resets above.
