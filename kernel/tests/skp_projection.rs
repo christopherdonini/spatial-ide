@@ -506,6 +506,160 @@ async fn a_date_column_crosses_the_seam_with_its_stored_days() {
     );
 }
 
+/// T7 (`DATES-FILTERED-STEP-2-FULL-PREREGISTRATION.md` section 5): a date filter crosses the seam
+/// and its refusals keep their text. Three refused filters answer with their code, their fields and
+/// their whole message, and no ticket is minted; `d >= DATE '2024-03-15'` mints one, and the ids
+/// that come over a real data-plane WebSocket are those whose stored day is that day or later.
+// RECORDED MUTATION (M10, this form, section 5): in `engine/src/predicate.rs::duckdb_type_name`, remove the `Date32` arm. Expected failure: the column is refused, not the written date.
+// OBSERVED AT ee5603767 (M10, applied alone, run, reverted): red: "assertion `left == right` failed: `d > '2024-03-15'`: code".
+// RECORDED MUTATION (M11, this form, section 5): in `TypeRefusalReason::sentence`, remove the branch for plain text beside a date. Expected failure: the message of the second refusal.
+// OBSERVED AT ee5603767 (M11, applied alone, run, reverted): red: "assertion `left == right` failed: `d > '2024-03-15'`: message".
+// RECORDED MUTATION (M15, this form, section 5): in `FilterError`'s `Display`, remove the branch for the date's construct. Expected failure: the message of the first refusal.
+// OBSERVED AT ee5603767 (M15, applied alone, run, reverted): red: "assertion `left == right` failed: `d >= DATE '2024-3-15'`: message".
+#[tokio::test(flavor = "multi_thread")]
+async fn a_date_filter_crosses_the_seam_and_its_refusals_keep_their_text() {
+    let path = date_column_fixture("t7-date-filter");
+    let handle: DatasetHandle = "ds_00000000000000000000000000000071".parse().unwrap();
+    let catalog = Arc::new(Catalog::new());
+    catalog
+        .open(handle.as_str(), &path, None)
+        .expect("open dataset");
+    let tickets = StreamRegistry::new();
+    let host = SkpHost::new(
+        catalog.clone(),
+        tickets.clone(),
+        watch_support::no_watch_arm(),
+        session_end_channel().0,
+    );
+    host.generations()
+        .mint_for_open(handle.as_str(), spatial_skp::v0::SessionRef::mint());
+    let filtered = |predicate: &str| {
+        let mut req = base_request(handle.clone(), None);
+        req.filter = Some(
+            spatial_skp::v0::Filter::new(predicate, spatial_skp::v0::FILTER_DIALECT_DUCKDB_EXPR_0)
+                .expect("the one admitted wire dialect must construct"),
+        );
+        req
+    };
+
+    for (predicate, code, fields, message) in [
+        (
+            "d >= DATE '2024-3-15'",
+            "skp.filter_construct_not_admitted",
+            vec![("construct", "a date that is not written like DATE '2024-03-15' (four digits, two and two, a day that exists, years 0001 to 9999)")],
+            "refused: a date is written like DATE '2024-03-15': four digits, two and two, a day that exists, years 0001 to 9999",
+        ),
+        (
+            "d > '2024-03-15'",
+            "skp.filter_type_not_admitted",
+            vec![
+                ("construct", ">"),
+                ("operand_types", "DATE; VARCHAR literal"),
+                ("reason", "text_with_non_text"),
+            ],
+            "refused: `>` over DATE and VARCHAR literal: plain text beside a date; write the date as in DATE '2024-03-15' (docs/01 principle 8)",
+        ),
+        (
+            "year(d) = 2024",
+            "skp.filter_construct_not_admitted",
+            vec![("construct", "a function call (`year`)")],
+            "refused: a function call (`year`) is not on the admitted construct list — the \
+             no-subquery, no-function-call rules are a docs/09 security boundary, not taste",
+        ),
+    ] {
+        let err = host
+            .viewport_query(filtered(predicate))
+            .expect_err("must be refused");
+        assert_eq!(err.code, code, "`{predicate}`: code");
+        let actual: BTreeMap<&str, &str> = err
+            .fields
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        assert_eq!(
+            actual,
+            fields.into_iter().collect::<BTreeMap<_, _>>(),
+            "`{predicate}`: fields"
+        );
+        assert_eq!(err.message, message, "`{predicate}`: message");
+        assert_eq!(
+            tickets.cancel_all_for_dataset(handle.as_str()),
+            0,
+            "`{predicate}`: no ticket"
+        );
+    }
+
+    let ticket = host
+        .viewport_query(filtered("d >= DATE '2024-03-15'"))
+        .expect("a date filter is admitted");
+    let dp = spatial_data_plane::serve(DataPlaneConfig {
+        factory: Arc::new(EngineSourceFactory::ticket_only(
+            catalog,
+            tickets,
+            host.generations(),
+        )),
+        static_dir: None,
+        expected_origin: None,
+    })
+    .await
+    .expect("serve");
+    let mut c = connect(&dp).await;
+    c.send(Message::Binary(
+        wire::frame(
+            wire::TAG_START,
+            &wire::start_payload(OPERATION, ticket.stream.as_str().as_bytes()),
+        )
+        .into(),
+    ))
+    .await
+    .expect("start");
+    c.send(Message::Binary(
+        wire::frame(wire::TAG_CREDIT, &u32::MAX.to_be_bytes()).into(),
+    ))
+    .await
+    .expect("credit");
+
+    let mut seen = BTreeSet::new();
+    loop {
+        let msg = match tokio::time::timeout(RECV_DEADLINE, c.next()).await {
+            Ok(Some(Ok(m))) => m,
+            Ok(Some(Err(_))) | Ok(None) => break,
+            Err(_) => panic!("timed out waiting for a frame"),
+        };
+        let Message::Binary(b) = msg else { continue };
+        let Some(len) = wire::payload_len(&b) else {
+            continue;
+        };
+        let payload = &b[wire::FRAME_PREFIX_LEN..wire::FRAME_PREFIX_LEN + len];
+        match b.first() {
+            Some(&wire::TAG_BATCH) => {
+                let rdr =
+                    arrow::ipc::reader::StreamReader::try_new(std::io::Cursor::new(payload), None)
+                        .expect("ipc reader");
+                for batch in rdr {
+                    let batch = batch.expect("decode");
+                    let ids = batch
+                        .column_by_name("id")
+                        .unwrap()
+                        .as_any()
+                        .downcast_ref::<arrow::array::UInt64Array>()
+                        .unwrap();
+                    seen.extend((0..batch.num_rows()).map(|r| ids.value(r)));
+                }
+            }
+            Some(&wire::TAG_TERMINAL) => break,
+            _ => {}
+        }
+    }
+    assert_eq!(
+        seen,
+        (9..=15).collect::<BTreeSet<u64>>(),
+        "the ids of the rows on or after the day"
+    );
+    c.close(None).await.ok();
+    dp.shutdown().await;
+}
+
 // ---- K-2, K-3, K-4, N-4: the eight typed refusals ----------------------------------------------
 
 /// K-2: `every_projection_refusal_is_synchronous_typed_and_pre_mint`, over the eight codes with
@@ -1362,8 +1516,9 @@ fn a_covering_naming_a_column_the_file_lacks_refuses_a_bbox_viewport_query_befor
 // ---- X1: the filter refusal text for a still-refused type ------------------------------------
 
 /// X1 (Amendment 5, row 5.6; O2): `a_filter_refusal_for_a_still_refused_type_keeps_todays_reason_byte_for_byte`
-/// — a predicate naming `d32` (`Date32`, still refused) through the real
-/// `viewport_query` filter admission path. The expected string is byte-copied by script from main's
+/// — a predicate naming `d` (`Decimal128(10, 2)`, still refused) through the real
+/// `viewport_query` filter admission path. The column was `d32` (`Date32`) until a filter took
+/// dates (2026-12-26); the column's name and the type's name in the text below changed with it. The expected string is byte-copied by script from main's
 /// rendering at `d6d9862` (`engine/src/attributes.rs`'s former final arm there, wrapped in
 /// `EngineError::AttributeUnpublishable`'s `Display` at that same commit): "refused: `d32` cannot
 /// be published as an attribute — type is Date32, which is not in the admissible set for a
@@ -1382,9 +1537,12 @@ fn a_covering_naming_a_column_the_file_lacks_refuses_a_bbox_viewport_query_befor
 // 2026-12-25 (`DATES-SHOWN-STEP-1-FULL-PREREGISTRATION.md` section 3.2): from this step on `filterable_column_type`'s `Date32` arm refuses the date, so the mutation recorded above no longer turns this
 // test red, and M3 of that form (remove the `Date32` block from `filterable_column_type`) does. The gate's last arm stays guarded on the filter's path, whole text, by `assert_filters_refused` in
 // `engine/tests/wide_decimal_set_aside.rs`.
+// 2026-12-26 (`DATES-FILTERED-STEP-2-FULL-PREREGISTRATION.md` section 3): a filter takes dates from this step on, so the column is `d` of `Decimal128(10, 2)`, and the arm that answers it is the last one of
+// `admit_attribute_type`: the mutation recorded above turns this test red again.
+// OBSERVED AT ee5603767 (the mutation recorded above, applied alone, run, reverted): red: "assertion `left == right` failed", the `reason` carrying "[B1 close placeholder] type is Decimal128(10, 2)".
 #[test]
 fn a_filter_refusal_for_a_still_refused_type_keeps_todays_reason_byte_for_byte() {
-    let path = multitype_fixture("x1-filter-refusal-text", 20);
+    let path = decimal_fixture("x1-filter-refusal-text");
     let handle: DatasetHandle = "ds_00000000000000000000000000000060".parse().unwrap();
     let catalog = Arc::new(Catalog::new());
     catalog
@@ -1402,15 +1560,17 @@ fn a_filter_refusal_for_a_still_refused_type_keeps_todays_reason_byte_for_byte()
 
     let mut req = base_request(handle, None);
     req.filter = Some(
-        spatial_skp::v0::Filter::new("d32 > 0", spatial_skp::v0::FILTER_DIALECT_DUCKDB_EXPR_0)
+        spatial_skp::v0::Filter::new("d > 0", spatial_skp::v0::FILTER_DIALECT_DUCKDB_EXPR_0)
             .expect("the one admitted wire dialect must construct"),
     );
     let err = host
         .viewport_query(req)
-        .expect_err("a Date32 predicate must be refused");
+        .expect_err("a Decimal128 predicate must be refused");
     assert_eq!(err.code, "skp.filter_column_not_filterable");
-    // Byte-copied by script from main's rendering at `d6d9862` (see this test's own doc comment).
-    let expected_reason = "refused: `d32` cannot be published as an attribute — type is Date32, \
+    // Byte-copied by script from main's rendering at `d6d9862`, the column's and the type's name
+    // changed (see this test's own doc comment).
+    let expected_reason =
+        "refused: `d` cannot be published as an attribute — type is Decimal128(10, 2), \
                             which is not in the admissible set for a published attribute (utf8, \
                             boolean, the 8/16/32/64-bit integers, float64). Nothing is cast, \
                             widened or stringified to make a column fit; a conversion the caller \
@@ -1468,8 +1628,20 @@ fn columns_empty_list_is_refused_never_read_as_null() {
 // `admit_projection_column`. Observed: this test fails by name -- "column `id` marked
 // projectable, but viewport_query refused it: SkpError { code: \"skp.projection_column_is_identity\",
 // ..." (message elided). Reverted.
+// Seen red again, on the working tree over 8ba8e8ed36ac6aa33710e97a730097d3139a5b29, with the wait
+// for the connection in place. Reverted.
+//
+// RECORDED MUTATION (observed on the working tree over 8ba8e8ed36ac6aa33710e97a730097d3139a5b29,
+// before the commit that adds the wait): in `engine/src/pool.rs`, `ConnectionPool::return_healthy`
+// and `discard` do not lower the count of the class when the class is `LeaseClass::Stream`.
+// Observed: this test fails by name -- "column `zone`: after 30s, 1 lease(s) still active after
+// the stream was cancelled". Reverted.
 #[tokio::test(flavor = "multi_thread")]
 async fn describe_projectable_agrees_with_viewport_query_admission_for_every_column() {
+    /// A bound of this test on the wait for a cancelled stream's connection. It is no claim of
+    /// speed.
+    const LEASE_RETURN_LIMIT: Duration = Duration::from_secs(30);
+
     async fn check_one(
         handle: DatasetHandle,
         path: std::path::PathBuf,
@@ -1519,6 +1691,26 @@ async fn describe_projectable_agrees_with_viewport_query_admission_for_every_col
             match (field.projectable, &outcome) {
                 (true, Ok(resp)) => {
                     tickets.cancel(resp.stream.as_str());
+                    // ADV-2026-12-26-35. A cancelled stream's connection comes back from its
+                    // own producer thread, and the cancel does not wait for it. A dataset has
+                    // four connections for streams and this test asks for more than four, so it
+                    // waits for the connection before it goes on. The limit is a bound of the
+                    // test and no claim of speed.
+                    let dataset = catalog
+                        .get(handle.as_str())
+                        .expect("the dataset is in the catalog");
+                    let pool = dataset.connections();
+                    let started = std::time::Instant::now();
+                    while pool.active_leases() != 0 {
+                        assert!(
+                            started.elapsed() < LEASE_RETURN_LIMIT,
+                            "column `{}`: after {LEASE_RETURN_LIMIT:?}, {} lease(s) still active \
+                             after the stream was cancelled",
+                            field.name,
+                            pool.active_leases()
+                        );
+                        tokio::time::sleep(Duration::from_millis(5)).await;
+                    }
                 }
                 (false, Err(e)) => {
                     assert!(
@@ -1918,6 +2110,7 @@ fn publish_refuses_float32_and_dictionary_columns_at_preflight_as_a_bundle_forma
 // preflight goes on to its next, unrelated refusal.
 // OBSERVED AT baf555170 (M5, applied alone, run, reverted): T6 red: "expected AttributeUnpublishable naming Date32 at preflight, got Err(Style(MissingKey ...))" (with M5 the gate admits the date, so preflight goes on to its next, unrelated refusal).
 // RECORDED MUTATION (M5) is the mutation of `publish_refuses_a_date_column_at_preflight_with_todays_text`, the test below.
+// 2026-12-27: since `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` the last arm of `admit_bundle_format` refuses as well, so the recorded mutation above (removing the `Date32` arm) no longer turns this test red (by reading, not run); see M5 of that form.
 #[test]
 fn publish_refuses_a_date_column_at_preflight_with_todays_text() {
     let path = date_column_fixture("t6-publish-date");
@@ -1961,6 +2154,77 @@ fn publish_refuses_a_date_column_at_preflight_with_todays_text() {
         !destination.exists(),
         "nothing may be written before the refusal"
     );
+}
+
+/// N3 (a guard: green on the base too): a file with one column of each of the eleven types that a
+/// bundle carries today passes `preflight_pinless`. The style is this test's own.
+// RECORDED MUTATION (M3 of `THE-BUNDLE-CHECK-NAMES-ITS-LIST-PREREGISTRATION.md` section 4): in `kernel/src/publish/mod.rs::admit_bundle_format`, remove `D::Boolean` from the named arm.
+// OBSERVED AT d48fc5ea9 (run, then reverted): `a_file_with_text_number_and_boolean_columns_still_passes_publish_preflight` red: "expected Ok at preflight, got Err(Engine(AttributeUnpublishable { column: \"flag\", ...".
+#[test]
+fn a_file_with_text_number_and_boolean_columns_still_passes_publish_preflight() {
+    use arrow::datatypes::DataType as D;
+    let path = fixture_dir().join("skp-projection-n3-bundle-columns.parquet");
+    write_geoparquet(
+        &path,
+        &FixtureSpec {
+            features: 20,
+            avg_vertices: 12,
+            hole_every: 0,
+            attributes: AttributeMode::FilterWitness,
+            crs_mode: CrsMode::DeclaredLv95,
+            ..Default::default()
+        },
+    )
+    .expect("write fixture");
+    let ds = spatial_engine::Dataset::open(&path).expect("open");
+    ds.pin_content(&CancelToken::new()).expect("pin");
+    let columns = [
+        ("zone", D::Utf8),
+        ("flag", D::Boolean),
+        ("i8", D::Int8),
+        ("i16", D::Int16),
+        ("i32", D::Int32),
+        ("i64", D::Int64),
+        ("u8", D::UInt8),
+        ("u16", D::UInt16),
+        ("u32", D::UInt32),
+        ("u64", D::UInt64),
+        ("f64", D::Float64),
+    ];
+    let schema = ds.file_schema();
+    for (name, ty) in &columns {
+        let field = schema.field_with_name(name).expect("column in the file");
+        assert_eq!(field.data_type(), ty, "the type of `{name}`");
+    }
+    let viewer = viewer();
+    let destination = fixture_dir().join("n3-publish-bundle-not-written");
+    let _ = std::fs::remove_dir_all(&destination);
+
+    let req = PublishRequest {
+        dataset: &ds,
+        dataset_name: "n3",
+        query: spatial_engine::ViewportQuery::all(),
+        attributes: columns.iter().map(|(name, _)| name.to_string()).collect(),
+        style_source: r##"{
+          "style_version": 1,
+          "layer": {
+            "geometry": "polygon",
+            "fill_color": {"literal": "#aa3333"},
+            "fill_opacity": {"literal": 0.8},
+            "outline_color": {"literal": "#202020"},
+            "outline_width": {"literal": 1.0}
+          }
+        }"##,
+        viewer: &viewer,
+        viewer_license: viewer_license(),
+        license: None,
+        destination: destination.clone(),
+        started_at: "2026-12-27T00:00:00Z".into(),
+        finished_at: &|| "2026-12-27T00:00:01Z".to_string(),
+    };
+
+    let result = preflight_pinless(&req);
+    assert!(result.is_ok(), "expected Ok at preflight, got {result:?}");
 }
 
 /// X2 (Amendment 5, row 5.6; O1): `publish_refuses_a_multi_failure_list_by_shared_admission_before_the_bundle_format_restriction`.

@@ -916,7 +916,7 @@ describe("relinquishFill (Item A, decisions 32a/33b: the scoped relief lever)", 
    * `applyScanEvent`/`onResidencyStatusChange` spies, with the untiled bootstrap's own dispatches
    * already cleared so every assertion below is about the PAN's own work and `relinquishFill`'s own
    * effect on it alone. */
-  async function armSessionWithOutstandingTileWork(canvasOverrides: Partial<WorkingCanvasHandle> = {}) {
+  async function armSessionWithOutstandingTileWork(canvasOverrides: Partial<WorkingCanvasHandle> = {}, view = { xmin: -10, ymin: -10, xmax: 10, ymax: 10 }) {
     const canvas = fakeCanvas({
       pushTileBatch: vi.fn(() => ({ ...OK_INGEST, fitAnchor: { xmin: 0, ymin: 0, xmax: 0, ymax: 0 } })),
       getResidentCounts: vi.fn(() => ({ totalResidentVertices: 30, totalResidentFeatures: 3 })),
@@ -947,7 +947,7 @@ describe("relinquishFill (Item A, decisions 32a/33b: the scoped relief lever)", 
 
     // Covers the WHOLE small established frame ("a bbox spanning a 3x2 block..." pattern this file's
     // sibling tests already rely on for the same degenerate `{xmin:0,ymin:0,xmax:0,ymax:0}` fitAnchor).
-    session.onViewportChanged({ xmin: -10, ymin: -10, xmax: 10, ymax: 10 });
+    session.onViewportChanged(view);
     await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
 
     expect(session.manager.inFlightCount).toBe(3);
@@ -995,21 +995,34 @@ describe("relinquishFill (Item A, decisions 32a/33b: the scoped relief lever)", 
     }
   });
 
-  it("marks every relinquish-cancelled tile durably partial (32a's rider: a user-stopped fill never reads as complete) -- never a dropped-queued one, which was never resident", async () => {
+  // RECORDED MUTATION (KA, the after-a-cancel form, section 4.3): `relinquishFill` marks the stopped tile partial in place of recording it in `tilesEndedShort`.
+  // OBSERVED AT 8e26f8cbf093d14932ca3086f717f74cab260d83 (mutation KA): AssertionError: expected "vi.fn()" to not be called at all, but actually been called 3 times Reverted after observing.
+  // RECORDED MUTATION (KB, the after-a-cancel form, section 4.3): `relinquishFill` does neither: the statement is deleted.
+  // OBSERVED AT 8e26f8cbf093d14932ca3086f717f74cab260d83 (mutation KB): AssertionError: the plan asks for the stopped tiles and for no other: expected [] to deeply equal [ '0:0', '0:1', '0:2' ] Reverted after observing.
+  it("keeps every relinquish-cancelled tile incomplete until a stream of it ends clean (32a's rider: a user-stopped fill never reads as complete), and puts no partial mark on the canvas", async () => {
     vi.useFakeTimers();
     try {
-      const { session, canvas } = await armSessionWithOutstandingTileWork();
+      const view = { xmin: -1, ymin: -1, xmax: -0.7, ymax: -0.7 }; // 3 by 3 tiles of the frame: a cover that is not truncated
+      const { session, canvas } = await armSessionWithOutstandingTileWork({}, view);
+      (canvas.isTileCompleteInCandidateSet as ReturnType<typeof vi.fn>).mockReturnValue(true);
       (canvas.markTilePartial as ReturnType<typeof vi.fn>).mockClear();
 
       const summary = session.relinquishFill();
 
-      for (const tileKey of summary.cancelledInFlight) {
-        expect(canvas.markTilePartial).toHaveBeenCalledWith(tileKey);
+      expect(canvas.markTilePartial).not.toHaveBeenCalled();
+      const plan = vi.spyOn(session.manager, "onCameraChange");
+      viewportQueryMock.mockReset().mockResolvedValueOnce({ stream: "sh_tile_4" }).mockResolvedValueOnce({ stream: "sh_tile_5" }).mockResolvedValueOnce({ stream: "sh_tile_6" });
+      session.onViewportChanged(view);
+      await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS);
+      const outcome = plan.mock.results.at(-1)!.value as ReturnType<typeof session.manager.onCameraChange>;
+      if (outcome.kind !== "planned") throw new Error("unreachable");
+      expect([...outcome.issued, ...outcome.queued].sort(), "the plan asks for the stopped tiles and for no other").toEqual([...summary.cancelledInFlight].sort());
+      for (const handle of ["sh_tile_4", "sh_tile_5", "sh_tile_6"]) {
+        expect(session.isFillComplete(), `not complete before ${handle} has ended`).toBe(false);
+        const call = startStreamMock.mock.calls.find((c) => c[0].ticketHandle === handle)!;
+        (call[0].sink as StreamSink).onTerminal({ kind: "Completed", detail: "" });
       }
-      // `markTilePartial` is a no-op for a tile that was never resident (`tileResidentSet.ts`'s own
-      // contract), so this assertion is meaningful, not merely coincidental: it is called EXACTLY
-      // `cancelledInFlight.length` times, never once for a `droppedQueued` key.
-      expect(canvas.markTilePartial).toHaveBeenCalledTimes(summary.cancelledInFlight.length);
+      expect(session.isFillComplete(), "complete once every stopped tile has ended").toBe(true);
     } finally {
       vi.useRealTimers();
     }
@@ -2092,7 +2105,7 @@ describe("Item B: the settled-partial signal (RESIDENCY-DEBT-1B.md, BS5/BS6)", (
       // No NEW plan has run yet -- a further pan/zoom is what would be needed for completeness to be
       // earned again (verified below); nothing further to assert until then.
 
-      // A fresh plan re-requests the relinquished tile (untracked, durably partial -- a genuinely new
+      // A fresh plan re-requests the relinquished tile (untracked, not whole by the session's record -- a genuinely new
       // candidate) and completes it untrimmed -- never settled-partial, and never emitted while
       // relinquished.
       viewportQueryMock.mockReset().mockResolvedValueOnce({ stream: "sh_tile_2" });

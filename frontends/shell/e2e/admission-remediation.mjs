@@ -439,7 +439,7 @@ async function stepAxistrap(page, ctx) {
     throw new Error(`AXISTRAP': expected {kind:"refused", code:"engine.axis_order_unsupported"}, got ${JSON.stringify(outcome)}`);
   }
   // Re-aimed (DECISIONS-PENDING entry 80's rule: "naming the ruling AND asserting the new
-  // provenance class"): `engine/src/error.rs:238`'s `AxisOrderUnsupported` `Display` arm was
+  // provenance class"): `engine/src/error.rs`'s `AxisOrderUnsupported` `Display` arm was
   // corrected at Brief A P1 (commit 92d87f1, "feat(engine): Brief A P1 -- the reader's format
   // semantics, provenance classes and sanity-check levels"; `error.rs`'s own inline comment there
   // names ADR-032; `engine/ADMISSION-PREREGISTRATION.md` §3 row 3's "today" column documents the
@@ -447,8 +447,8 @@ async function stepAxistrap(page, ctx) {
   // own RULED column is a different outcome, `admitted-under-format-rule-with-provenance
   // axis:format-override` (that file's DECLARED CRS reaches R-C4; AXISTRAP' asserts a CALLER CRS,
   // which R-C4 does not reach, so this refusal is unchanged by Brief A either way). The old text
-  // claimed the engine "emits (easting, northing) only"; `crs.rs:122-123` has always admitted
-  // `LongitudeLatitude` too, so the corrected wording names both x-first orders. Read from the
+  // claimed the engine "emits (easting, northing) only"; `is_x_first` in `crs.rs` has always
+  // admitted `LongitudeLatitude` too, so the corrected wording names both x-first orders. Read from the
   // Display arm verbatim, not hand-typed.
   const expectedMessage =
     "refused: established axis order is northing,easting; this slice performs no axis " +

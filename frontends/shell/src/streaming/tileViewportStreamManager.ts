@@ -52,7 +52,7 @@ export interface TileResidencyAccessor {
    * a tile that is either genuinely missing OR durably partial (`TileResidentSet.isTileComplete`'s
    * own contract), so `onCameraChange` treats it as a fresh candidate and, subject to
    * `hasHeadroom` below, re-requests it. The real accessor (`candidateArmSession.ts`) wires this to the session's own
-   * `isTileWhole`, which reads `WorkingCanvasHandle.isTileCompleteInCandidateSet` and the tiles whose latest stream failed, not the older, weaker `isTileResidentInCandidateSet`
+   * `isTileWhole`, which reads `WorkingCanvasHandle.isTileCompleteInCandidateSet` and the tiles whose latest stream failed or that a Cancel stopped, not the older, weaker `isTileResidentInCandidateSet`
    * (which stays `true` for a partial tile -- that older meaning is still needed elsewhere, e.g.
    * diagnostic "which covering tiles have no data at all" listings, so it was not repurposed here). */
   isTileResident(tileKey: string): boolean;

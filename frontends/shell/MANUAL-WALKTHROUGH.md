@@ -763,7 +763,7 @@ prerequisite most operators will need to run by hand).
 |---|---|---|
 | K1 | **Reference step, not itself judged. [CORRECTED 2026-09-07 — RELEASE-0.1 item 7, MUST-FIX 6 (reviewer gate): the default arm is now `"candidate"`, so reaching this step's own OLD, baseline reference shape needs an explicit pin, added here as its own action.] With the app freshly launched, open DevTools and run `await window.__SPATIAL_E2E__.setResidencyArm("baseline")`, confirm it resolves `{ok:true}`.** ~~With the app freshly launched (default arm — no console action needed)~~, click **Open GeoParquet…** and select `polygons-100k.parquet`. Let it settle at its initial fit-to-extent view, then click **Zoom to layer**. | The old, whole-dataset ceiling behavior (Part D's own shape) — either a clean render or the declared-ceiling refusal banner, depending on this fixture's own vertex total against `MAX_RESIDENT_VERTICES`. Whichever it is, form a felt impression of the settle/fill/fit rhythm on THIS fixture, in THIS session — the comparison point K4 asks you to reach for is this one, not a memory of an earlier Part. |
 | K2 | **[CORRECTED 2026-09-07 — MUST-FIX 6: `setResidencyArm("candidate")` below is now a no-op re-confirmation, not a switch away from a baseline default — candidate IS the default reached fresh (Part K's own "Honest note" correction above), but running it explicitly here still costs nothing and keeps this row's own click-path unchanged; kept, not struck.]** Reload the app window (Ctrl+R) to return to idle. Open DevTools and run `await window.__SPATIAL_E2E__.setResidencyArm("candidate")`, confirm it resolves `{ok:true}`, then run `await window.__SPATIAL_E2E__.setResidencyTileSizeLevel("fine")` (the campaign's own scored/screening-selected level — matching what ADR-028's evidence is actually about), confirm `{ok:true}`. Click **Open GeoParquet…** and reselect `polygons-100k.parquet`. Let it settle at its initial fit-to-extent view. | **[CHANGED 2026-12-12 by strings-g-st-status-line-words, by reading; not sighted since.]** A `.residency-status` line appears, reading (verbatim, `residencyStatus.ts`'s ordinary case): *"Showing `<N>` features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail."* This is decision 24(a)/(b)'s own shape: a declared partial view, not an error, not a cancelled stream — the ceiling-refusal banner from K1/Part D does NOT appear. **Judge:** reading it cold, does "parts of this view are not drawn" read as an honest, specific account of what happened to the missing features — or as vague/evasive compared to Part D's blunter "ceiling reached" wording? Does "Zoom in to see more detail" read as actionable guidance, not an apology? |
-| K3 | **[CORRECTED 2026-09-07 — MUST-FIX 6: unaffected in substance by the flip (K2's own pin, whether a no-op re-confirmation now or a real switch before), kept unchanged; noted here for completeness of this Part's own dated pass.]** Zoom in repeatedly (several notches, any direction) until the status text itself changes. | **[CHANGED 2026-12-12 by strings-g-st-status-line-words, by reading; not sighted since.]** The text switches to (verbatim): *"Showing all features in view. `<N>` features loaded, including any outside the view."* — the whole-budget-adherent case. **Look at the status line's own background color across both K2 and this step — it has not changed** (same dark red, `.residency-status`, unconditional on which of the two texts is showing). **Judge — the tone question named for this Part:** does an alarm-red background on a state that is telling you everything rendered successfully ("Showing all features in view") read as wrong or alarming — the same visual weight as K2's genuinely-partial state — or does the wording alone carry enough distinction that the shared color doesn't mislead? This was left open at P4 (out of that phase's scope) rather than silently resolved either way. |
+| K3 | **[CORRECTED 2026-09-07 — MUST-FIX 6: unaffected in substance by the flip (K2's own pin, whether a no-op re-confirmation now or a real switch before), kept unchanged; noted here for completeness of this Part's own dated pass.]** Zoom in repeatedly (several notches, any direction) until the status text itself changes. | **[CHANGED 2026-12-12 by strings-g-st-status-line-words, by reading; not sighted since.]** The text switches to (verbatim): *"Showing all features in view. `<N>` features loaded, including any outside the view."* — the whole-budget-adherent case. **Look at the status line's own background color across both K2 and this step — it has not changed** (same dark red, `.residency-status`, unconditional on which of the two texts is showing). **Judge — the tone question named for this Part:** does an alarm-red background on a state that is telling you everything rendered successfully ("Showing all features in view") read as wrong or alarming — the same visual weight as K2's genuinely-partial state — or does the wording alone carry enough distinction that the shared color doesn't mislead? This was left open at P4 (out of that phase's scope) rather than silently resolved either way. **[Dated 2026-12-27]** While tiles load the line can show nothing. The first sentence after that can be *"Filling has finished for this view — some areas were not loaded; pan or zoom to load them."* Zoom in further until the sentence above comes; that is not a finding. |
 | K4 | Zoom/pan back out to roughly K2's original framing, then click **Zoom to layer**. | Per the campaign's own evidence (`RESULTS.md`, Amendment-23 §5), this is the step that requests the most new tiles in one continuous window (83 distinct tiles across ~20-23s wall-clock in the scored trials) — a real, reproducible, `ResidentBatch`-identity cache-miss cost. **Judge, no figure attached (ADR-018):** compared to K1's felt reference on the same fixture moments ago, is the fill/settle rhythm here noticeably slower, choppier, or does it read as roughly the same kind of wait? If it stutters or pauses visibly, describe what you see (partial fills arriving in bursts, a long pause then a jump, steady incremental fill) — the shape of the wait, not a duration. |
 | K5 | **Lightly scoped — the campaign's own evidence caught this in only 5 of 7 trials, so a miss here is not a deviation.** Pan the canvas repeatedly toward the west (several drags in the same direction), watching for any single pan that feels like it re-fetches a large amount already-seen area rather than incrementally extending the view. | The campaign's second named mechanism (`pan-west`'s large-batch re-admission spike — already-resident tiles re-delivered as fresh objects) may or may not be perceptible at this fixture's scale and at ordinary drag speed. If you notice one pan feeling like a bigger hitch than the others in the same sequence, record it plainly. If nothing stands out, record that too — it is the step's own honestly possible outcome, the same way Part I's I6 treated an uncatchable Cancel window. |
 | K6 | With the view still zoomed out enough that individual polygons are sub-pixel (roughly K2's original fit-to-extent framing), hover the mouse over the dense fill. | A readout appears reading (verbatim, `App.tsx`): *"Features here are below pick resolution — zoom in to inspect them."* — decision 24(c)'s own shape: a declared, typed refusal by name, never a snap to a plausible-but-arbitrary feature and never a silent nothing. **Judge:** does this read as the app protecting you from a meaningless answer — the same honest-refusal register Part B/C's CRS/identity refusals use — or does a hover that produces text instead of a feature id read as broken? Then zoom in until individual polygons are clearly larger than a pixel and hover one again — confirm the ordinary `id <number>` readout (Part A's A9) returns once picking has an honest answer. |
@@ -838,7 +838,8 @@ sighted when "at fit" meant the strip view; what they expect at fit is not sight
 | L2 | Ctrl+R, re-arm per K2, reopen the fixture, click **Zoom to layer** again (**[CHANGED 2026-11-18 by open-first-look-fills-fit-view, by reading; not sighted since.]** tiles of the open's own fill arrive before the click, and the fill after the click can be shorter than it was, because the open's fill has loaded part of that view) — and this time, while tiles are visibly still arriving, click **Cancel**. | Filling stops; **everything already rendered stays on canvas** (the view is retained, not cleared); the status reads (verbatim) *"Filling stopped — showing `<N>` features already loaded; the rest of this view was not loaded."* **Judge (the repointed Cancel, rulings 32a/33b):** does the stop read as *obeyed the click* — visibly prompt, in-flight work actually dying rather than draining out — and does the wording read honest (it must never say or imply "complete")? |
 | L3 | From L2's cancelled state, pan the canvas one ordinary drag in any direction. | Filling resumes for the newly exposed area — Cancel relieved the backlog without disabling tiling (the defect Item A existed to fix: the old lever was permanent). **Judge:** does the resume feel ordinary — indistinguishable from any fresh pan — with no sense the earlier Cancel left the canvas wounded? |
 | L4 | **Lightly scoped — a timing-tight window, and a miss is not a deviation (Part I's I6 precedent).** Ctrl+R, re-arm, reopen — and click **Cancel** as early as you can after the open, while the very first (untiled) data load is still delivering. | If the frame is already established, Cancel now reaches the untiled stream too (entry 35's ruling) — the stop obeys just as in L2. If you catch the pre-frame window instead, the status reads (verbatim, ruled 2026-09-06) *"Tile filling stopped — showing `<N>` features already loaded; this view's first data load is still running and Cancel does not stop it."* — sticky until the state resolves. **Judge whichever you catch:** honest, or evasive? |
-| L5 | **Block B. [CORRECTED TWICE, 2026-09-06 — the original expected the paused suffix; a first correction (same day, code-read only) expected the over-budget sentence with a transient stall; the sitting's own trace then showed the fit view is WITHIN budget, so neither applies. This row now states what was observed and verified.]** Reproduce L1's fill (Ctrl+R, **re-arm per K2, then verify the arm and the level**, reopen, Zoom to layer) and watch the status line DURING the fill. | **[CHANGED 2026-11-18 by open-first-look-fills-fit-view, by reading; not sighted since.]** The open's own fill now runs and settles first, and its status sentence shows before the click. What this row expects is for the fill after the click. **[CORRECTED 2026-09-07 — the "none at settle" half predates F2 (PR #24): a truncated within-budget settle now speaks string 6, *"Filling has finished for this view — some areas were not loaded; pan or zoom to load them."*, sighted by the operator on the 48-(a) build.] Expect no status text DURING this fill; at settle, string 6 if the covering set was truncated** — the fill's silence is by 1b's own design, not a miss: until a within-budget fill settles, `emitResidencyStatus` sends no status, except one `candidate-fill-progress` while the complete status it sent last is still standing, and `nextResidencyStatus` reduces that event to no status. A within-budget settle left incomplete by truncation was silent before F2, which DECISIONS-PENDING entry 43 recorded as silence representing state, the class entry 36 ruled against; since F2, `emitResidencyStatus`'s `settled-partial` branch sends `settled: "partial"`, which `residencyStatusText` renders as string 6 (`emitResidencyStatus` in `frontends/shell/src/residency/candidateArmSession.ts`; `nextResidencyStatus` and `residencyStatusText` in `frontends/shell/src/residency/residencyStatus.ts`). The `stalled` suffix (string 1) cannot appear in a within-budget view; its home is an over-budget view whose in-viewport tiles are unevictable (the 5 GB shape, behind entry 40). String 1's wording is ruled and BS3 unit-pinned; nothing in the close gates on sighting it live here. **What to watch instead:** whether the canvas fills to the edges of the view or stops with space left (the sitting saw it stop — entry 43's own case) — record which. The optional probe (paste BEFORE opening the dataset, then Open GeoParquet, then Zoom to layer — its printed "click Zoom to layer now" line skips the open step; ignore that wording): `(async()=>{const out=[];const t0=performance.now();const timer=setInterval(async()=>{const q=await window.__SPATIAL_E2E__.residencyQueuedTileCount();const el=document.querySelector(".residency-status");const text=el?el.textContent:null;const last=out[out.length-1];if(!last||last.q!==q||last.text!==text)out.push({t:Math.round(performance.now()-t0),q,text});},50);window.__L5_PROBE_STOP__=()=>{clearInterval(timer);console.table(out);return out.filter(s=>s.text&&s.text.includes("paused")).length+" paused sightings";};console.log("L5 probe armed — open the dataset, then click Zoom to layer; run __L5_PROBE_STOP__() after settle.");})();` — a queue count that reaches 0 with the canvas still incomplete is the truncation signature. |
+| L4a | **Lightly scoped; a miss is not a deviation.** Reopen the fixture as in L4. Click **Cancel** (in the Filter section, or in the Jobs tab) while the very first data load is still running, then at once drag the map downward by nearly its whole height. Touch nothing more. | After the click the status begins *"Tile filling stopped"*. After the drag that sentence goes and the line is empty. Then, with no further act, the map fills the view it now shows, the new ground at the top included, and the line ends with a sentence of a finished fill. It does not end with *"Filling stopped …"*. If you never see *"Tile filling stopped"*, the load had ended before your click; if that sentence turns to *"Filling stopped …"* before you let go of the map, the load ended too early for this row. Record a miss in both cases. **Judge:** does the map read as having taken your move up? |
+| L5 | **Block B. [CORRECTED TWICE, 2026-09-06 — the original expected the paused suffix; a first correction (same day, code-read only) expected the over-budget sentence with a transient stall; the sitting's own trace then showed the fit view is WITHIN budget, so neither applies. This row now states what was observed and verified.]** Reproduce L1's fill (Ctrl+R, **re-arm per K2, then verify the arm and the level**, reopen, Zoom to layer) and watch the status line DURING the fill. | **[CHANGED 2026-11-18 by open-first-look-fills-fit-view, by reading; not sighted since.]** The open's own fill now runs and settles first, and its status sentence shows before the click. What this row expects is for the fill after the click. **[CORRECTED 2026-09-07 — the "none at settle" half predates F2 (PR #24): a truncated within-budget settle now speaks string 6, *"Filling has finished for this view — some areas were not loaded; pan or zoom to load them."*, sighted by the operator on the 48-(a) build.] Expect no status text DURING this fill; at settle, string 6 if the covering set was truncated** — the fill's silence is by 1b's own design, not a miss: until a within-budget fill settles, `emitResidencyStatus` sends no status, except one `candidate-fill-progress` while the complete status, the partial one (string 6) or the failed-load one (string 5) it sent last is still standing, and `nextResidencyStatus` reduces that event to no status. A within-budget settle left incomplete by truncation was silent before F2, which DECISIONS-PENDING entry 43 recorded as silence representing state, the class entry 36 ruled against; since F2, `emitResidencyStatus`'s `settled-partial` branch sends `settled: "partial"`, which `residencyStatusText` renders as string 6 (`emitResidencyStatus` in `frontends/shell/src/residency/candidateArmSession.ts`; `nextResidencyStatus` and `residencyStatusText` in `frontends/shell/src/residency/residencyStatus.ts`). The `stalled` suffix (string 1) cannot appear in a within-budget view; its home is an over-budget view whose in-viewport tiles are unevictable (the 5 GB shape, behind entry 40). String 1's wording is ruled and BS3 unit-pinned; nothing in the close gates on sighting it live here. **What to watch instead:** whether the canvas fills to the edges of the view or stops with space left (the sitting saw it stop — entry 43's own case) — record which. The optional probe (paste BEFORE opening the dataset, then Open GeoParquet, then Zoom to layer — its printed "click Zoom to layer now" line skips the open step; ignore that wording): `(async()=>{const out=[];const t0=performance.now();const timer=setInterval(async()=>{const q=await window.__SPATIAL_E2E__.residencyQueuedTileCount();const el=document.querySelector(".residency-status");const text=el?el.textContent:null;const last=out[out.length-1];if(!last||last.q!==q||last.text!==text)out.push({t:Math.round(performance.now()-t0),q,text});},50);window.__L5_PROBE_STOP__=()=>{clearInterval(timer);console.table(out);return out.filter(s=>s.text&&s.text.includes("paused")).length+" paused sightings";};console.log("L5 probe armed — open the dataset, then click Zoom to layer; run __L5_PROBE_STOP__() after settle.");})();` — a queue count that reaches 0 with the canvas still incomplete is the truncation signature. |
 | L6 | **[CORRECTED 2026-09-06.]** From L5's settled strip view (already within budget), zoom in several notches so the covering set is small enough not to truncate, and let it settle. **Then zoom OUT past the strip toward the whole layer and watch.** | **[CHANGED 2026-12-12 by strings-g-st-status-line-words, by reading; not sighted since.]** Zoomed in: *"Showing all features in view. `<N>` features loaded, including any outside the view."* at settle — structurally gated on settled-complete (Item B: never while any covering stream is in flight or queued). **Judge:** does the claim arrive at a moment that feels *earned* — the fill visibly done — rather than optimistic? Zoomed out: the over-budget sentence *"Showing `<N>` features — parts of this view are not drawn, to stay within the render budget. Zoom in to see more detail."* and, at settle, string 4's suffix. **Known finding, record don't chase (entry 44):** at this zoom the sitting observed tiles appearing for a moment and disappearing, one after another, ending with a single tile standing — ADR-028 Amendment 1's own reopen condition (partial in-viewport tiles evicted by the next admission). If you see it, describe it in your own words for the log. *(String 5, the failure-partial wording — "Filling has finished for this view, but part of this view failed to load; pan or zoom to retry." — is not staged in this row. A file with a row the map cannot read brings it, when other rows have reached the map and that row's area is in view and within the render budget (KNOWN-LIMITATIONS item 107; `broken-last-row.parquet`, the file of `e2e/broken-row.mjs`). It is ruled and unit-pinned. If it appears naturally at any point, record the step and judge it then.)* |
 | L7 | **Block C — the hover readout across a camera change, forward direction.** Zoom in until individual polygons are clearly larger than a pixel, hover one until its `id <number>` readout shows, then — **pointer stationary** — zoom OUT (mouse wheel, no pointer movement): first by just ONE step, while the feature is still plainly big enough to tell apart, and then further, past sub-pixel scale. | **[UPDATED 2026-09-10 for entry 47 (the re-pick on camera settle) — this row's re-run is QUEUED FOR THE NEXT ACCUMULATED SITTING BUNDLE (`AI_DEVELOPMENT.md` rule 11); the result log below is the PREVIOUS build's and is not evidence for this text.]** While the wheel is still turning the readout never holds a stale id — below the declared threshold it refuses by name, above it it clears. **When the gesture stops, one fresh pick at the pointer's own pixel decides what you see.** After the one-step zoom-out (the case you reported on 2026-09-07: *"as long as I can tell on which feature I'm hovering, there's no reasono to remove the id"*) the same `id <number>` comes BACK — re-picked at the new camera, never a retained string. Past sub-pixel scale you get the named refusal instead, verbatim: *"Features here are below pick resolution — zoom in to inspect them."* — the refusal always wins over any id. **Judge:** does the readout keeping pace with the zoom read as the app staying honest under your hands — and does the id returning after the small zoom-out read as *right*, or as jumpy? |
 | L8 | With the refusal standing from L7 and the pointer still stationary, zoom back IN above the threshold. | **[UPDATED 2026-09-10 for entry 47 — re-run QUEUED FOR THE NEXT ACCUMULATED SITTING BUNDLE (rule 11); the result log below is the PREVIOUS build's.]** Mid-gesture the refusal clears. **When you stop, the re-pick answers on its own, without you moving the mouse:** the ordinary `id <number>` readout returns if a feature really is under that pixel at the new camera, and nothing at all is shown if nothing is — never a guessed id (a pick that resolves nothing clears; a tile not yet resident there resolves nothing). Moving the mouse still behaves exactly as it always did. **Judge:** does the readout coming back by itself read as correct restraint finally paying off — or as the readout flickering unhelpfully (blank, then back)? |
@@ -973,7 +974,7 @@ All three compat-corpus files carry 240 rows each (`MANIFEST.json`'s own `observ
 | N6 | **The T10 recipe, by hand, on a change the watcher cannot see** (Windows only; `frontends/shell/e2e/source-changed.mjs`'s default route, summarized in this row's own words, not quoted). Click **Open GeoParquet…**. In the dialog's **File name** box, paste `<link>\100k-scratch-partN.parquet` and confirm, so that the file opens through the junction. Let its first view settle (Part A's A4 shows what "settled" looks like). Then, in a terminal, repoint the junction from `a` to `b`: `cmd /c rmdir "<link>"`, then `New-Item -ItemType Junction -Path "<link>" -Target "<targets>\b"`. Look at the canvas without touching it. Then pan or zoom to an area CLEARLY outside what was already resident (not a small pan; that is N8), so that a fresh query is actually issued. | **Before the far pan:** no `.canvas-session-ended` block appears. The watch covers the file's own folder, `a`, and the folder above it, and repointing the junction changes neither (KNOWN-LIMITATIONS item 26). **After the far pan:** a `.canvas-session-ended` block appears in the attention strip above the map, rendered through `RefusalBlock` (`frontends/shell/src/App.tsx:2170-2174`). **The canvas itself changes too, not only the attention strip:** the resident features are cleared and nothing more is drawn from the ended generation — the test the record names at `governance/forms/frontends/OWNER-INVALIDATION-PREREGISTRATION.md:367` (`a_source_changed_terminal_clears_the_working_canvas_residency`) asserts this for the baseline stream, and the one at `:372` (`a_source_changed_terminal_on_either_stream_clears_every_resident_tile`) for the candidate tiles, on a tile stream's terminal and on the untiled first-look sink alike. The code chip (`.admission-refusal-code`, `RefusalBlock.tsx:28`) reads `engine.source_changed`. **The message is one of two.** Which one appears depends on which reaches the shell first: the refused query, or the kernel's session-ended event (`frontends/shell/src/streaming/tileViewportStreamManager.ts:940-958`, `frontends/shell/src/App.tsx:750-769`). Either the engine's refusal, with `{detail}` filled `{mtime}`: *"refused: the source file changed while it was open ({mtime}). This check does not establish snapshot consistency, cannot detect every in-place modification, and may detect a change during a query only after that query has finished reading"* (`engine/src/error.rs:380-385`); or *"[P6 placeholder] the advisory source watcher ended this dataset's session (observed-change)"* (`frontends/shell/src/App.tsx:729-732`, the reason `observed-change` filled in), which names the watcher although the watcher did not end this session. That sentence is the placeholder the human noted for the sitting (the second message of 2026-10-17, item 6). Record which message appeared, verbatim. Below the message, the guidance (`.admission-refusal-guidance`, the owner's consequence — settled, asserted verbatim by a test, `frontends/shell/src/admission/formatRefusal.test.ts:158-161`) reads, verbatim — *"The source file changed while it was open. What this canvas had read from it has been cleared, and features here can no longer be identified; reopen the dataset to continue."* (`frontends/shell/src/admission/formatRefusal.ts:108-111`). Neither the message nor the guidance carries a machine prefix beyond the code chip. **No dismiss control anywhere on this block** — `RefusalBlock` renders no `<button>` by construction (`RefusalBlock.tsx:14`, confirmed by its JSX, `:24-43`). Optional, record-only: the newest session log (Part M's M12 path) holds a `tile-stream-mint-refused` line with `engine.source_changed {"detail":"{mtime}"}` written after the far pan. That is the pre-check's own line. (Every cite in this row was read at `71d16a1170c6`, where the preregistration stood under `frontends/shell/`.) A third text is possible, though no run has shown it: a second tile's query refused after the session had already ended, if its reply reaches the shell before both the first refusal and the session-ended event. |
 | N7 | Hover the pixel that used to show a feature before N6's mutation (any point clearly inside what was resident before the change). | The hover readout (`.hover-readout.hover-readout-session-ended`) reads, verbatim — *"The source file changed while it was open, so what was on the canvas was cleared and features here can no longer be identified — reopen the dataset to continue."* (`frontends/shell/src/canvas/HoverReadoutView.tsx:67-73`; the em dash before "reopen" is the source's own character) — never an `id <number>` line, and never silence. |
 | N8 | **The small-pan/no-query limitation** (Windows only). Reopen `<link>\100k-scratch-partN.parquet` fresh, exactly as N6 opened it: a full reopen, not a re-selection of N6/N7's refused state. It now resolves to copy `b`. Let its first view settle exactly as N6 did. Repoint the junction back to `a` with N6's two commands, with `a` in place of `b`. This time pan only a SMALL amount, staying clearly INSIDE the area that is already resident (a short drag well within the visible field of parcels, nowhere near an edge). Then, to close the row, pan further out past the resident edge. | **After the repoint and the small pan:** nothing changes. No `.canvas-session-ended` block appears, the canvas keeps showing exactly what it showed before the pan, and hovering a still-visible feature still answers with its ordinary `id <number>` line, not the session-ended refusal. This is not a missed detection. The repoint is a change the watcher cannot see (KNOWN-LIMITATIONS item 26). And it is `frontends/shell/OWNER-INVALIDATION-PREREGISTRATION.md` Amendment 11 (b)'s own finding (referenced by path, not quoted): a pan that stays inside the tiles already resident issues no fresh query, and the check that notices a changed source runs only against a query that is actually issued. Optional, record-only: open the newest `%LOCALAPPDATA%\dev.spatialide.shell\logs\session-*.log` (Part M's M12 own path) and confirm no new `viewport_query` line was written for the small pan. **After panning further out:** the session-ended block appears again, with one of N6's two messages. That confirms the refusal DOES arrive once a query is actually issued, closing the row on an explained "nothing happened", not a silent one. |
-| N9 | **KNOWN-LIMITATIONS rows to be sighted — read only; do not edit `KNOWN-LIMITATIONS.md`.** Open `KNOWN-LIMITATIONS.md` at the repository root (`C:\dev\spatial-ide\KNOWN-LIMITATIONS.md` — a bare basename resolves against `frontends/shell/` in this tree's own citation convention, so the root is named explicitly) and find each of the five limitations below among its items. | Each has its own numbered item under the file's heading "On main since v0.1.0 — not in any release yet" — items 19 to 23, in the order below: **(1) the change-detector limitation** — N6/N7/N8 above are its felt shape: mtime/size/footer-length/footer-hash only, no snapshot claim, and the small-pan/no-query gap N8 just showed; **(2) single-file only** — a partitioned source refuses `engine.identity_ordinal_partitioned_unsupported` by name, unexercised by this Part (no partitioned fixture exists yet, boundary 7); **(3) the degrees-publish refusal** — N5's own finding, `publish.geographic_crs_not_publishable`; **(4) sanity-check limits** — a sanity check convicts, never confirms (`ADMISSION-PREREGISTRATION.md` §1, referenced not quoted); a projected file inside ±180/±90 is not caught by it; **(5) the small-pan/no-query limitation** — N8 again, named on its own because it is a distinct operator-facing gap from (1)'s broader change-detector limit. Record whether, having now met all five live, their KNOWN-LIMITATIONS phrasing reads as honest to you. |
+| N9 | **KNOWN-LIMITATIONS rows to be sighted — read only; do not edit `KNOWN-LIMITATIONS.md`.** Open `KNOWN-LIMITATIONS.md` at the repository root (`C:\dev\spatial-ide\KNOWN-LIMITATIONS.md` — a bare basename resolves against `frontends/shell/` in this tree's own citation convention, so the root is named explicitly) and find each of the five limitations below among its items. | Each has its own numbered item under the file's heading "On main since v0.1.0" — items 19 to 23, in the order below: **(1) the change-detector limitation** — N6/N7/N8 above are its felt shape: mtime/size/footer-length/footer-hash only, no snapshot claim, and the small-pan/no-query gap N8 just showed; **(2) single-file only** — a partitioned source refuses `engine.identity_ordinal_partitioned_unsupported` by name, unexercised by this Part (no partitioned fixture exists yet, boundary 7); **(3) the degrees-publish refusal** — N5's own finding, `publish.geographic_crs_not_publishable`; **(4) sanity-check limits** — a sanity check convicts, never confirms (`ADMISSION-PREREGISTRATION.md` §1, referenced not quoted); a projected file inside ±180/±90 is not caught by it; **(5) the small-pan/no-query limitation** — N8 again, named on its own because it is a distinct operator-facing gap from (1)'s broader change-detector limit. Record whether, having now met all five live, their KNOWN-LIMITATIONS phrasing reads as honest to you. |
 
 **If anything deviates:** stop, record the exact step, and report it, the same as every earlier Part.
 The "nothing visibly happens" of N5, of N6 before its far pan, and of N8's small-pan step are the
@@ -1043,6 +1044,25 @@ Fill in after running the script above.
   and persistent status simultaneously readable; Dismiss removed the banner and the status
   remained; status cleared on the D4 reopen). One cosmetic deviation: the banner's **Dismiss button
   abuts the message's last word ("tiling") with no spacing** — recorded; trivial CSS fix.
+
+Sitting for v0.2, block (iii):
+
+- **A3** (2026-12-06, block (iii)): the human's answer, line 7 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+A3: yes
+```
+- **A3** (2026-12-06, block (iii)), the advisor's mark, line 46 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+8. **A3's "yes"** I read as yes to the script's replacement words for the Extent row, as I read N2 to N6 in ADV-2026-12-05-45 item 3. It is named for the human to overturn.
+```
+- **A7** (2026-12-06, block (iii)): the human's answer, line 8 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+a7: the layer is back into frame, "Showing 19106 features — the farthest areas of this view are not drawn, to stay within the render budget. Zoom in to see more detail. Filling is paused until the next pan or zoom."
+```
+- **A7** (2026-12-06, block (iii)), the advisor's mark, line 33 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+7. **A7's file.** By the read the number 19,106 fits `polygons-100k.parquet` and not Part A's fixture. The answer names no file. The log says so and records the answer as typed.
+```
 
 ### Part E run (separate pass — filter panel)
 
@@ -1127,6 +1147,31 @@ acceptance condition there, in their own words, not a checkbox.
   - **Build/commit (and the bundle's own publish build):**
   - **G11, window LARGER than 1280×900:**
   - **G11, window SMALLER than 1280×900:**
+
+Sitting for v0.2, block (iii):
+
+- **G3** (2026-12-06, block (iii)): the human's answer, lines 12 to 18 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+G3: my felt verdict: the destination was clear. I had just chosen the folder, so typing its name again felt unnecessary. “Class 3 — irreversible” made me think I was publishing online or doing something I couldn’t undo. What I was actually doing was creating a local folder I can delete.
+
+I want the normal flow to be: show me **what will be exported**, let me **choose where it goes**, and let the picker’s **Export here** button finish the job. Ask for the folder name once. If the destination already exists, don’t silently overwrite it; ask me to choose another name.
+
+Put the useful information up front: **current map view or whole dataset; whether my filter is included; which columns are included.** In this example, “Exports features in the current map view. Includes only ID and geometry” tells me more than either hash. Keep hashes and grant details available under Details or in the audit record. Show an ordinary Windows path, without the `\\?\` prefix.
+
+Please treat this as a requested **workflow change**, not another wording pass. If an existing decision requires typed confirmation for a new local export, bring that decision back for review. Keep stronger confirmation for actions with a genuinely different consequence, such as overwriting data or sharing it externally.
+```
+- **G3** (2026-12-06, block (iii)), the advisor's mark, lines 31 to 34 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+5. **G3 is reserved, and nothing of it changes before the human's word.** The human asks for a different flow for a new local export and for any decision that requires a typed confirmation to be brought back. That is the approval of an export. The walkthrough's row G4 gives the refusal's own words for it, which name ADR-006's class 3 and `docs/09`, and what `docs/09` covers the human kept in item 4 of ADV-2026-11-26-21. I have not read `docs/09` for this, so I treat the matter as reserved.
+   - I bring the decisions back in one draft, after the read of item 7.
+   - Not in the wording pieces: the Style hash entry, the columns line, the expiry sentence, the header line and the Destination's path prefix stay as they are until that draft is answered. The answer gave none of the three "stands / your wording" replies, and I do not read one into it.
+   - What v0.2 carries of it is the human's.
+```
+- **G8** (2026-12-06, block (iii)): the human's answer, line 19 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+G8: Current view, warning in panel and in dialog, whole dataset no warning, every row.
+```
+- **G8** (2026-12-06, block (iii)), the advisor's mark: none was ruled.
 
 - **Re-run after piece `g3-export-of-a-new-local-folder` (Part G, G1 to G6, G8, G12 to G19; blank, not yet run):**
   - **Run by:**
@@ -1428,6 +1473,37 @@ human at the machine over RustDesk. Session log `session-1788806962.log`: **arm 
   in the human's words above); entry 40's final capped attempt (on the human's "window open");
   entry 51's PR #29 (the human's click); LOD ruled flip-first, release engineering next.
 
+Sitting for v0.2, block (iii):
+
+- **L1** (2026-12-06, block (iii)): the human's answer, line 9 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+L1: Showing all 10160 features in view, the wait was quick, and i saw when it finished loading by the status sentence
+```
+- **L1** (2026-12-06, block (iii)), the advisor's mark, line 31 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+   - Until it lands, the result log says for AC12 that the row's wait cannot bring the line about, by read 1, and for L1 and L5 that the within-budget account is a prediction the code does not fix.
+```
+- **L2** (2026-12-06, block (iii)): the human's answer, line 10 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+L2: Filling stopped — showing 10160 features already loaded; the rest of this view was not loaded. I'm not so sure about the 10160, it's the same number you see at the loading's first view.
+```
+- **L2** (2026-12-06, block (iii)), the advisor's mark, line 17 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+   - **L2:** recorded with the human's doubt about the number. The row's two questions, obeyed and honest, have no yes or no in the answer, and the log says so.
+```
+- **L5** (2026-12-06, block (iii)): the human's answer, line 11 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+L5: [P6 placeholder] source watch: watching, the map did not fill at all, it stopped with most of it empty. Showing 19106 features — the farthest areas of this view are not drawn, to stay within the render budget. Zoom in to see more detail. Filling is paused until the next pan or zoom. (ii)
+```
+- **L5** (2026-12-06, block (iii)), the advisor's mark, line 16 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+   - **L5:** recorded as the choice (ii), with what was seen. The row's expected outcome is marked as changed by reading and not sighted since 2026-11-18, so a sentence other than string 6 is first a wrong prediction of the row. What the human saw is the over-budget sentence with the paused suffix, the same sentence and the same number as at A7. The log also says that the answer does not say whether the arm and the level were verified after the reload, which the Part's preamble makes the condition of a verdict.
+```
+- **L5** (2026-12-06, block (iii)), the advisor's mark, line 31 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+   - Until it lands, the result log says for AC12 that the row's wait cannot bring the line about, by read 1, and for L1 and L5 that the within-budget account is a prediction the code does not fix.
+```
+
 ### Part M run (release cut — the packaged build on a clean profile)
 
 Fill in after running the script above: date, clean-profile description (fresh local account or
@@ -1538,12 +1614,18 @@ settle, one session-log read.
 
 ## Result log
 
+Lines dated 2026-12-06 that name no block are of the answers for block (vi) as filed.
+
 Fill in after running the row above.
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **P1:**
+- **Date run:** 2026-12-06
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **P1** (2026-12-06): the human's answer, line 29 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P1 degrees: baseSpan=0.8005154172768005
+```
+- **P1** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
 
 ---
 
@@ -1609,13 +1691,34 @@ This Part is the operator gate of `frontends/shell/PUBLISH-ATTEMPT-LIFECYCLE-SRC
 
 ## Result log
 
+Lines dated 2026-12-06 that name no block are of the answers for block (vi) as filed.
+
 Fill in after running the row above.
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **R1:**
+- **Date run:** 2026-12-16 (R1 was not sat on 2026-12-06: ADV-2026-12-07-01 item 2)
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** not recorded in the filed answers
+- **R1** (2026-12-06): the human's answer, lines 102 to 108 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+part r: Hmmm… can't reach this page
+localhost refused to connect.
+Try:
+
+Checking the connection
+Checking the proxy and the firewall
+ERR_CONNECTION_REFUSED
+```
+- **R1** (2026-12-06), the advisor's mark: R1 stays as ADV-2026-12-07-01 item 2 has it. (ADV-2026-12-07-05 item 7); R1 was lost to our own preparation, as far as the record shows. (ADV-2026-12-07-01 item 2).
+- **R1** (2026-12-16): the human's answer, lines 7 to 11 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ (i) The relaunched app started with no refusal dialog and drew the 100k file.
+- (ii) Only one spatial-ide-shell.exe is left in Task Manager.
+- (iii) The export folder does not exist, and its parent holds no .<name>.staging-* entry.
+- (iv) 2026-12-16 22:41 — publish to D:/spatial-ide/target/slice-evidence/scale-pass/parcels-5gb/dsdsa — CANCELLED — the operation was stopped before it finished (an operator's own cancel, or a Ctrl-C)
+- (v) %LOCALAPPDATA%\dev.spatialide.shell\logs holds two different log files for this sitting. session-1797461211 and session-1797461210
+```
+- **R1** (2026-12-16), the advisor's mark: R1: as expected, all five. (ADV-2026-12-16-55 item 2); R1 and Z4 stand as marked (ADV-2026-12-17-21 item 6).
 
 ---
 
@@ -1704,20 +1807,123 @@ This Part is the Operator gate of `engine/GEOMETRY-POINTS-PREREGISTRATION.md`, r
 
 ## Result log
 
+Lines dated 2026-12-06 that name no block are of the answers for block (vi) as filed.
+
 Fill in after running the rows above (the points cut's Part P).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **P1:**
-- **P2:**
-- **P2, the verdict on naming the topmost symbol of a pile (acceptable or not, or "no pile available"):**
-- **P3:**
-- **P4:**
-- **P5:**
-- **P6:**
-- **P7:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** not recorded in the filed answers
+- **P1** (2026-12-06, block (iv)): the human's answer, line 7 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+P1: 6 points, idk about the radius cannot find it anywhere, yes for the summaries as separate facts.
+```
+- **P1** (2026-12-06, block (iv)), the advisor's mark, line 36 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+   - **P1:** six points, and yes to the two summary rows. "Cannot find the radius" is recorded as typed. There is no control for it today.
+```
+- **P2** (2026-12-06, block (iv)): the human's answer, line 8 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+P2: Hover and zoom worked. Naming only the topmost point in a pile is not acceptable to me: it makes one feature look like the only answer. I’d like hover to tell me when several features are under the pointer, and a click to let me inspect any of them. Zooming should help when points are merely close, but it shouldn’t be required: distinct assets such as an intake, a filter and valves can share exactly the same coordinates.
+```
+- **P2** (2026-12-06, block (iv)), the advisor's mark, line 37 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+   - **P2: not acceptable.** Option (B) of round 62's item 4 is the follow-up the row names, but as written it refuses the hover at a pile, and the human asks for something else: the hover says that several features are under the pointer, and a click lets them inspect any of them, also where points share the same coordinates. So option (B) is not dispatched as written.
+```
+- **P2** (2026-12-06, block (iv)), the advisor's mark, line 39 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+   - **One proposed node for both, product, with a consult first:** the architect, reading only, after read 2. It reads ADR-028's item 4, round 62's item 4 and the pick and selection code, and proposes how a hover can say that more than one feature is under the pointer and how a click can offer each of them, for points and for lines. It says what a second pick costs and that this cost is not measured. It writes no string as final.
+```
+- **P2, the verdict on naming the topmost symbol of a pile (acceptable or not, or "no pile available"):** see the human's answer to P2 above, which holds it.
+- **P3** (2026-12-06): the human's answer, line 8 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P3: allright
+```
+- **P3** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **P4** (2026-12-06): the human's answer, lines 9 to 10 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P4: publish.geometry_encoding_not_publishable
+[P6 placeholder] refused: a version-1 bundle carries the geoarrow.polygon encoding only, and this dataset's encoding is geoarrow.point
+```
+- **P4** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **P5** (2026-12-06): the human's answer, lines 11 to 15 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P5: There's a line rendered. Error just in the Console: engine.no_covering_bbox
+refused: viewport filter needs a covering bbox column (the file's `geo` metadata declares no covering.bbox); this slice has no spatial index (docs/07 open gate)
+
+detail
+the file's `geo` metadata declares no covering.bbox
+```
+- **P5** (2026-12-06), the advisor's mark: A deviation, each a finding: The row expects the refusal on the canvas and no point drawn; the human saw the refusal in the Console alone and "a line rendered". One read, reading only, of what the canvas shows for a file with no covering on the build they sat, and of what "a line" can have been. Graded S2 until that read is in. (ADV-2026-12-07-06 item 12).
+- **P6** (2026-12-06): the human's answer, lines 16 to 27 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P6: engine.crs_undeclared
+refused: the file declares no CRS and none was asserted by the caller (no `geo` metadata CRS on the primary geometry column). GeoParquet's OGC:CRS84 default is applied only when the crs key is absent in a file of version 1.0.0 or 1.1.0; otherwise assert a CRS to open the file (docs/05, no silent conversion)
+
+detail
+no `geo` metadata CRS on the primary geometry column
+This records a CLAIM you are making about this file's coordinate reference system -- recorded with who asserted it and when. Nothing is saved: reopening this file will ask you to assert again.
+
+Pick a pinned definition
+CH1903+ / LV95 (EPSG:2056)
+Full definition
+WGS 84 / Pseudo-Mercator (EPSG:3857)
+Full definition
+```
+- **P6** (2026-12-06), the advisor's mark: As expected: P6 for corpus file 2 (ADV-2026-12-07-06 item 11); Not sighted, for the next sitting with R1: P6 for corpus file 4 (ADV-2026-12-07-06 item 13).
+- **P6** (2026-12-16): the human's answer, lines 15 to 30 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+p6 engine.format_default_contradicted
+refused: the file declares no CRS, so GeoParquet's absent-key rule supplied OGC:CRS84 — and the file's own coordinates contradict it (at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1199000, 2607992, 1206950] under the format rule geoparquet:1.0.0#crs-absent-default: [2600000, 1199000, 2607992, 1206950] leaves ±180/±90). A coordinate outside ±180/±90 is not longitude/latitude on WGS84. Assert the CRS this file is actually in to open it
+
+detail
+at level `metadata`, read from the `geo` metadata's own `bbox` member [2600000, 1199000, 2607992, 1206950] under the format rule geoparquet:1.0.0#crs-absent-default: [2600000, 1199000, 2607992, 1206950] leaves ±180/±90
+This records a CLAIM you are making about this file's coordinate reference system -- recorded with who asserted it and when. Nothing is saved: reopening this file will ask you to assert again.
+
+Pick a pinned definition
+CH1903+ / LV95 (EPSG:2056)
+Full definition
+WGS 84 / Pseudo-Mercator (EPSG:3857)
+Full definition
+Or paste a definition
+Paste a PROJJSON definition verbatim
+
+Identifier
+```
+- **P6** (2026-12-16), the advisor's mark: P6 is as expected for corpus file 4, by my reading. The answer gives one code and its message and names no file number. (ADV-2026-12-17-21 item 2), by the advisor's reading.
+- **P7(a)** (2026-12-06): the human's answer, line 35 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(a) / T6(a) — GeometryCollection: keep. The sitting log records engine.geo_metadata. The sentence names what the file declares and all five types the engine actually reads: Polygon, MultiPolygon, Point, LineString, and MultiLineString. That makes it clear the reader has a limitation, not that the file is necessarily damaged.
+```
+- **P7(a)** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **P7(b)** (2026-12-06): the human's answer, lines 37 to 40 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(b) / T6(b) — mixed kinds: my wording.
+- This geometry column declares both Polygon and Point. This version cannot read polygons and points from the same column.
+- This geometry column declares both Polygon and LineString. This version cannot read polygons and lines from the same column.
+For T6(b), the kinds named by the current refusal are “polygonal and line types.” I prefer the replacements because they say exactly which combination failed without implying that every pair of geometry types is forbidden.
+```
+- **P7(b)** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **P7(c)** (2026-12-06): the human's answer, lines 47 to 51 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(c) / T6(d) — source-only messages: Keep the EWKB flags, unexpected WKB type, trailing bytes, minimum two positions, zero parts, and wrong part type messages. I’d change these three:
+Message    Suggested wording
+Point with a NaN coordinate    Use the N6 correction: A Point with a NaN coordinate was encountered. WKB writes an empty Point with NaN coordinates. One NaN is enough to trigger the error; it does not prove the point was empty.
+Batch encoding mismatch    This batch reports geometry encoding {x}; the file was opened with encoding {y}. The map did not draw the batch because it could not safely interpret its geometry. Keep the supported encodings in the technical detail.
+Picking limit    This batch contains {n} points and geometry parts in total. The map can identify at most 16,777,215 per batch, so this batch was not drawn. This makes clear that the batch, not necessarily the entire file, was refused.
+```
+- **P7(c)** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **P7(d), KNOWN-LIMITATIONS items 31 to 36** (2026-12-06): the human's answer, lines 56 to 61 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+31    Honest. It distinguishes a file refused at open from a bad row that stops an already-open stream.
+32    Honest. Being able to draw a dataset does not mean v0.2 can publish it. Even an all-polygon file can be refused if its declaration is missing.
+33    Honest. The polygon-only restriction is on building levels of detail, not on opening or drawing points and lines.
+34    Honest. Overlapping parts of an invalid MultiPolygon are drawn separately; the app does not claim to repair them.
+35    Honest. Point symbols have a fixed 4 px radius at every zoom.
+36    Honest as a limitation. A pile can yield the topmost point rather than a list. Your P2 request to see all candidates still stands.
+```
+- **P7(d), KNOWN-LIMITATIONS items 31 to 36** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
 
 **Dated note, 2026-10-07 (the lines cut, `engine/GEOMETRY-LINES-PREREGISTRATION.md`; appended under this result log, not edited into P7).** From that cut's merge, the LineString-declared file no longer reaches the engine's sighted refusal for a declared type outside the readable set: the geometry gate now admits `["LineString"]`. P7(a) therefore uses the GeometryCollection-declared file, `C:\dev\spatial-ide\target\fixtures\manual-walkthrough\declared-geometrycollection.parquet`, written by `generate_the_declared_geometrycollection_fixture` (run it as Part T's "Before T1" says), and the readable-set clause of that detail now names five types, not three. Part T's row T6 carries the rest: the LineString-declared file, the mixed-kind file for lines, the new `[P6 placeholder]` strings, and KNOWN-LIMITATIONS items 31 to 33, 37 and 38.
 
@@ -1756,20 +1962,103 @@ This Part is the Operator gate of `engine/GEOMETRY-LINES-PREREGISTRATION.md`, ru
 
 ## Result log
 
+Lines dated 2026-12-06 that name no block are of the answers for block (vi) as filed.
+
 Fill in after running the rows above (the lines cut's Part T).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **T1:**
-- **T2:**
-- **T2, the id named where the two crossing lines meet, and the verdict on naming the topmost of two crossing lines (acceptable or not):**
-- **T3:**
-- **T4:**
-- **T4, the verdict on the 2 pixel width (the width wanted, or not) and on the casing at the default opacity (looks right, or not):**
-- **T5:**
-- **T6:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** not recorded in the filed answers
+- **T1** (2026-12-06, block (iv)): the human's answer, line 9 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+T1: yes to summaries, they look like lines.
+```
+- **T1** (2026-12-06, block (iv)), the advisor's mark, line 40 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+   - **T1:** yes.
+```
+- **T2** (2026-12-06, block (iv)): the human's answer, line 10 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+T2: Hover works, on the intersection it shows just the id:3, maybe let's think this through like with the pile of points. I really have to zoom out a lot.
+```
+- **T2** (2026-12-06, block (iv)), the advisor's mark, line 38 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+   - **T2:** id 3 at the crossing, and the human asks for the crossing to be thought through with the pile. I read that as not accepted as it is.
+```
+- **T2** (2026-12-06, block (iv)), the advisor's mark, line 39 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+   - **One proposed node for both, product, with a consult first:** the architect, reading only, after read 2. It reads ADR-028's item 4, round 62's item 4 and the pick and selection code, and proposes how a hover can say that more than one feature is under the pointer and how a click can offer each of them, for points and for lines. It says what a second pick costs and that this cost is not measured. It writes no string as final.
+```
+- **T2, the id named where the two crossing lines meet, and the verdict on naming the topmost of two crossing lines (acceptable or not):** see the human's answer to T2 above, which holds it.
+- **T3** (2026-12-06): the human's answer, line 31 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+T3: allright
+```
+- **T3** (2026-12-06), the advisor's mark: As expected: T3 (its readouts not recorded) (ADV-2026-12-07-06 item 11).
+- **T4** (2026-12-06, block (iv)): the human's answer, line 11 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+T4: No to a fixed 2 px. 2 px is fine as the default, but I want a Line width control in the Style tab so I can set the width per layer and see the change on the map immediately. It should be independent of Outline width: a thicker casing is not the same as a thicker line. Casing at default opacity looks alright
+```
+- **T4** (2026-12-06, block (iv)), the advisor's mark, line 41 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+   - **T4: a proposed node, product, with a consult of its own** by the architect, after the pick consult: a Line width control in the Style tab, per layer, shown on the map at once, apart from Outline width, with 2 px as the default. The consult says where the width lives. If it lives in the style document, that is a persistence format and an ADR, and the piece takes the full form. It says in one paragraph whether a radius for points belongs to the same change. The casing at the default opacity is recorded as accepted.
+```
+- **T4, the verdict on the 2 pixel width (the width wanted, or not) and on the casing at the default opacity (looks right, or not):** see the human's answer to T4 above, which holds it.
+- **T5** (2026-12-06): the human's answer, lines 32 to 33 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+T5: publish.geometry_encoding_not_publishable
+[P6 placeholder] refused: a version-1 bundle carries the geoarrow.polygon encoding only, and this dataset's encoding is geoarrow.linestring, clear
+```
+- **T5** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **T6(a)** (2026-12-06): the human's answer, line 35 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(a) / T6(a) — GeometryCollection: keep. The sitting log records engine.geo_metadata. The sentence names what the file declares and all five types the engine actually reads: Polygon, MultiPolygon, Point, LineString, and MultiLineString. That makes it clear the reader has a limitation, not that the file is necessarily damaged.
+```
+- **T6(a)** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **T6(b)** (2026-12-06): the human's answer, lines 37 to 40 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(b) / T6(b) — mixed kinds: my wording.
+- This geometry column declares both Polygon and Point. This version cannot read polygons and points from the same column.
+- This geometry column declares both Polygon and LineString. This version cannot read polygons and lines from the same column.
+For T6(b), the kinds named by the current refusal are “polygonal and line types.” I prefer the replacements because they say exactly which combination failed without implying that every pair of geometry types is forbidden.
+```
+- **T6(b)** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **T6(c)** (2026-12-06): the human's answer, lines 42 to 45 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+T6(c) — declared-linestring.parquet: distinguish the recorded result from your own sighting. An [earlier local sitting log (line 5272)](C:/Users/<user>/AppData/Local/dev.spatialide.shell/logs/session-1796511443.log:5272) records this first-load error:
+engine.wkb: wkb: [P6 placeholder] WKB geometry type 1 met; this open's encoding, geoarrow.linestring, reads WKB type 2 (LineString) only
+
+In plain English: the file declares lines, but the reader encountered a point. I also verified that this fixture has no covering bounding box. If your own window showed engine.no_covering_bbox instead, report that code and message for your sitting. The two errors describe different problems; don’t substitute the earlier log for what you saw.
+```
+- **T6(c)** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **T6(d)** (2026-12-06): the human's answer, lines 47 to 51 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+P7(c) / T6(d) — source-only messages: Keep the EWKB flags, unexpected WKB type, trailing bytes, minimum two positions, zero parts, and wrong part type messages. I’d change these three:
+Message    Suggested wording
+Point with a NaN coordinate    Use the N6 correction: A Point with a NaN coordinate was encountered. WKB writes an empty Point with NaN coordinates. One NaN is enough to trigger the error; it does not prove the point was empty.
+Batch encoding mismatch    This batch reports geometry encoding {x}; the file was opened with encoding {y}. The map did not draw the batch because it could not safely interpret its geometry. Keep the supported encodings in the technical detail.
+Picking limit    This batch contains {n} points and geometry parts in total. The map can identify at most 16,777,215 per batch, so this batch was not drawn. This makes clear that the batch, not necessarily the entire file, was refused.
+```
+- **T6(d)** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
+- **T6(e), KNOWN-LIMITATIONS items 31 to 33, 37 and 38** (2026-12-06): the human's answer, lines 56 to 58 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+31    Honest. It distinguishes a file refused at open from a bad row that stops an already-open stream.
+32    Honest. Being able to draw a dataset does not mean v0.2 can publish it. Even an all-polygon file can be refused if its declaration is missing.
+33    Honest. The polygon-only restriction is on building levels of detail, not on opening or drawing points and lines.
+```
+- **T6(e), KNOWN-LIMITATIONS items 31 to 33, 37 and 38** (2026-12-06): the human's answer, lines 62 to 63 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+37    Honest as a limitation. The line itself stays 2 px wide; changing the casing is not the same as changing the line width. Your T4 request still stands.
+38    Honest as a limitation. The 4 px tolerance can identify a line near the pointer, but at a crossing the topmost line can win. It doesn’t promise to know which line you meant.
+```
+- **T6(e), KNOWN-LIMITATIONS items 31 to 33, 37 and 38** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **T6(c)** (2026-12-16): the human's answer, lines 31 to 32 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+T6 (c) The data for the map failed to load. Open the file again to retry.
+[P6 placeholder] source watch: watching
+```
+- **T6(c)** (2026-12-16), the advisor's mark: Sighted in part, and recorded as that: They recorded the map's message and the source-watch line. No code is recorded, and the answer does not say whether one was shown or whether the summary appeared. (ADV-2026-12-16-55 item 6).
 
 **Dated note, 2026-12-21 (strings group G-VI, `governance/forms/engine/STRINGS-G-VI-THE-HUMANS-WORDINGS-FROM-BLOCK-VI-FULL-PREREGISTRATION.md`; appended under this result log, not edited into S4, P7 or T6).** From that piece's merge, three of the strings that rows S4, P7 and T6 read as `[P6 placeholder]` text carry wordings and no mark: the mixed-kinds detail (`engine/src/geoarrow.rs`, `mixed_kinds_detail`, in place of `MIXED_KINDS_DRAFT`) is the human's wording from their sitting answers, block (vi), for a file that declares `["Polygon","Point"]` or `["Polygon","LineString"]` in that order, and the advisor's pattern (ADV-2026-12-18-52 item 2) for any other set that mixes kinds; `UnexpectedEncodingError` (`frontends/shell/src/canvas/decodeBatch.ts`) is the human's two sentences followed by one sentence of the advisor's that lists the five encodings the shell reads (ADV-2026-12-18-52 item 3); and `PickCeilingExceeded` (`frontends/shell/src/canvas/limits.ts`) is the human's two sentences. The Point row refusal for a NaN coordinate already reads in N6's words, from piece `strings-g-n2-n2-to-n6-and-the-extent-row`. The other row refusals of `engine/src/wkb.rs` that P7(c) and T6(d) name keep their `[P6 placeholder]` mark: the human kept their words at the sitting, and lifting the mark is a piece of its own (ADV-2026-12-18-52 item 5). The other strings S4 names are not changed by that piece. So, on a build after that merge, the detail of P7(b) and T6(b) does not start with `[P6 placeholder]`: it is the wording above, after the `geo metadata: ` prefix. None of these wordings is on `release/v0.2`.
 
@@ -1836,18 +2125,39 @@ This Part is the Operator gate of `frontends/shell/SHELL-MAP-REFILL-AFTER-RESIZE
 
 ## Result log
 
+Lines dated 2026-12-06 that name no block are of the answers for block (vi) as filed.
+
 Fill in after running the rows above (the map-refill Part V).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **V1:**
-- **V2:**
-- **V3:**
-- **V4:**
-- **V5:**
-- **V6:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** the last amendment read is on the V1's form line below.
+- **V1** (2026-12-16): the human's answer, line 14 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+v1 The map shows features and then holds still.
+```
+- **V1** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3).
+- **V1's form (the last amendment read)** (2026-12-16): lines 52 to 54 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+│ V1's  │            │ ruling of 2026-10-11 is recorded: the KNOWN-LIMITATIONS sentences  │
+│ form  │ 6          │ stay as they are, and you accept that they do not cover a pan made      │
+│       │            │ during an Apply or Clear.
+```
+- **V1's form (the last amendment read)** (2026-12-16), the advisor's mark: The answers' fragment on V1's form is of the same kind as the four reading rows W0, Z0, AA0 and AB0: read by me, the figure 6. (ADV-2026-12-17-21 item 7); The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **V2** (2026-12-06): the human's answer, line 66 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+V2: It filled by itself
+```
+- **V2** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **V3** (2026-12-06): the human's answer, line 67 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+V3: resizing the splitter does not fill by itself
+```
+- **V3** (2026-12-06), the advisor's mark: A deviation, each a finding: A splitter resize did not fill by itself. By the custodian's message the code asks for data only when the map grows past the area last asked for. The custodian's read is set against KNOWN-LIMITATIONS item 39 in the daily batch: if that item says it, V3 is a limitation sighted; if not, it is a proposed node. (ADV-2026-12-07-06 item 12).
+- **V4:** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **V5:** not asked at the sittings of 2026-12-06 and 2026-12-16.
+- **V6:** not asked at the sittings of 2026-12-06 and 2026-12-16.
 
 ## Part X — the CRS assertion form after the absent-key refusal (shell-crs-form-for-format-default-contradicted)
 
@@ -1889,25 +2199,87 @@ This Part is the Operator gate of `frontends/shell/SHELL-MIGRATION-MILESTONE-2-P
 
 ## Result log
 
+Lines dated 2026-12-06 that name no block are of the answers for block (vi) as filed.
+
 Fill in after running the rows above (the milestone-2 Part W).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **W1:**
-- **W2 (also H7, and the cursor):**
-- **W3 (selected or inspected; the Feature tab coming forward; both encodings):**
-- **W4 (the hidden count):**
-- **W5:**
-- **W6:**
-- **W7:**
-- **W8:**
-- **W8a (steps 1, 2 and 3):**
-- **W9:**
-- **W10:**
-- **W10a (the point edge, a real mouse; the scale factor):**
-- **W11:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** the last amendment read is on the W0 line below.
+- **W0** (2026-12-16): lines 41 to 42 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+ W0    │ 18         │ Closing record: PR 217 merged 2026-10-14, the milestone done. Part W's  │
+│       │            │ rows stay queued for the sitting.                                       │
+```
+- **W0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **W1** (2026-12-16): the human's answer, line 37 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab11 as expected, w1 as expected, they're on the same line the explanations.\
+```
+- **W1** (2026-12-16), the advisor's mark: As expected: W1, with their remark that the two explanations stand on the same line, which is recorded and is not a deviation, since the row asks for one line for each tool (ADV-2026-12-16-55 item 3).
+- **W2** (2026-12-06): the human's answer, line 69 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+W2: Pretty straghtforward beside replace, what's replace doing?
+```
+- **W2** (2026-12-06), the advisor's mark: Recorded now as requests of the human: what Replace does at W2 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **W3** (2026-12-06): the human's answer, line 70 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+W3: I mean, I didn't know what to expect, but there's not much difference in the tab between inspection and selection, it should be thought out better, it's useful for sure but we need to better differentiate
+```
+- **W3** (2026-12-06), the advisor's mark: Recorded now as requests of the human: the Feature tab's difference between inspecting and selecting at W3 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **W4** (2026-12-06): the human's answer, line 71 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w4: is allright
+```
+- **W4** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W5** (2026-12-06): the human's answer, line 72 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w5: allright
+```
+- **W5** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W6** (2026-12-06): the human's answer, line 73 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w6: allright
+```
+- **W6** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W7** (2026-12-06): the human's answer, line 74 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w7: allright
+```
+- **W7** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W8** (2026-12-06): the human's answer, line 75 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w8: no, i didn't expect that. it's allright
+```
+- **W8** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W8a** (2026-12-06): the human's answer, lines 76 to 78 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w8a: everything is clear and allright. The export was not cancelled: it finished before the cancel could stop it. The bundle was written to:
+
+C:\dev\spatial-ide\target\fixtures\manual-walkthrough\asddasdsa
+```
+- **W8a** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W9** (2026-12-06): the human's answer, line 79 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w9: [P6 placeholder] The selection ended: 2 selected features were dropped, because a dataset was opened.
+```
+- **W9** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W10** (2026-12-06): the human's answer, line 80 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w10: allright
+```
+- **W10** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W10a** (2026-12-06): the human's answer, line 81 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+w10a: yes it did, everything allright
+```
+- **W10a** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **W11** (2026-12-06): the human's answer, line 82 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+W11: Keep the other strings and Console rows. For the export question and tool hints, reword so they are true, using the advisor’s N2 and N3 wording.
+```
+- **W11** (2026-12-06), the advisor's mark: Requests: P7(b) with T6(b), P7(c) with T6(d) and W11 as strings (G-VI, G-N2) (ADV-2026-12-07-06 item 14).
 
 ## Part Y — Export's Current view after the map moves by itself: the numbers in the summary's row-scope sentence, and the wording of the new strings (export-current-view-after-unreported-fit)
 
@@ -1925,14 +2297,34 @@ This Part is the Operator gate of `frontends/shell/EXPORT-CURRENT-VIEW-AFTER-UNR
 
 Fill in after running the rows above (the Current view Part Y).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **Y1:**
-- **Y2 (both sets of numbers; felt):**
-- **Y3 (both sets of numbers):**
-- **Y4 (the wording):**
+- **Date run:** 2026-12-06
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** see Y0's answer below
+- **Y0** (2026-12-06, block (iii)): the human's answer, line 21 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+Y0: 8
+```
+- **Y0** (2026-12-06, block (iii)), the advisor's mark: none was ruled.
+- **Y1:** the filed answers of the sittings hold no line for it.
+- **Y2** (2026-12-06, block (iii)): the human's answer, line 23 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+Y2: apply: xmin 2599779.6096260287, ymin 1199346.3530761313, xmax 2602019.99390408, ymax 1201734.30757609. zoom to layer: xmin 2599779.6096260287, ymin 1199705.8142497868, xmax 2602019.99390408, ymax 1202093.768749745. No, I saw the map move, but I couldn’t tell from the coordinates
+```
+- **Y2** (2026-12-06, block (iii)), the advisor's mark: none was ruled.
+- **Y3** (2026-12-06, block (iii)): the human's answer, line 25 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+Y3: clear: xmin 2599780.0746867373, ymin 1198925.9364673186, xmax 2602019.8486103383, ymax 1201313.2404098392. shrink: xmin 2598333.799937452, ymin 1196025.1225416097, xmax 2606094.2111897524, ymax 1204296.6986069358
+```
+- **Y3** (2026-12-06, block (iii)), the advisor's mark: none was ruled.
+- **Y4** (2026-12-06, block (iii)): the human's answer, line 27 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+Y4: The map hasn’t drawn this file’s data yet. Pan or zoom the map, or choose Whole dataset. Not seen during my run; wording reviewed here.
+```
+- **Y4** (2026-12-06, block (iii)), the advisor's mark, line 48 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+9. **The human's own words: AC10's nineteen, Y4, W1 and W2.** They go the way of Part AD's strings: I do not change a word, and a clause found untrue comes back to the human.
+```
 
 ## Part Z — the status bar keeps one height: a notice coming or going does not move the map (shell-status-bar-one-height)
 
@@ -1948,12 +2340,50 @@ This Part is the Operator gate of `frontends/shell/SHELL-STATUS-BAR-ONE-HEIGHT-P
 
 ## Result log
 
-- **Date run, run by, build/commit, last amendment read (its number):**
-- **Z0:**
-- **Z1:**
-- **Z2:**
-- **Z3:**
-- **Z4:**
+Lines dated 2026-12-06 that name no block are of the answers for block (vi) as filed.
+
+- **Date run, run by, build/commit, last amendment read (its number):** 2026-12-06 and 2026-12-16; the human, at the sitting, and the reading of the form's amendments by the advisor, for the human; not recorded in the filed answers; the last amendment read is on the Z0 line below.
+- **Z0** (2026-12-16): lines 44 to 45 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+│ Z0    │ 5          │ Closing record: PR 218 merged 2026-10-14. Part Z merged as it stood and │
+│       │            │  stays queued for the sitting.                                          │
+```
+- **Z0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **Z1** (2026-12-06): the human's answer, line 83 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+z1: everything allright, no the map didn't change, it always open on the same zoom and spot, no matter before opening the same file
+```
+- **Z1** (2026-12-06), the advisor's mark: By the advisor's reading, as expected for the notice's coming: the answer says the map did not change, and does not say at which moment (ADV-2026-12-17-23 item 5); Not sighted, for the next sitting with R1: Z1's second question (ADV-2026-12-07-06 item 13).
+- **Z1** (2026-12-16): the human's answer, line 33 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+Z1 [P6 placeholder] The selection ended: 2 selected features were dropped, because a dataset was opened. the notice cleared
+```
+- **Z1** (2026-12-16), the advisor's mark: Sighted in part, and recorded as that: Z1's second question. The notice came and cleared. Whether the map moved when it cleared is not said. (ADV-2026-12-16-55 item 6).
+- **Z2** (2026-12-16): the human's answer, line 34 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+Z2 as expected
+```
+- **Z2** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3).
+- **Z3** (2026-12-06): the human's answer, line 84 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+z3: WTF is narrator? anyway no, it didn't read the status
+```
+- **Z3** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **Z3** (2026-12-16): the human's answer, line 35 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+Z3 it didn't read the status. he said spatial ide window, spatial ide webcontent or something similar.
+```
+- **Z3** (2026-12-16), the advisor's mark: Z3: a finding. (ADV-2026-12-16-55 item 5); I take their "status" as the status bar's notice, and that is my reading. Z3 stays a finding, and the node stands. (ADV-2026-12-17-21 item 3), by the advisor's reading.
+- **Z4** (2026-12-06): the human's answer, line 85 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+z4: no it didn't
+```
+- **Z4** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **Z4** (2026-12-16): the human's answer, line 38 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+z4,, two lines.
+```
+- **Z4** (2026-12-16), the advisor's mark: Sighted in part, and recorded as that: Two lines tall, as expected. Whether the notice needed scrolling is not said. (ADV-2026-12-16-55 item 6); For Z4 the answer says "two lines" and names no window size. (ADV-2026-12-17-21 item 6).
 
 ## Part AA — a crash leaves the session's filter and style changes on this machine, and a normal close removes them (b2-piece-1b-recording)
 
@@ -1969,16 +2399,54 @@ This Part is the Operator gate of `kernel/B2-1B-RECORDING-PREREGISTRATION.md` §
 
 ## Result log
 
+Lines dated 2026-12-06 that name no block are of the answers for block (vi) as filed.
+
 Fill in after running the rows above (the B2 piece 1b Part AA).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **AA1:**
-- **AA2 (one record_step per release or close; felt):**
-- **AA3 (the folder, the header, the steps in order):**
-- **AA4 (the run's folder gone; AA3's folder still there):**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** the last amendment read is on the AA0 line below.
+- **AA0** (2026-12-16): line 47 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+│ AA0   │ 14         │ One test was renamed. A reference only.                                 │
+```
+- **AA0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **AA1** (2026-12-16): the human's answer, line 39 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa1 to aa4, everything as desctribed and expected.
+```
+- **AA1** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4).
+- **AA2** (2026-12-06): the human's answer, line 87 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+AA2: that entry is under x2, it's kinda hidden, everything else feels a bit noise, like 256 viewport_query. we might discuss this.
+```
+- **AA2** (2026-12-06), the advisor's mark: Recorded now as requests of the human: the Console's noise at AA2 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AA2** (2026-12-16): the human's answer, line 39 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa1 to aa4, everything as desctribed and expected.
+```
+- **AA2** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4).
+- **AA3** (2026-12-06): the human's answer, line 88 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa3 aa4: there are 553 folders, and the newest one is from 30 of november ????
+```
+- **AA3** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1: AA3 and AA4 are not a fault shown. (ADV-2026-12-07-06 item 13).
+- **AA3** (2026-12-16): the human's answer, line 39 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa1 to aa4, everything as desctribed and expected.
+```
+- **AA3** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4); The finding of ADV-2026-12-07-01 item 3 is closed on that answer alone. (ADV-2026-12-17-21 item 4).
+- **AA4** (2026-12-06): the human's answer, line 88 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa3 aa4: there are 553 folders, and the newest one is from 30 of november ????
+```
+- **AA4** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1: AA3 and AA4 are not a fault shown. (ADV-2026-12-07-06 item 13).
+- **AA4** (2026-12-16): the human's answer, line 39 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+aa1 to aa4, everything as desctribed and expected.
+```
+- **AA4** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); The four rows are as expected on that line. (ADV-2026-12-17-21 item 4); The finding of ADV-2026-12-07-01 item 3 is closed on that answer alone. (ADV-2026-12-17-21 item 4).
 
 ## Part AB — the command bar and the filter cards at 1366 × 768: Ctrl+K, slash commands, `/filter` with field completion, and cards you switch on and off (shell-migration-milestone-3)
 
@@ -2004,24 +2472,85 @@ This Part is the Operator gate of `frontends/shell/SHELL-MIGRATION-MILESTONE-3-P
 
 ## Result log
 
+Lines dated 2026-12-06 that name no block are of the answers for block (vi) as filed.
+
 Fill in after running the rows above (the milestone-3 Part AB).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **AB1 (also H2):**
-- **AB2 (the prefixes; felt):**
-- **AB3 (the moment between Tab and Enter; AND; one filter on the layer; the quotes):**
-- **AB4 (is it clear what is on):**
-- **AB4a (the re-fit helps or disorients):**
-- **AB5:**
-- **AB6:**
-- **AB7 (also H4):**
-- **AB8:**
-- **AB9 (expected or not):**
-- **AB10:**
-- **AB11:**
+- **Date run:** 2026-12-06 and 2026-12-16
+- **Run by:** the human, at the sitting; the reading of the form's amendments by the advisor, for the human
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** the last amendment read is on the AB0 line below.
+- **AB0** (2026-12-16): lines 49 to 50 of the human's answers as filed for that date, a table of the advisor's that they pasted, byte for byte between the fence marks:
+```text
+│ AB0   │ 13         │ Closing record: PR 234 merged 2026-10-20, the node done. Part AB joins  │
+│       │            │ the sitting queue.                                                      │
+```
+- **AB0** (2026-12-16), the advisor's mark: W0, Z0, AA0 and AB0 were read by me at the human's request, on the `release/v0.2` branch, and the table they pasted is mine: last amendments 18, 5, 14 and 13. The record marks them as read by the advisor for the human, not as the human's own reading. (ADV-2026-12-16-55 item 7).
+- **AB1** (2026-12-06): the human's answer, line 90 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+Ab1: allright
+```
+- **AB1** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB2** (2026-12-06): the human's answer, line 91 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab2: it's clear
+```
+- **AB2** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB3** (2026-12-06): the human's answer, line 92 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab3: it's clear
+```
+- **AB3** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB4** (2026-12-06): the human's answer, line 93 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab4: it0's clear
+```
+- **AB4** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB4a** (2026-12-06): the human's answer, line 94 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab4a: it disorient, don't re fit it
+```
+- **AB4a** (2026-12-06), the advisor's mark: Recorded now as requests of the human: no re-fit at AB4a (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AB5** (2026-12-06): the human's answer, line 95 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab5: allright
+```
+- **AB5** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB6** (2026-12-06): the human's answer, line 96 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab6: it's allright, though we might decide to let the use turn the card off there cause at the end if he wanted to filter like that he still needs to go and turn off that card and then insert again the filtering sentence
+```
+- **AB6** (2026-12-06), the advisor's mark: Recorded now as requests of the human: turning the card off at AB6 (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AB7** (2026-12-06): the human's answer, line 97 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab7: what's it doing beside changing the focus with tab, shift tab?
+```
+- **AB7** (2026-12-06), the advisor's mark: Recorded now as requests of the human: what AB7 does beyond moving the focus (ADV-2026-12-07-05 item 5); Requests (ADV-2026-12-07-06 item 14).
+- **AB8** (2026-12-06): the human's answer, line 98 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab8: allright
+```
+- **AB8** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB9** (2026-12-06): the human's answer, line 99 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab9: it's clear and expected.
+```
+- **AB9** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB10** (2026-12-06): the human's answer, line 100 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab10 ab11: allright
+```
+- **AB10** (2026-12-06), the advisor's mark: As expected (ADV-2026-12-07-06 item 11).
+- **AB11** (2026-12-06): the human's answer, line 100 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab10 ab11: allright
+```
+- **AB11** (2026-12-06), the advisor's mark: Not sighted, for the next sitting with R1 (ADV-2026-12-07-06 item 13).
+- **AB11** (2026-12-16): the human's answer, line 37 of their answers as filed for that date, byte for byte between the fence marks:
+```text
+ab11 as expected, w1 as expected, they're on the same line the explanations.\
+```
+- **AB11** (2026-12-16), the advisor's mark: As expected (ADV-2026-12-16-55 item 3); their answer is "as expected" and names no string and gives no other words. The row asks them to record the wording they approve or replace. The strings are kept as they are; that stays my ruling under the delegation, and they can overturn it. (ADV-2026-12-17-21 item 5), by the advisor's reading.
 
 ## Part AC — the attributes of the inspected feature, colour by a column, and the table in Activity: click a feature and read its columns, a NULL, and what the app leaves out; colour a layer by a column, go back to one colour and export it; list the features in the table under its three scopes (shell-migration-milestone-4, PR A, PR B and PR C)
 
@@ -2049,22 +2578,160 @@ This Part is the Operator gate of `governance/forms/frontends/SHELL-MIGRATION-MI
 
 Fill in after running the rows above (the milestone-4 Part AC, with PR A's, PR B's and PR C's rows).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **AC1 (readable; where you looked; felt):**
-- **AC2 (the marker; the line of columns left out; felt):**
-- **AC3 (the three numbers in the line; where you looked for the legend; felt):**
-- **AC4 (the colour that came back; felt):**
-- **AC5 (the Columns published line as shown; the bundle's colours and legend; the hover; felt):**
-- **AC6 (the scope clear before the selector; felt):**
-- **AC7 (the line at the limit; felt):**
-- **AC8 (Cancel; felt):**
-- **AC9 (expected attributes on hover or not):**
-- **AC10 (the strings; the eight refusal messages):**
-- **AC11 (slower or not; felt):**
-- **AC12 (the file you brought; whether the view moved; what the status bar said; felt):**
+- **Date run:** 2026-12-06
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** see AC0's answer below
+- **AC0** (2026-12-06, block (iii)): the human's answer, line 29 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC0: 30
+```
+- **AC0** (2026-12-06, block (iii)), the advisor's mark: none was ruled.
+- **AC1** (2026-12-06, block (iii)): the human's answer, lines 30 to 32 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC1: AC1: I found the six fields in the Feature tab, in the expected order, and the long integer was displayed in full. But no, I didn’t find the result understandable. “Area” had no unit, `f32` and `i64` meant nothing to me as field names, and the long `text` value dominated the panel. I could read the values without knowing what they described.
+
+I’d like a separate “Location you clicked” readout with clearly labelled coordinates. For attributes, show units or descriptions when the file supplies them, say when a unit is unknown, and collapse very long text behind “Show full value” with a Copy button.
+```
+- **AC1** (2026-12-06, block (iii)), the advisor's mark, line 59 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+12. **Leads, each a proposed node with no slot, its record naming the answer:** AC1 (a readout of the place clicked, units, long text collapsed); AC2 (the two markers do not say why a field is left out; AC10's 3 and 4 are the human's words for them); AC4 (the colour after One colour was not the one expected, and a stack of style rules that can be hidden or removed); AC8 (what a Cancel stops, and which Cancel to use); AC9 (hover fields chosen per layer). Whether a piece follows on AC4's stack or on AC9 is the human's.
+```
+- **AC2** (2026-12-06, block (iii)): the human's answer, line 34 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC2: The missing zone was marked, and bbox and d32 were listed. I could see that something was missing, but “NULL” and “Not projected” didn’t make the difference clear or explain why those two fields were left out.
+```
+- **AC2** (2026-12-06, block (iii)), the advisor's mark, line 59 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+12. **Leads, each a proposed node with no slot, its record naming the answer:** AC1 (a readout of the place clicked, units, long text collapsed); AC2 (the two markers do not say why a field is left out; AC10's 3 and 4 are the human's words for them); AC4 (the colour after One colour was not the one expected, and a stack of style rules that can be hidden or removed); AC8 (what a Cancel stops, and which Cancel to use); AC9 (hover fields chosen per layer). Whether a piece follows on AC4's stack or on AC9 is the human's.
+```
+- **AC3** (2026-12-06, block (iii)): the human's answer, line 42 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC3: Feels normal to see the legend there, lasck refinement but yes it kinda does feel like it.
+```
+- **AC3** (2026-12-06, block (iii)), the advisor's mark: none was ruled.
+- **AC4** (2026-12-06, block (iii)): the human's answer, lines 44 to 48 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC4: Not really. I didn’t know which colour to expect when I clicked “One colour.” What I wanted to do was remove “Colour by zone.” I would have looked for that rule in the Style panel and clicked Remove, or switched it off temporarily. I’d expect the fill I had before to show through again.
+
+For the broader design, I want styling to feel like Photoshop’s Layers panel: one data layer, with a stack of visual rules attached to it. The base fill stays visible in the panel as a swatch. Each “Colour by…” rule has a name and an eye toggle. I can hide it to compare, show it again, or remove it without touching the data or losing the styles underneath.
+
+For example, I’d like to keep “Colour by zone” and add “Shade by flood risk” above it, then adjust opacity or try Multiply. Turning flood risk off should give me my zoning map back in one click. That’s the interaction I’m asking for; I’m not asking for blend modes to be built as part of AC4.
+```
+- **AC4** (2026-12-06, block (iii)), the advisor's mark, line 59 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+12. **Leads, each a proposed node with no slot, its record naming the answer:** AC1 (a readout of the place clicked, units, long text collapsed); AC2 (the two markers do not say why a field is left out; AC10's 3 and 4 are the human's words for them); AC4 (the colour after One colour was not the one expected, and a stack of style rules that can be hidden or removed); AC8 (what a Cancel stops, and which Cancel to use); AC9 (hover fields chosen per layer). Whether a piece follows on AC4's stack or on AC9 is the human's.
+```
+- **AC5** (2026-12-06, block (iii)): the human's answer, line 50 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC5: I've tried whole dataset and current view, in both cases nothing shows beside this "not found"
+```
+- **AC5** (2026-12-06, block (iii)), the advisor's mark, line 19 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+   - **AC5:** recorded as typed, as a deviation that is not yet placed. The answer does not say where "not found" showed. Item 3 asks.
+```
+- **AC6** (2026-12-06, block (iii)): the human's answer, line 52 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC6: The scope is perfectly clear
+```
+- **AC6** (2026-12-06, block (iii)), the advisor's mark: none was ruled.
+- **AC7** (2026-12-06, block (iii)): the human's answer, line 53 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC7: Yes it's clear
+```
+- **AC7** (2026-12-06, block (iii)), the advisor's mark: none was ruled.
+- **AC8** (2026-12-06, block (iii)): the human's answer, line 54 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC8: Yes to both the table status and the console, but what did that cancel stop? Both the table and the rendering. That's not clear, also i didn't know whther i had to use the cancel from the filter or what. 
+```
+- **AC8** (2026-12-06, block (iii)), the advisor's mark, line 59 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+12. **Leads, each a proposed node with no slot, its record naming the answer:** AC1 (a readout of the place clicked, units, long text collapsed); AC2 (the two markers do not say why a field is left out; AC10's 3 and 4 are the human's words for them); AC4 (the colour after One colour was not the one expected, and a stack of style rules that can be hidden or removed); AC8 (what a Cancel stops, and which Cancel to use); AC9 (hover fields chosen per layer). Whether a piece follows on AC4's stack or on AC9 is the human's.
+```
+- **AC9** (2026-12-06, block (iii)): the human's answer, line 36 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC9: “I didn’t expect the whole attribute table on hover, but I did expect something that tells me what I’m pointing at. An internal ID and a coordinate pair don’t usually do that for me. I’d like to choose one or two hover fields per layer and show pointer coordinates separately when I need them.”
+```
+- **AC9** (2026-12-06, block (iii)), the advisor's mark, line 59 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+12. **Leads, each a proposed node with no slot, its record naming the answer:** AC1 (a readout of the place clicked, units, long text collapsed); AC2 (the two markers do not say why a field is left out; AC10's 3 and 4 are the human's words for them); AC4 (the colour after One colour was not the one expected, and a stack of style rules that can be hidden or removed); AC8 (what a Cancel stops, and which Cancel to use); AC9 (hover fields chosen per layer). Whether a piece follows on AC4's stack or on AC9 is the human's.
+```
+- **AC10** (2026-12-06, block (iii)): the human's answer, lines 56 to 96 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC10: 7 stands. My wording for the others follows. For messages with optional parts, show only the parts that apply.
+
+1. `No attribute fields are shown for this dataset.`
+
+2. `This feature’s attributes aren’t available in this view. The app reached its memory limit for attributes.`
+
+3. `Fields not shown in this view: {columns}.` For the count, when present: `Additional fields left out: {n}. The map can show up to 32 attribute fields at a time.`
+
+4. `No value recorded`
+
+5. `Since this dataset was opened, the app reached its memory limit for attributes and could not keep attribute values for some features.`
+
+6. `Inspected the clicked feature using attribute values already loaded with the map. This affects only the current view. No request was sent to the kernel, and there is no equivalent API command.`
+
+7. `Attributes` — stands.
+
+8. `Cannot read this batch safely. Its attribute list is {…}, its fields are {…}, and this view requested {…}. The lists do not match; the app will not guess which field is which from its position.`
+
+9. `Cannot read attribute field {name}: the map does not support its type ({type}).`
+
+10. `Cannot read this attribute value: the map does not support type {type}.`
+
+11. `The app could no longer monitor the source file. The map was cleared, and its features can no longer be identified. Reopen the dataset to continue.`
+
+12. `the app could no longer monitor the source file`
+
+13. `refused: the attribute list includes “zone” twice. Include it only once.`
+
+14. `refused: “geometry” is already included as the feature geometry (GeoArrow). Leave it out of the attribute list.`
+
+15. `refused: “id” is already included as the feature ID. Leave it out of the attribute list.`
+
+16. `refused: the field name “nu␀l” contains a hidden null character (U+0000). DuckDB recognizes the full name but reports it as “nu” in its Arrow output. The app cannot reliably select the intended field.`
+
+17. `refused: this dataset has no field named “nope”. Available fields: id, geometry, area, zone.`
+
+18. `refused: columns cannot be an empty list ([]). To request no attribute fields, use columns: null.`
+
+19. `refused: 33 attribute fields were requested. The maximum is 32.`
+
+20. `refused: “d32” has type Date32, which is not supported for live attribute display. Supported types: UTF-8 text, Boolean, 8/16/32/64-bit integers, Float32, Float64, or a dictionary over one of those types.`
+```
+- **AC10** (2026-12-06, block (iii)), the advisor's mark, lines 48 to 53 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+9. **The human's own words: AC10's nineteen, Y4, W1 and W2.** They go the way of Part AD's strings: I do not change a word, and a clause found untrue comes back to the human.
+   - After the sitting you propose the pieces with their branch lists, as you did for P1 to P4. The classes follow ADV-2026-12-05-47: a string on the state of the user's data takes the full form.
+   - AC10's 13 to 20 are the kernel's refusal messages, and their fixtures are under the protocol's test data. That is a change on the wire: the full form, both gates, and a piece of its own.
+   - The human typed 13 to 20 with the fixtures' values in them. The architect's draft gives each as a pattern with its values named, and says so.
+   - For the clause check I name, besides 16 and 20: "its memory limit" in 2 and 5; "at a time" in 3; "no equivalent API command" in 6; "The map was cleared" and "Reopen the dataset to continue" in 11; the list of available fields in 17, which is a change of what the message carries if the message has no such list today; `columns: null` in 18. 20's list of types is read against the branch each piece is built on.
+   - Curved quotation marks and apostrophes stay as typed.
+```
+- **AC11** (2026-12-06, block (iii)): the human's answer, line 98 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+ AC11: file A-02_germany_nrw_epsg25832_openable.parquet, 6 columns. I never opened it before, so I cannot compare with an earlier build. The first view did not feel slow; it renders well.
+```
+- **AC11** (2026-12-06, block (iii)), the advisor's mark: none was ruled.
+- **AC12** (2026-12-06, block (iii)): the human's answer, lines 101 to 103 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AC12: file attributes-over-limit.parquet (300,000 squares, made by my lab). The status bar never said that attributes were not held; it read "Showing all 20650 features in view". After Colour by zone and Apply the status was the same and the map was not cleared. After one pan it drew what was missing, with no jump, and it felt natural; the status read "Showing all 31300 features in view" with the view full. After more pans, still full, it read "Showing all 53800 features in view".
+Zoomed out to the whole layer: <what the status bar said, and what happened after One colour and Colour by again>.
+Wording: the number grows as I pan while the view holds about the same number of features, so it is not the number in view. I want the line to say what is loaded and what is in view, for example "<N> features loaded, <n> of them in view". If we really need what's in view. let's just not say that (what's loaded) equals (what's in view) cause that's not true.
+```
+- **AC12** (2026-12-06, block (iii)), the advisor's mark, line 18 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+   - **AC12:** recorded as not reached in the part that is answered. The row's step waits for the status bar to say that some features' attributes were not held, and it never said so. The zoom-out line is still open, and it stays as typed until the human fills it.
+```
+- **AC12** (2026-12-06, block (iii)), the advisor's mark, line 27 of ADV-2026-12-06-01 as filed, byte for byte between the fence marks:
+```text
+4. **The status line's number is a finding.** The within-budget sentence is `Showing all <N> features in view`, and N is the count the map holds. The human saw N grow from 20650 to 53800 over pans while the view held about the same. If the read of item 6 confirms that N can pass what is in view, the words "in view" are untrue there, and the user is told something untrue about their data.
+```
+- **AC12** (2026-12-06, block (iii)), the advisor's mark, line 31 of ADV-2026-12-06-02 as filed, byte for byte between the fence marks:
+```text
+   - Until it lands, the result log says for AC12 that the row's wait cannot bring the line about, by read 1, and for L1 and L5 that the within-budget account is a prediction the code does not fix.
+```
 
 ## Part AD — save a project into a folder under OneDrive and open it again: Save project, Open project, the question, an online-only file and a second window (b2-piece-1c-save-and-reopen, steps 1 and 2)
 
@@ -2085,15 +2752,89 @@ This Part is the Operator gate of `governance/forms/kernel/B2-1C-SAVE-AND-REOPEN
 
 Fill in after running the rows above (the b2-piece-1c-save-and-reopen Part AD, steps 1 and 2).
 
-- **Date run:**
-- **Run by:**
-- **Build/commit:**
-- **Last amendment read (its number):**
-- **AD1 (the picker opened once; the saved line; whether the saved-here line appeared; the folder's files; the second Save project; what OneDrive showed; felt):**
-- **AD2 (the picker; the button and Cancel while it opened; the line about changed data; whether the app looked frozen; felt):**
-- **AD3 (which outcome; whether Cancel waited for the file; felt):**
-- **AD4 (the question and its choices; what each choice did; the copy's `project` value against the first folder's; whether the second open asked; felt):**
-- **AD5 (whether the second window started; the refusal and its line; the tries it took after the first window opened the other file; felt):**
+- **Date run:** 2026-11-26 and 2026-12-05
+- **Run by:** the human, at the sitting
+- **Build/commit:** not recorded in the filed answers
+- **Last amendment read (its number):** see AD0's answer below
+- **AD0** (2026-12-05, Part AD): the human's answer, line 9 of their answers for Part AD as filed, byte for byte between the fence marks:
+```text
+AD0: 78.
+```
+- **AD0** (2026-12-05, Part AD), the advisor's mark, line 16 of ADV-2026-12-05-43 as filed, byte for byte between the fence marks:
+```text
+   - AD0: answered, 78.
+```
+- **AD1** (2026-11-26, block (i)): the human's answer, line 10 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AD1, it saved, the message appeared after the first save only, the file is there, everything is clear beside the 2 saves and the fact that after the 2nd save nothing happens.AD2, the loading was fast so I didn't see much while "waiting". I saw a line about changed data when i didn't restart the app but i just CTRL+R. Also i saw the line, the project is already opened or something similar. Can't do AD3 cause it's too fast. AD4 is asking if it's a copy. Then I cannot continue anymore, continuing i hope soon,  [withheld at filing: a personal matter] so i've got no time at all now
+```
+- **AD1** (2026-11-26, block (i)), the advisor's mark, line 15 of ADV-2026-11-26-06 as filed, byte for byte between the fence marks:
+```text
+   - AD1: done. The save worked, the file is there, and the lines are clear, except for what item 4 names.
+```
+- **AD2** (2026-11-26, block (i)): the human's answer, line 10 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AD1, it saved, the message appeared after the first save only, the file is there, everything is clear beside the 2 saves and the fact that after the 2nd save nothing happens.AD2, the loading was fast so I didn't see much while "waiting". I saw a line about changed data when i didn't restart the app but i just CTRL+R. Also i saw the line, the project is already opened or something similar. Can't do AD3 cause it's too fast. AD4 is asking if it's a copy. Then I cannot continue anymore, continuing i hope soon,  [withheld at filing: a personal matter] so i've got no time at all now
+```
+- **AD2** (2026-11-26, block (i)), the advisor's mark, line 16 of ADV-2026-11-26-06 as filed, byte for byte between the fence marks:
+```text
+   - AD2: done in part. The open was too fast to see the waiting state. Two things were seen that the row does not expect; item 5.
+```
+- **AD2** (2026-12-05, Part AD): the human's answer, lines 10 to 11 of their answers for Part AD as filed, byte for byte between the fence marks:
+```text
+AD2: app closed and started again, no Ctrl+R. The copy was online-only. Open project… on the AD2 folder was refused with engine.source_changed, detail "a notification arrived for this source before admission", then the line "The project was not opened in this window. The claims this refusal names are the ones the project file recorded for the data. None was typed here." and the block "The source file changed while it was open. What this canvas had read from it has been cleared…". No map. The file went from online-only to local during the try.
+Second try on the same folder, file now local:
+```
+- **AD2** (2026-12-05, Part AD), the advisor's mark, line 18 of ADV-2026-12-05-43 as filed, byte for byte between the fence marks:
+```text
+   - AD2: not as the row expects. With the copy online-only, and the app closed and started again, the open of the project was refused: code `engine.source_changed`, detail "a notification arrived for this source before admission", no map. The row expects the open to end with the map and the filter. The human adds that the file went from online-only to local during the try. Item 4.
+```
+- **AD3** (2026-11-26, block (i)): the human's answer, line 10 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AD1, it saved, the message appeared after the first save only, the file is there, everything is clear beside the 2 saves and the fact that after the 2nd save nothing happens.AD2, the loading was fast so I didn't see much while "waiting". I saw a line about changed data when i didn't restart the app but i just CTRL+R. Also i saw the line, the project is already opened or something similar. Can't do AD3 cause it's too fast. AD4 is asking if it's a copy. Then I cannot continue anymore, continuing i hope soon,  [withheld at filing: a personal matter] so i've got no time at all now
+```
+- **AD3** (2026-11-26, block (i)), the advisor's mark, line 17 of ADV-2026-11-26-06 as filed, byte for byte between the fence marks:
+```text
+   - AD3: not reached. The open ended before Cancel could be clicked.
+```
+- **AD3** (2026-12-05, Part AD): the human's answer, lines 11 to 12 of their answers for Part AD as filed, byte for byte between the fence marks:
+```text
+Second try on the same folder, file now local:
+AD3: Open cancelled
+```
+- **AD3** (2026-12-05, Part AD), the advisor's mark, line 19 of ADV-2026-12-05-43 as filed, byte for byte between the fence marks:
+```text
+   - AD3: as the row's first outcome, "Open cancelled", on a second try with the file local. The row's step frees the space again first; whether that was done is not said. Whether Cancel seemed to wait is not answered.
+```
+- **AD4** (2026-11-26, block (i)): the human's answer, line 10 of their answers for that block as filed, byte for byte between the fence marks:
+```text
+AD1, it saved, the message appeared after the first save only, the file is there, everything is clear beside the 2 saves and the fact that after the 2nd save nothing happens.AD2, the loading was fast so I didn't see much while "waiting". I saw a line about changed data when i didn't restart the app but i just CTRL+R. Also i saw the line, the project is already opened or something similar. Can't do AD3 cause it's too fast. AD4 is asking if it's a copy. Then I cannot continue anymore, continuing i hope soon,  [withheld at filing: a personal matter] so i've got no time at all now
+```
+- **AD4** (2026-11-26, block (i)), the advisor's mark, line 18 of ADV-2026-11-26-06 as filed, byte for byte between the fence marks:
+```text
+   - AD4: begun. The question appeared. No choice is recorded.
+```
+- **AD4** (2026-12-05, Part AD): the human's answer, line 13 of their answers for Part AD as filed, byte for byte between the fence marks:
+```text
+AD:4 Everything matches, and it's clear.
+```
+- **AD4** (2026-12-05, Part AD), the advisor's mark, line 20 of ADV-2026-12-05-43 as filed, byte for byte between the fence marks:
+```text
+   - AD4: as the row expects, and clear, in their words.
+```
+- **AD5** (2026-12-05, Part AD): the human's answer, line 14 of their answers for Part AD as filed, byte for byte between the fence marks:
+```text
+D5: was refused first "The project was not opened in this window. Close it where it is open, then try again." then once i opened filter-zoned.oparquet again, I managed to open the project on the second window at the first attempt
+```
+- **AD5** (2026-12-05, Part AD), the advisor's mark, line 21 of ADV-2026-12-05-43 as filed, byte for byte between the fence marks:
+```text
+   - AD5: as the row expects. The first try in the second window was refused with the row's line; after the first window opened the other file, the project opened at the first try. The refusal block's code is not answered.
+```
+- **Part AD** (2026-12-05), the advisor's mark for the Part, lines 22 to 23 of ADV-2026-12-05-43 as filed, byte for byte between the fence marks:
+```text
+   - The felt questions of AD2, AD3 and AD5 are not answered beyond that.
+   Nothing of the Part is taken as passed beyond what their words say. Whether AD2 is sat again is the human's.
+```
 
 ## Part AE — a project whose data file was renamed in its folder: the refusal offers to choose the file, and a save records its new place (relink-after-refusal-at-the-recorded-place)
 

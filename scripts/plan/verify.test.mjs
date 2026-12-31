@@ -351,3 +351,67 @@ test('verify: a RELEASE verdict cite and an evidence path resolve through the mo
   const node = { id: 'n', evidence: { path: 'DECISIONS-PENDING.md#open' } };
   assert.deepEqual(verifyEvidence(node, { repoRoot: dir, offline: true }), []);
 });
+
+// A `gh` that answers list n from lists[n - 1] and a release from `releases`; an Error is a refusal.
+function fakeGh(lists, releases = {}) {
+  const calls = [];
+  const gh = (_root, args) => {
+    calls.push(args.join(' '));
+    const answer = args[0] === 'api' ? lists[Number(/&page=(\d+)$/.exec(args[1])[1]) - 1] : releases[args[2]];
+    if (answer instanceof Error) throw answer;
+    return typeof answer === 'string' ? answer : JSON.stringify(answer);
+  };
+  return { gh, calls };
+}
+const refusal = (stderr) => Object.assign(new Error('Command failed'), { stderr });
+const merged = (number) => ({ number, state: 'closed', merged_at: '2026-01-01T00:00:00Z' });
+const hundred = (from) => Array.from({ length: 100 }, (_, i) => merged(from + i));
+
+// The fixture plan with the evidence of its two done nodes and its in-progress node replaced; drift findings left out.
+function checkWith([done, felt, open = '{branch: x}'], gh) {
+  const planPath = path.join(makeTempDir('verify-lists-'), 'PLAN.yaml');
+  const fixture = fs.readFileSync(path.join(fixturesDir, 'valid-plan.yaml'), 'utf8');
+  fs.writeFileSync(planPath, fixture.replace('{pr: 1}', done).replace('{pr: 2}', felt).replace('{branch: "governance/tooling"}', open));
+  const { failures } = runVerify({ planPath, repoRoot, siteDir: path.join(path.dirname(planPath), 'site'), offline: false, gh });
+  return failures.filter((f) => !/^(queue|site) drift:/.test(f));
+}
+const inNoList = (id, n) => `node "${id}": PR #${n} is in no list of the repository's pull requests`;
+
+test('verify: lists are read until one is short, and a merged pull request of the last one verifies a done node', () => {
+  const { gh, calls } = fakeGh([hundred(1), hundred(101), [merged(201)]]);
+  assert.deepEqual(checkWith(['{pr: 201}', '{pr: 1}'], gh), []);
+  assert.deepEqual(calls.map((c) => c.split('?')[1]), [1, 2, 3].map((n) => `state=all&sort=created&direction=asc&per_page=100&page=${n}`));
+});
+
+test("verify: a refused or unreadable list is one finding with GitHub's message, and no pull request is called unmerged", () => {
+  const rateLimit = refusal('gh: API rate limit exceeded (HTTP 403)');
+  for (const answer of [rateLimit, '<html>', { message: 'x' }, [{ state: 'open', merged_at: null }], [{ number: 1, state: 'closed' }]]) {
+    const failures = checkWith(['{pr: 1}', '{pr: 150}', '{pr: 2}'], fakeGh([hundred(1), answer]).gh);
+    assert.equal(failures.length, 1, JSON.stringify(failures));
+    assert.match(failures[0], /page=2" was refused or could not be read, so no pull request was checked: /);
+    if (answer instanceof Error) assert.match(failures[0], /: gh: API rate limit exceeded \(HTTP 403\)$/);
+  }
+});
+
+test('verify: a pull request that no list holds fails by node and number', () => {
+  const failures = checkWith(['{pr: 1}', '{pr: 999}', '{pr: 998}'], fakeGh([[merged(1)]]).gh);
+  assert.deepEqual(failures, [inNoList('n-felt-done', 999), inNoList('n-inprogress', 998)]);
+});
+
+test('verify: a done node on a pull request closed unmerged fails, and so does a node not done on a merged one', () => {
+  assert.deepEqual(checkWith(['{pr: 1}', '{pr: 3}', '{pr: 1}'], fakeGh([[merged(1), { number: 3, state: 'closed', merged_at: null }]]).gh), [
+    'node "n-felt-done": PR #3 is not merged (state=closed merged=false)',
+    'node "n-inprogress": status is "in-progress" but PR #1 is reported merged (state=closed merged=true)',
+  ]);
+});
+
+test('verify: a release is looked up once per name, and a refused lookup is not reported as not found', () => {
+  const cases = { 'release not found': 'was not found \\(gh release view\\)', 'HTTP 403': 'was not checked: gh release view was refused: HTTP 403' };
+  for (const [said, words] of Object.entries(cases)) {
+    const { gh, calls } = fakeGh([[]], { v9: refusal(said) });
+    const failures = checkWith(['{release: v9}', '{release: v9}'], gh);
+    assert.deepEqual(calls.filter((c) => c.startsWith('release')), ['release view v9']);
+    assert.equal(failures.length, 2, JSON.stringify(failures));
+    for (const failure of failures) assert.match(failure, new RegExp(`release "v9" ${words}$`));
+  }
+});

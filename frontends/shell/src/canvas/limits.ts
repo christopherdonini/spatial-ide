@@ -13,7 +13,8 @@ import type { ResidentBatch } from "./decodeBatch";
 /**
  * deck.gl's pick index is 24-bit: 16,777,215 picking indices per layer, and past it
  * `encodePickingColor`/`decodePickingColor` truncate to a **wrong-but-plausible index with nothing
- * raised** (ADR-010 rule 6, read from deck.gl 9.3.7 source).
+ * raised** (ADR-010 rule 6, read from deck.gl 9.3.7 source, and again with the same count from
+ * 9.3.9, which the lockfile pins).
  *
  * **The ceiling is counted in parts, not features** (ADR-034 Decision 6): one deck.gl datum is one
  * polygon part and the pick index is the datum index, so a multi-part feature uses one index per
@@ -71,6 +72,19 @@ export const DECKGL_PICK_INDEX_CEILING = 16_777_215;
  * disclosed here as such, not folded into the ceiling.
  */
 export const MAX_RESIDENT_VERTICES = 2_000_000;
+
+/**
+ * The declared part of `MAX_RESIDENT_VERTICES` from which the candidate arm counts the render budget as used (ADR-010 rule 6:
+ * "declared, not discovered"). Two functions compare with it, each its own sum:
+ *  - `hasHeadroom` (`residency/candidateArmSession.ts`): the vertices of ALL resident tiles. While the over-budget flag is up, a
+ *    plan asks for tiles only strictly BELOW this part.
+ *  - `applyTileViewportContext` (`canvas/WorkingCanvas.tsx`): the vertices of the tiles the plan PROTECTS. A tile cut at the
+ *    budget, in view, keeps the flag up only AT or ABOVE this part.
+ * One value for both: all resident tiles never hold less than the protected ones, so a plan that keeps the flag up for a cut
+ * tile has no headroom either. `0.9` is a DECLARED choice, not a derived or measured one: the margin against the
+ * re-scan/trim/cancel thrash that the comment at `hasHeadroom` in the session's `residency` accessor describes.
+ */
+export const HEADROOM_REFETCH_FRACTION = 0.9;
 
 /**
  * The copied attribute bytes (`ResidentBatch.attributes.bytes`) the resident batches of either arm may hold in all (SHELL-MIGRATION-MILESTONE-4-PREREGISTRATION.md

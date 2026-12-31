@@ -8,8 +8,8 @@
 //! that is machine provenance rather than subject: the user-profile prefix, the verbatim
 //! `\\?\` marker, and a username appearing as a whole path component.
 //!
-//! `docs/09` names "usernames and machine identifiers" as things that do not belong in artifacts,
-//! and ADR-017 §13 applies that to bundles. The audit log is **not** a bundle — it never leaves this
+//! ADR-017 §13 lets no local filesystem path, username, machine identifier or credential appear
+//! anywhere in a bundle. The audit log is **not** a bundle — it never leaves this
 //! machine (see [`super::log`]) — but the same normalization is applied anyway, because the log is
 //! the most likely thing to be pasted into an issue, and a rule that only holds for the artifact
 //! nobody copies is the wrong way round.

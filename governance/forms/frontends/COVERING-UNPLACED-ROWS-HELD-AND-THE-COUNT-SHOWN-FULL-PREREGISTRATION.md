@@ -1006,3 +1006,318 @@ By ADV-2026-12-24-53 item 4 (`state/directives/2026-12-24-advisor-ruling-adv-202
 
 - **Test LB7,** in `candidateArmSession.loadFailed.test.ts`: a statement that starts and fails makes no call of `onLoadFailed`. Mutation: put the call in the statement's sink. It is written by whichever of the two pieces lands second, so it is this piece's only if that one has merged first.
 - **Whether the statement's own failure is told with its cause** is not settled here. When both pieces stand, the build gates of the later one say what the screen shows for that failure, and the advisor rules then. This piece's node keeps the point.
+
+### Amendment 4, 2026-12-27 (class 9, before any code of the session; gate line G and P-B's base)
+
+By ADV-2026-12-26-62 item 5, section 9 of `governance/forms/frontends/AN-AREA-CUT-AT-THE-RENDER-BUDGET-IS-ASKED-FOR-AGAIN-FULL-PREREGISTRATION.md` (below: the repair), and answer 10 of `state/consults/gates/2026-12-27-an-area-cut-at-the-render-budget-is-asked-for-again-build-gate-architect.md`.
+
+- **Gate line G, in the words of the repair's form:** *of this piece and the covering piece, the one that merges second settles the covering piece's share of the protected sum: its rows do not count, or give way to a cut area in view, or the gap is declared with figures. The second does not merge without it.* This piece is the second, because its base holds the repair.
+- **The fact.** The repair lowers the over-budget latch at a plan while the vertices of the protected tiles stay under nine tenths of the render budget. §2.3 puts the unplaced rows' key among the protected keys at every plan, with up to 1,000,000 of the 2,000,000 vertices. Counted there, they would weigh on every view, and with a large first look the latch would stay up as before the repair.
+- **The settlement: the rows do not count.** They stay protected and still take room. Only the sum that the latch compares leaves them out. Giving way is not taken: it breaks C2, and rows let go with their key would not read as lost (§2.5), so the complete sentence could stand without them. Declaring the gap alone is not taken: it would bring back most of the fault the repair removes.
+- **How to read the blocks:** as in Amendment 1. Each OLD stands once in the text that Amendment 2 leaves, 54149 bytes, and NEW stands in its place. With all of them made, the sections above are 57559 bytes, sha256 623f1bf14e480b6d97b659df9bc441a980831596566a405523fc271c73e4b9c3.
+- **The base** is named by a record line appended under this amendment once the commit exists, and before any code of the session.
+- **What the build gates read before the base.** Main was taken in after P-A's last gate. Those merges lie outside `<P-B's base>...<head>`. The build gates read them for the lines where the branch differs from main.
+- **LB7** (Amendment 3) is this piece's: the piece it waited for has merged. Its mutation: `tellLoadFailure(terminal);` put into the terminal of `issueUnplacedRows()`.
+- **Amendment 2's bullet on `protocol/skp/SKP-V0.md`** names P-A's entry by a number that has since moved. Read it as P-A's own entry at the base.
+- **No string** is added or changed.
+
+**Z1**, the head, Base
+
+OLD
+```
+*P-B's base* is one commit: P-A's last commit, made after the branch has taken in a main that holds the B and C repair, lead A's repair, pull request 466 and row 34's choice 1. The first amendment names it before any code.
+```
+NEW
+```
+*P-B's base* is one commit on the branch of pull request 474: the one by which that branch takes in a main that holds the repair of an area cut at the render budget. That main also holds the B and C repair, lead A's repair, pull request 466 and row 34's choice 1. The record line under Amendment 4 names it by its full id before any code.
+```
+
+**Z2**, §2.3, `WorkingCanvas.tsx`
+
+OLD
+```
+`applyTileViewportContext` adds the key to its extra protected keys on every call. The session's call is unchanged.
+```
+NEW
+```
+`applyTileViewportContext` adds the key to its extra protected keys on every call. The session's call is unchanged. The sum it compares for the over-budget latch leaves this key out: `protectedVertices` is given the resident keys without it, and its signature does not change. The rows still take room and are still never let go for room. Each comment that calls that sum the sum of all protected tiles says so in the same commit: in this file, at `HEADROOM_REFETCH_FRACTION` in `limits.ts`, at `traceViewBudget` in `diagnostics/renderTrace.ts`, and at the call in the session.
+```
+
+**Z3**, §2.6, row 5 (ADV-2026-12-24-32; both build gates read this row)
+
+OLD
+```
+| 5 | a tile, the look or the statement failed |
+```
+NEW
+```
+| 5 | a tile or the statement failed |
+```
+
+**Z4**, §2.7
+
+OLD
+```
+exports and bundles; the over-budget latch;
+```
+NEW
+```
+exports and bundles; the over-budget latch, but that its sum leaves the unplaced rows out (§2.3);
+```
+
+**Z5**, §2.10
+
+OLD
+```
+This form holds no text of it.
+```
+NEW
+```
+This form holds no text of it. The note names the note of the repair of an area cut at the render budget, and says that the unplaced rows are protected but left out of the sum by which that note lowers the latch.
+```
+
+**Z6**, §4, the session's tests
+
+OLD
+```
+| S20 | `a tile refused for want of a connection after the statement gave way reads as areas not loaded and is asked for again at the next plan` | red at the ask |
+```
+NEW
+```
+| S20 | `a tile refused for want of a connection after the statement gave way reads as areas not loaded and is asked for again at the next plan` | red at the ask |
+| S21 | `a cut tile in view is asked for again while the unplaced rows are held, and those rows stay` | red at its set-up: the statement is never asked for |
+```
+
+**Z7**, §4, the set-ups
+
+OLD
+```
+In a second part it is refused once and then served: the complete sentence comes with no further plan.
+```
+NEW
+```
+In a second part it is refused once and then served: the complete sentence comes with no further plan.
+- S21: the budget is lowered to 40 vertices, so the declared part is 36, and the share to 20. Every row has 4 vertices; the look has one row. The first plan covers A, T and V. V and every other tile of that plan but A and T end empty; A sends six rows and ends; T sends four, three fit, and T is cut. The statement is asked for at that rest and is held. The map moves inside V, whose tiles are whole: the latch goes down and no tile is asked for. The statement then sends five rows, A is let go, and it ends with a count of zero and no limit: the complete sentence stands. The map moves over A and T: both are asked for. A answers first with its six rows, one fits, and A is cut; T sends its four again and is cut at the fourth: the latch is up and the budget line stands at rest. The map moves inside T. There the look and T hold 16 and the five rows 20. T is asked for, its third query. It sends its four rows and ends. Asserted: three queries for T; its four rows held; the five unplaced rows held at each step after they came; one statement in all; the complete sentence, with no further move.
+```
+
+**Z8**, §4, the mutations
+
+OLD
+```
+| M39 | the log line on giving way never written | S18 |
+```
+NEW
+```
+| M39 | the log line on giving way never written | S18 |
+| M40 | the unplaced rows' key left in the sum that the over-budget latch compares | S21 |
+```
+
+**Z9**, §5, the first invalidator
+
+OLD
+```
+- the probe of §6 finds more existing tests to change than §7 allows;
+```
+NEW
+```
+- the probe of §6 finds more existing tests to change than §7 allows, beyond five files that came to main after §7 was written: `candidateArmSession.cutArea.test.tsx`, `candidateArmSession.viewShown.test.tsx`, `candidateArmSession.fitAfterMove.test.tsx` and `App.viewShown.test.tsx`, which need the shared default answer, and `candidateArmSession.loadFailed.test.ts`, which LB7 goes into;
+```
+
+**Z10**, §5, the gap on held rows
+
+OLD
+```
+- the held rows count against the render budget, so a tile in view may be cut while such rows outside the view stay;
+```
+NEW
+```
+- the held rows count against the render budget, so a tile in view may be cut while such rows outside the view stay. While the tiles of the view and the look hold less than the declared part of the budget, such a tile is asked for again once at each plan. It takes what room there is and can be cut again, and the budget line then stands after that move. Where the look and the held rows leave less room than that tile's rows need, zooming in does not fill it for as long as the view meets the look; where the held rows alone leave less, zooming in does not fill it at all. Nothing is asked for at rest because of it;
+```
+
+**Z11**, §5, the gap on the statement cut again
+
+OLD
+```
+- in a view whose own tiles fill the budget, the statement is read and cut again after each camera change;
+```
+NEW
+```
+- where the tiles of the view and the look leave less room than the statement's rows need up to their share, the statement is read and cut again after each camera change whose tiles end with the over-budget flag down;
+```
+
+**Z12**, §6, before the build gates
+
+OLD
+```
+the 39 mutations;
+```
+NEW
+```
+the 40 mutations and LB7's;
+```
+
+**Z13**, §8
+
+OLD
+```
+13. The pull request made ready before every line of §9's last list is met.
+```
+NEW
+```
+13. The pull request made ready before every line of §9's last list is met.
+14. The unplaced rows counted in the sum that the over-budget latch compares, or let go to make room for a cut tile.
+```
+
+**Z14**, §9, before the pull request leaves draft
+
+OLD
+```
+- the new suite is green on both files, from a real code 6 frame;
+```
+NEW
+```
+- the new suite is green on both files, from a real code 6 frame;
+- gate line G is met by "its rows do not count": S21 green at the head, and M40 seen red;
+```
+
+**Z15**, §9, what the new item of KNOWN-LIMITATIONS says
+
+OLD
+```
+- **The new item says:** the row limit and the vertex share;
+```
+NEW
+```
+- **The new item says:** the row limit and the vertex share; that these rows take room in every view, so that an area in view can stay cut after zooming in (§5's gaps);
+```
+
+**Read again and unchanged:** §2.4; S7 and S17; C8; P3; Q4; the gap on a queue stalled over budget; the gap on sentences that stand for rows outside the view.
+
+**Size, against §7's ceilings.** Product: 14 to 18 lines more and one file, `renderTrace.ts`: about 505 of 520 lines, 13 files. Tests: 110 to 155 lines more and five existing files: about 2,320 to 2,430, and what Amendment 1 added; the ceiling of 2,200 is passed, as Amendment 2 said. Files: 51 against 46. Both are class 8, recorded in the closing amendment, and §7 is not edited.
+
+**Record under Amendment 4, 2026-12-27, before any code of the session.** P-B's base is `4667f654b2499802feceafd78138bfc125cfc5b7`, on the branch of pull request 474. By it the branch takes in main at `eed70f6ab3b7e0aeefcb858525fdd7b1683d19b7`, the merge of pull request 505, which holds the repair of an area cut at the render budget. The report of that merge: `state/consults/gates/2026-12-27-covering-unplaced-rows-main-taken-in-with-the-cut-area-repair-worker-report.md`.
+
+### Amendment 5, 2026-12-27 (class 3, before any more code of the session; a wait in two existing test files)
+
+By ADV-2026-12-27-29 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-29-the-covering-piece-stage-a-a-wait-in-sixteen-existing-tests.md`), on the stop that the worker reported in stage A of the build (`state/consults/gates/2026-12-27-covering-piece-p-b-build-stage-a-worker-report.md`).
+
+- **The stop.** With the session's change and the shared default in place, sixteen existing tests stay red: fourteen in `candidateArmSession.test.ts` and two in `candidateArmSession.refusal.test.ts`. By the report they read the settled state in the same turn as the last stream's end. By §2.5 nothing is complete until the count of the unplaced rows is answered, and that answer cannot arrive in that turn.
+- **What is allowed,** in these two files and in no other: the wait of block Z16 below. The helper is the function `flush` of the second file; the first file gets the same function.
+- **What these tests no longer say:** that the view is complete in the very turn of the last end. §2.5 took that away.
+- **Bounds.** The sixteen tests that the report names, and the readings of "not complete" after a last end in the same two files. An assertion that still fails after the wait, a seventeenth test or a third file stops the piece again.
+- **The record.** The worker lists each test with the place of each wait. Both build gates read every one against the block and say so in so many words. Sight 7 of §8 stands as it is.
+- **How to read the block:** as in Amendment 1. OLD stands once in the text that Amendment 4 leaves, 57559 bytes, and NEW stands in its place. With it made, the sections above are 58145 bytes, sha256 8600dc3f2fd579645f72b8570b6048a4adddc3f2e01a590ca5065a71858cc02e.
+- **No string** is added or changed.
+
+**Z16**, §4, "Existing tests"
+
+OLD
+```
+**Existing tests.** Files that drive the candidate session to rest get one shared default from `testUtils/unplacedAnswer.ts`: a query whose last argument is `true` is answered with no row, a count of 0 and no limit. The change is class 3. No existing assertion is weakened. If one must be, the piece stops. P-A's test `viewportQuery sends unplaced_rows false on every request` says more than is true once the argument exists; it may be given a truer name, its assertion unchanged.
+```
+NEW
+```
+**Existing tests.** Files that drive the candidate session to rest get one shared default from `testUtils/unplacedAnswer.ts`: a query whose last argument is `true` is answered with no row, a count of 0 and no limit. The change is class 3. In `candidateArmSession.test.ts` and `candidateArmSession.refusal.test.ts` a wait may also stand between the last stream's end and an assertion: one fixed flush of the work already pending, the same helper at every place. It goes before a reading of "not complete" after a last end too, so that such a test passes or fails for its own reason. It is no retry until the assertion holds, moves no timer further than the test already does, and adds no answer of its own. No assertion is changed, removed, reordered or moved to another case, and no set-up is changed to avoid the statement. No existing assertion is weakened. If one must be, the piece stops. P-A's test `viewportQuery sends unplaced_rows false on every request` says more than is true once the argument exists; it may be given a truer name, its assertion unchanged.
+```
+
+### Amendment 6, 2026-12-27 (class 9, scope addition by ADV-2026-12-27-34, before any more code of the session; two existing tests whose readings change)
+
+By ADV-2026-12-27-34 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-34-the-covering-piece-stage-a-two-tests-that-read-while-a-look-is-open.md`), on the second stop of stage A (`state/consults/gates/2026-12-27-covering-piece-p-b-build-stage-a-second-part-worker-report.md`). It adds to Amendment 5, which stands.
+
+- **The stop.** Fourteen of the sixteen tests pass behind the wait of block Z16. Two do not, and no wait can serve them: at their assertions a first look is still open on purpose. By §2.5 the statement for the unplaced rows is not asked for while a look runs, and nothing is complete until it is answered.
+- **What is allowed,** for these two tests of `candidateArmSession.test.ts` and for no other: the changes that block Z17 names, reading by reading. §2.5 does not change.
+- **What a user is shown** does not change by it: the one product reader of `isFillComplete` is `currentSettledState`, which is not settled while a look runs.
+- **Bounds.** No third test and no other expected value. A further assertion that fails stops the piece again.
+- **Both build gates** read the two tests by name and say in so many words: that each changed value states what §2.5 makes true; that each test still proves its title; that nothing a user is shown changes, the status line among them; and whether any ADR, form or limitation says that the fill reads complete while a look runs. If one does, it goes to the advisor before the merge request.
+- **How to read the block:** as in Amendment 1. OLD stands once in the text that Amendment 5 leaves, 58145 bytes, and NEW stands in its place. With it made, the sections above are 59578 bytes, sha256 2efd41d54398853a05103e83efe87c7822082eb8994621a512bc7264b9039321.
+- **No string** is added or changed.
+
+**Z17**, §4, "Existing tests"
+
+OLD
+```
+**Existing tests.** Files that drive the candidate session to rest get one shared default from `testUtils/unplacedAnswer.ts`: a query whose last argument is `true` is answered with no row, a count of 0 and no limit. The change is class 3. In `candidateArmSession.test.ts` and `candidateArmSession.refusal.test.ts` a wait may also stand between the last stream's end and an assertion: one fixed flush of the work already pending, the same helper at every place. It goes before a reading of "not complete" after a last end too, so that such a test passes or fails for its own reason. It is no retry until the assertion holds, moves no timer further than the test already does, and adds no answer of its own. No assertion is changed, removed, reordered or moved to another case, and no set-up is changed to avoid the statement. No existing assertion is weakened. If one must be, the piece stops. P-A's test `viewportQuery sends unplaced_rows false on every request` says more than is true once the argument exists; it may be given a truer name, its assertion unchanged.
+```
+NEW
+```
+**Existing tests.** Files that drive the candidate session to rest get one shared default from `testUtils/unplacedAnswer.ts`: a query whose last argument is `true` is answered with no row, a count of 0 and no limit. The change is class 3. In `candidateArmSession.test.ts` and `candidateArmSession.refusal.test.ts` a wait may also stand between the last stream's end and an assertion: one fixed flush of the work already pending, the same helper at every place. It goes before a reading of "not complete" after a last end too, so that such a test passes or fails for its own reason. It is no retry until the assertion holds, moves no timer further than the test already does, and adds no answer of its own. But for the two tests named at the end of this paragraph, no assertion is changed, removed, reordered or moved to another case, and no set-up is changed to avoid the statement. No existing assertion is weakened. If one must be, the piece stops. P-A's test `viewportQuery sends unplaced_rows false on every request` says more than is true once the argument exists; it may be given a truer name, its assertion unchanged. **Two tests of `candidateArmSession.test.ts` read the fill while a first look is open, and say what §2.5 makes true.** (1) `a GENUINE untiled failure (never self-cancelled), recorded after the last plan, is logged and leaves the fill complete: the plan's own tiles decide`: its first reading of `isFillComplete()` becomes false, since the look is still open; the second, after the look's failure, and the third, after the new plan, stay true, each behind the wait. The mutation recorded at that test (the write to `failedCoveringTerminals` put back in the look's `onTerminal`) is made again on the changed test and must turn the second reading red; if it does not, the piece stops. (2) `an orphaned previous-generation untiled stream's late failed terminal is superseded -- no failure accounting lands in the CURRENT generation, log line present labelled superseded (S-1)`: both readings become false while the current look runs, and one reading is added at the end: the current look ends clean, the wait, and the fill reads complete. The mutation of the guard on the generation (`wasCurrent` in the look's `onTerminal`) is made and what it turns red is recorded; the check of the log line carries that guard, and it is no stop if the added reading stays green. The comments of both tests are brought to what is then true. No third test and no other expected value changes.
+```
+
+### Amendment 7, 2026-12-27 (class 9, scope addition by ADV-2026-12-27-58, before any timed run; the cells on the file P; block Z22 is class 5, and the record on P2 is class 2)
+
+By ADV-2026-12-27-58 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-58-the-covering-piece-the-timed-cells-on-the-file-p.md`), after a stop of the timing script at a short trial (`state/consults/gates/2026-12-27-covering-piece-p-b-the-stop-at-the-short-trials-custodian-record.md`), a probe that read the status line there (`state/consults/gates/2026-12-27-covering-piece-p-b-a-probe-of-rest-on-the-file-p-tester-report.md`), and two probes of a place (`state/consults/gates/2026-12-27-covering-piece-p-b-a-second-probe-a-place-that-fits-on-the-file-p-tester-report.md`; `state/consults/gates/2026-12-27-covering-piece-p-b-a-third-probe-a-place-north-of-the-first-view-tester-report.md`). ADV-2026-12-27-63 items 1 and 2 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-63-the-place-on-p-and-a-first-connection-that-failed.md`) and ADV-2026-12-27-67 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-67-the-place-on-p-stands-and-how-a-cell-ends-at-its-limit.md`) rule the place and how a cell ends at its limit, and ADV-2026-12-27-65 item 5 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-65-the-reading-of-the-failed-connection-taken-and-the-shell-piece-that-follows.md`) a trial whose first connection fails.
+
+- **The stop.** Q2 on P at the base did not come to rest. The render budget is two million vertices. At the view the app opens P in it is full, and ten tiles stay queued until the next pan or zoom, at the base and at the head. The script waited for an empty queue. The status line says that parts of the view are not drawn and that filling is paused; it is true of the screen. No fault of the product.
+- **P2 did not hold for P, at the base.** It stays as it was registered. The probe read the same sentence at the head. On S the short trials at the head showed the complete sentence; they are no result, and whether it comes later than before is still to be read.
+- **P6 is touched, against it, and stays as registered.** On the way to the place or at the change, the third probe saw two tiles refused for want of a connection at the base, where there is no statement. So camera changes alone can cause such a refusal.
+- **What was not seen when §6 was registered:** the rows of P and the render budget were not put side by side, by the form or by its gates. §5's gap that the statement waits while the queue is stalled over budget was known, and nobody drew from it that Q3 and Q5 on P would then find no statement at the opening view.
+- **What changes:** the script's rule for rest; one cell more, its stop fixed by the ruling before any figure; the place from which Q3 and Q5 on P start. Q1, Q2 at the open, Q4 and every stop stay as registered. No smaller file takes P's place.
+- **Two places were tried.** At the first, two wheel events inwards from the opening view, the view fits the budget, but the tiles of the open cover it and the wider view after the change, so no tile is asked for and Q3 and Q5 cannot start from it. The second lies north of what the open loads: at the base and at the head tiles are asked for there, the view fits the budget, and the complete sentence comes at rest. It is the place that block Z21 names.
+- **After the change outwards** that Q3 and Q5 make from the place, both sides asked for five tiles in the probe and came to the complete sentence at rest. At the head three of the five were asked for before the first had ended, in each of three opens; at the base the probe did not read that order.
+- **The statement gives way there only sometimes.** At the head it gave way in one of three opens of the probe, which is not a rate. In the other two it had ended before the change reached it. So Q3 with a statement running, and Q5 on P, may end at the limit of trials made again with fewer than 20 counted. The limit stays as registered; block Z22 says what a cell gives that ends there. If Q3 with a statement ends so, P5 is undecided, and P6 is undecided for those trials. If Q5 on P ends so, the results file does not speak of twenty trials.
+- **A trial whose first connection fails.** In a short trial of Q2 on BA at the head the connection of the first look failed right after the open, so nothing was planned and the trial did not come to rest in the 90 seconds of the short mode. It is a finding of its own, read in the code (`state/consults/2026-12-27-a-first-connection-that-fails-and-its-producer-architect-reading.md`); this piece has no part in it. Block Z21 says how a timed trial that meets it is recorded.
+- **Both form gates ended FAIL on words alone** (`state/consults/gates/2026-12-27-covering-piece-p-b-amendment-7-form-gate-architect.md`; `state/consults/gates/2026-12-27-covering-piece-p-b-amendment-7-form-gate-reviewer.md`); the words were ruled by ADV-2026-12-27-68 (`state/directives/2026-12-27-advisor-ruling-adv-2026-12-27-68-amendment-7-of-the-covering-form-the-words-of-both-gates.md`) and applied exactly, and no second read was made.
+- **No timed cell has run** when this is written, and none runs before this amendment has passed the form's gates. The script changes only after them. The twelve suites of the app ran at f646f76c1 and are not run again for a change of the timing script alone.
+- **How to read the blocks:** as in Amendment 1. Each OLD stands once in the text that Amendment 6 leaves, 59578 bytes, and NEW stands in its place. With all of them made, the sections above are 63078 bytes, sha256 32e72e34a165fd3bc3133537bde2f9534bdebb8df28cc83425a9562ef5be1cc5.
+- **No string** is added or changed. §2, §4, §7, §8 and §9 stand. The timing script has no test and no mutation of its own; its added lines go to §7's count of tests, whose overrun the closing amendment records as class 8.
+
+**Z18**, §6, a cell after Q2
+
+OLD
+```
+| Q2 stable view | S, P; `unplaced-share.parquet` | open, to the first sentence at rest; S and P head against base; the third file at the head alone, where the statement is read past the share to its end. A trial of it counts only where the limit fact stands at that rest and no over-budget sentence was sent | head's p95 is above base's by more than 150 ms on S or 600 ms on P; the third file has no stop and is reported |
+```
+NEW
+```
+| Q2 stable view | S, P; `unplaced-share.parquet` | open, to the first sentence at rest; S and P head against base; the third file at the head alone, where the statement is read past the share to its end. A trial of it counts only where the limit fact stands at that rest and no over-budget sentence was sent | head's p95 is above base's by more than 150 ms on S or 600 ms on P; the third file has no stop and is reported |
+| Q2b stable view at a place that fits | P | from the camera change to the place named below, to the complete sentence at rest; head against base. The script waits for that sentence: a quiet time with no sentence is not rest here. A trial counts only where that sentence stands at the rest and, at the head, the statement was asked for after the time started; one that does not is printed with its sentence and made again within the limit of Q3. Every refusal of a tile for want of a connection is printed, at both sides | head's p95 is above base's by more than 600 ms |
+```
+
+**Z19**, §6, run Q3
+
+OLD
+```
+| Q3 after a pan | P | a camera change that leaves tiles to fetch,
+```
+NEW
+```
+| Q3 after a pan | P, from the place named below | a camera change that leaves tiles to fetch,
+```
+
+**Z20**, §6, run Q5
+
+OLD
+```
+P: 20 times an Apply pressed at once after a plan
+```
+NEW
+```
+P, from the place named below: 20 times an Apply pressed at once after a plan
+```
+
+**Z21**, §6, after the table
+
+OLD
+```
+- A stop met is not tuned away.
+```
+NEW
+```
+- A stop met is not tuned away.
+- **Rest, for the script:** nothing in flight, and either nothing queued or the app's own state of a queue stalled over the render budget, read from its status line; and no new trace line for the script's quiet time. At the head, where a cell waits for the statement's end, it waits for the end of the one asked for last; where the queue is stalled it does not wait, since no statement is asked there (§5's gaps). In Q5 an Apply that drops tiles while their tickets are minted leaves the reading of streams in flight above zero for as long as the app runs. There the rest after the Apply is read without it, and at the next open nothing in flight means that it is back at the value it had at the end of the trial before.
+- **P fills the render budget at the view the app opens it in.** So the first sentence at rest of Q2 on P is the budget sentence at both sides. The results file says in one sentence that the statement is not asked there and that this cell says nothing of its cost.
+- **A trial of Q2 at whose rest another sentence stands** than the complete one on S, or the budget one on P, is printed with it, does not count and is made again within the limit of Q3.
+- **A trial whose first connection fails** is not timed and is not hidden. It is recorded as an occurrence of the finding, with what the run's own copy of the session log shows, and one new trial takes its place. Each occurrence goes to the advisor at once, and a third in one cell stops that cell. Two more things go there at once, also from a cell that ended at its limit: a first look refused for want of a connection, in a trial that counts or not, and a counted reading over its cell's stop.
+- **The place on P:** centre 2640940 / 1288254, zoom -4.4697, in a window of 1280 x 800, as the third probe measured it. A trial goes there from the open, after rest, by the probe's own input: one drag of the pointer from (600, 76) to (600, 716) in ten steps, which moves the view northwards, then three wheel events of 300 inwards at (600, 396), with no wait between them. In Q2b the time starts at the last wheel event. Q3 and Q5 make their change from there by one wheel event outwards. A tile refused for want of a connection before that change is printed apart, goes to its own node and is not Q3's refusal; where the statement had given way before it in that trial, it goes to the advisor all the same. The script prints centre and zoom at the place in every trial; a trial that stands more than 10 screen pixels from it, or at another zoom, does not count and is made again within the same limit.
+```
+
+**Z22**, §6, run Q3
+
+OLD
+```
+more than 20 made again goes to the advisor.
+```
+NEW
+```
+when more than 20 have been made again the cell ends: its counted trials are given with their number, as readings, and no claim on a time is made for it, and neither the results file nor §9 says of it that its stop was not met. A trial that did not count says nothing of the case its cell asks about. This holds for Q2b and for Q5 on P too.
+```
