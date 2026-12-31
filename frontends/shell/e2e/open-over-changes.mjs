@@ -166,7 +166,7 @@ async function stepE1(page, entries, [width, height, layers]) {
     expect(JSON.stringify(after.entries) === JSON.stringify(before.entries) && after.scrollTop === before.scrollTop, `${label}: an entry moved`);
     expect(after.block !== null && inside(after.block, after.panel), `${label}: the block is not inside the Layers panel`);
     expect(!meets(after.block, after.map), `${label}: the block covers a part of the map`);
-    expect(!meets(after.block, pressed), `${label}: the block covers the pressed control`);
+    expect(Math.max(after.block.y - pressed.y - pressed.h, pressed.y - after.block.y - after.block.h) >= 7, `${label}: the block comes nearer than 8 px to the pressed control (one pixel allowed for rounding): block ${after.block.y} to ${after.block.y + after.block.h}, control ${pressed.y} to ${pressed.y + pressed.h}`);
     await page.mouse.click(...middle(after.buttons[0])); // Keep
     await outOfTheBlock(page);
     await page.waitForSelector(".panel-question", { state: "detached", timeout: 5_000 });
@@ -222,7 +222,7 @@ const hashesBefore = hashes();
 const results = [];
 try {
   if (steps.includes("E1")) {
-    let cells = 0;
+    let cells = await withApp(1, [1366, 420, 200], (page, at) => stepE1(page, 1, at)); // a window where the block is held to its greatest height
     for (const count of [1, 3]) for (const layers of [200, 260]) for (const [width, height] of [[1366, 768], [1280, 800]]) cells += await withApp(count, [width, height, layers], (page, at) => stepE1(page, count, at));
     results.push(`[E1] PASS: ${cells} cells`);
   }
