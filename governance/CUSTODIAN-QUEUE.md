@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `dbfb76bcd472b6847f88a2dc54a0d79c47f8a920bd6d239df98110bd12949c26`) at `2026-12-31T01:08:41.782Z`.
+Generated from `PLAN.yaml` (sha256 `bc77abed41c1d025dcd290c892c236d28fdd69999481fe4166c4696d5405cef5`) at `2026-12-31T01:45:06.092Z`.
 
 ## 1. Next
 
@@ -158,7 +158,6 @@ Generated from `PLAN.yaml` (sha256 `dbfb76bcd472b6847f88a2dc54a0d79c47f8a920bd6d
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
 - **open-during-export-ask-again-for-an-export-already-asked-to-stop** — The ask while an export runs comes up again for an export already asked to stop, of a dataset no longer on the map (ADV-2026-12-15-08 item 7) (phase `prototype`) — never queued until placed
 - **identity-scan-execute-window-cancel-test-failed-on-windows** — Investigation: the engine test dataset::tests::a_cancel_inside_the_identity_scans_execute_window_ends_the_admission_cancelled failed its first assertion, on saw_window, in cargo test --workspace on windows-latest at fe0bfeed, run 49059192556 (the human's message of 2026-11-22, item 1; ADV-2026-12-13-09 item 1) (phase `prototype`) — never queued until placed
-- **session-end-drop-path-event-timeout-on-macos** — Investigation: the kernel test an_end_on_the_drop_path_emits_once (kernel/tests/session_end_event.rs) failed at its expect on the drop path's event, with the message one event, via the drop path: Timeout, in cargo test --workspace on macos-latest at e0a0a98a, run 49472332896 (the human's message of 2026-11-22, item 1) (phase `prototype`) — never queued until placed
 - **e2e-launched-app-audit-log-under-the-fresh-store** — The e2e harness: with a fresh store and no inherited SPATIAL_IDE_AUDIT_LOG, the launched app keeps its publish audit log under the fresh store, not in the file under the profile; the suites' README follows (ADV-2026-12-13-28 item 1) (phase `prototype`) — never queued until placed
 - **e2e-launched-app-session-log-under-the-runs-own-folder** — The e2e harness: with a fresh store, the launched app writes its session log under the run's own data folder (phase `prototype`) — never queued until placed
 - **the-script-tests-leave-their-folders-behind** — The script tests leave their folders behind in the temporary folder (phase `prototype`) — never queued until placed
