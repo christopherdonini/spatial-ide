@@ -1,14 +1,13 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ef0be8d94fdc84dbc5310a029b02af8ac3ac3bb4712c3342920bc74270cf1678`) at `2026-12-31T13:12:50.734Z`.
+Generated from `PLAN.yaml` (sha256 `2fa71e0adc8bafdda3d36a32c380965fdc0b40418f5ff19dd6f6a53b073bf5d7`) at `2026-12-31T18:41:02.494Z`.
 
 ## 1. Next
 
-- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`)
+- **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`)
 
 ## 2. Ready
 
-- **publish-approval-kernel-parity** — Kernel parity for the publish approval's column line: the kernel's approval prompt carries the column list and prints it, and the shell mirrors it, so the CLI and the shell show the same facts (option (E); S3, not for v0.2) (lane `kernel-protocol`, order null, budget 0 min)
 - **entry-79-b1-consult-items** — Entry 79 — three items routed for Brief B stage B1's close (lane `kernel-protocol`, order 3, budget 30 min)
 - **advisor-session-merges-under-the-humans-rule** — The advisor session merges the custodian PRs that pass their gates, under the human rule of 2026-11-13, from their message advisor live: the merge request, the advisor merge check and verdict, the verdict filed as a consult, the revert PR after a red main, the two-hour fallback to the human; AUTONOMY section 9 and ruling 25 poll changed with it (the governance lane; S3 by the custodian) (lane `governance`, order null, budget 120 min)
 - **scripts-tests-remove-their-temp-folders** — The test suites under scripts/plan and scripts/evidence remove the temp folders they make (ADV-2026-12-03-09 item 3, S3) (lane `governance`, order null, budget 60 min)
@@ -153,6 +152,7 @@ Generated from `PLAN.yaml` (sha256 `ef0be8d94fdc84dbc5310a029b02af8ac3ac3bb4712c
 - **a-saved-project-reopened-over-a-renumbered-edition-of-its-file** — A saved project reopened over an edition of its file whose features are numbered anew (phase `prototype`) — never queued until placed
 - **the-relink-notice-says-the-place-is-recorded-at-a-save-and-the-machine-records-it-at-the-open** — The notice after a re-link says that the place is recorded at a save, and the machine records it at the open (phase `prototype`) — never queued until placed
 - **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
+- **a-save-still-running-lands-after-open-project-has-read-the-project** — A save still running lands after Open project has read the project (phase `prototype`) — never queued until placed
 - **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed
 - **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
@@ -169,6 +169,14 @@ Generated from `PLAN.yaml` (sha256 `ef0be8d94fdc84dbc5310a029b02af8ac3ac3bb4712c
 - **the-request-for-the-unplaced-rows-fails-with-no-cause-on-the-screen-and-is-read-again-each-time** — The request for the features with a missing or broken bounding box fails with no cause on the screen, and the file is read again each time (phase `prototype`) — never queued until placed
 - **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — Over a very large file of points the map was redrawn about four times a second while it was moved and filled (phase `prototype`) — never queued until placed
 - **the-time-from-a-received-batch-to-the-first-complete-picture** — The time from a received batch to the first complete picture, measured in the app window (phase `prototype`) — never queued until placed
+- **the-quote-and-cite-checks-read-each-file-once** — The quote check and the cite check ask Git each question once and read the files together (phase `prototype`) — never queued until placed
+- **two-skills-for-the-custodian-file-records-and-light-batch** — Two skills for the custodian, file-records and light-batch, with their scripts and tests (phase `prototype`) — never queued until placed
+- **three-lines-for-the-worker-the-smallest-complete-change** — Three lines for the worker: the smallest complete change (phase `prototype`) — never queued until placed
+- **the-cite-check-does-not-say-why-a-call-of-git-failed** — The cite check does not say why a call of git failed (phase `prototype`) — never queued until placed
+- **one-skill-for-the-custodian-sketch-first** — One skill for the custodian, sketch-first, with its script and test, and a trial of five pieces (phase `prototype`) — never queued until placed
+- **the-quote-check-before-a-commit-does-not-read-autonomy** — The quote check that runs before a commit does not read AUTONOMY.md, which holds pinned references (phase `prototype`) — never queued until placed
+- **section-33-of-autonomy-gets-a-dated-note-on-when-the-ledger-is-rotated** — Section 33 of AUTONOMY gets a dated note on when the ledger is rotated (phase `prototype`) — never queued until placed
+- **the-two-monthly-rotations-belong-to-the-ledgers-round** — The two monthly rotations belong to the round of the ledger (phase `prototype`) — never queued until placed
 - **a-first-connection-that-fails-leaves-its-producer-active** — A first connection that fails leaves its producer active (phase `prototype`) — never queued until placed
 - **the-console-says-that-the-attach-command-runs-at-the-start-of-the-process** — The Console says that the attach command runs once, at the start of the process (phase `prototype`) — never queued until placed
 - **a-ticket-that-nobody-redeems-and-nobody-cancels-waits-for-a-call** — A ticket that nobody redeems and nobody cancels waits for a call (phase `prototype`) — never queued until placed
@@ -252,6 +260,7 @@ Generated from `PLAN.yaml` (sha256 `ef0be8d94fdc84dbc5310a029b02af8ac3ac3bb4712c
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
+- **refusals-warnings-and-plain-status-take-three-looks** — Refusals, warnings and plain status take three looks (phase `prototype`) — never queued until placed
 - **the-lines-of-the-attention-strip-have-kinds-of-their-own** — The lines of the attention strip have kinds of their own (phase `prototype`) — never queued until placed
 - **words-that-cannot-be-read-under-a-contrast-theme** — Words that cannot be read under a contrast theme (phase `prototype`) — never queued until placed
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
@@ -262,8 +271,12 @@ Generated from `PLAN.yaml` (sha256 `ef0be8d94fdc84dbc5310a029b02af8ac3ac3bb4712c
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
 - **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed
 - **an-open-over-changes-not-saved-in-a-project-does-not-ask** — An open over changes that are not saved in a project does not ask first (phase `prototype`) — never queued until placed
+- **the-test-of-the-not-applied-line-runs-past-its-time-limit** — The test of the not-applied line after a reopen runs past its time limit (phase `prototype`) — never queued until placed
 - **a-reopened-project-draws-the-map-at-another-zoom-than-its-scale-bar-says** — In a development build a reopened project draws the map at another zoom than its scale bar says, until the view moves (phase `prototype`) — never queued until placed
 - **the-question-asked-at-an-open-during-an-export-can-lie-below-the-window** — The question asked at an open during an export can lie below the window (phase `prototype`) — never queued until placed
+- **the-apps-page-did-not-come-up-within-the-suites-wait-once** — The page of the app did not come up within the wait of the suite once (phase `prototype`) — never queued until placed
+- **the-app-opened-its-debugging-port-and-never-answered-once** — The app opened its debugging port and never answered on it, once (phase `prototype`) — never queued until placed
+- **the-host-registers-what-the-client-sends** — The host registers what the client sends, and both name the progress event alike (phase `prototype`) — never queued until placed
 - **an-open-pressed-during-an-export-got-no-question-once-in-its-own-suite** — An Open pressed during an export got no question once, in its own suite (phase `prototype`) — never queued until placed
 - **a-click-that-finds-nothing-while-the-view-is-still-filling-says-no-feature-there** — A click that finds nothing while the view is still filling says that no feature is there (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
@@ -275,7 +288,8 @@ Generated from `PLAN.yaml` (sha256 `ef0be8d94fdc84dbc5310a029b02af8ac3ac3bb4712c
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
-- **an-apply-pressed-while-the-map-fills-can-be-refused-after-requests-that-nobody-needs** — An Apply pressed while the map fills can be refused after requests that nobody needs (phase `prototype`) — never queued until placed
+- **the-bug-report-form-and-a-limitation-say-what-the-session-log-can-hold** — The bug-report form warns what a line of the session log can hold, and a limitation says what the log gets (phase `prototype`) — never queued until placed
+- **four-lines-of-the-session-log-keep-their-code-and-lose-their-free-text** — Four lines of the session log keep their code and lose their free text (phase `prototype`) — never queued until placed
 - **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **adr-036-says-what-a-null-identity-means-in-version-1** — ADR-036 says in one appended sentence what a null identity means in version 1 of the format (phase `prototype`) — never queued until placed

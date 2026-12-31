@@ -41,9 +41,9 @@ use std::time::{Duration, Instant};
 use spatial_engine::{Bbox, CancelToken, Dataset, EngineError, ViewportQuery};
 use spatial_kernel::permission::audit::{rfc3339_utc_now, ApprovalRoute};
 use spatial_kernel::permission::{
-    self, boundary, Approval, ApprovalPrompt, ApprovalSource, AuditLog, BoundaryError,
-    DestinationScope, GrantSet, OperationKind, PermissionError, Principal, PublishAttempt,
-    PublishGrant, SourceScope,
+    self, boundary, compose_published_columns, Approval, ApprovalPrompt, ApprovalSource, AuditLog,
+    BoundaryError, DestinationScope, GrantSet, OperationKind, PermissionError, Principal,
+    PublishAttempt, PublishGrant, SourceScope,
 };
 use spatial_kernel::publish::{
     self, CorrespondingSource, CorrespondingSourceKind, PublishRequest, ViewerAssets,
@@ -659,26 +659,6 @@ where
     match result {
         None => Ok(ExportOutcome::ExportRunning),
         Some(joined) => joined.map_err(|e| format!("the export panicked: {e}")),
-    }
-}
-
-/// The line [`PublishSummary::published_columns`] carries. The two forms are the human's words,
-/// byte for byte, from item 4 (b) of the directive at
-/// `state/directives/2026-11-12-third-message-open-3-a-gates-now-typed-check-reading-rule-first-look-s1-publish-approval-s2-second-open-rulings-308-restore-item-47-floor-order.md:20 @ c3b4899c4c4a1cf1b0823a7b0e4a1be20f96ec5c sha256:2e05b7610c5865dc8798c45bec193cfa13b0de5bcb6cf46c913f23da802445e6`
-/// (the hash is of the whole line; the words are a span inside it). No names: the no-attributes
-/// form. Otherwise the names follow `and `, in the order given and joined by `, `, with no sorting,
-/// deduplication, quoting or cap here (the kernel refuses duplicates, `id` and more than 32 names
-/// before any prompt exists). Many names are reached only by the unit tests, not by ordinary use.
-/// A name is inserted as it is (OPEN-2 (a)), so a column whose own name contains `, ` reads as
-/// more than one name in the line; the shipped build reaches that only through a style whose match column has such a name.
-fn compose_published_columns(attributes: &[String]) -> String {
-    if attributes.is_empty() {
-        "Columns published: id and the geometry only.".to_string()
-    } else {
-        format!(
-            "Columns published: id, the geometry, and {}.",
-            attributes.join(", ")
-        )
     }
 }
 
@@ -1392,7 +1372,8 @@ mod tests {
     use super::*;
     use crate::page::{EndParts, Pages};
     use spatial_engine::fixture::{
-        write_geoparquet, AttributeMode, CrsMode, FixtureSpec, IdentityMode,
+        write_geoparquet, write_hostile_names, AttributeMode, CrsMode, FixtureSpec, HostileColumn,
+        IdentityMode,
     };
     use spatial_engine::PlatformWatch;
     use spatial_kernel::publish::ViewerAsset;
@@ -1653,6 +1634,38 @@ mod tests {
         assert_eq!(
             compose_published_columns(&names),
             "Columns published: id, the geometry, and b, a, c."
+        );
+    }
+
+    // RECORDED MUTATION: MS1, `compose_summary` joins the names itself, applied alone at 69bf5837904dd9e4b18f0b65f6448508c0574e8b: this test failed by name at its assert_eq!, left "Columns published: id, the geometry, and zo\u{1b}ne.", right "Columns published: id, the geometry, and zo\u{fffd}ne."; reverted.
+    #[test]
+    fn the_summary_shows_a_hidden_character_in_the_match_columns_name_as_the_replacement_character()
+    {
+        let _guard = env_lock();
+        let d = workspace("published-columns-hidden-character");
+        let path = d.join("parcels.parquet");
+        // The match column's name holds ESC, in the file and, escaped, in the style.
+        let column = HostileColumn {
+            name: "zo\u{1b}ne",
+            int: false,
+        };
+        write_hostile_names(&path, "id", &[column]);
+        let style = STYLE.replace(r#""column": "zone""#, r#""column": "zo\u001bne""#);
+        assert_ne!(style, STYLE, "the style does not name the hostile column");
+        let inputs = ExportInputs::new(
+            Arc::new(Dataset::open(&path).unwrap()),
+            style,
+            PublishScope::WholeFile,
+            false,
+            viewer(),
+            viewer_license(),
+        );
+        let SummaryOutcome::Summary { summary: shown } = summary(&inputs) else {
+            panic!("no summary")
+        };
+        assert_eq!(
+            shown.published_columns,
+            "Columns published: id, the geometry, and zo\u{fffd}ne."
         );
     }
 
