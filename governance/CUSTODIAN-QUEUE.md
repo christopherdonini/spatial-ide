@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `7e6eb0ecc57f8992011aa6a4aa61d75a04ff55a5d982fb6ba3dd4c6fd540c3c8`) at `2026-12-30T23:58:26.173Z`.
+Generated from `PLAN.yaml` (sha256 `a918fdbcfddc58c76a201d880fcf960283c748d00f333305ae47ed0fc02ab5f0`) at `2026-12-31T00:29:10.813Z`.
 
 ## 1. Next
 
@@ -150,6 +150,8 @@ Generated from `PLAN.yaml` (sha256 `7e6eb0ecc57f8992011aa6a4aa61d75a04ff55a5d982
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **a-saved-project-reopened-over-a-renumbered-edition-of-its-file** — A saved project reopened over an edition of its file whose features are numbered anew (phase `prototype`) — never queued until placed
 - **the-relink-notice-says-the-place-is-recorded-at-a-save-and-the-machine-records-it-at-the-open** — The notice after a re-link says that the place is recorded at a save, and the machine records it at the open (phase `prototype`) — never queued until placed
+- **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
+- **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed
 - **reopen-at-a-recorded-path-that-is-a-folder-offers-the-file** — A project whose recorded data path is now a folder offers the choice of the file, and its line names no claims (ADV-2026-12-10-06 item 5) (phase `prototype`) — never queued until placed
 - **shell-crate-clippy-deny-warnings** — The shell crate's clippy diagnostics under -D warnings, the two in publish.rs at lines 226 and 2145 first; after the tag (ADV-2026-12-12-07 item 5) (phase `prototype`) — never queued until placed
 - **strings-g-st-project-sentence-after-a-reopen** — Strings piece after G-ST: the project's sentence of ADV-2026-12-06-19 in a session opened from a project, on a fact set only by a reopen (ADV-2026-12-12-13 items 9 and 11) (phase `prototype`) — never queued until placed
