@@ -81,7 +81,11 @@ body:
     id: happened-vs-expected
     attributes:
       label: What happened vs. what you expected
-      description: Be as literal as you can about the app's own wording (error text, refusal message, status line).
+      description: >
+        Be as literal as you can about the app's own wording (error text, refusal message, status
+        line). This issue is public. The app's wording can hold the full path of a file, with the
+        name of your account in it, names of columns, values from your data, and text you typed.
+        Replace anything you do not want to publish.
     validations:
       required: true
 
