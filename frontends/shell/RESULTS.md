@@ -166,6 +166,8 @@ pooled percentile over every frame):
 |---|---|---|---|
 | across 7 trials | 704.6 ms | 1281.7 ms | 1034.9 ms – 1630.0 ms |
 
+A frame time here is the time from one drawing of the map to the next within a step, so a wait for data that was still arriving can be inside it.
+
 Against the docs/08 row "≤ vsync interval, zero dropped frames" (~16.7 ms @ 60 Hz): **baseline is
 tens-to-hundreds of times over vsync during active streaming steps.** No claim of dropped-frame
 counting is made here (not instrumented by this harness); only the p50/p95 figures above.
@@ -401,6 +403,8 @@ prohibition, restated): the pan-median win does not buy back the pan-tail loss, 
 |---|---|---|---|
 | candidate, fine (n=7) | 1626.9ms | 2305.4ms | 1500.5ms – 3378.3ms |
 | baseline (fresh, n=7) | 708.3ms | 1274.4ms | 1160.6ms – 1403.8ms |
+
+A frame time here is the time from one drawing of the map to the next within a step, so a wait for data that was still arriving can be inside it.
 
 **G4: FAIL — candidate regresses against the fresh baseline** on this proxy, ~2.3x worse mean-worst
 p50, ~1.8x worse mean-worst p95, and a far wider trial-to-trial spread (baseline's own range is
@@ -700,6 +704,8 @@ uncomparable to baseline (no-batch there by construction).
 |---|---|---|---|
 | candidate, fine (n=7) | 169.4ms | 1203.0ms | 1079.2ms – 1325.4ms |
 | baseline (fresh, n=7) | 151.5ms | 325.6ms | 196.4ms – 831.2ms |
+
+A frame time here is the time from one drawing of the map to the next within a step, so a wait for data that was still arriving can be inside it.
 
 **G4: still FAIL — but the shape of the failure changed completely.** At the **median** the
 regression is now nearly closed: candidate's mean-worst-step p50 is only **11.8% above** baseline's
