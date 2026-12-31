@@ -92,7 +92,10 @@ body:
       description: >
         The relevant lines from the app's session log
         (`%LOCALAPPDATA%\dev.spatialide.shell\logs\session-*.log` on Windows). Paste only the
-        lines around the event, not the whole file.
+        lines around the event, not the whole file. This issue is public. The log can hold the
+        full path of a file, with the name of your account in it, names of columns, values from
+        your data such as coordinates, and text you typed into a filter. Read the lines before you
+        paste them, and replace anything you do not want to publish.
       render: shell
     validations:
       required: false
