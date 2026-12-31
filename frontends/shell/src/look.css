@@ -528,6 +528,7 @@ html .panel-question > div {
 html .panel-question .open-during-export-text {
   min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 html .panel-question .open-during-export-choices {
