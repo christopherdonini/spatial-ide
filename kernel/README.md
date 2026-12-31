@@ -284,10 +284,11 @@ Two consequences worth stating here rather than leaving to the module:
 
 - **No lineage DAG and no undo. One command log exists, for workspace mutations: the session
   history** (`session_history`, ADR-036 §9, Accepted 2026-10-22). It records each filter and style step a
-  client commits through `record_step`; it holds no workspace state, applies nothing and replays
-  nothing. The reason the other two are absent differs per operation, which the single sentence that
-  used to sit here hid. Besides recording steps, a workspace mutation (ADR-006 class 2) that this
-  crate never applies, it orchestrates **two** operations with **different ADR-006 classes**:
+  client commits through `record_step`; it holds in memory what the steps last set and a reopen's
+  saved filter, applies nothing and replays nothing. The reason the other two are absent differs per
+  operation, which the single sentence that used to sit here hid. Besides recording steps, a workspace
+  mutation (ADR-006 class 2) that this crate never applies, it orchestrates **two** operations with
+  **different ADR-006 classes**:
   - **Streaming a query** is a **pure transformation**: an input snapshot plus parameters produce a
     derived output; the stream writes no workspace state and no file of its own, so no
     transaction boundary and no undo machinery is owed (DuckDB's spill:
