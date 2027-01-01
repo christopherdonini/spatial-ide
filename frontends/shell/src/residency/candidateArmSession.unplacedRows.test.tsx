@@ -227,7 +227,7 @@ async function openRig(options: RigOptions = {}) {
   const looks: string[] = [];
   const tiles = new Map<string, string>();
   const asks: Array<{ stream: string; args: unknown[] }> = [];
-  const refuseAsks: SkpCallError[] = [];
+  const refuseAsks: unknown[] = [];
   const tileRefusals = new Map<string, { error: SkpCallError; times: number }>();
   const hold = { next: false, release: (): void => {} };
   let refuseEveryTile: SkpCallError | null = null;
@@ -1002,5 +1002,22 @@ describe("the unplaced rows in the session", () => {
     held();
     expect(rig.asks, "one statement in all").toHaveLength(1);
     expect(rig.words()).toMatch(COMPLETE);
+  });
+
+  // RECORDED MUTATION for "T4": `issueUnplacedRows` logs `refusalDetailOf(err)` for a typed refusal and `String(err)` for any other. Expected failure: the marked word is in the line.
+  it("a_refused_ask_for_the_unplaced_rows_leaves_its_code_and_no_text", async () => {
+    const M = "qzMARKqz";
+    const lines = () => logSessionEventMock.mock.calls.filter((c) => c[0] === "candidate-unplaced-rows-refused").map((c) => c[1]);
+    const rig = await openRig();
+    rig.refuseAsks.push(new SkpCallError({ code: "skp.filter_unknown_column", message: `${M} message`, fields: { column: M, detail: M } }));
+    await rig.open();
+    rig.theAsk();
+    expect(lines()).toEqual(["skp.filter_unknown_column {}"]);
+
+    const other = await freshRig();
+    other.refuseAsks.push(new Error(`invalid argument ${M}`));
+    await other.open();
+    other.theAsk();
+    expect(lines()).toEqual(["unknown {}"]);
   });
 });

@@ -269,3 +269,15 @@ scope addition, on ADV-2026-12-31-85, which the human approved on 2027-01-01 (`s
 4. **The declared changes are 34 and not 31:** the form's tables give 32, since one test has two of them, and the two of item 3 come to them.
 5. **Sizes.** Seven files and 1,425 lines, which is the form's stop. No room is left: one more line is a budget record first.
 6. **Unchanged:** section 11's two rules. Until this change is on `main` with both build gates passed, no session loads either page and nothing of the piece merges.
+
+### Amendment 2: what the architect's build gate found
+
+Made after that gate's result was seen. No file changes by it.
+
+1. **Gap 4 is wider than its text.** `status`, `gate` and `depends_on` of a node, and `lane`, `phase`, `kind`, `gate` and `depends_on` of a new node, are written into the plan without a look for a line break. A value with one can add lines: a verdict in the human's name, with which a node that only the human closes is written as done, or a second node with an order. A plain `done` on such a node is refused. By hand: no value of a node holds a line break, and the custodian reads the plan's diff before each commit.
+2. **Values that nobody gave.** A row without `date` gets the day of its filing in UTC, not the day of its gate. A new node is written as needing no human, with no felt verdict, 0 minutes, kind task and phase prototype, unless the batch says otherwise; that it needs the human can only be written by hand. The custodian gives `date` where the gate was on another day, and sets these values of each new node on purpose.
+3. **What Amendment 1 puts out of force:** in section 2.7 the sentences on an emptied file and on the unread value; the last sentence of section 2.2; the exception for that call in section 5. In section 8, point 1 is read with the new hash of `records.mjs`, and point 5 without the emptied file. Prediction 3 is 32 tests and not 31: 26 and 6.
+4. **The line in the continuity block** stands there before any session loads a page, and names sections 2.5 to 2.7 and both amendments. A `flush` value replaces its whole field, so each new text of that field carries the line on.
+5. Item 2 of Amendment 1 has one exception: a name with a caret in front comes back from git with the caret. The next calls fail on it, the exit code is 2 and nothing is written.
+6. Gap 18 also: `light-batch.mjs` does not see that a batch is for a release branch. The custodian keeps that.
+7. Gap 1 also: a file named under NOT PUT BACK may be unchanged, for example when it is read-only. `git status` tells.

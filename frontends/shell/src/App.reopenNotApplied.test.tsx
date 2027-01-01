@@ -27,6 +27,8 @@ const mocks = vi.hoisted(() => {
     replies: [] as (() => Promise<import("./skp/types").OpenProjectResponse>)[],
     logs: [] as { level: string; message: string }[],
     requests,
+    /** When set, `recordStep` fails with it. */
+    recordStepFails: null as unknown,
     /** Both stand-ins' one request: a deferred that the test settles. */
     issue(filter: Filter | null | undefined): Promise<unknown> {
       return new Promise((resolve, fail) => {
@@ -74,7 +76,10 @@ vi.mock("./skp/client", () => {
     viewportQuery: async (): Promise<never> => {
       throw new Error("viewportQuery must not be reached directly -- both request boundaries are stood in for");
     },
-    recordStep: async (): Promise<Record<string, never>> => ({}),
+    recordStep: async (): Promise<Record<string, never>> => {
+      if (mocks.recordStepFails !== null) throw mocks.recordStepFails;
+      return {};
+    },
     saveProject: async (): Promise<import("./skp/types").SaveProjectResponse> => ({ project: "spatial://project/0000000000000000000000000000000a", history_mark: "written", project_relative: "carried" }),
   };
 });
@@ -226,7 +231,7 @@ describe("App: the Filter section after a reopen says Applied only for a filter 
   }
 
   beforeEach(() => {
-    Object.assign(mocks, { opens: 0, datasets: 0 });
+    Object.assign(mocks, { opens: 0, datasets: 0, recordStepFails: null });
     mocks.replies.length = 0;
     mocks.logs.length = 0;
     mocks.requests.length = 0;
@@ -400,6 +405,47 @@ describe("App: the Filter section after a reopen says Applied only for a filter 
       expect(last().filter?.predicate, `${arm}: the bar's request carries the combination`).toBe(`(${A}) AND (${C})`);
       await issue(last());
       expect(lines(), `${arm}: card change issued`).toEqual([null, applied(`(${A}) AND (${C})`)]);
+    }
+  });
+
+  const MARK = "qzMARKqz";
+  const markedRefusal = (code: string): SkpCallError => new SkpCallError({ code, message: `${MARK} message`, fields: { column: MARK, detail: MARK } });
+  const logged = (level: string): string[] => mocks.logs.filter((l) => l.level === level).map((l) => l.message);
+
+  // RECORDED MUTATION for "T5": `applyFilter`'s recovery line takes `recoveryError.message` again. Expected failure: the marked word is in the line.
+  it("a_failed_recovery_leaves_its_code_and_no_text", async () => {
+    const start5 = "re-issuing the last successfully-issued query after a refused Apply also failed: ";
+    for (const arm of ARMS) {
+      for (const [error, kept] of [
+        [markedRefusal("skp.filter_unknown_column"), "skp.filter_unknown_column {}"],
+        [new Error(`invalid argument ${MARK}`), "unknown {}"],
+      ] as const) {
+        start(arm);
+        mocks.logs.length = 0;
+        await refuse(await reopenTo(FILTER_ONLY), "skp.too_many_pending_streams");
+        await applyText(`"nope" = 1`);
+        await refuse(last(), "skp.filter_unknown_column");
+        await act(async () => last().fail(error));
+        await settle();
+        expect(logged("filter-recovery-failed"), arm).toEqual([start5 + kept]);
+      }
+    }
+  });
+
+  // RECORDED MUTATION for "T6": the step queue's log call in App takes `text` again. Expected failure: the marked word is in the line.
+  it("a_step_that_was_not_recorded_leaves_its_action_and_code_and_the_screen_keeps_the_text", async () => {
+    start("baseline");
+    await issue(await reopenTo(FILTER_ONLY));
+    for (const [error, predicate, kept] of [
+      [markedRefusal("skp.session_history_unwritable"), A, "skp.session_history_unwritable {}"],
+      [new Error(`disk ${MARK}`), C, "unknown {}"],
+    ] as const) {
+      mocks.logs.length = 0;
+      mocks.recordStepFails = error;
+      await applyText(predicate);
+      await issue(last());
+      expect(logged("step-record-not-confirmed")).toEqual([`filter.apply: ${kept}`]);
+      expect(q(".record-notice")?.textContent, "the screen keeps the text").toContain(MARK);
     }
   });
 });
