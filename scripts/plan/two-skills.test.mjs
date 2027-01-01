@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
-//
-// Five more tests for records.mjs and light-batch.mjs, beside the two test files that came with them.
+// More tests for records.mjs and light-batch.mjs, beside the two test files that came with them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { planBatch, findings, editNode, placeNode } from './records.mjs';
+import { planBatch, findings, editNode, placeNode, main } from './records.mjs';
 import { reader, after } from './light-batch.mjs';
 
 const PLAN = `version: 1
@@ -79,15 +78,39 @@ test('the check names a ledger id used before, in the ledger and in an archive',
   assert.deepEqual(see(HEAD_OF_LEDGER, [line('2026-12-01', 'first')]), used, 'in an archive');
 });
 
-test('after names a gated head that this head does not hold, also when nothing new stands after it', (t) => {
+function repo(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'two-skills-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }));
   const git = (...a) => execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const commit = (message) => { git('commit', '-q', '--allow-empty', '-m', message); return git('rev-parse', 'HEAD'); };
   git('init', '-q', '-b', 'main');
   commit('base');
+  return { dir, git, commit };
+}
+
+test('after names a gated head that this head does not hold, also when nothing new stands after it', (t) => {
+  const { dir, git, commit } = repo(t);
   git('checkout', '-q', '-b', 'batch');
-  const head = commit('one');
-  const reviewed = commit('two');
+  const [head, reviewed] = [commit('one'), commit('two')];
   assert.deepEqual(after(reader(dir), 'main', reviewed, head).bad, ['the reviewed commit is not in this head']);
+});
+
+test('check takes a commit that git knows and nothing else, and writes no file', (t) => {
+  const { dir, commit } = repo(t);
+  const full = commit('one');
+  const kept = path.join(dir, 'kept.txt');
+  fs.writeFileSync(kept, 'text\n');
+  const call = (rev) => {
+    const said = [];
+    const keep = [console.log, console.error]; console.log = console.error = (m) => said.push(m);
+    try { return { code: main(['check', '--rev', rev], dir), said: said.join('\n') }; } finally { [console.log, console.error] = keep; }
+  };
+  for (const rev of [`--output=${kept}`, `--output=${path.join(dir, 'new.txt')}`, '0123456789'.repeat(4), '']) {
+    const r = call(rev);
+    assert.equal(fs.readFileSync(kept, 'utf8'), 'text\n', 'the file is emptied');
+    assert.deepEqual(fs.readdirSync(dir).sort(), ['.git', 'kept.txt'], 'a file is made');
+    assert.equal(r.code, 2, rev);
+    assert.match(r.said, /^records: could not read it: --rev takes a commit/);
+  }
+  for (const rev of [full, full.slice(0, 9)]) assert.deepEqual(call(rev), { code: 0, said: 'records: clean' });
 });

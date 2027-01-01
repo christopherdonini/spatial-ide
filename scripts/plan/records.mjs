@@ -331,10 +331,14 @@ const archivesOnDisk = (root) => { try { return fs.readdirSync(path.join(root, A
 
 /** `pending` holds what a batch would write: the tree is then read as if it were written. */
 export function checkTree(root, rev, pending = new Map()) {
-  if (rev) {
-    const added = git(root, 'diff', '--no-renames', '--diff-filter=A', '--name-only', `${rev}^`, rev).split('\n').filter(Boolean);
-    const archives = git(root, 'ls-tree', '--name-only', `${rev}^`, `${ARCHIVES}/`).split('\n').filter((p) => isArchive(path.posix.basename(p))).map((p) => show(root, `${rev}^`, p));
-    return findings({ before: (p) => show(root, `${rev}^`, p), after: (p) => show(root, rev, p), added, archives });
+  if (rev != null) {
+    // git reads the value itself in one question only; every call after it gets the full id that git gave.
+    if (rev.startsWith('-')) refuse('--rev takes a commit id or name, never a value that begins with a dash');
+    let id;
+    try { id = git(root, 'rev-parse', '--verify', '--quiet', '--end-of-options', `${rev}^{commit}`).trim(); } catch { refuse('--rev takes a commit that git knows'); }
+    const added = git(root, 'diff', '--no-renames', '--diff-filter=A', '--name-only', `${id}^`, id).split('\n').filter(Boolean);
+    const archives = git(root, 'ls-tree', '--name-only', `${id}^`, `${ARCHIVES}/`).split('\n').filter((p) => isArchive(path.posix.basename(p))).map((p) => show(root, `${id}^`, p));
+    return findings({ before: (p) => show(root, `${id}^`, p), after: (p) => show(root, id, p), added, archives });
   }
   const added = [
     ...git(root, 'diff', '--no-renames', '--diff-filter=A', '--name-only', 'HEAD').split('\n'),
