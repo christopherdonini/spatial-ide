@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9e51e292e2ea771626097490a6cbe82a72fb00cdd4cc2a87201a83fc9f05e0c1`) at `2027-01-01T18:01:00.059Z`.
+Generated from `PLAN.yaml` (sha256 `c50422cff6874354e830a4cb7ea27f6f1bec6b9f7fa2d2356a4d7e326fd4ce00`) at `2027-01-01T18:25:04.038Z`.
 
 ## 1. Next
 
@@ -265,7 +265,7 @@ Generated from `PLAN.yaml` (sha256 `9e51e292e2ea771626097490a6cbe82a72fb00cdd4cc
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **a-recovery-from-a-history-damaged-in-its-middle-does-not-say-that-later-steps-were-lost** — A recovery from a history damaged in its middle does not say that later steps were lost (phase `prototype`) — never queued until placed
 - **a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer** — A click above the recovery list, or in its other list, brings a button under the pointer (phase `prototype`) — never queued until placed
-- **a-press-on-the-instant-an-open-ends-can-meet-a-discard-in-the-recovery-list** — A press on the instant an open ends can meet a Discard in the recovery list (phase `prototype`) — never queued until placed
+- **known-limitations-item-136-a-click-made-without-reading-answers-a-discards-question** — KNOWN-LIMITATIONS.md: item 136 says that a click made without reading can answer the question before a Discard (phase `prototype`) — never queued until placed
 - **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
 - **an-open-dropped-beside-a-standing-question-gets-no-word-of-its-own** — An open that is dropped because a question already stands says nothing of itself (phase `prototype`) — never queued until placed
