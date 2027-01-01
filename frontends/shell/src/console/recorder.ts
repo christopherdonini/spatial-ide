@@ -95,7 +95,7 @@ export interface SkpRequestEntry {
  * data could ride into the console despite ADR-024's fence never giving it a field of its own. The
  * fence is therefore structural, not a rendering choice: this type has nowhere to put that text,
  * so `ConsolePanel.tsx`'s class-B row renders a FIXED sentence for `outcome === "threw"` instead of
- * ever reading one. The real message is not lost -- `BindingCommandHandle.resolveThrew`'s own doc
+ * ever reading one. The real message goes to the caller -- `BindingCommandHandle.resolveThrew`'s own doc
  * comment has where it still goes. */
 export interface BindingCommandEntry {
   seq: number;
