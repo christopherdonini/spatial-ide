@@ -398,13 +398,15 @@ struct PreflightPinless {
     viewer_license: ViewerLicense,
 }
 
-/// Every refusal [`preflight`] can produce **without reading the source's pin** — RELEASE-0.1 item
+/// Every refusal [`preflight`] can produce **without reading the source's pin**, and one that
+/// `preflight` does not make: a scope with a bbox over a file with no usable covering is refused
+/// here, last, so that a request refused for another reason keeps that refusal. RELEASE-0.1 item
 /// 10 (DECISIONS-PENDING entry 7's ruled pre-fix): before this piece, the ADR-025 ceiling check sat
 /// textually after `ds.content_pin().ok_or(SourceNotPinned)?`, and every real caller (the shell,
 /// the CLI) pinned before calling `preflight` at all — so the check that exists specifically to
 /// refuse an over-ceiling source in milliseconds never actually ran before a whole-file SHA-256 had
-/// already been paid for on exactly the sources it was meant to catch. This function is the same
-/// checks, reordered so that is no longer true: a caller may run this BEFORE taking the pin, and an
+/// already been paid for on exactly the sources it was meant to catch. The checks the two share are
+/// reordered so that is no longer true: a caller may run this BEFORE taking the pin, and an
 /// over-ceiling source is refused before any byte is read.
 ///
 /// **The two cases this ordering cannot help, because the feature count is not predictable
@@ -412,10 +414,12 @@ struct PreflightPinless {
 /// - **`DeclaredNotVerified` identity.** `ds.identity().verified_rows()` is `None` for a dataset
 ///   admitted via the skip-uniqueness-check route — its feature count is not knowable without a
 ///   scan this function does not perform, so the ADR-025 check below passes it un-refused.
-/// - **A scope with a bbox.** `ceilings::predicted_features` gives it no prediction, because the
-///   rows inside the box are not the file's rows and nothing here counts them.
+/// - **A scope with a bbox, over a file with a usable covering.** `ceilings::predicted_features`
+///   gives it no prediction, because the rows inside the box are not the file's rows and nothing
+///   here counts them.
 ///
-/// In both, the source's pin still runs (there is nothing here to stop it), and the `MAX_FEATURES`
+/// In both, unless the scope has a bbox and the file has no usable covering, the source's pin still
+/// runs (there is nothing here to stop it), and the `MAX_FEATURES`
 /// ceiling is enforced later, at write time, by `ceilings::check_streamed_features` in
 /// `run_inner`'s partition loop: a stream that would carry more than the ceiling is refused with
 /// `CeilingExceeded` after the pin and the staging directory, and not at preflight. Named here
@@ -650,11 +654,15 @@ fn preflight_pinless_parts(req: &PublishRequest<'_>) -> Result<PreflightPinless,
 /// because `DestinationExists` is checked after this runs. The module's own stated order already
 /// puts admission before expense; this makes it true of the destination check too.
 ///
-/// **RELEASE-0.1 item 10**: everything above this point that does not need the pin now runs via
-/// [`preflight_pinless`] (see that function's own doc comment for the reordering and the two cases
+/// **RELEASE-0.1 item 10**: what this function decides without the pin, [`preflight_pinless`]
+/// decides too (see that function's own doc comment for the reordering and the two cases
 /// it cannot help); this function's own remaining, pin-specific step is reading it. A caller
 /// that wants to refuse an over-ceiling source before paying for a whole-file hash should call
 /// [`preflight_pinless`] first — this function still requires the pin to already exist, unchanged.
+///
+/// **It does not make one refusal that [`preflight_pinless`] makes**: a scope with a bbox over a
+/// file with no usable covering. A caller that goes straight to the boundary, as `publish-bundle`
+/// does, gets it from the engine during the publish.
 pub fn preflight(req: &PublishRequest<'_>) -> Result<PublishPreflight, PublishError> {
     let PreflightPinless {
         logical_uri,
