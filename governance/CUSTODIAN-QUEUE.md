@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `187d58250596a31372c3253230e0b94c6ff04c3c69cc147ecd614187699072b7`) at `2027-01-01T04:20:13.493Z`.
+Generated from `PLAN.yaml` (sha256 `1e71596f392625aac082a1e78aea5330eeb203d5eaff25c0f8a59c616fbd22e8`) at `2027-01-01T04:51:15.578Z`.
 
 ## 1. Next
 
@@ -282,7 +282,6 @@ Generated from `PLAN.yaml` (sha256 `187d58250596a31372c3253230e0b94c6ff04c3c69cc
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
-- **four-lines-of-the-session-log-keep-their-code-and-lose-their-free-text** — Four lines of the session log keep their code and lose their free text (phase `prototype`) — never queued until placed
 - **what-the-app-framework-writes-when-it-refuses-an-argument-of-a-call** — Does the text of the app framework quote an argument of a call that it refuses (phase `prototype`) — never queued until placed
 - **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
