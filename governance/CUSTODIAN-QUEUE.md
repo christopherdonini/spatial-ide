@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `16a2e501f0aa8bdda523a2120d807a14317a5ac0ec70a3ddbd43aa4bfd0c7107`) at `2027-01-01T22:33:27.307Z`.
+Generated from `PLAN.yaml` (sha256 `d15c64c1977912247a9e810de68eaffaf5ac1739e5cc5b0c3657405328baa22a`) at `2027-01-01T22:58:21.165Z`.
 
 ## 1. Next
 
@@ -102,6 +102,7 @@ Generated from `PLAN.yaml` (sha256 `16a2e501f0aa8bdda523a2120d807a14317a5ac0ec70
 - **notices-payload-dist-asset** — The raw notice payload, about 3 MB, moves to a fetched dist asset (entry 62) (phase `prototype`) — never queued until placed
 - **pre-1-0-trademark-search** — The trademark register search with counsel before 1.0 (the human's own) (phase `prototype`) — never queued until placed
 - **guardian-parity-two-second-bound-met-under-load** — The two-second bound of the parity test (scripts/hooks/guardian-continuity-parity.test.mjs) was met by a real run under load: fixture PS2 was not read (phase `prototype`) — never queued until placed
+- **three-branches-on-github-that-are-the-humans-to-take-away** — Three branches on GitHub that only the human can take away (phase `prototype`) — never queued until placed
 - **governance-e3-module-claude-md** — Piece E3: a small generated CLAUDE.md per product module from the rules whose paths match, if reading 3 confirms on-demand loading (phase `prototype`) — never queued until placed
 - **governance-e4-rulebook-into-records** — Piece E4: the rest of AUTONOMY, AI_DEVELOPMENT and PRECEDENTS move into rule records, each rule when it is next touched or cited (phase `prototype`) — never queued until placed
 - **governance-rule-inactivity-list** — A weekly inactivity list of rules whose moment shows no occurrence in four weeks, or unknown, built from existing records only (phase `prototype`) — never queued until placed
