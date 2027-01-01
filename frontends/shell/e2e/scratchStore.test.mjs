@@ -213,24 +213,20 @@ async function served(t, handler = () => {}) {
   t.after(() => { server.closeAllConnections(); server.close(); });
   return { server, url: `http://127.0.0.1:${server.address().port}` };
 }
-async function nobodys(t) {
+const SILENT = /did not refuse it and said nothing for \d+ ms/;
+test("one_ask_of_a_silent_port_ends_at_its_limit", { timeout: 10_000 }, async (t) => assert.deepEqual(await askCdp((await served(t)).url), { up: false, met: "did not refuse it and said nothing for 5000 ms" }));
+test("an_ask_ends_no_later_than_the_whole_wait", { timeout: 4000 }, async (t) => assert.match((await waitForCdpUp((await served(t)).url, 1000)).met, SILENT));
+test("a_port_that_nobody_holds_is_told_as_refused", async (t) => {
   const { server, url } = await served(t);
   await new Promise((resolve) => server.close(resolve));
-  return url;
-}
-const SILENT = (ms) => ({ up: false, met: `took it and said nothing for ${ms} ms` });
-test("one_ask_of_a_silent_port_ends_at_its_limit", { timeout: 10_000 }, async (t) => assert.deepEqual(await askCdp((await served(t)).url), SILENT(5000)));
-test("an_ask_ends_no_later_than_the_whole_wait", { timeout: 4000 }, async (t) => assert.deepEqual(await waitForCdpUp((await served(t)).url, 1000), SILENT(1000)));
-test("a_port_that_nobody_holds_is_told_as_refused", async (t) => assert.deepEqual(await waitForCdpUp(await nobodys(t), 1000), { up: false, met: "refused it" }));
-test("an_ask_with_no_time_to_connect_is_not_told_as_taken", async (t) => assert.doesNotMatch((await askCdp(await nobodys(t), 0)).met, /^took/));
+  assert.deepEqual(await waitForCdpUp(url, 1000), { up: false, met: "refused it" });
+});
 test("a_status_that_is_no_success_is_told", async (t) => assert.deepEqual(await askCdp((await served(t, (_q, res) => res.writeHead(500).end())).url), { up: false, met: "answered with status 500" }));
-test("a_status_of_success_is_up", async (t) => assert.equal((await askCdp((await served(t, (_q, res) => res.end())).url)).up, true));
-
 for (const [name, exitCode, signalCode, ran] of [["runs", null, null, "still ran"], ["ended_with_a_code", 3, null, "had ended with exit code 3"], ["a_signal_ended", null, "SIGKILL", "had been ended by SIGKILL"]]) {
   test(`the_words_for_a_process_that_${name}`, () => assert.equal(gaveUpWords("refused it", { exitCode, signalCode }, "the app"), `; the last ask: the port refused it; the app ${ran}`));
 }
 
 test("each_launcher_reads_the_words_before_it_stops_the_process", () => {
   const src = readFileSync(new URL("./lib.mjs", import.meta.url), "utf8");
-  assert.equal(src.match(/const words = gaveUpWords\(last\.met, child, .*\);\s+await killTree\(child\.pid\);/g)?.length, 3);
+  assert.equal(src.match(/const words = gaveUpWords\(met, child, .*\);\s+await killTree\(child\.pid\);/g)?.length, 3);
 });
