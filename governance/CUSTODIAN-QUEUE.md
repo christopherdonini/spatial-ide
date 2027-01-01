@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `66c406f956d794175385aaa11b52923c950ea6d00017a80db1a0aa8379336bdc`) at `2027-01-01T13:53:14.883Z`.
+Generated from `PLAN.yaml` (sha256 `6cf6138cafd3e2c5d5c8a508d49ac74c9adc9e455bffb3fed67e9f27d315c742`) at `2027-01-01T14:30:46.246Z`.
 
 ## 1. Next
 
@@ -119,6 +119,7 @@ Generated from `PLAN.yaml` (sha256 `66c406f956d794175385aaa11b52923c950ea6d00017
 - **the-prompt-of-an-approval-shows-direction-marks-in-three-of-its-rows** — Command line: three rows of the approval prompt let direction marks and two line separators through (phase `prototype`) — never queued until placed
 - **a-last-name-with-white-space-at-an-edge-is-refused-though-typed-exactly** — A last name with white space at an edge is refused at the approval, though it was typed exactly (phase `prototype`) — never queued until placed
 - **a-link-changed-while-an-approval-waits-can-send-the-bundle-to-another-place** — Publish: a link that changes while an approval waits can send the bundle to a place nobody read (phase `prototype`) — never queued until placed
+- **a-publish-reports-success-where-a-file-of-its-work-folder-is-gone-before-the-rename** — A publish reports success where another program took a file out of its work folder before the rename (phase `prototype`) — never queued until placed
 - **the-verifier-of-a-bundle-can-end-by-a-panic-and-print-no-failed-row** — Command line: the verifier of a bundle can end by a panic on a damaged partition and print no FAILED row (phase `prototype`) — never queued until placed
 - **the-test-of-the-bundle-verifier-can-run-on-an-older-program** — The tests of the bundle verifier can run on a program built before the change (phase `prototype`) — never queued until placed
 - **two-measuring-and-checking-tools-write-json-that-is-invalid-for-an-escape-character** — Two tools of the command line write JSON that is invalid when a text holds an escape character (phase `prototype`) — never queued until placed
@@ -269,8 +270,6 @@ Generated from `PLAN.yaml` (sha256 `66c406f956d794175385aaa11b52923c950ea6d00017
 - **a-press-on-the-instant-an-open-ends-can-meet-a-discard-in-the-recovery-list** — A press on the instant an open ends can meet a Discard in the recovery list (phase `prototype`) — never queued until placed
 - **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
-- **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed
-- **an-open-over-changes-not-saved-in-a-project-does-not-ask** — An open over changes that are not saved in a project does not ask first (phase `prototype`) — never queued until placed
 - **the-test-of-the-not-applied-line-runs-past-its-time-limit** — The test of the not-applied line after a reopen runs past its time limit (phase `prototype`) — never queued until placed
 - **a-reopened-project-draws-the-map-at-another-zoom-than-its-scale-bar-says** — In a development build a reopened project draws the map at another zoom than its scale bar says, until the view moves (phase `prototype`) — never queued until placed
 - **the-apps-page-did-not-come-up-within-the-suites-wait-once** — The page of the app did not come up within the wait of the suite once (phase `prototype`) — never queued until placed
