@@ -737,6 +737,7 @@ describe("the mounted panel", () => {
     expect(exportDisabled()).toBe(true);
   });
 
+  // RECORDED MUTATION: M5, `summary === null` taken out of the Export button's `disabled`, applied alone at 983a9cdb124191603b99c4beaa81673410b7181a: this test failed by name at its first expect of `exportDisabled()`, expected false to be true; reverted.
   it("a refused summary stands in the summary's place and Export stays off", async () => {
     // The host's own text for the current view of a file with no covering.
     const message =

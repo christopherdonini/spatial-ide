@@ -1346,6 +1346,7 @@ impl ApprovalSource for Counting {
 
 /// The boundary does not make the summary's refusal of such a request: the approval is asked, the
 /// engine refuses during the publish, and both records are written.
+// RECORDED MUTATION: M1, the check moved from `preflight_pinless` into `preflight_pinless_parts`, applied alone at 983a9cdb124191603b99c4beaa81673410b7181a: this test failed by name at its assert_eq! of the approval calls, left 0, right 1; reverted.
 #[test]
 fn a_box_over_a_file_with_no_covering_still_reaches_the_approval_and_leaves_both_records() {
     let d = workspace("no-covering-box");

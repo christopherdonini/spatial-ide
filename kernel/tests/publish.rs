@@ -2215,6 +2215,7 @@ fn fixture_without_usable_covering(dir: &Path, names_absent_column: bool) -> (Pa
     (path, over_its_rows)
 }
 
+// RECORDED MUTATION: M2, the check passes ", mutated" as the `why` of `no_covering_bbox_detail`, applied alone at 983a9cdb124191603b99c4beaa81673410b7181a: this test failed by name at its assert_eq! of the two texts, the left side holding ", mutated"; reverted.
 #[test]
 fn a_box_over_a_file_with_no_covering_is_refused_before_the_pin_in_the_engines_own_words() {
     for (name, names_absent_column) in [("none-declared", false), ("absent-column", true)] {
@@ -2242,6 +2243,7 @@ fn a_box_over_a_file_with_no_covering_is_refused_before_the_pin_in_the_engines_o
     }
 }
 
+// RECORDED MUTATION: M3, the check moved above the call of `preflight_pinless_parts`, applied alone at 983a9cdb124191603b99c4beaa81673410b7181a: this test failed by name at its assert!, with Engine(NoCoveringBbox) in place of Style; reverted.
 #[test]
 fn a_box_with_no_covering_does_not_replace_a_refusal_preflight_already_gave() {
     let d = workspace("no-covering-keeps-refusal");

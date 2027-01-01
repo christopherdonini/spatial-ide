@@ -1783,6 +1783,7 @@ mod tests {
 
     // MUTATION: R3.
     // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: The `if resolved.exists() { return ExportOutcome::NameTaken; }` early return deleted from `export_with_progress`. It failed by name: the export went on to the kernel and the outcome was `Refused` carrying the kernel's destination_exists text instead of `NameTaken`. Reverted.
+    // RECORDED MUTATION: M4, the check removed from `preflight_pinless`, applied alone at 983a9cdb124191603b99c4beaa81673410b7181a: this test failed by name with "the current view got a summary"; reverted.
     #[test]
     fn the_current_view_of_a_file_with_no_covering_is_refused_in_the_summary_before_any_pin() {
         let (_guard, d, log) = logged_workspace("current-view-no-covering");
