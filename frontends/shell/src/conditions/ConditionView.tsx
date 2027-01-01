@@ -4,7 +4,8 @@
 /**
  * The one renderer of a condition (SHELL-MIGRATION-MILESTONE-5-PREREGISTRATION.md section 2.3's DOM rule): each route's owner element, with its outer owner class, moved whole
  * from `App.tsx`'s attention slots. It adds no remedy and no button but the owner's Dismiss (section 9: no remedy is invented), and one line, S-5, when a condition was
- * raised more than once, with the latest display after the first.
+ * raised more than once, with the latest display after the first. The one exception is `beside`: a node its caller gives for a condition, drawn below the condition's
+ * text, which is how the line and the button on a filter and colours that are not yet set stand with the line about the changed data (`project/unanswered.ts`).
  *
  * `place` says where the element stands. In the strip it carries `role="alert"`, as the owner's element did. In a row of Problems it carries none (the DOM rule: no row of
  * Problems, the top row included, carries the alert role). Session ended renders through `RefusalBlock`, whose own `role="alert"` this file cannot change; session ended is
@@ -13,6 +14,7 @@
  * Each returned root is keyed by the condition's id, on every route: a condition with a new id is a new element, and the same id raised again (S-5) keeps its element.
  */
 
+import type { ReactNode } from "react";
 import RefusalBlock from "../admission/RefusalBlock";
 import type { Condition, ConditionDisplay } from "./conditions";
 import { routeEnds } from "./conditions";
@@ -54,7 +56,7 @@ const NOTICE_CLASS: Partial<Record<Condition["reason"]["route"], string>> = {
   "reopen-notice": " reopen-notice",
 };
 
-export default function ConditionView({ condition, place, onDismiss }: { condition: Condition; place: ConditionPlace; onDismiss: (condition: Condition) => void }) {
+export default function ConditionView({ condition, place, onDismiss, beside }: { condition: Condition; place: ConditionPlace; onDismiss: (condition: Condition) => void; beside?: (condition: Condition) => ReactNode }) {
   const route = condition.reason.route;
   if (route === "session-ended") {
     const shown = condition.occurrences > 1 ? condition.latest : condition.first;
@@ -63,6 +65,7 @@ export default function ConditionView({ condition, place, onDismiss }: { conditi
   return (
     <div key={condition.id} className={`canvas-refusal${NOTICE_CLASS[route] ?? ""}`} role={place === "strip" ? "alert" : undefined}>
       <Body condition={condition} />
+      {beside?.(condition)}
       {routeEnds(route, "dismissed") && (
         <button type="button" onClick={() => onDismiss(condition)}>
           Dismiss
