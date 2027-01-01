@@ -20,6 +20,9 @@
 //!   [`Value`], which has collapsed a duplicate key: a file reader (piece 1c's) must refuse one.
 //! - **A named state's basis is free text:** the reader accepts any bounded, non-blank basis and
 //!   keeps none, and `to_json` writes this writer's own basis texts (ADR-036 §5).
+//! - **One observed value can be left out of what is written:** a project's save after a reopen that
+//!   found the file changed writes the modification time as `not-reported` until the filter and
+//!   the colours have been set ([`DatasetRef::without_time`]).
 //!
 //! A producer ahead of its consumers, `b2-piece-1b-recording` and `b2-piece-1c-save-and-reopen`
 //! (the human's round 8 exemption, the form's §2.6).
@@ -73,7 +76,9 @@ const NONE_PINNED: (&str, &str) = (
 );
 const NOT_REPORTED: (&str, &str) = (
     "not-reported",
-    "the filesystem reported no modification time for this file when it was opened",
+    "no modification time is recorded: the filesystem reported none for this file when it was \
+     opened, or a save left it out because a filter or a colour match had not been set since an \
+     open that found the file changed",
 );
 const NOT_READ_OVER_CEILING: (&str, &str) = (
     "not-read-over-ceiling",
@@ -246,6 +251,21 @@ impl DatasetRef {
         let mut with = self.clone();
         with.locators.push(Locator::ProjectRelative(at.to_string()));
         Ok(with)
+    }
+
+    /// This reference with no modification time: what a save writes while a reopen that found the
+    /// file changed has not been answered
+    /// ([`crate::session_history::StepRecorder::leaves_time_out`]). The size and the footer facts
+    /// are kept.
+    pub(crate) fn without_time(self) -> DatasetRef {
+        let o = &self.observed;
+        let observed = SourceObservation::recorded(
+            o.byte_size(),
+            None,
+            o.footer_length(),
+            o.footer_hash().map(str::to_string),
+        );
+        DatasetRef { observed, ..self }
     }
 
     pub fn uri(&self) -> &DatasetUri {
