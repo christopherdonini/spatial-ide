@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `c50422cff6874354e830a4cb7ea27f6f1bec6b9f7fa2d2356a4d7e326fd4ce00`) at `2027-01-01T18:25:04.038Z`.
+Generated from `PLAN.yaml` (sha256 `ef87b8d245aec983f7261a20dfbb5f0cf3039229f9768dd379d7cbb3e4195275`) at `2027-01-01T19:09:56.519Z`.
 
 ## 1. Next
 
@@ -154,6 +154,8 @@ Generated from `PLAN.yaml` (sha256 `c50422cff6874354e830a4cb7ea27f6f1bec6b9f7fa2
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **a-saved-project-reopened-over-a-renumbered-edition-of-its-file** — A saved project reopened over an edition of its file whose features are numbered anew (phase `prototype`) — never queued until placed
 - **the-same-colour-by-applied-again-after-an-open-over-a-changed-file-records-no-step** — The same Colour by applied again after an open over a changed file records no step, so the line stays (phase `prototype`) — never queued until placed
+- **the-reopen-suite-shows-one-resource-that-is-not-found** — The console of the reopen suite shows one resource that is not found (phase `prototype`) — never queued until placed
+- **known-limitations-the-button-for-a-changed-file-can-be-out-of-sight** — The list of limitations names the button for a changed file that can be out of sight (phase `prototype`) — never queued until placed
 - **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
 - **a-save-still-running-lands-after-open-project-has-read-the-project** — A save still running lands after Open project has read the project (phase `prototype`) — never queued until placed
 - **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed
@@ -265,6 +267,8 @@ Generated from `PLAN.yaml` (sha256 `c50422cff6874354e830a4cb7ea27f6f1bec6b9f7fa2
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **a-recovery-from-a-history-damaged-in-its-middle-does-not-say-that-later-steps-were-lost** — A recovery from a history damaged in its middle does not say that later steps were lost (phase `prototype`) — never queued until placed
 - **a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer** — A click above the recovery list, or in its other list, brings a button under the pointer (phase `prototype`) — never queued until placed
+- **the-crs-form-keeps-its-loading-line-after-the-catalogue-call-has-failed** — The form for a reference system keeps its loading line after the catalogue call has failed (phase `prototype`) — never queued until placed
+- **the-consoles-fixed-sentence-names-a-log-that-can-lack-the-text** — The Console tells the operator to look in the session log where that log can lack the text (phase `prototype`) — never queued until placed
 - **known-limitations-item-136-a-click-made-without-reading-answers-a-discards-question** — KNOWN-LIMITATIONS.md: item 136 says that a click made without reading can answer the question before a Discard (phase `prototype`) — never queued until placed
 - **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed

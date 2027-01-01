@@ -7,12 +7,13 @@
  * own element, rendered by `ConditionView` for this place. S-4 shows when nothing is listed, and S-6 when raises were not kept.
  */
 
+import type { ReactNode } from "react";
 import type { Condition } from "./conditions";
 import { ordered } from "./conditions";
 import ConditionView from "./ConditionView";
 import { NO_PROBLEMS_TEXT, notKeptText, SHOWN_IN_STRIP_TEXT } from "./conditionsConstants";
 
-export default function ProblemsTab({ conditions, notKept, onDismiss }: { conditions: readonly Condition[]; notKept: number; onDismiss: (condition: Condition) => void }) {
+export default function ProblemsTab({ conditions, notKept, onDismiss, beside }: { conditions: readonly Condition[]; notKept: number; onDismiss: (condition: Condition) => void; beside?: (condition: Condition) => ReactNode }) {
   const list = ordered(conditions);
   return (
     <div className="problems-tab">
@@ -25,7 +26,7 @@ export default function ProblemsTab({ conditions, notKept, onDismiss }: { condit
           </div>
         ) : (
           <div key={condition.id} className="problem-row">
-            <ConditionView condition={condition} place="problems" onDismiss={onDismiss} />
+            <ConditionView condition={condition} place="problems" onDismiss={onDismiss} beside={beside} />
           </div>
         )
       )}

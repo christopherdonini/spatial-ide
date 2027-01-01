@@ -3248,3 +3248,25 @@ This Part is the human's sight of section 9 of `governance/forms/frontends/A-COM
 | AT1 | Open `100k-happy-path.parquet` and wait until the status bar reads "Showing all features in view." Drag the map downwards, onto parcels the window has not shown, without a pause, for about half the height of the map, then let go. When the map is still, zoom in one notch. | **Watch:** the sentence and its plain look go while the map is still moving, once the view reaches new ground, and the sentence is back once the new ground is drawn. At the zoom in it stays. **Write:** whether it is good that nothing stands for the sentence in that moment and the items beside it move to the left, or words are wanted. **The finding:** the sentence stands while the map still moves over new ground that is empty. |
 
 **Result log** — date run, run by, build commit, **AT1 (verbatim):**
+
+## Part AU — a saved project over a newer data file: the line, the button and what a save keeps (a-save-over-a-changed-file-leaves-the-time-stamp-out)
+
+This Part is the Operator row of `governance/forms/kernel/A-SAVE-OVER-A-CHANGED-FILE-LEAVES-THE-TIME-STAMP-OUT-FULL-PREREGISTRATION.md`, section 10, with a blank result log. It is run on Windows and owed on macOS too. **Before AU1:** someone other than you makes two folders, each with a project saved with a filter and a Colour by, and then puts a newer data file in place of the one it was saved over: in one folder an honest update, in the other an edition whose numbers or codes were given out anew. You are not told which is which.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AU1 | Open project on the first folder. If a Recover offer stands beside the line, answer it first. Before you press anything, write down what you look at to decide whether the filter and the colours still mean what you meant, and look at it. If they do, press the button under the new line, after scrolling the strip or Problems if it is out of sight; if not, change or clear them. Save. | **Watch:** the new line and its button stand with the line about the data, and the map is neither panned nor zoomed by the press; when the new line goes, the strip gets shorter and the map's picture can shift up a little. After the answer the new line goes and the line about the data stays. **The finding:** the new line stays with no other line saying why. |
+| AU2 | The same on the second folder. | As AU1. |
+| AU3 | Open another file, then each of the two projects again. | **Watch:** no line about the data. **The finding:** it comes again although you answered, saved, and the data file did not change since. |
+
+## Result log
+
+Fill in after running Part AU. Put each answer under its line as whole fenced lines.
+
+- **Date run:**
+- **Run by:**
+- **Build/commit:**
+- **AU1 (what you looked at before pressing, and what you did):**
+- **AU2 (the same):**
+- **AU3:**
+- **Which folder held the renumbered edition, as you judge it (before you are told):**
