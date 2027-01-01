@@ -16,7 +16,11 @@
 //! `project::store`); the rows `dataset` and `connection` of `slice-host`; the stdout of
 //! `verify-bundle` and of `make-fixture`; `verify-bundle`'s stderr for an unknown argument and for a
 //! summary that cannot be written; `time-open`'s JSON, `scan-dist`, `transport-bakeoff` and the
-//! shell's console in a development build.
+//! shell's console in a development build; and what Rust itself prints when a library panics, such
+//! as the storage engine's message for a failed fetch.
+//!
+//! **Neither cleaned here nor raw:** the refusals of `slice-host` and `time-open`. They return the
+//! error from `main`, and Rust prints its `Debug`, which escapes these characters.
 //!
 //! Other cleaners stand beside this one. The two private functions named `bounded`
 //! (`project/mod.rs`, `recovery.rs`) replace control characters alone in texts that go over SKP.
