@@ -806,6 +806,7 @@ async function rest(rig: Rig): Promise<void> {
 // `governance/forms/frontends/A-COMPLETE-SENTENCE-DOES-NOT-OUTLIVE-A-CAMERA-CHANGE-FULL-PREREGISTRATION.md`, section 4. Rows 1 and 2 reach the look's row limit of 2, so the look did not hold every row, except in C4.
 describe("the status line during a move", () => {
   // RECORDED MUTATION (M1): onViewportChanged sends nothing. (M2): onViewportChanged clears neither record.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M1): AssertionError: the line shows nothing at tick 1, before the wait ends: expected 'Showing all features in view. 2 featu…' to be '(the status line shows nothing)'. (mutation M2): one withdrawal in all: expected [ 'candidate-fill-progress', …(9) ] to deeply equal [ 'candidate-fill-progress' ]. (M10 fails it as M2 does.) Reverted after observing.
   it("move, C1: ten drag ticks beyond the plan take the line away at the first, once, and it is complete again at rest", async () => {
     const rig = await settledOpen([ROW1, ROW2]);
     const origin = originOf(rig);
@@ -820,6 +821,7 @@ describe("the status line during a move", () => {
     expect(withdrawalsSince(rig, sent), "the plan adds no withdrawal").toBe(1);
   }, 120000);
   // RECORDED MUTATION (M3): onViewportChanged does not ask whether the box is whole.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M3): AssertionError: no event before the wait ends: expected [ 'candidate-fill-progress' ] to deeply equal []. Reverted after observing.
   it("move, C2: a zoom in and a small pan inside the plan leave the line as it is", async () => {
     const rig = await settledOpen([ROW1, ROW2]);
     const fitted = rig.canvas.shownViewportBbox!()!;
@@ -836,6 +838,7 @@ describe("the status line during a move", () => {
     expect(rig.requests(), "setup: the plan asked for nothing").toBe(asked);
   }, 120000);
   // RECORDED MUTATION (M4): test 3 is left out of isBoxWhole.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M4, and M3 likewise): AssertionError: no event before the wait ends: expected [ 'candidate-fill-progress' ] to deeply equal []. Reverted after observing.
   it("move, C3: back to ground loaded before, outside the last plan, leaves the line as it is", async () => {
     const rig = await settledOpen([ROW1, ROW2]);
     const origin = originOf(rig);
@@ -852,6 +855,7 @@ describe("the status line during a move", () => {
     expect(rig.words()).toMatch(COMPLETE);
   }, 120000);
   // RECORDED MUTATION (M5): test 2 is left out of isBoxWhole.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M5, and M3 likewise): AssertionError: no event before the wait ends: expected [ 'candidate-fill-progress' ] to deeply equal []. Reverted after observing.
   it("move, C4: after a first look that held every row, a move far away leaves the line until the plan", async () => {
     const rig = await settledOpen([ROWW], [ROWW]);
     const sent = rig.events.length;
@@ -863,6 +867,7 @@ describe("the status line during a move", () => {
     expect(rig.words(), "the plan takes the line away").toBe(NOTHING);
   }, 120000);
   // RECORDED MUTATION (M6): test 3 asks whether the canvas holds the tile in place of whether the tile is whole.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M6): AssertionError: the line goes before the wait ends: expected 'Showing all features in view. 3 featu…' to be '(the status line shows nothing)'. Reverted after observing.
   it("move, C5: a view with a tile that a Cancel stopped, which holds a row, takes the line away", async () => {
     const rig = await settledOpen([ROW1, ROW2]);
     const origin = originOf(rig);
@@ -892,6 +897,7 @@ describe("the status line during a move", () => {
     expect(kindsSince(rig, sent)).toEqual(["candidate-fill-progress"]);
   }, 120000);
   // RECORDED MUTATION (M7): onViewportChanged does not ask completeSentenceStands.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M7): AssertionError: expected [ 'candidate-fill-progress' ] to deeply equal [], in the not-loaded and the failed instance; the over-budget and the stopped one pass, where standingWithinBudgetComplete is false already (M10 fails all four, M11 the stopped one). Reverted after observing.
   it.each([
     ["not-loaded", async (): Promise<Rig> => {
       const scene = [ROW1, ROW2];
@@ -938,6 +944,7 @@ describe("the status line during a move", () => {
     expect(rig.words(), "the sentence stands").toBe(said);
   }, 120000);
   // RECORDED MUTATION (M1): onViewportChanged sends nothing.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M1): AssertionError: the line goes at once: expected 'Showing all features in view. 2 featu…' to be '(the status line shows nothing)'. Reverted after observing.
   it("move, C7: a growth that is reported, onto ground that is not whole, takes the line away at once", async () => {
     const rig = await settledOpen([ROW1, ROW2]);
     dragTick(originOf(rig), box(2.75, -1.5625, 8.25, 2.5625));
@@ -951,6 +958,7 @@ describe("the status line during a move", () => {
     expect(rig.requests(), "setup: its plan asks for a tile").toBeGreaterThan(asked);
   }, 120000);
   // RECORDED MUTATION (M1): onViewportChanged sends nothing.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M1): AssertionError: the line goes at once: expected 'Showing all features in view. 2 featu…' to be '(the status line shows nothing)'. Reverted after observing.
   it("move, C7: a fit that reports, onto ground that is not whole, takes the line away at once", async () => {
     const rig = await settledOpen([ROW1, ROW2]);
     const [sent, asked] = [rig.events.length, rig.requests()];
@@ -961,6 +969,7 @@ describe("the status line during a move", () => {
     expect(rig.requests(), "setup: its plan asks for a tile").toBeGreaterThan(asked);
   }, 120000);
   // RECORDED MUTATION (M8): onViewportChanged asks neither whether the session is stopped nor whether it has ended.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M8): AssertionError: expected [ 'candidate-fill-progress' ] to deeply equal []. Reverted after observing.
   it("move, C8: after the session has ended a move sends nothing", async () => {
     const rig = await settledOpen([ROW1, ROW2]);
     act(() => rig.session.manager.notifySessionEnded("the source changed"));
@@ -969,6 +978,7 @@ describe("the status line during a move", () => {
     expect(kindsSince(rig, sent)).toEqual([]);
   }, 120000);
   // RECORDED MUTATION (M2): onViewportChanged clears neither record.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M2): AssertionError: expected [ 'candidate-fill-progress', …(2) ] to deeply equal [ 'candidate-fill-progress', …(1) ]. Reverted after observing.
   it("move, C9: out by two reports and back within one wait gives one withdrawal, one complete at the plan and no request", async () => {
     const rig = await settledOpen([ROW1, ROW2]);
     const origin = originOf(rig);
@@ -979,6 +989,7 @@ describe("the status line during a move", () => {
     expect(rig.requests(), "no request").toBe(asked);
   }, 120000);
   // RECORDED MUTATION (M12): test 3 does not ask whether the list of tiles is complete.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M12): AssertionError: with an empty list the line goes: expected 'Showing all features in view. 2 featu…' to be '(the status line shows nothing)'; the assertion past the tile bound passes under it. Reverted after observing.
   it("move, C13: a view past the tile bound, and one so far out that the list of tiles is empty, take the line away", async () => {
     const rig = await settledOpen([ROW1, ROW2]);
     const origin = originOf(rig);

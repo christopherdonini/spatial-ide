@@ -1036,6 +1036,7 @@ describe("the status line during a move, with unplaced rows", () => {
     lookLimit.lowered = null;
   });
   // RECORDED MUTATION (M9): emitResidencyStatus sets completeSentenceStands only where it has no unplaced facts.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M9): AssertionError: the line goes before the wait ends: expected 'Filling has finished for this view. 2…' to be '(the status line shows nothing)'. Reverted after observing.
   it("move, C10: the complete sentence with counted rows goes too, in the call that reports a view beyond the plan", async () => {
     lookLimit.lowered = 2;
     const rig = await openRig();

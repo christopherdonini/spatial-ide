@@ -356,6 +356,7 @@ describe("App: the status line reads the view shown, through the real App, canva
 
   // `governance/forms/frontends/A-COMPLETE-SENTENCE-DOES-NOT-OUTLIVE-A-CAMERA-CHANGE-FULL-PREREGISTRATION.md`, section 4.
   // RECORDED MUTATION (M1): the session's onViewportChanged sends nothing.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutation M1): AssertionError: the line is taken away before the wait ends: expected <div …(2)></div> to be null. Reverted after observing.
   it("move, C12: in the app, one drag tick beyond the plan takes the line and its plain look away before the wait ends", async () => {
     await settledOpen();
     expect(q(".residency-status")!.classList.contains("residency-status-plain"), "setup: the whole-view sentence is plain").toBe(true);

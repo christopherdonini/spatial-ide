@@ -940,6 +940,7 @@ describe("a change of the filter that is refused: the map comes back", () => {
 // `governance/forms/frontends/A-COMPLETE-SENTENCE-DOES-NOT-OUTLIVE-A-CAMERA-CHANGE-FULL-PREREGISTRATION.md`, section 4.
 describe("the status line during a move, after a refused change", () => {
   // RECORDED MUTATION (M10): onViewportChanged asks neither record. (M11): it does not ask standingWithinBudgetComplete.
+  // OBSERVED AT 4442f9cfdf925e3a8947f3edfd451ff851169aa5 (mutations M10 and M11, each alone): AssertionError: the sentence stands through the wait: expected null to be 'The map couldn’t load data for this v…'. Reverted after observing.
   it("move, C11: after a complete sentence a refused Apply keeps its sentence through the wait of a move, and the move asks again", async () => {
     const issued = vi.fn();
     const p = makeProbe({}, { onTileRequestIssued: issued });
