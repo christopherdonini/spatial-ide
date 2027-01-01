@@ -314,7 +314,11 @@ fn plain_reason(kind: &str) -> String {
                 .to_string()
         }
         "StagingNotRemoved" => {
-            "the operation failed and left a staging directory behind".to_string()
+            "the operation failed and may have left a staging directory behind".to_string()
+        }
+        "DestinationMoved" => {
+            "the destination's folder was moved, renamed, removed or replaced after it was read"
+                .to_string()
         }
         "Engine" => "an engine-level error occurred".to_string(),
         "Style" => "a style error occurred".to_string(),

@@ -82,6 +82,8 @@ use crate::bundle::{
     Locator, Manifest, Operation, Redistribution, Reproducibility, ResourceRef, Software, Unknown,
     ViewerLicense,
 };
+use crate::permission::grant::resolve_destination;
+use crate::permission::PermissionError;
 
 pub mod ceilings;
 pub mod error;
@@ -696,7 +698,19 @@ pub fn publish_unguarded(
     progress: Option<&dyn PublishProgress>,
 ) -> Result<PublishOutcome, PublishError> {
     let pre = preflight(req)?;
-    publish_prepared(req, pre, cancel, progress)
+    // Resolved once, here, as the boundary resolves it for its own call.
+    let resolved = resolve_destination(&req.destination).map_err(|e| {
+        let detail = e.to_string();
+        PublishError::DestinationNotWritable {
+            path: match e {
+                PermissionError::DestinationUnresolvable { path, .. } => path,
+                _ => String::new(),
+            },
+            raw_os_error: None,
+            detail,
+        }
+    })?;
+    publish_prepared(req, &resolved, pre, cancel, progress)
 }
 
 /// As [`publish_unguarded`], reusing a [`PublishPreflight`] the caller already computed.
@@ -705,23 +719,29 @@ pub fn publish_unguarded(
 /// not a second public entry point into an ungated publish.
 pub(crate) fn publish_prepared(
     req: &PublishRequest<'_>,
+    resolved: &Path,
     pre: PublishPreflight,
     cancel: &CancelToken,
     progress: Option<&dyn PublishProgress>,
 ) -> Result<PublishOutcome, PublishError> {
+    let written = written_as(resolved);
     let started = std::time::Instant::now();
     let silent = Silent;
     let progress: &dyn PublishProgress = progress.unwrap_or(&silent);
 
     // Destination first, staging created before anything expensive runs.
-    if req.destination.exists() {
+    if written.exists() {
         return Err(PublishError::DestinationExists {
-            path: req.destination.display().to_string(),
+            path: written.display().to_string(),
         });
     }
-    let staging = Staging::create(&req.destination)?;
+    let staging = Staging::create(&written)?;
 
-    match run(req, cancel, progress, &staging, &pre, started) {
+    // Before anything is written into it: the work folder lies in the folder that was resolved.
+    match staging
+        .lies_in(resolved)
+        .and_then(|()| run(req, cancel, progress, &staging, &pre, started))
+    {
         Ok(outcome) => Ok(outcome),
         Err(e) => {
             // **Cleanup is reported, never swallowed** (ADR-010 rule 7).
@@ -737,6 +757,25 @@ pub(crate) fn publish_prepared(
             }
             Err(e)
         }
+    }
+}
+
+/// The spelling of `resolved` that the publish writes to and names: without the long prefix that
+/// `canonicalize` gives on Windows, where both spellings lead to one folder. Behind that prefix
+/// Windows keeps a name such as `parcels.` literally. Any other path is returned as it came.
+fn written_as(resolved: &Path) -> PathBuf {
+    let ordinary = resolved.to_str().and_then(|text| {
+        if let Some(share) = text.strip_prefix(r"\\?\UNC\") {
+            return Some(PathBuf::from(format!(r"\\{share}")));
+        }
+        let rest = text.strip_prefix(r"\\?\")?;
+        matches!(rest.as_bytes(), [drive, b':', ..] if drive.is_ascii_alphabetic())
+            .then(|| PathBuf::from(rest))
+    });
+    let looked = |path: &Path| path.parent().and_then(|p| std::fs::canonicalize(p).ok());
+    match ordinary {
+        Some(ordinary) if looked(&ordinary) == looked(resolved) => ordinary,
+        _ => resolved.to_path_buf(),
     }
 }
 
@@ -1059,10 +1098,10 @@ fn run_inner(
 
     // The figure the caller is handed covers the whole bundle, sidecar included.
     let total_bytes = staging.total_bytes()?;
-    staging.finalize(&req.destination)?;
+    staging.finalize()?;
 
     Ok(PublishOutcome {
-        bundle_path: req.destination.clone(),
+        bundle_path: staging.destination.clone(),
         manifest_bytes: manifest_json.len(),
         total_bytes,
         partitions: manifest.partitions.len(),
@@ -1578,6 +1617,8 @@ fn identity_caveat(uniqueness: IdUniqueness) -> String {
 /// The staging directory, and the single rename that finalizes it.
 struct Staging {
     path: PathBuf,
+    /// The name the finished bundle takes. The work folder is made beside it.
+    destination: PathBuf,
 }
 
 impl Staging {
@@ -1608,22 +1649,54 @@ impl Staging {
                 e,
             )
         })?;
-        Ok(Self { path })
+        Ok(Self {
+            path,
+            destination: destination.to_path_buf(),
+        })
+    }
+
+    /// Refuses unless the work folder lies in the folder that was resolved. A folder in that path
+    /// may have become a link, or been moved, since it was read: then nothing is written.
+    fn lies_in(&self, resolved: &Path) -> Result<(), PublishError> {
+        let moved = || {
+            let parent = self.destination.parent().unwrap_or(&self.destination);
+            let path = parent.display().to_string();
+            PublishError::DestinationMoved { path }
+        };
+        match std::fs::canonicalize(&self.path) {
+            Ok(real) if real.parent() == resolved.parent() => Ok(()),
+            Ok(_) => Err(moved()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Err(moved()),
+            Err(e) => Err(error::classify_io(
+                &self.path.display().to_string(),
+                "looking where the staging directory lies",
+                e,
+            )),
+        }
     }
 
     fn path(&self) -> &Path {
         &self.path
     }
 
+    /// Makes `rel` inside the work folder, one component at a time. The work folder itself is
+    /// never made again: where it is gone, the first component has no parent and the publish fails.
     fn create_dir(&self, rel: &str) -> Result<(), PublishError> {
-        let target = self.path.join(rel);
-        std::fs::create_dir_all(&target).map_err(|e| {
-            error::classify_io(
-                &target.display().to_string(),
-                "creating a bundle directory",
-                e,
-            )
-        })
+        let mut target = self.path.clone();
+        for part in Path::new(rel).components() {
+            target.push(part);
+            match std::fs::create_dir(&target) {
+                Err(e) if e.kind() != std::io::ErrorKind::AlreadyExists => {
+                    return Err(error::classify_io(
+                        &target.display().to_string(),
+                        "creating a bundle directory",
+                        e,
+                    ));
+                }
+                _ => {}
+            }
+        }
+        Ok(())
     }
 
     /// Write one file and return its `sha256:` hash.
@@ -1761,7 +1834,8 @@ impl Staging {
     /// succeeds — so the rename's own failure is the second line. The residual race is declared
     /// rather than closed: two concurrent publishes to one destination can still interleave, and
     /// nothing here serializes them.
-    fn finalize(&self, destination: &Path) -> Result<(), PublishError> {
+    fn finalize(&self) -> Result<(), PublishError> {
+        let destination = &self.destination;
         if destination.exists() {
             return Err(PublishError::DestinationExists {
                 path: destination.display().to_string(),
@@ -1774,14 +1848,14 @@ impl Staging {
                 e,
             )
         })?;
-        // The directory has moved; `remove` is a no-op from here because the staging path no longer
-        // exists. That is deliberate rather than incidental: it means the caller's error path can
-        // stay one shape — always attempt removal — without needing to know whether finalize ran.
+        // The directory has moved. Nothing after this step fails, so no error path calls
+        // `remove`, which would now report the directory as gone; `Drop` finds nothing and is quiet.
         Ok(())
     }
 
     fn remove(&self) -> std::io::Result<()> {
-        if self.path.exists() {
+        let found = self.path.exists();
+        if found {
             std::fs::remove_dir_all(&self.path)?;
         }
         // Stamped even when there was nothing to remove, so the span is a fixed point in every
@@ -1790,6 +1864,13 @@ impl Staging {
         // the whole reason the fifth section's numbers could not be scored against a budget written
         // for acknowledgement.
         spatial_engine::trace::mark(trace_names::STAGING_REMOVED, 0, 0);
+        // A work folder that is not at its path was not removed: it may lie elsewhere.
+        if !found {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "it is no longer at this path; it was moved or deleted",
+            ));
+        }
         Ok(())
     }
 }

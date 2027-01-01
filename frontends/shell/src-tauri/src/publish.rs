@@ -417,7 +417,7 @@ fn display_path(path: &std::path::Path) -> String {
 ///    name is looked for at the resolved path and at the picked one, each by a call that does not
 ///    follow a link (a link whose target is gone holds its name): the resolved path has the
 ///    verbatim prefix on Windows, which does not read a name such as `parcels.` as `parcels`, and the
-///    kernel's own check looks at the picked path.
+///    kernel's own check looks at the resolved path in its ordinary spelling.
 /// 3. The summary is recomposed from this call's inputs and its digest compared with `summary_digest`;
 ///    a mismatch refuses nothing here, the approval below withholds its answer.
 /// 4. The pin (cancellable, reporting through `on_pin_progress`), then `preflight`.
