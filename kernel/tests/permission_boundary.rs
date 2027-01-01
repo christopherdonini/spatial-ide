@@ -1565,7 +1565,7 @@ fn changed_at(name: &str, at: Option<PublishPhase>) {
 }
 
 /// The work folder lies in the resolved folder from its first moment.
-// RECORDED MUTATION: `Staging::create` is given `&req.destination`; expected failure: the expect or the assert_eq of the two folders' names.
+// RECORDED MUTATION: `Staging::create` is given `&req.destination`; expected failure: the expect.
 #[test]
 fn a_link_changed_while_the_source_is_read_again_never_moves_the_bundle() {
     changed_at("link-at-verify", Some(PublishPhase::VerifyingSource));
@@ -1737,7 +1737,7 @@ fn a_link_changed_while_the_viewer_is_written_never_leaves_a_bundle_without_its_
     assert!(!moved.join("out").exists());
 }
 
-/// The ungated publish says of a missing folder what it says today.
+/// As before: the kind, no code of the system. Not as before: the path is the destination, the text the resolver's own.
 // RECORDED MUTATION: the resolver's error becomes `PublishError::Io`; expected failure: the panic.
 #[test]
 fn an_unguarded_publish_into_a_missing_folder_is_not_writable() {
