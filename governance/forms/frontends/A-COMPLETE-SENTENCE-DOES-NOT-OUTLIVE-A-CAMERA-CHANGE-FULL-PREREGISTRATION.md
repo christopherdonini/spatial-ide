@@ -272,3 +272,11 @@ Block on sight:
 ## 12. Amendments
 
 (None. Appended below this line only.)
+
+### Amendment 1, 2027-01-01: one test added after the build gates, with its mutation
+
+*Class 4, a mutation added after a gate finding. It opens no gate route.* No sentence above is edited.
+
+The reviewer's build gate at 4d371da64 (`state/consults/gates/2027-01-01-a-complete-sentence-does-not-outlive-a-camera-change-build-gate-reviewer.md`, finding 1) found a change of the session that no test saw: `isBoxWhole` asks only the first tile of the view. ADV-2027-01-01-75 item 5 orders the test (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-75-the-complete-sentence-after-both-build-gates-and-a-text-to-be-tried.md`).
+
+The test is "move, C14: a view whose first tile is whole and a later one is not takes the line away at once, and it is complete again at rest", in `candidateArmSession.viewShown.test.tsx`. Its mutation: in `isBoxWhole` only the first tile of the view is asked. Observed at 7bb77434b, that mutation alone: C14 fails with "AssertionError: the line goes before the wait ends: expected 'Showing all features in view. 2 featu…' to be '(the status line shows nothing)'", and no other of the 108 tests of the four files fails (`state/consults/gates/2027-01-01-a-complete-sentence-does-not-outlive-a-camera-change-the-test-and-the-words-narrow-read-reviewer.md`). Taken back after it was observed. Unit runs only.
