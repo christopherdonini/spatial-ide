@@ -4,9 +4,11 @@
 //! A text from a file, a path or a message, as a command-line program of the kernel prints it.
 //!
 //! **Who must call [`shown_text`]:** each command-line program of the kernel, for every print that
-//! holds such a text. It is called where the text is printed, never inside an error, a `Display`,
-//! the log's reader or anything SKP or the shell reads. The message is cleaned first; the program
-//! adds its own prefix and line end after. No check finds a new print that forgets it.
+//! holds such a text. A program calls it where the text is printed, never inside an error, a
+//! `Display` or the log's reader, and no text sent over SKP goes through it. The message is cleaned
+//! first; the program adds its own prefix and line end after. No check finds a new print that
+//! forgets it. [`compose_published_columns`](crate::permission::compose_published_columns) calls it
+//! too, for each name in the columns line, which the prompt prints and the shell's export shows.
 //!
 //! **Left raw:** the approval prompt's rows other than the columns line; the `bundle` row of
 //! `publish-bundle`, and its row when there is no Ctrl-C handler; the library's own prints
