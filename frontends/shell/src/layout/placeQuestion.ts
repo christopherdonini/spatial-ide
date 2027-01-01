@@ -22,7 +22,7 @@ const CLEAR_PX = 8;
 /**
  * The end of the panel on the side of the pressed button that has more room, and at most that room, never more than the panel's height, less `CLEAR_PX`.
  * With no press, or with as much room on each side, the bottom. In a window too low for the block's two buttons on either side, they cannot both be
- * shown inside it (Amendment 2, item 3): Escape still keeps while the focus is in the block, and a higher window brings the buttons back.
+ * shown inside it (Amendment 2, item 3), and a little above that few or no lines of its text show. Escape keeps while the focus is in the block, not after a press elsewhere; a higher window brings the buttons back.
  */
 export function placeQuestion(panel: Span, pressed: Span | null): QuestionPlace {
   const whole = panel.bottom - panel.top;
