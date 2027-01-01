@@ -62,7 +62,7 @@ describe("StudioLayout: what milestone 2 adds to the frame", () => {
     container.remove();
   });
 
-  function mount(slots: Partial<Slots>, withHandler = true): void {
+  function mount(slots: Partial<Slots>, withHandler = true, question?: { id: number; keep: () => void; render: () => null }): void {
     act(() => {
       root.render(
         <StudioLayout
@@ -72,6 +72,7 @@ describe("StudioLayout: what milestone 2 adds to the frame", () => {
           layersRow={null}
           onZoomToLayer={() => {}}
           onSelectTool={withHandler ? (tool) => tools.push(tool) : undefined}
+          question={question}
         />
       );
     });
@@ -179,6 +180,21 @@ describe("StudioLayout: what milestone 2 adds to the frame", () => {
     mount({}, false);
     expect(pressBare("n")).toBe(false);
     expect(tools).toEqual([]);
+  });
+
+  // RECORDED MUTATION for "P4": in StudioLayout.tsx do not open Layers for a question (remove the toggle in its layout effect). Expected failure: Layers stays closed.
+  // OBSERVED AT fc214da0ecfb5ab67001c5627f2f432fd9a72885: FAILED -- "Layers is open: expected true to be false // Object.is equality". Reverted after observing.
+  it("P4: a question opens a closed Layers, with its toggle's one Console row, and Layers stays open after it", () => {
+    mount({});
+    const aside = q("aside.region-layers")!;
+    act(() => q<HTMLButtonElement>(`[aria-controls="${aside.id}"]`)!.click());
+    expect(isHidden(aside), "Layers is closed").toBe(true);
+    const before = consoleRecorder.entries().length;
+    mount({}, true, { id: 1, keep: () => {}, render: () => null });
+    expect(isHidden(aside), "Layers is open").toBe(false);
+    expect(consoleRecorder.entries().slice(before).filter(isGuiActionEntry).map((entry) => entry.action)).toEqual(["layout.toggleLayers"]);
+    mount({});
+    expect(isHidden(aside), "and stays open").toBe(false);
   });
 });
 

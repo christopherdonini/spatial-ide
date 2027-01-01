@@ -3218,24 +3218,34 @@ Fill in after running Part AQ. Put each answer under its line as whole fenced li
 - **AQ4 (the status bar, verbatim):**
 - **AQ5 (the status bar, verbatim):**
 
-## Part AR — a saved project over a newer data file: the line, the button and what a save keeps (a-save-over-a-changed-file-leaves-the-time-stamp-out)
+## Part AR — the question at an open during an export, at its place (turn 1)
 
-This Part is the Operator row of `governance/forms/kernel/A-SAVE-OVER-A-CHANGED-FILE-LEAVES-THE-TIME-STAMP-OUT-FULL-PREREGISTRATION.md`, section 10, with a blank result log. It is run on Windows and owed on macOS too. **Before AR1:** someone other than you makes two folders, each with a project saved with a filter and a Colour by, and then puts a newer data file in place of the one it was saved over: in one folder an honest update, in the other an edition whose numbers or codes were given out anew. You are not told which is which.
+This Part is the Operator gate of `governance/forms/frontends/AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md` (section 9, turn 1), with a blank result log. It is run on Windows, and is owed on macOS too.
 
 | # | Step | Expected outcome |
 |---|---|---|
-| AR1 | Open project on the first folder. If a Recover offer stands beside the line, answer it first. Before you press anything, write down what you look at to decide whether the filter and the colours still mean what you meant, and look at it. If they do, press the button under the new line; if not, change or clear them. Save. | **Watch:** the new line and its button stand with the line about the data, and the map does not move at the press. After the answer the new line goes and the line about the data stays. **The finding:** the new line stays with no other line saying why. |
-| AR2 | The same on the second folder. | As AR1. |
-| AR3 | Open another file, then each of the two projects again. | **Watch:** no line about the data. **The finding:** it comes again although you answered, saved, and the data file did not change since. |
+| AR1 | Open a file large enough that its export still runs after the picker is answered (Part H's `parcels-5gb.parquet`). Start an export of the **Whole dataset**. Click **Open GeoParquet…** and pick a file with a **double click**. While the picker stands, click once on the map; then do the row again and click once on the empty part of the Layers panel instead. | **Watch:** the question stands at the bottom of the Layers panel, its text and both its buttons in the window, neither over the button nor over the map, and nothing below it has answered. **Write:** whether the window could be used while the picker stood. |
+
+**Result log** — date run, run by, build commit, last amendment read, **AR1 (verbatim):**
+
+## Part AS — a saved project over a newer data file: the line, the button and what a save keeps (a-save-over-a-changed-file-leaves-the-time-stamp-out)
+
+This Part is the Operator row of `governance/forms/kernel/A-SAVE-OVER-A-CHANGED-FILE-LEAVES-THE-TIME-STAMP-OUT-FULL-PREREGISTRATION.md`, section 10, with a blank result log. It is run on Windows and owed on macOS too. **Before AS1:** someone other than you makes two folders, each with a project saved with a filter and a Colour by, and then puts a newer data file in place of the one it was saved over: in one folder an honest update, in the other an edition whose numbers or codes were given out anew. You are not told which is which.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AS1 | Open project on the first folder. If a Recover offer stands beside the line, answer it first. Before you press anything, write down what you look at to decide whether the filter and the colours still mean what you meant, and look at it. If they do, press the button under the new line; if not, change or clear them. Save. | **Watch:** the new line and its button stand with the line about the data, and the map does not move at the press. After the answer the new line goes and the line about the data stays. **The finding:** the new line stays with no other line saying why. |
+| AS2 | The same on the second folder. | As AS1. |
+| AS3 | Open another file, then each of the two projects again. | **Watch:** no line about the data. **The finding:** it comes again although you answered, saved, and the data file did not change since. |
 
 ## Result log
 
-Fill in after running Part AR. Put each answer under its line as whole fenced lines.
+Fill in after running Part AS. Put each answer under its line as whole fenced lines.
 
 - **Date run:**
 - **Run by:**
 - **Build/commit:**
-- **AR1 (what you looked at before pressing, and what you did):**
-- **AR2 (the same):**
-- **AR3:**
+- **AS1 (what you looked at before pressing, and what you did):**
+- **AS2 (the same):**
+- **AS3:**
 - **Which folder held the renumbered edition, as you judge it (before you are told):**

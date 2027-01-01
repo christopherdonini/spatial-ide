@@ -194,3 +194,7 @@ Full form and both gates (AUTONOMY section 40 (ii)): permissions, a refusal the 
 - **Carried on:** for a file above the reader's ceiling the refusal of the whole dataset still advises the current view, which is then refused when the file has no usable covering; the node of ADV-2026-12-30-20 item 5 holds it. A comment in `build_sql` that names the kernel's check goes to the piece that next changes `engine/src/stream.rs`. The refusal as the panel shows it stays on the list for the human's sitting.
 - **Posture:** both build gates say "changes nothing" for each of the three.
 - **Checks at 83cf8b893:** all 17 rows completed with success, the workspace on three systems among them.
+
+### Amendment 3, 2027-01-01 (post-result): main taken in once more, pull request 551 at 6c1a237d42aad8593294660a70a41ec843ead0ab
+
+Pull request 547 went into main and changes KNOWN-LIMITATIONS.md, as this piece does, so by ADV-2026-12-12-25 item 8 main is taken in again, at 7bac2b20b, by one merge commit with no hand in it. Seven of the eight files are the same as at 83cf8b893; in the eighth the piece's own lines are unchanged. The piece stays at 274 lines in eight files. The reviewer's narrow read of it ends PASS WITH NOTES, nothing blocking (`state/consults/gates/2027-01-01-an-export-of-the-current-view-is-refused-before-the-save-picker-main-taken-in-again-narrow-read-reviewer.md`); the FAIL in all stays one. Checks at this head: 19 rows, all completed with success.

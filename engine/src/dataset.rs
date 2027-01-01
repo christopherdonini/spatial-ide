@@ -1096,7 +1096,8 @@ impl Dataset {
     /// site adds nothing of its own.
     /// Byte-identical to today's text in the ordinary (no covering declared) case, so this changes
     /// nothing declared unchanged (§10 Amendment 12, 12.3).
-    pub(crate) fn no_covering_bbox_detail(&self, why: &str) -> String {
+    /// Its product caller outside the engine is `kernel::publish::preflight_pinless`.
+    pub fn no_covering_bbox_detail(&self, why: &str) -> String {
         match &self.covering_unusable_reason {
             Some(reason) => format!("{reason}{why}"),
             None => format!("the file's `geo` metadata declares no covering.bbox{why}"),

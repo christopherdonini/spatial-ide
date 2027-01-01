@@ -281,3 +281,11 @@ Made after that gate's result was seen. No file changes by it.
 5. Item 2 of Amendment 1 has one exception: a name with a caret in front comes back from git with the caret. The next calls fail on it, the exit code is 2 and nothing is written.
 6. Gap 18 also: `light-batch.mjs` does not see that a batch is for a release branch. The custodian keeps that.
 7. Gap 1 also: a file named under NOT PUT BACK may be unchanged, for example when it is read-only. `git status` tells.
+
+### Amendment 3, 2027-01-01 (post-result, closing): pull request 550 at 995b042ad4ab6c090aff48acdf9d21270184ad81
+
+- **Size:** seven files and 1,425 lines added plus removed, which is the form's stop and not past it.
+- **FAIL in all: none.** Both build gates end PASS WITH NOTES, nothing blocking; what the architect's found stands in Amendment 2. The second gap of `records.mjs` went to the human, who lets the piece merge with it (`state/directives/2027-01-01-the-humans-message-adv-2027-01-01-13-approved.md`).
+- **Checks at the head:** eight rows, all completed with success. Merged into main at 8fa168694.
+- **The trial week** begins with the merge and runs to 2027-01-08. At each batch the custodian writes down what it caught, what it got wrong, its `LOOK` lines and how many were real, and the lines of the rules that it makes unnecessary. A fault found after a clean answer is a lower bound of what the skill missed.
+- **Before a page is loaded** the line of Amendment 2, item 4, stands in the continuity block. It is written there by the ledger that files this amendment.

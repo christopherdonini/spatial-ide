@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `187d58250596a31372c3253230e0b94c6ff04c3c69cc147ecd614187699072b7`) at `2027-01-01T04:20:13.493Z`.
+Generated from `PLAN.yaml` (sha256 `721930bfcc8f6a410da3a4510e3df3b9f1c598599330408160ecaf36e7460560`) at `2027-01-01T05:26:16.551Z`.
 
 ## 1. Next
 
@@ -107,7 +107,6 @@ Generated from `PLAN.yaml` (sha256 `187d58250596a31372c3253230e0b94c6ff04c3c69cc
 - **governance-rule-inactivity-list** — A weekly inactivity list of rules whose moment shows no occurrence in four weeks, or unknown, built from existing records only (phase `prototype`) — never queued until placed
 - **engine-column-name-case-siblings** — Column names that differ only by letter case beyond the covering: the geometry column matched by byte equality while DuckDB binds identifiers case-insensitively, and the identity, projected and filter columns (phase `prototype`) — never queued until placed
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
-- **an-export-of-the-current-view-is-refused-only-after-the-save-picker** — An export of the current view of a file with no usable covering is refused only after the user has picked where to save (phase `prototype`) — never queued until placed
 - **the-export-panel-does-not-say-the-known-row-count-and-its-summary-speaks-of-selected-rows** — The export panel does not say the known row count, and its summary speaks of selected rows (phase `prototype`) — never queued until placed
 - **the-two-refusals-of-an-export-say-what-is-possible-for-this-file** — The two refusals of an export say what is possible for this file (phase `prototype`) — never queued until placed
 - **questions-mirror-red-line-dotted-lead** — The round-mirror hook's header misses a red-line item whose marker follows a lead holding a full stop (phase `prototype`) — never queued until placed
@@ -168,7 +167,6 @@ Generated from `PLAN.yaml` (sha256 `187d58250596a31372c3253230e0b94c6ff04c3c69cc
 - **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — Over a very large file of points the map was redrawn about four times a second while it was moved and filled (phase `prototype`) — never queued until placed
 - **the-time-from-a-received-batch-to-the-first-complete-picture** — The time from a received batch to the first complete picture, measured in the app window (phase `prototype`) — never queued until placed
 - **two-skills-for-the-custodian-file-records-and-light-batch** — Two skills for the custodian, file-records and light-batch, with their scripts and tests (phase `prototype`) — never queued until placed
-- **two-skills-for-the-custodian-the-corrected-files** — The two skills file-records and light-batch, from the corrected files, as one piece (phase `prototype`) — never queued until placed
 - **the-cite-check-does-not-say-why-a-call-of-git-failed** — The cite check does not say why a call of git failed (phase `prototype`) — never queued until placed
 - **one-skill-for-the-custodian-sketch-first** — One skill for the custodian, sketch-first, with its script and test, and a trial of five pieces (phase `prototype`) — never queued until placed
 - **the-quote-check-before-a-commit-does-not-read-autonomy** — The quote check that runs before a commit does not read AUTONOMY.md, which holds pinned references (phase `prototype`) — never queued until placed
@@ -282,7 +280,7 @@ Generated from `PLAN.yaml` (sha256 `187d58250596a31372c3253230e0b94c6ff04c3c69cc
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
-- **four-lines-of-the-session-log-keep-their-code-and-lose-their-free-text** — Four lines of the session log keep their code and lose their free text (phase `prototype`) — never queued until placed
+- **the-session-log-gets-its-section-in-the-security-document** — The security document gets a section on what the session log may hold (phase `prototype`) — never queued until placed
 - **what-the-app-framework-writes-when-it-refuses-an-argument-of-a-call** — Does the text of the app framework quote an argument of a call that it refuses (phase `prototype`) — never queued until placed
 - **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
