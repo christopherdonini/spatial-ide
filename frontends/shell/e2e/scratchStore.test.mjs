@@ -228,15 +228,15 @@ for (const [name, exitCode, signalCode, ran] of [["runs", null, null, "still ran
 
 test("each_launcher_reads_the_words_before_it_stops_the_process", () => {
   const src = readFileSync(new URL("./lib.mjs", import.meta.url), "utf8");
-  assert.equal(src.match(/const words = gaveUpWords\(met, child, .*\);\s+await killTree\(child\.pid\);/g)?.length, 3);
+  assert.equal(src.match(/const words = gaveUpWords\(met, child, .*\);\s+await killTree\(child\.pid\);\s+throw new Error\(\s*`.*\$\{words\}`/g)?.length, 3);
 });
-test("a_last_ask_cut_short_keeps_the_answer_before_it", { timeout: 10_000 }, async (t) => {
-  let asks = 0; // the first ask is refused; the next ends only by its own signal
+for (const [name, wait, met, count] of [["a_last_ask_cut_short_keeps_the_answer_before_it", 2000, "refused it", 2], ["a_silent_ask_of_full_length_replaces_a_refusal", 7000, "did not refuse it and said nothing for 5000 ms", 3]]) test(name, { timeout: 15_000 }, async (t) => {
+  let asks = 0; // the first ask is refused; each later one ends only by its own signal
   t.mock.method(globalThis, "fetch", (_url, { signal }) => new Promise((_resolve, reject) => {
     if (asks++ === 0) return reject(new TypeError("fetch failed", { cause: { code: "ECONNREFUSED" } }));
     const held = setTimeout(() => {}, 10_000); // a signal's own timer does not hold the process
     signal.addEventListener("abort", () => { clearTimeout(held); reject(signal.reason); });
   }));
-  assert.deepEqual(await waitForCdpUp("http://127.0.0.1:1", 2000), { up: false, met: "refused it" });
-  assert.equal(asks, 2);
+  assert.deepEqual(await waitForCdpUp("http://127.0.0.1:1", wait), { up: false, met });
+  assert.equal(asks, count);
 });
