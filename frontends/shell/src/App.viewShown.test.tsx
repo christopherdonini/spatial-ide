@@ -339,4 +339,18 @@ describe("App: the status line reads the view shown, through the real App, canva
     expect(q(".residency-status"), "the item still stands").toBe(item);
     expect(item.classList.contains("residency-status-plain"), "the plain look went with the sentence").toBe(false);
   }, 120000);
+
+  // RECORDED MUTATION (M16, the empty map's form, Amendment 1): in App.tsx the class is taken from the last status that carries a `settled` reading.
+  it("the plain look goes with a sentence that has no settled reading", async () => {
+    await settledOpen();
+    expect(q(".residency-status")!.classList.contains("residency-status-plain"), "the whole-view sentence is plain").toBe(true);
+    const asked = tileRequests();
+    act(() => (mocks.deck.last!.props.onViewStateChange as (p: unknown) => void)({ viewState: { target: [20, 0, 0], zoom: mocks.canvas.handle!.currentView!()!.zoom }, interactionState: { isDragging: true } }));
+    await afterWait();
+    expect(tileRequests(), "setup: a fill runs").toBeGreaterThan(asked);
+    click(q(".filter-cancel"));
+    await flush();
+    expect(line(), "setup: the fill was stopped").toMatch(/^Filling stopped/);
+    expect(q(".residency-status")!.classList.contains("residency-status-plain"), "no plain look without a settled reading").toBe(false);
+  }, 120000);
 });

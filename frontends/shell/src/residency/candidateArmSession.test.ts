@@ -3360,10 +3360,10 @@ describe("the untiled sink's failed terminal is logged and adds nothing to the c
 
   // S-1 (re-reviewer gate, residency-debt cut 1b): the untiled failure accounting must be
   // GENERATION-gated, not merely self-cancel-gated -- an ORPHANED previous-generation untiled stream
-  // (`reissueUnrestricted` deliberately never cancels this stream, `issueUntiledQuery`'s own top doc
-  // comment) can deliver its own late terminal after `untiledStreamHandle` has already moved on to a
-  // NEWER generation's own stream. Reachable shape: TWO Apply/Clear reissues in a row, the first one's
-  // own untiled stream left open through the second.
+  // (`reissueUnrestricted` cancels it as it starts the next generation) can deliver its own late
+  // terminal after `untiledStreamHandle` has already moved on to a NEWER generation's own stream.
+  // Reachable shape: TWO Apply/Clear reissues in a row, the first one's own untiled stream still
+  // running at the second.
   it("an orphaned previous-generation untiled stream's late failed terminal is superseded -- no failure accounting lands in the CURRENT generation, log line present labelled superseded (S-1)", async () => {
     vi.useFakeTimers();
     try {
@@ -3387,7 +3387,7 @@ describe("the untiled sink's failed terminal is logged and adds nothing to the c
       await session.reissueUnrestricted(null, null);
       const orphanSink = lastSink(); // captured before gen3 supersedes gen2, below
 
-      // Gen3 (a SECOND Apply/Clear, racing gen2's own still-open untiled stream): gen2's "sh_orphan" is
+      // Gen3 (a SECOND Apply/Clear, which cancels gen2's still-open untiled stream): gen2's "sh_orphan" is
       // now the ORPHAN -- `untiledStreamHandle` moves on to gen3's own stream ("sh_2").
       viewportQueryMock.mockReset().mockResolvedValueOnce({ stream: "sh_2" });
       await session.reissueUnrestricted(null, null);
