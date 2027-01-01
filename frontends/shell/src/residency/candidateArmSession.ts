@@ -200,7 +200,7 @@ export interface CandidateArmSessionDeps {
   onLoadFailed?: (refusal: FormattedRefusal) => void;
   /**
    * **A tile request of this session was issued: the kernel admitted it.** The session sees that as the first batch of the tile's stream or its terminal (a request that is only planned, queued or refused delivers neither), so it is called for each batch and each terminal, with the filter
-   * the request carried: the batch's own, or, for a terminal, `currentFilter`, which is that of every stream that can still reach one (`reissueUnrestricted` sets it and cancels the earlier streams, whose terminals are not passed on). Subscribed by `App.tsx`, which ends the not-applied mark
+   * the request carried: the batch's own, or, for a terminal, `currentFilter`, which is that of every stream that can still reach one (`reissueUnrestricted` sets it and cancels the earlier streams, whose terminals are not passed on). It is also called once, with its filter, for a look that `askRefusedLookAgain` issued. Subscribed by `App.tsx`, which ends the not-applied mark
    * of that filter, as an issued untiled outcome does. Optional, so every pre-existing test/call site of this function keeps compiling and behaving unchanged.
    */
   onTileRequestIssued?: (filter: Filter | null) => void;
@@ -239,9 +239,9 @@ export interface CandidateArmSession {
    * `makeCandidateViewportDispatcher`). */
   cancelPendingViewportChange: () => void;
   /** `App.tsx`'s `issueQueryRef`-compatible seam (item A: "Filter changes ... still clear
-   * everything"): cancels nothing of its own (the caller already calls
-   * `viewportDebounceRef.current?.cancel()` first, `applyFilter`'s own `cancelPendingDebounce`),
-   * performs a full candidate-arm clear (`manager.clearAll()` + `canvas.clearAllTiles()` +
+   * everything"): cancels the untiled look still running, through `cancelUntiledStream`, before the new
+   * one is asked for (the caller has already called `viewportDebounceRef.current?.cancel()`,
+   * `applyFilter`'s own `cancelPendingDebounce`), performs a full candidate-arm clear (`manager.clearAll()` + `canvas.clearAllTiles()` +
    * `canvas.resetFitForNewGeneration()`), and re-issues a fresh untiled "first look" under `filter`
    * -- symmetric with `App.tsx`'s own dataset-open call to this same function, and with baseline's
    * "Apply = supersede immediately, an unrestricted first look" design (`App.tsx`'s `applyFilter` doc
@@ -517,23 +517,21 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   let lookDeliveredAll = false;
   /** The initial/reissued untiled stream's own handle, if one is currently running -- so `stop()`
    * can cancel it (mirrors `ViewportStreamManager.stop`'s own `supersedeCurrent`, simplified). A
-   * reissue neither cancels nor clears it: it is reassigned only at the new look's mint, so between a
-   * reissue and that mint it still names the earlier look, unless that look's own terminal or
-   * `cancelUntiledStream` (a Cancel with a frame, `stop()`, the session's end) has cleared it. Whether a
-   * look is current is read from
-   * this handle and `untiledLookGeneration` together. */
+   * reissue cancels the look it names and clears it (`cancelUntiledStream`), and it is assigned again only
+   * at a current look's mint, so between a reissue and that mint it is `null`. Whether a look is current is
+   * read from this handle and `untiledLookGeneration` together. */
   let untiledStreamHandle: string | null = null;
   /** The untiled look generation. Its only writer is `reissueUnrestricted`, which raises it once its
    * session-ended check passes, before any await. `issueUntiledQuery` captures it first: a look whose
    * captured value differs is not current, and a ticket minted after it moved is cancelled unstarted. */
   let untiledLookGeneration = 0;
   /** Piece 1 (residency-debt cut 1b, entry 35): tile keys of every untiled stream this session has
-   * itself cancelled (`relinquishFill`'s own frame-exists cancel, below, and `stop()`'s teardown
-   * cancel) -- the untiled-stream analogue of `TileViewportStreamManager`'s own `selfCancelledHandles`
+   * itself cancelled (`relinquishFill`'s own frame-exists cancel, below, a reissue's, and the teardown
+   * cancels of `stop()` and the session's end) -- the untiled-stream analogue of `TileViewportStreamManager`'s own `selfCancelledHandles`
    * set (`tileViewportStreamManager.ts`), reused in SHAPE (not literally shared -- the untiled stream
    * is owned by this session, never by `manager`) so a self-issued cancel's own eventual, asynchronous
    * terminal is never misreported: the untiled sink's `onTerminal` (below) consults this set and, for a
-   * self-cancelled handle, skips the `logSessionEvent` call (and, until a-failed-first-look ended the
+   * self-cancelled handle of the current generation, skips the `logSessionEvent` call (and, until a-failed-first-look ended the
    * look's part in it, the typed-partiality accounting of Piece 2(iii); the plan's own tiles decide now,
    * form section 2.3) -- an operator cancel or a dataset teardown is not a producer/transport/
    * decode failure, and is already recorded honestly through its own path (`candidate-relinquished`, or
@@ -568,9 +566,11 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * It is also reset, with `relinquishClearPending` and with no plan, by a move that finds no tile frame (`handleViewportChange`). */
   let lastEmittedRelinquishedUntiled = false;
   /** The stream-refusal piece S1 (§2.2 (b), (c)): `true` while a `candidate-first-look-failed` status
-   * this session emitted, or the failure sentence of a first look that had drawn rows, is standing. Consumed by the next fresh plan (`handleViewportChange`), which
-   * clears that status as its fill starts; reset by `reissueUnrestricted`, whose `query-issued` clears it. */
+   * this session emitted (for a look that failed or was refused), or the failure sentence of a first look that had drawn rows, is standing. Consumed by the next fresh plan (`handleViewportChange`), which
+   * clears that status as its fill starts, or by `askRefusedLookAgain` once its look is issued; reset by `reissueUnrestricted`, whose `query-issued` clears it. */
   let firstLookFailureStanding = false;
+  /** `true` from the refusal of a current look for want of a connection, before any plan, until `askRefusedLookAgain` has a look issued, a plan, a new change, `stop` or the session's end. */
+  let refusedLookStanding = false;
   /** Piece 2(i) (residency-debt cut 1b, entry 36 rule (i)): `true` exactly when the LAST thing
    * `emitResidencyStatus` actually dispatched was `candidate-within-budget` with `settled: "complete"`
    * (C-1, "Showing all features in view. N features loaded, including any outside the view."), `settled: "partial"` (the "not loaded" sentence) or `settled: "partial-failure"` (the failure sentence), or `candidate-over-budget` for a cut of the unplaced rows alone, with the latch down -- true while any stands; read by that same function to decide whether a later silent
@@ -1226,6 +1226,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    */
   function endCandidateSession(detail: string): void {
     sessionEnded = true;
+    refusedLookStanding = false;
     // Amendment 4 item 8: cancels a running untiled stream through the existing
     // `cancelUntiledStream` -- the same self-cancel-marking cancel `relinquishFill`'s own
     // frame-exists path and `stop()`'s teardown both reuse -- so the untiled `onBatch`'s existing
@@ -1407,7 +1408,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   }
 
   /** Piece 1 (residency-debt cut 1b, entry 35): the shared machinery `relinquishFill`'s own frame-
-   * exists cancel and `stop()`'s teardown cancel both reuse -- study `issueUntiledQuery`'s sink and how
+   * exists cancel, a reissue, the session's end and `stop()`'s teardown cancel all reuse -- study `issueUntiledQuery`'s sink and how
    * `stop()` cancelled this stream BEFORE this piece (a bare `skpCancel(...).catch(() => {})`, no
    * suppression) was the instruction; this is the reused/hardened result: marks the handle
    * self-cancelled BEFORE issuing the real `skpCancel`, so the sink's own `onTerminal` (above) never
@@ -1485,7 +1486,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     const sink: StreamSink = {
       onOpen: () => {},
       onBatch: (batchPayload) => {
-        // Superseded by a later reissue: before its mint the session still holds this handle, so the generation decides.
+        // Superseded by a later reissue, which cancels the look and clears the handle: either term drops the batch.
         if (untiledStreamHandle !== stream || lookGeneration !== untiledLookGeneration) return;
         // Viewport-residency cut P3i (RESIDENCY-PREREGISTRATION.md §12 Amendment 15): DEV-only --
         // this session IS the manager for the untiled "first look" stream (no separate
@@ -1506,14 +1507,13 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       onProgress: () => {},
       onTerminal: (terminal) => {
         // S-1 (re-reviewer gate, residency-debt cut 1b): captured BEFORE the handle-clear immediately
-        // below -- an ORPHANED previous-generation untiled stream (`reissueUnrestricted` deliberately
-        // does not cancel this stream, this function's own top doc comment) can deliver its own late
-        // terminal here with `untiledStreamHandle` already pointing at a DIFFERENT, newer generation's
-        // stream. `wasCurrent` is what lets the log line, `lookDeliveredAll` and the M-1 re-emit below tell "this
+        // below -- an ORPHANED previous-generation untiled stream (`reissueUnrestricted` cancels it as it
+        // starts the newer generation) can deliver its own late terminal here, when `untiledStreamHandle`
+        // is `null` or points at a DIFFERENT, newer generation's stream. `wasCurrent` is what lets the log line, `lookDeliveredAll` and the M-1 re-emit below tell "this
         // generation's own terminal" apart from "a superseded generation's late arrival" -- gated on
-        // it, per the reviewer, rather than only on the self-cancel set (which never held this handle
-        // in the orphan case either). The generation term covers the window before the new look's
-        // mint, where the session still holds this look's handle although a later reissue has begun.
+        // it, per the reviewer, rather than only on the self-cancel set (which
+        // does not say which generation held it). The reissue clears the handle as it raises the
+        // generation, so the two terms of `wasCurrent` agree there.
         const wasCurrent = untiledStreamHandle === stream && lookGeneration === untiledLookGeneration;
         if (untiledStreamHandle === stream) untiledStreamHandle = null;
         // **P3b §2a(iii): the third sink, and the reason it needed its own test.** Before this
@@ -1548,9 +1548,10 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // same discipline `tileViewportStreamManager.ts`'s own `selfCancelledHandles` uses for tile
         // streams) is deliberately EXCLUDED from the log line here -- an operator cancel or a dataset
         // teardown is not a producer/transport/decode failure, and misreporting it as one would corrupt
-        // the very record this piece exists to make honest.
+        // the very record this piece exists to make honest. A look that a newer generation has replaced still
+        // gets its line, cancelled or not, so that a replaced look can be counted in the log.
         const wasSelfCancelled = selfCancelledUntiledStreams.delete(stream);
-        if (!wasSelfCancelled) {
+        if (!wasSelfCancelled || lookGeneration !== untiledLookGeneration) {
           // S-1: the log line still fires either way (an orphaned terminal is still worth a
           // session-log record) -- but it now names a superseded terminal by name. No accounting
           // follows it: no look's failure is written into `failedCoveringTerminals` (a-failed-first-look
@@ -1635,9 +1636,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
         // An earlier look is never read as current once a reissue has begun: `wasCurrent` also compares
         // the look's own generation with `untiledLookGeneration`, so its terminal, before or after the new
         // look's mint, plans nothing, emits no status here, and no look records a failure (the plan's own tiles decide, a-failed-first-look form, section 2.3). Not covered (AUTONOMY
-        // §31), timing inside one request round trip: with a frame, a Cancel between a reissue and its
-        // mint cancels the earlier look, which the session still holds, and not the new one (it is
-        // `relinquishFill`'s frame-gated `cancelUntiledStream()`, which reads `untiledStreamHandle`).
+        // §31), timing inside one request round trip: a Cancel between a reissue and its mint, there to press only
+        // while tiles run, does not stop the new look, which has no handle yet.
         if (wasCurrent && !wasSelfCancelled && !relinquishedReEmitted && (hasPlanned || terminal.kind !== "Completed")) {
           if (hasPlanned) {
             emitResidencyStatus();
@@ -1688,17 +1688,43 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
 
   /** A look refused at its mint or its attach ends a look: a plan made while it ran has its rest here.
    * First it leaves one line in the session log, for a look that a newer one has replaced too: the code, and `class` and `capacity` for
-   * `engine.connections_exhausted`. Never the message or another field, which can hold what the user typed into the filter. */
+   * `engine.connections_exhausted`. Never the message or another field, which can hold what the user typed into the filter.
+   * A current look refused for want of a connection before any plan says so (`refused`), and sets the mark by which the next settled move asks again. */
   function endRefusedLook(lookGeneration: number, err: unknown, filter: Filter | null, bbox: Bbox | null): void {
     const code = err instanceof SkpCallError ? err.skpError.code : "unknown";
     const fields = err instanceof SkpCallError && code === "engine.connections_exhausted" ? { class: err.skpError.fields.class, capacity: err.skpError.fields.capacity } : {};
     logSessionEvent("candidate-look-refused", `${INITIAL_TILE_KEY}: ${code} ${JSON.stringify(fields)} filter=${filter === null ? "none" : "set"} area=${bbox === null ? "none" : "set"}`);
     if (lookGeneration !== untiledLookGeneration) return;
     lookMintingGeneration = null;
+    if (!hasPlanned && code === "engine.connections_exhausted" && !stopped && !sessionEnded) {
+      refusedLookStanding = true;
+      firstLookFailureStanding = true; // as after a failed look: the next plan's send clears this sentence
+      deps.onResidencyStatusChange?.({ kind: "candidate-first-look-failed", frame: manager.gridFrame !== null, refused: true });
+    }
     if (!hasPlanned) return;
     askUnplacedRowsIfDue();
     syncScanLiveness();
     emitResidencyStatus();
+  }
+
+  /** The settled move after a refused look, where a plan cannot serve: with no tile frame the box of a map that never drew names no place in the data, and a file with no usable box column refuses every area. Asks for the
+   * whole first look under the filter in force, with no area, and not while a look's ticket or attach is outstanding. Refused again, it leaves the mark and the sentence to the next move. */
+  function askRefusedLookAgain(): void {
+    if (lookMintingGeneration !== null) return;
+    const filter = currentFilter;
+    issueUntiledQuery(null, filter).then(
+      (outcome) => {
+        if (outcome.kind !== "issued") return;
+        refusedLookStanding = false;
+        firstLookFailureStanding = false;
+        deps.onResidencyStatusChange?.({ kind: "candidate-fill-progress" });
+        deps.onTileRequestIssued?.(filter);
+      },
+      // `endRefusedLook` has logged the refusal; only one that ends the session asks for more.
+      (err) => {
+        if (isSessionEndedRefusal(err)) manager.notifySessionEnded(refusalDetailOf(err as SkpCallError));
+      }
+    );
   }
 
   /** A row of the answer no longer on the map (its owner was let go while this key was protected). With `more` the key is partial by the limit, and nothing reads as lost. */
@@ -1834,6 +1860,10 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // back `"no-frame"`/`"stopped"` rather than `"planned"`.
     pendingViewportChange = false;
     if (stopped) return;
+    if (refusedLookStanding && (manager.gridFrame === null || deps.hasUsableCovering === false)) {
+      askRefusedLookAgain();
+      return;
+    }
     // S2: see `suppressNestedSupersededEmit`'s own doc comment above -- `onCameraChange`'s own
     // out-of-view cancellation loop can synchronously cancel a tracked tile (`onTileSuperseded`) before
     // this function's own trailing `emitResidencyStatus()` call (below) runs.
@@ -1871,6 +1901,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // bug this closes.
     hasPlanned = true;
     plannedBox = bbox;
+    refusedLookStanding = false;
     unplacedAsked = false; // this plan's own attempt
     // Piece 2(ii) (residency-debt cut 1b, entry 36): a fresh plan starts a new accounting window --
     // `failedCoveringTerminals`'s own doc comment has the full account of why this is cleared per-plan,
@@ -2079,6 +2110,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // latch changes nothing at all.
       if (sessionEnded) return { kind: "session-ended" };
       untiledLookGeneration += 1; // before any await: every earlier look stops being current here
+      cancelUntiledStream(); // the change stops the look it replaces, before the new one is asked for
       currentFilter = filter;
       cancelViewportDebounce();
       cancelUnplacedRows();
@@ -2137,11 +2169,13 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       // only in App.tsx's dataset-open call to this function -- Apply/Clear reach this same seam.
       deps.onResidencyStatusChange?.({ kind: "query-issued" });
       firstLookFailureStanding = false; // S1 (§2.2 (d)): the `query-issued` above cleared it
+      refusedLookStanding = false;
       syncScanLiveness(); // P5f should-fix 3: the clear may have ended every tracked tile's own work
       return issueUntiledQuery(bbox, filter);
     },
     stop: async () => {
       stopped = true;
+      refusedLookStanding = false;
       cancelViewportDebounce();
       await manager.stop();
       countLetGoTilesOut();

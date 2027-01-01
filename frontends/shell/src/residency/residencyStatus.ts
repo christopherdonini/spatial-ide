@@ -115,8 +115,8 @@ export type ResidencyStatus =
    * is no settled classification for this event to carry. */
   | { kind: "candidate-relinquished"; residentFeatureCount: number; untiledStreamStillRunning?: true }
   /** The stream-refusal piece S1 (§2.3): the first look failed before any plan, either with no grid frame, or with one and no row of its own.
-   * `frame` says whether a grid frame exists, so whether a pan can plan tiles. */
-  | { kind: "candidate-first-look-failed"; frame: boolean };
+   * `frame` says whether a grid frame exists, so whether a pan can plan tiles. `refused`: or a current look was refused for want of a connection before any plan, and the next settled pan or zoom asks again, with a frame or without one. */
+  | { kind: "candidate-first-look-failed"; frame: boolean; refused?: true };
 
 /**
  * Every input this state machine accepts, arm-aware. `"ceiling-refusal"` is baseline-only (never
@@ -155,8 +155,8 @@ export type ResidencyStatusEvent =
    * see that doc comment for the full account. */
   | { kind: "candidate-relinquished"; residentFeatureCount: number; untiledStreamStillRunning?: true }
   /** The stream-refusal piece S1 (§2.2 (b) branch 3): emitted by `candidateArmSession.ts`'s untiled
-   * sink. Not under the sticky relinquished refusal below, which names only the two budget events. */
-  | { kind: "candidate-first-look-failed"; frame: boolean };
+   * sink and, with `refused`, by its `endRefusedLook`. Not under the sticky relinquished refusal below, which names only the two budget events. */
+  | { kind: "candidate-first-look-failed"; frame: boolean; refused?: true };
 
 /**
  * The status-indicator state machine itself -- pure, outside React state updates, for the same
@@ -211,7 +211,7 @@ export function nextResidencyStatus(event: ResidencyStatusEvent, current: Reside
         untiledStreamStillRunning: event.untiledStreamStillRunning,
       };
     case "candidate-first-look-failed":
-      return { kind: "candidate-first-look-failed", frame: event.frame };
+      return { kind: "candidate-first-look-failed", frame: event.frame, refused: event.refused };
     case "delivery-complete":
     case "dataset-changed":
     case "query-issued":
@@ -454,7 +454,7 @@ const SETTLED_PARTIAL_WITHIN_BUDGET_TEXT =
   "Filling has finished for this view — some areas were not loaded; pan or zoom to load them.";
 /** W1, the human's line W1 of the block (iii) filing, approved by ADV-2026-12-06-14 item 4, copied from the form of strings-g-st-status-line-words by script.
  * Clause check (that form's section 2.1, in short): its first clause
- * holds because `candidateArmSession.ts` emits `frame: false` only from a current, not self-cancelled,
+ * holds because `candidateArmSession.ts` emits `frame: false` without `refused` only from a current, not self-cancelled,
  * not session-ended, not `Completed` first-look terminal after `establishFrameFromExtent` left no
  * frame, so nothing is drawn; its second holds for a file opened directly, because opening the file again stops the old session
  * and starts a new first look. It does not say a pan retries, which is false without a frame.
@@ -465,6 +465,8 @@ const FIRST_LOOK_FAILED_NO_FRAME_TEXT = "The map couldn’t load data from this 
  * (that form's section 2.1, in short): its first clause holds for the same terminal with a frame and no row of this look
  * (`untiledRowsSeen === 0`); its second holds because with a frame `onCameraChange` plans tiles. It
  * does not stand through that fill: `handleViewportChange`'s fresh plan clears it.
+ * Its other occasion, with a frame or without one, is a current look refused for want of a connection before any plan (`refused`): the map was emptied for it and its request refused, and a pan or zoom tries again, by a plan where there is a
+ * frame and a usable box column, else by `askRefusedLookAgain`, which takes the sentence away once its look is issued.
  * Reached by step E3 of `e2e/failed-first-look.mjs` (the form of a-failed-first-look, section 5), which applies a filter and clears it.
  * An earlier first look is never read as current after a reissue: the untiled sink's `wasCurrent` also compares the look's `lookGeneration` with `untiledLookGeneration`, which `reissueUnrestricted` raises before any await, so its terminal emits no status over the new look. */
 const FIRST_LOOK_FAILED_TEXT = "The map couldn’t load data for this view. Pan or zoom to try again.";
@@ -533,7 +535,7 @@ export function residencyStatusText(status: ResidencyStatus, openedFromProject: 
         ? relinquishedUntiledStillRunningText(status.residentFeatureCount)
         : relinquishedText(status.residentFeatureCount);
     case "candidate-first-look-failed":
-      if (status.frame) return FIRST_LOOK_FAILED_TEXT;
+      if (status.frame || status.refused) return FIRST_LOOK_FAILED_TEXT;
       return openedFromProject ? FIRST_LOOK_FAILED_NO_FRAME_PROJECT_TEXT : FIRST_LOOK_FAILED_NO_FRAME_TEXT;
   }
 }
