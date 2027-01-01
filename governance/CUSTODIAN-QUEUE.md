@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `721930bfcc8f6a410da3a4510e3df3b9f1c598599330408160ecaf36e7460560`) at `2027-01-01T05:26:16.551Z`.
+Generated from `PLAN.yaml` (sha256 `0ffab5f1cb4ab96c2ddf99f9c045416fda42e3a938e85cf4689311bbb28178c9`) at `2027-01-01T06:16:03.389Z`.
 
 ## 1. Next
 
@@ -267,7 +267,6 @@ Generated from `PLAN.yaml` (sha256 `721930bfcc8f6a410da3a4510e3df3b9f1c598599330
 - **an-open-over-changes-not-saved-in-a-project-does-not-ask** — An open over changes that are not saved in a project does not ask first (phase `prototype`) — never queued until placed
 - **the-test-of-the-not-applied-line-runs-past-its-time-limit** — The test of the not-applied line after a reopen runs past its time limit (phase `prototype`) — never queued until placed
 - **a-reopened-project-draws-the-map-at-another-zoom-than-its-scale-bar-says** — In a development build a reopened project draws the map at another zoom than its scale bar says, until the view moves (phase `prototype`) — never queued until placed
-- **the-question-asked-at-an-open-during-an-export-can-lie-below-the-window** — The question asked at an open during an export can lie below the window (phase `prototype`) — never queued until placed
 - **the-apps-page-did-not-come-up-within-the-suites-wait-once** — The page of the app did not come up within the wait of the suite once (phase `prototype`) — never queued until placed
 - **the-app-opened-its-debugging-port-and-never-answered-once** — The app opened its debugging port and never answered on it, once (phase `prototype`) — never queued until placed
 - **a-click-that-finds-nothing-while-the-view-is-still-filling-says-no-feature-there** — A click that finds nothing while the view is still filling says that no feature is there (phase `prototype`) — never queued until placed
