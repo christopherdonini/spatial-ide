@@ -1005,4 +1005,24 @@ describe("the status line during a move", () => {
     dragTick(origin, farOut);
     expect(rig.words(), "with an empty list the line goes").toBe(NOTHING);
   }, 120000);
+  // RECORDED MUTATION (C14): in isBoxWhole (candidateArmSession.ts) only the first tile of the view is asked.
+  it("move, C14: a view whose first tile is whole and a later one is not takes the line away at once, and it is complete again at rest", async () => {
+    const rig = await settledOpen([ROW1, ROW2]);
+    const origin = originOf(rig);
+    const fitted = rig.canvas.shownViewportBbox!()!;
+    const planned = new Set(coverKeys(rig, rig.planBoxes().at(-1)!));
+    const half = (fitted.xmax - fitted.xmin) / 2;
+    const view = box(fitted.xmin + half, fitted.ymin, fitted.xmax + half, fitted.ymax); // east: half old ground, half new
+    const keys = coverKeys(rig, view);
+    expect(rig.canvas.isTileCompleteInCandidateSet(keys[0]), "setup: the first tile of the new view is whole").toBe(true);
+    expect(keys.slice(1).some((k) => !rig.canvas.isTileCompleteInCandidateSet(k)), "setup: a later tile of it is not whole").toBe(true);
+    expect(keys.some((k) => !planned.has(k)), "setup: the view leaves the last plan").toBe(true);
+    const sent = rig.events.length;
+    dragTick(origin, view);
+    expect(rig.words(), "the line goes before the wait ends").toBe(NOTHING);
+    expect(kindsSince(rig, sent), "once").toEqual(["candidate-fill-progress"]);
+    await rest(rig);
+    expect(rig.words(), "complete again at rest").toMatch(COMPLETE);
+    expect(withdrawalsSince(rig, sent), "the plan adds no withdrawal").toBe(1);
+  }, 120000);
 });
