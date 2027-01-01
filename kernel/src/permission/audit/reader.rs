@@ -724,4 +724,18 @@ mod tests {
             "{other}"
         );
     }
+
+    /// A moved destination and a work folder that may be left each read in their approved words.
+    // RECORDED MUTATION: the `DestinationMoved` arm of `plain_reason` taken out, and for `StagingNotRemoved` today's words put back; expected failure: the assert_eq of that kind.
+    #[test]
+    fn a_moved_destination_reads_as_its_plain_reason() {
+        assert_eq!(
+            plain_reason("DestinationMoved"),
+            "the destination's folder was moved, renamed, removed or replaced after it was read"
+        );
+        assert_eq!(
+            plain_reason("StagingNotRemoved"),
+            "the operation failed and may have left a staging directory behind"
+        );
+    }
 }

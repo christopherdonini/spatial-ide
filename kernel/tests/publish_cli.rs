@@ -1091,3 +1091,50 @@ fn a_name_with_a_hidden_character_is_refused_as_shown_and_approved_as_given() {
     );
     assert!(flagged.join("manifest.json").exists());
 }
+
+/// The path in the `bundle` row of a run's output.
+fn bundle_row(out: &Output) -> String {
+    let text = String::from_utf8_lossy(&out.stdout);
+    let row = text.lines().find_map(|l| l.strip_prefix("bundle "));
+    row.expect("the bundle row").trim_start().to_string()
+}
+
+/// A bare name after `--out` is a folder's name in the folder the tool runs in.
+// RECORDED MUTATION: a_bare_name_publishes_into_the_folder_the_tool_runs_in: `Staging::create` is given `&req.destination`; expected failure: the assert_ok.
+#[test]
+fn a_bare_name_publishes_into_the_folder_the_tool_runs_in() {
+    let d = workspace("bare-name");
+    let data = fixture(&d, CrsMode::DeclaredLv95);
+    let (style, viewer) = (style_file(&d), viewer_dir(&d));
+    let mut run = Command::new(env!("CARGO_BIN_EXE_publish-bundle"));
+    // The log by a whole path: the harness derives it from `--out`, which here is a bare name.
+    run.env(
+        spatial_kernel::permission::AUDIT_LOG_ENV,
+        d.join("audit.jsonl"),
+    );
+    run.current_dir(&d).arg("--data").arg(&data);
+    run.arg("--style").arg(&style).arg("--viewer").arg(&viewer);
+    run.args(["--out", "out", "--approve", "out", "--attributes", "zone"]);
+    let out = run.args(VIEWER_LICENSE_ARGS).output();
+    let out = out.expect("run publish-bundle");
+    assert_ok(&out, "a publish to a bare name");
+    assert!(d.join("out").join("manifest.json").is_file());
+    let shown = bundle_row(&out);
+    assert!(Path::new(&shown).is_absolute(), "{shown:?}");
+}
+
+/// The `bundle` row names the real folder, and prints its hidden character as U+FFFD.
+// RECORDED MUTATION: the_bundle_row_shows_no_hidden_character_of_the_real_folder: the row is printed without `shown_text`; expected failure: the assert that no U+200E is there.
+#[test]
+fn the_bundle_row_shows_no_hidden_character_of_the_real_folder() {
+    let d = workspace("bundle-row-hidden");
+    let parent = d.join("maps\u{200e}x");
+    std::fs::create_dir(&parent).unwrap();
+    link_to(&d.join("link"), &parent);
+    let out = publish_to(&d, &d.join("link").join("bundle"), None);
+    assert_ok(&out, "a publish through the link");
+    let shown = bundle_row(&out);
+    assert!(!shown.contains('\u{200e}'), "{shown:?}");
+    let end = format!("maps\u{fffd}x{}bundle", std::path::MAIN_SEPARATOR);
+    assert!(shown.ends_with(&end), "{shown:?}");
+}
