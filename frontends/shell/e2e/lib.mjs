@@ -815,3 +815,24 @@ export async function hoverIdAfterBarrier(page, target, label) {
   console.log(`[hover-barrier] ${label}: standing before ${JSON.stringify(standing)}; ${standing.state === "clear" ? "found clear already" : "saw the change to clear"}; ` + (result.ok ? `confirmed id ${hoverReadoutId(result.last)}` : `no id, last state ${JSON.stringify(result.last)}`));
   return result;
 }
+
+/**
+ * Opens `path` over a filter or a style that is not saved in a project (AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4):
+ * starts the open, waits for the question, presses "Open anyway" with a real click, moves the real pointer out of the block and answers the open's outcome.
+ * No hook answers for the app. It throws if no question comes; only the timing suite passes `mayNotCome`, with its reason beside the call.
+ */
+export async function openOverChanges(page, path, { opts, mayNotCome = false } = {}) {
+  await page.evaluate(([p, o]) => {
+    const open = (window.__overChanges = { done: false });
+    open.promise = window.__SPATIAL_E2E__.openPath(p, o).finally(() => (open.done = true));
+  }, [path, opts]);
+  // The question stands before the open is sent, so an open that has ended without one met none.
+  await page.waitForFunction(() => window.__overChanges.done || document.querySelector(".open-over-changes-ask") !== null, null, { timeout: 0 });
+  if (await page.evaluate(() => document.querySelector(".open-over-changes-ask") !== null)) {
+    await page.locator(".open-over-changes-go").click();
+    await page.mouse.move(550, 350); // over the map: a question that follows at the same place has live buttons once the pointer is off the pressed spot
+  } else if (!mayNotCome) {
+    throw new Error(`openOverChanges: the open of ${path} ended with no question`);
+  }
+  return page.evaluate(() => window.__overChanges.promise);
+}

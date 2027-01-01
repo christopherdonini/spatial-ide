@@ -200,7 +200,11 @@ describe("App: a committed filter or style edit is recorded in the session histo
     await apply("zone = 'residential'");
     expect(mocks.recorded, "an issued Apply records one").toEqual([{ dataset: a, intent: filterOf("zone = 'residential'") }]);
 
-    await open("C:/data/b.parquet");
+    // Over a change that is not saved in a project: the app asks first, and "Open anyway" is pressed.
+    let done!: Promise<unknown>;
+    await act(async () => void (done = window.__SPATIAL_E2E__!.openPath!("C:/data/b.parquet")));
+    click(q(".open-over-changes-go"));
+    await act(async () => void (await done));
     expect(q(".filter-active"), "the admission reset cleared the filter").toBeNull();
     expect(mocks.recorded, "the admission reset records none").toHaveLength(1);
   });

@@ -620,6 +620,7 @@ async function stepScope(page, consoleHandle) {
  * the ask). `window.__askRun` and `window.__askOpen` hold the two promises. When the export has ended by the time the ask is read, it throws INCONCLUSIVE (class 2, never a pass), naming its outcome.
  */
 async function startExportThenOpen(page, consoleHandle, label) {
+  await page.mouse.move(550, 350); // over the map, so that no question here follows an answered block under the pointer
   await openFixture(page, consoleHandle, FIXTURE_100K, label);
   const summary = await takeSummary(page);
   await page.evaluate(([destination, digest, path]) => {
