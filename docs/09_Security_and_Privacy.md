@@ -27,6 +27,8 @@ Grants attach to any client — plugin, AI agent, notebook — through the one e
 - **Credential leakage.** Credentials live in the OS keychain; secrets are redacted from logs, lineage, notebooks, fix reports, and AI context.
 - **Irreversible actions.** Publishing, exports, and remote writes declare their reversibility class (ADR-006) before approval.
 
+*Dated note, 2027-01-01.* After a save over a changed data file, while the filter or the Colour by is not confirmed, a shared project file leaves out the data file's time stamp. That gap can tell its reader that something was left unconfirmed. The size and the footer facts that such a save writes are those of the data file that is open.
+
 ## Local listening sockets
 
 The data plane binds a loopback-only, OS-assigned ephemeral port and admits connections on a
