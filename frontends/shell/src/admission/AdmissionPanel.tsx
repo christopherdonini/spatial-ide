@@ -475,6 +475,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
   /** The DEV-only hooks' one-shot slots (`e2e-test-surface.ts`): a folder or a file supplied in place of a picker's answer. Always `null` in a plain build. */
   const e2eFolderRef = useRef<string | null>(null);
   const e2eFileRef = useRef<string | null>(null);
+  const e2eOpenFileRef = useRef<string | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -510,7 +511,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
   );
 
   const handlePick = useCallback(async () => {
-    const path = await pickFile();
+    const path = await takeSlot(e2eOpenFileRef, pickFile);
     if (path === null) {
       return; // the operator cancelled the picker; not a refusal, not an error
     }
@@ -580,6 +581,10 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
   useEffect(() => {
     if (!isInstrumentedBuild()) return;
     const answer = (outcome: AdmissionOutcome | null): string => (outcome === null ? "dropped" : outcome.kind === "refused" ? outcome.refusal.code : outcome.kind);
+    // Open's own slot: the hook only fills it, and the next press on Open takes it once.
+    registerE2eHook("e2eSupplyOpenFile", async (file) => {
+      e2eOpenFileRef.current = file;
+    });
     registerE2eHook("e2eOpenProjectFolder", async (folder) => {
       e2eFolderRef.current = folder;
       try { return answer(await handleProjectPick()); } finally { e2eFolderRef.current = null; }
@@ -591,6 +596,7 @@ const AdmissionPanel = forwardRef<AdmissionPanelHandle, Props>(function Admissio
       try { return answer(await handleRelink(offer.folder, offer.options)); } finally { e2eFileRef.current = null; }
     });
     return () => {
+      unregisterE2eHook("e2eSupplyOpenFile");
       unregisterE2eHook("e2eOpenProjectFolder");
       unregisterE2eHook("e2eRelinkFile");
     };

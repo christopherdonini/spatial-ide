@@ -177,7 +177,10 @@ export interface E2eTestSurface {
   /** **DEV-ONLY E2E TEST SEAM** (same item). Supplies `file` once, in place of the file picker, to S11's choice while the panel stands at `not_found`;
    * answers as `e2eOpenProjectFolder` does, or `not-asked` when no `not_found` stands. Only caller: `e2e/reopen.mjs`. */
   e2eRelinkFile?: (file: string) => Promise<string>;
-  /** **DEV-ONLY E2E TEST SEAM** (same item). Reads the applied workspace: the drawn view's filter text, clauses and style state, and the canvas's
+  /** **DEV-ONLY E2E TEST SEAM** (AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 2.1). Puts `file` in Open's one-shot slot: the next press on the Open
+   * button takes it in place of the file picker's answer. It opens nothing itself. Only caller: `e2e/open-over-changes.mjs`. It does not exercise the native picker (the operator's Part). */
+  e2eSupplyOpenFile?: (file: string) => Promise<void>;
+  /** **DEV-ONLY E2E TEST SEAM** (B2 piece 1c, Amendment 54 item 7 (a)). Reads the applied workspace: the drawn view's filter text, clauses and style state, and the canvas's
    * held `currentView`. It changes nothing. Its callers: `e2e/reopen.mjs`, which must see the state a reopen applied, and E-SCALE in
    * `e2e/layout.mjs`, which must know the zoom the canvas holds after a wheel notch to say what the scale item should then show. */
   e2eReadWorkspace?: () => Promise<{
