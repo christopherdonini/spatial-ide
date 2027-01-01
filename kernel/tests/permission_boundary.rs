@@ -34,6 +34,7 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::Duration;
 
@@ -41,7 +42,7 @@ use spatial_engine::fixture::{
     write_geoparquet, write_hostile_names, write_zone_texts, AttributeMode, CrsMode, FixtureSpec,
     HostileColumn, IdentityMode,
 };
-use spatial_engine::{CancelToken, Dataset, ViewportQuery};
+use spatial_engine::{Bbox, CancelToken, Dataset, EngineError, ViewportQuery};
 use spatial_kernel::permission::{
     audit::ApprovalRoute, boundary, compose_published_columns, Approval, ApprovalPrompt,
     ApprovalSource, AuditError, AuditLog, BoundaryError, DestinationScope, GrantSet, OperationKind,
@@ -1325,5 +1326,67 @@ fn a_hostile_column_name_reaches_the_prompt_with_its_hidden_characters_replaced(
         ),
         "{result:?}"
     );
+    no_side_effect(&d, &dest);
+}
+
+// ---- 12. a box over a file with no covering ---------------------------------------------------------
+
+/// Counts the prompts it is shown and approves each.
+struct Counting(AtomicUsize);
+
+impl ApprovalSource for Counting {
+    fn respond(&self, prompt: &ApprovalPrompt) -> Result<Approval, PermissionError> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        Ok(Approval::new(prompt.confirmation_phrase.clone()))
+    }
+    fn route(&self) -> ApprovalRoute {
+        ApprovalRoute::Interactive
+    }
+}
+
+/// The boundary does not make the summary's refusal of such a request: the approval is asked, the
+/// engine refuses during the publish, and both records are written.
+#[test]
+fn a_box_over_a_file_with_no_covering_still_reaches_the_approval_and_leaves_both_records() {
+    let d = workspace("no-covering-box");
+    let path = d.join("parcels.parquet");
+    let facts = write_geoparquet(
+        &path,
+        &FixtureSpec {
+            features: 200,
+            attributes: AttributeMode::CategoricalZone,
+            crs_mode: CrsMode::DeclaredLv95,
+            identity: IdentityMode::NativeUnique,
+            with_covering_bbox: false,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let [xmin, ymin, xmax, ymax] = facts.extent;
+    let (ds, v, dest) = (pinned(&path), viewer(), d.join("out"));
+    let log = d.join("audit.jsonl");
+    let mut req = request(&ds, &v, dest.clone());
+    req.query.bbox = Some(Bbox {
+        xmin,
+        ymin,
+        xmax,
+        ymax,
+    });
+    let source = Counting(AtomicUsize::new(0));
+    let grants = grant_for(&ds, &dest, Duration::from_secs(60));
+
+    let e = run_attempt(&log, &req, &grants, &source, &CancelToken::new(), None).unwrap_err();
+
+    assert!(
+        matches!(
+            e,
+            BoundaryError::Publish(PublishError::Engine(EngineError::NoCoveringBbox { .. }))
+        ),
+        "{e:?}"
+    );
+    assert_eq!(source.0.load(Ordering::SeqCst), 1, "approval calls");
+    let (_, outcome) = Log::read(&log).intent_and_outcome();
+    assert_eq!(outcome["outcome"], "failed");
+    assert_eq!(outcome["error_kind"], "Engine");
     no_side_effect(&d, &dest);
 }

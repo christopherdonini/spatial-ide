@@ -1784,6 +1784,71 @@ mod tests {
     // MUTATION: R3.
     // Observed over e2ca779ac28146c19933b8a346b48019e5e4c7e0 on the uncommitted tree of the host commit, applied alone, this one test run by exact name: The `if resolved.exists() { return ExportOutcome::NameTaken; }` early return deleted from `export_with_progress`. It failed by name: the export went on to the kernel and the outcome was `Refused` carrying the kernel's destination_exists text instead of `NameTaken`. Reverted.
     #[test]
+    fn the_current_view_of_a_file_with_no_covering_is_refused_in_the_summary_before_any_pin() {
+        let (_guard, d, log) = logged_workspace("current-view-no-covering");
+        let path = d.join("parcels.parquet");
+        let facts = write_geoparquet(
+            &path,
+            &FixtureSpec {
+                features: 200,
+                attributes: AttributeMode::CategoricalZone,
+                crs_mode: CrsMode::DeclaredLv95,
+                identity: IdentityMode::NativeUnique,
+                with_covering_bbox: false,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let ds = Arc::new(Dataset::open(&path).unwrap()); // deliberately NOT pinned
+        let [xmin, ymin, xmax, ymax] = facts.extent;
+        let scope = PublishScope::ViewportBbox {
+            bbox: JsBbox {
+                xmin,
+                ymin,
+                xmax,
+                ymax,
+            },
+        };
+        let inputs = ExportInputs::new(
+            ds.clone(),
+            STYLE.into(),
+            scope,
+            false,
+            viewer(),
+            viewer_license(),
+        );
+        let Err(of_engine) = ds.stream(&inputs.query) else {
+            panic!("the engine streamed a box over this file");
+        };
+        let expected = format!("publish.engine: {of_engine}");
+
+        match summary(&inputs) {
+            SummaryOutcome::Refused { message } => assert_eq!(message, expected),
+            SummaryOutcome::Summary { summary } => {
+                panic!("the current view got a summary: {}", summary.row_scope)
+            }
+        }
+        let whole = summary(&inputs_for(ds.clone()));
+        assert!(
+            matches!(whole, SummaryOutcome::Summary { .. }),
+            "the whole dataset got no summary"
+        );
+
+        let grants = Mutex::new(GrantSet::new());
+        let cancel = CancelToken::new();
+        let dest = Some(d.join("out"));
+        let outcome = export_with_progress(&grants, &inputs, "sha256:x", dest, &cancel, None, None);
+        match outcome {
+            ExportOutcome::Refused { message } => assert_eq!(message, expected),
+            other => panic!("expected the summary's refusal, got {other:?}"),
+        }
+        assert!(ds.content_pin().is_none(), "the source was pinned");
+        assert_eq!(grants.lock().unwrap().len(), 0, "a grant was minted");
+        assert!(!d.join("out").exists(), "a destination was made");
+        assert!(!log.exists(), "an audit log file was made");
+    }
+
+    #[test]
     fn a_taken_name_is_refused_before_any_grant_or_audit_record() {
         let (_guard, d, log) = logged_workspace("taken-name");
         let inputs = inputs_for(fixture(&d, 20));

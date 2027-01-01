@@ -28,7 +28,7 @@ use spatial_engine::fixture::{
     write_geoparquet, write_hostile_names, AttributeMode, CoordinateDomain, CrsMode, FixtureSpec,
     HostileColumn, IdentityMode, LicenseMode,
 };
-use spatial_engine::{AdmittedPredicate, CancelToken, Dataset, ViewportQuery};
+use spatial_engine::{AdmittedPredicate, Bbox, CancelToken, Dataset, EngineError, ViewportQuery};
 use spatial_kernel::bundle::{self, redaction};
 use spatial_kernel::publish::{
     preflight_pinless, publish_unguarded, CorrespondingSource, CorrespondingSourceKind,
@@ -2186,4 +2186,79 @@ fn a_line_encoded_dataset_refuses_at_preflight_by_name_before_any_pin_or_write()
         Err(PublishError::GeographicCrsNotPublishable { .. }) => {}
         other => panic!("L-11 must refuse as the degrees dataset, got {other:?}"),
     }
+}
+
+/// A file with no usable covering, and a box over its rows: either it declares none, or it declares
+/// one that names an absent column.
+fn fixture_without_usable_covering(dir: &Path, names_absent_column: bool) -> (PathBuf, Bbox) {
+    let path = dir.join("parcels.parquet");
+    let facts = write_geoparquet(
+        &path,
+        &FixtureSpec {
+            features: 200,
+            attributes: AttributeMode::CategoricalZone,
+            crs_mode: CrsMode::DeclaredLv95,
+            identity: IdentityMode::NativeUnique,
+            with_covering_bbox: names_absent_column,
+            covering_names_absent_column: names_absent_column,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let [xmin, ymin, xmax, ymax] = facts.extent;
+    let over_its_rows = Bbox {
+        xmin,
+        ymin,
+        xmax,
+        ymax,
+    };
+    (path, over_its_rows)
+}
+
+#[test]
+fn a_box_over_a_file_with_no_covering_is_refused_before_the_pin_in_the_engines_own_words() {
+    for (name, names_absent_column) in [("none-declared", false), ("absent-column", true)] {
+        let d = workspace(&format!("no-covering-{name}"));
+        let (path, bbox) = fixture_without_usable_covering(&d, names_absent_column);
+        let ds = Dataset::open(&path).unwrap(); // deliberately not pinned
+        let v = viewer();
+        let mut req = request(&ds, &v, d.join("bundle"));
+        req.query.bbox = Some(bbox);
+        let Err(of_engine) = ds.stream(&req.query) else {
+            panic!("{name}: the engine streamed a box over this file");
+        };
+
+        let e = preflight_pinless(&req).unwrap_err();
+
+        assert!(
+            matches!(e, PublishError::Engine(EngineError::NoCoveringBbox { .. })),
+            "{name}: {e:?}"
+        );
+        assert_eq!(e.to_string(), of_engine.to_string(), "{name}");
+        assert!(ds.content_pin().is_none(), "{name}: the source was pinned");
+
+        req.query = ViewportQuery::all();
+        preflight_pinless(&req).expect("the whole file is admitted");
+    }
+}
+
+#[test]
+fn a_box_with_no_covering_does_not_replace_a_refusal_preflight_already_gave() {
+    let d = workspace("no-covering-keeps-refusal");
+    let (path, bbox) = fixture_without_usable_covering(&d, false);
+    let ds = Dataset::open(&path).unwrap();
+    let v = viewer();
+    let mut req = request(&ds, &v, d.join("bundle"));
+    req.query.bbox = Some(bbox);
+    req.attributes = vec![]; // `zone`, the style's match column, is not published
+
+    let e = preflight_pinless(&req).unwrap_err();
+
+    assert!(
+        matches!(
+            e,
+            PublishError::Style(spatial_renderer::StyleError::MatchColumnNotPublished { .. })
+        ),
+        "{e:?}"
+    );
 }
