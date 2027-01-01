@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `c9957cf41e5a0d5878ae23f8b048279a19ef39bfd45215667a1398a089088fb1`) at `2027-01-01T12:21:15.352Z`.
+Generated from `PLAN.yaml` (sha256 `66c406f956d794175385aaa11b52923c950ea6d00017a80db1a0aa8379336bdc`) at `2027-01-01T13:53:14.883Z`.
 
 ## 1. Next
 
@@ -117,8 +117,8 @@ Generated from `PLAN.yaml` (sha256 `c9957cf41e5a0d5878ae23f8b048279a19ef39bfd452
 - **skp-spec-and-protocol-comments-drift-sweep-c** — SKP-V0.md live sections and the protocol and shell doc comments brought current to main (drift sweep area C, findings 2 to 11, and area A, finding 3), after 1c (phase `prototype`) — never queued until placed
 - **comment-line-cites-kin-docs-audit-c** — Product and e2e comments whose line cites point at moved text: origin.rs on AI_DEVELOPMENT.md, engine/src/error.rs and the admission-remediation e2e script on crs.rs (the docs audits, Task C kin) (phase `prototype`) — never queued until placed
 - **the-prompt-of-an-approval-shows-direction-marks-in-three-of-its-rows** — Command line: three rows of the approval prompt let direction marks and two line separators through (phase `prototype`) — never queued until placed
+- **a-last-name-with-white-space-at-an-edge-is-refused-though-typed-exactly** — A last name with white space at an edge is refused at the approval, though it was typed exactly (phase `prototype`) — never queued until placed
 - **a-link-changed-while-an-approval-waits-can-send-the-bundle-to-another-place** — Publish: a link that changes while an approval waits can send the bundle to a place nobody read (phase `prototype`) — never queued until placed
-- **known-limitations-the-approval-prompt-and-a-link-that-changes** — KNOWN-LIMITATIONS.md: the approval prompt prints a path as it is, and a link changed after the check can send the bundle elsewhere (phase `prototype`) — never queued until placed
 - **the-verifier-of-a-bundle-can-end-by-a-panic-and-print-no-failed-row** — Command line: the verifier of a bundle can end by a panic on a damaged partition and print no FAILED row (phase `prototype`) — never queued until placed
 - **the-test-of-the-bundle-verifier-can-run-on-an-older-program** — The tests of the bundle verifier can run on a program built before the change (phase `prototype`) — never queued until placed
 - **two-measuring-and-checking-tools-write-json-that-is-invalid-for-an-escape-character** — Two tools of the command line write JSON that is invalid when a text holds an escape character (phase `prototype`) — never queued until placed
@@ -153,6 +153,7 @@ Generated from `PLAN.yaml` (sha256 `c9957cf41e5a0d5878ae23f8b048279a19ef39bfd452
 - **a-project-reopened-in-the-same-run-keeps-the-steps-left-behind-unsaved** — A project opened again in the same run without a save keeps the steps left behind in its record, so a later save writes no saved-here mark (phase `prototype`) — never queued until placed
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **a-saved-project-reopened-over-a-renumbered-edition-of-its-file** — A saved project reopened over an edition of its file whose features are numbered anew (phase `prototype`) — never queued until placed
+- **the-same-colour-by-applied-again-after-an-open-over-a-changed-file-records-no-step** — The same Colour by applied again after an open over a changed file records no step, so the line stays (phase `prototype`) — never queued until placed
 - **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
 - **a-save-still-running-lands-after-open-project-has-read-the-project** — A save still running lands after Open project has read the project (phase `prototype`) — never queued until placed
 - **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed
@@ -282,13 +283,11 @@ Generated from `PLAN.yaml` (sha256 `c9957cf41e5a0d5878ae23f8b048279a19ef39bfd452
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
-- **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
 - **a-map-that-never-drew-and-was-moved-can-stay-empty-after-a-second-request-that-brings-nothing** — A map that had drawn nothing and was moved can stay empty after a refused filter, and nothing says so (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
 - **the-session-log-gets-its-section-in-the-security-document** — The security document gets a section on what the session log may hold (phase `prototype`) — never queued until placed
 - **the-protocol-text-lets-the-session-log-keep-two-kinds-of-handles** — The text of the protocol gets an exception: the session log of the app may hold the handles of streams and datasets (phase `prototype`) — never queued until placed
 - **what-the-app-framework-writes-when-it-refuses-an-argument-of-a-call** — Does the text of the app framework quote an argument of a call that it refuses (phase `prototype`) — never queued until placed
-- **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **adr-036-says-what-a-null-identity-means-in-version-1** — ADR-036 says in one appended sentence what a null identity means in version 1 of the format (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed

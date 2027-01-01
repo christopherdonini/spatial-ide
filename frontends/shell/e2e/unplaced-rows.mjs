@@ -17,7 +17,7 @@ const RUN = mkdtempSync(join(realpathSync.native(tmpdir()), "spatial-unplaced-ro
 mkdirSync(join(RUN, "spatial-store"), { recursive: true });
 process.env.LOCALAPPDATA = join(RUN, "spatial-store");
 process.env.SPATIAL_IDE_AUDIT_LOG ??= join(RUN, "audit.jsonl");
-const { attachOrLaunch, attachConsole, waitForSettle, hoverIdAfterBarrier, canvasRect, CDP_PORT } = await import("./lib.mjs");
+const { attachOrLaunch, attachConsole, waitForSettle, hoverIdAfterBarrier, canvasRect, openOverChanges, CDP_PORT } = await import("./lib.mjs");
 const { loadShellModule } = await import("./tsModuleLoader.mjs");
 const { residencyStatusText } = await loadShellModule("src/residency/residencyStatus.ts");
 
@@ -78,8 +78,8 @@ async function atRest(page, consoleHandle, wanted, what) {
   await quiet(consoleHandle, what);
   return { ok: read.ok && wanted.test((await statusText(page)) ?? ""), text: await statusText(page) };
 }
-async function open(page, consoleHandle, path) {
-  const outcome = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), path);
+async function open(page, consoleHandle, path, overChanges = false) {
+  const outcome = overChanges ? await openOverChanges(page, path) : await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), path);
   if (outcome?.kind !== "admitted") throw new Void(`openPath gave ${JSON.stringify(outcome)} for ${path}`);
   const painted = await waitFor(() => page.evaluate(async () => (await window.__SPATIAL_E2E__.capturePixels?.([]))?.nonBackgroundCount ?? 0).catch(() => 0), (n) => n > 0); // it throws while the canvas remounts
   if (!painted.ok) throw new Void(`no pixels after the open of ${path}`);
@@ -168,7 +168,7 @@ async function counted(page, consoleHandle) {
 
 async function shownView(page, consoleHandle) {
   const traceStart = consoleHandle.renderTrace().length;
-  await open(page, consoleHandle, CLEAN);
+  await open(page, consoleHandle, CLEAN, ONLY === null); // in a whole run it opens over changes, E4's Apply, so the app asks first
   const fitted = await currentView(page);
   const rest = await atRest(page, consoleHandle, COMPLETE, "E5's open");
   const settled = await currentView(page);

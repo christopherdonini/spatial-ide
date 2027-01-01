@@ -177,6 +177,14 @@ describe("App: the workspace state keyed by view (milestone 2, phase A), through
     });
   }
 
+  /** An open over a filter or style that is not saved in a project: the app asks first, and "Open anyway" is pressed. */
+  async function openOverChanges(path: string): Promise<void> {
+    let done!: Promise<unknown>;
+    await act(async () => void (done = window.__SPATIAL_E2E__!.openPath!(path)));
+    click(q(".open-over-changes-go"));
+    await act(async () => void (await done));
+  }
+
   function setValue(input: HTMLInputElement, value: string): void {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     act(() => {
@@ -223,10 +231,10 @@ describe("App: the workspace state keyed by view (milestone 2, phase A), through
     expect(mocks.order, "after Apply, a style edit and the layout actions").toEqual([`open:${a}`]);
     expect(mocks.canvas.mounted).toEqual([a]);
 
-    await open("C:/data/b.parquet");
+    await openOverChanges("C:/data/b.parquet");
     expect(mocks.order, "the new admission first, then the old handle closed once").toEqual([`open:${a}`, `open:${b}`, `close:${a}`]);
     await applyStyleAndLayout("zone = 'industrial'", "6");
-    await open("C:/data/c.parquet");
+    await openOverChanges("C:/data/c.parquet");
     expect(mocks.order).toEqual([`open:${a}`, `open:${b}`, `close:${a}`, `open:${c}`, `close:${b}`]);
     expect(mocks.canvas.mounted, "one mount per handle").toEqual([a, b, c]);
     expect(mocks.canvas.unmounted, "one unmount per replaced handle").toEqual([a, b]);
@@ -242,7 +250,7 @@ describe("App: the workspace state keyed by view (milestone 2, phase A), through
     expect(q(".filter-active")?.textContent).toBe("Applied: zone = 'residential'");
     expect(mocks.canvas.props?.style.outlineWidth).toBe(5);
 
-    await open("C:/data/b.parquet");
+    await openOverChanges("C:/data/b.parquet");
     expect(q(".filter-active"), "the filter is reset").toBeNull();
     expect(mocks.canvas.props?.dataset).not.toBe(mocks.canvas.mounted[0]);
     expect(mocks.canvas.props?.style.outlineWidth, "the style is kept").toBe(5);

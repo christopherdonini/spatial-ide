@@ -399,3 +399,10 @@ scope addition, on ADV-2027-01-01-05 items 3 and 4 (`state/directives/2027-01-01
 - **Posture:** both build gates say "changes nothing" for each of the three.
 - **Holds:** each hold of this piece was asked for through the machine's script and given back; the floor was held at every reading.
 - **It closes** the node of this form, and with test T11 the node `after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away` (Amendment 1, item 8), both at the merge.
+
+### Amendment 3, 2027-01-01 (two titles of tests, with the node closed)
+
+*Class 3, references only. Pull request 554 has merged at 58de8efac and the node of this form is closed, so the names of its tests bind. Two of them run as a table of cases and carry the case at the end of their title; the test is the one that this form names, in `frontends/shell/src/residency/candidateArmSession.refusal.test.ts`. No test changes, and no sentence above is edited.*
+
+- `governance/forms/frontends/THE-MAP-COMES-BACK-AFTER-A-FILTER-CHANGE-REFUSED-TWICE-FULL-PREREGISTRATION.md:194` @ 58de8efacb8a3a0531b58956f0bca7c7d9b7d1aa sha256:745473379d38449b42cfa5bdcf19503ffe2daec286065285a5294faf74d5b270 — superseded: the title stands in the code as a_change_stops_the_look_it_replaces (%s).
+- `governance/forms/frontends/THE-MAP-COMES-BACK-AFTER-A-FILTER-CHANGE-REFUSED-TWICE-FULL-PREREGISTRATION.md:393` @ 58de8efacb8a3a0531b58956f0bca7c7d9b7d1aa sha256:4fea8403c35eb348461c2f8a709ec62415f99adc955d3669ff9d236cfbddf62c — superseded: the title stands in the code as a_look_refused_after_the_end_says_nothing (%s).

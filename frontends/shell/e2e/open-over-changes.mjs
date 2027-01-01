@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// E2E TEST SURFACE (e2e/README.md) -- E1 and E2 of AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, and E9a and E9b of its Amendment 2: where the question of an open during an export stands.
-// Its own store (LOCALAPPDATA set before lib.mjs loads, as recover.mjs has it), with records an earlier run left. `node e2e/open-over-changes.mjs [E9a] [E9b] [E1] [E2]`; no word runs all four.
+// E2E TEST SURFACE (e2e/README.md) -- E1 to E8 of AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, and E9a and E9b of its Amendment 2. E1, E2, E9a and E9b are where the question of an open during an export stands;
+// E3 to E8 are the question before an open over changes that may not be saved, and one open at a time. A mutation named beside a step is what the step is there to catch.
+// Its own store (LOCALAPPDATA set before lib.mjs loads, as recover.mjs has it), with records an earlier run left. `node e2e/open-over-changes.mjs [E9a] [E9b] [E1] ... [E8]`; no word runs all ten.
 // A launch exports only from a map at rest; a step whose export had ended before the press or at the reading is inconclusive and never a pass. Each press's export is then ended by the app's Cancel. The boxes are recorded and claim no performance.
 
 import { createHash } from "node:crypto";
@@ -17,13 +18,13 @@ process.env.LOCALAPPDATA = SCRATCH;
 const { attachOrLaunch, attachConsole, waitForSettle, CDP_PORT } = await import("./lib.mjs");
 
 const FIXTURES = "C:\\dev\\spatial-ide\\target\\fixtures\\manual-walkthrough\\";
-const ZONED = `${FIXTURES}filter-zoned.parquet`, LARGE = `${FIXTURES}100k-happy-path.parquet`;
+const ZONED = `${FIXTURES}filter-zoned.parquet`, LARGE = `${FIXTURES}100k-happy-path.parquet`, SLOW = `${FIXTURES}slow-filter-scan.parquet`;
 const STORE = join(SCRATCH, "spatial-ide", "sessions");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const expect = (ok, message) => { if (!ok) throw new Error(message); };
 const portAnswers = () => fetch(`http://127.0.0.1:${CDP_PORT}/json/version`).then(() => true, () => false);
-const hashes = () => [ZONED, LARGE].map((path) => createHash("sha256").update(readFileSync(path)).digest("hex"));
+const hashes = () => [ZONED, LARGE, SLOW].map((path) => createHash("sha256").update(readFileSync(path)).digest("hex"));
 const records = () => (existsSync(STORE) ? readdirSync(STORE).filter((name) => name.startsWith("unsaved-")).length : 0);
 
 async function launch(label) {
@@ -69,7 +70,7 @@ async function open(page, path) {
 /** The Console's rows of one command: three reads, since a group's rows are drawn only after the call that opened it. */
 async function rows(page, name) {
   // A class C row is drawn without its name, so it is matched by words of its own sentence.
-  const words = name === "dataset.openDuringExport" ? "answering the question asked when a dataset is opened while an export runs" : null;
+  const words = { "dataset.openDuringExport": "answering the question asked when a dataset is opened while an export runs", "dataset.openOverChanges": "answering the question about changes that may not be saved" }[name] ?? null;
   const read = () => page.evaluate(([command, sentence]) => {
     const panel = document.querySelector(".console-disclosure");
     if (panel && panel.getAttribute("aria-expanded") !== "true") panel.click();
@@ -291,12 +292,12 @@ async function stepE9b(page) {
 }
 
 let session = null;
-/** A launch with `count` entries in the start's list; the window and Layers sized while the map is empty, then the large file on it; `work`; the app killed after. */
+/** A launch with at least `count` entries in the start's list; the window and Layers sized while the map is empty, then the large file on it; `work`; the app killed after. */
 async function withApp(count, sizes, work) {
   await makeRecords(count);
   session = await launch(`${count} entries, ${sizes.join(" ")}`);
   const { page } = session;
-  await page.waitForFunction((n) => document.querySelectorAll(".recovery-offer .recovery-recover:enabled").length === n, count, { timeout: 30_000 });
+  await page.waitForFunction((n) => document.querySelectorAll(".recovery-offer .recovery-recover:enabled").length >= n, count, { timeout: 30_000 });
   await size(page, ...sizes);
   const trace = attachConsole(page);
   await open(page, LARGE);
@@ -311,7 +312,196 @@ async function withApp(count, sizes, work) {
   return result;
 }
 
-const steps = process.argv.length > 2 ? process.argv.slice(2) : ["E9a", "E9b", "E1", "E2"];
+// E3 to E8. No hook answers a question here: each is answered by a real click, and the pointer is then moved out of the answered block.
+const ASK = ".open-over-changes-ask";
+const asked = (page) => page.waitForSelector(ASK, { state: "attached", timeout: 10_000 });
+const workspace = (page) => page.evaluate(() => window.__SPATIAL_E2E__.e2eReadWorkspace());
+/** The entry just recovered says so. Only where the list still holds another entry: with none left the answered entries leave. */
+const entryAnswered = (page) => page.waitForSelector(".recovery-answered", { timeout: 30_000 });
+const recoverButton = (page) => page.locator(".recovery-offer .recovery-recover").first();
+/** Presses the answer `button` of the changes question with a real click, then moves the pointer out of the block and waits until it has gone. */
+async function answer(page, button) {
+  await asked(page);
+  await page.locator(button).click();
+  await outOfTheBlock(page);
+  await page.waitForSelector(".panel-question", { state: "detached", timeout: 5_000 });
+}
+
+/** A launch with `count` entries in the start's list and no dataset on the map; `work`; the app killed after. */
+async function withEntries(count, label, work) {
+  await makeRecords(count);
+  session = await launch(label);
+  const { page } = session;
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.waitForFunction((n) => document.querySelectorAll(".recovery-offer .recovery-recover:enabled").length >= n, count, { timeout: 30_000 });
+  const result = await work(page);
+  await session.stop();
+  session = null;
+  return result;
+}
+
+/** An open begun by the hook and not awaited: `window.__open.done` once it has ended or was dropped. */
+const beginOpen = (page, path, opts) => page.evaluate(([p, o]) => {
+  const open = (window.__open = { done: false });
+  open.promise = window.__SPATIAL_E2E__.openPath(p, o).then((out) => ((open.done = true), (open.outcome = out)));
+}, [path, opts]);
+
+// C4. Mutation: Recover writes the view as it is.
+async function stepE3(page) {
+  await recoverButton(page).click();
+  await entryAnswered(page);
+  const sent = await rows(page, "recover_session");
+  await recoverButton(page).click();
+  await answer(page, ".open-over-changes-keep");
+  await sleep(1000);
+  const after = await rows(page, "recover_session"), said = await rows(page, "dataset.openOverChanges");
+  expect(sent === 1 && after === 1 && said === 1, `E3: ${sent} recover_session before the second press, ${after} after Keep, ${said} answers`);
+  return "the second Recover asked, and Keep sent no recover_session";
+}
+
+// Mutation: `admit` resets the style.
+async function stepE4(page) {
+  await recoverButton(page).click();
+  await entryAnswered(page);
+  await page.click("#inspector-tab-style");
+  if ((await page.$(".style-outline-width")) === null) await page.click(".style-disclosure");
+  await page.fill(".style-outline-width", "4"); // a width the second session did not set
+  await page.click("#inspector-tab-layer");
+  const before = await workspace(page);
+  await recoverButton(page).click();
+  await answer(page, ".open-over-changes-go");
+  await page.waitForFunction(() => document.querySelector(".recovery-cancel") === null, null, { timeout: 60_000 });
+  const after = await workspace(page);
+  expect(before.style.outlineWidth === 4 && after.style.outlineWidth === 4, `E4: the outline width was ${before.style.outlineWidth} and is ${after.style.outlineWidth}`);
+  return "going on, the outline width that the second session did not set stayed";
+}
+
+// C2. Mutation: Keep answers true.
+async function stepE5(page) {
+  await open(page, ZONED);
+  await page.fill("input.filter-predicate", "zone = 'residential'");
+  await page.click("button.filter-apply");
+  await page.waitForSelector(".filter-active", { timeout: 20_000 });
+  const sent = await rows(page, "open_dataset");
+  await page.evaluate((p) => window.__SPATIAL_E2E__.e2eSupplyOpenFile(p), LARGE);
+  await page.locator(".region-layers button", { hasText: "Open GeoParquet" }).click();
+  await answer(page, ".open-over-changes-keep");
+  await sleep(1000);
+  const after = await rows(page, "open_dataset");
+  expect(sent === 1 && after === 1, `E5: ${sent} open_dataset before the press, ${after} after Keep`);
+  return "the open over an applied filter asked, and Keep sent no open_dataset";
+}
+
+// C9 and C10. Mutation: the place is not looked at.
+async function stepE6(page) {
+  await beginOpen(page, SLOW, { identity: { column: "id" } });
+  await page.waitForSelector(".admission-open-cancel", { timeout: 30_000 });
+  const held = await recoverButton(page).isDisabled();
+  expect(!(await page.evaluate(() => window.__open.done)), "E6: INCONCLUSIVE, never a pass: the slow open had ended at the reading");
+  expect(held, "E6: Recover is enabled while the slow open holds the place");
+  await page.click(".admission-open-cancel");
+  const freed = await recoverButton(page).isEnabled();
+  expect(freed, "E6: Recover is not enabled at the Cancel");
+  await page.evaluate(() => window.__open.promise);
+  return "Recover was disabled while the slow open ran, and enabled at its Cancel";
+}
+
+// The values a Recover brought back, saved. Mutation: the save writes no baseline.
+async function stepE7(page) {
+  await recoverButton(page).click();
+  await page.waitForSelector(".filter-active", { timeout: 30_000 }); // the recovered filter is applied
+  const folder = join(SCRATCH, "project-e7"); mkdirSync(folder, { recursive: true });
+  expect((await page.evaluate((f) => window.__SPATIAL_E2E__.e2eSaveProjectToFolder(f), folder)) === "asked", "E7: the save asked for no folder");
+  const saved = readFileSync(join(folder, "project.spatial"), "utf8");
+  expect(saved.includes("zone = 'residential'"), "E7: the project file does not hold the recovered filter");
+  await beginOpen(page, LARGE);
+  await page.waitForFunction((ask) => window.__open.done || document.querySelector(ask) !== null, ASK, { timeout: 60_000 });
+  const state = await page.evaluate((ask) => ({ question: document.querySelector(ask) !== null, outcome: window.__open.outcome?.kind }), ASK);
+  expect(!state.question && state.outcome === "admitted", `E7: the open after the save: ${JSON.stringify(state)}`);
+  return "the saved file held the recovered filter, and the next open did not ask";
+}
+
+// C14 and Amendment 4, item 6: the question that follows, in two cells, each with an export that still runs at its readings. Open: the bottom end; the follower's buttons stand at the same place before and
+// after they go live. The first Recover with Layers at 200 px: the top end; the block that follows is as high as the answered one. Mutations: a following question is live at once. Open: no `justifyContent`, and the buttons
+// move. Recover: no least height, and the block is lower than the answered one; the spot stayed covered when this was run, so the cell shows the height and not the covering.
+async function stepE8(page, cell) {
+  const label = `E8 ${cell}`;
+  await page.click("#inspector-tab-style"); // a change that asks the map for nothing, so that the export starts from a map at rest
+  if ((await page.$(".style-outline-width")) === null) await page.click(".style-disclosure");
+  await page.fill(".style-outline-width", "3");
+  await page.click("#inspector-tab-layer");
+  await startExport(page);
+  let target = recoverButton(page);
+  if (cell === "Open") {
+    await page.evaluate((p) => window.__SPATIAL_E2E__.e2eSupplyOpenFile(p), ZONED);
+    target = page.locator(".region-layers button", { hasText: "Open GeoParquet" });
+  }
+  await target.scrollIntoViewIfNeeded();
+  await target.click();
+  await asked(page);
+  const answered = await page.evaluate(() => document.querySelector(".panel-question").getBoundingClientRect().height);
+  const go = await page.locator(".open-over-changes-go").boundingBox();
+  const spot = middle({ x: go.x, y: go.y, w: go.width, h: go.height });
+  await page.mouse.click(...spot);
+  const state = () => page.evaluate(([x, y]) => {
+    const block = document.querySelector(".panel-question");
+    const height = block.getBoundingClientRect().height, least = block.style.minHeight;
+    block.style.minHeight = ""; // read and put back in one turn of the page: nothing is painted between
+    const without = block.getBoundingClientRect().height;
+    block.style.minHeight = least;
+    return {
+      ended: window.__run.done,
+      question: document.querySelector(".open-during-export-ask") !== null,
+      off: Array.from(document.querySelectorAll(".open-during-export-choices button"), (b) => b.getAttribute("aria-disabled") === "true"),
+      under: document.elementFromPoint(x, y)?.closest(".panel-question") != null,
+      side: block.dataset.side, height, without,
+      buttons: Array.from(document.querySelectorAll(".open-during-export-choices button"), (b) => { const r = b.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; }),
+    };
+  }, spot);
+  const first = await state();
+  await page.mouse.click(...spot); // the second click of a double click
+  await sleep(500);
+  const second = await state();
+  console.log(`${label}: the answered block ${answered} px high; the following one ${JSON.stringify(first)}; after the second click ${JSON.stringify(second)}`);
+  expect(!first.ended, `${label}: INCONCLUSIVE, never a pass: the export had ended at the first reading: ${JSON.stringify([first, second])}`);
+  expect(first.question && JSON.stringify(first.off) === "[true,true]" && first.under, `${label}: straight after the first click: ${JSON.stringify(first)}`);
+  expect(!second.ended, `${label}: INCONCLUSIVE, never a pass: the export had ended at the second reading: ${JSON.stringify([first, second])}`);
+  expect(second.question && (await rows(page, "dataset.openDuringExport")) === 0, `${label}: after the second click the export's question does not stand unanswered: ${JSON.stringify(second)}`);
+  if (cell === "Open") {
+    await outOfTheBlock(page);
+    await page.waitForFunction(() => document.querySelector(".open-during-export-choices button[aria-disabled]") === null, null, { timeout: 5_000 });
+    const live = await state();
+    console.log(`${label}: the buttons ${JSON.stringify(first.buttons)} while off and ${JSON.stringify(live.buttons)} live; the block ${first.height} then ${live.height} px high`);
+    expect(!live.ended, `${label}: INCONCLUSIVE, never a pass: the export had ended at a reading`);
+    expect(first.side === "bottom" && live.side === "bottom", `${label}: the question is not at the bottom: ${first.side}, then ${live.side}`);
+    expect(live.buttons.length === 2 && live.buttons.every((b, i) => Math.abs(b[0] - first.buttons[i][0]) <= 1 && Math.abs(b[1] - first.buttons[i][1]) <= 1), `${label}: a button moved when it went live`);
+    expect(live.height < first.height - 1, `${label}: INCONCLUSIVE, never a pass: the block did not become lower when its buttons came alive, so the cell cannot tell`);
+  } else {
+    expect(first.side === "top", `${label}: the question is not at the top: ${first.side}`);
+    expect(first.height >= answered - 1, `${label}: the following block, ${first.height} px high, is lower than the answered one, ${answered} px`);
+    expect(first.without < first.height - 1, `${label}: INCONCLUSIVE, never a pass: the following question is as high without a least height, so the cell cannot tell`);
+  }
+  await outOfTheBlock(page);
+  await page.locator(".open-during-export-keep").click();
+  await outOfTheBlock(page);
+  await page.waitForSelector(".panel-question", { state: "detached", timeout: 5_000 });
+  await endExport(page, label);
+  return cell === "Open"
+    ? "Open: the export's question came off and under the pointer, the second click did not answer it, and no button moved when it went live"
+    : "Recover at 200 px: the following question was as high as the answered one and covered the pressed spot, and the second click did not answer it";
+}
+
+/** E3 to E8: the entries each launch needs, and its step. E8 takes `withApp`, since it exports, once for each of its two cells. */
+const LATER = {
+  E3: () => withEntries(2, "E3", stepE3),
+  E4: () => withEntries(2, "E4", stepE4),
+  E5: () => withEntries(0, "E5", stepE5),
+  E6: () => withEntries(1, "E6", stepE6),
+  E7: () => withEntries(1, "E7", stepE7),
+  E8: async () => `${await withApp(1, [1366, 768, 260], (page) => stepE8(page, "Open"))}. ${await withApp(1, [1366, 768, 200], (page) => stepE8(page, "Recover"))}`,
+};
+
+const steps = process.argv.length > 2 ? process.argv.slice(2) : ["E9a", "E9b", "E1", "E2", ...Object.keys(LATER)];
 const hashesBefore = hashes();
 const results = [];
 try {
@@ -323,6 +513,7 @@ try {
     results.push(`[E1] PASS: ${cells} cells`);
   }
   if (steps.includes("E2")) results.push(`[E2] PASS: ${await withApp(3, [1366, 768, 200], stepE2)}`);
+  for (const [name, run] of Object.entries(LATER)) if (steps.includes(name)) results.push(`[${name}] PASS: ${await run()}`);
 } catch (error) {
   results.push(`FAIL (${steps.join(" ")}): ${error.message}`, `debug port answers: ${await portAnswers()}`);
   process.exitCode = 1;

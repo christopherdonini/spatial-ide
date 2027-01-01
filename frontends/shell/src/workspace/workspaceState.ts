@@ -30,6 +30,7 @@ import type { Filter } from "../skp/types";
 import { DEFAULT_STYLE_STATE } from "../style/document";
 import type { StyleState } from "../style/document";
 import type { FilterClause } from "./filterClauses";
+import type { SavedView } from "./savedView";
 import type { GenerationEndReason, SelectionMembers, SelectionMode, SelectionNotice } from "./selection";
 import { applyViewTransition, endViewGeneration } from "./viewTransitions";
 import type { ViewTransition } from "./viewTransitions";
@@ -87,6 +88,9 @@ export interface ViewState {
   readonly clauses?: readonly FilterClause[];
   /** The next `clause-<n>` to mint for this view, read through `viewNextClauseNumber`; an absent member is 1. A rebind keeps it, so an id is never minted twice in a session. */
   readonly clauseCounter?: number;
+  /** The view's baseline, read through `baselineOf` (`savedView.ts`): absent is no cards and the default style; `null` is values from a session in no
+   * project. A rebind, a reopen, a resolved save and a start's Recover write it. An edit does not. */
+  readonly saved?: SavedView | null;
 }
 
 export interface ResourceEntry {
@@ -115,7 +119,9 @@ export type WorkspaceAction =
   | { type: "consumer.released"; resource: ResourceKey; consumer: ConsumerId }
   /** Written once, when the close has been issued. */
   | { type: "resource.closed"; resource: ResourceKey }
-  | { type: "view.transition"; view: ViewId; transition: ViewTransition };
+  | { type: "view.transition"; view: ViewId; transition: ViewTransition }
+  /** Writes the drawn view's baseline, when that view shows `resource`; nothing otherwise. */
+  | { type: "view.saved"; resource: ResourceKey; values: SavedView | null };
 
 export const initialWorkspaceState: WorkspaceState = {
   views: {},
@@ -155,7 +161,8 @@ function admit(state: WorkspaceState, admitted: Admitted): WorkspaceState {
   const style = rebound.style.fillMatch === null ? rebound.style : { ...rebound.style, fillMatch: null };
   return {
     ...state,
-    views: { ...state.views, [viewId]: { ...rebound, resource: key, filter: null, style } },
+    // The baseline is what this open begins with, the kept style included.
+    views: { ...state.views, [viewId]: { ...rebound, resource: key, filter: null, style, saved: { cards: [], style } } },
     resources,
   };
 }
@@ -186,6 +193,11 @@ export function workspaceReducer(state: WorkspaceState, action: WorkspaceAction)
   switch (action.type) {
     case "resource.admitted":
       return admit(state, action.admitted);
+    case "view.saved": {
+      const id = state.drawOrder[0];
+      if (id === undefined || state.views[id].resource !== action.resource) return state;
+      return { ...state, views: { ...state.views, [id]: { ...state.views[id], saved: action.values } } };
+    }
     case "resource.generationEnded":
       return endGeneration(state, action.resource, action.reason);
     case "consumer.acquired":

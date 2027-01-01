@@ -448,7 +448,13 @@ describe("App: conditions, the strip and the Problems tab (milestone 5 PR A), on
       await h.styleDrag();
       await h.endSession();
       expect(h.problemRows()).toHaveLength(3);
-      await h.open("C:/data/b.parquet");
+      // The dragged style is in no project, so the app asks before this open.
+      let second!: Promise<unknown>;
+      await act(async () => void (second = window.__SPATIAL_E2E__!.openPath!("C:/data/b.parquet")));
+      await flush();
+      await h.click(h.q(".open-over-changes-go"));
+      await act(async () => void (await second));
+      await flush();
       expect(h.qa(".canvas-session-ended, .canvas-refusal, .record-notice")).toHaveLength(0);
       expect(h.strip()!.hasAttribute("hidden")).toBe(true);
       expect(h.problemRows()).toHaveLength(0);
