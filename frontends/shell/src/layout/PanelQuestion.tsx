@@ -7,7 +7,7 @@
 // A question that follows while an answered block stands, the note among them, stands where that one stood: it is placed from the same box, that of the button pressed before the answered question.
 // If the pointer then stands in the box of the button that answered, the buttons are off and a click there presses nothing until the pointer is seen outside that box, or a key is pressed, so that the
 // second click of a double click answers nothing. Until then the block is also at least as high as the answered one was, within its greatest height (Amendment 4).
-// A live question that nobody has answered and that another replaces when a picker returns is another matter: the new one is live at once.
+// A live question that nobody has answered and that another replaces when a picker returns is another matter: the new one is live at once. After an answer by pointer, a following question of the other kind has new buttons, so Escape at it gives the focus to the map (Amendment 4, item 2 (h)).
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 

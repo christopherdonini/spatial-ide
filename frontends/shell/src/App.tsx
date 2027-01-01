@@ -1447,10 +1447,10 @@ export default function App() {
   }, []);
 
   /**
-   * Whether the open of `run` may go on, asked after every picker and before the open. An open is dropped while another holds the place. Else it asks
+   * Whether the open of `run` may go on, asked after every picker and before the open. An open is dropped while another holds the place. Else a standing question is answered no, its open dropped with no note, and this one asks
    * about changes that may not be saved, then about a running export, reading the view and the exports again after each answer, and takes the place.
    * Changes come first, since "go on" at the export's question cancels at the press. An answer about changes counts for the values read when the
-   * question came up: after Open anyway the view is read again, and other unsaved changes are asked about again. Another client of the kernel is not asked. Not covered, AUTONOMY section 31: after a Cancel the open can be admitted all the same
+   * question came up: after Open anyway the view is read again, and other unsaved changes are asked about again. A save that resolves or a session that ends leaves the question standing. Another client of the kernel is not asked. Not covered, AUTONOMY section 31: a change whose reply came so shortly before the answer that the page had not rendered it is not seen and is lost; after a Cancel the open can be admitted all the same
    * (from the kernel's last look at the cancel to the reply to `describe`), and an open the other side began by then can land over it unasked.
    */
   const confirmOpen = useCallback(
