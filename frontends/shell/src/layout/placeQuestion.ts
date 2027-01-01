@@ -20,13 +20,14 @@ export interface QuestionPlace {
 const CLEAR_PX = 8;
 
 /**
- * The end of the panel on the side of the pressed control that has more room, and at most that room less `CLEAR_PX`.
- * With no press, or with as much room on each side, the bottom. `kept` keeps a standing question's end while its height is read again.
+ * The end of the panel on the side of the pressed button that has more room, and at most that room, never more than the panel's height, less `CLEAR_PX`.
+ * With no press, or with as much room on each side, the bottom. In a window too low for the block's two buttons on either side, they cannot both be
+ * shown inside it (Amendment 2, item 3): Escape still keeps while the focus is in the block, and a higher window brings the buttons back.
  */
-export function placeQuestion(panel: Span, pressed: Span | null, kept?: QuestionPlace["side"]): QuestionPlace {
+export function placeQuestion(panel: Span, pressed: Span | null): QuestionPlace {
   const whole = panel.bottom - panel.top;
-  const above = pressed === null ? whole : pressed.top - panel.top;
-  const below = pressed === null ? whole : panel.bottom - pressed.bottom;
-  const side = kept ?? (above > below ? "top" : "bottom");
+  const above = pressed === null ? whole : Math.min(whole, pressed.top - panel.top);
+  const below = pressed === null ? whole : Math.min(whole, panel.bottom - pressed.bottom);
+  const side = above > below ? "top" : "bottom";
   return { side, maxHeight: Math.max(0, (side === "top" ? above : below) - CLEAR_PX) };
 }

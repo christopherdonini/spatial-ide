@@ -6,7 +6,7 @@ import type { ExportOutcome } from "../publish/types";
 
 /**
  * Opening a dataset while an export runs (SHELL-MIGRATION-MILESTONE-2-PREREGISTRATION.md, Amendment 1 B3 and Amendment 7). App renders the ask
- * through StudioLayout's `question`, beside the pressed control in the Layers panel, never over the map (rule 11); the late-cancel statement in `region.layers`.
+ * through StudioLayout's `question`, at the top or the bottom of the visible Layers panel, never over the map (rule 11); the late-cancel statement in `region.layers`.
  *
  * The ask has two choices and no timer. Its explanatory line is the sitting script's replacement words, which the human said yes to at the sitting of
  * 2026-12-05 (N2; approved with ADV-2026-12-06-14 item 4); the two labels are the form's.
