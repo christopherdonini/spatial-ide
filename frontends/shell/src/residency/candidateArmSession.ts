@@ -583,8 +583,9 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * record of whether the complete, "not loaded" or failure sentence is standing, never a stale snapshot.
    * `onViewportChanged` reads it too, and clears it where it takes the complete sentence away. */
   let standingWithinBudgetComplete = false;
-  /** `true` from a call of `emitResidencyStatus` that sent the complete sentence until its next call or `onViewportChanged`'s withdrawal. A Cancel, a new first look or a refused one writes neither, so it can stay `true` while no complete sentence stands:
-   * ask `standingWithinBudgetComplete` with it, which is `false` then. */
+  /** `true` from a call of `emitResidencyStatus` that sent the complete sentence until its next call or `onViewportChanged`'s withdrawal. A Cancel, a new first look or a refused one does not write this one, so it can stay
+   * `true` while no complete sentence stands: ask `standingWithinBudgetComplete` with it, which is `false` then.
+   * A new sender that puts another sentence on the line without emitResidencyStatus must set standingWithinBudgetComplete to false, or the next move takes that sentence away. */
   let completeSentenceStands = false;
   // The statement for the rows no view can place (ADR-038), one state for each generation.
   const newUnplacedRows = (): UnplacedRows => (deps.hasUsableCovering === false ? { kind: "unavailable" } : { kind: "due" });
