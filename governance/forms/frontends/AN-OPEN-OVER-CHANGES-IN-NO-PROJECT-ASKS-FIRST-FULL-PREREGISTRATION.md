@@ -602,3 +602,33 @@ In the whole run at 200 px the following block was 364 px high with its least he
 **7. Size.** At bb509440b40fc77a2854ef9dae7c41fd4aa66965 the turn stands at 1,847 lines added plus removed (1,714 and 133) against main as taken in, 7c23e5d35, without the form, in 37 files; the stop is 1,850 lines and 37 files (Amendment 4).
 
 docs/09: changes nothing. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.
+
+### Amendment 6 (turn 2), 2027-01-01 (post-result, closing): pull request 555 at e507fd10c5a857ef9025893a526c61b6b2949627
+
+*Class 1, post-result; with it class 8, budget overrun, §7 not edited; item 2 corrects one sentence of Amendment 5, item 3 one clause of S10. It opens no gate route. Ordered by ADV-2027-01-01-58 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-58-the-question-before-an-open-turn-2-after-both-build-gates.md`), items 1, 4 and 7.* No sentence above is edited; where this amendment differs, it holds.
+
+**1. Size.** 1,846 lines added plus removed (1,713 and 133) in 37 files, against main as taken in, bc1e8fcf1, without this form. Section 7 declares 1,534 lines in 34 files for turn 2; the stop is 1,850 lines and 37 files (Amendment 4, item 8). Past their own line of section 7 by more than a third: `App.openOverChanges.test.tsx` 546 of 355, `PanelQuestion.test.tsx` 209 of 40, `PanelQuestion.tsx` 122 of 35, `AdmissionPanel.tsx` 73 of 48, `openPlace.ts` 72 of 40, `unplaced-rows.mjs` 8 of 4, `e2e/README.md` 15 of 10. Without a line there: `App.reopenNotApplied.test.tsx` 13, `App.conditions.test.tsx` 8, `App.recover.test.tsx` 3. The reasons: the cases that the build's first unit run showed (Amendment 1), and the place, the height and the covered spot of a following question, which turn 1's new placing rule asked for (Amendment 4).
+
+**2. Amendment 5, item 1, one sentence.**
+OLD: "That the least height covers the spot rests on the unit tests that hold it in numbers, Q14, Q22 and Q24 of Amendment 4, item 3."
+NEW: "That the spot stays covered follows from the end and the least height, which Q14, Q22 and Q24 of Amendment 4, item 3, hold in numbers; no run has shown a case in which the least height was needed for it."
+
+**3. S10, its first clause** (section 2, the table of words), by ADV-2027-01-01-58 item 1. In the limitation as it is built the clause reads as the reviewer gave it in D1 of its build gate; the source comment there names S10 and its first ruling alone, and this item completes it.
+OLD: "about a change made after the open has begun"
+NEW: "about a change made while the new data is being opened"
+
+**4. The gates.** Four without a pass in all: both form gates of draft 1; the build gate of turn 1 by the reviewer at 46ce22a26; the first read of Amendment 2 by the architect (Amendment 3). Turn 2 added none. Both build gates at bb509440b ended PASS WITH NOTES, nothing blocking (`state/consults/gates/2027-01-01-the-question-at-an-open-turn-2-build-gate-architect.md`, `state/consults/gates/2027-01-01-the-question-at-an-open-turn-2-build-gate-reviewer.md`). The narrow read of the two later commits by the reviewer, at e507fd10c, ended PASS WITH NOTES, nothing blocking (`state/consults/gates/2027-01-01-the-question-at-an-open-turn-2-main-taken-in-narrow-read-reviewer.md`): no change can be lost unasked by what main brought, and no run is owed again.
+
+**5. After the build gates.** One commit of words, beb023eb8: five pairs as the gates gave them (ADV-2027-01-01-58 items 1 to 3), no line of code. Main taken in at e507fd10c, with one conflict, in `KNOWN-LIMITATIONS.md`; the limitation of this form, S10, is item 136 there, and items 76 and 113 point to it.
+
+**6. The touch sentence of that item** rests on the code and on a probe of the reviewer: a tap on the covered spot leaves the buttons off, a tap elsewhere makes them live. No test holds it yet; the test goes with the piece "a Discard asks first" (ADV-2027-01-01-58 item 4).
+
+**7. Checks at e507fd10c:** all fourteen rows completed with success. The shell on Windows, jobs 164571891091 and 164571880202: 2,114 of 2,114 unit tests in 168 files, and 131 host tests. The workspace on three systems: jobs 164571880630 (macOS), 164571880678 (Linux), 164571880449 (Windows). The type check of the shell ended 0 on the laptop too.
+
+**8. Not shown:** whether the question came in the timing suite; touch on a real screen; a release build; a case in the app in which the least height is what covers the spot; the gap between the freed place and the render, which was read in the code and not provoked; macOS and Linux in the app's window.
+
+**9. Carried on:** the two tests of ADV-2027-01-01-58 items 4 and 5 to the piece "a Discard asks first", one to the piece on another data file at a re-link; the comment in `StudioLayout.tsx` and the gap of item 8 in the comment of `confirmOpen` to the first light batch after the merge.
+
+**10. Holds.** Each hold of this turn was asked for through the machine's script; one ended with the cut-off run of Amendment 5, item 5, and was taken back by the script itself. The floor held at every reading; that one hold gave no reading at its end, and the next, before anything else was started, held.
+
+docs/09: changes nothing. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.

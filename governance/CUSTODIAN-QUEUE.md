@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `57ddd74382ddd57a5e3b7df7075c540917ce9e4f5469c17688e0c4fc7686eb36`) at `2027-01-01T13:06:08.467Z`.
+Generated from `PLAN.yaml` (sha256 `66c406f956d794175385aaa11b52923c950ea6d00017a80db1a0aa8379336bdc`) at `2027-01-01T13:53:14.883Z`.
 
 ## 1. Next
 
@@ -117,8 +117,8 @@ Generated from `PLAN.yaml` (sha256 `57ddd74382ddd57a5e3b7df7075c540917ce9e4f5469
 - **skp-spec-and-protocol-comments-drift-sweep-c** — SKP-V0.md live sections and the protocol and shell doc comments brought current to main (drift sweep area C, findings 2 to 11, and area A, finding 3), after 1c (phase `prototype`) — never queued until placed
 - **comment-line-cites-kin-docs-audit-c** — Product and e2e comments whose line cites point at moved text: origin.rs on AI_DEVELOPMENT.md, engine/src/error.rs and the admission-remediation e2e script on crs.rs (the docs audits, Task C kin) (phase `prototype`) — never queued until placed
 - **the-prompt-of-an-approval-shows-direction-marks-in-three-of-its-rows** — Command line: three rows of the approval prompt let direction marks and two line separators through (phase `prototype`) — never queued until placed
+- **a-last-name-with-white-space-at-an-edge-is-refused-though-typed-exactly** — A last name with white space at an edge is refused at the approval, though it was typed exactly (phase `prototype`) — never queued until placed
 - **a-link-changed-while-an-approval-waits-can-send-the-bundle-to-another-place** — Publish: a link that changes while an approval waits can send the bundle to a place nobody read (phase `prototype`) — never queued until placed
-- **known-limitations-the-approval-prompt-and-a-link-that-changes** — KNOWN-LIMITATIONS.md: the approval prompt prints a path as it is, and a link changed after the check can send the bundle elsewhere (phase `prototype`) — never queued until placed
 - **the-verifier-of-a-bundle-can-end-by-a-panic-and-print-no-failed-row** — Command line: the verifier of a bundle can end by a panic on a damaged partition and print no FAILED row (phase `prototype`) — never queued until placed
 - **the-test-of-the-bundle-verifier-can-run-on-an-older-program** — The tests of the bundle verifier can run on a program built before the change (phase `prototype`) — never queued until placed
 - **two-measuring-and-checking-tools-write-json-that-is-invalid-for-an-escape-character** — Two tools of the command line write JSON that is invalid when a text holds an escape character (phase `prototype`) — never queued until placed
