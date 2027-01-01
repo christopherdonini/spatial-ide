@@ -174,3 +174,20 @@ Both form gates, then both build gates: architect and reviewer.
 ## 10. Amendments
 
 None.
+
+### Amendment 1, 2027-01-01 (post-result, closing): pull request 556 at 09cbfaa21ed3fa6774d9ad7762f530adf8e5c84e
+
+*Class 1, post-result; with it three corrections of the record by ADV-2027-01-01-41 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-41-the-command-lines-prints-after-both-build-gates.md`). It opens no gate route.*
+
+- **A correction of section 9 (b).** It says that `slice-host` changes one printed row. It changes two, `crs` and `geoparquet` (rows R6 and R6b). The conclusion of (b) stands.
+- **A row that table 0.1 does not have.** When a library panics, Rust itself prints the text of the panic to stderr, past every row, and no panic hook is set in the kernel or the engine. By reading, such a text can be the storage engine's message for a failed fetch and can hold a path. It is not cleaned. The comment of `kernel/src/shown.rs` names it, and its cure is on the node `the-verifier-of-a-bundle-can-end-by-a-panic-and-print-no-failed-row`.
+- **One mutation of the reviewer's own stayed green.** A `verify-bundle` that cleans only a detail beginning with `unsafe` passes T8, because T8 pins one kind of failure. One print serves every failure at this head, and the reviewer's trials of three other failures came out cleaned. T8 is not changed here; a second bundle for it is on the same node.
+- **Size:** 353 lines added plus removed in ten files, of 480 and ten.
+- **Gates without a pass in all: none.** Both form gates and both build gates end PASS WITH NOTES, nothing blocking; the build gates at f76b5aad14514a4d47107ae1fb25ef935d09b1a5 (`state/consults/gates/2027-01-01-a-refusal-of-the-command-line-and-the-names-a-file-holds-build-gate-architect.md`, `state/consults/gates/2027-01-01-a-refusal-of-the-command-line-and-the-names-a-file-holds-build-gate-reviewer.md`). One commit of words alone follows, 09cbfaa21: five comment lines in `kernel/src/shown.rs` in place of one, and one row of `kernel/README.md`. No gate reads it again.
+- **The tests:** the builder ran the kernel's tests whole, once, at 95df63862: 684 passed, none failed, 60 ignored (`state/consults/gates/2027-01-01-a-refusal-of-the-command-line-and-the-names-a-file-holds-build-worker-report.md`). The two commits after it change comments and that README row alone. Seven of the nine new tests were red on the code before; T3 and T4 guard what stays and were green on both. The builder saw each of the nine turn red under its recorded change; the reviewer made those of T1, T2, T5, T6, T8 and both of T9 again, each red.
+- **Row R11** (`Debug` of an error returned from `main`): nothing owed. The reviewer saw all 79 escaped in a program of its own, and in `slice-host` and `time-open` for an unknown argument; for a refused file it saw `slice-host` alone.
+- **No limitation enters** `KNOWN-LIMITATIONS.md` (ADV-2027-01-01-41 item 2); this closes the open point of section 7.
+- **Not shown:** the text of a failed fetch printed by a running program; a refusal of a file by `time-open`, which needs a release build.
+- **Posture:** both build gates say "changes nothing" for each of the three, row R2 by name included.
+- **Holds:** each hold of this piece was asked for through the machine's script and given back; the floor was held at every reading.
+- **Checks at 09cbfaa21:** all 20 rows completed with success, the tests of the workspace on Windows, Ubuntu and macOS among them.

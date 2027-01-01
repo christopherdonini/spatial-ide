@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `e3639ffca1422842cf3f21f854749ce93f095ec85bf412aaa77532533c938c27`) at `2027-01-01T07:56:43.172Z`.
+Generated from `PLAN.yaml` (sha256 `f590f46e00b38b194a58bbd651c01cb7d56bc153c823a81c0c9621699c685ee1`) at `2027-01-01T09:44:15.231Z`.
 
 ## 1. Next
 
@@ -118,6 +118,8 @@ Generated from `PLAN.yaml` (sha256 `e3639ffca1422842cf3f21f854749ce93f095ec85bf4
 - **comment-line-cites-kin-docs-audit-c** — Product and e2e comments whose line cites point at moved text: origin.rs on AI_DEVELOPMENT.md, engine/src/error.rs and the admission-remediation e2e script on crs.rs (the docs audits, Task C kin) (phase `prototype`) — never queued until placed
 - **a-refusal-of-the-command-line-prints-a-files-column-names-with-their-control-characters** — Command line: a refusal prints the column names of a file with their control characters (phase `prototype`) — never queued until placed
 - **the-prompt-of-an-approval-shows-direction-marks-in-three-of-its-rows** — Command line: three rows of the approval prompt let direction marks and two line separators through (phase `prototype`) — never queued until placed
+- **a-link-changed-while-an-approval-waits-can-send-the-bundle-to-another-place** — Publish: a link that changes while an approval waits can send the bundle to a place nobody read (phase `prototype`) — never queued until placed
+- **the-verifier-of-a-bundle-can-end-by-a-panic-and-print-no-failed-row** — Command line: the verifier of a bundle can end by a panic on a damaged partition and print no FAILED row (phase `prototype`) — never queued until placed
 - **the-test-of-the-bundle-verifier-can-run-on-an-older-program** — The tests of the bundle verifier can run on a program built before the change (phase `prototype`) — never queued until placed
 - **two-measuring-and-checking-tools-write-json-that-is-invalid-for-an-escape-character** — Two tools of the command line write JSON that is invalid when a text holds an escape character (phase `prototype`) — never queued until placed
 - **advisor-silence-two-hour-alarm** — Telegram's third alarm: one message when the advisor has not answered the custodian for two hours (the human's item 3 of 2026-11-13, 06:57Z); split from advisor-questions-and-telegram-three-alarms by ADV-2026-11-14-23 item 3 (d) and ADV-2026-11-14-24 item 4 (phase `prototype`) — never queued until placed
