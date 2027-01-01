@@ -995,3 +995,99 @@ fn a_failed_audit_show_prints_its_path_without_hidden_characters() {
     );
     assert!(err.starts_with(&start) && err.ends_with(")\n"), "{err:?}");
 }
+
+/// A link at `link` to the folder `target`, as `project_reopen.rs`'s `link_to` makes it: a junction
+/// on Windows, which needs no privilege, and a symlink elsewhere.
+fn link_to(link: &Path, target: &Path) {
+    #[cfg(windows)]
+    {
+        // `cmd` reads a `/` in a path as a switch, so both paths are given with `\`.
+        let back = |p: &Path| p.display().to_string().replace('/', "\\");
+        let mut mklink = Command::new("cmd");
+        mklink.args(["/C", "mklink", "/J"]);
+        let made = mklink
+            .arg(back(link))
+            .arg(back(target))
+            .output()
+            .expect("cmd");
+        assert!(made.status.success(), "mklink /J: {made:?}");
+    }
+    #[cfg(not(windows))]
+    std::os::unix::fs::symlink(target, link).expect("symlink");
+}
+
+/// A publish of a fixture in `d` to `out`: `typed` answers the prompt, and `None` gives `--approve`.
+fn publish_to(d: &Path, out: &Path, typed: Option<&str>) -> Output {
+    let data = fixture(d, CrsMode::DeclaredLv95);
+    let (style, viewer) = (style_file(d), viewer_dir(d));
+    let args = [
+        "--data",
+        data.to_str().unwrap(),
+        "--style",
+        style.to_str().unwrap(),
+        "--viewer",
+        viewer.to_str().unwrap(),
+        "--out",
+        out.to_str().unwrap(),
+        "--attributes",
+        "zone",
+    ];
+    match typed {
+        Some(typed) => publish_bundle_with_stdin(&args, typed),
+        None => publish_bundle(&args),
+    }
+}
+
+// RECORDED MUTATION: the_prompt_shows_a_parent_folders_hidden_character_and_the_plain_name_approves: `boundary::execute` fills `destination_display` with the cleaned text; expected failure: the assert_eq of the row under the destination.
+#[test]
+fn the_prompt_shows_a_parent_folders_hidden_character_and_the_plain_name_approves() {
+    let d = workspace("prompt-parent-hidden");
+    let parent = d.join("maps\u{202e}x");
+    std::fs::create_dir(&parent).unwrap();
+    link_to(&d.join("link"), &parent);
+    let out = publish_to(&d, &d.join("link").join("bundle"), Some("bundle\n"));
+    assert_ok(&out, "the plain last name, typed");
+    let err = String::from_utf8(out.stderr).unwrap();
+    let rows: Vec<&str> = err.lines().collect();
+    let at = rows.iter().position(|r| r.starts_with("destination "));
+    let at = at.expect("the destination row");
+    let end = format!("maps\u{fffd}x{}bundle", std::path::MAIN_SEPARATOR);
+    assert!(rows[at].ends_with(&end), "{err:?}");
+    assert_eq!(
+        rows[at + 1],
+        "               hidden characters in this path replaced by \u{fffd}: 1"
+    );
+    assert!(parent.join("bundle").join("manifest.json").exists());
+    let log = std::fs::read_to_string(parent.join("bundle.audit.jsonl")).unwrap();
+    let intent: serde_json::Value = serde_json::from_str(log.lines().next().unwrap()).unwrap();
+    let recorded = intent["destination"].as_str().unwrap();
+    assert!(recorded.ends_with("/maps\u{202e}x/bundle"), "{recorded:?}");
+}
+
+// RECORDED MUTATION: a_name_with_a_hidden_character_is_refused_as_shown_and_approved_as_given: `check` compares with the cleaned name; expected failure: the assertion that the shown name does not approve.
+#[test]
+fn a_name_with_a_hidden_character_is_refused_as_shown_and_approved_as_given() {
+    let d = workspace("prompt-name-hidden");
+    let name = "bundle\u{202e}x";
+    let dest = d.join(name);
+    for typed in ["bundle\u{fffd}x\n", "bundlex\n"] {
+        let out = publish_to(&d, &dest, Some(typed));
+        assert!(!out.status.success(), "{typed:?} approved");
+        assert!(!dest.exists(), "{typed:?} wrote a bundle");
+        let err = String::from_utf8(out.stderr).unwrap();
+        let row =
+            "Type the destination's name to approve, or anything else to refuse: bundle\u{fffd}x";
+        assert!(err.lines().any(|l| l == row), "{err:?}");
+        assert!(err.contains("did not name the destination"), "{err:?}");
+    }
+    let out = publish_to(&d, &dest, Some("bundle\u{202e}x\n"));
+    assert_ok(&out, "the exact name, typed");
+    assert!(dest.join("manifest.json").exists());
+    let flagged = d.join("flag").join(name);
+    std::fs::create_dir(d.join("flag")).unwrap();
+    assert_ok(
+        &publish_to(&d, &flagged, None),
+        "the exact name by --approve",
+    );
+    assert!(flagged.join("manifest.json").exists());
+}
