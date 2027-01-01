@@ -1331,6 +1331,10 @@ The texts that a filter admits widen by `Date32` columns (§7.3) and by one form
 
 `skp/0.23` stands; no literal is bumped, no shape and no fixture changes. A save of a reopened project whose filter is the one its file held at the open, with no recorded step that applied or cleared a filter, now replies `written` where it replied `withheld` for that filter alone: at least one step is recorded, the style values the steps set are the saved ones, and the history takes the line. A save of a reopened project whose file held a filter at the open and that now has none, with no recorded step that cleared it, now replies `withheld` where it could reply `written`. No key, value or command is added or removed, and `protocol/data-plane/` has an empty diff. §11.2 and §11.3 are brought current in place.
 
+### Note: what the kernel holds in memory of the steps (2027-01-01; no literal change)
+
+`skp/0.23` stands; no literal is bumped and no fixture changes. §10.3's "Record only" bullet said that the kernel holds no workspace state. That was true at `skp/0.12`; since `skp/0.13` the kernel holds in memory what the steps last set, and since the change of 2026-12-31 also a reopen's saved filter, and `save_project` compares both with the saved workspace (§11.2). The sentence is brought current in place; no request, reply or refusal changes.
+
 ## 9. Attribute projection on `viewport_query`
 
 **Brief B stage B1** (`engine/B1-PROJECTION-PREREGISTRATION.md`), following ADR-023 Decision §§1–5
