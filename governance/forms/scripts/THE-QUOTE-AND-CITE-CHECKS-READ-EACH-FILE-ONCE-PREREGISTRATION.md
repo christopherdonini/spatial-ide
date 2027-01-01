@@ -1,0 +1,32 @@
+# The quote check and the cite check ask Git each question once: five-line preregistration (`AUTONOMY.md` §21d)
+
+*Committed before any code. Ordered by ADV-2026-12-31-40, item 1, on the human's message to the advisor of 2026-12-31, part 1. One gate, the reviewer's (`AUTONOMY.md` §40 (iii)): two checking scripts of one folder, under 260 changed lines, and no category of §40 (ii) is touched.*
+
+```
+Authority: ADV-2026-12-31-40 item 1 (2026-12-31), which files with the ledger after 1231p; the patch faster-checks.patch of the human's package, 10743 bytes, sha256 a02338d13236b6c947b19622f2c34520682d9a50688b87023ed0bdb85da9a91e, applied unchanged
+Scope: scripts/plan/gitBlobs.mjs (new), gitBlobs.test.mjs (new), movedMap.mjs, verify-cites.mjs, verify-quotes.mjs; 5 files; 153 changed lines by the patch, <= 160, this form excluded
+Change: a file at a revision is read from Git once in a run, and the quote check reads all of them together before it judges; what each check looks at, every rule, every message, every exit code and the baseline stay as they are
+Tests+mutation: one new test, in gitBlobs.test.mjs (each file is read as git show prints it, and what is no plain file is left to the caller); mutation: the step over the line break behind a blob is taken out of gitBlobs.mjs, and that test goes red; the proof of the change is the comparison below
+Out-of-scope: what the quote check does not read (a node of its own); any other script, hook or workflow; ADR, security, wire and guarantee: none; a new dependency: none, and the gate says so in its own words
+```
+
+**The proof, declared before it is run.** Each check is run as its command stands in the records gate, with the scripts as they are on main and with the patch, on trees that are otherwise the same. Its output, its error output and its exit code must be equal byte for byte. If they differ on any tree, the patch does not go in.
+- **The clean tree:** the commit of this form.
+- **The broken tree:** the same commit with these eight breaks in tracked files, all at once: (1) one digit of a `sha256` in a form's reference is changed; (2) a reference names a commit that does not exist; (3) a reference names a path that its commit does not hold; (4) a reference's line range ends past the file's end; (5) one word of a quotation in a form is changed; (6) a cite without a pin names a line past the file's end; (7) a cite with a pin names a commit that does not exist; (8) a cite with a pin names a folder. Each break must be seen in the output of the scripts as they are on main, otherwise it is no break and another one takes its place, named in the closing record.
+- **Times:** each check is timed on the clean tree with the scripts as they are and with the patch, on this machine, in one hold, with no records gate and no other run of this project beside it. The numbers go to the advisor for the human. They are no figure against `docs/08`.
+- **The script tests:** the whole command of `governance-ci.yml` passes with one test more than at the base.
+
+**One limit, said openly.** A file that the check reads at a revision is kept until the run ends. The run therefore needs more memory than before; by the human's message about 900 MB on another machine.
+
+### Amendment 1, 2026-12-31 (post-result, closing; class 6 for the size, class 2 for break 7)
+
+Written after the results were seen. References, figures and hashes only; no code changes with it. Pull request 544, read at `2e7688885f839c9bc27c9cea65e1206c400a08b1`.
+
+- **The patch did not go in as it was given.** The reviewer's gate made a tree on which the patched quote check printed something else than main's: a hash reference whose revision makes Git itself stop. ADV-2026-12-31-78 kept the patch out for that. The human then approved one change to it, ADV-2026-12-31-79: when the first call in `readBlobs` fails, it returns nothing and each file is asked for by itself, as before the patch. So "applied unchanged" in the Authority line no longer holds; everything else of the patch is as it came.
+- **The size:** 178 lines added plus removed in the five files, this form left out; the form says at most 160. The patch has 153, the approved change 25. The Scope line is not edited. Item 3 of ADV-2026-12-31-79 gives the change to the reviewer to read, and by the advisor's word that read alone stands.
+- **The tests:** two new ones, not one. The second goes with the approved change: a hash reference at a reflog revision that does not exist is reported by name, beside another finding. It is red with the guard around the first call taken out, by the worker's run and by the reviewer's own.
+- **Break 7 was no break.** The check reads a pin only where the cited line is not in the tree, so a pinned cite whose commit does not exist does not show where the form puts it. Another took its place, in the same words but with a line number past the file's end, in the form of the dependency audit of 2026-09-19; main's scripts report it. The first one stayed in the tree, so the broken tree holds nine breaks.
+- **The comparison,** with the scripts as they are on main and with those of `2e7688885`: output, error output and exit code equal byte for byte for both checks on the clean tree and for both on the tree with the nine breaks, and for the quote check on the reviewer's small tree in all four cases, the one that had differed among them.
+- **The times,** taken at `2ef9c7894`, before the approved change: the quote check 877.4 s before, 57.8 s and 49.8 s after; the cite check 241.7 s and 192.7 s before, 178.9 s and 142.2 s after. The machine was not quiet, and the quote check ran once without the patch.
+- **The gate and the read of the change:** both PASS WITH NOTES, no FAIL in all (`state/consults/gates/2026-12-31-the-quote-and-cite-checks-read-each-file-once-build-gate-reviewer.md` and `state/consults/gates/2026-12-31-the-quote-and-cite-checks-read-each-file-once-the-changed-reader-narrow-read-reviewer.md`). No dependency is added, by the reviewer's own words in both. Two cases were not run: many revisions at once, and a damaged stored file. They stood in one call that the Guardian refused; the report quotes the refusal.
+- **The checks at `2e7688885`,** eight rows, all green: the governance job 164242182143 and 164242167542, the sign-off 164242181782, the cfg boundary 164242181753 and 164242167170, the path scan 164242181036, the ported notices 164242180778 and 164242166848.
