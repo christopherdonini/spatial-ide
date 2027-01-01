@@ -736,6 +736,24 @@ describe("the mounted panel", () => {
     expect(q(".publish-export-summary")).toBeNull();
     expect(exportDisabled()).toBe(true);
   });
+
+  // RECORDED MUTATION: M5, `summary === null` taken out of the Export button's `disabled`, applied alone at 983a9cdb124191603b99c4beaa81673410b7181a: this test failed by name at its first expect of `exportDisabled()`, expected false to be true; reverted.
+  it("a refused summary stands in the summary's place and Export stays off", async () => {
+    // The host's own text for the current view of a file with no covering.
+    const message =
+      "publish.engine: refused: viewport filter needs a covering bbox column (the file's `geo` metadata declares no covering.bbox); this slice has no spatial index (docs/07 open gate)";
+    host.summary.mockResolvedValueOnce({ status: "refused", message });
+    await mount();
+    await openSection();
+    expect(q(".admission-refusal-message")?.textContent).toBe(message.slice("publish.engine: ".length));
+    expect(q(".publish-export-summary")).toBeNull();
+    expect(exportDisabled()).toBe(true);
+    await clickExport();
+    expect(host.export).not.toHaveBeenCalled(); // the picker is the export command's, so none is asked for
+    await act(async () => q<HTMLInputElement>('input[value="whole"]')!.click());
+    expect(q(".admission-refusal")).toBeNull();
+    expect(exportDisabled()).toBe(false);
+  });
 });
 
 describe("prepareCancelKey -- pinned against publish.rs::prepare_cancel_key's own prefix (RELEASE-0.1 item 10)", () => {
