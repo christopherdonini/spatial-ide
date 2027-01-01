@@ -1003,7 +1003,7 @@ E3 to E8 are the question before an open over changes that may not be saved, and
 - E5: an open over an applied filter asks, and Keep sends no `open_dataset`.
 - E6: Recover is disabled while a slow open runs, and enabled at its Cancel. A slow open that had ended at the reading is inconclusive.
 - E7: after a recovered filter is saved, the next open does not ask.
-- E8: with an export running, the export's question that follows comes off and under the pointer, and a second click does not answer it. It has two cells: Open (the bottom end), where its buttons stand at the same place before and after they go live, and the first Recover with Layers at 200 px (the top end), where the block's least height covers the pressed spot. A cell in which the least height plays no part is inconclusive, never a pass.
+- E8: with an export running, the export's question that follows comes off and under the pointer, and a second click does not answer it. It has two cells: Open (the bottom end), where its buttons stand at the same place before and after they go live, and the first Recover with Layers at 200 px (the top end), where the block that follows is as high as the answered one. A cell in which the least height plays no part is inconclusive, never a pass.
 
 ## Jobs spec (shell-migration-milestone-5, PR B)
 
