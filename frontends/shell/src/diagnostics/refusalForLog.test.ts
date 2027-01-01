@@ -23,7 +23,7 @@ const body = (text: string, start: string): string => {
 const UNREADABLE_WRITTEN = 'engine.source_changed {"detail":"{the source could not be re-read: cause withheld}"}';
 
 describe("refusalForLog", () => {
-  // RECORDED MUTATION for "T1": the helper writes the refusal's own `fields`. Expected failure: the marked word is found.
+  // RECORDED MUTATION for "T1": the helper writes the refusal's own `fields`. Expected failure: the marked word is found. M9: the end anchor of `DIFFERING` is taken away. Expected failure: the detail with the marked word is written.
   it("no_part_of_a_refusal_reaches_the_log_text", () => {
     const cases: [unknown, string][] = [
       [refusal("skp.filter_unknown_column", { column: M, detail: M }), "skp.filter_unknown_column {}"],
@@ -32,6 +32,7 @@ describe("refusalForLog", () => {
       [refusal("engine.connections_exhausted", { class: M, capacity: `4${M}` }), "engine.connections_exhausted {}"],
       [refusal("engine.source_changed", { detail: M }), "engine.source_changed {}"],
       [refusal("engine.source_changed", { detail: `{mtime, ${M}}` }), "engine.source_changed {}"],
+      [refusal("engine.source_changed", { detail: `{mtime} ${M}` }), "engine.source_changed {}"],
       [refusal("engine.source_changed", { detail: `{the source could not be re-read: C:/${M}/a.parquet}` }), UNREADABLE_WRITTEN],
       [new Error(`invalid argument ${M}`), "unknown {}"],
       [`invalid argument ${M}`, "unknown {}"],
@@ -42,11 +43,13 @@ describe("refusalForLog", () => {
     }
   });
 
-  // RECORDED MUTATION for "T2": `footer-hash` is taken off the list. Expected failure: the detail with that name is missing.
+  // RECORDED MUTATION for "T2": `footer-hash` is taken off the list. Expected failure: the detail with that name is missing. M7: the separator of `refuse_if_changed`'s detail in `engine/src/descriptor.rs` becomes "; ". Expected failure: the assertion on that body.
   it("the_kept_words_are_the_ones_the_kernel_and_the_engine_write", () => {
     const descriptor = rust("engine/src/descriptor.rs");
     const pool = rust("engine/src/pool.rs");
     const kernel = rust("kernel/src/skp.rs");
+    const compared = body(descriptor, "pub fn refuse_if_changed(").split("\n    }")[0];
+    expect(compared).toContain('format!("{{{}}}", differing.join(", "))');
 
     const components = [...new Set(all(body(descriptor, "fn differing_components("), /out\.push\("([^"]*)"\)/g))];
     const literals = all(kernel, /EngineError::SourceChanged\s*\{\s*detail:\s*"([^"]*)"/g);

@@ -1952,11 +1952,11 @@ describe("TileViewportStreamManager on a source-changed terminal (boundary 4)", 
     expect(manager.onCameraChange(ANCHOR)).toEqual({ kind: "session-ended" });
   });
 
-  // RECORDED MUTATION for "T3": `logMintRefused` writes `JSON.stringify(err.skpError.fields)`. Expected failure: the marked word is in the line.
+  // RECORDED MUTATION for "T3": `logMintRefused` writes `JSON.stringify(err.skpError.fields)`. Expected failure: the marked word is in the line. M8: it writes `String(err)` after the key for an error that is no typed refusal. Expected failure: the same.
   it("a_refused_tile_line_holds_its_code_and_no_text", async () => {
     const M = "qzMARKqz";
     const lines = (level: string) => logSessionEventMock.mock.calls.filter((c) => c[0] === level).map((c) => c[1]);
-    const refusedMint = async (error: SkpCallError): Promise<string> => {
+    const refusedMint = async (error: unknown): Promise<string> => {
       logSessionEventMock.mockClear();
       viewportQueryMock.mockRejectedValueOnce(error);
       const { manager } = makeManager();
@@ -1969,6 +1969,9 @@ describe("TileViewportStreamManager on a source-changed terminal (boundary 4)", 
 
     const marked = await refusedMint(new SkpCallError({ code: "skp.filter_unknown_column", message: `${M} message`, fields: { column: M, detail: M } }));
     expect(lines("tile-stream-mint-refused")).toEqual([`${marked}: skp.filter_unknown_column {}`]);
+
+    const thrown = await refusedMint(new Error(`invalid argument ${M}`));
+    expect(lines("tile-stream-mint-refused")).toEqual([`${thrown}: unknown {}`]);
 
     const real = realSourceChangedRefusal();
     const ended = await refusedMint(real);
