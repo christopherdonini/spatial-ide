@@ -126,7 +126,7 @@ itself would be checking the claim rather than the thing.
 `read_line` blocking the process; `tokio` would work but the publish path is deliberately
 synchronous and the CLI already isolates tokio to one thread for Ctrl-C alone. So a timeout is
 **deferred with reason** and `RefusalReason` has no `Timeout` variant to imply otherwise. Terminal
-detection is not attempted either — `std` has no `isatty`.
+detection is not attempted either — nothing asks whether the program talks to a terminal.
 
 What supplies the property a timeout would have: **the grant is checked twice**, once before the
 prompt and once after approval against a fresh clock. However long an operator takes, a stale
@@ -500,3 +500,5 @@ message reaches the boundary. Two callers reach the operation, both through
 which ADR-017's acceptance condition was discharged on 2026-08-17, and this crate's `publish-bundle`
 binary, which ADR-017 keeps as developer/test tooling. This note records that position and nothing
 beyond it.
+
+> **Note, 2027-01-01: one resolved destination from the grant to the rename.** `boundary::execute` resolves the destination once and hands it to `publish::publish_prepared`, which writes there and does not read the request's path again. Directly after the work folder is made, the publish checks that it lies in the folder that was resolved, and otherwise refuses with `PublishError::DestinationMoved`. The work folder is never made a second time. Before this change the sentences above on the destination did not hold when a link in the path was changed after the boundary had resolved it: the bundle could land elsewhere while the record named the first place. What stays open: another real folder put at the same path before the work folder is made receives the bundle; a real folder swapped for a link inside the one rename call, or a work folder moved or copied by someone else, can still carry the bundle elsewhere, and from a copy the bundle can lack files; and a real folder replaced by a link after the rename can leave the record without the manifest hash or with another bundle's. A drive letter that stands for a network folder was not tried.
