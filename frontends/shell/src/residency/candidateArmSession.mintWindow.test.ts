@@ -561,4 +561,22 @@ describe("a clear of the map and the look that follows it", () => {
     expect(lines(), "(d): one line").toEqual(["initial-untiled-look: unknown {} filter=set area=none"]);
     noFilterText("(d)");
   });
+
+  // RECORDED MUTATION: in `endRefusedLook` (candidateArmSession.ts) write `filter=set` as a constant. Expected failure: the line reads `filter=set area=none`.
+  it("a_refused_look_with_no_filter_says_so_in_its_line", async () => {
+    const error = new SkpCallError({ code: "engine.connections_exhausted", message: "refused", fields: { class: "stream", capacity: "4" } });
+    const box = { xmin: "0000000000000000", ymin: "0000000000000000", xmax: "3ff0000000000000", ymax: "3ff0000000000000" };
+    for (const [area, bbox] of [
+      ["none", null],
+      ["set", box],
+    ] as const) {
+      logSessionEventMock.mockClear();
+      viewportQueryMock.mockReset().mockRejectedValue(error);
+      await expect(start().session.reissueUnrestricted(bbox, null)).rejects.toBe(error);
+      expect(
+        logSessionEventMock.mock.calls.filter((c) => c[0] === "candidate-look-refused").map((c) => c[1]),
+        `area ${area}: one line, which says that no filter was set`
+      ).toEqual([`initial-untiled-look: engine.connections_exhausted {"class":"stream","capacity":"4"} filter=none area=${area}`]);
+    }
+  });
 });

@@ -139,6 +139,7 @@ import { loadMovedMap, currentPath, pathAtRev } from './movedMap.mjs';
 import { claimFiles } from './verify-test-claims.mjs';
 import { hashRefRegExp } from './hashRefGrammar.mjs';
 import { rulingSetPaths, LIVE_RULINGS, resolveRoundItem } from './rulingSet.mjs';
+import { readBlobs } from './gitBlobs.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(here, '..', '..');
@@ -652,12 +653,31 @@ function findUnboundHashTokens(text, refs) {
   return out;
 }
 
+// The files a run has read at a revision, by root and `<rev>:<path>`, a null for one that git does not have.
+// `wanted`, while it is a Set, only notes what a first pass over the references would read (see readAhead).
+const shownFiles = new Map();
+let wanted = null;
 function gitShowFile(root, rev, relPath) {
-  try {
-    return execFileSync('git', ['show', `${rev}:${relPath}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
-  } catch {
-    return null;
+  const key = `${rev}:${relPath}`;
+  if (wanted) { wanted.add(key); return null; }
+  const kept = shownFiles.get(root) ?? shownFiles.set(root, new Map()).get(root);
+  if (!kept.has(key)) {
+    let text = null;
+    try {
+      text = execFileSync('git', ['show', key], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
+    } catch { /* git does not have it: the null is the answer */ }
+    kept.set(key, text);
   }
+  return kept.get(key);
+}
+
+/** Runs `pass` once to learn which files its references read, then reads them all at once (gitBlobs.mjs). */
+function readAhead(root, pass) {
+  shownFiles.set(root, new Map());
+  wanted = new Set();
+  let keys;
+  try { pass(); } finally { keys = wanted; wanted = null; }
+  for (const [key, text] of readBlobs(root, keys)) shownFiles.get(root).set(key, text);
 }
 
 // Lines a..b (1-indexed, inclusive), each carrying its own trailing LF -- except the file's very last
@@ -921,6 +941,13 @@ export function runVerifyQuotes({ repoRoot, files } = {}) {
   // append-never, new-mismatch-still-fails discipline the quote baseline uses (see matchHashBaseline).
   const hashScanSet = new Set(hashScanAbs);
   for (const abs of scanAbs) hashScanSet.add(abs);
+  readAhead(root, () => {
+    for (const absPath of hashScanSet) {
+      const relPath = path.relative(root, absPath).split(path.sep).join('/');
+      const text = fs.readFileSync(absPath, 'utf8');
+      for (const ref of extractHashRefs(text)) checkHashRef(root, index, relPath, text, ref, topDirs, map);
+    }
+  });
   for (const absPath of hashScanSet) {
     const relPath = path.relative(root, absPath).split(path.sep).join('/');
     const text = fs.readFileSync(absPath, 'utf8');

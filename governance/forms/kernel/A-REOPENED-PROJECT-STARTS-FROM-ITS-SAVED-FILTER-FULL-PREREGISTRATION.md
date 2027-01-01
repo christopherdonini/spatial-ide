@@ -227,3 +227,15 @@ Stop, and go to the custodian before the build ends, if:
 ## 14. Amendments
 
 None.
+
+### Amendment 1, 2026-12-31 (post-result, closing): pull request 540 at ce93cd5379ac936d5c33fd20882ee7030eb66417
+
+- **Size:** 376 lines added plus removed in five files, by section 11's command; the ceiling is 400 lines and five files.
+- **FAIL in all: none.** Both build gates read 3f65d5aa0 and ended PASS WITH NOTES (`state/consults/gates/2026-12-31-a-reopened-project-starts-from-its-saved-filter-build-gate-architect.md`, `state/consults/gates/2026-12-31-a-reopened-project-starts-from-its-saved-filter-build-gate-reviewer.md`).
+- **After the gates three entries from their notes followed,** as ADV-2026-12-31-62 rules them, in two commits (`state/consults/gates/2026-12-31-a-reopened-project-starts-from-its-saved-filter-entries-after-the-gates-worker-report.md`): eight lines at the end of test T6 at 99724d9f0, and two comment lines at a183c431e. No line of product code changed. The reviewer read them at a183c431e: PASS (`state/consults/gates/2026-12-31-a-reopened-project-starts-from-its-saved-filter-narrow-read-reviewer.md`).
+- **A tenth mutation, the reviewer's own (class 4, added after a gate):** in `mark_saved_here` the base is taken from the first open that has one. `a_filter_that_changed_with_no_step_recorded_takes_no_mark` alone goes red; without the mutation `recovery` passes with 50 tests and `project_save` with 23.
+- **Main was taken in once,** at 894f8a6e2, by a merge commit at ce93cd537. Both sides had changed `KNOWN-LIMITATIONS.md`; Git joined it with no conflict, and the piece's own change is the same before and after. The reviewer read the merge: PASS (`state/consults/gates/2026-12-31-a-reopened-project-starts-from-its-saved-filter-main-taken-in-narrow-read-reviewer.md`).
+- **The check of file and line references** passed over the whole tree at ce93cd537.
+- **Posture:** both gates and both narrow reads say that the piece changes nothing in what the app exposes, in how the data plane admits a consumer, and in what the page may call.
+- **The machine:** the entries after the gates were tested in one shared hold; the app was not started, as section 10 has it.
+- **CI at ce93cd537:** 16 rows, all green. The workspace tests: macOS job 164233559049, Windows job 164233559220, Ubuntu job 164233558686; the shell's type check, build and tests: jobs 164233558709 and 164233530776.

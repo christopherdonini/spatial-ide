@@ -391,3 +391,105 @@ The form has had its gates (section 0); both build gates follow for each turn. T
 ## 10. Amendments
 
 None.
+
+### Amendment 1 (turn 2)
+
+*Class 1: written after the build's first unit run was seen (697 passed, 19 failed, at 47df49fd3). Item 5 is class 3. Item 6 prepares a class 8 record.* No sentence above is edited; where this amendment differs, it holds. No word that the user reads changes.
+
+**1. What the run showed.** The build stopped at section 5, stop 7. The assertion stays and a step is added (item 4), so stop 7 is not used up and stands for the rest of the build. No prediction of section 3 is invalidated.
+
+**2. An edit while the question stands** (2.4, events table).
+OLD: "| an edit, a resolved save, the session's end | the question stays; its words and answers hold |"
+NEW: "| an edit, a resolved save, the session's end | the question stays and its words hold. Its answer counts for the values read when it came up: after Open anyway, step 2 reads the view again and asks again if it now holds other unsaved changes |"
+
+**3. Two further sentences.**
+2.5, OLD: "| S6 | shown at the question's place; it never replaces a standing question; gone after the next press or key |"
+NEW: "| S6 | shown at the question's place; it never replaces a standing question; it takes no focus, since it asks nothing; gone after the next press or key |"
+2.6, OLD: "The source comments of these items, of `confirmOpen` and of `OpenDuringExportAsk.tsx`, and the dev-only text of a dropped `openPath`, change too."
+NEW: "The source comments of these items and of `confirmOpen`, and the dev-only text of a dropped `openPath`, change too."
+
+**4. Existing tests, named before their edit** (section 4). Names and assertions stay.
+
+| Test | Step added | Prediction |
+|---|---|---|
+| `App.recover.test.tsx`, "N-1's fix: while the start offer's Recover is opening, a project's offer cannot start Recover" | the list's Cancel before Open project; one comment line says why | green; red at its disabled assertion under each of its recorded mutations M2, M4 and M6, observed anew |
+| same file, "a_tile_request_under_another_filter_object_or_for_a_dataset_no_longer_admitted_ends_nothing" | Open anyway after the second Open project | green |
+| `App.conditions.test.tsx`, C-A3 "a successful open clears everything, and Problems says so" | the second open is started, answered, then awaited | green |
+| `App.reopenNotApplied.test.tsx`, T-R4 | Open anyway at the second and third reopen | green |
+| same file, T-R6 | Open anyway at the third reopen, both arms | green |
+
+In the last file `reopenTo` is told when a question is expected, and the click fails if none comes. The ten failures that followed a hung test in their file are predicted green.
+
+**New tests,** all in `App.openOverChanges.test.tsx`:
+
+| Test | Holds | Mutation |
+|---|---|---|
+| Q18 | a filter is applied and an open asks; the outline is changed while the question stands; Open anyway: asked again, no further open reached the host; Open anyway: it opens | in `confirmOpen`, `agreed` is read after the answer |
+| Q19 | the focus is in a text field when S6 comes and stays there; S6 goes at a press | S6 takes the focus as a question does; second: no listener for the press |
+| Q20 | while the list's run holds the place, re-link and the copy question's buttons are off; a re-link picker dismissed while a run of the panel holds leaves that run's Cancel button | the list's hold is not read there; second: the dismissed picker writes its note always |
+
+Predictions: each green; each red by name under each of its mutations. The forms' disabled state has no unit test.
+
+**5. Test text (class 3).** `PanelQuestion.test.tsx`, P5's last message, line 132 at 47df49fd3. OLD: "a question that follows an answered one has live buttons". NEW: "a question that follows an answered one has live buttons when the pointer is not on the pressed spot". The assertion stays.
+
+**6. Section 7.** Its table is not edited. Added files: the three test files of item 4. Turn 2 now stops at **1,660 lines and 37 files**, by the same count. At 47df49fd3 it stands at 1,340 lines and 20 files. Past their line by more than a third: `openPlace.ts` 72 of 40 (it also holds the hook that reads the holder), `PanelQuestion.tsx` 76 of 35 (the whole follower rule), `AdmissionPanel.tsx` 71 of 48 (the run's key and the disabled controls). `App.openOverChanges.test.tsx`, 451 of 355, will pass it too, and `PanelQuestion.tsx` grows by about 6. At the final commit a class 8 record gives the measured figures.
+
+### Amendment 2 (turn 1)
+
+*Class 1: written after turn 1's build gate was read (the reviewer, FAIL at 46ce22a26: a press on the empty ground of the Layers panel gives the question no height). It redesigns one rule of section 2.1 by ADV-2026-12-31-84. Item 7 prepares a class 8 record.* No sentence above is edited; where this amendment differs, it holds. It was written before any code of it.
+
+**1. What the gate and the architect's page showed.** That FAIL is the third of the piece. The code took any pressed element for the control, and section 2.1 does not say what a press on no control does. The page found two more cases with too little room, both when the window is made lower while the question stands: the end chosen at first is kept (R1), and the height is not held to the panel's (R2). No prediction of section 3 was missed by this. Untrue are "the buttons are always shown" in section 2.1 and "The rules hold either way" in section 0. Too wide are "never covers the pressed control" in section 2.1, with the sentence after it, which end when the user scrolls the panel (item 2), and "the question stands inside the visible Layers panel" in section 1, which holds only above the limit of item 3. All of this is by reading and by unit probes. Not shown by a run: any of it in the app, and whether the window takes a click while the file picker stands.
+
+**2. The rule** (section 2.1, for a standing question):
+
+> The last pressed control is the last button pressed in the panel. A press on anything else in it changes nothing. The question stands on the side of that button with more room, worked out anew when window or panel change size, and is never higher than the panel.
+
+| Row of 2.1 | Now |
+|---|---|
+| Which end | The side of the last pressed button that has more room; as much on each side, no press, or a press forgotten: the bottom |
+| Last press | Read by `pointerdown` on a button in the panel. A press on the panel's ground, its scrollbar, a gap, a text, a heading or a field changes nothing. A key, or a press outside the panel, forgets it, as before; a press inside the block changes nothing, as before |
+| Height | At most that room, and at most the panel's height, less 8 px. The text scrolls inside. The buttons are shown wherever that room holds them (item 3) |
+| What moves | Nothing in the panel, as before. End and height are both worked out again when window or panel change size, from the button the question was placed from: its box then, or its old one if it is gone or out of view |
+
+In the code: `onPointerDown` in `PanelQuestion.tsx` takes the nearest `button` and returns if there is none; `placeQuestion` loses its argument `kept` and holds each side's room to the panel's height. **Given up:** the question may change ends while the user changes the size of the window or the width of Layers, and when a scroll bar comes or goes in the panel, which counts here as a change of its size. A button of the question can then come to lie under a pointer that rests in Layers; only a further click presses it.
+
+**Unchanged:** identity, the opening of a closed Layers, the answered block, the focus, the styles, the slot for Open; and that scrolling the panel under a standing question does not move the question, so that the pressed button can then pass under it. The rule for a following question is turn 2's and gets its own amendment.
+
+**3. The limit.** In a window too low for the block's two buttons on either side, they cannot both be shown inside it. By the page's arithmetic from the styles, which is no measurement, the buttons need about 91 px and the limit lies at a window about 330 px high. The app sets no least window size. Escape still keeps while the focus is in the block; after a press elsewhere it does not. A higher window brings the buttons back. A little above the limit the buttons show with few or no lines of the text. The source comment of `placeQuestion` says so. Whether the limitations list needs a sentence is the reviewer's to say at the build read; its words then go to the advisor first.
+
+**4. Unit tests,** each written before the code; all but P8 seen red on 46ce22a26's code, and each of the four red under its mutation at the new head. In `PanelQuestion.test.tsx` the panel's box runs from 40 to 720.
+
+| Test | Holds | Mutation, and what is then read |
+|---|---|---|
+| P7 `PanelQuestion.test.tsx` | a press on the button at 576, then one on the panel's ground: top, 528 px | any element counts, as before: bottom, 0; second: a press on no button forgets the press: bottom, 672 px |
+| P8 same | Layers is closed while a question stands: the block is hidden and nothing is answered; opened again: the same block at the same place | `hidden={false}` in `StudioLayout.tsx`: the block shows while Layers is closed |
+| P9 same | a press on a button at 333: bottom, 354 px; the panel then ends at 432 and the window says `resize`: top, 285 px; second case: the panel ends at 720 again and the window says `resize`: bottom, 354 px; then the button stands at 396, as in a narrower Layers, and only a stand-in for the panel's `ResizeObserver` reports it: top, 348 px | the end is kept: bottom, 66 px; second: the panel is not observed: bottom, 354 px |
+| P10 `placeQuestion.test.ts` | a button at 576 and a panel from 40 to 432: top, 384 px | the panel's height is not looked at: 528 px |
+
+P8 is green on 46ce22a26's code: it closes a gap in the tests and cures nothing. P1 to P6 keep their names, their assertions and their results.
+
+**5. Two new steps in the app's window, E9a and E9b,** in `e2e/open-over-changes.mjs` (E3 to E8 are turn 2's); the suite's entry in `e2e/README.md` names both. Each has its own start: one entry in the start's list, Layers 260 px, window 1280x800, a whole-file export that runs. "Shown" is here: both buttons inside the window and inside the block.
+- **E9a, the window is made lower.** A real press on Recover: the question at the bottom. The window goes to 1280x480: the buttons shown, the block inside the panel and not over the map, at the top. Back to 800: at the bottom, the buttons shown. Keep.
+- **E9b, the ground.** A real press on Recover, the question, Keep. Then a press at a point where the panel itself is the topmost element and which does not scroll it; if there is none, the step fails and says so. Then `openPath`: the question comes at the same end with the same greatest height as at the first press, the buttons shown. Keep: the file is not opened.
+
+If the export ended before a reading, the step is inconclusive and never a pass. **Each runs twice:** once on 46ce22a26's code, predicted red (E9a: at 480 a button outside the block; E9b: another greatest height); once at the new head, predicted green. If a first run is not red, the work stops and the report goes to the advisor: the case is then not what the reading says.
+
+**6. The evidence at the one new head:** typecheck; the whole vitest; `verify-cites`; P1 to P10, with the mutations of P7 to P10; E1 and E2 whole, E9a, E9b and `selection.mjs`, once each; CI green, with the commit named. The mutated runs of E1 and E2, `recover.mjs` and `reopen.mjs` are not run again: their logs stand, since no line that they rest on changes. **Then two narrow reads:** the reviewer the changed lines, the tests and the words; an architect this amendment and `placeQuestion`.
+
+**7. Section 7.** Its table is not edited. Turn 1 now stops at **940 lines and the same 18 files**, by the same count; at 46ce22a26 it stands at 814. Expected on top of that: the suite about 32, the two test files about 47, the code about 4, the words about 2; estimates. The suite was past its line by more than a third already (280 of 170). At the final commit a class 8 record gives the measured figures.
+
+**8. The words,** by the ruling's item 5. None is the human's.
+
+| Place | OLD | NEW |
+|---|---|---|
+| `KNOWN-LIMITATIONS.md`, turn 1's new item, last sentence | `The question itself now stands beside the button you pressed.` | `The question itself stands at the top or the bottom of the visible Layers panel.` |
+| `MANUAL-WALKTHROUGH.md`, AR1, the doing | `try to click in the app's window.` | `click once on the map; then do the row again and click once on the empty part of the Layers panel instead.` |
+| AR1, the watching | `the question stands in the Layers panel beside the button, neither over it nor over the map, and nothing below it has answered.` | `the question stands at the bottom of the Layers panel, its text and both its buttons in the window, neither over the button nor over the map, and nothing below it has answered.` |
+| `PanelQuestion.tsx`, first comment | `in the visible Layers panel, beside the pressed control and never over it (` | `in the visible Layers panel, at the end away from the last button pressed in it, or at the bottom when no press is held (` |
+| `OpenDuringExportAsk.tsx`, comment | `beside the pressed control in the Layers panel, never over the map (rule 11)` | `at the top or the bottom of the visible Layers panel, never over the map (rule 11)` |
+| `look.css`, comment | `stands in the Layers panel, beside the pressed control (` | `stands at the top or the bottom of the Layers panel (` |
+| `e2e-test-surface.ts`, a comment that lost its reference | `(same item). Reads the applied workspace` | `(B2 piece 1c, Amendment 54 item 7 (a)). Reads the applied workspace` |
+
+**9. Stops.** Those of section 5 stand, 7 among them: an existing assertion that would have to change stops the build. Added: a button is not shown in E9a or E9b at the new head; a first run of the two is not red (item 5); a line past 940 or a nineteenth file; the block changes size or end with neither the window nor the panel changing size. **This amendment is wrong** if at the new head, in a window above the limit of item 3, a press that item 2 names or a change of the size of the window or of Layers leaves a button of the question outside the window or outside the block.
+
+**10. Gates and posture.** A read of this amendment, or of the build, that ends without a pass stops the piece, and it goes to the human (ADV-2026-12-31-84 item 4). The architect's first read of this amendment ended so, the fourth in all. By ADV-2026-12-31-87 the piece goes on once more, with the words of both reads entered; a further gate without a pass, in either of its two turns, stops it and it goes to the human again. The human's three rules are kept as section 9 has them: the question shows no count; the scrolling text holds no control; nothing sets the map's centre or scale. docs/09, how the data plane admits a consumer, and what the page may call: changes nothing. No dependency, no ADR, no line of `styles.css`, the kernel, the engine or `protocol/`.

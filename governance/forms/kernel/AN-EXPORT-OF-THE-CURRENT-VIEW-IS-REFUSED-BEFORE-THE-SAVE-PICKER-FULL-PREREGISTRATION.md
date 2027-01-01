@@ -181,3 +181,20 @@ Full form and both gates (AUTONOMY section 40 (ii)): permissions, a refusal the 
 - **What differs from the third draft above:** the last sentence of F10 and one clause in the row of T5, both in the words of that read, and this section.
 - **The three postures:** both form gates and the second read say "changes nothing" for each.
 - **The refusal as the panel shows it** is on the advisor's list for the human's sight at the next sitting. No walkthrough row comes with it.
+
+### Amendment 2, 2027-01-01 (post-result, closing): pull request 551 at 83cf8b89330d5fc110acaa7dc75438f90a530b7b
+
+- **Size:** 274 lines added plus removed in eight files, of 344 and eight. No file stands above its row in section 7.
+- **FAIL in all: one,** the reviewer's form gate, on evidence, closed by the second read of Amendment 1. Both build gates end PASS WITH NOTES, nothing blocking: the architect's at 9554bb1ba (`state/consults/gates/2027-01-01-an-export-of-the-current-view-is-refused-before-the-save-picker-build-gate-architect.md`), the reviewer's at 83cf8b893 (`state/consults/gates/2027-01-01-an-export-of-the-current-view-is-refused-before-the-save-picker-build-gate-reviewer.md`). Between the two heads two comment lines went back above the older test they belong to, as the architect asked; nothing else changed.
+- **The mutations:** the builder saw M1 to M5 each turn its own test red (`state/consults/gates/2027-01-01-an-export-of-the-current-view-is-refused-before-the-save-picker-build-worker-report.md`). The reviewer made M1, M3 and M5 again at 83cf8b893, each red by name, and rests on the builder's logs for M2 and M4.
+- **C8 is held by other tests than the builder's report names.** A check that refused every box would leave the four kernel files green. Three older tests of the shell host turn red under it: `a_changed_summary_leaves_the_refused_pair_with_the_picker_route`, `the_current_view_scope_carries_the_filter_scope_sentence_only_with_a_filter_active` and `an_export_whose_summary_changed_is_refused_and_writes_nothing`.
+- **Main** is taken in once, at 6f69b18e6, before both build gates; git joined it with no conflict, and the merge adds no line of its own.
+- **What keeps the picker shut is the page's button.** `binding_publish_export` opens the picker before the host looks at the summary, as it did for every other refusal of the summary. Called without that button it would open the picker and then refuse, with no pin, no grant and no record.
+- **Not shown:** no app was started. C10 has no test. `publish-bundle` was not run on such a file. Of the earlier refusals only the style's is tried by a test with a box and no covering; the order of the others is read from the code.
+- **Carried on:** for a file above the reader's ceiling the refusal of the whole dataset still advises the current view, which is then refused when the file has no usable covering; the node of ADV-2026-12-30-20 item 5 holds it. A comment in `build_sql` that names the kernel's check goes to the piece that next changes `engine/src/stream.rs`. The refusal as the panel shows it stays on the list for the human's sitting.
+- **Posture:** both build gates say "changes nothing" for each of the three.
+- **Checks at 83cf8b893:** all 17 rows completed with success, the workspace on three systems among them.
+
+### Amendment 3, 2027-01-01 (post-result): main taken in once more, pull request 551 at 6c1a237d42aad8593294660a70a41ec843ead0ab
+
+Pull request 547 went into main and changes KNOWN-LIMITATIONS.md, as this piece does, so by ADV-2026-12-12-25 item 8 main is taken in again, at 7bac2b20b, by one merge commit with no hand in it. Seven of the eight files are the same as at 83cf8b893; in the eighth the piece's own lines are unchanged. The piece stays at 274 lines in eight files. The reviewer's narrow read of it ends PASS WITH NOTES, nothing blocking (`state/consults/gates/2027-01-01-an-export-of-the-current-view-is-refused-before-the-save-picker-main-taken-in-again-narrow-read-reviewer.md`); the FAIL in all stays one. Checks at this head: 19 rows, all completed with success.

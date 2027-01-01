@@ -36,6 +36,11 @@ export function emitSpanLine(t0: number, t1: number): void {
   emit(`${PREFIX} span t0=${t0} t1=${t1} prevEmitMs=${carried}`);
 }
 
+/** One line per decoded batch, from `decodeBatch`: at its entry, before the loop over the rows and after it, as page times. It is not the re-centring stall's: it times the receive path. */
+export function emitDecodeLine(stream: string, seq: number, t0: number, tLoop: number, t1: number): void {
+  emit(`${PREFIX} decode stream=${stream} seq=${seq} t0=${t0} tLoop=${tLoop} t1=${t1}`);
+}
+
 /** One line per deck metrics window (`_onMetrics`, @deck.gl/core 9.3.9). deck passes the same object each time and mutates it, so every field is copied here, inside the call. */
 export function emitMetricsLine(m: MetricsFields): void {
   emit(

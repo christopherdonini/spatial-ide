@@ -1076,7 +1076,7 @@ npm run e2e:unplaced-rows [-- --only clean|counted|view]
 - `unplaced-clean.parquet`, sha256 `c93a1cae2706a400ddc867aa68709a45f5bf9005d75f8c333d8b12bf81303cfd`: 11,000 sound squares, and 1,000 whose covering box is missing or broken, in one cluster 8 km east.
 - `unplaced-counted.parquet`, sha256 `e1fb5c81c27aeb957aa54dd62c2cf12cddb7e15009be6fbd3c5f72596a1deee1`: the same and 3 rows the polygon decoder refuses.
 
-E1 and E2 (`clean`): a row whose box is NULL is drawn and read by hover, again after a move away and back, from one query. E3 and E4 (`counted`): the status line never says every feature is shown, and gives the count, then the count under a filter. E5 (`view`): the statement's rows do not move the view; Zoom to layer takes them in. The files' sha256 is read before and after. `e2e/unplaced-rows-timing.mjs` holds the timed runs Q1 to Q5 on a measure build (its own head comment).
+E1 and E2 (`clean`): a row whose box is NULL is drawn and read by hover, again after a move away and back, from one query. E3 and E4 (`counted`): the status line never says every feature is shown, and gives the count, then the count under a filter. E5 (`view`): the statement's rows do not move the view; Zoom to layer takes them in. The files' sha256 is read before and after. `e2e/unplaced-rows-timing.mjs` holds the timed runs Q1 to Q5 and the receive split Q6 on a measure build (its own head comment).
 
 **What it proves not.** The row limit, the vertex share and a refused or cancelled statement (the unit tests), any docs/08 figure, macOS or Linux, or any timing.
 

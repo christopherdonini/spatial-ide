@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 /* Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors */
 
-/* Outrank the later :root scheme in styles.css. The attention strip and
-   status items still choose their own colours from prefers-color-scheme. */
+/* Outrank the later :root scheme in styles.css. The looks of refusals,
+   warnings and plain status below are the same under both system themes. */
 html:root {
   --look-page: #111419;
   --look-ink: #edf1f6;
@@ -42,6 +42,11 @@ html:root {
   --look-code-radius: 5px;
   --look-scope-title: #9ecdff;
   --look-warning: #f5bd75;
+  --look-warning-ground: #33291a;
+  --look-refusal: #3b1f22;
+  --look-refusal-ink: #f7dedb;
+  --look-refusal-edge: #d9736b;
+  --look-refusal-edge-line: inset 0 0 0 1px var(--look-refusal-edge);
   --look-accent-ink: #0b203b;
   --look-accent-hover: #bdd7ff;
 
@@ -94,7 +99,7 @@ html .splitter:hover {
 }
 
 /* The shared 2px inset outline leaves a 2px accent stripe between
-   dark edges, even alongside the light strip or a bright map. */
+   dark edges, even alongside a bright map. */
 html .splitter:focus-visible {
   background: var(--look-accent);
   outline-color: var(--look-page);
@@ -171,7 +176,7 @@ html :is(.tool-switch-button, .tool-switch-mode, .top-bar-toggle)[aria-pressed="
 }
 
 /* Leave border widths, padding and fonts to the webview and styles.css.
-   The opaque face keeps Dismiss readable even on the light attention strip. */
+   The opaque face keeps Dismiss the same on every ground. */
 :where(button) {
   color: var(--look-ink);
   background-color: var(--look-panel);
@@ -448,9 +453,11 @@ html .layers-row {
 }
 
 /* Keep a strip of panel outside the batch 1 edges. Against the card
-   alone the resting edge would fall from 3.09:1 to 2.83:1. */
+   alone the resting edge would fall from 3.09:1 to 2.83:1, and against
+   a refusal's ground to 2.76:1. */
 :is(.admission-reopen-question, .admission-reopen-not-found, .admission-row-position) > button,
 :is(.recovery-entry, .recovery-offer) > button,
+:is(.attention-strip, .canvas-refusal, .error-banner) button,
 :is(.crs-assertion-form, .identity-declaration-form) :is(button, textarea, input[type="text"]) {
   box-shadow: 0 0 0 2px var(--look-panel);
 }
@@ -597,8 +604,8 @@ html .console-panel {
   border-color: var(--look-divider);
 }
 
-/* Class A keeps the panel behind Copy and any embedded refusal.
-   The unclassified alert keeps both its own border and its wash. */
+/* Class A keeps the panel behind Copy. The unclassified alert is left
+   out here: it takes the refusal's look, further down. */
 html .console-entry:where(:not(.console-entry-unclassified)) {
   border-color: var(--look-card-edge);
   border-radius: var(--look-card-radius);
@@ -655,4 +662,36 @@ html .clause-card:where(:not(.clause-card-off)) {
     border-color: var(--look-accent);
     box-shadow: var(--look-state-line);
   }
+}
+
+/* The three looks. A refusal: ground, ink and edge; the edge is a shadow where no border stands, so no box changes. */
+html :is(.attention-strip, .canvas-refusal, .admission-refusal, .publish-notice, .error-banner, .origin-mismatch-state, .console-entry-unclassified) {
+  background-color: var(--look-refusal);
+  color: var(--look-refusal-ink);
+}
+
+html :is(.attention-strip, .canvas-refusal, .publish-notice, .error-banner, .origin-mismatch-state) {
+  box-shadow: var(--look-refusal-edge-line);
+}
+
+html :is(.admission-refusal, .console-entry-unclassified) {
+  border-color: var(--look-refusal-edge);
+}
+
+/* The strip draws its edge once. A shadow lies under the children, and a child's ground would travel over the edge as the strip scrolls. */
+html .attention-strip :is(.canvas-refusal, .admission-refusal) {
+  background: none;
+  box-shadow: none;
+}
+
+/* A warning. */
+html :is(.feature-notice, .residency-status, .scan-incomplete, .selection-ended, .attributes-not-held, .publish-filter-scope-sentence) {
+  background-color: var(--look-warning-ground);
+  color: var(--look-warning);
+}
+
+/* Plain: the whole-view sentence alone. */
+html .residency-status.residency-status-plain {
+  background: none;
+  color: var(--look-muted);
 }
