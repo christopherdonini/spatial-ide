@@ -428,6 +428,16 @@ struct PreflightPinless {
 /// depend on it (test K3, `kernel/tests/publish.rs`).
 pub fn preflight_pinless(req: &PublishRequest<'_>) -> Result<PinlessFacts, PublishError> {
     let parts = preflight_pinless_parts(req)?;
+    // Here and not in `preflight_pinless_parts`, which the permission boundary runs too, and last,
+    // so a request refused above keeps its refusal. `Dataset::build_sql` (`engine/src/stream.rs`)
+    // is the other place of the same condition, with the same error; it serves every other caller.
+    if req.query.bbox.is_some() && req.dataset.covering().is_none() {
+        return Err(PublishError::Engine(
+            spatial_engine::EngineError::NoCoveringBbox {
+                detail: req.dataset.no_covering_bbox_detail(""),
+            },
+        ));
+    }
     Ok(PinlessFacts {
         style_hash: parts.style.style_hash().to_string(),
     })
