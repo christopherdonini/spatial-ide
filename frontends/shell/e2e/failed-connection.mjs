@@ -2,15 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 // E2E (governance/forms/frontends/THE-PAGE-CANCELS-A-STREAM-WHOSE-CONNECTION-FAILED-FULL-PREREGISTRATION.md section 6): a data channel connection that fails, in real WebView2.
-// Run from frontends/shell: `node e2e/failed-connection.mjs --at base|head --file <path> --out <folder> --e1|--e2|--e3` (--e3: head only). `<path>` is the file BA; the suite compares its sha256 and only reads it.
+// Run from frontends/shell: `node e2e/failed-connection.mjs --at base|head --file <path> --out <folder> --e1|--e2|--e3|--e4|--e5`. `<path>` is the file BA; the suite compares its sha256 and only reads it.
 // Before the file is opened, `page.evaluate` replaces `window.WebSocket`: of the connections that carry the data channel's subprotocol, the next n go to a loopback port of this suite (E1, E2: opened and closed; E3: one that never answers). The product is not changed.
 //   E1: one failure, at the open. The failed-load sentence in both columns. base: no `cancel` row in the Console, no close line. head: one `cancel` row at ok, one close line in this launch's session log.
 //   E2: four failures, by the open and three Applies of `id >= 0`, each waited for; then one Apply over a working connection; all within 25 s of the open. base: refused with engine.connections_exhausted. head: not refused.
 //       VOID if the 25 s are passed, or the base is not refused. The suite makes the failures itself: it shows the mechanism, not that a user meets it.
-//   E3, head only (A-CLEAR-OF-THE-MAP-ASKS-FOR-NO-TILE-FULL-PREREGISTRATION.md section 6 (b)): the Filter panel at a refused Apply. The first four data connections go to a server that accepts and never answers, so the open and three Applies
+//   E3 (A-CLEAR-OF-THE-MAP-ASKS-FOR-NO-TILE-FULL-PREREGISTRATION.md section 6 (b)): the Filter panel at a refused Apply. The first four data connections go to a server that accepts and never answers, so the open and three Applies
 //       of `id >= 0` hold the four stream connections; the fifth request, an Apply of `id >= 1`, is refused. Read: the refusal, the applied line, the field, a picture of the panel, the status line (recorded, not predicted), and this launch's `candidate-look-refused`
 //       lines (two, engine.connections_exhausted, class stream, filter=set, no filter text). VOID if the fifth press comes over 25 s after the open, fewer than four connections were made, one of the four closed or failed before the refusal was read,
 //       or the log was not copied; after a VOID it is run once more and both are reported. It shows the panel only: the second request is refused too, so the map stays empty.
+//       That is the column base. head (THE-MAP-COMES-BACK-AFTER-A-FILTER-CHANGE-REFUSED-TWICE-FULL-PREREGISTRATION.md section 6, as are E4 and E5): the change stops the look before it, so the fifth is not refused and the Console has a `cancel` at ok for each of the four replaced looks.
+//   E4 (its R1 and R3): the map fills under `id >= 0`. The suite holds the four stream connections with four tickets it asks for with the page's own `viewport_query` (the dataset's handle read from the Console) and does not redeem, applies `id >= 1`, waits 5 s, gives the four back with `cancel`, pans once.
+//       base: two refusals and no sentence. head: two refusals, the not-loaded sentence inside the window, no request in the 5 s, and after the pan batches, with that sentence gone. VOID if fewer than four tickets are granted, the change is not refused twice, over 25 s pass from the first ticket to the refusals, or the log was not copied.
+//   E5 (its R2): as E4, on a map that never drew, its first connection having failed. base: after the pan no request, and no batch. head: as E4, and the pan sends one request with no area.
 // The session log is this launch's own alone (the rule of `ownLogs`, unplaced-rows-timing.mjs): a stamp not before the second of the launch, exactly one match, copied into --out. The log folder is listed by name; no other file there is opened.
 // The store and the audit log lie in the run's own folder. Exit 0 as the column has it (the close line only where the log was read; the last line says when it was not), 1 not as it has it, 2 VOID, 3 the app did not come up. No docs/08 figure, nothing on macOS or Linux, no timing (every wait is a harness bound on readiness, ADR-018).
 import { createHash } from "node:crypto";
@@ -24,19 +28,22 @@ const RUN = mkdtempSync(join(realpathSync.native(tmpdir()), "spatial-failed-conn
 mkdirSync(join(RUN, "spatial-store"), { recursive: true });
 process.env.LOCALAPPDATA = join(RUN, "spatial-store");
 process.env.SPATIAL_IDE_AUDIT_LOG ??= join(RUN, "audit.jsonl");
-const { attachOrLaunch, attachConsole, waitForSettle } = await import("./lib.mjs");
+const { attachOrLaunch, attachConsole, waitForSettle, canvasRect } = await import("./lib.mjs");
 
 const argv = process.argv.slice(2);
 const argOf = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
 const AT = argOf("--at");
 const FILE = resolve(argOf("--file") ?? "");
 const OUT = argOf("--out");
-const STEPS = ["E1", "E2", "E3"].filter((s) => argv.includes(`--${s.toLowerCase()}`));
+const STEPS = ["E1", "E2", "E3", "E4", "E5"].filter((s) => argv.includes(`--${s.toLowerCase()}`));
 const STEP = STEPS.length === 1 ? STEPS[0] : null;
 const FILE_SHA256 = "ecd374021e32b099a6360f7383ca5be6fd0f349c5e4f09041ff34cb10ed149c1";
 const SUBPROTOCOL = "spatial-dp.v0";
 const FAILED_LOAD = "The map couldn\u2019t load data from this file. Reopen the file to try again.";
 const EXHAUSTED = "engine.connections_exhausted";
+const NOT_LOADED = "The map couldn\u2019t load data for this view. Pan or zoom to try again.";
+const LOOK_ROWS = "10000"; // the first look's row limit, as its request carries it
+const PAN_PX = 200;
 const E2_BOUND_MS = 25_000;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -117,8 +124,24 @@ async function consoleRows(page) {
       header: el.querySelector(".console-entry-header")?.textContent ?? el.querySelector(".console-entry-prose")?.textContent ?? "",
       outcome: el.querySelector(".console-outcome")?.textContent ?? "",
       refusal: el.querySelector(".console-refusal")?.textContent ?? "",
+      request: el.querySelector(".console-request-text")?.textContent ?? "",
     }))
   );
+}
+/** A Console row of a look: `viewport_query` with no area and the first look's limit, not the rows with no place. */
+function isLook(row) {
+  if (row.header !== "viewport_query") return false;
+  const request = JSON.parse(row.request);
+  return request.bbox === null && request.limit === LOOK_ROWS && request.unplaced_rows === false;
+}
+async function pan(page) {
+  const rect = await canvasRect(page);
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i++) await page.mouse.move(x + (PAN_PX * i) / 12, y + (PAN_PX * i) / 24);
+  await page.mouse.up();
 }
 
 /** E3 from the fifth press on: four data connections wait unanswered and hold the four tickets. No refusal is a result, printed and not ok; it is no VOID. */
@@ -146,19 +169,97 @@ async function refusedPanel(page, consoleHandle, opened) {
   if (held.length < 4 || held.some((c) => c.events.some((e) => e === "error" || e.startsWith("close")))) throw new Void(`E3: not four connections still waiting when the panel was read: ${JSON.stringify(held)}`);
   await page.locator(".filter-panel").screenshot({ path: join(OUT, `E3-filter-panel-${Math.floor(opened / 1000)}.png`) });
   console.log(`E3  the fifth press within ${E2_BOUND_MS}ms of the open: yes; filter refusal ${JSON.stringify(panel.refusal)}; applied ${JSON.stringify(panel.applied)}; field ${JSON.stringify(panel.field)}; status line (recorded, not predicted) ${JSON.stringify(panel.status)}`);
-  if (panel.refusal === null) console.log("E3  NO REFUSAL under the field: stop and report, nothing is patched");
+  if (panel.refusal === null && AT === "base") console.log("E3  NO REFUSAL under the field: stop and report, nothing is patched");
   const rows = await consoleRows(page);
-  return { rows, ok: panel.refusal?.includes(EXHAUSTED) === true && !!panel.words && panel.field === "id >= 1" && panel.applied === "Applied: id >= 0" };
+  if (AT === "base") return { rows, ok: panel.refusal?.includes(EXHAUSTED) === true && !!panel.words && panel.field === "id >= 1" && panel.applied === "Applied: id >= 0" };
+  const fifthLook = rows.flatMap((r, i) => (isLook(r) ? [i] : []))[4];
+  const cancelled = rows.slice(0, fifthLook).filter((r) => r.header === "cancel" && r.outcome === "ok").length;
+  console.log(`E3  cancel rows at ok before the fifth look's request: ${cancelled}; the fifth look's request ${fifthLook === undefined ? "not found" : "found"}`);
+  return { rows, ok: panel.refusal === null && panel.field === "id >= 1" && panel.applied === "Applied: id >= 1" && fifthLook !== undefined && cancelled === 4 };
 }
 
-/** E1, E2 or E3. Returns what the page showed, and `ok`: whether it is as the column `--at` names has it. */
+/** E4 and E5: four tickets asked for and not redeemed hold the four stream connections; the change is refused twice; the four are given back; one pan. */
+async function heldByTickets(page, consoleHandle, opened) {
+  const settle = () => waitForSettle(() => consoleHandle.renderTrace(), { quietMs: 3000, timeoutMs: 30_000 });
+  const traced = (name) => consoleHandle.renderTrace().filter((e) => e.text.includes(`[render-trace] ${name} `)).length;
+  const shot = (name) => page.screenshot({ path: join(OUT, `${STEP}-window-${name}-${Math.floor(opened / 1000)}.png`) });
+  if (STEP === "E4") {
+    await settle();
+    await apply(page);
+    await waitFor("the applied line", () => textOf(page, ".filter-active"), (t) => t === "Applied: id >= 0", 20_000);
+  } else {
+    await failure(page, 1);
+    await waitFor("the failed-load sentence", () => textOf(page, ".residency-status"), (t) => t === FAILED_LOAD, 30_000);
+  }
+  await settle();
+  const drawn = traced("batch");
+  if (drawn > 0 !== (STEP === "E4")) throw new Void(`${STEP}: ${drawn} batch line(s) before the hold`);
+  const look = (await consoleRows(page)).find(isLook);
+  await page.evaluate(() => document.querySelector(".console-disclosure")?.click()); // closed again: the window is as the person had it
+  if (!look) throw new Void(`${STEP}: no look's request in the Console`);
+  const request = { ...JSON.parse(look.request), filter: null };
+  await settle();
+
+  const firstTicket = Date.now();
+  const tickets = await page.evaluate(async (request) => {
+    const got = [];
+    for (let i = 0; i < 4; i++) got.push(await window.__TAURI_INTERNALS__.invoke("viewport_query", { request }).then((r) => r.stream, (e) => ({ refused: e })));
+    return got;
+  }, request);
+  if (tickets.some((t) => typeof t !== "string")) throw new Void(`${STEP}: not four tickets granted: ${JSON.stringify(tickets)}`);
+  await apply(page, "id >= 1");
+  await waitFor("a refusal under the field", () => textOf(page, ".filter-refusal"), (t) => t !== null, 20_000);
+  await settle();
+  const toRefusals = Date.now() - firstTicket; // an upper bound: the reading comes after the second refusal
+  if (toRefusals > E2_BOUND_MS) throw new Void(`${STEP}: ${toRefusals}ms from the first ticket, over the ${E2_BOUND_MS}ms`);
+  const queries = traced("viewport_query");
+  await sleep(5000);
+  const inWait = traced("viewport_query") - queries;
+  const seen = await page.evaluate(() => {
+    const line = document.querySelector(".residency-status");
+    const box = line?.getBoundingClientRect();
+    return {
+      line: line?.textContent ?? null,
+      applied: document.querySelector(".filter-active")?.textContent ?? null,
+      inWindow: !!box && box.width > 0 && box.height > 0 && box.left >= 0 && box.top >= 0 && box.right <= window.innerWidth && box.bottom <= window.innerHeight,
+      window: `${window.innerWidth}x${window.innerHeight}`,
+    };
+  });
+  await shot("refused");
+
+  const givenBack = await page.evaluate(
+    ({ skp, handles }) => Promise.all(handles.map((handle) => window.__TAURI_INTERNALS__.invoke("cancel", { request: { skp, handle } }).then(() => "ok", (e) => JSON.stringify(e)))),
+    { skp: request.skp, handles: tickets }
+  );
+  await sleep(2000); // a connection comes back a moment after its cancel, and nothing in the page shows it
+  const before = traced("batch");
+  await pan(page);
+  await settle();
+  const batches = traced("batch") - before;
+  const lineAfterPan = await textOf(page, ".residency-status");
+  await shot("after-pan");
+
+  const rows = await consoleRows(page);
+  const refusals = rows.flatMap((r, i) => (r.header === "viewport_query" && r.outcome === "refused" && r.refusal.includes(EXHAUSTED) ? [i] : []));
+  if (refusals.length < 2) throw new Void(`${STEP}: ${refusals.length} refused viewport_query row(s): the change was not refused twice, the hold had gone`);
+  const sent = rows.slice(refusals[1] + 1).filter((r) => r.header === "viewport_query");
+  const noArea = sent.filter(isLook).length;
+  console.log(`${STEP}  four tickets given back: ${JSON.stringify(givenBack)}; refused rows ${refusals.length}; status line ${JSON.stringify(seen.line)}, inside the window ${seen.inWindow} (window ${seen.window}); applied ${JSON.stringify(seen.applied)}; requests in the 5 s ${inWait}`);
+  console.log(`${STEP}  after the pan: ${sent.length} viewport_query row(s), ${noArea} of them a look with no area; ${batches} batch line(s); status line ${JSON.stringify(lineAfterPan)}`);
+  if (AT === "base") return { rows, ok: STEP === "E4" ? seen.line === null : sent.length === 0 && batches === 0 };
+  const said = seen.line === NOT_LOADED && seen.inWindow && inWait === 0 && batches > 0 && lineAfterPan !== NOT_LOADED;
+  return { rows, ok: said && (STEP === "E4" ? seen.applied === "Applied: id >= 0" : noArea === 1) };
+}
+
+/** One step. Returns what the page showed, and `ok`: whether it is as the column `--at` names has it. */
 async function run(page, consoleHandle) {
   await waitFor("the app header and openPath", () => page.evaluate(() => document.querySelector(".app-header") !== null && typeof window.__SPATIAL_E2E__?.openPath === "function"), (r) => r === true, 90_000);
   const port = STEP === "E3" ? await silentPort() : await closedPort();
-  await page.evaluate(replaceSocket, { port, failures: STEP === "E1" ? 1 : 4, subprotocol: SUBPROTOCOL });
+  await page.evaluate(replaceSocket, { port, failures: { E1: 1, E2: 4, E3: 4, E4: 0, E5: 1 }[STEP], subprotocol: SUBPROTOCOL });
   const opened = Date.now();
   const outcome = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FILE);
   if (outcome?.kind !== "admitted") throw new Void(`openPath returned ${JSON.stringify(outcome)}`);
+  if (STEP === "E4" || STEP === "E5") return heldByTickets(page, consoleHandle, opened);
   const next = STEP === "E3" ? made : failure; // E3's connections never fail: it waits for each to be made
   await next(page, 1);
   if (STEP === "E1") {
@@ -196,8 +297,8 @@ async function run(page, consoleHandle) {
 }
 
 async function main() {
-  if ((AT !== "base" && AT !== "head") || !argOf("--file") || !OUT || STEP === null || (STEP === "E3" && AT === "base")) {
-    console.error("failed-connection: --at base|head --file <path> --out <folder> --e1|--e2|--e3 (--e3: head only)");
+  if ((AT !== "base" && AT !== "head") || !argOf("--file") || !OUT || STEP === null) {
+    console.error("failed-connection: --at base|head --file <path> --out <folder> --e1|--e2|--e3|--e4|--e5");
     process.exit(2);
   }
   if (!existsSync(FILE) || sha256(FILE) !== FILE_SHA256) {
@@ -249,13 +350,14 @@ async function main() {
   } else {
     console.log(`session log NOT copied: ${mine.length} files qualify; nothing is claimed of the log`);
   }
-  if (STEP === "E3" && closes === null) voided ??= "E3: this launch's log was not copied";
+  if (["E3", "E4", "E5"].includes(STEP) && closes === null) voided ??= `${STEP}: this launch's log was not copied`;
   if (voided) {
     console.log(`VOID  ${voided}`);
     process.exit(2);
   }
-  const lookOk = (l) => l.includes(`${EXHAUSTED} {"class":"stream"`) && l.includes(" filter=set ") && !l.includes("id >=");
-  const logOk = STEP === "E3" ? looks.length === 2 && looks.every(lookOk) : STEP !== "E1" || closes === null || closes.length === (AT === "base" ? 0 : 1);
+  const lookOk = (l) => l.includes(`${EXHAUSTED} {"class":"stream"`) && (STEP === "E5" || l.includes(" filter=set ")) && !l.includes("id >=");
+  const refusedLooks = { E3: AT === "base" ? 2 : 0, E4: 2, E5: 2 }[STEP];
+  const logOk = refusedLooks !== undefined ? looks.length === refusedLooks && looks.every(lookOk) : STEP !== "E1" || closes === null || closes.length === (AT === "base" ? 0 : 1);
   const ok = result.ok && logOk;
   console.log(`==== ${STEP} ${ok ? "as" : "NOT as"} the column ${AT} has it${closes === null ? "; the log was not read" : ""} ====`);
   process.exit(ok ? 0 : 1);

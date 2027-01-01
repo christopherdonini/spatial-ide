@@ -1075,9 +1075,11 @@ E1 and E2 (`clean`): a row whose box is NULL is drawn and read by hover, again a
 ## A stream whose connection failed (the-page-cancels-a-stream-whose-connection-failed)
 
 ```
-npm run e2e:failed-connection -- --at base|head --file <path> --out <folder> --e1|--e2
+npm run e2e:failed-connection -- --at base|head --file <path> --out <folder> --e1|--e2|--e3|--e4|--e5
 ```
 
 `e2e/failed-connection.mjs` makes data channel connections fail in real WebView2: `page.evaluate` replaces `window.WebSocket` before the file is opened, and sends the next n connections of the data channel to a loopback port the suite opened and closed. `--file` is the file BA of the form's section 6, whose sha256 the suite checks. E1 (one failure, at the open) reads the status line, the Console's `cancel` rows and this launch's own session log, copied into `--out`. E2 (four failures, by the open and three Applies, then a fifth request over a working connection, within 25 s of the open) reads whether the fifth is refused with `engine.connections_exhausted`. Exit 0 as the column `--at` names has it (the close line only where the log was read; the last line says when it was not), 1 not, 2 VOID, 3 the app did not come up. It is operator-run and not in CI or in `npm run verify`.
+
+E3 (four connections that are never answered, by the open and three Applies, then a fourth change): at `--at base` that change is refused, and the panel is pictured; at `--at head` it is not refused, and each of the four replaced looks has a `cancel` at ok. E4 holds the four stream connections itself, with four tickets it asks for and does not redeem, applies `id >= 1` over a filled map, waits 5 s, gives the tickets back and pans once: at the head the status line says the view was not loaded, inside the window, and the pan brings the map back; at the base no sentence stands. E5 does the same on a map whose first connection failed, so that it never drew: at the head the pan sends one request with no area; at the base it sends none.
 
 **What it proves not.** That a connection fails in ordinary use (the suite makes the failures itself), why one would, any docs/08 figure, macOS or Linux, or any timing.
