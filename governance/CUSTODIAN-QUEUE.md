@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `de0e21ca7a5876d0b171fdd2e5b73d76b25914971966c7062bc751410013a407`) at `2027-01-01T01:28:25.348Z`.
+Generated from `PLAN.yaml` (sha256 `8e789d006f6cb9027e5899811a24ba41da5b38ec55ff342301c0f52f7e2f7f9e`) at `2027-01-01T02:12:00.312Z`.
 
 ## 1. Next
 
@@ -187,7 +187,6 @@ Generated from `PLAN.yaml` (sha256 `de0e21ca7a5876d0b171fdd2e5b73d76b25914971966
 - **the-json-readers-reserved-name-hides-a-repeated-geo-member-in-the-shipped-app** — In the shipped app a reserved name of the JSON reader hides a repeated geo member from the new check (phase `prototype`) — never queued until placed
 - **a-pasted-crs-definition-that-gives-a-member-twice-is-read-by-its-last-value** — A coordinate system definition pasted by the user that gives a member twice is read by its last value, without a word (phase `prototype`) — never queued until placed
 - **the-check-of-mutations-does-not-see-that-a-forms-mutation-was-never-made** — The check of mutations does not see that a mutation the form names was never made (phase `prototype`) — never queued until placed
-- **a-refusal-says-the-file-declares-no-crs-while-its-second-geo-key-does** — A refusal says that the file declares no reference system while its second geo key declares one (phase `prototype`) — never queued until placed
 - **a-crs-given-as-a-text-is-refused-as-if-the-file-declared-none** — A crs given as a text in the geo metadata is refused with the words that the file declares no reference system (phase `prototype`) — never queued until placed
 - **the-layout-reader-takes-the-first-of-two-geo-keys** — Test support in the engine's layout module takes the first of two geo keys (phase `prototype`) — never queued until placed
 - **file-repeated-license-attribution-and-redistribution-keys-the-first-wins-unsaid** — A file with repeated license, attribution or redistribution keys: the first of each wins and nothing says so (ADV-2026-12-22-15 item 3, point 5) (phase `prototype`) — never queued until placed

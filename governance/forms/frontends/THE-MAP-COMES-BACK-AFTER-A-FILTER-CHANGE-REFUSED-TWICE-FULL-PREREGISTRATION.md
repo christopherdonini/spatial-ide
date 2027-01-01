@@ -362,3 +362,22 @@ A last sentence says what R1, R2 and R4 showed, once they are made.
 ## 12. Amendments
 
 None. Append only.
+
+### Amendment 1, 2027-01-01: two tests of the looks of a status join this piece
+
+scope addition, on ADV-2027-01-01-05 items 3 and 4 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-05-the-three-looks-two-walkthrough-rows-and-the-gates-open-points.md`). Written before any code of this piece. It adds two tests and no product code. It is class 9 and has no gate read of its own, as ADV-2027-01-01-07 rules (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-07-the-empty-maps-cure-the-class-of-its-first-amendment.md`). Both build gates read the two tests with the rest and make each mutation.
+
+1. **Shape (section 2).** Nothing of section 2 changes. Both tests hold what stands on `main` once the three looks of a status have merged (pull request 546).
+2. **Tests (section 4).**
+
+| Test | What it asserts | Mutation that turns it red |
+|---|---|---|
+| **T11** `a_refused_look_after_a_whole_one_does_not_vouch_for_the_next_view`, in `residency/candidateArmSession.refusal.test.ts` | with a grid: a first look without an area ends with all its rows, and the whole-view sentence stands; a new filter's look is refused; a pan asks for tiles and one of them is refused twice: the bar says that some areas were not loaded, and the whole-view sentence comes at no moment after the refusal. In a second run every tile ends whole: the whole-view sentence comes at the last tile's end and not before | M15: delete `lookDeliveredAll = false;` in `reissueUnrestricted` |
+| **T12** `the plain look goes with a sentence that has no settled reading`, in `App.viewShown.test.tsx` | through the real App: the whole-view sentence stands and is plain; then a fill is stopped by the app's own control: when "Filling stopped" stands, its element has no plain class | M16: in `App.tsx` the class is taken from the last status that carries a `settled` reading |
+
+3. **Predictions (section 5).** Both are green on the base, like T5, T6 and T10: they guard today's course. **If T11 is red on the base, the cause that both gates of pull request 546 read as closed is not closed:** the worker stops, and the run goes to the advisor. **If it is red on the built code,** that is a fault found in the product and goes to the advisor before anything is changed for it; it is no gate's verdict. Either of the two invalidates this amendment. M15 and M16 each turn their own test red, by name.
+4. **Declared unchanged.** Every line of product code that section 2 does not name; `residencyStatusLook`; the sentences; the older steps of `App.viewShown.test.tsx`.
+5. **Sizes (section 7).** `residency/candidateArmSession.refusal.test.ts` gains about 45 lines, its ceiling becomes 350. `App.viewShown.test.tsx` is the twelfth file: about 15 lines, ceiling 24. The estimate becomes 585 lines in 12 files and the stop 780.
+6. **Block on sight (section 8), item 11.** A test that sets the status or `lookDeliveredAll` by hand in place of a look and a refusal that the session received.
+7. **Other pieces (section 9).** This piece is built on a `main` that holds pull request 546.
+8. **What it closes.** When T11 is on `main`, the node `after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away` closes on it, by item 4 of that ruling.
