@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `3a001411be31bec61e3a2d100989467982c9a8a420ae84ba24506ca4aab300d5`) at `2027-01-01T19:46:26.640Z`.
+Generated from `PLAN.yaml` (sha256 `ffbe96bd0ad411f609cb4b5082af6f1590e9aad2f28956d52bafc3ead0fcae7d`) at `2027-01-01T20:48:09.548Z`.
 
 ## 1. Next
 
@@ -268,7 +268,6 @@ Generated from `PLAN.yaml` (sha256 `3a001411be31bec61e3a2d100989467982c9a8a420ae
 - **a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer** — A click above the recovery list, or in its other list, brings a button under the pointer (phase `prototype`) — never queued until placed
 - **the-crs-form-keeps-its-loading-line-after-the-catalogue-call-has-failed** — The form for a reference system keeps its loading line after the catalogue call has failed (phase `prototype`) — never queued until placed
 - **the-consoles-fixed-sentence-names-a-log-that-can-lack-the-text** — The Console tells the operator to look in the session log where that log can lack the text (phase `prototype`) — never queued until placed
-- **known-limitations-item-136-a-click-made-without-reading-answers-a-discards-question** — KNOWN-LIMITATIONS.md: item 136 says that a click made without reading can answer the question before a Discard (phase `prototype`) — never queued until placed
 - **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
 - **an-open-dropped-beside-a-standing-question-gets-no-word-of-its-own** — An open that is dropped because a question already stands says nothing of itself (phase `prototype`) — never queued until placed
