@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
+
+//! A text from a file, a path or a message, as a command-line program of the kernel prints it.
+//!
+//! **Who must call [`shown_text`]:** each command-line program of the kernel, for every print that
+//! holds such a text. It is called where the text is printed, never inside an error, a `Display`,
+//! the log's reader or anything SKP or the shell reads. The message is cleaned first; the program
+//! adds its own prefix and line end after. No check finds a new print that forgets it.
+//!
+//! **Left raw:** the approval prompt's rows other than the columns line; the `bundle` row of
+//! `publish-bundle`, and its row when there is no Ctrl-C handler; the library's own prints
+//! (`permission::boundary`, `publish`'s staging folder, the session end in `lib.rs`,
+//! `project::store`); the rows `dataset` and `connection` of `slice-host`; the stdout of
+//! `verify-bundle` and of `make-fixture`; `verify-bundle`'s stderr for an unknown argument and for a
+//! summary that cannot be written; `time-open`'s JSON, `scan-dist`, `transport-bakeoff` and the
+//! shell's console in a development build.
+//!
+//! Other cleaners stand beside this one. The two private functions named `bounded`
+//! (`project/mod.rs`, `recovery.rs`) replace control characters alone in texts that go over SKP.
+//! The shell has its `one_line` and `shownText.ts`.
+
+/// `text` with each hidden character written as one U+FFFD; nothing is cut, quoted or sorted. The
+/// hidden characters are 79: Unicode Cc, Bidi_Control, U+2028 and U+2029.
+pub fn shown_text(text: &str) -> String {
+    text.replace(is_hidden, "\u{fffd}")
+}
+
+/// Whether [`shown_text`] replaces `c`.
+fn is_hidden(c: char) -> bool {
+    c.is_control()
+        || matches!(
+            c,
+            '\u{61c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}'
+        )
+}
