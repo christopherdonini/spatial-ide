@@ -278,3 +278,15 @@ Both form gates, the human's answer, then both build gates.
 ## 10. Amendments
 
 None.
+
+### Amendment 1, 2027-01-01: two tests hold more, after the build gate of the reviewer
+
+*Class 4, a mutation added after a gate finding, and with it class 1, post-result: written after both build gates at dae453bdb838e3278003302c48499d492abf5a65 were read, and before any line that it orders. Ordered by ADV-2027-01-01-59 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-59-the-approval-prompt-after-both-build-gates.md`), items 4 and 5, on the findings F1 and F2 of `state/consults/gates/2027-01-01-the-prompt-of-an-approval-and-hidden-characters-build-gate-reviewer.md`.* No sentence above is edited; where this amendment differs, it holds. No line of product code changes with it, and no word that a person reads.
+
+**1. P1,** `a_parent_folders_hidden_characters_are_replaced_and_counted`. Its path is `D:/maps/\u{202e}cilbup\u{202c}\u{85}/parcels-2026`: a control character stands directly beside a direction mark. The count is 3; there is no second line. Before the change it is red for the same reason as in section 5: the path stands there as it is. Two mutations are added, each alone: hidden characters that stand side by side are counted once; control characters are left out of the count. Each gives 2 where the test wants 3. Both mutations that section 5 names for P1 stay.
+
+**2. P4,** `a_prompt_without_hidden_characters_is_as_it_was`. The U+FFFD of its own moves from the parent folder into the last name, and the name to type is that name: `D:/maps/\u{5de}\u{5e4}\u{5d4} Z\u{fc}rich/parcels\u{fffd}2026`. It is green before and after the change, as in section 5. One mutation is added: the second line is printed when the name as shown holds a U+FFFD. Both mutations that section 5 names for P4 stay.
+
+**3. When a pair does not hold.** A pair that is not green on the unchanged code of the head, or not red under a mutation named here, is taken out again, and the advisor is told.
+
+**4. Size.** Three lines added and one removed or about it, in `approval.rs`, a file that section 7 has. The ceiling stays.

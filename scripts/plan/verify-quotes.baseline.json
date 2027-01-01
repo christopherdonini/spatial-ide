@@ -287,14 +287,6 @@
       "reason": "false trigger: the words \"also says:\" introduce a text that the draft proposes for a source comment; the code is not written yet, so it is no quotation.",
       "disposition": "tool-false-trigger",
       "ruling": "ADV-2026-12-31-37, 2026-12-31"
-    },
-    {
-      "file": "state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-44-the-approval-prompt-after-both-form-gates-the-link-that-changes-and-a-limitation-now.md",
-      "line": 24,
-      "words": "3. The refusal of a wrong name no longer calls the name exact. \"Expected exactly\" becomes \"Expected the last name in the destination's path,\", and \"the exact phrase\" becomes \"the last name in the destination's path,\".",
-      "reason": "false trigger: the word \"says:\" in the item above introduces a line of the prompt; this span is the third item of a text that the advisor proposes to the human and lets the reviewer try; nobody has said it yet, so it is no quotation.",
-      "disposition": "tool-false-trigger",
-      "ruling": "ADV-2026-12-31-37, 2026-12-31"
     }
   ],
   "hashEntries": [

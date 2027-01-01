@@ -620,6 +620,24 @@ describe("RS-F2: the first load failed, in an open that came from a project", ()
   });
 });
 
+// The empty map's cure (`governance/forms/frontends/THE-MAP-COMES-BACK-AFTER-A-FILTER-CHANGE-REFUSED-TWICE-FULL-PREREGISTRATION.md` §2.4, §4 T8): a look refused for want of a connection carries `refused`, and reads W2 with a frame or without one.
+describe("T8: a refused first look offers a pan or zoom", () => {
+  const W1 = "The map couldn’t load data from this file. Reopen the file to try again.";
+  const W2 = "The map couldn’t load data for this view. Pan or zoom to try again.";
+  const PS = "The map couldn’t load data from this file. To try again, open another file or project, then open this project again.";
+
+  it("reads W2 with a frame or a refusal, project or not; W1 or PS with neither", () => {
+    const text = (frame: boolean, refused: boolean, fromProject: boolean) =>
+      residencyStatusText(nextResidencyStatus({ kind: "candidate-first-look-failed", frame, ...(refused ? { refused: true as const } : {}) })!, fromProject);
+    for (const fromProject of [false, true]) {
+      expect(text(false, true, fromProject)).toBe(W2);
+      expect(text(true, true, fromProject)).toBe(W2);
+      expect(text(true, false, fromProject)).toBe(W2);
+      expect(text(false, false, fromProject)).toBe(fromProject ? PS : W1);
+    }
+  });
+});
+
 describe("the count of unread rows and the row limit beside a reading", () => {
   const facts = [0n, 1n, 2n].flatMap((unread) => [false, true].map((more) => ({ unread, more })));
   const within = ([undefined, "complete", "partial", "partial-failure"] as const).map((settled): ResidencyStatus => ({ kind: "candidate-within-budget", residentFeatureCount: 7, settled }));
