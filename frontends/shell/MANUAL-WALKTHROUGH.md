@@ -3238,3 +3238,13 @@ This Part is the Operator gate of `governance/forms/frontends/AN-OPEN-OVER-CHANG
 | AS1 | Open `filter-zoned.parquet` and apply `zone = 'residential'` in the Filter section. Click **Open GeoParquet…** and pick `100k-happy-path.parquet` with a **double click**. While the picker stands, click once on the map; then do the row again and click once on the empty part of the Layers panel instead. | **Watch:** the question about changes stands at the bottom of the Layers panel, its text and both its buttons in the window, neither over the button nor over the map, and nothing below it has answered. **Write:** whether the window could be used while the picker stood. |
 
 **Result log** — date run, run by, build commit, last amendment read, **AS1 (verbatim):**
+
+## Part AT — the status bar's complete sentence when the map moves (a-complete-sentence-does-not-outlive-a-camera-change)
+
+This Part is the human's sight of section 9 of `governance/forms/frontends/A-COMPLETE-SENTENCE-DOES-NOT-OUTLIVE-A-CAMERA-CHANGE-FULL-PREREGISTRATION.md`, with a blank result log. It is run on Windows, and is owed on macOS too.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AT1 | Open `100k-happy-path.parquet` and wait until the status bar reads "Showing all features in view." Drag the map downwards, onto parcels the window has not shown, without a pause, for about half the height of the map, then let go. When the map is still, zoom in one notch. | **Watch:** the sentence and its plain look go while the map is still moving, once the view reaches new ground, and the sentence is back once the new ground is drawn. At the zoom in it stays. **Write:** whether it is good that nothing stands for the sentence in that moment and the items beside it move to the left, or words are wanted. **The finding:** the sentence stands while the map still moves over new ground that is empty. |
+
+**Result log** — date run, run by, build commit, **AT1 (verbatim):**

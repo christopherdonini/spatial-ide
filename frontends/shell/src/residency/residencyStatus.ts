@@ -139,7 +139,7 @@ export type ResidencyStatusEvent =
    * exactly once, right before falling silent, whenever the covering set just stopped reading
    * complete after having read complete before. Also fired once by `handleViewportChange` when a
    * genuinely fresh plan follows a `candidate-relinquished` status, or a move with no tile frame follows one with `untiledStreamStillRunning` (entry 35's own sticky-clear rule,
-   * below), so a NEW plan can supersede a standing relinquished reading. Reduces to `null`
+   * below), so a NEW plan can supersede a standing relinquished reading. And by `onViewportChanged`, when a reported view reaches ground not known to be whole while the complete sentence stands. Reduces to `null`
    * (`nextResidencyStatus` below), the same shared clearing mechanism the three events above already
    * are -- a fourth member of that family, not a second parallel signal. */
   | { kind: "candidate-fill-progress" }
@@ -362,7 +362,7 @@ export function settledState(input: SettledStateInputs): SettledState {
  *  - over budget, an honest viewport total known: "Showing {N} of ~{M} features — areas farthest
  *    from view are not drawn, to stay within the render budget. Pan or zoom in to see them."
  * Declared gaps of C-1 and C-2, each with its clause check in the form of strings-g-st-status-line-words (section 2.2):
- * Declared gap (ADV-2026-12-12-13 items 2 and 3): the first clause, "Showing all features in view", stays up through a drag and for the 120 ms debounce after its last camera change, over ground that change newly exposed: `onViewportChanged` only marks the change pending and restarts the debounce, and at a complete settle no stream is outstanding to send another status before the debounced plan runs. The old words had the same gap; a behaviour node is proposed for it.
+ * Declared gap (ADV-2026-12-12-13 items 2 and 3, narrowed): the first clause, "Showing all features in view", goes at the first reported view that reaches beyond ground known to be whole (`onViewportChanged`, `candidateArmSession.ts`). What stays: the order in which the map and the line are painted is not shown (after a growth that is not reported, too, the line changes only at the next render), and a feature whose stored box does not enclose it can be left out (KNOWN-LIMITATIONS item 90).
  * Declared gap (ADV-2026-12-12-13 items 2 and 4; narrowed by E-1's fix, ADV-2026-12-16-23 item 2): after a camera change that brings the view back within the render budget while a reissue's untiled first look is still streaming (an Apply, a Clear, the Colour-by refill and the recovery offer's Recover can each start one), and whose plan leaves no tile to fetch, the over-budget sentence, its clause "to stay within the render budget" among the rest, stays up until the session next sends a status: at that change `handleViewportChange` sends `candidate-fill-progress` for the cleared budget flag only when its plan leaves tiles tracked (it also sends it there after a relinquished status and after a failed first look, whatever the plan leaves, and a move that finds no tile frame clears an `untiledStreamStillRunning` relinquished status too), and `emitResidencyStatus` sends nothing within budget while that look runs. Its behaviour goes to the node over-budget-sentence-stays-up-through-a-fill.
  * Baseline's own string is byte-identical to what it was before this piece.
  *
