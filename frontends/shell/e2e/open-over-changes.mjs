@@ -292,12 +292,12 @@ async function stepE9b(page) {
 }
 
 let session = null;
-/** A launch with `count` entries in the start's list; the window and Layers sized while the map is empty, then the large file on it; `work`; the app killed after. */
+/** A launch with at least `count` entries in the start's list; the window and Layers sized while the map is empty, then the large file on it; `work`; the app killed after. */
 async function withApp(count, sizes, work) {
   await makeRecords(count);
   session = await launch(`${count} entries, ${sizes.join(" ")}`);
   const { page } = session;
-  await page.waitForFunction((n) => document.querySelectorAll(".recovery-offer .recovery-recover:enabled").length === n, count, { timeout: 30_000 });
+  await page.waitForFunction((n) => document.querySelectorAll(".recovery-offer .recovery-recover:enabled").length >= n, count, { timeout: 30_000 });
   await size(page, ...sizes);
   const trace = attachConsole(page);
   await open(page, LARGE);
@@ -421,48 +421,83 @@ async function stepE7(page) {
   return "the saved file held the recovered filter, and the next open did not ask";
 }
 
-// C14. Mutation: a following question is live at once. It needs an export that still runs at the reading.
-async function stepE8(page) {
+// C14 and Amendment 4, item 6: the question that follows, in two cells, each with an export that still runs at its readings. Open: the bottom end; the follower's buttons stand at the same place before and
+// after they go live. The first Recover with Layers at 200 px: the top end; the least height covers the spot. Mutations: a following question is live at once. Open: no `justifyContent`, and the buttons
+// move. Recover: no least height, and the block is lower than the answered one and the spot lies open.
+async function stepE8(page, cell) {
+  const label = `E8 ${cell}`;
   await page.click("#inspector-tab-style"); // a change that asks the map for nothing, so that the export starts from a map at rest
   if ((await page.$(".style-outline-width")) === null) await page.click(".style-disclosure");
   await page.fill(".style-outline-width", "3");
   await page.click("#inspector-tab-layer");
   await startExport(page);
-  await page.evaluate((p) => window.__SPATIAL_E2E__.e2eSupplyOpenFile(p), ZONED);
-  await page.locator(".region-layers button", { hasText: "Open GeoParquet" }).click();
+  let target = recoverButton(page);
+  if (cell === "Open") {
+    await page.evaluate((p) => window.__SPATIAL_E2E__.e2eSupplyOpenFile(p), ZONED);
+    target = page.locator(".region-layers button", { hasText: "Open GeoParquet" });
+  }
+  await target.scrollIntoViewIfNeeded();
+  await target.click();
   await asked(page);
+  const answered = await page.evaluate(() => document.querySelector(".panel-question").getBoundingClientRect().height);
   const go = await page.locator(".open-over-changes-go").boundingBox();
   const spot = middle({ x: go.x, y: go.y, w: go.width, h: go.height });
   await page.mouse.click(...spot);
-  const state = () => page.evaluate(([x, y]) => ({
-    ended: window.__run.done,
-    question: document.querySelector(".open-during-export-ask") !== null,
-    off: Array.from(document.querySelectorAll(".open-during-export-choices button"), (b) => b.getAttribute("aria-disabled") === "true"),
-    under: document.elementFromPoint(x, y)?.closest(".panel-question") != null,
-  }), spot);
+  const state = () => page.evaluate(([x, y]) => {
+    const block = document.querySelector(".panel-question");
+    const height = block.getBoundingClientRect().height, least = block.style.minHeight;
+    block.style.minHeight = ""; // read and put back in one turn of the page: nothing is painted between
+    const without = block.getBoundingClientRect().height;
+    block.style.minHeight = least;
+    return {
+      ended: window.__run.done,
+      question: document.querySelector(".open-during-export-ask") !== null,
+      off: Array.from(document.querySelectorAll(".open-during-export-choices button"), (b) => b.getAttribute("aria-disabled") === "true"),
+      under: document.elementFromPoint(x, y)?.closest(".panel-question") != null,
+      side: block.dataset.side, height, without,
+      buttons: Array.from(document.querySelectorAll(".open-during-export-choices button"), (b) => { const r = b.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; }),
+    };
+  }, spot);
   const first = await state();
   await page.mouse.click(...spot); // the second click of a double click
   await sleep(500);
   const second = await state();
-  expect(!first.ended && !second.ended, `E8: INCONCLUSIVE, never a pass: the export had ended at a reading: ${JSON.stringify([first, second])}`);
-  expect(first.question && JSON.stringify(first.off) === "[true,true]" && first.under, `E8: straight after the first click: ${JSON.stringify(first)}`);
-  expect(second.question && (await rows(page, "dataset.openDuringExport")) === 0, `E8: after the second click the export's question does not stand unanswered: ${JSON.stringify(second)}`);
+  console.log(`${label}: the answered block ${answered} px high; the following one ${JSON.stringify(first)}; after the second click ${JSON.stringify(second)}`);
+  expect(!first.ended && !second.ended, `${label}: INCONCLUSIVE, never a pass: the export had ended at a reading: ${JSON.stringify([first, second])}`);
+  expect(first.question && JSON.stringify(first.off) === "[true,true]" && first.under, `${label}: straight after the first click: ${JSON.stringify(first)}`);
+  expect(second.question && (await rows(page, "dataset.openDuringExport")) === 0, `${label}: after the second click the export's question does not stand unanswered: ${JSON.stringify(second)}`);
+  if (cell === "Open") {
+    await outOfTheBlock(page);
+    await page.waitForFunction(() => document.querySelector(".open-during-export-choices button[aria-disabled]") === null, null, { timeout: 5_000 });
+    const live = await state();
+    console.log(`${label}: the buttons ${JSON.stringify(first.buttons)} while off and ${JSON.stringify(live.buttons)} live; the block ${first.height} then ${live.height} px high`);
+    expect(!live.ended, `${label}: INCONCLUSIVE, never a pass: the export had ended at a reading`);
+    expect(first.side === "bottom" && live.side === "bottom", `${label}: the question is not at the bottom: ${first.side}, then ${live.side}`);
+    expect(live.buttons.length === 2 && live.buttons.every((b, i) => Math.abs(b[0] - first.buttons[i][0]) <= 1 && Math.abs(b[1] - first.buttons[i][1]) <= 1), `${label}: a button moved when it went live`);
+    expect(live.height < first.height - 1, `${label}: INCONCLUSIVE, never a pass: the block did not become lower when its buttons came alive, so the cell cannot tell`);
+  } else {
+    expect(first.side === "top", `${label}: the question is not at the top: ${first.side}`);
+    expect(first.height >= answered - 1, `${label}: the following block, ${first.height} px high, is lower than the answered one, ${answered} px`);
+    expect(first.without < first.height - 1, `${label}: INCONCLUSIVE, never a pass: the following question is as high without a least height, so the cell cannot tell`);
+  }
   await outOfTheBlock(page);
   await page.locator(".open-during-export-keep").click();
   await outOfTheBlock(page);
   await page.waitForSelector(".panel-question", { state: "detached", timeout: 5_000 });
-  await endExport(page, "E8");
-  return "the export's question came off and under the pointer, and the second click did not answer it";
+  await endExport(page, label);
+  return cell === "Open"
+    ? "Open: the export's question came off and under the pointer, the second click did not answer it, and no button moved when it went live"
+    : "Recover at 200 px: the following question was as high as the answered one and covered the pressed spot, and the second click did not answer it";
 }
 
-/** E3 to E8: the entries each launch needs, and its step. E8 takes `withApp`, since it exports. */
+/** E3 to E8: the entries each launch needs, and its step. E8 takes `withApp`, since it exports, once for each of its two cells. */
 const LATER = {
   E3: () => withEntries(2, "E3", stepE3),
   E4: () => withEntries(2, "E4", stepE4),
   E5: () => withEntries(0, "E5", stepE5),
   E6: () => withEntries(1, "E6", stepE6),
   E7: () => withEntries(1, "E7", stepE7),
-  E8: () => withApp(1, [1366, 768, 260], stepE8),
+  E8: async () => `${await withApp(1, [1366, 768, 260], (page) => stepE8(page, "Open"))}. ${await withApp(1, [1366, 768, 200], (page) => stepE8(page, "Recover"))}`,
 };
 
 const steps = process.argv.length > 2 ? process.argv.slice(2) : ["E9a", "E9b", "E1", "E2", ...Object.keys(LATER)];
