@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `6f37978aeca8257ce4eed16d6a224035377aa78bc4bd75d9787fc9157e19ce76`) at `2027-01-01T18:56:15.992Z`.
+Generated from `PLAN.yaml` (sha256 `ef87b8d245aec983f7261a20dfbb5f0cf3039229f9768dd379d7cbb3e4195275`) at `2027-01-01T19:09:56.519Z`.
 
 ## 1. Next
 
@@ -154,6 +154,8 @@ Generated from `PLAN.yaml` (sha256 `6f37978aeca8257ce4eed16d6a224035377aa78bc4bd
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **a-saved-project-reopened-over-a-renumbered-edition-of-its-file** — A saved project reopened over an edition of its file whose features are numbered anew (phase `prototype`) — never queued until placed
 - **the-same-colour-by-applied-again-after-an-open-over-a-changed-file-records-no-step** — The same Colour by applied again after an open over a changed file records no step, so the line stays (phase `prototype`) — never queued until placed
+- **the-reopen-suite-shows-one-resource-that-is-not-found** — The console of the reopen suite shows one resource that is not found (phase `prototype`) — never queued until placed
+- **known-limitations-the-button-for-a-changed-file-can-be-out-of-sight** — The list of limitations names the button for a changed file that can be out of sight (phase `prototype`) — never queued until placed
 - **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
 - **a-save-still-running-lands-after-open-project-has-read-the-project** — A save still running lands after Open project has read the project (phase `prototype`) — never queued until placed
 - **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed
