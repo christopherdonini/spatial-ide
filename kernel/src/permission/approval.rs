@@ -43,7 +43,8 @@
 //!   the resolved destination — which is exactly why the weaker-but-typeable phrase is sufficient
 //!   here and would not be if approval were doing scope's work. A stale hardcoded `--approve` in a
 //!   script that outlived an `--out` change is caught by the grant, not by this. At the command
-//!   line, with the grant made from the same `--out`, nothing catches a moved parent folder.
+//!   line, with the grant made from the same `--out`, nothing catches a change of the parent folder
+//!   alone.
 //!
 //! Comparison is byte-exact after the answer alone is trimmed of white space at both edges
 //! (`str::trim`, Unicode White_Space); the phrase is not trimmed, so a phrase that begins or ends
