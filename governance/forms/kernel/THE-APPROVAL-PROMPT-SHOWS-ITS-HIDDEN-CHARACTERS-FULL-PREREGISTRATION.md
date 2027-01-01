@@ -316,3 +316,25 @@ None.
 **10. Holds.** Each hold of this piece was asked for through the machine's script and given back. The floor held at every reading.
 
 docs/09: changes, as wide as items 2, 3 and 6 of the approved ADV-2027-01-01-46 and no wider. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.
+
+### Amendment 3, 2027-01-01: two statements of Amendment 2 do not hold
+
+*Class 3, a correction of references. Ordered by ADV-2027-01-01-72 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-72-two-untrue-statements-on-the-approval-prompts-checks.md`). It opens no gate route.* No sentence above is edited; where this amendment differs, it holds.
+
+**1. What does not hold.**
+- **Item 6 of Amendment 2** says that the eight tests were read by name in three jobs at b602e2657. Those jobs, 164567384696, 164567384763 and 164567384453, ran at dae453bdb, the head of the build gates. The two tests of Amendment 1 and both merges of main came after it.
+- **Item 7 of Amendment 2** says that all twenty rows at b602e2657 had completed with success. Eighteen had. Both macOS jobs, 164601678217 and 164601670242, had been cancelled, with no machine and no step run.
+
+**2. Why.** The custodian took the ids from an older list of the same pull request and did not compare them with the head.
+
+**3. What is so,** at b602e26571c694b817bb9a318d5af328731c8076, the head read from each job. P1 to P5, C1, C2 and `the_audit_log_row_prints_its_path_without_hidden_characters` were read by name as passed in each of the three logs.
+
+| System | Job | Passed | Failed | Ignored |
+|---|---|---|---|---|
+| Windows | 164601678210 | 1525 | 0 | 84 |
+| Linux | 164601677928 | 1471 | 0 | 111 |
+| macOS | 164615154214 (second attempt) | 1471 | 0 | 111 |
+
+The two macOS jobs were run again once, at 15:30Z, by the standing rule for a job that found no machine. Both ended with success. The list of all twenty rows at that head, read again at 15:51Z, shows each completed with success.
+
+**4. The other forms.** The custodian compared the 59 places in the forms changed since 2026-12-30 that name a job with the head of that job. Only these three differ from what their form says.

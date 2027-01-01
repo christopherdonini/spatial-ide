@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `673fbacd93673c3677e0e04a8ac2b4989013e100a16dec163151285b92d1ac7a`) at `2027-01-01T15:42:29.451Z`.
+Generated from `PLAN.yaml` (sha256 `3aab7d1626d91cf73281278b0b088667b7808a9edecf2997682aae4cd00b7ff9`) at `2027-01-01T15:55:43.680Z`.
 
 ## 1. Next
 
@@ -175,7 +175,6 @@ Generated from `PLAN.yaml` (sha256 `673fbacd93673c3677e0e04a8ac2b4989013e100a16d
 - **the-time-from-a-received-batch-to-the-first-complete-picture** — The time from a received batch to the first complete picture, measured in the app window (phase `prototype`) — never queued until placed
 - **two-skills-for-the-custodian-file-records-and-light-batch** — Two skills for the custodian, file-records and light-batch, with their scripts and tests (phase `prototype`) — never queued until placed
 - **the-cite-check-does-not-say-why-a-call-of-git-failed** — The cite check does not say why a call of git failed (phase `prototype`) — never queued until placed
-- **one-skill-for-the-custodian-sketch-first** — One skill for the custodian, sketch-first, with its script and test, and a trial of five pieces (phase `prototype`) — never queued until placed
 - **the-quote-check-before-a-commit-does-not-read-autonomy** — The quote check that runs before a commit does not read AUTONOMY.md, which holds pinned references (phase `prototype`) — never queued until placed
 - **the-two-monthly-rotations-belong-to-the-ledgers-round** — The two monthly rotations belong to the round of the ledger (phase `prototype`) — never queued until placed
 - **a-trial-of-a-sonnet-reviewer-on-ten-small-pieces** — A trial of a Sonnet reviewer on ten small pieces (phase `prototype`) — never queued until placed
