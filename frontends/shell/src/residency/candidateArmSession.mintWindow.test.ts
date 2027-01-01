@@ -226,7 +226,7 @@ afterEach(() => {
 });
 
 describe("an earlier look inside the mint window is not read as current (§4)", () => {
-  // M-1 fails it.
+  // M-1 leaves it green: a reissue clears the earlier look's handle, which the handle term of `wasCurrent` reads.
   it("MW1: the earlier look's Completed terminal inside the window plans nothing under the new filter", async () => {
     const p = start();
     await setupS(p);
@@ -243,7 +243,7 @@ describe("an earlier look inside the mint window is not read as current (§4)", 
     expect(plannedLines(), "no planned line").toEqual([]);
   });
 
-  // M-1 fails it.
+  // M-1 leaves it green: a reissue clears the earlier look's handle, which the handle term of `wasCurrent` reads.
   it("MW2: after that terminal, the new look's own Completed terminal plans its fit view, once, under the new filter", async () => {
     const p = start();
     const s = await setupS(p);
@@ -266,7 +266,7 @@ describe("an earlier look inside the mint window is not read as current (§4)", 
     for (const call of tileQueryCalls()) expect(call[4], "a tile query under the new filter").toBe(F);
   });
 
-  // M-1 fails it.
+  // M-1 leaves it green: a reissue clears the earlier look's handle, which the handle term of `wasCurrent` reads.
   it("MW3: the status does not read complete for a view never asked for, and reads complete once the fit view's tiles end", async () => {
     const p = start();
     const s = await setupS(p);
@@ -288,7 +288,7 @@ describe("an earlier look inside the mint window is not read as current (§4)", 
     expect(p.text(), "complete once PENDING_BOX's tiles end").toBe(COMPLETE_TEXT);
   });
 
-  // M-2 fails it.
+  // M-2 leaves it green: a reissue clears the earlier look's handle, which the handle term of `onBatch` reads.
   it("MW4: a batch on the earlier look's sink before the mint is not ingested", async () => {
     const p = start();
     await setupS(p);
@@ -300,7 +300,7 @@ describe("an earlier look inside the mint window is not read as current (§4)", 
     expect(push.mock.calls.filter((c) => c[1] === "sh_2"), "sh_2's batch reached pushTileBatch").toEqual([]);
   });
 
-  // M-1 fails it.
+  // M-1 leaves it green: a reissue clears the earlier look's handle, which the handle term of `wasCurrent` reads.
   it("MW5: the earlier look's failure inside the window emits no status; the new look's fill then settles complete", async () => {
     const p = start();
     const s = await setupS(p);
@@ -409,7 +409,7 @@ describe("an earlier look's terminal establishes no grid frame (Amendment 1 item
     expect(frameUnions()).toEqual([unionBbox(E2, E3)]);
   });
 
-  // M-5 fails it.
+  // M-5 leaves it green: a reissue cancels the earlier look, and with a frame a cancelled look's end freezes none.
   it("FE1 (b): with a frame, an orphan's terminal writes no frame line; the current look's own terminal writes the one line, and the frame never moves", async () => {
     const p = start(null);
     routeQueries(["sh_1", "sh_2", "sh_3"]);
@@ -475,7 +475,7 @@ describe("an earlier look's terminal establishes no grid frame (Amendment 1 item
     expect(frameUnions()).toEqual([unionBbox(E1, E2)]);
   });
 
-  // The mutation that removes both §2.3 item 4's onBatch term and §2.3 item 7's conjunct fails it; either alone does not.
+  // Green with §2.3 item 4's onBatch term and §2.3 item 7's conjunct both removed: a reissue clears the earlier look's handle.
   it("FE3 (b): stop() inside a frameless mint window, after a reissue was held, freezes no frame from the earlier look's later batch", async () => {
     const p = start(null);
     routeQueries(["sh_1", deferred<{ stream: string }>()]);

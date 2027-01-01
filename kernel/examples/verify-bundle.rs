@@ -53,6 +53,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+use spatial_kernel::shown::shown_text;
 use spatial_renderer::canonical::sha256_hex;
 
 /// Every failure this reader can report, using ADR-017 §14's **named states** verbatim where one
@@ -99,7 +100,7 @@ fn main() -> std::process::ExitCode {
     let (ok, summary) = match &outcome {
         Ok(s) => (true, s.clone()),
         Err(f) => {
-            eprintln!("[verify] FAILED {}: {}", f.state, f.detail);
+            eprintln!("[verify] FAILED {}: {}", f.state, shown_text(&f.detail));
             (
                 false,
                 Summary {

@@ -30,7 +30,9 @@
 //! "the audit log" names. A line that fails to parse, or that does not carry a recognizable
 //! `spatial-audit/1` shape, is printed as its own `CORRUPT` line rather than skipped. This mode
 //! ignores every other flag and never opens, writes to, or gates anything — it is a diagnostic, not
-//! part of the class-3 boundary itself.
+//! part of the class-3 boundary itself. Each of the 79 hidden characters
+//! ([`spatial_kernel::shown::shown_text`]) is printed as U+FFFD, an unknown outcome's text
+//! included, and the log file keeps the exact text.
 //!
 //! `--bbox` carries **no CRS**, which declares its coordinates to be in the dataset's own
 //! (ADR-015 §7.3). `--license-at` is **required with `--license`** and is *when the operator made
@@ -101,6 +103,7 @@ use spatial_kernel::publish::{
     CorrespondingSource, CorrespondingSourceKind, OperatorLicense, PublishPhase, PublishProgress,
     PublishRequest, ViewerAssets, ViewerLicenseInput, OPERATION_CLASS, REVERSIBILITY_CLASS,
 };
+use spatial_kernel::shown::shown_text;
 
 /// How long a self-minted grant lives when `--grant-ttl` is not given.
 ///
@@ -179,7 +182,7 @@ fn main() -> std::process::ExitCode {
     match run() {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("[publish] {e}");
+            eprintln!("[publish] {}", shown_text(&e.to_string()));
             std::process::ExitCode::FAILURE
         }
     }
@@ -220,12 +223,12 @@ fn audit_show(path_arg: Option<PathBuf>) -> std::process::ExitCode {
     match audit_show_lines(path_arg) {
         Ok(lines) => {
             for line in lines {
-                println!("{line}");
+                println!("{}", shown_text(&line));
             }
             std::process::ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("[publish] {e}");
+            eprintln!("[publish] {}", shown_text(&e));
             std::process::ExitCode::FAILURE
         }
     }
@@ -657,7 +660,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     // staging directory and no destination created.
     let resolved_destination = spatial_kernel::permission::grant::resolve_destination(&out)?;
     let audit = AuditLog::open_for(&resolved_destination)?;
-    eprintln!("[publish] audit log: {}", audit.display_path());
+    eprintln!("[publish] audit log: {}", shown_text(&audit.display_path()));
 
     let attempt = PublishAttempt {
         request: &request,
