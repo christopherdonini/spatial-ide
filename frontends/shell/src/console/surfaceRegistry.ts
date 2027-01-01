@@ -409,6 +409,13 @@ const CLASS_C_ROWS = [
   },
   {
     class: "C",
+    action: "recovery.discardAsked",
+    statement:
+      "[P6 placeholder] no API equivalent exists -- answering the question asked before a Discard is a choice made in the window; a discard that follows is recorded by its own row.",
+    owner: 'docs/03 §"The action console" (pure view state)',
+  },
+  {
+    class: "C",
     action: "table.scopeSet",
     statement:
       "[P6 placeholder] no API equivalent exists -- choosing which features the Table lists (Filtered, Selected, or Selected, ignoring filter) is pure view state for this session; only Filtered asks the kernel for features, and its query is the viewport_query row shown beside this one.",
