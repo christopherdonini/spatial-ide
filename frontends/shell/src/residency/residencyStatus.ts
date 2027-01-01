@@ -465,7 +465,7 @@ const FIRST_LOOK_FAILED_NO_FRAME_TEXT = "The map couldn’t load data from this 
  * (that form's section 2.1, in short): its first clause holds for the same terminal with a frame and no row of this look
  * (`untiledRowsSeen === 0`); its second holds because with a frame `onCameraChange` plans tiles. It
  * does not stand through that fill: `handleViewportChange`'s fresh plan clears it.
- * Its other occasion, with a frame or without one, is a current look refused for want of a connection before any plan (`refused`): the map was emptied for it and its request refused, and a pan or zoom tries again, by a plan where there is a
+ * Its other occasion, with a frame or without one, is a current look refused for want of a connection while no plan stands (`refused`; none was made, or a Cancel inside the look's request round trip ended it, and this line then replaces the stopped sentence): the map was emptied for it and its request refused, and a pan or zoom tries again, by a plan where there is a
  * frame and a usable box column, else by `askRefusedLookAgain`, which takes the sentence away once its look is issued.
  * Reached by step E3 of `e2e/failed-first-look.mjs` (the form of a-failed-first-look, section 5), which applies a filter and clears it.
  * An earlier first look is never read as current after a reissue: the untiled sink's `wasCurrent` also compares the look's `lookGeneration` with `untiledLookGeneration`, which `reissueUnrestricted` raises before any await, so its terminal emits no status over the new look. */

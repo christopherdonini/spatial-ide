@@ -570,7 +570,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * this session emitted (for a look that failed or was refused), or the failure sentence of a first look that had drawn rows, is standing. Consumed by the next fresh plan (`handleViewportChange`), which
    * clears that status as its fill starts, or by `askRefusedLookAgain` once its look is issued; reset by `reissueUnrestricted`, whose `query-issued` clears it. */
   let firstLookFailureStanding = false;
-  /** `true` from the refusal of a current look for want of a connection, before any plan, until `askRefusedLookAgain` has a look issued, a plan, a new change, `stop` or the session's end. */
+  /** `true` from the refusal of a current look for want of a connection, while no plan stands (none was made, or a Cancel ended it), until `askRefusedLookAgain` has a look issued, a plan, a new change, `stop` or the session's end. */
   let refusedLookStanding = false;
   /** Piece 2(i) (residency-debt cut 1b, entry 36 rule (i)): `true` exactly when the LAST thing
    * `emitResidencyStatus` actually dispatched was `candidate-within-budget` with `settled: "complete"`
@@ -1690,7 +1690,8 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
   /** A look refused at its mint or its attach ends a look: a plan made while it ran has its rest here.
    * First it leaves one line in the session log, for a look that a newer one has replaced too: the code, and `class` and `capacity` for
    * `engine.connections_exhausted`. Never the message or another field, which can hold what the user typed into the filter.
-   * A current look refused for want of a connection before any plan says so (`refused`), and sets the mark by which the next settled move asks again. */
+   * A current look refused for want of a connection while no plan stands (none was made, or a Cancel ended it) says so (`refused`), and sets the mark by which the next settled move asks again.
+   * Not covered (AUTONOMY section 31), timing inside one request round trip: a Cancel pressed while this look's ticket is still being made, after a move was planned, sets `hasPlanned` back, so a refusal that comes then gives this sentence in place of the stopped one, though tiles may have drawn rows. */
   function endRefusedLook(lookGeneration: number, err: unknown, filter: Filter | null, bbox: Bbox | null): void {
     const code = err instanceof SkpCallError ? err.skpError.code : "unknown";
     const fields = err instanceof SkpCallError && code === "engine.connections_exhausted" ? { class: err.skpError.fields.class, capacity: err.skpError.fields.capacity } : {};
