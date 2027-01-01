@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `9c479640013865627c89c4ae4842b6284e396aff35db3dde3fcc7b321b22467f`) at `2027-01-01T17:34:34.231Z`.
+Generated from `PLAN.yaml` (sha256 `9e51e292e2ea771626097490a6cbe82a72fb00cdd4cc2a87201a83fc9f05e0c1`) at `2027-01-01T18:01:00.059Z`.
 
 ## 1. Next
 
@@ -118,7 +118,6 @@ Generated from `PLAN.yaml` (sha256 `9c479640013865627c89c4ae4842b6284e396aff35db
 - **comment-line-cites-kin-docs-audit-c** — Product and e2e comments whose line cites point at moved text: origin.rs on AI_DEVELOPMENT.md, engine/src/error.rs and the admission-remediation e2e script on crs.rs (the docs audits, Task C kin) (phase `prototype`) — never queued until placed
 - **a-last-name-with-white-space-at-an-edge-is-refused-though-typed-exactly** — A last name with white space at an edge is refused at the approval, though it was typed exactly (phase `prototype`) — never queued until placed
 - **a-link-changed-while-an-approval-waits-can-send-the-bundle-to-another-place** — Publish: a link that changes while an approval waits can send the bundle to a place nobody read (phase `prototype`) — never queued until placed
-- **known-limitations-item-135-a-success-over-a-bundle-that-lacks-files** — KNOWN-LIMITATIONS.md: item 135 says that a publish can report success over a bundle that lacks files (phase `prototype`) — never queued until placed
 - **a-publish-reports-success-where-a-file-of-its-work-folder-is-gone-before-the-rename** — A publish reports success where another program took a file out of its work folder before the rename (phase `prototype`) — never queued until placed
 - **the-verifier-of-a-bundle-can-end-by-a-panic-and-print-no-failed-row** — Command line: the verifier of a bundle can end by a panic on a damaged partition and print no FAILED row (phase `prototype`) — never queued until placed
 - **the-test-of-the-bundle-verifier-can-run-on-an-older-program** — The tests of the bundle verifier can run on a program built before the change (phase `prototype`) — never queued until placed
@@ -269,6 +268,7 @@ Generated from `PLAN.yaml` (sha256 `9c479640013865627c89c4ae4842b6284e396aff35db
 - **a-press-on-the-instant-an-open-ends-can-meet-a-discard-in-the-recovery-list** — A press on the instant an open ends can meet a Discard in the recovery list (phase `prototype`) — never queued until placed
 - **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
+- **an-open-dropped-beside-a-standing-question-gets-no-word-of-its-own** — An open that is dropped because a question already stands says nothing of itself (phase `prototype`) — never queued until placed
 - **the-test-of-the-not-applied-line-runs-past-its-time-limit** — The test of the not-applied line after a reopen runs past its time limit (phase `prototype`) — never queued until placed
 - **a-reopened-project-draws-the-map-at-another-zoom-than-its-scale-bar-says** — In a development build a reopened project draws the map at another zoom than its scale bar says, until the view moves (phase `prototype`) — never queued until placed
 - **the-apps-page-did-not-come-up-within-the-suites-wait-once** — The page of the app did not come up within the wait of the suite once (phase `prototype`) — never queued until placed
