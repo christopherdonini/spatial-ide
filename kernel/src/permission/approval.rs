@@ -42,7 +42,8 @@
 //!   `B/parcels`. That distinction is the **grant's** job — `DestinationScope` is checked against
 //!   the resolved destination — which is exactly why the weaker-but-typeable phrase is sufficient
 //!   here and would not be if approval were doing scope's work. A stale hardcoded `--approve` in a
-//!   script that outlived an `--out` change is caught by the grant, not by this.
+//!   script that outlived an `--out` change is caught by the grant, not by this. At the command
+//!   line, with the grant made from the same `--out`, nothing catches a moved parent folder.
 //!
 //! Comparison is byte-exact after the answer alone is trimmed of white space at both edges
 //! (`str::trim`, Unicode White_Space); the phrase is not trimmed, so a phrase that begins or ends
@@ -105,9 +106,15 @@ pub struct ApprovalPrompt {
     /// is being asked to confirm where a bundle is going, and a token like `<user-home>` would hide
     /// exactly the thing they are meant to check. Nothing here is written to disk — the audit
     /// record carries the normalized form instead.
+    ///
+    /// The field keeps the exact text: `render` replaces its hidden characters and counts them,
+    /// and a surface that shows the field itself must do the same.
     pub destination_display: String,
-    /// What must be typed.
+    /// What must be typed. The field keeps the exact text: `render` replaces its hidden characters
+    /// and says that there is one, and a surface that shows the field itself must do the same.
     pub confirmation_phrase: String,
+    /// The field keeps the exact text: `render` replaces its hidden characters, with no line of its
+    /// own, and a surface that shows the field itself must do the same.
     pub grantor: String,
     pub grant_remaining_s: u64,
     /// [`compose_published_columns`] over the attempt's own `attributes`.
@@ -118,6 +125,22 @@ impl ApprovalPrompt {
     /// The prompt as an operator sees it. One place, so the interactive path and any future surface
     /// present the same facts.
     pub fn render(&self) -> String {
+        // Each text is cleaned by itself: the whole prompt would lose its line ends.
+        let destination = shown_text(&self.destination_display);
+        let name = shown_text(&self.confirmation_phrase);
+        let grantor = shown_text(&self.grantor);
+        // `shown_text` writes one character for one, so those that differ are the hidden ones.
+        let given_and_shown = self.destination_display.chars().zip(destination.chars());
+        let hidden = given_and_shown.filter(|(was, is)| was != is).count();
+        // The rows under `destination`, indented to its text.
+        let mut notes = String::new();
+        if hidden > 0 {
+            notes += "\n               hidden characters in this path replaced by \u{fffd}: ";
+            notes += &hidden.to_string();
+        }
+        if name != self.confirmation_phrase {
+            notes += "\n               the name to type holds at least one: typed as shown, it is refused; the exact name is the last name in the path you gave";
+        }
         format!(
             "\n\
              ── approval required ──────────────────────────────────────────────\n\
@@ -126,7 +149,7 @@ impl ApprovalPrompt {
              reversibility  {}\n\
              source         {}  {}\n\
              style          {}\n\
-             destination    {}\n\
+             destination    {}{}\n\
              grantor        {}   grant expires in {}s\n\
              \n\
              {}\n\
@@ -140,11 +163,12 @@ impl ApprovalPrompt {
             self.source_name,
             self.source_content_hash,
             self.style_hash,
-            self.destination_display,
-            self.grantor,
+            destination,
+            notes,
+            grantor,
             self.grant_remaining_s,
             self.published_columns,
-            self.confirmation_phrase,
+            name,
         )
     }
 }

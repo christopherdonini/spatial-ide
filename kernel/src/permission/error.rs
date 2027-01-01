@@ -141,16 +141,16 @@ impl std::fmt::Display for PermissionError {
             Self::ApprovalRefused { reason, expected } => match reason {
                 RefusalReason::NotMatched => write!(
                     f,
-                    "refused: the confirmation did not name the destination. Expected exactly \
-                     `{expected}`. Approval names *this* execution — a bare `y` would confirm that \
-                     a key was pressed, not that the operator read where an irreversible publish \
-                     was going (ADR-006 class 3; docs/09)"
+                    "refused: the confirmation did not name the destination. Expected the last name \
+                     in the destination's path, `{expected}`. Approval names *this* execution — a \
+                     bare `y` would confirm that a key was pressed, not that the operator read \
+                     where an irreversible publish was going (ADR-006 class 3; docs/09)"
                 ),
                 RefusalReason::Eof => write!(
                     f,
                     "refused: end of input before an answer, so nothing was approved. Refusal is \
-                     the default on anything that is not the exact phrase `{expected}` — a class-3 \
-                     side effect never proceeds on silence"
+                     the default on anything that is not the last name in the destination's path, \
+                     `{expected}` — a class-3 side effect never proceeds on silence"
                 ),
             },
             Self::ApprovalUnavailable { detail } => write!(
