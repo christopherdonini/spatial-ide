@@ -273,7 +273,7 @@ async function stepApproved(page) {
   must(!/\d+\s*rows?\b/i.test(summary.outcome_summary) && !/\d+\s*partitions?\b/i.test(summary.outcome_summary), `APPROVED': outcome_summary must carry no row/partition COUNT before the export: ${JSON.stringify(summary.outcome_summary)}`);
   must(/whole file/i.test(summary.row_scope), `APPROVED': row_scope does not read as whole-file scope: ${JSON.stringify(summary.row_scope)}`);
   must(summary.filter_scope === null, `APPROVED': filter_scope must be null before any filter is applied this run, got ${JSON.stringify(summary.filter_scope)}`);
-  // E1: the columns line the host composed (`publish.rs::compose_published_columns`). The shell's own style on main carries no match, so no attribute column is published and the no-attributes form is the one the host sends.
+  // E1: the columns line the host composed (`compose_published_columns` in `kernel/src/permission/approval.rs`). The shell's own style on main carries no match, so no attribute column is published and the no-attributes form is the one the host sends.
   // RECORDED MUTATION: M-E1, compose_published_columns's empty arm removed (`if attributes.is_empty()` set to `if false`) in a dev build, applied alone at 1d45189bd0e4e68dcb1416fc8e553f49bfe76b6e and observed in this e2e itself (publish run tag me1): step APPROVED' failed by name, its line reading: APPROVED': published_columns is "Columns published: id, the geometry, and .", expected the no-attributes line; reverted.
   must(summary.published_columns === "Columns published: id and the geometry only.", `APPROVED': published_columns is ${JSON.stringify(summary.published_columns)}, expected the no-attributes line`);
 

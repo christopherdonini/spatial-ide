@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// E2E TEST SURFACE (e2e/README.md) -- E1 to E8 of AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4: E1 and E2 are where the question of an open during an export stands;
+// E2E TEST SURFACE (e2e/README.md) -- E1 to E8 of AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, and E9a and E9b of its Amendment 2. E1, E2, E9a and E9b are where the question of an open during an export stands;
 // E3 to E8 are the question before an open over changes that may not be saved, and one open at a time. A mutation named beside a step is what the step is there to catch.
-// Its own store (LOCALAPPDATA set before lib.mjs loads, as recover.mjs has it), with records an earlier run left. `node e2e/open-over-changes.mjs [E1] ... [E8]`; no word runs all eight.
+// Its own store (LOCALAPPDATA set before lib.mjs loads, as recover.mjs has it), with records an earlier run left. `node e2e/open-over-changes.mjs [E9a] [E9b] [E1] ... [E8]`; no word runs all ten.
 // A launch exports only from a map at rest; a step whose export had ended before the press or at the reading is inconclusive and never a pass. Each press's export is then ended by the app's Cancel. The boxes are recorded and claim no performance.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const SCRATCH = mkdtempSync(join(tmpdir(), "spatial-open-over-"));
 process.env.LOCALAPPDATA = SCRATCH;
@@ -33,9 +34,32 @@ async function launch(label) {
   }
   const session = await attachOrLaunch();
   expect(session.launched, `${label}: an app is already listening; stop it and run again`);
-  await session.page.waitForFunction(() => document.querySelector(".app-header") !== null && typeof window.__SPATIAL_E2E__?.openPath === "function", null, { timeout: 90_000 });
+  await session.page.waitForFunction(() => document.querySelector(".app-header") !== null && typeof window.__SPATIAL_E2E__?.openPath === "function", null, { timeout: 90_000 })
+    .catch(async (error) => {
+      await sayAndStop(session, label);
+      throw error;
+    });
   console.log(`launch ${label}: app.log ${readFileSync(new URL("out/app.log", import.meta.url)).length} bytes`);
   return session;
+}
+
+/** For a start whose page did not come up in time: one line of what the page held (none of its text), one picture in e2e/out, and the app of this start stopped. */
+async function sayAndStop(session, label) {
+  const failed = (what) => (error) => console.log(`launch ${label}: ${what} failed: ${error.message.split("\n")[0]}`);
+  let timer;
+  const held = await Promise.race([
+    session.page.evaluate(() => {
+      const root = document.getElementById("root"), hook = window.__SPATIAL_E2E__;
+      return { readyState: document.readyState, appHeader: document.querySelector(".app-header") !== null, rootChildren: root?.childElementCount ?? null, rootTextLength: root?.textContent.length ?? null, hook: hook !== undefined, openPath: typeof hook?.openPath === "function" };
+    }),
+    new Promise((_, reject) => (timer = setTimeout(() => reject(new Error("no answer within 10000 ms")), 10_000))),
+  ]).catch(failed("reading the page"));
+  clearTimeout(timer);
+  console.log(`launch ${label}: the page at the failure: ${JSON.stringify({ address: session.page.url(), ...(held ?? { read: false }) })}`);
+  const name = `open-over-start-failed-${Date.now()}.png`;
+  await session.page.screenshot({ path: fileURLToPath(new URL(`out/${name}`, import.meta.url)), timeout: 10_000 })
+    .then(() => console.log(`launch ${label}: picture kept as e2e/out/${name}`), failed("the picture"));
+  await session.stop().catch(failed("stopping the app"));
 }
 
 async function open(page, path) {
@@ -105,7 +129,7 @@ const read = (page) =>
     const text = document.querySelector(".open-during-export-text"), style = text === null ? null : getComputedStyle(text);
     return {
       panel: box(document.querySelector(".region-layers")), map: box(document.querySelector(".region-map")),
-      block: box(document.querySelector(".panel-question")), maxHeight: document.querySelector(".panel-question")?.style.maxHeight,
+      block: box(document.querySelector(".panel-question")), maxHeight: document.querySelector(".panel-question")?.style.maxHeight, side: document.querySelector(".panel-question")?.dataset.side,
       entries: Array.from(document.querySelectorAll(".recovery-entry"), box), scrollTop: document.querySelector(".region-layers").scrollTop,
       text: text === null ? null : { scrollHeight: text.scrollHeight, clientHeight: text.clientHeight, top: text.getBoundingClientRect().top, height: text.getBoundingClientRect().height, bar: text.offsetWidth - text.clientWidth - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth) },
       lines: style === null ? 0 : Math.floor(text.clientHeight / (parseFloat(style.lineHeight) || 1.2 * parseFloat(style.fontSize))), cut: text !== null && text.scrollHeight > text.clientHeight,
@@ -212,6 +236,59 @@ async function stepE2(page) {
   await page.waitForSelector(".panel-question", { state: "detached", timeout: 5_000 });
   await endExport(page, "E2");
   return "the block stood over the spot, the second click met no button, and the block went when the pointer left it";
+}
+
+// E9a and E9b (Amendment 2, item 5): "shown" is both buttons inside the window and inside the block. A condition that does not hold is named.
+const shown = (r) => r.block !== null && r.buttons.length === 2 && r.buttons.every((b) => b.inWindow && inside(b, r.block));
+const holds = (label, list) => { const failed = list.filter(([held]) => !held).map(([, condition]) => condition); expect(failed.length === 0, `${label}: did not hold: ${failed.join("; ")}`); };
+const keepAt = async (page, r) => { await page.mouse.click(...middle(r.buttons[0])); await outOfTheBlock(page); await page.waitForSelector(".panel-question", { state: "detached", timeout: 5_000 }); };
+async function reading(page, label) {
+  const r = await read(page);
+  console.log(`${label}: ${JSON.stringify({ side: r.side, maxHeight: r.maxHeight, panel: r.panel, map: r.map, block: r.block, buttons: r.buttons, lines: r.lines })}`);
+  expect(!(await page.evaluate(() => window.__run.done)), `${label}: INCONCLUSIVE, never a pass: the export had ended at the reading`);
+  return r;
+}
+
+async function stepE9a(page) {
+  console.log(`E9a: pressed ${JSON.stringify((await pressDuringExport(page, page.locator(".recovery-offer .recovery-recover").first(), "E9a")).pressed)}`);
+  let last;
+  for (const [step, height, side] of [["as pressed", 800, "bottom"], ["made lower", 480, "top"], ["high again", 800, "bottom"]]) {
+    const label = `E9a ${step}, 1280x${height}`;
+    // the new place is waited for before it is read
+    if (last !== undefined) await page.setViewportSize({ width: 1280, height }).then(() => page.waitForFunction((was) => document.querySelector(".panel-question")?.style.maxHeight !== was, last.maxHeight, { timeout: 5_000 })).then(() => sleep(500));
+    last = await reading(page, label);
+    holds(label, [[shown(last), "both buttons inside the window and the block"], [last.block !== null && inside(last.block, last.panel) && !meets(last.block, last.map), "the block inside the panel and not over the map"], [last.side === side, `the question at the ${side}`]]);
+  }
+  await keepAt(page, last);
+  await endExport(page, "E9a");
+  return "the buttons shown at 800, at the top at 480, and at the bottom at 800 again";
+}
+
+async function stepE9b(page) {
+  await pressDuringExport(page, page.locator(".recovery-offer .recovery-recover").first(), "E9b");
+  const first = await reading(page, "E9b at the first press");
+  holds("E9b at the first press", [[shown(first), "both buttons inside the window and the block"]]);
+  await keepAt(page, first);
+  const ground = await page.evaluate(() => { // a point where the panel itself is on top, its scrollbar left out
+    const panel = document.querySelector(".region-layers"), r = panel.getBoundingClientRect(), left = r.x + panel.clientLeft;
+    for (let y = r.y + panel.clientTop + panel.clientHeight - 2; y > r.y; y -= 4) for (let x = left + 2; x < left + panel.clientWidth; x += 8) if (document.elementFromPoint(x, y) === panel) return { x, y, scrollTop: panel.scrollTop, file: document.querySelector(".layers-row-label")?.textContent };
+    return null;
+  });
+  expect(ground !== null, "E9b: no point of the Layers panel has the panel itself as its topmost element");
+  await page.mouse.click(ground.x, ground.y);
+  const scrollTop = await page.evaluate(() => document.querySelector(".region-layers").scrollTop);
+  console.log(`E9b: the panel's ground pressed at ${ground.x} ${ground.y}, scrollTop ${ground.scrollTop} then ${scrollTop}`);
+  expect(scrollTop === ground.scrollTop, "E9b: the press on the ground scrolled the panel");
+  await page.evaluate((p) => { window.__opened = window.__SPATIAL_E2E__.openPath(p); }, ZONED); // not awaited: it ends only after the answer
+  await page.waitForSelector(".open-during-export-ask", { state: "attached", timeout: 10_000 });
+  const label = "E9b after the press on the ground", then = await reading(page, label);
+  holds(label, [[then.side === first.side, `the same end (${first.side}, then ${then.side})`], [then.maxHeight === first.maxHeight, `the same greatest height (${first.maxHeight}, then ${then.maxHeight})`], [shown(then), "both buttons inside the window and the block"]]);
+  await keepAt(page, then);
+  const [answer, file] = [await page.evaluate(() => window.__opened), await page.evaluate(() => document.querySelector(".layers-row-label")?.textContent)];
+  console.log(`E9b: openPath answered ${answer.code ?? answer.kind}; the file on the map ${file === ground.file ? "is the same" : "changed"}`);
+  expect(answer.code === "open.dropped" && file === ground.file, "E9b: after Keep the file was opened");
+  await endExport(page, "E9b");
+  return "after a press on the panel's ground the question came at the same end and height, and Keep opened nothing";
 }
 
 let session = null;
@@ -388,10 +465,12 @@ const LATER = {
   E8: () => withApp(1, [1366, 768, 260], stepE8),
 };
 
-const steps = process.argv.length > 2 ? process.argv.slice(2) : ["E1", "E2", ...Object.keys(LATER)];
+const steps = process.argv.length > 2 ? process.argv.slice(2) : ["E9a", "E9b", "E1", "E2", ...Object.keys(LATER)];
 const hashesBefore = hashes();
 const results = [];
 try {
+  // E9a and E9b first: each wants one entry in the start's list, and E1 and E2 leave three.
+  for (const [step, work] of [["E9a", stepE9a], ["E9b", stepE9b]]) if (steps.includes(step)) results.push(`[${step}] PASS: ${await withApp(1, [1280, 800, 260], work)}`);
   if (steps.includes("E1")) {
     let cells = await withApp(1, [1366, 420, 200], (page, at) => stepE1(page, 1, at)); // a window where the block is held to its greatest height
     for (const count of [1, 3]) for (const layers of [200, 260]) for (const [width, height] of [[1366, 768], [1280, 800]]) cells += await withApp(count, [width, height, layers], (page, at) => stepE1(page, count, at));

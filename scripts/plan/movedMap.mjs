@@ -110,14 +110,24 @@ export function resolveMoved(map, pathRaw, citingRel) {
   return null;
 }
 
-/** `git merge-base --is-ancestor a b`; an unreadable commit is not an ancestor. */
+const ancestry = new Map();
+const HEX = /^[0-9a-f]{7,64}$/;
+
+/**
+ * `git merge-base --is-ancestor a b`; an unreadable commit is not an ancestor. Between two commits named by
+ * hash the answer cannot change while a run lasts, so it is asked once; for any other name git is asked each time.
+ */
 export function isAncestor(root, a, b) {
+  const key = HEX.test(a) && HEX.test(b) ? `${root}\0${a}\0${b}` : null;
+  if (key && ancestry.has(key)) return ancestry.get(key);
+  let is = true;
   try {
     execFileSync('git', ['merge-base', '--is-ancestor', a, b], { cwd: root, stdio: 'ignore' });
-    return true;
   } catch {
-    return false;
+    is = false;
   }
+  if (key) ancestry.set(key, is);
+  return is;
 }
 
 /** The path a cite to the moved file names at `rev`: the newest row whose move commit is an ancestor of rev, else the oldest old path. */

@@ -350,6 +350,8 @@ function checkResolved(cite, exact, all, repoRoot) {
   return { status: 'oob-suffix', reason: `line ${maxL} exceeds ${which} (${lc} lines)` };
 }
 
+const pinnedReads = new Map();
+
 /**
  * A citation that carries a pin (`path:line[-line] @ <commit>`) is read at that commit: the commit
  * must exist, a path of `paths` (the files to try, in order) must be a file there, and the line (or range
@@ -358,8 +360,19 @@ function checkResolved(cite, exact, all, repoRoot) {
  * Git only reads; a commit git cannot find is a failing pin.
  */
 export function checkPinned(cite, repoRoot, paths) {
-  const git = (args) =>
-    execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 });
+  // A read at a pin that is a commit hash is made once in a run: its answer, a failure included, cannot change.
+  const git = (args) => {
+    const key = `${repoRoot}\0${args.join('\0')}`;
+    if (!pinnedReads.has(key)) {
+      let out;
+      try { out = { text: execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }) }; } catch (error) { out = { error }; }
+      if (!/^[0-9a-f]{7,64}$/.test(cite.pin)) { if (out.error) throw out.error; return out.text; }
+      pinnedReads.set(key, out);
+    }
+    const kept = pinnedReads.get(key);
+    if (kept.error) throw kept.error;
+    return kept.text;
+  };
   const back = backwardReason(cite);
   if (back) return { ok: false, reason: back };
   try { git(['cat-file', '-e', `${cite.pin}^{commit}`]); } catch { return { ok: false, reason: `pinned commit ${cite.pin} not found` }; }

@@ -24,6 +24,10 @@ pub enum EngineError {
     /// here — it is admitted with provenance `crs:format-default`
     /// (`engine/src/geoparquet.rs::format_semantics`).
     ///
+    /// `detail` can also end in the engine's own words that the file has other `geo` keys, that only
+    /// the first is used, and that another gives a CRS or cannot be used
+    /// (`engine/src/dataset.rs::tell_of_other_geo_keys`). It holds no text of another key.
+    ///
     /// The `Display` text below is the human's wording, from item 5 of
     /// `state/directives/2026-10-10-docs-lane-slot-2-order-reaim-answers-strike-crs-wording.md`;
     /// rewording it is the human's decision. The string pass over the four new user-visible
@@ -95,6 +99,9 @@ pub enum EngineError {
     /// **The converse is not a finding.** A file inside the domain is not thereby correct, and no
     /// message here may say it was checked and found sound — the check convicts or is silent
     /// (Brief A settled boundary 2).
+    ///
+    /// `detail` can also end in the engine's own words that the file has other `geo` keys, that only
+    /// the first is used, and that another gives a CRS or cannot be used, as for `CrsUndeclared`.
     FormatDefaultContradicted { detail: String },
 
     /// The `geo` metadata is present but not usable.

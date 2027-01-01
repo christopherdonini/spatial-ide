@@ -12,6 +12,7 @@ import {
   vectorFromArray,
 } from "apache-arrow";
 import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 
 import {
   decodeBatch,
@@ -28,6 +29,7 @@ import {
 } from "./decodeBatch";
 import type { BatchAttributes } from "./decodeBatch";
 import { readRow } from "../attributes/values";
+import { disableResidencyInstrument, enableResidencyInstrument } from "../instrument/residencyInstrument";
 import { attributeBatchIpc } from "../testUtils/attributeBatchIpc";
 import {
   lineL1Positions,
@@ -459,5 +461,35 @@ describe("decodeBatch: the projected attribute columns (PA-U3)", () => {
       refusal = (error as Error).message;
     }
     expect(refusal, "the whole message, verbatim").toBe("Cannot read attribute field \"h\": the map does not support its type (Float16).");
+  });
+});
+
+describe("decodeBatch: the decode line", () => {
+  const { ipc, encoding } = attributeBatchIpc([7n, 9n], [{ name: "tag", kind: "utf8" as const, values: ["a", "b"] }]);
+  const decode = () => decodeBatch("sh_d", 4, ipc, "geometry", encoding, ["tag"], null);
+  const written = () => vi.mocked(console.debug).mock.calls.map((c) => String(c[0])).filter((t) => t.startsWith("[stall-obs] decode "));
+  beforeEach(() => void vi.spyOn(console, "debug").mockImplementation(() => {}));
+  afterEach(() => (vi.restoreAllMocks(), vi.unstubAllEnvs(), disableResidencyInstrument()));
+  it("with the instrument enabled, one decoded batch writes one decode line, with its own handle and number, and its times do not run backwards", () => {
+    enableResidencyInstrument();
+    const reads = vi.spyOn(Array, "from"); // the loop over the rows reads each vertex with it, so this clock moves on in that loop
+    vi.spyOn(performance, "now").mockImplementation(() => reads.mock.calls.length);
+    decode();
+    expect(written()).toHaveLength(1);
+    const times = /^\[stall-obs\] decode stream=sh_d seq=4 t0=([\d.]+) tLoop=([\d.]+) t1=([\d.]+)$/.exec(written()[0])!.slice(1).map(Number);
+    expect([times[0] <= times[1], times[1] < times[2]], `t0, tLoop, t1 = ${times}`).toEqual([true, true]);
+  });
+  it("with the instrument not enabled no line is written; in a build that is not instrumented neither", () => {
+    decode();
+    expect(written(), "instrument not enabled").toEqual([]);
+    enableResidencyInstrument();
+    vi.stubEnv("DEV", false);
+    decode();
+    expect(written(), "build not instrumented").toEqual([]);
+  });
+  it("the decoded batch is equal with the instrument on and off", () => {
+    const off = decode();
+    enableResidencyInstrument();
+    expect(decode()).toEqual(off);
   });
 });

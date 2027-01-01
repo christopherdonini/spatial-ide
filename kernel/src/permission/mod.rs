@@ -47,7 +47,10 @@ pub mod boundary;
 pub mod error;
 pub mod grant;
 
-pub use approval::{Approval, ApprovalPrompt, ApprovalSource, PreNamedApproval, StdinApproval};
+pub use approval::{
+    compose_published_columns, Approval, ApprovalPrompt, ApprovalSource, PreNamedApproval,
+    StdinApproval,
+};
 pub use audit::{AuditLog, AUDIT_LOG_ENV};
 pub use boundary::{execute, BoundaryError, PublishAttempt};
 pub use error::{AuditError, PermissionError, RefusalReason};

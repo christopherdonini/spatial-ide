@@ -5,7 +5,7 @@
 // Each new test's mutation is recorded in its own `// RECORDED MUTATION:` comment immediately above
 // it, performed once against scripts/plan/verify-quotes.mjs and reverted (AUTONOMY.md §14).
 
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,6 +14,14 @@ import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { normalizeText, extractQuotePassages, extractHashRefs, runVerifyQuotes, listCiteContents, REPO_ROOT } from './verify-quotes.mjs';
 import { movedRepo, commitFiles, removeAfter, X_OLD, X_NEW } from './movedFixture.mjs';
+
+// Every temporary folder this file makes is removed when its tests have ended, whatever their outcome
+// (the same wrapper as in scripts/plan/verify-test-claims.test.mjs).
+const realMkdtempSync = fs.mkdtempSync.bind(fs), madeTempDirs = [];
+fs.mkdtempSync = (...args) => { const dir = realMkdtempSync(...args); madeTempDirs.push(dir); return dir; };
+after(() => {
+  for (const dir of madeTempDirs) try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch { /* still held open: it stays, and no test turns red for it */ }
+});
 
 function sha256(s) {
   return crypto.createHash('sha256').update(Buffer.from(s, 'utf8')).digest('hex');

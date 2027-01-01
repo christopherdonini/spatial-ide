@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// A question that stands in the visible Layers panel, beside the pressed control and never over it (AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 2.1).
+// A question that stands in the visible Layers panel, at the end away from the last button pressed in it, or at the bottom when no press is held (AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 2.1).
 // StudioLayout draws it directly after the Layers aside, outside the panel's scroller, so that nothing in the panel moves.
 //
 // A question that follows while an answered block stands takes its place: the same end and at least the same height, so that the pressed spot stays covered.
@@ -77,7 +77,7 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
   const isNote = question?.note === true;
   const offSpot = off !== null && off.id === id ? off.spot : null;
 
-  // The last press: read on the panel, forgotten at a key or a press outside it. A press inside the block changes nothing.
+  // The last pressed button: read on the panel, forgotten at a key or a press outside it. A press on anything else in it, or inside the block, changes nothing.
   useEffect(() => {
     const onPointer = (event: MouseEvent) => {
       pointerRef.current = { clientX: event.clientX, clientY: event.clientY };
@@ -91,7 +91,8 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
         lastPressRef.current = null;
         return;
       }
-      const control = target.closest("button") ?? target;
+      const control = target.closest("button");
+      if (control === null) return;
       lastPressRef.current = { control, box: control.getBoundingClientRect(), panelTop: panel.getBoundingClientRect().top };
     };
     const onKeyDown = () => {
@@ -107,7 +108,7 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
     };
   }, [panelRef]);
 
-  // Place and focus a new question; read the height again when the window or the panel changes size.
+  // Place and focus a new question; work its end and height out again when the window or the panel changes size.
   useLayoutEffect(() => {
     const panel = panelRef.current;
     const block = blockRef.current;
@@ -115,7 +116,7 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
     const read = () => {
       const box = panel.getBoundingClientRect();
       const press = placedRef.current?.press ?? null;
-      setPlace((now) => ({ ...now, ...placeQuestion(box, pressedSpan(press, box), now.side) }));
+      setPlace(placeQuestion(box, pressedSpan(press, box)));
     };
     if (placedRef.current?.id !== id) {
       const press = lastPressRef.current;
@@ -123,7 +124,7 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
       placedRef.current = { id, press };
       const followed = answeredRef.current;
       answeredRef.current = null;
-      setPlace({ ...placeQuestion(box, pressedSpan(press, box), followed?.side), minHeight: followed?.height });
+      setPlace({ ...placeQuestion(box, pressedSpan(press, box)), minHeight: followed?.height });
       setOff(followed !== null && within(followed.spot, pointerRef.current) ? { id, spot: followed.spot } : null);
       if (!isNote) {
         if (!block.contains(document.activeElement)) heldRef.current = document.activeElement;

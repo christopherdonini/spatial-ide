@@ -537,3 +537,19 @@ export function residencyStatusText(status: ResidencyStatus, openedFromProject: 
       return openedFromProject ? FIRST_LOOK_FAILED_NO_FRAME_PROJECT_TEXT : FIRST_LOOK_FAILED_NO_FRAME_TEXT;
   }
 }
+
+/** The status item's look, over the same type: plain exactly where `residencyStatusText` returns the sentence that begins "Showing all features in view.", a warning everywhere else.
+ * No default: a new kind does not compile until its look is decided. It reads the status and its facts, never the sentence. */
+export function residencyStatusLook(status: ResidencyStatus): "plain" | "warning" {
+  switch (status.kind) {
+    case "candidate-within-budget": {
+      const { unread = 0n, more = false } = status.unplaced ?? {};
+      return status.settled !== "partial" && status.settled !== "partial-failure" && unread === 0n && !more ? "plain" : "warning";
+    }
+    case "baseline-ceiling":
+    case "candidate-over-budget":
+    case "candidate-relinquished":
+    case "candidate-first-look-failed":
+      return "warning";
+  }
+}

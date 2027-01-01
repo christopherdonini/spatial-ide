@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, P1: the side and the height of the question that stands in the Layers panel.
+// AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, P1, and Amendment 2, P10: the side and the height of the question that stands in the Layers panel.
 
 import { describe, expect, it } from "vitest";
 
@@ -29,5 +29,10 @@ describe("placeQuestion", () => {
     }
     expect(placeQuestion(LOW, null), "no press").toEqual({ side: "bottom", maxHeight: 672 });
     expect(placeQuestion(LOW, { top: 367.5, bottom: 392.5 }), "a press at the middle").toEqual({ side: "bottom", maxHeight: 319.5 });
+  });
+
+  // RECORDED MUTATION for "P10": in placeQuestion.ts do not hold a side's room to the panel's height. Expected failure: the room reaches below the panel.
+  it("P10: never higher than the panel, also for a button below a panel that has become lower", () => {
+    expect(placeQuestion({ top: 40, bottom: 432 }, at(576))).toEqual({ side: "top", maxHeight: 384 });
   });
 });

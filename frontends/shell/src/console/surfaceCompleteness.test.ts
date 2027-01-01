@@ -20,10 +20,13 @@ import { classARows, classBRows, classCRows } from "./surfaceRegistry";
  *
  * `skp/client.ts::call()` is the ONE place `invoke` is ever called with a non-literal command name
  * (I1: the console's sole capture choke point, `command` is a parameter, not a string) -- every
- * other `invoke(`/`invoke<` call site in the tree must pass a string literal. The seven SKP command
+ * other `invoke(`/`invoke<` call site in the tree must pass a string literal. The SKP command
  * names are therefore not read off *that* call -- they are derived from `call("<name>", ...)`'s own
  * literal call sites inside `skp/client.ts`, which is the mechanically-derivable form NEXT-CUT.md
  * P2 asks for.
+ *
+ * Two comparisons with the host's source stand here too: its handler list against the commands the
+ * client sends, and the name of the publish progress event on both sides.
  */
 const SRC_DIR = path.resolve(__dirname, "../../src");
 const CLIENT_TS_REL = "skp/client.ts";
@@ -108,8 +111,8 @@ function allInvokeSites(): InvokeSite[] {
   return out;
 }
 
-/** The seven SKP command names, derived from `skp/client.ts`'s own `call("<name>", ...)` literal
- * call sites -- the mechanically-derivable form. If an eighth command is ever added, this set
+/** The SKP command names, derived from `skp/client.ts`'s own `call("<name>", ...)` literal
+ * call sites -- the mechanically-derivable form. If a command is ever added, this set
  * changes automatically; `skp/client.ts` and `console/surfaceRegistry.ts` must both be updated to
  * match, or the assertions below fail the build. */
 function deriveSkpCommandSetFromClient(): string[] {
@@ -144,6 +147,10 @@ function deriveSkpCommandSetFromClient(): string[] {
  * `commands::` module qualifier, a second `generate_handler!` block, a handler list assembled
  * dynamically) would be missed by this scan -- the same "a pattern-oriented scan can be defeated by
  * an unusual form" caveat this file's own header comment already states for the JS-side scan.
+ *
+ * Comments are taken out of the block before it is read, so a commented-out entry does not count. A
+ * block comment inside another is taken out only up to the first close, so an entry after that close
+ * would still count.
  */
 function deriveHandlerListFromLibRs(): string[] {
   const libRsAbsPath = path.resolve(SRC_DIR, LIB_RS_REL);
@@ -160,7 +167,9 @@ function deriveHandlerListFromLibRs(): string[] {
   const names: string[] = [];
   const pattern = /\bcommands::([a-zA-Z0-9_]+)/g;
   let m: RegExpExecArray | null;
-  while ((m = pattern.exec(blockMatch[1]!)) !== null) {
+  // Only live entries count. A commented-out command must not satisfy registration.
+  const entries = blockMatch[1]!.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, "");
+  while ((m = pattern.exec(entries)) !== null) {
     names.push(m[1]!);
   }
   return names;
@@ -206,6 +215,13 @@ describe("console/surfaceRegistry completeness scan (NEXT-CUT.md P2)", () => {
       expect(derived).toEqual(expectedEleven);
     });
 
+    // RECORDED MUTATION for "the host registers exactly the SKP commands sent by the client": in `src-tauri/src/lib.rs`, put
+    // `// ` in front of `commands::viewport_query,`. Expected failure: `viewport_query` is missing from the host's list.
+    it("the host registers exactly the SKP commands sent by the client", () => {
+      const registered = deriveHandlerListFromLibRs().filter((name) => !name.startsWith("binding_"));
+      expect(registered.sort()).toEqual(derived);
+    });
+
     it("the registry's class-A command set equals exactly skp/client.ts's derived command set", () => {
       const registryCommands = classARows()
         .map((r) => r.command)
@@ -234,6 +250,18 @@ describe("console/surfaceRegistry completeness scan (NEXT-CUT.md P2)", () => {
       const names = classBRows().map((r) => r.command);
       expect(new Set(names).size).toBe(names.length);
     });
+  });
+
+  // RECORDED MUTATION for "the Rust publisher and the shell agree on the progress event name": in `src-tauri/src/publish.rs`,
+  // change the value of `PUBLISH_PROGRESS_EVENT` to "publish://progress-2". Expected failure: the two names differ.
+  it("the Rust publisher and the shell agree on the progress event name", () => {
+    const host = fs.readFileSync(path.resolve(SRC_DIR, "../src-tauri/src/publish.rs"), "utf-8");
+    const client = fs.readFileSync(path.resolve(SRC_DIR, "publish/client.ts"), "utf-8");
+    const rust = [...host.matchAll(/^\s*pub const PUBLISH_PROGRESS_EVENT:\s*&str\s*=\s*"([^"]+)";/gm)];
+    const ts = [...client.matchAll(/^\s*export const PUBLISH_PROGRESS_EVENT\s*=\s*"([^"]+)";/gm)];
+    expect(rust).toHaveLength(1);
+    expect(ts).toHaveLength(1);
+    expect(rust[0]![1]).toBe(ts[0]![1]);
   });
 
   describe("class B: the host's own generate_handler! list (the authoritative source)", () => {

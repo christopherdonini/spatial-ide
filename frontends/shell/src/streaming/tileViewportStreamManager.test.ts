@@ -486,6 +486,44 @@ describe("TileViewportStreamManager", () => {
       expect(manager.overBudget).toBe(false);
       expect(manager.unrequestedTilesOverBudget).toEqual([]);
     });
+
+    /** Six cells in view: three tiles running with handles, three queued. */
+    async function threeRunningThreeQueued() {
+      const made = makeManager();
+      const { manager } = made;
+      manager.establishGridFrame(ANCHOR, "metre");
+      for (const stream of ["sh_1", "sh_2", "sh_3"]) viewportQueryMock.mockResolvedValueOnce({ stream, expires_in_ms: 30_000 });
+      const frame = manager.gridFrame!;
+      const cellSize = frame.baseSpan / 16;
+      const bbox = { xmin: frame.originX, ymin: frame.originY, xmax: frame.originX + 3 * cellSize, ymax: frame.originY + 2 * cellSize };
+      manager.onCameraChange(bbox);
+      await flushMicrotasks();
+      expect([manager.inFlightCount, manager.queuedCount], "three running, three queued").toEqual([3, 3]);
+      return { ...made, bbox };
+    }
+
+    it("clearAll_with_three_running_and_a_full_queue_asks_for_no_tile", async () => {
+      const { manager, bbox } = await threeRunningThreeQueued();
+
+      manager.clearAll();
+      await flushMicrotasks();
+
+      expect(viewportQueryMock, "the three of the plan, and none by the clear").toHaveBeenCalledTimes(3);
+      expect(cancelMock.mock.calls).toEqual([["sh_1"], ["sh_2"], ["sh_3"]]);
+      expect([manager.queuedCount, manager.trackedTileCount]).toEqual([0, 0]);
+      manager.onCameraChange(bbox);
+      expect(viewportQueryMock, "the next plan of the same view asks for three again").toHaveBeenCalledTimes(6);
+    });
+
+    it("the_owner_still_reads_the_queued_tiles_as_tracked_during_the_clear", async () => {
+      const { manager, onTileSuperseded } = await threeRunningThreeQueued();
+      const read: number[] = [];
+      onTileSuperseded.mockImplementation(() => void read.push(manager.trackedTileCount));
+
+      manager.clearAll();
+
+      expect(read).toEqual([5, 4, 3]);
+    });
   });
 
   describe("overBudget (item D's own callback/state field seam)", () => {
@@ -1912,5 +1950,32 @@ describe("TileViewportStreamManager on a source-changed terminal (boundary 4)", 
     expect(onSessionEnded).toHaveBeenCalledTimes(1);
     expect(endSessionDirectly).not.toHaveBeenCalled();
     expect(manager.onCameraChange(ANCHOR)).toEqual({ kind: "session-ended" });
+  });
+
+  // RECORDED MUTATION for "T3": `logMintRefused` writes `JSON.stringify(err.skpError.fields)`. Expected failure: the marked word is in the line. M8: it writes `String(err)` after the key for an error that is no typed refusal. Expected failure: the same.
+  it("a_refused_tile_line_holds_its_code_and_no_text", async () => {
+    const M = "qzMARKqz";
+    const lines = (level: string) => logSessionEventMock.mock.calls.filter((c) => c[0] === level).map((c) => c[1]);
+    const refusedMint = async (error: unknown): Promise<string> => {
+      logSessionEventMock.mockClear();
+      viewportQueryMock.mockRejectedValueOnce(error);
+      const { manager } = makeManager();
+      manager.establishGridFrame(ANCHOR, "metre");
+      const { originX: x, originY: y, baseSpan } = manager.gridFrame!;
+      const outcome = manager.onCameraChange({ xmin: x, ymin: y, xmax: x + baseSpan / 16, ymax: y + baseSpan / 16 });
+      await flushMicrotasks();
+      return outcome.kind === "planned" ? outcome.issued[0]! : "none";
+    };
+
+    const marked = await refusedMint(new SkpCallError({ code: "skp.filter_unknown_column", message: `${M} message`, fields: { column: M, detail: M } }));
+    expect(lines("tile-stream-mint-refused")).toEqual([`${marked}: skp.filter_unknown_column {}`]);
+
+    const thrown = await refusedMint(new Error(`invalid argument ${M}`));
+    expect(lines("tile-stream-mint-refused")).toEqual([`${thrown}: unknown {}`]);
+
+    const real = realSourceChangedRefusal();
+    const ended = await refusedMint(real);
+    expect(lines("tile-stream-mint-refused")).toEqual([`${ended}: engine.source_changed {"detail":"{size, mtime, footer-length, footer-hash}"}`]);
+    expect(lines("warn"), "control: this line keeps the code and the message").toEqual([`tile-session-ended-source-changed: engine.source_changed: ${real.skpError.message}`]);
   });
 });

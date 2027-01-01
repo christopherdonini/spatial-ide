@@ -20,7 +20,7 @@ export const MAX_PENDING_STEP_RECORDS = 64;
 
 /** What the owner is told about a step that was not recorded. */
 export type StepRecordReport =
-  | { kind: "not-confirmed"; dataset: string; intent: StepIntent; message: string }
+  | { kind: "not-confirmed"; dataset: string; intent: StepIntent; message: string; error: unknown }
   | { kind: "not-sent"; dataset: string; intent: StepIntent; waiting: number };
 
 export interface StepQueueDeps {
@@ -54,7 +54,7 @@ export function createStepQueue(deps: StepQueueDeps): StepQueue {
         try {
           await deps.send(dataset, intent);
         } catch (error) {
-          deps.report({ kind: "not-confirmed", dataset, intent, message: failureMessage(error) });
+          deps.report({ kind: "not-confirmed", dataset, intent, message: failureMessage(error), error });
         } finally {
           waiting.shift();
         }

@@ -131,12 +131,11 @@ export class TileResidentSet {
     return this.tiles.has(tileKey);
   }
 
-  /** Viewport-residency cut P6a, Defect A: true iff `tileKey` is both resident (`isTileResident`) AND
-   * NOT `partial` -- "we asked for this tile's own bbox and hold everything it delivered," the
-   * stronger fact `isFillComplete` (`candidateArmSession.ts`) and planning's own re-fetch decision
-   * both need instead of mere presence. False for a tile that was never ingested at all (nothing to be
-   * complete about) -- callers that need to distinguish "missing" from "partial" read `isTileResident`/
-   * `isTilePartial` directly. */
+  /** True iff `tileKey` is resident (`isTileResident`) and not partial (`isTilePartial`): no cut of its rows stands, and no row it lost is missing from the map.
+   *
+   * **It does not say that the tile's stream has ended.** For a tile without the partial mark it can be true from the first batch on, while more batches are still to come, because this class knows no streams; a marked tile reads partial until `markTileComplete` clears the mark or the tile is let go. A tile whose stream failed after such a batch, or that a Cancel stopped, reads complete here too. A caller that needs "everything this tile's box holds is here" must also read the stream's end. In `candidateArmSession.ts`, `isTileWhole` adds the tiles whose latest stream ended short, `isFillComplete` answers false first while any tile is tracked, the first look's key is read only after `lookDeliveredAll`, and the unplaced rows' key only once their answer has ended. Planning (`tileViewportStreamManager.ts`) skips a tracked tile first.
+   *
+   * False for a tile that was never ingested: a caller that must tell "missing" from "partial" reads `isTileResident` or `isTilePartial`. */
   isTileComplete(tileKey: string): boolean {
     return this.tiles.has(tileKey) && !this.isTilePartial(tileKey);
   }

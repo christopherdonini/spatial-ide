@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { fillActivity, nextResidencyStatus, residencyStatusText, settledState, ResidencyStatus, ResidencyStatusEvent, SettledStateInputs } from "./residencyStatus";
+import { fillActivity, nextResidencyStatus, residencyStatusLook, residencyStatusText, settledState, ResidencyStatus, ResidencyStatusEvent, SettledStateInputs } from "./residencyStatus";
 
 // Viewport-residency cut P4 (decisions 24(a)/(b), resolved by the human): the over-budget render
 // contract's UI. `residencyStatusText`'s own strings are asserted VERBATIM below -- these are the
@@ -661,5 +661,40 @@ describe("the count of unread rows and the row limit beside a reading", () => {
     expect(complete({ unread: 1n, more: false })).toBe("Filling has finished for this view. 7 features loaded, including any outside the view. 1 row could not be read and is not drawn.");
     expect(complete({ unread: 2n, more: false })).toBe("Filling has finished for this view. 7 features loaded, including any outside the view. 2 rows could not be read and are not drawn.");
     expect(complete({ unread: 0n, more: true })).toBe("Filling has finished for this view. 7 features loaded, including any outside the view. More rows with a missing or broken bounding box were found than the map loads. Some may not be drawn; a narrower filter may load them.");
+  });
+});
+
+describe("residencyStatusLook: plain exactly where the sentence says that all features in view are shown", () => {
+  const unplaced = [undefined, { unread: 0n, more: false }, { unread: 1n, more: false }, { unread: 2n, more: false }, { unread: 0n, more: true }, { unread: 1n, more: true }];
+  const statuses: ResidencyStatus[] = [
+    { kind: "baseline-ceiling", residentFeatureCount: 5, datasetRowCount: "9" },
+    ...([undefined, "complete", "partial", "partial-failure"] as const).flatMap((settled) =>
+      unplaced.map((facts): ResidencyStatus => ({ kind: "candidate-within-budget", residentFeatureCount: 5, settled, unplaced: facts }))),
+    ...([null, 9] as const).flatMap((viewportTotal) => ([undefined, true] as const).flatMap((stalled) => ([undefined, "partial"] as const).flatMap((settled) =>
+      unplaced.map((facts): ResidencyStatus => ({ kind: "candidate-over-budget", residentFeatureCount: 5, viewportTotal, stalled, settled, unplaced: facts }))))),
+    { kind: "candidate-relinquished", residentFeatureCount: 5 },
+    { kind: "candidate-relinquished", residentFeatureCount: 5, untiledStreamStillRunning: true },
+    { kind: "candidate-first-look-failed", frame: true },
+    { kind: "candidate-first-look-failed", frame: false },
+  ];
+
+  // RECORDED MUTATION (R1): the look is read from the kind alone (the within-budget case returns "plain").
+  // OBSERVED AT 86209bc1a0b99fd6aae0459a04bfc90433016fe8: R1 fails: ...1 row could not be read and is not drawn.: expected 'plain' to be 'warning'. Reverted after observing.
+  it("R1: for every kind and sub-state the look is plain exactly where the sentence begins with the whole-view words", () => {
+    for (const status of statuses) {
+      for (const openedFromProject of [false, true]) {
+        const whole = residencyStatusText(status, openedFromProject).startsWith("Showing all features in view.");
+        expect(residencyStatusLook(status), residencyStatusText(status, openedFromProject)).toBe(whole ? "plain" : "warning");
+      }
+    }
+    expect(statuses.filter((status) => residencyStatusLook(status) === "plain").length, "settled absent or complete, no facts or facts that count none").toBe(4);
+  });
+
+  // RECORDED MUTATION (R3): the rows not placed are left out of the look (the terms on `unread` and `more` are dropped).
+  // OBSERVED AT 86209bc1a0b99fd6aae0459a04bfc90433016fe8: R3 fails: expected 'plain' to be 'warning'. Reverted after observing.
+  it("R3: one row not read is not plain", () => {
+    const status: ResidencyStatus = { kind: "candidate-within-budget", residentFeatureCount: 42, settled: "complete", unplaced: { unread: 1n, more: false } };
+    expect(residencyStatusText(status)).toBe("Filling has finished for this view. 42 features loaded, including any outside the view. 1 row could not be read and is not drawn.");
+    expect(residencyStatusLook(status)).toBe("warning");
   });
 });
