@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `3d26496357dcf8669cc889db1458cc7cd3b00fe6b427c36eeac7a5fedb5167aa`) at `2027-01-01T16:09:01.430Z`.
+Generated from `PLAN.yaml` (sha256 `108fce4e5b9c357efd7096b82d5057956a8e1a6967593416b0ca398213e9f1e5`) at `2027-01-01T16:20:13.082Z`.
 
 ## 1. Next
 
@@ -231,6 +231,7 @@ Generated from `PLAN.yaml` (sha256 `3d26496357dcf8669cc889db1458cc7cd3b00fe6b427
 - **a-line-width-carried-onto-another-line-file-is-not-recorded-as-a-step** — A line width carried onto another line file is not recorded as a step until the next change is committed (phase `prototype`) — never queued until placed
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **the-status-bar-does-not-keep-the-place-of-its-sentence** — Status bar: its sentence keeps no place, so the items beside it jump when the sentence goes and comes (phase `prototype`) — never queued until placed
 - **the-first-load-is-kept-whole-while-its-extent-meets-the-view** — The rows of the first load are kept whole while its extent meets the view, and can keep a cut area empty (phase `prototype`) — never queued until placed
 - **the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move** — The sentence on the render budget can stand over an area that has filled, until the next move (phase `prototype`) — never queued until placed
 - **the-line-says-the-budget-is-full-where-one-large-feature-left-room** — Status line: where one feature is larger than the room that is left, the line can say that the render budget is full while part of it is free (phase `prototype`) — never queued until placed
