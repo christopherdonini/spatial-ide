@@ -158,7 +158,7 @@ interface ExportRun {
 
 /**
  * The one question that stands: for an open, the run it is for, which question, its answer, and for the export's the runs that stood when it was asked or were reported while it stands, and the set that "go on" marks.
- * A Discard's question stands here too: it is for no run, and holds its number and its list.
+ * A Discard's question stands here too: it is for no run, and holds its number and its list. A further kind needs its own branch in answerOpenAsk and in the question prop: both take a kind they do not name for the export's question.
  */
 type OpenAsk = {
   readonly answer: (go: boolean) => void;
@@ -1449,7 +1449,7 @@ export default function App() {
   }, []);
 
   /**
-   * Whether the open of `run` may go on, asked after every picker and before the open. An open is dropped while another holds the place. Else a standing question is answered no, its open dropped with no note (a Discard's then removes nothing), and this one asks
+   * Whether the open of `run` may go on, asked after every picker and before the open. An open is dropped while another holds the place or a cancelled one of its side has not settled, with the note S6 only when no question stands: beside a standing question, a Discard's too, nothing says that it was dropped. Else a standing question is answered no, its open dropped with no note (a Discard's then removes nothing), and this one asks
    * about changes that may not be saved, then about a running export, reading the view and the exports again after each answer, and takes the place.
    * Changes come first, since "go on" at the export's question cancels at the press. An answer about changes counts for the values read when the
    * question came up: after Open anyway the view is read again, and other unsaved changes are asked about again. A save that resolves or a session that ends leaves the question standing. Another client of the kernel is not asked. Not covered, AUTONOMY section 31: a change whose reply came so shortly before the answer that the page had not rendered it is not seen and is lost; after a Cancel the open can be admitted all the same
@@ -1501,7 +1501,7 @@ export default function App() {
 
   /**
    * A Discard's question, which a recovery list asks (`RecoveryOffer`). `ask` answers any standing question no and puts this one there, in the same click; `drop` answers a Discard's question of that list no. A question replaced or dropped writes no row. Another client of the kernel is not asked.
-   * Not covered, AUTONOMY section 31: the new question's buttons are live at once, so a later press aimed from memory at a button of the question it replaced, or a mouse click where the pointer rested while a key pressed the Discard, can answer Discard.
+   * Not covered, AUTONOMY section 31: the new question's buttons are live at once, so a later press aimed from memory at a button of the question it replaced, or a mouse click where the pointer rested while a key pressed the Discard, can answer Discard. Nor is a change of the window's or the panel's inner size, or Layers closed and opened again, while it stands: the block is then placed anew, clear of a Discard pressed by pointer as it is then and not of the point of the press, so if the list has moved too, a button can come under a resting pointer, in a window of any size.
    */
   const [discardQuestion] = useState<DiscardQuestion>(() => ({
     ask: (list, words) => {
