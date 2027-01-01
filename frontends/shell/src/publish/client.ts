@@ -44,7 +44,7 @@ export async function publishSummary(
     return result;
   } catch (e) {
     // S4 (reviewer gate, action-console P7 fixes): resolveThrew takes no message -- `e` is still
-    // rethrown below unchanged, so the real text is not lost, only kept out of the console
+    // rethrown below unchanged, so the caller has the real text; the console does not, and the session log has it only where a caller or a global handler writes it
     // (BindingCommandHandle's own doc comment has where it still goes).
     entry.resolveThrew();
     throw e;
@@ -106,7 +106,7 @@ export async function publishCancel(attemptId: string): Promise<boolean> {
     return result;
   } catch (e) {
     // S4 (reviewer gate, action-console P7 fixes): resolveThrew takes no message -- `e` is still
-    // rethrown below unchanged, so the real text is not lost, only kept out of the console
+    // rethrown below unchanged, so the caller has the real text; the console does not, and the session log has it only where a caller or a global handler writes it
     // (BindingCommandHandle's own doc comment has where it still goes).
     entry.resolveThrew();
     throw e;
