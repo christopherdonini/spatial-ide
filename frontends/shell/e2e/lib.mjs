@@ -163,7 +163,7 @@ export async function waitForCdpUp(cdpUrl, timeoutMs) {
   while (!last.up && Date.now() - start < timeoutMs) {
     const limit = Math.max(0, Math.min(ASK_LIMIT_MS, start + timeoutMs - Date.now()));
     const next = await askCdp(cdpUrl, limit);
-    // An ask that the end of the wait cut short, and that met nothing, tells less than the answer before it.
+    // An ask that the end of the wait cut short, and that met nothing, tells less than the answer before it; a port that turned silent only in the last 5.5 s is so told as it was before.
     const empty = limit < ASK_LIMIT_MS && next.met.startsWith("did not refuse");
     if (!empty || last.met === "was never asked") last = next;
     if (!last.up) await sleep(500);
