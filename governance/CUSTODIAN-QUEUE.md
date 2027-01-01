@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `d15c64c1977912247a9e810de68eaffaf5ac1739e5cc5b0c3657405328baa22a`) at `2027-01-01T22:58:21.165Z`.
+Generated from `PLAN.yaml` (sha256 `9c4cea289cf1a928c993295d291457ab687a9a72d8dfd9ca57edb74c3b3a8076`) at `2027-01-01T23:14:48.897Z`.
 
 ## 1. Next
 
@@ -232,6 +232,7 @@ Generated from `PLAN.yaml` (sha256 `d15c64c1977912247a9e810de68eaffaf5ac1739e5cc
 - **a-line-width-carried-onto-another-line-file-is-not-recorded-as-a-step** — A line width carried onto another line file is not recorded as a step until the next change is committed (phase `prototype`) — never queued until placed
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
 - **the-status-bar-does-not-keep-the-place-of-its-sentence** — Status bar: its sentence keeps no place, so the items beside it jump when the sentence goes and comes (phase `prototype`) — never queued until placed
+- **the-over-budget-sentence-the-cases-that-are-left** — The sentence on the render budget: the cases that are left after the finished repairs (phase `prototype`) — never queued until placed
 - **the-first-load-is-kept-whole-while-its-extent-meets-the-view** — The rows of the first load are kept whole while its extent meets the view, and can keep a cut area empty (phase `prototype`) — never queued until placed
 - **the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move** — The sentence on the render budget can stand over an area that has filled, until the next move (phase `prototype`) — never queued until placed
 - **the-line-says-the-budget-is-full-where-one-large-feature-left-room** — Status line: where one feature is larger than the room that is left, the line can say that the render budget is full while part of it is free (phase `prototype`) — never queued until placed
@@ -294,6 +295,7 @@ Generated from `PLAN.yaml` (sha256 `d15c64c1977912247a9e810de68eaffaf5ac1739e5cc
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
 - **public-documents-written-for-the-reader-a-direction** — The public documents written for the reader, public but quiet until the finishing pass: a direction, not an order to open pieces; no order, no schedule (ADV-2026-12-19-31 item 2) (phase `prototype`) — never queued until placed
 - **the-next-release-page-what-the-old-quickstart-said** — The page of the next release: what the old QUICKSTART said and the one of v0.2.0 does not, and where the README sends its reader (phase `prototype`) — never queued until placed
+- **the-next-light-batch-the-items-ruled-into-it** — The next light batch: the items that a ruling has sent into it (phase `prototype`) — never queued until placed
 - **the-filing-tools-privacy-screen-reads-compressed-pixels-as-text** — The privacy screen of the filing tool reads compressed pixels as text (phase `prototype`) — never queued until placed
 - **two-comments-that-name-a-place-the-code-has-left** — Two comments that name a place the code has left: a recorded mutation in the publish module and a pointer by line into the error file (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed
