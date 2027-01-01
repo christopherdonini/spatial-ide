@@ -1006,6 +1006,7 @@ describe("the status line during a move", () => {
     expect(rig.words(), "with an empty list the line goes").toBe(NOTHING);
   }, 120000);
   // RECORDED MUTATION (C14): in isBoxWhole (candidateArmSession.ts) only the first tile of the view is asked.
+  // OBSERVED AT 7bb77434b8f9581e9df194b281a5c01755fb0712 (mutation C14): AssertionError: the line goes before the wait ends: expected 'Showing all features in view. 2 featu…' to be '(the status line shows nothing)'. Reverted after observing.
   it("move, C14: a view whose first tile is whole and a later one is not takes the line away at once, and it is complete again at rest", async () => {
     const rig = await settledOpen([ROW1, ROW2]);
     const origin = originOf(rig);

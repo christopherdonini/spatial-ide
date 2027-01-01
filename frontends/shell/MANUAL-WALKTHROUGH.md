@@ -3245,6 +3245,6 @@ This Part is the human's sight of section 9 of `governance/forms/frontends/A-COM
 
 | # | Step | Expected outcome |
 |---|---|---|
-| AT1 | Open `100k-happy-path.parquet` and wait until the status bar reads "Showing all features in view." Drag the map downwards, onto parcels the window has not shown, without a pause, for about half the height of the map, then let go. When the map is still, zoom in one notch. | **Watch:** the sentence and its plain look go while the map is still moving, once the view reaches new ground, and the sentence is back once the new ground is drawn. At the zoom in it stays. **Write:** whether an empty line in that moment is good, or words are wanted. **The finding:** the sentence stands while the map still moves over new ground that is empty. |
+| AT1 | Open `100k-happy-path.parquet` and wait until the status bar reads "Showing all features in view." Drag the map downwards, onto parcels the window has not shown, without a pause, for about half the height of the map, then let go. When the map is still, zoom in one notch. | **Watch:** the sentence and its plain look go while the map is still moving, once the view reaches new ground, and the sentence is back once the new ground is drawn. At the zoom in it stays. **Write:** whether it is good that nothing stands for the sentence in that moment and the items beside it move to the left, or words are wanted. **The finding:** the sentence stands while the map still moves over new ground that is empty. |
 
 **Result log** — date run, run by, build commit, **AT1 (verbatim):**
