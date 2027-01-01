@@ -430,6 +430,17 @@ describe("the rendered publish controls (MF3)", () => {
     expect(renderControls({ kind: "idle" })).not.toContain("publish-scope-disabled-reason");
   });
 
+  // RECORDED MUTATION for P1: `PublishControls` does not read `coloursUnanswered`. Expected failure: the line is absent when told.
+  it("P1: the line on a Colour by that is not confirmed shows only when told, under the selection sentence, and Export stays enabled", () => {
+    const line = "[P6 placeholder] It is not certain that this project's Colour by was set for this data file. Check the colours on the map before you export.";
+    const told = renderControls({ kind: "idle" }, { ...currentAnswer(), coloursUnanswered: true });
+    expect(told).toContain(line);
+    expect(told.indexOf(line)).toBeGreaterThan(told.indexOf("publish-selection-sentence"));
+    expect(exportButton(told)).toContain("publish-open");
+    expect(exportButton(told)).not.toContain("disabled");
+    expect(renderControls({ kind: "idle" }, currentAnswer())).not.toContain(line);
+  });
+
   // RECORDED MUTATION: the panel's condition back to `filterActive` alone. Observed at ec847095ccbebcfc7ebdec78b23a572e00b219de: this test FAILED by name at its first `expect` (`expected ... not to contain 'publish-filter-scope-sentence'`). Reverted.
   // This test renders no summary (`answer` is null), so it is about the panel's own echo, which shows under Current view alone. A summary shown under Whole dataset with a filter on carries the host's `WHOLE_FILE_FILTER_SENTENCE` (`publish.rs`), and the panel shows it.
   it("Whole dataset with a filter on shows no filter sentence (U12)", () => {
