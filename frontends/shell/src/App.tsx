@@ -73,6 +73,7 @@ import { startCandidateArmSession } from "./residency/candidateArmSession";
 import { loadFailureLead } from "./residency/loadFailure";
 import {
   nextResidencyStatus,
+  residencyStatusLook,
   residencyStatusText,
   ResidencyStatus,
   ResidencyStatusEvent,
@@ -2688,7 +2689,7 @@ export default function App() {
         "status.residency": admitted && (shownResidencyStatus || attributesNotHeld === admitted.dataset) && (
           <>
             {shownResidencyStatus && (
-              <div className="residency-status" role="status">
+              <div className={residencyStatusLook(shownResidencyStatus) === "plain" ? "residency-status residency-status-plain" : "residency-status"} role="status">
                 {residencyStatusText(shownResidencyStatus, projectOffer === admitted.dataset)}
               </div>
             )}

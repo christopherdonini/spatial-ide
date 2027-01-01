@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bdefbe94918f43dfb3a053`) at `2026-12-31T20:33:33.953Z`.
+Generated from `PLAN.yaml` (sha256 `4d46624f29fca7313b2060ae2bb63cc8a4fb8ebe73c23449024b952521229c9a`) at `2027-01-01T02:24:53.534Z`.
 
 ## 1. Next
 
@@ -107,7 +107,6 @@ Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bd
 - **governance-rule-inactivity-list** — A weekly inactivity list of rules whose moment shows no occurrence in four weeks, or unknown, built from existing records only (phase `prototype`) — never queued until placed
 - **engine-column-name-case-siblings** — Column names that differ only by letter case beyond the covering: the geometry column matched by byte equality while DuckDB binds identifiers case-insensitively, and the identity, projected and filter columns (phase `prototype`) — never queued until placed
 - **release-v0-2-0** — v0.2.0 release (pre-release): the hero slice with milestone 4, piece 1c and the redaction scan, v0.1.1 folded in; the human schedules it (phase `prototype`) — never queued until placed
-- **the-release-page-of-v0-2-0-does-not-tell-of-the-row-filter-overflow** — A sentence ordered for the release page of v0.2.0 is not on it (phase `prototype`) — never queued until placed
 - **an-export-of-the-current-view-is-refused-only-after-the-save-picker** — An export of the current view of a file with no usable covering is refused only after the user has picked where to save (phase `prototype`) — never queued until placed
 - **the-export-panel-does-not-say-the-known-row-count-and-its-summary-speaks-of-selected-rows** — The export panel does not say the known row count, and its summary speaks of selected rows (phase `prototype`) — never queued until placed
 - **the-two-refusals-of-an-export-say-what-is-possible-for-this-file** — The two refusals of an export say what is possible for this file (phase `prototype`) — never queued until placed
@@ -147,11 +146,9 @@ Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bd
 - **e2e-regression-refused-open-summary-outside-the-layers-region** — e2e regression: after a refused open, the summary outside the Layers region is the earlier dataset's, or absent (phase `prototype`) — never queued until placed
 - **engine-open-first-part-takes-no-cancel-token** — The first part of an open takes no cancel token (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
 - **kernel-save-crash-tested-at-one-moment-only** — One moment of a save is crash-tested (ADV-2026-12-05-37 item 5) (phase `prototype`) — never queued until placed
-- **reopened-project-starts-from-its-saved-filter** — A reopened project starts from the filter its file holds, so that a save of it writes its saved-here mark (ADV-2026-12-10-03 item 10) (phase `prototype`) — never queued until placed
 - **a-project-reopened-in-the-same-run-keeps-the-steps-left-behind-unsaved** — A project opened again in the same run without a save keeps the steps left behind in its record, so a later save writes no saved-here mark (phase `prototype`) — never queued until placed
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **a-saved-project-reopened-over-a-renumbered-edition-of-its-file** — A saved project reopened over an edition of its file whose features are numbered anew (phase `prototype`) — never queued until placed
-- **the-relink-notice-says-the-place-is-recorded-at-a-save-and-the-machine-records-it-at-the-open** — The notice after a re-link says that the place is recorded at a save, and the machine records it at the open (phase `prototype`) — never queued until placed
 - **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
 - **a-save-still-running-lands-after-open-project-has-read-the-project** — A save still running lands after Open project has read the project (phase `prototype`) — never queued until placed
 - **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed
@@ -170,8 +167,8 @@ Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bd
 - **the-request-for-the-unplaced-rows-fails-with-no-cause-on-the-screen-and-is-read-again-each-time** — The request for the features with a missing or broken bounding box fails with no cause on the screen, and the file is read again each time (phase `prototype`) — never queued until placed
 - **the-map-draws-slowly-while-it-moves-over-a-very-large-file-of-points** — Over a very large file of points the map was redrawn about four times a second while it was moved and filled (phase `prototype`) — never queued until placed
 - **the-time-from-a-received-batch-to-the-first-complete-picture** — The time from a received batch to the first complete picture, measured in the app window (phase `prototype`) — never queued until placed
-- **the-quote-and-cite-checks-read-each-file-once** — The quote check and the cite check ask Git each question once and read the files together (phase `prototype`) — never queued until placed
 - **two-skills-for-the-custodian-file-records-and-light-batch** — Two skills for the custodian, file-records and light-batch, with their scripts and tests (phase `prototype`) — never queued until placed
+- **two-skills-for-the-custodian-the-corrected-files** — The two skills file-records and light-batch, from the corrected files, as one piece (phase `prototype`) — never queued until placed
 - **the-cite-check-does-not-say-why-a-call-of-git-failed** — The cite check does not say why a call of git failed (phase `prototype`) — never queued until placed
 - **one-skill-for-the-custodian-sketch-first** — One skill for the custodian, sketch-first, with its script and test, and a trial of five pieces (phase `prototype`) — never queued until placed
 - **the-quote-check-before-a-commit-does-not-read-autonomy** — The quote check that runs before a commit does not read AUTONOMY.md, which holds pinned references (phase `prototype`) — never queued until placed
@@ -190,7 +187,6 @@ Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bd
 - **the-json-readers-reserved-name-hides-a-repeated-geo-member-in-the-shipped-app** — In the shipped app a reserved name of the JSON reader hides a repeated geo member from the new check (phase `prototype`) — never queued until placed
 - **a-pasted-crs-definition-that-gives-a-member-twice-is-read-by-its-last-value** — A coordinate system definition pasted by the user that gives a member twice is read by its last value, without a word (phase `prototype`) — never queued until placed
 - **the-check-of-mutations-does-not-see-that-a-forms-mutation-was-never-made** — The check of mutations does not see that a mutation the form names was never made (phase `prototype`) — never queued until placed
-- **a-refusal-says-the-file-declares-no-crs-while-its-second-geo-key-does** — A refusal says that the file declares no reference system while its second geo key declares one (phase `prototype`) — never queued until placed
 - **a-crs-given-as-a-text-is-refused-as-if-the-file-declared-none** — A crs given as a text in the geo metadata is refused with the words that the file declares no reference system (phase `prototype`) — never queued until placed
 - **the-layout-reader-takes-the-first-of-two-geo-keys** — Test support in the engine's layout module takes the first of two geo keys (phase `prototype`) — never queued until placed
 - **file-repeated-license-attribution-and-redistribution-keys-the-first-wins-unsaid** — A file with repeated license, attribution or redistribution keys: the first of each wins and nothing says so (ADV-2026-12-22-15 item 3, point 5) (phase `prototype`) — never queued until placed
@@ -261,7 +257,6 @@ Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bd
 - **finishing-pass-the-list-of-marked-strings** — The finishing pass, reading one: the list of every string the app can show that still carries the placeholder mark, on main at a named commit, made by script, grouped by where it appears, each with what brings it up and one of three states (ADV-2026-12-17-39 item 7) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-study-against-the-reference** — The finishing pass, reading two: the architect's study of what differs between the shell on main and the reference, ending in a proposal of bounded pieces, each small enough for one form (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
 - **finishing-pass-the-shell-brought-to-the-reference-look** — S2, the finishing pass: the shell as it is on main brought to the reference's look, with no new feature; a milestone of its own after v0.2's tag and before any new feature of the shell; it ends with one sitting of the human on the whole shell (ADV-2026-12-17-39 item 6) (phase `prototype`) — never queued until placed
-- **refusals-warnings-and-plain-status-take-three-looks** — Refusals, warnings and plain status take three looks (phase `prototype`) — never queued until placed
 - **the-lines-of-the-attention-strip-have-kinds-of-their-own** — The lines of the attention strip have kinds of their own (phase `prototype`) — never queued until placed
 - **words-that-cannot-be-read-under-a-contrast-theme** — Words that cannot be read under a contrast theme (phase `prototype`) — never queued until placed
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
@@ -277,7 +272,6 @@ Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bd
 - **the-question-asked-at-an-open-during-an-export-can-lie-below-the-window** — The question asked at an open during an export can lie below the window (phase `prototype`) — never queued until placed
 - **the-apps-page-did-not-come-up-within-the-suites-wait-once** — The page of the app did not come up within the wait of the suite once (phase `prototype`) — never queued until placed
 - **the-app-opened-its-debugging-port-and-never-answered-once** — The app opened its debugging port and never answered on it, once (phase `prototype`) — never queued until placed
-- **an-open-pressed-during-an-export-got-no-question-once-in-its-own-suite** — An Open pressed during an export got no question once, in its own suite (phase `prototype`) — never queued until placed
 - **a-click-that-finds-nothing-while-the-view-is-still-filling-says-no-feature-there** — A click that finds nothing while the view is still filling says that no feature is there (phase `prototype`) — never queued until placed
 - **contributing-three-leads-against-their-sources** — Leads on CONTRIBUTING.md: the count of product workflows, the architect-blockable ADRs and the first reads, each read against its sources before any words (ADV-2026-12-18-26 item 6; S3, no slot) (phase `prototype`) — never queued until placed
 - **lab-12-two-facts-one-architect-reading** — Lead, S3: Lab 12's two facts, the one architect reading that ADV-2026-12-16-46 item 4 ordered (ADV-2026-12-18-35 item 4) (phase `prototype`) — never queued until placed
@@ -296,6 +290,7 @@ Generated from `PLAN.yaml` (sha256 `2424ed7a4c2c9204ff9fe57edf3b716a433f062739bd
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed
 - **public-documents-written-for-the-reader-a-direction** — The public documents written for the reader, public but quiet until the finishing pass: a direction, not an order to open pieces; no order, no schedule (ADV-2026-12-19-31 item 2) (phase `prototype`) — never queued until placed
 - **the-next-release-page-what-the-old-quickstart-said** — The page of the next release: what the old QUICKSTART said and the one of v0.2.0 does not, and where the README sends its reader (phase `prototype`) — never queued until placed
+- **the-protocol-document-says-what-the-kernel-holds-in-memory-of-a-step** — The protocol document says what the kernel holds in memory of a recorded step (phase `prototype`) — never queued until placed
 - **the-filing-tools-privacy-screen-reads-compressed-pixels-as-text** — The privacy screen of the filing tool reads compressed pixels as text (phase `prototype`) — never queued until placed
 - **two-comments-that-name-a-place-the-code-has-left** — Two comments that name a place the code has left: a recorded mutation in the publish module and a pointer by line into the error file (phase `prototype`) — never queued until placed
 - **second-checkout-runs-apart-from-the-installed-app-architect-reading** — Reading: how a second checkout runs keep their data and log apart from the installed app, by the architect; behind v0.2 and the wide decimal; to the advisor (phase `prototype`) — never queued until placed

@@ -80,4 +80,11 @@ describe("the [stall-obs] lines", () => {
     expect(texts()[2]).toContain("prevEmitMs=10"); // 4 + 6
     expect(texts()[3]).toContain("prevEmitMs=3");
   });
+
+  it("the decode line is one string with stream, number and the three times in order, and matches no filter for [render-trace]", () => {
+    clock.mockReturnValue(1);
+    trace.emitDecodeLine("sh_a", 3, 10, 20, 30);
+    expect(debug.mock.calls).toEqual([["[stall-obs] decode stream=sh_a seq=3 t0=10 tLoop=20 t1=30"]]);
+    expect(String(texts()[0])).not.toContain("[render-trace]");
+  });
 });

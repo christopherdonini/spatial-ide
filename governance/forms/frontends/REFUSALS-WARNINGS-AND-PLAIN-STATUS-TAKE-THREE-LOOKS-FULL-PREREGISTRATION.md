@@ -182,3 +182,14 @@ Together 238, in six files. The colours stand as named values at the head of `lo
 ## 10. Amendments
 
 None.
+
+### Amendment 1, 2027-01-01 (post-result, closing): pull request 546 at 325c31a25063f25d17cdebae05fd806832bfd3bc
+
+- **Size:** 125 lines added plus removed in six files; section 7 allows 238 lines and six files. 121 of them in five files are the build that both gates read; the other four are the two walkthrough rows.
+- **Gates without a pass in all: one,** the BLOCK at the form's gates. No FAIL. Both build gates read eb6d66cff and end PASS WITH NOTES, nothing blocking (`state/consults/gates/2026-12-31-refusals-warnings-and-plain-status-take-three-looks-build-gate-architect.md`, `state/consults/gates/2026-12-31-refusals-warnings-and-plain-status-take-three-looks-build-gate-reviewer.md`).
+- **The two walkthrough rows, K3 and U9,** have the words of ADV-2027-01-01-05 items 1 and 2 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-05-the-three-looks-two-walkthrough-rows-and-the-gates-open-points.md`), in one commit of words alone, 325c31a25. By that ruling no read is owed for it. Neither row was the human's wording.
+- **The captures and the six suites** ran at the head that the gates read, all six passed (`state/consults/gates/2026-12-31-refusals-warnings-and-plain-status-take-three-looks-captures-and-suites-tester-report.md`). Two counts of that report are wrong, as the reviewer found: by the logs layout has 13 passed steps and reopen 12, where the report says 21 and 14. No outcome changes.
+- **Not owed here:** the further step that the reviewer names for the test in the app goes into the cure of the map that stays empty after two refusals, by item 3 of that ruling.
+- **Carried on:** two lines missing from section 2.4's table and two comments whose reason has gone, to the node on the strip's kinds of line; the thumb of the strip's scroll bar, to the leads of the finishing pass; five points for the human's sitting, on the same node.
+- **Checks at 325c31a25:** all 8 passed.
+- **The human's sitting** judges the colours; until then they are the colours to build with (ADV-2026-12-27-60).

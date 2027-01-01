@@ -205,3 +205,17 @@ The figure is the median, over the counted opens of an on-cell, of row **2a as a
 ## L. What stops the piece
 
 A fact of section E that is not so; a needed line in `WorkingCanvas.tsx`; 250 lines; a trace of the line in the plain build; or an item of AUTONOMY section 40 (ii). The worker hands back and does not work round it.
+
+## M. Amendments
+
+### Amendment 1, 2026-12-31 (class 1, post-result, closing): pull request 545 at 02250966df01e57c78267e16d6e57297e5af83d8
+
+- **Size:** 219 lines added plus removed in eight files, by `git diff --numstat` from e546fbd13; the ceiling is 250 lines and eight files.
+- **FAIL in all: one,** the reviewer's first gate (`state/consults/gates/2026-12-31-the-time-from-a-received-batch-piece-1-build-gate-reviewer.md`): the time from the open call to the first stream, which section D orders, was neither printed nor kept, and three gaps in the tests were named. Both are closed at 02250966d. The same reviewer read that head: PASS WITH NOTES, nothing blocks (`state/consults/gates/2026-12-31-the-time-from-a-received-batch-piece-1-second-gate-reviewer.md`).
+- **The series of runs comes after the merge,** by ADV-2026-12-31-82 (`state/directives/2026-12-31-advisor-ruling-adv-2026-12-31-82-the-receive-paths-instrument-may-merge-before-its-timed-series.md`): the piece is the instrument, and its figures were never part of the merge. Nothing else of the form changes. The node stays open until the figures stand in `RESULTS.md`.
+- **The short run** of section H is done, in a shared hold, at this head (`state/consults/gates/2026-12-31-the-time-from-a-received-batch-piece-1-the-series-part-1-tester-report.md`): both arms ran to their end against the real app; every figure that the form orders is printed and stands in the kept file or in the saved output, which part of them in which the report says; after a plain build `check:dist-clean` passes. No figure of it is a result.
+- **What it showed beside that:** section D expects the first complete picture to be bound by `MAX_RESIDENT_VERTICES`, or else to be every feature. It was neither. The open stayed under that limit and drew the features of the opening view alone. So every share of the series speaks of the opening view of this file, not of all its rows, and the series' report says so beside each table.
+- **A gap in the tests, known and left:** a change that reads `tLoop` before the attributes are copied stays green, and would move time from row 2b to row 2a. At this head the reading stands directly before the loop.
+- **Main was not taken in:** none of the eight files has changed on main since e546fbd13.
+- **Posture,** by both gates and by the form: nothing changes in what the app exposes, in how the data plane admits a consumer, and in what the page may call.
+- **CI at 02250966d:** eight rows, all green. The shell's type check, build and tests: jobs 164216086027 and 164216069132; the installer builds: jobs 164216086533 and 164216069823; the sign-off: job 164216086323.

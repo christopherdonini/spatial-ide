@@ -5,6 +5,9 @@ import { tableFromIPC, tableToIPC } from "apache-arrow";
 import type { Table } from "apache-arrow";
 
 import { isReadableAttributeType } from "../attributes/values";
+import { emitDecodeLine } from "../diagnostics/stallTrace";
+import { isResidencyInstrumentEnabled } from "../instrument/residencyInstrument";
+import { isInstrumentedBuild } from "../isInstrumentedBuild";
 import type { Filter } from "../skp/types";
 
 /** ADR-010 rule 1's envelope tag, as `engine::envelope::BatchEnvelope` writes it. A batch whose
@@ -208,6 +211,9 @@ export function decodeBatch(
   projection: readonly string[] | null,
   filter: Filter | null
 ): ResidentBatch {
+  // The decode line's three clock reads and one call: an instrumented build with the instrument enabled only. A refused batch throws and writes none.
+  const marked = isInstrumentedBuild() && isResidencyInstrumentEnabled();
+  const t0 = marked ? performance.now() : 0;
   const table = tableFromIPC(ipcBytes);
   const frame = table.schema.metadata.get("frame");
   if (frame !== EXPECTED_FRAME) {
@@ -242,6 +248,7 @@ export function decodeBatch(
   const partRows: number[] = [];
   let totalVertices = 0;
 
+  const tLoop = marked ? performance.now() : 0;
   for (let i = 0; i < n; i++) {
     const rawId = idVector.get(i);
     // The engine's schema declares `id: UInt64 not null` -- a null here is a batch that violates
@@ -308,6 +315,7 @@ export function decodeBatch(
     }
     parts[i] = featureParts;
   }
+  if (marked) emitDecodeLine(streamHandle, batchSeq, t0, tLoop, performance.now());
 
   return {
     streamHandle,
