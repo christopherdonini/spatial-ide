@@ -258,3 +258,14 @@ Both gates read the draft once. The architect: PASS WITH NOTES, nothing blocking
 **What binds the piece beyond the sections above:**
 - **The fault that section 2.7 tells of is before the human,** as the draft ADV-2026-12-31-85: `check --rev` hands its value to git unread. The build and its gates may run. Until the human has answered, no session loads either page and nothing merges. This goes before section 9's line on the merge. If they approve the draft, an amendment names the changed file and its hash. If they do not, the files go in as approved.
 - **A later change to `records.mjs` or `light-batch.mjs`** is of the full class with both gates, since the permission line fixes the path and not the bytes. As long as the files stand as the human approved them by hash, a change to their bytes, or to a page under the repository's skills folder, also needs the human's word.
+
+### Amendment 1, 2027-01-01: one change to `records.mjs`, by the human's word
+
+scope addition, on ADV-2026-12-31-85, which the human approved on 2027-01-01 (`state/directives/2027-01-01-the-humans-message-adv-2026-12-31-87-85-and-83-approved.md`). Section 11 says that an amendment then names the changed file and its hash; this is it. The change was built on the branch after the approval and before this amendment stood on `main`; no gate has read it yet.
+
+1. **The changed file.** `scripts/plan/records.mjs` is now 29,073 bytes, sha256 fa6bdb2ec5d4be461913a7d54184bd8a8a05e864aedb816f724e0c1496b9b71f, in place of the hash that ADV-2026-12-31-64 approved. The other five files stay as approved there.
+2. **The change.** `check --rev` takes a commit that git knows and nothing else. A value that begins with a dash is refused before git is called. A value that git does not know as a commit is refused, an empty one among them. git reads the value itself in one question alone; every later call gets the full id that git gave. **The call that the reviewer's F1 made, which emptied a file, is refused now.** Section 2.7's fault is closed by it.
+3. **The test,** the sixth of `scripts/plan/two-skills.test.mjs`: `check takes a commit that git knows and nothing else, and writes no file`. Two changes turn it red: both refusals of a dash value taken out (the file is emptied), and the question to git taken out. The first refusal alone taken out leaves it green, because the second then refuses the same value.
+4. **The declared changes are 34 and not 31:** the form's tables give 32, since one test has two of them, and the two of item 3 come to them.
+5. **Sizes.** Seven files and 1,425 lines, which is the form's stop. No room is left: one more line is a budget record first.
+6. **Unchanged:** section 11's two rules. Until this change is on `main` with both build gates passed, no session loads either page and nothing of the piece merges.

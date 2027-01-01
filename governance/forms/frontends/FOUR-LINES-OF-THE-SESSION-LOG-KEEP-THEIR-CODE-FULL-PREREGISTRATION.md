@@ -236,3 +236,24 @@ None. Append only.
 ## 11. The two form gates and their closing
 
 Both gates read the draft once. The reviewer: FAIL, with two blocking findings, both of them wording (`state/consults/gates/2026-12-31-four-lines-of-the-session-log-keep-their-code-form-gate-reviewer.md`). The architect: PASS WITH NOTES (`state/consults/gates/2026-12-31-four-lines-of-the-session-log-keep-their-code-form-gate-architect.md`). FAIL in all: one. ADV-2026-12-31-72 closes the form under section 31 of `governance/AUTONOMY.md`, and it goes to no second form gate. Entered as ruled: the twenty places J1 to J20 of the joined words (`state/consults/2026-12-31-four-lines-of-the-session-log-keep-their-code-the-words-of-both-form-gates-joined-custodian.md`), J17 without what it said of item 127; the wrong rule number in two comments of `App.tsx`; and, by ADV-2026-12-31-73, the new words of item 127 (`state/consults/gates/2026-12-31-four-lines-of-the-session-log-keep-their-code-the-words-of-item-127-reviewer.md`), the line on a filter's fields in the clause check, and one appended note in ADR-028, tried by the reviewer (`state/consults/gates/2026-12-31-four-lines-of-the-session-log-keep-their-code-the-note-for-adr-028-reviewer.md`). So one ADR gains a note, where section 1 says that none is amended and section 5 that none changes. The piece touches four places of `App.tsx`, not three: the comment of onFailureTerminal is the fourth. The ceiling of files is 11, for the ADR alone; the ceiling of 340 lines stays. The sum by file in section 7 is the draft's estimate; the gates expect it to rise by about twenty lines.
+
+### Amendment 1, 2027-01-01 (class 9): three test cases after both build gates
+
+scope addition, on ADV-2027-01-01-08 item 2 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-08-four-lines-of-the-session-log-after-both-build-gates-and-one-protocol-sentence.md`). Written before any code of the addition. The findings are the architect's F1 (`state/consults/gates/2027-01-01-four-lines-of-the-session-log-keep-their-code-build-gate-architect.md`) and the reviewer's F2 and F3 (`state/consults/gates/2027-01-01-four-lines-of-the-session-log-keep-their-code-build-gate-reviewer.md`). Each of the three names a change after which the tests stayed green.
+
+**Shape (section 2).** No line of the product changes. Two test files of this form gain one case each in T1, T2 and T3; no test is added and none gets another name.
+
+**Tests, each with one mutation more (section 4).**
+- **T2, M7:** it also asserts that the body of `refuse_if_changed` in `engine/src/descriptor.rs`, and not that of `refuse_if_changed_or_unreadable`, holds `format!("{{{}}}", differing.join(", "))`. Mutation: the separator in that line becomes a semicolon and a space. Red: the assertion on that body. The change to the engine's source is read as text and is not built.
+- **T3, M8:** `refusedMint` takes `unknown`, and one more call gives it an `Error` that holds M. The line is the tile's key, a colon, a space and `unknown {}`. Mutation: `logMintRefused` writes `String(err)` after the key for an error that is no typed refusal. Red: M is in the line.
+- **T1, M9:** the detail `{mtime}` followed by a space and M gives `engine.source_changed {}`. Mutation: the end anchor of `DIFFERING` is taken away. Red: the detail with M is written.
+
+**Unchanged (section 5).** The helper, its list, the four lines, every other assertion of T1 to T6 and their six mutations. No word of the limitations, of an ADR or of the screen. Posture: the three sentences of section 5 stand.
+
+**What would invalidate it.** One of the three cases is red on the code as built: that is a fault found in the product, and it goes to the advisor before anything is changed for it. Or a case needs a line of the product.
+
+**Sizes (section 7).** About 10 lines more, of an estimate that rises from 275 to 285; 252 of 340 lines stand before it. The eleven files and the 340 lines stand.
+
+**Sights and stops (section 8).** As they are; the stop on a passed ceiling holds for this addition too.
+
+**Gate.** The commit stands before main is taken in. The reviewer reads the head that holds both, makes M7, M8 and M9 and sees each test red.

@@ -394,6 +394,18 @@ mod tests {
         }
     }
 
+    // RECORDED MUTATION: in `compose_published_columns`, replace the characters in the first name
+    // alone and pass every later name on as it is. Expected failure:
+    // `a_hidden_character_in_a_later_name_is_replaced_too` at its assert_eq!, where the second
+    // name keeps its U+2028.
+    #[test]
+    fn a_hidden_character_in_a_later_name_is_replaced_too() {
+        assert_eq!(
+            compose_published_columns(&["a\u{1b}b".to_string(), "c\u{2028}d".to_string()]),
+            "Columns published: id, the geometry, and a\u{fffd}b, c\u{fffd}d."
+        );
+    }
+
     /// Every Unicode character, one at a time, between two letters.
     // RECORDED MUTATION: MK2, only `char::is_control` replaced, applied alone at 69bf5837904dd9e4b18f0b65f6448508c0574e8b: this test failed by name at its assert_eq! of the replaced characters against the 79; reverted.
     #[test]
