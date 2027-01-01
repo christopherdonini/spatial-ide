@@ -900,4 +900,39 @@ describe("a change of the filter that is refused: the map comes back", () => {
     whole.p.session.viewShown(inner(tile(whole.p, 0, 5), tile(whole.p, 0, 9)));
     expect(whole.p.text()).toBe(PARTIAL);
   });
+
+  // Mutation O1: take out `askRefusedLookAgain`'s check that its request was issued. Expected failure: the superseded ask takes the sentence away.
+  it("a_replaced_ask_for_the_look_takes_nothing_away", async () => {
+    const p = makeProbe();
+    await neverDrawn(p);
+    const held = deferred<{ stream: string }>();
+    viewportQueryMock.mockReset().mockImplementationOnce(() => held.promise).mockImplementation(never);
+    await pan(p, VIEW);
+    expect(viewportQueryMock, "setup: the look is asked again").toHaveBeenCalledTimes(1);
+    await changeRefusedTwice(p);
+    cancelMock.mockClear();
+
+    held.resolve({ stream: "sh_old" });
+    await flush();
+    expect(cancelMock.mock.calls).toEqual([["sh_old"]]);
+    expect(p.text()).toBe(W2);
+    await pan(p, VIEW);
+    expect(viewportQueryMock).toHaveBeenCalledTimes(1);
+  });
+
+  // Mutation O2: take `!sessionEnded` (first case) or `!stopped` (second) out of `endRefusedLook`'s condition. Expected failure: the refusal is still told.
+  it.each([
+    ["the session ended", async (p: Probe) => p.session.manager.notifySessionEnded(REAL_SOURCE_CHANGED_TERMINAL_DETAIL)],
+    ["the session stopped", async (p: Probe) => p.session.stop()],
+  ] as const)("a_look_refused_after_the_end_says_nothing (%s)", async (_name, end) => {
+    const p = makeProbe();
+    const look = deferred<{ stream: string }>();
+    viewportQueryMock.mockReset().mockImplementationOnce(() => look.promise).mockImplementation(never);
+    const answer = p.session.reissueUnrestricted(null, F0);
+    await end(p);
+    look.reject(connectionsExhausted());
+    await expect(answer).rejects.toThrow();
+    await flush();
+    expect(failedLooks(p)).toEqual([]);
+  });
 });
