@@ -422,8 +422,8 @@ async function stepE7(page) {
 }
 
 // C14 and Amendment 4, item 6: the question that follows, in two cells, each with an export that still runs at its readings. Open: the bottom end; the follower's buttons stand at the same place before and
-// after they go live. The first Recover with Layers at 200 px: the top end; the least height covers the spot. Mutations: a following question is live at once. Open: no `justifyContent`, and the buttons
-// move. Recover: no least height, and the block is lower than the answered one and the spot lies open.
+// after they go live. The first Recover with Layers at 200 px: the top end; the block that follows is as high as the answered one. Mutations: a following question is live at once. Open: no `justifyContent`, and the buttons
+// move. Recover: no least height, and the block is lower than the answered one; the spot stayed covered when this was run, so the cell shows the height and not the covering.
 async function stepE8(page, cell) {
   const label = `E8 ${cell}`;
   await page.click("#inspector-tab-style"); // a change that asks the map for nothing, so that the export starts from a map at rest
@@ -463,8 +463,9 @@ async function stepE8(page, cell) {
   await sleep(500);
   const second = await state();
   console.log(`${label}: the answered block ${answered} px high; the following one ${JSON.stringify(first)}; after the second click ${JSON.stringify(second)}`);
-  expect(!first.ended && !second.ended, `${label}: INCONCLUSIVE, never a pass: the export had ended at a reading: ${JSON.stringify([first, second])}`);
+  expect(!first.ended, `${label}: INCONCLUSIVE, never a pass: the export had ended at the first reading: ${JSON.stringify([first, second])}`);
   expect(first.question && JSON.stringify(first.off) === "[true,true]" && first.under, `${label}: straight after the first click: ${JSON.stringify(first)}`);
+  expect(!second.ended, `${label}: INCONCLUSIVE, never a pass: the export had ended at the second reading: ${JSON.stringify([first, second])}`);
   expect(second.question && (await rows(page, "dataset.openDuringExport")) === 0, `${label}: after the second click the export's question does not stand unanswered: ${JSON.stringify(second)}`);
   if (cell === "Open") {
     await outOfTheBlock(page);
