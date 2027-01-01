@@ -35,16 +35,20 @@ vi.mock("../instrument/residencyInstrument", () => ({
 const logSessionEventMock = vi.hoisted(() => vi.fn());
 vi.mock("../diagnostics/log", () => ({ logSessionEvent: logSessionEventMock }));
 
-import { nextScanState } from "../App";
+import { applyFilter, nextScanState } from "../App";
 import type { ScanState } from "../App";
 import type { TileBatchIngestOutcome, WorkingCanvasHandle } from "../canvas/WorkingCanvas";
 import { tileBbox } from "../canvas/tileGrid";
+import { UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
 import { SkpCallError } from "../skp/client";
+import { encodeDecU64 } from "../skp/codec";
+import type { Filter } from "../skp/types";
 import type { StreamSink, TerminalKind } from "../streaming/transport";
 import { VIEWPORT_QUERY_MIN_INTERVAL_MS } from "../streaming/viewportStreamManager";
 import { REAL_SOURCE_CHANGED_TERMINAL_DETAIL } from "../testUtils/terminalShapes";
 import { startCandidateArmSession } from "./candidateArmSession";
+import type { CandidateArmSessionDeps } from "./candidateArmSession";
 import { nextResidencyStatus, residencyStatusText } from "./residencyStatus";
 import type { ResidencyStatus, ResidencyStatusEvent } from "./residencyStatus";
 
@@ -127,15 +131,17 @@ function inner(a: AuthoritativeBbox, b: AuthoritativeBbox = a): AuthoritativeBbo
 }
 
 /** The session with App's three callbacks: the status folded from null, the scan folded from idle. */
-function makeProbe(canvasOverrides: Partial<WorkingCanvasHandle> = {}) {
+function makeProbe(canvasOverrides: Partial<WorkingCanvasHandle> = {}, deps: Partial<CandidateArmSessionDeps> = {}) {
   const statusEvents: ResidencyStatusEvent[] = [];
   const scanEvents: Array<{ kind: string }> = [];
   let standing: ResidencyStatus | null = null;
   let scan: ScanState = { kind: "idle" };
+  const canvas = fakeCanvas(canvasOverrides);
   const session = startCandidateArmSession({
+    ...deps,
     dataset: "ds_x",
     crsUnit: "metre",
-    canvas: fakeCanvas(canvasOverrides),
+    canvas,
     columns: null,
     onResidencyStatusChange: (event) => {
       statusEvents.push(event);
@@ -148,6 +154,7 @@ function makeProbe(canvasOverrides: Partial<WorkingCanvasHandle> = {}) {
   });
   return {
     session,
+    canvas,
     statusEvents,
     scanEvents,
     text: () => (standing === null ? null : residencyStatusText(standing)),
@@ -645,5 +652,252 @@ describe("case A-apply: the tile ends while an Apply's first look runs, then the
     expect(p.statusEvents.slice(mark.s).at(-1)).toEqual(COMPLETE_EVENT);
     expect(p.text()).toBe(COMPLETE);
     expect(p.scanKind()).toBe("idle");
+  });
+});
+
+// The empty map's cure (`governance/forms/frontends/THE-MAP-COMES-BACK-AFTER-A-FILTER-CHANGE-REFUSED-TWICE-FULL-PREREGISTRATION.md`, sections 2 and 4 and Amendment 1): a change of the filter stops the look it replaces, a look refused
+// for want of a connection before any plan says so, and the next settled pan or zoom asks again.
+const F0: Filter = { predicate: "id >= 0", dialect: "duckdb-expr/0" };
+const F1: Filter = { predicate: "id >= 1", dialect: "duckdb-expr/0" };
+const VIEW: AuthoritativeBbox = { xmin: -10, ymin: -10, xmax: 10, ymax: 10 };
+const ALL_IN_VIEW = "Showing all features in view. 3 features loaded, including any outside the view.";
+const never = () => new Promise<never>(() => {});
+const filterRefused = () => new SkpCallError({ code: "skp.filter_unknown_column", message: "no such column", fields: {} });
+const failedLooks = (p: Probe) => p.statusEvents.filter((e) => e.kind === "candidate-first-look-failed");
+
+/** `applyFilter` as App.tsx calls it, over the session's own `reissueUnrestricted`: F1 is applied while F0 is in force, and the map has reported no view. */
+function applyChange(p: Probe) {
+  return applyFilter(F1, {
+    requestViewport: (bbox, filter) => p.session.reissueUnrestricted(bbox, filter),
+    cancelPendingDebounce: () => p.session.cancelPendingViewportChange(),
+    getLastViewportBbox: () => null,
+    getActiveFilter: () => F0,
+    commitActiveFilter: vi.fn(),
+    resetFitForNewGeneration: vi.fn(),
+  });
+}
+
+/** A change whose request, and the one request for the filter before, are both refused. The later requests never answer. */
+async function changeRefusedTwice(p: Probe, refusal: () => SkpCallError = connectionsExhausted): Promise<void> {
+  viewportQueryMock.mockReset().mockImplementation(() => Promise.reject(refusal()));
+  expect((await applyChange(p)).kind).toBe("refused");
+  await flush();
+  expect(viewportQueryMock).toHaveBeenCalledTimes(2);
+  viewportQueryMock.mockReset().mockImplementation(never);
+}
+
+/** A map that never drew: the change comes while the open's look runs, and both requests are refused. */
+async function neverDrawn(p: Probe): Promise<void> {
+  await p.session.reissueUnrestricted(null, F0);
+  await changeRefusedTwice(p);
+  expect(p.session.manager.gridFrame).toBeNull();
+}
+
+describe("a change of the filter that is refused: the map comes back", () => {
+  it.each([
+    ["no tile grid", false, undefined],
+    ["a tile grid", true, undefined],
+    ["a tile grid, the camera kept", true, { keepCamera: true } as const],
+  ] as const)("a_change_stops_the_look_it_replaces (%s)", async (_name, grid, options) => {
+    const p = makeProbe();
+    if (grid) await openFirstLook(p);
+    viewportQueryMock.mockReset().mockResolvedValueOnce({ stream: "sh_old" }).mockResolvedValueOnce({ stream: "sh_new" });
+    await p.session.reissueUnrestricted(null, F0);
+    await p.session.reissueUnrestricted(null, F1, options);
+    expect(cancelMock.mock.calls).toEqual([["sh_old"]]);
+    expect(cancelMock.mock.invocationCallOrder[0]).toBeLessThan(viewportQueryMock.mock.invocationCallOrder[1]);
+
+    const mark = p.mark();
+    const drawn = vi.mocked(p.canvas.pushTileBatch!).mock.calls.length;
+    sinkFor("sh_old").onBatch(new Uint8Array([3]), true);
+    expect(p.canvas.pushTileBatch).toHaveBeenCalledTimes(drawn);
+    sinkFor("sh_old").onTerminal({ kind: "Cancelled", detail: "" });
+    await flush();
+    expect(p.statusEvents.slice(mark.s)).toEqual([]);
+    const lines = logSessionEventMock.mock.calls.filter(([event, text]) => event === "candidate-untiled-terminal" && String(text).includes("sh_old"));
+    expect(lines).toHaveLength(1);
+    expect(lines[0][1]).toContain("(superseded");
+  });
+
+  it("two_refusals_leave_a_sentence_and_a_pan_brings_the_map_back", async () => {
+    const p = makeProbe();
+    await openFirstLook(p);
+    await changeRefusedTwice(p);
+    expect(p.text()).toBe(W2);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(viewportQueryMock).not.toHaveBeenCalled();
+
+    await pan(p, inner(tile(p, 0, 0)));
+    expect(viewportQueryMock).toHaveBeenCalled();
+    for (const [, bbox, , , filter] of viewportQueryMock.mock.calls) {
+      expect(bbox).not.toBeNull();
+      expect(filter).toEqual(F0);
+    }
+    expect(p.text()).toBeNull();
+  });
+
+  it("a_map_that_never_drew_asks_for_the_look_again_after_a_pan", async () => {
+    const issued = vi.fn();
+    const p = makeProbe({ shownViewportBbox: () => ({ xmin: -1, ymin: -1, xmax: 1, ymax: 1 }) }, { onTileRequestIssued: issued });
+    await neverDrawn(p);
+    expect(p.text()).toBe(W2);
+
+    viewportQueryMock.mockReset().mockResolvedValueOnce({ stream: "sh_again" }).mockImplementation(never);
+    await pan(p, VIEW);
+    expect(viewportQueryMock.mock.calls).toEqual([["ds_x", null, null, encodeDecU64(BigInt(UNTILED_FIRST_LOOK_ROW_LIMIT)), F0, null]]);
+    expect(p.text()).toBeNull();
+    expect(p.scanKind()).not.toBe("idle");
+    expect(issued.mock.calls).toEqual([[F0]]);
+
+    complete("sh_again");
+    await flush();
+    expect(logSessionEventMock.mock.calls.filter(([event]) => event === "candidate-first-look-view-planned")).toHaveLength(1);
+    expect(viewportQueryMock.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it("a_third_refusal_keeps_the_sentence_and_one_move_asks_once", async () => {
+    const p = makeProbe();
+    await neverDrawn(p);
+    const moveAsksOnceAndNoMore = async () => {
+      await pan(p, VIEW);
+      expect(viewportQueryMock).toHaveBeenCalledTimes(1);
+      expect(p.text()).toBe(W2);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(viewportQueryMock).toHaveBeenCalledTimes(1);
+    };
+
+    viewportQueryMock.mockReset().mockImplementation(() => Promise.reject(connectionsExhausted()));
+    await moveAsksOnceAndNoMore();
+    viewportQueryMock.mockReset().mockImplementation(() => Promise.reject(filterRefused()));
+    await moveAsksOnceAndNoMore();
+    viewportQueryMock.mockReset().mockResolvedValue({ stream: "sh_noattach" });
+    dataPlaneAttachMock.mockRejectedValueOnce(new Error("no attach"));
+    await moveAsksOnceAndNoMore();
+
+    const held = deferred<{ stream: string }>();
+    viewportQueryMock.mockReset().mockImplementation(() => held.promise);
+    await pan(p, VIEW);
+    await pan(p, VIEW);
+    expect(viewportQueryMock).toHaveBeenCalledTimes(1);
+    held.resolve({ stream: "sh_granted" });
+    await flush();
+    expect(p.text()).toBeNull();
+  });
+
+  it("another_refusal_says_nothing_new", async () => {
+    const p = makeProbe();
+    await p.session.reissueUnrestricted(null, F0);
+    await changeRefusedTwice(p, filterRefused);
+    expect(failedLooks(p)).toEqual([]);
+    expect(p.text()).toBeNull();
+    await pan(p, VIEW);
+    expect(viewportQueryMock).not.toHaveBeenCalled();
+  });
+
+  it("an_accepted_second_request_leaves_no_sentence", async () => {
+    const p = makeProbe();
+    await p.session.reissueUnrestricted(null, F0);
+    viewportQueryMock.mockReset().mockImplementationOnce(() => Promise.reject(connectionsExhausted())).mockResolvedValueOnce({ stream: "sh_before" }).mockImplementation(never);
+    expect((await applyChange(p)).kind).toBe("refused");
+    sinkFor("sh_before").onTerminal({ kind: "Completed", detail: "" });
+    await flush();
+    expect(p.text()).toBeNull();
+    await pan(p, VIEW);
+    expect(viewportQueryMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("a_session_that_ended_is_told_once", async () => {
+    const ended = vi.fn();
+    const p = makeProbe({}, { onSessionEnded: ended });
+    await neverDrawn(p);
+    viewportQueryMock.mockReset().mockImplementation(() => Promise.reject(new SkpCallError({ code: "engine.source_changed", message: "the file changed", fields: {} })));
+    await pan(p, VIEW);
+    await pan(p, VIEW);
+    expect(ended).toHaveBeenCalledTimes(1);
+    expect(viewportQueryMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("a_file_without_a_usable_box_column_asks_for_the_look_again", async () => {
+    const p = makeProbe({}, { hasUsableCovering: false });
+    await openFirstLook(p);
+    await changeRefusedTwice(p);
+    expect(p.text()).toBe(W2);
+
+    const held = deferred<{ stream: string }>();
+    viewportQueryMock.mockReset().mockImplementationOnce(() => held.promise).mockImplementation(never);
+    await pan(p, inner(tile(p, 0, 0)));
+    expect(viewportQueryMock.mock.calls.map((call) => call[1])).toEqual([null]);
+    held.resolve({ stream: "sh_again" });
+    await flush();
+    expect(p.text()).toBeNull();
+    expect(viewportQueryMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("a_look_refused_late_says_nothing", async () => {
+    // An older look refused after a newer one began.
+    const a = makeProbe();
+    await openFirstLook(a);
+    const older = deferred<{ stream: string }>();
+    viewportQueryMock.mockReset().mockImplementationOnce(() => older.promise).mockResolvedValueOnce({ stream: "sh_newer" });
+    const olderAnswer = a.session.reissueUnrestricted(null, F0);
+    await a.session.reissueUnrestricted(null, F1);
+    older.reject(connectionsExhausted());
+    await expect(olderAnswer).rejects.toThrow();
+    await flush();
+    expect(failedLooks(a)).toEqual([]);
+
+    // A look refused after a view was planned.
+    startStreamMock.mockClear();
+    viewportQueryMock.mockReset().mockResolvedValue({ stream: "sh_1" });
+    const b = makeProbe();
+    await openFirstLook(b);
+    const look = deferred<{ stream: string }>();
+    viewportQueryMock.mockReset().mockImplementationOnce(() => look.promise).mockImplementation(never);
+    const answer = b.session.reissueUnrestricted(null, F1);
+    await pan(b, inner(tile(b, 0, 0)));
+    expect(viewportQueryMock.mock.calls.length, "setup: the view was planned").toBeGreaterThan(1);
+    look.reject(connectionsExhausted());
+    await expect(answer).rejects.toThrow();
+    await flush();
+    expect(failedLooks(b)).toEqual([]);
+  });
+
+  it("a_refused_look_after_a_whole_one_does_not_vouch_for_the_next_view", async () => {
+    /** A whole first look and the whole-view sentence; a refused change; a pan that asks for two tiles, their answers being `answers`. */
+    async function panAfterRefusedChange(first: string, ...answers: Array<string | Ticket>) {
+      startStreamMock.mockClear();
+      viewportQueryMock.mockReset().mockResolvedValue({ stream: "sh_1" });
+      const p = makeProbe();
+      await openFirstLook(p);
+      tileQueries(first);
+      await pan(p, inner(tile(p, 0, 0)));
+      complete(first);
+      await flush();
+      expect(p.text(), "setup: the whole-view sentence stands").toBe(ALL_IN_VIEW);
+      await changeRefusedTwice(p);
+      const mark = p.mark();
+      tileQueries(...answers);
+      await pan(p, inner(tile(p, 0, 5), tile(p, 0, 6)));
+      const saidAll = () => p.statusEvents.slice(mark.s).filter((e) => e.kind === "candidate-within-budget" && e.settled === "complete");
+      return { p, saidAll };
+    }
+
+    const [firstTry, secondTry] = [deferred<{ stream: string }>(), deferred<{ stream: string }>()];
+    const refused = await panAfterRefusedChange("sh_a0", "sh_a5", firstTry, secondTry);
+    complete("sh_a5");
+    await refuseTwice(firstTry, secondTry, 2);
+    expect(refused.p.text()).toBe(PARTIAL);
+    expect(refused.saidAll()).toEqual([]);
+
+    const whole = await panAfterRefusedChange("sh_b0", "sh_b5", "sh_b6");
+    complete("sh_b5");
+    await flush();
+    expect(whole.saidAll()).toEqual([]);
+    complete("sh_b6");
+    await flush();
+    expect(whole.p.text()).toBe(ALL_IN_VIEW);
+    // The map then shows ground that no plan asked for, as after a resize: the look before the change does not vouch for it.
+    whole.p.session.viewShown(inner(tile(whole.p, 0, 5), tile(whole.p, 0, 9)));
+    expect(whole.p.text()).toBe(PARTIAL);
   });
 });
