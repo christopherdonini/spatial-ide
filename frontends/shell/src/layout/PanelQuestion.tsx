@@ -4,8 +4,10 @@
 // A question that stands in the visible Layers panel, at the end away from the last button pressed in it, or at the bottom when no press is held (AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 2.1).
 // StudioLayout draws it directly after the Layers aside, outside the panel's scroller, so that nothing in the panel moves.
 //
-// A question that follows while an answered block stands takes its place: the same end and at least the same height, so that the pressed spot stays covered.
-// Its buttons are off until the pointer has left the box of the pressed button or a key is pressed, so that the second click of a double click answers nothing.
+// A question that follows while an answered block stands, the note among them, stands where that one stood: it is placed from the same box, that of the button pressed before the answered question.
+// If the pointer then stands in the box of the button that answered, the buttons are off and a click there presses nothing until the pointer is seen outside that box, or a key is pressed, so that the
+// second click of a double click answers nothing. Until then the block is also at least as high as the answered one was, within its greatest height (Amendment 4).
+// A live question that nobody has answered and that another replaces when a picker returns is another matter: the new one is live at once.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
@@ -31,27 +33,26 @@ interface PanelQuestionProps {
   returnFocus: (held: Element | null) => void;
 }
 
-/** A press in the panel: the control, its box then, and where the panel began then. */
+/** A press in the panel: the control, its box then, and where the panel began then. With no control: the box a question was last placed from, for the one that follows it. */
 interface Press {
-  control: Element;
+  control: Element | null;
   box: Span;
   panelTop: number;
 }
 
-/** An answer given with the pointer, for a question that may follow: the block's end and height then, and the pressed button's box. */
+/** An answer given with the pointer, for what may follow: the answered block's height then, and the box of the button that answered. */
 interface Answer {
-  side: QuestionPlace["side"];
   height: number;
   spot: DOMRect;
 }
 
 const within = (box: DOMRect, at: { clientX: number; clientY: number }) => at.clientX >= box.left && at.clientX < box.right && at.clientY >= box.top && at.clientY < box.bottom;
 
-/** The pressed control's box now; if it is gone or out of the panel's view, where it stood under the panel's top. */
+/** The pressed control's box now; if it is gone or out of the panel's view, or there is no control to ask, where the box stood under the panel's top. */
 function pressedSpan(press: Press | null, panel: Span): Span | null {
   if (press === null) return null;
-  const now = press.control.getBoundingClientRect();
-  if (press.control.isConnected && now.bottom > panel.top && now.top < panel.bottom) return now;
+  const now = press.control?.isConnected ? press.control.getBoundingClientRect() : null;
+  if (now !== null && now.bottom > panel.top && now.top < panel.bottom) return now;
   const shift = panel.top - press.panelTop;
   return { top: press.box.top + shift, bottom: press.box.bottom + shift };
 }
@@ -59,23 +60,23 @@ function pressedSpan(press: Press | null, panel: Span): Span | null {
 export function PanelQuestion({ question, panelRef, hidden, returnFocus }: PanelQuestionProps) {
   const blockRef = useRef<HTMLDivElement>(null);
   const lastPressRef = useRef<Press | null>(null);
-  /** The question that is placed, and the press it was placed from. */
-  const placedRef = useRef<{ id: number; press: Press | null } | null>(null);
+  /** The question that is placed, the press it was placed from, and the box last used for it, with the panel's top then. */
+  const placedRef = useRef<{ id: number; press: Press | null; used: Press | null } | null>(null);
   const heldRef = useRef<Element | null>(null);
   const lastRef = useRef<PanelQuestionSpec | null>(null);
-  const [place, setPlace] = useState<QuestionPlace & { minHeight?: number }>({ side: "bottom", maxHeight: 0 });
+  const [place, setPlace] = useState<QuestionPlace>({ side: "bottom", maxHeight: 0 });
   /** The answer of the pointer whose block still stands, and where the pointer was last seen. */
   const answeredRef = useRef<Answer | null>(null);
   const pointerRef = useRef({ clientX: -1, clientY: -1 });
-  /** The following question whose buttons are off, and the spot the pointer has to leave. */
-  const [off, setOff] = useState<{ id: number; spot: DOMRect } | null>(null);
+  /** The spot the pointer has to leave and the answered block's height, until the pointer is seen outside the spot or a key is pressed. It carries no question's number: it belongs to the spot. */
+  const [off, setOff] = useState<Answer | null>(null);
   const [answeredId, setAnsweredId] = useState<number | null>(null);
   if (question !== null) lastRef.current = question;
   const spec = question ?? (lastRef.current?.id === answeredId ? lastRef.current : null);
   const answered = question === null && spec !== null;
   const id = question?.id;
   const isNote = question?.note === true;
-  const offSpot = off !== null && off.id === id ? off.spot : null;
+  const offSpot = off?.spot ?? null;
 
   // The last pressed button: read on the panel, forgotten at a key or a press outside it. A press on anything else in it, or inside the block, changes nothing.
   useEffect(() => {
@@ -114,18 +115,20 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
     const block = blockRef.current;
     if (id === undefined || hidden || panel === null || block === null) return;
     const read = () => {
+      const placed = placedRef.current;
+      if (placed === null) return;
       const box = panel.getBoundingClientRect();
-      const press = placedRef.current?.press ?? null;
-      setPlace(placeQuestion(box, pressedSpan(press, box)));
+      const span = pressedSpan(placed.press, box);
+      placed.used = span === null ? null : { control: null, box: span, panelTop: box.top };
+      setPlace(placeQuestion(box, span));
     };
     if (placedRef.current?.id !== id) {
-      const press = lastPressRef.current;
-      const box = panel.getBoundingClientRect();
-      placedRef.current = { id, press };
       const followed = answeredRef.current;
       answeredRef.current = null;
-      setPlace({ ...placeQuestion(box, pressedSpan(press, box)), minHeight: followed?.height });
-      setOff(followed !== null && within(followed.spot, pointerRef.current) ? { id, spot: followed.spot } : null);
+      // One that follows an answered block, or comes while the spot is still off, takes the box last used; any other, the last press.
+      placedRef.current = { id, press: followed === null && off === null ? lastPressRef.current : (placedRef.current?.used ?? null), used: null };
+      read();
+      if (followed !== null) setOff(within(followed.spot, pointerRef.current) ? followed : null);
       if (!isNote) {
         if (!block.contains(document.activeElement)) heldRef.current = document.activeElement;
         block.focus({ preventScroll: true });
@@ -142,25 +145,36 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
     };
   }, [id, isNote, hidden, panelRef]);
 
-  // A following question's buttons stay off until the pointer has left the spot, or a key.
+  // While the spot is off, the buttons of whatever question stands are off, and every click on the spot is stopped on the document, whatever lies there: a change of size can uncover it, and its question
+  // can go. It ends when the page sees the pointer outside the spot, or a key. Limit (Amendment 4, item 2 (g)): a click that a script or an assistive tool sends, with no pointer and no key before it,
+  // does not end it; nor does a second tap of a finger on the same spot, or the pointer going from the spot straight out of the window, or a picker coming up under it, and coming back with no move seen
+  // outside it. Once the question has gone, nothing shows that the spot is still dead. Nothing is pressed by it, and a move or a tap outside the spot, or any key, ends it.
+  // Run again for each question, since its buttons can be new elements.
   useLayoutEffect(() => {
     if (offSpot === null) return;
     const buttons = blockRef.current?.querySelectorAll("button") ?? [];
     buttons.forEach((button) => button.setAttribute("aria-disabled", "true"));
+    const stop = (event: MouseEvent) => {
+      if (!within(offSpot, event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
     const left = (event: MouseEvent) => {
       if (!within(offSpot, event)) setOff(null);
     };
     const key = () => setOff(null);
+    document.addEventListener("click", stop, true);
     document.addEventListener("pointermove", left, true);
     document.addEventListener("pointerdown", left, true);
     document.addEventListener("keydown", key, true);
     return () => {
+      document.removeEventListener("click", stop, true);
       document.removeEventListener("pointermove", left, true);
       document.removeEventListener("pointerdown", left, true);
       document.removeEventListener("keydown", key, true);
       buttons.forEach((button) => button.removeAttribute("aria-disabled"));
     };
-  }, [offSpot]);
+  }, [offSpot, id]);
 
   // An answered block goes when the pointer has left it, by a move or a press outside it, or at a key.
   useEffect(() => {
@@ -188,7 +202,8 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
       ref={blockRef}
       className="panel-question"
       data-side={place.side}
-      style={{ maxHeight: place.maxHeight, minHeight: place.minHeight }}
+      // The least height holds only while the spot is off. At the bottom end the block then shrinks from above, so its content lies at its lower edge: going live moves no button.
+      style={{ maxHeight: place.maxHeight, minHeight: off === null ? undefined : Math.min(off.height, place.maxHeight), justifyContent: place.side === "bottom" ? "flex-end" : undefined }}
       hidden={hidden}
       tabIndex={-1}
       onClickCapture={(event) => {
@@ -203,7 +218,7 @@ export function PanelQuestion({ question, panelRef, hidden, returnFocus }: Panel
         const byPointer = event.detail > 0;
         setAnsweredId(byPointer ? question.id : null);
         if (byPointer) pointerRef.current = { clientX: event.clientX, clientY: event.clientY };
-        answeredRef.current = byPointer ? { side: place.side, height: event.currentTarget.getBoundingClientRect().height, spot: button.getBoundingClientRect() } : null;
+        answeredRef.current = byPointer ? { height: event.currentTarget.getBoundingClientRect().height, spot: button.getBoundingClientRect() } : null;
       }}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || question === null) return;
