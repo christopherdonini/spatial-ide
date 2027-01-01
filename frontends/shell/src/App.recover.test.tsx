@@ -18,6 +18,11 @@ const mocks = vi.hoisted(() => ({
   recoverReply: null as null | (() => Promise<import("./skp/types").RecoverSessionResponse>),
   reopenReply: null as null | (() => Promise<import("./skp/types").OpenProjectResponse>),
   recorded: [] as unknown[],
+  /** The record of each `discardRecoverable` call, in order. */
+  discards: [] as string[],
+  /** The `publishExport` calls made, and the keys of every `publishCancel`. */
+  exports: 0,
+  exportCancels: [] as string[],
   requests: [] as ({ predicate: string } | null)[],
   styles: [] as import("./style/document").StyleState[],
   /** The reply the candidate-arm stand-in's `reissueUnrestricted` gives for a request: `null` is an issued reply. */
@@ -51,7 +56,10 @@ vi.mock("./skp/client", () => {
       mocks.recovers.push({ record, dataset });
       return mocks.recoverReply!();
     },
-    discardRecoverable: async () => ({}),
+    discardRecoverable: async (record: string) => {
+      mocks.discards.push(record);
+      return {};
+    },
     openProject: async () => mocks.reopenReply!(),
     openDataset: async () => ({ dataset: "ds_x", session: "sr_x" }),
     describe: async (): Promise<import("./skp/types").DescribeResponse> => ({
@@ -80,6 +88,23 @@ vi.mock("./skp/client", () => {
     saveProject: async () => ({ project: "spatial://project/0000000000000000000000000000000a", history_mark: "written", project_relative: "carried" }),
   };
 });
+
+vi.mock("./publish/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./publish/client")>()),
+  subscribePublishProgress: () => () => {},
+  publishSummary: async () => ({
+    status: "summary",
+    summary: { source_name: "parcels.parquet", source_content_hash: "sha256:a", style_hash: "sha256:b", grantor: "operator", row_scope: "the whole file", filter_scope: null, outcome_summary: "a folder", published_columns: "id", class_words: "words", class_line: "class 3", summary_digest: "sha256:d" },
+  }),
+  publishExport: () => {
+    mocks.exports += 1;
+    return new Promise(() => {}); // a run that stands until the test ends
+  },
+  publishCancel: async (key: string) => {
+    mocks.exportCancels.push(key);
+    return true;
+  },
+}));
 
 vi.mock("./skp/dialog", () => ({ pickProjectFolder: async () => "C:/projects/parcels", pickFile: async () => null }));
 vi.mock("./diagnostics/log", () => ({ logSessionEvent: () => {} }));
@@ -165,6 +190,7 @@ vi.mock("./canvas/WorkingCanvas", () => {
 });
 
 import App from "./App";
+import { consoleRecorder, isGuiActionEntry } from "./console/recorder";
 import { CHANGED_TEXT, PROJECT_OFFER_TEXT } from "./project/RecoveryOffer";
 import { __resetResidencyArmForTests, setResidencyArm } from "./residency/residencyArm";
 import { SkpCallError } from "./skp/client";
@@ -219,7 +245,7 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
   let streams = 0;
 
   beforeEach(() => {
-    Object.assign(mocks, { listed: [], lists: [], recovers: [], recoverReply: null, reopenReply: null, recorded: [], requests: [], styles: [], reissueReply: null, realSession: false, deps: [], session: null, queries: [], queryReply: null, sinks: [], viewChanged: null });
+    Object.assign(mocks, { listed: [], lists: [], recovers: [], recoverReply: null, reopenReply: null, recorded: [], discards: [], exports: 0, exportCancels: [], requests: [], styles: [], reissueReply: null, realSession: false, deps: [], session: null, queries: [], queryReply: null, sinks: [], viewChanged: null });
     streams = 0;
     setResidencyArm("baseline");
     container = document.createElement("div");
@@ -657,5 +683,239 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     await settle();
     expect(container.querySelector(".working-canvas-stub")?.getAttribute("data-dataset"), "the first project is still on the map").toBe("ds_00000000000000000000000000000002");
     expect(recoverButtons().map((button) => button.disabled), "Recover can be clicked again after the other open is refused").toEqual([false]);
+  });
+
+  /** The question's lines, in the order they are shown. */
+  const asked = (): string[] => texts(".discard-ask p");
+  const q = (selector: string): HTMLElement | null => container.querySelector<HTMLElement>(selector);
+  /** The Console's rows of one action since the mark `from`. */
+  const rows = (from: number, action = "recovery.discardAsked") => consoleRecorder.entries().slice(from).filter(isGuiActionEntry).filter((entry) => entry.action === action).length;
+  /** A press on a Discard of a list, the first by default, with the focus a button takes with it. */
+  async function pressDiscard(index = 0): Promise<void> {
+    const button = container.querySelectorAll<HTMLButtonElement>(".recovery-discard")[index]!;
+    await act(async () => {
+      button.focus();
+      button.click();
+    });
+    await settle();
+  }
+  const OTHER = `unsaved-${"1".repeat(32)}`;
+  const THIRD = `unsaved-${"2".repeat(32)}`;
+  /** The start's list holds these records; each is of the same file and time, so their entries have the same words. */
+  const startList = (...records: RecoverableRecord[]) => mocks.lists.push(async () => ({ records, more: false }));
+  const Q2 = "[P6 placeholder] Discard removes the changes that the app keeps on this computer for this entry. The app has no Undo for that.";
+
+  // RECORDED MUTATION for "T2": in `discard` (RecoveryOffer.tsx) give `discardEntry` the record of the list's first entry in place of the pressed one. Expected failure: the first record is discarded twice.
+  // RECORDED MUTATION for "T2, second": in `discard` count the entries that are not answered only. Expected failure: the second question has no "Entry 2 of 2".
+  it("the_answer_discards_the_record_of_the_press_after_the_list_has_changed", async () => {
+    startList(recordOf(UNSAVED), recordOf(OTHER));
+    await mount();
+    await pressDiscard();
+    expect(mocks.discards, "nothing before the answer").toEqual([]);
+    await click(".discard-ask-go");
+    expect(mocks.discards).toEqual([UNSAVED]);
+    await pressDiscard(); // the second entry's: the first has no button now
+    expect(asked()[0], "the answered entry is counted").toBe("[P6 placeholder] Entry 2 of 2 in this list:");
+    const toggle = `.top-bar-toggle[aria-controls="${q(".region-layers")!.id}"]`;
+    await click(toggle);
+    expect(q(".panel-question")!.hidden, "Layers is closed and the block with it").toBe(true);
+    await click(toggle);
+    await click(".discard-ask-go");
+    expect(mocks.discards).toEqual([UNSAVED, OTHER]);
+  });
+
+  // RECORDED MUTATION for "T3": in App.tsx let the question's Keep button answer yes. Expected failure: the record is discarded.
+  // RECORDED MUTATION for "T3, second": in `answerDiscard` (App.tsx) do not write the row. Expected failure: no `recovery.discardAsked` row.
+  it("keep_and_escape_discard_nothing_and_leave_the_entry_as_it_was", async () => {
+    startList(recordOf(UNSAVED), recordOf(OTHER));
+    await mount();
+    const from = consoleRecorder.count();
+    const unchanged = (after: string) => {
+      expect(mocks.discards, `nothing is sent ${after}`).toEqual([]);
+      expect([container.querySelectorAll(".recovery-discard").length, texts(".recovery-answered"), q(".discard-ask")], `the entry is as it was ${after}`).toEqual([2, [], null]);
+    };
+    await pressDiscard();
+    expect(mocks.discards, "nothing before the answer").toEqual([]);
+    expect(document.activeElement, "the focus is on the block, not on a button").toBe(q(".panel-question"));
+    await click(".discard-ask-keep");
+    unchanged("after Keep");
+    expect(rows(from), "one row for Keep").toBe(1);
+    await pressDiscard();
+    await act(async () => void q(".panel-question")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    await settle();
+    unchanged("after Escape");
+    expect(document.activeElement, "Escape gives the focus back to the pressed Discard").toBe(container.querySelector(".recovery-discard"));
+    expect(rows(from), "one row for Escape").toBe(2);
+    await pressDiscard();
+    await click(".discard-ask-go");
+    expect([mocks.discards, rows(from)], "one row for Discard").toEqual([[UNSAVED], 3]);
+  });
+
+  // RECORDED MUTATIONS for "T4", each alone: (a) the start's list gives no place line (Q1); (b) a project's entry gives none (Q1b); (c) the question leaves out the entry's words.
+  // Expected failure under each: the question's lines differ.
+  it("two_entries_with_the_same_words_are_told_apart_by_their_place", async () => {
+    startList(recordOf(UNSAVED), recordOf(OTHER));
+    await mount();
+    const [words, twin] = texts(".recovery-entry-text");
+    expect(twin, "the two entries have the same words").toBe(words);
+    await pressDiscard(0);
+    expect(mocks.discards, "nothing before the answer").toEqual([]);
+    expect(asked()).toEqual(["[P6 placeholder] Entry 1 of 2 in this list:", words, Q2]);
+    expect(q(".discard-ask")!.getAttribute("aria-label")).toBe("[P6 placeholder] Question before a Discard");
+    expect(texts(".discard-ask button")).toEqual(["[P6 placeholder] Keep", "[P6 placeholder] Discard"]);
+    await click(".discard-ask-keep");
+    await pressDiscard(1);
+    expect(asked()).toEqual(["[P6 placeholder] Entry 2 of 2 in this list:", words, Q2]);
+
+    // One later-version entry alone in the start's list, and a project's later-version entry: the same words in both.
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    const later = (record: string): RecoverableRecord => ({ record, file_name: null, last_step_at: null, steps: 0, data: { state: "cannot-be-offered", reason: "later-version" } });
+    startList(later(UNSAVED));
+    mocks.reopenReply = reopenedWith(null);
+    await mount();
+    mocks.lists.push(async () => ({ records: [later(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    const [start, project] = texts(".recovery-entry-text");
+    expect(project).toBe(start);
+    await pressDiscard(0);
+    expect(asked(), "one entry alone shows no place").toEqual([start, Q2]);
+    await click(".discard-ask-keep");
+    await pressDiscard(1);
+    expect(asked(), "a project's entry").toEqual(["[P6 placeholder] The entry of the project that is open:", project, Q2]);
+  });
+
+  // RECORDED MUTATION for "T5": in App.tsx's `ask`, answer a standing Discard's question yes. Expected failure: the second press discards.
+  // RECORDED MUTATIONS for "T5, second", each alone: (a) App.tsx gives `DiscardAsk` no `key`; (b) `ask` uses the standing question's number again. Expected failure under each: the Discard button is the same element.
+  it("a_second_press_on_the_same_discard_asks_anew_and_discards_nothing", async () => {
+    startList(recordOf(UNSAVED), recordOf(OTHER));
+    await mount();
+    const from = consoleRecorder.count();
+    await pressDiscard();
+    expect(mocks.discards, "nothing before the answer").toEqual([]);
+    const first = q(".discard-ask-go");
+    expect(first).not.toBeNull();
+    await pressDiscard();
+    expect([mocks.discards, rows(from)], "nothing is discarded, and the replaced question writes no row").toEqual([[], 0]);
+    expect(q(".discard-ask-go"), "the second question's Discard is another element").not.toBe(first);
+    await click(".discard-ask-go");
+    expect([mocks.discards, rows(from)], "one yes, one call").toEqual([[UNSAVED], 1]);
+  });
+
+  // RECORDED MUTATION for "T6": in `RecoveryOffer` do not call `drop` at unmount. Expected failure: the question still stands.
+  it("a_projects_discard_question_goes_when_another_project_takes_its_place", async () => {
+    mocks.reopenReply = reopenedWith(null);
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    let release!: (reply: import("./skp/types").OpenProjectResponse) => void;
+    mocks.reopenReply = () => new Promise<import("./skp/types").OpenProjectResponse>((resolve) => { release = resolve; });
+    await click(".admission-open-project"); // the other project's open is held in flight
+    await pressDiscard();
+    expect(mocks.discards, "nothing before the answer").toEqual([]);
+    expect(q(".discard-ask")).not.toBeNull();
+    await act(async () => release(await reopenedWith(null, "ds_00000000000000000000000000000003")()));
+    await settle();
+    expect(container.querySelector(".working-canvas-stub")?.getAttribute("data-dataset"), "the other project is on the map").toBe("ds_00000000000000000000000000000003");
+    expect([q(".panel-question"), mocks.discards], "the question is gone and nothing is removed").toEqual([null, []]);
+  });
+
+  // RECORDED MUTATION for "T7": in `recover` (RecoveryOffer.tsx) the project's Recover does not call `drop`. Expected failure: the question still stands.
+  it("a_projects_recover_answers_its_standing_discard_question_no", async () => {
+    mocks.reopenReply = reopenedWith(null);
+    await mount();
+    mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
+    await click(".admission-open-project");
+    mocks.recoverReply = projectRecordWith(filterOf("zone = 'a'"));
+    await pressDiscard();
+    expect(mocks.discards, "nothing before the answer").toEqual([]);
+    expect(q(".discard-ask")).not.toBeNull();
+    await click(".recovery-recover");
+    expect(mocks.recovers, "the Recover goes on").toEqual([{ record: PROJECT_RECORD, dataset: "ds_00000000000000000000000000000002" }]);
+    expect([q(".panel-question"), mocks.discards], "the question is gone and nothing is removed").toEqual([null, []]);
+  });
+
+  // RECORDED MUTATION for "T8": in `confirmOpen` (App.tsx) neither answer nor take down a standing Discard's question. Expected failure: the question still stands.
+  it("an_open_that_begins_answers_a_standing_discard_question_no", async () => {
+    startList(recordOf(UNSAVED));
+    mocks.reopenReply = reopenedWith(null);
+    await mount();
+    const from = consoleRecorder.count();
+    await pressDiscard();
+    expect(mocks.discards, "nothing before the answer").toEqual([]);
+    expect(q(".discard-ask")).not.toBeNull();
+    await click(".admission-open-project");
+    expect(container.querySelector(".working-canvas-stub")?.getAttribute("data-dataset"), "the open went on").toBe("ds_00000000000000000000000000000002");
+    expect([q(".panel-question"), mocks.discards, rows(from)], "the question is gone, nothing is removed, no row").toEqual([null, [], 0]);
+    expect(container.querySelector<HTMLButtonElement>(".recovery-discard")!.disabled, "the entry is as it was").toBe(false);
+  });
+
+  // RECORDED MUTATION for "T9": in `dropOpen` (App.tsx) answer the open's question yes. Expected failure: `recover_session` is called for the second entry.
+  it("a_press_on_discard_answers_the_question_of_an_open_no_and_then_asks", async () => {
+    startList(recordOf(UNSAVED), recordOf(OTHER), recordOf(THIRD));
+    mocks.recoverReply = recovered(none);
+    await mount();
+    await click(".recovery-recover"); // nothing is on the map yet, so no question
+    await click(".recovery-recover"); // the recovered filter is saved nowhere, so this one asks
+    expect(q(".open-over-changes-ask"), "the list's own Recover asks").not.toBeNull();
+    await pressDiscard(1);
+    expect(mocks.discards, "nothing before the answer").toEqual([]);
+    expect([q(".open-over-changes-ask"), q(".discard-ask") !== null], "that question goes, the Discard's comes").toEqual([null, true]);
+    expect(mocks.recovers, "nothing more is recovered").toEqual([{ record: UNSAVED, dataset: null }]);
+    await click(".discard-ask-go");
+    expect([mocks.discards, mocks.recovers.length]).toEqual([[THIRD], 1]);
+  });
+
+  // RECORDED MUTATION for "T9, second case": in App.tsx's `ask`, answer a standing question yes. Expected failure: the project is opened.
+  it("a_press_on_discard_answers_the_question_of_an_open_no_and_then_asks, second case: an open of the panel", async () => {
+    startList(recordOf(UNSAVED), recordOf(OTHER));
+    mocks.recoverReply = recovered(none);
+    let reopens = 0;
+    const reply = reopenedWith(null);
+    mocks.reopenReply = () => ((reopens += 1), reply());
+    await mount();
+    await click(".recovery-recover");
+    await click(".admission-open-project");
+    expect(q(".open-over-changes-ask"), "Open project asks about changes").not.toBeNull();
+    await pressDiscard();
+    expect(mocks.discards, "nothing before the answer").toEqual([]);
+    expect([q(".open-over-changes-ask"), q(".discard-ask") !== null], "that question goes, the Discard's comes").toEqual([null, true]);
+    expect([reopens, container.querySelector(".working-canvas-stub")?.getAttribute("data-dataset")], "no project is opened").toEqual([0, "ds_00000000000000000000000000000001"]);
+  });
+
+  // RECORDED MUTATION for "T10": in App.tsx let the question's Discard button answer through `answerOpenAsk`. Expected failure: no discard call.
+  // RECORDED MUTATION for "T10, second": keep the question's object as `ask` made it, and in `answerDiscard` compare that object, not the number. Expected failure: no discard call.
+  it("an_export_reported_while_a_discards_question_stands_leaves_it_to_be_answered", async () => {
+    startList(recordOf(UNSAVED));
+    mocks.reopenReply = reopenedWith(null);
+    await mount();
+    await click(".admission-open-project");
+    const from = consoleRecorder.count();
+    await pressDiscard();
+    expect(mocks.discards, "nothing before the answer").toEqual([]);
+    await click(".publish-disclosure");
+    await click('input[name="publish-scope"][value="whole"]');
+    await click(".publish-open");
+    expect(mocks.exports, "an export runs").toBe(1);
+    expect(q(".discard-ask"), "the question stands").not.toBeNull();
+    await click(".discard-ask-go");
+    expect([mocks.discards, mocks.exportCancels], "one discard, no cancel").toEqual([[UNSAVED], []]);
+    expect([rows(from), rows(from, "dataset.openDuringExport")], "the Discard's row and no export's").toEqual([1, 0]);
+  });
+
+  // RECORDED MUTATION for "T12": in `handleRecovered` (App.tsx) do not write the `null` baseline. Expected failure: no question.
+  it("after_a_recover_at_a_start_that_changes_no_value_the_next_open_asks", async () => {
+    startList(recordOf(UNSAVED));
+    mocks.recoverReply = async () => ({
+      dataset: "ds_00000000000000000000000000000001",
+      opened: { session: "sr_00000000000000000000000000000001", check: none },
+      steps: [{ action: "style.set", params: { property: "fillOpacity", value: DEFAULT_STYLE_STATE.fillOpacity } }],
+    });
+    mocks.reopenReply = reopenedWith(null);
+    await mount();
+    await click(".recovery-recover");
+    expect(mocks.styles.at(-1)?.fillOpacity, "the step changes no value").toBe(DEFAULT_STYLE_STATE.fillOpacity);
+    await click(".admission-open-project");
+    expect(q(".open-over-changes-ask")).not.toBeNull();
   });
 });
