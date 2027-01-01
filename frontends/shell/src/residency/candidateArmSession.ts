@@ -4,7 +4,7 @@
 import type { WorkingCanvasHandle } from "../canvas/WorkingCanvas";
 import { bboxesIntersect, chooseFitTarget, unionBbox } from "../canvas/extent";
 import { HEADROOM_REFETCH_FRACTION, MAX_RESIDENT_VERTICES, MAX_UNPLACED_ROWS_VERTICES } from "../canvas/limits";
-import { coverContains, coverMembershipFor } from "../canvas/tileGrid";
+import { coverContains, coverMembershipFor, tileCoverForBbox, tileKeyToString } from "../canvas/tileGrid";
 import { INITIAL_TILE_KEY, UNPLACED_ROWS_TILE_KEY, UNTILED_FIRST_LOOK_ROW_LIMIT } from "../canvas/tileGridConstants";
 import type { TileGridLevel } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
@@ -230,7 +230,7 @@ export interface CandidateArmSession {
   manager: TileViewportStreamManager;
   /** Wired directly into the SAME `debounce(fn, VIEWPORT_QUERY_MIN_INTERVAL_MS)` call baseline's own
    * pan/zoom debounce already uses (`App.tsx`'s `[admitted]` effect) -- this function is the debounced
-   * body, never re-declaring the constant or the `debounce()` call itself. */
+   * body, never re-declaring the constant or the `debounce()` call itself. It also takes a standing complete sentence away, before the wait, where the reported view is not known to be whole. */
   onViewportChanged: (bbox: AuthoritativeBbox) => void;
   /** P5f complex-gate must-fix 4: cancels a scheduled-but-not-yet-fired `onViewportChanged` call --
    * exposes this session's own internal debounce's `cancel()`, so `App.tsx`'s `viewportDebounceRef
@@ -580,8 +580,12 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
    * covering set genuinely stops reading complete (BS6, the twice-convicted class). Set `false` by
    * every OTHER outcome `emitResidencyStatus` can dispatch (over-budget with the latch up, or the
    * clearing dispatch itself) and by a fresh generation (`reissueUnrestricted`) -- always an accurate
-   * record of whether the complete, "not loaded" or failure sentence is standing, never a stale snapshot. */
+   * record of whether the complete, "not loaded" or failure sentence is standing, never a stale snapshot.
+   * `onViewportChanged` reads it too, and clears it where it takes the complete sentence away. */
   let standingWithinBudgetComplete = false;
+  /** `true` from a call of `emitResidencyStatus` that sent the complete sentence until its next call or `onViewportChanged`'s withdrawal. A Cancel, a new first look or a refused one writes neither, so it can stay `true` while no complete sentence stands:
+   * ask `standingWithinBudgetComplete` with it, which is `false` then. */
+  let completeSentenceStands = false;
   // The statement for the rows no view can place (ADR-038), one state for each generation.
   const newUnplacedRows = (): UnplacedRows => (deps.hasUsableCovering === false ? { kind: "unavailable" } : { kind: "due" });
   let unplaced = newUnplacedRows();
@@ -704,13 +708,21 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     return canvas !== null && canvas.isTileCompleteInCandidateSet(tileKey) && !tilesEndedShort.has(tileKey);
   }
 
-  /** Whether the shown view lies inside the cover of the last plan, or the first look held every row (the view-shown form, section 2.2). */
-  function shownViewIsPlanned(): boolean {
-    if (canvas === null || shownBox === null || plannedBox === null || manager.gridFrame === null) return true;
-    if (coverContains(manager.gridFrame, manager.activeLevel, plannedBox, shownBox)) return true;
+  /** Whether `box`, by default the shown view, lies inside the cover of the last plan, or the first look held every row (the view-shown form, section 2.2). */
+  function shownViewIsPlanned(box: AuthoritativeBbox | null = shownBox): boolean {
+    if (canvas === null || box === null || plannedBox === null || manager.gridFrame === null) return true;
+    if (coverContains(manager.gridFrame, manager.activeLevel, plannedBox, box)) return true;
     if (!lookDeliveredAll) return false;
     return canvas.isTileCompleteInCandidateSet(INITIAL_TILE_KEY) ||
       (untiledRowsSeen === 0 && !canvas.isTileResidentInCandidateSet(INITIAL_TILE_KEY));
+  }
+
+  /** Whether `box` is known to be whole: by `shownViewIsPlanned`, or because every tile of it is whole already. A list cut at the tile bound is not every tile of it. */
+  function isBoxWhole(box: AuthoritativeBbox): boolean {
+    const frame = manager.gridFrame;
+    if (frame === null || shownViewIsPlanned(box)) return true;
+    const cover = tileCoverForBbox(frame, manager.activeLevel, box);
+    return cover.kind === "complete" && cover.keys.every((key) => isTileWhole(tileKeyToString(key)));
   }
 
   /** Viewport-residency cut P4 (decisions 24(a)/(b)): recomputes the declared-partial-view status
@@ -820,6 +832,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
 
   function emitResidencyStatus(): void {
     if (!canvas) return;
+    completeSentenceStands = false;
     const { totalResidentFeatures } = canvas.getResidentCounts();
     const overBudget = manager.overBudget;
     if (isInstrumentedBuild()) {
@@ -929,7 +942,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
     // (the last thing this function actually emitted was `settled: "complete"`), or the "not loaded" or the failure sentence was (`settled: "partial"` and `"partial-failure"`, branches above; each needs a plan, so the rule below holds for all), it is now stale -- the
     // covering set just stopped reading complete -- and must not survive by inertia (BS6, the
     // twice-convicted class). Cleared through the shared `"candidate-fill-progress"` transition exactly
-    // once, right here, never repeated on every subsequent silent call while nothing was ever standing
+    // once, here or, for the complete sentence at a move, in `onViewportChanged`, which asks the same flag; never repeated on every subsequent silent call while nothing was ever standing
     // to begin with (`standingWithinBudgetComplete`'s own doc comment has the full account).
     //
     // S-4 (re-reviewer gate, residency-debt cut 1b): THE INVARIANT this dispatch depends on, stated
@@ -961,6 +974,7 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       return; // mid-fill or a re-plan is pending -- absence is honest
     }
     standingWithinBudgetComplete = true;
+    completeSentenceStands = true;
     deps.onResidencyStatusChange?.({
       kind: "candidate-within-budget",
       residentFeatureCount: totalResidentFeatures,
@@ -2084,6 +2098,12 @@ export function startCandidateArmSession(deps: CandidateArmSessionDeps): Candida
       pendingViewportChange = true;
       shownBox = null;
       debounced.call(bbox);
+      // A complete sentence does not outlive a move onto ground not known to be whole: it goes here, before the wait, and no other takes its place.
+      if (completeSentenceStands && standingWithinBudgetComplete && !stopped && !sessionEnded && !isBoxWhole(bbox)) {
+        completeSentenceStands = false;
+        standingWithinBudgetComplete = false;
+        deps.onResidencyStatusChange?.({ kind: "candidate-fill-progress" });
+      }
     },
     viewShown: (bbox) => {
       if (stopped || sessionEnded) return;
