@@ -152,3 +152,37 @@ Assertions only: hashes, exit codes, names of failing tests, counts. No measurem
 ## 10. Amendments
 
 None. Append only.
+
+### Amendment 1, 2027-01-01: four more gaps, which the build gates found
+
+Class 1: written after results were seen, those of both form gates, of both build gates of pull request 560 at da0efb4c9, of the six tests and of CI at that head. No file of section 2.1 changes. Gaps 12 to 15 are read before each use as those of section 2.5.
+
+**Gap 7, further.** The six tests use the node runner alone and call the script's function. Nothing tests the cargo runner, the vitest runner, the command line, the file after `--out`, the exit codes, a sketch that changes nothing, a missing key, or the list of the exact mutations. By hand: the first sheet with cargo and the first with vitest are compared line by line with the plain runs of gap 10 before the author relies on them.
+
+12. **The sheet's list of new texts is not whole.** It holds only texts of three words or more that stand in quotes or between two tags on one line of a `.rs`, `.ts`, `.tsx`, `.js` or `.mjs` file. A label of one or two words, a text on a line of its own, and every text in `.html`, `.json` or another file are left out, also where the list says "None.". The same holds for an old text that still stands elsewhere. Seen. By hand: the author takes the new and the changed texts from the sketch's diff and not from the list.
+13. The script looks for a branch only at its start. A branch that a started program makes gives no line. Seen. By hand: before the worktree is removed, the custodian reads that it is on no branch.
+14. An error in the sheet can hold a file with a line number. `verify-cites.mjs` reads every tracked `.md` file, and that line may not exist on main. By reading. By hand: the custodian runs that check on the sheet before the commit that files it.
+15. The sheet's list of exact mutations shows one text for each id. Where two mutations share an id, the second text is left out with no line that says so. By reading. By hand: no two mutations of a sketch share an id.
+
+Where the page says that a clean sheet makes the tests and the sizes facts, sections 2.4 and 2.5 and this amendment hold. So they do where the script's header says that it puts every byte back, never touches work that counts, and runs from any checkout.
+
+### Amendment 2, 2027-01-01 (post-result, closing): pull request 560 at da0efb4c9c005b8d07732439badef69d10e66866
+
+*Class 1, written after the results. It opens no gate route.* No sentence above is edited.
+
+**1. Bytes and size.** Three files, all new: 66, 236 and 92 lines, 394 in all, by `git diff --numstat` against the merge base e8b97a0d1. Size and hash of each, read from git at the head, equal section 2.1. Nothing stands beside them.
+
+**2. The gates.** None without a pass in all. Both form gates ended PASS WITH NOTES (`state/consults/gates/2027-01-01-one-skill-for-the-custodian-sketch-first-form-gate-architect.md`, `state/consults/gates/2027-01-01-one-skill-for-the-custodian-sketch-first-form-gate-reviewer.md`), and so did both build gates, at this head, with no blocking finding (`state/consults/gates/2027-01-01-one-skill-for-the-custodian-sketch-first-build-gate-architect.md`, `state/consults/gates/2027-01-01-one-skill-for-the-custodian-sketch-first-build-gate-reviewer.md`). Their findings are Amendment 1 and words of the pull request's text, ruled in ADV-2027-01-01-71 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-71-the-skill-sketch-first-after-both-build-gates.md`).
+
+**3. The predictions of section 5.** All three held.
+- The first: the script-test command of the records gate, whole, passed 668 of 668 on Windows at this head, from 15:29:10Z to 15:31:32Z, and 668 of 668 in CI on Linux at this head (job 164608426617). Main without these files has 662, by the records gate of ledger 0101q.
+- The second: the reviewer's form gate saw it.
+- The third: item 1.
+
+**4. Checks.** Eight rows at this head, each completed with success, the head read from each job: 164608429473, 164608427018, 164608426889, 164608426617, 164608426469, 164608365683, 164608365540, 164608364836.
+
+**5. Not shown.** The cargo runner, the vitest runner, the command line with `--out` and its exit codes, and macOS. The tests for the first three go on the page after the fifth piece (ADV-2027-01-01-71 item 5).
+
+**6. Carried on.** The line of the continuity block that section 9 orders names Amendment 1 as well. The order of each sketch carries the four points of ADV-2027-01-01-71 item 4: the packages, the build folder, the head of the form, and the end of the worktree.
+
+docs/09: changes nothing. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.
