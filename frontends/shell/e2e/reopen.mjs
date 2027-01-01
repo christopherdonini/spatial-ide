@@ -473,6 +473,7 @@ async function stepUnanswered(page, consoleHandle) {
   };
   await page.click("#inspector-tab-layer");
   copyFileSync(FIXTURE, data);
+  expectAnswer(await hookSave(page, FOLDER_R), "not-asked", "a save of R's cleared filter");
   await openFile(page, consoleHandle, data, "the copy in folder U");
   const first = await recorded();
   await page.fill("input.filter-predicate", CLAUSE_A);

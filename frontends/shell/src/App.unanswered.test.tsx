@@ -274,6 +274,7 @@ describe("App: a reopen over a changed file, through the real App", () => {
 
     mocks.refuseSteps = false;
     await reopen();
+    await click(".open-over-changes-go");
     await click(".style-disclosure");
     await click(".publish-disclosure");
     await click(".filter-clear");
