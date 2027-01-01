@@ -151,7 +151,7 @@ export interface StudioLayoutProps {
   onOpenProject?: () => "started" | "busy";
   /** Milestone 4 PR C (section 2.4 (b)): called with whether the Table tab is shown (Activity open and the Table tab selected), on mount and on each change. Consumer: App, which hands it to the Table tab so the first scope issues only while shown. */
   onTableShownChange?: (shown: boolean) => void;
-  /** A question that stands in the visible Layers panel (PanelQuestion); a closed Layers opens for it. Consumer: App, with the ask of an open during an export. */
+  /** A question that stands in the visible Layers panel (PanelQuestion); a closed Layers opens for it. Consumer: App, with the one question that stands, or the note of a dropped open. */
   question?: PanelQuestionSpec | null;
 }
 

@@ -224,3 +224,18 @@ Product and documents 196, tests 462. **Ceiling:** 250 and 480, 730 in all. **St
 ## 13. Amendments
 
 Empty.
+
+### Amendment 1, 2027-01-01: one reason more in the boundary's document
+
+(class 9, scope addition, by item 6 of `state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-82-light-batch-12-the-comments-that-the-gate-of-batch-11-left.md`. Written before any code of this piece.)
+
+1. **What is added to section 6:** one pair in `kernel/PERMISSION-BOUNDARY.md`, in the section "There is no approval timeout", the reason alone. The old reason is not so: the standard library can tell a terminal.
+   OLD: ``detection is not attempted either — `std` has no `isatty`.``
+   NEW: `detection is not attempted either — nothing asks whether the program talks to a terminal.`
+   The words are the reviewer's, from the gate of the eleventh light batch.
+2. **What is unchanged:** every other sentence of that section, and what it declares: there is no approval timeout. The pair enters as the text stands, beside the dated note and apart from it.
+3. **Test:** none; it is a document. Each of the two build gates tries the clause at the code. **What would show it wrong:** a place in `kernel/src` that asks whether the program talks to a terminal.
+4. **Size:** two lines more on that file's row in section 10. The file is one of the twelve, and the ceilings stay.
+5. **If a gate finds that this is more than the correction of a reason,** it comes out of the piece and goes back to the advisor.
+6. **For the texts of this piece,** by item 4 of `state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-81-limitation-135-after-its-gate-and-one-untrue-clause.md`: where the three runs with the real program are told, the third is told in the words of that ruling's item 2, in the form, the pull request's text, the boundary's note and the limitation alike.
+7. **The human's word** on sections 3.1 and 12 is given: ADV-2027-01-01-68, approved on 2027-01-01. The sentences on the false success that section 7 takes out again stand on main since pull request 562.

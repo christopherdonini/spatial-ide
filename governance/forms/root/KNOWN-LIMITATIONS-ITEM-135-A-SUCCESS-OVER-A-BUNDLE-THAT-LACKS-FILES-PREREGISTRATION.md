@@ -23,3 +23,11 @@ Out-of-scope: the cure, which is the piece on the changed link and waits for the
 5. The Scope line holds: one file, two lines added and two removed against main at the merge base.
 6. The checks by script at the last head each ended 0: `verify-cites` and `verify-quotes` on the list, `verify-test-claims`. CI at that head, the head read from each job: four runs, all passed (every commit is signed off 164641426648, no profile path in the range 164641426204, ported-notices 164641426155 and 164641410052).
 7. Read and not run: that the presence of the folder `data` shows nothing, and the case in the app. The gate names a test for each: the first belongs to the node on a file that is gone before the rename, the second to the piece on the changed link.
+
+## Amendment 2, 2027-01-01 (main taken in, references only)
+
+1. Main at b73d5386cbfa5bc96f32d064c4ef68a6fa541c56 is taken in once, by one merge commit, 0d3da6b5ae0b0b2eced85e73baec096157050309, with nothing resolved by hand: its tree is the tree that git joins by itself (a855d05c40fd6bdb319554b1d2879a228e678943).
+2. The two new lines are unchanged: 6771 bytes together, sha256 03194126d5e7c3f85131df602f6934debe0ced5eadb900e7a5afd9653fdd5ea7. The Scope line holds against main: one file, two lines added and two removed.
+3. The narrow read of the reviewer at that head, of the last words and of main taken in, ended PASS with no finding (`state/consults/gates/2027-01-01-limitation-135-a-success-over-a-bundle-that-lacks-files-main-taken-in-narrow-read-reviewer.md`). No gate without a pass in all.
+4. `verify-cites` on the list ended 0 at that head. CI at that head, the head read from each job: thirteen rows, all passed. More workflows ran than at the head before, because main's own files came in with the merge: every commit is signed off 164657482103, no profile path in the range 164657481818, ported-notices 164657481541, 164657461952 and 164657310694, cfg boundary 164657462619 and 164657311779, the plan's checks 164657462252 and 164657311390, the shell's checks 164657461995 and 164657311161, the build of the installer 164657462326 and 164657311664.
+5. Five of these rows belong to a branch name that was published by mistake and holds the same commit; no pull request stands on it, and it is left where it is.
