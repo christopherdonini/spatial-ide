@@ -994,7 +994,7 @@ Run it from `frontends/shell`. It needs `target/fixtures/manual-walkthrough/filt
 node e2e/open-over-changes.mjs [E9a] [E9b] [E1] ... [E8]
 ```
 
-E1, E2, E9a (the window made lower) and E9b (a press on the panel's ground): where the question of an open during an export stands, for a real press on Open (through the dev slot `e2eSupplyOpenFile`) and on each Recover of a start's list, on its own scratch store. It needs `filter-zoned.parquet`, `100k-happy-path.parquet` and `slow-filter-scan.parquet` under `target/fixtures/manual-walkthrough/` of `C:\dev\spatial-ide`. A step whose export had ended at the reading is inconclusive, never a pass.
+E1, E2, E9a (the window made lower) and E9b (a press on the panel's ground): where the question of an open during an export stands, for a real press on Open (through the dev slot `e2eSupplyOpenFile`) and on each Recover of a start's list, on its own scratch store. E9a and E9b run first, since each needs exactly one entry in the start's list. It needs `filter-zoned.parquet`, `100k-happy-path.parquet` and `slow-filter-scan.parquet` under `target/fixtures/manual-walkthrough/` of `C:\dev\spatial-ide`. A step whose export had ended at the reading is inconclusive, never a pass.
 
 E3 to E8 are the question before an open over changes that may not be saved, and one open at a time, each answered by a real click:
 
@@ -1003,7 +1003,7 @@ E3 to E8 are the question before an open over changes that may not be saved, and
 - E5: an open over an applied filter asks, and Keep sends no `open_dataset`.
 - E6: Recover is disabled while a slow open runs, and enabled at its Cancel. A slow open that had ended at the reading is inconclusive.
 - E7: after a recovered filter is saved, the next open does not ask.
-- E8: with an export running, the export's question that follows comes off and under the pointer, and a second click does not answer it.
+- E8: with an export running, the export's question that follows comes off and under the pointer, and a second click does not answer it. It has two cells: Open (the bottom end), where its buttons stand at the same place before and after they go live, and the first Recover with Layers at 200 px (the top end), where the block's least height covers the pressed spot. A cell in which the least height plays no part is inconclusive, never a pass.
 
 ## Jobs spec (shell-migration-milestone-5, PR B)
 

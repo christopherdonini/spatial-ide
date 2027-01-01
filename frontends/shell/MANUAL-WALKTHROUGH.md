@@ -3235,6 +3235,6 @@ This Part is the Operator gate of `governance/forms/frontends/AN-OPEN-OVER-CHANG
 
 | # | Step | Expected outcome |
 |---|---|---|
-| AS1 | Open `filter-zoned.parquet` and apply `zone = 'residential'` in the Filter section. Click **Open GeoParquet…** and pick `100k-happy-path.parquet` with a **double click**. While the picker stands, try to click in the app's window. | **Watch:** the question about changes stands in the Layers panel beside the button, neither over it nor over the map, and nothing below it has answered. **Write:** whether the window could be used while the picker stood. |
+| AS1 | Open `filter-zoned.parquet` and apply `zone = 'residential'` in the Filter section. Click **Open GeoParquet…** and pick `100k-happy-path.parquet` with a **double click**. While the picker stands, click once on the map; then do the row again and click once on the empty part of the Layers panel instead. | **Watch:** the question about changes stands at the bottom of the Layers panel, its text and both its buttons in the window, neither over the button nor over the map, and nothing below it has answered. **Write:** whether the window could be used while the picker stood. |
 
 **Result log** — date run, run by, build commit, last amendment read, **AS1 (verbatim):**
