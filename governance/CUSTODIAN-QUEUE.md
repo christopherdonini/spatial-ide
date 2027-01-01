@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `3aab7d1626d91cf73281278b0b088667b7808a9edecf2997682aae4cd00b7ff9`) at `2027-01-01T15:55:43.680Z`.
+Generated from `PLAN.yaml` (sha256 `3d26496357dcf8669cc889db1458cc7cd3b00fe6b427c36eeac7a5fedb5167aa`) at `2027-01-01T16:09:01.430Z`.
 
 ## 1. Next
 
@@ -116,9 +116,9 @@ Generated from `PLAN.yaml` (sha256 `3aab7d1626d91cf73281278b0b088667b7808a9edecf
 - **module-readme-moved-form-paths** — The preregistration form paths in kernel/README.md and engine/README.md named where piece F moved them (governance/forms/) (phase `prototype`) — never queued until placed
 - **skp-spec-and-protocol-comments-drift-sweep-c** — SKP-V0.md live sections and the protocol and shell doc comments brought current to main (drift sweep area C, findings 2 to 11, and area A, finding 3), after 1c (phase `prototype`) — never queued until placed
 - **comment-line-cites-kin-docs-audit-c** — Product and e2e comments whose line cites point at moved text: origin.rs on AI_DEVELOPMENT.md, engine/src/error.rs and the admission-remediation e2e script on crs.rs (the docs audits, Task C kin) (phase `prototype`) — never queued until placed
-- **the-prompt-of-an-approval-shows-direction-marks-in-three-of-its-rows** — Command line: three rows of the approval prompt let direction marks and two line separators through (phase `prototype`) — never queued until placed
 - **a-last-name-with-white-space-at-an-edge-is-refused-though-typed-exactly** — A last name with white space at an edge is refused at the approval, though it was typed exactly (phase `prototype`) — never queued until placed
 - **a-link-changed-while-an-approval-waits-can-send-the-bundle-to-another-place** — Publish: a link that changes while an approval waits can send the bundle to a place nobody read (phase `prototype`) — never queued until placed
+- **known-limitations-item-135-a-success-over-a-bundle-that-lacks-files** — KNOWN-LIMITATIONS.md: item 135 says that a publish can report success over a bundle that lacks files (phase `prototype`) — never queued until placed
 - **a-publish-reports-success-where-a-file-of-its-work-folder-is-gone-before-the-rename** — A publish reports success where another program took a file out of its work folder before the rename (phase `prototype`) — never queued until placed
 - **the-verifier-of-a-bundle-can-end-by-a-panic-and-print-no-failed-row** — Command line: the verifier of a bundle can end by a panic on a damaged partition and print no FAILED row (phase `prototype`) — never queued until placed
 - **the-test-of-the-bundle-verifier-can-run-on-an-older-program** — The tests of the bundle verifier can run on a program built before the change (phase `prototype`) — never queued until placed
