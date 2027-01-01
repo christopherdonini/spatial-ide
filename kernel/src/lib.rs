@@ -82,6 +82,7 @@ pub mod project;
 pub mod publish;
 pub mod recovery;
 pub mod session_history;
+pub mod shown;
 pub mod skp;
 
 pub use params::{StreamParams, OPERATION};

@@ -83,6 +83,7 @@
 use std::io::{BufRead, Write};
 
 use super::error::{PermissionError, RefusalReason};
+use crate::shown::shown_text;
 
 /// Everything an operator needs to decide, as plain data.
 ///
@@ -164,23 +165,11 @@ pub fn compose_published_columns(attributes: &[String]) -> String {
     if attributes.is_empty() {
         return "Columns published: id and the geometry only.".to_string();
     }
-    let names: Vec<String> = attributes
-        .iter()
-        .map(|name| name.replace(is_hidden, "\u{fffd}"))
-        .collect();
+    let names: Vec<String> = attributes.iter().map(|name| shown_text(name)).collect();
     format!(
         "Columns published: id, the geometry, and {}.",
         names.join(", ")
     )
-}
-
-/// Whether [`compose_published_columns`] replaces `c` with U+FFFD.
-fn is_hidden(c: char) -> bool {
-    c.is_control()
-        || matches!(
-            c,
-            '\u{61c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}'
-        )
 }
 
 /// A given approval. Constructing one is the only way to approve anything.
