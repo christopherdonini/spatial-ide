@@ -161,7 +161,11 @@ export async function waitForCdpUp(cdpUrl, timeoutMs) {
   const start = Date.now();
   let last = { up: false, met: "was never asked" };
   while (!last.up && Date.now() - start < timeoutMs) {
-    last = await askCdp(cdpUrl, Math.max(0, Math.min(ASK_LIMIT_MS, start + timeoutMs - Date.now())));
+    const limit = Math.max(0, Math.min(ASK_LIMIT_MS, start + timeoutMs - Date.now()));
+    const next = await askCdp(cdpUrl, limit);
+    // An ask that the end of the wait cut short, and that met nothing, tells less than the answer before it.
+    const empty = limit < ASK_LIMIT_MS && next.met.startsWith("did not refuse");
+    if (!empty || last.met === "was never asked") last = next;
     if (!last.up) await sleep(500);
   }
   return last;
