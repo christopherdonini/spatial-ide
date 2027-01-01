@@ -991,10 +991,10 @@ Run it from `frontends/shell`. It needs `target/fixtures/manual-walkthrough/filt
 ## Open over changes spec (an-open-over-changes-not-saved-in-a-project-asks-first, turn 1)
 
 ```
-node e2e/open-over-changes.mjs [E1] [E2]
+node e2e/open-over-changes.mjs [E9a] [E9b] [E1] [E2]
 ```
 
-E1 and E2: where the question of an open during an export stands, for a real press on Open (through the dev slot `e2eSupplyOpenFile`) and on each Recover of a start's list, on its own scratch store. It needs `filter-zoned.parquet` and `100k-happy-path.parquet` under `target/fixtures/manual-walkthrough/` of `C:\dev\spatial-ide`. A step whose export had ended at the reading is inconclusive, never a pass.
+E1, E2, E9a (the window made lower) and E9b (a press on the panel's ground): where the question of an open during an export stands, for a real press on Open (through the dev slot `e2eSupplyOpenFile`) and on each Recover of a start's list, on its own scratch store. It needs `filter-zoned.parquet` and `100k-happy-path.parquet` under `target/fixtures/manual-walkthrough/` of `C:\dev\spatial-ide`. A step whose export had ended at the reading is inconclusive, never a pass.
 
 ## Jobs spec (shell-migration-milestone-5, PR B)
 

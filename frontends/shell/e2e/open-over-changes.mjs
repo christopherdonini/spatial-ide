@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// E2E TEST SURFACE (e2e/README.md) -- E1 and E2 of AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4: where the question of an open during an export stands.
-// Its own store (LOCALAPPDATA set before lib.mjs loads, as recover.mjs has it), with records an earlier run left. `node e2e/open-over-changes.mjs [E1] [E2]`; no word runs both.
+// E2E TEST SURFACE (e2e/README.md) -- E1 and E2 of AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, and E9a and E9b of its Amendment 2: where the question of an open during an export stands.
+// Its own store (LOCALAPPDATA set before lib.mjs loads, as recover.mjs has it), with records an earlier run left. `node e2e/open-over-changes.mjs [E9a] [E9b] [E1] [E2]`; no word runs all four.
 // A launch exports only from a map at rest; a step whose export had ended before the press or at the reading is inconclusive and never a pass. Each press's export is then ended by the app's Cancel. The boxes are recorded and claim no performance.
 
 import { createHash } from "node:crypto";
@@ -128,7 +128,7 @@ const read = (page) =>
     const text = document.querySelector(".open-during-export-text"), style = text === null ? null : getComputedStyle(text);
     return {
       panel: box(document.querySelector(".region-layers")), map: box(document.querySelector(".region-map")),
-      block: box(document.querySelector(".panel-question")), maxHeight: document.querySelector(".panel-question")?.style.maxHeight,
+      block: box(document.querySelector(".panel-question")), maxHeight: document.querySelector(".panel-question")?.style.maxHeight, side: document.querySelector(".panel-question")?.dataset.side,
       entries: Array.from(document.querySelectorAll(".recovery-entry"), box), scrollTop: document.querySelector(".region-layers").scrollTop,
       text: text === null ? null : { scrollHeight: text.scrollHeight, clientHeight: text.clientHeight, top: text.getBoundingClientRect().top, height: text.getBoundingClientRect().height, bar: text.offsetWidth - text.clientWidth - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth) },
       lines: style === null ? 0 : Math.floor(text.clientHeight / (parseFloat(style.lineHeight) || 1.2 * parseFloat(style.fontSize))), cut: text !== null && text.scrollHeight > text.clientHeight,
@@ -237,6 +237,59 @@ async function stepE2(page) {
   return "the block stood over the spot, the second click met no button, and the block went when the pointer left it";
 }
 
+// E9a and E9b (Amendment 2, item 5): "shown" is both buttons inside the window and inside the block. A condition that does not hold is named.
+const shown = (r) => r.block !== null && r.buttons.length === 2 && r.buttons.every((b) => b.inWindow && inside(b, r.block));
+const holds = (label, list) => { const failed = list.filter(([held]) => !held).map(([, condition]) => condition); expect(failed.length === 0, `${label}: did not hold: ${failed.join("; ")}`); };
+const keepAt = async (page, r) => { await page.mouse.click(...middle(r.buttons[0])); await outOfTheBlock(page); await page.waitForSelector(".panel-question", { state: "detached", timeout: 5_000 }); };
+async function reading(page, label) {
+  const r = await read(page);
+  console.log(`${label}: ${JSON.stringify({ side: r.side, maxHeight: r.maxHeight, panel: r.panel, map: r.map, block: r.block, buttons: r.buttons, lines: r.lines })}`);
+  expect(!(await page.evaluate(() => window.__run.done)), `${label}: INCONCLUSIVE, never a pass: the export had ended at the reading`);
+  return r;
+}
+
+async function stepE9a(page) {
+  console.log(`E9a: pressed ${JSON.stringify((await pressDuringExport(page, page.locator(".recovery-offer .recovery-recover").first(), "E9a")).pressed)}`);
+  let last;
+  for (const [step, height, side] of [["as pressed", 800, "bottom"], ["made lower", 480, "top"], ["high again", 800, "bottom"]]) {
+    const label = `E9a ${step}, 1280x${height}`;
+    // the new place is waited for before it is read
+    if (last !== undefined) await page.setViewportSize({ width: 1280, height }).then(() => page.waitForFunction((was) => document.querySelector(".panel-question")?.style.maxHeight !== was, last.maxHeight, { timeout: 5_000 })).then(() => sleep(500));
+    last = await reading(page, label);
+    holds(label, [[shown(last), "both buttons inside the window and the block"], [last.block !== null && inside(last.block, last.panel) && !meets(last.block, last.map), "the block inside the panel and not over the map"], [last.side === side, `the question at the ${side}`]]);
+  }
+  await keepAt(page, last);
+  await endExport(page, "E9a");
+  return "the buttons shown at 800, at the top at 480, and at the bottom at 800 again";
+}
+
+async function stepE9b(page) {
+  await pressDuringExport(page, page.locator(".recovery-offer .recovery-recover").first(), "E9b");
+  const first = await reading(page, "E9b at the first press");
+  holds("E9b at the first press", [[shown(first), "both buttons inside the window and the block"]]);
+  await keepAt(page, first);
+  const ground = await page.evaluate(() => { // a point where the panel itself is on top, its scrollbar left out
+    const panel = document.querySelector(".region-layers"), r = panel.getBoundingClientRect(), left = r.x + panel.clientLeft;
+    for (let y = r.y + panel.clientTop + panel.clientHeight - 2; y > r.y; y -= 4) for (let x = left + 2; x < left + panel.clientWidth; x += 8) if (document.elementFromPoint(x, y) === panel) return { x, y, scrollTop: panel.scrollTop, file: document.querySelector(".layers-row-label")?.textContent };
+    return null;
+  });
+  expect(ground !== null, "E9b: no point of the Layers panel has the panel itself as its topmost element");
+  await page.mouse.click(ground.x, ground.y);
+  const scrollTop = await page.evaluate(() => document.querySelector(".region-layers").scrollTop);
+  console.log(`E9b: the panel's ground pressed at ${ground.x} ${ground.y}, scrollTop ${ground.scrollTop} then ${scrollTop}`);
+  expect(scrollTop === ground.scrollTop, "E9b: the press on the ground scrolled the panel");
+  await page.evaluate((p) => { window.__opened = window.__SPATIAL_E2E__.openPath(p); }, ZONED); // not awaited: it ends only after the answer
+  await page.waitForSelector(".open-during-export-ask", { state: "attached", timeout: 10_000 });
+  const label = "E9b after the press on the ground", then = await reading(page, label);
+  holds(label, [[then.side === first.side, `the same end (${first.side}, then ${then.side})`], [then.maxHeight === first.maxHeight, `the same greatest height (${first.maxHeight}, then ${then.maxHeight})`], [shown(then), "both buttons inside the window and the block"]]);
+  await keepAt(page, then);
+  const [answer, file] = [await page.evaluate(() => window.__opened), await page.evaluate(() => document.querySelector(".layers-row-label")?.textContent)];
+  console.log(`E9b: openPath answered ${answer.code ?? answer.kind}; the file on the map ${file === ground.file ? "is the same" : "changed"}`);
+  expect(answer.code === "open.dropped" && file === ground.file, "E9b: after Keep the file was opened");
+  await endExport(page, "E9b");
+  return "after a press on the panel's ground the question came at the same end and height, and Keep opened nothing";
+}
+
 let session = null;
 /** A launch with `count` entries in the start's list; the window and Layers sized while the map is empty, then the large file on it; `work`; the app killed after. */
 async function withApp(count, sizes, work) {
@@ -258,10 +311,12 @@ async function withApp(count, sizes, work) {
   return result;
 }
 
-const steps = process.argv.length > 2 ? process.argv.slice(2) : ["E1", "E2"];
+const steps = process.argv.length > 2 ? process.argv.slice(2) : ["E9a", "E9b", "E1", "E2"];
 const hashesBefore = hashes();
 const results = [];
 try {
+  // E9a and E9b first: each wants one entry in the start's list, and E1 and E2 leave three.
+  for (const [step, work] of [["E9a", stepE9a], ["E9b", stepE9b]]) if (steps.includes(step)) results.push(`[${step}] PASS: ${await withApp(1, [1280, 800, 260], work)}`);
   if (steps.includes("E1")) {
     let cells = await withApp(1, [1366, 420, 200], (page, at) => stepE1(page, 1, at)); // a window where the block is held to its greatest height
     for (const count of [1, 3]) for (const layers of [200, 260]) for (const [width, height] of [[1366, 768], [1280, 800]]) cells += await withApp(count, [width, height, layers], (page, at) => stepE1(page, count, at));
