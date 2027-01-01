@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `0ffab5f1cb4ab96c2ddf99f9c045416fda42e3a938e85cf4689311bbb28178c9`) at `2027-01-01T06:16:03.389Z`.
+Generated from `PLAN.yaml` (sha256 `c565521e07856054f9a29d8b678b42a413ec726939694f52a8d50e6bfa434b48`) at `2027-01-01T07:04:11.377Z`.
 
 ## 1. Next
 
@@ -117,6 +117,8 @@ Generated from `PLAN.yaml` (sha256 `0ffab5f1cb4ab96c2ddf99f9c045416fda42e3a938e8
 - **skp-spec-and-protocol-comments-drift-sweep-c** — SKP-V0.md live sections and the protocol and shell doc comments brought current to main (drift sweep area C, findings 2 to 11, and area A, finding 3), after 1c (phase `prototype`) — never queued until placed
 - **comment-line-cites-kin-docs-audit-c** — Product and e2e comments whose line cites point at moved text: origin.rs on AI_DEVELOPMENT.md, engine/src/error.rs and the admission-remediation e2e script on crs.rs (the docs audits, Task C kin) (phase `prototype`) — never queued until placed
 - **a-refusal-of-the-command-line-prints-a-files-column-names-with-their-control-characters** — Command line: a refusal prints the column names of a file with their control characters (phase `prototype`) — never queued until placed
+- **the-test-of-the-bundle-verifier-can-run-on-an-older-program** — The tests of the bundle verifier can run on a program built before the change (phase `prototype`) — never queued until placed
+- **two-measuring-and-checking-tools-write-json-that-is-invalid-for-an-escape-character** — Two tools of the command line write JSON that is invalid when a text holds an escape character (phase `prototype`) — never queued until placed
 - **advisor-silence-two-hour-alarm** — Telegram's third alarm: one message when the advisor has not answered the custodian for two hours (the human's item 3 of 2026-11-13, 06:57Z); split from advisor-questions-and-telegram-three-alarms by ADV-2026-11-14-23 item 3 (d) and ADV-2026-11-14-24 item 4 (phase `prototype`) — never queued until placed
 - **pan-anchor-drag-waits-for-its-own-lines** — e2e/pan-anchor.mjs: drag waits for the view-state lines its own gesture produces, not a wall-clock quiet period (test only) (phase `prototype`) — never queued until placed
 - **verify-quotes-reads-a-word-and-a-colon-in-printed-test-output-as-a-quotation** — The quotations check takes a word and a colon inside a quoted test output as the start of a quotation from a document (phase `prototype`) — never queued until placed
@@ -278,6 +280,7 @@ Generated from `PLAN.yaml` (sha256 `0ffab5f1cb4ab96c2ddf99f9c045416fda42e3a938e8
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
+- **a-map-that-never-drew-and-was-moved-can-stay-empty-after-a-second-request-that-brings-nothing** — A map that had drawn nothing and was moved can stay empty after a refused filter, and nothing says so (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
 - **the-session-log-gets-its-section-in-the-security-document** — The security document gets a section on what the session log may hold (phase `prototype`) — never queued until placed
 - **what-the-app-framework-writes-when-it-refuses-an-argument-of-a-call** — Does the text of the app framework quote an argument of a call that it refuses (phase `prototype`) — never queued until placed
