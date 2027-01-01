@@ -509,12 +509,12 @@ mod tests {
         )
     }
 
-    // RECORDED MUTATION: `render` prints the destination raw, or prints the second line whenever the count is above zero; expected failure: the assert_eq.
+    // RECORDED MUTATION: `render` prints the destination raw, prints the second line whenever the count is above zero, counts hidden characters side by side once, or leaves control characters out of the count; expected failure: the assert_eq.
     #[test]
     fn a_parent_folders_hidden_characters_are_replaced_and_counted() {
         let mut p = prompt();
-        p.destination_display = "D:/maps/\u{202e}cilbup\u{202c}/parcels-2026".into();
-        let destination = "D:/maps/\u{fffd}cilbup\u{fffd}/parcels-2026\n               hidden characters in this path replaced by \u{fffd}: 2";
+        p.destination_display = "D:/maps/\u{202e}cilbup\u{202c}\u{85}/parcels-2026".into();
+        let destination = "D:/maps/\u{fffd}cilbup\u{fffd}\u{fffd}/parcels-2026\n               hidden characters in this path replaced by \u{fffd}: 3";
         assert_eq!(p.render(), whole(destination, "parcels-2026"));
     }
 
@@ -538,12 +538,13 @@ mod tests {
         assert_eq!(p.render(), shown);
     }
 
-    // RECORDED MUTATION: the count line printed at zero, or its number taken from the U+FFFD in the cleaned row; expected failure: the assert_eq.
+    // RECORDED MUTATION: the count line printed at zero, its number taken from the U+FFFD in the cleaned row, or the second line printed when the name as shown holds a U+FFFD; expected failure: the assert_eq.
     #[test]
     fn a_prompt_without_hidden_characters_is_as_it_was() {
         let mut p = prompt();
-        let path = "D:/maps/\u{5de}\u{5e4}\u{5d4} Z\u{fc}rich\u{fffd}/parcels-2026";
+        let path = "D:/maps/\u{5de}\u{5e4}\u{5d4} Z\u{fc}rich/parcels\u{fffd}2026";
         p.destination_display = path.into();
-        assert_eq!(p.render(), whole(path, "parcels-2026"));
+        p.confirmation_phrase = "parcels\u{fffd}2026".into();
+        assert_eq!(p.render(), whole(path, "parcels\u{fffd}2026"));
     }
 }
