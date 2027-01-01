@@ -66,8 +66,8 @@
 //!   onto the approval path for one deadline is the coupling that isolation exists to avoid.
 //!
 //! So a timeout is **deferred with reason** rather than claimed, and [`RefusalReason`] has no
-//! `Timeout` variant to imply otherwise. Terminal detection is likewise not attempted: `std` has no
-//! `isatty`, so "not a terminal" is not a case this can name.
+//! `Timeout` variant to imply otherwise. Terminal detection is likewise not attempted: nothing
+//! here asks whether it talks to a terminal, so "not a terminal" is not a case this can name.
 //!
 //! **What supplies the property a timeout would have:** the grant is checked **twice** — once before
 //! the prompt, so an unauthorized operation is never even described to an operator, and once

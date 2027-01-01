@@ -276,7 +276,7 @@ function logRelinquishDropped(tileKey: string): void {
 /** DECISIONS-PENDING entry 87 §2.3(i), UNCONDITIONAL (docs/01 principle 8): every refusal
  * `mintAndStart`'s own `viewportQuery` catch can receive is now named, never silently deleted
  * again. `SkpCallError` carries the typed `code` and `fields` `protocol/skp/SKP-V0.md` §5 declares
- * (`skp/client.ts:24-31`). The line takes the code, and only the fields that `refusalForLog` lists: a
+ * (`skp/client.ts`). The line takes the code, and only the fields that `refusalForLog` lists: a
  * field can hold what the user typed. A non-SKP throw (a genuine transport/network failure, never a typed
  * refusal) logs under the exact same line shape with the declared code `"unknown"` -- this is
  * always one log line per refusal, never a second shape to keep in sync with this one. Fired
