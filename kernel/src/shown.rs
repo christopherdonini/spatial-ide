@@ -9,8 +9,12 @@
 //! first; the program adds its own prefix and line end after. No check finds a new print that
 //! forgets it. [`compose_published_columns`](crate::permission::compose_published_columns) calls it
 //! too, for each name in the columns line, which the prompt prints and the shell's export shows.
+//! [`ApprovalPrompt::render`](crate::permission::ApprovalPrompt::render) calls it for the prompt's
+//! destination, grantor and name to type. The other rows need no call: the columns line is
+//! cleaned as said above, and the rest hold a constant, a computed hash or number, or a `--name`
+//! of ASCII letters, digits, `-`, `_` and `.` alone.
 //!
-//! **Left raw:** the approval prompt's rows other than the columns line; the `bundle` row of
+//! **Left raw:** the `bundle` row of
 //! `publish-bundle`, and its row when there is no Ctrl-C handler; the library's own prints
 //! (`permission::boundary`, `publish`'s staging folder, the session end in `lib.rs`,
 //! `project::store`); the rows `dataset` and `connection` of `slice-host`; the stdout of

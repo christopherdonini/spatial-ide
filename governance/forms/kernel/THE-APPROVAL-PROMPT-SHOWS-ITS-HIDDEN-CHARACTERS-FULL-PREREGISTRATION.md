@@ -290,3 +290,51 @@ None.
 **3. When a pair does not hold.** A pair that is not green on the unchanged code of the head, or not red under a mutation named here, is taken out again, and the advisor is told.
 
 **4. Size.** Three lines added and one removed or about it, in `approval.rs`, a file that section 7 has. The ceiling stays.
+
+### Amendment 2, 2027-01-01 (post-result, closing): pull request 558 at b602e26571c694b817bb9a318d5af328731c8076
+
+*Class 1, post-result. It opens no gate route. Ordered by ADV-2027-01-01-59 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-59-the-approval-prompt-after-both-build-gates.md`).* No sentence above is edited.
+
+**1. Size.** 238 lines added plus removed (220 and 18) in six files, against main as taken in, 17d7f2abe, without this form. The ceiling of section 7 is 350 lines and six files. No file passes its own line of the table there by more than a third: `approval.rs` 98 of 150, `publish_cli.rs` 96 of 145, `error.rs` 28 of 24, `shown.rs` 6 of 12, `kernel/README.md` 6 of 8, `KNOWN-LIMITATIONS.md` 4 of 6.
+
+**2. The gates.** None without a pass in all. Both form gates and both build gates ended PASS WITH NOTES, nothing blocking; the build gates at dae453bdb (`state/consults/gates/2027-01-01-the-prompt-of-an-approval-and-hidden-characters-build-gate-architect.md`, `state/consults/gates/2027-01-01-the-prompt-of-an-approval-and-hidden-characters-build-gate-reviewer.md`). The narrow read of the later commits by the reviewer, at b602e2657, ended PASS with no finding (`state/consults/gates/2027-01-01-the-prompt-of-an-approval-and-hidden-characters-tests-main-and-words-narrow-read-reviewer.md`).
+
+**3. After the build gates.** 84bd2a7e0, the two tests of Amendment 1; 6ba472136, the words: the reviewer's four pairs for limitation 135 and the architect's pair for the module comment of `approval.rs` (ADV-2027-01-01-59 items 2 and 3). Main was taken in twice, at 0dd4e9207 without a conflict and at b602e2657 with one, in `KNOWN-LIMITATIONS.md`, where the file is main's with this branch's item 135. No line of product code changed but that comment.
+
+**4. Amendment 1 is carried out.** P1 was red on the code from before the piece and P4 green there; both are green at the head. Each of the seven mutations that the two tests now name was seen red by name (`state/consults/gates/2027-01-01-the-prompt-of-an-approval-and-hidden-characters-tests-main-and-words-worker-report.md`). No pair had to be taken out (its item 3).
+
+**5. The kernel's tests, whole:** 691 passed, none failed, 60 ignored, at 6ba472136; `kernel/`, `engine/`, `protocol/`, `renderer/` and both Cargo files are the same at b602e2657. The lint of the kernel's targets ended 0, with no warning in a file of this piece.
+
+**6. The condition of section 6 on the three systems, and ADV-2027-01-01-59 item 8: met.** Read by name as passed, in the jobs at b602e2657 on Windows (164567384696), macOS (164567384763) and Linux (164567384453): P1 to P5, C1, C2 and `the_audit_log_row_prints_its_path_without_hidden_characters`. So no system refused the names of C1 and C2.
+
+**7. Checks at b602e2657:** all twenty rows completed with success, eleven of them for the pull request.
+
+**8. Not shown:** how a terminal draws the new prompt; a parent folder whose name is not valid Unicode, which by reading shows U+FFFD and is not counted; the app's own export, which does not use this prompt.
+
+**9. Carried on.** To the piece on the changed link: the older comment at the `--approve` arm of `publish-bundle`, the `bundle` row, and `--out` as one bare name, with a test. To a node of its own, S4: a last name with white space at an edge, refused also when typed exactly. To the first light batch after the merge: two comments of `approval.rs`, the one that names `isatty` and the one on a stale `--approve` (ADV-2027-01-01-66 item 3). To the plan: one shared helper for the links that the kernel's tests make.
+
+**10. Holds.** Each hold of this piece was asked for through the machine's script and given back. The floor held at every reading.
+
+docs/09: changes, as wide as items 2, 3 and 6 of the approved ADV-2027-01-01-46 and no wider. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.
+
+### Amendment 3, 2027-01-01: two statements of Amendment 2 do not hold
+
+*Class 3, a correction of references. Ordered by ADV-2027-01-01-72 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-72-two-untrue-statements-on-the-approval-prompts-checks.md`). It opens no gate route.* No sentence above is edited; where this amendment differs, it holds.
+
+**1. What does not hold.**
+- **Item 6 of Amendment 2** says that the eight tests were read by name in three jobs at b602e2657. Those jobs, 164567384696, 164567384763 and 164567384453, ran at dae453bdb, the head of the build gates. The two tests of Amendment 1 and both merges of main came after it.
+- **Item 7 of Amendment 2** says that all twenty rows at b602e2657 had completed with success. Eighteen had. Both macOS jobs, 164601678217 and 164601670242, had been cancelled, with no machine and no step run.
+
+**2. Why.** The custodian took the ids from an older list of the same pull request and did not compare them with the head.
+
+**3. What is so,** at b602e26571c694b817bb9a318d5af328731c8076, the head read from each job. P1 to P5, C1, C2 and `the_audit_log_row_prints_its_path_without_hidden_characters` were read by name as passed in each of the three logs.
+
+| System | Job | Passed | Failed | Ignored |
+|---|---|---|---|---|
+| Windows | 164601678210 | 1525 | 0 | 84 |
+| Linux | 164601677928 | 1471 | 0 | 111 |
+| macOS | 164615154214 (second attempt) | 1471 | 0 | 111 |
+
+The two macOS jobs were run again once, at 15:30Z, by the standing rule for a job that found no machine. Both ended with success. The list of all twenty rows at that head, read again at 15:51Z, shows each completed with success.
+
+**4. The other forms.** The custodian compared the 59 places in the forms changed since 2026-12-30 that name a job with the head of that job. Only these three differ from what their form says.

@@ -42,7 +42,9 @@
 //!   `B/parcels`. That distinction is the **grant's** job — `DestinationScope` is checked against
 //!   the resolved destination — which is exactly why the weaker-but-typeable phrase is sufficient
 //!   here and would not be if approval were doing scope's work. A stale hardcoded `--approve` in a
-//!   script that outlived an `--out` change is caught by the grant, not by this.
+//!   script that outlived an `--out` change is caught by the grant, not by this. At the command
+//!   line, with the grant made from the same `--out`, nothing catches a change of the parent folder
+//!   alone.
 //!
 //! Comparison is byte-exact after the answer alone is trimmed of white space at both edges
 //! (`str::trim`, Unicode White_Space); the phrase is not trimmed, so a phrase that begins or ends
@@ -105,9 +107,15 @@ pub struct ApprovalPrompt {
     /// is being asked to confirm where a bundle is going, and a token like `<user-home>` would hide
     /// exactly the thing they are meant to check. Nothing here is written to disk — the audit
     /// record carries the normalized form instead.
+    ///
+    /// The field keeps the exact text: `render` replaces its hidden characters and counts them,
+    /// and a surface that shows the field itself must do the same.
     pub destination_display: String,
-    /// What must be typed.
+    /// What must be typed. The field keeps the exact text: `render` replaces its hidden characters
+    /// and says that there is one, and a surface that shows the field itself must do the same.
     pub confirmation_phrase: String,
+    /// The field keeps the exact text: `render` replaces its hidden characters, with no line of its
+    /// own, and a surface that shows the field itself must do the same.
     pub grantor: String,
     pub grant_remaining_s: u64,
     /// [`compose_published_columns`] over the attempt's own `attributes`.
@@ -118,6 +126,22 @@ impl ApprovalPrompt {
     /// The prompt as an operator sees it. One place, so the interactive path and any future surface
     /// present the same facts.
     pub fn render(&self) -> String {
+        // Each text is cleaned by itself: the whole prompt would lose its line ends.
+        let destination = shown_text(&self.destination_display);
+        let name = shown_text(&self.confirmation_phrase);
+        let grantor = shown_text(&self.grantor);
+        // `shown_text` writes one character for one, so those that differ are the hidden ones.
+        let given_and_shown = self.destination_display.chars().zip(destination.chars());
+        let hidden = given_and_shown.filter(|(was, is)| was != is).count();
+        // The rows under `destination`, indented to its text.
+        let mut notes = String::new();
+        if hidden > 0 {
+            notes += "\n               hidden characters in this path replaced by \u{fffd}: ";
+            notes += &hidden.to_string();
+        }
+        if name != self.confirmation_phrase {
+            notes += "\n               the name to type holds at least one: typed as shown, it is refused; the exact name is the last name in the path you gave";
+        }
         format!(
             "\n\
              ── approval required ──────────────────────────────────────────────\n\
@@ -126,7 +150,7 @@ impl ApprovalPrompt {
              reversibility  {}\n\
              source         {}  {}\n\
              style          {}\n\
-             destination    {}\n\
+             destination    {}{}\n\
              grantor        {}   grant expires in {}s\n\
              \n\
              {}\n\
@@ -140,11 +164,12 @@ impl ApprovalPrompt {
             self.source_name,
             self.source_content_hash,
             self.style_hash,
-            self.destination_display,
-            self.grantor,
+            destination,
+            notes,
+            grantor,
             self.grant_remaining_s,
             self.published_columns,
-            self.confirmation_phrase,
+            name,
         )
     }
 }
@@ -461,5 +486,66 @@ mod tests {
             );
             assert_eq!(rows.len(), zone.lines().count(), "{text}");
         }
+    }
+
+    /// The whole prompt of `prompt()`, with `destination` for that row and what stands under it,
+    /// and `name` for the name to type.
+    fn whole(destination: &str, name: &str) -> String {
+        format!(
+            "\n\
+             ── approval required ──────────────────────────────────────────────\n\
+             operation      publish-static-bundle\n\
+             class          3 (external side effect, ADR-006)\n\
+             reversibility  irreversible\n\
+             source         parcels  sha256:aa\n\
+             style          sha256:bb\n\
+             destination    {destination}\n\
+             grantor        os-user someone   grant expires in 240s\n\
+             \n\
+             Columns published: id and the geometry only.\n\
+             \n\
+             This cannot be undone. Nothing here can remove a published bundle.\n\
+             Type the destination's name to approve, or anything else to refuse: {name}\n\
+             > "
+        )
+    }
+
+    // RECORDED MUTATION: `render` prints the destination raw, prints the second line whenever the count is above zero, counts hidden characters side by side once, or leaves control characters out of the count; expected failure: the assert_eq.
+    #[test]
+    fn a_parent_folders_hidden_characters_are_replaced_and_counted() {
+        let mut p = prompt();
+        p.destination_display = "D:/maps/\u{202e}cilbup\u{202c}\u{85}/parcels-2026".into();
+        let destination = "D:/maps/\u{fffd}cilbup\u{fffd}\u{fffd}/parcels-2026\n               hidden characters in this path replaced by \u{fffd}: 3";
+        assert_eq!(p.render(), whole(destination, "parcels-2026"));
+    }
+
+    // RECORDED MUTATION: `render` prints the name to type raw; expected failure: the assert_eq.
+    #[test]
+    fn a_hidden_character_in_the_name_to_type_is_replaced_and_said() {
+        let mut p = prompt();
+        p.destination_display = "D:/maps/parcels\u{200e}2026".into();
+        p.confirmation_phrase = "parcels\u{200e}2026".into();
+        let destination = "D:/maps/parcels\u{fffd}2026\n               hidden characters in this path replaced by \u{fffd}: 1\n               the name to type holds at least one: typed as shown, it is refused; the exact name is the last name in the path you gave";
+        assert_eq!(p.render(), whole(destination, "parcels\u{fffd}2026"));
+    }
+
+    // RECORDED MUTATION: `render` prints the grantor raw; expected failure: the assert_eq.
+    #[test]
+    fn the_grantors_row_is_printed_without_its_hidden_characters() {
+        let mut p = prompt();
+        p.grantor = "os-user some\u{202e}one".into();
+        let shown =
+            whole("D:/maps/parcels-2026", "parcels-2026").replace("someone", "some\u{fffd}one");
+        assert_eq!(p.render(), shown);
+    }
+
+    // RECORDED MUTATION: the count line printed at zero, its number taken from the U+FFFD in the cleaned row, or the second line printed when the name as shown holds a U+FFFD; expected failure: the assert_eq.
+    #[test]
+    fn a_prompt_without_hidden_characters_is_as_it_was() {
+        let mut p = prompt();
+        let path = "D:/maps/\u{5de}\u{5e4}\u{5d4} Z\u{fc}rich/parcels\u{fffd}2026";
+        p.destination_display = path.into();
+        p.confirmation_phrase = "parcels\u{fffd}2026".into();
+        assert_eq!(p.render(), whole(path, "parcels\u{fffd}2026"));
     }
 }
