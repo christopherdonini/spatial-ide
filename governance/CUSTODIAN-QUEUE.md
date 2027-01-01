@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `ffbe96bd0ad411f609cb4b5082af6f1590e9aad2f28956d52bafc3ead0fcae7d`) at `2027-01-01T20:48:09.548Z`.
+Generated from `PLAN.yaml` (sha256 `a436b4729e815d40eab2679195410f30daa738ffc40d5ce317297a9a0fcff599`) at `2027-01-01T21:05:54.690Z`.
 
 ## 1. Next
 
@@ -270,6 +270,7 @@ Generated from `PLAN.yaml` (sha256 `ffbe96bd0ad411f609cb4b5082af6f1590e9aad2f289
 - **the-consoles-fixed-sentence-names-a-log-that-can-lack-the-text** — The Console tells the operator to look in the session log where that log can lack the text (phase `prototype`) — never queued until placed
 - **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
+- **the-question-before-a-recover-in-the-start-list-does-not-say-which-entry-was-pressed** — The question before a Recover in the list of the start does not say which entry was pressed (phase `prototype`) — never queued until placed
 - **an-open-dropped-beside-a-standing-question-gets-no-word-of-its-own** — An open that is dropped because a question already stands says nothing of itself (phase `prototype`) — never queued until placed
 - **the-test-of-the-not-applied-line-runs-past-its-time-limit** — The test of the not-applied line after a reopen runs past its time limit (phase `prototype`) — never queued until placed
 - **a-reopened-project-draws-the-map-at-another-zoom-than-its-scale-bar-says** — In a development build a reopened project draws the map at another zoom than its scale bar says, until the view moves (phase `prototype`) — never queued until placed

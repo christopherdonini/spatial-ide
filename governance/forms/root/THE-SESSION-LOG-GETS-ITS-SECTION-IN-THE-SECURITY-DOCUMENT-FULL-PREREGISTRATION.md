@@ -238,3 +238,29 @@ class 3, and class 4 for the faults of T4 and T5: entered after both form gates 
   - 9. The human's word on D1 is that no handle is logged, or it changes what the section says of handles.
 - **Where this stands.** The first half of stop 8 is met by the ruling above. The draft on D1, ADV-2027-01-01-20, waits for the human's word, and the merge waits for it. The build begins after the piece on a save over a changed file has merged.
 - **The ceiling stays:** 2 files, 20 lines.
+
+### Amendment 2, 2027-01-01 (post-result, closing): pull request 568 at ac8f1ea312efd51cd2c0c7dbe526d58b876c46e5
+
+*Class 1, written after the results.* No sentence above is edited.
+
+**1. Size.** 16 lines, 13 added and 3 removed, in 2 files, by `git diff --numstat` against b3abb2063: `docs/09_Security_and_Privacy.md` 12, `KNOWN-LIMITATIONS.md` 4. The ceiling is 2 files and 20 lines. No line of code.
+
+**2. The gates.** Both form gates: PASS WITH NOTES, as Amendment 1 says. Both build gates, at 20625377e, each over all twenty clauses: PASS WITH NOTES, nothing blocking (`state/consults/gates/2027-01-01-the-session-log-gets-its-section-in-the-security-document-build-gate-architect.md`, `state/consults/gates/2027-01-01-the-session-log-gets-its-section-in-the-security-document-build-gate-reviewer.md`). No gate of this piece ended without a pass. No clause of the section is untrue beyond C6 and C11, which its last paragraph names as not yet kept.
+
+**3. After the reviewed head** stands one commit of words, ac8f1ea31: one sentence of the source comment of item 133 names eight further lines of the log that write an error's own message, and what the app's framework writes when it refuses an argument. Both gates found the gap; the reviewer's words are the ones entered, as `state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-96-the-session-logs-section-after-both-build-gates.md`, item 1, rules. Nobody reads them again, by the same item.
+
+**4. Stop 4, a changed line of the log.** The line is `candidate-untiled-terminal`: its text is what it was, and since the commit of this form it is also written for a replaced look that the app cancelled itself. Both build gates read section 3 whole again and nothing moved. The same ruling, item 2, says that this is enough. The second half of stop 8 is met: the human approved the draft on the handles, ADV-2027-01-01-20, and by its item 6 the section merges as it was approved. No other stop was met.
+
+**5. The comment on the refused lines.** `state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-19-the-sentence-for-item-133-and-the-forms-words-after-both-form-gates.md` says in its item 2 that `discard-refused` and `recover-list-refused` both hold a record's name. By the code only `discard-refused` can. The comment says it so, both gates agree, and item 3 of the ruling on this pull request corrects the clause.
+
+**6. Line cites into the security document that now point elsewhere.** All stand without a commit in filed records, which are not edited. The builder lists five places in four reports (`state/consults/gates/2027-01-01-the-session-log-gets-its-section-in-the-security-document-build-worker-report.md`, step 5). One is missing there: `state/consults/gates/2026-11-29-identity-declaration-route-for-session-tier-build-gate-architect-run-part.md`, its line 71, which names lines 55 to 59, then the section on telemetry, now the end of this section and the start of "Predicate admission". The builder's new numbers count this piece's ten lines alone: with the notes that came before it, the line on retention is line 77 now, and the span from line 3 to it ends there.
+
+**7. Checks.** At the head 4 of 4 rows ended with success; the head of each was read from the job itself on 2027-01-01. Every commit is signed off: 164741815909. No profile path in the range: 164741816843. Ported notices: 164741816713 and 164741803062. `verify-cites` and `verify-quotes` ran on both files at 20625377e in the reviewer's gate and again on `KNOWN-LIMITATIONS.md` with the words of ac8f1ea31, by the custodian before that commit: no finding.
+
+**8. The holds of this piece:** none. Nothing was built and the app was not started.
+
+**9. Carried on,** each on the plan: the lines of the log that do not keep the section yet, in three pieces, the last of which takes the paragraph "Not yet kept" out and words item 133 again; the exception for handles in the protocol's text.
+
+**10. Not shown.** That the log is sent nowhere and deleted by nothing was read, not run. What the web view or Windows sends after a crash, what an uninstall removes, macOS and Linux.
+
+docs/09: changes, by the section that the human approved with ADV-2026-12-31-70, word for word, and by the line on retention of the same message. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.
