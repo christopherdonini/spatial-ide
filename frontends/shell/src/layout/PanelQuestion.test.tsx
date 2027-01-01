@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
-// AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, P2, P3, P5 and P6: the question in the Layers panel, through the real `StudioLayout`, with the export's question in it.
+// AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, P2, P3, P5 and P6, and Amendment 2, P7 to P9: the question in the Layers panel, through the real `StudioLayout`, with the export's question in it.
 
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -148,5 +148,61 @@ describe("the question in the Layers panel", () => {
     press(".low");
     ask(3);
     expect(placed(), "a press alone").toEqual(["top", "528px"]);
+  });
+
+  // RECORDED MUTATION for "P7": in PanelQuestion.tsx take any pressed element for the control again; second: a press on no button forgets the press. Expected failure: the panel's ground places the question.
+  it("P7: a press on the panel's ground changes nothing of the last pressed button", () => {
+    press(".low");
+    send(q("aside.region-layers"), new MouseEvent("pointerdown", { bubbles: true }));
+    ask(1);
+    expect(placed(), "placed from the button, not from the ground").toEqual(["top", "528px"]);
+  });
+
+  // RECORDED MUTATION for "P8": in StudioLayout.tsx give PanelQuestion `hidden={false}`. Expected failure: the block shows while Layers is closed.
+  it("P8: Layers closed under a question: the block is hidden and nothing is answered; opened again, the same block at the same place", () => {
+    press(".low");
+    ask(1);
+    const block = q<HTMLElement>(".panel-question");
+    const toggle = q<HTMLButtonElement>(`[aria-controls="${q("aside.region-layers").id}"]`);
+    act(() => toggle.click());
+    expect([block.hidden, keeps], "hidden, and nothing answered").toEqual([true, 0]);
+    act(() => toggle.click());
+    expect(q(".panel-question"), "the same block").toBe(block);
+    expect([block.hidden, ...placed()], "at the same place").toEqual([false, "top", "528px"]);
+  });
+
+  // RECORDED MUTATION for "P9": in PanelQuestion.tsx keep the standing question's end at a change of size; second: do not observe the panel. Expected failure: the old end, or the old place.
+  it("P9: end and height are worked out again when the window or the panel changes size", () => {
+    const boxes = { ...SPANS };
+    const observed = new Map<Element, () => void>(); // a stand-in that reports only for an element handed to `observe`
+    vi.stubGlobal("ResizeObserver", class {
+      report: () => void;
+      constructor(report: () => void) {
+        this.report = report;
+      }
+      observe(target: Element) {
+        observed.set(target, this.report);
+      }
+      disconnect() {}
+    });
+    const windowResized = () => act(() => void window.dispatchEvent(new Event("resize")));
+    try {
+      SPANS.low = [333, 358];
+      press(".low");
+      ask(1);
+      expect(placed(), "more room below").toEqual(["bottom", "354px"]);
+      SPANS["region-layers"] = [40, 432];
+      windowResized();
+      expect(placed(), "the window is lower").toEqual(["top", "285px"]);
+      SPANS["region-layers"] = [40, 720];
+      windowResized();
+      expect(placed(), "the window is high again").toEqual(["bottom", "354px"]);
+      SPANS.low = [396, 421]; // as in a narrower Layers
+      act(() => observed.get(q("aside.region-layers"))?.());
+      expect(placed(), "reported by the panel's observer alone").toEqual(["top", "348px"]);
+    } finally {
+      Object.assign(SPANS, boxes);
+      vi.unstubAllGlobals();
+    }
   });
 });
