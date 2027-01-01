@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `e380934e2cebba16cddf29ab6eea1039abd4c52f8ad47535dcbe3fa7a022f9c3`) at `2027-01-01T17:06:20.770Z`.
+Generated from `PLAN.yaml` (sha256 `9c479640013865627c89c4ae4842b6284e396aff35db3dde3fcc7b321b22467f`) at `2027-01-01T17:34:34.231Z`.
 
 ## 1. Next
 
@@ -230,7 +230,6 @@ Generated from `PLAN.yaml` (sha256 `e380934e2cebba16cddf29ab6eea1039abd4c52f8ad4
 - **t4-line-width-control-in-the-style-tab** — T4: a Line width control in the Style tab, per layer, shown on the map at once, apart from Outline width (ADV-2026-12-06-02 item 8; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **a-line-width-carried-onto-another-line-file-is-not-recorded-as-a-step** — A line width carried onto another line file is not recorded as a step until the next change is committed (phase `prototype`) — never queued until placed
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
-- **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
 - **the-status-bar-does-not-keep-the-place-of-its-sentence** — Status bar: its sentence keeps no place, so the items beside it jump when the sentence goes and comes (phase `prototype`) — never queued until placed
 - **the-first-load-is-kept-whole-while-its-extent-meets-the-view** — The rows of the first load are kept whole while its extent meets the view, and can keep a cut area empty (phase `prototype`) — never queued until placed
 - **the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move** — The sentence on the render budget can stand over an area that has filled, until the next move (phase `prototype`) — never queued until placed
