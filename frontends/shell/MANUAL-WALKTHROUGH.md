@@ -3234,7 +3234,7 @@ This Part is the Operator row of `governance/forms/kernel/A-SAVE-OVER-A-CHANGED-
 
 | # | Step | Expected outcome |
 |---|---|---|
-| AS1 | Open project on the first folder. If a Recover offer stands beside the line, answer it first. Before you press anything, write down what you look at to decide whether the filter and the colours still mean what you meant, and look at it. If they do, press the button under the new line; if not, change or clear them. Save. | **Watch:** the new line and its button stand with the line about the data, and the map does not move at the press. After the answer the new line goes and the line about the data stays. **The finding:** the new line stays with no other line saying why. |
+| AS1 | Open project on the first folder. If a Recover offer stands beside the line, answer it first. Before you press anything, write down what you look at to decide whether the filter and the colours still mean what you meant, and look at it. If they do, press the button under the new line, after scrolling the strip or Problems if it is out of sight; if not, change or clear them. Save. | **Watch:** the new line and its button stand with the line about the data, and the map is neither panned nor zoomed by the press; when the new line goes, the strip gets shorter and the map's picture can shift up a little. After the answer the new line goes and the line about the data stays. **The finding:** the new line stays with no other line saying why. |
 | AS2 | The same on the second folder. | As AS1. |
 | AS3 | Open another file, then each of the two projects again. | **Watch:** no line about the data. **The finding:** it comes again although you answered, saved, and the data file did not change since. |
 
