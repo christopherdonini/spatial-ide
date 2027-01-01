@@ -294,6 +294,11 @@ impl Projects {
     ///   open's record, and its own first save binds it to a project of its own. A reopen
     ///   ([`Projects::open_project`]) in the run that holds the project's record continues that
     ///   record. A history that cannot take the moves does not undo the save; the result says so.
+    /// - **After a reopen that found the file changed**, a save leaves the modification time out
+    ///   while the workspace holds a filter or a colour match that no step has set since
+    ///   ([`StepRecorder::leaves_time_out`]). Not covered, with no test (AUTONOMY section 31, timing
+    ///   inside one request): a step recorded while a save sent just before it is under way, so
+    ///   that the save writes the old filter or match with current facts.
     pub fn save(
         &self,
         name: &str,
@@ -350,7 +355,12 @@ impl Projects {
             }
         }
 
-        let reference = DatasetRef::linked(uri.clone(), ds).map_err(SaveFailure::Bind)?;
+        let mut reference = DatasetRef::linked(uri.clone(), ds).map_err(SaveFailure::Bind)?;
+        let colours = matches!(workspace.style.fill_color, Value::Match(_));
+        let filter = workspace.filter.is_some();
+        if self.recorder.leaves_time_out(name, filter, colours) {
+            reference = reference.without_time();
+        }
         let judged = judge(&reference, ds.path(), &folder);
         let file = ProjectFile {
             project: project.clone(),
@@ -697,8 +707,10 @@ impl Projects {
     ///    and with the claims the project file recorded.
     /// 6. The check and the view's state; after a `relink` or a copy, `locations.json` with the
     ///    path opened (a write refused or failed closes the dataset); the open given the project
-    ///    file's dataset identity in the history ([`StepRecorder`]); and the open entered with its
-    ///    lock in this [`Projects`], so that its next save keeps both identities and its folder.
+    ///    file's dataset identity in the history ([`StepRecorder`]), with whether the check named a
+    ///    difference in the file ([`Projects::save`] then leaves the time out until the filter and
+    ///    the colours are set); and the open entered with its lock in this [`Projects`], so that its
+    ///    next save keeps both identities and its folder.
     ///
     /// Every refusal after step 3 frees the lock before it is returned. The resolver's check is
     /// claimed, not what the engine reads after it (§2.5's window).
@@ -873,11 +885,14 @@ impl Projects {
                 return Err(e);
             }
         }
+        let file_differs =
+            matches!(&check, RefCheck::Differs { observed, .. } if !observed.is_empty());
         self.recorder.reopened(
             handle.as_str(),
             uri.clone(),
             &identity,
             file.workspace.filter.as_deref(),
+            file_differs,
         );
         let mut saved = self.saved.lock().unwrap_or_else(|e| e.into_inner());
         saved.push(SavedProject {

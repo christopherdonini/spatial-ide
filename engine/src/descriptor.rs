@@ -381,7 +381,7 @@ impl SourceObservation {
     }
 
     /// The modification time in nanoseconds since the Unix epoch, or `None` when the filesystem
-    /// reported none.
+    /// reported none or, in a recorded observation, when a save left it out.
     pub fn modified_nanos(&self) -> Option<u128> {
         self.modified_nanos
     }
