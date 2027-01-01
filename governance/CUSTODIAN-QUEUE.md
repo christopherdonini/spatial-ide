@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `a436b4729e815d40eab2679195410f30daa738ffc40d5ce317297a9a0fcff599`) at `2027-01-01T21:05:54.690Z`.
+Generated from `PLAN.yaml` (sha256 `563000cc8f0556010d12ee924c1cb5fa5c55b9c30aef4ec81a4aa1a6dbac8fcd`) at `2027-01-01T21:43:32.291Z`.
 
 ## 1. Next
 
@@ -286,7 +286,6 @@ Generated from `PLAN.yaml` (sha256 `a436b4729e815d40eab2679195410f30daa738ffc40d
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
 - **a-map-that-never-drew-and-was-moved-can-stay-empty-after-a-second-request-that-brings-nothing** — A map that had drawn nothing and was moved can stay empty after a refused filter, and nothing says so (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
-- **the-session-log-gets-its-section-in-the-security-document** — The security document gets a section on what the session log may hold (phase `prototype`) — never queued until placed
 - **the-protocol-text-lets-the-session-log-keep-two-kinds-of-handles** — The text of the protocol gets an exception: the session log of the app may hold the handles of streams and datasets (phase `prototype`) — never queued until placed
 - **what-the-app-framework-writes-when-it-refuses-an-argument-of-a-call** — Does the text of the app framework quote an argument of a call that it refuses (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
