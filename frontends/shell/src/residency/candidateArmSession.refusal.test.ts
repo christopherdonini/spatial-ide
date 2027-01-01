@@ -936,3 +936,29 @@ describe("a change of the filter that is refused: the map comes back", () => {
     expect(failedLooks(p)).toEqual([]);
   });
 });
+
+// `governance/forms/frontends/A-COMPLETE-SENTENCE-DOES-NOT-OUTLIVE-A-CAMERA-CHANGE-FULL-PREREGISTRATION.md`, section 4.
+describe("the status line during a move, after a refused change", () => {
+  // RECORDED MUTATION (M10): onViewportChanged asks neither record. (M11): it does not ask standingWithinBudgetComplete.
+  it("move, C11: after a complete sentence a refused Apply keeps its sentence through the wait of a move, and the move asks again", async () => {
+    const issued = vi.fn();
+    const p = makeProbe({}, { onTileRequestIssued: issued });
+    await openFirstLook(p);
+    tileQueries("sh_c11");
+    await pan(p, inner(tile(p, 0, 0)));
+    complete("sh_c11");
+    await flush();
+    expect(p.text(), "setup: the complete sentence stands").toBe(ALL_IN_VIEW);
+    await changeRefusedTwice(p);
+    expect(p.text(), "setup: the refused change says so").toBe(W2);
+    issued.mockClear();
+    p.session.onViewportChanged(inner(tile(p, 0, 5)));
+    await vi.advanceTimersByTimeAsync(VIEWPORT_QUERY_MIN_INTERVAL_MS - 1);
+    expect(p.text(), "the sentence stands through the wait").toBe(W2);
+    expect(issued, "no request is reported, so the mark holds").not.toHaveBeenCalled();
+    expect(viewportQueryMock).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await flush();
+    expect(viewportQueryMock, "the move asks again").toHaveBeenCalled();
+  });
+});

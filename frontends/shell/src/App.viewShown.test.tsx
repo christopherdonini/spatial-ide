@@ -353,4 +353,17 @@ describe("App: the status line reads the view shown, through the real App, canva
     expect(line(), "setup: the fill was stopped").toMatch(/^Filling stopped/);
     expect(q(".residency-status")!.classList.contains("residency-status-plain"), "no plain look without a settled reading").toBe(false);
   }, 120000);
+
+  // `governance/forms/frontends/A-COMPLETE-SENTENCE-DOES-NOT-OUTLIVE-A-CAMERA-CHANGE-FULL-PREREGISTRATION.md`, section 4.
+  // RECORDED MUTATION (M1): the session's onViewportChanged sends nothing.
+  it("move, C12: in the app, one drag tick beyond the plan takes the line and its plain look away before the wait ends", async () => {
+    await settledOpen();
+    expect(q(".residency-status")!.classList.contains("residency-status-plain"), "setup: the whole-view sentence is plain").toBe(true);
+    const [planned, asked] = [shown(), tileRequests()];
+    act(() => (mocks.deck.last!.props.onViewStateChange as (p: unknown) => void)({ viewState: { target: [20, 0, 0], zoom: mocks.canvas.handle!.currentView!()!.zoom }, interactionState: { isDragging: true } }));
+    expectOutsideCover(planned, shown());
+    expect(q(".residency-status"), "the line is taken away before the wait ends").toBeNull();
+    expect(q(".residency-status-plain"), "and its plain look with it").toBeNull();
+    expect(tileRequests(), "setup: the wait has not ended").toBe(asked);
+  }, 120000);
 });

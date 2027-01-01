@@ -67,6 +67,7 @@ import WorkingCanvas from "../canvas/WorkingCanvas";
 import type { WorkingCanvasHandle, WorkingCanvasProps } from "../canvas/WorkingCanvas";
 import { ENCODING_POLYGON, EXPECTED_FRAME } from "../canvas/decodeBatch";
 import { cellSizeForLevel, tileBbox, tileKeyToString, tilesCoveringBbox } from "../canvas/tileGrid";
+import { tileCoverForBbox } from "../canvas/tileGrid";
 import { INITIAL_TILE_KEY } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
 import { decodeHexF64, encodeHexF64 } from "../skp/codec";
@@ -783,5 +784,214 @@ describe("the status line reads the view shown", () => {
     expect(rig.words(), "the look failed and every tile of its plan is whole: the complete sentence").toMatch(COMPLETE);
     enlarge(rig, scene);
     expect(rig.words(), "the larger map reads not loaded").toBe(NOT_LOADED);
+  }, 120000);
+});
+
+/** One drag tick, deck's `onViewStateChange`, that shows `view` (4 to 3, as the canvas) and reports nothing before it. `origin` is the camera's centre as the last fit left it, read before the first tick. */
+function dragTick(origin: [number, number], view: AuthoritativeBbox): void {
+  const target = [(view.xmin + view.xmax) / 2 - origin[0], (view.ymin + view.ymax) / 2 - origin[1], 0];
+  act(() => (decks.last!.props.onViewStateChange as (p: unknown) => void)({ viewState: { target, zoom: Math.log2(size.w / (view.xmax - view.xmin)) }, interactionState: { isDragging: true } }));
+}
+const originOf = (rig: Rig): [number, number] => rig.canvas.currentView!()!.centre as [number, number];
+const kindsSince = (rig: Rig, sent: number): string[] => rig.events.slice(sent).map((e) => (e.kind === "candidate-within-budget" ? String(e.settled) : e.kind));
+const withdrawalsSince = (rig: Rig, sent: number): number => kindsSince(rig, sent).filter((k) => k === "candidate-fill-progress").length;
+/** To rest: the wait, the tiles of its plan, and the wait and tiles that may follow. */
+async function rest(rig: Rig): Promise<void> {
+  for (let i = 0; i < 2; i++) {
+    await afterWait();
+    await rig.drain();
+  }
+}
+
+// `governance/forms/frontends/A-COMPLETE-SENTENCE-DOES-NOT-OUTLIVE-A-CAMERA-CHANGE-FULL-PREREGISTRATION.md`, section 4. Rows 1 and 2 reach the look's row limit of 2, so the look did not hold every row, except in C4.
+describe("the status line during a move", () => {
+  // RECORDED MUTATION (M1): onViewportChanged sends nothing. (M2): onViewportChanged clears neither record.
+  it("move, C1: ten drag ticks beyond the plan take the line away at the first, once, and it is complete again at rest", async () => {
+    const rig = await settledOpen([ROW1, ROW2]);
+    const origin = originOf(rig);
+    const sent = rig.events.length;
+    for (let i = 0; i < 10; i++) {
+      dragTick(origin, box(29.8 + i, -0.025, 31.2 + i, 1.025));
+      expect(rig.words(), `the line shows nothing at tick ${i + 1}, before the wait ends`).toBe(NOTHING);
+    }
+    expect(kindsSince(rig, sent), "one withdrawal in all").toEqual(["candidate-fill-progress"]);
+    await rest(rig);
+    expect(rig.words(), "complete again at rest").toMatch(COMPLETE);
+    expect(withdrawalsSince(rig, sent), "the plan adds no withdrawal").toBe(1);
+  }, 120000);
+  // RECORDED MUTATION (M3): onViewportChanged does not ask whether the box is whole.
+  it("move, C2: a zoom in and a small pan inside the plan leave the line as it is", async () => {
+    const rig = await settledOpen([ROW1, ROW2]);
+    const fitted = rig.canvas.shownViewportBbox!()!;
+    const [cx, cy, qx, qy] = [(fitted.xmin + fitted.xmax) / 2, (fitted.ymin + fitted.ymax) / 2, (fitted.xmax - fitted.xmin) / 4, (fitted.ymax - fitted.ymin) / 4];
+    const origin = originOf(rig);
+    const [sent, asked] = [rig.events.length, rig.requests()];
+    dragTick(origin, box(cx - qx, cy - qy, cx + qx, cy + qy));
+    dragTick(origin, box(cx - qx + 0.5, cy - qy, cx + qx + 0.5, cy + qy));
+    expect(kindsSince(rig, sent), "no event before the wait ends").toEqual([]);
+    expect(rig.words()).toMatch(COMPLETE);
+    await rest(rig);
+    expect(withdrawalsSince(rig, sent), "no withdrawal at all").toBe(0);
+    expect(rig.words()).toMatch(COMPLETE);
+    expect(rig.requests(), "setup: the plan asked for nothing").toBe(asked);
+  }, 120000);
+  // RECORDED MUTATION (M4): test 3 is left out of isBoxWhole.
+  it("move, C3: back to ground loaded before, outside the last plan, leaves the line as it is", async () => {
+    const rig = await settledOpen([ROW1, ROW2]);
+    const origin = originOf(rig);
+    dragTick(origin, FAR);
+    await rest(rig);
+    expect(rig.words(), "setup: the far view settled").toMatch(COMPLETE);
+    const planned = new Set(coverKeys(rig, rig.planBoxes().at(-1)!));
+    expect(coverKeys(rig, AROUND_ROW1).some((k) => !planned.has(k)), "setup: the view lies outside the last plan").toBe(true);
+    const sent = rig.events.length;
+    dragTick(origin, AROUND_ROW1);
+    expect(kindsSince(rig, sent), "no event before the wait ends").toEqual([]);
+    await rest(rig);
+    expect(withdrawalsSince(rig, sent), "no withdrawal at all").toBe(0);
+    expect(rig.words()).toMatch(COMPLETE);
+  }, 120000);
+  // RECORDED MUTATION (M5): test 2 is left out of isBoxWhole.
+  it("move, C4: after a first look that held every row, a move far away leaves the line until the plan", async () => {
+    const rig = await settledOpen([ROWW], [ROWW]);
+    const sent = rig.events.length;
+    dragTick(originOf(rig), FAR);
+    expect(kindsSince(rig, sent), "no event before the wait ends").toEqual([]);
+    expect(rig.words()).toMatch(COMPLETE);
+    await afterWait();
+    expect(rig.outstanding().length, "setup: the plan asks for tiles of the new view").toBeGreaterThan(0);
+    expect(rig.words(), "the plan takes the line away").toBe(NOTHING);
+  }, 120000);
+  // RECORDED MUTATION (M6): test 3 asks whether the canvas holds the tile in place of whether the tile is whole.
+  it("move, C5: a view with a tile that a Cancel stopped, which holds a row, takes the line away", async () => {
+    const rig = await settledOpen([ROW1, ROW2]);
+    const origin = originOf(rig);
+    const row5: Row = { id: 5n, box: box(30, 0.3, 30.2, 0.5) };
+    dragTick(origin, FAR);
+    await afterWait();
+    const stopped = rig.outstanding().find((h) => meets(rig.tileBoxOf(h), row5.box))!;
+    const tileBox = rig.tileBoxOf(stopped);
+    for (let round = 0; round < 20; round++) {
+      for (const handle of rig.outstanding().filter((h) => h !== stopped)) rig.answer(handle);
+      await settle(); // a queued tile starts when one ends
+    }
+    expect(rig.outstanding(), "setup: one tile of the view is still loading").toEqual([stopped]);
+    rig.lookBatch(stopped, [row5]); // the tile's batch: `lookBatch` delivers to the stream it is given
+    await settle();
+    act(() => void rig.session.relinquishFill());
+    expect(rig.cancelled(), "setup: the Cancel stopped that tile").toContain(stopped);
+    dragTick(origin, AROUND_ROW1);
+    await rest(rig);
+    expect(rig.words(), "setup: the complete sentence stands again").toMatch(COMPLETE);
+    const key = coverKeys(rig, box(tileBox.xmin + 0.1, tileBox.ymin + 0.1, tileBox.xmax - 0.1, tileBox.ymax - 0.1))[0];
+    expect(rig.canvas.isTileResidentInCandidateSet(key), "setup: the stopped tile holds its row").toBe(true);
+    expect(coverKeys(rig, FAR).filter((k) => k !== key && !rig.canvas.isTileCompleteInCandidateSet(k)), "setup: every other tile of the view is whole").toEqual([]);
+    const sent = rig.events.length;
+    dragTick(origin, FAR);
+    expect(rig.words(), "the line goes before the wait ends").toBe(NOTHING);
+    expect(kindsSince(rig, sent)).toEqual(["candidate-fill-progress"]);
+  }, 120000);
+  // RECORDED MUTATION (M7): onViewportChanged does not ask completeSentenceStands.
+  it.each([
+    ["not-loaded", async (): Promise<Rig> => {
+      const scene = [ROW1, ROW2];
+      const rig = await settledOpen(scene);
+      enlarge(rig, scene);
+      expect(rig.words(), "setup").toBe(NOT_LOADED);
+      return rig;
+    }],
+    ["failed", async (): Promise<Rig> => {
+      const rig = await openRig([ROW1, ROW2]);
+      const look = await rig.reissue(null, false);
+      rig.lookBatch(look);
+      rig.lookEnd(look);
+      await settle();
+      rig.fail(rig.outstanding()[0]);
+      await rest(rig);
+      expect(rig.words(), "setup").toBe(FAILED);
+      return rig;
+    }],
+    ["over-budget", async (): Promise<Rig> => {
+      cap.lowered = 7;
+      const rig = await openRig([ROW1, ROW2]);
+      for (const filter of [null, F]) {
+        const look = await rig.reissue(filter, filter !== null);
+        if (filter === null) rig.lookBatch(look, [ROW1]);
+        rig.lookBatch(look, [ROW1, ROW2]);
+        rig.lookEnd(look);
+        await rest(rig);
+      }
+      expect(rig.words(), "setup").toMatch(OVER_BUDGET);
+      return rig;
+    }],
+    ["stopped", async (): Promise<Rig> => {
+      const rig = await settledOpen([ROW1, ROW2]);
+      act(() => void rig.session.relinquishFill());
+      expect(rig.status()?.kind, "setup").toBe("candidate-relinquished");
+      return rig;
+    }],
+  ])("move, C6: a move beyond the plan sends nothing before the wait ends while the %s sentence stands", async (_name, standing) => {
+    const rig = await standing();
+    const [sent, said] = [rig.events.length, rig.words()];
+    dragTick(originOf(rig), FAR);
+    expect(kindsSince(rig, sent)).toEqual([]);
+    expect(rig.words(), "the sentence stands").toBe(said);
+  }, 120000);
+  // RECORDED MUTATION (M1): onViewportChanged sends nothing.
+  it("move, C7: a growth that is reported, onto ground that is not whole, takes the line away at once", async () => {
+    const rig = await settledOpen([ROW1, ROW2]);
+    dragTick(originOf(rig), box(2.75, -1.5625, 8.25, 2.5625));
+    await rest(rig);
+    expect(rig.words(), "setup: a reported view inside the plan").toMatch(COMPLETE);
+    const [sent, asked] = [rig.events.length, rig.requests()];
+    rig.resize(1200, 900);
+    expect(rig.words(), "the line goes at once").toBe(NOTHING);
+    expect(kindsSince(rig, sent)).toEqual(["candidate-fill-progress"]);
+    await afterWait();
+    expect(rig.requests(), "setup: its plan asks for a tile").toBeGreaterThan(asked);
+  }, 120000);
+  // RECORDED MUTATION (M1): onViewportChanged sends nothing.
+  it("move, C7: a fit that reports, onto ground that is not whole, takes the line away at once", async () => {
+    const rig = await settledOpen([ROW1, ROW2]);
+    const [sent, asked] = [rig.events.length, rig.requests()];
+    act(() => void rig.canvas.fitToBbox!(FAR));
+    expect(rig.words(), "the line goes at once").toBe(NOTHING);
+    expect(kindsSince(rig, sent)).toEqual(["candidate-fill-progress"]);
+    await afterWait();
+    expect(rig.requests(), "setup: its plan asks for a tile").toBeGreaterThan(asked);
+  }, 120000);
+  // RECORDED MUTATION (M8): onViewportChanged asks neither whether the session is stopped nor whether it has ended.
+  it("move, C8: after the session has ended a move sends nothing", async () => {
+    const rig = await settledOpen([ROW1, ROW2]);
+    act(() => rig.session.manager.notifySessionEnded("the source changed"));
+    const sent = rig.events.length;
+    dragTick(originOf(rig), FAR);
+    expect(kindsSince(rig, sent)).toEqual([]);
+  }, 120000);
+  // RECORDED MUTATION (M2): onViewportChanged clears neither record.
+  it("move, C9: out by two reports and back within one wait gives one withdrawal, one complete at the plan and no request", async () => {
+    const rig = await settledOpen([ROW1, ROW2]);
+    const origin = originOf(rig);
+    const [sent, asked] = [rig.events.length, rig.requests()];
+    for (const view of [FAR, box(39.8, -0.025, 41.2, 1.025), AROUND_ROW1]) dragTick(origin, view);
+    await rest(rig);
+    expect(kindsSince(rig, sent)).toEqual(["candidate-fill-progress", "complete"]);
+    expect(rig.requests(), "no request").toBe(asked);
+  }, 120000);
+  // RECORDED MUTATION (M12): test 3 does not ask whether the list of tiles is complete.
+  it("move, C13: a view past the tile bound, and one so far out that the list of tiles is empty, take the line away", async () => {
+    const rig = await settledOpen([ROW1, ROW2]);
+    const origin = originOf(rig);
+    const [past, farOut] = [box(-400, -300, 400, 300), box(1e17 - 1000, -750, 1e17 + 1000, 750)];
+    const listOf = (view: AuthoritativeBbox) => tileCoverForBbox(rig.frame(), rig.level(), view);
+    expect([listOf(past).kind, listOf(farOut).kind], "setup: neither list is complete").toEqual(["truncated", "truncated"]);
+    expect([listOf(past).keys.length > 0, listOf(farOut).keys.length], "setup: the second list is empty").toEqual([true, 0]);
+    dragTick(origin, past);
+    expect(rig.words(), "past the tile bound the line goes").toBe(NOTHING);
+    dragTick(origin, AROUND_ROW1);
+    await rest(rig);
+    expect(rig.words(), "setup: the complete sentence stands again").toMatch(COMPLETE);
+    dragTick(origin, farOut);
+    expect(rig.words(), "with an empty list the line goes").toBe(NOTHING);
   }, 120000);
 });

@@ -53,6 +53,13 @@ vi.mock("../diagnostics/log", async (importOriginal) => {
   return { ...actual, logSessionEvent: logSessionEventMock };
 });
 
+// The first look's row limit, the shipped one except in C10 (a getter, since a mock holds for the whole file).
+const lookLimit = vi.hoisted(() => ({ lowered: null as number | null }));
+vi.mock("../canvas/tileGridConstants", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../canvas/tileGridConstants")>();
+  return { ...actual, get UNTILED_FIRST_LOOK_ROW_LIMIT(): number { return lookLimit.lowered ?? actual.UNTILED_FIRST_LOOK_ROW_LIMIT; } };
+});
+
 // The two ceilings, lowered by the tests that need them (getters, since a mock holds for the whole file).
 const cap = vi.hoisted(() => ({ vertices: null as number | null, share: null as number | null }));
 vi.mock("../canvas/limits", async (importOriginal) => {
@@ -73,6 +80,7 @@ import type { WorkingCanvasHandle, WorkingCanvasProps } from "../canvas/WorkingC
 import { ENCODING_MULTIPOLYGON, ENCODING_POLYGON } from "../canvas/decodeBatch";
 import { chooseFitTarget } from "../canvas/extent";
 import { cellSizeForLevel, deriveTileGridFrame, tileBbox, tileKeyToString, tilesCoveringBbox } from "../canvas/tileGrid";
+import { INITIAL_TILE_KEY } from "../canvas/tileGridConstants";
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
 import { SkpCallError } from "../skp/client";
 import { decodeHexF64 } from "../skp/codec";
@@ -1019,5 +1027,26 @@ describe("the unplaced rows in the session", () => {
     await other.open();
     other.theAsk();
     expect(lines()).toEqual(["unknown {}"]);
+  });
+});
+
+// `governance/forms/frontends/A-COMPLETE-SENTENCE-DOES-NOT-OUTLIVE-A-CAMERA-CHANGE-FULL-PREREGISTRATION.md`, section 4.
+describe("the status line during a move, with unplaced rows", () => {
+  afterEach(() => {
+    lookLimit.lowered = null;
+  });
+  // RECORDED MUTATION (M9): emitResidencyStatus sets completeSentenceStands only where it has no unplaced facts.
+  it("move, C10: the complete sentence with counted rows goes too, in the call that reports a view beyond the plan", async () => {
+    lookLimit.lowered = 2;
+    const rig = await openRig();
+    await rig.open();
+    rig.end(rig.theAsk(), countedEnd(3n, false));
+    await settle();
+    expect(rig.words().replace(/\. \d+ features/, ". N features"), "setup: the form with counted rows stands").toBe(`${READING("N")} ${MANY(3)}`);
+    expect(rig.canvas.isTileCompleteInCandidateSet(INITIAL_TILE_KEY), "setup: the look reached its row limit").toBe(false);
+    const sent = rig.events.length;
+    act(() => rig.session.onViewportChanged(FAR));
+    expect(rig.words(), "the line goes before the wait ends").toBe(NOTHING);
+    expect(rig.events.slice(sent).map((e) => e.kind)).toEqual(["candidate-fill-progress"]);
   });
 });
