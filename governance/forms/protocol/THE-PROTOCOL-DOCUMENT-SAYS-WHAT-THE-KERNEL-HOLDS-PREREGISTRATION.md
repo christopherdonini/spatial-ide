@@ -11,3 +11,5 @@ Out-of-scope: every other line of the document, the copies of the sentence in ke
 ```
 
 **If the document's own practice asks for a dated note beside a corrected sentence,** the reviewer says so and gives its words, and they go to the advisor before they are entered (ADV-2027-01-01-08 item 8). The six lines leave room for it.
+
+Amendment: (class 1, post-result, closing) 2027-01-01. Pull request 549 at 33f5cb1eb8229de24ff253596dc85d72135060ce: 6 changed lines of at most 6, in the one file. The reviewer's gate read d0f52234b: PASS WITH NOTES (state/consults/gates/2027-01-01-the-protocol-document-says-what-the-kernel-holds-build-gate-reviewer.md). After it the dated note that the gate asks for, four lines in the reviewer's words as ADV-2027-01-01-09 rules them (state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-09-the-dated-note-beside-the-protocol-documents-corrected-sentence.md), compared with the report by a script, and nothing else. FAIL in all: none. CI at the head: 10 rows, all green.
