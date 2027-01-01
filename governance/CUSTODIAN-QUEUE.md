@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `c50422cff6874354e830a4cb7ea27f6f1bec6b9f7fa2d2356a4d7e326fd4ce00`) at `2027-01-01T18:25:04.038Z`.
+Generated from `PLAN.yaml` (sha256 `6f37978aeca8257ce4eed16d6a224035377aa78bc4bd75d9787fc9157e19ce76`) at `2027-01-01T18:56:15.992Z`.
 
 ## 1. Next
 
@@ -265,6 +265,8 @@ Generated from `PLAN.yaml` (sha256 `c50422cff6874354e830a4cb7ea27f6f1bec6b9f7fa2
 - **the-shell-styles-that-look-css-outweighs-are-taken-out** — The rules of the shell styles that look.css outweighs are taken out (phase `prototype`) — never queued until placed
 - **a-recovery-from-a-history-damaged-in-its-middle-does-not-say-that-later-steps-were-lost** — A recovery from a history damaged in its middle does not say that later steps were lost (phase `prototype`) — never queued until placed
 - **a-click-above-the-recovery-list-or-in-its-other-list-brings-a-button-under-the-pointer** — A click above the recovery list, or in its other list, brings a button under the pointer (phase `prototype`) — never queued until placed
+- **the-crs-form-keeps-its-loading-line-after-the-catalogue-call-has-failed** — The form for a reference system keeps its loading line after the catalogue call has failed (phase `prototype`) — never queued until placed
+- **the-consoles-fixed-sentence-names-a-log-that-can-lack-the-text** — The Console tells the operator to look in the session log where that log can lack the text (phase `prototype`) — never queued until placed
 - **known-limitations-item-136-a-click-made-without-reading-answers-a-discards-question** — KNOWN-LIMITATIONS.md: item 136 says that a click made without reading can answer the question before a Discard (phase `prototype`) — never queued until placed
 - **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
