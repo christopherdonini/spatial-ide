@@ -273,3 +273,59 @@ ADV-2026-12-31-15 replaces the second sentence of ADV-2026-12-28-17 item 8. It i
 None. Append only.
 
 No call was refused.
+
+### Amendment 1, 2027-01-01: the form brought to main after turn 2
+
+*Class 1, the nearest: written after turn 2's results and merge (pull request 555), not after a result of this piece, of which none exists; it invalidates nothing, and no prediction of section 3 changes. In item 6, the number of row 4's item is class 3; rows 21 and 22 add work and go with class 1. Item 7 goes with class 1: no gate found its mutations, the reading against main did. T11 and T12 are ordered by ADV-2027-01-01-58, items 4 and 5. Item 9 prepares a class 8 record. It stands on ADV-2026-12-31-15, -19, -20 (approved by the human) and -29, and on ADV-2027-01-01-58 items 4 and 5.* No sentence above is edited; where this amendment differs, it holds. Written before any code. The design does not change, and no word that the user reads is new.
+
+**1. The fourth stop of section 8 is answered: yes.** Turn 2 as merged takes a third kind with no change to its rules. The stop on pull request 534 is spent: its words are on main. Turn 2 has merged; what the head and section 7 say of it is history.
+
+**2. Where the question lives** (2.2). In `App.tsx`'s `askRef` and `asking`, as kind "discard", with its number, its list and its words, `run: null`, no runs and an empty `marked` set.
+- `ask` answers any standing question no and puts this one there, in the same click. `drop(list)` answers only a Discard's question of that list.
+- It has its own branch in the `question` prop and its own answer handler, which compares the number; Escape goes to that handler too. `answerOpenAsk` returns when a Discard's question stands.
+- `handleExportRunning`, `dropOpen`, `openPlace.ts` and `PanelQuestion.tsx` do not change.
+- `App.tsx` gives `DiscardAsk` the question's number as its `key`, so that a press begun on one question never ends on the next.
+
+**3. Presses between two questions** (2.5, last line; 2.9 item 4).
+OLD: "By pointer it never replaces another question under a pointer that is on the block. By key it can, harmlessly."
+NEW: "It comes only by the user's own press on a Discard of a list. A second press at that point does not answer it while the panel stays open and keeps its inner size, which a scroll bar that comes or goes also changes (section 2.6). It is live at once. So a later press aimed from memory at a button of the question it replaced, or a mouse click where the pointer rested while a key pressed the Discard, can answer Discard. Then the entry whose Discard was pressed last loses its changes, and the question names it."
+2.9 item 4 holds in this direction too. The comment at `ask` in `App.tsx` names both (AUTONOMY section 31).
+
+**4. The place** (2.6; 2.9 item 5).
+OLD: "If the list moves while the question stands, the block stays at its end, but its height is read again when the panel's inner size changes."
+NEW: "When the window or the panel's inner size changes, or Layers is closed and opened again, while the question stands, its end and its height are both worked out anew, from the box of the pressed Discard as it is then. The block is then clear of that button, not of the point of the press. If the list has moved too, a button of the question can come under a resting pointer, in a window of any size. The entry at stake is the one of that press."
+"The control at `pointerdown`" is the last pressed button. Section 5's falsifier and the tester's stops stand for every trial in which the tester itself changed neither the window nor the panel between the press and the reading. A change of the panel's inner size that comes with no act of the tester, as by a scroll bar that comes with the question, is inside them. The tester reads the window's and the panel's inner size at the press and at the reading. A trial in which the tester itself changed one is recorded and is no stop.
+
+**5. Comments** (2.8, rows 5, 15 and 18). In `App.tsx`:
+- `OpenAsk` and `askRef` say that a Discard's question stands there too.
+- `confirmOpen`: a standing question is answered no, and a Discard's then removes nothing.
+- `answerOpenAsk`: a Discard's question has its own handler.
+
+In item 76's comment only the "with no question" after "in RecoveryOffer.tsx" goes. If the light batch of ADV-2027-01-01-58 item 6 has changed the comment in `StudioLayout.tsx` or that of `confirmOpen`, main's words then are the OLD text. Row 18's NEW: "Consumer: App, with the one question that stands, or the note of a dropped open."
+
+**6. Section 2.8.** Each OLD text stands on main, once; row 9's twice, as it says. Turn 2's item of row 4 is item 136. Two rows more, the project's words:
+
+| # | Where | OLD | NEW |
+|---|---|---|---|
+| 21 | `e2e/README.md`, `A2` | "(the same on the first entry's Recover, with Layers at 200 px and a file open before;" | "(two records, Layers at 200 px and a file open before: the first entry's Recover is pressed, and once the page shows the answer the same point is pressed again;" |
+| 22 | `recover.mjs`, comment of RUN-3 | "RUN-3: Discard removes the record's folder." | "RUN-3: Discard asks, and its answer removes the record's folder." |
+
+The rest that item 3 tells is not yet in item 136. One sentence for it, the reviewer's, follows by a pull request of words when this piece has merged (ADV-2027-01-01-76, item 5).
+
+**7. Tests.** T1, T3, T4, T6 to T8 and T10 stand.
+
+| # | File | Added | Mutation |
+|---|---|---|---|
+| T2 | `App.recover.test.tsx` | the second question reads "Entry 2 of 2" after the first entry was answered | answered entries are not counted |
+| T5 | same | the second question's Discard button is another element | no `key`; the number is used again |
+| T9, second case | same | two entries; one is recovered; Open project asks about changes; Discard on the other: that question goes, the Discard's comes, no project is opened | `ask` answers the standing question yes; the project is then opened |
+| T11 | `PanelQuestion.test.tsx` | "Q14, fourth case: a tap on the spot leaves the buttons off, a tap elsewhere makes them live"; by `pointerdown` alone | the off effect does not listen for `pointerdown`; still off |
+| T12 | `App.recover.test.tsx` | `after_a_recover_at_a_start_that_changes_no_value_the_next_open_asks`: the one step sets `fillOpacity` to its default; Open project asks | `handleRecovered` does not write the `null` baseline; no question |
+
+T11 and T12 hold turn 2's code (ADV-2027-01-01-58 items 4 and 5) and are green at the base; the others are red there. No existing assertion changes.
+
+**8. The app run** (section 6). After each press and at the end of a trial the block's end, its boxes and whether it covers the point are read. A question about changes that the set-up brings is answered before the timed press. Rows, number of trials and the sign of a second question stay.
+
+**9. Section 7** is not edited. `PanelQuestion.test.tsx` is the 13th file. Expected: 652 lines. Stop: **720 lines added plus removed, 13 files** (ADV-2027-01-01-73, item 3; a fourteenth file stops the worker). A class 8 record gives the final figure. Before the build, main's changes to shared files are taken in.
+
+docs/09: changes nothing. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.

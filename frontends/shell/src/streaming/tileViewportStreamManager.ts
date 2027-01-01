@@ -787,8 +787,8 @@ export class TileViewportStreamManager {
    * P3b nothing tested that sink's terminal for the code at all, so a change detected on the FIRST
    * query of a tiled session (the likeliest place, §5 prediction 3) ended nothing on the client.
    *
-   * `public` with one product caller, `candidateArmSession.ts`, in its untiled `onTerminal` and in the
-   * refusal and the terminal of `issueUnplacedRows`. It
+   * `public` with one product caller, `candidateArmSession.ts`, in its untiled `onTerminal`, in the
+   * refusal and the terminal of `issueUnplacedRows` and in the refusal of `askRefusedLookAgain`. It
    * exists rather than the session duplicating `endSession`'s work because the session cannot latch
    * this manager, and a session that ended while its manager kept planning tiles would be the
    * half-ended state boundary 4 exists to prevent. Idempotent, like `endSession` itself.

@@ -218,3 +218,23 @@ Nothing here is a string of the app, so no placeholder waits.
 ## 15. Amendments
 
 Empty when committed. Append-only.
+
+### Amendment 1, 2027-01-01: the two form gates and their closing
+
+class 3, and class 4 for the faults of T4 and T5: entered after both form gates and before any build.
+
+- **The gates.** Both read this form at main 98bdc4fd5 and end PASS WITH NOTES, nothing blocking: the reviewer with ten findings (`state/consults/gates/2027-01-01-the-session-log-gets-its-section-in-the-security-document-form-gate-reviewer.md`), the architect with seven (`state/consults/gates/2027-01-01-the-session-log-gets-its-section-in-the-security-document-form-gate-architect.md`). Neither finds a clause of section 2.1 untrue beyond C6 and C11. The words below are entered as ADV-2027-01-01-19 rules (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-19-the-sentence-for-item-133-and-the-forms-words-after-both-form-gates.md`).
+- **The sentence of section 5 is this one,** after the sentence that ends "or text that the user typed." and before "When a filter is refused":
+
+  `When data stops loading because of an error, or when the app meets an error that it did not expect, the log can get that error's own text. That text can hold the full path of a file or a value from it, and the app does not check it for the name of a column or for text that the user typed.`
+
+  Its proof rows are those of the reviewer's F2.
+- **The comment of item 133** holds what item 2 of that ruling lists. The worker writes it; the reviewer's build gate reads each of its sentences against the code.
+- **Entered as the reviewer's report gives them, each in place of its old text:** F1 (the six refused lines), F4's second pair (the two ways for D1), F5 (the proof of C5), F6 (`canvas-refusal`), F8 (both pairs, a proposal for later pieces), F10 (the other limitation items). With F6 the counts of page lines are 30 that can go beyond the rule and 23 that keep it, wherever sections 3 and 4 say 31 and 22.
+- **Entered as the architect's report gives them:** F2 (the faults that T4 and T5 must show red, two of them for T5), F3's second pair (where the order between documents is written), F7 (the `error` event without an error object).
+- **The sentence on the ADRs under D1 in section 6 reads:** Section 3 forbids for all four kinds that they are written to disk, logged, or used again after a restart. ADR-019, which is Proposed, calls its two kinds non-persistable. ADR-037, which is accepted, rests the rule that its own log line carries no handle on section 3; that line keeps it. ADR-035 puts the session reference under the same rule, and the comment on `PoolPollTasks` in `pool_poll.rs` quotes it; both stay true.
+- **Section 10 gets two more stops:**
+  - 8. The advisor has not ruled the sentence of section 5: no build. The advisor's draft on D1 has not gone to the human: no merge.
+  - 9. The human's word on D1 is that no handle is logged, or it changes what the section says of handles.
+- **Where this stands.** The first half of stop 8 is met by the ruling above. The draft on D1, ADV-2027-01-01-20, waits for the human's word, and the merge waits for it. The build begins after the piece on a save over a changed file has merged.
+- **The ceiling stays:** 2 files, 20 lines.

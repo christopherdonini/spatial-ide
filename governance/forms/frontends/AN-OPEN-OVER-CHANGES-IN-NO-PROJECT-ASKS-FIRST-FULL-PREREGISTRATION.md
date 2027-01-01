@@ -509,3 +509,126 @@ If the export ended before a reading, the step is inconclusive and never a pass.
 - **No run has shown:** whether the window takes a click while the file picker stands; the scroll bar as ground; a window lower than 420 px; a button that is gone or out of view when the place is worked out again; row AR1 by hand.
 - **Carried to turn 2's own amendment:** a test that a press inside the block changes nothing, and the architect's four points in answer 6 of its narrow read.
 - **No stop** of section 5 or of amendment 2, item 9, was met at the final head.
+
+### Amendment 4 (turn 2), 2027-01-01: where a following question stands, and how high, under turn 1's placing rule
+
+*Class 1, post-result: written after both builds of turn 2 and all results of turn 1 were seen, and corrected once from a trial, `state/consults/2027-01-01-the-question-at-an-open-turn-2-second-amendment-trial-tester.md`, whose changed lines were tried again, `state/consults/2027-01-01-the-question-at-an-open-turn-2-second-amendment-second-trial-tester.md`; it invalidates no prediction of section 3. Not class 9: `state/directives/2026-12-31-advisor-ruling-adv-2026-12-31-84-the-question-at-an-open-its-placing-rule-redesigned.md`, item 7, which orders it, rules on this piece and is no standing rule. Item 8 prepares a class 8 record.* No sentence above is edited; where this amendment differs, it holds. Written before any code of it on the branch. No word that the user reads in the app changes.
+
+**1. The rule** (section 2.1).
+OLD: "**A question that follows while an answered block stands** (turn 2) takes its place: the same end, at least the same height, so that the pressed spot stays covered. Its buttons are off until the pointer has left the box of the pressed button or a key is pressed."
+NEW: "**A question that follows while an answered block stands** (turn 2) stands where that one stood. It is placed from the same box, that of the button pressed before the answered question, as it was last read there, whatever has been pressed, scrolled or taken away since. Until its buttons are live it is also at least as high as the answered block was, within its greatest height. If the pointer stands in the box of the button that answered when it comes, its buttons are off until the pointer is seen outside that box, or a key is pressed; until then a click on that spot presses nothing, whatever lies there, also when that question has gone. A question that comes before then stands where that one stood, under the same rule. The note S6 counts as a question here. When window or panel change size, end and height are worked out anew from the same box."
+
+Section 8, item 7.
+OLD: "a following question that is live, or uncovers the pressed spot, before the pointer has left it."
+NEW: "a following question that is live before the pointer has left the pressed spot (or a key is pressed), or that uncovers it before then with no change of the size of window or panel; a click on that spot that presses anything before then."
+
+**2. The code, in `PanelQuestion.tsx` alone.** (a) to (d) answer the four points of the turn 1 build read.
+- (a) *Third argument.* It goes; main's `placeQuestion` with two arguments stays. `placedRef` also keeps the box last used, with the panel's top then. A follower takes that box with no element, so `pressedSpan` answers by its last two lines.
+- (b) *Least height.* It is kept in `off`, beside the spot, and drawn only while `off` is not null, as the lesser of it and `place.maxHeight`. It is not kept in `place`, which `read` replaces at the observer's first report.
+- (c) *Size change while the buttons are off.* End and height are worked out anew, and the spot can then lie open. So the effect that turns the buttons off also stops, on the document, every click inside the spot; the block's own stop stays.
+- (d) *A pressed button that is gone.* A follower asks nothing of the button. The first question uses main's rule: the old box under the panel's top.
+- (e) *Going live moves no button.* At the bottom end the block shrinks from above, so its content lies at its lower edge (`justifyContent: "flex-end"`, inline); at the top end nothing is set.
+- (f) *The off state belongs to the spot, not to one question.* `off` carries no question's number. It ends only when the page sees the pointer outside the spot, or a key:
+```
+const [off, setOff] = useState<Answer | null>(null);
+const offSpot = off?.spot ?? null;
+// a new question, in the placing effect
+placedRef.current = { id, press: followed === null && off === null ? lastPressRef.current : (placedRef.current?.used ?? null), used: null };
+read();
+if (followed !== null) setOff(within(followed.spot, pointerRef.current) ? followed : null);
+// the off effect: again for each question, since its buttons can be new elements
+}, [offSpot, id]);
+```
+- (g) *Limit.* A click that a script or an assistive tool sends, with no pointer and no key before it, does not end the off state. So if Layers is closed that way, or such a click carries a position in the spot, a click on the spot still does nothing. The same holds for a second tap of a finger on the same spot, and when the pointer goes from the spot straight out of the window, or a picker comes up under it, and it returns to the spot with no move seen outside it. Once the question has gone, nothing shows that the spot is still dead; the source comment says so. The user loses nothing by it: nothing is pressed, and a move or a tap outside the spot, or any key, ends it.
+- (h) *Focus, left as it is.* After an answer by pointer, a follower of the other kind has new buttons, so the focus held before is no longer known: Escape there gives it to the map.
+
+**3. Tests, written before the code.** "Merged" is main's `onPointerDown`, `pressedSpan`, `read` and `placeQuestion`, with turn 2's follower lines less the third argument. Readings are end, greatest height, least height. All were read as named, Q24 in the second trial.
+
+| Test | Holds | Merged | Mutation and its reading |
+|---|---|---|---|
+| Q14 as built, no assertion changed | the button has moved to 300 to 320 meanwhile: top | **red**: bottom | the follower reads the button's box now: bottom |
+| Q14, second case: another button pressed while the first question stands | `low`, question, press `high`, answer, follower: top, 528 | **red**: bottom, 597 | placed from the last press: bottom, 597 |
+| Q14, third case: least height only while off | 212; 212 after a `resize` that changes nothing; none once the pointer has left the spot | **red**: none after the `resize` | two places each: (a) kept in `place`: none after the `resize`; (b) kept when live: 212 at the end |
+| Q22: size change while off | panel 40 to 500, button 90 to 115, block 242 high, spot 440 to 460: bottom, 377, 242, content at the lower edge. Panel to 300: 177, 177. Panel to 720: 597, 242; a click at 450 on a panel button does nothing, buttons off. Pointer leaves: live, no least height | **red**: no least height after the first change | (a) not capped: 242 at 300; (b) no stop on the document: pressed once; (c) no `justifyContent`: empty |
+| Q23: the button is gone | `low` removed under the first question and its box empty, `resize`: top, 528; follower: top, 528; panel ends at 432: top, 384 | green, closes a gap | `pressedSpan` always reads the box now: bottom, 672 |
+| Q24: a follower is replaced, then goes, the pointer unmoved | third question: top, 528, 212, buttons off, a click on the spot answers nothing. It goes: a click on the spot presses no panel button. After the pointer has left: pressed once | **red**: bottom, 597, none, live | (a) `off` cleared by a question that follows no answer: no least height, live; (b) that question placed from the last press: bottom, 597; (c) the off effect not run again: live; (d) the spot held only while a question stands: pressed once too early |
+| Q24, second case: the note after an answer | `low`, question, press `high`, answer, note: top, 528, 212. A press on the note and a click on the spot press no panel button. A question that comes then: top, 528, 212, buttons off | **red**: bottom, 597 | the off state is not set for a note: no least height |
+| P11: a press inside the block changes nothing (from turn 1) | `low`, question, press in the block, Keep, pointer leaves, new question: top, 528 | green, closes a gap | the early return for the block in `onPointerDown` gone: bottom, 672 |
+| Q21, `App.openOverChanges.test.tsx`: S6 beside a standing question | a panel run cancelled but not settled; the list's Recover asks; the panel's second pick returns: the question stands, no note, no further open | green, closes a gap | the note is set whatever stands: the question is gone |
+
+Q14's two new cases are tests of their own.
+
+**4. Amendment 2's stop** on size and end. One thing is excepted: a follower's height may fall, once, when its buttons come alive. Its end and its greatest height do not change then, and no button of it moves. A follower is a new question, so its own height at its coming is no change in the sense of the stop. The rest holds, for a follower too.
+
+**5. Owed cases.** The dismissed re-link picker: Q20, second half, covers it. S6 beside a standing question: Q21. S6 after an answer: Q24, second case. A follower replaced: Q24. These two are not left as limits, since a click there could open over changes or discard a record.
+
+**6. Main is taken in** by a merge, before any code of this amendment.
+- In `PanelQuestion.tsx`, `placeQuestion.ts`, their tests and this form, main's lines stand where both changed them.
+- Limitations: the branch's copy of turn 1's item goes. S10 takes the next free number at the merge, and both references to it (S7 in item 76, S8 in item 113) follow it. In item 76, S7 replaces main's bullet whose sentence ends "and does not ask about them."; main's later bullets stay. In that item's source comment the words on bullet 11 are the branch's, and those on bullets 12 and 13 are main's. S9 goes into item 89. S10 gains at its end, by ADV-2027-01-01-32 item 4: "After you answer this question, a second one can come at the same place. Its buttons do nothing until the pointer has left the button you pressed, or you press a key. On a touch screen, tap somewhere else first." Its source comment says that the third of these sentences is read in the code and was not tried on a touch screen.
+- Walkthrough: turn 2's part takes the next free letter at the merge. Its row takes AR1's words, ruled by ADV-2026-12-31-84 item 5, for where the question stands and for what is done in the window.
+- Files of both turns: `App.tsx`, `AdmissionPanel.tsx`, `PanelQuestion.tsx` and its test, `surfaceRegistry.ts`, `App.selection.test.tsx`, `open-over-changes.mjs`, `e2e/README.md`, `KNOWN-LIMITATIONS.md`, `MANUAL-WALKTHROUGH.md`. Main has also changed `unplaced-rows-timing.mjs` and `App.reopenNotApplied.test.tsx` since the branch began. No change of main's outside a conflict is dropped.
+- The suite: E9a and E9b run first, since they need exactly one entry. `withApp` waits for at least its count of entries; E1 checks its own count. E8 gets two cells: Open (bottom end; the follower's buttons stand at the same place before and after they go live), and the first Recover at 200 px (top end; the least height covers the spot). Each gets a mutated run: without `justifyContent` the buttons move; without the least height the spot lies open.
+
+**7. Evidence, at one new head.** `npm run typecheck`; the whole unit run; `verify-cites`; the mutations of item 3, and again every recorded mutation in `PanelQuestion.tsx` or `placeQuestion.ts` (P3, P5 to P9, Q14, Q19 among them). P9's first mutation is written anew at the two listeners, since `read` now also places a new question. Other mutation logs stand unless the merge changed their line. `open-over-changes.mjs` whole, with the mutated runs of section 4 for E3 to E8; every suite in the app's window once (section 9). E1, E2, E9a and E9b run again: the placing, the click and the leaving of the block in `PanelQuestion.tsx`, and `confirmOpen` in `App.tsx`, all change. CI green, its commit named. T-R6: if it is red at the usual limit in the full run on the final candidate, turn 2 goes to no gate and the matter goes to the advisor (ADV-2026-12-31-48 item 2); neither limit nor test is changed.
+
+**8. Size.** Section 7 is not edited. 1,586 lines and 37 files stand. By section 7's count, against main, the trial's code adds 29 in `PanelQuestion.tsx` (55 lines of its own diff), and its tests add 112. With 2 (f) and Q24 the second trial measured 28 and 135, with no mutation comments; these add 8 to 16. Q24's second case adds about 12, three comments put right about 3, the suite 17 to 35 and its README 3: 1,792 to 1,818, no new file. The merge itself can move the 1,586. Stop: **1,850 lines added plus removed, 37 files**, ruled by ADV-2027-01-01-32 item 3 in place of the 1,790 of ADV-2027-01-01-21 item 1 and the 1,660 before it. A class 8 record gives the final figure.
+
+**9. Gates and stops.** The reviewer and an architect who did not write this read it narrowly; then the build; then both build gates, each asked in so many words what ADV-2026-12-31-43 item 4 and ADV-2026-12-31-48 items 3 and 4 order. Four gates of this piece ended FAIL; by ADV-2026-12-31-87 one more without a pass, in this turn too, stops it and it goes to the human. The stops of section 5 and of amendments 1 and 2 stand, the last as item 4 says. Added: a test of item 3 that is not red, or not green, on the merged code as named; a line past the stop or a 38th file; E8's Recover cell leaves the spot open.
+
+**10. Wrong if**, once a question or the note has followed an answered block and with no change of the size of window or panel, it stands at another end than the question it follows, or if any click on the pressed spot presses something before the pointer has left it or a key is pressed.
+The human's three rules (the question shows no count; no control lies in the scrolling text; nothing sets the map's centre or scale): changes nothing. docs/09: changes nothing. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing. No dependency, no ADR, no line of `styles.css`, `look.css`, kernel, engine or `protocol/`.
+
+*Both narrow reads before this commit ended PASS WITH NOTES, nothing blocking: `state/consults/gates/2027-01-01-the-question-at-an-open-turn-2-second-amendment-read-reviewer.md` and `state/consults/gates/2027-01-01-the-question-at-an-open-turn-2-second-amendment-read-architect.md`. What changed after them is entered as `state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-32-turn-2s-amendment-after-both-reads-its-stop-and-a-second-tap.md` has it.*
+
+### Amendment 5 (turn 2), 2027-01-01: what the suites showed in the app's window, and step E8's order
+
+*Class 1, post-result: written after the suites had run at bcc429ce3f7fc41f92ac769d0c176b57beb76a54 (`state/consults/gates/2027-01-01-the-question-at-an-open-turn-2-suites-tester-report.md`). Ordered by ADV-2027-01-01-52 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-52-the-question-before-an-open-turn-2-its-runs-are-not-yet-whole-enough.md`), item 3, and ADV-2027-01-01-53 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-53-the-question-before-an-open-turn-2-one-line-of-the-suites-readme.md`). It invalidates no prediction of section 3. No sentence above is edited; where this amendment differs, it holds. No line of product code changes with it, and no word that the user reads in the app.*
+
+**1. Amendment 4, item 6, its last sentence on E8.**
+OLD: "without the least height the spot lies open."
+NEW: "without the least height the following block is lower than the answered one; the pressed spot stayed covered when this was run."
+In the whole run at 200 px the following block was 364 px high with its least height and 361 px without it. So the Recover cell shows the height and not the covering. The words "the least height covers the spot", in the sentence before it, are read the same way. That the least height covers the spot rests on the unit tests that hold it in numbers, Q14, Q22 and Q24 of Amendment 4, item 3. Item 9's stop, "E8's Recover cell leaves the spot open", was not met in any run.
+
+**2. Two heights of one answered block.** In the Recover cell it was 364 px high in the whole run and 385 px in the mutated run without the least height. Why is not established.
+
+**3. The order of E8's checks.** With "live at once" (section 4, the mutation of E8) the step ended inconclusive, twice: its first reading had both buttons live, but it asked about the export's end at both readings before it looked at the buttons, and the second click had by then pressed the live Cancel. From here on the step judges the first reading whole (the export still runs; both buttons are off; the spot is covered) before it asks at the second whether the export had ended. No check becomes weaker, and an inconclusive step is no pass. This is one commit in `e2e/open-over-changes.mjs`, 7b8ccd352e792431bb71d668f47ba1b855ed6839. A second commit, bb509440b40fc77a2854ef9dae7c41fd4aa66965, changes one line of `e2e/README.md` to the same words as the suite's comment: the following block is as high as the answered one.
+
+**4. The timing suite.** `unplaced-rows-timing.mjs`, Q5 on the file P, ended at its limit of trials with none counted. All its opens were admitted. It is the one suite that may pass "it may not come" (section 4), and its output does not say whether the question came: that is not shown. Its own log holds one line of a panic in the engine's stream after an interrupt; which trial it belongs to is not established. The branch changes no file of the kernel, the engine or the protocol.
+
+**5. The cut-off run.** The first run of `command-bar.mjs`, begun at 11:35:12Z, was stopped from outside after six steps, each passed, and with it the script that held the machine. It has no verdict and is no red. The reason is the one that the tester's tool stated, low memory; nobody verified it. The second run, at the same head, passed whole with exit 0 and stands as that suite's run.
+
+**6. Evidence at two heads.** At 7b8ccd352 ran again, in one hold (`state/consults/gates/2027-01-01-the-question-at-an-open-turn-2-suites-again-tester-report.md`): `open-over-changes.mjs` whole, ten steps of ten passed; E8 three times with one line of the product changed, each red by the reading that names it, "live at once" by its own condition, both buttons live at the first reading; `command-bar.mjs` whole, passed. In the Recover cell the answered block was 364 px high with and without the least height, the following one 364 and 361 px, and the pressed spot stayed covered. Every other run stands from bcc429ce3, and these stand for the last head: the comparison of bcc429ce3 with bb509440b shows `e2e/open-over-changes.mjs` and `e2e/README.md` and no other file.
+
+**7. Size.** At bb509440b40fc77a2854ef9dae7c41fd4aa66965 the turn stands at 1,847 lines added plus removed (1,714 and 133) against main as taken in, 7c23e5d35, without the form, in 37 files; the stop is 1,850 lines and 37 files (Amendment 4).
+
+docs/09: changes nothing. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.
+
+### Amendment 6 (turn 2), 2027-01-01 (post-result, closing): pull request 555 at e507fd10c5a857ef9025893a526c61b6b2949627
+
+*Class 1, post-result; with it class 8, budget overrun, §7 not edited; item 2 corrects one sentence of Amendment 5, item 3 one clause of S10. It opens no gate route. Ordered by ADV-2027-01-01-58 (`state/directives/2027-01-01-advisor-ruling-adv-2027-01-01-58-the-question-before-an-open-turn-2-after-both-build-gates.md`), items 1, 4 and 7.* No sentence above is edited; where this amendment differs, it holds.
+
+**1. Size.** 1,846 lines added plus removed (1,713 and 133) in 37 files, against main as taken in, bc1e8fcf1, without this form. Section 7 declares 1,534 lines in 34 files for turn 2; the stop is 1,850 lines and 37 files (Amendment 4, item 8). Past their own line of section 7 by more than a third: `App.openOverChanges.test.tsx` 546 of 355, `PanelQuestion.test.tsx` 209 of 40, `PanelQuestion.tsx` 122 of 35, `AdmissionPanel.tsx` 73 of 48, `openPlace.ts` 72 of 40, `unplaced-rows.mjs` 8 of 4, `e2e/README.md` 15 of 10. Without a line there: `App.reopenNotApplied.test.tsx` 13, `App.conditions.test.tsx` 8, `App.recover.test.tsx` 3. The reasons: the cases that the build's first unit run showed (Amendment 1), and the place, the height and the covered spot of a following question, which turn 1's new placing rule asked for (Amendment 4).
+
+**2. Amendment 5, item 1, one sentence.**
+OLD: "That the least height covers the spot rests on the unit tests that hold it in numbers, Q14, Q22 and Q24 of Amendment 4, item 3."
+NEW: "That the spot stays covered follows from the end and the least height, which Q14, Q22 and Q24 of Amendment 4, item 3, hold in numbers; no run has shown a case in which the least height was needed for it."
+
+**3. S10, its first clause** (section 2, the table of words), by ADV-2027-01-01-58 item 1. In the limitation as it is built the clause reads as the reviewer gave it in D1 of its build gate; the source comment there names S10 and its first ruling alone, and this item completes it.
+OLD: "about a change made after the open has begun"
+NEW: "about a change made while the new data is being opened"
+
+**4. The gates.** Four without a pass in all: both form gates of draft 1; the build gate of turn 1 by the reviewer at 46ce22a26; the first read of Amendment 2 by the architect (Amendment 3). Turn 2 added none. Both build gates at bb509440b ended PASS WITH NOTES, nothing blocking (`state/consults/gates/2027-01-01-the-question-at-an-open-turn-2-build-gate-architect.md`, `state/consults/gates/2027-01-01-the-question-at-an-open-turn-2-build-gate-reviewer.md`). The narrow read of the two later commits by the reviewer, at e507fd10c, ended PASS WITH NOTES, nothing blocking (`state/consults/gates/2027-01-01-the-question-at-an-open-turn-2-main-taken-in-narrow-read-reviewer.md`): no change can be lost unasked by what main brought, and no run is owed again.
+
+**5. After the build gates.** One commit of words, beb023eb8: five pairs as the gates gave them (ADV-2027-01-01-58 items 1 to 3), no line of code. Main taken in at e507fd10c, with one conflict, in `KNOWN-LIMITATIONS.md`; the limitation of this form, S10, is item 136 there, and items 76 and 113 point to it.
+
+**6. The touch sentence of that item** rests on the code and on a probe of the reviewer: a tap on the covered spot leaves the buttons off, a tap elsewhere makes them live. No test holds it yet; the test goes with the piece "a Discard asks first" (ADV-2027-01-01-58 item 4).
+
+**7. Checks at e507fd10c:** all fourteen rows completed with success. The shell on Windows, jobs 164571891091 and 164571880202: 2,114 of 2,114 unit tests in 168 files, and 131 host tests. The workspace on three systems: jobs 164571880630 (macOS), 164571880678 (Linux), 164571880449 (Windows). The type check of the shell ended 0 on the laptop too.
+
+**8. Not shown:** whether the question came in the timing suite; touch on a real screen; a release build; a case in the app in which the least height is what covers the spot; the gap between the freed place and the render, which was read in the code and not provoked; macOS and Linux in the app's window.
+
+**9. Carried on:** the two tests of ADV-2027-01-01-58 items 4 and 5 to the piece "a Discard asks first", one to the piece on another data file at a re-link; the comment in `StudioLayout.tsx` and the gap of item 8 in the comment of `confirmOpen` to the first light batch after the merge.
+
+**10. Holds.** Each hold of this turn was asked for through the machine's script; one ended with the cut-off run of Amendment 5, item 5, and was taken back by the script itself. The floor held at every reading; that one hold gave no reading at its end, and the next, before anything else was started, held.
+
+docs/09: changes nothing. How the data plane admits a consumer: changes nothing. What the page may call: changes nothing.

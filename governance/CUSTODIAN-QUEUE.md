@@ -1,6 +1,6 @@
 # CUSTODIAN-QUEUE
 
-Generated from `PLAN.yaml` (sha256 `721930bfcc8f6a410da3a4510e3df3b9f1c598599330408160ecaf36e7460560`) at `2027-01-01T05:26:16.551Z`.
+Generated from `PLAN.yaml` (sha256 `e380934e2cebba16cddf29ab6eea1039abd4c52f8ad47535dcbe3fa7a022f9c3`) at `2027-01-01T17:06:20.770Z`.
 
 ## 1. Next
 
@@ -116,7 +116,13 @@ Generated from `PLAN.yaml` (sha256 `721930bfcc8f6a410da3a4510e3df3b9f1c598599330
 - **module-readme-moved-form-paths** — The preregistration form paths in kernel/README.md and engine/README.md named where piece F moved them (governance/forms/) (phase `prototype`) — never queued until placed
 - **skp-spec-and-protocol-comments-drift-sweep-c** — SKP-V0.md live sections and the protocol and shell doc comments brought current to main (drift sweep area C, findings 2 to 11, and area A, finding 3), after 1c (phase `prototype`) — never queued until placed
 - **comment-line-cites-kin-docs-audit-c** — Product and e2e comments whose line cites point at moved text: origin.rs on AI_DEVELOPMENT.md, engine/src/error.rs and the admission-remediation e2e script on crs.rs (the docs audits, Task C kin) (phase `prototype`) — never queued until placed
-- **a-refusal-of-the-command-line-prints-a-files-column-names-with-their-control-characters** — Command line: a refusal prints the column names of a file with their control characters (phase `prototype`) — never queued until placed
+- **a-last-name-with-white-space-at-an-edge-is-refused-though-typed-exactly** — A last name with white space at an edge is refused at the approval, though it was typed exactly (phase `prototype`) — never queued until placed
+- **a-link-changed-while-an-approval-waits-can-send-the-bundle-to-another-place** — Publish: a link that changes while an approval waits can send the bundle to a place nobody read (phase `prototype`) — never queued until placed
+- **known-limitations-item-135-a-success-over-a-bundle-that-lacks-files** — KNOWN-LIMITATIONS.md: item 135 says that a publish can report success over a bundle that lacks files (phase `prototype`) — never queued until placed
+- **a-publish-reports-success-where-a-file-of-its-work-folder-is-gone-before-the-rename** — A publish reports success where another program took a file out of its work folder before the rename (phase `prototype`) — never queued until placed
+- **the-verifier-of-a-bundle-can-end-by-a-panic-and-print-no-failed-row** — Command line: the verifier of a bundle can end by a panic on a damaged partition and print no FAILED row (phase `prototype`) — never queued until placed
+- **the-test-of-the-bundle-verifier-can-run-on-an-older-program** — The tests of the bundle verifier can run on a program built before the change (phase `prototype`) — never queued until placed
+- **two-measuring-and-checking-tools-write-json-that-is-invalid-for-an-escape-character** — Two tools of the command line write JSON that is invalid when a text holds an escape character (phase `prototype`) — never queued until placed
 - **advisor-silence-two-hour-alarm** — Telegram's third alarm: one message when the advisor has not answered the custodian for two hours (the human's item 3 of 2026-11-13, 06:57Z); split from advisor-questions-and-telegram-three-alarms by ADV-2026-11-14-23 item 3 (d) and ADV-2026-11-14-24 item 4 (phase `prototype`) — never queued until placed
 - **pan-anchor-drag-waits-for-its-own-lines** — e2e/pan-anchor.mjs: drag waits for the view-state lines its own gesture produces, not a wall-clock quiet period (test only) (phase `prototype`) — never queued until placed
 - **verify-quotes-reads-a-word-and-a-colon-in-printed-test-output-as-a-quotation** — The quotations check takes a word and a colon inside a quoted test output as the start of a quotation from a document (phase `prototype`) — never queued until placed
@@ -148,6 +154,7 @@ Generated from `PLAN.yaml` (sha256 `721930bfcc8f6a410da3a4510e3df3b9f1c598599330
 - **a-project-reopened-in-the-same-run-keeps-the-steps-left-behind-unsaved** — A project opened again in the same run without a save keeps the steps left behind in its record, so a later save writes no saved-here mark (phase `prototype`) — never queued until placed
 - **reopened-project-lost-before-a-save-is-offered-as-that-project** — A project opened, changed and lost to a crash before a save is offered as that project, with what its file holds (ADV-2026-12-10-03 item 7) (phase `prototype`) — never queued until placed
 - **a-saved-project-reopened-over-a-renumbered-edition-of-its-file** — A saved project reopened over an edition of its file whose features are numbered anew (phase `prototype`) — never queued until placed
+- **the-same-colour-by-applied-again-after-an-open-over-a-changed-file-records-no-step** — The same Colour by applied again after an open over a changed file records no step, so the line stays (phase `prototype`) — never queued until placed
 - **a-wrong-file-chosen-at-a-re-link-stays-where-the-project-file-holds-no-path** — A wrong file chosen at a re-link stays where the project file holds no path (phase `prototype`) — never queued until placed
 - **a-save-still-running-lands-after-open-project-has-read-the-project** — A save still running lands after Open project has read the project (phase `prototype`) — never queued until placed
 - **an-exact-answer-to-what-is-at-this-point** — An exact answer to what is at this point (phase `prototype`) — never queued until placed
@@ -168,7 +175,6 @@ Generated from `PLAN.yaml` (sha256 `721930bfcc8f6a410da3a4510e3df3b9f1c598599330
 - **the-time-from-a-received-batch-to-the-first-complete-picture** — The time from a received batch to the first complete picture, measured in the app window (phase `prototype`) — never queued until placed
 - **two-skills-for-the-custodian-file-records-and-light-batch** — Two skills for the custodian, file-records and light-batch, with their scripts and tests (phase `prototype`) — never queued until placed
 - **the-cite-check-does-not-say-why-a-call-of-git-failed** — The cite check does not say why a call of git failed (phase `prototype`) — never queued until placed
-- **one-skill-for-the-custodian-sketch-first** — One skill for the custodian, sketch-first, with its script and test, and a trial of five pieces (phase `prototype`) — never queued until placed
 - **the-quote-check-before-a-commit-does-not-read-autonomy** — The quote check that runs before a commit does not read AUTONOMY.md, which holds pinned references (phase `prototype`) — never queued until placed
 - **the-two-monthly-rotations-belong-to-the-ledgers-round** — The two monthly rotations belong to the round of the ledger (phase `prototype`) — never queued until placed
 - **a-trial-of-a-sonnet-reviewer-on-ten-small-pieces** — A trial of a Sonnet reviewer on ten small pieces (phase `prototype`) — never queued until placed
@@ -225,6 +231,7 @@ Generated from `PLAN.yaml` (sha256 `721930bfcc8f6a410da3a4510e3df3b9f1c598599330
 - **a-line-width-carried-onto-another-line-file-is-not-recorded-as-a-step** — A line width carried onto another line file is not recorded as a step until the next change is committed (phase `prototype`) — never queued until placed
 - **a-highlight-on-a-very-wide-line-hides-the-lines-colour** — A highlight on a very wide line hides the line's own colour (phase `prototype`) — never queued until placed
 - **complete-sentence-does-not-outlive-an-accepted-camera-change** — a standing complete sentence does not outlive a camera change that is accepted for the debounce (ADV-2026-12-12-13 item 3; ADV-2026-12-16-06 item 4) (phase `prototype`) — never queued until placed
+- **the-status-bar-does-not-keep-the-place-of-its-sentence** — Status bar: its sentence keeps no place, so the items beside it jump when the sentence goes and comes (phase `prototype`) — never queued until placed
 - **the-first-load-is-kept-whole-while-its-extent-meets-the-view** — The rows of the first load are kept whole while its extent meets the view, and can keep a cut area empty (phase `prototype`) — never queued until placed
 - **the-budget-sentence-can-stand-over-a-whole-area-until-the-next-move** — The sentence on the render budget can stand over an area that has filled, until the next move (phase `prototype`) — never queued until placed
 - **the-line-says-the-budget-is-full-where-one-large-feature-left-room** — Status line: where one feature is larger than the room that is left, the line can say that the render budget is full while part of it is free (phase `prototype`) — never queued until placed
@@ -263,11 +270,8 @@ Generated from `PLAN.yaml` (sha256 `721930bfcc8f6a410da3a4510e3df3b9f1c598599330
 - **a-press-on-the-instant-an-open-ends-can-meet-a-discard-in-the-recovery-list** — A press on the instant an open ends can meet a Discard in the recovery list (phase `prototype`) — never queued until placed
 - **a-discard-in-the-recovery-list-leaves-no-lasting-audit-record** — A Discard in the recovery list leaves no lasting audit record (phase `prototype`) — never queued until placed
 - **the-question-in-the-panel-can-grow-over-the-pressed-point-in-a-very-small-window** — The question in the Layers panel can grow over the pressed point in a very small window (phase `prototype`) — never queued until placed
-- **a-second-recover-takes-the-first-recovered-changes-off-the-map-unasked** — A second Recover takes the first recovered changes off the map unasked (phase `prototype`) — never queued until placed
-- **an-open-over-changes-not-saved-in-a-project-does-not-ask** — An open over changes that are not saved in a project does not ask first (phase `prototype`) — never queued until placed
 - **the-test-of-the-not-applied-line-runs-past-its-time-limit** — The test of the not-applied line after a reopen runs past its time limit (phase `prototype`) — never queued until placed
 - **a-reopened-project-draws-the-map-at-another-zoom-than-its-scale-bar-says** — In a development build a reopened project draws the map at another zoom than its scale bar says, until the view moves (phase `prototype`) — never queued until placed
-- **the-question-asked-at-an-open-during-an-export-can-lie-below-the-window** — The question asked at an open during an export can lie below the window (phase `prototype`) — never queued until placed
 - **the-apps-page-did-not-come-up-within-the-suites-wait-once** — The page of the app did not come up within the wait of the suite once (phase `prototype`) — never queued until placed
 - **the-app-opened-its-debugging-port-and-never-answered-once** — The app opened its debugging port and never answered on it, once (phase `prototype`) — never queued until placed
 - **a-click-that-finds-nothing-while-the-view-is-still-filling-says-no-feature-there** — A click that finds nothing while the view is still filling says that no feature is there (phase `prototype`) — never queued until placed
@@ -278,11 +282,11 @@ Generated from `PLAN.yaml` (sha256 `721930bfcc8f6a410da3a4510e3df3b9f1c598599330
 - **table-of-codes-against-the-items-that-describe-them** — Lead, S3: one table of each code that no document names, against the item that describes it (the sweep's group 5; ADV-2026-12-18-35 item 5) (phase `prototype`) — never queued until placed
 - **recover-replay-of-a-filter-step-naming-a-wide-decimal-column** — Lead, S3: what Recover's replay does with a recorded filter step naming a decimal column above precision 38, run after the wide-decimal containment (ADV-2026-12-19-03 item 6) (phase `prototype`) — never queued until placed
 - **times-of-day-and-timestamps-are-neither-shown-nor-filtered** — Times of day and timestamps are neither shown nor filtered (phase `prototype`) — never queued until placed
-- **a-new-filter-is-refused-while-earlier-first-looks-still-scan-and-the-map-can-stay-empty** — A new filter can be refused while earlier first loads still run, and the map can then stay empty until a pan or a zoom (phase `prototype`) — never queued until placed
+- **a-map-that-never-drew-and-was-moved-can-stay-empty-after-a-second-request-that-brings-nothing** — A map that had drawn nothing and was moved can stay empty after a refused filter, and nothing says so (phase `prototype`) — never queued until placed
 - **the-session-log-may-hold-text-that-a-user-typed** — Older lines of the session log carry a refusal whole and may hold text that a user typed (phase `prototype`) — never queued until placed
 - **the-session-log-gets-its-section-in-the-security-document** — The security document gets a section on what the session log may hold (phase `prototype`) — never queued until placed
+- **the-protocol-text-lets-the-session-log-keep-two-kinds-of-handles** — The text of the protocol gets an exception: the session log of the app may hold the handles of streams and datasets (phase `prototype`) — never queued until placed
 - **what-the-app-framework-writes-when-it-refuses-an-argument-of-a-call** — Does the text of the app framework quote an argument of a call that it refuses (phase `prototype`) — never queued until placed
-- **after-a-refused-first-load-the-status-can-say-all-is-shown-with-rows-thrown-away** — After a new first load is refused, the status line may say that all features in view are shown although rows were thrown away (phase `prototype`) — never queued until placed
 - **type-names-and-units-shown-otherwise-than-written** — S3: a duration, a timestamp in seconds, a 64-bit date and a time of day in seconds, each written as a whole number with its kind only in the footer's Arrow schema, are shown as that number, and the app says neither the kind nor the unit; the values are exact (ADV-2026-12-18-35 item 6; ADV-2026-12-24-11 item 1; ADV-2026-12-24-19 item 1) (phase `prototype`) — never queued until placed
 - **adr-036-says-what-a-null-identity-means-in-version-1** — ADR-036 says in one appended sentence what a null identity means in version 1 of the format (phase `prototype`) — never queued until placed
 - **reference-job-reconciling-boundaries-that-should-correspond** — The reference job, held in sight: reconciling datasets whose boundaries should correspond and do not agree exactly, a ladder of small steps each usable alone; no order, no schedule (ADV-2026-12-19-25 item 4) (phase `prototype`) — never queued until placed

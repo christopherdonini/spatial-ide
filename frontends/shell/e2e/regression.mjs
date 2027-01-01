@@ -33,6 +33,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  openOverChanges,
   attachOrLaunch,
   attachConsole,
   bufferPointToCss,
@@ -419,7 +420,8 @@ async function stepA3(page) {
  * `stepAbsentCrs` cites it). Operator-run, like every step in this file: no mutation is recorded.
  */
 async function stepMultiPolygon(page, consoleHandle) {
-  const outcome = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), FIXTURE_MULTIPOLYGON_F1);
+  // Opens over changes: FIND' applied a filter, so the app asks first.
+  const outcome = await openOverChanges(page, FIXTURE_MULTIPOLYGON_F1);
   if (outcome.kind !== "admitted") {
     throw new Error(`MP': openPath(F-1) returned ${JSON.stringify(outcome)}, expected {kind:"admitted"}`);
   }

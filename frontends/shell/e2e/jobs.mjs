@@ -33,7 +33,7 @@ const TEMP_BASE = realpathSync.native(tmpdir());
 const SCRATCH = mkdtempSync(join(TEMP_BASE, "spatial-jobs-"));
 process.env.LOCALAPPDATA = SCRATCH;
 
-const { attachOrLaunch, attachConsole, waitForSettle, CDP_PORT } = await import("./lib.mjs");
+const { attachOrLaunch, attachConsole, waitForSettle, openOverChanges, CDP_PORT } = await import("./lib.mjs");
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -137,8 +137,8 @@ async function showJobs(page, label) {
   await waitFor("the Jobs tab selected", () => page.evaluate(() => document.querySelector("#activity-tab-jobs")?.getAttribute("aria-selected")), (v) => v === "true", 20_000);
 }
 
-async function openFixture(page, consoleHandle, path) {
-  const opened = await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), path);
+async function openFixture(page, consoleHandle, path, overChanges = false) {
+  const opened = overChanges ? await openOverChanges(page, path) : await page.evaluate((p) => window.__SPATIAL_E2E__.openPath(p), path);
   if (opened?.kind !== "admitted") throw new Void(`openPath did not admit ${path}: ${JSON.stringify(opened)}`);
   await settle(consoleHandle, "after the open");
 }
@@ -169,7 +169,7 @@ async function jE1(page, consoleHandle) {
 }
 
 async function jE2(page, consoleHandle) {
-  await openFixture(page, consoleHandle, HAPPY);
+  await openFixture(page, consoleHandle, HAPPY, true); // opens over changes: J-E1's filter, so the app asks first
   // 2. Both hooks; a missing hook is VOID.
   await waitFor(
     "the publishSummary and publishExportWithDestination hooks",

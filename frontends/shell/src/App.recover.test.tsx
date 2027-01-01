@@ -536,6 +536,7 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     mocks.reopenReply = reopenedWith(null, "ds_00000000000000000000000000000003");
     mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
     await click(".admission-open-project");
+    await click(".open-over-changes-go"); // the first project's recovered filter is in no project, so the app asks
     await click(".recovery-recover");
     expect(texts(".filter-not-applied"), "the second open's recovered filter is shown as not applied").toEqual([RECOVERED_NOT_APPLIED]);
     await act(async () => first.onTileRequestIssued!(mocks.requests.at(-1)! as Filter));
@@ -627,6 +628,8 @@ describe("App: the recovery offer (the recovery offer's Part 1), through the rea
     mocks.recoverReply = () => new Promise<RecoverSessionResponse>((resolve) => { release = resolve; });
     await click(".recovery-recover");
     expect(mocks.recovers, "the start offer's Recover is held in flight").toEqual([{ record: UNSAVED, dataset: null }]);
+    // The list's run holds the one place, so Open project is disabled until its Cancel; the run has still not settled.
+    await click(".recovery-cancel");
     mocks.lists.push(async () => ({ records: [recordOf(PROJECT_RECORD)], more: false }));
     await click(".admission-open-project");
     expect(recoverButtons().length, "the start offer's entry and the project's offer both show Recover").toBe(2);

@@ -30,7 +30,7 @@ use std::path::PathBuf;
 
 use spatial_data_plane::{serve, DataPlaneConfig};
 use spatial_engine::{CrsAssertion, PoolConfig};
-use spatial_kernel::{Catalog, EngineSourceFactory};
+use spatial_kernel::{shown::shown_text, Catalog, EngineSourceFactory};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -108,14 +108,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("dataset      : {name} ({})", data.display());
     println!(
         "crs          : {} (source: {})",
-        ds.crs().identifier(),
+        shown_text(ds.crs().identifier()),
         ds.crs().source().as_str()
     );
     println!(
         "axis order   : {} (normalization: none-performed)",
         ds.crs().axis_order().as_str()
     );
-    println!("geoparquet   : {}", ds.geoparquet_version());
+    println!("geoparquet   : {}", shown_text(ds.geoparquet_version()));
     println!(
         "viewport     : {}",
         if ds.covering().is_some() {

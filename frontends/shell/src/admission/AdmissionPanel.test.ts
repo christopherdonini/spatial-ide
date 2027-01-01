@@ -973,3 +973,34 @@ it("a declaration from the offer that is refused with a code of no family keeps 
   expect(fromIdle.harness.state.kind, "(iii)").toBe("refused");
   if (fromIdle.harness.state.kind === "refused") expect(fromIdle.harness.state.formFamily, "(iii) family").toBeNull();
 });
+
+// RECORDED MUTATIONS for "Q16": (a) in `runAdmitPath` (AdmissionPanel.tsx) free the key after a success only, not in a `finally`. Expected failure: the refusal frees nothing.
+// (b) in `runAdmitPath` free the key when the call is dropped too. Expected failure: a dropped call frees.
+describe("Q16 (AN-OPEN-OVER-CHANGES, sections 2.4 and 2.5): runAdmitPath's cancel key is its run: asked with it, and freed by it", () => {
+  it("frees its key on success, on a refusal and on a throw, after the admission is applied; a dropped call frees nothing", async () => {
+    const admit = vi
+      .fn()
+      .mockResolvedValueOnce({ kind: "admitted", admitted: admittedFixture() })
+      .mockResolvedValueOnce({ kind: "refused", refusal: refusal("engine.query") })
+      .mockRejectedValueOnce(new Error("untyped"));
+    const { onAdmitted, deps } = depsFor(admit);
+    const confirmOpen = vi.fn(async (_run: string) => true);
+    const appliedAtFree: number[] = [];
+    const releaseOpen = vi.fn((_run: string) => void appliedAtFree.push(onAdmitted.mock.calls.length));
+    const all = { ...deps, confirmOpen, releaseOpen };
+
+    await runAdmitPath("C:/f.parquet", {}, all);
+    expect(confirmOpen.mock.calls, "asked with its own key").toEqual([["k1"]]);
+    expect(releaseOpen.mock.calls, "freed on success").toEqual([["k1"]]);
+    expect(appliedAtFree, "after the admission is applied").toEqual([1]);
+    await runAdmitPath("C:/g.parquet", {}, all);
+    expect(releaseOpen.mock.calls, "freed on a refusal").toEqual([["k1"], ["k2"]]);
+    await expect(runAdmitPath("C:/h.parquet", {}, all)).rejects.toThrow("untyped");
+    expect(releaseOpen.mock.calls, "freed on a throw").toEqual([["k1"], ["k2"], ["k3"]]);
+
+    confirmOpen.mockResolvedValueOnce(false);
+    await runAdmitPath("C:/i.parquet", {}, all);
+    expect(releaseOpen, "a dropped call frees nothing").toHaveBeenCalledTimes(3);
+    expect(admit).toHaveBeenCalledTimes(3);
+  });
+});

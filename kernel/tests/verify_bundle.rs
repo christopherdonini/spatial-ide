@@ -339,3 +339,22 @@ fn a_missing_or_unparseable_manifest_is_refused_by_name() {
     assert!(!ok);
     assert!(text.contains("manifest-unparseable"), "{text}");
 }
+
+// RECORDED MUTATION: a_failed_verification_prints_a_bundles_text_without_its_hidden_characters: `FAILED` prints `f.detail`; expected failure: the assert_eq.
+#[test]
+fn a_failed_verification_prints_a_bundles_text_without_its_hidden_characters() {
+    let d = workspace("hidden-asset-path");
+    let bundle = publish_a_bundle(&d);
+    let manifest = bundle.join("manifest.json");
+    let mut m: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&manifest).unwrap()).unwrap();
+    m["viewer"][0]["path"] = "/a\u{1b}[2Jb".into();
+    std::fs::write(&manifest, m.to_string()).unwrap();
+
+    let (ok, text) = verify(&bundle);
+    assert!(!ok, "{text:?}");
+    assert_eq!(
+        text,
+        "[verify] FAILED manifest-schema-invalid: unsafe asset path `/a\u{fffd}[2Jb`\n"
+    );
+}

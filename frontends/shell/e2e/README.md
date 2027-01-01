@@ -990,13 +990,22 @@ node e2e/recover.mjs
 
 Run it from `frontends/shell`. It needs `target/fixtures/manual-walkthrough/filter-zoned.parquet` (regenerate: `cargo test -p spatial-kernel --test manual_walkthrough_fixtures generate_the_filter_fixture -- --ignored --nocapture`). It exits 0 when every step passes, 1 when one fails (a missing fixture or an app already listening among them) and 2 when its deadline passes; it is operator-run, not in CI. **What it proves not.** The recover's check against changed data, the native pickers, any timing, and the operator's reading of the offer's words.
 
-## Open over changes spec (an-open-over-changes-not-saved-in-a-project-asks-first, turn 1)
+## Open over changes spec (an-open-over-changes-not-saved-in-a-project-asks-first)
 
 ```
-node e2e/open-over-changes.mjs [E9a] [E9b] [E1] [E2]
+node e2e/open-over-changes.mjs [E9a] [E9b] [E1] ... [E8]
 ```
 
-E1, E2, E9a (the window made lower) and E9b (a press on the panel's ground): where the question of an open during an export stands, for a real press on Open (through the dev slot `e2eSupplyOpenFile`) and on each Recover of a start's list, on its own scratch store. It needs `filter-zoned.parquet` and `100k-happy-path.parquet` under `target/fixtures/manual-walkthrough/` of `C:\dev\spatial-ide`. A step whose export had ended at the reading is inconclusive, never a pass.
+E1, E2, E9a (the window made lower) and E9b (a press on the panel's ground): where the question of an open during an export stands, for a real press on Open (through the dev slot `e2eSupplyOpenFile`) and on each Recover of a start's list, on its own scratch store. E9a and E9b run first, since each needs exactly one entry in the start's list. It needs `filter-zoned.parquet`, `100k-happy-path.parquet` and `slow-filter-scan.parquet` under `target/fixtures/manual-walkthrough/` of `C:\dev\spatial-ide`. A step whose export had ended at the reading is inconclusive, never a pass.
+
+E3 to E8 are the question before an open over changes that may not be saved, and one open at a time, each answered by a real click:
+
+- E3: after a Recover, a second Recover asks, and Keep sends no `recover_session`.
+- E4: going on keeps the outline width that the second session did not set.
+- E5: an open over an applied filter asks, and Keep sends no `open_dataset`.
+- E6: Recover is disabled while a slow open runs, and enabled at its Cancel. A slow open that had ended at the reading is inconclusive.
+- E7: after a recovered filter is saved, the next open does not ask.
+- E8: with an export running, the export's question that follows comes off and under the pointer, and a second click does not answer it. It has two cells: Open (the bottom end), where its buttons stand at the same place before and after they go live, and the first Recover with Layers at 200 px (the top end), where the block that follows is as high as the answered one. A cell in which the least height plays no part is inconclusive, never a pass.
 
 ## Jobs spec (shell-migration-milestone-5, PR B)
 
@@ -1085,9 +1094,15 @@ E1 and E2 (`clean`): a row whose box is NULL is drawn and read by hover, again a
 ## A stream whose connection failed (the-page-cancels-a-stream-whose-connection-failed)
 
 ```
-npm run e2e:failed-connection -- --at base|head --file <path> --out <folder> --e1|--e2
+npm run e2e:failed-connection -- --at base|head --file <path> --out <folder> --e1|--e2|--e3|--e4|--e5
 ```
 
 `e2e/failed-connection.mjs` makes data channel connections fail in real WebView2: `page.evaluate` replaces `window.WebSocket` before the file is opened, and sends the next n connections of the data channel to a loopback port the suite opened and closed. `--file` is the file BA of the form's section 6, whose sha256 the suite checks. E1 (one failure, at the open) reads the status line, the Console's `cancel` rows and this launch's own session log, copied into `--out`. E2 (four failures, by the open and three Applies, then a fifth request over a working connection, within 25 s of the open) reads whether the fifth is refused with `engine.connections_exhausted`. Exit 0 as the column `--at` names has it (the close line only where the log was read; the last line says when it was not), 1 not, 2 VOID, 3 the app did not come up. It is operator-run and not in CI or in `npm run verify`.
 
+E3 (four connections that are never answered, by the open and three Applies, then a fourth change): at `--at base` that change is refused, and the panel is pictured; at `--at head` it is not refused, and each of the four replaced looks has a `cancel` at ok. E4 holds the four stream connections itself, with four tickets it asks for and does not redeem, applies `id >= 1` over a filled map, waits 5 s, gives the tickets back and pans once: at the head the status line says the view was not loaded, inside the window, and the pan brings the map back; at the base no sentence stands. E5 does the same on a map whose first connection failed, so that it never drew: at the head the pan sends one request with no area; at the base it sends none.
+
 **What it proves not.** That a connection fails in ordinary use (the suite makes the failures itself), why one would, any docs/08 figure, macOS or Linux, or any timing.
+
+## Complete sentence on a move spec (a-complete-sentence-does-not-outlive-a-camera-change)
+
+`node e2e/complete-sentence-on-a-move.mjs --at base|head --file <100k-happy-path.parquet> --out <folder>` records the order of the status line's changes, the view-state lines and the tile requests over five steps (a drag onto new ground, a wheel turn in, a drag back, ten wheel turns out, a double click and an arrow key), judges that order alone and takes one picture for the human that is not judged; its header says what each step reads and when it is VOID. It is operator-run, makes no claim about time, and is not in CI or in `npm run verify`.

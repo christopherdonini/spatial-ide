@@ -36,7 +36,10 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-use spatial_engine::fixture::{write_geoparquet, AttributeMode, CrsMode, FixtureSpec};
+use spatial_engine::fixture::{
+    write_geoparquet, write_hostile_names, AttributeMode, CrsMode, FixtureSpec, HostileColumn,
+};
+use spatial_engine::Dataset;
 
 /// A style over the fixture's `zone` column, so the publish exercises the ordinary path rather than
 /// a degenerate one.
@@ -820,4 +823,271 @@ fn a_directory_scoped_grant_covers_a_publish_into_that_directory() {
         String::from_utf8_lossy(&out.stderr)
     );
     assert!(!elsewhere.exists());
+}
+
+/// Column names holding hidden characters, as `write_hostile_names` writes them: exactly as given.
+const HIDDEN: [&str; 5] = [
+    "zo\u{1b}[2Jne",
+    "a\r\n[publish] done",
+    "b\u{202e}c",
+    "d\u{9b}e",
+    "f\u{2028}g",
+];
+
+/// A file with the identity, the geometry and one text column for each of `names`.
+fn named_columns(dir: &Path, names: &[&'static str]) -> PathBuf {
+    let path = dir.join("names.parquet");
+    let cols: Vec<HostileColumn> = names
+        .iter()
+        .map(|&name| HostileColumn { name, int: false })
+        .collect();
+    write_hostile_names(&path, "id", &cols);
+    path
+}
+
+/// The stderr of a publish of such a file that must be refused with no bundle written.
+fn refused(case: &str, names: &[&'static str], style: &str, attributes: &[&str]) -> String {
+    let d = workspace(case);
+    let src = named_columns(&d, names);
+    let style_path = d.join("style.json");
+    std::fs::write(&style_path, style).unwrap();
+    let (viewer, dest) = (viewer_dir(&d), d.join("bundle"));
+    let mut args = vec![
+        "--data",
+        src.to_str().unwrap(),
+        "--style",
+        style_path.to_str().unwrap(),
+        "--viewer",
+        viewer.to_str().unwrap(),
+        "--out",
+        dest.to_str().unwrap(),
+    ];
+    args.extend_from_slice(attributes);
+    let out = publish_bundle(&args);
+    assert!(!out.status.success(), "the publish was not refused");
+    assert!(!dest.exists(), "a refused publish wrote a bundle");
+    String::from_utf8(out.stderr).expect("stderr is UTF-8")
+}
+
+/// The refusal of `--attributes nosuch`, for a file whose column list reads `list`.
+fn no_such_column(list: &str) -> String {
+    format!("refused: `nosuch` cannot be published as an attribute — the file has no such column (it has: {list}). Nothing is cast, widened or stringified to make a column fit; a conversion the caller did not ask for is the silent conversion docs/01 principle 8 forbids")
+}
+
+// RECORDED MUTATION: a_refusal_prints_a_files_column_names_without_their_hidden_characters: `main` prints `{e}`; expected failure: the assertion on the last line of stderr.
+#[test]
+fn a_refusal_prints_a_files_column_names_without_their_hidden_characters() {
+    let err = refused("hidden-names", &HIDDEN, STYLE, &["--attributes", "nosuch"]);
+    let line = no_such_column("id, geometry, zo\u{fffd}[2Jne, a\u{fffd}\u{fffd}[publish] done, b\u{fffd}c, d\u{fffd}e, f\u{fffd}g");
+    assert!(err.ends_with(&format!("\n[publish] {line}\n")), "{err:?}");
+}
+
+// RECORDED MUTATION: a_refusal_prints_a_style_files_key_without_its_hidden_characters: `main` cleans only a message that begins with `refused:`; expected failure: the assertion on the last line of stderr.
+#[test]
+fn a_refusal_prints_a_style_files_key_without_its_hidden_characters() {
+    let style = STYLE.replace(r#""layer": {"#, r#""layer": {"no\u001b[2Jte": 1,"#);
+    let err = refused("hidden-style-key", &[], &style, &[]);
+    assert!(
+        err.ends_with(
+            "\n[publish] style: `no\u{fffd}[2Jte` at $.layer is not part of the style v0 schema\n"
+        ),
+        "{err:?}"
+    );
+}
+
+// RECORDED MUTATION: a_refusal_prints_names_without_hidden_characters_byte_for_byte: `shown_text` also replaces what is not ASCII; expected failure: the assertion on the last line of stderr.
+#[test]
+fn a_refusal_prints_names_without_hidden_characters_byte_for_byte() {
+    let names = ["Zürich Höhe", "地番", "area, m2"];
+    let err = refused("plain-names", &names, STYLE, &["--attributes", "nosuch"]);
+    let line = no_such_column("id, geometry, Zürich Höhe, 地番, area, m2");
+    assert!(err.ends_with(&format!("\n[publish] {line}\n")), "{err:?}");
+}
+
+// RECORDED MUTATION: the_error_itself_keeps_the_names_the_file_holds: the `ColumnUnknown` arm of `From<ProjectionError> for EngineError` replaces U+001B; expected failure: the assert_eq.
+#[test]
+fn the_error_itself_keeps_the_names_the_file_holds() {
+    let d = workspace("error-keeps-names");
+    let dataset = Dataset::open(named_columns(&d, &HIDDEN)).unwrap();
+    let refusal = dataset
+        .resolve_projection(&["nosuch".to_string()])
+        .expect_err("the file has no such column");
+    assert_eq!(
+        refusal.to_string(),
+        no_such_column(
+            "id, geometry, zo\u{1b}[2Jne, a\r\n[publish] done, b\u{202e}c, d\u{9b}e, f\u{2028}g"
+        )
+    );
+}
+
+// RECORDED MUTATION: audit_show_prints_a_logs_text_without_its_hidden_characters: `audit_show` prints `{line}`; expected failure: the assert_eq on stdout.
+#[test]
+fn audit_show_prints_a_logs_text_without_its_hidden_characters() {
+    let d = workspace("audit-show-hidden");
+    let log = d.join("publish.jsonl");
+    let records = [
+        r#"{"schema":"spatial-audit/1","attempt":"a1","phase":"intent","at":"2026-08-17T08:44:08Z","destination":"D:/maps/x\u202ey"}"#,
+        r#"{"schema":"spatial-audit/1","attempt":"b2","phase":"intent","at":"2026-08-17T09:00:00Z","destination":"out/z"}"#,
+        r#"{"schema":"spatial-audit/1","attempt":"b2","phase":"outcome","at":"2026-08-17T09:00:01Z","outcome":"a\r\n\u001b[2Jb"}"#,
+    ]
+    .join("\n");
+    std::fs::write(&log, &records).unwrap();
+
+    let out = publish_bundle_raw(&["--audit-show", log.to_str().unwrap()]);
+    assert_ok(&out, "--audit-show");
+    assert_eq!(
+        String::from_utf8(out.stdout).unwrap(),
+        format!(
+            "[audit log: {}]\n\
+             2026-08-17 09:00 — publish to out/z — outcome `a\u{fffd}\u{fffd}\u{fffd}[2Jb` (not one of success/refused/cancelled/failed this reader recognizes — reported as itself, not guessed at)\n\
+             2026-08-17 08:44 — publish to D:/maps/x\u{fffd}y — intent recorded, no outcome (interrupted?)\n",
+            log.display()
+        )
+    );
+    assert_eq!(std::fs::read(&log).unwrap(), records.as_bytes());
+}
+
+// RECORDED MUTATION: the_audit_log_row_prints_its_path_without_hidden_characters: that row prints the path raw; expected failure: the assertion on the row's end.
+#[test]
+fn the_audit_log_row_prints_its_path_without_hidden_characters() {
+    // The harness puts the log beside `--out`, so this folder is the log's folder.
+    let d = workspace("audit-row-hidden").join("logs\u{202e}here");
+    std::fs::create_dir_all(&d).unwrap();
+    let src = fixture(&d, CrsMode::DeclaredLv95);
+    let dest = d.join("bundle");
+    let out = publish_bundle(&[
+        "--data",
+        src.to_str().unwrap(),
+        "--style",
+        style_file(&d).to_str().unwrap(),
+        "--viewer",
+        viewer_dir(&d).to_str().unwrap(),
+        "--out",
+        dest.to_str().unwrap(),
+        "--attributes",
+        "zone",
+    ]);
+    assert_ok(&out, "a publish into a folder whose name holds U+202E");
+    let err = String::from_utf8(out.stderr).unwrap();
+    let row = err
+        .lines()
+        .find(|l| l.starts_with("[publish] audit log: "))
+        .expect("the audit log row");
+    assert!(
+        row.ends_with("/logs\u{fffd}here/bundle.audit.jsonl"),
+        "{row:?}"
+    );
+}
+
+// RECORDED MUTATION: a_failed_audit_show_prints_its_path_without_hidden_characters: the error arm prints `{e}`; expected failure: the assertion on the row's start.
+#[test]
+fn a_failed_audit_show_prints_its_path_without_hidden_characters() {
+    let d = workspace("audit-show-unreadable");
+    let folder = d.join("x\u{202e}y");
+    std::fs::create_dir_all(&folder).unwrap();
+    let out = publish_bundle_raw(&["--audit-show", folder.to_str().unwrap()]);
+    assert!(!out.status.success(), "a folder was read as a log");
+    let err = String::from_utf8_lossy(&out.stderr).into_owned();
+    let start = format!(
+        "[publish] could not read the audit log at {}{}x\u{fffd}y (",
+        d.display(),
+        std::path::MAIN_SEPARATOR
+    );
+    assert!(err.starts_with(&start) && err.ends_with(")\n"), "{err:?}");
+}
+
+/// A link at `link` to the folder `target`, as `project_reopen.rs`'s `link_to` makes it: a junction
+/// on Windows, which needs no privilege, and a symlink elsewhere.
+fn link_to(link: &Path, target: &Path) {
+    #[cfg(windows)]
+    {
+        // `cmd` reads a `/` in a path as a switch, so both paths are given with `\`.
+        let back = |p: &Path| p.display().to_string().replace('/', "\\");
+        let mut mklink = Command::new("cmd");
+        mklink.args(["/C", "mklink", "/J"]);
+        let made = mklink
+            .arg(back(link))
+            .arg(back(target))
+            .output()
+            .expect("cmd");
+        assert!(made.status.success(), "mklink /J: {made:?}");
+    }
+    #[cfg(not(windows))]
+    std::os::unix::fs::symlink(target, link).expect("symlink");
+}
+
+/// A publish of a fixture in `d` to `out`: `typed` answers the prompt, and `None` gives `--approve`.
+fn publish_to(d: &Path, out: &Path, typed: Option<&str>) -> Output {
+    let data = fixture(d, CrsMode::DeclaredLv95);
+    let (style, viewer) = (style_file(d), viewer_dir(d));
+    let args = [
+        "--data",
+        data.to_str().unwrap(),
+        "--style",
+        style.to_str().unwrap(),
+        "--viewer",
+        viewer.to_str().unwrap(),
+        "--out",
+        out.to_str().unwrap(),
+        "--attributes",
+        "zone",
+    ];
+    match typed {
+        Some(typed) => publish_bundle_with_stdin(&args, typed),
+        None => publish_bundle(&args),
+    }
+}
+
+// RECORDED MUTATION: the_prompt_shows_a_parent_folders_hidden_character_and_the_plain_name_approves: `boundary::execute` fills `destination_display` with the cleaned text; expected failure: the assert_eq of the row under the destination.
+#[test]
+fn the_prompt_shows_a_parent_folders_hidden_character_and_the_plain_name_approves() {
+    let d = workspace("prompt-parent-hidden");
+    let parent = d.join("maps\u{202e}x");
+    std::fs::create_dir(&parent).unwrap();
+    link_to(&d.join("link"), &parent);
+    let out = publish_to(&d, &d.join("link").join("bundle"), Some("bundle\n"));
+    assert_ok(&out, "the plain last name, typed");
+    let err = String::from_utf8(out.stderr).unwrap();
+    let rows: Vec<&str> = err.lines().collect();
+    let at = rows.iter().position(|r| r.starts_with("destination "));
+    let at = at.expect("the destination row");
+    let end = format!("maps\u{fffd}x{}bundle", std::path::MAIN_SEPARATOR);
+    assert!(rows[at].ends_with(&end), "{err:?}");
+    assert_eq!(
+        rows[at + 1],
+        "               hidden characters in this path replaced by \u{fffd}: 1"
+    );
+    assert!(parent.join("bundle").join("manifest.json").exists());
+    let log = std::fs::read_to_string(parent.join("bundle.audit.jsonl")).unwrap();
+    let intent: serde_json::Value = serde_json::from_str(log.lines().next().unwrap()).unwrap();
+    let recorded = intent["destination"].as_str().unwrap();
+    assert!(recorded.ends_with("/maps\u{202e}x/bundle"), "{recorded:?}");
+}
+
+// RECORDED MUTATION: a_name_with_a_hidden_character_is_refused_as_shown_and_approved_as_given: `check` compares with the cleaned name; expected failure: the assertion that the shown name does not approve.
+#[test]
+fn a_name_with_a_hidden_character_is_refused_as_shown_and_approved_as_given() {
+    let d = workspace("prompt-name-hidden");
+    let name = "bundle\u{202e}x";
+    let dest = d.join(name);
+    for typed in ["bundle\u{fffd}x\n", "bundlex\n"] {
+        let out = publish_to(&d, &dest, Some(typed));
+        assert!(!out.status.success(), "{typed:?} approved");
+        assert!(!dest.exists(), "{typed:?} wrote a bundle");
+        let err = String::from_utf8(out.stderr).unwrap();
+        let row =
+            "Type the destination's name to approve, or anything else to refuse: bundle\u{fffd}x";
+        assert!(err.lines().any(|l| l == row), "{err:?}");
+        assert!(err.contains("did not name the destination"), "{err:?}");
+    }
+    let out = publish_to(&d, &dest, Some("bundle\u{202e}x\n"));
+    assert_ok(&out, "the exact name, typed");
+    assert!(dest.join("manifest.json").exists());
+    let flagged = d.join("flag").join(name);
+    std::fs::create_dir(d.join("flag")).unwrap();
+    assert_ok(
+        &publish_to(&d, &flagged, None),
+        "the exact name by --approve",
+    );
+    assert!(flagged.join("manifest.json").exists());
 }

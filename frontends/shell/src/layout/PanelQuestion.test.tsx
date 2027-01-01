@@ -2,12 +2,14 @@
 // Copyright (C) 2026 Christopher Donini and the Spatial IDE contributors
 
 // AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4, P2, P3, P5 and P6, and Amendment 2, P7 to P9: the question in the Layers panel, through the real `StudioLayout`, with the export's question in it.
+// Turn 2: Q14, and Amendment 4, item 3 (a question that follows, and P11), also with the question about changes and the note.
 
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { OpenDuringExportAsk } from "../feature/OpenDuringExportAsk";
+import { OpenNotDoneNote, OpenOverChangesAsk } from "../feature/OpenOverChangesAsk";
 import type { Slots } from "./contributions";
 import StudioLayout from "./StudioLayout";
 
@@ -19,22 +21,29 @@ const SPANS: Record<string, [number, number]> = { "region-layers": [40, 720], hi
 let container: HTMLDivElement;
 let root: Root;
 let keeps: number;
-let ask: (id: number | null) => void;
+/** Clicks that reached a button of the panel. */
+let pressed: number;
+/** Puts a question up, or takes it away: the export's, unless `kind` says the one about changes or the note of a dropped open. */
+let ask: (id: number | null, kind?: "changes" | "note") => void;
 
 function Host() {
-  const [id, setId] = useState<number | null>(null);
-  ask = (next) => act(() => setId(next));
+  const [asked, setAsked] = useState<{ id: number; kind?: "changes" | "note" } | null>(null);
+  ask = (id, kind) => act(() => setAsked(id === null ? null : { id, kind }));
   const keep = () => {
     keeps += 1;
-    setId(null);
+    setAsked(null);
   };
-  const slots = { "region.layers": <><button type="button" className="high">Open</button><button type="button" className="low">Recover</button></> } as unknown as Slots;
-  const question = id === null ? null : { id, keep, render: (answered: boolean) => <OpenDuringExportAsk answered={answered} onKeep={keep} onCancelAndGo={() => {}} /> };
+  const used = () => void (pressed += 1);
+  const slots = { "region.layers": <><button type="button" className="high" onClick={used}>Open</button><button type="button" className="low" onClick={used}>Recover</button></> } as unknown as Slots;
+  const render = (answered: boolean) =>
+    asked?.kind === "note" ? <OpenNotDoneNote /> : asked?.kind === "changes" ? <OpenOverChangesAsk answered={answered} onKeep={keep} onGo={() => {}} /> : <OpenDuringExportAsk answered={answered} onKeep={keep} onCancelAndGo={() => {}} />;
+  const question = asked === null ? null : { id: asked.id, keep, note: asked.kind === "note", render };
   return <StudioLayout overlays={null} attentionOthers={0} layersRow={null} onZoomToLayer={() => {}} slots={slots} question={question} />;
 }
 
 beforeEach(() => {
   keeps = 0;
+  pressed = 0;
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     const [top, bottom] = SPANS[this.className] ?? [0, 0];
     return { top, bottom, left: 0, right: 200, width: 200, height: bottom - top, x: 0, y: top } as DOMRect;
@@ -63,6 +72,25 @@ const key = (target: Element, name: string) => send(target, new KeyboardEvent("k
 const click = (selector: string, detail: number) => send(q(selector), new MouseEvent("click", { bubbles: true, detail }));
 const placed = () => [q(".panel-question")?.getAttribute("data-side"), q<HTMLElement>(".panel-question")?.style.maxHeight];
 const off = () => [...container.querySelectorAll(".open-during-export-choices button")].map((b) => b.getAttribute("aria-disabled"));
+/** The block's least height, and where its content lies. */
+const least = () => q<HTMLElement>(".panel-question").style.minHeight;
+const content = () => q<HTMLElement>(".panel-question").style.justifyContent;
+/** A pointer event at `y`, in the buttons' width. */
+const pointerAt = (type: string, selector: string, y: number) => send(q(selector), new MouseEvent(type, { bubbles: true, detail: 1, clientX: 100, clientY: y }));
+const windowResized = () => act(() => void window.dispatchEvent(new Event("resize")));
+/** Runs `body` with `added` laid out beside the boxes above, and puts every box back. */
+const laidOut = (added: Record<string, [number, number]>, body: () => void) => {
+  const boxes = { ...SPANS };
+  Object.assign(SPANS, added);
+  try {
+    body();
+  } finally {
+    for (const name of Object.keys(SPANS)) if (!(name in boxes)) delete SPANS[name];
+    Object.assign(SPANS, boxes);
+  }
+};
+/** A block 212 px high, and the spot of its first button from 640 to 660. */
+const LOW_SPOT: Record<string, [number, number]> = { "panel-question": [500, 712], "open-during-export-keep": [640, 660] };
 
 describe("the question in the Layers panel", () => {
   // RECORDED MUTATION for "P2": in StudioLayout.tsx draw PanelQuestion inside the Layers aside, after the `region.layers` slot. Expected failure: it is inside the scroller.
@@ -129,7 +157,7 @@ describe("the question in the Layers panel", () => {
     click(".open-during-export-keep", 1);
     expect(off()).toEqual(["true", "true"]);
     ask(3);
-    expect(off(), "a question that follows an answered one has live buttons").toEqual([null, null]);
+    expect(off(), "a question that follows an answered one has live buttons when the pointer is not on the pressed spot").toEqual([null, null]);
   });
 
   // RECORDED MUTATION for "P6": in PanelQuestion.tsx keep the last press (neither a key nor a press outside the panel forgets it). Expected failure: the old press places the question.
@@ -171,7 +199,8 @@ describe("the question in the Layers panel", () => {
     expect([block.hidden, ...placed()], "at the same place").toEqual([false, "top", "528px"]);
   });
 
-  // RECORDED MUTATION for "P9": in PanelQuestion.tsx keep the standing question's end at a change of size; second: do not observe the panel. Expected failure: the old end, or the old place.
+  // RECORDED MUTATION for "P9": in PanelQuestion.tsx keep the standing question's end at a change of size (the two listeners, of `resize` and of the panel's observer, call a function that works out the height for the end it has);
+  // second: do not observe the panel. Expected failure: the old end, or the old place.
   it("P9: end and height are worked out again when the window or the panel changes size", () => {
     const boxes = { ...SPANS };
     const observed = new Map<Element, () => void>(); // a stand-in that reports only for an element handed to `observe`
@@ -185,7 +214,6 @@ describe("the question in the Layers panel", () => {
       }
       disconnect() {}
     });
-    const windowResized = () => act(() => void window.dispatchEvent(new Event("resize")));
     try {
       SPANS.low = [333, 358];
       press(".low");
@@ -204,5 +232,168 @@ describe("the question in the Layers panel", () => {
       Object.assign(SPANS, boxes);
       vi.unstubAllGlobals();
     }
+  });
+
+  // RECORDED MUTATION for "Q14": in PanelQuestion.tsx give a following question its buttons at once (mark no button off, and stop no click on the spot). Expected failure: they are not off.
+  it("Q14: a question that follows an answered one takes its end and height, and its buttons are off until the pointer has left the pressed spot or a key is pressed", () => {
+    const added = { "panel-question": [500, 712], "open-during-export-keep": [640, 660] } as const;
+    for (const [name, span] of Object.entries(added)) SPANS[name] = [...span];
+    const low = SPANS.low;
+    /** A pointer event at `y`, in the button's width. */
+    const at = (type: string, selector: string, y: number) => send(q(selector), new MouseEvent(type, { bubbles: true, detail: 1, clientX: 100, clientY: y }));
+    const standing = () => q(".panel-question").querySelector(".open-during-export-ask") !== null;
+    try {
+      press(".low");
+      ask(1);
+      at("click", ".open-during-export-keep", 650);
+      expect(keeps).toBe(1);
+      SPANS.low = [300, 320]; // the pressed control has moved since: read anew, the end would be the other one
+      ask(2);
+      expect(placed()[0], "the same end").toBe("top");
+      expect(q<HTMLElement>(".panel-question").style.minHeight, "at least the same height").toBe("212px");
+      expect(off(), "off under the pointer").toEqual(["true", "true"]);
+      expect(standing(), "it stands").toBe(true);
+      at("click", ".open-during-export-keep", 650);
+      expect(keeps, "a button that is off answers nothing").toBe(1);
+      at("pointermove", ".open-during-export-keep", 655);
+      expect(off(), "a move inside the pressed spot").toEqual(["true", "true"]);
+      at("pointermove", ".panel-question", 600);
+      expect(off(), "the pointer has left the spot").toEqual([null, null]);
+
+      at("click", ".open-during-export-keep", 650);
+      expect(keeps, "live").toBe(2);
+      ask(3);
+      expect(off()).toEqual(["true", "true"]);
+      key(document.body, "Shift");
+      expect(off(), "a key").toEqual([null, null]);
+
+      at("click", ".open-during-export-keep", 650);
+      at("pointermove", ".panel-question", 600); // off the button, still in the block
+      ask(4);
+      expect(off(), "the pointer had left the spot before the question came").toEqual([null, null]);
+    } finally {
+      for (const name of Object.keys(added)) delete SPANS[name];
+      SPANS.low = low;
+    }
+  });
+
+  // RECORDED MUTATION for "Q14" (Amendment 4, item 3): in PanelQuestion.tsx let a following question take its place from the button's box as it is now. Expected failure: the other end, bottom.
+  // RECORDED MUTATION for "Q14, second case": in PanelQuestion.tsx place a following question from the last press. Expected failure: bottom, 597 px.
+  it("Q14, second case: a following question stands where the answered one stood, whatever was pressed since", () => {
+    press(".low");
+    ask(1);
+    press(".high");
+    pointerAt("click", ".open-during-export-keep", 650);
+    ask(2);
+    expect(placed(), "placed from the button pressed before the answered question").toEqual(["top", "528px"]);
+  });
+
+  // RECORDED MUTATIONS for "Q14, third case": (a) in PanelQuestion.tsx keep the least height in `place`. Expected failure: none after the `resize`.
+  // (b) keep it when the buttons are live. Expected failure: 212 px at the end.
+  it("Q14, third case: the least height holds while the buttons are off, through a change of size, and no longer", () => {
+    laidOut(LOW_SPOT, () => {
+      press(".low");
+      ask(1);
+      pointerAt("click", ".open-during-export-keep", 650);
+      ask(2);
+      expect(least(), "as high as the answered block").toBe("212px");
+      windowResized();
+      expect(least(), "after a `resize` that changes nothing").toBe("212px");
+      pointerAt("pointermove", ".panel-question", 600);
+      expect(least(), "the pointer has left the spot").toBe("");
+    });
+  });
+
+  // RECORDED MUTATIONS for "Q22": in PanelQuestion.tsx (a) do not hold the least height to the greatest. Expected failure: 242 px where the panel ends at 300.
+  // (b) stop no click on the document. Expected failure: the panel's button is pressed once. (c) set no `justifyContent`. Expected failure: it is empty.
+  it("Q22: size change while the buttons are off: end and height are worked out anew, and a click on the spot presses nothing where the block no longer covers it", () => {
+    laidOut({ "region-layers": [40, 500], "panel-question": [258, 500], "open-during-export-keep": [440, 460] }, () => {
+      press(".high");
+      ask(1);
+      pointerAt("click", ".open-during-export-keep", 450);
+      ask(2);
+      expect([...placed(), least()], "the following question").toEqual(["bottom", "377px", "242px"]);
+      SPANS["region-layers"] = [40, 300];
+      windowResized();
+      expect([...placed(), least()], "the panel is lower").toEqual(["bottom", "177px", "177px"]);
+      expect(content(), "the content lies at the lower edge").toBe("flex-end");
+      SPANS["region-layers"] = [40, 720];
+      windowResized();
+      expect([...placed(), least()], "the panel is high again").toEqual(["bottom", "597px", "242px"]);
+      pointerAt("click", ".low", 450);
+      expect([pressed, off()], "a click on the spot, on a button of the panel").toEqual([0, ["true", "true"]]);
+      pointerAt("pointermove", ".high", 100);
+      expect([off(), least()], "the pointer has left the spot").toEqual([[null, null], ""]);
+    });
+  });
+
+  // RECORDED MUTATION for "Q23": in PanelQuestion.tsx let `pressedSpan` always read the box now. Expected failure: bottom, 672 px.
+  it("Q23: the pressed button is gone: the question, and the one that follows it, stand by where it stood under the panel's top", () => {
+    laidOut({}, () => {
+      press(".low");
+      ask(1);
+      q(".low").remove();
+      SPANS.low = [0, 0];
+      windowResized();
+      expect(placed(), "the button is gone").toEqual(["top", "528px"]);
+      pointerAt("click", ".open-during-export-keep", 650);
+      ask(2);
+      expect(placed(), "the following question").toEqual(["top", "528px"]);
+      SPANS["region-layers"] = [40, 432];
+      windowResized();
+      expect(placed(), "the panel is lower").toEqual(["top", "384px"]);
+    });
+  });
+
+  // RECORDED MUTATIONS for "Q24": in PanelQuestion.tsx (a) let a question that follows no answer end the off state. Expected failure: no least height, and live buttons.
+  // (b) place that question from the last press. Expected failure: bottom, 597 px. (c) do not run the off effect again for a new question. Expected failure: live buttons.
+  // (d) hold the spot only while a question stands. Expected failure: the panel's button is pressed once too early.
+  it("Q24: a following question is replaced and then goes, the pointer unmoved: the spot presses nothing until the pointer has left it", () => {
+    laidOut(LOW_SPOT, () => {
+      press(".low");
+      ask(1);
+      press(".high");
+      pointerAt("click", ".open-during-export-keep", 650);
+      ask(2);
+      ask(3, "changes");
+      expect([...placed(), least(), off()], "the third question").toEqual(["top", "528px", "212px", ["true", "true"]]);
+      pointerAt("click", ".open-over-changes-keep", 650);
+      expect(keeps, "a click on the spot answers nothing").toBe(1);
+      ask(null);
+      pointerAt("click", ".low", 650);
+      expect(pressed, "the question is gone").toBe(0);
+      pointerAt("pointermove", ".high", 100);
+      pointerAt("click", ".low", 650);
+      expect(pressed, "after the pointer has left the spot").toBe(1);
+    });
+  });
+
+  // RECORDED MUTATION for "Q24, second case": in PanelQuestion.tsx set no off state for a note. Expected failure: no least height.
+  it("Q24, second case: the note after an answer stands there too, and the spot presses nothing until the pointer has left it", () => {
+    laidOut(LOW_SPOT, () => {
+      press(".low");
+      ask(1);
+      press(".high");
+      pointerAt("click", ".open-during-export-keep", 650);
+      ask(2, "note");
+      expect([...placed(), least()], "the note").toEqual(["top", "528px", "212px"]);
+      pointerAt("pointerdown", ".open-not-done-note", 650);
+      ask(null); // the app takes the note away at a press
+      pointerAt("click", ".low", 650);
+      expect(pressed, "a press on the note, then a click on the spot").toBe(0);
+      ask(3);
+      expect([...placed(), least(), off()], "a question that comes then").toEqual(["top", "528px", "212px", ["true", "true"]]);
+    });
+  });
+
+  // RECORDED MUTATION for "P11": in PanelQuestion.tsx take out `onPointerDown`'s early return for the block. Expected failure: bottom, 672 px.
+  it("P11: a press inside the block changes nothing of the last pressed button", () => {
+    press(".low");
+    ask(1);
+    press(".open-during-export-keep");
+    click(".open-during-export-keep", 1);
+    send(document.body, new MouseEvent("pointermove", { bubbles: true }));
+    ask(2);
+    expect(placed(), "placed from the button of the panel").toEqual(["top", "528px"]);
   });
 });

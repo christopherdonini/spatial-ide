@@ -142,22 +142,39 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function cdpIsUp(cdpUrl) {
+const ASK_LIMIT_MS = 5000;
+
+/** One ask of the port; its words do not say "took", which fetch cannot tell for an ask cut short. Exported for scratchStore.test.mjs. */
+export async function askCdp(cdpUrl, limitMs = ASK_LIMIT_MS) {
   try {
-    const res = await fetch(`${cdpUrl}/json/version`);
-    return res.ok;
-  } catch {
-    return false; // nothing listening yet, or the app hasn't opened the port yet -- not fatal here
+    const res = await fetch(`${cdpUrl}/json/version`, { signal: AbortSignal.timeout(limitMs) });
+    return { up: res.ok, met: `answered with status ${res.status}` };
+  } catch (err) {
+    const code = err.cause?.code ?? err.name; // not fatal: the app may not have opened the port yet
+    if (code === "ECONNREFUSED") return { up: false, met: "refused it" };
+    return { up: false, met: code === "TimeoutError" ? `did not refuse it and said nothing for ${limitMs} ms` : `failed with ${code}` };
   }
 }
 
-async function waitForCdpUp(cdpUrl, timeoutMs) {
+/** Exported for scratchStore.test.mjs. */
+export async function waitForCdpUp(cdpUrl, timeoutMs) {
   const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    if (await cdpIsUp(cdpUrl)) return true;
-    await sleep(500);
+  let last = { up: false, met: "was never asked" };
+  while (!last.up && Date.now() - start < timeoutMs) {
+    const limit = Math.max(0, Math.min(ASK_LIMIT_MS, start + timeoutMs - Date.now()));
+    const next = await askCdp(cdpUrl, limit);
+    // An ask that the end of the wait cut short, and that met nothing, tells less than the answer before it; a port that turned silent only in the last 5.5 s is so told as it was before.
+    const empty = limit < ASK_LIMIT_MS && next.met.startsWith("did not refuse");
+    if (!empty || last.met === "was never asked") last = next;
+    if (!last.up) await sleep(500);
   }
-  return false;
+  return last;
+}
+
+/** Read before killTree, which changes the answer. Exported for scratchStore.test.mjs. */
+export function gaveUpWords(met, { exitCode, signalCode }, what) {
+  const ran = signalCode ? `had been ended by ${signalCode}` : exitCode === null ? "still ran" : `had ended with exit code ${exitCode}`;
+  return `; the last ask: the port ${met}; ${what} ${ran}`;
 }
 
 /** The app's own page among whatever WebView2 exposes over CDP (devtools frames, workers, and any
@@ -310,11 +327,12 @@ export async function attachOrLaunch({ timeoutMs = 300_000 } = {}) {
   });
   child.unref();
 
-  const up = await Promise.race([waitForCdpUp(cdpUrl, timeoutMs), spawnErrorPromise]);
+  const { up, met } = await Promise.race([waitForCdpUp(cdpUrl, timeoutMs), spawnErrorPromise]);
   if (!up) {
+    const words = gaveUpWords(met, child, "the command that runs tauri dev, and not the app,");
     await killTree(child.pid);
     throw new Error(
-      `attachOrLaunch: ${cdpUrl}/json/version never came up within ${timeoutMs}ms -- see e2e/out/app.log`
+      `attachOrLaunch: ${cdpUrl}/json/version never came up within ${timeoutMs}ms -- see e2e/out/app.log${words}`
     );
   }
 
@@ -388,11 +406,12 @@ export async function attachOrLaunchExe(exePath, { timeoutMs = 300_000 } = {}) {
   });
   child.unref();
 
-  const up = await Promise.race([waitForCdpUp(cdpUrl, timeoutMs), spawnErrorPromise]);
+  const { up, met } = await Promise.race([waitForCdpUp(cdpUrl, timeoutMs), spawnErrorPromise]);
   if (!up) {
+    const words = gaveUpWords(met, child, "the app");
     await killTree(child.pid);
     throw new Error(
-      `attachOrLaunchExe: ${cdpUrl}/json/version never came up within ${timeoutMs}ms -- see e2e/out/measure-app.log`
+      `attachOrLaunchExe: ${cdpUrl}/json/version never came up within ${timeoutMs}ms -- see e2e/out/measure-app.log${words}`
     );
   }
 
@@ -436,10 +455,11 @@ export async function attachSecondApp(dataFolder, { exePath, timeoutMs = 120_000
   });
   child.unref();
 
-  const up = await Promise.race([waitForCdpUp(v6, timeoutMs), spawnErrorPromise]);
+  const { up, met } = await Promise.race([waitForCdpUp(v6, timeoutMs), spawnErrorPromise]);
   if (!up) {
+    const words = gaveUpWords(met, child, "the app");
     await killTree(child.pid);
-    throw new Error(`attachSecondApp: launcher failure (b): app B never answered on ${v6} within ${timeoutMs}ms -- see e2e/out/second-app.log`);
+    throw new Error(`attachSecondApp: launcher failure (b): app B never answered on ${v6} within ${timeoutMs}ms -- see e2e/out/second-app.log${words}`);
   }
   const [a, b] = [await cdpVersion(v4), await cdpVersion(v6)];
   if (a === null || b === null || browserOf(a) === browserOf(b)) {
@@ -814,4 +834,25 @@ export async function hoverIdAfterBarrier(page, target, label) {
   const result = await waitForCondition(() => readHoverReadoutState(page), (r) => hoverReadoutId(r) !== null, 5_000);
   console.log(`[hover-barrier] ${label}: standing before ${JSON.stringify(standing)}; ${standing.state === "clear" ? "found clear already" : "saw the change to clear"}; ` + (result.ok ? `confirmed id ${hoverReadoutId(result.last)}` : `no id, last state ${JSON.stringify(result.last)}`));
   return result;
+}
+
+/**
+ * Opens `path` over a filter or a style that is not saved in a project (AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md, section 4):
+ * starts the open, waits for the question, presses "Open anyway" with a real click, moves the real pointer out of the block and answers the open's outcome.
+ * No hook answers for the app. It throws if no question comes; only the timing suite passes `mayNotCome`, with its reason beside the call.
+ */
+export async function openOverChanges(page, path, { opts, mayNotCome = false } = {}) {
+  await page.evaluate(([p, o]) => {
+    const open = (window.__overChanges = { done: false });
+    open.promise = window.__SPATIAL_E2E__.openPath(p, o).finally(() => (open.done = true));
+  }, [path, opts]);
+  // The question stands before the open is sent, so an open that has ended without one met none.
+  await page.waitForFunction(() => window.__overChanges.done || document.querySelector(".open-over-changes-ask") !== null, null, { timeout: 0 });
+  if (await page.evaluate(() => document.querySelector(".open-over-changes-ask") !== null)) {
+    await page.locator(".open-over-changes-go").click();
+    await page.mouse.move(550, 350); // over the map: a question that follows at the same place has live buttons once the pointer is off the pressed spot
+  } else if (!mayNotCome) {
+    throw new Error(`openOverChanges: the open of ${path} ended with no question`);
+  }
+  return page.evaluate(() => window.__overChanges.promise);
 }

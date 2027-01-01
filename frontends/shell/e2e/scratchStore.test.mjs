@@ -4,10 +4,11 @@
 // Plain Node test of lib.mjs's choice of the launched app's store (E2E-SUITES-RUN-ON-A-SCRATCH-STORE-BY-THEIR-OWN-CODE-PREREGISTRATION.md, Change) and of `resolveAuditLogPath`'s table (SHELL-E2E-PUBLISH-AUDIT-LOG-FOLLOWS-APP-DIRS-PREREGISTRATION.md, section 3): `npm run test:scratch-store`, part of `npm run verify`. No app is launched.
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
-import { OWN_STORE_WORD, STARTER_STORE_WORD, attachNote, attachRefusal, isAbsoluteFor, launchEnv, resolveAuditLogPath, secondAppEnv, startedSuiteEnv, storeForLaunch } from "./lib.mjs";
+import { OWN_STORE_WORD, STARTER_STORE_WORD, askCdp, attachNote, attachRefusal, gaveUpWords, isAbsoluteFor, launchEnv, resolveAuditLogPath, secondAppEnv, startedSuiteEnv, storeForLaunch, waitForCdpUp } from "./lib.mjs";
 
 const OWN = "C:\\Users\\someone\\AppData\\Local";
 const base = mkdtempSync(join(tmpdir(), "spatial-scratch-test-"));
@@ -203,4 +204,39 @@ test("the_second_app_carries_the_first_apps_store_and_override_exactly", () => {
   assert.deepEqual(env, before);
   const src = readFileSync(new URL("./lib.mjs", import.meta.url), "utf8"); // attachSecondApp builds B's environment through it
   assert.equal(src.match(/const env = secondAppEnv\(process\.env, dataFolder, launched\);/g)?.length, 1);
+});
+
+// A server of the test on a port the system gives; with no handler it takes a connection and never answers.
+async function served(t, handler = () => {}) {
+  const server = createServer(handler);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  return { server, url: `http://127.0.0.1:${server.address().port}` };
+}
+const SILENT = /did not refuse it and said nothing for \d+ ms/;
+test("one_ask_of_a_silent_port_ends_at_its_limit", { timeout: 10_000 }, async (t) => assert.deepEqual(await askCdp((await served(t)).url), { up: false, met: "did not refuse it and said nothing for 5000 ms" }));
+test("an_ask_ends_no_later_than_the_whole_wait", { timeout: 4000 }, async (t) => assert.match((await waitForCdpUp((await served(t)).url, 1000)).met, SILENT));
+test("a_port_that_nobody_holds_is_told_as_refused", async (t) => {
+  const { server, url } = await served(t);
+  await new Promise((resolve) => server.close(resolve));
+  assert.deepEqual(await waitForCdpUp(url, 1000), { up: false, met: "refused it" });
+});
+test("a_status_that_is_no_success_is_told", async (t) => assert.deepEqual(await askCdp((await served(t, (_q, res) => res.writeHead(500).end())).url), { up: false, met: "answered with status 500" }));
+for (const [name, exitCode, signalCode, ran] of [["runs", null, null, "still ran"], ["ended_with_a_code", 3, null, "had ended with exit code 3"], ["a_signal_ended", null, "SIGKILL", "had been ended by SIGKILL"]]) {
+  test(`the_words_for_a_process_that_${name}`, () => assert.equal(gaveUpWords("refused it", { exitCode, signalCode }, "the app"), `; the last ask: the port refused it; the app ${ran}`));
+}
+
+test("each_launcher_reads_the_words_before_it_stops_the_process", () => {
+  const src = readFileSync(new URL("./lib.mjs", import.meta.url), "utf8");
+  assert.equal(src.match(/const words = gaveUpWords\(met, child, .*\);\s+await killTree\(child\.pid\);\s+throw new Error\(\s*`.*\$\{words\}`/g)?.length, 3);
+});
+for (const [name, wait, met, count] of [["a_last_ask_cut_short_keeps_the_answer_before_it", 2000, "refused it", 2], ["a_silent_ask_of_full_length_replaces_a_refusal", 7000, "did not refuse it and said nothing for 5000 ms", 3]]) test(name, { timeout: 15_000 }, async (t) => {
+  let asks = 0; // the first ask is refused; each later one ends only by its own signal
+  t.mock.method(globalThis, "fetch", (_url, { signal }) => new Promise((_resolve, reject) => {
+    if (asks++ === 0) return reject(new TypeError("fetch failed", { cause: { code: "ECONNREFUSED" } }));
+    const held = setTimeout(() => {}, 10_000); // a signal's own timer does not hold the process
+    signal.addEventListener("abort", () => { clearTimeout(held); reject(signal.reason); });
+  }));
+  assert.deepEqual(await waitForCdpUp("http://127.0.0.1:1", wait), { up: false, met });
+  assert.equal(asks, count);
 });
