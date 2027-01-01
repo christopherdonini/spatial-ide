@@ -40,6 +40,7 @@ const FOLDER_P3 = mk("p3");
 const FOLDER_C = mk("changed");
 const FOLDER_SPARE = mk("spare");
 const FOLDER_R = mk("refused");
+const FOLDER_U = mk("unanswered");
 const DATA_DIR = mk("data");
 process.env.LOCALAPPDATA = SCRATCH;
 
@@ -66,7 +67,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function dropFolders() {
-  for (const path of [FOLDER_P, FOLDER_Q, FOLDER_P2, FOLDER_P3, FOLDER_C, FOLDER_SPARE, FOLDER_R, DATA_DIR, SCRATCH]) {
+  for (const path of [FOLDER_P, FOLDER_Q, FOLDER_P2, FOLDER_P3, FOLDER_C, FOLDER_SPARE, FOLDER_R, FOLDER_U, DATA_DIR, SCRATCH]) {
     try {
       rmSync(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
     } catch (e) {
@@ -455,6 +456,53 @@ async function stepRefused(page, consoleHandle) {
   return `R's handle closed (${ring}); ${CLAUSE_A} became ${CLAUSE_GONE} in the file's two places; the reopen was admitted; the strip's code ${code}; the not-applied line read ${JSON.stringify(shown.notApplied)} and no Applied line; the card read ${JSON.stringify(cards.texts)}, switch ${cards.on.join()}; after Clear neither line, and ${pixels} non-background pixels`;
 }
 
+/** E-UNANSWERED (A-SAVE-OVER-A-CHANGED-FILE-LEAVES-THE-TIME-STAMP-OUT, section 10): over the copy with a later mtime, a save before an answer leaves the time stamp out, so the new line comes again; after the button and a save it does not. */
+async function stepUnanswered(page, consoleHandle) {
+  const line = JSON.parse(/UNCONFIRMED_TEXT = ("[^\n]*");/.exec(readFileSync(join(HERE, "..", "src", "project", "unanswered.ts"), "utf8"))[1]);
+  const data = join(FOLDER_U, "parcels.parquet");
+  const notices = () => page.evaluate(() => [...document.querySelectorAll(".reopen-notice")].map((e) => e.textContent));
+  const recorded = async () => rowsOf(await readConsole(page), "record_step").filter((row) => row.outcome === "ok").map((row) => row.request);
+  const bothSteps = (known) => waitFor("the filter's and the match's record_step rows", async () => (await recorded()).filter((r) => !known.includes(r)).map((r) => JSON.parse(r).intent),
+    (all) => all.some((i) => i.action === "filter.apply") && all.some((i) => i.params.property === "fillColor" && i.params.value.match !== undefined), 60_000);
+  const close = async (known) => openFile(page, consoleHandle, FIXTURE, "another file", () => waitClosed(page, known, "U's handle"));
+  const elsewhere = async () => close(closedTexts(await readConsole(page)));
+  const reopened = async () => (expectAnswer(await hookOpen(page, FOLDER_U), "admitted", "a reopen of U"), settle(consoleHandle, "after a reopen of U").then(notices));
+  const standing = async () => {
+    const all = await reopened();
+    if (all.length !== 1 || !all[0].includes("File differences: mtime.") || !all[0].includes(line)) throw new Error(`the notices read ${JSON.stringify(all)}, expected S10 naming mtime and the new line in one element`);
+  };
+  await page.click("#inspector-tab-layer");
+  copyFileSync(FIXTURE, data);
+  await openFile(page, consoleHandle, data, "the copy in folder U");
+  const first = await recorded();
+  await page.fill("input.filter-predicate", CLAUSE_A);
+  await page.click("button.filter-apply");
+  await page.click("#inspector-tab-style");
+  if ((await page.getAttribute(".style-disclosure", "aria-expanded")) !== "true") await page.click(".style-disclosure");
+  await page.selectOption("select.style-colour-column", "zone");
+  await page.click("button.style-colour-apply");
+  await bothSteps(first);
+  expectAnswer(await hookSave(page, FOLDER_U), "asked", "the first e2eSaveProjectToFolder");
+  const before = readFile(FOLDER_U).datasets[0].observed;
+  await elsewhere();
+  const { atime, mtimeMs } = statSync(data);
+  await retrying("moving the copy's mtime", () => utimesSync(data, atime, new Date(mtimeMs + 60_000)));
+  await standing();
+  expectAnswer(await hookSave(page, FOLDER_U), "not-asked", "the save before an answer");
+  const after = readFile(FOLDER_U).datasets[0].observed;
+  if (after.modified_ns.state !== "not-reported" || !same({ ...after, modified_ns: null }, { ...before, modified_ns: null })) throw new Error(`observed reads ${JSON.stringify(after)} after that save, ${JSON.stringify(before)} before`);
+  await elsewhere();
+  await standing();
+  const known = await recorded();
+  await page.click(".reopen-notice button");
+  await bothSteps(known);
+  await waitFor("the new line to go", notices, (all) => all.length === 1 && !all[0].includes(line), 30_000);
+  expectAnswer(await hookSave(page, FOLDER_U), "not-asked", "the save after the answer");
+  await elsewhere();
+  const last = await reopened(); if (last.length !== 0) throw new Error(`after the answered save the notices read ${JSON.stringify(last)}, expected none`);
+  return "the line stood over the changed copy; a save before an answer left modified_ns not-reported; it stood again; the button's filter and match steps were ok and it went; after that save, no notice";
+}
+
 async function main() {
   const watchdog = setTimeout(() => {
     console.error("reopen: SPATIAL_E2E_DEADLINE_MS (default 1200000) exceeded -- presumed hung, failing loudly");
@@ -468,7 +516,7 @@ async function main() {
     dropFolders();
     return;
   }
-  console.log(`reopen: the store for this run is ${SCRATCH}; the folders are ${[FOLDER_P, FOLDER_Q, FOLDER_P2, FOLDER_P3, FOLDER_C, FOLDER_SPARE, FOLDER_R, DATA_DIR].join(", ")}`);
+  console.log(`reopen: the store for this run is ${SCRATCH}; the folders are ${[FOLDER_P, FOLDER_Q, FOLDER_P2, FOLDER_P3, FOLDER_C, FOLDER_SPARE, FOLDER_R, FOLDER_U, DATA_DIR].join(", ")}`);
   let session;
   try {
     session = await attachOrLaunch();
@@ -527,7 +575,8 @@ async function main() {
       (await runStep("R9", 400_000, () => stepR9(page, consoleHandle))) &&
       (await runStep("R10", 400_000, () => stepR10(page, consoleHandle))) &&
       (await runStep("E-CHANGED", 300_000, () => stepChanged(page, consoleHandle))) &&
-      (await runStep("E-REFUSED", 300_000, () => stepRefused(page, consoleHandle)));
+      (await runStep("E-REFUSED", 300_000, () => stepRefused(page, consoleHandle))) &&
+      (await runStep("E-UNANSWERED", 400_000, () => stepUnanswered(page, consoleHandle)));
     console.log("\n== Summary ==");
     for (const r of results) console.log(`${r.id.padEnd(9)}  ${r.status.padEnd(6)}  ${r.note}`);
     process.exitCode = results.some((r) => r.status === "FAIL") || !ok ? 1 : 0;
