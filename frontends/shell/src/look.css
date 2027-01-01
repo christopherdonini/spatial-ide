@@ -543,6 +543,19 @@ html .panel-question .open-during-export-choices {
   flex: none;
 }
 
+/* The question before a Discard holds up to three lines, and a file's name in them may have no space to break at. */
+html .panel-question .discard-ask-text {
+  overflow-wrap: anywhere;
+}
+
+html .panel-question .discard-ask-text > p {
+  margin: 0;
+}
+
+html .panel-question .discard-ask-text > p + p {
+  margin-top: 0.5rem;
+}
+
 html .panel-question button[aria-disabled="true"] {
   color: var(--look-disabled-ink);
   border-color: var(--look-disabled-edge);

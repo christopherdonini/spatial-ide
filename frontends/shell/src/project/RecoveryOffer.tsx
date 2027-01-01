@@ -16,7 +16,7 @@
  * - **Recover** runs through `runAdmitPath` (`admission/AdmissionPanel.tsx`) with `admitRecovered` as its `admit`: `recover_session`, then `describe`.
  *   For a project's record it is `recover_session` with that open's handle, which opens nothing. What comes back is applied by `App.tsx`'s `handleRecovered`,
  *   which records no step.
- * - **Discard** is `discardEntry`. A `not-found` or `cannot-be-offered` entry offers Discard only.
+ * - **Discard** asks first (`DiscardAsk.tsx`, by `App.tsx`'s one question) and is then `discardEntry`, on the record of the press. A `not-found` or `cannot-be-offered` entry offers Discard only.
  * - **Text from a file is bounded** (`project/shownText.ts`) before it reaches a place or the log, as `admitProject` does.
  * - **A refusal of the recover call writes `recover-refused`, and one after an `opened` reply writes `recover-describe-refused`** (ADV-2026-11-28-01 item 4);
  *   a refused discard writes `discard-refused`; a refused list (at mount or at a project's open) writes `recover-list-refused`; a success writes none of them.
@@ -32,6 +32,7 @@ import RefusalBlock from "../admission/RefusalBlock";
 import { logSessionEvent } from "../diagnostics/log";
 import { cancel, discardRecoverable, listRecoverable, recoverSession, SkpCallError } from "../skp/client";
 import type { RecoverableRecord, ReopenCheck, StepIntent } from "../skp/types";
+import type { DiscardQuestion } from "./DiscardAsk";
 import { shownRefusal, shownText } from "./shownText";
 
 /** R-S1, the list's heading. */
@@ -59,6 +60,9 @@ export const MORE_TEXT = "[P6 placeholder] More unsaved sessions are kept than a
 export const UNREADABLE_TEXT = "[P6 placeholder] These unsaved changes cannot be read. Discard removes them from this computer.";
 /** R-S12, an entry a later version wrote. */
 export const LATER_VERSION_TEXT = "[P6 placeholder] These unsaved changes were made by a later version of the app, which this version cannot recover. Discard removes them from this computer.";
+/** The first line of the question before a Discard: which entry, in a list at a start that holds more than one, and for a project's entry always. */
+const PLACE_TEXT = "[P6 placeholder] Entry {n} of {count} in this list:";
+const PROJECT_PLACE_TEXT = "[P6 placeholder] The entry of the project that is open:";
 
 const TIME_OPTIONS: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
 
@@ -143,6 +147,8 @@ interface Props {
   openPlace?: OpenPlace;
   /** Answers no to the question that stands for `run`: a Discard in the list whose own Recover asked. */
   dropOpen?: (run: string) => void;
+  /** App's question before a Discard; this list drops its own when it goes. */
+  discardQuestion: DiscardQuestion;
   /** A recover's result: the admission it made (`null` for a project's record), what to apply, and the open the recover was asked for (`projectDataset`; `null` for the start offer). */
   onRecovered: (admitted: Admitted | null, recovery: Recovery, fileName: string, askedFor: string | null) => void;
   /** Whether an open is in flight elsewhere on the page (`App` gives it for the project's offer): Recover is not enabled while it is. Read only when `projectDataset !== null`. */
@@ -154,7 +160,7 @@ interface Props {
 
 const defaultTime = (date: Date, options: Intl.DateTimeFormatOptions): string => date.toLocaleString(undefined, options);
 
-export default function RecoveryOffer({ projectDataset, confirmOpen, openPlace, dropOpen, onRecovered, openInFlight, onOpenInFlightChange, formatTime = defaultTime }: Props) {
+export default function RecoveryOffer({ projectDataset, confirmOpen, openPlace, dropOpen, discardQuestion, onRecovered, openInFlight, onOpenInFlightChange, formatTime = defaultTime }: Props) {
   const [listed, setListed] = useState<{ entries: Entry[]; more: boolean } | null>(null);
   const [state, setState] = useState<State>({ kind: "idle", note: null });
   const [shown, setShown] = useState<FormattedRefusal | null>(null);
@@ -186,6 +192,10 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, openPlace, 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the list is asked for once for each open
   }, [projectDataset]);
 
+  // A question about an entry of this list goes with the list. Neither dependency changes while this offer is mounted, so no standing question is dropped early.
+  const { drop } = discardQuestion;
+  useEffect(() => () => drop(projectDataset), [drop, projectDataset]);
+
   const ownOpenInFlight = isOpenInFlight(state);
   useEffect(() => {
     onOpenInFlightChange(ownOpenInFlight);
@@ -209,6 +219,8 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, openPlace, 
   async function recover(entry: Entry, height: number): Promise<void> {
     setShown(null);
     if (projectDataset !== null) {
+      // This Recover does not pass `confirmOpen`, which answers a standing question for every other open.
+      drop(projectDataset);
       // Not looked at here: an open that begins while this Recover is in flight. Its steps can then be lost unasked.
       if (openInFlight) return;
       // A failure that is not a typed refusal (the page cannot reach the host) is rethrown by `admitRecovered` and leaves `busy` set, so this offer stays busy. Nothing here corrects that: what the shell does with such a failure is one question for every panel, the plan node `shell-failure-that-is-not-a-typed-refusal` (ADV-2026-11-28-17 item 4).
@@ -247,9 +259,15 @@ export default function RecoveryOffer({ projectDataset, confirmOpen, openPlace, 
     if (outcome?.kind === "admitted") answer(entry.record, RECOVERED_TEXT, height);
   }
 
+  /** The record is the one of the press. `discard_recoverable` compares nothing: a record that another window has since recovered, added steps to and left by a crash is removed as it then is. */
   async function discard(entry: Entry, height: number): Promise<void> {
-    setShown(null);
     if (askingRef.current !== null) dropOpen?.(askingRef.current);
+    // Answered entries are counted: each keeps its place in the list.
+    const entries = listed?.entries ?? [];
+    const place =
+      projectDataset !== null ? PROJECT_PLACE_TEXT : entries.length > 1 ? PLACE_TEXT.replace("{n}", String(entries.indexOf(entry) + 1)).replace("{count}", String(entries.length)) : null;
+    if (!(await discardQuestion.ask(projectDataset, { place, entry: entry.text }))) return;
+    setShown(null);
     // A failure that is not a typed refusal is rethrown by `discardEntry` and leaves `busy` set, so this offer stays busy. Nothing here corrects that: the plan node `shell-failure-that-is-not-a-typed-refusal` takes it for every panel (ADV-2026-11-28-17 item 4).
     setBusy(true);
     const refusal = await discardEntry(entry.record);
