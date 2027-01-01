@@ -1382,7 +1382,9 @@ export default function App() {
   const [exportJobs, setExportJobs] = useState<readonly ExportJob[]>([]);
   /** The open waiting on the ask: its answer, and the runs that stood when it was asked or were reported while it stands. */
   const askRef = useRef<{ answer: (go: boolean) => void; runs: readonly ExportRun[] } | null>(null);
-  const [asking, setAsking] = useState(false);
+  /** The standing ask's number, or `null`: each ask has its own, so that a question that takes a question's place is placed anew. */
+  const [asking, setAsking] = useState<number | null>(null);
+  const askSeqRef = useRef(0);
   /**
    * The late-cancel statements' outcomes, one for each run decided to have one (an export the choice was made for that ended in a bundle), in the order they were decided. They stand until the next `confirmOpen` call or the next export report, and have no timer.
    * A run marked at an earlier choice that ends in a bundle while a later ask stands shows its statement, and an export report during that ask ends the statements shown before the next choice; that bundle needs the earlier cancel to land after the kernel's last cancel check, a window OpenDuringExportAsk.tsx's constants comment names as shorter than one request round trip.
@@ -1417,12 +1419,12 @@ export default function App() {
     askRef.current?.answer(false);
     askRef.current = null;
     if (exportRunsRef.current.size === 0) {
-      setAsking(false);
+      setAsking(null);
       return Promise.resolve(true);
     }
     return new Promise<boolean>((answer) => {
       askRef.current = { answer, runs: [...exportRunsRef.current.values()] };
-      setAsking(true);
+      setAsking(++askSeqRef.current);
     });
   }, []);
 
@@ -1431,7 +1433,7 @@ export default function App() {
     const ask = askRef.current;
     if (ask === null) return;
     askRef.current = null;
-    setAsking(false);
+    setAsking(null);
     recordNamed("gui-action", "dataset.openDuringExport");
     if (cancelAndGo) {
       // The ask's runs and the runs standing now. A run reported while the ask stands is added to the ask (handleExportRunning), so the runs standing add none; the union is kept and changes nothing.
@@ -2477,6 +2479,7 @@ export default function App() {
       clausePending={clausePending}
       filterFields={admitted ? { schema: admitted.describe.schema, geometryColumn: admitted.describe.geometry.column, fileNames } : null}
       onTableShownChange={setTableShown}
+      question={asking === null ? null : { id: asking, keep: () => answerOpenAsk(false), render: (answered) => <OpenDuringExportAsk answered={answered} onKeep={() => answerOpenAsk(false)} onCancelAndGo={() => answerOpenAsk(true)} /> }}
       /* Milestone 1 (SHELL-MIGRATION-MILESTONE-1-PREREGISTRATION.md section 2.2): every panel below keeps
        * its keys and its props and now lives in a slot of the Map Studio frame (`layout/`). A comment
        * below that speaks of `.app-main`, `.app-rail-top`, `.app-rail-bottom`, a flex column, or a
@@ -2494,7 +2497,6 @@ export default function App() {
             )}
             <RecoveryOffer projectDataset={null} confirmOpen={confirmOpen} onRecovered={handleRecovered} openInFlight={false} onOpenInFlightChange={setStartOfferOpenInFlight} />
             {admitted && projectOffer === admitted.dataset && <RecoveryOffer key={projectOffer} projectDataset={projectOffer} confirmOpen={confirmOpen} onRecovered={handleRecovered} openInFlight={panelOpenInFlight || startOfferOpenInFlight} onOpenInFlightChange={() => undefined} />}
-            {asking && <OpenDuringExportAsk onKeep={() => answerOpenAsk(false)} onCancelAndGo={() => answerOpenAsk(true)} />}
             {lateCancel.map((outcome, index) => (
               <LateCancelStatement key={index} outcome={outcome} />
             ))}

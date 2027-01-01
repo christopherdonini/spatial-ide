@@ -3217,3 +3217,13 @@ Fill in after running Part AQ. Put each answer under its line as whole fenced li
 - **AQ3:**
 - **AQ4 (the status bar, verbatim):**
 - **AQ5 (the status bar, verbatim):**
+
+## Part AR — the question at an open during an export, at its place (turn 1)
+
+This Part is the Operator gate of `governance/forms/frontends/AN-OPEN-OVER-CHANGES-IN-NO-PROJECT-ASKS-FIRST-FULL-PREREGISTRATION.md` (section 9, turn 1), with a blank result log. It is run on Windows, and is owed on macOS too.
+
+| # | Step | Expected outcome |
+|---|---|---|
+| AR1 | Open a file large enough that its export still runs after the picker is answered (Part H's `parcels-5gb.parquet`). Start an export of the **Whole dataset**. Click **Open GeoParquet…** and pick a file with a **double click**. While the picker stands, click once on the map; then do the row again and click once on the empty part of the Layers panel instead. | **Watch:** the question stands at the bottom of the Layers panel, its text and both its buttons in the window, neither over the button nor over the map, and nothing below it has answered. **Write:** whether the window could be used while the picker stood. |
+
+**Result log** — date run, run by, build commit, last amendment read, **AR1 (verbatim):**
