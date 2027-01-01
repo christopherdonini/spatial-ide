@@ -25,6 +25,7 @@ import { HoverReadoutView } from "./canvas/HoverReadoutView";
 import ConsolePanel from "./console/ConsolePanel";
 import { recordNamed } from "./console/recorder";
 import { logSessionEvent } from "./diagnostics/log";
+import { refusalForLog } from "./diagnostics/refusalForLog";
 import { clickEffect } from "./feature/clickEffect";
 import type { ClickInput } from "./feature/clickEffect";
 import { createViewBoxStore, FeaturePanel } from "./feature/FeaturePanel";
@@ -394,7 +395,7 @@ export async function applyFilter(newFilter: Filter | null, deps: ApplyFilterDep
       // rejection there (too_many_pending_streams, a transport failure, the dataset having since
       // closed) must never blank the refusal the user's own typed predicate actually earned, nor
       // surface as an unrelated global banner for a query they never made. Logged, not silently
-      // dropped (ADR-010 rule 8), and not re-thrown -- a caller awaiting `applyFilter` has no way to
+      // dropped (ADR-010 rule 7), and not re-thrown -- a caller awaiting `applyFilter` has no way to
       // distinguish "your predicate was refused" from "the internal recovery attempt also failed" if
       // this propagated, and only the former is this function's own claim to make.
       const refusal = formatRefusal(e.skpError);
@@ -406,9 +407,7 @@ export async function applyFilter(newFilter: Filter | null, deps: ApplyFilterDep
       } catch (recoveryError) {
         logSessionEvent(
           "filter-recovery-failed",
-          `re-issuing the last successfully-issued query after a refused Apply also failed: ${
-            recoveryError instanceof Error ? recoveryError.message : String(recoveryError)
-          }`
+          `re-issuing the last successfully-issued query after a refused Apply also failed: ${refusalForLog(recoveryError)}`
         );
       }
       return { kind: "refused", refusal };
@@ -905,7 +904,8 @@ export default function App() {
       send: (dataset, intent) => recordStep(dataset, intent),
       report: (report) => {
         const text = stepNoticeText(report);
-        logSessionEvent(`step-record-${report.kind}`, text);
+        const why = report.kind === "not-confirmed" ? refusalForLog(report.error) : `waiting=${report.waiting}`;
+        logSessionEvent(`step-record-${report.kind}`, `${report.intent.action}: ${why}`);
         const target = viewTargetNow();
         if (target !== null) {
           dispatchConditions({
@@ -2045,7 +2045,7 @@ export default function App() {
       onSessionEnded: (detail) => endSession(detail, admitted.dataset), // N8: bound to this generation
       ...makeManagerCallbacks(canvas, {
         onFailureTerminal: (streamHandle, terminal) => {
-          // N8 residual correction round 1: logged FIRST, then guarded -- ADR-010 rule 8's
+          // N8 residual correction round 1: logged FIRST, then guarded -- ADR-010 rule 7's
           // logged-not-silently-dropped (this file's own comment above, `applyFilter`'s doc comment:
           // "Logged, not silently dropped ... and not re-thrown"), so a terminal for a generation this
           // effect's own `admitted.dataset` has moved past is still recorded before being dropped

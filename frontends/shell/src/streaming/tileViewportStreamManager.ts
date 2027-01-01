@@ -8,6 +8,7 @@ import { DEFAULT_TILE_GRID_LEVEL, MAX_IN_FLIGHT_TILE_STREAMS, MAX_QUEUED_TILES }
 import type { AuthoritativeBbox } from "../canvas/viewportBbox";
 import { traceStreamIssued, traceViewportQuery } from "../diagnostics/renderTrace";
 import { logSessionEvent } from "../diagnostics/log";
+import { refusalForLog } from "../diagnostics/refusalForLog";
 import { recordResidencyBatchArrived } from "../instrument/residencyInstrument";
 import { isInstrumentedBuild } from "../isInstrumentedBuild";
 import { encodeHexF64 } from "../skp/codec";
@@ -275,7 +276,8 @@ function logRelinquishDropped(tileKey: string): void {
 /** DECISIONS-PENDING entry 87 §2.3(i), UNCONDITIONAL (docs/01 principle 8): every refusal
  * `mintAndStart`'s own `viewportQuery` catch can receive is now named, never silently deleted
  * again. `SkpCallError` carries the typed `code` and `fields` `protocol/skp/SKP-V0.md` §5 declares
- * (`skp/client.ts:24-31`); a non-SKP throw (a genuine transport/network failure, never a typed
+ * (`skp/client.ts:24-31`). The line takes the code, and only the fields that `refusalForLog` lists: a
+ * field can hold what the user typed. A non-SKP throw (a genuine transport/network failure, never a typed
  * refusal) logs under the exact same line shape with the declared code `"unknown"` -- this is
  * always one log line per refusal, never a second shape to keep in sync with this one. Fired
  * BEFORE the epoch check below it in `mintAndStart` -- an epoch-superseded refusal (the tile left
@@ -283,13 +285,11 @@ function logRelinquishDropped(tileKey: string): void {
  * exactly as `logRejectedCancel` above already names a rejected cancel regardless of what the
  * caller goes on to do with that fact. */
 function logMintRefused(tileKey: string, err: unknown): void {
-  const code = err instanceof SkpCallError ? err.skpError.code : "unknown";
-  const fields = err instanceof SkpCallError ? err.skpError.fields : {};
   // Fire-and-forget, same as every other `logSessionEvent` call in this module -- a binding-local
   // diagnostic (ADR-010 rule 7), never an SKP field, so this is not an ADR-004 data-hot-path
   // concern. Its own volume is bounded by tiles-in-cover x zoom-out notches, the same bound every
   // other per-tile trace/log line in this module already carries; no new unbounded source.
-  logSessionEvent("tile-stream-mint-refused", `${tileKey}: ${code} ${JSON.stringify(fields)}`);
+  logSessionEvent("tile-stream-mint-refused", `${tileKey}: ${refusalForLog(err)}`);
 }
 
 /** Entry 87 §2.3(i)'s other unconditional site: the two epoch-abandon branches in `mintAndStart`
