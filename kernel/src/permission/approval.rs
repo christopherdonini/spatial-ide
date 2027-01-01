@@ -462,4 +462,64 @@ mod tests {
             assert_eq!(rows.len(), zone.lines().count(), "{text}");
         }
     }
+
+    /// The whole prompt of `prompt()`, with `destination` for that row and what stands under it,
+    /// and `name` for the name to type.
+    fn whole(destination: &str, name: &str) -> String {
+        format!(
+            "\n\
+             ── approval required ──────────────────────────────────────────────\n\
+             operation      publish-static-bundle\n\
+             class          3 (external side effect, ADR-006)\n\
+             reversibility  irreversible\n\
+             source         parcels  sha256:aa\n\
+             style          sha256:bb\n\
+             destination    {destination}\n\
+             grantor        os-user someone   grant expires in 240s\n\
+             \n\
+             Columns published: id and the geometry only.\n\
+             \n\
+             This cannot be undone. Nothing here can remove a published bundle.\n\
+             Type the destination's name to approve, or anything else to refuse: {name}\n\
+             > "
+        )
+    }
+
+    // RECORDED MUTATION: `render` prints the destination raw, or prints the second line whenever the count is above zero; expected failure: the assert_eq.
+    #[test]
+    fn a_parent_folders_hidden_characters_are_replaced_and_counted() {
+        let mut p = prompt();
+        p.destination_display = "D:/maps/\u{202e}cilbup\u{202c}/parcels-2026".into();
+        let destination = "D:/maps/\u{fffd}cilbup\u{fffd}/parcels-2026\n               hidden characters in this path replaced by \u{fffd}: 2";
+        assert_eq!(p.render(), whole(destination, "parcels-2026"));
+    }
+
+    // RECORDED MUTATION: `render` prints the name to type raw; expected failure: the assert_eq.
+    #[test]
+    fn a_hidden_character_in_the_name_to_type_is_replaced_and_said() {
+        let mut p = prompt();
+        p.destination_display = "D:/maps/parcels\u{200e}2026".into();
+        p.confirmation_phrase = "parcels\u{200e}2026".into();
+        let destination = "D:/maps/parcels\u{fffd}2026\n               hidden characters in this path replaced by \u{fffd}: 1\n               the name to type holds at least one: typed as shown, it is refused; the exact name is the last name in the path you gave";
+        assert_eq!(p.render(), whole(destination, "parcels\u{fffd}2026"));
+    }
+
+    // RECORDED MUTATION: `render` prints the grantor raw; expected failure: the assert_eq.
+    #[test]
+    fn the_grantors_row_is_printed_without_its_hidden_characters() {
+        let mut p = prompt();
+        p.grantor = "os-user some\u{202e}one".into();
+        let shown =
+            whole("D:/maps/parcels-2026", "parcels-2026").replace("someone", "some\u{fffd}one");
+        assert_eq!(p.render(), shown);
+    }
+
+    // RECORDED MUTATION: the count line printed at zero, or its number taken from the U+FFFD in the cleaned row; expected failure: the assert_eq.
+    #[test]
+    fn a_prompt_without_hidden_characters_is_as_it_was() {
+        let mut p = prompt();
+        let path = "D:/maps/\u{5de}\u{5e4}\u{5d4} Z\u{fc}rich\u{fffd}/parcels-2026";
+        p.destination_display = path.into();
+        assert_eq!(p.render(), whole(path, "parcels-2026"));
+    }
 }

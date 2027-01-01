@@ -267,3 +267,19 @@ impl From<CanonicalError> for AuditError {
         Self::Canonical(e)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // RECORDED MUTATION: the old words "Expected exactly", or "the exact phrase", put back; expected failure: that sentence's assert_eq.
+    #[test]
+    fn a_refused_approval_names_the_last_name_and_never_calls_it_exact() {
+        let said = |reason| {
+            let expected = "parcels-2026".into();
+            PermissionError::ApprovalRefused { reason, expected }.to_string()
+        };
+        assert_eq!(said(RefusalReason::NotMatched), "refused: the confirmation did not name the destination. Expected the last name in the destination's path, `parcels-2026`. Approval names *this* execution — a bare `y` would confirm that a key was pressed, not that the operator read where an irreversible publish was going (ADR-006 class 3; docs/09)");
+        assert_eq!(said(RefusalReason::Eof), "refused: end of input before an answer, so nothing was approved. Refusal is the default on anything that is not the last name in the destination's path, `parcels-2026` — a class-3 side effect never proceeds on silence");
+    }
+}
